@@ -6,20 +6,25 @@ namespace App\Messages\Commands\SendMessage;
 
 use App\Actors\ActorReference;
 use App\Agents\Models\Agent;
+use App\Bus\Attributes\AtomicChildren;
 use App\Bus\Contracts\CommandHandler;
 use App\Inboxes\Models\Inbox;
 use App\Inboxes\Models\InboxMember;
+use App\Messages\Commands\PrepareRecipientReading\PrepareRecipientReadingCommand;
 use App\Messages\Contracts\MessageSender;
 use App\Messages\Exceptions\InboxUnavailable;
 use App\Messages\Message\MessageParticipants;
 use App\Messages\Models\Message;
 use App\Projects\Contracts\ProjectJoinValidator as ProjectJoinValidatorContract;
 use App\Projects\Exceptions\CrossProjectEdge;
+use Generator;
 
 /**
  * Sends the message as the actor in hand, who must be attached to the inbox unless it is the journal itself; a target
- * must be a message of the same inbox, and an agent writes only to its own project's agents' personal inboxes.
+ * must be a message of the same inbox, and an agent writes only to its own project's agents' personal inboxes. Every
+ * other agent attached to the inbox is readied to read it in the same transaction.
  */
+#[AtomicChildren('Reading work belongs to the message transaction.')]
 final readonly class SendMessageHandler implements CommandHandler
 {
     public function __construct(
@@ -28,10 +33,12 @@ final readonly class SendMessageHandler implements CommandHandler
     ) {}
 
     /**
+     * @return Generator<int, PrepareRecipientReadingCommand, null, string>
+     *
      * @throws InboxUnavailable
      * @throws CrossProjectEdge when an agent writes to the personal inbox of an agent of another project
      */
-    public function handle(SendMessageCommand $command): string
+    public function handle(SendMessageCommand $command): Generator
     {
         $sender = $command->dispatchedBy();
         $inbox = $this->inboxFor($command->inboxId, $sender);
@@ -40,7 +47,15 @@ final readonly class SendMessageHandler implements CommandHandler
 
         $number = $inbox->takeMessageNumber();
 
-        return Message::create($inbox, $number, $sender, $command->body, $target)->getKey();
+        $messageId = Message::create($inbox, $number, $sender, $command->body, $target)->getKey();
+
+        foreach (InboxMember::resolveAttachedTo([$inbox->id], Agent::class) as $agent) {
+            if (! $sender->isSameAs($agent)) {
+                yield new PrepareRecipientReadingCommand($agent, $inbox->id, $messageId);
+            }
+        }
+
+        return $messageId;
     }
 
     private function inboxFor(string $inboxId, ActorReference $actor): Inbox

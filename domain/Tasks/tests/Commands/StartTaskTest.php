@@ -28,7 +28,6 @@ use Domain\Tasks\Events\TaskStarted;
 use Domain\Tasks\Exceptions\TaskRestartRefused;
 use Domain\Tasks\Exceptions\TaskRunTaken;
 use Domain\Tasks\Exceptions\TaskWaitsUnmet;
-use Domain\Tasks\Listeners\PushTaskState;
 use Domain\Tasks\Models\Task;
 use Domain\Tasks\Models\TaskRun;
 use Domain\Tasks\Support\TaskType;
@@ -40,7 +39,7 @@ use Domain\Tasks\Tests\TestCase;
 use Illuminate\Events\Dispatcher;
 use Illuminate\Support\Facades\Event;
 use RuntimeException;
-use Tests\Fixtures\Tasks\FailsAfterPush;
+use Tests\Fixtures\Tasks\FailsInsideStart;
 use Tests\Support\CommitsHookRows;
 use Tests\Support\DomainBoot;
 use Tests\Support\Entries\Attributes\TestsCommand;
@@ -258,7 +257,7 @@ final class StartTaskTest extends TestCase
         $this->assertSame([TaskStatus::Open, 0], [$stored->status, $stored->run_number]);
     }
 
-    public function test_a_failure_after_the_push_leaves_no_task_run_or_stack_change(): void
+    public function test_a_failure_inside_the_start_leaves_no_task_run_or_stack_change(): void
     {
         $this->session = $this->journal->idleAgent('Worker')
             ->startSession('Worker', 'Worker')
@@ -268,7 +267,7 @@ final class StartTaskTest extends TestCase
         $stackRows = AgentStackRow::query()->withoutGlobalScopes()->count();
 
         $this->app->instance(ListenerRegistry::class, new ListenerRegistry([
-            TaskStarted::class => [PushTaskState::class.'@handle', FailsAfterPush::class.'@handle'],
+            TaskStarted::class => [FailsInsideStart::class.'@handle'],
         ]));
 
         $this->assertThrows(fn () => $this->start($task), RuntimeException::class);

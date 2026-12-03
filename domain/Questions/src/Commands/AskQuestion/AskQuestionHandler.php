@@ -6,26 +6,32 @@ namespace Domain\Questions\Commands\AskQuestion;
 
 use App\Actors\Contracts\ActorRepository;
 use App\Actors\Contracts\RecipientActor;
+use App\Bus\Attributes\AtomicChildren;
 use App\Inboxes\Models\InboxMember;
 use App\Messages\Exceptions\InboxUnavailable;
+use Domain\Questions\Commands\NotifyQuestionTarget\NotifyQuestionTargetCommand;
 use Domain\Questions\Commands\Support\QuestionCommandHandler;
 use Domain\Questions\Enums\QuestionType;
 use Domain\Questions\Exceptions\QuestionRefused;
 use Domain\Questions\Models\Question;
+use Generator;
 
 /**
  * The sender and the target are both attached to the inbox, the target can answer questions, and the options fit the
- * question's type.
+ * question's type; the target is notified in the same transaction.
  */
+#[AtomicChildren('The notice to the target must agree with the question.')]
 final readonly class AskQuestionHandler extends QuestionCommandHandler
 {
     public function __construct(private ActorRepository $actors) {}
 
     /**
+     * @return Generator<int, NotifyQuestionTargetCommand, null, string>
+     *
      * @throws InboxUnavailable
      * @throws QuestionRefused
      */
-    public function handle(AskQuestionCommand $command): string
+    public function handle(AskQuestionCommand $command): Generator
     {
         $sender = $command->dispatchedBy();
 
@@ -55,7 +61,7 @@ final readonly class AskQuestionHandler extends QuestionCommandHandler
             throw QuestionRefused::choiceNeedsOptions();
         }
 
-        return Question::create(
+        $questionId = Question::create(
             $command->owner(),
             $command->inboxId,
             $sender,
@@ -64,5 +70,9 @@ final readonly class AskQuestionHandler extends QuestionCommandHandler
             $command->type,
             $options,
         )->getKey();
+
+        yield new NotifyQuestionTargetCommand($questionId);
+
+        return $questionId;
     }
 }

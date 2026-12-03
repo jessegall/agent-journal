@@ -5,27 +5,33 @@ declare(strict_types=1);
 namespace App\Messages\Commands\ReadMessage;
 
 use App\Actors\ActorReference;
+use App\Bus\Attributes\AtomicChildren;
 use App\Bus\Contracts\CommandHandler;
 use App\Inboxes\Models\InboxMember;
+use App\Messages\Commands\AssignFirstReadWork\AssignFirstReadWorkCommand;
 use App\Messages\Exceptions\InboxUnavailable;
 use App\Messages\Message\MessageParticipants;
 use App\Messages\Models\Message;
 use App\Messages\Models\MessageReadEntry;
 use App\Messages\ShownMessage;
 use App\Support\Time\Contracts\ServerClock;
+use Generator;
 
 /**
  * Returns the message to a reader attached to its inbox and records that reader's read on the locked message, so two
  * reads of one reader at once raise one MessageRead.
  */
+#[AtomicChildren('Reading work belongs to the read.')]
 final readonly class ReadMessageHandler implements CommandHandler
 {
     public function __construct(private ServerClock $clock, private MessageParticipants $participants) {}
 
     /**
+     * @return Generator<int, AssignFirstReadWorkCommand, null, ShownMessage>
+     *
      * @throws InboxUnavailable
      */
-    public function handle(ReadMessageCommand $command): ShownMessage
+    public function handle(ReadMessageCommand $command): Generator
     {
         $reader = $this->participants->reader($command->dispatchedBy());
         $message = Message::findLockedById($command->messageId);
@@ -37,10 +43,10 @@ final readonly class ReadMessageHandler implements CommandHandler
         $entry = MessageReadEntry::findOfReader($message, $reader);
         $at = $this->clock->now();
 
-        if ($entry === null) {
-            MessageReadEntry::create($message, $reader, $at);
-        } else {
+        if ($entry !== null) {
             $entry->readAgain($at);
+        } elseif (MessageReadEntry::create($message, $reader, $at)) {
+            yield new AssignFirstReadWorkCommand($message->id);
         }
 
         return ShownMessage::of($message);

@@ -5,9 +5,11 @@ declare(strict_types=1);
 namespace Domain\Tasks\Commands\StartTask;
 
 use App\Actors\ActorReference;
+use App\Bus\Attributes\AtomicChildren;
 use App\Bus\Contracts\CommandFacts;
 use App\Bus\Results\AfterCommit;
 use App\Processes\Contracts\RunClaims;
+use Domain\Tasks\Commands\ActivateTaskWork\ActivateTaskWorkCommand;
 use Domain\Tasks\Commands\Support\TaskCommandHandler;
 use Domain\Tasks\Contracts\TaskWaitRepository;
 use Domain\Tasks\Dtos\TaskWaitLink;
@@ -26,6 +28,7 @@ use Generator;
  * run number: the same session's active run is kept, another session's run is not taken. The start's fact waits for
  * the run and claim work, and its transaction listeners run before the reply.
  */
+#[AtomicChildren('Task work and the run claim must agree.')]
 final readonly class StartTaskHandler extends TaskCommandHandler
 {
     public function __construct(
@@ -40,11 +43,13 @@ final readonly class StartTaskHandler extends TaskCommandHandler
      * claim on a started task is not taken. A fresh start, of an open or a blocked task, waits until every task it
      * waits for is finished or skipped; a repeat start of a started task keeps its run.
      *
+     * @return Generator<int, ActivateTaskWorkCommand, null, int>
+     *
      * @throws TaskRestartRefused
      * @throws TaskRunTaken
      * @throws TaskWaitsUnmet
      */
-    public function handle(StartTaskCommand $command, Task $subject): int
+    public function handle(StartTaskCommand $command, Task $subject): Generator
     {
         $task = $this->graphLock->lockForStart($subject);
         $actor = $command->dispatchedBy();
@@ -63,6 +68,8 @@ final readonly class StartTaskHandler extends TaskCommandHandler
         });
 
         $this->facts->runTransactionListeners();
+
+        yield new ActivateTaskWorkCommand($task->id);
 
         return $task->run_number;
     }

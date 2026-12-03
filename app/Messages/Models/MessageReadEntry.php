@@ -57,10 +57,10 @@ final class MessageReadEntry extends JournalModel implements ReadableModel
     // ----------[ Constructors ]----------
 
     /**
-     * Records the reader's first read of a message it has not read, raising MessageRead; a concurrent first read of the
-     * same reader that inserted first keeps its row, and this one raises nothing.
+     * Records the reader's first read of a message it has not read, raising MessageRead, and says whether it did; a
+     * concurrent first read of the same reader that inserted first keeps its row, and this one raises nothing.
      */
-    public static function create(Message $message, MessageSender&MessageReceiver $reader, CarbonImmutable $at): void
+    public static function create(Message $message, MessageSender&MessageReceiver $reader, CarbonImmutable $at): bool
     {
         $entry = new self();
         $entry->message_id = $message->id;
@@ -69,9 +69,13 @@ final class MessageReadEntry extends JournalModel implements ReadableModel
         $entry->read_at = $at;
         $entry->last_read_at = $at;
 
-        if ($entry->insertIfAbsent()) {
-            $entry->raise(new MessageRead($message->id, $message->inbox_id, ActorReference::of($reader)));
+        if (! $entry->insertIfAbsent()) {
+            return false;
         }
+
+        $entry->raise(new MessageRead($message->id, $message->inbox_id, ActorReference::of($reader)));
+
+        return true;
     }
 
     // ----------[ Mutations ]----------

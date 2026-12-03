@@ -2,21 +2,21 @@
 
 declare(strict_types=1);
 
-namespace Tests\Machinery\Messages;
+namespace Tests\Commands\Messages;
 
+use App\Messages\Commands\AssignFirstReadWork\AssignFirstReadWorkCommand;
 use App\Messages\Commands\ReadMessage\ReadMessageCommand;
-use App\Messages\Listeners\AssignReadMessageWork;
 use App\Messages\Models\MessageHandling;
 use Tests\Support\CommitsHookRows;
-use Tests\Support\Entries\Attributes\TestsMachinery;
+use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\TestCase;
 
 /**
- * A reader's profile decides what its first read leads to: a user only reads and no work starts; an answering agent
+ * A reader's profile decides what its first read leads to: a user only reads and no work starts; a replying agent
  * takes part and its grant is delivered once, so reading again starts nothing more.
  */
-#[TestsMachinery(AssignReadMessageWork::class)]
-final class ReadMessageWorkTest extends TestCase
+#[TestsCommand(AssignFirstReadWorkCommand::class)]
+final class AssignFirstReadWorkTest extends TestCase
 {
     use CommitsHookRows;
 
@@ -38,7 +38,7 @@ final class ReadMessageWorkTest extends TestCase
         $this->assertSame(0, MessageHandling::query()->count());
     }
 
-    public function test_an_replying_agent_takes_part_and_its_grant_is_delivered_once(): void
+    public function test_a_replying_agent_takes_part_and_its_grant_is_delivered_once(): void
     {
         $message = $this->journal->postMessage('Owner', $this->journal->sharedInboxOf('Owner', 'Planner'), 'Build it.');
 

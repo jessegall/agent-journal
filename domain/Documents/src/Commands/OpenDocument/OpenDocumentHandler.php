@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 namespace Domain\Documents\Commands\OpenDocument;
 
+use App\Bus\Attributes\AtomicChildren;
 use App\Sessions\Contracts\SessionProvenance;
 use App\Support\RecordReference;
+use Domain\Documents\Commands\AttachDocumentEditWork\AttachDocumentEditWorkCommand;
 use Domain\Documents\Commands\Support\DocumentCommandHandler;
 use Domain\Documents\Data\DraftReference;
 use Domain\Documents\Exceptions\DraftHeld;
@@ -13,7 +15,13 @@ use Domain\Documents\Models\Document;
 use Domain\Documents\Models\DocumentDraft;
 use Domain\Documents\Models\DocumentRevision;
 use Domain\Documents\Support\RequestEditor;
+use Generator;
 
+/**
+ * Opens a draft of the document for the editor, or returns the one it holds, and puts an agent's new draft on its
+ * stacks in the same transaction.
+ */
+#[AtomicChildren('The work frame belongs to the draft open.')]
 final readonly class OpenDocumentHandler extends DocumentCommandHandler
 {
     public function __construct(
@@ -21,7 +29,10 @@ final readonly class OpenDocumentHandler extends DocumentCommandHandler
         private SessionProvenance $provenance,
     ) {}
 
-    public function handle(OpenDocumentCommand $command): DraftReference
+    /**
+     * @return Generator<int, AttachDocumentEditWorkCommand, null, DraftReference>
+     */
+    public function handle(OpenDocumentCommand $command): Generator
     {
         $document = Document::findLockedForEditing(RecordReference::idOrNumber($command->documentNumber));
 
@@ -52,6 +63,8 @@ final readonly class OpenDocumentHandler extends DocumentCommandHandler
 
         $draft = DocumentDraft::create($document, $baseRevision, $editor);
         $this->provenance->record($draft);
+
+        yield new AttachDocumentEditWorkCommand($draft->id, $document->number, 1, $editor);
 
         return $draft->reference($document);
     }
