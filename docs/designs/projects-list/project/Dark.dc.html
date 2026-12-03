@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Projects list, dark</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&amp;family=Geist+Mono:wght@400&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+@keyframes turn{to{transform:rotate(360deg)}}
+.spin{animation:turn .9s linear infinite}
+@media (prefers-reduced-motion: reduce){.spin{animation-duration:3s}}
+.truncate{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+</style>
+</helmet>
+<div style="width: 460px; height: 580px">
+  <dc-import name="Main" theme="dark" hint-size="460px,580px"></dc-import>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":460,"height":580}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {};
+  }
+}
+</script>
+</body>
+</html>

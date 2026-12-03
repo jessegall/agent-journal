@@ -17,109 +17,120 @@ body{margin:0}
 <div style="{{ rootStyle }}">
 <div style="width: 1280px; height: 800px; display: flex; flex-direction: column; background: var(--bg); color: var(--text); font-family: Geist, -apple-system, 'Segoe UI', system-ui, sans-serif; font-size: 13px; overflow: hidden; position: relative">
 
-<header style="height: 52px; flex: none; display: flex; align-items: center; gap: 8px; border-bottom: 1px solid var(--line); padding: 0 16px">
-<h1 style="margin: 0; font-size: 16px; font-weight: 600">Profiles</h1><span style="font-size: 12px; color: var(--text-3); font-variant-numeric: tabular-nums">7</span>
+<header style="height: 52px; box-sizing: border-box; flex: none; display: flex; align-items: center; gap: 10px; border-bottom: 1px solid var(--line); padding: 0 16px">
+<h1 style="margin: 0; font-size: 16px; font-weight: 600">Profiles</h1><span style="font-size: 12.5px; color: var(--text-3); font-variant-numeric: tabular-nums">7</span>
 </header>
 
 <div style="flex: 1; min-height: 0; display: flex">
-<nav aria-label="Profiles" style="width: 300px; flex: none; border-right: 1px solid var(--line); overflow: auto">
+<section aria-label="Profiles" style="width: 460px; flex: none; border-right: 1px solid var(--border); overflow: auto">
 <ul role="list" style="list-style: none; margin: 0; padding: 0">
 <sc-for list="{{ profiles }}" as="p" hint-placeholder-count="7">
-<li><a href="#" aria-current="{{ p.current }}" style="{{ p.style }}"><span style="font-size: 12.5px; color: var(--text)">{{ p.label }}</span><span style="font-size: 12px; color: var(--text-3)">{{ p.sub }}</span></a></li>
+<li><a href="#" aria-current="{{ p.current }}" style="{{ p.style }}"><span style="display: flex; flex-direction: column; min-width: 0; flex: 1"><span style="font-size: 12.5px; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{ p.label }}</span><span style="font-size: 12px; color: var(--text-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{ p.sub }}</span></span><svg aria-hidden="true" width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="var(--text-4)" stroke-width="1.5" stroke-linecap="round"><path d="M6 3.5l4.5 4.5L6 12.5"></path></svg></a></li>
 </sc-for>
 </ul>
-</nav>
+</section>
 
-<article aria-labelledby="profile-title" style="flex: 1; min-width: 0; display: flex; flex-direction: column; min-height: 0">
-<header style="flex: none; display: flex; align-items: flex-start; gap: 12px; padding: 16px 20px 12px; border-bottom: 1px solid var(--line)">
-<div style="flex: 1; min-width: 0">
-<h2 id="profile-title" style="margin: 0; font-size: 15px; font-weight: 600">{{ title }}</h2>
-<p style="margin: 2px 0 0; font-size: 12px; color: var(--text-3)">{{ metaText }}</p>
-</div>
+<section style="flex: 1; min-width: 0; overflow: auto">
+<article aria-labelledby="profile-title" style="display: flex; flex-direction: column">
+<header style="padding: 16px 16px 0">
+<div style="margin-bottom: 4px; min-height: 18px; display: flex; align-items: center; gap: 8px; font-size: 11.5px; color: var(--text-3)">{{ metaText }}</div>
+<div style="display: flex; align-items: flex-start; gap: 12px">
+<h2 id="profile-title" style="margin: 0; flex: 1; font-size: 16px; font-weight: 600; color: var(--text)">{{ title }}</h2>
+<div style="display: flex; align-items: center; gap: 8px">
 <sc-if value="{{ isRead }}" hint-placeholder-val="{{ true }}">
-<a href="#" style="height: 28px; box-sizing: border-box; display: inline-flex; align-items: center; padding: 0 11px; border: 1px solid var(--border-2); border-radius: 7px; background: var(--bg); color: var(--text); font-size: 12.5px; text-decoration: none">Edit script</a>
-<button type="button" style="height: 28px; padding: 0 11px; border: 1px solid var(--brand); border-radius: 7px; background: var(--brand); color: var(--bg); font: inherit; font-size: 12.5px; cursor: pointer">Edit profile</button>
+<a href="#" style="height: 24px; box-sizing: border-box; display: inline-flex; align-items: center; padding: 0 9px; border: 1px solid var(--border-2); border-radius: 7px; background: var(--bg); color: var(--text); font-size: 12px; text-decoration: none">Edit script</a>
+<button type="button" style="height: 24px; padding: 0 9px; border: 1px solid var(--brand); border-radius: 7px; background: var(--brand); color: var(--on-brand); font: inherit; font-size: 12px; cursor: pointer">Edit profile</button>
 </sc-if>
 <sc-if value="{{ isEditing }}" hint-placeholder-val="{{ false }}">
-<div style="display: flex; flex-direction: column; align-items: flex-end; gap: 2px">
-<div style="display: flex; gap: 8px">
-<button type="button" style="height: 28px; padding: 0 11px; border: 1px solid var(--border-2); border-radius: 7px; background: var(--bg); color: var(--text); font: inherit; font-size: 12.5px; cursor: pointer">{{ cancelLabel }}</button>
+<button type="button" style="height: 24px; padding: 0 9px; border: 1px solid transparent; border-radius: 7px; background: transparent; color: var(--text-2); font: inherit; font-size: 12px; cursor: pointer">{{ cancelLabel }}</button>
 <button type="button" disabled="{{ draftDisabled }}" style="{{ draftStyle }}">Save draft</button>
-<button type="button" disabled="{{ applyDisabled }}" style="{{ applyStyle }}"><sc-if value="{{ isApplying }}" hint-placeholder-val="{{ false }}"><span aria-hidden="true" style="width: 11px; height: 11px; box-sizing: border-box; border-radius: 999px; border: 1.5px solid currentColor; border-right-color: transparent; animation: spin .8s linear infinite"></span></sc-if>{{ applyLabel }}</button>
-</div>
-<span style="font-size: 11.5px; color: var(--text-3)">{{ saveHint }}</span>
-</div>
+<button type="button" disabled="{{ applyDisabled }}" style="{{ applyStyle }}"><sc-if value="{{ isApplying }}" hint-placeholder-val="{{ false }}"><span aria-hidden="true" style="width: 10px; height: 10px; box-sizing: border-box; border-radius: 999px; border: 1.5px solid currentColor; border-right-color: transparent; animation: spin .8s linear infinite"></span></sc-if>{{ applyLabel }}</button>
 </sc-if>
+</div>
+</div>
+<p style="margin: 4px 0 0; font-size: 13px; color: var(--text-2)">{{ description }}</p>
 </header>
 
+<div style="display: flex; flex-direction: column; gap: 16px; padding: 16px">
+
 <sc-if value="{{ hasBanner }}" hint-placeholder-val="{{ false }}">
-<div role="status" style="flex: none; margin: 12px 20px 0; display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px; border: 1px solid var(--border-2); border-radius: 8px; background: var(--raised)">
-<svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="{{ bannerTone }}" stroke-width="1.5" style="flex: none; margin-top: 1px"><circle cx="8" cy="8" r="6.25"></circle><path d="M8 4.75v3.75M8 10.75v.5" stroke-linecap="round"></path></svg>
-<div style="flex: 1; font-size: 12px; color: var(--text-2)"><div style="font-size: 12.5px; font-weight: 600; color: var(--text)">{{ bannerTitle }}</div><div>{{ bannerText }}</div></div>
+<div role="status" style="display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--raised)">
+<svg aria-hidden="true" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="{{ bannerTone }}" stroke-width="1.5" style="flex: none; margin-top: 2px"><circle cx="8" cy="8" r="6.25"></circle><path d="M8 4.75v3.75M8 10.75v.5" stroke-linecap="round"></path></svg>
+<div style="flex: 1; font-size: 12px; color: var(--text-2)"><div style="font-size: 13px; color: var(--text)">{{ bannerTitle }}</div><div>{{ bannerText }}</div></div>
 <sc-if value="{{ hasBannerAction }}" hint-placeholder-val="{{ false }}"><button type="button" style="height: 24px; padding: 0 9px; border: 1px solid var(--border-2); border-radius: 7px; background: var(--bg); color: var(--text); font: inherit; font-size: 12px; cursor: pointer; flex: none">{{ bannerAction }}</button></sc-if>
 </div>
 </sc-if>
 
-<div style="flex: 1; min-height: 0; overflow: auto; padding: 8px 20px 20px">
-
 <sc-for list="{{ groups }}" as="grp" hint-placeholder-count="2">
-<h3 style="margin: 16px 0 6px; font-size: 10.5px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--text-3)">{{ grp.title }}</h3>
-<div style="border: 1px solid var(--line); border-radius: 8px; overflow: hidden">
+<div role="group" aria-label="{{ grp.label }}" style="border: 1px solid var(--line); border-radius: 12px; background: var(--bg); overflow: hidden">
 <sc-for list="{{ grp.rows }}" as="r" hint-placeholder-count="3">
 <div style="{{ r.rowStyle }}">
-<div style="display: flex; flex-direction: column; gap: 2px"><span style="display: flex; gap: 6px; align-items: center; font-size: 12.5px">{{ r.title }}<sc-if value="{{ r.changed }}" hint-placeholder-val="{{ false }}"><span style="font-size: 10.5px; padding: 0 5px; border-radius: 4px; background: var(--chip); color: var(--text-2)">changed</span></sc-if></span><span style="font-size: 11.5px; color: var(--text-3)">{{ r.hint }}</span></div>
-<div style="display: flex; flex-direction: column; gap: 4px">
+<div style="min-width: 0">
+<p style="margin: 0; display: flex; gap: 6px; align-items: center; font-size: 13px; color: var(--text)">{{ r.title }}<sc-if value="{{ r.changed }}" hint-placeholder-val="{{ false }}"><span style="display: inline-flex; padding: 0 6px; border: 1px solid var(--border-2); border-radius: 4px; font-size: 11.5px; line-height: 17px; color: var(--text-2)">changed</span></sc-if></p>
+<p style="margin: 0; font-size: 12px; color: var(--text-3)">{{ r.hint }}</p>
+</div>
+<div style="flex: none; display: flex; flex-direction: column; align-items: flex-end; gap: 4px; text-align: right">
 <sc-if value="{{ r.isText }}" hint-placeholder-val="{{ true }}"><span style="{{ r.valueStyle }}">{{ r.value }}</span></sc-if>
 <sc-if value="{{ r.isInput }}" hint-placeholder-val="{{ false }}"><label style="display: flex"><span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">{{ r.title }}</span><input type="text" value="{{ r.value }}" style="{{ r.inputStyle }}"></label></sc-if>
 <sc-if value="{{ r.isArea }}" hint-placeholder-val="{{ false }}"><label style="display: flex"><span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">{{ r.title }}</span><textarea rows="2" style="{{ r.inputStyle }}">{{ r.value }}</textarea></label></sc-if>
-<sc-if value="{{ r.isSelect }}" hint-placeholder-val="{{ false }}"><label style="display: flex"><span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">{{ r.title }}</span><select aria-invalid="{{ r.hasError }}" style="{{ r.inputStyle }}"><option>{{ r.value }}</option></select></label></sc-if>
-<sc-if value="{{ r.isSegments }}" hint-placeholder-val="{{ false }}"><div role="radiogroup" aria-label="{{ r.title }}" style="display: inline-flex; gap: 2px; padding: 2px; border: 1px solid var(--border-2); border-radius: 7px; align-self: flex-start"><sc-for list="{{ r.segments }}" as="g" hint-placeholder-count="4"><button type="button" role="radio" aria-checked="{{ g.on }}" style="{{ g.style }}">{{ g.label }}</button></sc-for></div></sc-if>
-<sc-if value="{{ r.hasNote }}" hint-placeholder-val="{{ false }}"><span style="font-size: 11.5px; color: var(--text-3)">{{ r.note }}</span></sc-if>
-<sc-if value="{{ r.hasError }}" hint-placeholder-val="{{ false }}"><span style="font-size: 11.5px; color: var(--danger)">{{ r.error }}</span></sc-if>
+<sc-if value="{{ r.isSelect }}" hint-placeholder-val="{{ false }}"><button type="button" aria-label="{{ r.title }}" style="{{ r.selectStyle }}"><span>{{ r.value }}</span><svg aria-hidden="true" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="var(--text-3)" stroke-width="1.5" stroke-linecap="round"><path d="M4.5 6.5L8 10l3.5-3.5"></path></svg></button></sc-if>
+<sc-if value="{{ r.isSegments }}" hint-placeholder-val="{{ false }}"><div role="radiogroup" aria-label="{{ r.title }}" style="display: inline-flex; gap: 2px; padding: 2px; border: 1px solid var(--border-2); border-radius: 7px"><sc-for list="{{ r.segments }}" as="g" hint-placeholder-count="4"><button type="button" role="radio" aria-checked="{{ g.on }}" style="{{ g.style }}">{{ g.label }}</button></sc-for></div></sc-if>
+<sc-if value="{{ r.hasNote }}" hint-placeholder-val="{{ false }}"><span style="font-size: 12px; color: var(--text-3)">{{ r.note }}</span></sc-if>
+<sc-if value="{{ r.hasError }}" hint-placeholder-val="{{ false }}"><span style="font-size: 12px; color: var(--danger)">{{ r.error }}</span></sc-if>
 </div>
 </div>
 </sc-for>
 </div>
 </sc-for>
 
-<h3 style="margin: 18px 0 6px; font-size: 10.5px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--text-3)">What it may do</h3>
-<div style="border: 1px solid var(--line); border-radius: 8px; overflow: hidden">
-<sc-for list="{{ grantRows }}" as="g" hint-placeholder-count="6">
+<section aria-labelledby="grants-title" style="display: flex; flex-direction: column; gap: 4px">
+<header style="display: flex; align-items: baseline; gap: 8px"><h3 id="grants-title" style="margin: 0; flex: 1; font-size: 13px; font-weight: 500">What it may do</h3><span style="font-size: 12px; color: var(--text-3)">{{ grantSummary }}</span></header>
+<div role="group" aria-label="Grants" style="border: 1px solid var(--line); border-radius: 12px; background: var(--bg); overflow: hidden">
+<sc-for list="{{ grantRows }}" as="g" hint-placeholder-count="5">
 <div style="{{ g.rowStyle }}">
-<span style="font-size: 12.5px">{{ g.policy }}</span>
-<div style="display: flex; flex-wrap: wrap; gap: 6px">
+<div style="min-width: 0"><p style="margin: 0; font-size: 13px; color: var(--text)">{{ g.policy }}</p><p style="margin: 0; font-size: 12px; color: var(--text-3)">{{ g.hint }}</p></div>
+<div style="flex: none; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px 16px; max-width: 420px">
 <sc-for list="{{ g.access }}" as="a" hint-placeholder-count="3">
-<label style="{{ a.style }}"><sc-if value="{{ a.editable }}" hint-placeholder-val="{{ false }}"><input type="checkbox" checked="{{ a.on }}" style="margin: 0; accent-color: var(--brand)"></sc-if>{{ a.label }}</label>
+<label style="{{ a.labelStyle }}">{{ a.label }}<sc-if value="{{ a.isLocked }}" hint-placeholder-val="{{ false }}"><svg role="img" aria-label="From its base" width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="var(--text-3)" stroke-width="1.5"><rect x="3.5" y="7" width="9" height="6.5" rx="1.5"></rect><path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2"></path></svg></sc-if>
+<button type="button" role="switch" aria-checked="{{ a.on }}" aria-label="{{ a.aria }}" disabled="{{ a.disabled }}" style="{{ a.trackStyle }}"><span aria-hidden="true" style="{{ a.knobStyle }}"></span></button></label>
 </sc-for>
-<sc-if value="{{ g.isNone }}" hint-placeholder-val="{{ false }}"><span style="font-size: 12px; color: var(--text-3)">nothing</span></sc-if>
 </div>
 </div>
 </sc-for>
-<div style="padding: 8px 12px; border-top: 1px solid var(--line); font-size: 11.5px; color: var(--text-3)">{{ grantNote }}</div>
 </div>
+<p style="margin: 0; font-size: 12px; color: var(--text-3)">{{ grantNote }}</p>
+</section>
 
-<h3 style="margin: 18px 0 6px; font-size: 10.5px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--text-3)">Skills</h3>
-<div style="border: 1px solid var(--line); border-radius: 8px; overflow: hidden">
+<section aria-labelledby="skills-title" style="display: flex; flex-direction: column; gap: 4px">
+<header style="display: flex; align-items: flex-start; gap: 8px"><div style="flex: 1; display: flex; align-items: baseline; gap: 8px"><h3 id="skills-title" style="margin: 0; font-size: 13px; font-weight: 500">Skills</h3><span style="font-size: 12px; color: var(--text-3)">{{ skillSummary }}</span></div>
+<button type="button" aria-haspopup="menu" style="height: 24px; padding: 0 9px; border: 1px solid var(--border-2); border-radius: 7px; background: var(--bg); color: var(--text); font: inherit; font-size: 12px; cursor: pointer">Add a skill</button></header>
+<div role="group" aria-label="Skills" style="border: 1px solid var(--line); border-radius: 12px; background: var(--bg); overflow: hidden">
 <sc-for list="{{ skillRows }}" as="s" hint-placeholder-count="3">
-<div style="{{ s.rowStyle }}"><span style="font-family: 'Geist Mono', ui-monospace, monospace; font-size: 12px; flex: 1; display: flex; gap: 6px; align-items: center">{{ s.key }}<sc-if value="{{ s.changed }}" hint-placeholder-val="{{ false }}"><span style="font-family: Geist, system-ui, sans-serif; font-size: 10.5px; padding: 0 5px; border-radius: 4px; background: var(--chip); color: var(--text-2)">changed</span></sc-if></span>
-<sc-if value="{{ isEditing }}" hint-placeholder-val="{{ false }}"><div role="radiogroup" aria-label="Access to {{ s.key }}" style="display: inline-flex; gap: 2px; padding: 2px; border: 1px solid var(--border-2); border-radius: 7px"><sc-for list="{{ s.segments }}" as="g" hint-placeholder-count="3"><button type="button" role="radio" aria-checked="{{ g.on }}" style="{{ g.style }}">{{ g.label }}</button></sc-for></div></sc-if>
-<sc-if value="{{ isRead }}" hint-placeholder-val="{{ true }}"><span style="font-size: 12px; color: var(--text-2)">{{ s.access }}</span></sc-if>
+<div style="{{ s.rowStyle }}">
+<div style="min-width: 0"><p style="margin: 0; display: flex; gap: 6px; align-items: center; font-size: 13px; color: var(--text)">{{ s.key }}<sc-if value="{{ s.changed }}" hint-placeholder-val="{{ false }}"><span style="display: inline-flex; padding: 0 6px; border: 1px solid var(--border-2); border-radius: 4px; font-size: 11.5px; line-height: 17px; color: var(--text-2)">changed</span></sc-if></p><p style="margin: 0; font-size: 12px; color: var(--text-3)">{{ s.hint }}</p></div>
+<div style="flex: none; display: flex; align-items: center; gap: 8px">
+<div role="radiogroup" aria-label="{{ s.key }}" style="display: inline-flex; gap: 2px; padding: 2px; border: 1px solid var(--border-2); border-radius: 7px"><sc-for list="{{ s.segments }}" as="g" hint-placeholder-count="2"><button type="button" role="radio" aria-checked="{{ g.on }}" style="{{ g.style }}">{{ g.label }}</button></sc-for></div>
+<sc-if value="{{ s.isLocked }}" hint-placeholder-val="{{ false }}"><span role="img" aria-label="Every profile reads it" style="width: 20px; height: 20px; display: inline-flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="var(--text-3)" stroke-width="1.5"><rect x="3.5" y="7" width="9" height="6.5" rx="1.5"></rect><path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2"></path></svg></span></sc-if>
+<sc-if value="{{ s.canRemove }}" hint-placeholder-val="{{ true }}"><button type="button" aria-label="Take {{ s.key }} away" style="width: 20px; height: 20px; border: 0; border-radius: 6px; background: transparent; color: var(--text-3); display: inline-flex; align-items: center; justify-content: center; cursor: pointer"><svg aria-hidden="true" width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M4 4l8 8M12 4l-8 8"></path></svg></button></sc-if>
+</div>
 </div>
 </sc-for>
-<div style="padding: 8px 12px; border-top: 1px solid var(--line); font-size: 11.5px; color: var(--text-3)">Mandatory: read before it starts. Access: loaded when its work calls for it. None: it cannot load it.</div>
+</div>
+<p style="margin: 0; font-size: 12px; color: var(--text-3)">Mandatory: read before it starts. Access: loaded when its work calls for it. Any other skill it cannot load.</p>
+</section>
+
+<div role="group" aria-label="Rules it works under" style="border: 1px solid var(--line); border-radius: 12px; background: var(--bg); overflow: hidden">
+<div style="padding: 12px 14px; border-bottom: 1px solid var(--line)"><p style="margin: 0; font-size: 13px">Rules it works under</p><ol style="margin: 4px 0 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 4px; font-size: 13px"><li style="display: flex; gap: 8px"><span style="color: var(--text-3)">1</span>Read finished work against what was asked.</li><li style="display: flex; gap: 8px"><span style="color: var(--text-3)">2</span>File findings as one report.</li></ol></div>
+<div style="padding: 12px 14px"><div style="display: flex; align-items: center; gap: 12px"><p style="margin: 0; flex: 1; font-size: 13px">Scripts</p><a href="#" style="font-size: 12.5px; color: var(--text)">Open the script editor</a></div><p style="margin: 2px 0 0; font-size: 12px; color: var(--text-3)">{{ scriptLine }}</p></div>
 </div>
 
-<h3 style="margin: 18px 0 6px; font-size: 10.5px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--text-3)">Script</h3>
-<div style="display: flex; align-items: center; gap: 10px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px">
-<span style="flex: 1; font-size: 12.5px">{{ scriptLine }}</span>
-<a href="#" style="font-size: 12.5px; color: var(--text)">Open the script editor</a>
-</div>
 </div>
 </article>
+</section>
 </div>
 
 <sc-if value="{{ hasToast }}" hint-placeholder-val="{{ false }}">
-<div role="status" style="position: absolute; right: 16px; bottom: 16px; display: flex; align-items: center; gap: 10px; padding: 10px 14px; border-radius: 8px; background: var(--brand); color: var(--bg); font-size: 12.5px; box-shadow: 0 6px 24px rgba(0,0,0,.18)">
+<div role="status" style="position: absolute; right: 16px; bottom: 16px; display: flex; align-items: center; gap: 10px; padding: 10px 14px; border-radius: 8px; background: var(--brand); color: var(--on-brand); font-size: 12.5px; box-shadow: 0 6px 24px rgba(0,0,0,.18)">
 <svg aria-hidden="true" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 8.5l3 3 6-7"></path></svg>
 Applied as revision 6. New agents start with it; running ones keep theirs.
 </div>
@@ -131,8 +142,8 @@ Applied as revision 6. New agents start with it; running ones keep theirs.
 <script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["light","dark"],"default":"light"},"scenario":{"editor":"enum","options":["read","edit","staged","applying","saved","conflict","invalid","builtin"],"default":"read"},"$preview":{"width":1280,"height":800}}'>
 class Component extends DCLogic {
   palette(theme) {
-    const light = { bg: '#ffffff', 'bg-2': '#fbfaf9', raised: '#f7f6f4', sel: '#e8e5e1', chip: '#edeae6', 'border-2': '#dcd8d3', 'border-3': '#cbc6c0', line: '#e9e6e2', text: '#1c1a18', 'text-2': '#4a4540', 'text-3': '#625c56', brand: '#262422', 'tone-good': '#2e8a4e', 'tone-warn': '#a4731a', danger: '#bf4f3d', 'status-working': '#5d7fae', 'changed-bg': '#fbf6ea' };
-    const dark = { bg: '#141312', 'bg-2': '#11100f', raised: '#1a1817', sel: '#252220', chip: '#282523', 'border-2': '#33302d', 'border-3': '#403c38', line: '#252220', text: '#e9e6e2', 'text-2': '#b0aaa3', 'text-3': '#a09a93', brand: '#e8e6e3', 'tone-good': '#63b37c', 'tone-warn': '#d8a94a', danger: '#df8b7e', 'status-working': '#8aa2c4', 'changed-bg': '#221d12' };
+    const light = { bg: '#ffffff', 'bg-2': '#fbfaf9', raised: '#f7f6f4', sel: '#e8e5e1', chip: '#edeae6', border: '#e9e6e2', 'border-2': '#dcd8d3', 'border-3': '#ccc7c1', line: '#e9e6e2', text: '#1c1a18', 'text-2': '#4a4540', 'text-3': '#625c56', 'text-4': '#6f6962', brand: '#262422', 'on-brand': '#ffffff', 'tone-good': '#2e8a4e', 'tone-warn': '#a4731a', danger: '#bf4f3d', 'status-working': '#5d7fae', 'changed-bg': '#fbf6ea' };
+    const dark = { bg: '#141312', 'bg-2': '#11100f', raised: '#1a1817', sel: '#252220', chip: '#282523', border: '#252220', 'border-2': '#33302d', 'border-3': '#3f3b37', line: '#252220', text: '#e9e6e2', 'text-2': '#b0aaa3', 'text-3': '#a09a93', 'text-4': '#9a948d', brand: '#e8e6e3', 'on-brand': '#100f0e', 'tone-good': '#63b37c', 'tone-warn': '#d8a94a', danger: '#df8b7e', 'status-working': '#8aa2c4', 'changed-bg': '#221d12' };
     const chosen = theme === 'dark' ? dark : light;
     return Object.keys(chosen).map((key) => '--' + key + ': ' + chosen[key]).join('; ');
   }
@@ -144,54 +155,52 @@ class Component extends DCLogic {
     const isBuiltIn = s === 'builtin';
     const invalid = s === 'invalid';
     const changes = editing && !isBuiltIn;
-    const rowStyle = (changed, last) => 'display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: 16px; align-items: start; padding: 10px 12px; ' + (last ? '' : 'border-bottom: 1px solid var(--line); ') + (changed ? 'background: var(--changed-bg)' : '');
-    const input = (bad) => 'width: 100%; box-sizing: border-box; min-height: 30px; padding: 4px 10px; border: 1px solid ' + (bad ? 'var(--danger)' : 'var(--border-3)') + '; border-radius: 8px; background: var(--bg); color: var(--text); font: inherit; font-size: 12.5px; resize: none';
+    const row = (changed, last) => 'display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 12px 14px; ' + (last ? '' : 'border-bottom: 1px solid var(--line); ') + (changed ? 'background: var(--changed-bg)' : '');
+    const input = (bad) => 'width: 280px; box-sizing: border-box; min-height: 30px; padding: 4px 10px; border: 1px solid ' + (bad ? 'var(--danger)' : 'var(--border-3)') + '; border-radius: 8px; background: var(--bg); color: var(--text); font: inherit; font-size: 12.5px; resize: none; text-align: left';
+    const select = (bad) => 'display: inline-flex; align-items: center; justify-content: space-between; gap: 8px; min-width: 200px; height: 30px; box-sizing: border-box; padding: 0 10px; border: 1px solid ' + (bad ? 'var(--danger)' : 'var(--border-3)') + '; border-radius: 8px; background: var(--bg); color: var(--text); font: inherit; font-size: 12.5px; cursor: pointer';
     const segs = (labels, on) => labels.map((label) => ({ label, on: label === on, style: 'padding: 2px 10px; border: 0; border-radius: 5px; font: inherit; font-size: 12px; cursor: pointer; ' + (label === on ? 'background: var(--sel); color: var(--text)' : 'background: transparent; color: var(--text-3)') }));
     const field = (title, hint, value, kind, changed, last, extra) => Object.assign({ title, hint, value, changed: changes && changed,
       isText: !editing || kind === 'text', isInput: editing && kind === 'input', isArea: editing && kind === 'area', isSelect: editing && kind === 'select', isSegments: editing && kind === 'segments',
-      valueStyle: 'font-size: 12.5px; color: var(--text)', inputStyle: input(false), hasError: false, error: '', hasNote: false, note: '', segments: [], rowStyle: rowStyle(changes && changed, last) }, extra || {});
+      valueStyle: 'font-size: 13px; color: var(--text)', inputStyle: input(false), selectStyle: select(false), hasError: false, error: '', hasNote: false, note: '', segments: [], rowStyle: row(changes && changed, last) }, extra || {});
     const label = isBuiltIn ? 'Script editor' : (changes || s === 'saved' ? 'Reviewer (strict)' : 'Reviewer');
     const key = isBuiltIn ? 'script-editor' : 'reviewer';
     const description = isBuiltIn ? 'Writes and tests profile scripts beside the script editor.' : 'Reads finished work and compares it with what was asked.';
     const effort = changes ? 'High' : 'Inherit';
-    const modelValue = invalid ? 'Opus 4.1' : 'Inherit';
     const groups = [
-      { title: 'Profile', rows: [
+      { label: 'Profile', rows: [
         field('Name', 'What people and agents see.', label, 'input', true, false),
-        field('Key', 'The name an agent gives to start one. It never changes.', key, 'text', false, false, { valueStyle: 'font-size: 12.5px; font-family: Geist Mono, monospace; color: var(--text-2)' }),
         field('Description', 'One line on the list of profiles.', description, 'area', false, false),
-        field('Work it does', 'How hard its work is; a start picks a model that fits.', 'General', 'segments', false, true, { segments: segs(['Simplest', 'General', 'Inventive', 'Exceptional'], 'General') })
+        field('Key', 'The name an agent gives to start one of this profile.', key, 'text', false, false, { valueStyle: 'font-size: 13px; font-family: Geist Mono, monospace; color: var(--text)' }),
+        field('Type', 'The kind of agent it is.', isBuiltIn ? 'Script editor' : 'Reviewer', 'text', false, false),
+        field('Work it does', 'How hard its work is. A start runs the model of this tier, and any other model can be chosen.', 'General', 'segments', false, true, { segments: segs(['Simplest', 'General', 'Inventive', 'Exceptional'], 'General') })
       ] },
-      { title: 'Starts with', rows: [
-        field('Driver', 'The driver a start chooses first.', 'Claude Code', 'select', false, false),
-        field('Model', 'Used unless a start names another. Choices come from the driver.', editing ? modelValue : 'Inherit · Sonnet 5.5', 'select', invalid, false, invalid ? { hasError: true, error: 'Claude Code no longer offers Opus 4.1. Choose another model or inherit.', inputStyle: input(true) } : { hasNote: editing, note: 'Inherit: Sonnet 5.5, the account default today.' }),
-        field('Effort', 'How long it thinks before it answers.', editing ? effort : 'Inherit · Medium', 'segments', true, true, { segments: segs(['Inherit', 'Low', 'Medium', 'High', 'Max'], effort), hasNote: editing && effort === 'Inherit', note: 'Inherit: Medium, the account default today.' })
+      { label: 'Starts with', rows: [
+        field('Preferred driver', 'The driver a start chooses first; you can still choose another.', 'Claude Code', 'select', false, false),
+        field('Model', 'Used unless a start names another.', editing ? (invalid ? 'Opus 4.1' : 'Inherit') : 'Inherit · Sonnet 5.5', 'select', invalid, false, invalid ? { hasError: true, error: 'Claude Code no longer offers Opus 4.1.', selectStyle: select(true) } : { hasNote: editing, note: 'Sonnet 5.5, the account default today' }),
+        field('Effort', 'How long it thinks before it answers.', editing ? effort : 'Inherit · Medium', 'segments', true, true, { segments: segs(['Inherit', 'Low', 'Medium', 'High', 'Max'], effort), hasNote: editing && effort === 'Inherit', note: 'Medium, the account default today' })
       ] }
     ];
-    const chip = (name, on, inherited, denied, changed, editable) => ({ label: name + (inherited ? ' · base' : '') + (denied ? ' · denied' : ''), on, editable,
-      style: 'display: inline-flex; align-items: center; gap: 4px; box-sizing: border-box; height: 22px; padding: 0 8px; border-radius: 5px; font-size: 11.5px; ' + (changed ? 'border: 1px solid var(--tone-warn); background: var(--changed-bg); color: var(--text)' : (denied ? 'border: 1px solid var(--border-2); color: var(--text-3); text-decoration: line-through' : (inherited ? 'border: 1px dashed var(--text-3); color: var(--text)' : (on ? 'border: 1px solid var(--border-2); background: var(--chip); color: var(--text)' : 'border: 1px dashed var(--border-2); color: var(--text-3)')))) });
-    const grant = (policy, items, last) => {
-      const shown = editing ? items : items.filter((i) => i[1] || i[2] || i[3]);
-      return { policy, isNone: shown.length === 0, rowStyle: 'display: grid; grid-template-columns: 180px minmax(0, 1fr); gap: 12px; align-items: center; padding: 8px 12px; ' + (last ? '' : 'border-bottom: 1px solid var(--line)'),
-        access: shown.map((i) => chip(i[0], i[1], i[2], i[3], changes && i[4], editing && !isBuiltIn && !i[2])) };
-    };
+    const toggle = (name, on, base, denied, changed) => ({ label: name, on, isLocked: base, disabled: !editing || base || isBuiltIn, aria: name,
+      labelStyle: 'display: inline-flex; align-items: center; gap: 6px; font-size: 12px; ' + (changed ? 'color: var(--tone-warn)' : (denied ? 'color: var(--text-3); text-decoration: line-through' : 'color: var(--text-2)')),
+      trackStyle: 'position: relative; width: 32px; height: 20px; flex: none; padding: 0; border: 0; border-radius: 10px; cursor: pointer; background: ' + (on ? 'var(--brand)' : 'var(--border-3)') + '; ' + ((base || isBuiltIn) && editing ? 'opacity: .45; cursor: not-allowed' : ''),
+      knobStyle: 'position: absolute; top: 3px; left: ' + (on ? '15px' : '3px') + '; width: 14px; height: 14px; border-radius: 999px; background: ' + (on ? 'var(--on-brand)' : 'var(--bg)') });
+    const grant = (policy, hint, items, last) => ({ policy, hint, rowStyle: row(false, last), access: items.map((i) => toggle(i[0], i[1], !!i[2], !!i[3], changes && !!i[4])) });
     const grantRows = isBuiltIn ? [
-      grant('Profile drafts', [['read', true, true], ['edit', true, true], ['test', true, true]], false),
-      grant('Messages', [['read', false], ['create', false]], false),
-      grant('Processes', [['read', false], ['execute', false]], true)
+      grant('Profile drafts', 'Read, edit and test the draft its chat sits beside.', [['read', true, true], ['edit', true, true], ['test', true, true]], false),
+      grant('Messages', 'Its own chat only.', [['read', false], ['create', false]], false),
+      grant('Processes', 'No shell or programs.', [['read', false], ['execute', false]], true)
     ] : [
-      grant('Messages', [['read', false, true], ['search', false, true], ['create', true]], false),
-      grant('Tasks', [['read', false, true], ['search', true], ['create', changes, false, false, true], ['edit', false]], false),
-      grant('Comments', [['read', true], ['create', true], ['edit', false], ['delete', false]], false),
-      grant('Processes', [['read', true], ['execute', false, false, true], ['test', true]], false),
-      grant('Profile drafts', [['read', false], ['edit', false], ['test', false]], true)
+      grant('Messages', 'Read and send messages in its inboxes.', [['read', true, true], ['search', true, true], ['create', true]], false),
+      grant('Tasks', 'Its tasks and the ones it files.', [['read', true, true], ['search', true], ['create', changes, false, false, true], ['edit', false]], false),
+      grant('Comments', 'Comments on records it reads.', [['read', true], ['create', true], ['edit', false], ['delete', false]], false),
+      grant('Processes', 'Commands it runs in its workspace.', [['read', true], ['execute', false, false, true], ['test', true]], false),
+      grant('Profile drafts', 'Profile scripts and their drafts.', [['read', false], ['edit', false], ['test', false]], true)
     ];
-    const grantNote = isBuiltIn ? 'Its five script tools are this profile’s ceiling: no grant can widen it, and its tools never change a profile’s settings.' : 'Filled: granted here. Dashed with base: inherited from its base. Struck: denied here. Only what its base allows can be granted.';
-    const skillDefs = isBuiltIn ? [['journal-profile-scripts', 'Mandatory', false]] : [['journal-tasks', 'Mandatory', false], ['journal-messages', 'Mandatory', false], ['testing-best-practices', changes ? 'Mandatory' : 'Access', true], ['journal-shell', 'None', false]];
-    const skillRows = skillDefs.map((k, i) => ({ key: k[0], access: k[1], changed: changes && k[2], segments: segs(['None', 'Access', 'Mandatory'], k[1]), rowStyle: 'display: flex; gap: 10px; align-items: center; padding: 7px 12px; ' + (i > 0 ? 'border-top: 1px solid var(--line); ' : '') + (changes && k[2] ? 'background: var(--changed-bg)' : '') }));
-    const names = [['Reviewer', 'Reads finished work and compares it with what was asked.'], ['Script editor', 'Writes and tests profile scripts. Built in.'], ['Worker', 'Works the tasks assigned to it.'], ['Senior worker', 'A worker for jobs that need judgement.'], ['Planner', 'Designs how to build a change.'], ['Designer', 'Designs one screen or flow.'], ['Researcher', 'Answers a question with evidence.']];
+    const skillDefs = isBuiltIn ? [['journal-profile-scripts', 'Mandatory', false, 'How to write and test a profile script.', false]] : [['journal', 'Mandatory', false, 'Find your way in the journal.', true], ['journal-tasks', 'Mandatory', false, 'Use tasks to declare, log and finish the current work.', false], ['testing-best-practices', changes ? 'Mandatory' : 'Access', true, 'Laravel test design and review.', false]];
+    const skillRows = skillDefs.map((k, i) => ({ key: k[0], hint: k[3], changed: changes && k[2], isLocked: k[4], canRemove: !k[4], segments: segs(['Access', 'Mandatory'], k[1]), rowStyle: row(changes && k[2], i === skillDefs.length - 1) }));
+    const names = [['Reviewer', 'Reads finished work and compares it with what was asked.'], ['Script editor', 'Writes and tests profile scripts beside the script editor.'], ['Worker', 'Works the tasks assigned to it.'], ['Senior worker', 'A worker for jobs that need judgement.'], ['Planner', 'Designs how to build a change.'], ['Designer', 'Designs one screen or flow.'], ['Researcher', 'Answers a question with evidence.']];
     const current = isBuiltIn ? 1 : 0;
-    const profiles = names.map((n, i) => ({ label: i === 0 && s === 'saved' ? 'Reviewer (strict)' : n[0], sub: n[1], current: i === current, style: 'display: flex; flex-direction: column; gap: 1px; padding: 8px 12px; border-bottom: 1px solid var(--line); text-decoration: none; ' + (i === current ? 'background: var(--sel)' : '') }));
+    const profiles = names.map((n, i) => ({ label: i === 0 && (changes || s === 'saved') ? 'Reviewer (strict)' : n[0], sub: n[1], current: i === current, style: 'display: flex; align-items: center; gap: 10px; padding: 8px 12px; border-bottom: 1px solid var(--line); text-decoration: none; ' + (i === current ? 'background: var(--sel)' : '') }));
     const banner = {
       staged: ['var(--status-working)', 'A settings draft is waiting', 'Saved 10 minutes ago, based on revision 5. Agents keep revision 5 until you apply it.', ''],
       conflict: ['var(--tone-warn)', 'Revision 6 became active while you edited', 'Your draft is kept and nothing was applied. Reload to see revision 6; your changed fields stay marked so you can apply them on top of it.', 'Reload revision 6'],
@@ -199,20 +208,22 @@ class Component extends DCLogic {
       builtin: ['var(--status-working)', 'Script editor is a built-in profile', 'You can change its name, description and defaults. An update that brings a new version of it asks before it replaces your changes.', '']
     }[s];
     const blockedApply = invalid || s === 'applying' || isBuiltIn;
-    const button = (primary, off) => 'display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 11px; border-radius: 7px; font: inherit; font-size: 12.5px; cursor: pointer; ' + (primary ? 'border: 1px solid var(--brand); background: var(--brand); color: var(--bg); ' : 'border: 1px solid var(--border-2); background: var(--bg); color: var(--text); ') + (off ? 'opacity: .45; cursor: not-allowed' : '');
+    const button = (primary, off) => 'display: inline-flex; align-items: center; gap: 6px; height: 24px; padding: 0 9px; border-radius: 7px; font: inherit; font-size: 12px; cursor: pointer; ' + (primary ? 'border: 1px solid var(--brand); background: var(--brand); color: var(--on-brand); ' : 'border: 1px solid var(--border-2); background: var(--bg); color: var(--text); ') + (off ? 'opacity: .45; cursor: not-allowed' : '');
     return {
       rootStyle: this.palette(theme),
       isRead: !editing, isEditing: editing, isApplying: s === 'applying',
-      title: isBuiltIn ? 'Script editor' : (s === 'saved' ? 'Reviewer (strict)' : 'Reviewer'),
-      metaText: s === 'saved' ? 'Revision 6 · applied just now by you' : (isBuiltIn ? 'Built in · revision 1' : 'Revision 5 · applied 2 days ago'),
+      title: isBuiltIn ? 'Script editor' : (s === 'saved' || changes ? 'Reviewer (strict)' : 'Reviewer'),
+      description,
+      metaText: s === 'saved' ? 'Revision 6 · applied just now by you' : (isBuiltIn ? 'Built in · revision 1' : (invalid ? 'Fix the model to apply' : (s === 'staged' ? 'Revision 5 · 4 changes in a draft, not applied' : (changes ? 'Revision 5 · 4 changes · Save draft keeps them, Apply makes them active' : 'Revision 5 · applied 2 days ago')))),
       cancelLabel: s === 'staged' ? 'Discard draft' : 'Cancel',
       draftDisabled: isBuiltIn || s === 'applying', draftStyle: button(false, isBuiltIn || s === 'applying'),
       applyDisabled: blockedApply, applyStyle: button(true, blockedApply),
       applyLabel: s === 'applying' ? 'Applying…' : (s === 'conflict' ? 'Apply as revision 7' : (isBuiltIn ? 'Apply as revision 2' : 'Apply as revision 6')),
-      saveHint: invalid ? 'Fix the model to apply' : (isBuiltIn ? 'Nothing changed yet' : (s === 'staged' ? '4 changes in the draft · not applied' : '4 changes · Save draft keeps them, Apply makes them active')),
       hasBanner: banner !== undefined, bannerTone: banner ? banner[0] : '', bannerTitle: banner ? banner[1] : '', bannerText: banner ? banner[2] : '', hasBannerAction: banner ? banner[3] !== '' : false, bannerAction: banner ? banner[3] : '',
-      profiles, groups, grantRows, grantNote, skillRows,
-      scriptLine: isBuiltIn ? 'No script' : 'ON STOP · revision 4 saved · working copy changed · applying settings keeps it',
+      groups, grantRows, grantSummary: isBuiltIn ? '3 of 7 on, fixed' : (changes ? '9 of 16 on' : '8 of 16 on'),
+      grantNote: isBuiltIn ? 'Its five script tools are this profile’s ceiling: no switch can widen it, and its tools never change a profile’s settings.' : 'A switch with a lock comes from its base and stays on. A struck one is denied here. Only what its base allows is listed.',
+      skillRows, skillSummary: isBuiltIn ? '1 skill' : '3 skills',
+      scriptLine: isBuiltIn ? 'No script.' : 'ON STOP · revision 4 saved · the working copy changed since. Applying settings keeps the script as it is.',
       hasToast: s === 'saved'
     };
   }

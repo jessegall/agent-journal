@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Projects list</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&amp;family=Geist+Mono:wght@400&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+@keyframes turn{to{transform:rotate(360deg)}}
+.spin{animation:turn .9s linear infinite}
+@media (prefers-reduced-motion: reduce){.spin{animation-duration:3s}}
+.truncate{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+</style>
+</helmet>
+<div style="width: 460px; height: 580px; box-sizing: border-box; background: {{c.bg}}; color: {{c.text}}; font-family: Geist, -apple-system, 'Segoe UI', system-ui, sans-serif; font-size: 12.5px; border-right: 1px solid {{c.line}}; display: flex; flex-direction: column">
+  <header style="display: flex; align-items: center; gap: 8px; height: 56px; padding: 0 12px; border-bottom: 1px solid {{c.line}}; box-sizing: border-box">
+    <h1 style="margin: 0; font-size: 18px; font-weight: 600; letter-spacing: -0.01em">Projects</h1>
+    <span style="font-size: 13px; color: {{c.text3}}">9</span>
+    <span style="flex: 1"></span>
+    <button type="button" style="height: 24px; padding: 0 9px; font: inherit; font-size: 12px; color: {{c.text}}; background: transparent; border: 1px solid {{c.border2}}; border-radius: 6px; cursor: pointer">Add project</button>
+  </header>
+  <ul role="list" style="list-style: none; margin: 0; padding: 0">
+    <sc-for list="{{rows}}" as="row" hint-placeholder-count="9">
+      <li>
+        <div style="display: flex; align-items: center; gap: 10px; height: 50px; padding: 0 12px; box-sizing: border-box; border-bottom: 1px solid {{c.line}}; background: {{row.bg}}; cursor: pointer">
+          <span role="img" aria-label="{{row.a11y}}" title="{{row.a11y}}" style="position: relative; display: grid; place-items: center; width: 20px; height: 20px; flex-shrink: 0; color: {{row.iconColor}}">
+            <sc-if value="{{row.isLocal}}" hint-placeholder-val="{{ true }}">
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 4.2h4l1.2 1.5H14v7H2z"></path></svg>
+            </sc-if>
+            <sc-if value="{{row.isRemote}}" hint-placeholder-val="{{ false }}">
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 4.2h4l1.2 1.5H14v7H2z"></path><path d="M5.6 7.7h4.8v2.6H5.6zM7.2 11.3h1.6"></path></svg>
+            </sc-if>
+            <sc-if value="{{row.isNone}}" hint-placeholder-val="{{ false }}">
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 1.8l5.5 3v6.4L8 14.2l-5.5-3V4.8z"></path><path d="M2.5 4.8 8 7.8l5.5-3M8 7.8v6.4"></path></svg>
+            </sc-if>
+            <sc-if value="{{row.markDone}}" hint-placeholder-val="{{ false }}">
+              <span style="position: absolute; right: -4px; bottom: -3px; display: grid; place-items: center; width: 12px; height: 12px; border-radius: 50%; background: {{row.bg}}; color: {{c.good}}">
+                <svg width="10" height="10" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.8 8.3l2.6 2.6 5.8-6.1"></path></svg>
+              </span>
+            </sc-if>
+            <sc-if value="{{row.markFailed}}" hint-placeholder-val="{{ false }}">
+              <span style="position: absolute; right: -4px; bottom: -3px; display: grid; place-items: center; width: 12px; height: 12px; border-radius: 50%; background: {{row.bg}}; color: {{c.danger}}">
+                <svg width="11" height="11" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="8" r="5.75"></circle><path d="M8 4.8v3.8M8 11v.1"></path></svg>
+              </span>
+            </sc-if>
+            <sc-if value="{{row.markBusy}}" hint-placeholder-val="{{ false }}">
+              <span style="position: absolute; right: -4px; bottom: -3px; display: grid; place-items: center; width: 12px; height: 12px; border-radius: 50%; background: {{row.bg}}; color: {{c.text2}}">
+                <span class="spin" style="display: block; width: 8px; height: 8px; box-sizing: border-box; border-radius: 50%; border: 1.5px solid {{c.spinTrack}}; border-top-color: {{c.text2}}"></span>
+              </span>
+            </sc-if>
+          </span>
+          <span style="display: flex; flex-direction: column; min-width: 0; flex: 1; gap: 1px">
+            <span class="truncate" style="color: {{row.titleColor}}">{{row.name}}</span>
+            <sc-if value="{{row.hasLine}}" hint-placeholder-val="{{ true }}">
+              <span class="truncate" style="font-size: 12px; color: {{row.lineColor}}; font-family: {{row.lineFont}}">{{row.line}}</span>
+            </sc-if>
+          </span>
+          <sc-if value="{{row.chip}}" hint-placeholder-val="{{ false }}">
+            <span style="display: inline-flex; align-items: center; height: 19px; padding: 0 6px; box-sizing: border-box; border: 1px solid {{c.line}}; border-radius: 4px; font-size: 11.5px; color: {{c.text3}}; white-space: nowrap">{{row.chip}}</span>
+          </sc-if>
+          <sc-if value="{{row.refresh}}" hint-placeholder-val="{{ false }}">
+            <button type="button" aria-label="Check again" title="Check again" style="display: grid; place-items: center; width: 26px; height: 26px; padding: 0; border: 0; border-radius: 6px; background: transparent; color: {{c.text2}}; cursor: pointer">
+              <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13.5 7a5.6 5.6 0 0 0-9.6-2.8L2.5 6M2.5 2.5V6H6M2.5 9a5.6 5.6 0 0 0 9.6 2.8l1.4-1.8M13.5 13.5V10H10"></path></svg>
+            </button>
+          </sc-if>
+          <sc-if value="{{row.button}}" hint-placeholder-val="{{ false }}">
+            <button type="button" style="height: 24px; padding: 0 9px; font: inherit; font-size: 12px; color: {{c.text}}; background: transparent; border: 1px solid {{c.border2}}; border-radius: 6px; cursor: pointer; white-space: nowrap">{{row.button}}</button>
+          </sc-if>
+        </div>
+      </li>
+    </sc-for>
+  </ul>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["light","dark"],"default":"light"},"$preview":{"width":460,"height":580}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const dark = (this.props.theme ?? 'light') === 'dark';
+    const c = dark
+      ? { bg: '#141312', hover: '#201e1c', sel: '#252220', line: '#252220', border2: '#33302d', text: '#e9e6e2', text2: '#b0aaa3', text3: '#a09a93', good: '#63b37c', danger: '#df8b7e', spinTrack: 'rgba(176,170,163,0.3)' }
+      : { bg: '#ffffff', hover: '#efedea', sel: '#e8e5e1', line: '#e9e6e2', border2: '#dcd8d3', text: '#1c1a18', text2: '#4a4540', text3: '#625c56', good: '#2e8a4e', danger: '#bf4f3d', spinTrack: 'rgba(74,69,64,0.3)' };
+    const mono = "'Geist Mono', ui-monospace, 'SF Mono', Menlo, monospace";
+    const sans = 'inherit';
+    const raw = [
+      { name: 'demo', type: 'local', mark: 'done', line: '/srv/projects/demo', refresh: true, state: 'selected', a11y: 'Folder on this computer, connected' },
+      { name: 'notes', type: 'local', mark: 'busy', line: '/srv/projects/notes', a11y: 'Folder on this computer, connecting' },
+      { name: 'scratch', type: 'local', mark: 'busy', line: '/srv/projects/scratch', a11y: 'Folder on this computer, waiting for the updater' },
+      { name: 'site', type: 'local', mark: 'none', line: '/srv/projects/site', button: 'Connect', a11y: 'Folder on this computer, not connected' },
+      { name: 'api', type: 'local', mark: 'failed', line: 'The folder is gone from this computer', failed: true, button: 'Retry', a11y: 'Folder on this computer, cannot connect' },
+      { name: 'archive', type: 'local', mark: 'none', line: '/srv/projects/archive', button: 'Reattach', dim: true, a11y: 'Folder on this computer, removed' },
+      { name: 'web', type: 'remote', mark: 'done', line: '/Users/ana/code/web', chip: 'Mac mini', state: 'hover', a11y: 'Folder on another computer, connected' },
+      { name: 'data', type: 'remote', mark: 'failed', line: 'Studio PC is offline', failed: true, chip: 'Studio PC', a11y: 'Folder on another computer, cannot connect' },
+      { name: 'Journal', type: 'none', mark: 'none', a11y: 'Project with no folder' },
+    ];
+    const rows = raw.map((r) => ({
+      name: r.name,
+      line: r.line ?? '',
+      hasLine: Boolean(r.line),
+      isLocal: r.type === 'local',
+      isRemote: r.type === 'remote',
+      isNone: r.type === 'none',
+      markDone: r.mark === 'done',
+      markFailed: r.mark === 'failed',
+      markBusy: r.mark === 'busy',
+      a11y: r.a11y,
+      chip: r.chip ?? '',
+      refresh: Boolean(r.refresh),
+      button: r.button ?? '',
+      bg: r.state === 'selected' ? c.sel : r.state === 'hover' ? c.hover : c.bg,
+      iconColor: r.failed ? c.danger : r.dim ? c.text3 : c.text2,
+      titleColor: r.dim ? c.text3 : c.text,
+      lineColor: r.failed ? c.danger : c.text3,
+      lineFont: r.failed ? sans : mono,
+    }));
+    return { c, rows };
+  }
+}
+</script>
+</body>
+</html>
