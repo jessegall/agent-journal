@@ -12,7 +12,11 @@ use Tests\Architecture\Support\DomainFiles;
  */
 final class OldCodeWordsTest extends TestCase
 {
-    private const string OLD_NAME = '/^(?:Legacy|Old|Deprecated)[A-Z_]|[a-z](?:Legacy|Deprecated)(?:[A-Z_]|$)|^(?:legacy|deprecated)[A-Z_]|^(?:TerminalHandling|OpenJournalTerminal(?:Command|Handler)?)$/';
+    private const string NAME_START = '(?<![a-zA-Z0-9_\x80-\xff])';
+
+    private const string NAME_END = '(?![a-zA-Z0-9_\x80-\xff])';
+
+    private const string OLD_NAME = '~'.self::NAME_START.'(?:(?:Legacy|Old|Deprecated|legacy|deprecated)[A-Z_]|(?:TerminalHandling|OpenJournalTerminal(?:Command|Handler)?)'.self::NAME_END.')|[a-z](?:Legacy|Deprecated)(?:[A-Z_]|'.self::NAME_END.')~';
 
     private const string OLD_COMMENT = '/\b(?:legacy|deprecated|the old (?:parser|code|way|version)|kept for now|until the cutover|stays until a cutover)\b/i';
 
@@ -29,8 +33,10 @@ final class OldCodeWordsTest extends TestCase
     {
         $found = [];
 
-        foreach (DomainFiles::in([app_path(), ...glob(base_path('domain/*/src')) ?: []]) as $file) {
-            $relative = str_replace(base_path().'/', '', $file);
+        $root = base_path().'/';
+
+        foreach (DomainFiles::in([app_path(), ...DomainFiles::domainCode()]) as $file) {
+            $relative = substr($file, strlen($root));
 
             if (! array_key_exists($relative, self::OTHER_PROGRAMS)) {
                 array_push($found, ...array_map(
@@ -50,6 +56,13 @@ final class OldCodeWordsTest extends TestCase
         $this->assertSame([2, 3], self::oldMarksIn($source));
     }
 
+    public function test_old_words_in_a_string_are_ignored(): void
+    {
+        $source = '<?php $message = "LegacyCard uses the old parser";';
+
+        $this->assertSame([], self::oldMarksIn($source));
+    }
+
     /**
      * The lines where a declared name or a comment marks code as old.
      *
@@ -57,6 +70,10 @@ final class OldCodeWordsTest extends TestCase
      */
     private static function oldMarksIn(string $source): array
     {
+        if (preg_match(self::OLD_NAME, $source) === 0 && preg_match(self::OLD_COMMENT, $source) === 0) {
+            return [];
+        }
+
         $lines = [];
 
         foreach (token_get_all($source) as $token) {
