@@ -62,7 +62,7 @@ final class CommandSubjects
      */
     public function authorize(CommandCall $call, Closure $next): mixed
     {
-        $authorized = $call->authorizedSubject() === [] ? $this->authorized($call) : $call;
+        $authorized = $this->authorizedCall($call);
         // A class subject was authorized on the class alone; the handler takes only its command.
         $subjects = array_values(array_filter($authorized->authorizedSubject(), is_object(...)));
 
@@ -97,5 +97,14 @@ final class CommandSubjects
         }
 
         return [];
+    }
+
+    private function authorizedCall(CommandCall $call): CommandCall
+    {
+        if ($call->authorizedSubject() !== []) {
+            return $call;
+        }
+
+        return $this->authorized($call);
     }
 }

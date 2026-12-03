@@ -12,6 +12,7 @@ use App\Mcp\Enums\DiscoveryProfile;
 use App\Mcp\Support\Continuation;
 use App\Mcp\Support\Continuations;
 use App\Mcp\Support\ToolArguments;
+use App\Projects\Dtos\CataloguePage;
 use App\Projects\ProjectCatalogue;
 use App\Support\IdListPage;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
@@ -54,16 +55,26 @@ final class ProjectsListTool extends JournalReadTool
     {
         $cursor = $arguments->continuation();
 
-        $filters = $cursor === null
-            ? [
-                'after_id' => $arguments->optionalText('after_id'),
-                'limit' => $arguments->positiveIntegerOr('limit', self::DEFAULT_LIMIT, IdListPage::LARGEST_LIMIT),
-            ]
-            : $this->continuations->open($cursor, $this->name(), 'projects')->filters;
+        $filters = $this->filters($cursor, $arguments);
 
         $page = $this->catalogue->pageFor($this->actors->actor()->id, $filters['after_id'], $filters['limit']);
 
-        $nextActions = $page->nextAfterId === null ? [] : [new NextAction($this->name(), [
+        $nextActions = $this->nextActions($page, $filters);
+
+        return ToolResult::succeeded(['projects' => $page->projects, 'revision' => $page->revision], $nextActions);
+    }
+
+    /**
+     * @param  array<string, mixed>  $filters
+     * @return array{}|array{NextAction}
+     */
+    private function nextActions(CataloguePage $page, array $filters): array
+    {
+        if ($page->nextAfterId === null) {
+            return [];
+        }
+
+        return [new NextAction($this->name(), [
             'continuation' => $this->continuations->issue(new Continuation(
                 $this->name(),
                 'projects',
@@ -71,7 +82,20 @@ final class ProjectsListTool extends JournalReadTool
                 0,
             )),
         ])];
+    }
 
-        return ToolResult::succeeded(['projects' => $page->projects, 'revision' => $page->revision], $nextActions);
+    /**
+     * @return array<string, mixed>
+     */
+    private function filters(string|null $cursor, ToolArguments $arguments): array
+    {
+        if ($cursor === null) {
+            return [
+                'after_id' => $arguments->optionalText('after_id'),
+                'limit' => $arguments->positiveIntegerOr('limit', self::DEFAULT_LIMIT, IdListPage::LARGEST_LIMIT),
+            ];
+        }
+
+        return $this->continuations->open($cursor, $this->name(), 'projects')->filters;
     }
 }

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Documents\Support\Mcp;
 
 use App\Mcp\Contracts\Continuations;
+use App\Mcp\Data\NextAction;
 use App\Mcp\Data\ToolResult;
 use App\Mcp\Exceptions\ToolArgumentInvalid;
 use App\Mcp\Support\Continuation;
@@ -60,14 +61,7 @@ final readonly class PublicationChunks
     {
         $chunk = $this->chunk($text, $position);
 
-        $next = $chunk->hasMore ? [$this->continuations->link(new Continuation(
-            $position->tool,
-            $position->selector,
-            $position->filters,
-            $chunk->nextLine,
-            $chunk->nextCharacter,
-            $position->revision,
-        ), $selectorName)] : [];
+        $next = $this->next($chunk, $position, $selectorName);
 
         return ToolResult::succeeded([
             ...$card,
@@ -92,7 +86,7 @@ final readonly class PublicationChunks
             throw ToolArgumentInvalid::for('character_offset', 'a character offset within the selected line');
         }
 
-        $selected = $lastLine < count($lines) ? implode("\n", array_slice($lines, 0, $lastLine)) : $text;
+        $selected = $this->selected($lastLine, $lines, $text);
         $chunk = TextChunk::of($selected, $position->offset, $position->characterOffset);
 
         if (strlen(json_encode($chunk->text, JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE)) <= 5000) {
@@ -100,5 +94,36 @@ final readonly class PublicationChunks
         }
 
         return TextChunk::of($selected, $position->offset, $position->characterOffset, self::ESCAPED_CHUNK_BYTES);
+    }
+
+    /**
+     * @return array{}|array{NextAction}
+     */
+    private function next(TextChunk $chunk, Continuation $position, string $selectorName): array
+    {
+        if (! $chunk->hasMore) {
+            return [];
+        }
+
+        return [$this->continuations->link(new Continuation(
+            $position->tool,
+            $position->selector,
+            $position->filters,
+            $chunk->nextLine,
+            $chunk->nextCharacter,
+            $position->revision,
+        ), $selectorName)];
+    }
+
+    /**
+     * @param  non-empty-list<string>  $lines
+     */
+    private function selected(mixed $lastLine, array $lines, string $text): string
+    {
+        if ($lastLine >= count($lines)) {
+            return $text;
+        }
+
+        return implode("\n", array_slice($lines, 0, $lastLine));
     }
 }

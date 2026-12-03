@@ -36,8 +36,15 @@ final readonly class AssignReadMessageWork implements TransactionAnswerListener
 
         $this->commands->assertReader($read);
 
-        yield $action === ReaderAction::Claim
-            ? new ClaimMessageCommand($read->messageId)
-            : new HandleMessageReadCommand($read->messageId);
+        yield $this->readCommand($action, $read);
+    }
+
+    private function readCommand(mixed $action, MessageRead $read): ClaimMessageCommand|HandleMessageReadCommand
+    {
+        if ($action === ReaderAction::Claim) {
+            return new ClaimMessageCommand($read->messageId);
+        }
+
+        return new HandleMessageReadCommand($read->messageId);
     }
 }

@@ -97,11 +97,8 @@ final class PlansPage extends Data
         $this->types = PlanType::cases();
         $this->plans = Lazy::closure(fn () => $this->resolvePlans());
         $this->reader = Lazy::closure(fn () => $this->resolveReader());
-        $this->phase = Lazy::closure(fn () => $this->phaseRequest === null ? null : $this->phaseRead->read($this->phaseRequest));
-
-        $this->planTask = Lazy::closure(
-            fn () => $this->planTaskRequest === null ? null : $this->planTaskRead->read($this->planTaskRequest),
-        );
+        $this->phase = Lazy::closure(fn () => $this->resolvePhase());
+        $this->planTask = Lazy::closure(fn () => $this->resolvePlanTask());
     }
 
     // ----------[ Resolvers ]----------
@@ -136,8 +133,8 @@ final class PlansPage extends Data
 
         $planCardData = PlanCardData::fromPlanCard($card);
 
-        $outline = $tab === 'tasks' ? $this->readerData($plan, $card) : null;
-        $graph = $tab === 'graph' ? $this->offeredGraph($plan, $number) : null;
+        $outline = $this->outline($tab, $plan, $card);
+        $graph = $this->graph($tab, $plan, $number);
 
         return new PlanReaderView(
             $planCardData,
@@ -161,5 +158,41 @@ final class PlansPage extends Data
         $graph = $this->graphs->graphOf($plan->id, $plan->taskIds(), $this->planRequest->selectedNode(), $address);
 
         return $this->editing->offered($graph, $number);
+    }
+
+    private function outline(string $tab, Plan $plan, PlanCard $card): PlanReaderData|null
+    {
+        if ($tab !== 'tasks') {
+            return null;
+        }
+
+        return $this->readerData($plan, $card);
+    }
+
+    private function graph(string $tab, Plan $plan, string $number): TaskGraph|null
+    {
+        if ($tab !== 'graph') {
+            return null;
+        }
+
+        return $this->offeredGraph($plan, $number);
+    }
+
+    private function resolvePhase(): PhaseReaderData|null
+    {
+        if ($this->phaseRequest === null) {
+            return null;
+        }
+
+        return $this->phaseRead->read($this->phaseRequest);
+    }
+
+    private function resolvePlanTask(): PlanTaskView|null
+    {
+        if ($this->planTaskRequest === null) {
+            return null;
+        }
+
+        return $this->planTaskRead->read($this->planTaskRequest);
     }
 }

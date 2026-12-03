@@ -55,9 +55,7 @@ final readonly class PlanReviewView
             'work' => $this->workOf($plan, $canEdit),
             'reviewNumber' => $requested?->number,
             'receipt' => self::receiptOrMissing($approval),
-            'changesRequested' => $latest !== null && $latest->status === PlanReviewStatus::ChangesRequested
-                ? self::receiptOf($latest)
-                : Optional::create(),
+            'changesRequested' => $this->changesRequested($latest),
         ]);
     }
 
@@ -112,5 +110,14 @@ final readonly class PlanReviewView
         ], fn (mixed $receiptValue) => $receiptValue !== null);
 
         return PlanReviewReceiptData::from($payloads);
+    }
+
+    private function changesRequested(PlanReviewEdition|null $latest): PlanReviewReceiptData|Optional
+    {
+        if ($latest === null || $latest->status !== PlanReviewStatus::ChangesRequested) {
+            return Optional::create();
+        }
+
+        return self::receiptOf($latest);
     }
 }

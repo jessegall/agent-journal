@@ -63,7 +63,7 @@ final readonly class DataExitScan implements FileScan
 
     public function key(): string
     {
-        return 'data-exits-17';
+        return 'data-exits-18';
     }
 
     public function resultsIn(ParsedFile $file): array
@@ -304,7 +304,7 @@ final readonly class DataExitScan implements FileScan
             foreach ($finder->findInstanceOf([$method], MethodCall::class) as $call) {
                 if ($call->name instanceof Node\Identifier && in_array($call->name->toString(), self::OUTPUT_METHODS, true)) {
                     // A value that turns itself into output, such as $this->toJson() in a cursor, crosses the edge.
-                    $receiver = self::isThis($call->var) ? [$class->namespacedName?->toString() ?? ''] : [];
+                    $receiver = self::isOwnValue($call->var) ? [$class->namespacedName?->toString() ?? ''] : [];
                     array_push($types, ...$receiver, ...self::typesOf($call->var, $known, $properties, $returns));
                 }
             }
@@ -465,6 +465,18 @@ final readonly class DataExitScan implements FileScan
     private static function isThis(Node\Expr $value): bool
     {
         return $value instanceof Node\Expr\Variable && $value->name === 'this';
+    }
+
+    /**
+     * Whether the value is the class's own: $this, or what a self:: or static:: factory makes, such as
+     * self::fromExecution($execution)->toArray().
+     */
+    private static function isOwnValue(Node\Expr $value): bool
+    {
+        $isOwnFactory = $value instanceof StaticCall && $value->class instanceof Name
+            && in_array(strtolower($value->class->toString()), ['self', 'static'], true);
+
+        return self::isThis($value) || $isOwnFactory;
     }
 
     /**

@@ -66,10 +66,7 @@ final readonly class MiddlewareRunner
 
                 $steps = [
                     ...$this->core(CommandFrame::FIRST),
-                    fn (
-                        CommandCall $current,
-                        Closure $next,
-                    ) => $this->isAvailable($owner) ? $next($current) : throw DomainDisabled::for($owner, $name),
+                    fn (CommandCall $current, Closure $next) => $this->ifAvailable($owner, $name, $current, $next),
                     fn (CommandCall $current, Closure $next) => $this->beforeTransaction($name, $current, $next),
                     $this->container->make(CommandFrame::TRANSACTION),
                     $inside,
@@ -180,5 +177,17 @@ final readonly class MiddlewareRunner
     private function stepOf(RegisteredMiddleware $entry): MiddlewareStep
     {
         return new MiddlewareStep($this->container->make($entry->middlewareClass()), $entry);
+    }
+
+    /**
+     * Runs the command on when its owner is switched on; a switched-off owner refuses it.
+     */
+    private function ifAvailable(string $owner, string $name, CommandCall $current, Closure $next): mixed
+    {
+        if (! $this->isAvailable($owner)) {
+            throw DomainDisabled::for($owner, $name);
+        }
+
+        return $next($current);
     }
 }

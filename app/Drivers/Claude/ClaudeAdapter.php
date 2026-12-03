@@ -20,6 +20,7 @@ use App\Drivers\Claude\Enums\ClaudeTool;
 use App\Drivers\Contracts\DriverAdapter;
 use App\Drivers\Contracts\DriverCall;
 use App\Drivers\Exceptions\UnsupportedHook;
+use App\Drivers\Hooks\Concerns\JudgesFinishedTools;
 use App\Drivers\Hooks\DriverCapabilities;
 use App\Drivers\Hooks\DriverReplies;
 use App\Drivers\Hooks\DriverReply;
@@ -52,6 +53,8 @@ use App\Support\Inputs\Dtos\HookIdentity;
  */
 final readonly class ClaudeAdapter implements DriverAdapter
 {
+    use JudgesFinishedTools;
+
     public const string PROTOCOL = 'claude-code';
 
     private const string DRIVER = 'Claude Code';
@@ -165,9 +168,7 @@ final readonly class ClaudeAdapter implements DriverAdapter
                 fn (HookAnswer $answer, AgentTexts $texts) => DriverReplies::prompt($answer, $texts),
             ),
             HookEvent::PreToolUse => $this->toolCall($hookInput, $hook),
-            HookEvent::PostToolUse => $this->callsJournalTools($hookInput)
-                ? JournalToolCall::finished()
-                : JudgedCall::forFinishedTool($hook, $hookInput),
+            HookEvent::PostToolUse => $this->finishedToolCall($hookInput, $hook),
             HookEvent::Stop => new JudgedCall(
                 new StopRequested($hook, new StopDetails(
                     $hook->hookId,
@@ -205,9 +206,7 @@ final readonly class ClaudeAdapter implements DriverAdapter
     {
         $source = $hookInput->startSource();
 
-        $input = $source === ContextStartType::Compact
-            ? new ContextCompacted($hook, new CompactionDetails($hook->hookId))
-            : new SessionStarted($hook, $hookInput->startDetails());
+        $input = $this->input($source, $hook, $hookInput);
 
         return new JudgedCall(
             $input,
@@ -304,5 +303,17 @@ final readonly class ClaudeAdapter implements DriverAdapter
             new ToolRequested($hook, $operation),
             fn (HookAnswer $answer, AgentTexts $texts) => $this->renderShell($answer, $original, $texts),
         );
+    }
+
+    private function input(
+        ContextStartType $source,
+        HookIdentity $hook,
+        HookPayload $hookInput,
+    ): ContextCompacted|SessionStarted {
+        if ($source === ContextStartType::Compact) {
+            return new ContextCompacted($hook, new CompactionDetails($hook->hookId));
+        }
+
+        return new SessionStarted($hook, $hookInput->startDetails());
     }
 }

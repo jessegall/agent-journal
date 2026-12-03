@@ -58,7 +58,7 @@ final readonly class FileWriter
             $this->writeNew($temporary, $bytes, $mode, $label);
 
             if (! @link($temporary, $real)) {
-                throw file_exists($real) ? FileExists::at($label) : FileUnwritable::at($label);
+                throw $this->writeRefusal($real, $label);
             }
 
             $this->syncFolderOf($real, $label);
@@ -182,9 +182,7 @@ final readonly class FileWriter
         }
 
         foreach ($found as $entry) {
-            $isRemoved = $entry->isDir() && ! $entry->isLink()
-                ? @rmdir($entry->getPathname())
-                : @unlink($entry->getPathname());
+            $isRemoved = $this->isRemoved($entry);
 
             if (! $isRemoved) {
                 throw FileUnwritable::at($label);
@@ -272,7 +270,7 @@ final readonly class FileWriter
         }
 
         if ($handle === false) {
-            throw $openMode === 'xb' && file_exists($real) ? FileExists::at($label) : FileUnwritable::at($label);
+            throw $this->openRefusal($openMode, $real, $label);
         }
 
         if ($isNew) {
@@ -280,5 +278,35 @@ final readonly class FileWriter
         }
 
         return $handle;
+    }
+
+    private function isRemoved(mixed $entry): bool
+    {
+        if ($entry->isDir() && ! $entry->isLink()) {
+            return @rmdir($entry->getPathname());
+        }
+
+        return @unlink($entry->getPathname());
+    }
+
+    private function writeRefusal(string $real, string $label): FileUnwritable|FileExists
+    {
+        if (file_exists($real)) {
+            return FileExists::at($label);
+        }
+
+        return FileUnwritable::at($label);
+    }
+
+    /**
+     * Why the file could not be opened: a new file that is already there exists, any other open is unwritable.
+     */
+    private function openRefusal(string $mode, string $real, string $label): FileUnwritable|FileExists
+    {
+        if ($mode === 'xb' && file_exists($real)) {
+            return FileExists::at($label);
+        }
+
+        return FileUnwritable::at($label);
     }
 }

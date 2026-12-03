@@ -212,7 +212,7 @@ final readonly class MarkdownText
     public function part(TextSelection $selection): TextPart
     {
         $lines = explode("\n", $this->text);
-        $section = $selection->section === null ? null : $this->sectionBy($selection->section);
+        $section = $this->selectedSection($selection);
         $first = $section->firstLine ?? $selection->firstLine ?? 1;
         $last = min(count($lines), $section->lastLine ?? $selection->lastLine ?? count($lines));
         $numbered = [];
@@ -600,5 +600,14 @@ final readonly class MarkdownText
         }
 
         return 0;
+    }
+
+    private function selectedSection(TextSelection $selection): Section|null
+    {
+        if ($selection->section === null) {
+            return null;
+        }
+
+        return $this->sectionBy($selection->section);
     }
 }

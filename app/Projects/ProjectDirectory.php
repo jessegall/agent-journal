@@ -6,6 +6,7 @@ namespace App\Projects;
 
 use App\Access\Contracts\CurrentAuthorizer;
 use App\Access\OwnerAuthorizerProvider;
+use App\Actors\ActorReference;
 use App\Actors\Contracts\CurrentActor;
 use App\Agents\Enums\AccessType;
 use App\Agents\Models\Agent;
@@ -110,16 +111,13 @@ final readonly class ProjectDirectory implements ProjectDirectoryContract
         }
 
         $actor = $this->actors->actor();
-        $owner = $actor->isAgent() ? $this->agentProjects->projectOf($actor->id) : ProjectOwner::global();
+        $owner = $this->owner($actor);
 
         if ($actor->isAgent() && $owner->isGlobal()) {
             return $this->locationPage([], null);
         }
 
-        $installation = $cursor === null ? $this->installationLocation()
-            ->filter(fn (ProjectLocationData $location) => self::holds($location, $search))
-            ->map(fn (ProjectLocationData $location) => [$location])
-            ->getOrElse([]) : [];
+        $installation = $this->installation($cursor, $search);
 
         return $this->locationPage($installation, null);
     }
@@ -338,5 +336,29 @@ final readonly class ProjectDirectory implements ProjectDirectoryContract
             || mb_stripos($location->label, $words) !== false
             || mb_stripos($location->environment, $words) !== false
             || mb_stripos($location->machine, $words) !== false;
+    }
+
+    private function owner(ActorReference $actor): ProjectOwner
+    {
+        if (! $actor->isAgent()) {
+            return ProjectOwner::global();
+        }
+
+        return $this->agentProjects->projectOf($actor->id);
+    }
+
+    /**
+     * @return array{}|array{ProjectLocationData}
+     */
+    private function installation(string|null $cursor, string $search): array
+    {
+        if ($cursor !== null) {
+            return [];
+        }
+
+        return $this->installationLocation()
+            ->filter(fn (ProjectLocationData $location) => self::holds($location, $search))
+            ->map(fn (ProjectLocationData $location) => [$location])
+            ->getOrElse([]);
     }
 }

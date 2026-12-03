@@ -16,4 +16,9 @@ final class TreeDiagnostic extends Data
         public readonly int $position,
         public readonly AgentText $reason,
     ) {}
+
+    public static function at(int $position, AgentText $reason): self
+    {
+        return self::from(['position' => $position, 'reason' => $reason]);
+    }
 }

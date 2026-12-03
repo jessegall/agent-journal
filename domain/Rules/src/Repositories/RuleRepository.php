@@ -63,7 +63,7 @@ final readonly class RuleRepository implements RuleResolverContract
     {
         $this->actors->actor();
         $rule = Rule::query()->findOr($ruleId, RuleMissing::throwing()->withId($ruleId));
-        $replaced = $rule->replaces_rule_id === null ? null : Rule::query()->find($rule->replaces_rule_id);
+        $replaced = $this->replaced($rule);
 
         return $rule->details($replaced?->number);
     }
@@ -109,5 +109,14 @@ final readonly class RuleRepository implements RuleResolverContract
     private static function viewOf(Rule $rule): RuleView
     {
         return new RuleView($rule->id, $rule->number, $rule->text, $rule->status, $rule->canBeReviewed());
+    }
+
+    private function replaced(Rule $rule): Rule|null
+    {
+        if ($rule->replaces_rule_id === null) {
+            return null;
+        }
+
+        return Rule::query()->find($rule->replaces_rule_id);
     }
 }

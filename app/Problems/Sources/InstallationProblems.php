@@ -35,9 +35,7 @@ final readonly class InstallationProblems
 
         $keys = array_map(fn (ProblemSubject $subject) => $subject->key(), $subjects);
 
-        $active = $keys === []
-            ? []
-            : Problem::query()->active()->ofActiveKeys($keys)->pluck('active_key')->all();
+        $active = $this->active($keys);
 
         foreach ($subjects as $subject) {
             if (! in_array($subject->key(), $active, true)) {
@@ -125,5 +123,18 @@ final readonly class InstallationProblems
         }
 
         return "It stopped with exit status {$failure->exitStatus}.";
+    }
+
+    /**
+     * @param  list<string>  $keys
+     * @return array<mixed>
+     */
+    private function active(array $keys): array
+    {
+        if ($keys === []) {
+            return [];
+        }
+
+        return Problem::query()->active()->ofActiveKeys($keys)->pluck('active_key')->all();
     }
 }

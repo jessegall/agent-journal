@@ -83,7 +83,7 @@ final readonly class SubagentReader
         string|null $cursor,
     ): SubagentBranchData {
         $root = Agent::findExisting($rootId);
-        $after = $cursor === null ? SubagentPosition::start() : $this->positionOf($cursor, $viewer, $root, $parentId);
+        $after = $this->after($cursor, $viewer, $root, $parentId);
         $jobs = SubagentJob::findPageOfParent($root->id, $parentId, $after, self::PAGE_LIMIT + 1);
         $page = array_slice($jobs, 0, self::PAGE_LIMIT);
         $children = array_map($this->summaryOf(...), $page);
@@ -93,7 +93,7 @@ final readonly class SubagentReader
             'parentId' => $parentId,
             'children' => $children,
             'badge' => SubagentStatus::badgeOf(array_map(fn (SubagentSummaryData $child) => $child->status, $children)),
-            'nextCursor' => $hasMore ? $this->cursorAfter($page[count($page) - 1], $viewer, $root, $parentId) : null,
+            'nextCursor' => $this->nextCursor($hasMore, $page, $viewer, $root, $parentId),
         ]);
     }
 
@@ -259,5 +259,31 @@ final readonly class SubagentReader
         }
 
         return $fields->position();
+    }
+
+    private function after(string|null $cursor, ActorReference $viewer, Agent $root, string $parentId): SubagentPosition
+    {
+        if ($cursor === null) {
+            return SubagentPosition::start();
+        }
+
+        return $this->positionOf($cursor, $viewer, $root, $parentId);
+    }
+
+    /**
+     * @param  list<SubagentJob>  $page
+     */
+    private function nextCursor(
+        bool $hasMore,
+        array $page,
+        ActorReference $viewer,
+        Agent $root,
+        string $parentId,
+    ): string|null {
+        if (! $hasMore) {
+            return null;
+        }
+
+        return $this->cursorAfter($page[count($page) - 1], $viewer, $root, $parentId);
     }
 }

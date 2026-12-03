@@ -34,13 +34,20 @@ final readonly class SkipTaskWaitHandler extends TaskCommandHandler
         if ($wait === null || $wait->isSkipped()) {
             $prerequisite = Task::resolveNumberOf($command->prerequisiteTaskId);
 
-            throw $wait === null
-                ? TaskWaitRefused::noWait($dependent->number, $prerequisite)
-                : TaskWaitRefused::alreadySkipped($dependent->number, $prerequisite);
+            throw $this->refusal($wait, $dependent, $prerequisite);
         }
 
         $actor = $command->dispatchedBy();
         $wait->skipWait($actor, $command->reason);
         TaskWaitHistory::create($wait, TaskWaitChange::Skipped, $actor, $command->reason, null);
+    }
+
+    private function refusal(TaskWait|null $wait, Task $dependent, int $prerequisite): TaskWaitRefused
+    {
+        if ($wait === null) {
+            return TaskWaitRefused::noWait($dependent->number, $prerequisite);
+        }
+
+        return TaskWaitRefused::alreadySkipped($dependent->number, $prerequisite);
     }
 }

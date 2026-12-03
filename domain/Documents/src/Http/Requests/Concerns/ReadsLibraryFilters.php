@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Documents\Http\Requests\Concerns;
 
-use App\Http\Requests\Concerns\ReadsOptionalText;
+use App\Http\Requests\Concerns\ReadsOptionalInput;
 use Domain\Documents\Data\DocumentFilters;
 use Domain\Documents\Enums\AttentionFilter;
 use Domain\Documents\Enums\LibraryTypeFilter;
@@ -12,7 +12,7 @@ use Illuminate\Validation\Rule;
 
 trait ReadsLibraryFilters
 {
-    use ReadsOptionalText;
+    use ReadsOptionalInput;
 
     /**
      * @return array<string, list<mixed>>

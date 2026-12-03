@@ -24,12 +24,7 @@ final class ProfileShowCommand extends Command
     {
         $profile = Profile::findByKey(ProfileKey::fromString((string) $this->argument('key')));
 
-        $revision = $this->option('revision') === null
-            ? ProfileRevision::findCurrentOf($profile)
-            : ProfileRevision::findNumbered(
-                $profile,
-                (int) $this->option('revision'),
-            );
+        $revision = $this->revision($profile);
 
         $this->line("Profile {$profile->key}: {$profile->label}".($profile->isRetired() ? ' (retired)' : ''));
         $this->line("Revision: {$revision->revision}");
@@ -59,5 +54,17 @@ final class ProfileShowCommand extends Command
         }
 
         return implode(', ', $keys);
+    }
+
+    private function revision(Profile $profile): ProfileRevision
+    {
+        if ($this->option('revision') === null) {
+            return ProfileRevision::findCurrentOf($profile);
+        }
+
+        return ProfileRevision::findNumbered(
+            $profile,
+            (int) $this->option('revision'),
+        );
     }
 }

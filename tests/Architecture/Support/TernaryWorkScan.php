@@ -1,0 +1,76 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Architecture\Support;
+
+use PhpParser\Node;
+use PhpParser\Node\Expr;
+use PhpParser\Node\Expr\CallLike;
+use PhpParser\Node\Expr\Ternary;
+use PhpParser\NodeFinder;
+use Tests\Support\ScanCache\FileScan;
+
+/**
+ * The ternaries of a file that do work in a branch: a branch holds a call with arguments, such as a query chain, while
+ * the other is a plain value such as null or does work of its own. A ternary between plain values or simple reads
+ * passes.
+ *
+ * @implements FileScan<array{line: int, fault: string}>
+ */
+final readonly class TernaryWorkScan implements FileScan
+{
+    public function key(): string
+    {
+        return 'ternary-work-2';
+    }
+
+    public function resultsIn(ParsedFile $file): array
+    {
+        $results = [];
+
+        foreach (new NodeFinder()->findInstanceOf($file->statements, Ternary::class) as $ternary) {
+            if ($ternary->if === null) {
+                continue;
+            }
+
+            $doesIfWork = self::holdsCallWithArguments($ternary->if);
+            $doesElseWork = self::holdsCallWithArguments($ternary->else);
+
+            if ($doesIfWork || $doesElseWork) {
+                $results[] = [
+                    'line' => $ternary->getStartLine(),
+                    'fault' => 'a ternary doing work in a branch: name it as a private method that returns early',
+                ];
+            }
+        }
+
+        return $results;
+    }
+
+    /**
+     * Whether the value holds a call with arguments anywhere inside it; a closure's body is its own work.
+     */
+    private static function holdsCallWithArguments(Expr $value): bool
+    {
+        if ($value instanceof Expr\Closure || $value instanceof Expr\ArrowFunction) {
+            return false;
+        }
+
+        if ($value instanceof CallLike && ! $value->isFirstClassCallable() && $value->getArgs() !== []) {
+            return true;
+        }
+
+        foreach ($value->getSubNodeNames() as $name) {
+            foreach (is_array($value->{$name}) ? $value->{$name} : [$value->{$name}] as $child) {
+                $inner = $child instanceof Node\Arg || $child instanceof Node\ArrayItem ? $child->value : $child;
+
+                if ($inner instanceof Expr && self::holdsCallWithArguments($inner)) {
+                    return true;
+                }
+            }
+        }
+
+        return false;
+    }
+}

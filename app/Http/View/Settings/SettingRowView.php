@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\View\Settings;
 
+use App\Settings\Contracts\CatalogueConstraints;
 use App\Settings\Data\SettingData;
 use App\Settings\Data\StringChoiceConstraintsData;
 use App\Settings\Data\StringChoiceOptionData;
@@ -12,6 +13,7 @@ use App\Settings\Enums\SettingSource;
 use App\Settings\Enums\SettingType;
 use App\Settings\SettingsValues;
 use Spatie\LaravelData\Data;
+use Spatie\LaravelData\Optional;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
@@ -49,9 +51,7 @@ final class SettingRowView extends Data
             default => 'text',
         };
 
-        $choiceKeys = $constraints instanceof StringChoiceConstraintsData
-            ? array_map(fn (StringChoiceOptionData $option) => $option->optionKey, $constraints->options)
-            : [];
+        $choiceKeys = self::choiceKeys($constraints);
 
         return new self(
             $setting->identity->key,
@@ -63,5 +63,17 @@ final class SettingRowView extends Data
             $choiceKeys,
             $setting->source === SettingSource::Override,
         );
+    }
+
+    /**
+     * @return list<string>
+     */
+    private static function choiceKeys(CatalogueConstraints|Optional $constraints): array
+    {
+        if (! $constraints instanceof StringChoiceConstraintsData) {
+            return [];
+        }
+
+        return array_map(fn (StringChoiceOptionData $option) => $option->optionKey, $constraints->options);
     }
 }

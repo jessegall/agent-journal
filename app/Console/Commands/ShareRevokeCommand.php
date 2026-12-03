@@ -6,6 +6,7 @@ namespace App\Console\Commands;
 
 use App\Bus\ConsoleOwner;
 use App\Bus\Contracts\CommandBus;
+use App\Console\Concerns\ReadsOptionalOption;
 use App\Sharing\Commands\RevokeShare\RevokeShareCommand;
 use Illuminate\Console\Command;
 
@@ -14,13 +15,15 @@ use Illuminate\Console\Command;
  */
 final class ShareRevokeCommand extends Command
 {
+    use ReadsOptionalOption;
+
     protected $signature = 'share:revoke {share : The id of the share} {--request-key= : Send again under the key a failed attempt printed}';
 
     protected $description = 'Revoke a share or dismiss a proposal';
 
     public function handle(ConsoleOwner $owner, CommandBus $commands): int
     {
-        return $owner->withinKeyed($this->option('request-key') === null ? null : (string) $this->option('request-key'), function (string $key) use ($commands): int {
+        return $owner->withinKeyed($this->optionalOption('request-key'), function (string $key) use ($commands): int {
 
             $summary = $commands->run(new RevokeShareCommand((string) $this->argument('share'), $key));
 

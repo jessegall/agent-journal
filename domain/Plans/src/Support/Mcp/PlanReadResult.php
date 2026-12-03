@@ -6,6 +6,7 @@ namespace Domain\Plans\Support\Mcp;
 
 use App\Mcp\Contracts\Continuations;
 use App\Mcp\Contracts\TextFields;
+use App\Mcp\Data\NextAction;
 use App\Mcp\Data\ToolResult;
 use App\Mcp\Support\Continuation;
 use App\Mcp\Support\ToolArguments;
@@ -37,9 +38,7 @@ final readonly class PlanReadResult
     {
         $cursor = $arguments->continuation();
 
-        $position = $cursor === null
-            ? $this->first($planId, $arguments->enumOr('view', ReadView::Summary))
-            : $this->continuations->open($cursor, self::TOOL, $planId);
+        $position = $this->position($cursor, $planId, $arguments);
 
         $view = ReadView::from($position->filters['view']);
         $isTextContinuation = isset($position->filters['text_digest']);
@@ -65,7 +64,7 @@ final readonly class PlanReadResult
      */
     private function phases(PlanDetails $plan, Continuation $position, array $text): ToolResult
     {
-        $phases = $position->offset === 0 ? $plan->phases : self::phasesWithTasks($plan);
+        $phases = $this->shownPhases($position, $plan);
 
         $phaseOffset = (int) $position->filters['phase_offset'];
         $page = array_slice($phases, $phaseOffset, self::PHASES_PER_RESULT);
@@ -94,7 +93,7 @@ final readonly class PlanReadResult
             ];
         }
 
-        return ToolResult::succeeded($fields, $next === null ? [] : [$this->continuations->link($next, 'plan_id')]);
+        return ToolResult::succeeded($fields, $this->nextActions($next));
     }
 
     private function nextPhases(
@@ -178,5 +177,38 @@ final readonly class PlanReadResult
     private static function phasesWithTasks(PlanDetails $plan): array
     {
         return array_values(array_filter($plan->phases, fn (PhaseDetails $phase) => $phase->taskIds !== []));
+    }
+
+    /**
+     * @return list<PhaseDetails>
+     */
+    private function shownPhases(Continuation $position, PlanDetails $plan): array
+    {
+        if ($position->offset === 0) {
+            return $plan->phases;
+        }
+
+        return self::phasesWithTasks($plan);
+    }
+
+    /**
+     * @return array{}|array{NextAction}
+     */
+    private function nextActions(Continuation|null $next): array
+    {
+        if ($next === null) {
+            return [];
+        }
+
+        return [$this->continuations->link($next, 'plan_id')];
+    }
+
+    private function position(string|null $cursor, string $planId, ToolArguments $arguments): Continuation
+    {
+        if ($cursor === null) {
+            return $this->first($planId, $arguments->enumOr('view', ReadView::Summary));
+        }
+
+        return $this->continuations->open($cursor, self::TOOL, $planId);
     }
 }

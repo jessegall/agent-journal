@@ -72,9 +72,7 @@ final class StopConditionResult extends JournalModel implements ReadableModel
      */
     public function line(string $label): StopConditionResultLine
     {
-        $duration = $this->ended_at === null
-            ? null
-            : (int) $this->started_at->diffInMilliseconds($this->ended_at);
+        $duration = $this->duration();
 
         return new StopConditionResultLine(
             $label,
@@ -107,5 +105,14 @@ final class StopConditionResult extends JournalModel implements ReadableModel
     protected function createdBefore(Builder $query, CarbonImmutable $moment): void
     {
         $query->where('created_at', '<', $moment);
+    }
+
+    private function duration(): int|null
+    {
+        if ($this->ended_at === null) {
+            return null;
+        }
+
+        return (int) $this->started_at->diffInMilliseconds($this->ended_at);
     }
 }

@@ -81,9 +81,7 @@ abstract class TaskListTool extends JournalReadTool
                 'holder' => $card->holder->map(
                     fn (AssignmentHolder $holder) => AssignmentData::ofHolder($holder)->toArray(),
                 )->getOrElse(null),
-                'execution' => $card->execution === null ? null : TaskExecutionData::fromExecution(
-                    $card->execution,
-                )->toArray(),
+                'execution' => TaskExecutionData::fieldsOf($card->execution),
             ];
         }
 

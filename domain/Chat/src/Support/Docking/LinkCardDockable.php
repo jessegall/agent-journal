@@ -32,12 +32,28 @@ final readonly class LinkCardDockable implements Dockable
     {
         $title = new Title('title', $this->record->title);
 
-        $root = $this->record->abstract === null
-            ? Stack::root($title)
-            : Stack::root($title, new Subtitle('abstract', $this->record->abstract));
+        $root = $this->root($title);
 
-        $open = $this->page === null ? null : $context->permittedDestination($this->page)->getOrElse(null);
+        $open = $this->open($context);
 
         return DockCard::named($this->record->title, $root, $open);
+    }
+
+    private function open(CardContext $context): DockDestination|null
+    {
+        if ($this->page === null) {
+            return null;
+        }
+
+        return $context->permittedDestination($this->page)->getOrElse(null);
+    }
+
+    private function root(Title $title): Stack
+    {
+        if ($this->record->abstract === null) {
+            return Stack::root($title);
+        }
+
+        return Stack::root($title, new Subtitle('abstract', $this->record->abstract));
     }
 }

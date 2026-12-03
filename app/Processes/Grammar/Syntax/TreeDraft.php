@@ -156,11 +156,20 @@ final class TreeDraft
 
         $outcome = $this->unsupportedReason === null ? ParseOutcome::Complete : ParseOutcome::Unsupported;
 
-        $diagnostic = $this->unsupportedReason === null ? null : new TreeDiagnostic(
+        $diagnostic = $this->diagnostic();
+
+        return new ShellTree($this->line, $this->dialect, $outcome, $nodes, $root, $diagnostic);
+    }
+
+    private function diagnostic(): TreeDiagnostic|null
+    {
+        if ($this->unsupportedReason === null) {
+            return null;
+        }
+
+        return TreeDiagnostic::at(
             $this->unsupportedAt,
             $this->unsupportedReason,
         );
-
-        return new ShellTree($this->line, $this->dialect, $outcome, $nodes, $root, $diagnostic);
     }
 }

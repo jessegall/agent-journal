@@ -8,6 +8,7 @@ use Domain\Chat\Contracts\Docking\CardEncoder as CardEncoderContract;
 use Domain\Chat\Contracts\Docking\DockPart;
 use Domain\Chat\Support\Cards\DockCard;
 use Domain\Chat\Support\Cards\DockIdentity;
+use Domain\Chat\Support\Cards\DockLink;
 
 /**
  * Writes a card for the browser through the part map: each part as its mapped literal type, its key, its fields and
@@ -25,7 +26,7 @@ final readonly class CardEncoder implements CardEncoderContract
             return new EncodedCard($placementId, $source, $card->accessibleName, $safeSummary, null, null);
         }
 
-        $open = $card->open === null ? null : $this->destinations->encode($card->open);
+        $open = $this->open($card);
 
         return new EncodedCard($placementId, $source, $card->accessibleName, $safeSummary, $open, $root);
     }
@@ -51,5 +52,14 @@ final readonly class CardEncoder implements CardEncoderContract
         }
 
         return $node;
+    }
+
+    private function open(DockCard $card): DockLink|null
+    {
+        if ($card->open === null) {
+            return null;
+        }
+
+        return $this->destinations->encode($card->open);
     }
 }

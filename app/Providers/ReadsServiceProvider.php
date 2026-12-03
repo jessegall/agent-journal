@@ -92,9 +92,7 @@ final class ReadsServiceProvider extends ServiceProvider
 
         $events->listen(
             CommandFinished::class,
-            static fn (CommandFinished $finished) => $selfMeasured->has($finished->command) ? null : self::endEntry(
-                "artisan {$finished->command}",
-            ),
+            static fn (CommandFinished $finished) => self::endCommandEntry($selfMeasured, $finished),
         );
 
         $events->listen(JobProcessing::class, static fn () => ReadMeter::ofCurrentScope()->begin());
@@ -155,5 +153,17 @@ final class ReadsServiceProvider extends ServiceProvider
             '/^\\s*(select|with|show|explain)\\b/i',
             $query,
         ) === 1 && preg_match('/\\b(insert|update|delete)\\b/i', $query) !== 1;
+    }
+
+    /**
+     * Ends the read log entry of a finished artisan command, unless the command measures its own reads.
+     */
+    private static function endCommandEntry(SelfMeasuredCommands $selfMeasured, CommandFinished $finished): void
+    {
+        if ($selfMeasured->has($finished->command)) {
+            return;
+        }
+
+        self::endEntry("artisan {$finished->command}");
     }
 }

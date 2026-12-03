@@ -133,7 +133,7 @@ final class SpawnedProcess
                 }
             }
 
-            $deadline ??= $this->hasEnded() ? microtime(true) + $seconds : null;
+            $deadline ??= $this->endedDeadline($seconds);
 
             if ($deadline !== null && $streams !== [] && microtime(true) > $deadline) {
                 array_map(fclose(...), $streams);
@@ -285,5 +285,14 @@ final class SpawnedProcess
     public function kill(int $signal): void
     {
         proc_terminate($this->process, $signal);
+    }
+
+    private function endedDeadline(float $seconds): float|null
+    {
+        if (! $this->hasEnded()) {
+            return null;
+        }
+
+        return microtime(true) + $seconds;
     }
 }

@@ -209,7 +209,7 @@ final readonly class PathConfinement
                 continue;
             }
 
-            $next = $name === '..' ? dirname($current) : "{$current}/{$name}";
+            $next = $this->next($name, $current);
 
             if (is_link($next)) {
                 $links++;
@@ -245,5 +245,14 @@ final readonly class PathConfinement
         }
 
         return $missing;
+    }
+
+    private function next(string $name, string $current): string
+    {
+        if ($name !== '..') {
+            return "{$current}/{$name}";
+        }
+
+        return dirname($current);
     }
 }

@@ -8,14 +8,14 @@ use App\Actors\Contracts\CurrentActor;
 use App\Agents\AgentInspection;
 use App\Agents\Models\AgentSession;
 use App\Skills\Contracts\SkillRepository;
-use App\Skills\Dtos\HandedSkillsReport;
+use App\Skills\Data\SkillStatus;
 use App\Skills\Dtos\SessionSkillStatus;
 use App\Skills\Dtos\SkillEntry;
-use App\Skills\Dtos\SkillStatus;
 use App\Skills\Exceptions\SkillContextUnavailable;
 use App\Skills\Exceptions\SkillSessionHidden;
 use App\Skills\Models\SkillGeneration;
 use App\Skills\Models\SkillReadEntry;
+use App\Skills\Resources\HandedSkillsReport;
 use App\Skills\SkillSelection;
 use App\States\Contracts\StackInspectionQuery;
 use App\States\ReadSkillState;
@@ -52,9 +52,7 @@ final readonly class SessionSkillStatusReader
         $skillEntries = $this->skills->all();
         $selection = $this->selectionOf($session, $skillEntries);
 
-        $handedGeneration = $session->skill_generation_id === null
-            ? null
-            : SkillGeneration::findById($session->skill_generation_id);
+        $handedGeneration = $this->handedGeneration($session);
 
         $latest = SkillGeneration::findLatestReady();
         $lastReads = $this->lastReadsOf($session);
@@ -227,5 +225,14 @@ final readonly class SessionSkillStatusReader
         }
 
         return AgentSession::findNewestSessionsOfAgent($this->actors->actor()->actorId(), self::MOST_SESSIONS);
+    }
+
+    private function handedGeneration(AgentSession $session): SkillGeneration|null
+    {
+        if ($session->skill_generation_id === null) {
+            return null;
+        }
+
+        return SkillGeneration::findById($session->skill_generation_id);
     }
 }

@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace App\Skills;
 
+use App\Skills\Data\SkillAvailability;
 use App\Skills\Data\SkillContext;
+use App\Skills\Dtos\ConditionResult;
 use App\Skills\Dtos\ExcludedSkill;
 use App\Skills\Dtos\SelectedSkills;
 use App\Skills\Dtos\SkillEntry;
@@ -28,9 +30,7 @@ final readonly class SkillSelection
         foreach ($skills as $skill) {
             $evaluation = $skill->condition->evaluate($context);
 
-            $reason = $evaluation->isMatch()
-                ? $availability->exclusionOf($skill->key)
-                : $evaluation->outcome->value.':'.$evaluation->reason;
+            $reason = $this->reason($evaluation, $availability, $skill);
 
             if ($reason === null) {
                 $selected[] = $skill;
@@ -61,5 +61,17 @@ final readonly class SkillSelection
         ], JSON_THROW_ON_ERROR);
 
         return hash('sha256', $encodedSelection);
+    }
+
+    private function reason(
+        ConditionResult $evaluation,
+        SkillAvailability $availability,
+        SkillEntry $skill,
+    ): string|null {
+        if (! $evaluation->isMatch()) {
+            return $evaluation->outcome->value.':'.$evaluation->reason;
+        }
+
+        return $availability->exclusionOf($skill->key);
     }
 }

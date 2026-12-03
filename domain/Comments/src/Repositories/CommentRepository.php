@@ -15,6 +15,8 @@ use App\Support\BoundedReadBuilder;
 use App\Support\IdListPage;
 use App\Support\MarkdownText;
 use App\Support\RecordIdentity;
+use App\Support\Text\Data\TextAnchor;
+use App\Support\Text\Dtos\TextVersion;
 use App\Support\TextSelection;
 use Domain\Comments\Contracts\CommentRepository as CommentResolverContract;
 use Domain\Comments\Data\CommentList;
@@ -86,14 +88,9 @@ final readonly class CommentRepository implements CommentResolverContract
 
         $anchor = $comment->anchor->text();
 
-        $text = $record instanceof TextContent ? $record->textVersion(
-            $anchor->versionId,
-        ) : throw TargetHasNoText::for($target->type);
+        $text = $this->text($record, $anchor, $target);
 
-        $chosen = $selection->isOutlineOnly() ? TextSelection::from([
-            'firstLine' => $anchor->firstLine,
-            'lastLine' => $anchor->lastLine,
-        ]) : $selection;
+        $chosen = $this->chosen($selection, $anchor);
 
         return new TextCommentLocation($card, $anchor, MarkdownText::body($text->text)->part($chosen));
     }
@@ -133,5 +130,25 @@ final readonly class CommentRepository implements CommentResolverContract
         }
 
         return new TextCommentView($card, $details, $comment->anchor->text());
+    }
+
+    private function chosen(TextSelection $selection, TextAnchor $anchor): TextSelection
+    {
+        if (! $selection->isOutlineOnly()) {
+            return $selection;
+        }
+
+        return TextSelection::from(['firstLine' => $anchor->firstLine, 'lastLine' => $anchor->lastLine]);
+    }
+
+    private function text(mixed $record, TextAnchor $anchor, RecordIdentity $target): TextVersion
+    {
+        if ($record instanceof TextContent) {
+            return $record->textVersion(
+                $anchor->versionId,
+            );
+        }
+
+        return throw TargetHasNoText::for($target->type);
     }
 }

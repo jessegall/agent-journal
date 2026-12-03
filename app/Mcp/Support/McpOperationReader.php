@@ -31,7 +31,7 @@ final readonly class McpOperationReader
 
     public function read(string $requestKey, string|null $cursor): ToolResult
     {
-        $offset = $cursor === null ? 0 : $this->continuations->open($cursor, self::TOOL, $requestKey)->offset;
+        $offset = $this->offset($cursor, $requestKey);
 
         try {
             $operation = $this->operations->operation($requestKey);
@@ -48,7 +48,7 @@ final readonly class McpOperationReader
             ? $operation->commandReply
             : ['value' => $operation->commandReply];
 
-        $outcomes = is_array($receiptFields['outcomes'] ?? null) ? array_values($receiptFields['outcomes']) : [];
+        $outcomes = $this->outcomes($receiptFields);
         unset($receiptFields['outcomes']);
 
         $pageFields = [
@@ -83,13 +83,48 @@ final readonly class McpOperationReader
 
         $next = $offset + count($pageFields['outcomes']);
 
-        $nextActions = $next < count($outcomes) ? [new NextAction(self::TOOL, [
+        $nextActions = $this->nextActions($next, $outcomes, $operation);
+
+        return ToolResult::succeeded($pageFields, $nextActions);
+    }
+
+    private function offset(string|null $cursor, string $requestKey): int
+    {
+        if ($cursor === null) {
+            return 0;
+        }
+
+        return $this->continuations->open($cursor, self::TOOL, $requestKey)->offset;
+    }
+
+    /**
+     * @param  array<mixed>  $receiptFields
+     * @return list<mixed>
+     */
+    private function outcomes(array $receiptFields): array
+    {
+        if (! is_array($receiptFields['outcomes'] ?? null)) {
+            return [];
+        }
+
+        return array_values($receiptFields['outcomes']);
+    }
+
+    /**
+     * @param  list<mixed>  $outcomes
+     * @return array{}|array{NextAction}
+     */
+    private function nextActions(int $next, array $outcomes, ReceiptedWrite $operation): array
+    {
+        if ($next >= count($outcomes)) {
+            return [];
+        }
+
+        return [new NextAction(self::TOOL, [
             'request_key' => $operation->requestKey,
             'continuation' => $this->continuations->issue(
                 new Continuation(self::TOOL, $operation->requestKey, [], $next),
             ),
-        ])] : [];
-
-        return ToolResult::succeeded($pageFields, $nextActions);
+        ])];
     }
 }

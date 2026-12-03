@@ -24,20 +24,25 @@ final readonly class ShellLexer
         if (AnalysisLimit::SourceBytes->isPassedBy(strlen($source))) {
             $tooLong = ShellLineUnreadable::pastLimit(AnalysisLimit::SourceBytes, AnalysisLimit::SourceBytes->value);
 
+            $diagnostic = TreeDiagnostic::at($tooLong->position, $tooLong->reason);
+
             return new LexedLine(
                 ParseOutcome::LimitExceeded,
                 [],
-                new TreeDiagnostic($tooLong->position, $tooLong->reason),
+                $diagnostic,
             );
         }
 
         try {
             return new LexedLine(ParseOutcome::Complete, $this->scan->tokens($source, $dialect));
         } catch (ShellLineUnreadable $unreadable) {
+            $outcome = $unreadable->isLimit ? ParseOutcome::LimitExceeded : ParseOutcome::Invalid;
+            $at = TreeDiagnostic::at($unreadable->position, $unreadable->reason);
+
             return new LexedLine(
-                $unreadable->isLimit ? ParseOutcome::LimitExceeded : ParseOutcome::Invalid,
+                $outcome,
                 [],
-                new TreeDiagnostic($unreadable->position, $unreadable->reason),
+                $at,
             );
         }
     }

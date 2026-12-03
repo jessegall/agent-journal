@@ -49,9 +49,7 @@ final class ReadRetainedDraftTool extends PublicationReadTool
 
         $cursor = $arguments->continuation();
 
-        $position = $cursor === null
-            ? $this->fields->start(new Continuation($this->name(), $id, [], 1), $text)
-            : $this->continuations->open($cursor, $this->name(), $id);
+        $position = $this->position($cursor, $id, $text);
 
         $summary = [
             'draft_id' => $id,
@@ -60,5 +58,17 @@ final class ReadRetainedDraftTool extends PublicationReadTool
         ];
 
         return $this->fields->page($summary, $text, $position, 'draft_id');
+    }
+
+    /**
+     * @param  array{body: string, reason: string}  $text
+     */
+    private function position(string|null $cursor, string $id, array $text): Continuation
+    {
+        if ($cursor === null) {
+            return $this->fields->start(new Continuation($this->name(), $id, [], 1), $text);
+        }
+
+        return $this->continuations->open($cursor, $this->name(), $id);
     }
 }

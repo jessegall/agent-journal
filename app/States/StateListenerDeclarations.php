@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\States;
 
 use App\Bus\ListenerOwnership;
+use App\States\Contracts\Events\Event;
 use App\States\Declarations\StateEventDeclaration;
 use App\States\Declarations\StateEvents;
 use App\States\Declarations\StateMethod;
@@ -25,7 +26,7 @@ final readonly class StateListenerDeclarations
 
         foreach ($types->types() as $type) {
             foreach ($methods->eventsOf($type->stateClass) as $received => $method) {
-                $events = ListenerOwnership::isGroup($received) ? $this->ownership->eventsOf($received) : [$received];
+                $events = $this->events($received);
 
                 foreach ($events as $event) {
                     $declaration = new StateEventDeclaration($event, $method, $this->ownerOf($event, $method));
@@ -57,5 +58,18 @@ final readonly class StateListenerDeclarations
         $this->ownership->assertOwnership($event, $listener, $method->name, $listenerDomain);
 
         return $listenerDomain->name ?? ListenerOwnership::CORE;
+    }
+
+    /**
+     * @param  class-string<Event>  $received
+     * @return list<class-string<Event>>
+     */
+    private function events(string $received): array
+    {
+        if (! ListenerOwnership::isGroup($received)) {
+            return [$received];
+        }
+
+        return $this->ownership->eventsOf($received);
     }
 }

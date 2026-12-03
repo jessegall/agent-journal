@@ -71,10 +71,7 @@ final class SharingSupervisor
         $endpoint = GatewayEndpoint::forOperation($claim->operation);
         $gateway = $this->gateways->forOperation($claim->operation);
 
-        $outcome = $claim->type === GatewayOperationType::Open ? $this->open(
-            $gateway,
-            $claim->operation,
-        ) : $this->close($gateway, $endpoint);
+        $outcome = $this->outcome($claim, $gateway, $endpoint);
 
         try {
             $this->asSystem(RecordGatewayOutcomeCommand::of($claim->operation, $outcome));
@@ -181,5 +178,20 @@ final class SharingSupervisor
     private function asSystem(Command $command): mixed
     {
         return $this->dispatchers->runAsJournal(CommandEntry::ShareGateway, 'sharing supervisor', $command);
+    }
+
+    private function outcome(
+        ClaimedGatewayOperation $claim,
+        ShareGateway $gateway,
+        GatewayEndpoint $endpoint,
+    ): GatewayOutcome {
+        if ($claim->type === GatewayOperationType::Open) {
+            return $this->open(
+                $gateway,
+                $claim->operation,
+            );
+        }
+
+        return $this->close($gateway, $endpoint);
     }
 }

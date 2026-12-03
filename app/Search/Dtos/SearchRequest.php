@@ -56,7 +56,7 @@ final class SearchRequest extends Dto
                 throw SearchRequestInvalid::conflicting('discover', 'within');
             }
 
-            $discoveryPrefix = $prefix === null ? '' : trim($prefix);
+            $discoveryPrefix = self::trimmedPrefix($prefix);
 
             return new self(SearchRequestType::Discovery, null, null, $checkedLimit, null, $discoveryPrefix);
         }
@@ -69,7 +69,7 @@ final class SearchRequest extends Dto
             throw SearchRequestInvalid::blankScope();
         }
 
-        $scope = $within === null ? null : trim($within);
+        $scope = self::scope($within);
 
         return new self(SearchRequestType::Fresh, SearchWords::fromInput($query), $scope, $checkedLimit, null, null);
     }
@@ -156,5 +156,23 @@ final class SearchRequest extends Dto
         }
 
         return $limit;
+    }
+
+    private static function scope(string|null $within): string|null
+    {
+        if ($within === null) {
+            return null;
+        }
+
+        return trim($within);
+    }
+
+    private static function trimmedPrefix(string|null $prefix): string
+    {
+        if ($prefix === null) {
+            return '';
+        }
+
+        return trim($prefix);
     }
 }

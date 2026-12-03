@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Processes\Grammar\Syntax;
 
+use App\Processes\Data\HereDocument;
 use App\Processes\Enums\ShellDialect;
 use App\Processes\Grammar\Data\SourceRange;
 use App\Processes\Grammar\Data\WordSegment;
@@ -73,7 +74,9 @@ final readonly class ShellExpansionScanner
             $nameStart = $cursor->at($start + 2);
             $zshFlags = $cursor->dialect === ShellDialect::Zsh && $nameStart === '(';
 
-            if ($nameStart === '' || ! ($zshFlags || ctype_alnum($nameStart) || str_contains('_@*#?$!-', $nameStart))) {
+            $isNameCharacter = $zshFlags || ctype_alnum($nameStart) || str_contains('_@*#?$!-', $nameStart);
+
+            if ($nameStart === '' || ! $isNameCharacter) {
                 throw ShellLineUnreadable::badSubstitution($start);
             }
 
@@ -396,7 +399,7 @@ final readonly class ShellExpansionScanner
             $next = $next === false ? $length : $next;
             $line = substr($cursor->source, $lineStart, $next - $lineStart);
 
-            if (($stripsTabs ? ltrim($line, "\t") : $line) === $delimiter) {
+            if (HereDocument::comparedLine($stripsTabs, $line) === $delimiter) {
                 return $next;
             }
 

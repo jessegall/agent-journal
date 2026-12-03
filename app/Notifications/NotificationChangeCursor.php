@@ -29,8 +29,7 @@ final readonly class NotificationChangeCursor
      */
     public static function read(string $text, string $scopeId): self
     {
-        $decoded = base64_decode(strtr($text, '-_', '+/'), true);
-        $parts = $decoded === false ? [] : explode('.', $decoded);
+        $parts = CursorText::partsOf($text);
 
         if (count($parts) !== 3 || $parts[0] !== $scopeId || ! ctype_digit($parts[1]) || ! ctype_digit($parts[2])) {
             throw NotificationCursorInvalid::create();
@@ -49,8 +48,6 @@ final readonly class NotificationChangeCursor
 
     public function text(): string
     {
-        $encoded = base64_encode("{$this->scopeId}.{$this->afterVersion}.{$this->upperVersion}");
-
-        return rtrim(strtr($encoded, '+/', '-_'), '=');
+        return CursorText::of([$this->scopeId, $this->afterVersion, $this->upperVersion]);
     }
 }

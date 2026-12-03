@@ -53,9 +53,7 @@ final readonly class TaskExecutionReader
         foreach ($tasks as $task) {
             $runner = $runners[$task->id] ?? null;
 
-            $executions[$task->id] = $runner === null
-                ? null
-                : self::executionOf($task, $runner, $labels, isset($holders[$runs[$task->id]->id]), $focusers);
+            $executions[$task->id] = $this->execution($runner, $task, $labels, $holders, $runs, $focusers);
         }
 
         return $executions;
@@ -74,5 +72,25 @@ final readonly class TaskExecutionReader
         $focuser = Option::fromArraysValue($focusers, $task->focusIdentity()->reference());
 
         return $task->executionBy($runner, $labels, $isClaimed, $focuser);
+    }
+
+    /**
+     * @param  array<string, ActorReference>  $holders
+     * @param  array<string, TaskRun>  $runs
+     * @param  array<string, ActorReference>  $focusers
+     */
+    private function execution(
+        ActorReference|null $runner,
+        Task $task,
+        ActorNames $labels,
+        array $holders,
+        array $runs,
+        array $focusers,
+    ): TaskExecution|null {
+        if ($runner === null) {
+            return null;
+        }
+
+        return self::executionOf($task, $runner, $labels, isset($holders[$runs[$task->id]->id]), $focusers);
     }
 }

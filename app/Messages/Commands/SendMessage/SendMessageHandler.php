@@ -56,9 +56,7 @@ final readonly class SendMessageHandler implements CommandHandler
 
         $inbox = $this->inboxFor($command->inboxId, $sender);
 
-        $target = $command->targetMessageNumber === null
-            ? null
-            : Message::query()->inInbox($inbox->id)->withNumber($command->targetMessageNumber)->firstOrFail();
+        $target = $this->target($command, $inbox);
 
         $number = $inbox->takeMessageNumber();
 
@@ -98,5 +96,14 @@ final readonly class SendMessageHandler implements CommandHandler
 
         $ownerAgent = Agent::query()->findOrFail($owner->get()->id);
         $this->edges->assertJoinable($ownerAgent, $sender);
+    }
+
+    private function target(SendMessageCommand $command, Inbox $inbox): Message|null
+    {
+        if ($command->targetMessageNumber === null) {
+            return null;
+        }
+
+        return Message::query()->inInbox($inbox->id)->withNumber($command->targetMessageNumber)->firstOrFail();
     }
 }

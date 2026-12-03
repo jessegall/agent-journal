@@ -60,9 +60,9 @@ final class LoaderInput extends Dto
             throw LoaderInputUnreadable::tooLarge(self::BYTE_LIMIT);
         }
 
-        $json = preg_match(self::BASE64URL, $header) === 1 ? base64_decode(strtr($header, '-_', '+/'), true) : false;
+        $json = self::json($header);
 
-        if ($json === false || ! mb_check_encoding($json, 'UTF-8') || ! json_validate($json)) {
+        if ($json === null || ! mb_check_encoding($json, 'UTF-8') || ! json_validate($json)) {
             throw LoaderInputUnreadable::notEncoded();
         }
 
@@ -71,5 +71,23 @@ final class LoaderInput extends Dto
         } catch (ValidationException|CannotCreateData $refused) {
             throw LoaderInputUnreadable::notACall($refused);
         }
+    }
+
+    /**
+     * The JSON the header carries in base64 safe for a URL; none when it is no such text.
+     */
+    private static function json(string $header): string|null
+    {
+        if (preg_match(self::BASE64URL, $header) !== 1) {
+            return null;
+        }
+
+        $json = base64_decode(strtr($header, '-_', '+/'), true);
+
+        if ($json === false) {
+            return null;
+        }
+
+        return $json;
     }
 }

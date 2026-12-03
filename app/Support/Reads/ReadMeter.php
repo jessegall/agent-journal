@@ -69,7 +69,7 @@ final class ReadMeter implements ReadMeterContract
 
     public function current(): ReadCounts
     {
-        $innermost = $this->open === [] ? new ReadTally() : $this->open[array_key_last($this->open)];
+        $innermost = $this->innermost();
 
         return $innermost->counts();
     }
@@ -133,5 +133,14 @@ final class ReadMeter implements ReadMeterContract
         foreach ($this->open as $tally) {
             $tally->addModel($model);
         }
+    }
+
+    private function innermost(): ReadTally
+    {
+        if ($this->open === []) {
+            return new ReadTally();
+        }
+
+        return $this->open[array_key_last($this->open)];
     }
 }

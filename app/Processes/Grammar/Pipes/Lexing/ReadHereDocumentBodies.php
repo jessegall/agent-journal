@@ -64,7 +64,7 @@ final readonly class ReadHereDocumentBodies implements Pipe
                 $lineEnd = $lineEnd === false ? $length : $lineEnd;
                 $line = substr($cursor->source, $lineStart, $lineEnd - $lineStart);
 
-                if (($stripsTabs ? ltrim($line, "\t") : $line) === $delimiter) {
+                if (HereDocument::comparedLine($stripsTabs, $line) === $delimiter) {
                     $found = true;
                     $bodyEnd = $lineStart;
                     $cursor->position = min($lineEnd + 1, $length);
@@ -88,7 +88,7 @@ final readonly class ReadHereDocumentBodies implements Pipe
 
             $body = new SourceRange($bodyStart, $bodyEnd);
 
-            $word = $isQuoted ? null : $this->substitutionsIn($cursor->fork(), $body);
+            $word = $this->word($isQuoted, $cursor, $body);
 
             $cursor->append(new Token(
                 TokenType::HereDocumentBody,
@@ -144,5 +144,14 @@ final readonly class ReadHereDocumentBodies implements Pipe
         }
 
         return $this->expansions->read($cursor);
+    }
+
+    private function word(bool $isQuoted, LexerCursor $cursor, SourceRange $body): Word|null
+    {
+        if ($isQuoted) {
+            return null;
+        }
+
+        return $this->substitutionsIn($cursor->fork(), $body);
     }
 }

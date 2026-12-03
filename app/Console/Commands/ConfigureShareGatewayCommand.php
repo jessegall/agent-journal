@@ -6,6 +6,7 @@ namespace App\Console\Commands;
 
 use App\Bus\ConsoleOwner;
 use App\Bus\Contracts\CommandBus;
+use App\Console\Concerns\ReadsOptionalOption;
 use App\Sharing\Commands\ConfigureShareGateway\ConfigureShareGatewayCommand as ConfigureShareGateway;
 use App\Sharing\Support\Gateways\GatewaySecrets;
 use Illuminate\Console\Command;
@@ -17,13 +18,17 @@ use Illuminate\Console\Command;
  */
 final class ConfigureShareGatewayCommand extends Command
 {
+    use ReadsOptionalOption;
+
     protected $signature = 'share:gateway {gateway : The gateway key, such as tunler or ngrok} {--program-version= : The pinned program version} {--host= : The provider host} {--origin= : The fixed public origin, https://...} {--port=8100 : The listener port the gateway forwards to} {--secret=* : The name of a secret to enter} {--default : Make it the default once it is ready} {--request-key= : Send again under the key a failed attempt printed}';
 
     protected $description = 'Configure a share gateway; secrets are asked for at a hidden prompt';
 
     public function handle(ConsoleOwner $owner, GatewaySecrets $secrets, CommandBus $commands): int
     {
-        return $owner->withinKeyed($this->option('request-key') === null ? null : (string) $this->option('request-key'), function (string $key) use ($secrets, $commands): int {
+        $requestKey = $this->optionalOption('request-key');
+
+        return $owner->withinKeyed($requestKey, function (string $key) use ($secrets, $commands): int {
             $references = array_values(array_map(strval(...), (array) $this->option('secret')));
 
             foreach ($references as $reference) {

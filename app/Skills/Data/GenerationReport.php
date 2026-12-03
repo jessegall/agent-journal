@@ -2,16 +2,16 @@
 
 declare(strict_types=1);
 
-namespace App\Skills\Dtos;
+namespace App\Skills\Data;
 
 use App\Skills\Enums\GenerationStatus;
 use JsonSerializable;
-use Spatie\LaravelData\Dto;
+use Spatie\LaravelData\Data;
 
 /**
  * Where the newest generation of the catalogue stands: ready, failed with its reason, or retired.
  */
-final class GenerationReport extends Dto implements JsonSerializable
+final class GenerationReport extends Data implements JsonSerializable
 {
     public function __construct(
         public readonly string $generationId,

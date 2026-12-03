@@ -154,10 +154,7 @@ final class TaskRun extends JournalModel implements Assignable, ReadableModel
             ->pluck('tasks.project_id', 'task_runs.id')
             ->all();
 
-        return array_map(
-            fn (string|null $project) => $project === null ? ProjectOwner::global() : ProjectOwner::ofProject($project),
-            $projects,
-        );
+        return array_map(self::ownerOfProject(...), $projects);
     }
 
     /**
@@ -234,5 +231,14 @@ final class TaskRun extends JournalModel implements Assignable, ReadableModel
                 $any->orWhere(fn (Builder $pair) => $pair->ofRun($taskId, $runNumber));
             }
         });
+    }
+
+    private static function ownerOfProject(string|null $project): ProjectOwner
+    {
+        if ($project === null) {
+            return ProjectOwner::global();
+        }
+
+        return ProjectOwner::ofProject($project);
     }
 }

@@ -71,7 +71,7 @@ final readonly class EvidenceValidator
             return new OutputValidation($problems, ResultOutcome::Unavailable);
         }
 
-        return new OutputValidation([], $empty ? ResultOutcome::AllowedEmpty : ResultOutcome::of($outcome));
+        return new OutputValidation([], $this->resultOutcome($empty, $outcome));
     }
 
     /**
@@ -121,5 +121,14 @@ final readonly class EvidenceValidator
     private function problem(ProblemCode $code, string $explanation): OutputProblem
     {
         return OutputProblem::ofWholeOutput($code, '', $explanation);
+    }
+
+    private function resultOutcome(bool $isEmpty, Outcome $outcome): ResultOutcome
+    {
+        if ($isEmpty) {
+            return ResultOutcome::AllowedEmpty;
+        }
+
+        return ResultOutcome::of($outcome);
     }
 }

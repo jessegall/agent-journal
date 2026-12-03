@@ -4,10 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Machinery\Processes;
 
-use App\Processes\Data\ExplainedNodeData;
-use App\Processes\Enums\ShellDialect;
-use App\Processes\Explanations;
-use App\Shell\Data\ReaderReference;
+use App\Bus\Classification\CommandClassifier;
 use App\Shell\Enums\OutputRequirement;
 use App\Shell\Enums\ShellClass;
 use App\Shell\Enums\ShellType;
@@ -21,7 +18,7 @@ use Tests\TestCase;
 /**
  * Core's built-in rules classify the common command families as they are declared.
  */
-#[TestsMachinery(Explanations::class)]
+#[TestsMachinery(CommandClassifier::class)]
 final class BuiltInRulesTest extends TestCase
 {
     use ClassifiesLines;
@@ -205,21 +202,6 @@ final class BuiltInRulesTest extends TestCase
     public function test_a_test_runner_or_a_build_is_told_apart_from_a_check(string $line, bool $isTestOrBuild): void
     {
         $this->assertSame($isTestOrBuild, $this->classify($line)->parts[0]->isTestOrBuild(), $line);
-    }
-
-    public function test_explain_shows_a_check_as_tests_and_checks_with_its_contract_and_reader_state(): void
-    {
-        $explanation = $this->app->make(Explanations::class)->explain(
-            'vendor/bin/phpstan analyse --no-progress',
-            ShellDialect::Bash,
-        );
-        $part = array_values(
-            array_filter($explanation->nodes, fn (ExplainedNodeData $node): bool => $node->purpose !== null),
-        )[0];
-
-        $this->assertSame(ShellClass::Verification->label(), $part->purpose);
-        $this->assertContains(self::PHPSTAN_TOOL, $part->contract);
-        $this->assertContains(ReaderReference::required()->label(), $part->contract);
     }
 
     public function test_an_unknown_option_on_a_check_never_runs_it_as_ordinary(): void

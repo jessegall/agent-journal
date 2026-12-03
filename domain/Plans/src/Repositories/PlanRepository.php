@@ -170,9 +170,7 @@ final readonly class PlanRepository implements PlanResolverContract
             return PlanSelection::none();
         }
 
-        $plan = $filters->selectedPlanId !== null
-            ? Plan::query()->find($filters->selectedPlanId)
-            : Plan::query()->withNumber($filters->selectedPlanNumber)->first();
+        $plan = $this->selectedPlan($filters);
 
         if ($plan === null) {
             return PlanSelection::missing();
@@ -244,5 +242,14 @@ final readonly class PlanRepository implements PlanResolverContract
             $phases,
             $position > $end ? $end : null,
         ];
+    }
+
+    private function selectedPlan(PlanFilters $filters): Plan|null
+    {
+        if ($filters->selectedPlanId !== null) {
+            return Plan::query()->find($filters->selectedPlanId);
+        }
+
+        return Plan::query()->withNumber($filters->selectedPlanNumber)->first();
     }
 }

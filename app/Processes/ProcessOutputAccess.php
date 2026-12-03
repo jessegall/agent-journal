@@ -20,8 +20,17 @@ final readonly class ProcessOutputAccess
     public function runOf(int $number): ProcessRun
     {
         $output = ProcessOutput::findByNumber($number);
-        $run = $output === null ? null : ProcessRun::query()->whereKey($output->process_run_id)->first();
+        $run = $this->run($output);
 
         return $run ?? throw OutputNumberUnknown::number($number);
+    }
+
+    private function run(ProcessOutput|null $output): ProcessRun|null
+    {
+        if ($output === null) {
+            return null;
+        }
+
+        return ProcessRun::query()->whereKey($output->process_run_id)->first();
     }
 }

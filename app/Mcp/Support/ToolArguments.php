@@ -258,10 +258,7 @@ final readonly class ToolArguments
         $argument = $this->arguments[$name] ?? null;
 
         if (! is_int($argument) || $argument < 1 || $argument > $largest) {
-            $expected = $largest === PHP_INT_MAX ? 'a whole number of at least 1' : sprintf(
-                'a whole number from 1 to %s',
-                $largest,
-            );
+            $expected = $this->expected($largest);
 
             throw ToolArgumentInvalid::for($name, $expected);
         }
@@ -502,5 +499,14 @@ final readonly class ToolArguments
     private static function valuesOf(string $type): string
     {
         return implode(', ', array_map(fn (BackedEnum $case) => (string) $case->value, $type::cases()));
+    }
+
+    private function expected(int $largest): string
+    {
+        if ($largest === PHP_INT_MAX) {
+            return 'a whole number of at least 1';
+        }
+
+        return "a whole number from 1 to {$largest}";
     }
 }

@@ -4,11 +4,14 @@ declare(strict_types=1);
 
 namespace App\Http\Requests\Communication;
 
+use App\Http\Requests\Concerns\ReadsOptionalInput;
 use App\Messages\Commands\SendMessage\SendMessageCommand;
 use Illuminate\Foundation\Http\FormRequest;
 
 final class SendMessageRequest extends FormRequest
 {
+    use ReadsOptionalInput;
+
     /**
      * @return array<string, list<mixed>>
      */
@@ -37,7 +40,7 @@ final class SendMessageRequest extends FormRequest
         return new SendMessageCommand(
             $this->string('inboxId')->toString(),
             $this->string('body')->toString(),
-            $this->filled('targetMessageNumber') ? $this->integer('targetMessageNumber') : null,
+            $this->optionalInteger('targetMessageNumber'),
         );
     }
 }

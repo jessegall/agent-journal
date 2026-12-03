@@ -92,7 +92,7 @@ final readonly class ChatWindowReader
             'hasOlder' => $page->hasOlder,
             'entries' => $page->entries,
             'dock' => $this->dock->page($inbox, $dockToken),
-            'runningCommand' => $agent === null ? null : $this->runningCommandOf($agent),
+            'runningCommand' => $this->runningCommand($agent),
             'sendRefusal' => $refusal === null ? null : $refusal->getMessage(),
         ]);
     }
@@ -120,7 +120,7 @@ final readonly class ChatWindowReader
      */
     private function entriesOfPage(string $inboxId, string|null $beforeId, MessageParticipant $reader): ChatRowsPageData
     {
-        $cursor = $beforeId === null ? null : ChatMessage::query()->ofInbox($inboxId)->findOrFail($beforeId);
+        $cursor = $this->cursor($beforeId, $inboxId);
 
         $rows = ChatMessage::query()
             ->pageBefore($inboxId, $cursor)
@@ -335,5 +335,23 @@ final readonly class ChatWindowReader
     private function viewerModel(): MessageParticipant
     {
         return $this->participants->reader($this->actors->actor());
+    }
+
+    private function runningCommand(HomeAgent|null $agent): RunningCommandData|null
+    {
+        if ($agent === null) {
+            return null;
+        }
+
+        return $this->runningCommandOf($agent);
+    }
+
+    private function cursor(string|null $beforeId, string $inboxId): ChatMessage|null
+    {
+        if ($beforeId === null) {
+            return null;
+        }
+
+        return ChatMessage::query()->ofInbox($inboxId)->findOrFail($beforeId);
     }
 }

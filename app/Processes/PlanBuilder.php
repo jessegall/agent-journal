@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Processes;
 
 use App\Access\Data\ShellNode;
+use App\Http\Data\Redirect;
 use App\Processes\Data\HereDocument;
 use App\Processes\Data\PlanRedirect;
 use App\Processes\Data\PlanStep;
@@ -125,9 +126,7 @@ final class PlanBuilder
             fn ($redirect) => PlanRedirect::from([
                 'descriptor' => $redirect->descriptor,
                 'type' => $redirect->type,
-                'target' => $redirect->target instanceof HereDocument ? new PlanWord(
-                    [$this->hereDocumentText($redirect->target, $node)],
-                ) : $this->planWord($redirect->target, $node, $substitutions),
+                'target' => $this->redirectTarget($redirect, $node, $substitutions),
             ]),
             $node->redirects,
         );
@@ -343,5 +342,21 @@ final class PlanBuilder
         }
 
         return $argv[0]->literal();
+    }
+
+    /**
+     * A redirect's target as a word of the plan: a here document's text, or the word it names.
+     *
+     * @param  list<ShellNode>  $substitutions
+     */
+    private function redirectTarget(Redirect $redirect, ShellNode $node, array $substitutions): PlanWord
+    {
+        if ($redirect->target instanceof HereDocument) {
+            $text = $this->hereDocumentText($redirect->target, $node);
+
+            return new PlanWord([$text]);
+        }
+
+        return $this->planWord($redirect->target, $node, $substitutions);
     }
 }

@@ -55,7 +55,7 @@ final readonly class TaskReadResult
         }
 
         $cursor = $arguments->continuation();
-        $view = $cursor === null ? $arguments->enumOr('view', ReadView::Summary) : ReadView::Context;
+        $view = $this->view($cursor, $arguments);
         $task = $this->tasks->details($taskId, $view);
         $summary = $this->summary($task);
         $text = $this->text($task);
@@ -115,9 +115,7 @@ final readonly class TaskReadResult
             'holder' => $task->holder->map(
                 fn (AssignmentHolder $holder) => AssignmentData::ofHolder($holder)->toArray(),
             )->getOrElse(null),
-            'execution' => $task->execution === null ? null : TaskExecutionData::fromExecution(
-                $task->execution,
-            )->toArray(),
+            'execution' => TaskExecutionData::fieldsOf($task->execution),
         ];
     }
 
@@ -136,5 +134,14 @@ final readonly class TaskReadResult
             'block_reason' => $task->text->blockReason,
             'cancel_reason' => $task->text->cancelReason,
         ], is_string(...));
+    }
+
+    private function view(string|null $cursor, ToolArguments $arguments): mixed
+    {
+        if ($cursor !== null) {
+            return ReadView::Context;
+        }
+
+        return $arguments->enumOr('view', ReadView::Summary);
     }
 }

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Requests\Text;
 
+use App\Http\Requests\Concerns\ReadsOptionalInput;
 use App\Http\Requests\RecordTargetRequest;
 use App\Support\Reads\Dtos\PageSize;
 
@@ -12,6 +13,8 @@ use App\Support\Reads\Dtos\PageSize;
  */
 final class TextSectionsRequest extends RecordTargetRequest
 {
+    use ReadsOptionalInput;
+
     /**
      * @return array<string, list<string>>
      */
@@ -49,6 +52,6 @@ final class TextSectionsRequest extends RecordTargetRequest
 
     public function pageSize(): PageSize
     {
-        return PageSize::of($this->filled('per_page') ? $this->integer('per_page') : null);
+        return PageSize::of($this->optionalInteger('per_page'));
     }
 }

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Requests\Sharing;
 
+use App\Http\Requests\Concerns\ReadsOptionalInput;
 use App\Sharing\Data\ShareFiltersData;
 use App\Sharing\Enums\ShareStatus;
 use Illuminate\Foundation\Http\FormRequest;
@@ -14,6 +15,8 @@ use Illuminate\Validation\Rule;
  */
 final class ShareListRequest extends FormRequest
 {
+    use ReadsOptionalInput;
+
     /**
      * @return array<string, list<mixed>>
      */
@@ -49,10 +52,10 @@ final class ShareListRequest extends FormRequest
     public function filters(): ShareFiltersData
     {
         $filters = [
-            'rootType' => $this->filled('rootType') ? $this->string('rootType')->toString() : null,
-            'gateway' => $this->filled('gateway') ? $this->string('gateway')->toString() : null,
-            'expiresBefore' => $this->filled('expiresBefore') ? $this->string('expiresBefore')->toString() : null,
-            'after' => $this->filled('after') ? $this->string('after')->toString() : null,
+            'rootType' => $this->optionalText('rootType'),
+            'gateway' => $this->optionalText('gateway'),
+            'expiresBefore' => $this->optionalText('expiresBefore'),
+            'after' => $this->optionalText('after'),
         ];
 
         $state = $this->enum('state', ShareStatus::class);

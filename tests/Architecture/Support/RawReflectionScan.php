@@ -29,6 +29,7 @@ final readonly class RawReflectionScan implements FileScan
     public const array WRAPPER_FILES = [
         'app/States/Engine/Enums/AttributeMatch.php',
         'app/Support/Reflection/AttributeEntry.php',
+        'app/Support/Reflection/Concerns/ReadsDeclaredType.php',
         'app/Support/Reflection/DeclarationAttributes.php',
         'app/Support/Reflection/DeclaredType.php',
         'app/Support/Reflection/ReflectedEnumCase.php',

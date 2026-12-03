@@ -9,6 +9,7 @@ use App\Console\Concerns\NamesStoredSkill;
 use App\Console\Concerns\PrintsSkillRefusals;
 use App\Console\Concerns\ReadsAudienceOptions;
 use App\Skills\Commands\ReviseSkill\ReviseSkillCommand;
+use App\Skills\Dtos\SectionDraft;
 use App\Skills\Dtos\SkillDraft;
 use App\Skills\Models\SkillRevision;
 use App\Skills\SkillAuthoringService;
@@ -38,11 +39,9 @@ final class SkillEditCommand extends Command
             $current = SkillRevision::findCurrentOf($skill)->draft;
 
             $body = $this->bodyOption();
-            $draftSections = $body === null ? $current->sections : $console->sectionsOf($body);
+            $draftSections = $this->draftSections($body, $current, $console);
 
-            $draftCondition = $this->hasAudienceOptions()
-                ? $console->conditionOf($this->conditionsOption(), $this->audience())
-                : $current->condition;
+            $draftCondition = $this->draftCondition($console, $current);
 
             $draft = new SkillDraft(
                 (string) ($this->option('name') ?? $current->name),
@@ -57,5 +56,26 @@ final class SkillEditCommand extends Command
 
             return $console->savedLines($revision);
         });
+    }
+
+    /**
+     * @return list<SectionDraft>
+     */
+    private function draftSections(string|null $body, SkillDraft $current, SkillAuthoringService $console): array
+    {
+        if ($body === null) {
+            return $current->sections;
+        }
+
+        return $console->sectionsOf($body);
+    }
+
+    private function draftCondition(SkillAuthoringService $console, SkillDraft $current): string
+    {
+        if (! $this->hasAudienceOptions()) {
+            return $current->condition;
+        }
+
+        return $console->conditionOf($this->conditionsOption(), $this->audience());
     }
 }

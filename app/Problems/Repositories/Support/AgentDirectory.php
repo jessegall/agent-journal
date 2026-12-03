@@ -107,7 +107,7 @@ final readonly class AgentDirectory implements AgentDirectoryContract
         $isRetired = $agent->isRetired();
         $sessionId = $session?->id;
         $sessionDriver = $session?->driver_key;
-        $sessionDriverLabel = $session === null ? null : $this->drivers->get($session->driver_key)->label();
+        $sessionDriverLabel = $this->sessionDriverLabel($session);
 
         return new HomeAgent(
             $agent->id,
@@ -124,5 +124,14 @@ final readonly class AgentDirectory implements AgentDirectoryContract
             sessionModel: $session?->model,
             sessionEffort: $session?->effort,
         );
+    }
+
+    private function sessionDriverLabel(AgentSession|null $session): string|null
+    {
+        if ($session === null) {
+            return null;
+        }
+
+        return $this->drivers->get($session->driver_key)->label();
     }
 }

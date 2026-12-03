@@ -21,7 +21,7 @@ abstract class PublicationResource extends JournalResource
      */
     protected function pathArguments(Request $request, array $fields): ToolArguments
     {
-        $values = array_map(fn (mixed $value) => is_string($value) ? strtok($value, '?') : $value, $request->all());
+        $values = array_map(self::withoutQuery(...), $request->all());
 
         return ToolArguments::read($this->name(), new Request($values), $fields);
     }
@@ -65,5 +65,17 @@ abstract class PublicationResource extends JournalResource
 
         return Response::text($body."\n\n(This is one part of the text. Read the next part at {$next})")
             ->withMeta('next_actions', $nextActions);
+    }
+
+    /**
+     * A field's value without the query a continued read adds after a question mark.
+     */
+    private static function withoutQuery(mixed $value): mixed
+    {
+        if (! is_string($value)) {
+            return $value;
+        }
+
+        return strtok($value, '?');
     }
 }

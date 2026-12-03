@@ -65,7 +65,7 @@ class AccessServiceProvider extends ServiceProvider
                 AccessSettings $settings,
             ): void {
                 $ownerEmail = $this->app->make('config')->get('journal.access.owner_email');
-                $settings->__construct(is_string($ownerEmail) ? User::resolveOwnerIdFor($ownerEmail) : null);
+                $settings->__construct($this->ownerId($ownerEmail));
             }));
 
         $this->app->scoped(UserAssignees::class);
@@ -125,5 +125,14 @@ class AccessServiceProvider extends ServiceProvider
                 ).'|'.$request->ip(),
             );
         });
+    }
+
+    private function ownerId(mixed $email): string|null
+    {
+        if (! is_string($email)) {
+            return null;
+        }
+
+        return User::resolveOwnerIdFor($email);
     }
 }

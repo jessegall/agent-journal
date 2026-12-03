@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Documents\Repositories\Support;
 
 use App\Mcp\Contracts\Continuations;
+use App\Mcp\Data\NextAction;
 use App\Mcp\Data\ToolResult;
 use App\Mcp\Exceptions\ToolArgumentInvalid;
 use App\Mcp\Support\Continuation;
@@ -20,6 +21,7 @@ use Domain\Documents\Models\DocumentRevision;
 use Domain\Documents\Repositories\DocumentRepository;
 use Domain\Documents\Support\Mcp\PublicationChunks;
 use Domain\Documents\Support\Mcp\PublicationPages;
+use Illuminate\Database\Eloquent\Collection;
 
 final readonly class DocumentReader implements DocumentReaderContract
 {
@@ -41,17 +43,13 @@ final readonly class DocumentReader implements DocumentReaderContract
         $current = DocumentRevision::findCurrentOf($document);
         $cursor = $arguments->continuation();
 
-        $position = $cursor === null
-            ? $this->firstRead((string) $id, $current->number, $arguments)
-            : $this->continuations->open($cursor, self::TOOL, (string) $id);
+        $position = $this->position($cursor, $id, $current, $arguments);
 
         if (! $position->filters['explicit_revision']) {
             $position->assertCurrentRevision($current->number);
         }
 
-        $revision = $position->revision === $current->number
-            ? $current
-            : DocumentRevision::findPublishedOf($document, (string) $position->revision);
+        $revision = $this->revision($position, $current, $document);
 
         $view = PublicationView::from($position->filters['view']);
         $card = new DocumentReadCard($document->number, $document->id, $revision->number);
@@ -95,9 +93,7 @@ final readonly class DocumentReader implements DocumentReaderContract
         ToolArguments $arguments,
         DocumentReadCard $card,
     ): ToolResult {
-        $bodyPosition = $arguments->continuation() === null
-            ? $this->chunks->range($position, MarkdownText::body($revision->body), $arguments)
-            : $position;
+        $bodyPosition = $this->bodyPosition($arguments, $position, $revision);
 
         return $this->chunks->page($revision->body, $bodyPosition, self::KEY, $card->toArray());
     }
@@ -117,13 +113,7 @@ final readonly class DocumentReader implements DocumentReaderContract
         $page = $matching->take(self::REVISIONS);
         $last = $page->last();
 
-        $next = $last !== null && $matching->count() > $page->count() ? [$this->continuations->link(new Continuation(
-            $position->tool,
-            $position->selector,
-            $position->filters,
-            $last->number + 1,
-            revision: $position->revision,
-        ), self::KEY)] : [];
+        $next = $this->next($last, $matching, $page, $position);
 
         return ToolResult::succeeded([
             ...$card->toArray(),
@@ -134,5 +124,63 @@ final readonly class DocumentReader implements DocumentReaderContract
                 'author_id' => $revision->author_id,
             ])->all(),
         ], $next);
+    }
+
+    private function revision(Continuation $position, DocumentRevision $current, Document $document): DocumentRevision
+    {
+        if ($position->revision === $current->number) {
+            return $current;
+        }
+
+        return DocumentRevision::findPublishedOf($document, (string) $position->revision);
+    }
+
+    private function bodyPosition(
+        ToolArguments $arguments,
+        Continuation $position,
+        DocumentRevision $revision,
+    ): Continuation {
+        if ($arguments->continuation() !== null) {
+            return $position;
+        }
+
+        return $this->chunks->range($position, MarkdownText::body($revision->body), $arguments);
+    }
+
+    /**
+     * @param  Collection<int, DocumentRevision>  $matching
+     * @param  Collection<int, DocumentRevision>  $page
+     * @return array{}|array{NextAction}
+     */
+    private function next(
+        DocumentRevision|null $last,
+        Collection $matching,
+        Collection $page,
+        Continuation $position,
+    ): array {
+        if ($last === null || $matching->count() <= $page->count()) {
+            return [];
+        }
+
+        return [$this->continuations->link(new Continuation(
+            $position->tool,
+            $position->selector,
+            $position->filters,
+            $last->number + 1,
+            revision: $position->revision,
+        ), self::KEY)];
+    }
+
+    private function position(
+        string|null $cursor,
+        int|string $id,
+        DocumentRevision $current,
+        ToolArguments $arguments,
+    ): Continuation {
+        if ($cursor === null) {
+            return $this->firstRead((string) $id, $current->number, $arguments);
+        }
+
+        return $this->continuations->open($cursor, self::TOOL, (string) $id);
     }
 }

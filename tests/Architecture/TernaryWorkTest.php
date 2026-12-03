@@ -1,0 +1,51 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Architecture;
+
+use Tests\Architecture\Support\TernaryWorkScan;
+use Tests\Support\ScanCache\ScanCache;
+use Tests\Support\TimeLimits\TimeLimit;
+
+/**
+ * No ternary does work in a branch: a private method named for the value returns one branch early from an if and
+ * then returns the other.
+ */
+final class TernaryWorkTest extends TestCase
+{
+    private const string FIXTURE = 'tests/Fixtures/TernaryWork';
+
+    #[TimeLimit(seconds: 15, reason: 'It parses every PHP file of app and the domains.')]
+    public function test_no_ternary_does_work_in_a_branch(): void
+    {
+        $this->assertNoResults($this->faultsIn([base_path('app'), ...glob(base_path('domain/*/src'), GLOB_ONLYDIR) ?: []]));
+    }
+
+    public function test_a_ternary_with_a_call_in_one_branch_is_listed_and_plain_ones_and_a_named_method_are_not(): void
+    {
+        preg_match_all('#TernaryWork/(\w+)\.php:(\d+)\t#', implode("\n", $this->faultsIn([base_path(self::FIXTURE)])), $found, PREG_SET_ORDER);
+
+        $this->assertSame(
+            ['InboxDesk:16', 'InboxDesk:25', 'InboxDesk:35'],
+            array_map(fn (array $match) => "{$match[1]}:{$match[2]}", $found),
+        );
+    }
+
+    /**
+     * @param  list<string>  $folders
+     * @return list<string>
+     */
+    private function faultsIn(array $folders): array
+    {
+        $faults = [];
+
+        foreach (ScanCache::findingsInFolders(new TernaryWorkScan(), $folders) as $path => $results) {
+            foreach ($results as $result) {
+                $faults[] = str_replace(base_path().'/', '', $path).":{$result['line']}\t{$result['fault']}";
+            }
+        }
+
+        return $faults;
+    }
+}

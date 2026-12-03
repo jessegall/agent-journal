@@ -74,7 +74,7 @@ final readonly class DeclarativeReader
         $checkpoint = $builder->build();
         $summaries = $checkpoint->recordsOf(RecordRole::Summary);
         $this->checkSummaries($builder, $summaries);
-        $summary = $summaries === [] ? null : $summaries[array_key_last($summaries)];
+        $summary = $this->summary($summaries);
         $counts = $this->countsOf($builder, $summary);
         $progress = $this->progressOf($builder, $checkpoint, $summary);
         $final = $builder->build();
@@ -245,7 +245,7 @@ final readonly class DeclarativeReader
         $pairs = [];
 
         foreach ($fields as $key => $configuredField) {
-            $pairs[] = $key.'='.(is_scalar($configuredField) ? var_export($configuredField, true) : 'object');
+            $pairs[] = $key.'='.($this->fieldText($configuredField));
         }
 
         return implode(' ', $pairs);
@@ -384,5 +384,26 @@ final readonly class DeclarativeReader
         }
 
         return ClaimedOutcome::Failed;
+    }
+
+    /**
+     * @param  list<OutputRecord>  $summaries
+     */
+    private function summary(array $summaries): OutputRecord|null
+    {
+        if ($summaries === []) {
+            return null;
+        }
+
+        return $summaries[array_key_last($summaries)];
+    }
+
+    private function fieldText(mixed $configuredField): string
+    {
+        if (! is_scalar($configuredField)) {
+            return 'object';
+        }
+
+        return var_export($configuredField, true);
     }
 }

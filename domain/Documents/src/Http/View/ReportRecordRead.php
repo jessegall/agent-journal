@@ -5,12 +5,15 @@ declare(strict_types=1);
 namespace Domain\Documents\Http\View;
 
 use App\Records\Contracts\RecordRepository;
+use App\Records\Pages\Data\RecordCard;
 use App\Sharing\Contracts\ShareStatusQuery;
 use App\Support\MarkdownText;
+use App\Support\RecordIdentity;
 use App\Support\RecordReference;
 use Domain\Comments\Contracts\CommentRepository;
 use Domain\Comments\Data\RecordCommentsPartData;
 use Domain\Documents\Contracts\Reports\ReportRepository;
+use Domain\Documents\Data\RecordInspection;
 use Domain\Documents\Http\Requests\RecordPageRequest;
 use Domain\Documents\Support\RecordPageQuery;
 
@@ -35,17 +38,12 @@ final readonly class ReportRecordRead
         $tab = $input->chosenTab('text');
 
         $bodyHtml = MarkdownText::body($report->body)->toSafeHtml();
-        $isPublic = $tab === 'text' ? $this->shares->isPubliclyShared($identity) : null;
+        $isPublic = $this->isPublic($tab, $identity);
 
-        $comments = $tab === 'text' ? RecordCommentsPartData::from([
-            'comments' => $this->comments->list($identity, $input->commentsPage()),
-            'target' => "report {$number}",
-            'reads' => $this->reads->of($identity),
-            'version' => '1',
-        ]) : null;
+        $comments = $this->comments($tab, $identity, $input, $number);
 
-        $links = $tab === 'links' ? $this->reports->links($number) : null;
-        $details = $tab === 'details' ? $this->reports->inspect($number) : null;
+        $links = $this->links($tab, $number);
+        $details = $this->details($tab, $number);
 
         return new ReportRecordView(
             $report,
@@ -56,5 +54,53 @@ final readonly class ReportRecordRead
             $links,
             $details,
         );
+    }
+
+    private function isPublic(string $tab, RecordIdentity $identity): bool|null
+    {
+        if ($tab !== 'text') {
+            return null;
+        }
+
+        return $this->shares->isPubliclyShared($identity);
+    }
+
+    private function comments(
+        string $tab,
+        RecordIdentity $identity,
+        RecordPageRequest $input,
+        int $number,
+    ): RecordCommentsPartData|null {
+        if ($tab !== 'text') {
+            return null;
+        }
+
+        return RecordCommentsPartData::from([
+            'comments' => $this->comments->list($identity, $input->commentsPage()),
+            'target' => "report {$number}",
+            'reads' => $this->reads->of($identity),
+            'version' => '1',
+        ]);
+    }
+
+    /**
+     * @return list<RecordCard>|null
+     */
+    private function links(string $tab, int $number): array|null
+    {
+        if ($tab !== 'links') {
+            return null;
+        }
+
+        return $this->reports->links($number);
+    }
+
+    private function details(string $tab, int $number): RecordInspection|null
+    {
+        if ($tab !== 'details') {
+            return null;
+        }
+
+        return $this->reports->inspect($number);
     }
 }

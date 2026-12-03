@@ -204,9 +204,7 @@ final readonly class WriteAssignments implements
     private function each(AssignmentGroup $group, array $finished, Closure $change): AssignmentResult
     {
         $batches = array_map(
-            fn (
-                RecordIdentity $record,
-            ) => $this->batch->isFinished($record, $finished) ? $this->batch->skip($record) : $change($record),
+            fn (RecordIdentity $record) => $this->changeUnlessFinished($record, $finished, $change),
             $group->records,
         );
 
@@ -269,5 +267,20 @@ final readonly class WriteAssignments implements
         }
 
         return $assignmentChange;
+    }
+
+    /**
+     * The record's change, or a skip when the batch already finished it.
+     *
+     * @param  list<RecordIdentity>  $finished
+     * @param  Closure(RecordIdentity): AssignmentResult  $change
+     */
+    private function changeUnlessFinished(RecordIdentity $record, array $finished, Closure $change): AssignmentResult
+    {
+        if ($this->batch->isFinished($record, $finished)) {
+            return $this->batch->skip($record);
+        }
+
+        return $change($record);
     }
 }

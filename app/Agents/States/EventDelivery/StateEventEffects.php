@@ -53,9 +53,7 @@ final readonly class StateEventEffects
 
     private function applyOrigin(StateEventOrigin $origin): CommandOriginStatus
     {
-        $audience = $origin->dispatch->admits($origin->target)
-            ? $origin->dispatch->audience->get()
-            : StateEventAudience::listening($origin->target, $origin->frameId());
+        $audience = $this->audience($origin);
 
         foreach ($origin->effects() as $answered) {
             $effect = $answered instanceof Event
@@ -110,5 +108,14 @@ final readonly class StateEventEffects
             $audience->engineFrame->get(),
             fn () => $this->entrance->through(CommandEntry::Application, $run),
         );
+    }
+
+    private function audience(StateEventOrigin $origin): StateEventAudience
+    {
+        if ($origin->dispatch->admits($origin->target)) {
+            return $origin->dispatch->audience->get();
+        }
+
+        return StateEventAudience::listening($origin->target, $origin->frameId());
     }
 }

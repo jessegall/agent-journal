@@ -182,11 +182,9 @@ final readonly class TieredSearch implements TieredSearchContract
         }
 
         $examinedWholeBlock = $block->isEmpty() || $lastExamined === (string) $block->last()->getKey();
-        $tierFinished = $examinedWholeBlock && $block->count() < $blockSize;
+        $isFinished = $examinedWholeBlock && $block->count() < $blockSize;
 
-        $next = $tierFinished
-            ? self::afterTier($tier, $highWater, $referenceId, $source)
-            : self::titlePosition($tier, $lastExamined, $highWater, $referenceId);
+        $next = $this->next($isFinished, $tier, $highWater, $referenceId, $source, $lastExamined);
 
         if ($next === null) {
             return SearchBatch::exhausted($highWater, $hits);
@@ -215,8 +213,8 @@ final readonly class TieredSearch implements TieredSearchContract
         $referenceId = $position->text(self::REFERENCE);
         $after = $position->text(self::AFTER);
         $record = $position->text(self::RECORD);
-        $start = $record === '' ? 1 : $position->integer(self::OFFSET);
-        $rowLimit = $record === '' ? self::bodyRowsFor($query) : 1;
+        $start = $this->startPosition($record, $position);
+        $rowLimit = $this->rowLimit($record, $query);
         $query->budget->chargeCandidates($rowLimit);
         $query->budget->chargeBytes($rowLimit * self::SEGMENT_CHARACTER_LIMIT * self::BYTES_PER_CHARACTER);
         $pattern = ScoreTier::BodyContains->likePattern(TextSearch::literal($query->words->text));
@@ -501,5 +499,43 @@ final readonly class TieredSearch implements TieredSearchContract
             self::RECORD => $record,
             self::OFFSET => $offset,
         ]);
+    }
+
+    private function rowLimit(string $record, SearchQuery $query): int
+    {
+        if ($record !== '') {
+            return 1;
+        }
+
+        return self::bodyRowsFor($query);
+    }
+
+    private function startPosition(string $record, SourcePosition $position): int
+    {
+        if ($record === '') {
+            return 1;
+        }
+
+        return $position->integer(self::OFFSET);
+    }
+
+    /**
+     * @template TModel of Model
+     *
+     * @param  TieredSearchSource<TModel>  $source
+     */
+    private function next(
+        bool $isFinished,
+        ScoreTier $tier,
+        string $highWater,
+        string $referenceId,
+        TieredSearchSource $source,
+        string $lastExamined,
+    ): SourcePosition|null {
+        if ($isFinished) {
+            return self::afterTier($tier, $highWater, $referenceId, $source);
+        }
+
+        return self::titlePosition($tier, $lastExamined, $highWater, $referenceId);
     }
 }

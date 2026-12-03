@@ -72,9 +72,7 @@ final readonly class PlanOutline
             'isRevisionChanged' => $isRevisionChanged,
             'after' => (string) $after,
             'rows' => $this->rowsOf(array_values($shown)),
-            'nextAfter' => count($page) > self::TASKS_PER_PAGE
-                ? (string) array_key_last($shown)
-                : Optional::create(),
+            'nextAfter' => $this->nextAfter($page, $shown),
         ]);
     }
 
@@ -95,5 +93,18 @@ final readonly class PlanOutline
             $taskIds,
             $summaries,
         );
+    }
+
+    /**
+     * @param  array<int, string>  $page
+     * @param  array<int, string>  $shown
+     */
+    private function nextAfter(array $page, array $shown): mixed
+    {
+        if (count($page) <= self::TASKS_PER_PAGE) {
+            return Optional::create();
+        }
+
+        return (string) array_key_last($shown);
     }
 }

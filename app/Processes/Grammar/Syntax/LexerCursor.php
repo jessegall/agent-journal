@@ -162,7 +162,7 @@ final class LexerCursor
         $afterDigits = $this->at($start + $digits);
 
         if (($afterDigits === '<' || $afterDigits === '>')
-            && ! ($extended && $this->at($start + $digits + 1) === '(' && $digits === 0)) {
+            && (! $extended || $this->at($start + $digits + 1) !== '(' || $digits !== 0)) {
             return $this->readRedirect($start, $digits);
         }
 
@@ -224,7 +224,7 @@ final class LexerCursor
     private function readRedirect(int $start, int $digits): bool
     {
         $this->position = $start + $digits;
-        $descriptor = $digits > 0 ? (int) substr($this->source, $start, $digits) : null;
+        $descriptor = $this->descriptor($digits, $start);
         $extended = $this->dialect !== ShellDialect::Sh;
 
         $forms = [
@@ -299,5 +299,14 @@ final class LexerCursor
             redirect: $type,
             descriptor: $descriptor,
         ));
+    }
+
+    private function descriptor(int $digits, int $start): int|null
+    {
+        if ($digits <= 0) {
+            return null;
+        }
+
+        return (int) substr($this->source, $start, $digits);
     }
 }

@@ -16,10 +16,19 @@ final readonly class ReadLexerComment implements Pipe
     public function handle(LexerCursor $cursor): LexerCursor
     {
         $newline = strpos($cursor->source, "\n", $cursor->position);
-        $end = $newline === false ? strlen($cursor->source) : $newline;
+        $end = $this->end($newline, $cursor);
         $cursor->emit(TokenType::Comment, $cursor->position, $end);
         $cursor->position = $end;
 
         return $cursor;
+    }
+
+    private function end(int|false $newline, LexerCursor $cursor): int
+    {
+        if ($newline !== false) {
+            return $newline;
+        }
+
+        return strlen($cursor->source);
     }
 }

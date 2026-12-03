@@ -404,9 +404,7 @@ final readonly class CommandClassifier implements CommandClassifierContract
                 continue;
             }
 
-            $source = str_starts_with($line, '@')
-                ? $this->referencedCommand($program->family, substr($line, 1))
-                : $line;
+            $source = $this->source($line, $program);
 
             $inner = $this->classifyTree($this->syntax->parse($source, ShellDialect::Bash), $depth + 1, $context);
 
@@ -801,16 +799,9 @@ final readonly class CommandClassifier implements CommandClassifierContract
         $unresolved = [];
 
         foreach ($tree->children($node->id) as $child) {
-            $name = $child->type === NodeType::Assignment ? strstr(
-                (string) $child->words[0]->literal(),
-                '=',
-                true,
-            ) : false;
+            $name = $this->name($child);
 
-            $unresolved = $name === false ? $unresolved : [
-                ...$unresolved,
-                ...$this->contextAssignment(rtrim($name, '+'), $node->id),
-            ];
+            $unresolved = $this->unresolved($name, $unresolved, $node);
         }
 
         return $unresolved;
@@ -853,5 +844,48 @@ final readonly class CommandClassifier implements CommandClassifierContract
         }
 
         return [];
+    }
+
+    private function source(string $line, ProgramIdentity $program): string
+    {
+        if (! str_starts_with($line, '@')) {
+            return $line;
+        }
+
+        return $this->referencedCommand($program->family, substr($line, 1));
+    }
+
+    /**
+     * The name an assignment child sets, the text before its =; none for any other child or a word without =.
+     */
+    private function name(ShellNode $child): string|null
+    {
+        if ($child->type !== NodeType::Assignment) {
+            return null;
+        }
+
+        $name = strstr((string) $child->words[0]->literal(), '=', true);
+
+        if ($name === false) {
+            return null;
+        }
+
+        return $name;
+    }
+
+    /**
+     * @param  list<UnresolvedFact>  $unresolved
+     * @return list<UnresolvedFact>
+     */
+    private function unresolved(string|null $name, array $unresolved, ShellNode $node): array
+    {
+        if ($name === null) {
+            return $unresolved;
+        }
+
+        return [
+            ...$unresolved,
+            ...$this->contextAssignment(rtrim($name, '+'), $node->id),
+        ];
     }
 }

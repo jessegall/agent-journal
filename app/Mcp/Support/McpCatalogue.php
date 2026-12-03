@@ -20,6 +20,7 @@ use App\Mcp\Tools\JournalWriteTool;
 use App\Sessions\Enums\TransportProfileType;
 use App\Support\CommandRegistry;
 use App\Support\Reflection\Contracts\ReflectorFactory;
+use App\Support\Reflection\Reflector;
 use Illuminate\Contracts\Container\Container;
 use Laravel\Mcp\Server\Attributes\Name;
 
@@ -307,11 +308,22 @@ final class McpCatalogue implements JournalToolNames, McpRegistration
             $type = $parameter->type()->get()->className();
             $reflector = $this->reflectors->make($type);
 
-            $arguments[] = $reflector->isInstantiable()
-                ? $reflector->newLazilyConstructed($this->constructLazily(...))
-                : $this->container->make($type);
+            $arguments[] = $this->instanceOf($reflector, $type);
         }
 
         $constructor->invokeOn($object, ...$arguments);
+    }
+
+    /**
+     * @param  Reflector<object>  $reflector
+     * @param  class-string  $type
+     */
+    private function instanceOf(Reflector $reflector, string $type): mixed
+    {
+        if ($reflector->isInstantiable()) {
+            return $reflector->newLazilyConstructed($this->constructLazily(...));
+        }
+
+        return $this->container->make($type);
     }
 }

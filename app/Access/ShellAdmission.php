@@ -116,7 +116,7 @@ final readonly class ShellAdmission implements ShellAdmissionContract
         }
 
         if ($tree->outcome !== ParseOutcome::Complete) {
-            $reason = $tree->diagnostic === null ? AgentText::of('core.shell.unreadable') : $tree->diagnostic->reason;
+            $reason = $this->reason($tree);
             $rewrite = AgentText::of('core.shell.rewrite');
 
             return $this->refused(AdmissionRefusalCode::ofSyntax($tree->outcome), $tree, $reason, $rewrite);
@@ -563,5 +563,14 @@ final readonly class ShellAdmission implements ShellAdmissionContract
     private function explain(): AgentText
     {
         return AgentText::of('core.shell.explain');
+    }
+
+    private function reason(ShellTree $tree): AgentText
+    {
+        if ($tree->diagnostic !== null) {
+            return $tree->diagnostic->reason;
+        }
+
+        return AgentText::of('core.shell.unreadable');
     }
 }

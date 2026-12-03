@@ -61,9 +61,7 @@ final readonly class AgentList
         $onPage = array_map(fn (RankedAgent $row) => $row->agentId, array_slice($read, 0, self::PAGE_SIZE));
         $missing = array_values(array_unique(array_diff($shownAgentIds, $onPage)));
 
-        $extra = $missing === []
-            ? []
-            : $this->rowsOf($this->ranked($pairIds)->whereKey($missing)->limit(count($missing)));
+        $extra = $this->extra($missing, $pairIds);
 
         return $this->pageOf($read, $extra);
     }
@@ -144,7 +142,7 @@ final readonly class AgentList
             $row = $byAgent[$agent->agentId];
 
             $unreadCount = $row->inboxId === null ? 0 : $unread[$row->inboxId] ?? 0;
-            $lastActiveAt = $row->lastActiveAt === null ? null : CarbonImmutable::parse($row->lastActiveAt);
+            $lastActiveAt = $this->lastActiveAt($row);
             $waitsOnYou = $row->inboxId !== null && in_array($row->inboxId, $waiting, true);
 
             $activity = new AgentChatSummary(
@@ -257,5 +255,28 @@ final readonly class AgentList
         );
 
         return array_values($open->map(fn (ShownQuestion $question) => $question->inboxId)->unique()->all());
+    }
+
+    /**
+     * @param  list<string>  $missing
+     * @param  list<string>  $pairIds
+     * @return list<RankedAgent>
+     */
+    private function extra(array $missing, array $pairIds): array
+    {
+        if ($missing === []) {
+            return [];
+        }
+
+        return $this->rowsOf($this->ranked($pairIds)->whereKey($missing)->limit(count($missing)));
+    }
+
+    private function lastActiveAt(RankedAgent $row): CarbonImmutable|null
+    {
+        if ($row->lastActiveAt === null) {
+            return null;
+        }
+
+        return CarbonImmutable::parse($row->lastActiveAt);
     }
 }

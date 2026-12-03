@@ -88,15 +88,9 @@ final readonly class SettingsCatalogue implements SettingsCatalogueContract
 
     private function group(string $owner, GroupDeclaration $group, SettingsDocument $document): SettingGroupData
     {
-        $state = $group instanceof ToggleGroup ? $this->toggleState(
-            $owner,
-            $group,
-            $document,
-        ) : GroupAvailability::Always;
+        $state = $this->state($group, $owner, $document);
 
-        $availability = $group instanceof ToggleGroup
-            ? ToggleGroupAvailabilityData::from(['state' => $state, 'isDefaultEnabled' => $group->isDefaultEnabled])
-            : PlainGroupAvailabilityData::from([]);
+        $availability = $this->availability($group, $state);
 
         return SettingGroupData::from([
             'identity' => $this->identity($owner, $group->key()),
@@ -172,5 +166,32 @@ final readonly class SettingsCatalogue implements SettingsCatalogueContract
     private function identity(string $owner, string $key): SettingIdentityData
     {
         return SettingIdentityData::from(['owner' => $owner, 'key' => $key, 'canonicalKey' => "{$owner}.{$key}"]);
+    }
+
+    private function state(GroupDeclaration $group, string $owner, SettingsDocument $document): GroupAvailability
+    {
+        if (! $group instanceof ToggleGroup) {
+            return GroupAvailability::Always;
+        }
+
+        return $this->toggleState(
+            $owner,
+            $group,
+            $document,
+        );
+    }
+
+    private function availability(
+        GroupDeclaration $group,
+        GroupAvailability $state,
+    ): PlainGroupAvailabilityData|ToggleGroupAvailabilityData {
+        if ($group instanceof ToggleGroup) {
+            return ToggleGroupAvailabilityData::from([
+                'state' => $state,
+                'isDefaultEnabled' => $group->isDefaultEnabled,
+            ]);
+        }
+
+        return PlainGroupAvailabilityData::from([]);
     }
 }

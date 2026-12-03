@@ -11,7 +11,6 @@ use Domain\Tasks\Contracts\TaskStateEvent;
 use Domain\Tasks\Events\TaskStarted;
 use Domain\Tasks\Models\Task;
 use Domain\Tasks\Models\TaskHistoryEntry;
-use Domain\Tasks\Models\TaskRun;
 
 /**
  * Appends each committed task change to the task's history in the change's own transaction, under the id its fact
@@ -28,7 +27,7 @@ final readonly class RecordTaskHistory implements Listener
         $task = Task::query()->whereKey($event->taskId)->sole();
         $actor = $event instanceof TaskStarted ? $event->actor : $this->actors->actor();
 
-        $currentRun = $task->run_number === 0 ? null : TaskRun::findForTask($task, $task->run_number);
+        $currentRun = $task->currentRun();
 
         TaskHistoryEntry::create(
             $event->historyEntryId,

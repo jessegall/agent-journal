@@ -36,9 +36,7 @@ final readonly class SelectedStateMethod
         $stateType = $this->frame->typeKey();
         $answer = $decision->answerType();
 
-        $denialReason = $decision->answerType() === AnswerType::Deny
-            ? $texts->render($decision->refusalReason())
-            : null;
+        $denialReason = $this->denialReason($decision, $texts);
 
         return new WalkStep(
             frameId: $this->frame->id,
@@ -48,5 +46,14 @@ final readonly class SelectedStateMethod
             contextCount: $lineCount,
             denialReason: $denialReason,
         );
+    }
+
+    private function denialReason(Decision $decision, AgentTexts $texts): string|null
+    {
+        if ($decision->answerType() !== AnswerType::Deny) {
+            return null;
+        }
+
+        return $texts->render($decision->refusalReason());
     }
 }

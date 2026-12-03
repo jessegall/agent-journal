@@ -37,7 +37,7 @@ final readonly class AgentTexts implements AgentTextsContract
         $replacements = [];
 
         foreach ($text->values as $name => $value) {
-            $replacements['{'.$name.'}'] = $value instanceof AgentText ? $this->render($value) : (string) $value;
+            $replacements['{'.$name.'}'] = $this->renderedValue($value);
         }
 
         return strtr($registered, $replacements);
@@ -57,5 +57,14 @@ final readonly class AgentTexts implements AgentTextsContract
         }
 
         throw AgentTextUnknown::forKey($key);
+    }
+
+    private function renderedValue(AgentText|int|string $value): string
+    {
+        if (! $value instanceof AgentText) {
+            return (string) $value;
+        }
+
+        return $this->render($value);
     }
 }

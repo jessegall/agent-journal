@@ -61,7 +61,7 @@ final readonly class ProblemHelp
                 'state' => $agent->presence->label(),
                 'expectedSessionId' => $agent->sessionId,
             ]), $shown),
-            'next' => count($matching) > $picker->page->offset + ProblemPage::SIZE ? $picker->page->next($owner) : null,
+            'next' => $this->next($matching, $picker, $owner),
             'previous' => $picker->page->previous($owner),
         ]);
     }
@@ -92,7 +92,7 @@ final readonly class ProblemHelp
         $observation = $problem->observation;
         $since = $problem->since->utc()->format('Y-m-d H:i').' UTC';
         $command = $observation->command === null ? '' : "\nCommand: {$observation->command}";
-        $noteLine = trim($note) === '' ? '' : "\n\nA note from the owner:\n".trim($note);
+        $noteLine = $this->noteLine($note);
 
         return <<<TEXT
             The journal has a problem I would like your help with: {$observation->title}.
@@ -112,5 +112,26 @@ final readonly class ProblemHelp
         return $query === ''
             || mb_stripos($agent->name, $query) !== false
             || str_starts_with($agent->agentId, strtolower($query));
+    }
+
+    /**
+     * @param  list<HomeAgent>  $matching
+     */
+    private function next(array $matching, ProblemPicker $picker, ActorReference $owner): string|null
+    {
+        if (count($matching) <= $picker->page->offset + ProblemPage::SIZE) {
+            return null;
+        }
+
+        return $picker->page->next($owner);
+    }
+
+    private function noteLine(string $note): string
+    {
+        if (trim($note) === '') {
+            return '';
+        }
+
+        return "\n\nA note from the owner:\n".trim($note);
     }
 }

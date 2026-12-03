@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Rules\Http\Requests\Concerns;
 
+use App\Http\Requests\Concerns\ReadsOptionalInput;
 use Domain\Rules\Data\RuleFiltersData;
 
 /**
@@ -12,6 +13,8 @@ use Domain\Rules\Data\RuleFiltersData;
  */
 trait ReadsRuleFilters
 {
+    use ReadsOptionalInput;
+
     /**
      * @return array<string, list<string>>
      */
@@ -44,7 +47,7 @@ trait ReadsRuleFilters
         $payloads = array_filter([
             'q' => $this->string("{$keyPrefix}q")->toString(),
             'page' => $this->integer("{$keyPrefix}page", 1),
-            'rule' => $this->filled('rule') ? $this->string('rule')->toString() : null,
+            'rule' => $this->optionalText('rule'),
         ], fn (mixed $filterValue) => $filterValue !== null);
 
         return RuleFiltersData::from($payloads);

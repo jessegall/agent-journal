@@ -2,16 +2,17 @@
 
 declare(strict_types=1);
 
-namespace App\Skills\Dtos;
+namespace App\Skills\Data;
 
+use App\Skills\Resources\HandedSkillsReport;
 use JsonSerializable;
-use Spatie\LaravelData\Dto;
+use Spatie\LaravelData\Data;
 
 /**
  * The skills as the actor may see them: the newest generation, absent before the first refresh, and what the start of
  * each visible session was handed.
  */
-final class SkillStatus extends Dto implements JsonSerializable
+final class SkillStatus extends Data implements JsonSerializable
 {
     /**
      * @param  list<HandedSkillsReport>  $sessions

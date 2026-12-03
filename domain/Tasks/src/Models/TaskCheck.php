@@ -134,7 +134,7 @@ final class TaskCheck extends JournalModel implements ReadableModel
     private function taskProof(): TaskProof
     {
         $createdAt = CarbonImmutable::parse($this->created_at);
-        $boundAt = $this->bound_at === null ? null : CarbonImmutable::parse($this->bound_at);
+        $boundAt = $this->boundAt();
 
         return new TaskProof(
             $this->id,
@@ -203,5 +203,14 @@ final class TaskCheck extends JournalModel implements ReadableModel
     protected function olderThan(Builder $query, string|null $afterId): void
     {
         $query->when($afterId !== null, fn (Builder $older) => $older->where('id', '<', $afterId));
+    }
+
+    private function boundAt(): CarbonImmutable|null
+    {
+        if ($this->bound_at === null) {
+            return null;
+        }
+
+        return CarbonImmutable::parse($this->bound_at);
     }
 }

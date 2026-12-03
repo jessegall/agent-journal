@@ -12,6 +12,7 @@ use Domain\Documents\Data\DraftView;
 use Domain\Documents\Enums\EditingStatus;
 use Domain\Documents\Exceptions\DraftMissing;
 use Domain\Documents\Models\Document;
+use Domain\Documents\Models\DocumentDraft;
 use Domain\Documents\Policies\DocumentAdministrationPolicy;
 use Domain\Documents\Support\RequestEditor;
 use Illuminate\Container\Attributes\Scoped;
@@ -62,12 +63,25 @@ final readonly class DraftRepository implements DraftResolverContract
                 $administrativeAccesses,
             ) !== [];
 
-            return DraftState::from($canAdminister ? [
-                ...$held,
-                'held' => $draft->view($document),
-            ] : $held);
+            return DraftState::from($this->stateFields($canAdminister, $held, $draft, $document));
         }
 
         return DraftState::from(['status' => EditingStatus::HeldByViewer, 'draft' => $draft->view($document)]);
+    }
+
+    /**
+     * @param  array{status: EditingStatus::Held, holder: non-falsy-string}  $held
+     * @return array{status: EditingStatus::Held, holder: non-falsy-string, held?: DraftView}
+     */
+    private function stateFields(bool $canAdminister, array $held, DocumentDraft $draft, Document $document): array
+    {
+        if (! $canAdminister) {
+            return $held;
+        }
+
+        return [
+            ...$held,
+            'held' => $draft->view($document),
+        ];
     }
 }

@@ -8,6 +8,7 @@ use Domain\Tasks\Contracts\TaskActivityRepository;
 use Domain\Tasks\Data\TaskStreamEntryData;
 use Domain\Tasks\Data\TaskStreamPageData;
 use Domain\Tasks\Dtos\TaskLogLine;
+use Domain\Tasks\Dtos\TaskLogPage;
 use Domain\Tasks\Dtos\TaskTransition;
 use Spatie\LaravelData\Optional;
 
@@ -108,9 +109,7 @@ final readonly class TaskStream
             ];
         }
 
-        $page = $before === null
-            ? $this->activity->newestLog($taskId, self::PAGE)
-            : $this->activity->logBefore($taskId, $before, self::PAGE);
+        $page = $this->logPage($before, $taskId);
 
         return [
             'entries' => $page->lines,
@@ -156,11 +155,34 @@ final readonly class TaskStream
 
         $parts = array_pad(explode(',', $before, 2), 2, 'n');
 
-        [$first, $second] = array_map(fn (string $part) => $part === 'n' ? null : max(0, (int) $part), $parts);
+        [$first, $second] = array_map(self::positionOf(...), $parts);
 
         return [
             $first,
             $second,
         ];
+    }
+
+    /**
+     * A position of the cursor, none where it was written as n.
+     *
+     * @return int<0, max>|null
+     */
+    private static function positionOf(string $part): int|null
+    {
+        if ($part === 'n') {
+            return null;
+        }
+
+        return max(0, (int) $part);
+    }
+
+    private function logPage(int|null $before, string $taskId): TaskLogPage
+    {
+        if ($before === null) {
+            return $this->activity->newestLog($taskId, self::PAGE);
+        }
+
+        return $this->activity->logBefore($taskId, $before, self::PAGE);
     }
 }

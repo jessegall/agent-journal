@@ -119,8 +119,8 @@ final class RecordPageRequest extends FormRequest
         }
 
         return [$this->string('textVersion')->toString() => [
-            'firstLine' => $this->filled('firstLine') ? $this->integer('firstLine') : 1,
-            'lastLine' => $this->filled('lastLine') ? $this->integer('lastLine') : null,
+            'firstLine' => $this->firstLine(),
+            'lastLine' => $this->lastLine(),
         ]];
     }
 
@@ -148,5 +148,23 @@ final class RecordPageRequest extends FormRequest
     public function isForReport(): bool
     {
         return $this->route('report') !== null;
+    }
+
+    private function firstLine(): int
+    {
+        if (! $this->filled('firstLine')) {
+            return 1;
+        }
+
+        return $this->integer('firstLine');
+    }
+
+    private function lastLine(): int|null
+    {
+        if (! $this->filled('lastLine')) {
+            return null;
+        }
+
+        return $this->integer('lastLine');
     }
 }

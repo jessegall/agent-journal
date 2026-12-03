@@ -58,7 +58,7 @@ final readonly class SequenceRunSummaryProvider implements SummaryProvider
         );
 
         $started = CarbonImmutable::instance($run->created_at ?? CarbonImmutable::now());
-        $ended = $run->status->needsWork() ? null : CarbonImmutable::instance($run->updated_at ?? $started);
+        $ended = self::ended($run, $started);
 
         return new RecordSummary($run->id, $run->name, lines: $steps, period: new SummaryPeriod($started, $ended));
     }
@@ -83,5 +83,14 @@ final readonly class SequenceRunSummaryProvider implements SummaryProvider
             $isRunning => new RecordStanding('Running', Tone::Note),
             default => new RecordStanding('Waiting', Tone::Neutral),
         };
+    }
+
+    private static function ended(SequenceRun $run, CarbonImmutable $started): CarbonImmutable|null
+    {
+        if ($run->status->needsWork()) {
+            return null;
+        }
+
+        return CarbonImmutable::instance($run->updated_at ?? $started);
     }
 }

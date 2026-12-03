@@ -6,6 +6,7 @@ namespace App\Agents\Commands\WaitForSubagents;
 
 use App\Agents\Data\SubagentResultData;
 use App\Agents\Data\SubagentResultsData;
+use App\Agents\Enums\SubagentOutcomeType;
 use App\Agents\Exceptions\SubagentMessageRefused;
 use App\Agents\Models\SubagentJob;
 use App\Bus\Contracts\CommandHandler;
@@ -42,9 +43,7 @@ final readonly class WaitForSubagentsHandler implements CommandHandler
 
             $outcome = $job->outcome;
 
-            $results[] = $outcome === null
-                ? SubagentResultData::pending($job->id)
-                : SubagentResultData::ended($job, $outcome);
+            $results[] = $this->resultOf($outcome, $job);
 
             if ($outcome === null) {
                 $open[] = $job->id;
@@ -62,5 +61,14 @@ final readonly class WaitForSubagentsHandler implements CommandHandler
         }
 
         return SubagentResultsData::from(['results' => $results]);
+    }
+
+    private function resultOf(SubagentOutcomeType|null $outcome, SubagentJob $job): SubagentResultData
+    {
+        if ($outcome === null) {
+            return SubagentResultData::pending($job->id);
+        }
+
+        return SubagentResultData::ended($job, $outcome);
     }
 }

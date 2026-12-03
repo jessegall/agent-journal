@@ -42,7 +42,7 @@ final readonly class RecordGatewayOutcomeHandler extends SharingCommandHandler
         );
 
         $opens = $claimed->type === GatewayOperationType::Open;
-        $shares = $opens ? Share::findLockedAwaitingGatewayOf($configuration->id) : [];
+        $shares = $this->shares($opens, $configuration);
         $operation = ShareGatewayOperation::findLockedById($command->operationId);
 
         if (! $operation->isHeldBy($command->runId, $command->endpointVersion, $command->leaseToken)) {
@@ -117,5 +117,17 @@ final readonly class RecordGatewayOutcomeHandler extends SharingCommandHandler
                 'gateway_open_failed',
             );
         }
+    }
+
+    /**
+     * @return list<Share>
+     */
+    private function shares(bool $opens, ShareGatewayConfiguration $configuration): array
+    {
+        if (! $opens) {
+            return [];
+        }
+
+        return Share::findLockedAwaitingGatewayOf($configuration->id);
     }
 }

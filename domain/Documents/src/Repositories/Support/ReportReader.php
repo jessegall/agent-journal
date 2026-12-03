@@ -36,13 +36,7 @@ final readonly class ReportReader implements ReportReaderContract
         $report = ReportRepository::published($id);
         $cursor = $arguments->continuation();
 
-        $position = $cursor === null ? new Continuation(
-            self::TOOL,
-            (string) $id,
-            ['view' => $arguments->enumOr('view', PublicationView::Summary)->value],
-            1,
-            revision: 1,
-        ) : $this->continuations->open($cursor, self::TOOL, (string) $id);
+        $position = $this->position($cursor, $id, $arguments);
 
         $card = new ReportReadCard($report->number, $report->id, $report->attention);
 
@@ -78,8 +72,36 @@ final readonly class ReportReader implements ReportReaderContract
         ToolArguments $arguments,
         ReportReadCard $card,
     ): ToolResult {
-        $range = $cursor === null ? $this->chunks->range($position, $body, $arguments) : $position;
+        $range = $this->range($cursor, $position, $body, $arguments);
 
         return $this->chunks->page($report->body, $range, self::KEY, $card->toArray());
+    }
+
+    private function range(
+        string|null $cursor,
+        Continuation $position,
+        MarkdownText $body,
+        ToolArguments $arguments,
+    ): Continuation {
+        if ($cursor !== null) {
+            return $position;
+        }
+
+        return $this->chunks->range($position, $body, $arguments);
+    }
+
+    private function position(string|null $cursor, int|string $id, ToolArguments $arguments): Continuation
+    {
+        if ($cursor === null) {
+            return new Continuation(
+                self::TOOL,
+                (string) $id,
+                ['view' => $arguments->enumOr('view', PublicationView::Summary)->value],
+                1,
+                revision: 1,
+            );
+        }
+
+        return $this->continuations->open($cursor, self::TOOL, (string) $id);
     }
 }

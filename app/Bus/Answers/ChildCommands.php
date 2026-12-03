@@ -84,21 +84,54 @@ final readonly class ChildCommands
      */
     public function within(ChildScope $scope, Closure $work): mixed
     {
-        $throughEntry = fn (): mixed => $scope->entry->isEmpty()
-            ? $work()
-            : $this->entrance->through($scope->entry->get(), $work);
-
-        $entered = fn () => $this->runner->within(
-            $scope->actor,
-            $scope->authority,
-            fn () => $this->session->within($scope->session, $throughEntry),
-        );
-
         if ($scope->engineFrame->isEmpty()) {
-            return $entered();
+            return $this->entered($scope, $work);
         }
 
-        return $this->engine->withinFrameGrant($scope->engineFrame->get(), $entered);
+        $frame = $scope->engineFrame->get();
+
+        return $this->engine->withinFrameGrant($frame, fn (): mixed => $this->entered($scope, $work));
+    }
+
+    /**
+     * The work run as the child's actor and authority, inside its session.
+     *
+     * @template TResult
+     *
+     * @param  Closure(): TResult  $work
+     * @return TResult
+     */
+    private function entered(ChildScope $scope, Closure $work): mixed
+    {
+        return $this->runner->within($scope->actor, $scope->authority, fn (): mixed => $this->inSession($scope, $work));
+    }
+
+    /**
+     * @template TResult
+     *
+     * @param  Closure(): TResult  $work
+     * @return TResult
+     */
+    private function inSession(ChildScope $scope, Closure $work): mixed
+    {
+        return $this->session->within($scope->session, fn (): mixed => $this->throughEntry($scope, $work));
+    }
+
+    /**
+     * The work run through the child's entry, or as it is when the child has none.
+     *
+     * @template TResult
+     *
+     * @param  Closure(): TResult  $work
+     * @return TResult
+     */
+    private function throughEntry(ChildScope $scope, Closure $work): mixed
+    {
+        if ($scope->entry->isEmpty()) {
+            return $work();
+        }
+
+        return $this->entrance->through($scope->entry->get(), $work);
     }
 
     private function scopeNow(): ChildScope

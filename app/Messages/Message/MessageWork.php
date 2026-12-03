@@ -37,7 +37,7 @@ final readonly class MessageWork
             return $own->exclusive === $exclusive;
         }
 
-        $blocked = $exclusive ? MessageHandling::isGranted($message->id) : MessageHandling::isClaimed($message->id);
+        $blocked = $this->isBlocked($exclusive, $message);
 
         if ($blocked) {
             return false;
@@ -47,5 +47,14 @@ final readonly class MessageWork
         MessageHandling::create($message, $reader, $exclusive, $this->clock->now());
 
         return true;
+    }
+
+    private function isBlocked(bool $isExclusive, Message $message): bool
+    {
+        if ($isExclusive) {
+            return MessageHandling::isGranted($message->id);
+        }
+
+        return MessageHandling::isClaimed($message->id);
     }
 }

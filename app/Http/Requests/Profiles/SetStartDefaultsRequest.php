@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Requests\Profiles;
 
-use App\Http\Requests\Concerns\ReadsOptionalText;
+use App\Http\Requests\Concerns\ReadsOptionalInput;
 use Illuminate\Foundation\Http\FormRequest;
 
 /**
@@ -12,7 +12,7 @@ use Illuminate\Foundation\Http\FormRequest;
  */
 final class SetStartDefaultsRequest extends FormRequest
 {
-    use ReadsOptionalText;
+    use ReadsOptionalInput;
 
     /**
      * @return array<string, list<string>>

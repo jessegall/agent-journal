@@ -1,0 +1,37 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Notifications;
+
+/**
+ * The text a notification cursor travels as: its parts joined by dots, base64 written safe for a URL.
+ */
+final readonly class CursorText
+{
+    /**
+     * @param  list<string|int>  $parts
+     */
+    public static function of(array $parts): string
+    {
+        $encoded = base64_encode(implode('.', $parts));
+
+        return rtrim(strtr($encoded, '+/', '-_'), '=');
+    }
+
+    /**
+     * The parts the text holds; none when it is no cursor text at all.
+     *
+     * @return list<string>
+     */
+    public static function partsOf(string $text): array
+    {
+        $decoded = base64_decode(strtr($text, '-_', '+/'), true);
+
+        if ($decoded === false) {
+            return [];
+        }
+
+        return explode('.', $decoded);
+    }
+}

@@ -131,9 +131,7 @@ final readonly class TaskLogSearchProvider implements SearchProvider
             return SearchBatch::exhausted($highWater, $hits);
         }
 
-        $next = $tierFinished
-            ? self::position($nextTier, '', '', $highWater)
-            : self::position($tier, $afterTask, $afterLine, $highWater);
+        $next = $this->next($tierFinished, $nextTier, $highWater, $tier, $afterTask, $afterLine);
 
         if ($hits === []) {
             return SearchBatch::scanning($highWater, $next);
@@ -227,5 +225,20 @@ final readonly class TaskLogSearchProvider implements SearchProvider
             self::AFTER_LINE => $afterLine,
             self::HIGH_WATER => $highWater,
         ]);
+    }
+
+    private function next(
+        bool $isFinished,
+        ScoreTier|null $nextTier,
+        string $highWater,
+        ScoreTier $tier,
+        string $afterTask,
+        string $afterLine,
+    ): SourcePosition {
+        if ($isFinished) {
+            return self::position($nextTier, '', '', $highWater);
+        }
+
+        return self::position($tier, $afterTask, $afterLine, $highWater);
     }
 }

@@ -28,8 +28,8 @@ final class RequestLogFilter extends Dto
 
     public static function of(RequestLogPageInput $input): self
     {
-        $method = $input->method === null ? null : strtoupper($input->method);
-        $search = $input->search === null || trim($input->search) === '' ? null : trim($input->search);
+        $method = self::method($input);
+        $search = self::search($input);
 
         return new self(
             $input->statusClass,
@@ -38,5 +38,23 @@ final class RequestLogFilter extends Dto
             $input->actorType,
             $input->isSlowOnly,
         );
+    }
+
+    private static function method(RequestLogPageInput $input): string|null
+    {
+        if ($input->method === null) {
+            return null;
+        }
+
+        return strtoupper($input->method);
+    }
+
+    private static function search(RequestLogPageInput $input): string|null
+    {
+        if ($input->search === null || trim($input->search) === '') {
+            return null;
+        }
+
+        return trim($input->search);
     }
 }

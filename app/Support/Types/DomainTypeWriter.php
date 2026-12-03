@@ -9,6 +9,7 @@ use Spatie\TypeScriptTransformer\Collections\TransformedCollection;
 use Spatie\TypeScriptTransformer\Data\ModuleImportResolvedReference;
 use Spatie\TypeScriptTransformer\Data\WriteableFile;
 use Spatie\TypeScriptTransformer\References\ClassStringReference;
+use Spatie\TypeScriptTransformer\References\Reference;
 use Spatie\TypeScriptTransformer\Transformed\Transformed;
 use Spatie\TypeScriptTransformer\Writers\FlatModuleWriter;
 use Spatie\TypeScriptTransformer\Writers\Writer;
@@ -135,9 +136,7 @@ final readonly class DomainTypeWriter implements Writer
     {
         $reference = $transformed->getReference();
 
-        $owner = $reference instanceof ClassStringReference ? $this->owners->ownerOf(
-            $reference->classString,
-        ) : 'shared';
+        $owner = $this->owner($reference);
 
         return "generated/types/{$owner}/index.ts";
     }
@@ -150,5 +149,16 @@ final readonly class DomainTypeWriter implements Writer
         $lines = implode("\n", $exports);
 
         return "// Generated; re-exports every owner's types for the pages that still import this file.\n{$lines}\n";
+    }
+
+    private function owner(Reference $reference): string
+    {
+        if (! $reference instanceof ClassStringReference) {
+            return 'shared';
+        }
+
+        return $this->owners->ownerOf(
+            $reference->classString,
+        );
     }
 }

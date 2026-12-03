@@ -34,13 +34,15 @@ final readonly class TreeParser
         } catch (ShellGrammarStopped $stopped) {
             $root = new ShellNode(0, NodeType::Sequence, new SourceRange(0, strlen($line)), true, 0);
 
+            $diagnostic = TreeDiagnostic::at($stopped->position, $stopped->reason);
+
             return new ShellTree(
                 $line,
                 $dialect,
                 $stopped->outcome,
                 [0 => $root],
                 0,
-                new TreeDiagnostic($stopped->position, $stopped->reason),
+                $diagnostic,
             );
         }
     }

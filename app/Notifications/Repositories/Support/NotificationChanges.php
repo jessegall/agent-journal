@@ -51,7 +51,7 @@ final readonly class NotificationChanges
             NotificationChangePage::SIZE,
         );
 
-        $last = $examined === [] ? $upper : end($examined)->version;
+        $last = $this->last($examined, $upper);
         $isDone = $examined === [] || $last >= $upper || count($examined) < NotificationChangePage::SIZE;
         $after = $isDone ? $upper : $last;
 
@@ -59,7 +59,7 @@ final readonly class NotificationChanges
             'isReset' => false,
             'version' => (string) $scope->mutation_version,
             'unread' => $scope->unread_count,
-            'nextCursor' => $isDone ? null : NotificationChangeCursor::at($scope->id, $after, $upper)->text(),
+            'nextCursor' => $this->nextCursor($isDone, $scope, $after, $upper),
             'cursor' => NotificationChangeCursor::at($scope->id, $after, $isDone ? $after : $upper)->text(),
             'changes' => $this->itemsOf($examined),
         ]);
@@ -118,5 +118,26 @@ final readonly class NotificationChanges
                 'item' => $item->getOrElse(Optional::create()),
             ]);
         }, $changes);
+    }
+
+    /**
+     * @param  list<NotificationChange>  $examined
+     */
+    private function last(array $examined, int $upper): int
+    {
+        if ($examined === []) {
+            return $upper;
+        }
+
+        return end($examined)->version;
+    }
+
+    private function nextCursor(bool $isDone, NotificationScope $scope, int $after, int $upper): string|null
+    {
+        if ($isDone) {
+            return null;
+        }
+
+        return NotificationChangeCursor::at($scope->id, $after, $upper)->text();
     }
 }

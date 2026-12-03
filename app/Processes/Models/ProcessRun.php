@@ -581,9 +581,7 @@ final class ProcessRun extends JournalModel implements AuthoredModel, ProjectOwn
      */
     protected function readerSecondsLeft(): Attribute
     {
-        return Accessor::get(fn (): int => $this->reader_deadline_at === null
-            ? 0
-            : max(0, (int) ceil(CarbonImmutable::now()->diffInSeconds($this->reader_deadline_at, false))));
+        return Accessor::get($this->secondsBeforeReaderDeadline(...));
     }
 
     /**
@@ -593,9 +591,7 @@ final class ProcessRun extends JournalModel implements AuthoredModel, ProjectOwn
      */
     protected function foregroundSecondsLeft(): Attribute
     {
-        return Accessor::get(fn (): int => $this->started_at === null
-            ? $this->foreground_seconds
-            : max(0, $this->foreground_seconds - (int) $this->started_at->diffInSeconds(CarbonImmutable::now())));
+        return Accessor::get($this->foregroundSecondsNotSpent(...));
     }
 
     // ----------[ Relations ]----------
@@ -781,5 +777,30 @@ final class ProcessRun extends JournalModel implements AuthoredModel, ProjectOwn
     protected function ofAdmission(Builder $query, string $admissionId): void
     {
         $query->where('admission_id', $admissionId);
+    }
+
+    /**
+     * @return int<0, max>
+     */
+    private function secondsBeforeReaderDeadline(): int
+    {
+        if ($this->reader_deadline_at === null) {
+            return 0;
+        }
+
+        $seconds = (int) ceil(CarbonImmutable::now()->diffInSeconds($this->reader_deadline_at, false));
+
+        return max(0, $seconds);
+    }
+
+    private function foregroundSecondsNotSpent(): int
+    {
+        if ($this->started_at === null) {
+            return $this->foreground_seconds;
+        }
+
+        $spent = (int) $this->started_at->diffInSeconds(CarbonImmutable::now());
+
+        return max(0, $this->foreground_seconds - $spent);
     }
 }

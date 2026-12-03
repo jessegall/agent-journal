@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Http\Requests\Concerns;
 
+use App\Http\Requests\Concerns\ReadsOptionalInput;
 use Domain\Tasks\Data\TaskFiltersData;
 use Domain\Tasks\Enums\TaskHolderFilter;
 use Domain\Tasks\Enums\TaskStateGroup;
@@ -15,6 +16,8 @@ use Illuminate\Validation\Rule;
  */
 trait ReadsTaskFilters
 {
+    use ReadsOptionalInput;
+
     /**
      * @return array<string, list<mixed>>
      */
@@ -57,7 +60,7 @@ trait ReadsTaskFilters
             'page' => $this->integer('page', 1),
             'state' => $this->enum('state', TaskStateGroup::class),
             'holder' => $this->enum('holder', TaskHolderFilter::class),
-            'task' => $this->filled('task') ? $this->string('task')->toString() : null,
+            'task' => $this->optionalText('task'),
         ], fn (mixed $filterValue) => $filterValue !== null);
 
         return TaskFiltersData::from($payloads);

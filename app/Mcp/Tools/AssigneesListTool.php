@@ -6,6 +6,7 @@ namespace App\Mcp\Tools;
 
 use App\Actors\Contracts\ActorTypes;
 use App\Assignments\Contracts\AssigneeRepository;
+use App\Assignments\CursorPage;
 use App\Mcp\Attributes\VisibleToProfiles;
 use App\Mcp\Data\NextAction;
 use App\Mcp\Data\ToolResult;
@@ -54,33 +55,57 @@ final class AssigneesListTool extends JournalReadTool
         $type = $arguments->oneOf('type', $this->actorTypes->requestTypes());
         $cursor = $arguments->continuation();
 
-        $filters = $cursor === null
-            ? [
-                'after_id' => $arguments->optionalText('after_id'),
-                'limit' => $arguments->positiveIntegerOr('limit', self::DEFAULT_LIMIT, IdListPage::LARGEST_LIMIT),
-            ]
-            : $this->continuations->open($cursor, $this->name(), $type)->filters;
+        $filters = $this->filters($cursor, $arguments, $type);
 
         $assigneePage = $this->assignees->eligible(
             $type,
             new IdListPage($filters['after_id'], $filters['limit']),
         );
 
-        $nextActions = $assigneePage->nextAfterId === null ? [] : [new NextAction($this->name(), [
-            'type' => $type,
-            'continuation' => $this->continuations->issue(
-                new Continuation(
-                    $this->name(),
-                    $type,
-                    ['after_id' => $assigneePage->nextAfterId, 'limit' => $filters['limit']],
-                    0,
-                ),
-            ),
-        ])];
+        $nextActions = $this->nextActions($assigneePage, $type, $filters);
 
         return ToolResult::succeeded([
             'type' => $type,
             'assignees' => array_map(fn (AssigneeName $assignee) => $assignee->listing(), $assigneePage->items),
         ], $nextActions);
+    }
+
+    /**
+     * @param  CursorPage<AssigneeName>  $page
+     * @param  array<string, mixed>  $filters
+     * @return array{}|array{NextAction}
+     */
+    private function nextActions(CursorPage $page, string $type, array $filters): array
+    {
+        if ($page->nextAfterId === null) {
+            return [];
+        }
+
+        return [new NextAction($this->name(), [
+            'type' => $type,
+            'continuation' => $this->continuations->issue(
+                new Continuation(
+                    $this->name(),
+                    $type,
+                    ['after_id' => $page->nextAfterId, 'limit' => $filters['limit']],
+                    0,
+                ),
+            ),
+        ])];
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function filters(string|null $cursor, ToolArguments $arguments, string $type): array
+    {
+        if ($cursor === null) {
+            return [
+                'after_id' => $arguments->optionalText('after_id'),
+                'limit' => $arguments->positiveIntegerOr('limit', self::DEFAULT_LIMIT, IdListPage::LARGEST_LIMIT),
+            ];
+        }
+
+        return $this->continuations->open($cursor, $this->name(), $type)->filters;
     }
 }

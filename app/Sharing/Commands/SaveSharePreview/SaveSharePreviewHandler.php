@@ -28,14 +28,21 @@ final readonly class SaveSharePreviewHandler extends SharingCommandHandler
         $this->policy->assertManager($owner);
         $root = new RecordIdentity($command->rootType, $command->rootId);
 
-        $configuration = $command->gatewayConfigurationId === null
-            ? ShareGatewayConfiguration::findUsableDefault()
-            : ShareGatewayConfiguration::findUsable($command->gatewayConfigurationId);
+        $configuration = $this->configuration($command);
 
         $candidates = $this->scope->discover($root, ShareBudget::forPreview($this->meter));
         $selection = $candidates->selection($command->selectedIds);
         $preview = SharePreview::create($owner->actorId(), $root, $selection, $configuration);
 
         return new SavedSharePreview($preview->id, $preview->checksum, $candidates);
+    }
+
+    private function configuration(SaveSharePreviewCommand $command): ShareGatewayConfiguration
+    {
+        if ($command->gatewayConfigurationId === null) {
+            return ShareGatewayConfiguration::findUsableDefault();
+        }
+
+        return ShareGatewayConfiguration::findUsable($command->gatewayConfigurationId);
     }
 }

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Agents\Repositories;
 
+use App\Actors\ActorReference;
 use App\Actors\Contracts\ActorLabelProvider;
 use App\Actors\Contracts\CurrentActor;
 use App\Agents\AgentInspection;
@@ -27,7 +28,7 @@ final readonly class AgentRepository implements ActorLabelProvider, AgentReposit
     {
         $actor = $this->actors->actor();
         $unique = array_values(array_unique($ids));
-        $visible = $this->inspection->seesEveryAgent() ? $unique : array_values(array_intersect($unique, [$actor->id]));
+        $visible = $this->visible($unique, $actor);
 
         if ($visible === []) {
             return [];
@@ -45,5 +46,18 @@ final readonly class AgentRepository implements ActorLabelProvider, AgentReposit
     public function namesOf(array $actorIds): array
     {
         return array_map(fn (AgentLabel $label) => $label->name, $this->labelsFor($actorIds));
+    }
+
+    /**
+     * @param  list<string>  $unique
+     * @return list<string>
+     */
+    private function visible(array $unique, ActorReference $actor): array
+    {
+        if ($this->inspection->seesEveryAgent()) {
+            return $unique;
+        }
+
+        return array_values(array_intersect($unique, [$actor->id]));
     }
 }

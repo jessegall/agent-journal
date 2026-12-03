@@ -65,16 +65,14 @@ final class TaskReaderData extends Data
             'status' => $details->status,
             'revision' => $details->revision,
             'brief' => $details->text instanceof TaskText ? $details->text->brief : '',
-            'briefHtml' => $details->text instanceof TaskText ? MarkdownText::safeHtmlOf($details->text->brief) : '',
+            'briefHtml' => self::briefHtml($details),
             'actions' => $actions,
             'label' => "task {$details->number}",
             'comments' => $comments,
             'planLabel' => $planLabel,
             'holder' => $details->holder->map(AssignmentData::ofHolder(...))->getOrElse(null),
             'latestRun' => $execution?->runNumber,
-            'runningNow' => $execution !== null && $execution->isRunningNow
-                ? TaskRunnerData::fromExecution($execution)
-                : null,
+            'runningNow' => self::runningNow($execution),
             'focusedBy' => $execution?->focusedBy->getOrElse(null),
             'logs' => $logs instanceof Optional ? null : $logs,
             'proofs' => $proofs instanceof Optional ? null : $proofs,
@@ -92,5 +90,23 @@ final class TaskReaderData extends Data
         ], fn (mixed $readerValue) => $readerValue !== null);
 
         return self::from($payloads);
+    }
+
+    private static function briefHtml(TaskDetails $details): string
+    {
+        if (! $details->text instanceof TaskText) {
+            return '';
+        }
+
+        return MarkdownText::safeHtmlOf($details->text->brief);
+    }
+
+    private static function runningNow(TaskExecution|null $execution): TaskRunnerData|null
+    {
+        if ($execution === null || ! $execution->isRunningNow) {
+            return null;
+        }
+
+        return TaskRunnerData::fromExecution($execution);
     }
 }

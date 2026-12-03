@@ -45,7 +45,7 @@ final class ToolLine extends Dto
      */
     public static function files(FileChanges $changes): self
     {
-        $verb = $changes->changes === [] ? 'Edit' : ucfirst($changes->changes[0]->operation->value);
+        $verb = self::verb($changes);
 
         return self::named($verb, implode(', ', $changes->paths()));
     }
@@ -67,5 +67,14 @@ final class ToolLine extends Dto
         $line = trim("{$tool} ".preg_replace(self::LONG_PATH, '…/$1', $subject));
 
         return new self(mb_substr($line, 0, self::TEXT_CHARACTER_LIMIT));
+    }
+
+    private static function verb(FileChanges $changes): string
+    {
+        if ($changes->changes === []) {
+            return 'Edit';
+        }
+
+        return ucfirst($changes->changes[0]->operation->value);
     }
 }

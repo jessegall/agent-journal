@@ -6,6 +6,7 @@ namespace App\Drivers\Hooks;
 
 use App\Agents\Contracts\Domains\JournalToolNames;
 use App\Drivers\Exceptions\UnsupportedHook;
+use App\Support\Inputs\Data\DriverToolInput;
 
 /**
  * Recognizes a driver's calls to the journal's own MCP server: a tool named mcp__journal__<name> for exactly a name
@@ -36,11 +37,23 @@ final readonly class JournalTools
     public function requireJournalResource(string $driver, HookPayload $hookInput): void
     {
         $arguments = $hookInput->toolArguments();
-        $server = $arguments->hasArgument('server') ? $arguments->textArgument('server') : self::SERVER;
-        $uri = $arguments->hasArgument('uri') ? $arguments->textArgument('uri') : self::RESOURCE_SCHEME;
+        $server = self::argumentOr($arguments, 'server', self::SERVER);
+        $uri = self::argumentOr($arguments, 'uri', self::RESOURCE_SCHEME);
 
         if ($server !== self::SERVER || $uri === null || ! str_starts_with($uri, self::RESOURCE_SCHEME)) {
             throw UnsupportedHook::forResource($driver, $hookInput->toolNameText());
         }
+    }
+
+    /**
+     * The text of a tool argument, or what stands for it when the call leaves it out.
+     */
+    private static function argumentOr(DriverToolInput $arguments, string $name, string $fallback): string|null
+    {
+        if (! $arguments->hasArgument($name)) {
+            return $fallback;
+        }
+
+        return $arguments->textArgument($name);
     }
 }

@@ -8,6 +8,7 @@ use App\Access\Contracts\StackAdmission;
 use App\Actors\Contracts\ActorRunner;
 use App\Agents\Events\StateCommandAnswered;
 use App\Agents\Models\AgentStackRow;
+use App\Bus\Contracts\Command;
 use App\Bus\Contracts\Events\Listener;
 use App\Bus\Contracts\GuardedCommandBus;
 use App\Bus\Enums\CommandEntry;
@@ -16,6 +17,7 @@ use App\States\Engine\Enums\CommandOriginStatus;
 use App\States\Exceptions\StateAnswerRefused;
 use App\Support\CommandRegistry;
 use App\Support\StackOperationDeadline;
+use Closure;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -53,9 +55,7 @@ final readonly class RunStateCommand implements Listener
                 : CommandOriginStatus::TargetUnavailable),
         ));
 
-        $status = $this->commands->requiresRequestKey($command::class)
-            ? $this->requestKey->within($this->keyOf($answered), $run)
-            : $run();
+        $status = $this->status($command, $answered, $run);
 
         if ($status !== CommandOriginStatus::Eligible) {
             $this->log->info('A command a state answered with was skipped.', [
@@ -74,5 +74,18 @@ final readonly class RunStateCommand implements Listener
         $digest = hash('sha256', $answered->target->description().serialize($answered->command));
 
         return 'state-'.substr($digest, 0, 40);
+    }
+
+    /**
+     * @param  Command<mixed>  $command
+     * @param  Closure(): CommandOriginStatus  $run
+     */
+    private function status(Command $command, StateCommandAnswered $answered, Closure $run): CommandOriginStatus
+    {
+        if (! $this->commands->requiresRequestKey($command::class)) {
+            return $run();
+        }
+
+        return $this->requestKey->within($this->keyOf($answered), $run);
     }
 }

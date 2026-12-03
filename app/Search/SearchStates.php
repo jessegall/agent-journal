@@ -161,7 +161,7 @@ final readonly class SearchStates
         $successor = $position->successor;
         $handle = $this->handleOf($owner, $searchId, $positionId);
 
-        $successorHandle = $successor === null ? null : $this->handleOf($owner, $searchId, $successor);
+        $successorHandle = $this->successorHandle($successor, $owner, $searchId);
 
         return new SearchPosition(
             $handle,
@@ -276,5 +276,14 @@ final readonly class SearchStates
     private static function randomId(): string
     {
         return bin2hex(random_bytes(16));
+    }
+
+    private function successorHandle(string|null $successor, SearchOwner $owner, string $searchId): string|null
+    {
+        if ($successor === null) {
+            return null;
+        }
+
+        return $this->handleOf($owner, $searchId, $successor);
     }
 }

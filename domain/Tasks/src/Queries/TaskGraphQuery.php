@@ -63,7 +63,7 @@ final readonly class TaskGraphQuery implements TaskGraphResolverContract
                 'status' => $task->status,
                 'address' => "/tasks/{$task->number}",
                 'canEditWaits' => $canEdit,
-                'reason' => $canEdit ? Optional::create() : $this->reasonFor($task),
+                'reason' => $this->reason($canEdit, $task),
             ],
         );
     }
@@ -85,5 +85,14 @@ final readonly class TaskGraphQuery implements TaskGraphResolverContract
         $isSatisfied = $wait->isSatisfiedBy($tasks[$wait->prerequisite_task_id]->state ?? null);
 
         return new TaskGraphEdge($wait->prerequisite_task_id, $wait->dependent_task_id, $isSatisfied);
+    }
+
+    private function reason(bool $canEdit, Task $task): Optional|string
+    {
+        if ($canEdit) {
+            return Optional::create();
+        }
+
+        return $this->reasonFor($task);
     }
 }

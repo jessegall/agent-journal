@@ -200,10 +200,7 @@ final readonly class ConditionTree
      */
     private function requirementOf(string $key, ConditionNode $node): AccessRequirement
     {
-        [$policy, $access] = str_contains($key, ':') ? explode(':', $key, 2) : [
-            $key,
-            '',
-        ];
+        [$policy, $access] = $this->keyParts($key);
 
         $accessType = AccessType::tryFrom($access);
 
@@ -264,7 +261,7 @@ final readonly class ConditionTree
         $node->requireShape($node->version, ['key', 'parameters']);
 
         $key = $node->field('key', 'is not an owner-prefixed key such as plans.active-plan');
-        $parameters = $node->hasField('parameters') ? $node->field('parameters', 'is not an object') : [];
+        $parameters = $this->parameters($node);
 
         if (! is_string($key) || preg_match(self::NAMED_KEY, $key) !== 1) {
             $problem = 'is not an owner-prefixed key such as plans.active-plan';
@@ -363,5 +360,29 @@ final readonly class ConditionTree
         }
 
         return $keys;
+    }
+
+    private function parameters(ConditionNode $node): mixed
+    {
+        if (! $node->hasField('parameters')) {
+            return [];
+        }
+
+        return $node->field('parameters', 'is not an object');
+    }
+
+    /**
+     * @return non-empty-list<string>
+     */
+    private function keyParts(string $key): array
+    {
+        if (! str_contains($key, ':')) {
+            return [
+                $key,
+                '',
+            ];
+        }
+
+        return explode(':', $key, 2);
     }
 }

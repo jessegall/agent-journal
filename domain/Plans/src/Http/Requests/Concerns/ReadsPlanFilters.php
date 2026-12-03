@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Plans\Http\Requests\Concerns;
 
+use App\Http\Requests\Concerns\ReadsOptionalInput;
 use Domain\Plans\Data\PlanFiltersData;
 use Domain\Plans\Enums\PlanStateGroup;
 use Illuminate\Validation\Rule;
@@ -14,6 +15,8 @@ use Illuminate\Validation\Rule;
  */
 trait ReadsPlanFilters
 {
+    use ReadsOptionalInput;
+
     /**
      * @return array<string, list<mixed>>
      */
@@ -50,7 +53,7 @@ trait ReadsPlanFilters
         $payloads = array_filter([
             'q' => $this->string('q')->toString(),
             'page' => $this->integer('page', 1),
-            'plan' => $this->filled('plan') ? $this->string('plan')->toString() : null,
+            'plan' => $this->optionalText('plan'),
             'state' => $this->enum('state', PlanStateGroup::class),
         ], fn (mixed $filterValue) => $filterValue !== null);
 

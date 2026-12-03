@@ -62,12 +62,7 @@ final class ReviewRequest extends FormRequest
 
     public function approval(): OwnerApproval
     {
-        $readers = $this->filled('proof')
-            ? [ReaderApproval::from([
-                'reader_revision_id' => $this->string('reader_revision')->toString(),
-                'proof_id' => $this->string('proof')->toString(),
-            ])]
-            : [];
+        $readers = $this->readers();
 
         return new OwnerApproval(
             $this->expectedRevision(),
@@ -95,5 +90,20 @@ final class ReviewRequest extends FormRequest
     public function reason(): string
     {
         return $this->string('reason')->toString();
+    }
+
+    /**
+     * @return array{}|array{ReaderApproval}
+     */
+    private function readers(): array
+    {
+        if (! $this->filled('proof')) {
+            return [];
+        }
+
+        return [ReaderApproval::from([
+            'reader_revision_id' => $this->string('reader_revision')->toString(),
+            'proof_id' => $this->string('proof')->toString(),
+        ])];
     }
 }

@@ -21,10 +21,17 @@ final readonly class AttachmentReader implements AttachmentReaderContract
     {
         $upload = TextUpload::findSealed($id);
 
-        $position = $continuation === null
-            ? new Continuation(self::TOOL, $id, [], 1)
-            : $this->continuations->open($continuation, self::TOOL, $id);
+        $position = $this->position($continuation, $id);
 
         return $this->chunks->page($upload->attachmentText(), $position, 'attachment_id', ['attachment_id' => $id]);
+    }
+
+    private function position(string|null $continuation, string $id): Continuation
+    {
+        if ($continuation === null) {
+            return new Continuation(self::TOOL, $id, [], 1);
+        }
+
+        return $this->continuations->open($continuation, self::TOOL, $id);
     }
 }

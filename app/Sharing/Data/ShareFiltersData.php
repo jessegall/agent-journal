@@ -29,7 +29,7 @@ final class ShareFiltersData extends Data
     public function toFilters(): ShareListFilters
     {
         $status = $this->status instanceof ShareStatus ? $this->status : null;
-        $expiresBefore = $this->expiresBefore === null ? null : CarbonImmutable::parse($this->expiresBefore);
+        $expiresBefore = $this->expiresBefore();
 
         return new ShareListFilters(
             $status,
@@ -38,5 +38,14 @@ final class ShareFiltersData extends Data
             $expiresBefore,
             $this->after,
         );
+    }
+
+    private function expiresBefore(): CarbonImmutable|null
+    {
+        if ($this->expiresBefore === null) {
+            return null;
+        }
+
+        return CarbonImmutable::parse($this->expiresBefore);
     }
 }

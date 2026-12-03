@@ -11,6 +11,7 @@ use App\Http\Navigation\Data\NavigationData;
 use App\Http\Navigation\Data\NavigationGroupData;
 use App\Http\Navigation\Data\NavigationItemData;
 use App\Support\ClientDeclarations;
+use App\Support\Declarations\RegisteredNavigation;
 use App\Support\Navigation\NavigationCandidate;
 use App\Support\Navigation\NavigationIndex;
 use App\Support\Navigation\NavigationIndexBuilder;
@@ -99,7 +100,7 @@ final readonly class NavigationRecords implements NavigationRecordsContract
             'isCounted' => $navigation->navigationItem->count !== null,
             'isInSidebar' => $navigation->navigationItem->isInSidebar,
             'icon' => $navigation->navigationItem->icon,
-            'url' => $navigation->routeName === null ? $firstChildUrl : $this->urlOf($navigation->routeName, $candidate),
+            'url' => $this->url($navigation, $firstChildUrl, $candidate),
             'group' => $navigation->navigationItem->group,
         ], fn (mixed $optionalField) => $optionalField !== null);
 
@@ -232,5 +233,17 @@ final readonly class NavigationRecords implements NavigationRecordsContract
         }
 
         return count($routeArguments);
+    }
+
+    private function url(
+        RegisteredNavigation $navigation,
+        string|null $firstChildUrl,
+        NavigationCandidate $candidate,
+    ): string|null {
+        if ($navigation->routeName === null) {
+            return $firstChildUrl;
+        }
+
+        return $this->urlOf($navigation->routeName, $candidate);
     }
 }

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Requests\Web\Concerns;
 
+use App\Http\Requests\Concerns\ReadsOptionalInput;
 use App\Support\IdListPage;
 use App\Support\Reads\Dtos\PageSize;
 
@@ -13,9 +14,11 @@ use App\Support\Reads\Dtos\PageSize;
  */
 trait ReadsCommentsPage
 {
+    use ReadsOptionalInput;
+
     public function commentsPage(): IdListPage
     {
-        $after = $this->filled('commentsAfter') ? $this->string('commentsAfter')->toString() : null;
+        $after = $this->optionalText('commentsAfter');
 
         return new IdListPage($after, PageSize::of(null)->rows);
     }

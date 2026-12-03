@@ -6,6 +6,7 @@ namespace App\Http\Requests\Assignments;
 
 use App\Actors\ActorReference;
 use App\Actors\Contracts\ActorTypes;
+use App\Http\Requests\Concerns\ReadsOptionalInput;
 use App\Support\IdListPage;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
@@ -15,6 +16,8 @@ use Illuminate\Validation\Rule;
  */
 final class ListAutoAssignmentsRequest extends FormRequest
 {
+    use ReadsOptionalInput;
+
     /**
      * @return array<string, list<mixed>>
      */
@@ -46,6 +49,6 @@ final class ListAutoAssignmentsRequest extends FormRequest
 
     public function page(): IdListPage
     {
-        return new IdListPage($this->filled('after') ? $this->string('after')->lower()->toString() : null);
+        return new IdListPage($this->optionalLowercaseText('after'));
     }
 }

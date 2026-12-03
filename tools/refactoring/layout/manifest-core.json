@@ -101491,10 +101491,10 @@
     {
         "revision": "bdce732c50505d415f2bec306606553eb3acdbeb",
         "blob": "9959b676083e3a748ed57d0be045936658a8466e",
-        "old_path": "app/Skills/Dtos/SkillStatus.php",
-        "old_class": "App\\Skills\\Dtos\\SkillStatus",
-        "final_path": "app/Skills/Dtos/SkillStatus.php",
-        "final_class": "App\\Skills\\Dtos\\SkillStatus",
+        "old_path": "app/Skills/Data/SkillStatus.php",
+        "old_class": "App\\Skills\\Data\\SkillStatus",
+        "final_path": "app/Skills/Data/SkillStatus.php",
+        "final_class": "App\\Skills\\Data\\SkillStatus",
         "status": "stay",
         "kind": "class",
         "generator": {

@@ -134,7 +134,7 @@ final readonly class SearchLoader
         foreach ($hits as $index => $hit) {
             $route = $routes["{$hit->reference->type}\0{$hit->reference->id}"] ?? null;
             $query = $this->eligibility->access($this->sourceOf($hit))->pageQuery($hit->location);
-            $pages[$index] = $route === null || $query === [] ? $route : $route.'?'.http_build_query($query);
+            $pages[$index] = $this->routeWithQuery($route, $query);
         }
 
         return $pages;
@@ -158,5 +158,17 @@ final readonly class SearchLoader
     private function reader(): SearchReader
     {
         return new SearchReader($this->actors->actor(), SearchSurface::Palette);
+    }
+
+    /**
+     * @param  array<string, string>  $query
+     */
+    private function routeWithQuery(string|null $route, array $query): string|null
+    {
+        if ($route === null || $query === []) {
+            return $route;
+        }
+
+        return $route.'?'.http_build_query($query);
     }
 }

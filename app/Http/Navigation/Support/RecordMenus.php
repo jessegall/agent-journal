@@ -126,7 +126,7 @@ final readonly class RecordMenus implements RecordMenusContract
         return LayoutMenuItemData::build()
             ->key($item->key)
             ->label($item->menuItem->label)
-            ->href($query === [] ? $url : $url.'?'.http_build_query($query))
+            ->href($this->urlWithQuery($query, $url))
             ->method(ActionMethod::from($route->methods()[0]))
             ->icon($item->menuItem->icon ?? Optional::create())
             ->finish();
@@ -146,5 +146,17 @@ final readonly class RecordMenus implements RecordMenusContract
         return $this->owners->isAvailable($item->owner)
             && $this->owners->isAvailable($item->menu->owner)
             && $this->visibility->allow($item->visibilityChecks());
+    }
+
+    /**
+     * @param  array<string, string>  $query
+     */
+    private function urlWithQuery(array $query, string $url): string
+    {
+        if ($query === []) {
+            return $url;
+        }
+
+        return $url.'?'.http_build_query($query);
     }
 }

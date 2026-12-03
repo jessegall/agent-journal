@@ -93,15 +93,27 @@ final readonly class PublicationLists
             'abstract' => TextPreview::within($card->abstract, 120),
         ], $cards);
 
-        $next = $hasNext ? [new NextAction($position->tool, [
+        $next = $this->next($hasNext, $position);
+
+        return ToolResult::succeeded(['cards' => $entries, 'page' => $position->offset], $next);
+    }
+
+    /**
+     * @return array{}|array{NextAction}
+     */
+    private function next(bool $hasNext, Continuation $position): array
+    {
+        if (! $hasNext) {
+            return [];
+        }
+
+        return [new NextAction($position->tool, [
             'continuation' => $this->continuations->issue(new Continuation(
                 $position->tool,
                 '',
                 $position->filters,
                 $position->offset + 1,
             )),
-        ])] : [];
-
-        return ToolResult::succeeded(['cards' => $entries, 'page' => $position->offset], $next);
+        ])];
     }
 }

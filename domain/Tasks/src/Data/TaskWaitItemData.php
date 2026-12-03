@@ -40,10 +40,19 @@ final class TaskWaitItemData extends Data
             'title' => $link->title,
             'status' => $link->status,
             'skippedAt' => $link->skippedAt?->toIso8601String(),
-            'skippedBy' => $link->skippedBy === null ? null : $names->nameOf($link->skippedBy) ?? 'Someone who is gone',
+            'skippedBy' => self::skippedBy($link, $names),
             'skipReason' => $link->skipReason,
         ], fn (mixed $itemValue) => $itemValue !== null);
 
         return self::from($payloads);
+    }
+
+    private static function skippedBy(TaskWaitLink $link, ActorNames $names): string|null
+    {
+        if ($link->skippedBy === null) {
+            return null;
+        }
+
+        return $names->nameOf($link->skippedBy) ?? 'Someone who is gone';
     }
 }

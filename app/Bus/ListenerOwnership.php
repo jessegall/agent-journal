@@ -67,7 +67,7 @@ final readonly class ListenerOwnership
     public function stateDomain(string $class, string $listener, string $event): DomainEntry|null
     {
         $domain = $this->stateSource($this->reflectors->make($class)->fileName(), $listener, $event);
-        $ownsClass = $domain === null ? str_starts_with($class, 'App\\') : $domain->ownsName($class);
+        $ownsClass = $this->ownsClass($domain, $class);
 
         if (! $ownsClass) {
             throw InvalidListener::unknownOwner($listener, $event);
@@ -220,5 +220,17 @@ final readonly class ListenerOwnership
         $groupOwner = array_find($this->registry->all(), fn (DomainEntry $entry) => $entry->ownsName($group));
 
         return $groupOwner === null || $groupOwner === $domain || $groupOwner->exportsName($group);
+    }
+
+    /**
+     * @param  class-string  $class
+     */
+    private function ownsClass(DomainEntry|null $domain, string $class): bool
+    {
+        if ($domain === null) {
+            return str_starts_with($class, 'App\\');
+        }
+
+        return $domain->ownsName($class);
     }
 }

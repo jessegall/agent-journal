@@ -153,14 +153,14 @@ final class Files implements FilesContract
     public function linkTarget(FilePath $link): FilePath
     {
         $path = $this->confinement->entryPath($link);
-        $target = is_link($path) ? readlink($path) : false;
+        $target = $this->target($path);
 
-        if ($target === false) {
+        if ($target === null) {
             throw FileMissing::at($link->label());
         }
 
         try {
-            $absolute = str_starts_with($target, '/') ? $target : dirname($path)."/{$target}";
+            $absolute = $this->absolute($target, $path);
 
             return $this->roots->pathIn($link->place, $absolute);
         } catch (FileOutsidePlaces $outside) {
@@ -344,7 +344,7 @@ final class Files implements FilesContract
             throw FileMissing::at($path);
         }
 
-        $bytes = @file_get_contents($path, length: $limit === null ? null : max(0, $limit));
+        $bytes = @file_get_contents($path, length: $this->length($limit));
 
         if ($bytes === false) {
             throw FileUnreadable::at($path);
@@ -449,5 +449,41 @@ final class Files implements FilesContract
         $real = $this->writablePath($file);
         $write($real);
         $this->contents->drop($real);
+    }
+
+    private function target(string $path): string|null
+    {
+        if (! is_link($path)) {
+            return null;
+        }
+
+        $target = readlink($path);
+
+        if ($target === false) {
+            return null;
+        }
+
+        return $target;
+    }
+
+    private function absolute(string $target, string $path): string
+    {
+        if (str_starts_with($target, '/')) {
+            return $target;
+        }
+
+        return dirname($path)."/{$target}";
+    }
+
+    /**
+     * @return int<0, max>|null
+     */
+    private function length(int|null $limit): int|null
+    {
+        if ($limit === null) {
+            return null;
+        }
+
+        return max(0, $limit);
     }
 }

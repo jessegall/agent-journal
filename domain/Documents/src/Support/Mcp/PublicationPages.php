@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Documents\Support\Mcp;
 
 use App\Mcp\Contracts\Continuations;
+use App\Mcp\Data\NextAction;
 use App\Mcp\Data\ToolResult;
 use App\Mcp\Support\Continuation;
 use App\Mcp\Support\Text\TextPreview;
@@ -49,13 +50,7 @@ final readonly class PublicationPages
 
         $next = $position->offset + count($entries);
 
-        $actions = $next <= count($outline) ? [$this->continuations->link(new Continuation(
-            $position->tool,
-            $position->selector,
-            $position->filters,
-            $next,
-            revision: $position->revision,
-        ), $key)] : [];
+        $actions = $this->actions($next, $outline, $position, $key);
 
         return ToolResult::succeeded([...$card->toArray(), 'abstract' => $abstract, 'outline' => $entries], $actions);
     }
@@ -96,5 +91,24 @@ final readonly class PublicationPages
             1,
             revision: $position->revision,
         ), $key)]);
+    }
+
+    /**
+     * @param  list<string>  $outline
+     * @return array{}|array{NextAction}
+     */
+    private function actions(int $next, array $outline, Continuation $position, string $key): array
+    {
+        if ($next > count($outline)) {
+            return [];
+        }
+
+        return [$this->continuations->link(new Continuation(
+            $position->tool,
+            $position->selector,
+            $position->filters,
+            $next,
+            revision: $position->revision,
+        ), $key)];
     }
 }

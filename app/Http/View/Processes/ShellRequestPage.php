@@ -153,7 +153,7 @@ final class ShellRequestPage extends Resource
 
     private function sampleOf(EvidencePermit $permit): SampleData
     {
-        $parts = $permit->process_run_id === null ? [] : $this->partsOf($permit->process_run_id);
+        $parts = $this->parts($permit);
 
         return SampleData::fromPermit($permit, $parts);
     }
@@ -217,5 +217,17 @@ final class ShellRequestPage extends Resource
         }
 
         return $statuses;
+    }
+
+    /**
+     * @return list<string>
+     */
+    private function parts(EvidencePermit $permit): array
+    {
+        if ($permit->process_run_id === null) {
+            return [];
+        }
+
+        return $this->partsOf($permit->process_run_id);
     }
 }

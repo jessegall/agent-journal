@@ -30,7 +30,7 @@ final class SearchWords extends Dto
     public static function fromInput(string $input): self
     {
         $text = Normalizer::normalize(trim($input), Normalizer::FORM_C);
-        $text = $text === false ? trim($input) : $text;
+        $text = self::text($text, $input);
         $length = mb_strlen($text);
 
         if ($length < self::CHARACTER_MINIMUM) {
@@ -99,5 +99,14 @@ final class SearchWords extends Dto
     public function equals(self $other): bool
     {
         return $this->folded === $other->folded;
+    }
+
+    private static function text(string|false $text, string $input): string
+    {
+        if ($text !== false) {
+            return $text;
+        }
+
+        return trim($input);
     }
 }

@@ -41,4 +41,18 @@ final class TaskExecutionData extends Data
         return "run {$this->runNumber} by ".($this->actorLabel
             ?? "{$this->actorType} {$this->actorId}").", {$this->status->value}";
     }
+
+    /**
+     * The execution as the fields an MCP answer carries; none while the task runs nowhere.
+     *
+     * @return array<string, mixed>|null
+     */
+    public static function fieldsOf(TaskExecution|null $execution): array|null
+    {
+        if ($execution === null) {
+            return null;
+        }
+
+        return self::fromExecution($execution)->toArray();
+    }
 }

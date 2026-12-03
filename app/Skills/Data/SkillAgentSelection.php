@@ -29,8 +29,17 @@ final class SkillAgentSelection extends Data
     public function summary(): string
     {
         $outcome = $this->isSelected ? 'selected' : "not selected ({$this->reason})";
-        $selection = $this->selection === [] ? 'none' : implode(', ', $this->selection);
+        $selection = $this->selection();
 
         return "Skill {$this->key} for agent {$this->agent}: {$outcome}\nSelected for this agent: {$selection}";
+    }
+
+    private function selection(): string
+    {
+        if ($this->selection === []) {
+            return 'none';
+        }
+
+        return implode(', ', $this->selection);
     }
 }

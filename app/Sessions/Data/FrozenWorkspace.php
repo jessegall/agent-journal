@@ -51,9 +51,7 @@ final class FrozenWorkspace extends Data
             'source_type' => $workspace->sourceType,
             'source_id' => $workspace->sourceId,
             'mode' => $workspace->mode,
-            'worktree' => $workspace->mode === WorkspaceMode::Worktree
-                ? RelativeWorkspacePath::agentWorktree($workspace->environmentId, $actorId)->path
-                : null,
+            'worktree' => self::worktree($workspace, $actorId),
         ]);
     }
 
@@ -66,5 +64,14 @@ final class FrozenWorkspace extends Data
             $this->sourceId,
             $this->mode,
         );
+    }
+
+    private static function worktree(ProjectWorkspace $workspace, string $actorId): string|null
+    {
+        if ($workspace->mode !== WorkspaceMode::Worktree) {
+            return null;
+        }
+
+        return RelativeWorkspacePath::agentWorktree($workspace->environmentId, $actorId)->path;
     }
 }

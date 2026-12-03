@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Plans\Http\Requests\Concerns;
 
+use App\Http\Requests\Concerns\ReadsOptionalInput;
 use Domain\Plans\Support\OutlinePageRequest;
 
 /**
@@ -11,6 +12,8 @@ use Domain\Plans\Support\OutlinePageRequest;
  */
 trait ReadsOutlinePages
 {
+    use ReadsOptionalInput;
+
     /**
      * @return array<string, list<string>>
      */
@@ -44,7 +47,7 @@ trait ReadsOutlinePages
     {
         return new OutlinePageRequest(
             phasesAfter: $this->integer('phases_after'),
-            phase: $this->filled('phase') ? $this->integer('phase') : null,
+            phase: $this->optionalInteger('phase'),
             tasksAfter: $this->integer('tasks_after'),
             revision: $this->integer('revision'),
         );

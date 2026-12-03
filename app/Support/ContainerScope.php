@@ -33,7 +33,7 @@ final readonly class ContainerScope
         /**
          * @var Option<object> $before
          */
-        $before = $this->holdsInstance($type) ? new Some($this->container->make($type)) : None::create();
+        $before = $this->before($type);
         $this->container->instance($type, $instance);
 
         try {
@@ -96,5 +96,18 @@ final readonly class ContainerScope
     private function holdsInstance(string $type): bool
     {
         return $this->container->resolved($type) && $this->container->isShared($type);
+    }
+
+    /**
+     * @param  class-string  $type
+     * @return None|Some<mixed>
+     */
+    private function before(string $type): None|Some
+    {
+        if (! $this->holdsInstance($type)) {
+            return None::create();
+        }
+
+        return new Some($this->container->make($type));
     }
 }

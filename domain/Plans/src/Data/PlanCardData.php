@@ -58,11 +58,18 @@ final class PlanCardData extends Data
             'isReadyToFinish' => $card->status === PlanStatus::Started && $card->progress->unfinished() === 0,
             'phase' => $card->currentPhase === null ? null : (string) $card->currentPhase,
             'holder' => $card->holder->map(AssignmentData::ofHolder(...))->getOrElse(null),
-            'start' => $card->canStart
-                ? StartPlanData::from(['planId' => (string) $card->id, 'planNumber' => (string) $card->number])
-                : null,
+            'start' => self::start($card),
         ], fn (mixed $fieldValue) => $fieldValue !== null);
 
         return self::from($payloads);
+    }
+
+    private static function start(PlanCard $card): StartPlanData|null
+    {
+        if (! $card->canStart) {
+            return null;
+        }
+
+        return StartPlanData::from(['planId' => (string) $card->id, 'planNumber' => (string) $card->number]);
     }
 }

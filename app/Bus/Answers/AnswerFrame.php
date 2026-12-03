@@ -91,7 +91,7 @@ final readonly class AnswerFrame
         } catch (DroppedAnswerOrigin|HandlerAnswerRefused $failure) {
             throw $failure;
         } catch (Throwable $failure) {
-            throw $slot === AnswerSlot::Yielded ? new ChildDispatchFailed($failure) : $failure;
+            throw $this->thrownFailure($slot, $failure);
         }
     }
 
@@ -146,5 +146,14 @@ final readonly class AnswerFrame
     private function refuse(mixed $part, string $reason): HandlerAnswerRefused
     {
         return HandlerAnswerRefused::at($this->origin->method(), $part, $reason);
+    }
+
+    private function thrownFailure(AnswerSlot $slot, Throwable $failure): Throwable
+    {
+        if ($slot !== AnswerSlot::Yielded) {
+            return $failure;
+        }
+
+        return new ChildDispatchFailed($failure);
     }
 }

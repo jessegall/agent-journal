@@ -31,6 +31,7 @@ use App\Sharing\Support\SharedPageItem;
 use App\Support\Reads\Contracts\ReadMeter;
 use App\Support\RecordIdentity;
 use App\Support\ShareContentRequest;
+use App\Support\ShareRecords;
 use App\Support\ShareRelationRequest;
 use App\Support\ShareTargetRequest;
 
@@ -211,7 +212,7 @@ final readonly class ReadShareHandler extends SharingCommandHandler
             SharePlace::ORDER_WRITTEN_THEN_ID,
         );
 
-        $continuation = $cursor === null ? null : $this->cursors->read($cursor, $place)->continuation;
+        $continuation = $this->continuation($cursor, $place);
         $provider = $this->records->provider($target->type);
 
         $page = $budget->run(
@@ -221,9 +222,7 @@ final readonly class ReadShareHandler extends SharingCommandHandler
             ),
         );
 
-        $next = $page->continuation === null ? null : $this->cursors->write(
-            new ShareCursor($place, $page->continuation),
-        );
+        $next = $this->next($page, $place);
 
         return [
             array_map(SharedPageItem::fromCard(...), $page->eligible),
@@ -236,5 +235,25 @@ final readonly class ReadShareHandler extends SharingCommandHandler
         ShareAudit::create($share, ShareAuditType::ReadRefused, ActorReference::system(), $reason);
 
         return SharedPage::refused();
+    }
+
+    private function continuation(string|null $cursor, SharePlace $place): string|null
+    {
+        if ($cursor === null) {
+            return null;
+        }
+
+        return $this->cursors->read($cursor, $place)->continuation;
+    }
+
+    private function next(ShareRecords $page, SharePlace $place): string|null
+    {
+        if ($page->continuation === null) {
+            return null;
+        }
+
+        return $this->cursors->write(
+            new ShareCursor($place, $page->continuation),
+        );
     }
 }

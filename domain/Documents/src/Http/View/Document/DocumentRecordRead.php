@@ -6,6 +6,7 @@ namespace Domain\Documents\Http\View\Document;
 
 use App\Http\Navigation\Contracts\RecordMenus;
 use App\Records\Contracts\RecordRepository;
+use App\Records\Pages\Data\RecordCard;
 use App\Sessions\Contracts\AgentDirectory;
 use App\Sharing\Contracts\ShareStatusQuery;
 use App\Support\HomeAgent;
@@ -18,6 +19,8 @@ use Domain\Documents\Data\DocumentCommentsPartData;
 use Domain\Documents\Data\DocumentFeedbackPartData;
 use Domain\Documents\Data\DocumentRecipientData;
 use Domain\Documents\Data\DocumentView;
+use Domain\Documents\Data\RecordInspection;
+use Domain\Documents\Data\RevisionCard;
 use Domain\Documents\DocumentsDomain;
 use Domain\Documents\Http\Requests\RecordPageRequest;
 use Domain\Documents\Support\RecordPageQuery;
@@ -49,10 +52,10 @@ final readonly class DocumentRecordRead
         $editing = $this->drafts->stateOf($number);
         $actions = $this->menus->onRecord(DocumentsDomain::DOCUMENT_ACTIONS, (string) $number);
 
-        $shownText = $tab === 'text' ? $this->textOf($document, $input, $feedback) : null;
-        $shownHistory = $tab === 'history' ? $this->documents->revisions($number, 1) : null;
-        $shownLinks = $tab === 'links' ? $this->documents->links($number) : null;
-        $shownDetails = $tab === 'details' ? $this->documents->inspect($number) : null;
+        $shownText = $this->shownText($tab, $document, $input, $feedback);
+        $shownHistory = $this->shownHistory($tab, $number);
+        $shownLinks = $this->shownLinks($tab, $number);
+        $shownDetails = $this->shownDetails($tab, $number);
 
         return new DocumentRecordView(
             $document,
@@ -111,5 +114,51 @@ final readonly class DocumentRecordRead
             $documentCommentsPartData,
             $recordCommentsPartData,
         );
+    }
+
+    private function shownText(
+        string $tab,
+        DocumentView $document,
+        RecordPageRequest $input,
+        DocumentFeedbackPartData $feedback,
+    ): DocumentTextView|null {
+        if ($tab !== 'text') {
+            return null;
+        }
+
+        return $this->textOf($document, $input, $feedback);
+    }
+
+    /**
+     * @return list<RevisionCard>|null
+     */
+    private function shownHistory(string $tab, int $number): array|null
+    {
+        if ($tab !== 'history') {
+            return null;
+        }
+
+        return $this->documents->revisions($number, 1);
+    }
+
+    /**
+     * @return list<RecordCard>|null
+     */
+    private function shownLinks(string $tab, int $number): array|null
+    {
+        if ($tab !== 'links') {
+            return null;
+        }
+
+        return $this->documents->links($number);
+    }
+
+    private function shownDetails(string $tab, int $number): RecordInspection|null
+    {
+        if ($tab !== 'details') {
+            return null;
+        }
+
+        return $this->documents->inspect($number);
     }
 }

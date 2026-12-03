@@ -20,6 +20,7 @@ use Domain\Tasks\Data\TaskLogsData;
 use Domain\Tasks\Data\TaskProofsData;
 use Domain\Tasks\Data\TaskReaderData;
 use Domain\Tasks\Data\TaskStreamEntryData;
+use Domain\Tasks\Data\TaskStreamPageData;
 use Domain\Tasks\Data\TaskWaitActionsData;
 use Domain\Tasks\Data\TaskWaitChoiceData;
 use Domain\Tasks\Data\TaskWaitsData;
@@ -65,7 +66,7 @@ final readonly class TaskReaderRead
         $proofs = $this->proofsOf($input, $taskId);
         $waits = $this->waitsOf($taskId);
 
-        $waitActions = $input->isAskingForWaits() ? $this->waitActionsOf($input, $taskId) : Optional::create();
+        $waitActions = $this->waitActions($input, $taskId);
 
         return TaskReaderData::fromDetails(
             $details,
@@ -96,7 +97,7 @@ final readonly class TaskReaderRead
 
         return TaskLogsData::from([
             'newest' => $this->stream->page($taskId, ''),
-            'older' => $before === '' ? Optional::create() : $this->stream->page($taskId, $before),
+            'older' => $this->older($before, $taskId),
             ...$this->selectedLineOf($input, $taskId),
         ]);
     }
@@ -156,9 +157,7 @@ final readonly class TaskReaderRead
         $hasEnded = $task->status->hasEnded();
         $search = $input->prerequisiteSearch();
 
-        $choices = $search === '' || $hasEnded ? [] : $this->tasks->list(
-            new TaskFilters(search: $search, page: new NumberedPage(1, self::CHOICES)),
-        )->cards;
+        $choices = $this->choices($search, $hasEnded);
 
         $others = array_filter($choices, fn (TaskCard $card) => $card->id !== $taskId);
         $choiceData = array_map(fn (TaskCard $card) => TaskWaitChoiceData::ofCard($card), $others);
@@ -211,5 +210,37 @@ final readonly class TaskReaderRead
         ], fn (mixed $actionValue) => $actionValue !== null);
 
         return TaskActionsData::from($payloads);
+    }
+
+    private function waitActions(TaskRequest $input, string $taskId): TaskWaitActionsData|Optional
+    {
+        if (! $input->isAskingForWaits()) {
+            return Optional::create();
+        }
+
+        return $this->waitActionsOf($input, $taskId);
+    }
+
+    private function older(string $before, string $taskId): TaskStreamPageData|Optional
+    {
+        if ($before === '') {
+            return Optional::create();
+        }
+
+        return $this->stream->page($taskId, $before);
+    }
+
+    /**
+     * @return list<TaskCard>
+     */
+    private function choices(string $search, bool $hasEnded): array
+    {
+        if ($search === '' || $hasEnded) {
+            return [];
+        }
+
+        return $this->tasks->list(
+            new TaskFilters(search: $search, page: new NumberedPage(1, self::CHOICES)),
+        )->cards;
     }
 }

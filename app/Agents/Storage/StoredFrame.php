@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Agents\Storage;
 
 use App\States\Engine\Enums\NoSubject;
+use App\States\References\SubjectReference;
 use App\Support\Storage\FrameRecord;
 use Carbon\CarbonImmutable;
 use Spatie\LaravelData\Attributes\WithCast;
@@ -43,7 +44,7 @@ final class StoredFrame extends Data
     {
         $subject = $record->subject;
 
-        $storedSubject = $subject === NoSubject::None ? null : StoredSubject::fromSubjectReference($subject);
+        $storedSubject = self::storedSubject($subject);
 
         return new self(
             $record->id,
@@ -69,5 +70,14 @@ final class StoredFrame extends Data
             $this->enteredAt,
             $this->values,
         );
+    }
+
+    private static function storedSubject(NoSubject|SubjectReference $subject): StoredSubject|null
+    {
+        if ($subject === NoSubject::None) {
+            return null;
+        }
+
+        return StoredSubject::fromSubjectReference($subject);
     }
 }

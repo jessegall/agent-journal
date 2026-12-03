@@ -90,7 +90,7 @@ final readonly class PackageScripts
     {
         $file = self::PACKAGE_FILES[$manager];
         $path = rtrim($projectRoot, '/')."/{$file}";
-        $lines = is_file($path) ? self::packageOf((string) file_get_contents($path))->linesOf($name) : [];
+        $lines = $this->lines($path, $name);
 
         if ($lines === []) {
             return [];
@@ -125,5 +125,18 @@ final readonly class PackageScripts
         } catch (JsonException|CannotCreateData|TypeError) {
             return new PackageFile();
         }
+    }
+
+    /**
+     * @return list<string>
+     */
+    #[OutsideThePlaces(PlaceExemption::CommandFileSystem)]
+    private function lines(string $path, string $name): array
+    {
+        if (! is_file($path)) {
+            return [];
+        }
+
+        return self::packageOf((string) file_get_contents($path))->linesOf($name);
     }
 }

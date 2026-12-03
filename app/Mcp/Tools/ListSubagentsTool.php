@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Mcp\Tools;
 
 use App\Actors\Contracts\CurrentActor;
+use App\Agents\Data\SubagentBranchData;
 use App\Agents\SubagentReader;
 use App\Mcp\Attributes\VisibleToProfiles;
 use App\Mcp\Data\NextAction;
@@ -38,10 +39,20 @@ final class ListSubagentsTool extends JournalReadTool
     {
         $branch = $this->reader->ownBranch($this->actors->actor()->id, $arguments->optionalText('continuation'));
 
-        $nextActions = $branch->nextCursor === null
-            ? []
-            : [new NextAction(self::NAME, ['continuation' => $branch->nextCursor])];
+        $nextActions = $this->nextActions($branch);
 
         return ToolResult::succeeded($branch, $nextActions);
+    }
+
+    /**
+     * @return array{}|array{NextAction}
+     */
+    private function nextActions(SubagentBranchData $branch): array
+    {
+        if ($branch->nextCursor === null) {
+            return [];
+        }
+
+        return [new NextAction(self::NAME, ['continuation' => $branch->nextCursor])];
     }
 }

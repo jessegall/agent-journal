@@ -72,7 +72,7 @@ final readonly class MarkdownParts implements MarkdownPartsContract
         $firstHeading = $headings[0] ?? null;
         $purposeEnd = $firstHeading === null ? $title->lastLine : $firstHeading->firstLine - 1;
         $purpose = trim($this->bodyUnderHeading($markdown, $title->firstLine, $purposeEnd), "\n");
-        $sections = $purpose === '' ? [] : [SkillSection::text('purpose', 'Purpose', $purpose)];
+        $sections = $this->sections($purpose);
 
         foreach ($headings as $heading) {
             $key = Str::slug($heading->heading);
@@ -178,5 +178,17 @@ final readonly class MarkdownParts implements MarkdownPartsContract
         }
 
         return $markdown->lines($start, $lastLine);
+    }
+
+    /**
+     * @return array{}|array{SkillSection}
+     */
+    private function sections(string $purpose): array
+    {
+        if ($purpose === '') {
+            return [];
+        }
+
+        return [SkillSection::text('purpose', 'Purpose', $purpose)];
     }
 }

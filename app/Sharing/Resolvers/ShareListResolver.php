@@ -36,11 +36,23 @@ final class ShareListResolver extends Resolver
 
         $gatewayKeys = ShareGatewayConfiguration::resolveGatewayKeysOf($ids);
 
-        $last = $rows === [] ? null : $rows[array_key_last($rows)];
+        $last = $this->last($rows);
 
         return ShareList::from([
             'rows' => array_map(fn (Share $share) => ShareRowData::fromShare($share, $gatewayKeys), $rows),
             'after' => $last instanceof Share && count($found) > self::ROWS ? $last->id : null,
         ]);
+    }
+
+    /**
+     * @param  list<Share>  $rows
+     */
+    private function last(array $rows): Share|null
+    {
+        if ($rows === []) {
+            return null;
+        }
+
+        return $rows[array_key_last($rows)];
     }
 }

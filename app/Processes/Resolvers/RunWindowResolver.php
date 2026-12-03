@@ -55,7 +55,7 @@ final class RunWindowResolver extends Resolver
         $budget = self::SHOWN_BYTE_LIMIT;
 
         $partOutputs = $parts->mapWithKeys(function (PartRun $part) use (&$budget): array {
-            $outputs = $budget > 0 ? $this->outputsOf($part) : [];
+            $outputs = $this->outputs($budget, $part);
             $budget -= array_sum(array_map(fn (PartOutputData $output) => strlen($output->text), $outputs));
 
             return [$part->id => $outputs];
@@ -98,5 +98,17 @@ final class RunWindowResolver extends Resolver
         }
 
         return array_map(ProblemData::fromProblem(...), $result->problems->items());
+    }
+
+    /**
+     * @return list<PartOutputData>
+     */
+    private function outputs(int $budget, PartRun $part): array
+    {
+        if ($budget <= 0) {
+            return [];
+        }
+
+        return $this->outputsOf($part);
     }
 }

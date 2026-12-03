@@ -144,9 +144,7 @@ final class ArgumentGrammar extends Data
             }
 
             if ($operandCount >= count($this->operands) && ! $this->hasRepeatingOperand()) {
-                $problem = $text === null
-                    ? AgentText::of('core.shell.operand_with_expansion')
-                    : AgentText::of('core.shell.operand_refused', ['word' => $text]);
+                $problem = $this->problem($text);
 
                 return [new UnresolvedFact(UnresolvedType::UnknownSubcommand, $node, $problem)];
             }
@@ -302,5 +300,14 @@ final class ArgumentGrammar extends Data
         $text = AgentText::of('core.shell.option_required', ['option' => $option->names[0]]);
 
         return new UnresolvedFact(UnresolvedType::UnknownOption, $node, $text);
+    }
+
+    private function problem(string|null $text): AgentText
+    {
+        if ($text === null) {
+            return AgentText::of('core.shell.operand_with_expansion');
+        }
+
+        return AgentText::of('core.shell.operand_refused', ['word' => $text]);
     }
 }

@@ -86,9 +86,7 @@ final readonly class SessionStateLifecycle
     {
         $start = new SessionStart($target);
 
-        $rooted = $records->hasBottomOf(StateTypes::keyOf(RootState::class))
-            ? $records
-            : $records->withRootBelow($this->baseFrameOf($this->states->makeAs(RootState::class, $start), true));
+        $rooted = $this->rootedRecords($records, $start);
 
         $missing = array_filter(
             $this->contributedBaseStates(),
@@ -172,5 +170,14 @@ final readonly class SessionStateLifecycle
             $this->clock->now(),
             $values,
         );
+    }
+
+    private function rootedRecords(FrameRecords $records, SessionStart $start): FrameRecords
+    {
+        if ($records->hasBottomOf(StateTypes::keyOf(RootState::class))) {
+            return $records;
+        }
+
+        return $records->withRootBelow($this->baseFrameOf($this->states->makeAs(RootState::class, $start), true));
     }
 }

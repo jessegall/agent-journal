@@ -139,6 +139,15 @@ final class SettingsPage extends Data
         $position = array_search($subject, self::ORDER, true);
         $isSwitched = $group->availability instanceof ToggleGroupAvailabilityData;
 
-        return 2 * ($position === false ? count(self::ORDER) : $position) + ($isSwitched ? 0 : 1);
+        return 2 * $this->orderPosition($position) + ($isSwitched ? 0 : 1);
+    }
+
+    private function orderPosition(int|false $position): int
+    {
+        if ($position !== false) {
+            return $position;
+        }
+
+        return count(self::ORDER);
     }
 }

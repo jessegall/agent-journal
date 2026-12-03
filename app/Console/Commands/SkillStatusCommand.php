@@ -5,12 +5,12 @@ declare(strict_types=1);
 namespace App\Console\Commands;
 
 use App\Bus\Exceptions\ConsoleOwnerMissing;
-use App\Skills\Dtos\GenerationReport;
-use App\Skills\Dtos\HandedSkillsReport;
+use App\Skills\Data\GenerationReport;
+use App\Skills\Data\SkillStatus;
 use App\Skills\Dtos\SessionSkillStatus;
-use App\Skills\Dtos\SkillStatus;
 use App\Skills\Exceptions\SkillSessionHidden;
 use App\Skills\Repositories\Support\SessionSkillStatusReader;
+use App\Skills\Resources\HandedSkillsReport;
 use App\Skills\SkillAuthoringService;
 use Illuminate\Console\Command;
 
@@ -43,8 +43,8 @@ final class SkillStatusCommand extends Command
         $session = $this->option('session');
 
         try {
-            $status = is_string($session) ? $resolver->statusOfSession($session) : $resolver->status();
-            $skills = is_string($session) ? $resolver->skillsOfSession($session) : [];
+            $status = $this->status($session, $resolver);
+            $skills = $this->skills($session, $resolver);
         } catch (SkillSessionHidden $hidden) {
             $this->error($hidden->getMessage());
 
@@ -80,7 +80,7 @@ final class SkillStatusCommand extends Command
         $rows = array_map(fn (SessionSkillStatus $skill) => [
             $skill->key,
             $skill->storedRevision === null ? 'shipped' : (string) $skill->storedRevision,
-            $skill->generatedDigest === null ? 'not generated' : substr($skill->generatedDigest, 0, 12),
+            self::digestText($skill->generatedDigest),
             $skill->isSelected ? 'yes' : "no: {$skill->selectionReason}",
             $skill->handedText(),
             $skill->hasChanged ? 'yes' : 'no',
@@ -116,7 +116,7 @@ final class SkillStatusCommand extends Command
         $rows = array_map(fn (HandedSkillsReport $handed) => [
             $handed->sessionId,
             $handed->generationId ?? 'none',
-            $handed->skillKeys === [] ? 'none' : implode(', ', $handed->skillKeys),
+            self::skillKeysText($handed->skillKeys),
         ], $status->sessions);
 
         $this->table(
@@ -136,5 +136,47 @@ final class SkillStatusCommand extends Command
         $error = $generation->error === null ? '' : ": {$generation->error}";
         $this->line("Generation {$generation->generationId} is {$generation->status->value}{$error}");
         $this->line("Catalogue digest: {$generation->catalogueDigest}");
+    }
+
+    private function status(string|null $session, SessionSkillStatusReader $resolver): SkillStatus
+    {
+        if (! is_string($session)) {
+            return $resolver->status();
+        }
+
+        return $resolver->statusOfSession($session);
+    }
+
+    /**
+     * @return list<SessionSkillStatus>
+     */
+    private function skills(string|null $session, SessionSkillStatusReader $resolver): array
+    {
+        if (! is_string($session)) {
+            return [];
+        }
+
+        return $resolver->skillsOfSession($session);
+    }
+
+    private static function digestText(string|null $digest): string
+    {
+        if ($digest === null) {
+            return 'not generated';
+        }
+
+        return substr($digest, 0, 12);
+    }
+
+    /**
+     * @param  list<string>  $keys
+     */
+    private static function skillKeysText(array $keys): string
+    {
+        if ($keys === []) {
+            return 'none';
+        }
+
+        return implode(', ', $keys);
     }
 }

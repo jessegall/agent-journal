@@ -147,7 +147,7 @@ final readonly class HookAnswer
      */
     public function shownContext(AgentTexts $texts): array
     {
-        $reason = $this->isRefused() ? [$texts->render($this->decision->refusalReason())] : [];
+        $reason = $this->reason($texts);
 
         return array_values(array_diff(array_unique($this->context), $reason));
     }
@@ -207,5 +207,17 @@ final readonly class HookAnswer
             'messages' => [...$this->messages, ...$following->messages],
             'effects' => [...$this->effects, ...$following->effects],
         ]);
+    }
+
+    /**
+     * @return array{}|array{string}
+     */
+    private function reason(AgentTexts $texts): array
+    {
+        if (! $this->isRefused()) {
+            return [];
+        }
+
+        return [$texts->render($this->decision->refusalReason())];
     }
 }

@@ -40,8 +40,17 @@ final class SubagentResultData extends Data
         return self::from([
             'job_id' => $job->id,
             'outcome' => $outcome->value,
-            'report_body' => $job->report_message_id === null ? null : Message::resolveBody($job->report_message_id),
+            'report_body' => self::reportBody($job),
             'reason' => $job->reason,
         ]);
+    }
+
+    private static function reportBody(SubagentJob $job): string|null
+    {
+        if ($job->report_message_id === null) {
+            return null;
+        }
+
+        return Message::resolveBody($job->report_message_id);
     }
 }

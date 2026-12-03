@@ -50,7 +50,7 @@ final readonly class NotificationFeed
 
     private function pageOf(NotificationScope $scope, string|null $cursor): NotificationPage
     {
-        $before = $cursor === null ? null : NotificationCursor::read($cursor, $scope->id)->beforeSequence;
+        $before = $this->before($cursor, $scope);
         $examined = NotificationReceipt::findVisibleInScope($scope->id, $before, NotificationPage::SIZE + 1);
         $receipts = array_slice($examined, 0, NotificationPage::SIZE);
         $last = end($receipts);
@@ -60,7 +60,7 @@ final readonly class NotificationFeed
             'through' => $receipts === [] ? null : (string) $receipts[0]->sequence,
             'version' => (string) $scope->mutation_version,
             'unread' => $scope->unread_count,
-            'nextCursor' => $hasOlder ? NotificationCursor::at($scope->id, $last->sequence)->text() : null,
+            'nextCursor' => $this->nextCursor($hasOlder, $scope, $last),
             'changesCursor' => NotificationChanges::cursorAt($scope),
             'items' => array_values($this->itemsOf($receipts)),
         ]);
@@ -128,5 +128,23 @@ final readonly class NotificationFeed
         }
 
         return $items;
+    }
+
+    private function before(string|null $cursor, NotificationScope $scope): int|null
+    {
+        if ($cursor === null) {
+            return null;
+        }
+
+        return NotificationCursor::read($cursor, $scope->id)->beforeSequence;
+    }
+
+    private function nextCursor(bool $hasOlder, NotificationScope $scope, NotificationReceipt|false $last): string|null
+    {
+        if (! $hasOlder || $last === false) {
+            return null;
+        }
+
+        return NotificationCursor::at($scope->id, $last->sequence)->text();
     }
 }

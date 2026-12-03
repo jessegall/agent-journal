@@ -87,10 +87,17 @@ final readonly class ShellCommandRequested implements HookInput
             return;
         }
 
-        $line = $decision->answerType() === AnswerType::Rewrite
-            ? ToolLine::rewritten($decision->replacementLine())
-            : ToolLine::shell($this->command->source);
+        $line = $this->line($decision);
 
         $tools->started($target, $line);
+    }
+
+    private function line(Decision $decision): ToolLine
+    {
+        if ($decision->answerType() === AnswerType::Rewrite) {
+            return ToolLine::rewritten($decision->replacementLine());
+        }
+
+        return ToolLine::shell($this->command->source);
     }
 }

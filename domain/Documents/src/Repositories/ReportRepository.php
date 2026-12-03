@@ -19,6 +19,7 @@ use Domain\Documents\Models\Report;
 use Domain\Documents\Support\Repositories\TextRepository;
 use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Collection;
 
 /**
  * The filed reports, newest first, a page at a time.
@@ -47,9 +48,7 @@ final readonly class ReportRepository implements ReportResolverContract
 
         $page = $reports->take($size);
 
-        $rows = $page->map(
-            fn (Report $report) => $filters->searches() ? $report->searchResult($words->get()) : $report->card,
-        );
+        $rows = $this->rowsOf($page, $filters);
 
         return PublicationList::from([
             'rows' => array_values($rows->all()),
@@ -123,5 +122,22 @@ final readonly class ReportRepository implements ReportResolverContract
         }
 
         return $reports->whereKey($reference)->firstOr(ReportMissing::throwing()->identified($reference));
+    }
+
+    /**
+     * Each report of the page as its card, or as a search result that shows where the words matched.
+     *
+     * @param  Collection<int, Report>  $page
+     * @return Collection<int, mixed>
+     */
+    private function rowsOf(Collection $page, DocumentFilters $filters): Collection
+    {
+        if (! $filters->searches()) {
+            return $page->map(fn (Report $report) => $report->card);
+        }
+
+        $words = $filters->searchWords()->get();
+
+        return $page->map(fn (Report $report) => $report->searchResult($words));
     }
 }

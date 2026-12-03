@@ -10,6 +10,7 @@ use Domain\Comments\Contracts\PublicCommentRepository as PublicCommentResolverCo
 use Domain\Comments\Models\Comment;
 use Domain\Comments\Support\PublicComment;
 use Domain\Comments\Support\PublicCommentPage;
+use Illuminate\Database\Eloquent\Collection;
 
 /**
  * A parent's comments for a public share, oldest first with the id breaking ties, each read as an excerpt the
@@ -35,10 +36,7 @@ final readonly class PublicCommentRepository implements PublicCommentResolverCon
 
         $comments = array_values($publicComments->all());
 
-        $next = $rows->count() > $size
-            && $last !== null
-            ? $last->created_at->format('Y-m-d\\TH:i:s.uP').'|'.$last->id
-            : null;
+        $next = $this->next($rows, $size, $last);
 
         return new PublicCommentPage(
             $comments,
@@ -56,5 +54,17 @@ final readonly class PublicCommentRepository implements PublicCommentResolverCon
             $excerpt,
             $comment->anchor?->quote,
         );
+    }
+
+    /**
+     * @param  Collection<int, Comment>  $rows
+     */
+    private function next(Collection $rows, int $size, Comment|null $last): string|null
+    {
+        if ($rows->count() <= $size || $last === null) {
+            return null;
+        }
+
+        return $last->created_at->format('Y-m-d\\TH:i:s.uP').'|'.$last->id;
     }
 }

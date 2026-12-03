@@ -19,6 +19,7 @@ use ReflectionEnum;
 use ReflectionEnumUnitCase;
 use ReflectionFunction;
 use ReflectionMethod;
+use ReflectionNamedType;
 use ReflectionProperty;
 use Traversable;
 use UnitEnum;
@@ -269,7 +270,7 @@ final class Reflector implements ReflectorContract
 
         $file = $this->type->getFileName();
 
-        return $this->fileName = $file === false ? None::create() : new Some($file);
+        return $this->fileName = $this->sourceFileName($file);
     }
 
     /**
@@ -426,7 +427,7 @@ final class Reflector implements ReflectorContract
 
         $backing = new ReflectionEnum($name)->getBackingType();
 
-        return $this->backingType = $backing === null ? None::create() : new Some((string) $backing);
+        return $this->backingType = $this->backingTypeName($backing);
     }
 
     /**
@@ -673,7 +674,7 @@ final class Reflector implements ReflectorContract
 
         $parent = $this->type->getParentClass();
 
-        return $this->parent = $parent === false ? None::create() : new Some(self::of($parent->getName()));
+        return $this->parent = $this->parentReflector($parent);
     }
 
     /**
@@ -772,9 +773,7 @@ final class Reflector implements ReflectorContract
 
         $constructor = $this->type->getConstructor();
 
-        return $this->constructor = $constructor === null
-            ? None::create()
-            : new Some($this->method($constructor->getName()));
+        return $this->constructor = $this->constructorMethod($constructor);
     }
 
     private static function reflectMethod(ReflectionMethod $method): ReflectedMethod
@@ -843,5 +842,54 @@ final class Reflector implements ReflectorContract
         $below = array_filter($out, fn (string $path) => str_starts_with($path, $prefix));
 
         return array_values(array_map(fn (string $path) => substr($path, strlen($prefix)), $below));
+    }
+
+    /**
+     * @param  ReflectionClass<object>|false  $parent
+     * @return None|Some<Reflector<object>>
+     */
+    private function parentReflector(ReflectionClass|false $parent): None|Some
+    {
+        if ($parent === false) {
+            return None::create();
+        }
+
+        return new Some(self::of($parent->getName()));
+    }
+
+    /**
+     * @return None|Some<ReflectedMethod>
+     */
+    private function constructorMethod(ReflectionMethod|null $constructor): None|Some
+    {
+        if ($constructor === null) {
+            return None::create();
+        }
+
+        return new Some($this->method($constructor->getName()));
+    }
+
+    /**
+     * @return None|Some<string>
+     */
+    private function sourceFileName(string|false $file): None|Some
+    {
+        if ($file === false) {
+            return None::create();
+        }
+
+        return new Some($file);
+    }
+
+    /**
+     * @return None|Some<string>
+     */
+    private function backingTypeName(ReflectionNamedType|null $backing): None|Some
+    {
+        if ($backing === null) {
+            return None::create();
+        }
+
+        return new Some((string) $backing);
     }
 }

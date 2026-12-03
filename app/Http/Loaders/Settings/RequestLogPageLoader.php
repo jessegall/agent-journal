@@ -36,7 +36,19 @@ final readonly class RequestLogPageLoader
             'matching' => RequestLogEntry::countMatching($filter),
             'limit' => $this->limit,
             'slowMs' => RequestLogFilter::SLOW_MS,
-            'nextBeforeId' => $hasOlder ? $page[count($page) - 1]->id : null,
+            'nextBeforeId' => $this->nextBeforeId($hasOlder, $page),
         ]);
+    }
+
+    /**
+     * @param  list<RequestLogEntry>  $page
+     */
+    private function nextBeforeId(bool $hasOlder, array $page): string|null
+    {
+        if (! $hasOlder) {
+            return null;
+        }
+
+        return $page[count($page) - 1]->id;
     }
 }

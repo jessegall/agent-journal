@@ -31,7 +31,7 @@ final readonly class BroadcastPageChange implements Listener
 
     public function handle(ClientUpdate $fact): void
     {
-        $userIds = $fact instanceof InboxScopedFact ? $this->inboxUserIds($fact) : $this->recipients->userIds();
+        $userIds = $this->userIds($fact);
 
         $this->log->info('A page fact was committed.', ['fact' => $fact::class, 'users' => count($userIds)]);
 
@@ -56,5 +56,17 @@ final readonly class BroadcastPageChange implements Listener
         $users = InboxMember::resolveAttachedTo([$fact->scopedInboxId()], User::class);
 
         return array_map(fn (ActorReference $user) => $user->id, $users);
+    }
+
+    /**
+     * @return list<string>
+     */
+    private function userIds(ClientUpdate $fact): array
+    {
+        if (! $fact instanceof InboxScopedFact) {
+            return $this->recipients->userIds();
+        }
+
+        return $this->inboxUserIds($fact);
     }
 }

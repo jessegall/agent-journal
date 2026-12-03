@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Assignments;
 
+use App\Actors\ActorReference;
 use App\Actors\Contracts\CurrentActor;
 use App\Assignments\Contracts\AssignedWorkQuery;
 use App\Assignments\Contracts\AssignmentProviders;
@@ -85,9 +86,7 @@ final readonly class AutoAssignmentStatuses
         $held = $this->work->count($fact->key->assignableType, AssigneeIdentity::ofActorReference($actor));
         $room = min($fact->size, max(0, $this->room->available($fact, $held)));
 
-        $totals = $this->access->canReadTotals($this->actors->actor(), $actor)
-            ? Some::create(new AssignmentTotals($held, $room))
-            : None::create();
+        $totals = $this->totals($actor, $held, $room);
 
         $state = match (true) {
             $held > $fact->size => AutoAssignmentStatus::OverCapacity,
@@ -126,5 +125,17 @@ final readonly class AutoAssignmentStatuses
             $totals,
             $lastAssignedAt,
         );
+    }
+
+    /**
+     * @return None|Some<AssignmentTotals>
+     */
+    private function totals(ActorReference $actor, int $held, int $room): None|Some
+    {
+        if (! $this->access->canReadTotals($this->actors->actor(), $actor)) {
+            return None::create();
+        }
+
+        return Some::create(new AssignmentTotals($held, $room));
     }
 }

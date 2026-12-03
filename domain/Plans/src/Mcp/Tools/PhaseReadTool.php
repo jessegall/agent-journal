@@ -6,12 +6,14 @@ namespace Domain\Plans\Mcp\Tools;
 
 use App\Mcp\Attributes\VisibleToProfiles;
 use App\Mcp\Contracts\Continuations;
+use App\Mcp\Data\NextAction;
 use App\Mcp\Data\ToolResult;
 use App\Mcp\Enums\DiscoveryProfile;
 use App\Mcp\Support\Continuation;
 use App\Mcp\Support\ToolArguments;
 use App\Mcp\Tools\JournalReadTool;
 use Domain\Plans\Contracts\PlanRepository;
+use Domain\Plans\Dtos\PhaseDetails;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Server\Attributes\Description;
 use Laravel\Mcp\Server\Attributes\Name;
@@ -40,7 +42,7 @@ final class PhaseReadTool extends JournalReadTool
     {
         $phase = $this->plans->phase($arguments->ulid('phase_id'));
         $cursor = $arguments->continuation();
-        $offset = $cursor === null ? 0 : $this->offset($cursor, $phase->id, $phase->revision);
+        $offset = $this->startOffset($cursor, $phase->id, $phase->revision);
         $next = $offset + PlanRepository::TASKS_PER_READ;
         $position = new Continuation($this->name(), $phase->id, [], $next, revision: $phase->revision);
 
@@ -53,9 +55,21 @@ final class PhaseReadTool extends JournalReadTool
             'task_ids' => array_slice($phase->taskIds, $offset, PlanRepository::TASKS_PER_READ),
         ];
 
-        $nextActions = $next < count($phase->taskIds) ? [$this->continuations->link($position, 'phase_id')] : [];
+        $nextActions = $this->nextActions($next, $phase, $position);
 
         return ToolResult::succeeded($responseFields, $nextActions);
+    }
+
+    /**
+     * Where this read starts in the phase's tasks: the first one, or where the continuation stopped.
+     */
+    private function startOffset(string|null $cursor, string $phaseId, int $revision): int
+    {
+        if ($cursor === null) {
+            return 0;
+        }
+
+        return $this->offset($cursor, $phaseId, $revision);
     }
 
     private function offset(string $cursor, string $phaseId, int $revision): int
@@ -64,5 +78,17 @@ final class PhaseReadTool extends JournalReadTool
         $position->assertCurrentRevision($revision);
 
         return $position->offset;
+    }
+
+    /**
+     * @return array{}|array{NextAction}
+     */
+    private function nextActions(int $next, PhaseDetails $phase, Continuation $position): array
+    {
+        if ($next >= count($phase->taskIds)) {
+            return [];
+        }
+
+        return [$this->continuations->link($position, 'phase_id')];
     }
 }

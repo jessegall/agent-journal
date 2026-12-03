@@ -2,17 +2,17 @@
 
 declare(strict_types=1);
 
-namespace App\Skills\Dtos;
+namespace App\Skills\Resources;
 
 use App\Agents\Models\AgentSession;
 use JsonSerializable;
-use Spatie\LaravelData\Dto;
+use Spatie\LaravelData\Resource;
 
 /**
  * The generation and the skill keys one session's start was handed; a session started before the first refresh was
  * handed none.
  */
-final class HandedSkillsReport extends Dto implements JsonSerializable
+final class HandedSkillsReport extends Resource implements JsonSerializable
 {
     /**
      * @param  list<string>  $skillKeys

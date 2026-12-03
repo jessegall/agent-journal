@@ -39,7 +39,7 @@ final readonly class RequestMask
 
             $rows[] = RequestHeaderData::from([
                 'name' => $name,
-                'value' => $isMasked ? null : implode(', ', array_filter($values, 'is_string')),
+                'value' => $this->value($isMasked, $values),
                 'isMasked' => $isMasked,
             ]);
         }
@@ -77,5 +77,17 @@ final readonly class RequestMask
     private function isSecretName(string $name): bool
     {
         return preg_match(self::SECRET_NAME, $name) === 1;
+    }
+
+    /**
+     * @param  list<string|null>  $values
+     */
+    private function value(bool $isMasked, array $values): string|null
+    {
+        if ($isMasked) {
+            return null;
+        }
+
+        return implode(', ', array_filter($values, 'is_string'));
     }
 }

@@ -8,7 +8,7 @@ use App\Mcp\Concerns\BoundedReads;
 use App\Mcp\Concerns\Linkable;
 use App\Records\Contracts\ReadableModel;
 use App\Skills\Data\GeneratedSkillData;
-use App\Skills\Dtos\GenerationReport;
+use App\Skills\Data\GenerationReport;
 use App\Skills\Enums\GenerationStatus;
 use App\Skills\Events\SkillGenerationRetired;
 use App\Skills\Exceptions\SkillGenerationImmutable;

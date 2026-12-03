@@ -78,7 +78,7 @@ final class RecordRule extends Data
         $expression = '';
 
         foreach ($parts as $index => $part) {
-            $expression .= $index % 2 === 0 ? preg_quote($part, '/') : self::placeholder($part);
+            $expression .= self::patternPart($index, $part);
         }
 
         return $expression;
@@ -94,5 +94,14 @@ final class RecordRule extends Data
         }
 
         return "(?<{$match[1]}>".self::PLACEHOLDERS[$match[2]].')';
+    }
+
+    private static function patternPart(int $index, string $part): string
+    {
+        if ($index % 2 === 0) {
+            return preg_quote($part, '/');
+        }
+
+        return self::placeholder($part);
     }
 }

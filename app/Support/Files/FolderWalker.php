@@ -67,7 +67,7 @@ final readonly class FolderWalker
      */
     public function expand(FilePath $pattern): FolderEntries
     {
-        $names = $pattern->relative === '' ? [] : explode('/', $pattern->relative);
+        $names = $this->names($pattern);
 
         if (in_array('**', $names, true)) {
             throw FilePathInvalid::recursivePattern($pattern->relative);
@@ -174,10 +174,29 @@ final readonly class FolderWalker
     {
         $type = EntryType::at($realPath);
 
-        $digest = $type === EntryType::Link
-            ? FileStat::ofLink($path, $realPath)
-            : FileStat::of($path, $realPath);
+        $digest = $this->digest($type, $path, $realPath);
 
         return new FolderEntry($path, $type, $digest);
+    }
+
+    /**
+     * @return list<string>
+     */
+    private function names(FilePath $pattern): array
+    {
+        if ($pattern->relative === '') {
+            return [];
+        }
+
+        return explode('/', $pattern->relative);
+    }
+
+    private function digest(EntryType $type, FilePath $path, string $realPath): FileStat
+    {
+        if ($type === EntryType::Link) {
+            return FileStat::ofLink($path, $realPath);
+        }
+
+        return FileStat::of($path, $realPath);
     }
 }

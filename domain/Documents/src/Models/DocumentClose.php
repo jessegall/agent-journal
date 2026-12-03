@@ -84,7 +84,7 @@ final class DocumentClose extends JournalModel implements ReadableModel
         $close->cause = $cause;
         $close->closer_type = $closer?->actorType();
         $close->closer_id = $closer?->actorId();
-        $close->reason = $reason === null ? null : trim($reason);
+        $close->reason = self::trimmedReason($reason);
         $close->published = $isPublished;
         $close->closed_at = CarbonImmutable::now();
 
@@ -157,5 +157,14 @@ final class DocumentClose extends JournalModel implements ReadableModel
     protected function lastClosedFirst(Builder $query): void
     {
         $query->orderByDesc('closed_at')->orderByDesc('id');
+    }
+
+    private static function trimmedReason(string|null $reason): string|null
+    {
+        if ($reason === null) {
+            return null;
+        }
+
+        return trim($reason);
     }
 }

@@ -48,17 +48,24 @@ final readonly class GatewayStarts
         if ($seen !== GatewayAddressCheck::Confirmed) {
             $this->children->end($child);
 
-            throw $seen === GatewayAddressCheck::Unexpected
-                ? GatewayOpenFailed::unexpectedAddress($gatewayKey)
-                : GatewayOpenFailed::noAddressInTime(
-                    $gatewayKey,
-                    self::CONNECT_SECONDS,
-                );
+            throw $this->openFailure($seen, $gatewayKey);
         }
 
         $endpoint = GatewayEndpoint::forOperation($operation);
         $this->children->keep($endpoint->processReference, $child);
 
         return $endpoint;
+    }
+
+    private function openFailure(mixed $seen, string $gatewayKey): GatewayOpenFailed
+    {
+        if ($seen === GatewayAddressCheck::Unexpected) {
+            return GatewayOpenFailed::unexpectedAddress($gatewayKey);
+        }
+
+        return GatewayOpenFailed::noAddressInTime(
+            $gatewayKey,
+            self::CONNECT_SECONDS,
+        );
     }
 }

@@ -21,6 +21,7 @@ use App\States\Engine\Ticks\TickContext;
 use App\Support\Time\Contracts\MonotonicClock;
 use App\Support\Time\Contracts\ServerClock;
 use Carbon\CarbonImmutable;
+use PhpOption\Option;
 use PhpOption\Some;
 use Psr\Log\LoggerInterface;
 use Throwable;
@@ -71,7 +72,7 @@ final readonly class TickDelivery
 
         foreach ($batch->candidates as $candidate) {
             // Once a tick's commands ran, any stack may have changed, so every later candidate is read again.
-            $current = $anyTicked ? $this->candidates->refresh($candidate) : new Some($candidate);
+            $current = $this->current($anyTicked, $candidate);
 
             if ($this->isBudgetSpent($passStartNanoseconds)) {
                 $this->candidates->startNextPassAt($current->getOrElse($candidate));
@@ -221,5 +222,17 @@ final readonly class TickDelivery
             ->nanoseconds() - $passStartNanoseconds >= $this
             ->settings
             ->passBudgetMilliseconds * self::NANOSECONDS_PER_MILLISECOND;
+    }
+
+    /**
+     * @return Option<TickCandidate>
+     */
+    private function current(bool $hasTicked, TickCandidate $candidate): Option
+    {
+        if ($hasTicked) {
+            return $this->candidates->refresh($candidate);
+        }
+
+        return new Some($candidate);
     }
 }

@@ -58,7 +58,7 @@ trait SharesPublishedRecords
 
         $page = $this->comments->pageOf($read->parent, $read->limit, $read->continuation);
         $quoted = array_filter($page->comments, fn (PublicComment $comment) => $comment->quote !== null);
-        $body = $quoted === [] ? '' : $this->content(new ShareContentRequest($read->parent), $budget)->body;
+        $body = $this->quotedBody($quoted, $read, $budget);
         $cards = [];
 
         foreach ($page->comments as $comment) {
@@ -89,7 +89,7 @@ trait SharesPublishedRecords
         $ofType = array_filter($records, fn (RecordIdentity $record) => $record->type === $this->linkType());
         $ids = array_values(array_map(fn (RecordIdentity $record) => $record->id, $ofType));
 
-        $cards = $ids === [] ? [] : $this->cardsOf($ids);
+        $cards = $this->cardsAmong($ids);
 
         foreach ($cards as $card) {
             $budget->chargeMetadata($card->title);
@@ -129,6 +129,33 @@ trait SharesPublishedRecords
     }
 
     abstract private function linkType(): string;
+
+    /**
+     * The parent's published body, read only when a comment quotes it.
+     *
+     * @param  array<int, PublicComment>  $quoted
+     */
+    private function quotedBody(array $quoted, ShareRelationRequest $read, ShareBudget $budget): string
+    {
+        if ($quoted === []) {
+            return '';
+        }
+
+        return $this->content(new ShareContentRequest($read->parent), $budget)->body;
+    }
+
+    /**
+     * @param  list<string>  $ids
+     * @return list<ShareRecordCard>
+     */
+    private function cardsAmong(array $ids): array
+    {
+        if ($ids === []) {
+            return [];
+        }
+
+        return $this->cardsOf($ids);
+    }
 
     /**
      * @param  list<string>  $ids

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\States\Inspection;
 
 use App\States\Engine\Enums\FrameLiveness;
+use App\States\Engine\Enums\NoSubject;
 use App\States\Frames\Frame;
 use App\States\References\SubjectReference;
 use App\States\StateLoading\StateValues;
@@ -35,9 +36,7 @@ final class InspectedFrame extends Data
     {
         $subject = $frame->subject();
 
-        $inspectedSubject = $subject instanceof SubjectReference
-            ? new InspectedSubject($subject->id, $subject->runNumber)
-            : null;
+        $inspectedSubject = self::inspectedSubject($subject);
 
         $liveness = FrameLiveness::of($frame);
         $stateValues = StateValues::of($frame->state);
@@ -68,5 +67,14 @@ final class InspectedFrame extends Data
         }
 
         return [];
+    }
+
+    private static function inspectedSubject(NoSubject|SubjectReference $subject): InspectedSubject|null
+    {
+        if (! $subject instanceof SubjectReference) {
+            return null;
+        }
+
+        return new InspectedSubject($subject->id, $subject->runNumber);
     }
 }

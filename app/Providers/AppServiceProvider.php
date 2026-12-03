@@ -90,15 +90,18 @@ class AppServiceProvider extends ServiceProvider
             app()->isProduction(),
         );
 
-        Password::defaults(
-            fn (): Password|null => app()->isProduction()
-            ? Password::min(12)
-                ->mixedCase()
-                ->letters()
-                ->numbers()
-                ->symbols()
-                ->uncompromised()
-            : null,
-        );
+        Password::defaults($this->passwordRule(...));
+    }
+
+    /**
+     * The rule every new password meets in production; none outside it.
+     */
+    private function passwordRule(): Password|null
+    {
+        if (! app()->isProduction()) {
+            return null;
+        }
+
+        return Password::min(12)->mixedCase()->letters()->numbers()->symbols()->uncompromised();
     }
 }

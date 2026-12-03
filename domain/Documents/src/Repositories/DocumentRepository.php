@@ -22,6 +22,7 @@ use Domain\Documents\Support\Repositories\TextRepository;
 use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\HasOneOrMany;
+use Illuminate\Support\Collection;
 
 /**
  * The published documents, newest first, a page at a time, each with its current revision.
@@ -61,11 +62,7 @@ final readonly class DocumentRepository implements DocumentResolverContract
 
         $page = $documents->take($size);
 
-        $rows = $page->map(
-            fn (Document $document) => $filters->searches()
-                ? $document->searchResult($words->get(), $searched)
-                : $document->card,
-        );
+        $rows = $this->rowsOf($page, $filters, $searched);
 
         return PublicationList::from([
             'rows' => array_values($rows->all()),
@@ -199,5 +196,22 @@ final readonly class DocumentRepository implements DocumentResolverContract
         $revisionIds = DocumentRevision::query()->closed()->matchingText($words)->keys();
 
         $documents->whereIn('current_revision_id', $revisionIds);
+    }
+
+    /**
+     * Each document of the page as its card, or as a search result that shows where the words matched.
+     *
+     * @param  Collection<int, Document>  $page
+     * @return Collection<int, mixed>
+     */
+    private function rowsOf(Collection $page, DocumentFilters $filters, string $searched): Collection
+    {
+        if (! $filters->searches()) {
+            return $page->map(fn (Document $document) => $document->card);
+        }
+
+        $words = $filters->searchWords()->get();
+
+        return $page->map(fn (Document $document) => $document->searchResult($words, $searched));
     }
 }

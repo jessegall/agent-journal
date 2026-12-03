@@ -232,7 +232,7 @@ final class ShellReceipt extends JournalModel implements ReadableModel
     private function receiptedWrite(): ReceiptedWrite
     {
         $name = CommandName::of($this->command);
-        $refusal = $this->refusal_code === null ? null : RefusalCode::from($this->refusal_code);
+        $refusal = $this->refusal();
         $createdAt = CarbonImmutable::instance($this->created_at ?? CarbonImmutable::now());
 
         return new ReceiptedWrite(
@@ -392,5 +392,14 @@ final class ShellReceipt extends JournalModel implements ReadableModel
     protected function newestCreatedFirst(Builder $query): void
     {
         $query->orderByDesc('created_at');
+    }
+
+    private function refusal(): RefusalCode|null
+    {
+        if ($this->refusal_code === null) {
+            return null;
+        }
+
+        return RefusalCode::from($this->refusal_code);
     }
 }

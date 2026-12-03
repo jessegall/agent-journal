@@ -19,12 +19,21 @@ final readonly class CommentOnReportHandler extends DocumentCommandHandler
     public function handle(CommentOnReportCommand $command): Generator
     {
         $reference = RecordReference::idOrNumber($command->reportId);
-        $id = is_int($reference) ? ReportRepository::published($reference)->id : $reference;
+        $id = $this->id($reference);
 
         return yield $this->comments->commentOn(
             new RecordIdentity(Report::linkType(), $id),
             $command->body,
             CommentOnReportCommand::class,
         );
+    }
+
+    private function id(int|string $reference): string
+    {
+        if (! is_int($reference)) {
+            return $reference;
+        }
+
+        return ReportRepository::published($reference)->id;
     }
 }

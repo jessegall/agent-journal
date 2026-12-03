@@ -203,10 +203,7 @@ final readonly class CommandGrammar
             return "is a list whose item {$problem}";
         }
 
-        $problem = $item->filter(fn (Reflector $type) => $type->isClass())->isDefined() ? $this->problemWithValue(
-            $class,
-            $seen,
-        ) : "is typed {$class}, which is no class, enum or allowed type";
+        $problem = $this->problem($item, $class, $seen);
 
         if ($problem === null) {
             return null;
@@ -325,5 +322,21 @@ final readonly class CommandGrammar
         }
 
         return "holds {$name}, whose {$problem}";
+    }
+
+    /**
+     * @param  Option<Reflector<object>>  $item
+     * @param  list<string>  $seen
+     */
+    private function problem(Option $item, string $class, array $seen): string|null
+    {
+        if (! $item->filter(fn (Reflector $type) => $type->isClass())->isDefined()) {
+            return "is typed {$class}, which is no class, enum or allowed type";
+        }
+
+        return $this->problemWithValue(
+            $class,
+            $seen,
+        );
     }
 }

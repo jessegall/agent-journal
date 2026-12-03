@@ -71,9 +71,7 @@ final readonly class DockPageReader
         $first = DockCursor::start($viewer, $inboxKey);
         $end = DockCursor::end($viewer, $inboxKey);
 
-        $start = $token === null
-            ? $first
-            : DockCursor::read($this->encrypter, $token, $viewer, $inboxKey)->getOrElse($first);
+        $start = $this->start($token, $first, $viewer, $inboxKey);
 
         if ($inbox === null || $start->hasEnded) {
             return new DockPageData([], $end->token($this->encrypter));
@@ -249,5 +247,14 @@ final readonly class DockPageReader
             'title' => $card === null ? '' : $card->accessibleName,
             'status' => $card === null ? DockedStatus::Unavailable : DockedStatus::Shown,
         ]);
+    }
+
+    private function start(string|null $token, DockCursor $first, string $viewer, string $inboxKey): DockCursor
+    {
+        if ($token === null) {
+            return $first;
+        }
+
+        return DockCursor::read($this->encrypter, $token, $viewer, $inboxKey)->getOrElse($first);
     }
 }

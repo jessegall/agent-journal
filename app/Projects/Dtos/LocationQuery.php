@@ -52,13 +52,11 @@ final class LocationQuery extends Dto
      */
     public function pageIn(ProjectDirectory $directory): ProjectLocationPageData
     {
-        $page = $this->isAcrossProjects
-            ? $directory->ownerLocations($this->search, $this->cursor)
-            : $directory->locations($this->search, $this->cursor);
+        $page = $this->page($directory);
 
         return ProjectLocationPageData::from([
             'locations' => $page->locations,
-            'nextCursor' => $page->nextCursor === null ? null : $this->wrap($page->nextCursor),
+            'nextCursor' => $this->nextCursor($page),
             'scratchFolderDescription' => $page->scratchFolderDescription,
         ]);
     }
@@ -93,5 +91,23 @@ final class LocationQuery extends Dto
         }
 
         return null;
+    }
+
+    private function nextCursor(ProjectLocationPageData $page): string|null
+    {
+        if ($page->nextCursor === null) {
+            return null;
+        }
+
+        return $this->wrap($page->nextCursor);
+    }
+
+    private function page(ProjectDirectory $directory): ProjectLocationPageData
+    {
+        if ($this->isAcrossProjects) {
+            return $directory->ownerLocations($this->search, $this->cursor);
+        }
+
+        return $directory->locations($this->search, $this->cursor);
     }
 }

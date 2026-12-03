@@ -36,7 +36,7 @@ final readonly class ShareReadPath
      */
     public static function parse(string $text, RecordIdentity $root, ShareRecordRegistry $records): self
     {
-        $segments = $text === '' ? [] : explode('/', trim($text, '/'));
+        $segments = self::segments($text);
 
         if (count($segments) % 3 !== 0) {
             throw ShareReadRefused::malformedPath();
@@ -92,5 +92,17 @@ final readonly class ShareReadPath
         } catch (InvalidRecordIdentity $cause) {
             throw ShareReadRefused::malformedPath(previous: $cause);
         }
+    }
+
+    /**
+     * @return list<string>
+     */
+    private static function segments(string $text): array
+    {
+        if ($text === '') {
+            return [];
+        }
+
+        return explode('/', trim($text, '/'));
     }
 }

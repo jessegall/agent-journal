@@ -23,6 +23,8 @@ use App\Problems\Enums\ProblemStatus;
 use App\Problems\Exceptions\ProblemRefused;
 use App\Problems\Models\Problem;
 use App\Problems\Models\ProblemChange;
+use App\Support\ActorNames;
+use App\Support\BoundedReadBuilder;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
@@ -73,7 +75,7 @@ final readonly class ProblemConsoleRead
     {
         $this->assertOwner();
         $rows = Problem::query()->active();
-        $rows = $view->section === ProblemSection::Ignored ? $rows->hiddenFrom($owner) : $rows->shownTo($owner);
+        $rows = $this->rows($view, $rows, $owner);
 
         if ($view->severity !== null) {
             $rows->ofSeverity($view->severity);
@@ -165,7 +167,7 @@ final readonly class ProblemConsoleRead
             'severity' => $severity,
             'rows' => $this->rowsOf($shown),
             'previous' => $page->previous($owner),
-            'next' => $found->count() > ProblemPage::SIZE ? $page->next($owner) : null,
+            'next' => $this->next($found, $page, $owner),
         ]);
     }
 
@@ -182,11 +184,7 @@ final readonly class ProblemConsoleRead
         $names = $this->labels->labelsFor($recipients);
         $messages = $problems->pluck('message_id')->filter()->values()->all();
 
-        $read = $messages === [] ? [] : MessageReadEntry::query()
-            ->ofMessages($messages)
-            ->get(['message_id', 'reader_type', 'reader_id'])
-            ->map(fn (MessageReadEntry $entry) => "{$entry->message_id}|{$entry->reader_type}|{$entry->reader_id}")
-            ->all();
+        $read = $this->read($messages);
 
         $isHelpAvailable = $this->conversation->isAvailable();
 
@@ -208,8 +206,8 @@ final readonly class ProblemConsoleRead
                 'command' => $observation->command,
                 'closedAt' => $problem->closed_at?->utc()->toIso8601ZuluString(),
                 'closedReason' => $problem->closed_reason,
-                'recipient' => $recipient === null ? null : $names->nameOf($recipient),
-                'conversationUrl' => $inbox === null ? null : $this->conversation->authorizedUrl($inbox),
+                'recipient' => $this->recipient($recipient, $names),
+                'conversationUrl' => $this->conversationUrl($inbox),
                 'hasHelp' => $isHelpAvailable && $problem->active_key !== null,
                 'isRecipientRead' => $recipient !== null && in_array(
                     "{$problem->message_id}|{$recipient->actorType()}|{$recipient->actorId()}",
@@ -221,5 +219,65 @@ final readonly class ProblemConsoleRead
         };
 
         return array_values($problems->map($row)->all());
+    }
+
+    /**
+     * @param  Collection<int, Problem>  $found
+     */
+    private function next(Collection $found, ProblemPage $page, ActorReference $owner): string|null
+    {
+        if ($found->count() <= ProblemPage::SIZE) {
+            return null;
+        }
+
+        return $page->next($owner);
+    }
+
+    /**
+     * @param  array<int, mixed>  $messages
+     * @return array<int, non-falsy-string>
+     */
+    private function read(array $messages): array
+    {
+        if ($messages === []) {
+            return [];
+        }
+
+        return MessageReadEntry::query()
+            ->ofMessages($messages)
+            ->get(['message_id', 'reader_type', 'reader_id'])
+            ->map(fn (MessageReadEntry $entry) => "{$entry->message_id}|{$entry->reader_type}|{$entry->reader_id}")
+            ->all();
+    }
+
+    private function recipient(ActorReference|null $recipient, ActorNames $names): string|null
+    {
+        if ($recipient === null) {
+            return null;
+        }
+
+        return $names->nameOf($recipient);
+    }
+
+    private function conversationUrl(string|null $inbox): string|null
+    {
+        if ($inbox === null) {
+            return null;
+        }
+
+        return $this->conversation->authorizedUrl($inbox);
+    }
+
+    /**
+     * @param  BoundedReadBuilder<Problem>  $rows
+     * @return BoundedReadBuilder<Problem>
+     */
+    private function rows(ProblemView $view, BoundedReadBuilder $rows, ActorReference $owner): BoundedReadBuilder
+    {
+        if ($view->section === ProblemSection::Ignored) {
+            return $rows->hiddenFrom($owner);
+        }
+
+        return $rows->shownTo($owner);
     }
 }

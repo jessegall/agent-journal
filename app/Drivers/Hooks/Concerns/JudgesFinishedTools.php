@@ -1,0 +1,28 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Drivers\Hooks\Concerns;
+
+use App\Drivers\Hooks\HookPayload;
+use App\Drivers\Hooks\JournalToolCall;
+use App\Drivers\Hooks\JudgedCall;
+use App\Support\Inputs\Dtos\HookIdentity;
+
+/**
+ * A driver adapter's answer to a finished tool call: the journal's own tools are journal calls, any other is judged.
+ * Each driver declares which of its tools are the journal's.
+ */
+trait JudgesFinishedTools
+{
+    abstract private function callsJournalTools(HookPayload $hookInput): bool;
+
+    private function finishedToolCall(HookPayload $hookInput, HookIdentity $hook): JournalToolCall|JudgedCall
+    {
+        if ($this->callsJournalTools($hookInput)) {
+            return JournalToolCall::finished();
+        }
+
+        return JudgedCall::forFinishedTool($hook, $hookInput);
+    }
+}

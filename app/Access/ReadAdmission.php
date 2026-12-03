@@ -7,6 +7,7 @@ namespace App\Access;
 use App\Access\Contracts\ReadAdmission as ReadAdmissionContract;
 use App\Access\Contracts\ReadEntitlements;
 use App\Access\Dtos\AccessDecision;
+use App\Access\Dtos\ReadEntitlement;
 use App\Access\Dtos\StartProfileAuthority;
 use App\Actors\Contracts\CurrentActor;
 use App\Agents\Data\AgentText;
@@ -54,9 +55,7 @@ final readonly class ReadAdmission implements ReadAdmissionContract
 
         return match ($entitlement->type) {
             ReadEntitlementType::Resolver => self::resolverRead($request),
-            ReadEntitlementType::Grant => $entitlement->isGrantedBy($profile->authorization->grants(...))
-                ? AccessDecision::allowed(AccessRuleType::ScopeGrant, AgentText::of('core.access.profile_grants_read'))
-                : $this->scoped($request, $profile->authorization),
+            ReadEntitlementType::Grant => $this->scopeDecision($entitlement, $profile, $request),
             ReadEntitlementType::Named => $this->namedRead($request, $profile->authorization),
         };
     }
@@ -95,9 +94,7 @@ final readonly class ReadAdmission implements ReadAdmissionContract
 
         return match ($entitlement->type) {
             ReadEntitlementType::Resolver => AllowedNames::all(),
-            ReadEntitlementType::Grant => $entitlement->isGrantedBy($profile->authorization->grants(...))
-                ? AllowedNames::all()
-                : $profile->authorization->readTargets($name),
+            ReadEntitlementType::Grant => $this->grantedNames($entitlement, $profile, $name),
             ReadEntitlementType::Named => $profile->authorization->readTargets($name),
         };
     }
@@ -155,5 +152,28 @@ final readonly class ReadAdmission implements ReadAdmissionContract
             AccessRuleType::NotGranted,
             $agentText,
         );
+    }
+
+    private function grantedNames(ReadEntitlement $entitlement, ProfileSnapshot $profile, string $name): AllowedNames
+    {
+        if ($entitlement->isGrantedBy($profile->authorization->grants(...))) {
+            return AllowedNames::all();
+        }
+
+        return $profile->authorization->readTargets($name);
+    }
+
+    private function scopeDecision(
+        ReadEntitlement $entitlement,
+        ProfileSnapshot $profile,
+        ReadRequest $request,
+    ): AccessDecision {
+        if ($entitlement->isGrantedBy($profile->authorization->grants(...))) {
+            $reason = AgentText::of('core.access.profile_grants_read');
+
+            return AccessDecision::allowed(AccessRuleType::ScopeGrant, $reason);
+        }
+
+        return $this->scoped($request, $profile->authorization);
     }
 }

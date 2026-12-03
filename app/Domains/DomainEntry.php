@@ -115,12 +115,9 @@ final readonly class DomainEntry
         $requires = self::checkedRequirements($name, $className, $domain->requires());
         $exports = ExportsCheck::check($name, $namespace, $domain->exports());
         $settings = $domain instanceof SettingsProvider ? $domain->settings() : new EmptySettingsDefinition();
-        $skills = $domain instanceof SkillProvider ? self::checkedSkills($name, $namespace, $domain->skills()) : [];
+        $skills = self::providedSkills($domain, $name, $namespace);
 
-        $skillConditions = $domain instanceof SkillConditionProvider ? self::checkedSkillConditions(
-            $name,
-            $domain->skillConditions(),
-        ) : [];
+        $skillConditions = self::providedSkillConditions($domain, $name);
 
         return new self(
             name: $name,
@@ -405,7 +402,7 @@ final readonly class DomainEntry
      */
     public function skillOwner(): SkillOwner
     {
-        $sourceRoot = $this->isPackage() ? dirname($this->folder) : $this->folder;
+        $sourceRoot = $this->sourceRoot();
 
         $isFirstParty = str_starts_with($sourceRoot, base_path('domain').DIRECTORY_SEPARATOR);
 
@@ -735,5 +732,41 @@ final readonly class DomainEntry
         }
 
         return None::create();
+    }
+
+    private function sourceRoot(): string
+    {
+        if (! $this->isPackage()) {
+            return $this->folder;
+        }
+
+        return dirname($this->folder);
+    }
+
+    /**
+     * @return list<class-string<Skill>>
+     */
+    private static function providedSkills(Domain $domain, string $name, string $namespace): array
+    {
+        if (! $domain instanceof SkillProvider) {
+            return [];
+        }
+
+        return self::checkedSkills($name, $namespace, $domain->skills());
+    }
+
+    /**
+     * @return list<SkillConditionDefinition>
+     */
+    private static function providedSkillConditions(Domain $domain, string $name): array
+    {
+        if (! $domain instanceof SkillConditionProvider) {
+            return [];
+        }
+
+        return self::checkedSkillConditions(
+            $name,
+            $domain->skillConditions(),
+        );
     }
 }

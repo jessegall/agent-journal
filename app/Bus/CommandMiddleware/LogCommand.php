@@ -47,9 +47,7 @@ final readonly class LogCommand implements CommandMiddleware
         } catch (Throwable $failure) {
             $end = $this->meter->end();
 
-            $outcome = $failure instanceof CommandRefusal
-                ? 'refused: '.class_basename($failure)
-                : 'failed: '.class_basename($failure);
+            $outcome = $this->outcome($failure);
 
             $this->write(
                 $call,
@@ -121,5 +119,14 @@ final readonly class LogCommand implements CommandMiddleware
             'request_key' => $this->key->keyOfCurrentCommand(),
             'refusal' => $refusal->getMessage(),
         ]);
+    }
+
+    private function outcome(Throwable $failure): string
+    {
+        if ($failure instanceof CommandRefusal) {
+            return 'refused: '.class_basename($failure);
+        }
+
+        return 'failed: '.class_basename($failure);
     }
 }

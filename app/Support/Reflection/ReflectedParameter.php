@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Support\Reflection;
 
 use App\Support\Reflection\Concerns\ReadsDeclaredAttributes;
+use App\Support\Reflection\Concerns\ReadsDeclaredType;
 use PhpOption\None;
 use PhpOption\Option;
 use PhpOption\Some;
@@ -16,6 +17,7 @@ use ReflectionParameter;
 final class ReflectedParameter
 {
     use ReadsDeclaredAttributes;
+    use ReadsDeclaredType;
 
     private readonly DeclarationAttributes $declaredAttributes;
 
@@ -115,7 +117,7 @@ final class ReflectedParameter
 
         $type = $this->parameter->getType();
 
-        return $this->type = $type === null ? None::create() : new Some(new DeclaredType($type));
+        return $this->type = $this->declaredType($type);
     }
 
     private function declaredAttributes(): DeclarationAttributes

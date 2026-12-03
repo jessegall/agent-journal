@@ -38,12 +38,7 @@ final class FileChanges extends Dto
         preg_match_all(self::PATCH_MOVED_FILE, $patch, $moves, PREG_SET_ORDER);
         $movedSources = array_map(fn (array $move) => trim($move[1]), $moves);
 
-        $changes = array_map(
-            fn (array $match) => in_array(trim($match[2]), $movedSources, true)
-                ? new FileChange(trim($match[2]), FileOperation::Delete)
-                : new FileChange(trim($match[2]), FileOperation::fromPatchAction($match[1])),
-            $matches,
-        );
+        $changes = array_map(fn (array $match) => self::changeOf($match, $movedSources), $matches);
 
         $destinations = array_map(fn (array $move) => new FileChange(trim($move[2]), FileOperation::Write), $moves);
 
@@ -66,5 +61,22 @@ final class FileChanges extends Dto
     public function operations(): array
     {
         return array_map(fn (FileChange $change) => $change->asOperation(), $this->changes);
+    }
+
+    /**
+     * The change a patch's file line makes: a file moved away is deleted where it was.
+     *
+     * @param  array<int, string>  $match
+     * @param  list<string>  $movedSources
+     */
+    private static function changeOf(array $match, array $movedSources): FileChange
+    {
+        $path = trim($match[2]);
+
+        if (in_array($path, $movedSources, true)) {
+            return new FileChange($path, FileOperation::Delete);
+        }
+
+        return new FileChange($path, FileOperation::fromPatchAction($match[1]));
     }
 }

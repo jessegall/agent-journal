@@ -21,8 +21,21 @@ final readonly class ShareAuditReader
         $rows = array_slice($found, 0, self::ROWS);
 
         $auditEntries = array_map(fn (ShareAudit $audit) => $audit->entry, $rows);
-        $nextAfter = count($found) > self::ROWS ? array_last($rows)?->id : null;
+        $nextAfter = $this->nextAfter($found, $rows);
 
         return ShareAuditPage::of($share, $auditEntries, $nextAfter);
+    }
+
+    /**
+     * @param  list<ShareAudit>  $found
+     * @param  list<ShareAudit>  $rows
+     */
+    private function nextAfter(array $found, array $rows): string|null
+    {
+        if (count($found) <= self::ROWS) {
+            return null;
+        }
+
+        return array_last($rows)?->id;
     }
 }

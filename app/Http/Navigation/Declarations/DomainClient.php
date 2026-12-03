@@ -12,6 +12,7 @@ use App\Http\Navigation\Exceptions\ClientKeyInvalid;
 use App\Http\Navigation\Exceptions\ClientResolverInvalid;
 use App\Records\Contracts\TypeProvider;
 use App\Support\Reflection\DeclaredType;
+use App\Support\Reflection\ReflectedMethod;
 use App\Support\Reflection\Reflector;
 use Illuminate\Support\Str;
 use Spatie\LaravelData\Data;
@@ -159,7 +160,7 @@ final readonly class DomainClient
         }
 
         $invoke = $reflected->method('__invoke');
-        $input = count($invoke->parameters()) === 1 ? $invoke->firstParameterClass()->getOrElse('') : '';
+        $input = $this->input($invoke);
 
         $answer = $invoke->returnType()
             ->filter(fn (DeclaredType $type) => $type->namesClass() && ! $type->allowsNull)
@@ -232,5 +233,14 @@ final readonly class DomainClient
     public function owns(string $className): bool
     {
         return str_starts_with($className, $this->namespace.'\\');
+    }
+
+    private function input(ReflectedMethod $invoke): string
+    {
+        if (count($invoke->parameters()) !== 1) {
+            return '';
+        }
+
+        return $invoke->firstParameterClass()->getOrElse('');
     }
 }

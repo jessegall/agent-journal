@@ -35,7 +35,7 @@ final class ShellGrammarStopped extends RuntimeException
      */
     public static function fromLexedLine(LexedLine $lexed, int $offset): self
     {
-        $diagnostic = $lexed->diagnostic ?? new TreeDiagnostic(0, AgentText::of('core.shell.unreadable'));
+        $diagnostic = $lexed->diagnostic ?? TreeDiagnostic::at(0, AgentText::of('core.shell.unreadable'));
 
         return new self($diagnostic->reason, $offset + $diagnostic->position, $lexed->outcome);
     }

@@ -58,9 +58,7 @@ final readonly class RefreshSkillsHandler implements CommandHandler
         $previous = SkillGeneration::findLatestReady();
         $reused = $previous !== null && $previous->catalogue_digest === $catalogueDigest;
 
-        $generation = $reused
-            ? $previous
-            : $this->readyGeneration($registrationDigest, $catalogueDigest, $skillEntries);
+        $generation = $this->generation($reused, $previous, $registrationDigest, $catalogueDigest, $skillEntries);
 
         return new RefreshResult($generation->id, $reused, null);
     }
@@ -113,5 +111,22 @@ final readonly class RefreshSkillsHandler implements CommandHandler
             'markdown' => $entry->rendered->markdown,
             'digest' => $entry->rendered->digest,
         ]), $entries);
+    }
+
+    /**
+     * @param  list<SkillEntry>  $entries
+     */
+    private function generation(
+        bool $isReused,
+        SkillGeneration|null $previous,
+        string $registrationDigest,
+        string $catalogueDigest,
+        array $entries,
+    ): SkillGeneration {
+        if ($isReused) {
+            return $previous;
+        }
+
+        return $this->readyGeneration($registrationDigest, $catalogueDigest, $entries);
     }
 }

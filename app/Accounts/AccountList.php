@@ -47,7 +47,7 @@ final readonly class AccountList
             'total' => $listed->total(),
             'page' => $listed->currentPage(),
             'lastPage' => $listed->lastPage(),
-            'addForm' => $isAdding ? $this->addForm($rows) : Optional::create(),
+            'addForm' => $this->shownAddForm($isAdding, $rows),
         ]);
     }
 
@@ -187,5 +187,17 @@ final readonly class AccountList
         $in = FilePath::in(Place::Accounts, "{$account->id}/{$file}");
 
         return $this->files->exists($in);
+    }
+
+    /**
+     * @param  list<AccountRowData>  $rows
+     */
+    private function shownAddForm(bool $isAdding, array $rows): AccountListData|Optional
+    {
+        if (! $isAdding) {
+            return Optional::create();
+        }
+
+        return $this->addForm($rows);
     }
 }

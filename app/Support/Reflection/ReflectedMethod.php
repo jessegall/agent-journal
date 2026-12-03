@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Support\Reflection;
 
 use App\Support\Reflection\Concerns\ReadsDeclaredAttributes;
+use App\Support\Reflection\Concerns\ReadsDeclaredType;
 use Closure;
 use PhpOption\None;
 use PhpOption\Option;
@@ -19,6 +20,7 @@ use ReflectionParameter;
 final class ReflectedMethod
 {
     use ReadsDeclaredAttributes;
+    use ReadsDeclaredType;
 
     private DeclarationAttributes $declaredAttributes;
 
@@ -122,7 +124,7 @@ final class ReflectedMethod
         }
 
         $type = $this->method->getReturnType();
-        $this->returnType = $type === null ? None::create() : new Some(new DeclaredType($type));
+        $this->returnType = $this->declaredType($type);
 
         return $this->returnType;
     }

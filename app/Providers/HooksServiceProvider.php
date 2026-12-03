@@ -202,7 +202,7 @@ final class HooksServiceProvider extends ServiceProvider
     private static function baseStateOf(mixed $entry): string
     {
         if (! is_string($entry) || ! Reflector::exists($entry)) {
-            throw InvalidBaseState::for(is_string($entry) ? $entry : get_debug_type($entry));
+            throw InvalidBaseState::for(self::entryName($entry));
         }
 
         $type = Reflector::of($entry);
@@ -221,5 +221,14 @@ final class HooksServiceProvider extends ServiceProvider
         $closedStackDays = $this->app->make('config')->integer('journal.hooks.closed_stack_days');
 
         return new RetentionPeriods($hookCallDays, $closedStackDays);
+    }
+
+    private static function entryName(mixed $entry): string
+    {
+        if (is_string($entry)) {
+            return $entry;
+        }
+
+        return get_debug_type($entry);
     }
 }

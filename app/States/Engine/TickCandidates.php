@@ -151,7 +151,7 @@ final class TickCandidates
 
             $state = $this->builder->restore($type, $frame->record->values);
 
-            if (! ($state instanceof FinishingState && $state->isFinished())) {
+            if (! $state instanceof FinishingState || ! $state->isFinished()) {
                 $candidates[] = $this->candidate($frame, $state);
             }
         }

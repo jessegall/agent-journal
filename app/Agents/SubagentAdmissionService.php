@@ -57,7 +57,7 @@ final readonly class SubagentAdmissionService
         }
 
         // The parent's own job is locked open, so a cancel that drains its subtree and this start go one after the other.
-        $authorizing = $issuing->subagent_job_id === null ? null : SubagentJob::findLockedForUpdate($issuing->subagent_job_id);
+        $authorizing = $this->authorizing($issuing);
         $authorizing?->assertOpen();
 
         $now = CarbonImmutable::now();
@@ -65,9 +65,7 @@ final readonly class SubagentAdmissionService
         $this->assertWithinLimits($parent, $assignment, $rights);
         $assignment->chargeBrief();
 
-        $child = $command->reuseChildId === null
-            ? $this->createChild($parent, $command->name, $profile)
-            : $this->reusedChild($parent, $command->reuseChildId, $profile);
+        $child = $this->child($command, $parent, $profile);
 
         $sender = ActorReference::of($parent);
         $pair = new InboxMembers([$sender, ActorReference::of($child)]);
@@ -234,5 +232,23 @@ final readonly class SubagentAdmissionService
         }
 
         return min($deadlines);
+    }
+
+    private function authorizing(AgentSession $issuing): SubagentJob|null
+    {
+        if ($issuing->subagent_job_id === null) {
+            return null;
+        }
+
+        return SubagentJob::findLockedForUpdate($issuing->subagent_job_id);
+    }
+
+    private function child(StartSubagentCommand $command, Agent $parent, ProfileSnapshot $profile): Agent
+    {
+        if ($command->reuseChildId === null) {
+            return $this->createChild($parent, $command->name, $profile);
+        }
+
+        return $this->reusedChild($parent, $command->reuseChildId, $profile);
     }
 }

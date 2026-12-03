@@ -54,7 +54,7 @@ final readonly class IsolatedListener
         } catch (Throwable $failure) {
             $listener = $this->listenerName();
             $event = $eventArguments[0] ?? null;
-            $run = is_object($event) ? new ListenerRun($listener, $event) : null;
+            $run = $this->run($event, $listener);
 
             $container->make(Publication::class)->fail(
                 CommittedFactListenerFailed::of($this->event, $listener, $failure, $run),
@@ -82,5 +82,14 @@ final readonly class IsolatedListener
         }
 
         return $this->listener;
+    }
+
+    private function run(mixed $event, string $listener): ListenerRun|null
+    {
+        if (! is_object($event)) {
+            return null;
+        }
+
+        return new ListenerRun($listener, $event);
     }
 }

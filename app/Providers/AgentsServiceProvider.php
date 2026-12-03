@@ -87,20 +87,7 @@ final class AgentsServiceProvider extends ServiceProvider
         $this->app->bind(AgentRepositoryContract::class, AgentRepository::class);
         $this->app->bind(RunningToolsContract::class, RunningTools::class);
 
-        $this->app->scoped(RequestSession::class, static fn (Container $app) => new RequestSession(
-            static fn (): Option => $app->resolved(AgentContext::class)
-                ? new Some($app->make(AgentContext::class))
-                : None::create(),
-            static function (Option $context) use ($app): void {
-                if ($context->isEmpty()) {
-                    $app->forgetInstance(AgentContext::class);
-
-                    return;
-                }
-
-                $app->instance(AgentContext::class, $context->get());
-            },
-        ));
+        $this->app->scoped(RequestSession::class, self::requestSession(...));
 
         $this->app->alias(RequestSession::class, CurrentSession::class);
         $this->app->alias(RequestSession::class, AgentCallContext::class);
@@ -180,5 +167,44 @@ final class AgentsServiceProvider extends ServiceProvider
 
         $assignments->registerActivity(new ActivityDefinition(Agent::storedType(), AgentActivity::class));
         $presentActors->register(AgentSessionCounter::class);
+    }
+
+    /**
+     * The request's session, reading and keeping the agent context in the container.
+     */
+    private static function requestSession(Container $app): RequestSession
+    {
+        return new RequestSession(
+            static fn (): Option => self::agentContextIn($app),
+            static fn (Option $context) => self::keepAgentContext($app, $context),
+        );
+    }
+
+    /**
+     * The agent context the request resolved; none before the agent middleware fills it.
+     *
+     * @return Option<AgentContext>
+     */
+    private static function agentContextIn(Container $app): Option
+    {
+        if (! $app->resolved(AgentContext::class)) {
+            return None::create();
+        }
+
+        return new Some($app->make(AgentContext::class));
+    }
+
+    /**
+     * @param  Option<AgentContext>  $context
+     */
+    private static function keepAgentContext(Container $app, Option $context): void
+    {
+        if ($context->isEmpty()) {
+            $app->forgetInstance(AgentContext::class);
+
+            return;
+        }
+
+        $app->instance(AgentContext::class, $context->get());
     }
 }

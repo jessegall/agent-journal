@@ -24,13 +24,28 @@ final readonly class ConditionalStep extends Step
         $then = $sequence($this->then);
         $else = $sequence($this->else);
 
-        return fn (object $carried, Closure $next): object => $condition($carried)
-            ? $then($carried, $next)
-            : $else($carried, $next);
+        return fn (object $carried, Closure $next): object => self::chosen($condition, $then, $else, $carried, $next);
     }
 
     public function carriesOn(array $carried, Closure $follow): array
     {
         return array_values(array_unique([...$follow($this->then, $carried), ...$follow($this->else, $carried)]));
+    }
+
+    /**
+     * The value carried through the steps the condition chooses for it.
+     */
+    private static function chosen(
+        Closure $condition,
+        Closure $then,
+        Closure $else,
+        object $carried,
+        Closure $next,
+    ): object {
+        if ($condition($carried)) {
+            return $then($carried, $next);
+        }
+
+        return $else($carried, $next);
     }
 }

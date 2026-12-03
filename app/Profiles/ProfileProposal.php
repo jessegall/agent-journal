@@ -122,7 +122,7 @@ final readonly class ProfileProposal
 
         $label = $fields->label ?? $key;
         $tier = self::tier($key, $fields->tier, $base);
-        $container = $fields->container === null ? null : self::executionMode($fields->container);
+        $container = self::container($fields);
         $override = ProposedPolicyOverride::from($profile)->toPolicyOverride();
 
         $stopConditions = array_map(
@@ -167,5 +167,14 @@ final readonly class ProfileProposal
             'host' => ExecutionModeType::ProtectedHost,
             default => ExecutionModeType::from($container),
         };
+    }
+
+    private static function container(ProposedProfileFields $fields): ExecutionModeType|null
+    {
+        if ($fields->container === null) {
+            return null;
+        }
+
+        return self::executionMode($fields->container);
     }
 }

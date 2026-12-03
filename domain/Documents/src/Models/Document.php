@@ -292,9 +292,7 @@ final class Document extends JournalModel implements
      */
     private function foundRevision(string $relation): DocumentRevision
     {
-        $matchingRevision = $relation === 'revisions'
-            ? $this->revisions->sortByDesc('number')->first()
-            : $this->currentRevision;
+        $matchingRevision = $this->matchingRevision($relation);
 
         return $matchingRevision ?? DocumentRevision::findCurrentOf($this);
     }
@@ -397,5 +395,14 @@ final class Document extends JournalModel implements
     protected function withCurrentRevisionCard(Builder $query): void
     {
         $query->with(['currentRevision' => fn (BelongsTo $revision) => $revision->forCards()]);
+    }
+
+    private function matchingRevision(string $relation): DocumentRevision|null
+    {
+        if ($relation !== 'revisions') {
+            return $this->currentRevision;
+        }
+
+        return $this->revisions->sortByDesc('number')->first();
     }
 }

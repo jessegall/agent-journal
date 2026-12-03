@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Console\Commands;
 
 use App\Bus\ConsoleOwner;
+use App\Console\Concerns\ReadsOptionalOption;
 use App\Sharing\Enums\ShareStatus;
 use App\Sharing\Models\Share;
 use App\Sharing\Support\ShareListFilters;
@@ -16,6 +17,8 @@ use Illuminate\Console\Command;
  */
 final class ShareListCommand extends Command
 {
+    use ReadsOptionalOption;
+
     private const int ROWS = 50;
 
     protected $signature = 'share:list {--state= : Only shares in this state} {--after= : The id the page starts after}';
@@ -25,8 +28,8 @@ final class ShareListCommand extends Command
     public function handle(ConsoleOwner $owner): int
     {
         return $owner->within(function (): int {
-            $state = $this->option('state') === null ? null : ShareStatus::from((string) $this->option('state'));
-            $after = $this->option('after') === null ? null : (string) $this->option('after');
+            $state = $this->state();
+            $after = $this->optionalOption('after');
             $found = Share::findListPage(new ShareListFilters($state, null, null, null, $after), self::ROWS);
             $rows = array_slice($found, 0, self::ROWS);
 
@@ -49,5 +52,14 @@ final class ShareListCommand extends Command
 
             return self::SUCCESS;
         });
+    }
+
+    private function state(): ShareStatus|null
+    {
+        if ($this->option('state') === null) {
+            return null;
+        }
+
+        return ShareStatus::from((string) $this->option('state'));
     }
 }

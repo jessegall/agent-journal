@@ -112,9 +112,7 @@ final readonly class SkillAuthoringService
 
     private static function sectionDraftOf(Section $section, MarkdownText $text): SectionDraft
     {
-        $lines = $section->lastLine > $section->firstLine
-            ? $text->lines($section->firstLine + 1, $section->lastLine)
-            : '';
+        $lines = self::lines($section, $text);
 
         return new SectionDraft(Str::slug($section->heading), $section->heading, trim($lines, "\n"));
     }
@@ -280,5 +278,14 @@ final readonly class SkillAuthoringService
         }
 
         return $body;
+    }
+
+    private static function lines(Section $section, MarkdownText $text): string
+    {
+        if ($section->lastLine <= $section->firstLine) {
+            return '';
+        }
+
+        return $text->lines($section->firstLine + 1, $section->lastLine);
     }
 }

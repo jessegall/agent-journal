@@ -37,7 +37,7 @@ final readonly class ReadNumberedOutputHandler implements CommandHandler
         $run = $this->outputs->runOf($command->number);
 
         // A run that ran no part has no newest node: its read is the explicit empty one, still told to its agent.
-        $tail = PartRun::hasAnyOf($run->id) ? $this->tailOf($run, $command) : OutputTail::ofNoPart($command->stream);
+        $tail = $this->tail($run, $command);
 
         $summaryParts = $this->summaries->of($run)->parts;
 
@@ -64,5 +64,14 @@ final readonly class ReadNumberedOutputHandler implements CommandHandler
         return $this->commands->run(
             new ReadOutputTailCommand($run->id, $newestNode, $command->stream, $command->lines),
         );
+    }
+
+    private function tail(ProcessRun $run, ReadNumberedOutputCommand $command): OutputTail
+    {
+        if (PartRun::hasAnyOf($run->id)) {
+            return $this->tailOf($run, $command);
+        }
+
+        return OutputTail::ofNoPart($command->stream);
     }
 }

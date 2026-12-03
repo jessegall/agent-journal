@@ -106,7 +106,7 @@ final readonly class OutputDockableProvider implements DockableProvider
     private function docked(string $runId, PartRun $attempt, OutputStream $stream): DockedOutput
     {
         $tail = $this->output->tail($attempt, $stream, ConsoleOutput::LINE_LIMIT);
-        $lines = $tail['text'] === '' ? [] : explode("\n", $tail['text']);
+        $lines = $this->lines($tail);
 
         return new DockedOutput($runId, $attempt->syntax_node, $stream, $attempt->attempt, $lines, $tail['before'] > 0);
     }
@@ -139,5 +139,18 @@ final readonly class OutputDockableProvider implements DockableProvider
         }
 
         return Some::create([$pieces[0], (int) $pieces[1], $stream]);
+    }
+
+    /**
+     * @param  array{text: string, before: int, end: int}  $tail
+     * @return list<string>
+     */
+    private function lines(array $tail): array
+    {
+        if ($tail['text'] === '') {
+            return [];
+        }
+
+        return explode("\n", $tail['text']);
     }
 }

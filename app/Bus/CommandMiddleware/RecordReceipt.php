@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Bus\CommandMiddleware;
 
 use App\Bus\AcceptedReceipt;
+use App\Bus\Attributes\ReceiptPartition;
 use App\Bus\CommandCall;
 use App\Bus\Contracts\CommandMiddleware;
 use App\Bus\Exceptions\RequestKeyMissing;
@@ -37,9 +38,7 @@ final readonly class RecordReceipt implements CommandMiddleware
 
         $partition = $this->registry->receiptPartitionOf($call->name());
 
-        $key = $partition === null
-            ? $this->key->keyOfCurrentCommand()
-            : $this->key->partitionKeyFor($partition->of($call->command()));
+        $key = $this->key($partition, $call);
 
         if ($key === null) {
             return $next($call);
@@ -66,5 +65,14 @@ final readonly class RecordReceipt implements CommandMiddleware
         $receipt->complete($commandReply);
 
         return $commandReply;
+    }
+
+    private function key(ReceiptPartition|null $partition, CommandCall $call): string|null
+    {
+        if ($partition === null) {
+            return $this->key->keyOfCurrentCommand();
+        }
+
+        return $this->key->partitionKeyFor($partition->of($call->command()));
     }
 }

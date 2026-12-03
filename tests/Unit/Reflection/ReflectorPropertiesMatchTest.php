@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Reflection;
 
-use App\Projects\Enums\InstallLineHold;
+use App\Projects\Enums\ProjectFolderStatus;
 use App\Support\Reflection\Reflector;
 use PHPUnit\Framework\TestCase;
 
@@ -47,13 +47,13 @@ final class ReflectorPropertiesMatchTest extends TestCase
 
     public function test_enums_are_compared_by_identity(): void
     {
-        $off = new readonly class(InstallLineHold::SwitchedOff)
+        $off = new readonly class(ProjectFolderStatus::Ready)
         {
-            public function __construct(public InstallLineHold $hold) {}
+            public function __construct(public ProjectFolderStatus $status) {}
         };
-        $missing = new readonly class(InstallLineHold::NoRelease)
+        $missing = new readonly class(ProjectFolderStatus::Failed)
         {
-            public function __construct(public InstallLineHold $hold) {}
+            public function __construct(public ProjectFolderStatus $status) {}
         };
 
         $this->assertFalse(Reflector::propertiesMatch($off, $missing));

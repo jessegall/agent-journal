@@ -145,7 +145,7 @@ final readonly class EnumSetting implements OptionSetting
      */
     private static function choiceOf(BackedEnum $case): Choice
     {
-        return Choice::make($case->value, $case instanceof ChoiceLabel ? $case->label() : Str::headline($case->name));
+        return Choice::make($case->value, self::caseLabel($case));
     }
 
     public function isEnabledByDefault(): BackedEnum
@@ -166,5 +166,14 @@ final readonly class EnumSetting implements OptionSetting
     public function catalogueConstraints(): CatalogueConstraints|Optional
     {
         return ChoiceOptions::constraintsData($this->options());
+    }
+
+    private static function caseLabel(BackedEnum $case): string
+    {
+        if ($case instanceof ChoiceLabel) {
+            return $case->label();
+        }
+
+        return Str::headline($case->name);
     }
 }

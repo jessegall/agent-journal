@@ -48,9 +48,7 @@ final readonly class DeclaredType
             default => TypeShape::Named,
         };
 
-        $this->members = $type instanceof ReflectionUnionType || $type instanceof ReflectionIntersectionType
-            ? array_values(array_map(fn (ReflectionType $member) => new self($member), $type->getTypes()))
-            : [];
+        $this->members = $this->memberTypes($type);
 
         $this->name = $type instanceof ReflectionNamedType ? $type->getName() : '';
         $this->isBuiltin = $type instanceof ReflectionNamedType && $type->isBuiltin();
@@ -70,7 +68,7 @@ final readonly class DeclaredType
         return match ($this->shape) {
             TypeShape::Union => array_any($this->members, fn (self $member) => $member->accepts($value)),
             TypeShape::Intersection => array_all($this->members, fn (self $member) => $member->accepts($value)),
-            TypeShape::Named => $this->isBuiltin ? $this->isBuiltinMatch($value) : $value instanceof $this->name,
+            TypeShape::Named => $this->acceptsValue($value),
         };
     }
 
@@ -189,5 +187,26 @@ final readonly class DeclaredType
             'callable' => is_callable($value),
             default => false,
         };
+    }
+
+    /**
+     * @return list<DeclaredType>
+     */
+    private function memberTypes(ReflectionType $type): array
+    {
+        if (! $type instanceof ReflectionUnionType && ! $type instanceof ReflectionIntersectionType) {
+            return [];
+        }
+
+        return array_values(array_map(fn (ReflectionType $member) => new self($member), $type->getTypes()));
+    }
+
+    private function acceptsValue(mixed $value): bool
+    {
+        if (! $this->isBuiltin) {
+            return $value instanceof $this->name;
+        }
+
+        return $this->isBuiltinMatch($value);
     }
 }

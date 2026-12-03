@@ -10,6 +10,7 @@ use App\Domains\Contracts\DomainBootstrapper;
 use App\Domains\DomainEntry;
 use App\Domains\DomainRegistry;
 use App\States\StateLoading\RegisteredStateType;
+use Closure;
 use Illuminate\Container\Container as ContainerInstance;
 use Illuminate\Contracts\Container\Container;
 use Illuminate\Contracts\Events\Dispatcher;
@@ -38,9 +39,25 @@ final readonly class StatesBootstrapper implements DomainBootstrapper
                 $type = RegisteredStateType::of($stateClass);
 
                 $event->registry->register(
-                    $switchable ? $type->switchedBy(fn (): bool => $availability()->isEnabled($domain->name)) : $type,
+                    $this->switchableType($switchable, $type, $availability, $domain),
                 );
             }
         });
+    }
+
+    /**
+     * @param  Closure(): DomainAvailability  $availability
+     */
+    private function switchableType(
+        bool $isSwitchable,
+        RegisteredStateType $type,
+        Closure $availability,
+        DomainEntry $domain,
+    ): RegisteredStateType {
+        if (! $isSwitchable) {
+            return $type;
+        }
+
+        return $type->switchedBy(fn (): bool => $availability()->isEnabled($domain->name));
     }
 }

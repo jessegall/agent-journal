@@ -31,10 +31,17 @@ final class CandidatesReference extends Data
      */
     public function isSameAs(self $other): bool
     {
-        $sameTarget = $this->target === null
-            ? $other->target === null
-            : $other->target !== null && $this->target->isSameAs($other->target);
+        $isSameTarget = $this->isSameTarget($other);
 
-        return $this->type === $other->type && $sameTarget && $this->recordIds === $other->recordIds;
+        return $this->type === $other->type && $isSameTarget && $this->recordIds === $other->recordIds;
+    }
+
+    private function isSameTarget(CandidatesReference $other): bool
+    {
+        if ($this->target === null) {
+            return $other->target === null;
+        }
+
+        return $other->target !== null && $this->target->isSameAs($other->target);
     }
 }

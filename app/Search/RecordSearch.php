@@ -580,8 +580,8 @@ final readonly class RecordSearch implements RecordSearchContract
 
             foreach ($hits as $hit) {
                 $match = $batch->currentMatch($hit->identity);
-                $seen = isset($visible[self::recordKey($hit->identity->recordType, $hit->identity->recordId)]);
-                $current[$hit->identity->key()] = $seen ? $this->shown($reader, $sources[$key], $match) : null;
+                $isSeen = isset($visible[self::recordKey($hit->identity->recordType, $hit->identity->recordId)]);
+                $current[$hit->identity->key()] = $this->shownMatch($isSeen, $reader, $sources, $key, $match);
             }
         }
 
@@ -823,5 +823,22 @@ final readonly class RecordSearch implements RecordSearchContract
     private static function remainingMilliseconds(int $deadline): int
     {
         return max(1, intdiv($deadline - hrtime(true), 1_000_000));
+    }
+
+    /**
+     * @param  array<string, DeclaredSearchable>  $sources
+     */
+    private function shownMatch(
+        bool $isSeen,
+        SearchReader $reader,
+        array $sources,
+        string $key,
+        SearchResult|null $match,
+    ): EmittedHit|null {
+        if (! $isSeen) {
+            return null;
+        }
+
+        return $this->shown($reader, $sources[$key], $match);
     }
 }

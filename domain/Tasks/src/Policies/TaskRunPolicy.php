@@ -10,6 +10,7 @@ use App\Actors\Contracts\Actor;
 use App\Agents\Enums\AccessType;
 use App\Processes\Contracts\RunClaims;
 use Domain\Tasks\Models\Task;
+use Domain\Tasks\Models\TaskRun;
 use Illuminate\Auth\Access\Response;
 
 /**
@@ -29,11 +30,21 @@ final readonly class TaskRunPolicy implements RecordPolicy
     {
         return match ($access) {
             AccessType::Create => Response::allow(),
-            AccessType::Edit => $this->holdsTheRun($task, ActorReference::of($actor))
-                ? Response::allow()
-                : Response::deny('The actor does not hold this run.'),
+            AccessType::Edit => $this->editResponse($actor, $task),
             default => Response::deny(),
         };
+    }
+
+    /**
+     * An edit is allowed only to the actor that holds the task's latest run.
+     */
+    private function editResponse(Actor $actor, Task $task): Response
+    {
+        if (! $this->holdsTheRun($task, ActorReference::of($actor))) {
+            return Response::deny('The actor does not hold this run.');
+        }
+
+        return Response::allow();
     }
 
     /**
@@ -42,8 +53,17 @@ final readonly class TaskRunPolicy implements RecordPolicy
     private function holdsTheRun(Task $task, ActorReference $actor): bool
     {
         $run = $task->currentRun();
-        $holder = $run === null ? null : $this->claims->holderOf($run->assignmentIdentity())->getOrElse(null);
+        $holder = $this->holder($run);
 
         return $holder !== null && $holder->isSameAs($actor);
+    }
+
+    private function holder(TaskRun|null $run): ActorReference|null
+    {
+        if ($run === null) {
+            return null;
+        }
+
+        return $this->claims->holderOf($run->assignmentIdentity())->getOrElse(null);
     }
 }

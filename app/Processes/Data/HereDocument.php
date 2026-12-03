@@ -19,4 +19,16 @@ final class HereDocument extends Data
         public readonly bool $stripsTabs,
         public readonly SourceRange $body,
     ) {}
+
+    /**
+     * The body line as it is compared with the delimiter: its leading tabs stripped for a <<- here document.
+     */
+    public static function comparedLine(bool $stripsTabs, string $line): string
+    {
+        if (! $stripsTabs) {
+            return $line;
+        }
+
+        return ltrim($line, "\t");
+    }
 }

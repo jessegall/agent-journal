@@ -110,7 +110,7 @@ final class ActivityEntry extends JournalModel implements ProjectOwned, Readable
         $entry->type = $type;
         $entry->subject = mb_substr($subject, 0, self::SUBJECT_CHARACTER_LIMIT);
 
-        $entry->found = $found === [] ? null : self::shortenedFound($found);
+        $entry->found = self::foundSummary($found);
 
         $entry->occurred_at = CarbonImmutable::now();
         $entry->save();
@@ -190,5 +190,18 @@ final class ActivityEntry extends JournalModel implements ProjectOwned, Readable
         $query->whereIn('id', fn ($pruned) => $pruned->fromSub($ranked, 'ranked')
             ->where('place', '>', self::KEPT_ENTRY_LIMIT)
             ->select('id'));
+    }
+
+    /**
+     * @param  list<string>  $found
+     * @return list<string>|null
+     */
+    private static function foundSummary(array $found): array|null
+    {
+        if ($found === []) {
+            return null;
+        }
+
+        return self::shortenedFound($found);
     }
 }

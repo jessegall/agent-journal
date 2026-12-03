@@ -41,11 +41,18 @@ final class StoredSearchProgress extends Data
             'limit' => $progress->limit,
             'sources' => array_values($progress->sources),
             'delivered' => $progress->delivered,
-            'lastShown' => $progress->lastShown === null
-                ? null
-                : StoredSearchHit::fromBufferedHit($progress->lastShown),
+            'lastShown' => self::lastShown($progress),
             'idle_calls' => $progress->idleCalls,
             'calls' => $progress->calls,
         ]);
+    }
+
+    private static function lastShown(SearchProgress $progress): StoredSearchHit|null
+    {
+        if ($progress->lastShown === null) {
+            return null;
+        }
+
+        return StoredSearchHit::fromBufferedHit($progress->lastShown);
     }
 }

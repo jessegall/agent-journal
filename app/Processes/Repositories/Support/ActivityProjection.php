@@ -40,9 +40,9 @@ final readonly class ActivityProjection
 
         $lifecycle = $this->lifecycleOf($part->lifecycle);
 
-        $elapsedSeconds = $started === null ? 0 : (int) abs($until->diffInSeconds($started));
+        $elapsedSeconds = $this->elapsedSeconds($started, $until);
         $lastActivityAt = $newest === null ? '' : $newest->captured_at->toIso8601String();
-        $latestLine = $newest === null ? null : $this->latestLineOf($newest);
+        $latestLine = $this->latestLine($newest);
 
         return new PartActivity(
             $part->id,
@@ -74,5 +74,23 @@ final readonly class ActivityProjection
         }
 
         return $this->output->preview($lines[array_key_last($lines)]);
+    }
+
+    private function elapsedSeconds(CarbonImmutable|null $started, CarbonImmutable $until): int
+    {
+        if ($started === null) {
+            return 0;
+        }
+
+        return (int) abs($until->diffInSeconds($started));
+    }
+
+    private function latestLine(OutputChunk|null $newest): string|null
+    {
+        if ($newest === null) {
+            return null;
+        }
+
+        return $this->latestLineOf($newest);
     }
 }

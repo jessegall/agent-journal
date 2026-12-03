@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Comments\Http\Requests;
 
+use App\Http\Requests\Concerns\ReadsOptionalInput;
 use App\Http\Requests\RecordTargetRequest;
 use App\Support\IdListPage;
 use App\Support\Reads\Dtos\PageSize;
@@ -13,6 +14,8 @@ use App\Support\Reads\Dtos\PageSize;
  */
 final class ListCommentsRequest extends RecordTargetRequest
 {
+    use ReadsOptionalInput;
+
     /**
      * @return array<string, list<string>>
      */
@@ -35,8 +38,8 @@ final class ListCommentsRequest extends RecordTargetRequest
 
     public function page(): IdListPage
     {
-        $afterId = $this->filled('after') ? $this->string('after')->lower()->toString() : null;
-        $limit = PageSize::of($this->filled('per_page') ? $this->integer('per_page') : null)->rows;
+        $afterId = $this->optionalLowercaseText('after');
+        $limit = PageSize::of($this->optionalInteger('per_page'))->rows;
 
         return new IdListPage(
             $afterId,

@@ -12,6 +12,7 @@ use App\Mcp\Support\Continuations;
 use App\Mcp\Support\ToolArguments;
 use App\Messages\InboxHistoryService;
 use App\Messages\Message\MessageParticipants;
+use App\Messages\ShownMessage;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Server\Attributes\Description;
 use Laravel\Mcp\Server\Attributes\Name;
@@ -50,19 +51,11 @@ final class InboxHistoryTool extends JournalReadTool
     {
         $cursor = $arguments->continuation();
 
-        $filters = $cursor === null
-            ? [
-                'inbox_id' => $arguments->ulid('inbox_id'),
-                'before_number' => null,
-                'limit' => $arguments->positiveIntegerOr('limit', self::DEFAULT_LIMIT, self::LARGEST_LIMIT),
-            ]
-            : $this->continuations->open($cursor, $this->name(), 'messages')->filters;
+        $filters = $this->filters($cursor, $arguments);
 
         $reader = $this->participants->reader($this->actors->actor());
 
-        $messages = $filters['before_number'] === null
-            ? $this->history->newest($reader, $filters['inbox_id'], $filters['limit'])
-            : $this->history->before($reader, $filters['inbox_id'], $filters['before_number'], $filters['limit']);
+        $messages = $this->messages($filters, $reader);
 
         $oldest = end($messages);
 
@@ -78,5 +71,34 @@ final class InboxHistoryTool extends JournalReadTool
                 0,
             )),
         ])]);
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function filters(string|null $cursor, ToolArguments $arguments): array
+    {
+        if ($cursor === null) {
+            return [
+                'inbox_id' => $arguments->ulid('inbox_id'),
+                'before_number' => null,
+                'limit' => $arguments->positiveIntegerOr('limit', self::DEFAULT_LIMIT, self::LARGEST_LIMIT),
+            ];
+        }
+
+        return $this->continuations->open($cursor, $this->name(), 'messages')->filters;
+    }
+
+    /**
+     * @param  array<string, mixed>  $filters
+     * @return list<ShownMessage>
+     */
+    private function messages(array $filters, mixed $reader): array
+    {
+        if ($filters['before_number'] === null) {
+            return $this->history->newest($reader, $filters['inbox_id'], $filters['limit']);
+        }
+
+        return $this->history->before($reader, $filters['inbox_id'], $filters['before_number'], $filters['limit']);
     }
 }

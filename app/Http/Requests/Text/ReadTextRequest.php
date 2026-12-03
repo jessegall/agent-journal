@@ -58,9 +58,24 @@ final class ReadTextRequest extends RecordTargetRequest
             return TextSelection::from(['section' => $this->string('section')->toString()]);
         }
 
-        return TextSelection::from([
-            'firstLine' => $this->filled('first_line') ? $this->integer('first_line') : 1,
-            'lastLine' => $this->filled('last_line') ? $this->integer('last_line') : null,
-        ]);
+        return TextSelection::from(['firstLine' => $this->firstLine(), 'lastLine' => $this->lastLine()]);
+    }
+
+    private function firstLine(): int
+    {
+        if (! $this->filled('first_line')) {
+            return 1;
+        }
+
+        return $this->integer('first_line');
+    }
+
+    private function lastLine(): int|null
+    {
+        if (! $this->filled('last_line')) {
+            return null;
+        }
+
+        return $this->integer('last_line');
     }
 }

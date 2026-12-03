@@ -107,11 +107,9 @@ final readonly class TaskWaitRepository implements TaskWaitResolverContract
         $status = $other?->status;
         $isSatisfied = $wait->isSatisfiedBy($prerequisite?->status);
 
-        $skippedAt = $wait->skipped_at === null ? null : CarbonImmutable::parse($wait->skipped_at);
+        $skippedAt = self::skippedAt($wait);
 
-        $skippedBy = $wait->skipped_by_type === null || $wait->skipped_by_id === null
-            ? null
-            : ActorReference::fromStored($wait->skipped_by_type, $wait->skipped_by_id);
+        $skippedBy = self::skippedBy($wait);
 
         return new TaskWaitLink(
             $otherId,
@@ -123,5 +121,23 @@ final readonly class TaskWaitRepository implements TaskWaitResolverContract
             $skippedAt,
             $skippedBy,
         );
+    }
+
+    private static function skippedAt(TaskWait $wait): CarbonImmutable|null
+    {
+        if ($wait->skipped_at === null) {
+            return null;
+        }
+
+        return CarbonImmutable::parse($wait->skipped_at);
+    }
+
+    private static function skippedBy(TaskWait $wait): ActorReference|null
+    {
+        if ($wait->skipped_by_type === null || $wait->skipped_by_id === null) {
+            return null;
+        }
+
+        return ActorReference::fromStored($wait->skipped_by_type, $wait->skipped_by_id);
     }
 }
