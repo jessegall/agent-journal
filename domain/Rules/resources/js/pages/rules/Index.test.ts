@@ -22,14 +22,14 @@ function listOf(rules: RuleView[], selected: RuleView | null = null): RuleList {
 describe("the Rules page", () => {
     beforeEach(() => (visits.length = 0));
 
-    it("lists the rules and opens the one clicked", async () => {
+    it("lists the rules, each opening at its own address", () => {
         const view = mount(Index, { props: { filters: { q: "", page: 1 }, rules: listOf([proposed]) } });
 
         expect(view.get("[data-rules]").text()).toContain("Keep the desk tidy");
         expect(view.find("[data-reader-start]").exists()).toBe(true);
-        await view.get("[data-rules] li > *").trigger("click");
+        const href = view.get("[data-list-page-row]").attributes("href") ?? "";
 
-        expect(new URL(visits[0], "http://journal.local").searchParams.get("rule")).toBe("r1");
+        expect(new URL(href, "http://journal.local").searchParams.get("rule")).toBe("r1");
     });
 
     it("reads the chosen rule with Deny and Approve while it waits for review", () => {
@@ -42,7 +42,7 @@ describe("the Rules page", () => {
     it("offers to clear a search that matches nothing", () => {
         const view = mount(Index, { props: { filters: { q: "zebra", page: 1 }, rules: listOf([]) } });
 
-        expect(view.text()).toContain('No rules match "zebra".');
+        expect(view.get("[data-list-page-no-match]").text()).toContain("zebra");
         expect(view.text()).toContain("Clear search");
     });
 });

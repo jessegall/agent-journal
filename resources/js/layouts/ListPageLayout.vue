@@ -8,11 +8,14 @@ import HeaderActions from "@/components/library/HeaderActions.vue";
 import PageHeader from "@/components/library/PageHeader.vue";
 import ReaderStart from "@/components/library/ReaderStart.vue";
 import ListPager from "@/components/library/ListPager.vue";
+import Button from "@/components/library/Button.vue";
+import ListSearch from "@/components/library/ListSearch.vue";
 import PageFilters from "@/components/library/PageFilters.vue";
 import PageViews from "@/components/library/PageViews.vue";
 import type {
     ListPageItem,
     ListPagePager,
+    ListPageSearch,
     PageActionSet,
     PageFilter,
     PageNotice,
@@ -38,10 +41,12 @@ const props = withDefaults(
         pager?: ListPagePager | null;
         views?: PageView[];
         filters?: PageFilter[];
+        search?: ListPageSearch | null;
+        note?: string | null;
         empty: PageNotice;
         start?: PageNotice;
     }>(),
-    { selectedKey: null, listHref: "", isReaderShown: false, actions: () => ({}), pager: null, start: undefined, views: () => [], filters: () => [] },
+    { selectedKey: null, listHref: "", isReaderShown: false, actions: () => ({}), pager: null, start: undefined, views: () => [], filters: () => [], search: null, note: null },
 );
 
 defineSlots<{
@@ -54,6 +59,7 @@ defineSlots<{
 setLayoutProps({ title: props.title });
 
 const slots = useSlots();
+const isSearched = computed(() => (props.search?.words ?? "").trim() !== "");
 const hasReader = computed(() => props.start !== undefined || slots.reader !== undefined);
 
 function isSelected(item: T): boolean {
@@ -67,6 +73,9 @@ function isSelected(item: T): boolean {
         <template #top>
             <PageHeader :title="title" :count="items.length">
                 <template #actions>
+                    <template v-if="search">
+                        <ListSearch :label="search.label" :words="search.words" @search="search.run" />
+                    </template>
                     <slot name="actions" :actions="actions"><HeaderActions :actions="actions" /></slot>
                 </template>
             </PageHeader>
@@ -75,12 +84,18 @@ function isSelected(item: T): boolean {
         </template>
         <template #list>
             <slot name="list" :items="items">
-                <template v-if="items.length === 0">
+                <template v-if="items.length === 0 && isSearched">
+                    <EmptyState :title="`Nothing matches &quot;${search?.words}&quot;.`" data-list-page-no-match>
+                        <Button size="small" @click="search?.run(null)">Clear search</Button>
+                    </EmptyState>
+                </template>
+                <template v-else-if="items.length === 0">
                     <EmptyState :icon="empty.icon" :title="empty.title" :text="empty.text" data-list-page-empty>
                         <template v-if="actions.primary"><HeaderActions :actions="{ primary: actions.primary }" /></template>
                     </EmptyState>
                 </template>
                 <template v-else>
+                    <template v-if="note"><p class="px-4 py-2 text-small text-text-3" data-list-page-note>{{ note }}</p></template>
                     <ul role="list" data-list-page-items>
                         <template v-for="item in items" :key="rowOf(item).key">
                             <li>

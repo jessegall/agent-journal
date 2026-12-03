@@ -35,17 +35,21 @@ describe("the Skills page", () => {
         const view = mount(Skills, { props: { skills: [shell, memory], shown: undefined } });
 
         expect(view.get("[data-skills] a").attributes("href")).toBe("/skills/journal-shell");
-        expect(view.get("[data-skill-row='journal-shell']").text()).toContain("3 profiles");
-        expect(view.get("[data-skill-row='journal-memory']").text()).toContain("Off");
+        expect(view.get("[data-list-page-row='journal-shell']").text()).toContain("3 profiles");
+        expect(view.get("[data-list-page-row='journal-memory']").text()).toContain("Off");
     });
 
     it("offers to clear a search that matches nothing", async () => {
+        vi.useFakeTimers();
         const view = mount(Skills, { props: { skills: [shell, memory], shown: undefined } });
 
-        await view.get("[data-skill-search]").setValue("nothing like it");
+        await view.get("[data-list-search]").setValue("nothing like it");
+        vi.advanceTimersByTime(300);
+        await view.vm.$nextTick();
 
-        expect(view.find("[data-skills]").exists()).toBe(false);
-        expect(view.find("[data-clear-search]").exists()).toBe(true);
+        expect(view.find("[data-list-page-items]").exists()).toBe(false);
+        expect(view.find("[data-list-page-no-match]").exists()).toBe(true);
+        vi.useRealTimers();
     });
 
     it("reads a skill that is off but mandatory with a note naming who starts without it", () => {

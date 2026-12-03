@@ -89,7 +89,7 @@ Chosen: {{ describeRange(chosen) }}.
 Classifying a command does not allow it to run.
 Claude Code
 Clear filters
-Clear the search
+Clear search
 Cleared
 Cleared old entries on {{ audit.lastPrunedAt }}: {{ audit.prunedAllowedReads }} allowed and {{ audit.prunedRefusedReads }} refused reads, and {{ audit.prunedLifecycleRows }} others.
 Close
@@ -277,6 +277,7 @@ No settings
 No share matches these filters.
 No share uses this gateway.
 No shares yet.
+No skills are ${state.value}
 No skills yet
 No sources are available to search.
 No {{ open.severity === "error" ? "errors" : "warnings" }}. All shows the {{ total }} open.
@@ -308,7 +309,6 @@ Open commands
 Open folder chooser
 Open full run
 Open it on Skills
-Open journal
 Open keyboard help
 Open the chat
 Open the draft
@@ -451,7 +451,6 @@ Show more
 Show or hide the sidebar
 Show pop-ups again
 Show problems
-Show skills
 Show the account
 Show them again
 Showing {{ count(page.matching) }} of {{ count(page.total) }}

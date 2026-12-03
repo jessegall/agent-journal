@@ -2,6 +2,7 @@
 export type {
     ListPageItem,
     ListPagePager,
+    ListPageSearch,
     PageAction,
     PageActionSet,
     PageFilter,

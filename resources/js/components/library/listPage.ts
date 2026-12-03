@@ -33,6 +33,9 @@ export type PageView = { label: string; href: string | UrlMethodPair; isCurrent:
 /** One filter of a list, such as whose runs it shows: chosen or not, and what choosing it does. */
 export type PageFilter = { label: string; isCurrent: boolean; run: () => void };
 
+/** A list's search: its field's label, the words searched for, and what searching does. */
+export type ListPageSearch = { label: string; words: string; run: (words: string | null) => void };
+
 /** A page's actions: the one primary action, the secondary ones beside it, and the menu behind the ellipsis. */
 export type PageActionSet = { primary?: PageAction; secondary?: PageAction[]; menu?: PageAction[] };
 
