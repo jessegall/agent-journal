@@ -84,8 +84,9 @@ final class NamesFollowTheRulesTest extends TestCase
         $scan = $this->scan(['rename', 'ledger', 'account', '--path='.self::FIXTURE]);
 
         $this->assertSame(0, $scan->getExitCode(), $scan->getOutput().$scan->getErrorOutput());
-        $this->assertStringContainsString('LedgerRunner AccountRunner', $scan->getOutput());
-        $this->assertStringContainsString('ledgerToCheck accountToCheck', $scan->getOutput());
+        $renames = $this->renamePairsIn($scan->getOutput());
+        $this->assertContains(['LedgerRunner', 'AccountRunner'], $renames);
+        $this->assertContains(['ledgerToCheck', 'accountToCheck'], $renames);
     }
 
     public function test_a_staged_fixture_of_faults_kept_on_purpose_still_commits(): void
@@ -167,5 +168,30 @@ final class NamesFollowTheRulesTest extends TestCase
         $process->run();
 
         return $process;
+    }
+
+    /**
+     * Each line of a rename listing that names an old and a new name, as the pair of them.
+     *
+     * @return list<list<string>>
+     */
+    private function renamePairsIn(string $listing): array
+    {
+        $lines = array_filter(array_map(trim(...), explode("\n", $listing)));
+
+        return array_values(array_map($this->renamePairOf(...), $lines));
+    }
+
+    /**
+     * The old name, without its namespace, and the new name a listing line ends with.
+     *
+     * @return list<string>
+     */
+    private function renamePairOf(string $line): array
+    {
+        $words = explode(' ', $line);
+        $oldName = array_slice(explode('\\', $words[count($words) - 2]), -1)[0];
+
+        return [$oldName, end($words)];
     }
 }
