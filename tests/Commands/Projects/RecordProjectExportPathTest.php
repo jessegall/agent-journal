@@ -1,0 +1,68 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Commands\Projects;
+
+use App\Bus\Enums\CommandEntry;
+use App\Projects\Commands\IssueProjectExportAttempt\IssueProjectExportAttemptCommand;
+use App\Projects\Commands\RecordProjectExportPath\RecordProjectExportPathCommand;
+use App\Projects\Enums\ProjectExportAttemptStatus;
+use App\Projects\Exceptions\ProjectFolderRefused;
+use App\Projects\Models\ProjectExportAttempt;
+use Carbon\CarbonImmutable;
+use Tests\Support\Entries\Attributes\TestsCommand;
+use Tests\Support\RefreshHookDatabase;
+use Tests\TestCase;
+
+/**
+ * A folder's command reports its real path with its code: the waiting request keeps the path and its code is spent,
+ * and a code that waits for nothing, spent or expired, is refused alike.
+ */
+#[TestsCommand(RecordProjectExportPathCommand::class)]
+final class RecordProjectExportPathTest extends TestCase
+{
+    use RefreshHookDatabase;
+
+    private const string PATH = '/home/lee/my shop';
+
+    public function test_the_waiting_request_keeps_the_reported_path_and_spends_its_code(): void
+    {
+        $attemptId = $this->journal->owner()->asOwner(new IssueProjectExportAttemptCommand('digest-1', null));
+
+        $this->recordPath('digest-1');
+
+        $attempt = ProjectExportAttempt::query()->acrossActors()->findOrFail($attemptId);
+        $this->assertSame(
+            [ProjectExportAttemptStatus::Reported, self::PATH, null],
+            [$attempt->status, $attempt->reported_path, $attempt->code_digest],
+        );
+    }
+
+    public function test_a_spent_code_is_refused(): void
+    {
+        $this->journal->owner()->asOwner(new IssueProjectExportAttemptCommand('digest-1', null));
+        $this->recordPath('digest-1');
+
+        $this->expectExceptionObject(ProjectFolderRefused::codeUnknown());
+
+        $this->recordPath('digest-1');
+    }
+
+    public function test_an_expired_code_is_refused(): void
+    {
+        $this->journal->owner()->asOwner(new IssueProjectExportAttemptCommand('digest-1', null));
+        $later = CarbonImmutable::now()->addMinutes(ProjectExportAttempt::MINUTE_LIMIT + 1);
+        $this->journal->travelTo($later);
+
+        $this->expectExceptionObject(ProjectFolderRefused::codeUnknown());
+
+        $this->recordPath('digest-1');
+    }
+
+    private function recordPath(string $digest): void
+    {
+        $report = new RecordProjectExportPathCommand($digest, self::PATH);
+        $this->journal->runAsJournal(CommandEntry::FolderReport, 'folder report', $report);
+    }
+}

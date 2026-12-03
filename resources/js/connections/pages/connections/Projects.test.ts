@@ -16,9 +16,12 @@ vi.mock("@inertiajs/vue3", () => ({
     router: {
         visit: visits.visit,
         get: () => undefined,
+        reload: () => undefined,
         on: () => () => undefined,
     },
     usePage: () => pageState,
+    usePoll: () => ({ start: () => undefined, stop: () => undefined, polling: false }),
+    useHttp: (data: object) => ({ ...data, post: () => Promise.resolve() }),
 }));
 
 
@@ -139,7 +142,7 @@ describe("the Projects page", () => {
         expect(folders[2]?.text()).toContain("Connected");
     });
 
-    it("links a project by connecting a folder the machine lists, as Choose a folder offers it", async () => {
+    it("connects a folder of this machine that waits, from the Add project dialog", async () => {
         const view = mount(Projects, {
             props: {
                 projects: [shop],
@@ -153,8 +156,6 @@ describe("the Projects page", () => {
         });
 
         await view.get("[data-add-project]").trigger("click");
-        expect(view.get("[data-way-repository]").attributes("disabled")).toBeDefined();
-        await view.get("[data-way-folder]").trigger("click");
         const listed = view.findAll("[data-listed-folders] button");
         expect(listed.map((button) => button.text())).toEqual(["notes"]);
         await listed[0]?.trigger("click");
@@ -162,34 +163,40 @@ describe("the Projects page", () => {
         expect(visits.visit).toHaveBeenLastCalledWith("/connections/projects/connect", expect.objectContaining({ method: "post" }));
     });
 
-    it("says when no folder of this machine waits to be connected, pointing to its path", async () => {
-        const view = mount(Projects, { props: { projects: [shop], shown: reader, exports: [] }, global: DIALOG_INLINE });
+    it("warns on the ways that cannot work here and says why once one is chosen", async () => {
+        const view = mount(Projects, {
+            props: { projects: [shop], shown: reader, exports: [], isLocalInstallation: false },
+            global: DIALOG_INLINE,
+        });
 
         await view.get("[data-add-project]").trigger("click");
+        expect(view.get("[data-way-repository]").find("[data-way-warning]").exists()).toBe(true);
+        expect(view.get("[data-way-folder]").find("[data-way-warning]").exists()).toBe(true);
+        expect(view.get("[data-way-cli]").find("[data-way-warning]").exists()).toBe(false);
         await view.get("[data-way-folder]").trigger("click");
 
-        expect(view.find("[data-no-listed-folders]").exists()).toBe(true);
+        expect(view.find("[data-folder-unavailable]").exists()).toBe(true);
+        expect(view.find("[data-folder-report-line]").exists()).toBe(false);
     });
 
-    it("shows a folder waiting for the updater and why the updater refused one, and asks for another folder", async () => {
+    it("shows the folder a command reported for the owner to confirm, and why the updater refused one", async () => {
         const view = mount(Projects, {
             props: {
                 projects: [shop],
                 shown: reader,
                 exports: [{ id: "books", machinePath: "/srv/books", projectId: null, status: null, diagnostic: null, isBound: false }],
                 exportRefusal: "books is no directory",
+                exportAttempt: { id: "a-1", status: "reported", folderName: null, reportedPath: "/srv/my shop", expiresAt: "2026-12-03T12:00:00Z" },
             },
             global: DIALOG_INLINE,
         });
 
-        const waiting = view.get("[data-exported-folder]");
-        expect(waiting.text()).toContain("Waiting: folder requested");
-        expect(waiting.find("[data-connect-folder]").exists()).toBe(false);
+        expect(view.get("[data-exported-folder]").text()).toContain("Waiting: folder requested");
         expect(view.get("[data-export-refusal]").text()).toBe("books is no directory");
-        expect(view.find("[data-ask-folder]").exists()).toBe(false);
         await view.get("[data-add-project]").trigger("click");
-        await view.get("[data-way-path]").trigger("click");
-        await view.get("[data-ask-folder]").trigger("submit");
-        expect(visits.visit).toHaveBeenCalledWith("/connections/projects/folders", expect.objectContaining({ method: "post" }));
+        expect(view.get("[data-reported-path]").text()).toBe("/srv/my shop");
+        await view.get("[data-confirm-folder-submit]").trigger("click");
+
+        expect(visits.visit).toHaveBeenLastCalledWith("/connections/projects/folder-attempts/a-1/confirm", expect.objectContaining({ method: "post" }));
     });
 });

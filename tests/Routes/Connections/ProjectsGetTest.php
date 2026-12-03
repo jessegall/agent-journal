@@ -6,6 +6,7 @@ namespace Tests\Routes\Connections;
 
 use App\Http\Controllers\Connections\ProjectsController;
 use App\Http\View\Projects\ProjectAgentRow;
+use App\Projects\Commands\IssueProjectExportAttempt\IssueProjectExportAttemptCommand;
 use Inertia\Testing\AssertableInertia;
 use Tests\Support\Entries\Attributes\TestsRoute;
 use Tests\Support\Entries\Caller;
@@ -45,6 +46,22 @@ final class ProjectsGetTest extends GuardedRouteEntryTestCase
                 ->where('exports.1.isBound', false)
                 ->has('exports', 2)
                 ->where('exportRefusal', 'books is no directory')
+                ->etc(),
+        );
+    }
+
+    public function test_the_page_sends_the_owners_open_folder_request_and_where_the_journal_runs(): void
+    {
+        $journal = $this->journal->owner();
+        $attemptId = $journal->asOwner(new IssueProjectExportAttemptCommand('digest-1', 'shop'));
+
+        $this->actingAs($journal->ownerUser())->get(route('connections.projects'))->assertInertia(
+            fn (AssertableInertia $page) => $page->component(ProjectsController::PAGE)
+                ->where('exportAttempt.id', $attemptId)
+                ->where('exportAttempt.status', 'waiting')
+                ->where('exportAttempt.folderName', 'shop')
+                ->missing('exportAttempt.codeDigest')
+                ->where('isLocalInstallation', true)
                 ->etc(),
         );
     }

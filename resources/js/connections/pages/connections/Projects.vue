@@ -19,6 +19,8 @@ defineProps<{
     shown?: ProjectsPage["shown"];
     exports: NonNullable<ProjectsPage["exports"]>;
     exportRefusal?: ProjectsPage["exportRefusal"];
+    exportAttempt?: ProjectsPage["exportAttempt"];
+    isLocalInstallation?: ProjectsPage["isLocalInstallation"];
 }>();
 const { visit } = useListQuery();
 
@@ -36,7 +38,11 @@ setLayoutProps({ title: "Projects" });
             <template #top>
                 <PageHeader title="Projects" :count="projects.length">
                     <template #actions>
-                        <AddProjectDialog :exports="exports" />
+                        <AddProjectDialog
+                            :exports="exports"
+                            :attempt="exportAttempt ?? null"
+                            :is-local-installation="isLocalInstallation ?? false"
+                        />
                     </template>
                 </PageHeader>
             </template>

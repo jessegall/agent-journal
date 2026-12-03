@@ -86,6 +86,31 @@ final readonly class ProjectExportCatalogue
     }
 
     /**
+     * The id a folder at the path takes: its name in lowercase letters, digits and dashes, with a number added when
+     * another folder already has it, or folder when its name gives none.
+     */
+    public function freeIdFor(string $hostPath): string
+    {
+        $name = strtolower(basename($hostPath));
+        $slug = trim((string) preg_replace('/[^a-z0-9]+/', '-', $name), '-');
+        $base = substr($slug === '' ? 'folder' : $slug, 0, 60);
+
+        $known = [
+            ...$this->exportsIn($this->asked),
+            ...$this->all(),
+        ];
+
+        $taken = array_map(fn (ProjectExport $export) => $export->id, $known);
+        $id = $base;
+
+        for ($number = 2; in_array($id, $taken, true); $number++) {
+            $id = "{$base}-{$number}";
+        }
+
+        return $id;
+    }
+
+    /**
      * Asks for a folder of the machine under an id, for the updater to bind on its next round.
      *
      * @throws ProjectFolderRefused

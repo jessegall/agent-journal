@@ -75,6 +75,7 @@ final class UpdateTest extends TestCase
         $this->assertSame($pushed, $this->installation->installedCommit());
         $this->assertTrue($this->installation->docker->wasAsked('artisan', 'projects:local-provision'));
         $this->assertTrue($this->installation->docker->wasAsked('artisan', 'agents:build-images'));
+        $this->assertTrue($this->installation->docker->wasAsked('DOCKER_HOST=unix:///run/agent-docker/docker.sock agent-docker sh -s'));
     }
 
     public function test_a_push_whose_images_come_out_the_same_leaves_the_running_app_and_saves_no_image(): void

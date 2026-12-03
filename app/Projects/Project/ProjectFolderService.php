@@ -118,6 +118,15 @@ final readonly class ProjectFolderService
     }
 
     /**
+     * Builds the folder manager's image, so it is ready before a folder is first prepared; an unchanged image comes
+     * from the build cache.
+     */
+    public function buildManagerImage(): void
+    {
+        $this->docker->buildImage(new DockerfileImage(self::MANAGER_IMAGE, $this->dockerfile));
+    }
+
+    /**
      * Runs one manager script on the export the daemon holds at the source, mounted at the target, and gives back the
      * receipt it printed.
      *
@@ -136,7 +145,7 @@ final readonly class ProjectFolderService
         string $operationId,
         string $receipt,
     ): Data {
-        $this->docker->buildImage(new DockerfileImage(self::MANAGER_IMAGE, $this->dockerfile));
+        $this->buildManagerImage();
 
         $containerName = 'journal-project-manager-'.strtolower((string) Str::ulid());
 

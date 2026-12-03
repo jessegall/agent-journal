@@ -2,11 +2,14 @@
 
 declare(strict_types=1);
 
-use App\Http\Controllers\Connections\AskProjectExportController;
+use App\Http\Controllers\Connections\CancelProjectExportAttemptController;
+use App\Http\Controllers\Connections\ConfirmProjectExportAttemptController;
 use App\Http\Controllers\Connections\ConnectProjectFolderController;
 use App\Http\Controllers\Connections\GiveProjectToAgentController;
+use App\Http\Controllers\Connections\IssueProjectExportAttemptController;
 use App\Http\Controllers\Connections\ProjectsController;
 use App\Http\Controllers\Connections\ReattachProjectFolderController;
+use App\Http\Controllers\Connections\RecordProjectExportPathController;
 use App\Http\Controllers\Connections\RemoveProjectController;
 use App\Http\Controllers\Connections\RemoveProjectWorktreeController;
 use App\Http\Navigation\DeclaredPages;
@@ -18,8 +21,14 @@ Route::middleware(['web', 'auth', 'journal.user'])->group(function (): void {
         ->name('connections.projects')
         ->middleware('journal.check:'.ConnectionsOwnerCheck::class)
         ->defaults(DeclaredPages::PAGE_MARK, true);
-    Route::post('connections/projects/folders', AskProjectExportController::class)
-        ->name('connections.projects.folders')
+    Route::post('connections/projects/folder-attempts', IssueProjectExportAttemptController::class)
+        ->name('connections.projects.folder-attempts')
+        ->middleware(['journal.check:'.ConnectionsOwnerCheck::class, 'throttle:10,1']);
+    Route::post('connections/projects/folder-attempts/{attempt}/confirm', ConfirmProjectExportAttemptController::class)
+        ->name('connections.projects.folder-attempts.confirm')
+        ->middleware('journal.check:'.ConnectionsOwnerCheck::class);
+    Route::post('connections/projects/folder-attempts/{attempt}/cancel', CancelProjectExportAttemptController::class)
+        ->name('connections.projects.folder-attempts.cancel')
         ->middleware('journal.check:'.ConnectionsOwnerCheck::class);
     Route::post('connections/projects/connect', ConnectProjectFolderController::class)
         ->name('connections.projects.connect')
@@ -37,3 +46,8 @@ Route::middleware(['web', 'auth', 'journal.user'])->group(function (): void {
         ->name('connections.worktrees.remove')
         ->middleware('journal.check:'.ConnectionsOwnerCheck::class);
 });
+
+// A folder's script reports with its one-time code alone: no session, cookie or CSRF token, and a tight limit.
+Route::post('connections/projects/folder-reports', RecordProjectExportPathController::class)
+    ->name('connections.projects.folder-reports')
+    ->middleware('throttle:20,1');

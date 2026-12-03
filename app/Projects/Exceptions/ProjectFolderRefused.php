@@ -33,6 +33,16 @@ final class ProjectFolderRefused extends RuntimeException implements CodedRefusa
         return new self("The project's Git repository cannot be read ({$diagnostic}): repair it, then start again.", RefusalCode::Conflict);
     }
 
+    public static function attemptEnded(): self
+    {
+        return new self('This request to add a folder has ended: get a new line and run it in the folder.', RefusalCode::Conflict);
+    }
+
+    public static function codeUnknown(): self
+    {
+        return new self('This line is no longer valid: return to Projects and get a new line.', RefusalCode::RecordUnavailable);
+    }
+
     public static function exportAsked(string $export): self
     {
         return new self("A folder named {$export} is asked for already: choose another name.", RefusalCode::Conflict);

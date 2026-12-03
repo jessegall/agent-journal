@@ -2,8 +2,10 @@
 
 declare(strict_types=1);
 
+use App\Projects\Enums\ProjectExportAttemptStatus;
 use App\Projects\Enums\ProjectWorktreeStatus;
 use App\Projects\Events\ProjectCreated;
+use App\Projects\Events\ProjectExportAttemptChanged;
 use App\Projects\Events\ProjectFolderFailed;
 use App\Projects\Events\ProjectFolderPreparationStarted;
 use App\Projects\Events\ProjectFolderPrepared;
@@ -18,6 +20,18 @@ use Tests\Architecture\Support\EventRole;
  * EventProducerTest fails on any producer not listed here.
  */
 return [
+    ProjectExportAttemptChanged::class => [
+        'role' => EventRole::RowFact,
+        'owner' => [
+            'ProjectExportAttempt::issue',
+            'ProjectExportAttempt::recordPath',
+            'ProjectExportAttempt::confirm',
+            'ProjectExportAttempt::cancel',
+        ],
+        'migrated' => true,
+        'producers' => [],
+        'sample' => fn () => new ProjectExportAttemptChanged('attempt', ProjectExportAttemptStatus::Waiting),
+    ],
     ProjectCreated::class => [
         'role' => EventRole::RowFact,
         'owner' => 'Project::create',

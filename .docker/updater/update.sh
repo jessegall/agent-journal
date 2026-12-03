@@ -29,6 +29,7 @@ main() {
     install || outcome=failed
     "record_$outcome"
     prune_docker
+    prune_agent_daemon
     [ "$outcome" = installed ]
 }
 
@@ -156,6 +157,14 @@ record_bound_exports() {
 # The exported project folders bind into the agent daemon through their own override, which start_services applies.
 write_project_exports() {
     sh .docker/updater/write-project-exports.sh && use_compose_file compose.exports.yaml
+}
+
+# The agent daemon is a Docker of its own: the same prune script runs inside it, pointed at its Docker, so both are
+# pruned alike and the images in use with their cache stay.
+prune_agent_daemon() {
+    [ -n "$profiles" ] || return 0
+    docker compose $profiles exec -T -e DOCKER_HOST=unix:///run/agent-docker/docker.sock agent-docker sh -s \
+        < .docker/helper/prune.sh >/dev/null || return 0
 }
 
 prune_docker() {
