@@ -29,7 +29,8 @@ final class ToolWorkRootState extends SessionRootState
     /** @return Generator<int, AgentState> */
     public function onProcessOutputMoved(ProcessOutputMoved $event): Generator
     {
-        $owner = ProcessRun::findForAnyActor($event->runId)->owningActor();
+        $run = ProcessRun::findForAnyActor($event->runId);
+        $owner = $run->owningActor();
 
         if ($owner->isAgentOf($this->target->agentId)) {
             yield new OutputState(new OutputStart($event->runId, $owner->id, $event->number));

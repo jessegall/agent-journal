@@ -7,6 +7,7 @@ namespace App\Agents\States\EventDelivery;
 use App\Access\StateEvents\StateEventDispatch;
 use App\Agents\Models\AgentSession;
 use App\Agents\Models\AgentStackRow;
+use App\Scripts\States\ProfileScriptState;
 use App\States\AgentStack;
 use App\States\Contracts\Events\Event;
 use App\States\Contracts\StateTypes;
@@ -17,6 +18,7 @@ use App\States\RootState;
 use App\States\StackRestorer;
 use App\States\StateLoading\RegisteredStateType;
 use App\States\StateTypes as StateTypeKeys;
+use App\Support\Reflection\Reflector;
 use PhpOption\None;
 use PhpOption\Option;
 
@@ -47,11 +49,20 @@ final readonly class StateEventStacks
             return [];
         }
 
-        if (array_any($listening, fn (RegisteredStateType $type) => is_a($type->stateClass, BaseState::class, true))) {
+        if (array_any($listening, fn (RegisteredStateType $type) => Reflector::extendsType($type->stateClass, BaseState::class))) {
             $typeKeys[] = StateTypeKeys::keyOf(RootState::class);
         }
 
         return AgentStackRow::targetsHolding(array_values(array_unique($typeKeys)));
+    }
+
+    public function holdsScript(StackTarget $target): bool
+    {
+        $type = StateTypeKeys::keyOf(ProfileScriptState::class);
+
+        return AgentStackRow::findActiveFor($target)
+            ->map(fn (AgentStackRow $row) => $row->frames->holdAnyOf([$type]))
+            ->getOrElse(false);
     }
 
     /**

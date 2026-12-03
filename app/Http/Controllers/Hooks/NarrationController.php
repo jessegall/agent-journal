@@ -42,14 +42,18 @@ final readonly class NarrationController
 
             $reply = $machine->reply($input, $capabilities, $deadline, DriverReply::emptyObject(...));
         } catch (HookIdentityExpired|HookDigestChanged $failure) {
-            return new JsonResponse(HookFailure::from(['message' => $failure->getMessage()]), Response::HTTP_CONFLICT);
+            return $this->failure($failure->getMessage(), Response::HTTP_CONFLICT);
         } catch (StackLockTimedOut|IncomingWorkFailed $failure) {
-            return new JsonResponse(
-                HookFailure::from(['message' => $failure->getMessage()]),
-                Response::HTTP_SERVICE_UNAVAILABLE,
-            );
+            return $this->failure($failure->getMessage(), Response::HTTP_SERVICE_UNAVAILABLE);
         }
 
         return new JsonResponse(HookResponse::from($reply));
+    }
+
+    private function failure(string $message, int $status): JsonResponse
+    {
+        $body = HookFailure::from(['message' => $message]);
+
+        return new JsonResponse($body, $status);
     }
 }

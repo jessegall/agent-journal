@@ -13,9 +13,11 @@ use App\Bus\CommandEntrance;
 use App\Bus\Contracts\Command;
 use App\Bus\Contracts\GuardedCommandBus;
 use App\Bus\Enums\CommandEntry;
+use App\Bus\RequestKey;
 use App\Sessions\Contracts\AgentCallContext;
 use App\States\Contracts\Events\Event;
 use App\States\Engine\Enums\CommandOriginStatus;
+use App\Support\CommandRegistry;
 use App\Support\StackOperationDeadline;
 use Closure;
 use Illuminate\Contracts\Events\Dispatcher;
@@ -38,6 +40,8 @@ final readonly class StateEventEffects
         private CommandEntrance $entrance,
         private LoggerInterface $log,
         private Dispatcher $events,
+        private CommandRegistry $commands,
+        private RequestKey $requestKey,
     ) {}
 
     public function apply(StateEventDispatch $dispatch, StateEventResults $results): void
@@ -56,7 +60,7 @@ final readonly class StateEventEffects
     {
         $audience = $this->audience($origin);
 
-        foreach ($origin->effects() as $replied) {
+        foreach ($origin->effects() as $position => $replied) {
             $effect = $replied instanceof Event
                 ? function () use ($replied, $origin): CommandOriginStatus {
                     $status = $this->guard->check($origin);
@@ -67,7 +71,7 @@ final readonly class StateEventEffects
 
                     return $status;
                 }
-            : fn () => $this->guardedRun($replied, $origin);
+            : fn () => $this->guardedRun($replied, $origin, $position);
 
             $status = $this->admission->admit(
                 $origin->target->sessionId,
@@ -106,6 +110,10 @@ final readonly class StateEventEffects
 
     private function audience(StateEventOrigin $origin): StateEventAudience
     {
+        if ($origin->listenerResult->method->name === 'handleFact') {
+            return $origin->dispatch->scriptAudienceFor($origin->target)->get();
+        }
+
         if ($origin->dispatch->admits($origin->target)) {
             return $origin->dispatch->audience->get();
         }
@@ -116,9 +124,17 @@ final readonly class StateEventEffects
     /**
      * @param  Command<mixed>  $replied
      */
-    private function guardedRun(Command $replied, StateEventOrigin $origin): CommandOriginStatus
+    private function guardedRun(Command $replied, StateEventOrigin $origin, int $position): CommandOriginStatus
     {
-        return $this->bus->runGuarded($replied, fn () => $this->guard->check($origin));
+        $run = fn () => $this->bus->runGuarded($replied, fn () => $this->guard->check($origin));
+
+        if ($origin->listenerResult->method->name === 'handleFact' && $this->commands->requiresRequestKey($replied::class)) {
+            $key = "script-{$origin->dispatch->id}-{$position}";
+
+            return $this->requestKey->within($key, $run);
+        }
+
+        return $run();
     }
 
     /**

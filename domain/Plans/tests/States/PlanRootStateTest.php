@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Plans\Tests\States;
 
 use App\States\Contracts\StateBuilder;
+use Domain\Plans\Commands\RequestPlanReview\RequestPlanReviewCommand;
 use Domain\Plans\Support\States\PlanRootState;
 use Domain\Plans\Support\States\StartPayloads\PlanReviewStart;
 use Domain\Plans\Tests\Fixtures\PlanFixtures;

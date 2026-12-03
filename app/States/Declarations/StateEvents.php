@@ -45,6 +45,20 @@ final readonly class StateEvents
         return $declaration !== null && $declaration->method == $method;
     }
 
+    public function hasNativeListener(Event $event): bool
+    {
+        $listeners = $this->byEvent[$event::class] ?? [];
+
+        return array_any($listeners, fn (StateEventDeclaration $listener) => $listener->method->name !== 'handleFact');
+    }
+
+    public function hasScriptListener(Event $event): bool
+    {
+        $listeners = $this->byEvent[$event::class] ?? [];
+
+        return array_any($listeners, fn (StateEventDeclaration $listener) => $listener->method->name === 'handleFact');
+    }
+
     /**
      * @return list<class-string<Event>>
      */

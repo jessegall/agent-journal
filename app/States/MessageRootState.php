@@ -91,7 +91,7 @@ final class MessageRootState extends SessionRootState
     private function recoverWork(): Generator
     {
         $agent = Agent::findExisting($this->target->agentId);
-        $inboxes = Message::findUnreadInboxIds($agent, $this->lastInboxId, self::UNREAD_PAGE_LIMIT);
+        $inboxes = Message::resolveUnreadInboxIds($agent, $this->lastInboxId, self::UNREAD_PAGE_LIMIT);
 
         foreach ($inboxes as $inboxId) {
             yield $this->states->make(new InboxReading($inboxId, $agent->id));

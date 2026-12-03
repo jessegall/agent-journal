@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Support;
 
+use App\States\Contracts\Events\Event;
+use App\Support\Reflection\Reflector;
 use PhpParser\Node;
 use PhpParser\Node\Arg;
 use PhpParser\Node\Expr;
@@ -66,7 +68,7 @@ final readonly class EventCallScan implements FileScan
 
     public function key(): string
     {
-        return 'event-calls-7';
+        return 'event-calls-8';
     }
 
     public function resultsIn(ParsedFile $file): array
@@ -124,6 +126,15 @@ final readonly class EventCallScan implements FileScan
                 self::RECEIVER_METHODS[$method],
                 takesOnlyEvents: $method === 'listen',
             );
+        }
+
+        foreach ($finder->findInstanceOf($file->statements, Expr\Yield_::class) as $yield) {
+            $value = $yield->value;
+
+            if ($value instanceof Expr\New_ && $value->class instanceof Name
+                && Reflector::extendsType($value->class->toString(), Event::class)) {
+                $calls[] = self::eventCall($file, $yield, 'yield', raises: true, takesOnlyEvents: false);
+            }
         }
 
         return [...$calls, ...self::declaredRegistrations($file)];
@@ -246,12 +257,12 @@ final readonly class EventCallScan implements FileScan
 
     private static function eventCall(
         ParsedFile $file,
-        Expr\CallLike $call,
+        Expr\CallLike|Expr\Yield_ $call,
         string $label,
         bool $raises,
         bool $takesOnlyEvents,
     ): EventCall {
-        $event = self::sentValueOf($call);
+        $event = $call instanceof Expr\Yield_ ? $call->value : self::sentValueOf($call);
 
         [$eventClass, $eventMethod] = $event === null ? [null, null] : self::sentEventOf($event, $call);
 

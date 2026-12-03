@@ -141,25 +141,47 @@ final class ReadMessageState extends AgentState implements DurableState, Finishi
     }
 
     /**
-     * The next unread page and any reply work belonging to this reader.
+     * Reads the next page and starts reply work when the reader holds the grant.
      *
      * @return Generator<int, ReplyMessageState>
      */
     public function onMessageRead(MessageRead $event): Generator
     {
-        if ($event->inboxId === $this->inboxId && $this->isOwnAgent($event->reader)) {
-            $this->readUnreadPage();
-            $this->toolUses = 0;
-            yield from $this->answerIfGranted($event->messageId);
+        if ($event->inboxId !== $this->inboxId || ! $this->isOwnAgent($event->reader)) {
+            return;
         }
+
+        $this->readUnreadPage();
+        $this->toolUses = 0;
+
+        yield from $this->replyWorkFor($event->messageId);
     }
 
-    /** @return Generator<int, ReplyMessageState> */
+    /**
+     * @return Generator<int, ReplyMessageState>
+     */
     public function onMessageReadWorkFound(MessageReadWorkFound $event): Generator
     {
-        if ($event->inboxId === $this->inboxId && $event->target->agentId === $this->agentId) {
-            $this->isRecovering = false;
-            yield from $this->answerIfGranted($event->messageId);
+        if ($event->inboxId !== $this->inboxId || $event->target->agentId !== $this->agentId) {
+            return;
+        }
+
+        $this->isRecovering = false;
+
+        yield from $this->replyWorkFor($event->messageId);
+    }
+
+    /**
+     * The reply work of the message, when the reader holds the grant to reply.
+     *
+     * @return Generator<int, ReplyMessageState>
+     */
+    private function replyWorkFor(string $messageId): Generator
+    {
+        $reply = $this->replyFor($messageId);
+
+        if ($reply !== null) {
+            yield $reply;
         }
     }
 
@@ -183,15 +205,18 @@ final class ReadMessageState extends AgentState implements DurableState, Finishi
         $this->unreadIds = array_values($unread->modelKeys());
     }
 
-    /** @return Generator<int, ReplyMessageState> */
-    private function answerIfGranted(string $messageId): Generator
+    private function replyFor(string $messageId): ReplyMessageState|null
     {
         $agent = Agent::findExisting($this->agentId);
-        $message = Message::query()->inInbox($this->inboxId)->grantedUnansweredBy($agent)->whereKey($messageId)->first();
+        $message = Message::findGrantedReply($agent, $this->inboxId, $messageId);
 
-        if ($message !== null) {
-            yield new ReplyMessageState(new ReplyMessageStart($message, $this->agentId), $this->budget);
+        if ($message === null) {
+            return null;
         }
+
+        $start = new ReplyMessageStart($message, $this->agentId);
+
+        return new ReplyMessageState($start, $this->budget);
     }
 
     private function hasUnreadMessages(): bool

@@ -157,7 +157,7 @@ final readonly class ChatWindowReader
     public function summariesOf(Collection $chats): array
     {
         $inboxIds = array_values($chats->map(fn (Inbox $inbox) => $inbox->id)->all());
-        $unread = Message::unreadCountsIn($inboxIds, $this->viewerModel());
+        $unread = Message::resolveUnreadCountsIn($inboxIds, $this->viewerModel());
 
         $summaries = $chats->map(fn (Inbox $inbox) => ChatSummaryData::from([
             'inboxId' => $inbox->id,

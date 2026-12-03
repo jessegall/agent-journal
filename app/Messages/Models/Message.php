@@ -317,22 +317,28 @@ final class Message extends JournalModel implements AuthoredModel, ReadableModel
      * @param  list<string>  $inboxIds
      * @return array<string, int>
      */
-    public static function unreadCountsIn(array $inboxIds, MessageParticipant $reader): array
+    public static function resolveUnreadCountsIn(array $inboxIds, MessageParticipant $reader): array
     {
         return self::query()->inInboxes($inboxIds)->unreadBy($reader)
             ->countUnreadPerInbox()
             ->limit(count($inboxIds))
-            ->toBase()
             ->pluck('unread_count', 'inbox_id')
             ->map(fn (mixed $count) => intval($count))
             ->all();
     }
 
     /** @return list<string> */
-    public static function findUnreadInboxIds(MessageParticipant $reader, string|null $after, int $limit): array
+    public static function resolveUnreadInboxIds(MessageParticipant $reader, string|null $after, int $limit): array
     {
-        return array_values(self::query()->unreadBy($reader)->unreadInboxPage($after)->limit($limit)
-            ->pluck('inbox_id')->all());
+        $inboxes = self::query()->unreadBy($reader)->unreadInboxPage($after)->limit($limit)
+            ->pluck('inbox_id')->all();
+
+        return array_values($inboxes);
+    }
+
+    public static function findGrantedReply(MessageParticipant $reader, string $inboxId, string $messageId): self|null
+    {
+        return self::query()->inInbox($inboxId)->grantedUnansweredBy($reader)->whereKey($messageId)->first();
     }
 
     /** @return list<self> */
@@ -424,7 +430,7 @@ final class Message extends JournalModel implements AuthoredModel, ReadableModel
     #[Scope]
     protected function unreadInboxPage(Builder $query, string|null $after): void
     {
-        $query->reorder('inbox_id')->distinct();
+        $query->reorder('inbox_id')->groupBy('inbox_id');
 
         if ($after !== null) {
             $query->where('inbox_id', '>', $after);

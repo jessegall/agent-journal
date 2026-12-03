@@ -10,17 +10,15 @@ use App\Scripts\Data\DispatchArgument;
 use App\Scripts\Data\DispatchOperand;
 use App\Scripts\Data\ScriptRange;
 use App\Scripts\Dtos\ScriptLine;
+use App\Scripts\Dtos\ScriptLiteral;
 use App\Scripts\Exceptions\ScriptSyntaxError;
+use App\Support\Reflection\DeclaredType;
+use App\Support\Reflection\ReflectedParameter;
+use App\Support\Reflection\Reflector;
 use BackedEnum;
-use JsonException;
-use ReflectionClass;
-use ReflectionNamedType;
-use ReflectionParameter;
-use ReflectionType;
-use ReflectionUnionType;
 use Spatie\LaravelData\Data;
 use Spatie\LaravelData\Dto;
-use UnitEnum;
+use Spatie\LaravelData\Exceptions\CannotCreateData;
 
 final readonly class ScriptDispatch
 {
@@ -61,17 +59,28 @@ final readonly class ScriptDispatch
                 throw self::invalid($line->operandSource);
             }
 
-            try {
-                $path = $match[2] === null ? [] : explode('.', $match[2]);
-                $literal = $match['literal'] === null ? null : json_decode($match['literal'], true, 16, JSON_THROW_ON_ERROR);
-            } catch (JsonException) {
-                throw self::invalid($line->operandSource);
+            $path = [];
+            $literal = null;
+
+            if ($match[2] !== null) {
+                $path = explode('.', $match[2]);
+            } elseif ($match['literal'] !== null) {
+                $literal = self::decodeLiteral($match['literal'], $line->operandSource);
             }
 
             $arguments[$name] = new DispatchArgument($name, $path, $literal);
         }
 
         return new DispatchOperand($parts[1], array_values($arguments));
+    }
+
+    private static function decodeLiteral(string $json, ScriptRange $range): mixed
+    {
+        try {
+            return ScriptLiteral::from('{"value":'.$json.'}')->value;
+        } catch (CannotCreateData) {
+            throw self::invalid($range);
+        }
     }
 
     /** @param class-string $input */
@@ -86,7 +95,7 @@ final readonly class ScriptDispatch
             $supplied[$argument->name] = true;
 
             if ($argument->path === []) {
-                $this->literal($argument->literal, $parameter->getType(), $range);
+                $this->literal($argument->literal, $parameter->type()->getOrElse(null), $range);
 
                 continue;
             }
@@ -94,7 +103,7 @@ final readonly class ScriptDispatch
             $path = implode('.', $argument->path);
             $field = $fields[$path] ?? throw self::invalid($range);
 
-            if (! self::accepts($parameter->getType(), $field->getName(), $field->allowsNull())) {
+            if (! self::acceptsInputType($parameter->type()->getOrElse(null), $field->name(), $field->allowsNull)) {
                 throw self::invalid($range);
             }
         }
@@ -114,9 +123,17 @@ final readonly class ScriptDispatch
         $arguments = [];
 
         foreach ($call->arguments as $argument) {
-            $arguments[$argument->name] = $argument->path === []
-                ? $this->literal($argument->literal, $parameters[$argument->name]->getType(), $range)
-                : self::field($input, $argument->path);
+            $parameter = $parameters[$argument->name];
+            $type = $parameter->type()->getOrElse(null);
+            $value = $argument->literal;
+
+            if ($argument->path === []) {
+                $value = $this->literal($value, $type, $range);
+            } else {
+                $value = self::field($input, $argument->path);
+            }
+
+            $arguments[$argument->name] = $value;
         }
 
         $command = $this->catalogue->commands()[$call->command] ?? throw self::invalid($range);
@@ -124,16 +141,24 @@ final readonly class ScriptDispatch
         return new $command(...$arguments);
     }
 
-    /** @return array<string, ReflectionParameter> */
+    /** @return array<string, ReflectedParameter> */
     private function parameters(DispatchOperand $call, ScriptRange $range): array
     {
         $command = $this->catalogue->commands()[$call->command] ?? throw ScriptSyntaxError::at(
             DiagnosticCode::UnknownCommand, $range, "Unknown command {$call->command}.",
         );
 
-        $parameters = new ReflectionClass($command)->getConstructor()?->getParameters() ?? [];
+        $class = Reflector::of($command);
+        $constructor = $class->constructor();
+        $parameters = [];
 
-        return array_column($parameters, null, 'name');
+        foreach ($constructor as $method) {
+            foreach ($method->parameters() as $parameter) {
+                $parameters[$parameter->name()] = $parameter;
+            }
+        }
+
+        return $parameters;
     }
 
     /** @param list<string> $path */
@@ -142,40 +167,26 @@ final readonly class ScriptDispatch
         return array_reduce($path, static fn (mixed $value, string $field): mixed => $value->$field, $input);
     }
 
-    private function literal(mixed $value, ReflectionType|null $type, ScriptRange $range): mixed
+    private function literal(mixed $value, DeclaredType|null $type, ScriptRange $range): mixed
     {
-        $given = get_debug_type($value);
-
-        if (self::accepts($type, $given, $value === null)) {
+        if ($type === null || $type->accepts($value) || ($type->isNamedAs('float') && is_int($value))) {
             return $value;
         }
 
-        $types = $type instanceof ReflectionUnionType ? $type->getTypes() : [$type];
+        foreach ($type->classNames() as $class) {
+            $declaration = Reflector::of($class);
 
-        foreach ($types as $declared) {
-            if (! $declared instanceof ReflectionNamedType || $declared->isBuiltin()) {
-                continue;
-            }
+            if ($declaration->isEnum() && (is_string($value) || is_int($value))) {
+                foreach ($declaration->cases() as $case) {
+                    $member = $case->value();
 
-            $class = $declared->getName();
-
-            if (is_subclass_of($class, BackedEnum::class) && (is_string($value) || is_int($value))) {
-                foreach ($class::cases() as $case) {
-                    if ($case->value === $value) {
-                        return $case;
+                    if ($case->name() === $value || ($member instanceof BackedEnum && $member->value === $value)) {
+                        return $member;
                     }
                 }
             }
 
-            if (is_subclass_of($class, UnitEnum::class) && is_string($value)) {
-                foreach ($class::cases() as $case) {
-                    if ($case->name === $value) {
-                        return $case;
-                    }
-                }
-            }
-
-            if (is_array($value) && (is_subclass_of($class, Data::class) || is_subclass_of($class, Dto::class))) {
+            if (is_array($value) && ($declaration->isSubclassOf(Data::class) || $declaration->isSubclassOf(Dto::class))) {
                 return $class::from($value);
             }
         }
@@ -183,28 +194,24 @@ final readonly class ScriptDispatch
         throw self::invalid($range);
     }
 
-    private static function accepts(ReflectionType|null $type, string $given, bool $nullable): bool
+    private static function acceptsInputType(DeclaredType|null $type, string $given, bool $nullable): bool
     {
         if ($type === null) {
             return true;
         }
 
-        if ($nullable && ! $type->allowsNull()) {
+        if ($nullable && ! $type->allowsNull) {
             return false;
         }
 
-        if ($type instanceof ReflectionUnionType) {
-            return array_any($type->getTypes(), fn (ReflectionType $member) => self::accepts($member, $given, false));
+        if (! $type->isNamed()) {
+            return array_any($type->members, fn (DeclaredType $member) => self::acceptsInputType($member, $given, false));
         }
 
-        if (! $type instanceof ReflectionNamedType) {
-            return false;
-        }
+        $name = $type->name();
 
-        $name = $type->getName();
-
-        return $name === $given || $name === 'mixed' || ($given === 'null' && $type->allowsNull())
-            || ($name === 'float' && $given === 'int') || (! $type->isBuiltin() && is_a($given, $name, true));
+        return $name === $given || $name === 'mixed' || ($given === 'null' && $type->allowsNull)
+            || ($name === 'float' && $given === 'int') || (! $type->isBuiltin() && Reflector::extendsType($given, $name));
     }
 
     private static function invalid(ScriptRange $range): ScriptSyntaxError
