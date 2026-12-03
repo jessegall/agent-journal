@@ -7,8 +7,12 @@ import IconButton from "@library/IconButton";
 import ListRow from "@library/ListRow";
 import StateBadge, { type StateTone } from "@library/StateBadge";
 
-const props = defineProps<{ folder: ProjectExportRowData }>();
-const emit = defineEmits<{ connect: [folder: ProjectExportRowData]; reattach: [projectId: string] }>();
+const props = defineProps<{ folder: ProjectExportRowData; selected?: boolean }>();
+const emit = defineEmits<{
+    connect: [folder: ProjectExportRowData];
+    reattach: [projectId: string];
+    open: [projectId: string];
+}>();
 
 const statuses: Record<NonNullable<ProjectExportRowData["status"]>, { label: string; tone: StateTone }> = {
     preparing: { label: "Connecting…", tone: "busy" },
@@ -25,10 +29,16 @@ const state = computed(() => {
         ? { label: "Ready to connect", tone: "quiet" } as const
         : statuses[props.folder.status];
 });
+
+/** A folder that belongs to a project opens that project in the reader, as a project row does. */
+function openProject(): void {
+    if (props.folder.projectId !== null) emit("open", props.folder.projectId);
+}
 </script>
 
 <template>
-    <ListRow static variant="two" data-exported-folder class="gap-2.5 px-1.5">
+    <ListRow static :opens="folder.projectId !== null" :selected="selected" variant="two" data-exported-folder
+        class="gap-2.5 px-1.5" @click="openProject">
         <template #lead>
             <span class="relative grid size-8 shrink-0 place-items-center rounded-field border border-line bg-chip text-text-2">
                 <Icon name="folder-link" :size="16" />
@@ -53,15 +63,15 @@ const state = computed(() => {
             <span class="flex max-w-[48%] shrink-0 flex-wrap items-center justify-end gap-1.5 text-right">
                 <StateBadge v-bind="state" data-exported-folder-status />
                 <template v-if="folder.status === 'ready'">
-                    <IconButton icon="refresh" label="Check again" data-connect-folder @click="emit('connect', folder)" />
+                    <IconButton icon="refresh" label="Check again" data-connect-folder @click.stop="emit('connect', folder)" />
                 </template>
                 <template v-else-if="folder.status === 'removed' && folder.projectId">
-                    <Button size="small" variant="bordered" data-reattach-folder @click="emit('reattach', folder.projectId)">
+                    <Button size="small" variant="bordered" data-reattach-folder @click.stop="emit('reattach', folder.projectId)">
                         Reattach
                     </Button>
                 </template>
                 <template v-else-if="folder.isBound && (folder.status === null || folder.status === 'failed')">
-                    <Button size="small" variant="bordered" data-connect-folder @click="emit('connect', folder)">
+                    <Button size="small" variant="bordered" data-connect-folder @click.stop="emit('connect', folder)">
                         {{ folder.status === "failed" ? "Retry" : "Connect" }}
                     </Button>
                 </template>

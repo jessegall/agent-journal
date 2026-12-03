@@ -3,7 +3,6 @@ import { setLayoutProps } from "@inertiajs/vue3";
 import EmptyState from "@library/EmptyState";
 import ReaderStart from "@library/ReaderStart";
 import ListReaderLayout from "@library/ListReaderLayout";
-import ListRow from "@library/ListRow";
 import PageHeader from "@library/PageHeader";
 import { useListQuery } from "@library/useListQuery";
 import type { ProjectsPage } from "@library/CoreTypes";
@@ -24,6 +23,10 @@ defineProps<{
 }>();
 const { visit } = useListQuery();
 
+function openProject(projectId: string): void {
+    visit({ shown: projectId, assignedPage: null, otherPage: null });
+}
+
 setLayoutProps({ title: "Projects" });
 </script>
 
@@ -36,7 +39,7 @@ setLayoutProps({ title: "Projects" });
     <template v-else>
         <ListReaderLayout :narrow-shows="shown ? 'reader' : 'list'" :back="{ href: '?', label: 'Projects' }">
             <template #top>
-                <PageHeader title="Projects" :count="projects.length">
+                <PageHeader title="Projects">
                     <template #actions>
                         <AddProjectDialog
                             :exports="exports"
@@ -47,20 +50,8 @@ setLayoutProps({ title: "Projects" });
                 </PageHeader>
             </template>
             <template #list>
-                <ul role="list" data-projects>
-                    <template v-for="project in projects" :key="project.id">
-                        <li>
-                            <ListRow
-                                opens
-                                :selected="project.id === shown?.project.id"
-                                @click="visit({ shown: project.id, assignedPage: null, otherPage: null })"
-                            >
-                                <template #title>{{ project.label }}</template>
-                            </ListRow>
-                        </li>
-                    </template>
-                </ul>
-                <ConnectedProjects :exports="exports" :refusal="exportRefusal ?? null" />
+                <ConnectedProjects :exports="exports" :refusal="exportRefusal ?? null" :projects="projects"
+                    :shown-id="shown?.project.id ?? null" @open="openProject" />
             </template>
             <template #reader>
                 <template v-if="shown">
