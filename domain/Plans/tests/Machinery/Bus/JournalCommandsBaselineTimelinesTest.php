@@ -134,7 +134,7 @@ final class JournalCommandsBaselineTimelinesTest extends TestCase
      */
     public function test_a_task_start_saves_the_task_and_run_pushes_the_stack_then_commits_and_publishes(): void
     {
-        $task = $this->taskInPhase();
+        $task = $this->taskInWorkingPlan();
 
         $this->start($task);
 
@@ -158,7 +158,7 @@ final class JournalCommandsBaselineTimelinesTest extends TestCase
      */
     public function test_a_stack_owned_task_start_keeps_the_order_and_commits_with_the_stack(): void
     {
-        $task = $this->taskInPhase();
+        $task = $this->taskInWorkingPlan();
 
         $this->app->make(StackTransaction::class)->run(fn () => $this->start($task));
 
@@ -357,8 +357,23 @@ final class JournalCommandsBaselineTimelinesTest extends TestCase
 
     private function taskInPhase(): Task
     {
+        return $this->taskIn($this->phase());
+    }
+
+    private function taskInWorkingPlan(): Task
+    {
+        $phase = $this->phase();
+        $task = $this->taskIn($phase);
+        $this->asAgent(new StartPlanCommand($phase->plan_id));
+        $this->timeline = [];
+
+        return $task;
+    }
+
+    private function taskIn(Phase $phase): Task
+    {
         $task = Task::factory()->create();
-        $this->planStructure()->addTasks($this->phase(), [$task->id]);
+        $this->planStructure()->addTasks($phase, [$task->id]);
         $this->session ??= $this->startedSession();
         $this->timeline = [];
 
