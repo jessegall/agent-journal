@@ -5,12 +5,9 @@ import DriverMark from "@components/icon/DriverMark.vue";
 import Icon from "@components/icon/Icon.vue";
 import IconButton from "@components/button/IconButton.vue";
 import Popover from "@components/menu/Popover.vue";
-import Toggle from "@components/form/Toggle.vue";
-import { router } from "@inertiajs/vue3";
-import { agentDispatch } from "@generated/routes/chat";
-import { newRequestId } from "@shared/requestId";
 import type { AgentOptionData } from "@generated/types/chat";
 import { computed, nextTick, ref, useTemplateRef, watch } from "vue";
+import AgentDispatchSettings from "./AgentDispatchSettings.vue";
 import AgentRunSettings from "./AgentRunSettings.vue";
 import StopConfirmation from "./StopConfirmation.vue";
 import { useChatSplit } from "../../../composables/useChatSplit";
@@ -48,15 +45,6 @@ const isWorking = computed(() => props.agent.status.actions.some((action) => act
 const MENU_CONTROLS =
     "button[data-agent-model], button[data-agent-effort], [data-dispatch-journal], [data-dispatch-native]:not([disabled]), " +
     "[data-switch-driver], [data-end-session]:not([disabled])";
-
-// The owner switches one of the agent's dispatch rights; the chat reads the committed value back.
-function setDispatch(setting: "journal" | "native", isEnabled: boolean): void {
-    router.post(
-        agentDispatch().url,
-        { agentId: props.agent.id, setting, isEnabled },
-        { preserveScroll: true, preserveState: true, headers: { "Idempotency-Key": newRequestId() } },
-    );
-}
 
 function focusables(): HTMLElement[] {
     return [...(controls.value?.querySelectorAll<HTMLElement>(MENU_CONTROLS) ?? [])];
@@ -185,28 +173,8 @@ function endSession(): void {
                 </div>
                 <AgentRunSettings :agent="agent" @chose="(setting, value) => emit('chose', setting, value)" />
                 <template v-if="agent.canEditDispatch">
-                    <div class="flex flex-col gap-1.5 border-t border-line px-3 py-2" data-dispatch-settings>
-                        <div class="flex items-center justify-between gap-3">
-                            <span class="text-body text-text">Can dispatch subagents</span>
-                            <Toggle
-                                :model-value="agent.canDispatch"
-                                label="Can dispatch subagents"
-                                data-dispatch-journal
-                                @update:model-value="(isOn: boolean) => setDispatch('journal', isOn)"
-                            />
-                        </div>
-                        <div class="flex items-center justify-between gap-3">
-                            <span class="text-body" :class="agent.canDispatch ? 'text-text' : 'text-text-4'">
-                                Can use its driver's own subagents
-                            </span>
-                            <Toggle
-                                :model-value="agent.canDispatchNative"
-                                :disabled="!agent.canDispatch"
-                                label="Can use its driver's own subagents"
-                                data-dispatch-native
-                                @update:model-value="(isOn: boolean) => setDispatch('native', isOn)"
-                            />
-                        </div>
+                    <div class="border-t border-line px-1.5 py-1" data-dispatch-settings>
+                        <AgentDispatchSettings :agent="agent" />
                     </div>
                 </template>
                 <div class="px-1.5 py-1">
