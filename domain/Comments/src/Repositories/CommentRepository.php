@@ -149,6 +149,6 @@ final readonly class CommentRepository implements CommentResolverContract
             );
         }
 
-        return throw TargetHasNoText::for($target->type);
+        throw TargetHasNoText::for($target->type);
     }
 }

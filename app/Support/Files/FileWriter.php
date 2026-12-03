@@ -11,6 +11,7 @@ use FilesystemIterator;
 use RecursiveDirectoryIterator;
 use RecursiveIteratorIterator;
 use SensitiveParameter;
+use SplFileInfo;
 
 /**
  * Writes at a real path already confined to its place: a whole file replaced atomically, a file created only when
@@ -280,7 +281,7 @@ final readonly class FileWriter
         return $handle;
     }
 
-    private function isRemoved(mixed $entry): bool
+    private function isRemoved(SplFileInfo $entry): bool
     {
         if ($entry->isDir() && ! $entry->isLink()) {
             return @rmdir($entry->getPathname());

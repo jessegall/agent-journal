@@ -33,7 +33,7 @@ final class StartChatTest extends TestCase
         $this->journal->owner()->agent('Planner');
     }
 
-    public function test_a_start_with_no_first_message_opens_and_still_tells_that_the_chat_started(): void
+    public function test_a_start_with_no_first_message_opens_and_raises_that_the_chat_started(): void
     {
         $this->journal->observeEvents(ChatStarted::class);
 

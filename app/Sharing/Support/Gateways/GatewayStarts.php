@@ -57,7 +57,7 @@ final readonly class GatewayStarts
         return $endpoint;
     }
 
-    private function openFailure(mixed $seen, string $gatewayKey): GatewayOpenFailed
+    private function openFailure(GatewayAddressCheck $seen, string $gatewayKey): GatewayOpenFailed
     {
         if ($seen === GatewayAddressCheck::Unexpected) {
             return GatewayOpenFailed::unexpectedAddress($gatewayKey);

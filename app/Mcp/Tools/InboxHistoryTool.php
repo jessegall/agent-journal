@@ -10,6 +10,7 @@ use App\Mcp\Data\ToolResult;
 use App\Mcp\Support\Continuation;
 use App\Mcp\Support\Continuations;
 use App\Mcp\Support\ToolArguments;
+use App\Messages\Contracts\MessageParticipant;
 use App\Messages\InboxHistoryService;
 use App\Messages\Message\MessageParticipants;
 use App\Messages\ShownMessage;
@@ -93,7 +94,7 @@ final class InboxHistoryTool extends JournalReadTool
      * @param  array<string, mixed>  $filters
      * @return list<ShownMessage>
      */
-    private function messages(array $filters, mixed $reader): array
+    private function messages(array $filters, MessageParticipant $reader): array
     {
         if ($filters['before_number'] === null) {
             return $this->history->newest($reader, $filters['inbox_id'], $filters['limit']);
