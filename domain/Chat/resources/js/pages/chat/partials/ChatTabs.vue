@@ -73,7 +73,6 @@ function close(agent: AgentOptionData): void {
     }
 }
 
-
 function chooseTab(id: string): void {
     const agent = tabs.value.find((each) => each.id === id);
 
@@ -112,8 +111,12 @@ onBeforeUnmount(() => window.removeEventListener("keydown", openOnShortcut));
             <template #tabs>
                 <template v-for="agent in tabs" :key="agent.id">
                     <div
-                        class="group/tab flex max-w-[220px] flex-none items-center gap-1.5 border-r border-line px-2.5 text-small"
-                        :class="agent.id === selectedAgentId ? 'bg-bg text-text' : 'text-text-2 hover:bg-hover'"
+                        class="group/tab flex max-w-[220px] flex-none cursor-pointer items-center gap-1.5 border-r border-line px-2.5 text-small"
+                        :class="
+                            agent.id === selectedAgentId
+                                ? 'bg-bg text-text shadow-[inset_0_-2px_0_var(--brand)]'
+                                : 'text-text-2 hover:bg-hover'
+                        "
                     >
                         <Tab
                             bare
