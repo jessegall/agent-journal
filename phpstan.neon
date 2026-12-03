@@ -43,6 +43,7 @@ parameters:
         - tests/Fixtures/InlineArguments/*
         - tests/Fixtures/SupportHelpers/*
         - tests/Fixtures/NestedClosures/*
+        - tests/Fixtures/DataExits/*
         # The affected tests' fixture is a small code tree read only for its syntax; AffectedTestsTest reads it.
         - tests/Fixtures/AffectedTests/*
         # The declared pages fixture is read as a syntax tree only and names a constant on purpose; DeclaredPagesTest reads it.
