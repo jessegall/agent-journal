@@ -215,7 +215,7 @@ return [
     ],
     SessionTurnPromptAccepted::class => [
         'role' => EventRole::RowFact,
-        'owner' => 'SessionTurn::acceptPrompt',
+        'owner' => ['SessionTurn::acceptPrompt', 'SessionTurn::observePrompt'],
         'migrated' => true,
         'producers' => [],
         'sample' => fn () => new SessionTurnPromptAccepted('turn', 'session'),

@@ -103,6 +103,7 @@ final class FolderReportScriptTest extends TestCase
         $this->terminalAfter(
             fn (string $attempt) => $this->journal->asOwner(new ConfirmProjectExportAttemptCommand($attempt)),
         );
+        $this->journal->installProfiles();
         $headers = ['Authorization' => 'Bearer '.self::HOST_KEY];
         $version = $this->get(route('terminal.bundle'), $headers)->assertOk();
         $bundle = $this->get(route('terminal.bundle-content', ['digest' => $version->json('digest')]), $headers);

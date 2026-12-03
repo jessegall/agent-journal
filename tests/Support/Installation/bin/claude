@@ -1,5 +1,5 @@
 #!/bin/sh
-# A mock for Claude Code in tests: a script finds it on the PATH; started in a stand-in folder, it records its
+# A mock for Claude Code in tests: a script finds it on the PATH; started in a mock's folder, it records its
 # arguments, the folders its environment names and its token's digest in $STAND_IN/claude-start, and ends at once.
 set -eu
 

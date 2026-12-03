@@ -12,6 +12,7 @@ export function accountTypeOf(method: SignInMethod, driverLabel: string): string
         oauth: `${driverLabel} subscription`,
         api_key: `${driverLabel} API key`,
         provider_token: `${driverLabel} setup token`,
+        terminal: `${driverLabel} on a host machine`,
     };
 
     return words[method];

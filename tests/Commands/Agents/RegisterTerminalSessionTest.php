@@ -6,6 +6,7 @@ namespace Tests\Commands\Agents;
 
 use App\Agents\Commands\RegisterTerminalSession\RegisterTerminalSessionCommand;
 use App\Agents\Exceptions\SessionSettingRefused;
+use App\Agents\Models\Agent;
 use App\Agents\Models\AgentSession;
 use App\Bus\Enums\CommandEntry;
 use App\Projects\Commands\RemoveProject\RemoveProjectCommand;
@@ -47,9 +48,10 @@ final class RegisterTerminalSessionTest extends TestCase
         $sessionId = $this->register('haiku');
 
         $session = AgentSession::findById($sessionId);
-        $placement = [$session->driver_key, $session->host_machine_folder_id, $session->terminal_name, $session->agent?->project_id];
+        $agent = Agent::findWithId($session->agent_id)->get();
+        $placement = [$session->driver_key, $session->host_machine_folder_id, $session->terminal_name, $agent->project_id];
         $this->assertSame(['terminal-claude', $this->folder->id, 'tty-a1b2', $this->folder->project_id], $placement);
-        $this->assertSame(SessionTokenService::digestOf(self::TOKEN), $session->sessionToken?->token_hash);
+        $this->assertSame(SessionTokenService::digestOf(self::TOKEN), $session->load('sessionToken')->sessionToken?->token_hash);
     }
 
     public function test_a_folder_no_longer_linked_is_refused(): void

@@ -154,7 +154,11 @@ final class ReadMessageState extends AgentState implements DurableState, Finishi
         $this->readUnreadPage();
         $this->toolUses = 0;
 
-        yield from $this->replyWorkFor($event->messageId);
+        $reply = $this->replyFor($event->messageId);
+
+        if ($reply !== null) {
+            yield $reply;
+        }
     }
 
     /**
@@ -168,17 +172,7 @@ final class ReadMessageState extends AgentState implements DurableState, Finishi
 
         $this->isRecovering = false;
 
-        yield from $this->replyWorkFor($event->messageId);
-    }
-
-    /**
-     * The reply work of the message, when the reader holds the grant to reply.
-     *
-     * @return Generator<int, ReplyMessageState>
-     */
-    private function replyWorkFor(string $messageId): Generator
-    {
-        $reply = $this->replyFor($messageId);
+        $reply = $this->replyFor($event->messageId);
 
         if ($reply !== null) {
             yield $reply;
