@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\States;
 
-use App\Sessions\States\Support\SessionStateLifecycle;
+use App\Sessions\States\Support\SessionBaseStates;
 use App\States\Contracts\FrameFactory;
 use App\States\Data\StackTarget;
 use App\States\Declarations\StateMethods;
@@ -24,13 +24,13 @@ final readonly class StackRestorer
         private StateTypes $types,
         private FrameFactory $factory,
         private StateBuilder $builder,
-        private SessionStateLifecycle $lifecycle,
+        private SessionBaseStates $baseStates,
         private StateMethodSelector $selector = new StateMethodSelector(new StateMethods()),
     ) {}
 
     public function restore(FrameRecords $records, StackTarget $target): AgentStack
     {
-        $records = $this->lifecycle->rooted($records, $target);
+        $records = $this->baseStates->rooted($records, $target);
         $records->checkBottom();
         $frameRecords = $records->all();
 
