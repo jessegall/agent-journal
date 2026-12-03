@@ -16,6 +16,7 @@ use App\Scripts\Contracts\ScriptKeywordProvider;
 use App\Scripts\Contracts\ScriptObjectProvider;
 use App\Support\Exports;
 use App\Support\Reflector;
+use App\Support\SearchSource;
 
 /**
  * One domain of the application: what it owns, the domains it may use, and the steps its boot runs. Every domain loads
