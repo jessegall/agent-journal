@@ -1,0 +1,27 @@
+{"v":3,"createdOnFiles":{"v":1,"at":"2026-12-03T15:10:00Z"},"title":"Profile script editor","launch":{"view":"canvas"},"pages":[],
+"boards":{
+"Main.dc.html":{"x":0,"y":0,"w":1280,"h":800,"title":"1 · Editing, no problems","is_interactive":true},
+"Errors.dc.html":{"x":1360,"y":0,"w":1280,"h":800,"title":"2 · Problems marked on their lines"},
+"CompleteTrigger.dc.html":{"x":2720,"y":0,"w":1280,"h":800,"title":"3 · Completion after ON: hook moments and events"},
+"CompleteMember.dc.html":{"x":4080,"y":0,"w":1280,"h":800,"title":"4 · Completion after workspace."},
+"CompleteKeyword.dc.html":{"x":0,"y":1040,"w":1280,"h":800,"title":"5 · Completion at a statement start"},
+"Checking.dc.html":{"x":1360,"y":1040,"w":1280,"h":800,"title":"6 · Checking while typing"},
+"Saving.dc.html":{"x":2720,"y":1040,"w":1280,"h":800,"title":"7 · Saving a revision"},
+"Saved.dc.html":{"x":4080,"y":1040,"w":1280,"h":800,"title":"8 · Saved as revision 5"},
+"Conflict.dc.html":{"x":0,"y":2080,"w":1280,"h":800,"title":"9 · Someone saved meanwhile"},
+"CheckFailed.dc.html":{"x":1360,"y":2080,"w":1280,"h":800,"title":"10 · The check did not answer"},
+"LanguageChanged.dc.html":{"x":2720,"y":2080,"w":1280,"h":800,"title":"11 · The language changed"},
+"Empty.dc.html":{"x":4080,"y":2080,"w":1280,"h":800,"title":"12 · No script yet"},
+"Loading.dc.html":{"x":0,"y":3120,"w":1280,"h":800,"title":"13 · Loading"},
+"ReadError.dc.html":{"x":1360,"y":3120,"w":1280,"h":800,"title":"14 · The page could not be read"},
+"DarkMain.dc.html":{"x":2720,"y":3120,"w":1280,"h":800,"title":"15 · Dark, no problems"},
+"DarkErrors.dc.html":{"x":4080,"y":3120,"w":1280,"h":800,"title":"16 · Dark, problems marked"}
+},
+"order":["Main.dc.html","Errors.dc.html","CompleteTrigger.dc.html","CompleteMember.dc.html","CompleteKeyword.dc.html","Checking.dc.html","Saving.dc.html","Saved.dc.html","Conflict.dc.html","CheckFailed.dc.html","LanguageChanged.dc.html","Empty.dc.html","Loading.dc.html","ReadError.dc.html","DarkMain.dc.html","DarkErrors.dc.html"],
+"notes":{
+"t1":{"x":0,"y":-300,"text":"Editing, problems and completion","kind":"title1","maxW":5360},
+"t2":{"x":0,"y":800,"text":"Checking and saving","kind":"title1","maxW":5360},
+"t3":{"x":0,"y":1840,"text":"Recovery and empty","kind":"title1","maxW":5360},
+"t4":{"x":0,"y":2880,"text":"Loading, errors and dark","kind":"title1","maxW":5360}
+},
+"designSystems":[]}

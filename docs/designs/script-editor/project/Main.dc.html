@@ -1,0 +1,383 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Script of reviewer</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&amp;family=Geist+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes pulse{50%{opacity:.45}}
+</style>
+</helmet>
+<div style="{{ rootStyle }}">
+<div style="width: 1280px; height: 800px; display: flex; flex-direction: column; background: var(--bg); color: var(--text); font-family: Geist, -apple-system, 'Segoe UI', system-ui, sans-serif; font-size: 13px; overflow: hidden; position: relative">
+
+<header style="height: 60px; flex: none; display: flex; align-items: center; gap: 16px; border-bottom: 1px solid var(--line); padding: 0 16px">
+<div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px">
+<h1 style="margin: 0; font-size: 16px; font-weight: 600">Script of <span style="font-family: 'Geist Mono', ui-monospace, monospace; font-weight: 500">reviewer</span></h1>
+<sc-if value="{{ isLoading }}" hint-placeholder-val="{{ false }}"><span aria-hidden="true" style="display: block; width: 180px; height: 10px; border-radius: 4px; background: var(--chip); animation: pulse 1.4s ease-in-out infinite"></span></sc-if>
+<sc-if value="{{ hasMeta }}" hint-placeholder-val="{{ true }}"><span style="font-size: 12px; color: var(--text-3)">{{ metaText }}</span></sc-if>
+</div>
+<sc-if value="{{ hasStatus }}" hint-placeholder-val="{{ true }}">
+<span role="status" style="{{ statusStyle }}">
+<sc-if value="{{ statusSpin }}" hint-placeholder-val="{{ false }}"><span aria-hidden="true" style="width: 11px; height: 11px; box-sizing: border-box; border-radius: 999px; border: 1.5px solid currentColor; border-right-color: transparent; animation: spin .8s linear infinite"></span></sc-if>
+<sc-if value="{{ statusDotShown }}" hint-placeholder-val="{{ true }}"><span aria-hidden="true" style="width: 7px; height: 7px; border-radius: 999px; background: currentColor"></span></sc-if>
+{{ statusText }}</span>
+</sc-if>
+<sc-if value="{{ hasSave }}" hint-placeholder-val="{{ true }}">
+<div style="display: flex; flex-direction: column; align-items: flex-end; gap: 2px">
+<button type="button" disabled="{{ saveDisabled }}" aria-describedby="save-hint" style="{{ saveStyle }}">
+<sc-if value="{{ isSaving }}" hint-placeholder-val="{{ false }}"><span aria-hidden="true" style="width: 11px; height: 11px; box-sizing: border-box; border-radius: 999px; border: 1.5px solid currentColor; border-right-color: transparent; animation: spin .8s linear infinite"></span></sc-if>
+{{ saveLabel }}</button>
+<sc-if value="{{ hasSaveHint }}" hint-placeholder-val="{{ false }}"><span id="save-hint" style="font-size: 11.5px; color: var(--text-3)">{{ saveHint }}</span></sc-if>
+</div>
+</sc-if>
+</header>
+
+<sc-if value="{{ hasBanner }}" hint-placeholder-val="{{ false }}">
+<div role="status" style="flex: none; margin: 12px 16px 0; display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px; border: 1px solid var(--border-2); border-radius: 8px; background: var(--raised)">
+<svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="{{ bannerTone }}" stroke-width="1.5" style="flex: none; margin-top: 1px"><circle cx="8" cy="8" r="6.25"></circle><path d="M8 4.75v3.75M8 10.75v.5" stroke-linecap="round"></path></svg>
+<div style="flex: 1; font-size: 12px; color: var(--text-2)">
+<div style="font-size: 12.5px; font-weight: 600; color: var(--text)">{{ bannerTitle }}</div>
+<div>{{ bannerText }}</div>
+</div>
+<div style="display: flex; gap: 8px; flex: none">
+<sc-if value="{{ hasBannerSecondary }}" hint-placeholder-val="{{ false }}"><button type="button" style="height: 28px; padding: 0 10px; border: 1px solid var(--border-2); border-radius: 7px; background: var(--bg); color: var(--text); font: inherit; font-size: 12px; cursor: pointer">{{ bannerSecondary }}</button></sc-if>
+<button type="button" style="height: 28px; padding: 0 10px; border: 1px solid var(--brand); border-radius: 7px; background: var(--brand); color: var(--bg); font: inherit; font-size: 12px; font-weight: 500; cursor: pointer">{{ bannerPrimary }}</button>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{ isReadError }}" hint-placeholder-val="{{ false }}">
+<div style="flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 24px">
+<svg aria-hidden="true" width="24" height="24" viewBox="0 0 16 16" fill="none" stroke="var(--tone-warn)" stroke-width="1.3" style="margin-bottom: 10px"><circle cx="8" cy="8" r="6.25"></circle><path d="M8 4.75v3.75M8 10.75v.5" stroke-linecap="round"></path></svg>
+<div style="font-size: 14px; font-weight: 600">The script could not be read</div>
+<p style="margin: 4px 0 14px; max-width: 420px; font-size: 12.5px; color: var(--text-2)">The journal did not answer when this page asked for the draft of reviewer. Nothing is lost: no text was typed yet.</p>
+<button type="button" style="height: 32px; padding: 0 14px; border: 1px solid var(--brand); border-radius: 7px; background: var(--brand); color: var(--bg); font: inherit; font-size: 12.5px; font-weight: 500; cursor: pointer">Try again</button>
+</div>
+</sc-if>
+
+<sc-if value="{{ hasBody }}" hint-placeholder-val="{{ true }}">
+<div style="flex: 1; min-height: 0; display: flex">
+
+<section aria-label="Script" style="flex: 1; min-width: 0; padding: 16px; display: flex; flex-direction: column; min-height: 0">
+<div style="flex: 1; min-height: 0; display: flex; flex-direction: column; border: 1px solid var(--border-2); border-radius: 8px; overflow: hidden; background: var(--bg)">
+
+<sc-if value="{{ isLoading }}" hint-placeholder-val="{{ false }}">
+<div aria-label="Loading the script" style="flex: 1; display: flex; flex-direction: column; gap: 10px; padding: 14px 16px 14px 64px">
+<sc-for list="{{ skeleton }}" as="bar" hint-placeholder-count="8"><span aria-hidden="true" style="{{ bar.style }}"></span></sc-for>
+</div>
+</sc-if>
+
+<sc-if value="{{ hasEditor }}" hint-placeholder-val="{{ true }}">
+<div role="textbox" aria-multiline="true" aria-label="Script source" style="flex: 1; min-height: 0; overflow: auto; position: relative; font-family: 'Geist Mono', ui-monospace, monospace; font-size: 13px; line-height: 20px; padding: 10px 0">
+<sc-for list="{{ lines }}" as="line" hint-placeholder-count="9">
+<div style="{{ line.rowStyle }}">
+<span style="{{ line.numStyle }}"><sc-if value="{{ line.mark }}" hint-placeholder-val="{{ false }}"><span role="img" aria-label="Problem on this line" style="position: absolute; left: 6px; top: 6px; width: 8px; height: 8px; border-radius: 999px; background: var(--danger)"></span></sc-if>{{ line.num }}</span>
+<span style="position: relative; padding-left: 12px; white-space: pre; flex: 1"><sc-for list="{{ line.tokens }}" as="tok" hint-placeholder-count="3"><span style="{{ tok.style }}">{{ tok.text }}</span></sc-for><sc-if value="{{ line.caret }}" hint-placeholder-val="{{ false }}"><span aria-hidden="true" style="{{ line.caretStyle }}"></span></sc-if></span>
+</div>
+<sc-if value="{{ line.lens }}" hint-placeholder-val="{{ false }}">
+<div style="margin: 2px 16px 4px 64px; display: flex; gap: 8px; align-items: baseline; padding: 6px 10px; border-radius: 6px; background: var(--danger-bg); font-family: Geist, system-ui, sans-serif; font-size: 12px; color: var(--text)">
+<span style="font-family: 'Geist Mono', ui-monospace, monospace; font-size: 11px; color: var(--danger)">{{ line.lensCode }}</span><span>{{ line.lensText }}</span><span style="color: var(--text-3)">{{ line.lensHint }}</span>
+</div>
+</sc-if>
+</sc-for>
+
+<sc-if value="{{ isEmpty }}" hint-placeholder-val="{{ false }}">
+<div style="position: absolute; inset: 40px 0 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; font-family: Geist, system-ui, sans-serif; padding: 24px">
+<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--text-3)" stroke-width="1.5" style="margin-bottom: 8px"><path d="M8 7l-4 5 4 5M16 7l4 5-4 5"></path></svg>
+<div style="font-size: 14px; font-weight: 500; color: var(--text-2)">No script yet</div>
+<p style="margin: 4px 0 14px; max-width: 420px; font-size: 12.5px; color: var(--text-3)">A script reacts to a hook moment of the agents with this profile. A handler starts with ON and its trigger, such as ON STOP, and ends with END.</p>
+<div style="display: flex; gap: 8px">
+<button type="button" style="height: 32px; padding: 0 14px; border: 1px solid var(--brand); border-radius: 7px; background: var(--brand); color: var(--bg); font: inherit; font-size: 12.5px; font-weight: 500; cursor: pointer">Start from an example</button>
+<button type="button" style="height: 32px; padding: 0 14px; border: 1px solid var(--border-2); border-radius: 7px; background: var(--bg); color: var(--text); font: inherit; font-size: 12.5px; cursor: pointer">Write from scratch</button>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{ hasCompletion }}" hint-placeholder-val="{{ false }}">
+<div role="listbox" aria-label="Completions" style="{{ completionStyle }}">
+<div style="width: 250px; display: flex; flex-direction: column; padding: 4px 0; font-family: Geist, system-ui, sans-serif">
+<sc-for list="{{ completionGroups }}" as="group" hint-placeholder-count="2">
+<div style="padding: 6px 10px 2px; font-size: 10.5px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--text-3)">{{ group.title }}</div>
+<sc-for list="{{ group.items }}" as="item" hint-placeholder-count="3">
+<div role="option" aria-selected="{{ item.selected }}" style="{{ item.rowStyle }}">
+<span style="{{ item.iconStyle }}">{{ item.icon }}</span>
+<span style="flex: 1; font-family: 'Geist Mono', ui-monospace, monospace; font-size: 12.5px"><span style="font-weight: 600">{{ item.typed }}</span>{{ item.rest }}</span>
+<span style="font-size: 11px; color: var(--text-3)">{{ item.kind }}</span>
+</div>
+</sc-for>
+<sc-if value="{{ group.isEmpty }}" hint-placeholder-val="{{ false }}"><div style="padding: 4px 10px 6px 34px; font-size: 12px; color: var(--text-3)">{{ group.emptyText }}</div></sc-if>
+</sc-for>
+</div>
+<div style="width: 230px; border-left: 1px solid var(--line); padding: 10px 12px; font-family: Geist, system-ui, sans-serif; font-size: 12px; color: var(--text-2); display: flex; flex-direction: column; gap: 6px">
+<div style="font-family: 'Geist Mono', ui-monospace, monospace; font-size: 12.5px; font-weight: 600; color: var(--text)">{{ docTitle }}</div>
+<div>{{ docText }}</div>
+<code style="font-family: 'Geist Mono', ui-monospace, monospace; font-size: 11.5px; color: var(--text-2); background: var(--chip); border-radius: 4px; padding: 4px 6px; white-space: pre">{{ docForm }}</code>
+<div style="margin-top: auto; font-size: 11px; color: var(--text-3)">Enter or Tab picks · Esc closes</div>
+</div>
+</div>
+</sc-if>
+</div>
+</sc-if>
+
+<footer style="flex: none; height: 28px; display: flex; align-items: center; gap: 14px; padding: 0 12px; border-top: 1px solid var(--line); background: var(--bg-2); font-size: 11.5px; color: var(--text-3)">
+<span style="font-variant-numeric: tabular-nums">{{ cursorText }}</span>
+<span style="flex: 1"></span>
+<span>Ctrl Space completes</span><span>Checks as you type</span>
+</footer>
+</div>
+</section>
+
+<aside aria-label="Check and flow" style="width: 440px; flex: none; display: flex; flex-direction: column; min-height: 0; border-left: 1px solid var(--line); background: var(--bg-2); overflow: auto">
+
+<section aria-labelledby="check-title" style="padding: 16px 16px 12px; border-bottom: 1px solid var(--line)">
+<div style="display: flex; align-items: center; gap: 8px; margin-bottom: 8px">
+<h2 id="check-title" style="margin: 0; font-size: 13px; font-weight: 600; flex: 1">Check</h2>
+<span style="font-size: 11.5px; color: var(--text-3)">{{ checkedWhen }}</span>
+</div>
+<sc-if value="{{ asideLoading }}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 8px"><span aria-hidden="true" style="height: 10px; width: 70%; border-radius: 4px; background: var(--chip); animation: pulse 1.4s ease-in-out infinite"></span><span aria-hidden="true" style="height: 10px; width: 45%; border-radius: 4px; background: var(--chip); animation: pulse 1.4s ease-in-out infinite"></span></div>
+</sc-if>
+<sc-if value="{{ hasCheckLine }}" hint-placeholder-val="{{ true }}">
+<div style="{{ checkLineStyle }}">
+<svg aria-hidden="true" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" style="flex: none; margin-top: 1px"><path d="{{ checkIcon }}"></path></svg>
+<div style="display: flex; flex-direction: column; gap: 2px"><span style="font-weight: 500">{{ checkTitle }}</span><span style="font-size: 12px; color: var(--text-2)">{{ checkText }}</span></div>
+</div>
+</sc-if>
+<sc-if value="{{ hasCheckAgain }}" hint-placeholder-val="{{ false }}">
+<button type="button" style="margin-top: 10px; height: 28px; padding: 0 10px; border: 1px solid var(--border-2); border-radius: 7px; background: var(--bg); color: var(--text); font: inherit; font-size: 12px; cursor: pointer">Check again</button>
+</sc-if>
+<sc-if value="{{ hasProblems }}" hint-placeholder-val="{{ false }}">
+<ul role="list" aria-label="Problems" style="{{ problemListStyle }}">
+<sc-for list="{{ problems }}" as="p" hint-placeholder-count="2">
+<li><button type="button" aria-current="{{ p.current }}" style="{{ p.rowStyle }}">
+<span style="font-family: 'Geist Mono', ui-monospace, monospace; font-size: 11.5px; color: var(--text-3); font-variant-numeric: tabular-nums; width: 40px; flex: none">{{ p.where }}</span>
+<span style="flex: 1; display: flex; flex-direction: column; gap: 2px; min-width: 0">
+<span style="display: flex; gap: 6px; align-items: center"><span style="font-family: 'Geist Mono', ui-monospace, monospace; font-size: 11px; padding: 1px 5px; border-radius: 4px; background: var(--danger-bg); color: var(--danger)">{{ p.code }}</span><span style="font-size: 12.5px; color: var(--text)">{{ p.message }}</span></span>
+<span style="font-size: 12px; color: var(--text-3)">{{ p.hint }}</span>
+</span>
+</button></li>
+</sc-for>
+</ul>
+</sc-if>
+</section>
+
+<section aria-labelledby="flow-title" style="padding: 16px; flex: 1">
+<div style="display: flex; align-items: center; gap: 8px; margin-bottom: 4px">
+<h2 id="flow-title" style="margin: 0; font-size: 13px; font-weight: 600; flex: 1">Flow</h2>
+<sc-if value="{{ hasFlow }}" hint-placeholder-val="{{ true }}"><span style="font-size: 11.5px; color: var(--text-3)">ON STOP</span></sc-if>
+</div>
+<p style="margin: 0 0 12px; font-size: 12px; color: var(--text-3)">{{ flowCaption }}</p>
+<sc-if value="{{ asideLoading }}" hint-placeholder-val="{{ false }}"><div aria-hidden="true" style="height: 300px; border-radius: 8px; background: var(--chip); animation: pulse 1.4s ease-in-out infinite"></div></sc-if>
+<sc-if value="{{ hasFlow }}" hint-placeholder-val="{{ true }}">
+<div style="{{ flowBoxStyle }}">
+<sc-for list="{{ flowLines }}" as="l" hint-placeholder-count="8"><span aria-hidden="true" style="{{ l.style }}"></span></sc-for>
+<sc-for list="{{ flowLabels }}" as="lab" hint-placeholder-count="2"><span style="{{ lab.style }}">{{ lab.text }}</span></sc-for>
+<sc-for list="{{ flowNodes }}" as="n" hint-placeholder-count="6">
+<button type="button" title="{{ n.tip }}" style="{{ n.style }}"><span style="{{ n.wordStyle }}">{{ n.word }}</span><span style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{ n.rest }}</span><span style="margin-left: auto; padding-left: 6px; font-size: 10.5px; color: var(--text-3)">{{ n.lineText }}</span></button>
+</sc-for>
+</div>
+</sc-if>
+<sc-if value="{{ noFlow }}" hint-placeholder-val="{{ false }}">
+<div style="height: 200px; display: flex; align-items: center; justify-content: center; border: 1px dashed var(--border-2); border-radius: 8px; font-size: 12.5px; color: var(--text-3); text-align: center; padding: 0 24px">The flow shows once the script compiles.</div>
+</sc-if>
+</section>
+</aside>
+
+</div>
+</sc-if>
+
+<sc-if value="{{ hasToast }}" hint-placeholder-val="{{ false }}">
+<div role="status" style="position: absolute; right: 16px; bottom: 16px; display: flex; align-items: center; gap: 10px; padding: 10px 14px; border-radius: 8px; background: var(--brand); color: var(--bg); font-size: 12.5px; box-shadow: 0 6px 24px rgba(0,0,0,.18)">
+<svg aria-hidden="true" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 8.5l3 3 6-7"></path></svg>
+Saved as revision 5
+</div>
+</sc-if>
+
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["light","dark"],"default":"light"},"scenario":{"editor":"enum","options":["clean","errors","complete-trigger","complete-member","complete-keyword","checking","saving","saved","conflict","check-failed","language","empty","loading","read-error"],"default":"clean"},"$preview":{"width":1280,"height":800}}'>
+class Component extends DCLogic {
+  palette(theme) {
+    const light = { bg: '#ffffff', 'bg-2': '#fbfaf9', raised: '#f7f6f4', sel: '#e8e5e1', chip: '#edeae6', 'border-2': '#dcd8d3', line: '#e9e6e2', text: '#1c1a18', 'text-2': '#4a4540', 'text-3': '#625c56', 'text-4': '#6f6962', brand: '#262422', 'tone-good': '#2e8a4e', 'tone-warn': '#a4731a', danger: '#bf4f3d', 'danger-bg': '#fbeeeb', 'status-working': '#5d7fae', 'cur-line': '#f6f4f1', 'syn-kw': '#7a3fb0', 'syn-trigger': '#a35200', 'syn-object': '#1f6f8b', 'syn-command': '#255f99', 'syn-string': '#2e7d4f', 'syn-comment': '#6f6962' };
+    const dark = { bg: '#141312', 'bg-2': '#11100f', raised: '#1a1817', sel: '#252220', chip: '#282523', 'border-2': '#33302d', line: '#252220', text: '#e9e6e2', 'text-2': '#b0aaa3', 'text-3': '#a09a93', 'text-4': '#9a948d', brand: '#e8e6e3', 'tone-good': '#63b37c', 'tone-warn': '#d8a94a', danger: '#df8b7e', 'danger-bg': '#2a1b18', 'status-working': '#8aa2c4', 'cur-line': '#1b1918', 'syn-kw': '#c9a2ef', 'syn-trigger': '#e7a052', 'syn-object': '#7cc4d8', 'syn-command': '#8fb3e0', 'syn-string': '#8fd0a0', 'syn-comment': '#9a948d' };
+    const chosen = theme === 'dark' ? dark : light;
+    return Object.keys(chosen).map((key) => '--' + key + ': ' + chosen[key]).join('; ');
+  }
+
+  source(scenario) {
+    const good = ['# Before an agent stops, make sure its work is tested.', 'ON STOP', '  IF workspace.dirty', '    RUN tests', '    YIELD "Check the results before committing."', '  ELSE', '    CHECK workspace.clean', '  END', 'END'];
+    const broken = good.slice(); broken[2] = '  IF workspace.dirtty'; broken[3] = '    RUN lint';
+    if (scenario === 'errors') { return broken; }
+    if (scenario === 'checking') { const s = good.slice(); s[3] = '    RUN lint'; return s; }
+    if (scenario === 'complete-trigger') { return ['# Before an agent stops, make sure its work is tested.', 'ON S']; }
+    if (scenario === 'complete-member') { const s = good.slice(); s[2] = '  IF workspace.d'; return s; }
+    if (scenario === 'complete-keyword') { const s = good.slice(0, 5); s.push('    '); return s.concat(['  END', 'END']); }
+    if (scenario === 'empty') { return ['']; }
+    return good;
+  }
+
+  problemsFor(scenario) {
+    const member = { line: 3, col: 16, len: 6, code: 'unknown_member', message: 'Unknown member.', hint: 'workspace has available, dirty and clean.' };
+    const command = { line: 4, col: 9, len: 4, code: 'unknown_command', message: 'Unknown command.', hint: 'This profile has the command tests.' };
+    if (scenario === 'errors') { return [member, command]; }
+    if (scenario === 'checking') { return [command]; }
+    return [];
+  }
+
+  tokenize(text, problems) {
+    const keywords = ['ON', 'IF', 'ELSE', 'END', 'CHECK', 'RUN', 'YIELD', 'NOT'];
+    const out = [];
+    let rest = text; let col = 1; let previous = '';
+    while (rest.length > 0) {
+      let kind = 'plain'; let match = rest.match(/^\s+/);
+      if (!match && rest[0] === '#') { match = [rest]; kind = 'comment'; }
+      if (!match) { const m = rest.match(/^"(?:[^"\\]|\\.)*"?/); if (m) { match = m; kind = 'string'; } }
+      if (!match) { const m = rest.match(/^[A-Za-z_][A-Za-z0-9_-]*/); if (m) { match = m; const w = m[0]; kind = keywords.indexOf(w) >= 0 ? 'kw' : (previous === 'ON' ? 'trigger' : (previous === 'RUN' ? 'command' : 'object')); previous = w; } }
+      if (!match) { match = [rest[0]]; kind = rest[0] === '.' ? 'object' : 'plain'; }
+      const word = match[0];
+      const isError = problems.some((p) => col < p.col + p.len && col + word.length > p.col);
+      out.push({ text: word, style: this.tokenStyle(kind, isError) });
+      col += word.length; rest = rest.slice(word.length);
+    }
+    return out;
+  }
+
+  tokenStyle(kind, isError) {
+    const map = { kw: 'color: var(--syn-kw); font-weight: 600', trigger: 'color: var(--syn-trigger); font-weight: 600', object: 'color: var(--syn-object)', command: 'color: var(--syn-command)', string: 'color: var(--syn-string)', comment: 'color: var(--syn-comment); font-style: italic', plain: 'color: var(--text)' };
+    const error = isError ? '; text-decoration: underline wavy var(--danger); text-underline-offset: 4px; text-decoration-skip-ink: none' : '';
+    return map[kind] + error;
+  }
+
+  cursorFor(scenario) {
+    const map = { clean: [5, 47], errors: [3, 22], 'complete-trigger': [2, 5], 'complete-member': [3, 17], 'complete-keyword': [6, 5], checking: [3, 20], saving: [5, 47], saved: [5, 47], conflict: [7, 26], 'check-failed': [7, 26], language: [4, 14], empty: [1, 1] };
+    return map[scenario] || [1, 1];
+  }
+
+  completion(scenario) {
+    const item = (icon, typed, rest, kind, selected, tone) => ({ icon, typed, rest, kind, selected, iconStyle: 'width: 18px; height: 18px; flex: none; display: inline-flex; align-items: center; justify-content: center; border-radius: 4px; font-family: Geist Mono, monospace; font-size: 10px; font-weight: 600; background: var(--chip); color: ' + tone, rowStyle: 'display: flex; align-items: center; gap: 8px; height: 28px; padding: 0 10px; margin: 0 4px; border-radius: 5px; ' + (selected ? 'background: var(--sel)' : '') });
+    if (scenario === 'complete-trigger') {
+      return { at: [2, 4], groups: [
+        { title: 'Hook moments', items: [item('H', 'S', 'TOP', 'trigger', true, 'var(--syn-trigger)')], isEmpty: false },
+        { title: 'Events', items: [], isEmpty: true, emptyText: 'No event is a trigger yet.' }],
+        doc: ['STOP', 'Run on this trigger: when an agent of this profile is about to end its turn.', 'ON STOP\n  …\nEND'] };
+    }
+    if (scenario === 'complete-member') {
+      return { at: [3, 16], groups: [{ title: 'workspace', items: [item('M', 'd', 'irty', 'yes or no', true, 'var(--syn-object)')], isEmpty: false },
+        { title: 'Other members', items: [item('M', '', 'available', 'yes or no', false, 'var(--syn-object)'), item('M', '', 'clean', 'yes or no', false, 'var(--syn-object)')], isEmpty: false }],
+        doc: ['workspace.dirty', 'The agent’s workspace has changes that are not committed.', 'IF workspace.dirty\n  …\nEND'] };
+    }
+    return { at: [6, 5], groups: [{ title: 'Statements', items: [item('K', '', 'IF', 'block', true, 'var(--syn-kw)'), item('K', '', 'CHECK', 'statement', false, 'var(--syn-kw)'), item('K', '', 'RUN', 'statement', false, 'var(--syn-kw)'), item('K', '', 'YIELD', 'statement', false, 'var(--syn-kw)')], isEmpty: false },
+      { title: 'Blocks', items: [item('K', '', 'ELSE', 'block', false, 'var(--syn-kw)'), item('K', '', 'END', 'block', false, 'var(--syn-kw)')], isEmpty: false }],
+      doc: ['IF', 'Branch on a boolean member.', 'IF workspace.dirty\n  …\nELSE\n  …\nEND'] };
+  }
+
+  flow(dim) {
+    const node = (x, y, w, word, rest, line, tone, isPill) => ({ word, rest, lineText: 'line ' + line, tip: 'Go to line ' + line, wordStyle: 'font-weight: 600; margin-right: 5px; color: ' + tone, style: 'position: absolute; left: ' + x + 'px; top: ' + y + 'px; width: ' + w + 'px; height: 32px; box-sizing: border-box; display: flex; align-items: center; padding: 0 10px; border: 1px solid var(--border-2); border-radius: ' + (isPill ? '999px' : '6px') + '; background: var(--bg); font-family: Geist Mono, monospace; font-size: 11.5px; color: var(--text); cursor: pointer; text-align: left' });
+    const v = (x, y1, y2) => ({ style: 'position: absolute; left: ' + x + 'px; top: ' + y1 + 'px; width: 1px; height: ' + (y2 - y1) + 'px; background: var(--text-4)' });
+    const h = (x1, x2, y) => ({ style: 'position: absolute; left: ' + x1 + 'px; top: ' + y + 'px; height: 1px; width: ' + (x2 - x1) + 'px; background: var(--text-4)' });
+    return {
+      box: 'position: relative; height: 330px; ' + (dim ? 'opacity: .45' : ''),
+      nodes: [node(134, 0, 140, 'ON', 'STOP', 2, 'var(--syn-kw)', true), node(104, 60, 200, 'IF', 'workspace.dirty', 3, 'var(--syn-kw)', false), node(14, 140, 182, 'RUN', 'tests', 4, 'var(--syn-kw)', false), node(14, 200, 182, 'YIELD', '"Check the results…"', 5, 'var(--syn-kw)', false), node(212, 140, 182, 'CHECK', 'workspace.clean', 7, 'var(--syn-kw)', false), node(134, 290, 140, 'END', '', 9, 'var(--text-3)', true)],
+      lines: [v(204, 32, 60), v(204, 92, 116), h(105, 304, 116), v(105, 116, 140), v(304, 116, 140), v(105, 172, 200), v(105, 232, 268), v(304, 172, 268), h(105, 304, 268), v(204, 268, 290)],
+      labels: [{ text: 'yes', style: 'position: absolute; left: 112px; top: 120px; font-size: 10.5px; color: var(--text-3)' }, { text: 'no', style: 'position: absolute; left: 311px; top: 120px; font-size: 10.5px; color: var(--text-3)' }]
+    };
+  }
+
+  renderVals() {
+    const theme = this.props.theme ?? 'light';
+    const s = this.props.scenario ?? 'clean';
+    const isLoading = s === 'loading'; const isReadError = s === 'read-error'; const isEmpty = s === 'empty';
+    const problems = this.problemsFor(s);
+    const hasErrors = s === 'errors';
+    const cursor = this.cursorFor(s);
+    const source = this.source(s);
+    const lines = source.map((text, i) => {
+      const num = i + 1;
+      const own = problems.filter((p) => p.line === num);
+      const isCursor = num === cursor[0];
+      const lensProblem = hasErrors && isCursor ? own[0] : null;
+      return {
+        num, tokens: this.tokenize(text, s === 'checking' ? [] : own), mark: own.length > 0 && s !== 'checking', caret: isCursor,
+        caretStyle: 'position: absolute; top: 2px; width: 2px; height: 16px; background: var(--text); left: ' + (12 + (cursor[1] - 1) * 7.8) + 'px',
+        rowStyle: 'display: flex; height: 20px; ' + (isCursor ? 'background: var(--cur-line)' : ''),
+        numStyle: 'position: relative; width: 52px; flex: none; text-align: right; padding-right: 8px; box-sizing: border-box; font-variant-numeric: tabular-nums; color: ' + (isCursor ? 'var(--text-2)' : 'var(--text-4)'),
+        lens: lensProblem !== null && lensProblem !== undefined, lensCode: lensProblem ? lensProblem.code : '', lensText: lensProblem ? lensProblem.message : '', lensHint: lensProblem ? lensProblem.hint : ''
+      };
+    });
+
+    const completing = s.indexOf('complete-') === 0;
+    const comp = completing ? this.completion(s) : { at: [1, 1], groups: [], doc: ['', '', ''] };
+    const compTop = 10 + comp.at[0] * 20 + 2;
+    const compLeft = 52 + 12 + (comp.at[1] - 1) * 7.8;
+
+    const fl = this.flow(hasErrors || s === 'checking' || s === 'check-failed');
+    const toneOf = { good: 'var(--tone-good)', bad: 'var(--danger)', warn: 'var(--tone-warn)', busy: 'var(--status-working)', muted: 'var(--text-3)' };
+    const status = { clean: ['good', 'No problems'], errors: ['bad', '2 problems'], 'complete-trigger': ['busy', 'Checking…'], 'complete-member': ['busy', 'Checking…'], 'complete-keyword': ['good', 'No problems'], checking: ['busy', 'Checking…'], saving: ['good', 'No problems'], saved: ['good', 'No problems'], conflict: ['good', 'No problems'], 'check-failed': ['warn', 'Not checked'], language: ['good', 'No problems'], empty: ['muted', 'Nothing to check'] }[s] || ['muted', ''];
+
+    const check = {
+      clean: ['good', 'No problems found', 'The script compiles. Save it to make it the profile’s script.', 'M3.5 8.5l3 3 6-7'],
+      errors: ['bad', '2 problems', 'Fix them to save. Click a problem to go to its line.', 'M8 4.75v3.75M8 10.75v.5'],
+      checking: ['busy', 'Checking your last change', 'The problem below is from the check before it.', 'M8 3v2M8 11v2M3 8h2M11 8h2'],
+      'check-failed': ['warn', 'The check did not answer', 'Your text is kept. It checks again when you type.', 'M8 4.75v3.75M8 10.75v.5'],
+      empty: ['muted', 'Nothing to check yet', 'Write a handler or start from the example.', 'M4 8h8']
+    };
+    const c = check[s] || (s.indexOf('complete-') === 0 && s !== 'complete-keyword' ? ['busy', 'Checking as you type', 'Pick a completion or keep typing.', 'M8 3v2M8 11v2M3 8h2M11 8h2'] : check.clean);
+
+    const banner = {
+      conflict: ['var(--tone-warn)', 'Revision 5 was saved while you edited', 'Your text is still here and was not saved. Open revision 5 to see what changed, then save yours on top of it.', 'Open revision 5', 'Save as revision 6'],
+      language: ['var(--status-working)', 'The script language changed', 'Hook moments, keywords or members changed since this page was read, so highlighting and completion may be out of date. Your text stays.', '', 'Reload the language']
+    }[s];
+
+    const saveDisabled = hasErrors || isLoading || isEmpty || s === 'saving';
+    const saveHint = hasErrors ? 'Fix 2 problems to save' : (isEmpty ? 'Nothing to save yet' : (s === 'conflict' ? 'Revision 5 is newer' : ''));
+    const metaText = { saved: 'Revision 5 · saved just now by you', conflict: 'You started from revision 4 · revision 5 is newer', empty: 'No revision yet', 'read-error': 'Not read' }[s] || 'Revision 4 · saved 12 minutes ago · changed since';
+
+    const skeleton = [62, 38, 54, 70, 46, 30, 58, 24].map((w) => ({ style: 'display: block; height: 12px; border-radius: 4px; background: var(--chip); animation: pulse 1.4s ease-in-out infinite; width: ' + w + '%' }));
+
+    return {
+      rootStyle: this.palette(theme),
+      isLoading, isReadError, isEmpty,
+      hasMeta: !isLoading, metaText,
+      hasStatus: !isLoading && !isReadError && status[1] !== '',
+      statusStyle: 'display: inline-flex; align-items: center; gap: 6px; font-size: 12px; white-space: nowrap; color: ' + toneOf[status[0]],
+      statusSpin: status[0] === 'busy', statusDotShown: status[0] !== 'busy', statusText: status[1],
+      hasSave: !isReadError, isSaving: s === 'saving', saveDisabled,
+      saveLabel: s === 'saving' ? 'Saving…' : (s === 'saved' ? 'Save revision 6' : (s === 'conflict' ? 'Save as revision 6' : (isEmpty ? 'Save revision 1' : 'Save revision 5'))),
+      saveStyle: 'display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 14px; border-radius: 7px; font: inherit; font-size: 12.5px; font-weight: 500; cursor: pointer; ' + (saveDisabled ? 'border: 1px solid var(--border-2); background: var(--chip); color: var(--text-3); cursor: not-allowed' : 'border: 1px solid var(--brand); background: var(--brand); color: var(--bg)'),
+      hasSaveHint: saveHint !== '', saveHint,
+      hasBanner: banner !== undefined, bannerTone: banner ? banner[0] : '', bannerTitle: banner ? banner[1] : '', bannerText: banner ? banner[2] : '', hasBannerSecondary: banner ? banner[3] !== '' : false, bannerSecondary: banner ? banner[3] : '', bannerPrimary: banner ? banner[4] : '',
+      hasBody: !isReadError, hasEditor: !isLoading, skeleton, lines,
+      cursorText: isLoading ? 'Reading the draft…' : 'Ln ' + cursor[0] + ', Col ' + cursor[1],
+      hasCompletion: completing,
+      completionStyle: 'position: absolute; z-index: 2; top: ' + compTop + 'px; left: ' + compLeft + 'px; display: flex; border: 1px solid var(--border-2); border-radius: 8px; background: var(--bg); box-shadow: 0 8px 28px rgba(0,0,0,.14); overflow: hidden',
+      completionGroups: comp.groups.map((g) => Object.assign({ emptyText: '' }, g)),
+      docTitle: comp.doc[0], docText: comp.doc[1], docForm: comp.doc[2],
+      asideLoading: isLoading,
+      checkedWhen: isLoading ? '' : (s === 'check-failed' ? 'last answer 2 min ago' : (isEmpty ? '' : 'checked just now')),
+      hasCheckLine: !isLoading,
+      checkLineStyle: 'display: flex; gap: 8px; align-items: flex-start; font-size: 12.5px; color: ' + toneOf[c[0]],
+      checkIcon: c[3], checkTitle: c[1], checkText: c[2],
+      hasCheckAgain: s === 'check-failed',
+      hasProblems: problems.length > 0,
+      problemListStyle: 'list-style: none; margin: 12px 0 0; padding: 0; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); overflow: hidden; ' + (s === 'checking' ? 'opacity: .55' : ''),
+      problems: problems.map((p, i) => ({ where: p.line + ':' + p.col, code: p.code, message: p.message, hint: p.hint, current: p.line === cursor[0], rowStyle: 'width: 100%; display: flex; gap: 10px; align-items: flex-start; padding: 9px 12px; border: 0; ' + (i > 0 ? 'border-top: 1px solid var(--line); ' : '') + 'background: ' + (p.line === cursor[0] ? 'var(--sel)' : 'transparent') + '; text-align: left; font: inherit; cursor: pointer' })),
+      hasFlow: !isLoading && !isEmpty, noFlow: isEmpty,
+      flowCaption: hasErrors || s === 'checking' || s === 'check-failed' ? 'From the last check that compiled. It changes once the script compiles again.' : 'Drawn from the compiled script. Click a step to go to its line.',
+      flowBoxStyle: fl.box, flowNodes: fl.nodes, flowLines: fl.lines, flowLabels: fl.labels,
+      hasToast: s === 'saved'
+    };
+  }
+}
+</script>
+</body>
+</html>
