@@ -13,7 +13,6 @@ use Domain\Chat\Dtos\DockDefinition;
 use Domain\Chat\Support\Cards\DockCard;
 use Domain\Chat\Support\Cards\DockIdentity;
 use Domain\Chat\Support\Cards\Duration;
-use Domain\Chat\Support\Cards\Stack;
 use Domain\Chat\Support\Cards\StateLabel;
 use Domain\Chat\Support\Cards\Subtitle;
 use Domain\Chat\Support\Cards\Title;
@@ -54,6 +53,6 @@ final readonly class DockedRun implements Dockable
             $cardParts[] = new Subtitle('exit', $exit);
         }
 
-        return DockCard::named($title, Stack::root(...$cardParts));
+        return DockCard::ofParts($title, ...$cardParts);
     }
 }

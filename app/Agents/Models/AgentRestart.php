@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Agents\Models;
 
+use App\Actors\ActorReference;
 use App\Agents\Enums\RestartSetting;
 use App\Agents\Enums\RestartStage;
 use App\Agents\Events\AgentRestartApplied;
@@ -14,6 +15,7 @@ use App\Agents\Events\AgentRunKillAsked;
 use App\Agents\Resources\AgentRestartResource;
 use App\Mcp\Concerns\BoundedReads;
 use App\Mcp\Concerns\Linkable;
+use App\Records\Contracts\AuthoredModel;
 use App\Records\Contracts\ReadableModel;
 use App\Sessions\Models\SessionTurn;
 use App\Support\Eloquent\JournalModel;
@@ -45,7 +47,7 @@ use Illuminate\Support\Str;
  *
  * @mixin \Eloquent
  */
-final class AgentRestart extends JournalModel implements ReadableModel
+final class AgentRestart extends JournalModel implements AuthoredModel, ReadableModel
 {
     use BoundedReads;
     use Linkable;
@@ -163,6 +165,14 @@ final class AgentRestart extends JournalModel implements ReadableModel
     public static function isKilledTurn(string $turnId): bool
     {
         return self::query()->killedIn($turnId)->exists();
+    }
+
+    /**
+     * The agent the restart belongs to, in whose chat it shows.
+     */
+    public function author(): ActorReference
+    {
+        return ActorReference::forAgent($this->agent_id);
     }
 
     public function asResource(): AgentRestartResource

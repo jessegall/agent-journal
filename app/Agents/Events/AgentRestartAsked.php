@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Agents\Events;
 
 use App\Agents\Contracts\AgentRestartEvent;
+use App\Agents\Events\Concerns\ChangesAgentRestart;
 use Carbon\CarbonImmutable;
 
 /**
@@ -13,6 +14,8 @@ use Carbon\CarbonImmutable;
  */
 final readonly class AgentRestartAsked implements AgentRestartEvent
 {
+    use ChangesAgentRestart;
+
     public function __construct(
         public string $restartId,
         public string $agentId,

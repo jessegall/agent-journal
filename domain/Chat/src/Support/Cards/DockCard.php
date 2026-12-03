@@ -25,6 +25,16 @@ final readonly class DockCard
     ) {}
 
     /**
+     * A card whose parts stand one under another at its root.
+     *
+     * @throws DockCardInvalid
+     */
+    public static function ofParts(string $accessibleName, DockPart ...$parts): self
+    {
+        return self::named($accessibleName, Stack::root(...$parts));
+    }
+
+    /**
      * @throws DockCardInvalid
      */
     public static function named(string $accessibleName, DockPart $root, DockDestination|null $open = null): self

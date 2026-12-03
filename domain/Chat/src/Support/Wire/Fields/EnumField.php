@@ -17,14 +17,24 @@ final readonly class EnumField implements PartField
     /**
      * @param  class-string<BackedEnum>  $enum
      */
-    public function __construct(private string $name, private string $enum) {}
+    private function __construct(private string $name, private string $enum, private bool $isOptional) {}
 
     /**
      * @param  class-string<BackedEnum>  $enum
      */
     public static function named(string $name, string $enum): self
     {
-        return new self($name, $enum);
+        return new self($name, $enum, false);
+    }
+
+    /**
+     * A field a part may leave out, null on the wire where it does.
+     *
+     * @param  class-string<BackedEnum>  $enum
+     */
+    public static function optional(string $name, string $enum): self
+    {
+        return new self($name, $enum, true);
     }
 
     public function name(): string
@@ -34,7 +44,13 @@ final readonly class EnumField implements PartField
 
     public function typeScript(): string
     {
-        return implode(' | ', array_map(fn (BackedEnum $case) => "'{$case->value}'", $this->enum::cases()));
+        $cases = implode(' | ', array_map(fn (BackedEnum $case) => "'{$case->value}'", $this->enum::cases()));
+
+        if ($this->isOptional) {
+            return "{$cases} | null";
+        }
+
+        return $cases;
     }
 
     public function encode(DockPart $part, DestinationEncoder $destinations): mixed

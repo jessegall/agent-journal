@@ -21,7 +21,6 @@ use Domain\Chat\Support\Cards\DockDestination;
 use Domain\Chat\Support\Cards\DockIdentity;
 use Domain\Chat\Support\Cards\Duration;
 use Domain\Chat\Support\Cards\Row;
-use Domain\Chat\Support\Cards\Stack;
 use Domain\Chat\Support\Cards\StateLabel;
 use Domain\Chat\Support\Cards\Subtitle;
 use Domain\Chat\Support\Cards\Title;
@@ -67,7 +66,7 @@ final readonly class SummaryDockable implements Dockable
             $parts[] = new Button('open', 'Open', Emphasis::Primary, $permitted);
         }
 
-        return DockCard::named($this->summary->title, Stack::root(...$parts));
+        return DockCard::ofParts($this->summary->title, ...$parts);
     }
 
     /**

@@ -15,8 +15,6 @@ use App\States\Decisions\Decision;
 use App\Agents\Inputs\StopRequested;
 use App\Support\Data\RecordIdentity;
 use App\Agents\Data\AgentText;
-use PhpOption\Option;
-use PhpOption\Some;
 use Tests\Support\TestText;
 
 /**
@@ -51,12 +49,9 @@ final class InMemoryTaskState extends AgentState implements UniqueSubjectState, 
         return $this->tasks->isStarted($this->number);
     }
 
-    /**
-     * @return Option<AgentText>
-     */
-    public function instruction(): Option
+    public function instruction(): AgentText
     {
-        return new Some(TestText::of("Work on task {$this->number}, run {$this->runNumber}."));
+        return TestText::of("Work on task {$this->number}, run {$this->runNumber}.");
     }
 
     // ----------[ Hooks ]----------

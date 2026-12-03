@@ -9,8 +9,6 @@ use App\States\Contracts\Work\WaitingState;
 use App\States\Contracts\Work\FinishingState;
 use App\States\AgentState;
 use App\Agents\Data\AgentText;
-use PhpOption\Option;
-use PhpOption\Some;
 
 /**
  * A test state that waits on its agent or not, as it was made, and counts how often it was asked for its
@@ -32,13 +30,10 @@ final class FollowInstructionState extends AgentState implements FinishingState,
         return $this->isWaiting;
     }
 
-    /**
-     * @return Option<AgentText>
-     */
-    public function instruction(): Option
+    public function instruction(): AgentText
     {
         $this->instructionRequests++;
 
-        return new Some(AgentText::of('core.skills.read_now', ['skills' => $this->words]));
+        return AgentText::of('core.skills.read_now', ['skills' => $this->words]);
     }
 }

@@ -6,6 +6,7 @@ namespace Domain\Chat\Providers;
 
 use App\Access\Contracts\ReadEntitlements;
 use App\Access\Dtos\ReadEntitlement;
+use App\Agents\Models\AgentRestart;
 use App\Http\Contracts\AgentConversationAddress;
 use App\Http\Contracts\HomeDestination;
 use App\Inboxes\Contracts\DepartingInboxes;
@@ -29,10 +30,12 @@ use Domain\Chat\Support\ChatHome;
 use Domain\Chat\Support\ChatOfAgent;
 use Domain\Chat\Support\DockedSourceQuery;
 use Domain\Chat\Support\Docking\DestinationGate;
+use Domain\Chat\Support\Docking\DockedRestart;
 use Domain\Chat\Support\Docking\DockedRun;
 use Domain\Chat\Support\Docking\DockRegistry;
 use Domain\Chat\Support\Docking\FallbackDockFinder;
 use Domain\Chat\Support\Docking\OutputDockableProvider;
+use Domain\Chat\Support\Docking\RestartDockableProvider;
 use Domain\Chat\Support\Docking\RunDockableProvider;
 use Domain\Chat\Support\ProblemConversation;
 use Domain\Chat\Support\Wire\CardEncoder;
@@ -71,6 +74,7 @@ final class ChatServiceProvider extends ServiceProvider
         DockRegistrationContract $docks,
     ): void {
         $docks->register(ProcessRun::linkType(), DockedRun::class, RunDockableProvider::class);
+        $docks->register(AgentRestart::linkType(), DockedRestart::class, RestartDockableProvider::class);
         $docks->register(OutputDockableProvider::DOCK_TYPE, DockedOutput::class, OutputDockableProvider::class);
         $members->allow(MessagePinPolicy::class);
         $memberRoutes->open('chat.');

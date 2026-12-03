@@ -10,8 +10,6 @@ use App\States\Decisions\Decision;
 use App\Agents\Inputs\SessionStarted;
 use App\Agents\Inputs\StopRequested;
 use App\Agents\Data\AgentText;
-use PhpOption\None;
-use PhpOption\Option;
 
 /**
  * A state whose own answer sits among its hooks, with its hooks against the contract's order.
@@ -21,12 +19,9 @@ final class MisplacedState extends AgentState implements InstructingState
 
     // ----------[ Hooks ]----------
 
-    /**
-     * @return Option<AgentText>
-     */
-    public function instruction(): Option
+    public function instruction(): AgentText
     {
-        return None::create();
+        return AgentText::of('core.skills.read_now', ['skills' => 'none']);
     }
 
     public function onStopRequested(StopRequested $input): Decision

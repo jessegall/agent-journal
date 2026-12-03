@@ -13,6 +13,7 @@ use Domain\Chat\Contracts\Docking\DockPart;
 use Domain\Chat\Contracts\Docking\PartField;
 use Domain\Chat\Enums\ConsoleStream;
 use Domain\Chat\Enums\PartType;
+use Domain\Chat\Enums\StateMark;
 use Domain\Chat\Exceptions\PartMapInvalid;
 use Domain\Chat\Support\Cards\Button;
 use Domain\Chat\Support\Cards\ConsoleOutput;
@@ -84,6 +85,7 @@ final class PartMap
             PartType::StateLabel,
             $textField,
             EnumField::named('tone', Tone::class),
+            EnumField::optional('mark', StateMark::class),
         );
 
         $map->part(
