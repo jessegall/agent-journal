@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Support;
 
-use App\Support\DomainEntry;
+use App\Domains\DomainEntry;
 
 /**
  * The folders outside the code roots that the boundary check also owns: routes, seeders and migrations belong to Core at the repository root and to the package beside its src.

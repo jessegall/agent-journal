@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Support;
 
-use App\Support\DomainEntry;
+use App\Domains\DomainEntry;
 use Tests\Support\Exceptions\DomainNotBooted;
 
 /**

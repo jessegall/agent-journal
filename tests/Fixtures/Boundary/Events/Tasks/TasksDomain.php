@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\Boundary\Events\Tasks;
 
-use App\Support\Domain;
+use App\Domains\Domain;
 use App\Support\Exports;
 use Tests\Fixtures\Boundary\Events\Tasks\Events\TaskClaimed;
 use Tests\Fixtures\Boundary\Events\Tasks\Events\TaskClosed;

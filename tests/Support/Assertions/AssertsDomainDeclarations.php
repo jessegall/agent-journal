@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Support\Assertions;
 
-use App\Support\Domain;
+use App\Domains\Domain;
 
 /**
  * Pins what a domain declares: it describes itself, requires only the domains that were approved, and exports the

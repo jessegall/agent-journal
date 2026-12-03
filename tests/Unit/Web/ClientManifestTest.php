@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Web;
 
+use App\Domains\DomainEntry;
+use App\Domains\DomainRegistry;
 use App\Http\Navigation\Declarations\DomainClient;
 use App\Http\Navigation\Declarations\Loader;
 use App\Support\ClientDeclarations;
 use App\Support\ClientManifest;
-use App\Support\DomainEntry;
-use App\Support\DomainRegistry;
 use App\Support\Files\Contracts\Files;
 use App\Support\Types\LoaderTypes;
 use App\Support\Types\TypeOwners;
@@ -121,7 +121,8 @@ final class ClientManifestTest extends TestCase
 
     public function test_a_types_owner_is_core_web_or_shared(): void
     {
-        $owners = TypeOwners::of($this->app->make(DomainRegistry::class), $this->app->make(ClientDeclarations::class));
+        $domainNames = $this->app->make(DomainRegistry::class)->namesByNamespace();
+        $owners = TypeOwners::of($domainNames, $this->app->make(ClientDeclarations::class));
 
         $this->assertSame('core', $owners->ownerOf('App\\Support\\Assign\\AssignmentData'));
         $this->assertSame('web', $owners->ownerOf('App\\Http\\Pages\\AppContext\\AppContextData'));
@@ -134,7 +135,8 @@ final class ClientManifestTest extends TestCase
     private function manifest(array $domains): ClientManifest
     {
         $declarations = ClientDeclarations::check($domains);
-        $owners = TypeOwners::of($this->app->make(DomainRegistry::class), $declarations);
+        $domainNames = $this->app->make(DomainRegistry::class)->namesByNamespace();
+        $owners = TypeOwners::of($domainNames, $declarations);
 
         return new ClientManifest(
             $declarations,

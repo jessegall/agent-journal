@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Domains\Bootstrappers;
 
 use App\Domains\Contracts\DomainBootstrapper;
+use App\Domains\DomainEntry;
 use App\Records\MorphAliases;
-use App\Support\DomainEntry;
 use Illuminate\Database\Eloquent\Relations\Relation;
 
 /**

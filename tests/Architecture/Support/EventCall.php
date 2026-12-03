@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Support;
 
-use App\Support\DomainEntry;
+use App\Domains\DomainEntry;
 
 /**
  * One call that raises or listens to an event: the call as written, what it passes, and whether a string there is surely an

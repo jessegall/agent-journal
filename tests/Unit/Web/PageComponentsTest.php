@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Web;
 
+use App\Domains\DomainEntry;
 use App\Http\Controllers\Web\LoginController;
 use App\Support\ClientDeclarations;
-use App\Support\DomainEntry;
 use InvalidArgumentException;
 use Tests\Fixtures\ClientDeclarations\Library\LibraryDomain;
 use Tests\TestCase;

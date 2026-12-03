@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\Support;
+namespace App\Domains;
 
 use App\Domains\Bootstrappers\DraftProducersBootstrapper;
 use App\Domains\Bootstrappers\MigrationsBootstrapper;
@@ -14,6 +14,7 @@ use App\Mcp\Support\McpToolDirectory;
 use App\Mcp\Tools\JournalTool;
 use App\Scripts\Contracts\ScriptKeywordProvider;
 use App\Scripts\Contracts\ScriptObjectProvider;
+use App\Support\Exports;
 use App\Support\Reflection\Reflector;
 
 /**

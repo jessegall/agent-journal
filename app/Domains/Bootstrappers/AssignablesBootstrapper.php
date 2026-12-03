@@ -7,7 +7,7 @@ namespace App\Domains\Bootstrappers;
 use App\Assignments\Contracts\AssignmentRegistration;
 use App\Assignments\Enums\AssignmentPurpose;
 use App\Domains\Contracts\DomainBootstrapper;
-use App\Support\DomainEntry;
+use App\Domains\DomainEntry;
 
 /**
  * Registers the domain as an owner of assignments, the record types it lets actors hold, the auto-assigners and candidate sets

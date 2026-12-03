@@ -6,7 +6,6 @@ namespace App\Support\Types;
 
 use App\Actors\Contracts\Actor;
 use App\Support\ClientDeclarations;
-use App\Support\DomainRegistry;
 use App\Support\Types\Exceptions\TypeOwnerRepeated;
 use Illuminate\Support\Str;
 
@@ -23,16 +22,18 @@ final readonly class TypeOwners
     private function __construct(private array $owners, private array $claims) {}
 
     /**
+     * @param  array<string, string>  $domainNames  each installed domain's name by its namespace
+     *
      * @throws TypeOwnerRepeated when two page owners claim one class, or one owner two types of the same name
      */
-    public static function of(DomainRegistry $registry, ClientDeclarations $declarations): self
+    public static function of(array $domainNames, ClientDeclarations $declarations): self
     {
         // Core's root namespace, read from one of the types Core publishes.
         $coreRoot = implode('\\', array_slice(explode('\\', Actor::class), 0, 1)).'\\';
         $owners = [$coreRoot => 'core'];
 
-        foreach ($registry->all() as $entry) {
-            $owners[$entry->namespace.'\\'] = Str::kebab($entry->name);
+        foreach ($domainNames as $namespace => $name) {
+            $owners[$namespace.'\\'] = Str::kebab($name);
         }
 
         uksort($owners, fn (string $one, string $other) => strlen($other) <=> strlen($one));

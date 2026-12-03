@@ -51,8 +51,11 @@ final readonly class HttpRequestScan implements FileScan
         foreach ($finder->findInstanceOf($file->statements, Stmt\ClassLike::class) as $class) {
             $clientProperties = self::clientProperties($class);
             $clientMethods = self::clientMethods($class);
-            $calls = $finder->find($class->stmts, fn (Node $node) => $node instanceof Expr\MethodCall
-                || $node instanceof Expr\StaticCall);
+            $calls = [
+                ...$finder->findInstanceOf($class->stmts, Expr\MethodCall::class),
+                ...$finder->findInstanceOf($class->stmts, Expr\StaticCall::class),
+            ];
+            usort($calls, fn (Node $one, Node $other) => $one->getStartFilePos() <=> $other->getStartFilePos());
 
             foreach ($calls as $call) {
                 if (self::isRequest($call, $clientProperties, $clientMethods)) {
@@ -97,8 +100,7 @@ final readonly class HttpRequestScan implements FileScan
         Expr\MethodCall|Expr\StaticCall $call,
         array $clientProperties,
         array $clientMethods,
-    ): bool
-    {
+    ): bool {
         if (! self::isSend($call)) {
             return false;
         }
@@ -173,7 +175,7 @@ final readonly class HttpRequestScan implements FileScan
             }
         }
 
-        foreach ($class->getMethod('__construct')?->params ?? [] as $parameter) {
+        foreach ($class->getMethod('__construct')->params ?? [] as $parameter) {
             $isPromoted = $parameter->flags !== 0;
 
             if ($isPromoted && $parameter->type !== null && self::isClientType($parameter->type)

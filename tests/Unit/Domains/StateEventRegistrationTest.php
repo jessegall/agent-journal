@@ -6,9 +6,9 @@ namespace Tests\Unit\Domains;
 
 use App\Agents\States\Delivery\StateEventDelivery;
 use App\Bus\Exceptions\InvalidListener;
+use App\Domains\Domain;
+use App\Domains\DomainRegistry;
 use App\Providers\DomainEventServiceProvider;
-use App\Support\Domain;
-use App\Support\DomainRegistry;
 use Illuminate\Events\Dispatcher;
 use Tests\Fixtures\Modules\Notes\Events\NoteWritten;
 use Tests\Fixtures\Modules\Notes\WriteNoteState;

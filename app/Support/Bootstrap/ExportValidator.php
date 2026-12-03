@@ -24,10 +24,10 @@ final class ExportValidator
      * list describes. Adding one is an architecture decision, never a fallback for a type that fits no list.
      */
     private const array CORE_SUPPORT = [
-        'App\Support\Domain',
-        'App\Support\Eloquent\Concerns\HasAssignables',
-        'App\Support\Eloquent\Concerns\HasLinkRecords',
-        'App\Support\Eloquent\Concerns\HasStates',
+        'App\Domains\Domain',
+        'App\Domains\Concerns\HasAssignables',
+        'App\Domains\Concerns\HasLinkRecords',
+        'App\Domains\Concerns\HasStates',
         'App\Access\Concerns\GrantedInEnvironment',
         'App\Support\Eloquent\BelongsToOneActor',
         'App\States\AgentState',

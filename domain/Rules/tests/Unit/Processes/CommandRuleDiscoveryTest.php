@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Domain\Rules\Tests\Unit\Processes;
 
+use App\Domains\DomainEntry;
 use App\Shell\Data\ShellRule;
 use App\Shell\Enums\ScopeType;
 use App\Shell\ShellRuleRegistry;
-use App\Support\DomainEntry;
 use Domain\Rules\RulesDomain;
 use Tests\Fixtures\Modules\Notes\NotesDomain;
 use Tests\TestCase;

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Rules\Tests\Machinery\Hooks;
 
-use App\Support\DomainEntry;
+use App\Domains\DomainEntry;
 use Domain\Rules\RulesDomain;
 use Domain\Rules\Tests\TestCase;
 use Tests\Fixtures\Modules\Notes\NotesDomain;

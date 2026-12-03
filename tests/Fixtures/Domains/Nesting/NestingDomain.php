@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\Domains\Nesting;
 
-use App\Support\Domain;
+use App\Domains\Domain;
 use App\Support\Exports;
 
 final class NestingDomain extends Domain

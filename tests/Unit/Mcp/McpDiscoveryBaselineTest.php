@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Mcp;
 
+use App\Domains\DomainRegistry;
 use App\Mcp\Support\McpCatalogue;
-use App\Support\DomainRegistry;
 use App\Support\Reflection\Reflector;
 use Tests\TestCase;
 

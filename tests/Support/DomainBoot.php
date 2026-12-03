@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Support;
 
-use App\Support\Domain;
+use App\Domains\Domain;
 
 /**
  * The domains a test boots: the domains it names and every domain they require, directly or through another.
