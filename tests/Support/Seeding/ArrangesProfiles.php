@@ -4,9 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Support\Seeding;
 
-use App\Actors\ActorStore;
 use App\Bus\Enums\CommandEntry;
-use App\Bus\JournalCommands;
 use App\Profiles\Commands\ActivateProfiles\ActivateProfilesCommand;
 use App\Profiles\Commands\InstallBuiltInProfiles\InstallBuiltInProfilesCommand;
 use App\Profiles\Commands\SaveProfileDraft\SaveProfileDraftCommand;
@@ -29,11 +27,10 @@ trait ArrangesProfiles
      */
     public function installProfiles(): self
     {
-        $host = $this->app->make(JournalCommands::class)->for(CommandEntry::HostControl);
-        $this->app->make(ActorStore::class)->actAsSystem(
-            'test',
-            fn (): mixed => $host->run(new InstallBuiltInProfilesCommand()),
-        );
+        if (! $this->hasBuiltInProfiles) {
+            $this->runAsJournal(CommandEntry::HostControl, 'built-in profiles', new InstallBuiltInProfilesCommand());
+            $this->hasBuiltInProfiles = true;
+        }
 
         return $this;
     }

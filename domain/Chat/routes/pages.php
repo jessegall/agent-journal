@@ -14,6 +14,7 @@ use Domain\Chat\Http\Controllers\Membership\RemoveParticipantController;
 use Domain\Chat\Http\Controllers\Membership\StartPairChatController;
 use Domain\Chat\Http\Controllers\Membership\TransferChatController;
 use Domain\Chat\Http\Controllers\ReactController;
+use Domain\Chat\Http\Controllers\SetAgentDispatchController;
 use Domain\Chat\Http\Controllers\ReadShownController;
 use Domain\Chat\Http\Controllers\SendMessageController;
 use Domain\Chat\Http\Controllers\StartAgentChatController;
@@ -44,6 +45,9 @@ Route::middleware(['web', 'auth', 'journal.user', 'journal.domain:Chat'])->group
 
     Route::post('chat/messages/react', ReactController::class)
         ->name('chat.react');
+
+    Route::post('chat/agents/dispatch', SetAgentDispatchController::class)
+        ->name('chat.agent-dispatch');
 
     Route::post('chat/questions/answer', AnswerQuestionController::class)
         ->name('chat.answer');

@@ -6,6 +6,7 @@ import { chatAgent, chatAgentStatus } from "../../../testing/chatAgent";
 
 type VisitOptions = { onError: (errors: Record<string, string>) => void; onFinish: () => void };
 const visits: Array<{ url: string; options: VisitOptions }> = [];
+const posts: Array<{ url: string; data: unknown }> = [];
 
 vi.mock("@inertiajs/vue3", async () => ({
     usePage: () => ({
@@ -19,6 +20,7 @@ vi.mock("@inertiajs/vue3", async () => ({
         reload: () => undefined,
         on: () => () => undefined,
         visit: (route: { url: string }, options: VisitOptions) => visits.push({ url: route.url, options }),
+        post: (url: string, data: unknown) => posts.push({ url, data }),
     },
 }));
 vi.mock("@shared/sessionStarts", () => ({
@@ -58,6 +60,7 @@ async function openMenu(agent: AgentOptionData = agentWith()): Promise<VueWrappe
 describe("AgentMenu", () => {
     beforeEach(() => {
         visits.length = 0;
+        posts.length = 0;
         document.body.innerHTML = "";
         useChatSplit().close();
     });
@@ -67,7 +70,7 @@ describe("AgentMenu", () => {
 
         expect(menu.get("[data-agent-menu]").text()).toContain("Agent 1");
         expect(menu.get("[data-agent-driver-line]").text()).toBe("Claude Code · opus");
-        expect(menu.get("[data-switch-driver]").text()).toContain("Another driver or account");
+        expect(menu.get("[data-switch-driver]").text()).toContain("Change provider or account");
         expect(menu.get("[data-tool-log-button]").attributes("aria-label")).toBe("Recent activity");
         expect(menu.find("[data-open-tool-log]").exists()).toBe(false);
         expect(menu.get("[data-end-session]").text()).toBe("End session");
@@ -140,5 +143,21 @@ describe("AgentMenu", () => {
         visits[0].options.onFinish();
         await flushPromises();
         expect(menu.findComponent({ name: "StopConfirmation" }).props("refusal")).toBe("The session already ended.");
+    });
+
+    it("lets the owner switch the agent's dispatch rights, with its driver's own off while journal dispatch is off", async () => {
+        const menu = await openMenu(agentWith({ canEditDispatch: true, canDispatch: true, canDispatchNative: false }));
+
+        await menu.get("[data-dispatch-journal]").trigger("click");
+
+        expect(posts).toEqual([{ url: "/chat/agents/dispatch", data: { agentId: "agent-1", setting: "journal", isEnabled: false } }]);
+        await menu.setProps({ agent: agentWith({ canEditDispatch: true, canDispatch: false, canDispatchNative: false }) });
+        expect(menu.get("[data-dispatch-native]").attributes("disabled")).toBeDefined();
+    });
+
+    it("shows no dispatch switches to anyone but the owner", async () => {
+        const menu = await openMenu(agentWith({ canEditDispatch: false }));
+
+        expect(menu.find("[data-dispatch-settings]").exists()).toBe(false);
     });
 });

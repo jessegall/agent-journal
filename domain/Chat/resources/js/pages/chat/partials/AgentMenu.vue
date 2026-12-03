@@ -7,6 +7,7 @@ import IconButton from "@components/button/IconButton.vue";
 import Popover from "@components/menu/Popover.vue";
 import type { AgentOptionData } from "@generated/types/chat";
 import { computed, nextTick, ref, useTemplateRef, watch } from "vue";
+import AgentDispatchSettings from "./AgentDispatchSettings.vue";
 import AgentRunSettings from "./AgentRunSettings.vue";
 import StopConfirmation from "./StopConfirmation.vue";
 import { useChatSplit } from "../../../composables/useChatSplit";
@@ -42,7 +43,8 @@ const isWorking = computed(() => props.agent.status.actions.some((action) => act
 
 // The controls the arrows move between, in the order they show; a disabled End session is skipped.
 const MENU_CONTROLS =
-    "button[data-agent-model], button[data-agent-effort], [data-switch-driver], [data-end-session]:not([disabled])";
+    "button[data-agent-model], button[data-agent-effort], [data-dispatch-journal], [data-dispatch-native]:not([disabled]), " +
+    "[data-switch-driver], [data-end-session]:not([disabled])";
 
 function focusables(): HTMLElement[] {
     return [...(controls.value?.querySelectorAll<HTMLElement>(MENU_CONTROLS) ?? [])];
@@ -170,6 +172,11 @@ function endSession(): void {
                     />
                 </div>
                 <AgentRunSettings :agent="agent" @chose="(setting, value) => emit('chose', setting, value)" />
+                <template v-if="agent.canEditDispatch">
+                    <div class="border-t border-line px-1.5 py-1" data-dispatch-settings>
+                        <AgentDispatchSettings :agent="agent" />
+                    </div>
+                </template>
                 <div class="px-1.5 py-1">
                     <Button
                         variant="bare"

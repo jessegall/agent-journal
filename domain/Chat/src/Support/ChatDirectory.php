@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Support;
 
+use App\Access\Models\User;
 use App\Actors\ActorReference;
 use App\Actors\Contracts\CurrentActor;
+use App\Agents\Models\Agent;
 use App\Inboxes\Contracts\InboxEligibility;
 use App\Inboxes\Contracts\InboxRepository;
 use App\Inboxes\Dtos\InboxMembers;
@@ -85,15 +87,26 @@ final readonly class ChatDirectory
     }
 
     /**
-     * The chats the current actor is attached to now: its inboxes bound to no operational name.
+     * The chats the current actor is attached to now.
      *
      * @return Builder<Inbox>
      */
     public function joined(): Builder
     {
-        return Inbox::query()
-            ->unnamed()
+        return self::conversations()
             ->attachedTo($this->actors->actor())
             ->oldestFirst();
+    }
+
+    /**
+     * Inboxes available in the conversation list. Actors name the inboxes they keep for their own mail.
+     *
+     * @return Builder<Inbox>
+     */
+    public static function conversations(): Builder
+    {
+        return Inbox::query()->unnamed()
+            ->whereNotIn('id', Agent::query()->defaultInboxIds())
+            ->whereNotIn('id', User::query()->defaultInboxIds());
     }
 }

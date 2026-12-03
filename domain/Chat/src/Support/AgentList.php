@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Support;
 
+use App\Access\Contracts\JournalAdmission;
 use App\Actors\Contracts\CurrentActor;
 use App\Agents\Models\Agent;
 use App\Inboxes\Models\InboxMember;
@@ -46,6 +47,7 @@ final readonly class AgentList
         private MessageParticipants $participants,
         private QuestionSummaryReader $questions,
         private ProjectDirectory $projects,
+        private JournalAdmission $admission,
     ) {}
 
     /**
@@ -132,8 +134,10 @@ final readonly class AgentList
         $inboxIds = array_values(array_filter(array_map(fn (RankedAgent $row) => $row->inboxId, $rows)));
         $unread = $this->unreadIn($inboxIds);
         $waiting = $this->waitingIn($inboxIds);
+        $scratchFolder = $this->projects->scratchFolderDescription();
+        $isOwner = $this->admission->isOwner($this->actors->actor());
 
-        return array_map(function (HomeAgent $agent) use ($byAgent, $unread, $waiting): AgentOptionData {
+        return array_map(function (HomeAgent $agent) use ($byAgent, $unread, $waiting, $scratchFolder, $isOwner): AgentOptionData {
             $row = $byAgent[$agent->agentId];
 
             $unreadCount = $row->inboxId === null ? 0 : $unread[$row->inboxId] ?? 0;
@@ -147,7 +151,7 @@ final readonly class AgentList
                 $waitsOnYou,
             );
 
-            return AgentOptionData::fromAgentOption($agent, $activity, $this->projects->scratchFolderDescription());
+            return AgentOptionData::fromAgentOption($agent, $activity, $scratchFolder, $isOwner);
         }, $agents);
     }
 
