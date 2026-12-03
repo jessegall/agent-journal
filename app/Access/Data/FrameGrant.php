@@ -1,0 +1,29 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Access\Data;
+
+use App\States\Data\StackTarget;
+use Spatie\LaravelData\Dto;
+
+/**
+ * The engine delivering a tick to one frame: its commands may act on that frame's stack target only.
+ */
+final class FrameGrant extends Dto
+{
+    public function __construct(
+        public readonly StackTarget $target,
+        public readonly string $frameId,
+    ) {}
+
+    public function allowsTarget(StackTarget $target): bool
+    {
+        return $this->target->isSameAs($target);
+    }
+
+    public function description(): string
+    {
+        return "frame {$this->frameId} of {$this->target->description()}";
+    }
+}

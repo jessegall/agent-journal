@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Http\View;
 
-use App\Attributes\Web\Resolver;
-use App\Profiles\Data\ProfileResource;
-use App\Profiles\Resolvers\DefaultProfileResolver;
-use App\Profiles\Resolvers\StartableProfilesResolver;
+use App\Agents\Data\ProfileResource;
+use App\Http\Pages\Attributes\Resolver;
+use App\Http\Pages\Resolvers\DefaultProfileResolver;
+use App\Http\Pages\Resolvers\StartableProfilesResolver;
 use Illuminate\Support\Collection;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Data;

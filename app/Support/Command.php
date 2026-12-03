@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Support;
 
 use App\Bus\Contracts\Command as CommandContract;
-use App\Exceptions\CommandDispatcherMissing;
+use App\Support\Exceptions\CommandDispatcherMissing;
 
 /**
  * The shared base of every bus command: it carries the actor the bus bound as its dispatcher.

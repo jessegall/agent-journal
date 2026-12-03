@@ -6,18 +6,17 @@ namespace App\Profiles\Data;
 
 use App\Access\Contracts\Policy;
 use App\Access\Contracts\PolicyCatalogue;
+use App\Access\Data\AccessDecision;
+use App\Access\Exceptions\ActorNotAllowed;
+use App\Access\Exceptions\GrantNotRegistered;
+use App\Agents\Data\AgentText;
 use App\Agents\Enums\AccessType;
-use App\Attributes\Commands\Authorize;
+use App\Bus\Attributes\Authorize;
 use App\Bus\Contracts\Command;
-use App\Exceptions\ActorNotAllowed;
-use App\Exceptions\GrantNotRegistered;
 use App\Profiles\Enums\AccessRuleType;
 use App\Profiles\Enums\AuthorizationType;
 use App\Profiles\Exceptions\GrantNotRefused;
-use App\Profiles\Values\RefusedGrant;
-use App\Values\AccessDecision;
-use App\Values\AgentText;
-use App\Values\AllowedNames;
+use App\Shell\Data\AllowedNames;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Attributes\MapName;
 use Spatie\LaravelData\Data;
@@ -88,9 +87,11 @@ final class ProfileAuthorization extends Data
     public function admits(string $command, Authorize $authorization): AccessDecision
     {
         if (in_array($command, $this->refusedCommands, true)) {
+            $agentText = AgentText::of('core.access.profile_denies', ['name' => $command]);
+
             return AccessDecision::refused(
                 AccessRuleType::ExplicitDenial,
-                AgentText::of('core.access.profile_denies', ['name' => $command]),
+                $agentText,
             );
         }
 

@@ -6,9 +6,9 @@ namespace App\Projects\Commands\EditProjectGrant;
 
 use App\Agents\Enums\AccessType;
 use App\Agents\Enums\ProjectAccessSetting;
-use App\Attributes\Commands\Authorize;
-use App\Policies\ConnectionsPolicy;
+use App\Bus\Attributes\Authorize;
 use App\Projects\Enums\WorkspaceMode;
+use App\Projects\Policies\ConnectionsPolicy;
 use App\Support\Command;
 
 /**

@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Sharing\Support\Gateways;
 
-use App\Exceptions\TunlerStatusUnreadable;
 use App\Sharing\Data\TunlerStatusData;
+use App\Sharing\Exceptions\TunlerStatusUnreadable;
 use JsonException;
 use Spatie\LaravelData\Exceptions\CannotCreateData;
 use TypeError;

@@ -1,0 +1,66 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Sequences\Resolvers;
+
+use App\Http\Pages\Resolver;
+use Domain\Sequences\Data\SequenceEditorPartData;
+use Domain\Sequences\Data\SequenceStepData;
+use Domain\Sequences\Http\Requests\NewSequenceRequest;
+use Domain\Sequences\Models\Sequence;
+use Illuminate\Support\Str;
+
+/**
+ * The editor the Sequences page opens: of a new sequence, from what the request asks it to hold, or of the named one's steps; none while no editor is open.
+ *
+ * @extends Resolver<SequenceEditorPartData|null>
+ */
+final class SequenceEditorResolver extends Resolver
+{
+    public function __construct(private readonly NamedSequenceResolver $named, private readonly NewSequenceRequest $request) {}
+
+    public function resolve(): SequenceEditorPartData|null
+    {
+        if (! $this->request->isEditing()) {
+            return null;
+        }
+
+        $sequence = $this->named->resolve();
+
+        if ($sequence === null) {
+            return $this->newEditor();
+        }
+
+        return $this->stepsEditor($sequence);
+    }
+
+    private function newEditor(): SequenceEditorPartData
+    {
+        return SequenceEditorPartData::from([
+            'name' => $this->request->name(),
+            'steps' => array_map(fn (string $title) => SequenceStepData::from([
+                'id' => strtolower((string) Str::ulid()),
+                'title' => $title,
+                'runsWhen' => 'The step before it is done',
+                'doneWhen' => $this->request->doneWhen(),
+            ]), $this->request->stepTitles()),
+            'saveAddress' => route('sequences.define-sequence', [], false),
+            'method' => 'POST',
+            'cancelAddress' => route('sequences.index', [], false),
+            'draftedBy' => $this->request->draftedBy(),
+        ]);
+    }
+
+    private function stepsEditor(Sequence $sequence): SequenceEditorPartData
+    {
+        return SequenceEditorPartData::from([
+            'name' => $sequence->name,
+            'steps' => $sequence->stepList(),
+            'saveAddress' => route('sequences.change-sequence', ['sequence' => $sequence->id], false),
+            'method' => 'PATCH',
+            'cancelAddress' => route('sequences.sequence', ['sequence' => $sequence->id], false),
+            'version' => (string) $sequence->version,
+        ]);
+    }
+}

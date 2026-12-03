@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Data;
 
-use App\Web\Attributes\Live;
-use App\Web\Creation\Buildable;
+use App\Http\Attributes\Live;
+use App\Http\Creation\Buildable;
 use Spatie\LaravelData\Data;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 

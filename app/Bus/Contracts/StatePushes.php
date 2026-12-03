@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Bus\Contracts;
 
 use App\States\AgentState;
-use App\Values\StackTarget;
+use App\States\Data\StackTarget;
 
 /**
  * The one owner of an attempt's stack pushes, named by the attempt: it prepares each push on the target's working

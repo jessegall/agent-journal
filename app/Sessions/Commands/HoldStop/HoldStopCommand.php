@@ -5,11 +5,11 @@ declare(strict_types=1);
 namespace App\Sessions\Commands\HoldStop;
 
 use App\Agents\Enums\AccessType;
-use App\Attributes\Commands\Authorize;
+use App\Agents\Policies\AgentPolicy;
+use App\Bus\Attributes\Authorize;
 use App\Bus\Contracts\AgentStackCommand;
-use App\Policies\AgentPolicy;
+use App\States\Data\StackTarget;
 use App\Support\Command;
-use App\Values\StackTarget;
 
 /**
  * Holds the session from new work after its stop kept failing the same way: the hold is named by the attempt that

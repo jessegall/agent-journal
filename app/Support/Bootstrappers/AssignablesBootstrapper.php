@@ -6,7 +6,7 @@ namespace App\Support\Bootstrappers;
 
 use App\Assignments\Contracts\AssignmentRegistration;
 use App\Assignments\Enums\AssignmentPurpose;
-use App\Contracts\Domains\DomainBootstrapper;
+use App\Support\Contracts\Domains\DomainBootstrapper;
 use App\Support\DomainEntry;
 
 /**

@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Processes;
 
-use App\CommandRules\Enums\CommandClass;
-use App\Models\Agents\Agent;
-use App\Sessions\Values\ProcessGrants;
-use App\Values\CommandClassSet;
-use App\Values\CommandPattern;
-use App\Values\CommandPatternSet;
-use App\Values\CommandPermissions;
+use App\Agents\Models\Agent;
+use App\Sessions\Data\ProcessGrants;
+use App\Shell\Data\CommandClassSet;
+use App\Shell\Data\CommandPattern;
+use App\Shell\Data\CommandPatternSet;
+use App\Shell\Data\CommandPermissions;
+use App\Shell\Enums\CommandClass;
 use Tests\TestCase;
 
 /**

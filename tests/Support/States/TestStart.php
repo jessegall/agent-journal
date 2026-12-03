@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Support\States;
 
-use App\Engine\Enums\NoSubject;
 use App\States\Contracts\StartPayload;
+use App\States\Engine\Enums\NoSubject;
 use App\States\References\SubjectReference;
 
 /**

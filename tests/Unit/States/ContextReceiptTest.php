@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Unit\States;
 
-use App\States\Values\ContextReceipt;
+use App\States\Data\ContextReceipt;
 use Tests\TestCase;
 
 /**

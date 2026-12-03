@@ -4,15 +4,15 @@ declare(strict_types=1);
 
 namespace App\Processes\Grammar\Syntax;
 
-use App\CommandRules\Enums\AnalysisLimit;
-use App\CommandRules\Enums\RedirectType;
-use App\CommandRules\Enums\TokenType;
-use App\CommandRules\Enums\WordSegmentType;
+use App\Processes\Data\Word;
 use App\Processes\Enums\ShellDialect;
+use App\Processes\Grammar\Data\SourceRange;
+use App\Processes\Grammar\Data\WordSegment;
 use App\Processes\Grammar\Exceptions\ShellLineUnreadable;
-use App\Processes\Grammar\Values\SourceRange;
-use App\Processes\Grammar\Values\WordSegment;
-use App\Values\Word;
+use App\Shell\Enums\AnalysisLimit;
+use App\Shell\Enums\RedirectType;
+use App\Shell\Enums\TokenType;
+use App\Shell\Enums\WordSegmentType;
 
 /**
  * The source position, emitted tokens and pending here-documents of one scan.

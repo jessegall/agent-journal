@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Tests\Machinery\Problems;
 
-use App\Events\Problems\ProblemChanged;
-use App\Events\Problems\ProblemPreferencesChanged;
-use App\Listeners\Problems\RecordProblemChange;
-use App\Models\Problems\ProblemChange;
 use App\Problems\Enums\ProblemTransitionType;
+use App\Problems\Events\ProblemChanged;
+use App\Problems\Events\ProblemPreferencesChanged;
+use App\Problems\Listeners\RecordProblemChange;
+use App\Problems\Models\ProblemChange;
 use App\Problems\ProblemChangePrune;
 use App\Support\ActorReference;
 use Carbon\CarbonImmutable;

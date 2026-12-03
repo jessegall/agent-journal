@@ -5,14 +5,14 @@ declare(strict_types=1);
 namespace Domain\Documents\Tests\Commands;
 
 use App\Bus\Contracts\CommandBus;
-use App\Events\Sessions\SessionClosed;
+use App\Sessions\Events\SessionClosed;
 use Domain\Documents\Commands\ChangeDocumentDetails\ChangeDocumentDetailsCommand;
 use Domain\Documents\Commands\CloseDocument\CloseDocumentCommand;
 use Domain\Documents\Commands\CreateDocument\CreateDocumentCommand;
 use Domain\Documents\Commands\EditDocument\EditDocumentCommand;
 use Domain\Documents\Commands\OpenDocument\OpenDocumentCommand;
 use Domain\Documents\Commands\ReplaceDocumentText\ReplaceDocumentTextCommand;
-use Domain\Documents\Contracts\Documents\DocumentResolver;
+use Domain\Documents\Contracts\Documents\DocumentLookup;
 use Domain\Documents\Enums\CloseCause;
 use Domain\Documents\Events\DocumentClosed;
 use Domain\Documents\Events\DocumentCreated;
@@ -282,9 +282,9 @@ final class CloseDocumentTest extends TestCase
         $this->assertSame(0, $documentClose);
     }
 
-    private function documents(): DocumentResolver
+    private function documents(): DocumentLookup
     {
-        return $this->app->make(DocumentResolver::class);
+        return $this->app->make(DocumentLookup::class);
     }
 
     private function bus(): CommandBus

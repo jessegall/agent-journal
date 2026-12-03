@@ -7,21 +7,21 @@ namespace App\Profiles;
 use App\Access\Contracts\Authorizer;
 use App\Access\Contracts\AuthorizerProvider;
 use App\Access\Contracts\PolicyCatalogue;
+use App\Access\Data\StartProfileAuthority;
+use App\Access\Exceptions\ActorNotAllowed;
 use App\Access\PolicyAuthorizer;
 use App\Access\UnrestrictedAuthorizer;
 use App\Actors\Contracts\Actor;
 use App\Actors\Contracts\CurrentActor;
-use App\Exceptions\ActorNotAllowed;
-use App\Exceptions\ProfileMissing;
-use App\Models\Agents\AgentSession;
+use App\Agents\Models\AgentSession;
 use App\Profiles\Data\ProfileAuthorization;
+use App\Profiles\Data\ProfileKey;
 use App\Profiles\Enums\AuthorizationType;
 use App\Profiles\Exceptions\AgentProfileMissing;
-use App\Reflection\Contracts\ReflectorFactory;
-use App\Sessions\Contracts\ProfileResolver;
+use App\Profiles\Exceptions\ProfileMissing;
+use App\Sessions\Contracts\ProfileLookup;
 use App\Sessions\Exceptions\ProfileRetired;
-use App\Values\ProfileKey;
-use App\Values\StartProfileAuthority;
+use App\Support\Reflection\Contracts\ReflectorFactory;
 use Illuminate\Contracts\Auth\Access\Gate;
 
 /**
@@ -32,7 +32,7 @@ final readonly class ProfileAuthorizerProvider implements AuthorizerProvider
 {
     public function __construct(
         private CurrentActor $actors,
-        private ProfileResolver $profiles,
+        private ProfileLookup $profiles,
         private PolicyCatalogue $catalogue,
         private Gate $gate,
         private ReflectorFactory $reflectors,
@@ -64,8 +64,10 @@ final readonly class ProfileAuthorizerProvider implements AuthorizerProvider
             ?? throw ActorNotAllowed::withoutStoredAuthority('agent without a live session');
 
         try {
+            $profileKey = ProfileKey::fromString($session->profile_key);
+
             $profile = $this->profiles->admittedPin(
-                ProfileKey::from($session->profile_key),
+                $profileKey,
                 $session->profile_revision,
             );
         } catch (ProfileRetired|ProfileMissing $cause) {

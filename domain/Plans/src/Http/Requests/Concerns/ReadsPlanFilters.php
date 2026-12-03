@@ -47,11 +47,13 @@ trait ReadsPlanFilters
      */
     protected function planFilters(): PlanFiltersData
     {
-        return PlanFiltersData::from(array_filter([
+        $payloads = array_filter([
             'q' => $this->string('q')->toString(),
             'page' => $this->integer('page', 1),
             'plan' => $this->filled('plan') ? $this->string('plan')->toString() : null,
             'state' => $this->enum('state', PlanStateGroup::class),
-        ], fn (mixed $filterValue) => $filterValue !== null));
+        ], fn (mixed $filterValue) => $filterValue !== null);
+
+        return PlanFiltersData::from($payloads);
     }
 }

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Sharing\Data;
 
-use App\Models\Sharing\ShareGatewayConfiguration;
+use App\Sharing\Models\ShareGatewayConfiguration;
 use App\Sharing\Support\ShareGatewayRegistry;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Data;

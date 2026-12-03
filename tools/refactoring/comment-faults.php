@@ -35,7 +35,7 @@ const MOST_LINES = 3;
 const SAMPLES = 'tests/Fixtures/Comments';
 
 $paths = array_slice($argv, 1);
-$rules = commentRules("{$root}/docs/naming/comment-words.txt", "{$root}/docs/naming/forbidden-words.txt");
+$rules = commentRules("{$root}/tools/refactoring/naming/comment-words.txt", "{$root}/tools/refactoring/naming/forbidden-words.txt");
 $faults = [];
 
 foreach (sourceFiles($paths === [] ? FOLDERS : $paths) as $file) {

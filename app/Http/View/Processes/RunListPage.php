@@ -4,13 +4,11 @@ declare(strict_types=1);
 
 namespace App\Http\View\Processes;
 
-use App\Models\Runs\PartRun;
-use App\Models\Runs\ProcessRun;
+use App\Http\Pages\Attributes\Resolver;
 use App\Processes\Data\RunRowData;
-use Illuminate\Support\Collection;
+use App\Processes\Resolvers\OwnRunsResolver;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Data;
-use Spatie\LaravelData\Lazy;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
@@ -19,35 +17,11 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[TypeScript]
 final class RunListPage extends Data
 {
-    private const int RUNS = 50;
-
-    private const int PARTS = 1_000;
-
     /**
-     * @var list<RunRowData>
+     * @param  list<RunRowData>  $runs
      */
-    #[DataCollectionOf(RunRowData::class)]
-    public readonly Lazy|array $runs;
-
-    public function __construct()
-    {
-        $this->runs = Lazy::closure(fn () => $this->resolveRuns());
-    }
-
-    // ----------[ Resolvers ]----------
-
-    /**
-     * @return list<RunRowData>
-     */
-    private function resolveRuns(): array
-    {
-        $runs = ProcessRun::query()->forActor()->limit(self::RUNS)->get();
-        $parts = PartRun::query()->ofRuns($runs->modelKeys())->limit(self::PARTS)->get();
-        $operations = $parts->groupBy('process_run_id');
-
-        return array_values($runs->map(fn (ProcessRun $run) => RunRowData::fromRun(
-            $run,
-            array_values(array_unique($operations->get($run->id, new Collection())->pluck('operation')->all())),
-        ))->all());
-    }
+    public function __construct(
+        #[DataCollectionOf(RunRowData::class), Resolver(OwnRunsResolver::class)]
+        public readonly array $runs,
+    ) {}
 }

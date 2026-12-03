@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Agents\Commands\MarkSubagentOriginsDelivered;
 
+use App\Agents\Models\SubagentOrigin;
 use App\Bus\Contracts\CommandHandler;
-use App\Models\Agents\SubagentOrigin;
 
 final readonly class MarkSubagentOriginsDeliveredHandler implements CommandHandler
 {

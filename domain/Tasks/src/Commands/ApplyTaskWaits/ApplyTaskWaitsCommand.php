@@ -5,11 +5,11 @@ declare(strict_types=1);
 namespace Domain\Tasks\Commands\ApplyTaskWaits;
 
 use App\Agents\Enums\AccessType;
-use App\Attributes\Commands\Authorize;
+use App\Bus\Attributes\Authorize;
 use App\Bus\Attributes\Commands\RequiresRequestKey;
 use App\Support\Command;
+use Domain\Tasks\Data\TaskWaitPair;
 use Domain\Tasks\Policies\TaskPolicy;
-use Domain\Tasks\Values\TaskWaitPair;
 
 /**
  * Adds and removes several waits among a plan's tasks at once, only against the graph version they were read at, and

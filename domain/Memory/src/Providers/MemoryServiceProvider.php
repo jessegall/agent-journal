@@ -5,15 +5,11 @@ declare(strict_types=1);
 namespace Domain\Memory\Providers;
 
 use App\Access\Contracts\ReadEntitlements;
-use App\Access\Values\ReadEntitlement;
-use Domain\Memory\Console\Commands\MemoryEditCommand;
-use Domain\Memory\Console\Commands\MemoryListCommand;
-use Domain\Memory\Console\Commands\MemoryRemoveCommand;
-use Domain\Memory\Console\Commands\MemorySaveCommand;
-use Domain\Memory\Contracts\MemoryResolver as MemoryResolverContract;
+use App\Access\Data\ReadEntitlement;
+use Domain\Memory\Contracts\MemoryLookup as MemoryResolverContract;
+use Domain\Memory\Lookups\MemoryLookup;
 use Domain\Memory\Models\Memory;
 use Domain\Memory\Policies\MemoryPolicy;
-use Domain\Memory\Resolvers\MemoryResolver;
 use Illuminate\Support\ServiceProvider;
 
 /**
@@ -24,7 +20,7 @@ final class MemoryServiceProvider extends ServiceProvider
 {
     public function register(): void
     {
-        $this->app->scoped(MemoryResolverContract::class, MemoryResolver::class);
+        $this->app->scoped(MemoryResolverContract::class, MemoryLookup::class);
     }
 
     public function boot(ReadEntitlements $reads): void
@@ -33,11 +29,6 @@ final class MemoryServiceProvider extends ServiceProvider
 
         $reads->declare('memories_read', $readGrant);
         $reads->declare('memories_list', $readGrant);
-        $this->loadRoutesFrom(dirname(__DIR__, 2).'/routes/agent.php');
-
-        $this->commands(
-            [MemorySaveCommand::class, MemoryEditCommand::class, MemoryRemoveCommand::class, MemoryListCommand::class],
-        );
 
     }
 }

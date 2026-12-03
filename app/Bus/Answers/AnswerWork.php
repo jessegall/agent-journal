@@ -7,13 +7,13 @@ namespace App\Bus\Answers;
 use App\Bus\Contracts\AnswerOrigin;
 use App\Bus\Contracts\ChildOperation;
 use App\Bus\Contracts\StatePushes;
+use App\Bus\Data\QueuedCommand;
+use App\Bus\Data\QueuedPush;
 use App\Bus\EventUnit;
 use App\Bus\Exceptions\EventUnitRefused;
 use App\Bus\Exceptions\HandlerAnswerRefused;
-use App\Bus\Values\QueuedCommand;
-use App\Bus\Values\QueuedPush;
-use App\Contracts\Events\Event;
 use App\States\AgentState;
+use App\States\Contracts\Events\Event;
 use Closure;
 
 /**

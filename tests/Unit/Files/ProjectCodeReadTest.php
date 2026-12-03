@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Files;
 
-use App\Exceptions\CodeReadOutsideProject;
-use App\Files\Enums\Place;
+use App\Support\Exceptions\CodeReadOutsideProject;
+use App\Support\Files\Data\FilePath;
+use App\Support\Files\Enums\Place;
 use App\Support\ProjectCode;
-use App\Values\FilePath;
 use Illuminate\Filesystem\Filesystem;
 use PHPUnit\Framework\TestCase;
 

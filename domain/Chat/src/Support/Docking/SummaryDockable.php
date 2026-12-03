@@ -4,14 +4,15 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Support\Docking;
 
-use App\Records\Values\RecordStanding;
-use App\Records\Values\RecordSummary;
-use App\Records\Values\SummaryLine;
-use App\Web\Enums\Alignment;
-use App\Web\Enums\Emphasis;
+use App\Http\Enums\Alignment;
+use App\Http\Enums\Emphasis;
+use App\Records\Data\RecordStanding;
+use App\Records\Data\RecordSummary;
+use App\Records\Data\SummaryLine;
 use Domain\Chat\Contracts\Docking\CardContext;
 use Domain\Chat\Contracts\Docking\Dockable;
 use Domain\Chat\Contracts\Docking\DockPart;
+use Domain\Chat\Data\DockDefinition;
 use Domain\Chat\Support\Cards\Button;
 use Domain\Chat\Support\Cards\CountedProgress;
 use Domain\Chat\Support\Cards\DestinationArgument;
@@ -24,7 +25,6 @@ use Domain\Chat\Support\Cards\Stack;
 use Domain\Chat\Support\Cards\StateLabel;
 use Domain\Chat\Support\Cards\Subtitle;
 use Domain\Chat\Support\Cards\Title;
-use Domain\Chat\Values\DockDefinition;
 use PhpOption\None;
 use PhpOption\Option;
 
@@ -97,11 +97,14 @@ final readonly class SummaryDockable implements Dockable
             return new Subtitle($line->key, $line->text);
         }
 
+        $children = new Subtitle("{$line->key}-text", $line->text);
+        $label = self::label("{$line->key}-state", $line->standing);
+
         return new Row(
             $line->key,
             Alignment::Between,
-            new Subtitle("{$line->key}-text", $line->text),
-            self::label("{$line->key}-state", $line->standing),
+            $children,
+            $label,
         );
     }
 

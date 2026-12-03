@@ -29,13 +29,15 @@ final readonly class StateBuilder implements StateBuilderContract
      */
     public function make(StartPayload $payload): AgentState
     {
-        $takers = array_values(array_unique(array_map(
+        $stateClasses = array_unique(array_map(
             fn (RegisteredStateType $type) => $type->stateClass,
             array_filter($this->types->registry()->types(), fn (RegisteredStateType $type) => self::takes(
                 $type->stateClass,
                 $payload,
             )),
-        )));
+        ));
+
+        $takers = array_values($stateClasses);
 
         if ($takers === []) {
             throw StartPayloadRefused::noTaker($payload);

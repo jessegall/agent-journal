@@ -5,14 +5,14 @@ declare(strict_types=1);
 namespace App\Messages\Commands\ReadMessage;
 
 use App\Bus\Contracts\CommandHandler;
-use App\Exceptions\InboxUnavailable;
+use App\Inboxes\Models\InboxMember;
+use App\Messages\Exceptions\InboxUnavailable;
 use App\Messages\MessageParticipants;
+use App\Messages\Models\Message;
+use App\Messages\Models\MessageReadEntry;
 use App\Messages\ShownMessage;
-use App\Models\Inboxes\InboxMember;
-use App\Models\Messages\Message;
-use App\Models\Messages\MessageReadEntry;
 use App\Support\ActorReference;
-use App\Time\Contracts\ServerClock;
+use App\Support\Time\Contracts\ServerClock;
 
 /**
  * Returns the message to a reader attached to its inbox and records that reader's read on the locked message, so two

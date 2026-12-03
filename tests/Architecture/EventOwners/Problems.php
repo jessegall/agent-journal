@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-use App\Events\Problems\ProblemChanged;
-use App\Events\Problems\ProblemHandoffAccepted;
-use App\Events\Problems\ProblemPreferencesChanged;
 use App\Problems\Enums\ProblemTransitionType;
+use App\Problems\Events\ProblemChanged;
+use App\Problems\Events\ProblemHandoffAccepted;
+use App\Problems\Events\ProblemPreferencesChanged;
 use App\Support\ActorReference;
 use Tests\Architecture\Support\EventRole;
 

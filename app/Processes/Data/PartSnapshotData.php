@@ -4,11 +4,9 @@ declare(strict_types=1);
 
 namespace App\Processes\Data;
 
-use App\Models\Runs\OutputAssessment;
-use App\Models\Runs\PartRun;
-use App\Models\Runs\ReaderPosition;
-use App\Processes\Values\OutputProblem;
-use App\Processes\Values\PartActivity;
+use App\Processes\Models\OutputAssessment;
+use App\Processes\Models\PartRun;
+use App\Processes\Models\ReaderPosition;
 use Spatie\LaravelData\Data;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 

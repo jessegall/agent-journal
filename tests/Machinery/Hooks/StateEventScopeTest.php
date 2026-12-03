@@ -5,14 +5,14 @@ declare(strict_types=1);
 namespace Tests\Machinery\Hooks;
 
 use App\Access\Contracts\StackAdmission;
+use App\Access\Data\FrameGrant;
+use App\Access\Data\TrustedEntryAuthority;
 use App\Access\StateEvents\StateEventScope;
-use App\Access\Values\FrameGrant;
 use App\Actors\Contracts\CurrentActorSetter;
 use App\Actors\SystemActor;
-use App\Engine\EngineAccess;
-use App\Support\Delivery\StateEventDelivery;
+use App\Agents\States\Delivery\StateEventDelivery;
+use App\States\Engine\EngineAccess;
 use App\Support\StackOperationDeadline;
-use App\Values\TrustedEntryAuthority;
 use Illuminate\Database\ConnectionInterface;
 use Illuminate\Events\Dispatcher;
 use Tests\Fixtures\Hooks\AfterCommitStateEvent;

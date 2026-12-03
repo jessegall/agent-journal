@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Machinery\Access;
 
+use App\Access\Models\User;
 use App\Console\Commands\EnsureOwnerCommand;
-use App\Models\Access\User;
-use App\Models\Inboxes\Inbox;
+use App\Inboxes\Models\Inbox;
 use Illuminate\Support\Facades\Hash;
 use Tests\Support\CommitsHookRows;
 use Tests\Support\Entries\Attributes\TestsMachinery;

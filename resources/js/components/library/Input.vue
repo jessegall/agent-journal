@@ -3,8 +3,7 @@ import { computed, useTemplateRef } from "vue";
 
 /**
  * A one-line text input in the shared input look, md or sm, whose border turns to danger when invalid; `bare` drops the
- * box for an input inside another control. A parent holding it by ref can focus() it. Measures:
- * docs/designs/kit-components.md.
+ * box for an input inside another control. A parent holding it by ref can focus() it.
  */
 const props = withDefaults(
     defineProps<{

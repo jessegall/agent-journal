@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Reflection;
 
-use App\Engine\Enums\TypeShape;
-use App\Exceptions\MethodMissing;
-use App\Exceptions\TypeNotNamed;
-use App\Reflection\ReflectedProperty;
+use App\States\Engine\Enums\TypeShape;
+use App\Support\Exceptions\MethodMissing;
+use App\Support\Exceptions\TypeNotNamed;
+use App\Support\Reflection\ReflectedProperty;
 use App\Support\Reflector;
 use PHPUnit\Framework\TestCase;
 use Tests\Fixtures\Reflection\Attributes\MemberMarker;

@@ -5,12 +5,12 @@ declare(strict_types=1);
 namespace App\Access;
 
 use App\Access\Contracts\JournalAdmission;
+use App\Access\Models\User;
 use App\Actors\Contracts\CurrentActor;
 use App\Assignments\Contracts\Assignee;
 use App\Assignments\Contracts\AssigneeProvider;
-use App\Exceptions\AssigneeUnavailable;
+use App\Assignments\Exceptions\AssigneeUnavailable;
 use App\Messages\Contracts\AdmittedRecipients;
-use App\Models\Access\User;
 use App\Support\AssigneeIdentity;
 use App\Support\AssigneeName;
 use App\Support\CursorPage;
@@ -82,19 +82,24 @@ final readonly class UserAssignees implements AssigneeProvider
     {
         $this->actors->actor();
 
+        $userIds = array_filter(
+            $this->recipients->userIds(),
+            fn (string $id) => $page->afterId === null || $id > $page->afterId,
+        );
+
         $ids = array_values(
-            array_filter(
-                $this->recipients->userIds(),
-                fn (string $id) => $page->afterId === null || $id > $page->afterId,
-            ),
+            $userIds,
         );
 
         sort($ids);
         $shownIds = array_slice($ids, 0, $page->limit);
 
+        $names = $this->names(array_map(fn (string $id) => new AssigneeIdentity(User::storedType(), $id), $shownIds));
+        $nextAfterId = $this->nextAfterId($shownIds, count($ids) > $page->limit);
+
         return new CursorPage(
-            $this->names(array_map(fn (string $id) => new AssigneeIdentity(User::storedType(), $id), $shownIds)),
-            $this->nextAfterId($shownIds, count($ids) > $page->limit),
+            $names,
+            $nextAfterId,
         );
     }
 

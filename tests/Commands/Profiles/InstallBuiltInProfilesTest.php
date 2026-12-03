@@ -5,11 +5,11 @@ declare(strict_types=1);
 namespace Tests\Commands\Profiles;
 
 use App\Bus\Enums\CommandEntry;
-use App\Models\Profiles\Profile;
 use App\Profiles\Commands\InstallBuiltInProfiles\InstallBuiltInProfilesCommand;
-use App\Sessions\Contracts\ProfileResolver;
-use App\Values\ProfileBase;
-use App\Values\ProfileKey;
+use App\Profiles\Data\ProfileBase;
+use App\Profiles\Data\ProfileKey;
+use App\Profiles\Models\Profile;
+use App\Sessions\Contracts\ProfileLookup;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\RefreshHookDatabase;
 use Tests\TestCase;
@@ -44,13 +44,13 @@ final class InstallBuiltInProfilesTest extends TestCase
         Profile::query()->delete();
 
         $this->journal->runAsJournal(CommandEntry::HostControl, self::TRUSTED_ENTRY, new InstallBuiltInProfilesCommand());
-        $profiles = $this->app->make(ProfileResolver::class);
+        $profiles = $this->app->make(ProfileLookup::class);
 
         $this->assertSame(
             [ProfileBase::writingSubagent()->key, ProfileBase::readOnlySubagent()->key],
-            $profiles->snapshotFor(ProfileKey::from('agent'))->start->delegation->profiles,
+            $profiles->snapshotFor(ProfileKey::fromString('agent'))->start->delegation->profiles,
         );
-        $this->assertTrue($profiles->snapshotFor(ProfileKey::from('read-only-helper'))->start->delegation->isDisabled());
-        $this->assertTrue($profiles->snapshotFor(ProfileKey::from('writing-helper'))->start->delegation->isDisabled());
+        $this->assertTrue($profiles->snapshotFor(ProfileKey::fromString('read-only-helper'))->start->delegation->isDisabled());
+        $this->assertTrue($profiles->snapshotFor(ProfileKey::fromString('writing-helper'))->start->delegation->isDisabled());
     }
 }

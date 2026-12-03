@@ -5,12 +5,12 @@ declare(strict_types=1);
 namespace App\States;
 
 use App\Bus\ListenerOwnership;
-use App\Reflection\Contracts\ReflectorFactory;
 use App\States\Declarations\StateEventDeclaration;
 use App\States\Declarations\StateEvents;
 use App\States\Declarations\StateMethod;
 use App\States\Declarations\StateMethods;
 use App\States\StateCatalog\StateTypeRegistry;
+use App\Support\Reflection\Contracts\ReflectorFactory;
 
 /**
  * Collects state listeners from the registered state types and checks the owners of their methods and source files.

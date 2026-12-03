@@ -6,9 +6,9 @@ namespace App\Accounts\Exceptions;
 
 use App\Accounts\Enums\SignInMethod;
 use App\Bus\Contracts\CommandRefusal;
-use App\Concerns\RendersRefusal;
-use App\Contracts\Refusals\CodedRefusal;
-use App\Engine\Enums\RefusalCode;
+use App\Sharing\Concerns\RendersRefusal;
+use App\Sharing\Contracts\Refusals\CodedRefusal;
+use App\States\Engine\Enums\RefusalCode;
 use RuntimeException;
 
 /**

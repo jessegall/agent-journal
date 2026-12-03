@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Support\Assertions;
 
-use App\Contracts\Events\AnsweredAtOnce;
+use App\Bus\Contracts\Events\AnsweredAtOnce;
 use App\Support\DeclaredType;
 use App\Support\ReflectedMethod;
 use App\Support\Reflector;

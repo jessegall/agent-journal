@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace App\Support;
 
 use App\Actors\Contracts\Actor;
-use App\Api\SignedCall;
-use App\Models\Agents\Agent;
-use App\Models\Agents\AgentSession;
+use App\Agents\Models\Agent;
+use App\Agents\Models\AgentSession;
+use App\Agents\SignedCall;
 use App\Sessions\Enums\TransportProfileType;
 use Carbon\CarbonImmutable;
 

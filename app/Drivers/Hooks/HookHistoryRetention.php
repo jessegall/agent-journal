@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace App\Drivers\Hooks;
 
-use App\Links\LinkRemoval;
-use App\Models\Agents\AgentStackRow;
-use App\Models\Drivers\HookCall;
-use App\Models\Sessions\StopConditionResult;
+use App\Agents\Models\AgentStackRow;
+use App\Drivers\Models\HookCall;
+use App\Records\LinkRemoval;
+use App\Sessions\Models\StopConditionResult;
 use App\Support\BoundedReadBuilder;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Model;
@@ -30,14 +30,20 @@ final readonly class HookHistoryRetention
         $this->periods->assertLongerThan($this->retryWindow);
         $now = CarbonImmutable::now();
 
+        $hookCalls = $this->deleteInBatches(
+            fn () => HookCall::query()->prunableBefore($now->subDays($this->periods->hookCallDays)),
+        );
+
+        $closedStacks = $this->deleteInBatches(
+            fn () => AgentStackRow::query()->prunableBefore($now->subDays($this->periods->closedStackDays)),
+        );
+
+        $stopOutputs = $this->forgetOutputBefore($now->subDays($this->periods->stopOutputDays));
+
         return new PrunedHistory(
-            $this->deleteInBatches(
-                fn () => HookCall::query()->prunableBefore($now->subDays($this->periods->hookCallDays)),
-            ),
-            $this->deleteInBatches(
-                fn () => AgentStackRow::query()->prunableBefore($now->subDays($this->periods->closedStackDays)),
-            ),
-            $this->forgetOutputBefore($now->subDays($this->periods->stopOutputDays)),
+            $hookCalls,
+            $closedStacks,
+            $stopOutputs,
         );
     }
 

@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace App\Search;
 
+use App\Bus\Data\TransactionOptions;
 use App\Bus\Transaction;
-use App\Bus\Values\TransactionOptions;
-use App\Exceptions\StatementTimedOut;
 use App\Processes\Contracts\StatementDeadlines as StatementDeadlinesContract;
+use App\Search\Exceptions\StatementTimedOut;
 use Closure;
 use Illuminate\Database\DatabaseManager;
 use Illuminate\Database\QueryException;

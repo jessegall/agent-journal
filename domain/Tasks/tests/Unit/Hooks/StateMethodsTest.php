@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Tests\Unit\Hooks;
 
-use App\Contracts\Events\Event;
-use App\Links\Commands\UnlinkRecords\UnlinkRecordsCommand;
+use App\Records\Commands\UnlinkRecords\UnlinkRecordsCommand;
 use App\States\AgentState;
+use App\States\Contracts\Events\Event;
 use App\States\Declarations\StateMethods;
 use App\States\Exceptions\InvalidStateClass;
 use App\States\Exceptions\InvalidStateMethod;

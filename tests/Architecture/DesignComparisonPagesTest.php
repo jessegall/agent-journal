@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Architecture;
 
-use App\Declarations\RegisteredNavigation;
-use App\Navigation\Contracts\DeclaredPages;
+use App\Http\Navigation\Contracts\DeclaredPages;
 use App\Support\ClientDeclarations;
+use App\Support\Declarations\RegisteredNavigation;
 
 /**
  * Every page of the app is listed in tools/design-compare/pages.json with its comparison views, or with the reason the

@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace App\Processes\Grammar\Pipes;
 
+use App\Agents\Data\AgentText;
 use App\Bus\Contracts\Pipe;
-use App\Exceptions\ShellGrammarStopped;
+use App\Processes\Exceptions\ShellGrammarStopped;
 use App\Processes\Grammar\CompoundParts;
-use App\Processes\Grammar\Values\SourceRange;
-use App\Values\AgentText;
+use App\Processes\Grammar\Data\SourceRange;
 
 /**
  * Steps past the ) or } that closes a subshell or group; a missing one makes the line invalid.
@@ -25,8 +25,10 @@ final readonly class SkipCompoundClosingToken implements Pipe
         $start = $parts->range->start + $cursor->offset();
 
         if (! $cursor->is($reading->closing)) {
+            $agentText = AgentText::of('core.shell.not_closed', ['construct' => $reading->name()]);
+
             throw ShellGrammarStopped::invalid(
-                AgentText::of('core.shell.not_closed', ['construct' => $reading->name()]),
+                $agentText,
                 $start,
             );
         }

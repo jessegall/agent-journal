@@ -5,13 +5,13 @@ declare(strict_types=1);
 namespace Tests\Machinery\Projects;
 
 use App\Agents\Enums\ProjectAccess;
-use App\Events\Connections\ProjectRemovalRequested;
+use App\Projects\Events\ProjectRemovalRequested;
 use App\Projects\Exceptions\ProjectInUse;
 use App\Projects\ProjectService;
+use App\States\Data\StackTarget;
 use App\States\ProjectState;
 use App\States\StartPayloads\ProjectStart;
 use App\States\StateBuilder;
-use App\Values\StackTarget;
 use Tests\Support\CommitsHookRows;
 use Tests\Support\Entries\Attributes\TestsMachinery;
 use Tests\TestCase;

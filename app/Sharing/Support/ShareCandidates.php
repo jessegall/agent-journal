@@ -43,10 +43,12 @@ final readonly class ShareCandidates
      */
     public function notSharedYet(array $approvedLinkIds): array
     {
-        return array_values(array_filter(
+        $linked = array_filter(
             $this->linked,
             fn (ShareLinkedCandidate $candidate) => ! $candidate->isApprovedAmong($approvedLinkIds),
-        ));
+        );
+
+        return array_values($linked);
     }
 
     /**

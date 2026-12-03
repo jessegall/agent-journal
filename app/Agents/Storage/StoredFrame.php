@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Agents\Storage;
 
-use App\Engine\Enums\NoSubject;
+use App\States\Engine\Enums\NoSubject;
 use App\Support\Storage\FrameRecord;
 use Carbon\CarbonImmutable;
 use Spatie\LaravelData\Attributes\WithCast;

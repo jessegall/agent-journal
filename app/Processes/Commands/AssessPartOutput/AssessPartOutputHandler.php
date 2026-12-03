@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Processes\Commands\AssessPartOutput;
 
 use App\Bus\Contracts\CommandHandler;
-use App\Models\Runs\PartRun;
+use App\Processes\Models\PartRun;
 use App\Processes\PartAssessments;
 
 /**

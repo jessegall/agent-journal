@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace App\Notifications;
 
-use App\Models\Notifications\NotificationChange;
-use App\Models\Notifications\NotificationReceipt;
-use App\Models\Notifications\NotificationScope;
 use App\Notifications\Enums\NotificationMutationType;
 use App\Notifications\Exceptions\NotificationUnavailable;
+use App\Notifications\Models\NotificationChange;
+use App\Notifications\Models\NotificationReceipt;
+use App\Notifications\Models\NotificationScope;
 use App\Support\ActorReference;
 use Carbon\CarbonImmutable;
 use Closure;

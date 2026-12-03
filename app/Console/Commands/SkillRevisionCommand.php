@@ -6,9 +6,9 @@ namespace App\Console\Commands;
 
 use App\Console\Concerns\NamesStoredSkill;
 use App\Console\Concerns\PrintsSkillRefusals;
-use App\Models\Skills\SkillRevision;
+use App\Skills\Data\SkillSection;
+use App\Skills\Models\SkillRevision;
 use App\Skills\SkillAuthoringService;
-use App\Values\SkillSection;
 use Illuminate\Console\Command;
 
 /**
@@ -26,8 +26,10 @@ final class SkillRevisionCommand extends Command
     public function handle(SkillAuthoringService $console): int
     {
         return $this->printRefusals($console, function () use ($console) {
+            $skill = $console->storedSkill($this->skillNumber());
+
             $revision = SkillRevision::findNumbered(
-                $console->storedSkill($this->skillNumber()),
+                $skill,
                 (int) $this->argument('revision'),
             );
 

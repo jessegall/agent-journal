@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-use App\Events\Access\EnvironmentUserGrantRevoked;
+use App\Access\Events\EnvironmentUserGrantRevoked;
 use Tests\Architecture\Support\EventRole;
 
 /**

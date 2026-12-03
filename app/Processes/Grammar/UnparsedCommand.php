@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Processes\Grammar;
 
+use App\Processes\Data\Word;
 use App\Processes\Grammar\Concerns\UsesGrammarContext;
-use App\Values\Word;
 
 /**
  * A command to read at the cursor.

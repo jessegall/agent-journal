@@ -5,12 +5,12 @@ declare(strict_types=1);
 namespace Tests\Machinery\States;
 
 use App\States\AgentStack;
+use App\States\Data\StackTarget;
 use App\States\Exceptions\StackTooDeep;
 use App\States\StartPayloads\OutputStart;
 use App\States\StartPayloads\StopHoldStart;
 use App\States\StateBuilder;
 use App\States\StopHoldState;
-use App\Values\StackTarget;
 use Illuminate\Support\Str;
 use Tests\Support\Entries\Attributes\TestsMachinery;
 use Tests\Support\RefreshHookDatabase;

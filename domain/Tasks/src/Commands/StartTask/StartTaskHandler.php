@@ -9,7 +9,8 @@ use App\Bus\Contracts\CommandFacts;
 use App\Processes\Contracts\RunClaims;
 use App\Support\ActorReference;
 use Domain\Tasks\Commands\Support\TaskCommandHandler;
-use Domain\Tasks\Contracts\TaskWaitResolver;
+use Domain\Tasks\Contracts\TaskWaitLookup;
+use Domain\Tasks\Data\TaskWaitLink;
 use Domain\Tasks\Enums\TaskStatus;
 use Domain\Tasks\Events\TaskRunClaimed;
 use Domain\Tasks\Exceptions\TaskRestartRefused;
@@ -18,7 +19,6 @@ use Domain\Tasks\Exceptions\TaskWaitsUnmet;
 use Domain\Tasks\Models\Task;
 use Domain\Tasks\Models\TaskRun;
 use Domain\Tasks\Support\TaskGraphLock;
-use Domain\Tasks\Values\TaskWaitLink;
 use Generator;
 
 /**
@@ -31,7 +31,7 @@ final readonly class StartTaskHandler extends TaskCommandHandler
     public function __construct(
         private CommandFacts $facts,
         private RunClaims $claims,
-        private TaskWaitResolver $waits,
+        private TaskWaitLookup $waits,
         private TaskGraphLock $graphLock,
     ) {}
 
@@ -72,19 +72,23 @@ final readonly class StartTaskHandler extends TaskCommandHandler
      */
     private function assertWaitsMet(Task $task): void
     {
-        $unmet = array_values(array_filter(
+        $waits = array_filter(
             $this->waits->waitsOf($task->id)->waitsFor,
             fn (TaskWaitLink $link) => ! $link->isSatisfied,
-        ));
+        );
+
+        $unmet = array_values($waits);
 
         if ($unmet === []) {
             return;
         }
 
-        throw TaskWaitsUnmet::forTask($task->number, array_map(
+        $prerequisites = array_map(
             fn (TaskWaitLink $link) => $link->number === null ? 'a removed task' : "task {$link->number}",
             $unmet,
-        ));
+        );
+
+        throw TaskWaitsUnmet::forTask($task->number, $prerequisites);
     }
 
     /**

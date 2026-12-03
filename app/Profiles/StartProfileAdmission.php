@@ -6,12 +6,12 @@ namespace App\Profiles;
 
 use App\Access\Contracts\AuthoritySource;
 use App\Access\Contracts\StartProfileAdmission as StartProfileAdmissionContract;
-use App\Exceptions\CredentialRefused;
-use App\Exceptions\ProfileMissing;
-use App\Sessions\Contracts\ProfileResolver;
+use App\Access\Data\StartProfileAuthority;
+use App\Agents\Exceptions\CredentialRefused;
+use App\Profiles\Data\ProfileKey;
+use App\Profiles\Exceptions\ProfileMissing;
+use App\Sessions\Contracts\ProfileLookup;
 use App\Sessions\Exceptions\ProfileRetired;
-use App\Values\ProfileKey;
-use App\Values\StartProfileAuthority;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 
 /**
@@ -20,13 +20,13 @@ use Illuminate\Database\Eloquent\ModelNotFoundException;
  */
 final readonly class StartProfileAdmission implements StartProfileAdmissionContract
 {
-    public function __construct(private ProfileResolver $profiles) {}
+    public function __construct(private ProfileLookup $profiles) {}
 
     public function admit(string $profileKey, int $revision): AuthoritySource
     {
         try {
             return new StartProfileAuthority(
-                $this->profiles->admittedPin(ProfileKey::from($profileKey), $revision),
+                $this->profiles->admittedPin(ProfileKey::fromString($profileKey), $revision),
             );
         } catch (ProfileRetired|ProfileMissing|ModelNotFoundException $cause) {
             throw CredentialRefused::profileMismatched(previous: $cause);

@@ -4,20 +4,20 @@ declare(strict_types=1);
 
 namespace App\Console\Commands;
 
-use App\Exceptions\SkillKeyInvalid;
-use App\Exceptions\SkillSourceInvalid;
-use App\Models\Agents\Agent;
-use App\Skills\Contracts\SkillResolver;
+use App\Agents\Models\Agent;
+use App\Skills\Contracts\SkillLookup;
 use App\Skills\Data\SkillAgentSelection;
+use App\Skills\Data\SkillKey;
 use App\Skills\Exceptions\SkillAgentHidden;
 use App\Skills\Exceptions\SkillConditionInvalid;
 use App\Skills\Exceptions\SkillConflict;
 use App\Skills\Exceptions\SkillContextUnavailable;
 use App\Skills\Exceptions\SkillDeclarationInvalid;
+use App\Skills\Exceptions\SkillKeyInvalid;
 use App\Skills\Exceptions\SkillMissing;
+use App\Skills\Exceptions\SkillSourceInvalid;
 use App\Skills\SkillAuthoringService;
 use App\Skills\SkillPreview;
-use App\Values\SkillKey;
 use Illuminate\Console\Command;
 
 /**
@@ -30,16 +30,16 @@ final class SkillPreviewCommand extends Command
 
     protected $description = 'Show which agents a skill reaches and why';
 
-    public function handle(SkillResolver $skills, SkillAuthoringService $authoring, SkillPreview $preview): int
+    public function handle(SkillLookup $skills, SkillAuthoringService $authoring, SkillPreview $preview): int
     {
         return $authoring->within(fn () => $this->printPreview($skills, $preview));
     }
 
-    private function printPreview(SkillResolver $skills, SkillPreview $preview): int
+    private function printPreview(SkillLookup $skills, SkillPreview $preview): int
     {
         try {
             $resolver = $skills;
-            $skill = $resolver->find(SkillKey::from((string) $this->argument('key')));
+            $skill = $resolver->find(SkillKey::fromString((string) $this->argument('key')));
 
             if ($this->option('agent') !== null) {
                 $agent = Agent::query()->whereKey((string) $this->option('agent'))->firstOrFail();

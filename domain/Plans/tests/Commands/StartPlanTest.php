@@ -4,17 +4,17 @@ declare(strict_types=1);
 
 namespace Domain\Plans\Tests\Commands;
 
+use App\Access\Models\User;
 use App\Actors\Exceptions\ActorContextMissing;
-use App\Models\Access\User;
 use App\Support\StackTransaction;
 use Domain\Plans\Commands\StartPlan\StartPlanCommand;
+use Domain\Plans\Data\PlanFilters;
 use Domain\Plans\Enums\PlanStatus;
 use Domain\Plans\Events\PlanStarted;
 use Domain\Plans\Exceptions\StartRefused;
-use Domain\Plans\Resolvers\PlanResolver;
+use Domain\Plans\Lookups\PlanLookup;
 use Domain\Plans\Tests\Fixtures\PlanFixtures;
 use Domain\Plans\Tests\TestCase;
-use Domain\Plans\Values\PlanFilters;
 use Tests\Fixtures\Hooks\TestFailure;
 use Tests\Support\CommitsHookRows;
 use Tests\Support\Entries\Attributes\TestsCommand;
@@ -112,7 +112,7 @@ final class StartPlanTest extends TestCase
         $this->plans->pausedPlan('Later');
         $canStart = [];
 
-        foreach ($this->app->make(PlanResolver::class)->list(new PlanFilters())->cards as $card) {
+        foreach ($this->app->make(PlanLookup::class)->list(new PlanFilters())->cards as $card) {
             $canStart[$card->id] = $card->canStart;
         }
 

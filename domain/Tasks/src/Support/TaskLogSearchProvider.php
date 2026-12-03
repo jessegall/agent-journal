@@ -7,19 +7,19 @@ namespace Domain\Tasks\Support;
 use App\Processes\Contracts\StatementDeadlines;
 use App\Projects\Contracts\ServedEnvironment;
 use App\Search\Contracts\SearchProvider;
+use App\Search\Data\AdmittedConstraints;
+use App\Search\Data\RefreshCandidates;
+use App\Search\Data\SearchBatch;
+use App\Search\Data\SearchQuery;
+use App\Search\Data\SearchResult;
+use App\Search\Data\SourcePosition;
 use App\Search\Enums\ScoreTier;
-use App\Search\Values\AdmittedConstraints;
-use App\Search\Values\RefreshCandidates;
-use App\Search\Values\SearchBatch;
-use App\Search\Values\SearchQuery;
-use App\Search\Values\SearchResult;
 use App\Support\BoundedReadBuilder;
 use App\Support\RecordIdentity;
 use App\Support\TextSearch;
-use App\Values\SourcePosition;
+use Domain\Tasks\Data\TaskLogLocation;
 use Domain\Tasks\Models\Task;
 use Domain\Tasks\Models\TaskLogEntry;
-use Domain\Tasks\Values\TaskLogLocation;
 use Illuminate\Database\Eloquent\Collection;
 
 /**

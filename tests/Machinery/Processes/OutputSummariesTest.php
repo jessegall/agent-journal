@@ -4,14 +4,14 @@ declare(strict_types=1);
 
 namespace Tests\Machinery\Processes;
 
-use App\CommandRules\Commands\OpenCommandRequest\OpenCommandRequestCommand;
-use App\CommandRules\Enums\RequestPauseReason;
-use App\Models\Runs\PartRun;
-use App\Models\Runs\ProcessRun;
+use App\Processes\Data\PartEnd;
+use App\Processes\Data\PartKey;
 use App\Processes\Enums\PartResultType;
+use App\Processes\Models\PartRun;
+use App\Processes\Models\ProcessRun;
 use App\Processes\OutputSummaries;
-use App\Processes\Values\PartKey;
-use App\Values\PartEnd;
+use App\Shell\Commands\OpenCommandRequest\OpenCommandRequestCommand;
+use App\Shell\Enums\RequestPauseReason;
 use Tests\Support\Entries\Attributes\TestsMachinery;
 use Tests\Support\Processes\ProcessOutputDisk;
 use Tests\Support\Processes\StartsWithApprovedAcmePair;

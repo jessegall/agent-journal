@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Fixtures\Hooks\StateEffects;
 
 use App\Bus\Contracts\CommandBus as Runner;
-use App\Links\Commands\UnlinkRecords\UnlinkRecordsCommand;
+use App\Records\Commands\UnlinkRecords\UnlinkRecordsCommand;
 use App\States\AgentState;
 use App\Support\Decisions\Decision;
 use App\Support\Inputs\StopRequested;

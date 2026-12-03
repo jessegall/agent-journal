@@ -110,7 +110,7 @@ function destinationOf(string $old, string $scope, array $rules): string
 
         $top = $segments[0];
 
-        // A class in a role folder (app/Values/Operation.php, app/Data/Agents/UsageReportData.php) is already where
+        // A class in a role folder (app/Access/Data/Operation.php, app/Data/Agents/UsageReportData.php) is already where
         // the layout wants it; Pipelines and Contracts were areas too, so only their direct files count.
         $roleRoot = in_array($top, [...$rules['kind_roots'], 'Support', 'Concerns'], true);
 

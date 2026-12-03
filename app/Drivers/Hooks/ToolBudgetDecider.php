@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Drivers\Hooks;
 
+use App\Agents\Data\AgentText;
 use App\Drivers\Hooks\Contracts\HookDecider;
 use App\Support\Decisions\Decision;
-use App\Values\AgentText;
 use Closure;
 
 final class ToolBudgetDecider implements HookDecider

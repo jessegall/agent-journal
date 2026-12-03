@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Support\Decisions;
 
 use App\Drivers\Hooks\Enums\AnswerType;
-use App\Support\Decisions\Contracts\Answer;
+use App\States\Contracts\Answer;
 
 /**
  * The shell line to run instead of the one the agent wrote; the Processes parser reads it again.

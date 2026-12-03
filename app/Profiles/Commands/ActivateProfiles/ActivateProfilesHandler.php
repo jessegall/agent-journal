@@ -5,26 +5,26 @@ declare(strict_types=1);
 namespace App\Profiles\Commands\ActivateProfiles;
 
 use App\Access\Contracts\PolicyCatalogue;
+use App\Access\Exceptions\GrantNotRegistered;
 use App\Bus\Contracts\CommandHandler;
-use App\Exceptions\GrantNotRegistered;
-use App\Models\Profiles\Profile;
-use App\Models\Profiles\ProfileDraft;
-use App\Models\Profiles\ProfileRevision;
+use App\Profiles\Data\ActivatedProfile;
+use App\Profiles\Data\DraftExpectations;
+use App\Profiles\Data\ProfileActivation;
+use App\Profiles\Data\ProfileDefinition;
+use App\Profiles\Data\ScriptDiff;
 use App\Profiles\Enums\ProfileChangeType;
 use App\Profiles\Exceptions\ProfilePolicyRefused;
-use App\Profiles\PolicyResolver;
+use App\Profiles\Models\Profile;
+use App\Profiles\Models\ProfileDraft;
+use App\Profiles\Models\ProfileRevision;
+use App\Profiles\PolicyLookup;
 use App\Profiles\ProfileProposal;
 use App\Profiles\ProposedProfile;
-use App\Profiles\Values\ActivatedProfile;
-use App\Profiles\Values\DraftExpectations;
-use App\Profiles\Values\ProfileActivation;
-use App\Profiles\Values\ScriptDiff;
 use App\Scripts\Contracts\ScriptCompilation;
-use App\Sessions\Contracts\ProfileResolver;
+use App\Scripts\Data\CompiledScript;
+use App\Scripts\Data\ScriptSource;
+use App\Sessions\Contracts\ProfileLookup;
 use App\Support\ActorReference;
-use App\Values\CompiledScript;
-use App\Values\ProfileDefinition;
-use App\Values\ScriptSource;
 
 /**
  * Resolves and checks the whole proposal before writing anything, then appends one revision per profile, every one
@@ -33,8 +33,8 @@ use App\Values\ScriptSource;
 final readonly class ActivateProfilesHandler implements CommandHandler
 {
     public function __construct(
-        private PolicyResolver $resolver,
-        private ProfileResolver $profiles,
+        private PolicyLookup $resolver,
+        private ProfileLookup $profiles,
         private PolicyCatalogue $catalogue,
         private ScriptCompilation $scripts,
     ) {}
@@ -91,7 +91,7 @@ final readonly class ActivateProfilesHandler implements CommandHandler
             $sources,
         );
 
-        return new ProfileActivation(array_map(
+        $profiles = array_map(
             fn (
                 ProfileDefinition $definition,
                 ProfileChangeType $change,
@@ -108,7 +108,9 @@ final readonly class ActivateProfilesHandler implements CommandHandler
             $changes,
             $sources,
             $compiled,
-        ), $digest);
+        );
+
+        return new ProfileActivation($profiles, $digest);
     }
 
     /**

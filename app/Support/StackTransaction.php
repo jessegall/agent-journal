@@ -8,15 +8,15 @@ use App\Access\Contracts\StackAdmission;
 use App\Access\Exceptions\StackLockTimedOut;
 use App\Access\StateEvents\StateEventScope;
 use App\Bus\Contracts\Work\UnitOfWork;
+use App\Bus\Data\TransactionOptions;
 use App\Bus\Exceptions\CommandTransactionMismatch;
 use App\Bus\OuterTransactionOwner;
 use App\Bus\Transaction;
-use App\Bus\Values\TransactionOptions;
-use App\Contracts\Work\StackTransaction as StackTransactionContract;
-use App\Contracts\Work\StackTransactionRunner;
-use App\Exceptions\StackTransactionRequired;
+use App\Projects\Contracts\Work\StackTransaction as StackTransactionContract;
 use App\Sessions\Contracts\StartTransaction;
-use App\Values\StackTarget;
+use App\Skills\Contracts\Work\StackTransactionRunner;
+use App\States\Data\StackTarget;
+use App\Support\Exceptions\StackTransactionRequired;
 use Closure;
 use Illuminate\Database\ConnectionInterface;
 use Illuminate\Database\QueryException;
@@ -127,11 +127,13 @@ final readonly class StackTransaction implements StackTransactionContract, Stack
         }
 
         try {
+            $options = TransactionOptions::limitedBy($deadline);
+
             return $this->lifecycle->run(
                 $this->database,
                 'the stack transaction',
                 $work,
-                TransactionOptions::limitedBy($deadline),
+                $options,
             );
         } catch (QueryException $failure) {
             if (in_array($failure->getCode(), [self::LOCK_NOT_AVAILABLE, self::QUERY_CANCELLED], true)) {

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Commands\AddTaskWait;
 
-use App\Exceptions\CrossProjectEdge;
+use App\Projects\Exceptions\CrossProjectEdge;
 use Domain\Tasks\Commands\Support\TaskCommandHandler;
 use Domain\Tasks\Contracts\TaskVisibility;
 use Domain\Tasks\Enums\TaskWaitChange;

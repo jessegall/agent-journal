@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace Tests\Commands\Sessions;
 
+use App\Agents\Models\AgentSession;
 use App\Bus\Enums\CommandEntry;
-use App\Models\Agents\AgentSession;
 use App\Profiles\Commands\RevokeProfiles\RevokeProfilesCommand;
+use App\Profiles\Data\ProfileKey;
 use App\Sessions\Commands\StopRevokedSessions\StopRevokedSessionsCommand;
 use App\Sessions\Enums\SessionStatus;
-use App\Values\ProfileKey;
 use Tests\Support\CommitsHookRows;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\TestCase;
@@ -39,7 +39,7 @@ final class StopRevokedSessionsTest extends TestCase
             new StopRevokedSessionsCommand('agent', $revision),
         ));
 
-        $this->journal->asOwner(new RevokeProfilesCommand([ProfileKey::from('agent')]));
+        $this->journal->asOwner(new RevokeProfilesCommand([ProfileKey::fromString('agent')]));
 
         $this->assertSame(SessionStatus::Ended, AgentSession::findById($session->id)->status);
     }

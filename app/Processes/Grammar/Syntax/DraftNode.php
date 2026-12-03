@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace App\Processes\Grammar\Syntax;
 
-use App\Access\Values\ShellNode;
-use App\CommandRules\Enums\NodeType;
-use App\Processes\Grammar\Values\SourceRange;
-use App\Values\Redirect;
-use App\Values\Word;
+use App\Access\Data\ShellNode;
+use App\Http\Data\Redirect;
+use App\Processes\Data\Word;
+use App\Processes\Grammar\Data\SourceRange;
+use App\Shell\Enums\NodeType;
 
 /**
  * One node of a tree draft while the grammar still changes it: its range grows as words are read, and it gains its

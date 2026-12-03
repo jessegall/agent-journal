@@ -5,13 +5,13 @@ declare(strict_types=1);
 namespace App\Skills\Conditions;
 
 use App\Agents\Enums\AccessType;
-use App\Agents\Values\ProviderKey;
-use App\Policies\AssignmentRecipientPolicy;
+use App\Assignments\Policies\AssignmentRecipientPolicy;
+use App\Drivers\Data\DriverKey;
+use App\Profiles\Data\ProfileBase;
+use App\Profiles\Data\ProfileKey;
 use App\Skills\Contracts\SkillCondition;
-use App\Skills\Values\AccessRequirement;
-use App\Values\DriverKey;
-use App\Values\ProfileBase;
-use App\Values\ProfileKey;
+use App\Skills\Data\AccessRequirement;
+use App\Skills\Data\ProviderKey;
 use Spatie\LaravelData\Data;
 
 /**

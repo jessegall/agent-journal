@@ -4,15 +4,15 @@ declare(strict_types=1);
 
 namespace App\Settings;
 
-use App\Reflection\Contracts\ReflectorFactory;
 use App\Settings\Contracts\Setting;
+use App\Settings\Data\GroupReference;
+use App\Settings\Data\SettingReference;
 use App\Settings\Declarations\ToggleGroup;
 use App\Settings\Enums\SettingType;
 use App\Settings\Exceptions\SettingsAccessRefused;
 use App\Settings\Exceptions\SettingUnavailable;
 use App\Settings\Exceptions\SettingValueInvalid;
-use App\Settings\Values\GroupReference;
-use App\Settings\Values\SettingReference;
+use App\Support\Reflection\Contracts\ReflectorFactory;
 
 /**
  * Turns the address a settings command carries into the registered declaration it names, after checking first that

@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace App\Agents\Commands\SubmitSubagentReport;
 
 use App\Agents\Enums\AccessType;
-use App\Attributes\Commands\Authorize;
-use App\Attributes\Commands\RepeatableRead;
-use App\Attributes\Commands\RetainedActorRequestKey;
-use App\Policies\MessagePolicy;
+use App\Bus\Attributes\Authorize;
+use App\Bus\Attributes\RepeatableRead;
+use App\Bus\Attributes\RetainedActorRequestKey;
+use App\Messages\Policies\MessagePolicy;
 use App\Support\Command;
 use Spatie\LaravelData\Attributes\Validation\Required;
 

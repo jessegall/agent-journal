@@ -5,11 +5,11 @@ declare(strict_types=1);
 namespace App\Assignments\Contracts;
 
 use App\Assignments\AssignmentGroup;
+use App\Assignments\Exceptions\AssigneeUnavailable;
 use App\Assignments\Exceptions\AssignmentConflict;
+use App\Assignments\Exceptions\AssignmentRefused;
 use App\Assignments\Exceptions\AssignmentRootFinished;
-use App\Exceptions\AssigneeUnavailable;
-use App\Exceptions\AssignmentRefused;
-use App\Exceptions\RecordUnavailable;
+use App\Records\Exceptions\RecordUnavailable;
 use App\Support\AssigneeIdentity;
 use App\Support\AssignmentReference;
 use App\Support\AssignmentResult;

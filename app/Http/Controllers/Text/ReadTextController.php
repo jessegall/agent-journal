@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Text;
 
 use App\Http\Requests\Text\ReadTextRequest;
-use App\Reads\Contracts\TextResolver;
-use App\Records\Contracts\RecordResolver;
+use App\Records\Contracts\RecordLookup;
+use App\Records\Reads\Contracts\TextLookup;
 use Illuminate\Http\JsonResponse;
 
 /**
@@ -14,7 +14,7 @@ use Illuminate\Http\JsonResponse;
  */
 final readonly class ReadTextController
 {
-    public function __invoke(ReadTextRequest $request, TextResolver $text, RecordResolver $records): JsonResponse
+    public function __invoke(ReadTextRequest $request, TextLookup $text, RecordLookup $records): JsonResponse
     {
         return new JsonResponse($text->read($request->target($records), $request->version(), $request->selection()));
     }

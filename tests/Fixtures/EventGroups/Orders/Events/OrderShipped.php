@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\EventGroups\Orders\Events;
 
-use App\Contracts\Events\Event;
+use App\States\Contracts\Events\Event;
 
 /**
  * An event with no base.

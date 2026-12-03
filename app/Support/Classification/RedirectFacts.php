@@ -4,16 +4,16 @@ declare(strict_types=1);
 
 namespace App\Support\Classification;
 
-use App\Access\Values\ClassFact;
-use App\Access\Values\ShellNode;
-use App\CommandRules\Enums\CommandClass;
-use App\CommandRules\Enums\RedirectType;
-use App\CommandRules\Enums\UnresolvedType;
-use App\Processes\Values\HereDocument;
-use App\Processes\Values\SyntaxOrigin;
-use App\Values\AgentText;
-use App\Values\Redirect;
-use App\Values\UnresolvedFact;
+use App\Access\Data\ClassFact;
+use App\Access\Data\ShellNode;
+use App\Agents\Data\AgentText;
+use App\Http\Data\Redirect;
+use App\Processes\Data\HereDocument;
+use App\Processes\Data\SyntaxOrigin;
+use App\Shell\Data\UnresolvedFact;
+use App\Shell\Enums\CommandClass;
+use App\Shell\Enums\RedirectType;
+use App\Shell\Enums\UnresolvedType;
 
 /**
  * What a node's redirects do by themselves: < reads its target, > >> >| write it, <>
@@ -57,10 +57,12 @@ final readonly class RedirectFacts
                     AgentText::of('core.shell.redirect_target_dynamic'),
                 );
             } elseif ($endpoint !== null && $this->isUnknownDevice($endpoint)) {
+                $agentText = AgentText::of('core.shell.special_file', ['endpoint' => $endpoint]);
+
                 $unresolved[] = new UnresolvedFact(
                     UnresolvedType::UnsupportedSyntax,
                     $node->id,
-                    AgentText::of('core.shell.special_file', ['endpoint' => $endpoint]),
+                    $agentText,
                 );
             }
         }
@@ -93,6 +95,8 @@ final readonly class RedirectFacts
             ];
         }
 
+        $classes = $this->classesOf($redirect->type);
+
         return array_map(
             fn (CommandClass $class) => new ClassFact(
                 $class,
@@ -100,7 +104,7 @@ final readonly class RedirectFacts
                 new SyntaxOrigin('redirect'),
                 "The {$redirect->type->value} redirect uses {$endpoint}.",
             ),
-            $this->classesOf($redirect->type),
+            $classes,
         );
     }
 

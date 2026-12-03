@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Domain\Documents\Tests\Routes\Sharing;
 
-use App\Models\Sharing\ShareGatewayConfiguration;
 use App\Sharing\Commands\RefreshShareScope\RefreshShareScopeCommand;
 use App\Sharing\Commands\SaveSharePreview\SaveSharePreviewCommand;
 use App\Sharing\Enums\ShareStatus;
+use App\Sharing\Models\ShareGatewayConfiguration;
 use App\Sharing\Support\ShareSummary;
 use Domain\Documents\Commands\CreateDocument\CreateDocumentCommand;
 use Domain\Documents\DocumentsDomain;

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Support;
 
-use App\Exceptions\InvalidAssignmentIdentity;
+use App\Support\Exceptions\InvalidAssignmentIdentity;
 use Illuminate\Support\Str;
 
 /**

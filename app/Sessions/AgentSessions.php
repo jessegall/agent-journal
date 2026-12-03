@@ -4,22 +4,22 @@ declare(strict_types=1);
 
 namespace App\Sessions;
 
+use App\Agents\Exceptions\StartRefused;
+use App\Agents\Models\Agent;
+use App\Agents\Models\AgentProjectGrant;
+use App\Agents\Models\AgentSession;
 use App\Bus\AdvisoryLock;
-use App\Exceptions\AgentBusy;
-use App\Exceptions\StartRefused;
-use App\Models\Agents\Agent;
-use App\Models\Agents\AgentProjectGrant;
-use App\Models\Agents\AgentSession;
-use App\Models\Profiles\Profile;
-use App\Models\Profiles\ProfileRevision;
-use App\Models\Profiles\ProfileRevisionRetirement;
-use App\Models\Sessions\SessionPolicy;
+use App\Profiles\Data\ProfileKey;
+use App\Profiles\Models\Profile;
+use App\Profiles\Models\ProfileRevision;
+use App\Profiles\Models\ProfileRevisionRetirement;
 use App\Profiles\StartProfilePin;
+use App\Sessions\Data\FrozenWorkspace;
+use App\Sessions\Data\SubagentJobBinding;
+use App\Sessions\Exceptions\AgentBusy;
 use App\Sessions\Exceptions\AgentNotAvailable;
-use App\Sessions\Values\FrozenWorkspace;
-use App\Sessions\Values\SubagentJobBinding;
+use App\Sessions\Models\SessionPolicy;
 use App\Support\Lifecycle\AgentLocks;
-use App\Values\ProfileKey;
 use Carbon\CarbonImmutable;
 use Closure;
 
@@ -88,7 +88,7 @@ final readonly class AgentSessions
         string $effort,
         SubagentJobBinding|null $jobBinding = null,
     ): AgentSession {
-        $profile = Profile::findByKey(ProfileKey::from($agent->profile_key));
+        $profile = Profile::findByKey(ProfileKey::fromString($agent->profile_key));
         $revision = ProfileRevision::findCurrentOf($profile);
 
         if (ProfileRevisionRetirement::isRetired($profile->key, $revision->revision)) {
@@ -110,12 +110,15 @@ final readonly class AgentSessions
         ): AgentSession {
             $session = AgentSession::create($agent, $driver, $accountId, $model, $effort, $pin, $jobBinding);
 
+            $workspace = FrozenWorkspace::ofAgent($agent);
+            $grants = AgentProjectGrant::resolveFrozenOfAgent($agent);
+
             SessionPolicy::create(
                 $session,
-                FrozenWorkspace::ofAgent($agent),
+                $workspace,
                 $policy,
                 $agent->project_revision,
-                AgentProjectGrant::resolveFrozenOfAgent($agent),
+                $grants,
             );
 
             $agent->adoptRuntime($session);

@@ -28,12 +28,12 @@ final readonly class DocumentsController
 
     public function document(RecordPageRequest $request): Response
     {
-        return $this->inertia->render(self::PAGE, DocumentsPage::from(['recordRequest' => $request]));
+        return $this->inertia->render(self::PAGE, DocumentsPage::from());
     }
 
     public function report(RecordPageRequest $request): Response
     {
-        return $this->inertia->render(self::PAGE, DocumentsPage::from(['recordRequest' => $request]));
+        return $this->inertia->render(self::PAGE, DocumentsPage::from());
     }
 
     public function revision(): Response

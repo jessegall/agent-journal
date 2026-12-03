@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 /*
  * Builds the portable shell corpus in tests/Fixtures/Processes/ShellCorpus from a version-5 checkout's fixtures,
- * deduplicated by source, dialect and context; what it takes is listed in docs/processes/shell-corpus.md. Malformed input
+ * deduplicated by source, dialect and context.md. Malformed input
  * fails the tool, and twice writes the same bytes.
  *
  *   php tools/processes/import-shell-corpus.php <version-5 checkout>

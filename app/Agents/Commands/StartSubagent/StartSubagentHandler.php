@@ -7,16 +7,16 @@ namespace App\Agents\Commands\StartSubagent;
 use App\Agents\Data\StartedSubagentData;
 use App\Agents\Exceptions\SubagentStartRefused;
 use App\Agents\Jobs\OpenSubagentSession;
+use App\Agents\Models\Agent;
+use App\Agents\Models\AgentSession;
 use App\Agents\SubagentAdmissionService;
 use App\Bus\Contracts\CommandHandler;
-use App\Models\Agents\Agent;
-use App\Models\Agents\AgentSession;
 use App\Sessions\Contracts\CurrentSession;
 use App\States\AgentStacks;
+use App\States\Data\StackTarget;
 use App\States\StartPayloads\SubagentStart;
 use App\States\StateBuilder;
 use App\States\SubagentState;
-use App\Values\StackTarget;
 use Illuminate\Contracts\Bus\Dispatcher;
 
 final readonly class StartSubagentHandler implements CommandHandler
@@ -42,9 +42,12 @@ final readonly class StartSubagentHandler implements CommandHandler
         $issuing = AgentSession::findLockedForUpdate($this->session->sessionId());
         $job = $this->admission->admit($parent, $issuing, $command);
 
+        $target = new StackTarget($parent->id, $issuing->id);
+        $state = $this->states->makeAs(SubagentState::class, new SubagentStart($job->id, $parent->id));
+
         $this->stacks->push(
-            new StackTarget($parent->id, $issuing->id),
-            $this->states->makeAs(SubagentState::class, new SubagentStart($job->id, $parent->id)),
+            $target,
+            $state,
         );
 
         $this->jobs->dispatch(new OpenSubagentSession($job->id));

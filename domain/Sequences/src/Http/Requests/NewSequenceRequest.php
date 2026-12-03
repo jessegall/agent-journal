@@ -72,4 +72,26 @@ final class NewSequenceRequest extends FormRequest
 
         return Optional::create();
     }
+
+    /**
+     * The id of the sequence the page's address names, or none on the list or a new sequence's editor.
+     */
+    public function sequenceId(): string|null
+    {
+        $sequence = $this->route('sequence');
+
+        if (is_string($sequence)) {
+            return $sequence;
+        }
+
+        return null;
+    }
+
+    /**
+     * Whether the page's address opens an editor, of a new sequence or of the named one's steps.
+     */
+    public function isEditing(): bool
+    {
+        return $this->routeIs('sequences.new', 'sequences.edit');
+    }
 }

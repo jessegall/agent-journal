@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Records\Contracts;
 
-use App\Exceptions\CommandTransactionMissing;
-use App\Exceptions\RecordUnavailable;
-use App\Exceptions\UnknownLinkType;
+use App\Bus\Exceptions\CommandTransactionMissing;
+use App\Records\Exceptions\RecordUnavailable;
+use App\Records\Exceptions\UnknownLinkType;
 use App\Support\RecordIdentity;
 use Illuminate\Database\Eloquent\Model;
 

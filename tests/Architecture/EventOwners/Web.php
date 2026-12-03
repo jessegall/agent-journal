@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-use App\Events\Web\AgentActivityChanged;
-use App\Events\Web\InboxAccessEnded;
-use App\Events\Web\NotificationsInvalidated;
-use App\Events\Web\PageChanged;
-use App\Events\Web\ProtectedViewInvalidated;
-use App\Events\Web\RunningCommandChanged;
+use App\Http\Events\AgentActivityChanged;
+use App\Http\Events\InboxAccessEnded;
+use App\Http\Events\NotificationsInvalidated;
+use App\Http\Events\PageChanged;
+use App\Http\Events\ProtectedViewInvalidated;
+use App\Http\Events\RunningCommandChanged;
 use Tests\Architecture\Support\EventRole;
 
 /**
@@ -20,30 +20,30 @@ return [
         'role' => EventRole::Projection,
         'migrated' => false,
         'producers' => [
-            'app/Listeners/BroadcastPageChange.php',
+            'app/Http/Listeners/BroadcastPageChange.php',
         ],
     ],
     PageChanged::class => [
         'role' => EventRole::Projection,
         'migrated' => false,
         'producers' => [
-            'app/Listeners/BroadcastPageChange.php',
-            'app/Listeners/Problems/NotifyProblemHandoffRead.php',
-            'app/Listeners/Problems/NotifyProblemOwner.php',
+            'app/Http/Listeners/BroadcastPageChange.php',
+            'app/Problems/Listeners/NotifyProblemHandoffRead.php',
+            'app/Problems/Listeners/NotifyProblemOwner.php',
         ],
     ],
     InboxAccessEnded::class => [
         'role' => EventRole::Projection,
         'migrated' => false,
         'producers' => [
-            'app/Listeners/NotifyInboxAccessEnded.php',
+            'app/Inboxes/Listeners/NotifyInboxAccessEnded.php',
         ],
     ],
     NotificationsInvalidated::class => [
         'role' => EventRole::Projection,
         'migrated' => false,
         'producers' => [
-            'app/Listeners/BroadcastNotificationChanges.php',
+            'app/Messages/Listeners/BroadcastNotificationChanges.php',
         ],
     ],
     ProtectedViewInvalidated::class => [
@@ -57,7 +57,7 @@ return [
         'role' => EventRole::Projection,
         'migrated' => false,
         'producers' => [
-            'app/Listeners/BroadcastRunningCommand.php',
+            'app/Sessions/Listeners/BroadcastRunningCommand.php',
         ],
     ],
 ];

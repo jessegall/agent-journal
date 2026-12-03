@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Machinery\Seeding;
 
-use App\Models\Access\EnvironmentUserGrant;
-use App\Models\Agents\AgentSession;
-use App\Models\Agents\AgentStackRow;
+use App\Access\Models\EnvironmentUserGrant;
+use App\Agents\Models\AgentSession;
+use App\Agents\Models\AgentStackRow;
 use Tests\Support\Entries\Attributes\TestsMachinery;
 use Tests\Support\RefreshHookDatabase;
 use Tests\Support\Seeding\Exceptions\FixtureRefused;

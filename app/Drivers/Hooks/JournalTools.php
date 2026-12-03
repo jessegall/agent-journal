@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Drivers\Hooks;
 
 use App\Agents\Contracts\Domains\JournalToolNames;
-use App\Exceptions\UnsupportedHook;
+use App\Drivers\Exceptions\UnsupportedHook;
 
 /**
  * Recognizes a driver's calls to the journal's own MCP server: a tool named mcp__journal__<name> for exactly a name

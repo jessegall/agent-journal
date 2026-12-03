@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Agents\Commands\HoldAgentStack;
 
 use App\Agents\Exceptions\StackMissing;
+use App\Agents\Models\AgentStackRow;
 use App\Bus\Contracts\CommandHandler;
-use App\Models\Agents\AgentStackRow;
 use Carbon\CarbonImmutable;
 
 final readonly class HoldAgentStackHandler implements CommandHandler

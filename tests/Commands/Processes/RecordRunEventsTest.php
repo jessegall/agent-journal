@@ -5,14 +5,14 @@ declare(strict_types=1);
 namespace Tests\Commands\Processes;
 
 use App\Bus\Contracts\CommandBus;
-use App\Models\Runs\ProcessRun;
-use App\Models\Runs\RunOutcome;
 use App\Processes\Commands\RecordRunEvents\RecordRunEventsCommand;
 use App\Processes\Commands\StopProcessRun\StopProcessRunCommand;
+use App\Processes\Data\PartKey;
 use App\Processes\Enums\LifecycleStatus;
 use App\Processes\Enums\RunEventType;
 use App\Processes\Enums\RunLogicalResult;
-use App\Processes\Values\PartKey;
+use App\Processes\Models\ProcessRun;
+use App\Processes\Models\RunOutcome;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\RefreshHookDatabase;
 use Tests\TestCase;

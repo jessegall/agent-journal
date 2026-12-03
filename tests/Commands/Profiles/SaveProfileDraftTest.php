@@ -6,18 +6,18 @@ namespace Tests\Commands\Profiles;
 
 use App\Bus\Contracts\CommandBus;
 use App\Bus\Exceptions\CommandAdmissionRefused;
-use App\Models\Profiles\ProfileDraft;
-use App\Models\Profiles\ProfileDraftRevision;
-use App\Models\Profiles\ProfileRevision;
 use App\Profiles\Commands\ActivateProfiles\ActivateProfilesCommand;
 use App\Profiles\Commands\SaveProfileDraft\SaveProfileDraftCommand;
+use App\Profiles\Data\DraftExpectations;
+use App\Profiles\Data\ProfileKey;
 use App\Profiles\Enums\CommandDirectory;
 use App\Profiles\Exceptions\ProfileDraftRefused;
+use App\Profiles\Models\ProfileDraft;
+use App\Profiles\Models\ProfileDraftRevision;
+use App\Profiles\Models\ProfileRevision;
 use App\Profiles\ProfileProposal;
-use App\Profiles\Values\DraftExpectations;
+use App\Scripts\Data\ScriptSource;
 use App\Scripts\Exceptions\InvalidScript;
-use App\Values\ProfileKey;
-use App\Values\ScriptSource;
 use Tests\Support\CommitsHookRows;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\TestIds;
@@ -48,7 +48,7 @@ final class SaveProfileDraftTest extends TestCase
     {
         $this->journal->actAsUserId(TestIds::of(1));
         $commands = $this->app->make(CommandBus::class);
-        $profile = ProfileKey::from('draft-test');
+        $profile = ProfileKey::fromString('draft-test');
         $actor = $this->journal->idleAgent('Editor', 'writing-helper')->agentCalled('Editor');
 
         $this->assertSame(
@@ -81,7 +81,7 @@ final class SaveProfileDraftTest extends TestCase
     {
         $this->journal->actAsUserId(TestIds::of(1));
         $commands = $this->app->make(CommandBus::class);
-        $profile = ProfileKey::from('draft-test');
+        $profile = ProfileKey::fromString('draft-test');
 
         $commands->run(new SaveProfileDraftCommand($profile, 0, ScriptSource::none()));
         $activation = new ActivateProfilesCommand($this->proposal(), DraftExpectations::fromOptions(['draft-test=1']));

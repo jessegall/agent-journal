@@ -7,20 +7,20 @@ namespace Domain\Documents\Support\Mcp;
 use App\Mcp\Contracts\Continuations;
 use App\Mcp\Data\ToolResult;
 use App\Mcp\Support\Continuation;
+use App\Mcp\Support\Text\TextPreview;
 use App\Support\IdListPage;
 use App\Support\MarkdownText;
 use App\Support\RecordIdentity;
-use App\Text\TextPreview;
-use Domain\Comments\Contracts\CommentResolver;
-use Domain\Documents\Values\DocumentReadCard;
-use Domain\Documents\Values\ReportReadCard;
+use Domain\Comments\Contracts\CommentLookup;
+use Domain\Documents\Data\DocumentReadCard;
+use Domain\Documents\Data\ReportReadCard;
 
 final readonly class PublicationPages
 {
     private const int OUTLINE_ENTRIES = 20;
 
     public function __construct(
-        private CommentResolver $comments,
+        private CommentLookup $comments,
         private Continuations $continuations,
         private PublicationChunks $chunks,
     ) {}

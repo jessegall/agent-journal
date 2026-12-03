@@ -5,11 +5,12 @@ declare(strict_types=1);
 namespace App\Skills;
 
 use App\Access\Contracts\PolicyCatalogue;
-use App\Access\Values\PolicyDefinition;
+use App\Access\Data\PolicyDefinition;
 use App\Agents\Enums\AccessType;
-use App\Agents\Values\ProviderKey;
-use App\Attributes\Rules\DecodesAnyJson;
-use App\Reads\ReadOnlyStretch;
+use App\Drivers\Data\DriverKey;
+use App\Profiles\Data\ProfileBase;
+use App\Profiles\Data\ProfileKey;
+use App\Shell\Attributes\DecodesAnyJson;
 use App\Skills\Conditions\AllOf;
 use App\Skills\Conditions\AnyOf;
 use App\Skills\Conditions\Drivers;
@@ -23,13 +24,12 @@ use App\Skills\Conditions\Profiles;
 use App\Skills\Conditions\Providers;
 use App\Skills\Conditions\RegisteredCondition;
 use App\Skills\Contracts\SkillCondition;
+use App\Skills\Data\AccessRequirement;
+use App\Skills\Data\ConditionNode;
+use App\Skills\Data\ProviderKey;
 use App\Skills\Exceptions\SkillConditionInvalid;
-use App\Skills\Values\AccessRequirement;
-use App\Skills\Values\ConditionNode;
-use App\Text\StableKey;
-use App\Values\DriverKey;
-use App\Values\ProfileBase;
-use App\Values\ProfileKey;
+use App\Support\Reads\ReadOnlyStretch;
+use App\Support\Text\StableKey;
 use Closure;
 use Illuminate\Contracts\Container\Container;
 use Illuminate\Contracts\Debug\ExceptionHandler;
@@ -158,16 +158,16 @@ final readonly class ConditionTree
                 array_map(fn (string $key) => $this->requirementOf($key, $node), $keys),
             )),
             Profiles::TYPE => $this->keyed($node, Profiles::VERSION, fn (array $keys) => new Profiles(
-                array_map(ProfileKey::from(...), $keys),
+                array_map(ProfileKey::fromString(...), $keys),
             )),
             ProfileBases::TYPE => $this->keyed($node, ProfileBases::VERSION, fn (array $keys) => new ProfileBases(
                 array_map(ProfileBase::of(...), $keys),
             )),
             Drivers::TYPE => $this->keyed($node, Drivers::VERSION, fn (array $keys) => new Drivers(
-                array_map(DriverKey::from(...), $keys),
+                array_map(DriverKey::fromString(...), $keys),
             )),
             Providers::TYPE => $this->keyed($node, Providers::VERSION, fn (array $keys) => new Providers(
-                array_map(ProviderKey::from(...), $keys),
+                array_map(ProviderKey::fromString(...), $keys),
             )),
             Environments::TYPE => $this->keyed($node, Environments::VERSION, fn (array $keys) => new Environments(
                 $this->environmentKeys($keys, $node->path),
@@ -300,12 +300,14 @@ final readonly class ConditionTree
             throw SkillConditionInvalid::field($node->at('parameters'), $problem, previous: $refusal);
         }
 
+        $evaluator = $this->container->make($definition->evaluator);
+
         return new RegisteredCondition(
             $key,
             $definition->version,
             $parameters,
             $conditionParameters,
-            $this->container->make($definition->evaluator),
+            $evaluator,
             $this->stretch,
             $this->failures,
         );

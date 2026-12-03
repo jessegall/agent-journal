@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace App\Support\Bootstrappers;
 
-use App\Contracts\Domains\DomainBootstrapper;
 use App\Scripts\Contracts\ScriptKeywordProvider;
 use App\Scripts\Contracts\ScriptKeywordRegistry;
 use App\Scripts\Contracts\ScriptObjectProvider;
 use App\Scripts\Contracts\ScriptObjectRegistry;
+use App\Support\Contracts\Domains\DomainBootstrapper;
 use App\Support\DomainEntry;
 
 final readonly class ScriptDefinitionsBootstrapper implements DomainBootstrapper

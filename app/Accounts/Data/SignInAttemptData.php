@@ -7,7 +7,7 @@ namespace App\Accounts\Data;
 use App\Accounts\Enums\SignInMethod;
 use App\Accounts\Enums\SignInStatus;
 use App\Accounts\Enums\SignInType;
-use App\Models\Accounts\SignInAttempt;
+use App\Accounts\Models\SignInAttempt;
 use Spatie\LaravelData\Data;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 

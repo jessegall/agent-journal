@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Agents\Concerns;
 
-use App\Exceptions\CredentialRefused;
-use App\Models\Agents\AgentSession;
+use App\Agents\Exceptions\CredentialRefused;
+use App\Agents\Models\AgentSession;
 
 /**
  * Refuses a session that may no longer act: no credential, a revoked one, an ended session, a session another

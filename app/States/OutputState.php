@@ -4,9 +4,10 @@ declare(strict_types=1);
 
 namespace App\States;
 
-use App\Events\Processes\OutputReadAcknowledged;
-use App\Events\Processes\RunOutcomeRecorded;
-use App\Models\Runs\ProcessRun;
+use App\Agents\Data\AgentText;
+use App\Processes\Events\OutputReadAcknowledged;
+use App\Processes\Events\RunOutcomeRecorded;
+use App\Processes\Models\ProcessRun;
 use App\States\Attributes\StateType;
 use App\States\Contracts\Work\DurableState;
 use App\States\Contracts\Work\FinishingState;
@@ -17,7 +18,6 @@ use App\States\Contracts\Work\WaitingState;
 use App\States\References\SubjectReference;
 use App\States\StartPayloads\OutputStart;
 use App\Support\RecordIdentity;
-use App\Values\AgentText;
 use PhpOption\Option;
 use PhpOption\Some;
 
@@ -75,10 +75,12 @@ final class OutputState extends AgentState implements DurableState, FinishingSta
      */
     public function instruction(): Option
     {
-        return new Some(AgentText::of('core.processes.output_ended', [
+        $agentText = AgentText::of('core.processes.output_ended', [
             'number' => $this->number,
             'result' => $this->result,
-        ]));
+        ]);
+
+        return new Some($agentText);
     }
 
     // ----------[ Events ]----------

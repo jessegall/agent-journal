@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace Tests\Machinery\Skills;
 
+use App\Agents\Events\ContextStarted;
+use App\Agents\Models\AgentSession;
 use App\Drivers\Hooks\Enums\ContextStartType;
-use App\Events\Hooks\ContextStarted;
-use App\Listeners\ClearAgentSkillReads;
-use App\Models\Agents\AgentSession;
-use App\Models\Skills\SkillReadEntry;
 use App\Skills\Enums\ReadEvidence;
-use App\Values\StackTarget;
+use App\Skills\Listeners\ClearAgentSkillReads;
+use App\Skills\Models\SkillReadEntry;
+use App\States\Data\StackTarget;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Support\Entries\Attributes\TestsMachinery;
 use Tests\Support\RefreshHookDatabase;

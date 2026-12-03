@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Domain\Documents\Support;
 
 use App\Bus\Contracts\CommandTransaction;
+use App\Projects\Data\ProjectOwner;
 use App\Sessions\Contracts\SessionProvenance;
-use App\Values\ProjectOwner;
 use Carbon\CarbonImmutable;
 use Domain\Documents\Enums\UploadType;
 use Domain\Documents\Exceptions\DocumentBodyMissing;

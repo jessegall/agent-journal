@@ -9,9 +9,9 @@ declare(strict_types=1);
  *   php -d memory_limit=1G tools/model-docs/scope-stubs.php
  */
 
-use App\Files\Contracts\Files;
-use App\Files\Enums\Place;
-use App\Values\FilePath;
+use App\Support\Files\Contracts\Files;
+use App\Support\Files\Data\FilePath;
+use App\Support\Files\Enums\Place;
 use Illuminate\Contracts\Console\Kernel;
 use Tools\ModelDocs\ScopeStubs;
 

@@ -5,14 +5,14 @@ declare(strict_types=1);
 namespace Tests\Support\Settings;
 
 use App\Access\AccessSettings;
-use App\Bootstrap\DomainSwitches;
-use App\Files\Contracts\Files;
-use App\Reflection\CatalogueReflectorFactory;
 use App\Settings\Contracts\SettingCommands as SettingCommandsContract;
 use App\Settings\CoreSettings;
 use App\Settings\SettingCommands;
 use App\Settings\SettingRegistry;
+use App\Support\Bootstrap\DomainSwitches;
 use App\Support\DomainRegistry;
+use App\Support\Files\Contracts\Files;
+use App\Support\Reflection\CatalogueReflectorFactory;
 use Tests\Fixtures\Domains\Reviews\ReviewsDomain;
 use Tests\Fixtures\Domains\Reviews\Settings\ReviewSettings;
 use Tests\Fixtures\Modules\Cards\CardsDomain;

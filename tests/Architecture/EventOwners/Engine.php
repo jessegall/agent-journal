@@ -2,16 +2,16 @@
 
 declare(strict_types=1);
 
-use App\Engine\Enums\RefusalCode;
-use App\Events\Engine\AgentStackClosed;
-use App\Events\Engine\AgentStackFramesSaved;
-use App\Events\Engine\AgentStackHeldForInvestigation;
-use App\Events\Engine\AgentStackStarted;
-use App\Events\Engine\CommandReceiptCompleted;
-use App\Events\Engine\CommandReceiptRefused;
-use App\Events\Engine\EngineTicked;
-use App\Events\Engine\NumberGroupRetired;
-use App\Events\Engine\NumberTaken;
+use App\States\Engine\Enums\RefusalCode;
+use App\States\Events\AgentStackClosed;
+use App\States\Events\AgentStackFramesSaved;
+use App\States\Events\AgentStackHeldForInvestigation;
+use App\States\Events\AgentStackStarted;
+use App\States\Events\CommandReceiptCompleted;
+use App\States\Events\CommandReceiptRefused;
+use App\States\Events\EngineTicked;
+use App\States\Events\NumberGroupRetired;
+use App\States\Events\NumberTaken;
 use Tests\Architecture\Support\EventRole;
 
 /**
@@ -24,7 +24,7 @@ return [
         'role' => EventRole::Infrastructure,
         'migrated' => false,
         'producers' => [
-            'app/Engine/EngineLoop.php',
+            'app/States/Engine/EngineLoop.php',
         ],
     ],
     AgentStackStarted::class => [

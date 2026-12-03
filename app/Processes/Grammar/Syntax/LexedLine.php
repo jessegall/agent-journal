@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Processes\Grammar\Syntax;
 
-use App\CommandRules\Enums\ParseOutcome;
-use App\Processes\Grammar\Values\TreeDiagnostic;
+use App\Processes\Grammar\Data\TreeDiagnostic;
+use App\Shell\Enums\ParseOutcome;
 
 /**
  * The tokens of one shell line, or why it could not be read: an unfinished quote, substitution or here-document is

@@ -103,7 +103,7 @@ final class BoundaryCheckerTest extends TestCase
             new NameUse(
                 $this->fixtureFolder().'/Plans/Listeners/HearsStateTypes.php',
                 4,
-                'App\Events\Hooks\StateTypesRequested',
+                'App\Agents\Events\StateTypesRequested',
                 NameType::Type,
             ),
         ];
@@ -126,7 +126,7 @@ final class BoundaryCheckerTest extends TestCase
         $use = new NameUse(
             $this->fixtureFolder().'/Plans/UsesAllowed.php',
             4,
-            'App\Events\Hooks\StateTypesRequested',
+            'App\Agents\Events\StateTypesRequested',
             NameType::Type,
         );
 

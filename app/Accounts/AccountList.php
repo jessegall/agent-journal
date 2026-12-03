@@ -13,15 +13,15 @@ use App\Accounts\Data\EligibleAccountData;
 use App\Accounts\Data\EligibleAccountsData;
 use App\Accounts\Data\SignInMethodData;
 use App\Accounts\Enums\AccountStatus;
+use App\Accounts\Models\Account;
+use App\Accounts\Models\SignInAttempt;
+use App\Agents\Models\AgentSession;
 use App\Drivers\Contracts\AgentDriver;
 use App\Drivers\DriverService;
-use App\Files\Contracts\Files;
-use App\Files\Enums\Place;
-use App\Models\Accounts\Account;
-use App\Models\Accounts\SignInAttempt;
-use App\Models\Agents\AgentSession;
 use App\Sessions\Enums\StartUnavailableReason;
-use App\Values\FilePath;
+use App\Support\Files\Contracts\Files;
+use App\Support\Files\Data\FilePath;
+use App\Support\Files\Enums\Place;
 use Spatie\LaravelData\Optional;
 
 /**
@@ -63,6 +63,22 @@ final readonly class AccountList
         }
 
         return $this->rowsOf([$account])[0];
+    }
+
+    /**
+     * The account new starts of the driver run on: its default, or with none chosen the first signed-in account by
+     * label, as a start lists them; none when no account of the driver is signed in.
+     */
+    public function startAccountOf(string $driver): Account|null
+    {
+        $own = array_values(array_filter(
+            Account::findListed(),
+            fn (Account $account) => $account->driver === $driver && $this->hasLogin($account),
+        ));
+
+        $defaults = array_values(array_filter($own, fn (Account $account) => $account->is_start_default));
+
+        return $defaults[0] ?? $own[0] ?? null;
     }
 
     /**
@@ -166,6 +182,8 @@ final readonly class AccountList
     {
         $file = basename($this->drivers->get($account->driver)->credentialsFile());
 
-        return $this->files->exists(FilePath::in(Place::Accounts, "{$account->id}/{$file}"));
+        $in = FilePath::in(Place::Accounts, "{$account->id}/{$file}");
+
+        return $this->files->exists($in);
     }
 }

@@ -5,17 +5,21 @@ declare(strict_types=1);
 namespace App\States;
 
 use App\Actors\Contracts\AgentTexts;
+use App\Agents\Contracts\HookInput;
+use App\Agents\Data\AgentText;
 use App\Bus\Contracts\Command;
-use App\Contracts\Events\Event;
 use App\Drivers\Hooks\Contracts\HookDecider;
 use App\Drivers\Hooks\Enums\AnswerType;
 use App\States\Contracts\AcknowledgesContextLines;
+use App\States\Contracts\Events\Event;
 use App\States\Contracts\FrameFactory;
 use App\States\Contracts\Work\BaseState;
 use App\States\Contracts\Work\InstructingState;
 use App\States\Contracts\Work\PassiveState;
 use App\States\Contracts\Work\WaitingState;
 use App\States\Contracts\Work\WorkHold;
+use App\States\Data\ContextReceipt;
+use App\States\Data\StackTarget;
 use App\States\Decisions\ContextLine;
 use App\States\Decisions\MessageLine;
 use App\States\Declarations\StateMethods;
@@ -24,12 +28,8 @@ use App\States\Exceptions\InvalidHookAnswer;
 use App\States\Exceptions\MissingBottomState;
 use App\States\Exceptions\StackTooDeep;
 use App\States\Frames\Frame;
-use App\States\Values\ContextReceipt;
 use App\Support\Decisions\Decision;
-use App\Support\Inputs\Contracts\HookInput;
 use App\Support\Storage\FrameRecords;
-use App\Values\AgentText;
-use App\Values\StackTarget;
 use PhpOption\None;
 use PhpOption\Option;
 
@@ -78,8 +78,10 @@ final readonly class AgentStack implements HookDecider
         $highest = null;
 
         foreach ($selected as $handler) {
+            $returned = $handler->frame->answer($input);
+
             $answered = HookAnswerOrigin::answering(
-                $handler->frame->answer($input),
+                $returned,
                 $handler->method->stateClass,
                 $input->methodName(),
                 $this->target,

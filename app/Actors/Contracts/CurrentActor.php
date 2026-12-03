@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace App\Actors\Contracts;
 
 use App\Access\Contracts\AuthoritySource;
+use App\Access\Data\StartProfileAuthority;
 use App\Actors\Exceptions\ActorContextMissing;
 use App\Support\ActorReference;
-use App\Values\StartProfileAuthority;
 use PhpOption\Option;
 
 /**

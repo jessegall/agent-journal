@@ -6,16 +6,16 @@ namespace App\Access;
 
 use App\Access\Contracts\ReadAdmission as ReadAdmissionContract;
 use App\Access\Contracts\ReadEntitlements;
+use App\Access\Data\AccessDecision;
+use App\Access\Data\StartProfileAuthority;
 use App\Actors\Contracts\CurrentActor;
+use App\Agents\Data\AgentText;
 use App\Profiles\Data\ProfileAuthorization;
+use App\Profiles\Data\ProfileSnapshot;
 use App\Profiles\Enums\AccessRuleType;
 use App\Profiles\Enums\ReadEntitlementType;
-use App\Values\AccessDecision;
-use App\Values\AgentText;
-use App\Values\AllowedNames;
-use App\Values\ProfileSnapshot;
-use App\Values\ReadRequest;
-use App\Values\StartProfileAuthority;
+use App\Shell\Data\AllowedNames;
+use App\Support\Reads\Data\ReadRequest;
 
 /**
  * Whether the caller's profile may run a read: an explicit denial refuses, then the read's declared entitlement
@@ -42,9 +42,11 @@ final readonly class ReadAdmission implements ReadAdmissionContract
     {
 
         if ($profile->deniesOperation($request->name)) {
+            $agentText = AgentText::of('core.access.profile_denies', ['name' => $request->name]);
+
             return AccessDecision::refused(
                 AccessRuleType::ExplicitDenial,
-                AgentText::of('core.access.profile_denies', ['name' => $request->name]),
+                $agentText,
             );
         }
 
@@ -101,9 +103,11 @@ final readonly class ReadAdmission implements ReadAdmissionContract
     private function scoped(ReadRequest $request, ProfileAuthorization $authorization): AccessDecision
     {
         if (self::holds($authorization->readTargets($request->name), $request)) {
+            $agentText = AgentText::of('core.access.profile_holds_for_it', ['name' => $request->name]);
+
             return AccessDecision::allowed(
                 AccessRuleType::OperationGrant,
-                AgentText::of('core.access.profile_holds_for_it', ['name' => $request->name]),
+                $agentText,
             );
         }
 
@@ -129,9 +133,11 @@ final readonly class ReadAdmission implements ReadAdmissionContract
     private function named(ReadRequest $request, bool $isHeld): AccessDecision
     {
         if ($isHeld) {
+            $agentText = AgentText::of('core.access.profile_holds', ['name' => $request->name]);
+
             return AccessDecision::allowed(
                 AccessRuleType::OperationGrant,
-                AgentText::of('core.access.profile_holds', ['name' => $request->name]),
+                $agentText,
             );
         }
 

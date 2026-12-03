@@ -5,21 +5,21 @@ declare(strict_types=1);
 namespace App\Scripts;
 
 use App\Access\Contracts\ReadEntitlements;
+use App\Access\Data\Operation;
+use App\Access\Data\ResourceRequest;
 use App\Actors\Contracts\AgentTexts;
 use App\Agents\Enums\AccessType;
+use App\Profiles\Data\ProfileDefinition;
 use App\Profiles\Enums\DiagnosticCode;
 use App\Profiles\Enums\ReadEntitlementType;
 use App\Scripts\Contracts\InstructionRefusals;
 use App\Scripts\Contracts\ScriptChecks;
 use App\Scripts\Contracts\ScriptCompilation as ScriptCompilationContract;
+use App\Scripts\Data\CompiledScript;
+use App\Scripts\Data\ScriptKeywordDefinition;
+use App\Scripts\Data\ScriptSource;
 use App\Scripts\Exceptions\InvalidScript;
 use App\Scripts\Exceptions\ScriptSyntaxError;
-use App\Values\CompiledScript;
-use App\Values\Operation;
-use App\Values\ProfileDefinition;
-use App\Values\ResourceRequest;
-use App\Values\ScriptKeywordDefinition;
-use App\Values\ScriptSource;
 
 final readonly class ScriptCompilation implements InstructionRefusals, ScriptCompilationContract
 {

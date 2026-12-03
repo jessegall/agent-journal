@@ -5,9 +5,8 @@ declare(strict_types=1);
 namespace App\Agents;
 
 use App\Access\Contracts\StartProfileAdmission;
-use App\Api\SignedCall;
-use App\Exceptions\CredentialRefused;
-use App\Models\Agents\AgentSession;
+use App\Agents\Exceptions\CredentialRefused;
+use App\Agents\Models\AgentSession;
 use App\Profiles\StartProfilePin;
 use App\Support\AgentContext;
 use Carbon\CarbonImmutable;
@@ -44,9 +43,12 @@ final readonly class AgentContextFactory
         $pin = new StartProfilePin((string) $session->profile_key, (int) $session->profile_revision);
         $call = new SignedCall((string) Str::ulid(), CarbonImmutable::now(), SignedCall::digestOf($body));
 
+        $context = AgentContext::ofSession($session, $call);
+        $authority = $this->profiles->admit($pin->key, $pin->revision);
+
         return new AdmittedAgent(
-            AgentContext::ofSession($session, $call),
-            $this->profiles->admit($pin->key, $pin->revision),
+            $context,
+            $authority,
         );
     }
 }

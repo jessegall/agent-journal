@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Bus\Contracts;
 
-use App\Values\PublishedResult;
+use App\Processes\Data\PublishedResult;
 use PhpOption\Option;
 
 /**

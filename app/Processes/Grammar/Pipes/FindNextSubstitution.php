@@ -4,16 +4,16 @@ declare(strict_types=1);
 
 namespace App\Processes\Grammar\Pipes;
 
+use App\Agents\Data\AgentText;
 use App\Bus\Contracts\Pipe;
-use App\CommandRules\Enums\NodeType;
-use App\CommandRules\Enums\ParseOutcome;
-use App\CommandRules\Enums\WordSegmentType;
-use App\Exceptions\ShellGrammarStopped;
+use App\Processes\Exceptions\ShellGrammarStopped;
 use App\Processes\Grammar\Lines\ShellSource;
 use App\Processes\Grammar\PendingSegment;
 use App\Processes\Grammar\SubstitutionQueue;
 use App\Processes\Grammar\Syntax\ShellLexer;
-use App\Values\AgentText;
+use App\Shell\Enums\NodeType;
+use App\Shell\Enums\ParseOutcome;
+use App\Shell\Enums\WordSegmentType;
 
 /**
  * Searches the queued segments in order for the next command or process substitution, and opens its node. The inside

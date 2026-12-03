@@ -39,9 +39,9 @@ final readonly class ResultBudget
     public function fit(ToolResult $toolResult): ResponseFactory
     {
         if (! $this->doesPayloadFit($toolResult->responseFields)) {
-            throw ResultTooLarge::for('payload', self::payloadBytes(
-                $toolResult->responseFields,
-            ), self::RESULT_BYTES - self::RECOVERY_BYTES);
+            $bytes = self::payloadBytes($toolResult->responseFields);
+
+            throw ResultTooLarge::for('payload', $bytes, self::RESULT_BYTES - self::RECOVERY_BYTES);
         }
 
         $structured = $toolResult->structuredContent();

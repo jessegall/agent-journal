@@ -24,7 +24,6 @@ final class AgentTextToolNamesTest extends TestCase
      * The files that write for the user at a terminal, where a command line is the right text to show.
      */
     private const array FOR_THE_USER = [
-        'app/Connections/Values/DeviceOverview.php',
         'app/Api/Connections/RunProjectCommandPayload.php',
     ];
 

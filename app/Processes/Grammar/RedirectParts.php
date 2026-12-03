@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Processes\Grammar;
 
-use App\Values\Redirect;
+use App\Http\Data\Redirect;
 
 /**
  * A redirect read up to its substitutions: the redirect itself, and the word whose substitutions are read next.

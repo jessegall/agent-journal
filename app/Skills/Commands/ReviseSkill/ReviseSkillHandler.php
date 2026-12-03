@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace App\Skills\Commands\ReviseSkill;
 
 use App\Bus\Contracts\CommandHandler;
-use App\Models\Skills\Skill;
+use App\Skills\Data\SkillRevisionResult;
+use App\Skills\Models\Skill;
 use App\Skills\StoredSkillWrites;
-use App\Skills\Values\SkillRevisionResult;
 
 final readonly class ReviseSkillHandler implements CommandHandler
 {
@@ -17,18 +17,19 @@ final readonly class ReviseSkillHandler implements CommandHandler
     {
         $skillId = $command->skill;
 
-        return $this->writes->once($command->requestId, hash(
-            'sha256',
-            "{$skillId}|{$command->expectedRevision}|".$command->draft->digest(),
-        ), function () use ($command, $skillId) {
+        $inputDigest = hash('sha256', "{$skillId}|{$command->expectedRevision}|".$command->draft->digest());
+
+        return $this->writes->once($command->requestId, $inputDigest, function () use ($command, $skillId) {
             $skill = Skill::findLockedVisible($skillId);
             $skill->assertWritableAt($command->expectedRevision);
             $draft = $command->draft;
 
+            $condition = $this->writes->checkedCondition($skill->key, $draft);
+
             return $this->writes->appendRevision(
                 $skill,
                 $draft,
-                $this->writes->checkedCondition($skill->key, $draft),
+                $condition,
                 $this->writes->author(),
             );
         });

@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace App\Processes\Grammar\Pipes;
 
+use App\Agents\Data\AgentText;
 use App\Bus\Contracts\Pipe;
-use App\Exceptions\ShellGrammarStopped;
+use App\Processes\Exceptions\ShellGrammarStopped;
 use App\Processes\Grammar\NodeRead;
 use App\Processes\Grammar\SimpleCommandDraft;
 use App\Processes\Grammar\Syntax\UnsupportedConstructs;
-use App\Values\AgentText;
 
 /**
  * Finishes a simple command's node with its range, arguments and redirects; a command turned into an array assignment
@@ -31,11 +31,9 @@ final readonly class CloseSimpleCommandNode implements Pipe
             $context->draft->undoExecutablePartCount();
             $context->draft->remove($parts->node);
 
-            return new NodeRead($this->unsupported->skip(
-                $context,
-                AgentText::of('core.shell.array_assignment_unsupported'),
-                null,
-            ));
+            $node = $this->unsupported->skip($context, AgentText::of('core.shell.array_assignment_unsupported'), null);
+
+            return new NodeRead($node);
         }
 
         if ($parts->isEmpty() && ! $context->draft->hasChildren($parts->node)) {

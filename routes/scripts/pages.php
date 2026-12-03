@@ -6,7 +6,7 @@ use App\Accounts\AccountOwnerCheck;
 use App\Http\Controllers\Pages\CheckDraftPageController;
 use App\Http\Controllers\Pages\SaveDraftPageController;
 use App\Http\Controllers\ProfileScriptController;
-use App\Navigation\DeclaredPages;
+use App\Http\Navigation\DeclaredPages;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware(['web', 'auth', 'journal.user'])->group(function (): void {

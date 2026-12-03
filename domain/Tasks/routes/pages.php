@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-use App\Navigation\DeclaredPages;
+use App\Http\Navigation\DeclaredPages;
 use Domain\Tasks\Http\Controllers\AddTaskWaitPageController;
 use Domain\Tasks\Http\Controllers\BlockTaskPageController;
 use Domain\Tasks\Http\Controllers\CancelTaskPageController;

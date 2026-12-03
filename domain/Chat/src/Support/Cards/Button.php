@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Support\Cards;
 
-use App\Web\Enums\Emphasis;
+use App\Http\Enums\Emphasis;
 use Domain\Chat\Contracts\Docking\DockPart;
 use Domain\Chat\Enums\PartType;
 

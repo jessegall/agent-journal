@@ -6,7 +6,7 @@ namespace Tests\Fixtures\Domains\QuestionReminders\Commands\SendQuestionReminder
 
 use App\Bus\Contracts\CommandHandler;
 use App\States\EngineStacks;
-use App\Time\Contracts\ServerClock;
+use App\Support\Time\Contracts\ServerClock;
 use Tests\Fixtures\Domains\QuestionReminders\Models\Question;
 
 /**

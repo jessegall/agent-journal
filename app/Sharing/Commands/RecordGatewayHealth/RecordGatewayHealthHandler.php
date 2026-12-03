@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace App\Sharing\Commands\RecordGatewayHealth;
 
-use App\Models\Sharing\ShareGatewayEndpoint;
-use App\Models\Sharing\ShareInstallation;
 use App\Sharing\Commands\Support\SharingCommandHandler;
 use App\Sharing\Concerns\RefusesStaleGatewayRuns;
+use App\Sharing\Models\ShareGatewayEndpoint;
+use App\Sharing\Models\ShareInstallation;
 
 /**
  * Renews the run's hold on the gateways and notes a healthy endpoint version it holds; an unhealthy report leaves the

@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-use App\Navigation\DeclaredPages;
+use App\Http\Navigation\DeclaredPages;
 use Domain\Documents\Http\Controllers\AskDocumentFeedbackPageController;
 use Domain\Documents\Http\Controllers\CloseDraftPageController;
 use Domain\Documents\Http\Controllers\CreateDocumentPageController;

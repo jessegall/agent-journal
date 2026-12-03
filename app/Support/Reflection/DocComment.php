@@ -1,0 +1,27 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Support\Reflection;
+
+use PhpOption\None;
+use PhpOption\Option;
+use PhpOption\Some;
+
+/**
+ * A declaration's doc comment as PHP's reflection gives it, false when it has none, read as an option.
+ */
+final readonly class DocComment
+{
+    /**
+     * @return Option<string>
+     */
+    public static function of(string|false $comment): Option
+    {
+        if ($comment === false) {
+            return None::create();
+        }
+
+        return new Some($comment);
+    }
+}

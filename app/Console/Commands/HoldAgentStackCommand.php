@@ -7,8 +7,8 @@ namespace App\Console\Commands;
 use App\Agents\Commands\HoldAgentStack\HoldAgentStackCommand as HoldAgentStack;
 use App\Bus\ConsoleOwner;
 use App\Bus\Contracts\CommandBus;
-use App\Exceptions\ConsoleOwnerMissing;
-use App\Values\StackTarget;
+use App\Bus\Exceptions\ConsoleOwnerMissing;
+use App\States\Data\StackTarget;
 use Illuminate\Console\Command;
 
 /**

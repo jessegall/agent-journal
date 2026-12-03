@@ -6,10 +6,10 @@ namespace App\Projects\Contracts;
 
 use App\Projects\Data\ProjectData;
 use App\Projects\Data\ProjectLocationPageData;
+use App\Projects\Data\ProjectWorkspace;
 use App\Projects\Enums\ProjectSourceType;
 use App\Projects\Enums\WorkspaceMode;
 use App\Projects\Exceptions\ProjectLocationRefused;
-use App\Projects\Values\ProjectWorkspace;
 
 /**
  * The projects of this journal that a browser may choose, and the places in them an agent may be started in.

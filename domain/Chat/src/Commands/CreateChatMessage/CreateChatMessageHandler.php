@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Chat\Commands\CreateChatMessage;
 
 use App\Records\Contracts\AuthoredModel;
-use App\Time\Contracts\ServerClock;
+use App\Support\Time\Contracts\ServerClock;
 use Domain\Chat\Commands\Support\ChatCommandHandler;
 use Domain\Chat\Exceptions\ChatSourceRefused;
 use Domain\Chat\Models\ChatMessage;

@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace App\Console\Commands;
 
 use App\Agents\Commands\StopAgent\StopAgentCommand;
+use App\Agents\Models\AgentStackRow;
 use App\Bus\ConsoleOwner;
 use App\Bus\Contracts\CommandBus;
-use App\Exceptions\ConsoleOwnerMissing;
-use App\Models\Agents\AgentStackRow;
+use App\Bus\Exceptions\ConsoleOwnerMissing;
 use App\Sessions\States\ProfileState;
 use App\States\StateTypes;
 use Illuminate\Console\Command;

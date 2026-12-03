@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace App\Agents;
 
-use App\Docker\Values\Container;
+use App\Agents\Models\AgentSession;
+use App\Docker\Data\Container;
 use App\Drivers\AgentContainerService;
+use App\Drivers\Data\AgentRun;
 use App\Drivers\DriverService;
-use App\Drivers\Values\AgentRun;
-use App\Models\Agents\AgentSession;
-use App\Models\Sessions\SessionTurn;
 use App\Projects\ProjectService;
+use App\Sessions\Models\SessionTurn;
 use App\Sessions\SessionTokens;
 use App\Skills\SessionSkillService;
 
@@ -45,13 +45,16 @@ final readonly class AgentRunService
             $session->id,
         );
 
+        $driver = $this->drivers->get($session->driver_key);
+        $project = $this->projects->mountsOf($session);
+
         return $this->containers->start(
-            $this->drivers->get($session->driver_key),
+            $driver,
             $run,
             $turn->id,
             $turn->container_name,
             $token,
-            $this->projects->mountsOf($session),
+            $project,
         );
     }
 }

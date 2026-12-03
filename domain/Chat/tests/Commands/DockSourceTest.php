@@ -4,17 +4,18 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Tests\Commands;
 
+use App\Access\Models\User;
+use App\Agents\Models\Agent;
 use App\Bus\Contracts\CommandBus;
 use App\Bus\RequestKey;
-use App\Models\Access\User;
-use App\Models\Agents\Agent;
-use App\Models\Inboxes\Inbox;
-use App\Models\Messages\Message;
+use App\Inboxes\Models\Inbox;
+use App\Messages\Models\Message;
 use App\Support\ActorReference;
 use App\Support\Command;
 use Domain\Chat\ChatDomain;
 use Domain\Chat\Commands\DockSource\DockSourceCommand;
 use Domain\Chat\Commands\UndockSource\UndockSourceCommand;
+use Domain\Chat\Data\DockResult;
 use Domain\Chat\Enums\DockOutcome;
 use Domain\Chat\Exceptions\ChatUnavailable;
 use Domain\Chat\Models\DockPlacement;
@@ -23,7 +24,6 @@ use Domain\Chat\Support\DockRequests;
 use Domain\Chat\Support\Wire\EncodedCard;
 use Domain\Chat\Tests\Fixtures\ChatFixtures;
 use Domain\Chat\Tests\TestCase;
-use Domain\Chat\Values\DockResult;
 use Illuminate\Support\Str;
 use Tests\Fixtures\Agents\TestStart;
 use Tests\Fixtures\Modules\Cards\CardsDomain;
@@ -164,77 +164,6 @@ final class DockSourceTest extends TestCase
             new DockSourceCommand($strangers->id, Note::linkType(), $this->note->id),
             (string) Str::ulid(),
         );
-    }
-
-    public function test_an_agent_docks_lists_and_removes_a_record_and_a_retried_add_answers_its_first_receipt(): void
-    {
-        $owner = $this->journal->ownerUser();
-        $this->start = $this->journal->signedStart('Main agent', 'agent');
-
-        $this->journal->fixtures(ChatFixtures::class)->pairChat(
-            ActorReference::of($owner),
-            ActorReference::of($this->start->agent),
-        );
-
-        $this->journal->relayAgentCommands($this->start);
-        $note = $this->noteOf($this->start->agent->id);
-
-        $add = [
-            'type' => Note::linkType(),
-            'id' => $note->id,
-            '--request-key' => self::KEY,
-            '--json' => true,
-        ];
-
-        $this->artisan('dock:add', $add)->expectsOutputToContain('"outcome":"added"')->assertExitCode(0);
-        $placement = DockPlacement::query()->sole();
-
-        $this->artisan('dock:list', ['--json' => true])
-            ->expectsOutputToContain(
-                "\"placementId\":\"{$placement->id}\",\"type\":\"".Note::linkType()."\",\"sourceId\":\"{$note->id}\","
-                .'"title":"'.self::TITLE.'","status":"shown"',
-            )
-            ->doesntExpectOutputToContain('"root"')
-            ->assertExitCode(0);
-
-        $this->artisan('dock:remove', ['placement' => $placement->id, '--json' => true])
-            ->expectsOutputToContain('"outcome":"removed"')
-            ->assertExitCode(0);
-
-        $this->artisan('dock:add', $add)
-            ->expectsOutputToContain("\"outcome\":\"added\",\"placementId\":\"{$placement->id}\"")
-            ->assertExitCode(0);
-
-        $dockPlacement = DockPlacement::query()->count();
-        $this->assertSame(0, $dockPlacement);
-    }
-
-    public function test_an_agent_in_several_conversations_names_one_before_anything_is_docked(): void
-    {
-        $owner = $this->journal->ownerUser();
-        $this->start = $this->journal->signedStart('Main agent', 'agent');
-
-        $this->journal->fixtures(ChatFixtures::class)->pairChat(
-            ActorReference::of($owner),
-            ActorReference::of($this->start->agent),
-        );
-
-        $this->journal->idleAgent('Another agent');
-
-        $this->journal->fixtures(ChatFixtures::class)->pairChat(
-            ActorReference::of($this->start->agent),
-            $this->journal->actorCalled('Another agent'),
-        );
-
-        $this->journal->relayAgentCommands($this->start);
-        $note = $this->noteOf($this->start->agent->id);
-
-        $this->artisan('dock:add', ['type' => Note::linkType(), 'id' => $note->id])
-            ->expectsOutputToContain(ChatUnavailable::unnamed()->getMessage())
-            ->assertFailed();
-
-        $dockPlacement = DockPlacement::query()->count();
-        $this->assertSame(0, $dockPlacement);
     }
 
     public function test_a_message_docked_from_its_row_answers_added_then_present_and_shows_its_first_line(): void

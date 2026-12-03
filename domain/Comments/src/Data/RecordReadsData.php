@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Comments\Data;
 
-use App\Data\Pages\TextSections;
+use App\Records\Data\TextSections;
 use App\Support\TextPart;
 use Spatie\LaravelData\Data;
 use Spatie\LaravelData\Optional;

@@ -31,7 +31,7 @@ The pictures and the report land in `storage/design-compare/<view name>/`, and e
 ```json
 {"name": "settings-general", "width": 1440, "height": 900, "theme": "dark",
  "labels": {"What this journal is called.": "How this journal names itself."},
- "design": {"url": "docs/designs/home-v6/index.html", "steps": [{"click": "role=button[name='Settings']"}],
+ "design": {"url": "tools/design-compare/designs/home-v6/index.html", "steps": [{"click": "role=button[name='Settings']"}],
             "part": "section[aria-label='General']"},
  "app": {"url": "http://localhost:54700/settings", "steps": [{"login": "owner@journal.local"}],
          "part": "section[aria-label='General']"}}

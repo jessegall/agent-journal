@@ -7,9 +7,9 @@ namespace Domain\Tasks\Mcp\Tools;
 use App\Mcp\Attributes\VisibleToProfiles;
 use App\Mcp\Contracts\NumberedPages;
 use App\Mcp\Enums\DiscoveryProfile;
-use Domain\Tasks\Contracts\TaskResolver;
-use Domain\Tasks\Values\TaskFilters;
-use Domain\Tasks\Values\TaskList;
+use Domain\Tasks\Contracts\TaskLookup;
+use Domain\Tasks\Data\TaskFilters;
+use Domain\Tasks\Data\TaskList;
 use Laravel\Mcp\Server\Attributes\Description;
 use Laravel\Mcp\Server\Attributes\Name;
 use Laravel\Mcp\Server\Tools\Annotations\IsReadOnly;
@@ -20,7 +20,7 @@ use Laravel\Mcp\Server\Tools\Annotations\IsReadOnly;
 #[Description('The tasks you hold, with their assignment references and current runs.')]
 final class AssignedTasksTool extends TaskListTool
 {
-    public function __construct(NumberedPages $pages, private readonly TaskResolver $reader)
+    public function __construct(NumberedPages $pages, private readonly TaskLookup $reader)
     {
         parent::__construct($pages);
     }

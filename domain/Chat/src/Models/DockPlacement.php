@@ -4,20 +4,20 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Models;
 
-use App\Concerns\BoundedReads;
-use App\Concerns\Linkable;
-use App\Models\Inboxes\Inbox;
-use App\Models\Support\Accessor;
-use App\Models\Support\JournalModel;
-use App\Models\Support\ProjectOrGlobalMembership;
+use App\Inboxes\Models\Inbox;
+use App\Mcp\Concerns\BoundedReads;
+use App\Mcp\Concerns\Linkable;
 use App\Projects\Contracts\ProjectOwned;
+use App\Projects\Data\ProjectOwner;
 use App\Records\Contracts\ReadableModel;
 use App\Support\ActorReference;
-use App\Values\ProjectOwner;
+use App\Support\Eloquent\Accessor;
+use App\Support\Eloquent\JournalModel;
+use App\Support\Eloquent\ProjectOrGlobalMembership;
 use Carbon\CarbonImmutable;
+use Domain\Chat\Data\DockDefinition;
 use Domain\Chat\Events\DockChanged;
 use Domain\Chat\Support\Cards\DockIdentity;
-use Domain\Chat\Values\DockDefinition;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;

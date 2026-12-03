@@ -4,19 +4,19 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Support\Docking;
 
-use App\Models\Runs\PartRun;
-use App\Models\Runs\ProcessRun;
 use App\Processes\Contracts\StoredOutput;
 use App\Processes\Enums\OutputStream;
-use App\Values\ProjectOwner;
+use App\Processes\Models\PartRun;
+use App\Processes\Models\ProcessRun;
+use App\Projects\Data\ProjectOwner;
 use Domain\Chat\Contracts\Docking\CardContext;
 use Domain\Chat\Contracts\Docking\Dockable;
 use Domain\Chat\Contracts\Docking\DockableProvider;
+use Domain\Chat\Data\DockDefinition;
+use Domain\Chat\Data\DockedOutput;
 use Domain\Chat\Exceptions\DockSourceUnavailable;
 use Domain\Chat\Support\Cards\ComposedCard;
 use Domain\Chat\Support\Cards\ConsoleOutput;
-use Domain\Chat\Values\DockDefinition;
-use Domain\Chat\Values\DockedOutput;
 use Illuminate\Database\Eloquent\Collection;
 use PhpOption\None;
 use PhpOption\Option;

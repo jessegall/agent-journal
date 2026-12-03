@@ -21,7 +21,7 @@ final readonly class PrivatePlaceScan implements FileScan
      */
     private const array PRIVATE_PLACES = ['Accounts', 'SharingSecrets', 'SharingTunnels'];
 
-    private const string PLACE = 'App\Files\Enums\Place';
+    private const string PLACE = 'App\Support\Files\Enums\Place';
 
     public function key(): string
     {

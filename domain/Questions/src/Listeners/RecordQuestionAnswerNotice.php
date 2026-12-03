@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Questions\Listeners;
 
-use App\Attributes\Listeners\InCommandTransaction;
-use App\Contracts\Events\Listener;
+use App\Bus\Attributes\Listeners\InCommandTransaction;
+use App\Bus\Contracts\Events\Listener;
 use Domain\Questions\Events\QuestionAnswered;
 use Domain\Questions\Models\Question;
 use Domain\Questions\Models\QuestionAnswerNotice;

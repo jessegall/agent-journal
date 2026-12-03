@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Sequences\Tests\Commands;
 
 use App\Agents\Exceptions\StackAlreadyClosed;
-use App\Models\Agents\AgentStackRow;
+use App\Agents\Models\AgentStackRow;
 use App\States\Contracts\StateBuilder;
 use Carbon\CarbonImmutable;
 use Domain\Sequences\Commands\StartSequence\StartSequenceCommand;

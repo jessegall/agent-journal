@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace Tests\Commands\Sharing;
 
 use App\Bus\Enums\CommandEntry;
-use App\Models\Sharing\Share;
-use App\Models\Sharing\ShareGatewayConfiguration;
 use App\Sharing\Commands\ExpireShares\ExpireSharesCommand;
 use App\Sharing\Enums\ShareStatus;
+use App\Sharing\Models\Share;
+use App\Sharing\Models\ShareGatewayConfiguration;
 use App\Sharing\Support\ShareExpiry;
 use App\Support\RecordIdentity;
 use Tests\Support\Entries\Attributes\TestsCommand;

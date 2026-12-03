@@ -6,9 +6,9 @@ namespace App\Assignments\Commands\EnableAutoAssignment;
 
 use App\Agents\Enums\AccessType;
 use App\Assignments\AutoAssignmentChange;
-use App\Attributes\Commands\Authorize;
-use App\Attributes\Commands\RepeatableRead;
-use App\Policies\AssignmentPolicy;
+use App\Assignments\Policies\AssignmentPolicy;
+use App\Bus\Attributes\Authorize;
+use App\Bus\Attributes\RepeatableRead;
 use App\Support\AutoAssignmentInput;
 use App\Support\Command;
 

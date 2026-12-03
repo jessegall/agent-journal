@@ -4,17 +4,17 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Tests\Middleware;
 
-use App\Access\Contracts\OperationResolver;
+use App\Access\Contracts\OperationLookup;
 use App\Assignments\Commands\AssignRecord\AssignRecordCommand;
 use App\Bus\CommandMiddleware\RecordReceipt;
 use App\Bus\Contracts\CommandBus;
 use App\Bus\Exceptions\RequestKeyMissing;
 use App\Bus\RequestKey;
-use App\CommandRules\Enums\ReceiptStatus;
-use App\CommandRules\Exceptions\RequestKeyExpired;
 use App\Http\Middleware\Web\ReadIdempotencyKey;
-use App\Models\CommandRules\CommandReceipt;
-use App\Models\Records\AssignmentRecord;
+use App\Records\Models\AssignmentRecord;
+use App\Shell\Enums\ReceiptStatus;
+use App\Shell\Exceptions\RequestKeyExpired;
+use App\Shell\Models\CommandReceipt;
 use App\Skills\Exceptions\RequestKeyConflict;
 use App\Support\ActorReference;
 use App\Support\AssigneeIdentity;
@@ -87,7 +87,7 @@ final class RecordReceiptTest extends TestCase
 
         $this->assertSame(
             ReceiptStatus::Completed,
-            $this->app->make(OperationResolver::class)->operation(self::KEY)->status,
+            $this->app->make(OperationLookup::class)->operation(self::KEY)->status,
         );
     }
 

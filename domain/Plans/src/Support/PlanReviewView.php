@@ -7,7 +7,7 @@ namespace Domain\Plans\Support;
 use App\Access\Contracts\CurrentAuthorizer;
 use App\Agents\Enums\AccessType;
 use App\Assignments\AssignmentGroup;
-use App\Assignments\Contracts\AssigneeResolver;
+use App\Assignments\Contracts\AssigneeLookup;
 use App\Support\AssigneeName;
 use App\Support\IdListPage;
 use Domain\Plans\Data\PlanReviewData;
@@ -31,7 +31,7 @@ final readonly class PlanReviewView
 
     public function __construct(
         private CurrentAuthorizer $authorizer,
-        private AssigneeResolver $assignees,
+        private AssigneeLookup $assignees,
     ) {}
 
     public function of(string $planId): PlanReviewData
@@ -102,13 +102,15 @@ final readonly class PlanReviewView
 
     private static function receiptOf(PlanReviewEdition $edition): PlanReviewReceiptData
     {
-        return PlanReviewReceiptData::from(array_filter([
+        $payloads = array_filter([
             'editionNumber' => $edition->number,
             'decidedByType' => $edition->decided_by_type,
             'decidedById' => $edition->decided_by_id,
             'decidedAt' => $edition->decided_at?->toIso8601String(),
             'isHistorical' => $edition->is_historical,
             'reason' => $edition->decision_reason,
-        ], fn (mixed $receiptValue) => $receiptValue !== null));
+        ], fn (mixed $receiptValue) => $receiptValue !== null);
+
+        return PlanReviewReceiptData::from($payloads);
     }
 }

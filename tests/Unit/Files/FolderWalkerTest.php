@@ -4,14 +4,14 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Files;
 
-use App\Exceptions\FolderMissing;
-use App\Files\Enums\EntryType;
-use App\Files\Enums\Place;
-use App\Files\FolderWalker;
-use App\Files\Values\Depth;
-use App\Navigation\Exceptions\FilePathInvalid;
-use App\Values\FilePath;
-use App\Values\FolderEntry;
+use App\Skills\Exceptions\FolderMissing;
+use App\Skills\Navigation\Exceptions\FilePathInvalid;
+use App\Support\Files\Data\Depth;
+use App\Support\Files\Data\FilePath;
+use App\Support\Files\Data\FolderEntry;
+use App\Support\Files\Enums\EntryType;
+use App\Support\Files\Enums\Place;
+use App\Support\Files\FolderWalker;
 use Illuminate\Filesystem\Filesystem;
 use Tests\TestCase;
 

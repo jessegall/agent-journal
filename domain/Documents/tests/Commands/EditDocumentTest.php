@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Documents\Tests\Commands;
 
 use App\Bus\Contracts\CommandBus;
-use App\Text\Exceptions\SectionMissing;
+use App\Support\Text\Exceptions\SectionMissing;
 use Domain\Documents\Commands\AppendUpload\AppendUploadCommand;
 use Domain\Documents\Commands\BeginUpload\BeginUploadCommand;
 use Domain\Documents\Commands\CloseDocument\CloseDocumentCommand;
@@ -13,14 +13,14 @@ use Domain\Documents\Commands\CommitUpload\CommitUploadCommand;
 use Domain\Documents\Commands\CreateDocument\CreateDocumentCommand;
 use Domain\Documents\Commands\EditDocument\EditDocumentCommand;
 use Domain\Documents\Commands\OpenDocument\OpenDocumentCommand;
-use Domain\Documents\Contracts\Documents\DocumentResolver;
-use Domain\Documents\Contracts\Drafts\DraftResolver;
+use Domain\Documents\Contracts\Documents\DocumentLookup;
+use Domain\Documents\Contracts\Drafts\DraftLookup;
+use Domain\Documents\Data\DraftTarget;
 use Domain\Documents\Enums\UploadType;
 use Domain\Documents\Exceptions\DraftHeld;
 use Domain\Documents\Exceptions\DraftMarkdownInvalid;
 use Domain\Documents\Models\TextUpload;
 use Domain\Documents\Tests\TestCase;
-use Domain\Documents\Values\DraftTarget;
 use Tests\Support\CommitsHookRows;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\TestProjects;
@@ -85,7 +85,7 @@ final class EditDocumentTest extends TestCase
         $bus->run(new EditDocumentCommand($target, '1', null, $id));
         $closed = $bus->run(new CloseDocumentCommand(new DraftTarget($created->id, $draft->token)));
         $this->assertSame(2, $closed->revisionNumber);
-        $published = $this->app->make(DocumentResolver::class)->show($created->number);
+        $published = $this->app->make(DocumentLookup::class)->show($created->number);
         $this->assertSame($replacement, trim(substr($published->body, strlen("# Design\n"))));
     }
 
@@ -118,7 +118,7 @@ final class EditDocumentTest extends TestCase
             'line',
         );
 
-        $this->assertSame('1', $this->app->make(DocumentResolver::class)->show($created->number)->revision);
-        $this->assertStringContainsString($broken, $this->app->make(DraftResolver::class)->current(1)->body);
+        $this->assertSame('1', $this->app->make(DocumentLookup::class)->show($created->number)->revision);
+        $this->assertStringContainsString($broken, $this->app->make(DraftLookup::class)->current(1)->body);
     }
 }

@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace Domain\Documents\Tests\Mcp;
 
 use Domain\Documents\Commands\CreateReport\CreateReportCommand;
+use Domain\Documents\Data\CreatedRecord;
 use Domain\Documents\DocumentsDomain;
 use Domain\Documents\Mcp\Tools\CreateReportTool;
-use Domain\Documents\Values\CreatedRecord;
 use Illuminate\Support\Str;
 use Tests\Support\DomainBoot;
 use Tests\Support\Entries\Attributes\TestsMcpTool;

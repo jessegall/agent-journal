@@ -4,17 +4,17 @@ declare(strict_types=1);
 
 namespace App\Bus;
 
-use App\Attributes\Commands\Authorize;
-use App\Attributes\Commands\Effect;
-use App\Attributes\Commands\Entry;
-use App\Attributes\Commands\RepeatableRead;
-use App\Attributes\Commands\RetainedActorRequestKey;
+use App\Bus\Attributes\Authorize;
 use App\Bus\Attributes\Commands\RequiresRequestKey;
+use App\Bus\Attributes\Effect;
+use App\Bus\Attributes\Entry;
 use App\Bus\Attributes\ReceiptPartition;
+use App\Bus\Attributes\RepeatableRead;
+use App\Bus\Attributes\RetainedActorRequestKey;
 use App\Bus\Concerns\Reflects;
 use App\Bus\Enums\CommandEntry;
 use App\Bus\Exceptions\CommandDeclarationInvalid;
-use App\Engine\Enums\CommandEffectType;
+use App\States\Engine\Enums\CommandEffectType;
 use App\Support\ReceiptRetention;
 use App\Support\Reflector;
 
@@ -116,9 +116,11 @@ final readonly class DeclaredCommand
         }
 
         if ($retainsKey) {
+            $attribute = $declaration->attribute(RetainedActorRequestKey::class);
+
             return ReceiptRetention::retainedForActor(
                 $this->command,
-                $declaration->attribute(RetainedActorRequestKey::class),
+                $attribute,
             );
         }
 

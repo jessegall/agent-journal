@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Processes\Grammar;
 
-use App\Processes\Grammar\Values\WordSegment;
+use App\Processes\Grammar\Data\WordSegment;
 
 /**
  * One segment of a word still to search for substitutions, with the reading it belongs to.

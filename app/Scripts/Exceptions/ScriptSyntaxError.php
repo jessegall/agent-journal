@@ -6,7 +6,7 @@ namespace App\Scripts\Exceptions;
 
 use App\Profiles\Data\ScriptDiagnostic;
 use App\Profiles\Enums\DiagnosticCode;
-use App\Scripts\Values\ScriptRange;
+use App\Scripts\Data\ScriptRange;
 use RuntimeException;
 
 final class ScriptSyntaxError extends RuntimeException

@@ -5,22 +5,22 @@ declare(strict_types=1);
 namespace Domain\Chat\Support;
 
 use App\Actors\Contracts\CurrentActor;
-use App\Exceptions\StackTargetRefused;
+use App\Agents\Models\Agent;
 use App\Inboxes\Contracts\InboxLookup;
-use App\Inboxes\Values\InboxMembers;
-use App\Models\Agents\Agent;
-use App\Models\Inboxes\Inbox;
-use App\Models\Inboxes\InboxMember;
+use App\Inboxes\Data\InboxMembers;
+use App\Inboxes\Models\Inbox;
+use App\Inboxes\Models\InboxMember;
+use App\Projects\Data\ProjectOwner;
 use App\Sessions\Contracts\AgentDirectory;
+use App\States\Exceptions\StackTargetRefused;
 use App\Support\ActorReference;
-use App\Values\ProjectOwner;
 use Domain\Chat\Contracts\Docking\DockableProvider;
 use Domain\Chat\Contracts\Docking\DockRegistry;
+use Domain\Chat\Data\DockDefinition;
 use Domain\Chat\Exceptions\ChatUnavailable;
 use Domain\Chat\Exceptions\DockDefinitionInvalid;
 use Domain\Chat\Exceptions\DockSourceUnavailable;
 use Domain\Chat\Support\Cards\DockIdentity;
-use Domain\Chat\Values\DockDefinition;
 use Illuminate\Container\Container;
 
 /**

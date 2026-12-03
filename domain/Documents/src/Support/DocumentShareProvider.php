@@ -4,17 +4,17 @@ declare(strict_types=1);
 
 namespace Domain\Documents\Support;
 
-use App\Exceptions\RecordUnavailable;
+use App\Projects\Data\ProjectOwner;
 use App\Records\Contracts\ShareBudget;
 use App\Records\Contracts\ShareRecordProvider;
+use App\Records\Exceptions\RecordUnavailable;
 use App\Skills\Exceptions\ContentTooLarge;
 use App\Support\BoundedReadBuilder;
 use App\Support\MarkdownText;
 use App\Support\RecordIdentity;
 use App\Support\ShareContentRequest;
 use App\Support\SharedContent;
-use App\Values\ProjectOwner;
-use Domain\Comments\Contracts\PublicCommentResolver;
+use Domain\Comments\Contracts\PublicCommentLookup;
 use Domain\Documents\Concerns\SharesPublishedRecords;
 use Domain\Documents\Models\Document;
 use Domain\Documents\Models\DocumentRevision;
@@ -27,7 +27,7 @@ final readonly class DocumentShareProvider implements ShareRecordProvider
 {
     use SharesPublishedRecords;
 
-    public function __construct(private PublicCommentResolver $comments) {}
+    public function __construct(private PublicCommentLookup $comments) {}
 
     public function canDisclose(RecordIdentity $record): bool
     {

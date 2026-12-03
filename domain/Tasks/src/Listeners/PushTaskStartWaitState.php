@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Listeners;
 
-use App\Attributes\Listeners\InCommandTransaction;
-use App\Contracts\Events\Listener;
+use App\Bus\Attributes\Listeners\InCommandTransaction;
+use App\Bus\Contracts\Events\Listener;
 use App\States\Contracts\StateBuilder;
 use App\States\Contracts\Work\AgentStacks;
 use Domain\Tasks\Events\StartWaitRecorded;
@@ -22,9 +22,13 @@ final readonly class PushTaskStartWaitState implements Listener
 
     public function handle(StartWaitRecorded $event): void
     {
+        $state = $this->states->make(
+            new TaskStartWaitStart($event->waitId, $event->taskId, $event->number, $event->unmet),
+        );
+
         $this->stacks->pushFor(
             $event->actor,
-            $this->states->make(new TaskStartWaitStart($event->waitId, $event->taskId, $event->number, $event->unmet)),
+            $state,
         );
     }
 }

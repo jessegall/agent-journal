@@ -7,7 +7,7 @@ import Spinner from "./Spinner.vue";
 /**
  * A text action: ghost, bordered, primary, quiet-to-primary (the Send button), danger, icon or word, in md or sm size.
  * A pending button keeps its width and shows a spinner, and a disabled one takes no pointer, so its reason goes on a
- * Tooltip around it. Measures: docs/designs/kit-components.md.
+ * Tooltip around it.
  */
 const props = withDefaults(
     defineProps<{

@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-use App\Navigation\DeclaredPages;
+use App\Http\Navigation\DeclaredPages;
 use Domain\Sequences\Http\Controllers\ChangeSequenceController;
 use Domain\Sequences\Http\Controllers\DefineSequenceController;
 use Domain\Sequences\Http\Controllers\SequencesController;

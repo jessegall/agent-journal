@@ -30,9 +30,12 @@ final class OpenDocumentTool extends DraftWriteTool
 
     protected function command(ToolArguments $arguments): OpenDocumentCommand
     {
+        $documentNumber = $arguments->recordReferenceText('doc_id');
+        $expectedRevision = $arguments->positiveInteger('expected_revision');
+
         return new OpenDocumentCommand(
-            $arguments->recordReferenceText('doc_id'),
-            $arguments->positiveInteger('expected_revision'),
+            $documentNumber,
+            $expectedRevision,
         );
     }
 }

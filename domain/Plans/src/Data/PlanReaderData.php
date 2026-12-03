@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Plans\Data;
 
-use Domain\Plans\Values\PlanCard;
 use Spatie\LaravelData\Data;
 use Spatie\LaravelData\Optional;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;

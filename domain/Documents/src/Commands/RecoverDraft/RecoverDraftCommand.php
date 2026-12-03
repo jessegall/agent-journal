@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace Domain\Documents\Commands\RecoverDraft;
 
 use App\Agents\Enums\AccessType;
-use App\Attributes\Commands\Authorize;
+use App\Bus\Attributes\Authorize;
 use App\Support\Command;
+use Domain\Documents\Data\DraftReference;
 use Domain\Documents\Policies\DocumentPolicy;
-use Domain\Documents\Values\DraftReference;
 
 /**
  * @extends Command<DraftReference>

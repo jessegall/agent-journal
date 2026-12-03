@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers;
 
-use App\Attributes\Web\RefreshesAppContext;
 use App\Bus\Attributes\Dispatches;
-use App\CommandRules\Commands\ApproveRuleProposal\ApproveRuleProposalCommand;
+use App\Http\Attributes\RefreshesAppContext;
 use App\Http\Requests\Processes\ReviewRequest;
 use App\Http\Responses\Processes\ReviewResponses;
+use App\Shell\Commands\ApproveRuleProposal\ApproveRuleProposalCommand;
 use Illuminate\Http\RedirectResponse;
 
 /**

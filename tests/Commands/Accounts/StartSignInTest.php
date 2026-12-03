@@ -9,7 +9,7 @@ use App\Accounts\Enums\SignInMethod;
 use App\Accounts\Enums\SignInStatus;
 use App\Accounts\Exceptions\SignInRefused;
 use App\Accounts\Jobs\WatchSignIn;
-use App\Models\Accounts\SignInAttempt;
+use App\Accounts\Models\SignInAttempt;
 use Illuminate\Support\Facades\Queue;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\RefreshHookDatabase;

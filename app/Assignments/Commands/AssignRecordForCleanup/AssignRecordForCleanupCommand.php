@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace App\Assignments\Commands\AssignRecordForCleanup;
 
-use App\Attributes\Commands\Effect;
-use App\Attributes\Commands\Entry;
-use App\Attributes\Commands\RepeatableRead;
+use App\Bus\Attributes\Effect;
+use App\Bus\Attributes\Entry;
+use App\Bus\Attributes\RepeatableRead;
 use App\Bus\Enums\CommandEntry;
-use App\Engine\Enums\CommandEffectType;
+use App\States\Engine\Enums\CommandEffectType;
 use App\Support\AssigneeIdentity;
 use App\Support\AssignmentResult;
 use App\Support\Command;

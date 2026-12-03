@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace Domain\Plans\Tests\Machinery\Bus;
 
-use App\Bootstrap\Contracts\Domains\DomainAvailability;
 use App\Bus\CommandScope;
 use App\Bus\Contracts\CommandBus;
 use App\Bus\Exceptions\CommandRefused;
 use App\Bus\Exceptions\DomainDisabled;
 use App\Bus\MiddlewareDeclaration;
+use App\Support\Bootstrap\Contracts\Domains\DomainAvailability;
 use Domain\Plans\Commands\StartPlan\StartPlanCommand;
 use Domain\Plans\Commands\StartPlan\StartPlanHandler;
 use Domain\Plans\PlansDomain;

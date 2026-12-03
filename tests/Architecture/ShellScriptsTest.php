@@ -7,7 +7,7 @@ namespace Tests\Architecture;
 use Symfony\Component\Process\Process;
 
 /**
- * Every tracked shell script follows docs/shell-scripts.md: a header of at most three lines, a main of named steps
+ * Every tracked shell script follows the shell standard: a header of at most three lines, a main of named steps
  * called on the last line, no comment longer than three lines, every variable a step sets local, and shell only.
  */
 final class ShellScriptsTest extends TestCase

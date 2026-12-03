@@ -1,0 +1,61 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Shell\Commands\ProposeReader;
+
+use App\Bus\Contracts\CommandHandler;
+use App\Processes\Models\ReaderRevision;
+use App\Processes\ProcessAdministration;
+use App\Records\Enums\RecordRole;
+use App\Shell\Exceptions\ReaderDefinitionInvalid;
+use App\Shell\Exceptions\ReaderProposalRefused;
+use App\Shell\Models\CommandRequest;
+use App\Shell\Models\RuleProposalRevision;
+
+/**
+ * Writes a draft reader revision for the request's declaration revision, after checking the definition against the
+ * output contract that revision declares.
+ */
+final readonly class ProposeReaderHandler implements CommandHandler
+{
+    public function __construct(private ProcessAdministration $administration) {}
+
+    /**
+     * @throws ReaderProposalRefused
+     * @throws ReaderDefinitionInvalid
+     */
+    public function handle(ProposeReaderCommand $command): string
+    {
+        $actor = $command->dispatchedBy();
+        $request = CommandRequest::findLockedForChange($command->commandRequestId);
+
+        if (! $request->acceptsProposalFrom($actor, $this->administration->isGrantedToCaller())) {
+            throw ReaderProposalRefused::notTheRequester($request->id);
+        }
+
+        if (! $request->status->isOpen()) {
+            throw ReaderProposalRefused::closed($request->id);
+        }
+
+        $declaration = RuleProposalRevision::query()->answering($request, $command->declarationRevision)->first();
+
+        if ($declaration === null) {
+            throw ReaderProposalRefused::declarationMissing($request->id, $command->declarationRevision);
+        }
+
+        $contracts = $declaration->payload->contracts;
+
+        if ($contracts === []) {
+            throw ReaderProposalRefused::noContract($request->id, $command->declarationRevision);
+        }
+
+        if ($contracts[0]->output->isSummaryRequired() && ! $command->definition->hasRole(RecordRole::Summary)) {
+            throw ReaderDefinitionInvalid::summaryMissing();
+        }
+
+        $label = $contracts[0]->output->label();
+
+        return ReaderRevision::create($request, $declaration->revision, $label, $command->definition, $actor)->getKey();
+    }
+}

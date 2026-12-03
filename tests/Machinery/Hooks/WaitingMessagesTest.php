@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Tests\Machinery\Hooks;
 
 use App\Actors\AttentionOrigin;
+use App\Agents\Models\PendingAgentMessage;
 use App\Drivers\Hooks\Pipes\Answer\HandOverWaitingMessages;
-use App\Models\Agents\PendingAgentMessage;
 use App\States\AgentState;
 use App\States\StartPayloads\OutputStart;
 use App\States\StateBuilder;

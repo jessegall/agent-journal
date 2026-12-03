@@ -4,14 +4,14 @@ declare(strict_types=1);
 
 namespace Domain\Comments\Models;
 
-use App\Concerns\BoundedReads;
-use App\Concerns\Linkable;
-use App\Exceptions\IncompleteTextAnchor;
-use App\Models\Support\JournalModel;
+use App\Mcp\Concerns\BoundedReads;
+use App\Mcp\Concerns\Linkable;
 use App\Records\Contracts\ReadableModel;
+use App\Records\Data\ReadOrder;
 use App\Records\Enums\TextAnchorType;
-use App\Records\Values\ReadOrder;
-use App\Values\TextAnchor;
+use App\Support\Eloquent\JournalModel;
+use App\Support\Exceptions\IncompleteTextAnchor;
+use App\Support\Text\Data\TextAnchor;
 use Domain\Comments\Exceptions\CommentAnchorCorrupt;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 

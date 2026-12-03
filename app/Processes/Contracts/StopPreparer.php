@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Processes\Contracts;
 
-use App\Processes\Values\StopPreparation;
-use App\Processes\Values\StopPreparationRequest;
+use App\Processes\Data\StopPreparation;
+use App\Processes\Data\StopPreparationRequest;
 
 /**
  * Prepares a stop before its final checks run, such as by the profile's STOP script.

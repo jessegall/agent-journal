@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace App\Agents\Commands\StopSubagent;
 
+use App\Agents\Data\SubagentOutcome;
 use App\Agents\Exceptions\SubagentMessageRefused;
+use App\Agents\Models\SubagentJob;
 use App\Agents\SubagentDrainService;
-use App\Agents\Values\SubagentOutcome;
 use App\Bus\Contracts\CommandHandler;
-use App\Models\Agents\SubagentJob;
 
 final readonly class StopSubagentHandler implements CommandHandler
 {

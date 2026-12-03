@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Comments\Commands\PostComment;
 
 use App\Agents\Enums\AccessType;
-use App\Attributes\Commands\Authorize;
+use App\Bus\Attributes\Authorize;
 use App\Support\Command;
 use App\Support\RecordIdentity;
 use Domain\Comments\Policies\CommentPolicy;

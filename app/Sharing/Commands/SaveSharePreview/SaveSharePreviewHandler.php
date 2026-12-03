@@ -5,13 +5,13 @@ declare(strict_types=1);
 namespace App\Sharing\Commands\SaveSharePreview;
 
 use App\Access\Contracts\SharePolicy;
-use App\Models\Sharing\ShareGatewayConfiguration;
-use App\Models\Sharing\SharePreview;
-use App\Reads\Contracts\ReadMeter;
 use App\Sharing\Commands\Support\SharingCommandHandler;
+use App\Sharing\Models\ShareGatewayConfiguration;
+use App\Sharing\Models\SharePreview;
 use App\Sharing\Support\SavedSharePreview;
 use App\Sharing\Support\ShareBudget;
 use App\Sharing\Support\ShareScopeFinder;
+use App\Support\Reads\Contracts\ReadMeter;
 use App\Support\RecordIdentity;
 
 final readonly class SaveSharePreviewHandler extends SharingCommandHandler

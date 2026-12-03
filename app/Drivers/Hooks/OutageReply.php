@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace App\Drivers\Hooks;
 
 use App\Actors\Contracts\AgentTexts;
+use App\Agents\Data\AgentText;
 use App\Drivers\Hooks\Enums\CallFailure;
 use App\Drivers\Hooks\Enums\DriverStopDecision;
 use App\Drivers\Hooks\Enums\HookEvent;
-use App\Values\AgentText;
 
 /**
  * The reply the host gives a driver when a hook call to the journal fails: during an outage a start granted the neutral

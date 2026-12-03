@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace App\Drivers\Hooks;
 
-use App\Agents\Exceptions\HookProtocolUnknown;
 use App\Drivers\Claude\ClaudeAdapter;
 use App\Drivers\Codex\CodexAdapter;
 use App\Drivers\Contracts\DriverAdapter;
 use App\Drivers\Contracts\DriverAdapters as DriverAdaptersContract;
+use App\Drivers\Exceptions\HookProtocolUnknown;
 
 /**
  * The adapter of each native hook protocol the journal reads, keyed by the protocol it names.

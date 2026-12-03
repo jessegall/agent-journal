@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Sharing;
 
+use App\Records\Data\ShareRecordDefinition;
 use App\Records\Enums\ShareRelationType;
-use App\Records\Exceptions\InvalidRecordIdentity;
-use App\Records\Values\ShareRecordDefinition;
+use App\Sharing\Exceptions\InvalidRecordIdentity;
 use App\Sharing\Exceptions\ShareGatewayInvalid;
 use App\Sharing\Exceptions\ShareRecordInvalid;
 use App\Sharing\Exceptions\UnknownShareGateway;

@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Access\Contracts;
 
+use App\Access\Exceptions\ActorNotAllowed;
 use App\Actors\Contracts\Actor;
-use App\Exceptions\ActorNotAllowed;
 
 /**
  * What the owner of an actor type answers for authorization: the authorizer its profile gives the acting actor, and

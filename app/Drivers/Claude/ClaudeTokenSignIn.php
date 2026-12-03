@@ -6,7 +6,7 @@ namespace App\Drivers\Claude;
 
 use App\Accounts\Enums\SignInMethod;
 use App\Drivers\Contracts\PastedSignIn;
-use App\Values\SignInCard;
+use App\Drivers\Data\SignInCard;
 
 /**
  * Signs in with a setup token the owner made with claude setup-token, written as Claude Code's credentials.

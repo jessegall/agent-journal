@@ -5,11 +5,11 @@ declare(strict_types=1);
 namespace Tests\Machinery\Seeding;
 
 use App\Drivers\Hooks\Enums\ContextStartType;
-use App\Models\Runs\ProcessOutput;
-use App\Models\Skills\SkillGeneration;
-use App\Processes\Values\PartKey;
-use App\Skills\Values\SectionDraft;
-use App\Skills\Values\SkillDraft;
+use App\Processes\Data\PartKey;
+use App\Processes\Models\ProcessOutput;
+use App\Skills\Data\SectionDraft;
+use App\Skills\Data\SkillDraft;
+use App\Skills\Models\SkillGeneration;
 use Tests\Support\Agents\TestAgent;
 use Tests\Support\Agents\TestSession;
 use Tests\Support\CommitsHookRows;

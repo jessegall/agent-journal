@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Commands\Notifications;
 
-use App\Models\Notifications\NotificationReceipt;
 use App\Notifications\Commands\MarkNotificationRead\MarkNotificationReadCommand;
 use App\Notifications\Exceptions\NotificationUnavailable;
+use App\Notifications\Models\NotificationReceipt;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\RefreshHookDatabase;
 use Tests\TestCase;

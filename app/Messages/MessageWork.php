@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace App\Messages;
 
 use App\Messages\Enums\ReaderAction;
-use App\Models\Messages\Message;
-use App\Models\Messages\MessageHandling;
+use App\Messages\Models\Message;
+use App\Messages\Models\MessageHandling;
 use App\Support\ActorReference;
-use App\Time\Contracts\ServerClock;
+use App\Support\Time\Contracts\ServerClock;
 
 /**
  * Admits a reader to a message's work on the locked message. The first decision fixes the path: after an independent

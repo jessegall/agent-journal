@@ -4,18 +4,18 @@ declare(strict_types=1);
 
 namespace App\Processes;
 
-use App\Access\Values\ClassFact;
-use App\Access\Values\ShellNode;
+use App\Access\Data\ClassFact;
+use App\Access\Data\Operation;
+use App\Access\Data\ResourceRequest;
+use App\Access\Data\ShellNode;
 use App\Agents\Enums\AccessType;
-use App\CommandRules\Enums\RedirectType;
-use App\Processes\Values\RuleOrigin;
-use App\Processes\Values\SyntaxOrigin;
-use App\Values\Classification;
-use App\Values\Operation;
-use App\Values\PartClassification;
-use App\Values\Redirect;
-use App\Values\ResourceRequest;
-use App\Values\Word;
+use App\Http\Data\Redirect;
+use App\Processes\Data\RuleOrigin;
+use App\Processes\Data\SyntaxOrigin;
+use App\Processes\Data\Word;
+use App\Shell\Data\Classification;
+use App\Shell\Data\PartClassification;
+use App\Shell\Enums\RedirectType;
 
 /**
  * Turns the classification of one shell line into the operations an access policy decides: one per executable part,
@@ -66,11 +66,14 @@ final readonly class ShellOperations
             array_push($access, ...$fact->class->accessTypes());
         }
 
+        $accessTypes = array_values(array_unique($access, SORT_REGULAR));
+        $resources = self::operandsOf($node);
+
         return new Operation(
             self::SURFACE,
             $name,
-            array_values(array_unique($access, SORT_REGULAR)),
-            self::operandsOf($node),
+            $accessTypes,
+            $resources,
             $words,
             self::DECLARATION_REVISION,
         );

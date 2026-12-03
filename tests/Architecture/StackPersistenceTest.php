@@ -25,7 +25,7 @@ final class StackPersistenceTest extends TestCase
         'app/Drivers/Hooks/Pipes/Answer/SaveCall.php',
         'app/Sessions/States/Support/SessionStateLifecycle.php',
         'app/Drivers/Hooks/HookHistoryRetention.php',
-        'app/Models/Agents/AgentStackRow.php',
+        'app/Agents/Models/AgentStackRow.php',
     ];
 
     private const string FIXTURES = 'tests/Fixtures/Hooks/StackPersistence';

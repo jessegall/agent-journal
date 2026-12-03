@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Documents\Concerns;
 
-use App\Exceptions\RecordUnavailable;
 use App\Records\Contracts\ShareBudget;
+use App\Records\Exceptions\RecordUnavailable;
 use App\Support\RecordIdentity;
 use App\Support\ShareContentRequest;
 use App\Support\ShareRecordCard;
@@ -64,12 +64,14 @@ trait SharesPublishedRecords
         foreach ($page->comments as $comment) {
             $budget->chargeMetadata($comment->excerpt);
 
+            $quote = self::quoteIn($body, $comment->quote);
+
             $cards[] = new ShareRecordCard(
                 $comment->comment,
                 "Comment of {$comment->writtenAt}",
                 '1',
                 $comment->excerpt,
-                self::quoteIn($body, $comment->quote),
+                $quote,
             );
         }
 

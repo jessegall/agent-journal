@@ -6,8 +6,8 @@ namespace Tests\Docker\Fixtures;
 
 use App\Accounts\Enums\SignInMethod;
 use App\Drivers\Contracts\ContainerSignIn;
-use App\Values\SignInCard;
-use App\Values\SignInChallenge;
+use App\Drivers\Data\SignInCard;
+use App\Drivers\Data\SignInChallenge;
 
 /**
  * The test driver's browser sign-in: its login prints a sign-in page and a code, waits for the code the user pastes

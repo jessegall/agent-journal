@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace Domain\Comments\Commands\PostTextComment;
 
 use App\Agents\Enums\AccessType;
-use App\Attributes\Commands\Authorize;
+use App\Bus\Attributes\Authorize;
 use App\Support\Command;
 use App\Support\RecordIdentity;
-use App\Values\TextRange;
+use App\Support\Text\Data\TextRange;
 use Domain\Comments\Policies\CommentPolicy;
 
 /**

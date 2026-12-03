@@ -18,8 +18,7 @@ import { taskStateLook } from "../../taskLooks";
 
 /**
  * A plan's tasks as a graph with an inspector: selecting a node lights its whole chain, Show bottlenecks marks the most
- * waited-for tasks, and a suggestion draws Now beside Suggested with its changed waits. The full behaviour is in
- * docs/designs/task-graph.md.
+ * waited-for tasks, and a suggestion draws Now beside Suggested with its changed waits.
  */
 const props = defineProps<TaskGraph>();
 

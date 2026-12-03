@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace App\Processes\Grammar\Pipelines;
 
 use App\Bus\Contracts\PipelineDefinition;
+use App\Http\Data\Redirect;
 use App\Processes\Grammar\Pipes\ParseRedirectSubstitutions;
 use App\Processes\Grammar\Pipes\ParseRedirectTarget;
 use App\Processes\Grammar\UnparsedRedirect;
-use App\Values\Redirect;
 
 /**
  * A redirect operator with its target word or here-document; the substitutions in either are read as children.

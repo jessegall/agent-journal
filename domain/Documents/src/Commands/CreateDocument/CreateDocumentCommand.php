@@ -5,15 +5,15 @@ declare(strict_types=1);
 namespace Domain\Documents\Commands\CreateDocument;
 
 use App\Agents\Enums\AccessType;
-use App\Attributes\Commands\Authorize;
-use App\Attributes\Validation\OneLine;
+use App\Bus\Attributes\Authorize;
 use App\Projects\Contracts\ProjectCommand;
+use App\Projects\Data\ProjectOwner;
 use App\Support\Command;
 use App\Support\RecordIdentity;
-use App\Values\ProjectOwner;
+use App\Support\Validation\OneLine;
+use Domain\Documents\Data\CreatedRecord;
 use Domain\Documents\Models\Document;
 use Domain\Documents\Policies\DocumentPolicy;
-use Domain\Documents\Values\CreatedRecord;
 use Spatie\LaravelData\Attributes\Validation\Max;
 use Spatie\LaravelData\Attributes\Validation\Required;
 

@@ -4,17 +4,17 @@ declare(strict_types=1);
 
 namespace App\Processes\Watched;
 
-use App\Api\Processes\RunPart;
 use App\Bus\Enums\CommandEntry;
 use App\Bus\JournalCommands;
 use App\Docker\Data\ExecStateData;
 use App\Processes\Commands\RecordRunChunk\RecordRunChunkCommand;
 use App\Processes\Commands\RecordRunEvents\RecordRunEventsCommand;
+use App\Processes\Data\PartKey;
+use App\Processes\Data\RunEventBatch;
+use App\Processes\Data\RunPart;
 use App\Processes\Enums\OutputStream;
 use App\Processes\Enums\PartEndType;
 use App\Processes\Enums\RunEventType;
-use App\Processes\Values\PartKey;
-use App\Processes\Values\RunEventBatch;
 
 /**
  * Reports to the journal what a watched run's supervisor sees, through the same commands a host reports a host run

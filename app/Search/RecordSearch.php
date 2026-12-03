@@ -4,9 +4,20 @@ declare(strict_types=1);
 
 namespace App\Search;
 
-use App\Exceptions\StatementTimedOut;
-use App\Records\Contracts\RecordResolver;
+use App\Records\Contracts\RecordLookup;
 use App\Search\Contracts\RecordSearch as RecordSearchContract;
+use App\Search\Data\BufferedHit;
+use App\Search\Data\DeclaredSearchable;
+use App\Search\Data\EmittedHit;
+use App\Search\Data\SearchAnswer;
+use App\Search\Data\SearchBatch;
+use App\Search\Data\SearchOwner;
+use App\Search\Data\SearchPosition;
+use App\Search\Data\SearchQuery;
+use App\Search\Data\SearchReader;
+use App\Search\Data\SearchRequest;
+use App\Search\Data\SearchResult;
+use App\Search\Data\SearchScope;
 use App\Search\Enums\ScoreTier;
 use App\Search\Enums\SearchStatus;
 use App\Search\Exceptions\SearchBatchInvalid;
@@ -15,24 +26,11 @@ use App\Search\Exceptions\SearchRequestInvalid;
 use App\Search\Exceptions\SearchRestartRequired;
 use App\Search\Exceptions\SearchStateFull;
 use App\Search\Exceptions\SearchValueInvalid;
+use App\Search\Exceptions\StatementTimedOut;
 use App\Search\Exceptions\WorkBudgetSpent;
 use App\Search\Stored\StoredSearchHit;
 use App\Search\Stored\StoredSearchPage;
 use App\Search\Stored\StoredSearchProgress;
-use App\Search\Values\BufferedHit;
-use App\Search\Values\DeclaredSearchable;
-use App\Search\Values\EmittedHit;
-use App\Search\Values\SearchAnswer;
-use App\Search\Values\SearchBatch;
-use App\Search\Values\SearchCallMeter;
-use App\Search\Values\SearchOwner;
-use App\Search\Values\SearchPosition;
-use App\Search\Values\SearchQuery;
-use App\Search\Values\SearchReader;
-use App\Search\Values\SearchRequest;
-use App\Search\Values\SearchResult;
-use App\Search\Values\SearchScope;
-use App\Search\Values\WorkAllowance;
 use App\Support\RecordIdentity;
 use Illuminate\Contracts\Container\Container;
 
@@ -72,7 +70,7 @@ final readonly class RecordSearch implements RecordSearchContract
     public function __construct(
         private SearchSources $eligibility,
         private SearchStates $states,
-        private RecordResolver $records,
+        private RecordLookup $records,
         private SearchDiagnostics $diagnostics,
         private Container $container,
     ) {}
@@ -134,9 +132,12 @@ final readonly class RecordSearch implements RecordSearchContract
             }
         }
 
+        $run = $this->run($reader, $progress, $sources, $deadline, $meter, $fresh);
+        $measured = $this->measured($progress, $meter, $run);
+
         return $this->started(
             $owner,
-            $this->measured($progress, $meter, $this->run($reader, $progress, $sources, $deadline, $meter, $fresh)),
+            $measured,
             $progress,
         );
     }
@@ -277,13 +278,17 @@ final readonly class RecordSearch implements RecordSearchContract
         $source = $progress->sources[$declared->qualifiedKey];
         $milliseconds = min(self::SOURCE_MILLISECONDS, self::remainingMilliseconds($deadline));
 
+        $scope = self::scopeOf($progress);
+        $pageAllowance = min(SearchQuery::HIT_LIMIT, $progress->limit + 1);
+        $budget = WorkAllowance::forBatch($milliseconds);
+
         $query = new SearchQuery(
             $reader,
             $progress->words,
-            self::scopeOf($progress),
+            $scope,
             $declared->qualifiedKey,
-            min(SearchQuery::HIT_LIMIT, $progress->limit + 1),
-            WorkAllowance::forBatch($milliseconds),
+            $pageAllowance,
+            $budget,
             $source->position,
         );
 
@@ -526,10 +531,12 @@ final readonly class RecordSearch implements RecordSearchContract
         DeclaredSearchable $declared,
         array $held,
     ): SearchBatch {
+        $scope = self::scopeOf($progress);
+
         $query = new SearchQuery(
             $reader,
             $progress->words,
-            self::scopeOf($progress),
+            $scope,
             $declared->qualifiedKey,
             1,
             WorkAllowance::forBatch(self::SOURCE_MILLISECONDS),

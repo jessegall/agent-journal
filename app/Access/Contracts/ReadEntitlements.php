@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Access\Contracts;
 
-use App\Access\Values\ReadEntitlement;
+use App\Access\Data\ReadEntitlement;
 
 /**
  * Every read's entitlement, declared once at boot by the module that owns the read.

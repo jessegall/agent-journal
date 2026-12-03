@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Sessions\Contracts\Work;
 
-use App\Contracts\Events\Event;
+use App\States\Contracts\Events\Event;
 
 /**
  * A change to what an agent focuses on: every event of it implements this, so a listener typed on it receives them all.

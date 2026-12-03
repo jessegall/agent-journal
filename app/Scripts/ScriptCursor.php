@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace App\Scripts;
 
 use App\Profiles\Enums\DiagnosticCode;
+use App\Scripts\Data\ScriptLine;
+use App\Scripts\Data\ScriptRange;
 use App\Scripts\Exceptions\ScriptCursorPastEnd;
 use App\Scripts\Exceptions\ScriptSyntaxError;
-use App\Scripts\Values\ScriptLine;
-use App\Scripts\Values\ScriptRange;
 
 final class ScriptCursor
 {

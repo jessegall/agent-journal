@@ -6,7 +6,7 @@ namespace Tests\Commands\Notifications;
 
 use App\Notifications\Commands\MarkTargetNotificationRead\MarkTargetNotificationReadCommand;
 use App\Notifications\Exceptions\NotificationUnavailable;
-use App\Processes\Resolvers\RunNotificationTarget;
+use App\Processes\Lookups\RunNotificationTarget;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\RefreshHookDatabase;
 use Tests\TestCase;

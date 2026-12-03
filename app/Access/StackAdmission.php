@@ -10,9 +10,9 @@ use App\Access\StateEvents\StateEventScope;
 use App\Actors\Contracts\CurrentActor;
 use App\Bus\AdvisoryLock;
 use App\Bus\Transaction;
-use App\Contracts\Work\ActorStackSessions;
+use App\States\Contracts\Work\ActorStackSessions;
+use App\States\Data\StackTarget;
 use App\Support\StackOperationDeadline;
-use App\Values\StackTarget;
 use Closure;
 use Illuminate\Database\DatabaseManager;
 

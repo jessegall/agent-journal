@@ -4,19 +4,19 @@ declare(strict_types=1);
 
 namespace App\Support\Inputs;
 
+use App\Agents\Contracts\HookInput;
 use App\Agents\Contracts\RunningTools;
-use App\Agents\Inputs\Values\CompactionDetails;
 use App\Bus\Contracts\Command;
-use App\Contracts\Events\Event;
 use App\Drivers\Hooks\Enums\AnswerType;
 use App\Drivers\Hooks\Enums\ContextStartType;
+use App\Drivers\Inputs\Data\CompactionDetails;
 use App\States\AgentState;
+use App\States\Contracts\Events\Event;
+use App\States\Data\StackTarget;
 use App\States\Decisions\Contracts\AnswerPart;
 use App\States\Inputs\Contracts\HookHandler;
 use App\Support\Decisions\Decision;
-use App\Support\Inputs\Contracts\HookInput;
-use App\Support\Inputs\Values\HookIdentity;
-use App\Values\StackTarget;
+use App\Support\Inputs\Data\HookIdentity;
 use Generator;
 use PhpOption\Option;
 use PhpOption\Some;

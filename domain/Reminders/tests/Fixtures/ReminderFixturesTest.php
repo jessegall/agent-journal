@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Reminders\Tests\Fixtures;
 
-use App\Exceptions\RecordUnavailable;
+use App\Records\Exceptions\RecordUnavailable;
 use Carbon\CarbonImmutable;
 use Domain\Reminders\Commands\FinishReminder\FinishReminderCommand;
 use Domain\Reminders\Exceptions\ReminderEnded;

@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-use App\Models\Agents\Agent;
+use App\Agents\Models\Agent;
+use App\States\Data\StackTarget;
 use App\Support\ActorReference;
-use App\Values\StackTarget;
 use Domain\Sequences\Enums\SequenceRunStatus;
 use Domain\Sequences\Events\SequenceChanged;
 use Domain\Sequences\Events\SequenceDefined;

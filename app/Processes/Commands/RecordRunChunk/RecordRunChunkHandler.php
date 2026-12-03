@@ -5,11 +5,11 @@ declare(strict_types=1);
 namespace App\Processes\Commands\RecordRunChunk;
 
 use App\Bus\Contracts\CommandHandler;
-use App\Models\Runs\ProcessRun;
+use App\Processes\Data\PartKey;
 use App\Processes\Exceptions\ChunkRefused;
-use App\Processes\Execution\RecordedRunEvents;
-use App\Processes\Values\PartKey;
-use App\Reads\Contracts\OutputRecorder;
+use App\Processes\Execution\RunEvents;
+use App\Processes\Models\ProcessRun;
+use App\Processes\Support\Reads\Contracts\OutputRecorder;
 
 final readonly class RecordRunChunkHandler implements CommandHandler
 {
@@ -26,7 +26,7 @@ final readonly class RecordRunChunkHandler implements CommandHandler
         // The run's lock holds every chunk of it in turn, so one offset is published once.
         $processRun = ProcessRun::findLockedForAnyActor($command->processRunId);
 
-        $events = new RecordedRunEvents($processRun, $this->recorder);
+        $events = new RunEvents($processRun, $this->recorder);
         $part = new PartKey($command->node, $command->attempt, $command->operation);
         $stored = $events->outputOffset($part, $command->stream);
         $bytes = base64_decode($command->bytes, true);

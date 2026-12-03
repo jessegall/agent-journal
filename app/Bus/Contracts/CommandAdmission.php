@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Bus\Contracts;
 
-use App\Bus\Values\CommandDecision;
-use App\Bus\Values\EffectiveCommand;
+use App\Bus\Data\CommandDecision;
+use App\Bus\Data\EffectiveCommand;
 
 interface CommandAdmission
 {

@@ -6,12 +6,12 @@ namespace Domain\Memory\Support;
 
 use App\Search\Contracts\SearchProvider;
 use App\Search\Contracts\TieredSearch;
+use App\Search\Data\RefreshCandidates;
+use App\Search\Data\SearchBatch;
+use App\Search\Data\SearchQuery;
+use App\Search\Data\SearchResult;
+use App\Search\Data\TieredSearchSource;
 use App\Search\Enums\ScoreTier;
-use App\Search\Values\RefreshCandidates;
-use App\Search\Values\SearchBatch;
-use App\Search\Values\SearchQuery;
-use App\Search\Values\SearchResult;
-use App\Search\Values\TieredSearchSource;
 use App\Support\ActorReference;
 use App\Support\BoundedReadBuilder;
 use App\Support\RecordIdentity;

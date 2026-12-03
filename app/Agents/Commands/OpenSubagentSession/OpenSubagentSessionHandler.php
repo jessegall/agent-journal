@@ -5,14 +5,14 @@ declare(strict_types=1);
 namespace App\Agents\Commands\OpenSubagentSession;
 
 use App\Agents\Enums\SubagentOriginType;
+use App\Agents\Models\Agent;
+use App\Agents\Models\AgentSession;
+use App\Agents\Models\SubagentJob;
 use App\Bus\Contracts\CommandHandler;
-use App\Events\Sessions\TurnWorkArrived;
-use App\Models\Agents\Agent;
-use App\Models\Agents\AgentSession;
-use App\Models\Agents\SubagentJob;
-use App\Models\Messages\Message;
+use App\Messages\Models\Message;
 use App\Sessions\AgentSessions;
-use App\Sessions\Values\SubagentJobBinding;
+use App\Sessions\Data\SubagentJobBinding;
+use App\Sessions\Events\TurnWorkArrived;
 use Illuminate\Contracts\Events\Dispatcher;
 
 final readonly class OpenSubagentSessionHandler implements CommandHandler
@@ -29,11 +29,14 @@ final readonly class OpenSubagentSessionHandler implements CommandHandler
         $session = AgentSession::findLiveOfJob($job->id) ?? $this->open($job);
         $job->markSessionOpened();
 
+        $originKey = SubagentOriginType::Brief->keyFor($job->id);
+        $prompt = Message::resolveBody($job->brief_message_id);
+
         $this->events->dispatch(new TurnWorkArrived(
             $job->child_agent_id,
             $session->id,
-            SubagentOriginType::Brief->keyFor($job->id),
-            Message::resolveBody($job->brief_message_id),
+            $originKey,
+            $prompt,
         ));
 
         return $session->id;

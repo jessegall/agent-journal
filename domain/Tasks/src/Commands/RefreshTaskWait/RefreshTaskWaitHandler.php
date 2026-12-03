@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Commands\RefreshTaskWait;
 
-use App\Exceptions\ModelMissing;
+use App\Projects\Exceptions\ModelMissing;
 use Domain\Tasks\Commands\Support\TaskCommandHandler;
 use Domain\Tasks\Models\TaskStartWait;
 use Domain\Tasks\Support\TaskStartWaitService;

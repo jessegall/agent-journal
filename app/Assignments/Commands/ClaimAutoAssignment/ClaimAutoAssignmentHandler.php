@@ -9,7 +9,7 @@ use App\Assignments\AssignmentRoom;
 use App\Assignments\AutoAssignmentAvailability;
 use App\Assignments\AutoAssignmentOutcome;
 use App\Assignments\Commands\AssignRecordForCleanup\AssignRecordForCleanupCommand;
-use App\Assignments\Contracts\AssignedWorkResolver;
+use App\Assignments\Contracts\AssignedWorkLookup;
 use App\Assignments\Contracts\AssignmentProviders;
 use App\Assignments\Contracts\AutoAssignmentWriter;
 use App\Bus\Contracts\CommandHandler;
@@ -26,7 +26,7 @@ final readonly class ClaimAutoAssignmentHandler implements CommandHandler
         private AutoAssignmentWriter $writer,
         private AutoAssignmentAvailability $availability,
         private AssignmentProviders $providers,
-        private AssignedWorkResolver $work,
+        private AssignedWorkLookup $work,
         private AssignmentRoom $room,
     ) {}
 

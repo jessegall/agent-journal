@@ -6,17 +6,17 @@ namespace App\Messages\Commands\SendMessage;
 
 use App\Agents\Exceptions\SubagentJobClosed;
 use App\Agents\Exceptions\SubagentMessageRefused;
+use App\Agents\Models\Agent;
 use App\Agents\SubagentReportService;
 use App\Bus\Contracts\CommandHandler;
-use App\Exceptions\CrossProjectEdge;
-use App\Exceptions\InboxUnavailable;
+use App\Inboxes\Models\Inbox;
+use App\Inboxes\Models\InboxMember;
 use App\Messages\Contracts\MessageSender;
+use App\Messages\Exceptions\InboxUnavailable;
 use App\Messages\MessageParticipants;
-use App\Models\Agents\Agent;
-use App\Models\Inboxes\Inbox;
-use App\Models\Inboxes\InboxMember;
-use App\Models\Messages\Message;
+use App\Messages\Models\Message;
 use App\Projects\Contracts\ProjectEdges;
+use App\Projects\Exceptions\CrossProjectEdge;
 use App\Support\ActorReference;
 
 /**

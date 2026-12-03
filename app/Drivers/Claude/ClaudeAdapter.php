@@ -4,16 +4,14 @@ declare(strict_types=1);
 
 namespace App\Drivers\Claude;
 
+use App\Access\Data\Operation;
 use App\Actors\Contracts\AgentTexts;
-use App\Agents\Inputs\Values\CompactionDetails;
-use App\Agents\Inputs\Values\FileChange;
-use App\Agents\Inputs\Values\FileChanges;
-use App\Agents\Inputs\Values\PromptDetails;
-use App\Agents\Inputs\Values\SessionEndDetails;
-use App\Agents\Inputs\Values\StopDetails;
+use App\Agents\Inputs\Data\FileChange;
+use App\Agents\Inputs\Data\FileChanges;
 use App\Drivers\Claude\Enums\ClaudeTool;
 use App\Drivers\Contracts\DriverAdapter;
 use App\Drivers\Contracts\DriverCall;
+use App\Drivers\Exceptions\UnsupportedHook;
 use App\Drivers\Hooks\DriverCapabilities;
 use App\Drivers\Hooks\DriverReplies;
 use App\Drivers\Hooks\DriverReply;
@@ -28,12 +26,17 @@ use App\Drivers\Hooks\JournalTools;
 use App\Drivers\Hooks\JudgedCall;
 use App\Drivers\Hooks\NotificationCall;
 use App\Drivers\Hooks\UnjudgedCall;
-use App\Exceptions\UnsupportedHook;
-use App\Files\Enums\FileAccess;
+use App\Drivers\Inputs\Data\CompactionDetails;
+use App\Drivers\Inputs\Data\PromptDetails;
+use App\Drivers\Inputs\Data\SessionEndDetails;
+use App\Drivers\Inputs\Data\StopDetails;
 use App\Processes\Contracts\ShellCommandParser;
 use App\Processes\Enums\ShellDialect;
 use App\States\HookAnswer;
+use App\Support\Files\Enums\FileAccess;
 use App\Support\Inputs\ContextCompacted;
+use App\Support\Inputs\Data\DriverToolInput;
+use App\Support\Inputs\Data\HookIdentity;
 use App\Support\Inputs\FileEditRequested;
 use App\Support\Inputs\PromptSubmitted;
 use App\Support\Inputs\SessionEnded;
@@ -41,9 +44,6 @@ use App\Support\Inputs\SessionStarted;
 use App\Support\Inputs\ShellCommandRequested;
 use App\Support\Inputs\StopRequested;
 use App\Support\Inputs\ToolRequested;
-use App\Support\Inputs\Values\DriverToolInput;
-use App\Support\Inputs\Values\HookIdentity;
-use App\Values\Operation;
 
 /**
  * Reads Claude Code's hook payloads into the journal's inputs and renders its answers as Claude Code replies.
@@ -249,10 +249,12 @@ final readonly class ClaudeAdapter implements DriverAdapter
         }
 
         if ($tool->isFileReader()) {
+            $paths = $hookInput->toolArguments()->presentTexts('file_path', 'path');
+
             return $this->files->callUnlessRefused(
                 $hook,
                 FileAccess::Read,
-                $hookInput->toolArguments()->presentTexts('file_path', 'path'),
+                $paths,
                 fn () => $this->judgedTool($hook, $tool->operation($hookInput->toolArguments()), $hookInput),
             );
         }

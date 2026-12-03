@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Access\Contracts;
 
+use App\Access\Exceptions\ActorNotAllowed;
 use App\Agents\Enums\AccessType;
-use App\Exceptions\ActorNotAllowed;
 use App\Support\ActorReference;
 
 /**

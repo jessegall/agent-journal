@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\ClientDeclarations;
 
-use App\Web\Creation\Exceptions\MissingFields;
+use App\Http\Creation\Exceptions\MissingFields;
 
 final class RecentNotesDataFields
 {

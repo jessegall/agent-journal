@@ -4,15 +4,15 @@ declare(strict_types=1);
 
 namespace App\Processes;
 
-use App\CommandRules\Exceptions\ReaderProofFailed;
-use App\CommandRules\Values\ExitBranch;
-use App\Models\CommandRules\CommandRequest;
-use App\Models\Runs\PartRun;
-use App\Models\Runs\ProcessRun;
-use App\Models\Runs\ReaderRevision;
+use App\Processes\Data\OutputProblem;
+use App\Processes\Data\ProvenBranch;
 use App\Processes\Declarations\VerificationContract;
-use App\Processes\Values\OutputProblem;
-use App\Processes\Values\ProvenBranch;
+use App\Processes\Models\PartRun;
+use App\Processes\Models\ProcessRun;
+use App\Processes\Models\ReaderRevision;
+use App\Shell\Data\ExitBranch;
+use App\Shell\Exceptions\ReaderProofFailed;
+use App\Shell\Models\CommandRequest;
 
 /**
  * The journal's own proof of a draft reader: every run is a complete run of the request's actor, a permitted sample or
@@ -141,9 +141,11 @@ final readonly class ReaderProofCheck
 
     private function branchOf(VerificationContract $contract, PartRun $part): ProvenBranch
     {
+        $outcome = $contract->exits->outcomeOf($part->end_code);
+
         return new ProvenBranch(
             $part->end_code,
-            $contract->exits->outcomeOf($part->end_code),
+            $outcome,
             $part->process_run_id,
             $part->id,
             $part->manifestDigests(),

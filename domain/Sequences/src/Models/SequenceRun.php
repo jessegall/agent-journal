@@ -5,16 +5,16 @@ declare(strict_types=1);
 namespace Domain\Sequences\Models;
 
 use App\Actors\Exceptions\CrossOwnerReadRefused;
-use App\Concerns\BoundedReads;
-use App\Concerns\HasNumber;
-use App\Concerns\Linkable;
-use App\Models\Support\BelongsToOneActor;
-use App\Models\Support\JournalModel;
+use App\Mcp\Concerns\BoundedReads;
+use App\Mcp\Concerns\Linkable;
 use App\Records\Contracts\AuthoredModel;
 use App\Records\Contracts\Numbered;
 use App\Records\Contracts\ReadableModel;
+use App\States\Data\StackTarget;
 use App\Support\ActorReference;
-use App\Values\StackTarget;
+use App\Support\Eloquent\BelongsToOneActor;
+use App\Support\Eloquent\Concerns\HasNumber;
+use App\Support\Eloquent\JournalModel;
 use Carbon\CarbonImmutable;
 use Domain\Sequences\Enums\SequenceRunStatus;
 use Domain\Sequences\Events\SequenceEnded;
@@ -78,18 +78,6 @@ final class SequenceRun extends JournalModel implements AuthoredModel, Numbered,
     }
 
     // ----------[ Constructors ]----------
-
-    /**
-     * The actor the run was started for, or the system actor for a run nobody follows.
-     */
-    public function author(): ActorReference
-    {
-        if ($this->actor_type === null || $this->actor_id === null) {
-            return ActorReference::system();
-        }
-
-        return ActorReference::fromStored($this->actor_type, $this->actor_id);
-    }
 
     /**
      * The runs this actor follows, within a read already across owners.

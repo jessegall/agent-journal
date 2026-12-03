@@ -4,18 +4,18 @@ declare(strict_types=1);
 
 namespace Tests\Machinery\Agents;
 
+use App\Agents\Data\AdmittedSubagentPolicy;
+use App\Agents\Data\SubagentOutcome;
 use App\Agents\Enums\SubagentDeliveryStatus;
 use App\Agents\Enums\SubagentOriginType;
 use App\Agents\Exceptions\SubagentJobClosed;
-use App\Agents\Values\AdmittedSubagentPolicy;
-use App\Agents\Values\SubagentOutcome;
-use App\Models\Agents\Agent;
-use App\Models\Agents\SubagentAssignment;
-use App\Models\Agents\SubagentJob;
-use App\Models\Agents\SubagentOrigin;
-use App\Models\Agents\SubagentWait;
+use App\Agents\Models\Agent;
+use App\Agents\Models\SubagentAssignment;
+use App\Agents\Models\SubagentJob;
+use App\Agents\Models\SubagentOrigin;
+use App\Agents\Models\SubagentWait;
+use App\Profiles\Data\DelegationPolicy;
 use App\Support\ActorReference;
-use App\Values\DelegationPolicy;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;

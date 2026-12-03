@@ -4,10 +4,11 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Support\States;
 
-use App\Contracts\Events\Event;
-use App\Events\Assignments\AssignmentsEnded;
+use App\Agents\Data\AgentText;
+use App\Assignments\Events\AssignmentsEnded;
 use App\States\AgentState;
 use App\States\Attributes\StateType;
+use App\States\Contracts\Events\Event;
 use App\States\Contracts\StateBuilder;
 use App\States\Contracts\Work\DurableState;
 use App\States\Contracts\Work\FinishingState;
@@ -20,7 +21,6 @@ use App\Support\Decisions\Decision;
 use App\Support\Inputs\StopRequested;
 use App\Support\Inputs\ToolFinished;
 use App\Support\RecordIdentity;
-use App\Values\AgentText;
 use Domain\Tasks\Commands\FocusTask\FocusTaskCommand;
 use Domain\Tasks\Commands\UnfocusTask\UnfocusTaskCommand;
 use Domain\Tasks\Events\TaskBlocked;

@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Processes\Contracts;
 
-use App\Models\Runs\PartRun;
 use App\Processes\Enums\OutputStream;
+use App\Processes\Models\PartRun;
 
 /**
  * The output a run's parts stored, read back by stream.

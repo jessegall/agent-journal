@@ -4,14 +4,14 @@ declare(strict_types=1);
 
 namespace App\States;
 
-use App\Events\Hooks\StateTypesRequested;
+use App\Agents\Events\StateTypesRequested;
 use App\Sessions\States\ProfileState;
 use App\States\Attributes\StateType;
+use App\States\Contracts\StateTypes as StateTypesContract;
 use App\States\Contracts\Work\WorkOccurrenceGuard;
 use App\States\StateCatalog\StateTypeRegistry;
 use App\States\StateLoading\RegisteredStateType;
 use App\Support\Reflector;
-use App\Support\StateCatalog\Contracts\StateTypes as StateTypesContract;
 use App\Support\Ticks\TickingTypes;
 use Illuminate\Contracts\Container\Container;
 use Illuminate\Contracts\Events\Dispatcher;

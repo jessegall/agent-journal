@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Plans\Contracts;
 
-use App\Contracts\Events\Event;
+use App\States\Contracts\Events\Event;
 
 /**
  * A step of a plan review: requested, decided or cancelled.

@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Support\Agents;
 
-use App\Models\Agents\AgentSession;
-use App\Models\Agents\AgentStartChoice;
+use App\Agents\Models\AgentSession;
+use App\Agents\Models\AgentStartChoice;
 use Carbon\CarbonImmutable;
 use Closure;
 use Tests\Support\Seeding\TestJournal;

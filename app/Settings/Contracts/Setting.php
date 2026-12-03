@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace App\Settings\Contracts;
 
+use App\Settings\Data\Decimal;
 use App\Settings\Enums\SettingType;
 use App\Settings\Exceptions\SettingStorageInvalid;
 use App\Settings\SettingCodec;
 use App\Settings\Storage\EncodedValue;
-use App\Settings\Values\Decimal;
 use BackedEnum;
 use Spatie\LaravelData\Optional;
 

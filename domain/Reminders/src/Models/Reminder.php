@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace Domain\Reminders\Models;
 
-use App\Concerns\BoundedReads;
-use App\Concerns\Linkable;
-use App\Models\Concerns\FindsForUpdate;
-use App\Models\Support\BelongsToOneActor;
-use App\Models\Support\JournalModel;
+use App\Mcp\Concerns\BoundedReads;
+use App\Mcp\Concerns\Linkable;
 use App\Records\Contracts\ReadableModel;
 use App\Support\ActorReference;
+use App\Support\Eloquent\BelongsToOneActor;
+use App\Support\Eloquent\Concerns\FindsForUpdate;
+use App\Support\Eloquent\JournalModel;
 use Carbon\CarbonImmutable;
 use Domain\Reminders\Enums\ReminderStatus;
 use Domain\Reminders\Events\ReminderFinished;

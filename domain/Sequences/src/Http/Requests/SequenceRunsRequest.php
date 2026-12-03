@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Sequences\Http\Requests;
 
+use App\Http\Requests\Web\Concerns\ReadsRouteNumber;
 use Domain\Sequences\Http\Requests\Concerns\ReadsRunsListAddress;
 use Illuminate\Foundation\Http\FormRequest;
 
@@ -12,6 +13,7 @@ use Illuminate\Foundation\Http\FormRequest;
  */
 final class SequenceRunsRequest extends FormRequest
 {
+    use ReadsRouteNumber;
     use ReadsRunsListAddress;
 
     /**
@@ -30,5 +32,17 @@ final class SequenceRunsRequest extends FormRequest
                 'min:1',
             ],
         ];
+    }
+
+    /**
+     * The number of the run the address asks for, or none on the list alone.
+     */
+    public function runNumber(): int|null
+    {
+        if ($this->route('run') === null) {
+            return null;
+        }
+
+        return $this->routeNumber('run');
     }
 }

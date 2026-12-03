@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace Tests\States;
 
-use App\Events\Messages\MessageSent;
-use App\Events\Sessions\StopHoldReleased;
+use App\Messages\Events\MessageSent;
+use App\Sessions\Events\StopHoldReleased;
 use App\States\AgentState;
+use App\States\Data\StackTarget;
 use App\States\StartPayloads\StopHoldStart;
 use App\States\StateBuilder;
 use App\States\StopHoldState;
-use App\Values\StackTarget;
 use Tests\Support\Assertions\StateAssert;
 use Tests\Support\CommitsHookRows;
 use Tests\Support\Entries\Attributes\TestsState;

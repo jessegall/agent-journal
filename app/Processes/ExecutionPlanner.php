@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace App\Processes;
 
-use App\CommandRules\Enums\ParseOutcome;
-use App\Exceptions\ExecutionPlanRefused;
+use App\Processes\Data\ExecutionPlan;
+use App\Processes\Data\ShellTree;
+use App\Processes\Exceptions\ExecutionPlanRefused;
+use App\Shell\Data\Classification;
+use App\Shell\Enums\ParseOutcome;
 use App\Support\Syntax\TreeParser;
-use App\Values\Classification;
-use App\Values\ExecutionPlan;
-use App\Values\ShellTree;
 
 /**
  * Lowers a completely read and fully known command line into its execution plan.
@@ -31,15 +31,19 @@ final readonly class ExecutionPlanner
             throw ExecutionPlanRefused::unknown();
         }
 
+        $root = new PlanBuilder(
+            $tree,
+            $this->syntax,
+            [],
+            new PartNumbers(count($tree->nodes)),
+            $classification->verifiedOperations(),
+        )->root();
+
+        $treeDigest = hash('sha256', $tree->dialect->value."\x00".$tree->source);
+
         return new ExecutionPlan(
-            new PlanBuilder(
-                $tree,
-                $this->syntax,
-                [],
-                new PartNumbers(count($tree->nodes)),
-                $classification->verifiedOperations(),
-            )->root(),
-            hash('sha256', $tree->dialect->value."\0".$tree->source),
+            $root,
+            $treeDigest,
         );
     }
 }

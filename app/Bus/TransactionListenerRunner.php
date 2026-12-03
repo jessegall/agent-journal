@@ -10,8 +10,8 @@ use App\Bus\Answers\HandlerAnswer;
 use App\Bus\Contracts\TransactionAnswerListener;
 use App\Bus\Exceptions\CausalDepthExceeded;
 use App\Bus\Exceptions\EventUnitRefused;
-use App\Contracts\Events\Event;
-use App\Engine\Enums\ListenerLane;
+use App\States\Contracts\Events\Event;
+use App\States\Engine\Enums\ListenerLane;
 use App\Support\ActiveEventUnits;
 use Illuminate\Contracts\Container\Container;
 

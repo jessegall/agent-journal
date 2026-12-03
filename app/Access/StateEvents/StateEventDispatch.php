@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Access\StateEvents;
 
-use App\Contracts\Events\Event;
-use App\Exceptions\StackTargetRefused;
-use App\Values\StackTarget;
+use App\States\Contracts\Events\Event;
+use App\States\Data\StackTarget;
+use App\States\Exceptions\StackTargetRefused;
 use Illuminate\Support\Str;
 use PhpOption\Option;
 

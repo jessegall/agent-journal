@@ -11,10 +11,10 @@ use App\Mcp\Enums\DiscoveryProfile;
 use App\Mcp\Support\ListedPage;
 use App\Mcp\Support\ToolArguments;
 use App\Mcp\Tools\JournalReadTool;
-use Domain\Plans\Contracts\PlanResolver;
+use Domain\Plans\Contracts\PlanLookup;
 use Domain\Plans\Data\PlanCardData;
+use Domain\Plans\Data\PlanFilters;
 use Domain\Plans\Enums\PlanStatus;
-use Domain\Plans\Values\PlanFilters;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Server\Attributes\Description;
 use Laravel\Mcp\Server\Attributes\Name;
@@ -29,7 +29,7 @@ use Laravel\Mcp\Server\Tools\Annotations\IsReadOnly;
 #[Description('Every plan, 20 to a page, with state, progress and holder. Filter by search and states and choose the page, or send only the continuation a result gave.')]
 final class PlansListTool extends JournalReadTool
 {
-    public function __construct(private readonly PlanResolver $plans, private readonly NumberedPages $pages) {}
+    public function __construct(private readonly PlanLookup $plans, private readonly NumberedPages $pages) {}
 
     public function schema(JsonSchema $schema): array
     {

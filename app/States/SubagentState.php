@@ -4,9 +4,10 @@ declare(strict_types=1);
 
 namespace App\States;
 
-use App\Events\Agents\SubagentJobSettled;
-use App\Events\Agents\SubagentOriginDelivered;
-use App\Models\Agents\SubagentJob;
+use App\Agents\Data\AgentText;
+use App\Agents\Events\SubagentJobSettled;
+use App\Agents\Events\SubagentOriginDelivered;
+use App\Agents\Models\SubagentJob;
 use App\States\Attributes\StateType;
 use App\States\Contracts\Work\DurableState;
 use App\States\Contracts\Work\FinishingState;
@@ -17,7 +18,6 @@ use App\States\Contracts\Work\WaitingState;
 use App\States\References\SubjectReference;
 use App\States\StartPayloads\SubagentStart;
 use App\Support\RecordIdentity;
-use App\Values\AgentText;
 use PhpOption\Option;
 use PhpOption\Some;
 

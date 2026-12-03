@@ -6,10 +6,10 @@ namespace App\Agents\Commands\StartSubagent;
 
 use App\Agents\Data\StartedSubagentData;
 use App\Agents\Enums\AccessType;
-use App\Attributes\Commands\Authorize;
-use App\Attributes\Commands\RepeatableRead;
-use App\Attributes\Commands\RetainedActorRequestKey;
-use App\Policies\AgentPolicy;
+use App\Agents\Policies\AgentPolicy;
+use App\Bus\Attributes\Authorize;
+use App\Bus\Attributes\RepeatableRead;
+use App\Bus\Attributes\RetainedActorRequestKey;
 use App\Support\Command;
 use Spatie\LaravelData\Attributes\Validation\Max;
 use Spatie\LaravelData\Attributes\Validation\Required;

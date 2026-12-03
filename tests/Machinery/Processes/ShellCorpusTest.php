@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace Tests\Machinery\Processes;
 
-use App\Access\Values\ShellNode;
+use App\Access\Data\ShellNode;
 use App\Bus\Contracts\CommandClassifier;
-use App\CommandRules\Enums\ParseOutcome;
+use App\Processes\Data\ExecutionContext;
 use App\Processes\Enums\ShellDialect;
+use App\Shell\Enums\ParseOutcome;
 use App\Support\Syntax\TreeParser;
-use App\Values\ExecutionContext;
 use Tests\Support\Entries\Attributes\TestsMachinery;
 use Tests\Support\Processes\ShellCorpusCase;
 use Tests\Support\Processes\ShellCorpusManifest;

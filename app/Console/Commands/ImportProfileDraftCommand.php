@@ -4,17 +4,17 @@ declare(strict_types=1);
 
 namespace App\Console\Commands;
 
-use App\Attributes\Rules\DecodesAnyJson;
 use App\Bus\ConsoleOwner;
 use App\Bus\Contracts\CommandBus;
-use App\Exceptions\FileMissing;
-use App\Exceptions\FileUnreadable;
-use App\Files\Contracts\Files;
 use App\Profiles\Commands\SaveProfileDraft\SaveProfileDraftCommand;
+use App\Profiles\Data\DraftExpectations;
+use App\Profiles\Data\ProfileKey;
 use App\Profiles\Exceptions\ProfileDraftRefused;
-use App\Profiles\Values\DraftExpectations;
-use App\Values\ProfileKey;
-use App\Values\ScriptSource;
+use App\Scripts\Data\ScriptSource;
+use App\Shell\Attributes\DecodesAnyJson;
+use App\Support\Files\Contracts\Files;
+use App\Support\Files\Exceptions\FileMissing;
+use App\Support\Files\Exceptions\FileUnreadable;
 use Illuminate\Console\Command;
 use JsonException;
 
@@ -27,15 +27,18 @@ final class ImportProfileDraftCommand extends Command
     public function handle(ConsoleOwner $owner, CommandBus $commands, Files $files): int
     {
         return $owner->within(function () use ($commands, $files): int {
-            $profile = ProfileKey::from((string) $this->argument('profile'));
+            $profile = ProfileKey::fromString((string) $this->argument('profile'));
             $expected = DraftExpectations::fromOptions([$profile->key.'='.(string) $this->argument('expected')]);
             $source = self::read($files, (string) $this->argument('source'));
             $definitions = self::readCommands($files, (string) $this->argument('commands'));
 
+            $expectedRevision = $expected->revisionOf($profile);
+            $scriptSource = ScriptSource::fromDefinitions($source, $definitions);
+
             $revision = $commands->run(new SaveProfileDraftCommand(
                 $profile,
-                $expected->revisionOf($profile),
-                ScriptSource::fromDefinitions($source, $definitions),
+                $expectedRevision,
+                $scriptSource,
             ));
 
             $this->line("{$profile}: draft revision {$revision}");

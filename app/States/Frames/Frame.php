@@ -4,11 +4,10 @@ declare(strict_types=1);
 
 namespace App\States\Frames;
 
+use App\Agents\Contracts\HookInput;
 use App\Bus\Contracts\Command;
-use App\Contracts\Events\Event;
-use App\Engine\Enums\NoSubject;
-use App\Engine\Enums\StackMoment;
 use App\States\AgentState;
+use App\States\Contracts\Events\Event;
 use App\States\Contracts\Work\ConditionalState;
 use App\States\Contracts\Work\FinishingState;
 use App\States\Contracts\Work\SubjectState;
@@ -16,11 +15,12 @@ use App\States\Contracts\Work\UniqueState;
 use App\States\Contracts\Work\UniqueSubjectState;
 use App\States\Decisions\Contracts\AnswerPart;
 use App\States\Declarations\StateMethod;
+use App\States\Engine\Enums\NoSubject;
+use App\States\Engine\Enums\StackMoment;
 use App\States\Exceptions\StateAnswerRefused;
 use App\States\KeptAnswerOrigin;
 use App\States\References\SubjectReference;
 use App\States\StateLoading\StateValues;
-use App\Support\Inputs\Contracts\HookInput;
 use App\Support\Reflector;
 use App\Support\Storage\FrameRecord;
 use Carbon\CarbonImmutable;

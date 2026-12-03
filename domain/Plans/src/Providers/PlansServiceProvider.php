@@ -5,17 +5,17 @@ declare(strict_types=1);
 namespace Domain\Plans\Providers;
 
 use App\Access\Contracts\ReadEntitlements;
-use App\Access\Values\ReadEntitlement;
+use App\Access\Data\ReadEntitlement;
 use App\Records\Contracts\RecordHolderLabel;
 use App\Records\Contracts\RecordSummaries;
 use App\Support\ProjectCode;
-use App\Time\Contracts\VerificationTiming;
-use Domain\Plans\Contracts\PlanResolver as PlanResolverContract;
+use App\Support\Time\Contracts\VerificationTiming;
+use Domain\Plans\Contracts\PlanLookup as PlanResolverContract;
 use Domain\Plans\Exceptions\PlanMissing;
 use Domain\Plans\Exceptions\StartRefused;
+use Domain\Plans\Lookups\PlanLookup;
 use Domain\Plans\Models\Plan;
 use Domain\Plans\Policies\PlanPolicy;
-use Domain\Plans\Resolvers\PlanResolver;
 use Domain\Plans\Support\PhaseTiming;
 use Domain\Plans\Support\PlanOfTask;
 use Domain\Plans\Support\PlanSummaries;
@@ -32,7 +32,7 @@ final class PlansServiceProvider extends ServiceProvider
 {
     public function register(): void
     {
-        $this->app->scoped(PlanResolverContract::class, PlanResolver::class);
+        $this->app->scoped(PlanResolverContract::class, PlanLookup::class);
         $this->app->scoped(VerificationTiming::class, PhaseTiming::class);
         $this->app->bind(RecordHolderLabel::class, PlanOfTask::class);
     }
@@ -62,7 +62,6 @@ final class PlansServiceProvider extends ServiceProvider
                 ->withErrors(['start' => $refused->getMessage()]));
         }
 
-        $this->loadRoutesFrom(dirname(__DIR__, 2).'/routes/agent.php');
         $this->loadRoutesFrom(dirname(__DIR__, 2).'/routes/pages.php');
         $this->commands(ProjectCode::consoleCommandsIn(dirname(__DIR__)));
 

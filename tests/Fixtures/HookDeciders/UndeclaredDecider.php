@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Fixtures\HookDeciders;
 
 use App\Support\Decisions\Decision;
-use App\Values\AgentText;
+use App\Agents\Data\AgentText;
 
 /**
  * Turns a stop into a refusal without being a HookDecider, which the hook answer test refuses.

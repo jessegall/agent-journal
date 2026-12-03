@@ -6,12 +6,12 @@ namespace App\Inboxes;
 
 use App\Actors\Contracts\ActorLabels;
 use App\Inboxes\Contracts\InboxLookup;
-use App\Inboxes\Values\InboxMembers;
-use App\Models\Inboxes\Inbox;
-use App\Models\Inboxes\InboxMember;
-use App\Models\Inboxes\InboxMemberSet;
+use App\Inboxes\Data\InboxMembers;
+use App\Inboxes\Models\Inbox;
+use App\Inboxes\Models\InboxMember;
+use App\Inboxes\Models\InboxMemberSet;
 use App\Support\ActorReference;
-use App\Time\Contracts\ServerClock;
+use App\Support\Time\Contracts\ServerClock;
 use Closure;
 
 /**

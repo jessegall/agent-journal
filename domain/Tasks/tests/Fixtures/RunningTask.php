@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Tests\Fixtures;
 
-use App\Models\Agents\AgentSession;
+use App\Agents\Models\AgentSession;
 use Domain\Tasks\Models\Task;
 use Domain\Tasks\Models\TaskRun;
 

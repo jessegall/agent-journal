@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Processes\Grammar\Syntax;
 
-use App\CommandRules\Enums\AnalysisLimit;
 use App\Processes\Grammar\Exceptions\ProcessorTimeUnreadable;
+use App\Shell\Enums\AnalysisLimit;
 
 /**
  * The time one analysis may take, in the processor time this process spends, so a line costs the same whether or not

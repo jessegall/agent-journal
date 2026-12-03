@@ -4,20 +4,20 @@ declare(strict_types=1);
 
 namespace Domain\Plans\Tests\Unit\Assignments;
 
+use App\Access\Models\User;
+use App\Agents\Models\Agent;
 use App\Assignments\AssigneeDefinition;
 use App\Assignments\Contracts\AssignableProvider;
 use App\Assignments\Contracts\AssigneeProvider;
 use App\Assignments\Enums\AssignmentPurpose;
 use App\Assignments\Exceptions\AssigneeTypeRepeated;
 use App\Assignments\Exceptions\AssignmentProviderInvalid;
-use App\Exceptions\AssignmentTypeRepeated;
-use App\Exceptions\AssignmentTypeUnavailable;
-use App\Exceptions\UnknownLinkType;
-use App\Links\LinkTypeRegistry;
-use App\Models\Access\User;
-use App\Models\Agents\Agent;
-use App\Records\Exceptions\InvalidRecordIdentity;
+use App\Assignments\Exceptions\AssignmentTypeUnavailable;
+use App\Records\Exceptions\UnknownLinkType;
+use App\Records\LinkTypeRegistry;
+use App\Sharing\Exceptions\InvalidRecordIdentity;
 use App\Support\Registry\AssignmentRegistry;
+use App\Support\Registry\Exceptions\AssignmentTypeRepeated;
 use Domain\Plans\Models\Plan;
 use Domain\Plans\PlansDomain;
 use Illuminate\Database\Eloquent\Relations\Relation;

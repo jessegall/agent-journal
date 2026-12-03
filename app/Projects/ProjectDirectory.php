@@ -8,23 +8,23 @@ use App\Access\Contracts\CurrentAuthorizer;
 use App\Access\OwnerAuthorizerProvider;
 use App\Actors\Contracts\CurrentActor;
 use App\Agents\Enums\AccessType;
-use App\Models\Agents\Agent;
-use App\Models\Projects\Environment;
-use App\Models\Projects\Project;
-use App\Models\Projects\ProjectFolder;
-use App\Policies\AgentPolicy;
+use App\Agents\Models\Agent;
+use App\Agents\Policies\AgentPolicy;
 use App\Projects\Contracts\AgentProjectService as AgentProjects;
 use App\Projects\Contracts\ProjectDirectory as ProjectDirectoryContract;
 use App\Projects\Data\ProjectData;
 use App\Projects\Data\ProjectLocationData;
 use App\Projects\Data\ProjectLocationPageData;
+use App\Projects\Data\ProjectOwner;
+use App\Projects\Data\ProjectSelection;
+use App\Projects\Data\ProjectWorkspace;
 use App\Projects\Enums\LocationRefusal;
 use App\Projects\Enums\ProjectSourceType;
 use App\Projects\Enums\WorkspaceMode;
 use App\Projects\Exceptions\ProjectLocationRefused;
-use App\Projects\Values\ProjectWorkspace;
-use App\Values\ProjectOwner;
-use App\Values\ProjectSelection;
+use App\Projects\Models\Environment;
+use App\Projects\Models\Project;
+use App\Projects\Models\ProjectFolder;
 use Closure;
 use PhpOption\Option;
 use PhpOption\Some;
@@ -178,8 +178,10 @@ final readonly class ProjectDirectory implements ProjectDirectoryContract
 
     public function assertUsable(ProjectWorkspace $workspace): void
     {
+        $selection = ProjectSelection::of($workspace->projectId);
+
         $current = $this->projects->within(
-            ProjectSelection::of($workspace->projectId),
+            $selection,
             fn () => $this->workspaceAt(
                 $workspace->sourceId,
                 $workspace->sourceType,
@@ -256,17 +258,21 @@ final readonly class ProjectDirectory implements ProjectDirectoryContract
             $worktreeRefusal = $this->installationWorktreeRefusal();
             $hasWorktree = $worktreeRefusal->isEmpty();
 
+            $label = Project::findForId($environment->project_id)->label;
+            $modes = $hasWorktree ? WorkspaceMode::cases() : [WorkspaceMode::Direct];
+            $orElse = $worktreeRefusal->map(fn (LocationRefusal $reason) => $reason->text())->getOrElse(null);
+
             return new ProjectLocationData(
                 ProjectSourceType::Installation,
                 $environment->id,
-                Project::findForId($environment->project_id)->label,
+                $label,
                 $environment->label,
                 self::INSTALLATION_MACHINE,
                 true,
                 $hasWorktree,
-                $hasWorktree ? WorkspaceMode::cases() : [WorkspaceMode::Direct],
+                $modes,
                 null,
-                $worktreeRefusal->map(fn (LocationRefusal $reason) => $reason->text())->getOrElse(null),
+                $orElse,
                 null,
             );
         });

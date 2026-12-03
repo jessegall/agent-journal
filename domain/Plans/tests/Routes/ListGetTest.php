@@ -6,7 +6,7 @@ namespace Domain\Plans\Tests\Routes;
 
 use App\Http\Responses\PageActionAnswers;
 use App\Settings\Commands\DisableSettingGroup\DisableSettingGroupCommand;
-use App\Settings\Values\GroupReference;
+use App\Settings\Data\GroupReference;
 use App\Support\DomainRegistry;
 use Domain\Plans\Http\Controllers\PlansController;
 use Domain\Plans\PlansDomain;

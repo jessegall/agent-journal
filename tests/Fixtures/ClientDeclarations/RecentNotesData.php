@@ -8,8 +8,8 @@ use Spatie\LaravelData\Data;
 
 final class RecentNotesData extends Data
 {
-    /** @use \App\Web\Creation\Buildable<RecentNotesDataFields> */
-    use \App\Web\Creation\Buildable;
+    /** @use \App\Http\Creation\Buildable<RecentNotesDataFields> */
+    use \App\Http\Creation\Buildable;
 
     protected const string FIELDS = RecentNotesDataFields::class;
 

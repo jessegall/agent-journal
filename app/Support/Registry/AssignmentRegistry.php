@@ -21,13 +21,13 @@ use App\Assignments\Enums\AssignmentPurpose;
 use App\Assignments\Exceptions\AssigneeTypeRepeated;
 use App\Assignments\Exceptions\AssignmentProviderInvalid;
 use App\Assignments\Exceptions\AssignmentTypeInternal;
-use App\Exceptions\AssignmentTypeRepeated;
-use App\Exceptions\AssignmentTypeUnavailable;
-use App\Exceptions\AutoAssignmentDeclarationRefused;
-use App\Links\LinkTypeRegistry;
+use App\Assignments\Exceptions\AssignmentTypeUnavailable;
+use App\Records\LinkTypeRegistry;
 use App\Support\RecordIdentity;
 use App\Support\Reflector;
 use App\Support\Registry;
+use App\Support\Registry\Exceptions\AssignmentTypeRepeated;
+use App\Support\Registry\Exceptions\AutoAssignmentDeclarationRefused;
 use Illuminate\Container\Container;
 
 /**

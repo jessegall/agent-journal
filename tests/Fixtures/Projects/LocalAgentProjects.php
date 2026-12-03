@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\Projects;
 
-use App\Models\Agents\Agent;
+use App\Agents\Models\Agent;
 use App\Projects\Contracts\AgentProjectService as AgentProjects;
-use App\Values\ProjectOwner;
+use App\Projects\Data\ProjectOwner;
 use Tests\Support\TestProjects;
 
 /**

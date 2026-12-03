@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 /**
- * Reads the project's shell scripts for the two shell checks (docs/shell-scripts.md).
+ * Reads the project's shell scripts for the two shell checks.
  *
  *   php tools/refactoring/shell-scripts.php names <paths>
  *       prints every function and variable name the scripts declare, as "type<TAB>name<TAB>script", which

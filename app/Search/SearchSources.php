@@ -5,16 +5,16 @@ declare(strict_types=1);
 namespace App\Search;
 
 use App\Access\Contracts\ReadGrant;
-use App\Bootstrap\Contracts\Domains\DomainAvailability;
 use App\Search\Contracts\SearchAccess;
 use App\Search\Contracts\SearchSources as SearchSourcesContract;
+use App\Search\Data\DeclaredSearchable;
+use App\Search\Data\DiscoveryPage;
+use App\Search\Data\ScopeResolution;
+use App\Search\Data\SearchReader;
+use App\Search\Data\SearchRequest;
 use App\Search\Exceptions\SearchableMissing;
 use App\Search\Exceptions\SearchValueInvalid;
-use App\Search\Values\DeclaredSearchable;
-use App\Search\Values\DiscoveryPage;
-use App\Search\Values\ScopeResolution;
-use App\Search\Values\SearchReader;
-use App\Search\Values\SearchRequest;
+use App\Support\Bootstrap\Contracts\Domains\DomainAvailability;
 use Illuminate\Contracts\Container\Container;
 
 /**
@@ -166,11 +166,13 @@ final readonly class SearchSources implements SearchSourcesContract
             throw SearchValueInvalid::outOfRange('discovery page size', DiscoveryPage::SIZE_LIMIT);
         }
 
-        $matching = array_values(array_filter(
+        $eligible = array_filter(
             $this->eligible($reader),
             fn (DeclaredSearchable $source) => ($after === null || strcmp($source->qualifiedKey, $after) > 0)
                 && $source->startsWith($prefix),
-        ));
+        );
+
+        $matching = array_values($eligible);
 
         $page = array_slice($matching, 0, $size);
         $nextAfter = count($matching) > $size ? $page[$size - 1]->qualifiedKey : null;

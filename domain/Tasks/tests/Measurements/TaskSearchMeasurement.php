@@ -5,14 +5,14 @@ declare(strict_types=1);
 namespace Domain\Tasks\Tests\Measurements;
 
 use App\Mcp\Support\ToolArguments;
+use App\Search\Data\SearchAnswer;
+use App\Search\Data\SearchOwner;
+use App\Search\Data\SearchReader;
+use App\Search\Data\SearchRequest;
 use App\Search\Enums\SearchStatus;
 use App\Search\Enums\SearchSurface;
 use App\Search\RecordSearch;
 use App\Search\SearchDiagnostics;
-use App\Search\Values\SearchAnswer;
-use App\Search\Values\SearchOwner;
-use App\Search\Values\SearchReader;
-use App\Search\Values\SearchRequest;
 use App\Support\ActorReference;
 use Domain\Tasks\Models\Task;
 use Domain\Tasks\Support\Mcp\TaskReadResult;

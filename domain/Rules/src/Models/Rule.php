@@ -4,20 +4,21 @@ declare(strict_types=1);
 
 namespace Domain\Rules\Models;
 
-use App\Concerns\BoundedReads;
-use App\Concerns\HasNumber;
-use App\Concerns\Linkable;
-use App\Concerns\OrdersById;
-use App\Exceptions\CrossProjectEdge;
-use App\Models\Support\JournalModel;
-use App\Models\Support\ProjectOrGlobalMembership;
+use App\Mcp\Concerns\BoundedReads;
+use App\Mcp\Concerns\Linkable;
 use App\Projects\Contracts\ProjectOwned;
+use App\Projects\Data\ProjectOwner;
+use App\Projects\Exceptions\CrossProjectEdge;
 use App\Records\Contracts\Numbered;
 use App\Records\Contracts\ReadableModel;
 use App\Support\ActorReference;
+use App\Support\Concerns\OrdersById;
+use App\Support\Eloquent\Concerns\HasNumber;
+use App\Support\Eloquent\JournalModel;
+use App\Support\Eloquent\ProjectOrGlobalMembership;
 use App\Support\TextSearch;
-use App\Values\ProjectOwner;
 use Carbon\CarbonImmutable;
+use Domain\Rules\Data\RuleDetails;
 use Domain\Rules\Enums\RuleStatus;
 use Domain\Rules\Events\RuleApproved;
 use Domain\Rules\Events\RuleRefused;
@@ -25,7 +26,6 @@ use Domain\Rules\Events\RuleRemoved;
 use Domain\Rules\Exceptions\RuleMissing;
 use Domain\Rules\Exceptions\RuleNotProposed;
 use Domain\Rules\Exceptions\RuleSelfApproval;
-use Domain\Rules\Values\RuleDetails;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
 

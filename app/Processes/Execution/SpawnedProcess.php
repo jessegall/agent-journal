@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Processes\Execution;
 
 use App\Processes\Contracts\StopSignal as StopSignalContract;
+use App\Processes\Data\PartEnd;
 use App\Processes\Enums\OutputStream;
-use App\Values\PartEnd;
 
 /**
  * One external part started with proc_open from an argv array, never a shell string. It hands each piece of its output

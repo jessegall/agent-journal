@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace Domain\Sequences\Listeners;
 
-use App\Attributes\Listeners\InCommandTransaction;
-use App\Contracts\Events\Listener;
+use App\Bus\Attributes\Listeners\InCommandTransaction;
+use App\Bus\Contracts\Events\Listener;
 use App\States\Contracts\StateBuilder;
 use App\States\Contracts\Work\AgentStacks;
 use Domain\Sequences\Events\SequenceStarted;
-use Domain\Sequences\Resolvers\Support\SequenceRunReader;
+use Domain\Sequences\Lookups\Support\SequenceRunReader;
 use Domain\Sequences\Support\States\StartPayloads\SequenceRunStart;
 
 /**
@@ -26,9 +26,11 @@ final readonly class PushSequenceState implements Listener
 
     public function handle(SequenceStarted $event): void
     {
+        $state = $this->states->make(new SequenceRunStart($this->runs->followedBy($event->target, $event->runId)));
+
         $this->stacks->push(
             $event->target,
-            $this->states->make(new SequenceRunStart($this->runs->followedBy($event->target, $event->runId))),
+            $state,
         );
     }
 }

@@ -19,10 +19,12 @@ final readonly class PlanWaitSuggester
     {
         $phaseOf = PhaseTask::resolvePhaseNumbersInPlan($graph->planId);
 
-        $needed = array_values(array_filter(
+        $edges = array_filter(
             $graph->edges,
             fn (TaskGraphEdge $edge) => ! $this->isKeptBackByPhase($edge, $phaseOf),
-        ));
+        );
+
+        $needed = array_values($edges);
 
         $kept = array_values(array_filter(
             $needed,

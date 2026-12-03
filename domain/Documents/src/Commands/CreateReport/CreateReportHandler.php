@@ -7,11 +7,11 @@ namespace Domain\Documents\Commands\CreateReport;
 use App\Records\Contracts\RecordLinker;
 use App\Sessions\Contracts\SessionProvenance;
 use Domain\Documents\Commands\Support\DocumentCommandHandler;
+use Domain\Documents\Data\CreatedRecord;
 use Domain\Documents\Enums\UploadType;
 use Domain\Documents\Models\Report;
 use Domain\Documents\Support\MarkdownCheck;
 use Domain\Documents\Support\UploadStore;
-use Domain\Documents\Values\CreatedRecord;
 
 final readonly class CreateReportHandler extends DocumentCommandHandler
 {
@@ -26,10 +26,12 @@ final readonly class CreateReportHandler extends DocumentCommandHandler
         $actor = $command->dispatchedBy();
         $body = $this->uploads->bodyOf($command->body, $command->uploadId, UploadType::ReportBody);
 
+        $publication = MarkdownCheck::publication($body);
+
         $report = Report::create(
             $command->title,
             $command->abstract,
-            MarkdownCheck::publication($body),
+            $publication,
             $actor,
             $command->owner(),
         );

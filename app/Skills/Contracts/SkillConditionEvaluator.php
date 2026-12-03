@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Skills\Contracts;
 
-use App\Skills\Values\ConditionResult;
-use App\Skills\Values\SkillContext;
+use App\Skills\Data\ConditionResult;
+use App\Skills\Data\SkillContext;
 use Spatie\LaravelData\Data;
 
 /**

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Events;
 
-use App\Navigation\Contracts\ClientUpdate;
+use App\Http\Navigation\Contracts\ClientUpdate;
 use App\Records\Contracts\RecordChanged;
 use Domain\Tasks\Contracts\TaskRunEndEvent;
 use Domain\Tasks\Contracts\TaskWaitEvent;

@@ -9,13 +9,13 @@ use App\Actors\Contracts\CurrentActor;
 use App\Bus\CommandCall;
 use App\Bus\Contracts\CommandMiddleware;
 use App\Bus\Exceptions\CrossProjectWrite;
-use App\Exceptions\ModelMissing;
-use App\Models\Projects\Project;
 use App\Projects\Contracts\CurrentProject;
 use App\Projects\Contracts\ProjectCommand;
+use App\Projects\Data\ProjectOwner;
+use App\Projects\Data\ProjectSelection;
 use App\Projects\Enums\ProjectSelectionType;
-use App\Values\ProjectOwner;
-use App\Values\ProjectSelection;
+use App\Projects\Exceptions\ModelMissing;
+use App\Projects\Models\Project;
 use Closure;
 
 /**

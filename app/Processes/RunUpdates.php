@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace App\Processes;
 
-use App\Events\Processes\RunChanged;
-use App\Models\Runs\OutputAssessment;
-use App\Models\Runs\PartRun;
-use App\Models\Runs\ProcessRun;
-use App\Models\Runs\ReaderPosition;
-use App\Processes\Values\PartProjection;
+use App\Processes\Data\PartProjection;
+use App\Processes\Events\RunChanged;
+use App\Processes\Models\OutputAssessment;
+use App\Processes\Models\PartRun;
+use App\Processes\Models\ProcessRun;
+use App\Processes\Models\ReaderPosition;
 use Illuminate\Contracts\Cache\Repository;
 use Illuminate\Contracts\Events\Dispatcher;
 

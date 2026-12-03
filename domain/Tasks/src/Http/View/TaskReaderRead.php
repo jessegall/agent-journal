@@ -7,15 +7,17 @@ namespace Domain\Tasks\Http\View;
 use App\Access\Contracts\CurrentAuthorizer;
 use App\Actors\Contracts\ActorLabels;
 use App\Agents\Enums\AccessType;
-use App\CommandRules\Enums\ReadView;
 use App\Records\Contracts\RecordHolderLabel;
+use App\Shell\Enums\ReadView;
 use App\Support\NumberedPage;
 use App\Support\RecordIdentity;
-use Domain\Comments\Contracts\CommentResolver;
-use Domain\Tasks\Contracts\TaskActivityResolver;
-use Domain\Tasks\Contracts\TaskResolver;
-use Domain\Tasks\Contracts\TaskWaitResolver;
+use Domain\Comments\Contracts\CommentLookup;
+use Domain\Tasks\Contracts\TaskActivityLookup;
+use Domain\Tasks\Contracts\TaskLookup;
+use Domain\Tasks\Contracts\TaskWaitLookup;
 use Domain\Tasks\Data\TaskActionsData;
+use Domain\Tasks\Data\TaskCard;
+use Domain\Tasks\Data\TaskFilters;
 use Domain\Tasks\Data\TaskLogsData;
 use Domain\Tasks\Data\TaskProofsData;
 use Domain\Tasks\Data\TaskReaderData;
@@ -30,8 +32,6 @@ use Domain\Tasks\Models\TaskLogEntry;
 use Domain\Tasks\Policies\TaskPolicy;
 use Domain\Tasks\Policies\TaskRunPolicy;
 use Domain\Tasks\Support\TaskStream;
-use Domain\Tasks\Values\TaskCard;
-use Domain\Tasks\Values\TaskFilters;
 use Spatie\LaravelData\Optional;
 
 /**
@@ -45,26 +45,34 @@ final readonly class TaskReaderRead
     private const int CHOICES = 10;
 
     public function __construct(
-        private TaskResolver $tasks,
+        private TaskLookup $tasks,
         private RecordHolderLabel $holders,
         private TaskStream $stream,
-        private TaskActivityResolver $proofs,
-        private CommentResolver $comments,
-        private TaskWaitResolver $waits,
+        private TaskActivityLookup $proofs,
+        private CommentLookup $comments,
+        private TaskWaitLookup $waits,
         private CurrentAuthorizer $authorizer,
         private ActorLabels $labels,
     ) {}
 
     public function read(string $taskId, TaskRequest $input): TaskReaderData
     {
+        $details = $this->tasks->details($taskId, ReadView::Context);
+        $actions = $this->actionsOf($taskId);
+        $comments = $this->comments->list(new RecordIdentity(Task::linkType(), $taskId), $input->commentsPage());
+        $planLabel = $this->holders->labelOf(new RecordIdentity(Task::linkType(), $taskId));
+        $logs = $this->logsOf($input, $taskId);
+        $proofs = $this->proofsOf($input, $taskId);
+        $waits = $this->waitsOf($taskId);
+
         return TaskReaderData::fromDetails(
-            $this->tasks->details($taskId, ReadView::Context),
-            $this->actionsOf($taskId),
-            $this->comments->list(new RecordIdentity(Task::linkType(), $taskId), $input->commentsPage()),
-            $this->holders->labelOf(new RecordIdentity(Task::linkType(), $taskId)),
-            $this->logsOf($input, $taskId),
-            $this->proofsOf($input, $taskId),
-            $this->waitsOf($taskId),
+            $details,
+            $actions,
+            $comments,
+            $planLabel,
+            $logs,
+            $proofs,
+            $waits,
             $input->isAskingForWaits() ? $this->waitActionsOf($input, $taskId) : Optional::create(),
         );
     }
@@ -190,7 +198,7 @@ final readonly class TaskReaderRead
             default => null,
         };
 
-        return TaskActionsData::from(array_filter([
+        $payloads = array_filter([
             'offersStart' => $offersStart,
             'canStart' => $offersStart && $startReason === null,
             'canBlock' => $canEditRun && $task->status === TaskStatus::Started,
@@ -198,6 +206,8 @@ final readonly class TaskReaderRead
             'canFinish' => $canEditRun && $task->status === TaskStatus::Started,
             'runNumber' => $task->run_number,
             'startReason' => $startReason,
-        ], fn (mixed $actionValue) => $actionValue !== null));
+        ], fn (mixed $actionValue) => $actionValue !== null);
+
+        return TaskActionsData::from($payloads);
     }
 }

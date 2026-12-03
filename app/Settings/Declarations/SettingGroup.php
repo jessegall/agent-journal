@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Settings\Declarations;
 
-use App\Navigation\Contracts\GroupDeclaration;
+use App\Http\Navigation\Contracts\GroupDeclaration;
 use App\Settings\Contracts\Setting;
 use App\Settings\Exceptions\SettingDeclarationInvalid;
 use App\Settings\SettingKey;

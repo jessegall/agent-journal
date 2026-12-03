@@ -5,10 +5,11 @@ declare(strict_types=1);
 namespace Tests\States;
 
 use App\Agents\Jobs\RunSession;
-use App\Events\Sessions\SessionTurnPromptAccepted;
-use App\Events\Sessions\SessionTurnRecorded;
-use App\Events\Sessions\TurnWorkArrived;
 use App\Sessions\Enums\SessionTurnStatus;
+use App\Sessions\Enums\TurnStatus;
+use App\Sessions\Events\SessionTurnPromptAccepted;
+use App\Sessions\Events\SessionTurnRecorded;
+use App\Sessions\Events\TurnWorkArrived;
 use App\States\StartPayloads\SessionStart;
 use App\States\StateBuilder;
 use App\States\TurnState;
@@ -48,6 +49,14 @@ final class TurnStateTest extends TestCase
             ->event($this->work('message:2'), fn (StateAssert $state) => $state->isLive()));
 
         Bus::assertDispatchedTimes(RunSession::class, 1);
+    }
+
+    public function test_a_queued_turn_shows_the_session_starting_before_a_worker_takes_it(): void
+    {
+        $this->journal->stateOn('Writer', $this->turnState(), fn (StateHandle $turns) => $turns
+            ->event($this->work('message:1'), fn (StateAssert $state) => $state->isLive()));
+
+        $this->assertSame(TurnStatus::Starting, $this->journal->sessionCalled('Writer')->refresh()->turn_status);
     }
 
     public function test_a_failed_turn_puts_its_work_back_until_the_limit_then_parks_it(): void

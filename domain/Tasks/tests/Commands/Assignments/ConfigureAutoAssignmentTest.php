@@ -7,7 +7,7 @@ namespace Domain\Tasks\Tests\Commands\Assignments;
 use App\Assignments\AutoAssignmentChange;
 use App\Assignments\Commands\ConfigureAutoAssignment\ConfigureAutoAssignmentCommand;
 use App\Assignments\Commands\EnableAutoAssignment\EnableAutoAssignmentCommand;
-use App\Assignments\Contracts\AutoAssignmentResolver;
+use App\Assignments\Contracts\AutoAssignmentLookup;
 use App\Assignments\Exceptions\AutoAssignmentCandidatesUnknown;
 use App\Assignments\Exceptions\InvalidRecordIds;
 use App\Bus\Contracts\Command;
@@ -113,9 +113,9 @@ final class ConfigureAutoAssignmentTest extends TestCase
         return $this->app->make(CommandBus::class)->run($command);
     }
 
-    private function resolver(): AutoAssignmentResolver
+    private function resolver(): AutoAssignmentLookup
     {
-        return $this->app->make(AutoAssignmentResolver::class);
+        return $this->app->make(AutoAssignmentLookup::class);
     }
 
     private function fact(): AutoAssignmentFact

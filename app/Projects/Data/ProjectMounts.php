@@ -1,0 +1,66 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Projects\Data;
+
+use App\Agents\Enums\ProjectAccess;
+use App\Docker\Data\Mount;
+use Spatie\LaravelData\Dto;
+
+/**
+ * The mounts an agent's container gets for a project: the export at /projects/<folder> with its .journal masked, or the
+ * agent's linked worktree there and at its machine path with the repository's .git, so Git's links hold; all with the
+ * grant's access.
+ */
+final class ProjectMounts extends Dto
+{
+    private const string JOURNAL_FOLDER = '.journal';
+
+    public function __construct(
+        public readonly string $projectId,
+        private readonly ProjectExport $export,
+        private readonly string $containerFolder,
+        public readonly ProjectAccess $access,
+        private readonly string|null $checkoutPath = null,
+    ) {}
+
+    /**
+     * The same project worked in through the agent's linked worktree at the path inside the project.
+     */
+    public function inCheckout(string $relativePath): self
+    {
+        return clone ($this, ['checkoutPath' => $relativePath]);
+    }
+
+    /**
+     * Where the agent's commands start: the project's folder.
+     */
+    public function workingFolder(): string
+    {
+        return $this->containerFolder;
+    }
+
+    /**
+     * @return list<Mount>
+     */
+    public function mounts(): array
+    {
+        $isReadOnly = ! $this->access->permitsWrites();
+
+        if ($this->checkoutPath === null) {
+            return [
+                new Mount($this->export->daemonPath, $this->workingFolder(), $isReadOnly),
+                Mount::mask($this->workingFolder().'/'.self::JOURNAL_FOLDER),
+            ];
+        }
+
+        $checkout = "{$this->export->daemonPath}/{$this->checkoutPath}";
+
+        return [
+            new Mount($checkout, $this->workingFolder(), $isReadOnly),
+            new Mount($checkout, "{$this->export->hostPath}/{$this->checkoutPath}", $isReadOnly),
+            new Mount("{$this->export->daemonPath}/.git", "{$this->export->hostPath}/.git", $isReadOnly),
+        ];
+    }
+}

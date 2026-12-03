@@ -4,14 +4,14 @@ declare(strict_types=1);
 
 namespace Tests\Commands\Projects;
 
+use App\Access\Models\EnvironmentUserGrant;
+use App\Access\Models\User;
 use App\Bus\Enums\CommandEntry;
 use App\Bus\JournalCommands;
 use App\Messages\Enums\InboxPermission;
-use App\Models\Access\EnvironmentUserGrant;
-use App\Models\Access\User;
-use App\Models\Projects\Environment;
-use App\Models\Projects\Project;
 use App\Projects\Commands\ProvisionLocalProject\ProvisionLocalProjectCommand;
+use App\Projects\Models\Environment;
+use App\Projects\Models\Project;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\RefreshHookDatabase;
 use Tests\TestCase;

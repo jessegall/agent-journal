@@ -4,14 +4,14 @@ declare(strict_types=1);
 
 namespace Tests\Architecture;
 
-use App\Models\Agents\Agent;
-use App\Models\Agents\AgentProjectChange;
-use App\Models\Agents\AgentProjectGrant;
-use App\Models\Agents\SubagentJob;
-use App\Models\Projects\ProjectFolder;
-use App\Models\Projects\ProjectWorktree;
-use App\Models\Support\ProjectMembership;
-use App\Models\Support\ProjectOrGlobalMembership;
+use App\Agents\Models\Agent;
+use App\Agents\Models\AgentProjectChange;
+use App\Agents\Models\AgentProjectGrant;
+use App\Agents\Models\SubagentJob;
+use App\Projects\Models\ProjectFolder;
+use App\Projects\Models\ProjectWorktree;
+use App\Support\Eloquent\ProjectMembership;
+use App\Support\Eloquent\ProjectOrGlobalMembership;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Schema;
 use Tests\Architecture\Support\DomainFiles;
@@ -50,15 +50,15 @@ final class ProjectOwnedModelsTest extends TestCase
      * The files that call acrossProjects(), each with its reason.
      */
     private const array ACROSS_PROJECTS_CALLERS = [
-        'app/Models/Support/ProjectMembership.php' => 'assignment cleanup reads the owners of known records',
-        'app/Models/Sharing/Share.php' => 'a token opens its share in any project; a public reader is in none',
-        'app/Models/Runs/ProcessOutput.php' => 'an output number counts per actor across every project it ran in',
+        'app/Support/Eloquent/ProjectMembership.php' => 'assignment cleanup reads the owners of known records',
+        'app/Sharing/Models/Share.php' => 'a token opens its share in any project; a public reader is in none',
+        'app/Processes/Models/ProcessOutput.php' => 'an output number counts per actor across every project it ran in',
     ];
 
     /**
      * The files the scope is lifted in by name.
      */
-    private const array SCOPE_LIFTERS = ['app/Models/Support/ProjectMembership.php'];
+    private const array SCOPE_LIFTERS = ['app/Support/Eloquent/ProjectMembership.php'];
 
     public function test_every_model_whose_table_names_a_project_reads_through_the_project_scope(): void
     {

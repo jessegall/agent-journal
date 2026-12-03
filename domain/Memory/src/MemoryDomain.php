@@ -5,18 +5,20 @@ declare(strict_types=1);
 namespace Domain\Memory;
 
 use App\Access\Contracts\PolicyProvider;
-use App\Access\Values\PolicyDefinition;
+use App\Access\Data\PolicyDefinition;
 use App\Agents\Enums\AccessType;
-use App\Concerns\HasStates;
 use App\Mcp\Contracts\McpToolProvider;
 use App\Records\Contracts\BaseStateProvider;
 use App\Records\Contracts\StateProvider;
 use App\Skills\Contracts\SkillProvider;
 use App\States\AgentState;
 use App\Support\Domain;
+use App\Support\Eloquent\Concerns\HasStates;
 use App\Support\Exports;
 use App\Support\SearchSource;
-use Domain\Memory\Contracts\MemoryResolver;
+use Domain\Memory\Contracts\MemoryLookup;
+use Domain\Memory\Data\MemoryCard;
+use Domain\Memory\Data\MemoryPage;
 use Domain\Memory\Exceptions\MemoryRevisionChanged;
 use Domain\Memory\Mcp\Resources\MemoryResource;
 use Domain\Memory\Policies\MemoryPolicy;
@@ -24,8 +26,6 @@ use Domain\Memory\Support\MemorySearchAccess;
 use Domain\Memory\Support\MemorySearchProvider;
 use Domain\Memory\Support\Skills\MemorySkill;
 use Domain\Memory\Support\States\MemoryState;
-use Domain\Memory\Values\MemoryCard;
-use Domain\Memory\Values\MemoryPage;
 
 final class MemoryDomain extends Domain implements
     BaseStateProvider,
@@ -68,7 +68,7 @@ final class MemoryDomain extends Domain implements
     public function exports(): Exports
     {
         return Exports::make()
-            ->contracts(MemoryResolver::class)
+            ->contracts(MemoryLookup::class)
             ->values(MemoryPage::class, MemoryCard::class)
             ->exceptions(MemoryRevisionChanged::class)
             ->build();

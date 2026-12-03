@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Console\Commands;
 
 use App\Access\Commands\DisableUser\DisableUserCommand as DisableUser;
+use App\Access\Models\User;
 use App\Bus\Contracts\OwnerCommands;
-use App\Models\Access\User;
 use Illuminate\Console\Command;
 
 final class DisableUserCommand extends Command

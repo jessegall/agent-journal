@@ -200,9 +200,12 @@ function nameOf(entry: ChatEntryData): string {
     return entry.authorLabel ?? "someone who left";
 }
 
-/** The driver of the agent that wrote an entry, as the roster names it; a user has none. */
+/**
+ * The driver an agent wrote an entry on, kept with its message; for an entry without one, the driver the roster names
+ * for its author now. A user has none.
+ */
 function driverOf(entry: ChatEntryData): string | null {
-    return props.participants.find((member) => member.actor === entry.author)?.driver ?? null;
+    return entry.message?.driverKey ?? props.participants.find((member) => member.actor === entry.author)?.driver ?? null;
 }
 
 /** What a screen reader says for a message: who wrote it, with the driver for an agent. */

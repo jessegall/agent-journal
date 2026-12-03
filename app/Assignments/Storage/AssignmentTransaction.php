@@ -7,9 +7,9 @@ namespace App\Assignments\Storage;
 use App\Assignments\Contracts\AssignmentTransaction as AssignmentTransactionContract;
 use App\Assignments\Exceptions\AssignmentRetryExhausted;
 use App\Assignments\Exceptions\AssignmentTransactionRequired;
+use App\Bus\Data\TransactionOptions;
 use App\Bus\Enums\TransactionIsolation;
 use App\Bus\Transaction;
-use App\Bus\Values\TransactionOptions;
 use Closure;
 use Illuminate\Database\QueryException;
 

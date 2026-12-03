@@ -5,18 +5,18 @@ declare(strict_types=1);
 namespace App\Skills\Commands\RefreshSkills;
 
 use App\Bus\Contracts\CommandHandler;
-use App\Models\Skills\SkillGeneration;
 use App\Skills\CanonicalRenderer;
 use App\Skills\ConditionTree;
 use App\Skills\Data\GeneratedSkillData;
+use App\Skills\Data\RefreshResult;
+use App\Skills\Data\SkillEntry;
 use App\Skills\Enums\GenerationStatus;
 use App\Skills\Exceptions\SkillConflict;
 use App\Skills\Exceptions\SkillDeclarationInvalid;
-use App\Skills\Resolvers\SkillCatalogue;
+use App\Skills\Lookups\SkillCatalogue;
+use App\Skills\Models\SkillGeneration;
 use App\Skills\SkillRegistry;
 use App\Skills\StoredSkillSource;
-use App\Skills\Values\RefreshResult;
-use App\Skills\Values\SkillEntry;
 use Illuminate\Contracts\Container\Container;
 
 final readonly class RefreshSkillsHandler implements CommandHandler

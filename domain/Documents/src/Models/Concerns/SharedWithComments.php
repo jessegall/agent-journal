@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Documents\Models\Concerns;
 
-use App\Records\Values\ShareRelationSet;
+use App\Records\Data\ShareRelationSet;
 use App\Support\RecordIdentity;
 
 /**

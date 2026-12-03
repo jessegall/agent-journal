@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Scripts\Contracts;
 
-use App\Scripts\Values\TriggerPolicy;
+use App\Scripts\Data\TriggerPolicy;
 
 interface ScriptTrigger
 {

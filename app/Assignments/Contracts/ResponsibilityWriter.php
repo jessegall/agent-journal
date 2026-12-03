@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Assignments\Contracts;
 
 use App\Assignments\Exceptions\AssignmentConflict;
-use App\Exceptions\AssignmentTypeUnavailable;
+use App\Assignments\Exceptions\AssignmentTypeUnavailable;
 use App\Support\AssigneeIdentity;
 use App\Support\Assignment;
 use App\Support\AssignmentReference;

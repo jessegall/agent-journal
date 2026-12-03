@@ -10,7 +10,7 @@ use App\Access\Contracts\RecordPolicy;
 use App\Actors\Contracts\Actor;
 use App\Agents\Enums\AccessType;
 use App\Profiles\Data\ProfileAuthorization;
-use App\Reflection\Contracts\ReflectorFactory;
+use App\Support\Reflection\Contracts\ReflectorFactory;
 use Illuminate\Auth\Access\Response;
 use Illuminate\Contracts\Auth\Access\Gate;
 

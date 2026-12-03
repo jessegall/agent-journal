@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Processes\Enums;
 
-use App\Models\CommandRules\CommandRequest;
+use App\Shell\Models\CommandRequest;
 use Illuminate\Database\Eloquent\Builder;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 

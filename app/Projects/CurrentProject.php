@@ -8,9 +8,9 @@ use App\Access\OwnerAuthorizerProvider;
 use App\Actors\Contracts\CurrentActor;
 use App\Projects\Contracts\AgentProjectService as AgentProjects;
 use App\Projects\Contracts\CurrentProject as CurrentProjectContract;
-use App\Values\ProjectOwner;
-use App\Values\ProjectSelection;
-use App\Values\StackTarget;
+use App\Projects\Data\ProjectOwner;
+use App\Projects\Data\ProjectSelection;
+use App\States\Data\StackTarget;
 use Closure;
 use Illuminate\Container\Attributes\Scoped;
 use PhpOption\None;
@@ -108,10 +108,12 @@ final class CurrentProject implements CurrentProjectContract
      */
     public function knowProjectsOf(array $targets): void
     {
-        $unknown = array_values(array_unique(array_filter(
+        $agentIds = array_unique(array_filter(
             array_map(fn (StackTarget $target) => $target->agentId, $targets),
             fn (string $agentId) => ! array_key_exists($agentId, $this->agentProjects),
-        )));
+        ));
+
+        $unknown = array_values($agentIds);
 
         if ($unknown !== []) {
             $this->agentProjects = [

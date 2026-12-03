@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Pages;
 
-use App\Api\Scripts\CheckProfileScriptPayload;
 use App\Http\Responses\PageActionAnswers;
-use App\Models\Profiles\ProfileDraft;
 use App\Processes\Readers\ProfileDraftReader;
-use App\Values\ProfileKey;
+use App\Profiles\Data\CheckProfileScriptPayload;
+use App\Profiles\Data\ProfileKey;
+use App\Profiles\Models\ProfileDraft;
 use Illuminate\Http\RedirectResponse;
 
 /**
@@ -27,7 +27,7 @@ final readonly class CheckDraftPageController
         ProfileDraftReader $drafts,
         PageActionAnswers $answers,
     ): RedirectResponse {
-        $revision = ProfileDraft::createForProfile(ProfileKey::from($call->profile))->revision;
+        $revision = ProfileDraft::createForProfile(ProfileKey::fromString($call->profile))->revision;
 
         $checked = $drafts->checked($call->profile, $revision, $call->scriptSource());
 

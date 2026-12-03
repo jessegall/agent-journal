@@ -5,24 +5,24 @@ declare(strict_types=1);
 namespace App\Scripts;
 
 use App\Actors\Contracts\AgentTexts;
-use App\Models\Profiles\ProfileRun;
-use App\Models\Profiles\ProfileStepResult;
+use App\Agents\Data\AgentText;
 use App\Processes\Contracts\StopPreparer;
-use App\Processes\Values\StopPreparation;
-use App\Processes\Values\StopPreparationRequest;
+use App\Processes\Data\StopPreparation;
+use App\Processes\Data\StopPreparationRequest;
+use App\Profiles\Data\ProfileKey;
+use App\Profiles\Data\ProfileScript;
 use App\Profiles\Enums\ProfileRunStatus;
+use App\Profiles\Models\ProfileRun;
+use App\Profiles\Models\ProfileStepResult;
 use App\Scripts\Contracts\ProfileScripts;
 use App\Scripts\Contracts\ScriptChecks;
-use App\Scripts\Values\Instruction;
-use App\Scripts\Values\ProfileRevisionReference;
-use App\Scripts\Values\RunContext;
-use App\Scripts\Values\ScriptContext;
-use App\Values\AgentText;
-use App\Values\CompiledScript;
-use App\Values\ProfileKey;
-use App\Values\ProfileScript;
-use App\Values\StepOutcome;
-use App\Values\WorkspaceReadReference;
+use App\Scripts\Data\CompiledScript;
+use App\Scripts\Data\Instruction;
+use App\Scripts\Data\ProfileRevisionReference;
+use App\Scripts\Data\RunContext;
+use App\Scripts\Data\ScriptContext;
+use App\Scripts\Data\WorkspaceReadReference;
+use App\States\Engine\Data\StepOutcome;
 use PhpOption\None;
 use PhpOption\Option;
 use PhpOption\Some;
@@ -53,7 +53,7 @@ final readonly class ScriptStopPreparation implements StopPreparer
 
     public function prepare(StopPreparationRequest $request): StopPreparation
     {
-        $profile = ProfileKey::from($request->profileKey);
+        $profile = ProfileKey::fromString($request->profileKey);
         $script = $this->profiles->scriptAt($profile, $request->profileRevision);
 
         if (! $script->handles(self::TRIGGER)) {
@@ -171,9 +171,11 @@ final readonly class ScriptStopPreparation implements StopPreparer
         StopPreparationRequest $request,
         string $instructionId,
     ): StepOutcome {
+        $context = $this->context($run, $request, $instructionId);
+
         $execution = new ScriptExecution(
             $this->reader,
-            $this->context($run, $request, $instructionId),
+            $context,
             $request->access,
             "{$run->id}:{$instructionId}",
             $this->texts,
@@ -218,7 +220,7 @@ final readonly class ScriptStopPreparation implements StopPreparer
         return new ScriptContext(
             $request->actor,
             $request->work,
-            new ProfileRevisionReference(ProfileKey::from($run->profile_key), $run->profile_revision),
+            new ProfileRevisionReference(ProfileKey::fromString($run->profile_key), $run->profile_revision),
             $run->trigger_reference,
             new WorkspaceReadReference("{$run->id}:{$read}"),
         );

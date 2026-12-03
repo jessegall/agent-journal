@@ -4,9 +4,10 @@ declare(strict_types=1);
 
 namespace Domain\Questions\Support\States;
 
-use App\Contracts\Events\Event;
+use App\Agents\Data\AgentText;
 use App\States\AgentState;
 use App\States\Attributes\StateType;
+use App\States\Contracts\Events\Event;
 use App\States\Contracts\Work\FinishingState;
 use App\States\Contracts\Work\InstructingState;
 use App\States\Contracts\Work\SubjectState;
@@ -14,7 +15,6 @@ use App\States\Contracts\Work\UniqueSubjectState;
 use App\States\Contracts\Work\WaitingState;
 use App\States\References\SubjectReference;
 use App\Support\RecordIdentity;
-use App\Values\AgentText;
 use Domain\Questions\Events\QuestionAnswerRead;
 use Domain\Questions\Events\QuestionEvent;
 use Domain\Questions\Models\Question;

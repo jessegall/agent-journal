@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Files;
 
-use App\Files\Contracts\Files;
-use App\Files\Enums\Place;
-use App\Files\Exceptions\FolderTooDeep;
-use App\Files\Values\Depth;
-use App\Navigation\Exceptions\LinkLeavesPlace;
-use App\Values\FilePath;
+use App\Skills\Navigation\Exceptions\LinkLeavesPlace;
+use App\Support\Files\Contracts\Files;
+use App\Support\Files\Data\Depth;
+use App\Support\Files\Data\FilePath;
+use App\Support\Files\Enums\Place;
+use App\Support\Files\Exceptions\FolderTooDeep;
 use RuntimeException;
 use Tests\Support\Files\UsesTemporaryPlaces;
 use Tests\TestCase;

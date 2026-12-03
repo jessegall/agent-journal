@@ -6,10 +6,10 @@ namespace Tests\Support\Seeding;
 
 use App\Agents\Commands\StartSubagent\StartSubagentCommand;
 use App\Agents\Data\StartedSubagentData;
-use App\Models\Agents\Agent;
-use App\Models\Agents\AgentSession;
-use App\Models\Agents\SubagentAssignment;
-use App\Models\Agents\SubagentJob;
+use App\Agents\Models\Agent;
+use App\Agents\Models\AgentSession;
+use App\Agents\Models\SubagentAssignment;
+use App\Agents\Models\SubagentJob;
 use App\Sessions\SessionTokens;
 use Carbon\CarbonImmutable;
 use Tests\Support\Seeding\Exceptions\FixtureRefused;

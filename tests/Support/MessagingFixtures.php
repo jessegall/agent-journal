@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Tests\Support;
 
+use App\Access\Models\User;
+use App\Agents\Models\Agent;
+use App\Agents\Models\AgentSession;
 use App\Messages\Commands\SendMessage\SendMessageCommand;
-use App\Models\Access\User;
-use App\Models\Agents\Agent;
-use App\Models\Agents\AgentSession;
-use App\Models\Messages\Message;
+use App\Messages\Models\Message;
 use App\Support\ActorReference;
 use App\Support\AssigneeIdentity;
 

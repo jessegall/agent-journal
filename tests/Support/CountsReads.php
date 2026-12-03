@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Support;
 
-use App\Reads\Contracts\ReadMeter;
-use App\Reads\Values\ReadCounts;
+use App\Support\Reads\Contracts\ReadMeter;
+use App\Support\Reads\Data\ReadCounts;
 
 /**
  * Reads the queries and models a call ran and loaded.

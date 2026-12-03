@@ -4,12 +4,13 @@ declare(strict_types=1);
 
 namespace Tests\Machinery\Sharing;
 
-use App\Models\Records\Link;
-use App\Models\Sharing\Share;
-use App\Models\Sharing\ShareGatewayConfiguration;
-use App\Models\Sharing\ShareMember;
+use App\Projects\Data\ProjectOwner;
+use App\Records\Models\Link;
 use App\Sharing\Commands\ReadShare\ReadShareCommand;
 use App\Sharing\Enums\ShareStatus;
+use App\Sharing\Models\Share;
+use App\Sharing\Models\ShareGatewayConfiguration;
+use App\Sharing\Models\ShareMember;
 use App\Sharing\Support\Gateways\GatewaySettings;
 use App\Sharing\Support\ReadPermits;
 use App\Sharing\Support\SharedPage;
@@ -18,7 +19,6 @@ use App\Sharing\Support\ShareRecordRegistry;
 use App\Sharing\Support\ShareSelectedTarget;
 use App\Sharing\Support\ShareToken;
 use App\Support\RecordIdentity;
-use App\Values\ProjectOwner;
 use Carbon\CarbonImmutable;
 use Tests\Fixtures\Domains\Binders\BinderPublications;
 use Tests\Fixtures\Domains\Binders\BindersDomain;

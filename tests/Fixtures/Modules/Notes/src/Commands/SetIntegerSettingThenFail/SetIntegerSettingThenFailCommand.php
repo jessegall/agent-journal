@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Tests\Fixtures\Modules\Notes\Commands\SetIntegerSettingThenFail;
 
 use App\Agents\Enums\AccessType;
-use App\Attributes\Commands\Authorize;
-use App\Settings\Values\SettingReference;
+use App\Bus\Attributes\Authorize;
+use App\Settings\Data\SettingReference;
 use App\Support\Command;
 use Tests\Fixtures\Modules\Notes\Policies\NoteWorkPolicy;
 

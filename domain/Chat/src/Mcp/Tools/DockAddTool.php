@@ -10,7 +10,7 @@ use App\Mcp\Support\ToolArguments;
 use App\Mcp\Tools\JournalWriteTool;
 use Domain\Chat\Commands\DockSource\DockSourceCommand;
 use Domain\Chat\Data\DockAnswerData;
-use Domain\Chat\Values\DockResult;
+use Domain\Chat\Data\DockResult;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Server\Attributes\Description;
 use Laravel\Mcp\Server\Attributes\Name;
@@ -33,10 +33,14 @@ final class DockAddTool extends JournalWriteTool
 
     protected function command(ToolArguments $arguments): DockSourceCommand
     {
+        $chat = $arguments->optionalText('chat');
+        $type = $arguments->text('type');
+        $id = $arguments->text('id');
+
         return new DockSourceCommand(
-            $arguments->optionalText('chat'),
-            $arguments->text('type'),
-            $arguments->text('id')
+            $chat,
+            $type,
+            $id
         );
     }
 

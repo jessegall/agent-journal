@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Documents\Listeners;
 
-use App\Attributes\Listeners\InCommandTransaction;
-use App\Contracts\Events\Listener;
+use App\Bus\Attributes\Listeners\InCommandTransaction;
+use App\Bus\Contracts\Events\Listener;
 use App\States\Contracts\StateBuilder;
 use App\States\Contracts\Work\AgentStacks;
 use Domain\Documents\Events\DocumentOpened;
@@ -23,9 +23,11 @@ final readonly class EnsureEditDocumentState implements Listener
     public function handle(DocumentOpened $event): void
     {
         if ($event->author->isAgent()) {
+            $state = $this->states->make(new DocumentEditStart($event->draftId, $event->number, $event->version));
+
             $this->stacks->pushFor(
                 $event->author,
-                $this->states->make(new DocumentEditStart($event->draftId, $event->number, $event->version)),
+                $state,
             );
         }
     }

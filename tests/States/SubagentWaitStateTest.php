@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\States;
 
-use App\Events\Agents\SubagentJobSettled;
+use App\Agents\Events\SubagentJobSettled;
 use App\States\StartPayloads\SubagentWaitStart;
 use App\States\StateBuilder;
 use App\States\SubagentWaitState;

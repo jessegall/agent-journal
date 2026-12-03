@@ -6,9 +6,9 @@ namespace App\Http\Loaders\Agents;
 
 use App\Agents\Data\AgentToolCallDetailData;
 use App\Agents\Data\AgentToolCallInput;
-use App\Exceptions\ModelMissing;
-use App\Models\Agents\Agent;
-use App\Models\Agents\AgentToolCall;
+use App\Agents\Models\Agent;
+use App\Agents\Models\AgentToolCall;
+use App\Projects\Exceptions\ModelMissing;
 use App\Support\ActorReference;
 
 /**
@@ -22,9 +22,11 @@ final readonly class AgentToolCallLoader
             Agent::findWithId($input->agentId)->getOrThrow(ModelMissing::for(Agent::class, $input->agentId)),
         );
 
+        $orThrow = AgentToolCall::findOf($agent, $input->callId)
+            ->getOrThrow(ModelMissing::for(AgentToolCall::class, $input->callId));
+
         return AgentToolCallDetailData::fromAgentToolCall(
-            AgentToolCall::findOf($agent, $input->callId)
-                ->getOrThrow(ModelMissing::for(AgentToolCall::class, $input->callId)),
+            $orThrow,
         );
     }
 }

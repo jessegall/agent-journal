@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Tests\Commands\CommandRules;
 
-use App\CommandRules\Commands\IssueEvidencePermit\IssueEvidencePermitCommand;
-use App\CommandRules\Exceptions\EvidencePermitRefused;
-use App\Models\Agents\Agent;
-use App\Models\CommandRules\EvidencePermit;
+use App\Agents\Models\Agent;
+use App\Shell\Commands\IssueEvidencePermit\IssueEvidencePermitCommand;
+use App\Shell\Exceptions\EvidencePermitRefused;
+use App\Shell\Models\EvidencePermit;
 use App\Support\ActorReference;
 use Tests\Fixtures\Agents\TestStart;
 use Tests\Support\Entries\Attributes\TestsCommand;
@@ -34,7 +34,6 @@ final class IssueEvidencePermitTest extends TestCase
         ProcessOutputDisk::fake();
         config(['journal.processes.runner' => true]);
         $this->start = $this->journal->signedStart('Test agent');
-        $this->journal->relayAgentCommands($this->start);
         $this->folder = sys_get_temp_dir().'/evidence-'.bin2hex(random_bytes(4));
         mkdir($this->folder.'/project', recursive: true);
         touch($this->folder.'/project/notes.txt');

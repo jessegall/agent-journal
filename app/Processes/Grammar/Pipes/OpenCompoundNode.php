@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace App\Processes\Grammar\Pipes;
 
 use App\Bus\Contracts\Pipe;
-use App\CommandRules\Enums\AnalysisLimit;
-use App\Exceptions\ShellGrammarStopped;
+use App\Processes\Exceptions\ShellGrammarStopped;
 use App\Processes\Grammar\CompoundParts;
 use App\Processes\Grammar\UnparsedCompound;
+use App\Shell\Enums\AnalysisLimit;
 
 /**
  * Opens a subshell or group one level deeper, past its ( or {; a nesting past the depth limit stops the analysis.

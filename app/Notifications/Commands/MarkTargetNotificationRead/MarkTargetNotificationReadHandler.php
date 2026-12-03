@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Notifications\Commands\MarkTargetNotificationRead;
 
 use App\Bus\Contracts\CommandHandler;
-use App\Models\Notifications\NotificationReceipt;
 use App\Notifications\Exceptions\NotificationUnavailable;
+use App\Notifications\Models\NotificationReceipt;
 use App\Notifications\NotificationReceipts;
 use Carbon\CarbonImmutable;
 

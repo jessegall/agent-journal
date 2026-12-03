@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Tests\Support\Seeding;
 
 use App\Actors\Contracts\CurrentActorSetter;
-use App\Sessions\AgentClientSettings;
 use App\Support\AgentContext;
 use Closure;
 use Illuminate\Contracts\Auth\Factory as AuthFactory;
@@ -240,33 +239,6 @@ trait SendsRequests
         );
 
         return $this->mcpFrame($start, $frame, $headers);
-    }
-
-    /**
-     * Sends the agent's console commands as the start, through the application's own HTTP kernel, signing with its
-     * pin; a token names another credential to sign with.
-     */
-    public function relayAgentCommands(TestStart|string $start, string|null $token = null): self
-    {
-        $signer = $this->signerOf($start);
-        $settings = new AgentClientSettings('http://journal.test', $token ?? $signer->token, $signer->pin());
-        $this->app->instance(AgentClientSettings::class, $settings);
-        Http::fake(function (Request $request) {
-            $server = ['CONTENT_TYPE' => 'application/json'];
-
-            foreach ($request->headers() as $name => $values) {
-                $server[self::serverKey($name)] = $values[0];
-            }
-
-            $path = (string) parse_url($request->url(), PHP_URL_PATH);
-            $response = $this->sendSigned(
-                fn () => $this->test->call('POST', $path, server: $server, content: $request->body()),
-            );
-
-            return Http::response((string) $response->getContent(), $response->getStatusCode());
-        });
-
-        return $this;
     }
 
     private function signerOf(TestStart|string $start): TestStart

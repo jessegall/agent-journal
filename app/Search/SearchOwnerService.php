@@ -6,8 +6,8 @@ namespace App\Search;
 
 use App\Projects\Contracts\CurrentProject;
 use App\Projects\Contracts\ServedEnvironment;
+use App\Search\Data\SearchOwner;
 use App\Search\Enums\SearchSurface;
-use App\Search\Values\SearchOwner;
 use App\Support\ActorReference;
 
 /**
@@ -19,10 +19,12 @@ final readonly class SearchOwnerService
 
     public function of(string $sessionId, ActorReference $actor, string $tool, SearchSurface $surface): SearchOwner
     {
+        $environmentId = implode(',', $this->environment->environmentIds());
+
         return new SearchOwner(
             $sessionId,
             $actor,
-            implode(',', $this->environment->environmentIds()),
+            $environmentId,
             $this->projects->selection()->key(),
             $tool,
             $surface,

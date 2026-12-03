@@ -9,15 +9,15 @@ use App\Mcp\Data\NextAction;
 use App\Mcp\Data\ToolResult;
 use App\Search\Contracts\RecordSearch;
 use App\Search\Contracts\SearchSources;
+use App\Search\Data\DeclaredSearchable;
+use App\Search\Data\EmittedHit;
+use App\Search\Data\ScopeResolution;
+use App\Search\Data\SearchAnswer;
+use App\Search\Data\SearchOwner;
+use App\Search\Data\SearchReader;
+use App\Search\Data\SearchRequest;
 use App\Search\Enums\SearchSurface;
 use App\Search\SearchOwnerService;
-use App\Search\Values\DeclaredSearchable;
-use App\Search\Values\EmittedHit;
-use App\Search\Values\ScopeResolution;
-use App\Search\Values\SearchAnswer;
-use App\Search\Values\SearchOwner;
-use App\Search\Values\SearchReader;
-use App\Search\Values\SearchRequest;
 use App\Support\ActorReference;
 use App\Support\AgentContext;
 
@@ -47,13 +47,19 @@ final readonly class DeclaredSearch
             return $this->signedCursor($continuation);
         }
 
+        $query = $arguments->optionalText('query');
+        $within = $arguments->optionalText('within');
+        $limit = $arguments->optionalPositiveInteger('limit');
+        $shouldDiscover = $arguments->flag('discover');
+        $prefix = $arguments->optionalText('prefix');
+
         $request = SearchRequest::parse(
-            query: $arguments->optionalText('query'),
-            within: $arguments->optionalText('within'),
-            limit: $arguments->optionalPositiveInteger('limit'),
+            query: $query,
+            within: $within,
+            limit: $limit,
             continuation: $continuation,
-            shouldDiscover: $arguments->flag('discover'),
-            prefix: $arguments->optionalText('prefix'),
+            shouldDiscover: $shouldDiscover,
+            prefix: $prefix,
         );
 
         if ($request->isDiscovery()) {
@@ -160,9 +166,11 @@ final readonly class DeclaredSearch
 
     private function owner(): SearchOwner
     {
+        $actor = ActorReference::forAgent($this->agent->agentId);
+
         return $this->owners->of(
             $this->agent->sessionId,
-            ActorReference::forAgent($this->agent->agentId),
+            $actor,
             self::TOOL,
             SearchSurface::AgentTool,
         );

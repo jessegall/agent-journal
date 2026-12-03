@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Records\Contracts;
 
-use App\Data\Pages\RecordCard;
-use App\Exceptions\RecordUnavailable;
+use App\Records\Exceptions\RecordUnavailable;
+use App\Records\Pages\Data\RecordCard;
 use App\Support\RecordIdentity;
 use Illuminate\Database\Eloquent\Model;
 

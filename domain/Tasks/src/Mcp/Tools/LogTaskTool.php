@@ -33,10 +33,14 @@ final class LogTaskTool extends TaskWriteTool
 
     protected function command(ToolArguments $arguments): LogTaskRunCommand
     {
+        $taskId = $arguments->ulid(TaskReadResult::ID_ARGUMENT);
+        $runNumber = $arguments->positiveInteger('run_number');
+        $text = $arguments->text('text');
+
         return new LogTaskRunCommand(
-            $arguments->ulid(TaskReadResult::ID_ARGUMENT),
-            $arguments->positiveInteger('run_number'),
-            $arguments->text('text'),
+            $taskId,
+            $runNumber,
+            $text,
         );
     }
 

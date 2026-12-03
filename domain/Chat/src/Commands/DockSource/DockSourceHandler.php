@@ -5,11 +5,11 @@ declare(strict_types=1);
 namespace Domain\Chat\Commands\DockSource;
 
 use Domain\Chat\Commands\Support\ChatCommandHandler;
+use Domain\Chat\Data\DockResult;
 use Domain\Chat\Enums\DockOutcome;
 use Domain\Chat\Models\DockPlacement;
 use Domain\Chat\Support\Cards\DockIdentity;
 use Domain\Chat\Support\DockRequests;
-use Domain\Chat\Values\DockResult;
 
 final readonly class DockSourceHandler extends ChatCommandHandler
 {
@@ -30,10 +30,12 @@ final readonly class DockSourceHandler extends ChatCommandHandler
             return DockResult::of(DockOutcome::Present, $existing->id);
         }
 
+        $sourceOwner = $this->requests->ownerOf($source);
+
         $placement = DockPlacement::create(
             $inbox,
             $source,
-            $this->requests->ownerOf($source),
+            $sourceOwner,
             $command->presentation,
             $command->dispatchedBy(),
         );

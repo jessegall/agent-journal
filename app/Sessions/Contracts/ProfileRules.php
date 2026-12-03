@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Sessions\Contracts;
 
-use App\Sessions\Values\ProfileRuleGroups;
-use App\Values\ProfileKey;
+use App\Profiles\Data\ProfileKey;
+use App\Sessions\Data\ProfileRuleGroups;
 
 /**
  * The rules a profile works under, in the groups that hold them; a domain that keeps rules answers it, and without one

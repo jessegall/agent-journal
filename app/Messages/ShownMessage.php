@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Messages;
 
-use App\Models\Messages\Message;
+use App\Messages\Models\Message;
 
 /**
  * One message as a reader is shown it: who sent it, its text, the message it replies to and when it was sent.

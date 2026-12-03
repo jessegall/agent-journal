@@ -4,15 +4,15 @@ declare(strict_types=1);
 
 namespace App\Providers;
 
-use App\Concerns\Linkable;
-use App\Exceptions\ReadPolicyMissing;
-use App\Reads\Contracts\ReadLog as ReadLogContract;
-use App\Reads\Contracts\ReadMeter as ReadMeterContract;
-use App\Reads\ReadLog;
-use App\Reads\ReadMeter;
-use App\Reads\ReadSettings;
-use App\Reads\SelfMeasuredCommands;
+use App\Mcp\Concerns\Linkable;
+use App\Providers\Exceptions\ReadPolicyMissing;
 use App\Records\Contracts\ReadableModel;
+use App\Support\Reads\Contracts\ReadLog as ReadLogContract;
+use App\Support\Reads\Contracts\ReadMeter as ReadMeterContract;
+use App\Support\Reads\ReadLog;
+use App\Support\Reads\ReadMeter;
+use App\Support\Reads\ReadSettings;
+use App\Support\Reads\SelfMeasuredCommands;
 use App\Support\Reflector;
 use Illuminate\Console\Events\CommandFinished;
 use Illuminate\Console\Events\CommandStarting;

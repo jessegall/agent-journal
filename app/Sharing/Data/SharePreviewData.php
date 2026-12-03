@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Sharing\Data;
 
-use App\Web\Creation\Buildable;
+use App\Http\Creation\Buildable;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Data;
 use Spatie\LaravelData\Optional;

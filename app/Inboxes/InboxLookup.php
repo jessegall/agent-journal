@@ -5,13 +5,13 @@ declare(strict_types=1);
 namespace App\Inboxes;
 
 use App\Actors\Contracts\CurrentActor;
-use App\Exceptions\InboxUnavailable;
 use App\Inboxes\Contracts\InboxEligibility;
 use App\Inboxes\Contracts\InboxLookup as InboxLookupContract;
-use App\Inboxes\Values\InboxMembers;
+use App\Inboxes\Data\InboxMembers;
+use App\Inboxes\Models\Inbox;
+use App\Inboxes\Models\InboxMember;
 use App\Messages\Enums\InboxPermission;
-use App\Models\Inboxes\Inbox;
-use App\Models\Inboxes\InboxMember;
+use App\Messages\Exceptions\InboxUnavailable;
 
 /**
  * Core's inbox lookup: what the current actor reaches is checked against its attachment after the address resolves.

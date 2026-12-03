@@ -4,16 +4,16 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers;
 
-use App\Attributes\Web\RefreshesAppContext;
 use App\Bus\Attributes\Dispatches;
 use App\Bus\Contracts\CommandBus;
+use App\Http\Attributes\RefreshesAppContext;
 use App\Http\Requests\Settings\SettingsGroupRequest;
 use App\Http\Responses\PageActionAnswers;
 use App\Settings\Commands\ResetSetting\ResetSettingCommand;
 use App\Settings\Contracts\SettingsCatalogue;
 use App\Settings\Data\SettingData;
+use App\Settings\Data\SettingReference;
 use App\Settings\Enums\SettingSource;
-use App\Settings\Values\SettingReference;
 use Illuminate\Http\RedirectResponse;
 
 /**

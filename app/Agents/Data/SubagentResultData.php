@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Agents\Data;
 
 use App\Agents\Enums\SubagentOutcomeType;
-use App\Models\Agents\SubagentJob;
-use App\Models\Messages\Message;
+use App\Agents\Models\SubagentJob;
+use App\Messages\Models\Message;
 use Spatie\LaravelData\Attributes\MapName;
 use Spatie\LaravelData\Data;
 use Spatie\LaravelData\Mappers\SnakeCaseMapper;

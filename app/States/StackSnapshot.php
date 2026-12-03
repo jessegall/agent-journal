@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\States;
 
-use App\Engine\Enums\StackMoment;
+use App\States\Engine\Enums\StackMoment;
 use App\States\Frames\Frame;
 
 /**

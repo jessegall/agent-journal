@@ -4,9 +4,10 @@ declare(strict_types=1);
 
 namespace Domain\Documents\Support\States;
 
-use App\Contracts\Events\Event;
+use App\Agents\Data\AgentText;
 use App\States\AgentState;
 use App\States\Attributes\StateType;
+use App\States\Contracts\Events\Event;
 use App\States\Contracts\Work\FinishingState;
 use App\States\Contracts\Work\InstructingState;
 use App\States\Contracts\Work\SubjectState;
@@ -17,7 +18,6 @@ use App\Support\Decisions\Decision;
 use App\Support\Inputs\ContextCompacted;
 use App\Support\Inputs\StopRequested;
 use App\Support\RecordIdentity;
-use App\Values\AgentText;
 use Domain\Documents\Contracts\DraftEvent;
 use Domain\Documents\Events\DocumentClosed;
 use Domain\Documents\Events\DocumentDraftSaved;

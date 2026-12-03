@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Plans\Http\View;
 
-use App\Time\Contracts\VerificationTiming;
+use App\Support\Time\Contracts\VerificationTiming;
 use Domain\Plans\Data\PhaseCheckData;
 use Domain\Plans\Data\PhaseReaderData;
 use Domain\Plans\Http\Requests\PhaseRequest;

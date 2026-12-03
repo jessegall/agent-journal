@@ -7,21 +7,21 @@ namespace Domain\Chat\Tests\Commands\Messages;
 use App\Agents\Commands\SubmitSubagentReport\SubmitSubagentReportCommand;
 use App\Agents\Enums\ActivityType;
 use App\Agents\Exceptions\SubagentMessageRefused;
+use App\Agents\Models\ActivityEntry;
+use App\Agents\Models\Agent;
+use App\Agents\Models\AgentSession;
 use App\Bus\Exceptions\CommandInputInvalid;
-use App\Events\Messages\DelegationMessageSent;
-use App\Events\Messages\MessageSent;
-use App\Exceptions\CrossProjectEdge;
-use App\Exceptions\InboxUnavailable;
+use App\Inboxes\Models\InboxMember;
 use App\Messages\Commands\SendMessage\SendMessageCommand;
-use App\Models\Agents\ActivityEntry;
-use App\Models\Agents\Agent;
-use App\Models\Agents\AgentSession;
-use App\Models\Inboxes\InboxMember;
-use App\Models\Messages\Message;
+use App\Messages\Events\DelegationMessageSent;
+use App\Messages\Events\MessageSent;
+use App\Messages\Exceptions\InboxUnavailable;
+use App\Messages\Models\Message;
+use App\Profiles\Data\DelegationPolicy;
+use App\Profiles\Data\ProfileBase;
+use App\Projects\Exceptions\CrossProjectEdge;
 use App\Support\ActorReference;
 use App\Support\DomainRegistry;
-use App\Values\DelegationPolicy;
-use App\Values\ProfileBase;
 use Carbon\CarbonImmutable;
 use Domain\Chat\Tests\Fixtures\ChatFixtures;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
@@ -243,6 +243,23 @@ final class SendMessageTest extends TestCase
         $entry = ActivityEntry::query()->sole();
         $this->assertSame(ActivityType::Posted, $entry->type);
         $this->assertSame($builder->id, $entry->actor()->id);
+    }
+
+    public function test_an_agents_message_keeps_the_driver_it_was_written_on_and_a_users_keeps_none(): void
+    {
+        $builder = $this->journal->agentCalled('Builder');
+        InboxMember::create($this->ownInboxId, ActorReference::of($builder), CarbonImmutable::now());
+        $ownersId = $this->journal->run(new SendMessageCommand($this->ownInboxId, 'Build it.'));
+        $this->journal->actAsAgentId($builder->id);
+
+        $buildersId = $this->journal->run(new SendMessageCommand($this->ownInboxId, 'The build is green.'));
+
+        $this->assertNull(Message::query()->findOrFail($ownersId)->driver_key);
+        $this->assertSame(
+            AgentSession::findLiveOf($builder->id)?->driver_key,
+            Message::query()->findOrFail($buildersId)->driver_key,
+        );
+        $this->assertNotNull(Message::query()->findOrFail($buildersId)->driver_key);
     }
 
     public function test_messages_between_agents_alone_are_not_recorded(): void

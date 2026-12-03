@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\States;
 
-use App\Models\Agents\AgentStackRow;
-use App\Values\StackTarget;
+use App\Agents\Models\AgentStackRow;
+use App\States\Data\StackTarget;
 
 /**
  * One target's stack during an attempt: its locked row, the stack as the row holds it, and the stack with every push

@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Plans\Support;
 
-use Domain\Plans\Values\PlanProgress;
+use Domain\Plans\Data\PlanProgress;
+use Domain\Tasks\Data\TaskProgress;
 use Domain\Tasks\Enums\TaskStatus;
-use Domain\Tasks\Values\TaskProgress;
 
 /**
  * Turns what Tasks counts and how its tasks move into Plans' own progress, inside Plans, so the progress Plans

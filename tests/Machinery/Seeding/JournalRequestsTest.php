@@ -42,15 +42,4 @@ final class JournalRequestsTest extends TestCase
             $this->app->make(CurrentActor::class)->actor(),
         );
     }
-
-    public function test_an_agent_console_command_reaches_the_journal_signed_by_its_start(): void
-    {
-        $this->journal->owner()->agent('Ada');
-
-        $this->journal->relayAgentCommands('Ada');
-        $this->artisan('command-type:list')->assertSuccessful();
-
-        $this->journal->relayAgentCommands('Ada', 'a-token-nobody-was-issued');
-        $this->artisan('command-type:list')->assertFailed();
-    }
 }

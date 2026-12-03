@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Skills\Exceptions;
 
-use App\Contracts\Refusals\CodedRefusal;
-use App\Engine\Enums\RefusalCode;
+use App\Sharing\Contracts\Refusals\CodedRefusal;
+use App\States\Engine\Enums\RefusalCode;
 use RuntimeException;
 
 /**

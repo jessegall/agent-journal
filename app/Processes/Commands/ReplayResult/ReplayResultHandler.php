@@ -5,16 +5,16 @@ declare(strict_types=1);
 namespace App\Processes\Commands\ReplayResult;
 
 use App\Bus\Contracts\CommandHandler;
-use App\Models\CommandRules\RuleRevision;
-use App\Models\Runs\OutputAssessment;
-use App\Models\Runs\PartRun;
-use App\Models\Runs\ProcessRun;
+use App\Processes\Data\ApprovedPair;
 use App\Processes\Enums\LifecycleStatus;
 use App\Processes\Enums\RunMode;
 use App\Processes\Exceptions\ReplayRefused;
+use App\Processes\Models\OutputAssessment;
+use App\Processes\Models\PartRun;
+use App\Processes\Models\ProcessRun;
 use App\Processes\PartAssessments;
 use App\Processes\ProcessAdministration;
-use App\Processes\Values\ApprovedPair;
+use App\Shell\Models\RuleRevision;
 
 /**
  * Replays only a finished normal part whose operation's contract is still the one it ran under, so a repaired reader

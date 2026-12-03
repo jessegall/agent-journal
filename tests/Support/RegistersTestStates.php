@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Support;
 
-use App\Events\Hooks\StateTypesRequested;
+use App\Agents\Events\StateTypesRequested;
 use App\States\AgentState;
 use App\States\StateLoading\RegisteredStateType;
 use Illuminate\Contracts\Events\Dispatcher;

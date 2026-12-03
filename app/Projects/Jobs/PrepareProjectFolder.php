@@ -6,10 +6,10 @@ namespace App\Projects\Jobs;
 
 use App\Bus\Enums\CommandEntry;
 use App\Bus\JournalCommands;
-use App\Models\Projects\ProjectFolder;
 use App\Projects\Commands\SettleProjectFolder\SettleProjectFolderCommand;
 use App\Projects\Enums\ProjectFolderOperationType;
 use App\Projects\Exceptions\ProjectFolderReceiptMissing;
+use App\Projects\Models\ProjectFolder;
 use App\Projects\ProjectExportCatalogue;
 use App\Projects\ProjectFolderService;
 use Illuminate\Contracts\Queue\ShouldQueueAfterCommit;

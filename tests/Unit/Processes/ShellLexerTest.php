@@ -4,18 +4,18 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Processes;
 
-use App\CommandRules\Enums\AnalysisLimit;
-use App\CommandRules\Enums\ParseOutcome;
-use App\CommandRules\Enums\RedirectType;
-use App\CommandRules\Enums\TokenType;
-use App\CommandRules\Enums\WordSegmentType;
-use App\Pipelines\Support\PipelineRunner;
 use App\Processes\Enums\ShellDialect;
 use App\Processes\Grammar\Syntax\LexedLine;
 use App\Processes\Grammar\Syntax\LexerScan;
 use App\Processes\Grammar\Syntax\ShellLexer;
 use App\Processes\Grammar\Syntax\Token;
-use App\Reflection\CatalogueReflectorFactory;
+use App\Shell\Enums\AnalysisLimit;
+use App\Shell\Enums\ParseOutcome;
+use App\Shell\Enums\RedirectType;
+use App\Shell\Enums\TokenType;
+use App\Shell\Enums\WordSegmentType;
+use App\Support\Pipelines\Support\PipelineRunner;
+use App\Support\Reflection\CatalogueReflectorFactory;
 use Tests\TestCase;
 
 /**

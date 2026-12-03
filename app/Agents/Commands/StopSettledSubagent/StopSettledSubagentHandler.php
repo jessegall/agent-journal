@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace App\Agents\Commands\StopSettledSubagent;
 
 use App\Agents\AgentStopService;
+use App\Agents\Models\AgentSession;
+use App\Agents\Models\SubagentJob;
+use App\Agents\Models\SubagentProfileReservation;
 use App\Bus\Contracts\CommandHandler;
-use App\Models\Agents\AgentSession;
-use App\Models\Agents\SubagentJob;
-use App\Models\Agents\SubagentProfileReservation;
 
 final readonly class StopSettledSubagentHandler implements CommandHandler
 {

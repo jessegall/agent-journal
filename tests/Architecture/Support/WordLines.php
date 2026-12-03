@@ -34,7 +34,7 @@ final readonly class WordLines
      * Where the project's own files are: its code, tests, tools, documents, designs, scripts and Docker files.
      */
     private const array PROJECT_FOLDERS = [
-        'app', 'domain', 'tests', 'resources', 'tools', 'database', 'docs', 'config', 'routes', 'scripts', 'bootstrap',
+        'app', 'domain', 'tests', 'resources', 'tools', 'database', 'config', 'routes', 'scripts', 'bootstrap',
         '.docker', '.commandments/custom',
     ];
 
@@ -49,7 +49,7 @@ final readonly class WordLines
      * list, texts kept from version 5, and the files that state or show the forbidden words themselves.
      */
     private const array NOT_PROJECT = [
-        '/vendor/', '/node_modules/', '/bootstrap/cache/', '/docs/naming/', '/docs/agents/version-5/',
+        '/vendor/', '/node_modules/', '/bootstrap/cache/', '/tools/refactoring/naming/',
         '/programs/runner/testdata/', '/resources/recordings/', '/tests/Fixtures/UserWords/',
         '/tests/Architecture/UserWordTest.php',
         '/tests/Architecture/Support/WordLines.php', '/tests/Architecture/FrozenModelWrites/',

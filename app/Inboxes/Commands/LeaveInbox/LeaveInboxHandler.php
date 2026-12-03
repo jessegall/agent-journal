@@ -6,8 +6,8 @@ namespace App\Inboxes\Commands\LeaveInbox;
 
 use App\Bus\Contracts\CommandHandler;
 use App\Inboxes\InboxAddresses;
-use App\Models\Inboxes\InboxMember;
-use App\Time\Contracts\ServerClock;
+use App\Inboxes\Models\InboxMember;
+use App\Support\Time\Contracts\ServerClock;
 
 /**
  * Detaches each of the actors from the inbox and moves the inbox's address to the members left; an actor that is no

@@ -4,9 +4,8 @@ declare(strict_types=1);
 
 namespace App\Projects\Data;
 
-use App\Models\Projects\ProjectFolder;
 use App\Projects\Enums\ProjectFolderStatus;
-use App\Projects\Values\ProjectExport;
+use App\Projects\Models\ProjectFolder;
 use Spatie\LaravelData\Data;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 

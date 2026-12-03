@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Domain\Documents\Commands\RecoverDocument;
 
 use Domain\Documents\Commands\Support\DocumentCommandHandler;
+use Domain\Documents\Data\CloseResult;
 use Domain\Documents\Support\DraftCloser;
-use Domain\Documents\Values\CloseResult;
 
 final readonly class RecoverDocumentHandler extends DocumentCommandHandler
 {

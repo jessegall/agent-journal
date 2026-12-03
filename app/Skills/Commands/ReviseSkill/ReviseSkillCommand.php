@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace App\Skills\Commands\ReviseSkill;
 
 use App\Agents\Enums\AccessType;
-use App\Attributes\Commands\Authorize;
-use App\Policies\SkillAuthoringPolicy;
-use App\Skills\Values\SkillDraft;
-use App\Skills\Values\SkillRevisionResult;
+use App\Bus\Attributes\Authorize;
+use App\Skills\Data\SkillDraft;
+use App\Skills\Data\SkillRevisionResult;
+use App\Skills\Policies\SkillAuthoringPolicy;
 use App\Support\Command;
 
 /**

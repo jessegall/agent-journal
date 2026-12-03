@@ -5,23 +5,25 @@ declare(strict_types=1);
 namespace Domain\Chat\Providers;
 
 use App\Access\Contracts\ReadEntitlements;
-use App\Access\Values\ReadEntitlement;
+use App\Access\Data\ReadEntitlement;
+use App\Http\Contracts\AgentConversationAddress;
+use App\Http\Contracts\HomeDestination;
 use App\Inboxes\Contracts\InboxMemberPolicies;
 use App\Inboxes\Contracts\InboxMemberRoutes;
 use App\Inboxes\Contracts\InboxParticipationEnding;
 use App\Notifications\Contracts\NotificationTargets;
 use App\Problems\Contracts\ProblemConversation as ProblemConversationContract;
+use App\Processes\Models\ProcessRun;
 use App\Providers\TypeScriptServiceProvider;
 use App\Support\ProjectCode;
-use App\Web\Contracts\AgentConversationAddress;
-use App\Web\Contracts\HomeDestination;
 use Domain\Chat\Contracts\Docking\CardEncoder as CardEncoderContract;
 use Domain\Chat\Contracts\Docking\DestinationGate as DestinationGateContract;
 use Domain\Chat\Contracts\Docking\DockedSources as DockedSourcesContract;
 use Domain\Chat\Contracts\Docking\DockRegistry as DockRegistrationContract;
 use Domain\Chat\Contracts\Docking\FallbackDocks as FallbackDocksContract;
+use Domain\Chat\Data\DockedOutput;
+use Domain\Chat\Lookups\QuestionNotificationTarget;
 use Domain\Chat\Policies\MessagePinPolicy;
-use Domain\Chat\Resolvers\QuestionNotificationTarget;
 use Domain\Chat\Support\ChatDepartures;
 use Domain\Chat\Support\ChatHome;
 use Domain\Chat\Support\ChatOfAgent;
@@ -36,8 +38,7 @@ use Domain\Chat\Support\ProblemConversation;
 use Domain\Chat\Support\Wire\CardEncoder;
 use Domain\Chat\Support\Wire\DockNodeTypes;
 use Domain\Chat\Support\Wire\PartMap;
-use Domain\Chat\Values\DockedOutput;
-use Domain\Questions\Values\QuestionNotificationKeys;
+use Domain\Questions\Data\QuestionNotificationKeys;
 use Illuminate\Support\ServiceProvider;
 
 /**
@@ -69,14 +70,13 @@ final class ChatServiceProvider extends ServiceProvider
         NotificationTargets $notificationTargets,
         DockRegistrationContract $docks,
     ): void {
-        $docks->register(RunDockableProvider::DOCK_TYPE, DockedRun::class, RunDockableProvider::class);
+        $docks->register(ProcessRun::linkType(), DockedRun::class, RunDockableProvider::class);
         $docks->register(OutputDockableProvider::DOCK_TYPE, DockedOutput::class, OutputDockableProvider::class);
         $members->allow(MessagePinPolicy::class);
         $memberRoutes->open('chat.');
         $notificationTargets->register(QuestionNotificationKeys::target(), QuestionNotificationTarget::class);
 
         $reads->declare('dock_list', ReadEntitlement::resolver());
-        $this->loadRoutesFrom(dirname(__DIR__, 2).'/routes/agent.php');
         $this->loadRoutesFrom(dirname(__DIR__, 2).'/routes/pages.php');
         $this->commands(ProjectCode::consoleCommandsIn(dirname(__DIR__)));
     }

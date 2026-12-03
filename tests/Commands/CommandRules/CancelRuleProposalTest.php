@@ -4,16 +4,16 @@ declare(strict_types=1);
 
 namespace Tests\Commands\CommandRules;
 
-use App\CommandRules\Commands\CancelRuleProposal\CancelRuleProposalCommand;
-use App\CommandRules\Commands\OpenCommandRequest\OpenCommandRequestCommand;
-use App\CommandRules\Commands\ProposeCommandRule\ProposeCommandRuleCommand;
-use App\CommandRules\Commands\ReviseRuleProposal\ReviseRuleProposalCommand;
-use App\CommandRules\Enums\ProposalStatus;
-use App\CommandRules\Enums\RequestPauseReason;
-use App\CommandRules\Exceptions\RuleProposalRefused;
-use App\CommandRules\Values\ProposalReceipt;
-use App\CommandRules\Values\ProposedRule;
-use App\Models\CommandRules\RuleProposal;
+use App\Shell\Commands\CancelRuleProposal\CancelRuleProposalCommand;
+use App\Shell\Commands\OpenCommandRequest\OpenCommandRequestCommand;
+use App\Shell\Commands\ProposeCommandRule\ProposeCommandRuleCommand;
+use App\Shell\Commands\ReviseRuleProposal\ReviseRuleProposalCommand;
+use App\Shell\Data\ProposalReceipt;
+use App\Shell\Data\ProposedRule;
+use App\Shell\Enums\ProposalStatus;
+use App\Shell\Enums\RequestPauseReason;
+use App\Shell\Exceptions\RuleProposalRefused;
+use App\Shell\Models\RuleProposal;
 use Tests\Fixtures\Processes\AcmeDeclarations;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\RefreshHookDatabase;

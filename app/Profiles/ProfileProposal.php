@@ -6,14 +6,14 @@ namespace App\Profiles;
 
 use App\Agents\Enums\ExecutionModeType;
 use App\Profiles\Data\PolicyOverrideData;
+use App\Profiles\Data\ProfileBase;
 use App\Profiles\Data\ProfileConfigurationData;
+use App\Profiles\Data\ProfileKey;
 use App\Profiles\Data\ProposedProfileData;
 use App\Profiles\Data\ProposedStopConditionData;
 use App\Profiles\Data\RefusedGrantData;
 use App\Profiles\Enums\ModelTier;
 use App\Profiles\Exceptions\ProfileProposalRefused;
-use App\Values\ProfileBase;
-use App\Values\ProfileKey;
 use Spatie\LaravelData\Exceptions\CannotCastEnum;
 use Spatie\LaravelData\Exceptions\CannotCreateData;
 use TypeError;
@@ -120,25 +120,38 @@ final readonly class ProfileProposal
         $fields = ProposedProfileData::from($profile);
         $base = ProfileBase::of($fields->base);
 
+        $profileKey = ProfileKey::fromString($key);
+
+        $label = $fields->label ?? $key;
+        $tier = self::tier($key, $fields->tier, $base);
+        $container = $fields->container === null ? null : self::executionMode($fields->container);
+        $override = PolicyOverrideData::from($profile)->toPolicyOverride();
+
+        $stopConditions = array_map(
+            fn (ProposedStopConditionData $condition) => $condition->toStopCondition(),
+            $fields->stopConditions,
+        );
+
+        $refusedGrants = array_map(
+            fn (RefusedGrantData $refused) => $refused->toRefusedGrant(),
+            $fields->refusedGrants,
+        );
+
+        $instances = $fields->instancePolicy($key);
+
         return new ProposedProfile(
-            ProfileKey::from($key),
-            $fields->label ?? $key,
+            $profileKey,
+            $label,
             $base,
             $fields->instructions,
-            self::tier($key, $fields->tier, $base),
+            $tier,
             $fields->preferredDriver,
-            $fields->container === null ? null : self::executionMode($fields->container),
-            PolicyOverrideData::from($profile)->toPolicyOverride(),
-            array_map(
-                fn (ProposedStopConditionData $condition) => $condition->toStopCondition(),
-                $fields->stopConditions,
-            ),
-            array_map(
-                fn (RefusedGrantData $refused) => $refused->toRefusedGrant(),
-                $fields->refusedGrants,
-            ),
+            $container,
+            $override,
+            $stopConditions,
+            $refusedGrants,
             $fields->refusedCommands,
-            $fields->instancePolicy($key),
+            $instances,
             $fields->description,
             $fields->delegation,
         );

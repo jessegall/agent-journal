@@ -5,11 +5,11 @@ declare(strict_types=1);
 namespace App\Processes\Grammar\Syntax\CommandReaders;
 
 use App\Bus\Contracts\CommandReader;
-use App\Pipelines\Support\PipelineAdapter;
 use App\Processes\Grammar\NodeRead;
 use App\Processes\Grammar\Pipelines\ReadCompoundPipeline;
 use App\Processes\Grammar\UnparsedCommand;
 use App\Processes\Grammar\UnparsedCompound;
+use App\Processes\Support\PipelineAdapter;
 use App\Support\Syntax\TokenCursor;
 
 /**

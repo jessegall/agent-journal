@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Tests\Routes;
 
-use App\Models\Inboxes\Inbox;
+use App\Inboxes\Models\Inbox;
 use Domain\Chat\ChatDomain;
 use Domain\Chat\Http\Controllers\ChatController;
 use Domain\Chat\Tests\Fixtures\ChatFixtures;

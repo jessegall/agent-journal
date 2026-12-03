@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Tests\Fixtures;
 
-use App\Inboxes\Values\InboxMembers;
-use App\Models\Inboxes\Inbox;
-use App\Models\Inboxes\InboxMemberSet;
-use App\Models\Messages\Message;
+use App\Inboxes\Data\InboxMembers;
+use App\Inboxes\Models\Inbox;
+use App\Inboxes\Models\InboxMemberSet;
+use App\Messages\Models\Message;
 use App\Support\ActorReference;
 use Domain\Chat\Commands\PinMessage\PinMessageCommand;
 use Domain\Chat\Models\MessagePin;

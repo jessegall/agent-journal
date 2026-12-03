@@ -10,7 +10,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * A message as its chat entry shows it: its number in the inbox, its body, the message it answers, whether the viewer
- * read it, and how far it got to the other members, with why its delivery failed.
+ * read it, how far it got to the other members with why its delivery failed, and the driver its agent wrote it on.
  */
 #[TypeScript]
 final class MessageEntryData extends Data
@@ -26,5 +26,7 @@ final class MessageEntryData extends Data
         public readonly bool $isReadByViewer,
         public readonly DeliveryStatus $delivery,
         public readonly string|null $deliveryFailure,
+        // The driver the writing agent ran on when it wrote; none for a user, or for a message from before it was kept.
+        public readonly string|null $driverKey,
     ) {}
 }

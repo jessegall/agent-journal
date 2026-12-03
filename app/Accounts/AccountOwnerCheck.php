@@ -6,10 +6,10 @@ namespace App\Accounts;
 
 use App\Access\Contracts\CurrentAuthorizer;
 use App\Access\Contracts\VisibilityCheck;
+use App\Accounts\Models\Account;
+use App\Accounts\Policies\AccountPolicy;
 use App\Actors\Contracts\Actor;
 use App\Agents\Enums\AccessType;
-use App\Models\Accounts\Account;
-use App\Policies\AccountPolicy;
 
 /**
  * Shows the Accounts page and its actions to an actor granted the account read, which only the owner holds.

@@ -4,15 +4,15 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Support;
 
+use App\Agents\Contracts\HookInput;
 use App\Bus\CommandFrame;
 use App\Bus\Contracts\CommandTransaction;
 use App\Bus\Contracts\PipelineDefinition;
 use App\Bus\Contracts\Work\UnitOfWork;
-use App\Contracts\Work\StackTransaction;
-use App\Contracts\Work\StackTransactionRunner;
+use App\Projects\Contracts\Work\StackTransaction;
 use App\Sessions\Contracts\StartTransaction;
+use App\Skills\Contracts\Work\StackTransactionRunner;
 use App\States\AgentState;
-use App\Support\Inputs\Contracts\HookInput;
 use App\Support\Reflector;
 use App\Support\StackTransaction as StackTransactionOwner;
 use Illuminate\Contracts\Container\Container;

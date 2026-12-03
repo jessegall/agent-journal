@@ -4,37 +4,37 @@ declare(strict_types=1);
 
 namespace App\Support\Classification;
 
-use App\Access\Values\ClassFact;
-use App\Access\Values\ShellNode;
+use App\Access\Data\ClassFact;
+use App\Access\Data\ShellNode;
+use App\Agents\Data\AgentText;
 use App\Bus\Contracts\CommandClassifier as CommandClassifierContract;
-use App\CommandRules\CommandRuleRegistry;
-use App\CommandRules\Enums\AnalysisLimit;
-use App\CommandRules\Enums\CommandClass;
-use App\CommandRules\Enums\CommandType;
-use App\CommandRules\Enums\NodeType;
-use App\CommandRules\Enums\UnresolvedType;
-use App\CommandRules\Enums\WordSegmentType;
-use App\CommandRules\PackageScripts;
-use App\CommandRules\ProgramClassifiers;
-use App\CommandRules\ProgramNames;
-use App\CommandRules\Values\ScriptBody;
+use App\Processes\Data\ExecutionContext;
+use App\Processes\Data\ProgramIdentity;
+use App\Processes\Data\RuleOrigin;
+use App\Processes\Data\ShellTree;
+use App\Processes\Data\SyntaxOrigin;
+use App\Processes\Data\Word;
 use App\Processes\Enums\ShellDialect;
-use App\Processes\Grammar\Values\WordSegment;
-use App\Processes\Values\ProgramIdentity;
-use App\Processes\Values\RuleOrigin;
-use App\Processes\Values\SyntaxOrigin;
+use App\Processes\Grammar\Data\WordSegment;
+use App\Scripts\Data\ScriptOrigin;
+use App\Shell\CommandRuleRegistry;
+use App\Shell\Data\Classification;
+use App\Shell\Data\CommandRule;
+use App\Shell\Data\PartClassification;
+use App\Shell\Data\ScriptBody;
+use App\Shell\Data\UnresolvedFact;
+use App\Shell\Data\WrapperRule;
+use App\Shell\Enums\AnalysisLimit;
+use App\Shell\Enums\CommandClass;
+use App\Shell\Enums\CommandType;
+use App\Shell\Enums\NodeType;
+use App\Shell\Enums\UnresolvedType;
+use App\Shell\Enums\WordSegmentType;
+use App\Shell\PackageScripts;
+use App\Shell\ProgramClassifiers;
+use App\Shell\ProgramNames;
 use App\Support\Rules\WrapperRules;
 use App\Support\Syntax\TreeParser;
-use App\Values\AgentText;
-use App\Values\Classification;
-use App\Values\CommandRule;
-use App\Values\ExecutionContext;
-use App\Values\PartClassification;
-use App\Values\ScriptOrigin;
-use App\Values\ShellTree;
-use App\Values\UnresolvedFact;
-use App\Values\Word;
-use App\Values\WrapperRule;
 use PhpOption\None;
 use PhpOption\Option;
 
@@ -321,9 +321,11 @@ final readonly class CommandClassifier implements CommandClassifierContract
             return new PartClassification($node, [], [$rule], CommandType::Unknown, $program);
         }
 
+        $facts = $this->ruleFacts($rule, $node);
+
         return new PartClassification(
             $node,
-            $this->ruleFacts($rule, $node),
+            $facts,
             [],
             $rule->purpose,
             $program,
@@ -356,11 +358,13 @@ final readonly class CommandClassifier implements CommandClassifierContract
                 || preg_match('/^--(git-dir|work-tree|namespace)=/', $option) === 1) {
                 $index++;
             } else {
+                $agentText = AgentText::of('core.shell.git_option', ['option' => $option]);
+
                 return $this->unknown(
                     $node,
                     $program,
                     UnresolvedType::UnknownOption,
-                    AgentText::of('core.shell.git_option', ['option' => $option]),
+                    $agentText,
                 );
             }
         }
@@ -390,14 +394,16 @@ final readonly class CommandClassifier implements CommandClassifierContract
             }
 
             if (preg_match('/^[A-Za-z_\\\\]+::[A-Za-z_]+$/', $line) === 1) {
+                $agentText = AgentText::of(
+                    'core.shell.composer_callback',
+                    ['callback' => $line, 'binding' => $script->binding->reference()],
+                );
+
                 $children[] = $this->unknown(
                     $node,
                     $program,
                     UnresolvedType::UnknownProgram,
-                    AgentText::of(
-                        'core.shell.composer_callback',
-                        ['callback' => $line, 'binding' => $script->binding->reference()],
-                    ),
+                    $agentText,
                 );
 
                 continue;
@@ -424,11 +430,14 @@ final readonly class CommandClassifier implements CommandClassifierContract
                 ...array_map(fn (PartClassification $part) => $part->contracts, $inner->parts),
             );
 
+            $unresolved = $inner->unresolved();
+            $purpose = $this->purposeOf($inner->parts);
+
             $children[] = new PartClassification(
                 $node,
                 $facts,
-                $inner->unresolved(),
-                $this->purposeOf($inner->parts),
+                $unresolved,
+                $purpose,
                 $program,
                 $contracts,
             );
@@ -524,11 +533,16 @@ final readonly class CommandClassifier implements CommandClassifierContract
             $option = $wrapper->optionFor($text);
 
             if ($option === []) {
+                $agentText = AgentText::of('core.shell.wrapper_option', [
+                    'wrapper' => $wrapper->family,
+                    'option' => $text,
+                ]);
+
                 return $this->unknown(
                     $node,
                     $program,
                     UnresolvedType::UnknownWrapperOption,
-                    AgentText::of('core.shell.wrapper_option', ['wrapper' => $wrapper->family, 'option' => $text]),
+                    $agentText,
                 );
             }
 
@@ -610,11 +624,13 @@ final readonly class CommandClassifier implements CommandClassifierContract
         }
 
         if (($words[$index] ?? null)?->literal() !== '-c') {
+            $agentText = AgentText::of('core.shell.script_unread', ['program' => $program->family]);
+
             return $this->unknown(
                 $node,
                 $program,
                 UnresolvedType::InterpretedSource,
-                AgentText::of('core.shell.script_unread', ['program' => $program->family]),
+                $agentText,
             );
         }
 
@@ -629,17 +645,23 @@ final readonly class CommandClassifier implements CommandClassifierContract
             );
         }
 
+        $tree = $this->syntax->parse($source, self::SHELL_DIALECTS[$program->family]);
+
         $inner = $this->classifyTree(
-            $this->syntax->parse($source, self::SHELL_DIALECTS[$program->family]),
+            $tree,
             $depth + 1,
             $context,
         );
 
+        $facts = $inner->facts();
+        $unresolved = $inner->unresolved();
+        $purpose = $this->purposeOf($inner->parts);
+
         $source = new PartClassification(
             $node,
-            $inner->facts(),
-            $inner->unresolved(),
-            $this->purposeOf($inner->parts),
+            $facts,
+            $unresolved,
+            $purpose,
             $program,
         );
 
@@ -670,11 +692,13 @@ final readonly class CommandClassifier implements CommandClassifierContract
                 $end = $this->findChildEnd($words, $index + 1);
 
                 if ($end < 0 || $end === $index + 1) {
+                    $agentText = AgentText::of('core.shell.find_without_end', ['option' => $text]);
+
                     return $this->unknown(
                         $node,
                         $program,
                         UnresolvedType::UnknownWrapperOption,
-                        AgentText::of('core.shell.find_without_end', ['option' => $text]),
+                        $agentText,
                     );
                 }
 
@@ -796,11 +820,13 @@ final readonly class CommandClassifier implements CommandClassifierContract
             return [];
         }
 
+        $agentText = AgentText::of('core.shell.setting_changes_program', ['name' => $name]);
+
         return [
             new UnresolvedFact(
                 UnresolvedType::UnresolvedExecutable,
                 $node,
-                AgentText::of('core.shell.setting_changes_program', ['name' => $name]),
+                $agentText,
             ),
         ];
     }

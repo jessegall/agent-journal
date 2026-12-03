@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Fixtures\Modules\Cards;
 
 use App\Access\Contracts\PolicyProvider;
-use App\Access\Values\PolicyDefinition;
+use App\Access\Data\PolicyDefinition;
 use App\Agents\Enums\AccessType;
 use App\Bus\CommandScope;
 use App\Bus\Contracts\CommandMiddlewareProvider;

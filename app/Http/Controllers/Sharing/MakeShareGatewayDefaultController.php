@@ -7,8 +7,8 @@ namespace App\Http\Controllers\Sharing;
 use App\Bus\Attributes\Dispatches;
 use App\Bus\Contracts\CommandBus;
 use App\Http\Requests\Sharing\GatewayActionRequest;
-use App\Models\Sharing\ShareGatewayConfiguration;
 use App\Sharing\Commands\ConfigureShareGateway\ConfigureShareGatewayCommand;
+use App\Sharing\Models\ShareGatewayConfiguration;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Routing\Redirector;
 

@@ -5,11 +5,11 @@ declare(strict_types=1);
 namespace App\Mcp\Tools;
 
 use App\Bus\Attributes\Dispatches;
-use App\CommandRules\Commands\StartSample\StartSampleCommand;
 use App\Mcp\Attributes\VisibleToProfiles;
 use App\Mcp\Data\ToolResult;
 use App\Mcp\Enums\DiscoveryProfile;
 use App\Mcp\Support\ToolArguments;
+use App\Shell\Commands\StartSample\StartSampleCommand;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Server\Attributes\Description;
 use Laravel\Mcp\Server\Attributes\Name;
@@ -37,10 +37,14 @@ final class CommandRequestSampleTool extends JournalWriteTool
 
     protected function command(ToolArguments $arguments): StartSampleCommand
     {
+        $commandRequestId = $arguments->ulid('request');
+        $permitId = $arguments->text('permit');
+        $requestKey = $arguments->text('request_key');
+
         return new StartSampleCommand(
-            $arguments->ulid('request'),
-            $arguments->text('permit'),
-            $arguments->text('request_key'),
+            $commandRequestId,
+            $permitId,
+            $requestKey,
         );
     }
 

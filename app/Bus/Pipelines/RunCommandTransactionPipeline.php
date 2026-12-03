@@ -6,14 +6,14 @@ namespace App\Bus\Pipelines;
 
 use App\Bus\Contracts\PipelineDefinition;
 use App\Bus\Contracts\RetriedConflict;
+use App\Bus\Data\CommandOutcome;
+use App\Bus\Data\CommandTransactionRun;
 use App\Bus\Exceptions\CommandRetryExhausted;
 use App\Bus\Pipes\EnterTransaction;
 use App\Bus\Pipes\JoinOpenTransaction;
 use App\Bus\Pipes\RunCommand;
 use App\Bus\Pipes\StartTransaction;
-use App\Bus\Values\CommandOutcome;
-use App\Bus\Values\CommandTransactionRun;
-use App\Pipelines\Support\Step;
+use App\Support\Pipelines\Support\Step;
 use App\Support\StackOperationDeadline;
 use Illuminate\Database\QueryException;
 use Throwable;
@@ -42,15 +42,17 @@ final readonly class RunCommandTransactionPipeline implements PipelineDefinition
 
     public function pipes(): array
     {
+        $else = Step::attempted(
+            StartTransaction::class,
+            fn (CommandTransactionRun $run, int $attempt) => $run->forAttempt($attempt),
+            $this->shouldRetry(...),
+        );
+
         return [
             Step::conditional(
                 fn (CommandTransactionRun $run) => $run->isJoining,
                 then: JoinOpenTransaction::class,
-                else: Step::attempted(
-                    StartTransaction::class,
-                    fn (CommandTransactionRun $run, int $attempt) => $run->forAttempt($attempt),
-                    $this->shouldRetry(...),
-                ),
+                else: $else,
             ),
             EnterTransaction::class,
             RunCommand::class,

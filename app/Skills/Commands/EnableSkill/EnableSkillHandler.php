@@ -5,17 +5,17 @@ declare(strict_types=1);
 namespace App\Skills\Commands\EnableSkill;
 
 use App\Bus\Contracts\CommandHandler;
-use App\Models\Skills\DisabledSkill;
-use App\Skills\Contracts\SkillResolver;
-use App\Values\SkillKey;
+use App\Skills\Contracts\SkillLookup;
+use App\Skills\Data\SkillKey;
+use App\Skills\Models\DisabledSkill;
 
 final readonly class EnableSkillHandler implements CommandHandler
 {
-    public function __construct(private SkillResolver $skills) {}
+    public function __construct(private SkillLookup $skills) {}
 
     public function handle(EnableSkillCommand $command): void
     {
-        $key = SkillKey::from($command->skill);
+        $key = SkillKey::fromString($command->skill);
         $this->skills->find($key);
         $disabled = DisabledSkill::findOf($key);
 

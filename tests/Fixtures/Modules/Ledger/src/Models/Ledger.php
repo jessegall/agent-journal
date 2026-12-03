@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\Modules\Ledger\Models;
 
-use App\Concerns\BoundedReads;
-use App\Concerns\HasNumber;
-use App\Concerns\Linkable;
-use App\Models\Support\HasUlidKey;
+use App\Mcp\Concerns\BoundedReads;
+use App\Support\Eloquent\Concerns\HasNumber;
+use App\Mcp\Concerns\Linkable;
+use App\Support\Eloquent\HasUlidKey;
 use App\Records\Contracts\Numbered;
 use App\Records\Contracts\ReadableModel;
 use Illuminate\Database\Eloquent\Attributes\Fillable;

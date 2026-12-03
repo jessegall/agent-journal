@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace Domain\Plans\Tests\Commands;
 
 use App\Access\AccessSettings;
+use App\Access\Models\User;
 use App\Actors\Contracts\CurrentActorSetter;
 use App\Bus\Contracts\CommandBus;
 use App\Bus\Exceptions\CommandInputInvalid;
-use App\Models\Access\User;
 use App\Support\ActorReference;
 use Domain\Plans\Commands\FinishPlan\FinishPlanCommand;
 use Domain\Plans\Enums\PlanStatus;

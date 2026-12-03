@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Enums;
 
-use App\Models\Messages\Message;
+use App\Messages\Models\Message;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**

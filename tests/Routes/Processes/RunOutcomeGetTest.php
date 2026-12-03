@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace Tests\Routes\Processes;
 
 use App\Http\Controllers\Pages\ProcessRunsController;
-use App\Models\Runs\ProcessRun;
 use App\Processes\Enums\RunLogicalResult;
 use App\Processes\Enums\RunResultSource;
+use App\Processes\Models\ProcessRun;
 use App\Processes\RunOutcomes;
 use Inertia\Testing\AssertableInertia;
 use Tests\Support\Entries\Attributes\TestsRoute;

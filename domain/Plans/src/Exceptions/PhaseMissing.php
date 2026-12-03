@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Plans\Exceptions;
 
-use App\Exceptions\Concerns\ThrowsLater;
+use App\Support\Exceptions\Concerns\ThrowsLater;
 use RuntimeException;
 
 /**

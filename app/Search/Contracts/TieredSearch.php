@@ -4,14 +4,14 @@ declare(strict_types=1);
 
 namespace App\Search\Contracts;
 
-use App\Exceptions\StatementTimedOut;
 use App\Records\Contracts\ReferenceRecognizer;
+use App\Search\Data\RefreshCandidates;
+use App\Search\Data\SearchBatch;
+use App\Search\Data\SearchQuery;
+use App\Search\Data\SearchResult;
+use App\Search\Data\TieredSearchSource;
+use App\Search\Exceptions\StatementTimedOut;
 use App\Search\Exceptions\WorkBudgetSpent;
-use App\Search\Values\RefreshCandidates;
-use App\Search\Values\SearchBatch;
-use App\Search\Values\SearchQuery;
-use App\Search\Values\SearchResult;
-use App\Search\Values\TieredSearchSource;
 use Illuminate\Database\Eloquent\Model;
 
 /**

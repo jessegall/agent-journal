@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Machinery\Sessions;
 
-use App\Models\Agents\AgentSession;
+use App\Agents\Models\AgentSession;
 use App\Sessions\Enums\TurnStatus;
 use Tests\Support\Entries\Attributes\TestsMachinery;
 use Tests\Support\RefreshHookDatabase;

@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Processes\Commands\ReadPartLive;
 
 use App\Bus\Contracts\CommandHandler;
-use App\Models\Runs\PartRun;
 use App\Processes\LiveReader;
+use App\Processes\Models\PartRun;
 
 final readonly class ReadPartLiveHandler implements CommandHandler
 {

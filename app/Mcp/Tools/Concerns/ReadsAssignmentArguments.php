@@ -52,9 +52,12 @@ trait ReadsAssignmentArguments
     {
         $expected = $arguments->object('expected_assignment', ['id', 'holder']);
 
+        $id = $expected->ulid('id');
+        $holder = $this->assignee($expected->object('holder', ['type', 'id']));
+
         return new AssignmentReference(
-            $expected->ulid('id'),
-            $this->assignee($expected->object('holder', ['type', 'id'])),
+            $id,
+            $holder,
         );
     }
 

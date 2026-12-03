@@ -36,13 +36,21 @@ final class CreateDocumentTool extends JournalWriteTool
 
     protected function command(ToolArguments $arguments): CreateDocumentCommand
     {
+        $title = $arguments->text('title');
+        $abstract = $arguments->text('abstract');
+        $body = $arguments->optionalText('body');
+
+        $ownerKey = $this->ownerKey();
+        $relatedRecords = $this->sources($arguments);
+        $uploadId = $arguments->optionalUlid('upload_id');
+
         return new CreateDocumentCommand(
-            $arguments->text('title'),
-            $arguments->text('abstract'),
-            $arguments->optionalText('body'),
-            $this->ownerKey(),
-            $this->sources($arguments),
-            $arguments->optionalUlid('upload_id'),
+            $title,
+            $abstract,
+            $body,
+            $ownerKey,
+            $relatedRecords,
+            $uploadId,
         );
     }
 

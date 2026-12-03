@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace App\Processes\Readers;
 
-use App\Models\Profiles\ProfileDraft;
 use App\Profiles\Data\ProfileDraftData;
+use App\Profiles\Data\ProfileKey;
+use App\Profiles\Models\ProfileDraft;
 use App\Scripts\Contracts\ScriptChecks;
-use App\Values\ProfileKey;
-use App\Values\ScriptSource;
+use App\Scripts\Data\ScriptSource;
 
 /**
  * Reads a profile's shared draft with what checking it finds now, the same for the editor, the CLI and MCP.

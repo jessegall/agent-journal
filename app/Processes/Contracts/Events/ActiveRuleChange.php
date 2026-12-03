@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Processes\Contracts\Events;
 
-use App\Contracts\Events\Event;
+use App\States\Contracts\Events\Event;
 
 /**
  * An event after which the rules a project classifies with are not what its unfinished runs were admitted under.

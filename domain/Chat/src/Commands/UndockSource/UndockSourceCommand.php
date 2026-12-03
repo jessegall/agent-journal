@@ -5,11 +5,11 @@ declare(strict_types=1);
 namespace Domain\Chat\Commands\UndockSource;
 
 use App\Agents\Enums\AccessType;
-use App\Attributes\Commands\Authorize;
-use App\Attributes\Commands\RetainedActorRequestKey;
+use App\Bus\Attributes\Authorize;
+use App\Bus\Attributes\RetainedActorRequestKey;
 use App\Support\Command;
+use Domain\Chat\Data\DockResult;
 use Domain\Chat\Policies\DockPlacementPolicy;
-use Domain\Chat\Values\DockResult;
 
 /**
  * Undocks one placement from a conversation the actor takes part in, the one named or the only one it has, when the

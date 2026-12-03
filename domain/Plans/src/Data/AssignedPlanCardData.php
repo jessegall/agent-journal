@@ -7,7 +7,6 @@ namespace Domain\Plans\Data;
 use App\Support\AssignmentData;
 use Domain\Plans\Enums\PlanStatus;
 use Domain\Plans\Enums\PlanType;
-use Domain\Plans\Values\PlanCard;
 use Spatie\LaravelData\Data;
 
 /**

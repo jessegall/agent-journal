@@ -5,14 +5,14 @@ declare(strict_types=1);
 namespace Domain\Rules\Providers;
 
 use App\Access\Contracts\ReadEntitlements;
-use App\Access\Values\ReadEntitlement;
+use App\Access\Data\ReadEntitlement;
 use App\Sessions\Contracts\ProfileRules;
-use Domain\Rules\Contracts\RuleResolver as RuleResolverContract;
+use Domain\Rules\Contracts\RuleLookup as RuleResolverContract;
 use Domain\Rules\Exceptions\RuleMissing;
 use Domain\Rules\Exceptions\RuleNotProposed;
+use Domain\Rules\Lookups\RuleLookup;
 use Domain\Rules\Models\Rule;
 use Domain\Rules\Policies\RulePolicy;
-use Domain\Rules\Resolvers\RuleResolver;
 use Domain\Rules\Support\ProfileRuleProvider;
 use Illuminate\Contracts\Debug\ExceptionHandler;
 use Illuminate\Foundation\Exceptions\Handler;
@@ -27,7 +27,7 @@ final class RulesServiceProvider extends ServiceProvider
 {
     public function register(): void
     {
-        $this->app->bind(RuleResolverContract::class, RuleResolver::class);
+        $this->app->bind(RuleResolverContract::class, RuleLookup::class);
         $this->app->bind(ProfileRules::class, ProfileRuleProvider::class);
     }
 

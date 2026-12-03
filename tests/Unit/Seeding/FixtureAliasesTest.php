@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Seeding;
 
-use App\Models\Agents\Agent;
+use App\Agents\Models\Agent;
 use PHPUnit\Framework\TestCase;
 use Tests\Support\Seeding\Exceptions\FixtureRefused;
 use Tests\Support\Seeding\FixtureAliases;

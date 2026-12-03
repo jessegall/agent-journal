@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace App\Bus\Exceptions;
 
 use App\Bus\Contracts\CommandRefusal;
-use App\Contracts\Refusals\CodedRefusal;
-use App\Contracts\Refusals\RefusalRecovery;
-use App\Engine\Enums\RefusalCode;
-use App\Values\RecoveryCall;
+use App\Bus\Contracts\Refusals\RefusalRecovery;
+use App\Processes\Data\RecoveryCall;
+use App\Sharing\Contracts\Refusals\CodedRefusal;
+use App\States\Engine\Enums\RefusalCode;
 use RuntimeException;
 
 final class CommandAdmissionRefused extends RuntimeException implements CodedRefusal, CommandRefusal, RefusalRecovery

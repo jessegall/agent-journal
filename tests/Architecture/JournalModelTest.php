@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Architecture;
 
-use App\Models\Support\HasUlidKey;
-use App\Models\Support\JournalModel;
+use App\Support\Eloquent\HasUlidKey;
+use App\Support\Eloquent\JournalModel;
 use App\Support\Reflector;
 use Tests\Architecture\Support\ProjectModels;
 use Tests\Fixtures\JournalModels\Models\LooseRecord;
@@ -17,7 +17,7 @@ use Tests\TestCase;
  */
 final class JournalModelTest extends TestCase
 {
-    private const string HOW_TO_FIX = 'Extend App\Models\Support\JournalModel, or use HasUlidKey on a model that must extend another Laravel base:';
+    private const string HOW_TO_FIX = 'Extend App\Support\Eloquent\JournalModel, or use HasUlidKey on a model that must extend another Laravel base:';
 
     public function test_every_model_of_app_and_the_domains_is_a_journal_model(): void
     {

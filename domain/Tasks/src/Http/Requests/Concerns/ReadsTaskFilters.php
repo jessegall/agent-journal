@@ -52,12 +52,14 @@ trait ReadsTaskFilters
      */
     public function filters(): TaskFiltersData
     {
-        return TaskFiltersData::from(array_filter([
+        $payloads = array_filter([
             'q' => $this->string('q')->toString(),
             'page' => $this->integer('page', 1),
             'state' => $this->enum('state', TaskStateGroup::class),
             'holder' => $this->enum('holder', TaskHolderFilter::class),
             'task' => $this->filled('task') ? $this->string('task')->toString() : null,
-        ], fn (mixed $filterValue) => $filterValue !== null));
+        ], fn (mixed $filterValue) => $filterValue !== null);
+
+        return TaskFiltersData::from($payloads);
     }
 }

@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Agents\Commands\CloseSubagentAssignment;
 
 use App\Agents\Exceptions\SubagentAssignmentRefused;
+use App\Agents\Models\SubagentAssignment;
 use App\Bus\Contracts\CommandHandler;
-use App\Models\Agents\SubagentAssignment;
 use Carbon\CarbonImmutable;
 
 final readonly class CloseSubagentAssignmentHandler implements CommandHandler

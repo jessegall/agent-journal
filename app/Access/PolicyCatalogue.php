@@ -5,11 +5,11 @@ declare(strict_types=1);
 namespace App\Access;
 
 use App\Access\Contracts\PolicyCatalogue as PolicyCatalogueContract;
+use App\Access\Data\PolicyDefinition;
+use App\Access\Exceptions\GrantNotRegistered;
 use App\Access\Exceptions\PolicyDefinitionConflict;
-use App\Access\Values\PolicyDefinition;
 use App\Agents\Enums\AccessType;
-use App\Bootstrap\Contracts\Domains\DomainAvailability;
-use App\Exceptions\GrantNotRegistered;
+use App\Support\Bootstrap\Contracts\Domains\DomainAvailability;
 use App\Support\Registry;
 use Illuminate\Container\Container;
 

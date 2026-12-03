@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace App\Sharing\Commands\RequestShare;
 
-use App\Models\Sharing\Share;
-use App\Models\Sharing\ShareAudit;
-use App\Models\Sharing\ShareInstallation;
-use App\Records\Contracts\RecordResolver;
+use App\Records\Contracts\RecordLookup;
 use App\Sharing\Commands\Support\SharingCommandHandler;
 use App\Sharing\Enums\ShareAuditType;
 use App\Sharing\Exceptions\ShareQuotaReached;
+use App\Sharing\Models\Share;
+use App\Sharing\Models\ShareAudit;
+use App\Sharing\Models\ShareInstallation;
 use App\Sharing\Support\ShareProposal;
 use App\Sharing\Support\ShareProposalStatus;
 use App\Sharing\Support\ShareRecordRegistry;
@@ -24,7 +24,7 @@ use Carbon\CarbonImmutable;
 final readonly class RequestShareHandler extends SharingCommandHandler
 {
     public function __construct(
-        private RecordResolver $records,
+        private RecordLookup $records,
         private ShareRecordRegistry $shareable,
     ) {}
 

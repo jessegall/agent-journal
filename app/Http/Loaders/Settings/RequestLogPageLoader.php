@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace App\Http\Loaders\Settings;
 
-use App\Models\Requests\RequestLogEntry;
-use App\Requests\Data\RequestLogPageData;
-use App\Requests\Data\RequestLogPageInput;
-use App\Requests\Values\RequestLogFilter;
+use App\Http\Models\RequestLogEntry;
+use App\Http\RequestLog\Data\RequestLogFilter;
+use App\Http\RequestLog\Data\RequestLogPageData;
+use App\Http\RequestLog\Data\RequestLogPageInput;
 use Illuminate\Container\Attributes\Config;
 
 /**

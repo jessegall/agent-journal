@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Files;
 
-use App\Exceptions\PlaceUnavailable;
-use App\Files\Contracts\Files as FilesContract;
-use App\Files\Enums\Place;
-use App\Files\Files;
+use App\Support\Files\Contracts\Files as FilesContract;
+use App\Support\Files\Data\FilePath;
+use App\Support\Files\Enums\Place;
+use App\Support\Files\Exceptions\PlaceUnavailable;
+use App\Support\Files\Files;
 use App\Support\ProjectCode;
-use App\Values\FilePath;
 use Tests\Support\Files\UsesTemporaryPlaces;
 use Tests\TestCase;
 

@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace App\Scripts;
 
-use App\Bootstrap\Contracts\Domains\DomainAvailability;
 use App\Scripts\Contracts\ScriptObjectRegistry as ScriptObjectRegistryContract;
+use App\Scripts\Data\ObjectDefinition;
+use App\Scripts\Data\ScriptContext;
 use App\Scripts\Exceptions\ScriptDefinitionRefused;
-use App\Scripts\Values\ScriptContext;
+use App\Support\Bootstrap\Contracts\Domains\DomainAvailability;
 use App\Support\Registry;
-use App\Values\ObjectDefinition;
 use Illuminate\Container\Container;
 use PhpOption\Option;
 

@@ -4,15 +4,15 @@ declare(strict_types=1);
 
 namespace Tests\Support\Seeding;
 
-use App\Models\Inboxes\Inbox;
-use App\Models\Messages\Message;
-use App\Models\Notifications\NotificationReceipt;
-use App\Models\Notifications\NotificationScope;
+use App\Inboxes\Models\Inbox;
+use App\Messages\Models\Message;
 use App\Notifications\Data\NotificationTarget;
 use App\Notifications\Enums\NotificationSourceType;
+use App\Notifications\Models\NotificationReceipt;
+use App\Notifications\Models\NotificationScope;
 use App\Notifications\NotificationDelivery;
 use App\Notifications\NotificationScopes;
-use App\Processes\Resolvers\RunNotificationTarget;
+use App\Processes\Lookups\RunNotificationTarget;
 use App\Support\ActorReference;
 use PHPUnit\Framework\Assert;
 use Tests\Support\Seeding\Exceptions\FixtureRefused;

@@ -6,9 +6,9 @@ namespace App\Access;
 
 use App\Access\Contracts\Authorizer;
 use App\Access\Contracts\Policy;
+use App\Access\Exceptions\ActorNotAllowed;
 use App\Actors\Contracts\Actor;
 use App\Agents\Enums\AccessType;
-use App\Exceptions\ActorNotAllowed;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Auth\Access\Response;
 

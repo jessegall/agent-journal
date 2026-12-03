@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace App\Support\Rules;
 
-use App\CommandRules\Enums\CommandClass;
-use App\CommandRules\Enums\OperandType;
-use App\CommandRules\Values\ProgramSpellings;
-use App\Values\ArgumentGrammar;
-use App\Values\CommandClassSet;
-use App\Values\CommandRule;
-use App\Values\OptionGrammar;
+use App\Shell\Data\ArgumentGrammar;
+use App\Shell\Data\CommandClassSet;
+use App\Shell\Data\CommandRule;
+use App\Shell\Data\OptionGrammar;
+use App\Shell\Data\ProgramSpellings;
+use App\Shell\Enums\CommandClass;
+use App\Shell\Enums\OperandType;
 
 /**
  * Programs that only read: cat, head, tail, ls, pwd, whoami, uname, hostname, wc, stat, file,

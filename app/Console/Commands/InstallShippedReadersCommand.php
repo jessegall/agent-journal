@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace App\Console\Commands;
 
 use App\Bus\ConsoleOwner;
-use App\CommandRules\ShippedReaderInstaller;
-use App\CommandRules\Values\ToolVersions;
+use App\Bus\Exceptions\ConsoleOwnerMissing;
 use App\Console\Concerns\ReadsProjectOption;
-use App\Exceptions\ConsoleOwnerMissing;
+use App\Shell\Data\ToolVersions;
+use App\Shell\ShippedReaderInstaller;
 use Illuminate\Console\Command;
 
 /**

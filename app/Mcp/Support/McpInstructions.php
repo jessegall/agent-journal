@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Mcp\Support;
 
-use App\Values\AgentText;
+use App\Agents\Data\AgentText;
 
 /**
  * What a started agent is told about the journal at every context start: it reaches the journal through its MCP tools

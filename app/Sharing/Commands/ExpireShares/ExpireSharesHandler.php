@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Sharing\Commands\ExpireShares;
 
-use App\Models\Sharing\Share;
 use App\Sharing\Commands\Support\SharingCommandHandler;
+use App\Sharing\Models\Share;
 use App\Sharing\Support\ShareEnding;
 use App\Sharing\Support\ShareExpiry;
 

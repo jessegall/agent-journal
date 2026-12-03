@@ -7,6 +7,8 @@ namespace Domain\Documents\Support;
 use App\Actors\Contracts\Actor;
 use App\Sessions\Contracts\SessionProvenance;
 use Domain\Documents\Concerns\RefusesOtherDrafts;
+use Domain\Documents\Data\CloseResult;
+use Domain\Documents\Data\DraftTarget;
 use Domain\Documents\Enums\CloseCause;
 use Domain\Documents\Exceptions\DraftMarkdownInvalid;
 use Domain\Documents\Exceptions\DraftMissing;
@@ -15,8 +17,6 @@ use Domain\Documents\Models\DocumentClose;
 use Domain\Documents\Models\DocumentDraft;
 use Domain\Documents\Models\DocumentRevision;
 use Domain\Documents\Models\RetainedDraft;
-use Domain\Documents\Values\CloseResult;
-use Domain\Documents\Values\DraftTarget;
 
 /**
  * Closes a draft under its document's lock, the one way every close goes: a close already recorded for the token

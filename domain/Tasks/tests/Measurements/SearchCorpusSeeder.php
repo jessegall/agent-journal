@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Tests\Measurements;
 
-use App\Models\Records\NumberGroup;
+use App\Records\Models\NumberGroup;
 use Domain\Tasks\Models\Task;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Str;

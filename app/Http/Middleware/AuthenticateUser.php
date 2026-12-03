@@ -6,14 +6,14 @@ namespace App\Http\Middleware;
 
 use App\Access\Contracts\AuthoritySource;
 use App\Access\Contracts\JournalAdmission;
-use App\Access\Values\OwnerAuthority;
+use App\Access\Data\InboxMemberAuthority;
+use App\Access\Data\OwnerAuthority;
 use App\Actors\Contracts\Actor;
 use App\Actors\Contracts\CurrentActorSetter;
-use App\Exceptions\JournalAccessRefused;
+use App\Http\Exceptions\JournalAccessRefused;
 use App\Inboxes\Contracts\InboxEligibility;
 use App\Inboxes\Contracts\InboxMemberRoutes;
 use App\Support\ActorReference;
-use App\Values\InboxMemberAuthority;
 use Closure;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -42,9 +42,12 @@ final readonly class AuthenticateUser
             throw JournalAccessRefused::forUser();
         }
 
+        $actor = ActorReference::of($user);
+        $authority = $this->authorityOf($user, $request);
+
         return $this->actors->within(
-            ActorReference::of($user),
-            $this->authorityOf($user, $request),
+            $actor,
+            $authority,
             fn (): Response => $next($request),
         );
     }

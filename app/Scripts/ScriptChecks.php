@@ -4,15 +4,15 @@ declare(strict_types=1);
 
 namespace App\Scripts;
 
-use App\Processes\Readers\Values\RegisteredKeyword;
+use App\Processes\Readers\Data\RegisteredKeyword;
 use App\Profiles\Enums\DiagnosticCode;
 use App\Scripts\Contracts\ScriptChecks as ScriptChecksContract;
+use App\Scripts\Data\ObjectDefinition;
+use App\Scripts\Data\ScriptCheck;
+use App\Scripts\Data\ScriptLine;
+use App\Scripts\Data\ScriptRange;
+use App\Scripts\Data\ScriptSource;
 use App\Scripts\Exceptions\ScriptSyntaxError;
-use App\Scripts\Values\ScriptLine;
-use App\Scripts\Values\ScriptRange;
-use App\Values\ObjectDefinition;
-use App\Values\ScriptCheck;
-use App\Values\ScriptSource;
 
 final readonly class ScriptChecks implements ScriptChecksContract
 {

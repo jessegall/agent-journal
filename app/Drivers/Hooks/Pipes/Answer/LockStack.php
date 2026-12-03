@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace App\Drivers\Hooks\Pipes\Answer;
 
+use App\Agents\Models\AgentStackRow;
 use App\Bus\Contracts\Pipe;
 use App\Drivers\Hooks\CallStages\HookCallStage;
 use App\Drivers\Hooks\CallStages\LockedCall;
-use App\Models\Agents\AgentStackRow;
 
 /**
  * Locks the calling agent's stack row before anything else of the call is read or changed.

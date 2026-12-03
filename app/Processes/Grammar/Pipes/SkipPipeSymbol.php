@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Processes\Grammar\Pipes;
 
 use App\Bus\Contracts\Pipe;
-use App\CommandRules\Enums\TokenType;
 use App\Processes\Grammar\PipedCommands;
+use App\Shell\Enums\TokenType;
 
 /**
  * Steps past the | or |& between two commands, and the newlines and comments after it.

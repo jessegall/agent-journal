@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Fixtures\Actors;
 
 use App\Actors\Contracts\ActiveActorCounter;
-use App\Models\Agents\Agent;
+use App\Agents\Models\Agent;
 use Carbon\CarbonImmutable;
 
 /**

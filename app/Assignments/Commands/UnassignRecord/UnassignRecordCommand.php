@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace App\Assignments\Commands\UnassignRecord;
 
 use App\Agents\Enums\AccessType;
-use App\Attributes\Commands\Authorize;
-use App\Attributes\Commands\RepeatableRead;
-use App\Attributes\Commands\RetainedActorRequestKey;
-use App\Policies\AssignmentPolicy;
+use App\Assignments\Policies\AssignmentPolicy;
+use App\Bus\Attributes\Authorize;
+use App\Bus\Attributes\RepeatableRead;
+use App\Bus\Attributes\RetainedActorRequestKey;
 use App\Support\AssignmentReference;
 use App\Support\AssignmentResult;
 use App\Support\Command;

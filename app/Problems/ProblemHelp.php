@@ -4,15 +4,15 @@ declare(strict_types=1);
 
 namespace App\Problems;
 
-use App\Models\Problems\Problem;
 use App\Problems\Contracts\ProblemConversation;
 use App\Problems\Data\ProblemHelpData;
+use App\Problems\Data\ProblemHelpRecipient;
+use App\Problems\Data\ProblemPage;
+use App\Problems\Data\ProblemPicker;
+use App\Problems\Data\ProblemRecipient;
 use App\Problems\Data\ProblemRecipientData;
 use App\Problems\Exceptions\ProblemRefused;
-use App\Problems\Values\ProblemHelpRecipient;
-use App\Problems\Values\ProblemPage;
-use App\Problems\Values\ProblemPicker;
-use App\Problems\Values\ProblemRecipient;
+use App\Problems\Models\Problem;
 use App\Sessions\Contracts\AgentDirectory;
 use App\Support\ActorReference;
 use App\Support\HomeAgent;
@@ -44,10 +44,12 @@ final readonly class ProblemHelp
 
         $this->conversation->assertAvailable();
 
-        $matching = array_values(array_filter(
+        $visible = array_filter(
             $this->agents->visible(),
             fn (HomeAgent $agent) => ! $agent->isRetired && $this->matches($agent, $picker->query),
-        ));
+        );
+
+        $matching = array_values($visible);
 
         $shown = array_slice($matching, $picker->page->offset, ProblemPage::SIZE);
 

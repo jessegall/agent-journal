@@ -11,8 +11,8 @@ use Domain\Plans\Data\PlanOutlineData;
 use Domain\Plans\Models\Phase;
 use Domain\Plans\Models\PhaseTask;
 use Domain\Tasks\Contracts\TaskVisibility;
-use Domain\Tasks\Contracts\TaskWaitResolver;
-use Domain\Tasks\Values\TaskSummary;
+use Domain\Tasks\Contracts\TaskWaitLookup;
+use Domain\Tasks\Data\TaskSummary;
 use Spatie\LaravelData\Optional;
 
 /**
@@ -28,7 +28,7 @@ final readonly class PlanOutline
 
     public function __construct(
         private TaskVisibility $tasks,
-        private TaskWaitResolver $waits,
+        private TaskWaitLookup $waits,
     ) {}
 
     public function of(string $planId, int|null $currentPhase, OutlinePageRequest $ask): PlanOutlineData
@@ -88,10 +88,12 @@ final readonly class PlanOutline
     {
         $waiting = array_flip($this->waits->withWaitsAmong($taskIds));
 
+        $summaries = $this->tasks->summaries($taskIds);
+
         return array_map(
             fn (string $taskId, TaskSummary $summary) => PhaseTaskData::ofSummary($summary, isset($waiting[$taskId])),
             $taskIds,
-            $this->tasks->summaries($taskIds),
+            $summaries,
         );
     }
 }

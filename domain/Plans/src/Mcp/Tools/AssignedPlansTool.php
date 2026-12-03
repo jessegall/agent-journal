@@ -12,10 +12,10 @@ use App\Mcp\Support\ListedPage;
 use App\Mcp\Support\ToolArguments;
 use App\Mcp\Tools\JournalReadTool;
 use App\Support\NumberedPage;
-use Domain\Plans\Contracts\PlanResolver;
+use Domain\Plans\Contracts\PlanLookup;
+use Domain\Plans\Data\AssignedPlanFilters;
 use Domain\Plans\Data\PlanCardData;
 use Domain\Plans\Enums\PlanStatus;
-use Domain\Plans\Values\AssignedPlanFilters;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Server\Attributes\Description;
 use Laravel\Mcp\Server\Attributes\Name;
@@ -30,7 +30,7 @@ use Laravel\Mcp\Server\Tools\Annotations\IsReadOnly;
 #[Description('The plans you hold, with their state, progress and the assignment reference. Filter by search and states, page through with page and per_page (1 to 100, 20 unless given), or send only the continuation a result gave.')]
 final class AssignedPlansTool extends JournalReadTool
 {
-    public function __construct(private readonly PlanResolver $plans, private readonly NumberedPages $pages) {}
+    public function __construct(private readonly PlanLookup $plans, private readonly NumberedPages $pages) {}
 
     public function schema(JsonSchema $schema): array
     {

@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Tests\Machinery\Projects;
 
-use App\Models\Projects\Environment;
-use App\Models\Projects\ProjectWorktree;
 use App\Projects\Data\WorktreeReceiptData;
 use App\Projects\Enums\ProjectWorktreeStatus;
+use App\Projects\Models\Environment;
+use App\Projects\Models\ProjectWorktree;
 use Tests\Support\Entries\Attributes\TestsMachinery;
 use Tests\Support\RefreshHookDatabase;
 use Tests\TestCase;

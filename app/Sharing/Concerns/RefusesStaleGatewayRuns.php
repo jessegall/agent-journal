@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Sharing\Concerns;
 
-use App\Models\Sharing\ShareInstallation;
 use App\Sharing\Exceptions\GatewayRunStale;
+use App\Sharing\Models\ShareInstallation;
 
 /**
  * Refuses a gateway report from a run the installation no longer has.

@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace Domain\Plans\Models;
 
-use App\Concerns\BoundedReads;
-use App\Concerns\Linkable;
-use App\Models\Support\HasUlidKey;
+use App\Mcp\Concerns\BoundedReads;
+use App\Mcp\Concerns\Linkable;
 use App\Records\Concerns\CountsPivotLoads;
 use App\Records\Contracts\ReadableModel;
-use App\Records\Values\ReadOrder;
+use App\Records\Data\ReadOrder;
+use App\Support\Eloquent\HasUlidKey;
 use Closure;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;

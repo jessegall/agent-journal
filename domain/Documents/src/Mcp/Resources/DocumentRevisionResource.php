@@ -7,10 +7,10 @@ namespace Domain\Documents\Mcp\Resources;
 use App\Access\Contracts\ReadGrant;
 use App\Mcp\Contracts\JobPermissionReader;
 use App\Mcp\Exceptions\ToolArgumentInvalid;
-use App\Values\ReadRequest;
+use App\Support\Reads\Data\ReadRequest;
 use Domain\Documents\Contracts\Documents\DocumentReader as DocumentReaderContract;
+use Domain\Documents\Lookups\DocumentReader;
 use Domain\Documents\Mcp\Tools\ReadDocumentTool;
-use Domain\Documents\Resolvers\DocumentReader;
 use Laravel\Mcp\Request;
 use Laravel\Mcp\Response;
 use Laravel\Mcp\Server\Attributes\Description;
@@ -52,8 +52,10 @@ final class DocumentRevisionResource extends PublicationResource implements HasU
 
         $this->reads->assertAllowed(new ReadRequest(DocumentReader::TOOL));
 
+        $page = $this->documents->document($id, $this->bodyArguments($request, DocumentReader::TOOL, $revision));
+
         return $this->markdown(
-            $this->documents->document($id, $this->bodyArguments($request, DocumentReader::TOOL, $revision)),
+            $page,
             $request,
         );
     }

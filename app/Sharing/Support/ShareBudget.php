@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Sharing\Support;
 
-use App\Reads\Contracts\ReadMeter;
 use App\Records\Contracts\ShareBudget as ShareBudgetContract;
 use App\Records\Exceptions\ShareBudgetExceeded;
+use App\Support\Reads\Contracts\ReadMeter;
 use Carbon\CarbonImmutable;
 
 /**

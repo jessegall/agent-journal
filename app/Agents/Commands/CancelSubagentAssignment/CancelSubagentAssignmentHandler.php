@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace App\Agents\Commands\CancelSubagentAssignment;
 
+use App\Agents\Data\SubagentOutcome;
 use App\Agents\Exceptions\SubagentAssignmentRefused;
+use App\Agents\Models\SubagentAssignment;
 use App\Agents\SubagentDrainService;
-use App\Agents\Values\SubagentOutcome;
 use App\Bus\Contracts\CommandHandler;
-use App\Models\Agents\SubagentAssignment;
 use Carbon\CarbonImmutable;
 
 final readonly class CancelSubagentAssignmentHandler implements CommandHandler

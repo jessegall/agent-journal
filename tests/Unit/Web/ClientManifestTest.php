@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Web;
 
-use App\Files\Contracts\Files;
-use App\Navigation\Declarations\DomainClient;
-use App\Navigation\Declarations\Loader;
+use App\Http\Navigation\Declarations\DomainClient;
+use App\Http\Navigation\Declarations\Loader;
 use App\Support\ClientDeclarations;
 use App\Support\ClientManifest;
 use App\Support\DomainEntry;
 use App\Support\DomainRegistry;
+use App\Support\Files\Contracts\Files;
 use App\Support\Types\LoaderTypes;
 use App\Support\Types\TypeOwners;
 use Illuminate\Support\Facades\File;
@@ -124,7 +124,7 @@ final class ClientManifestTest extends TestCase
         $owners = TypeOwners::of($this->app->make(DomainRegistry::class), $this->app->make(ClientDeclarations::class));
 
         $this->assertSame('core', $owners->ownerOf('App\\Support\\AssignmentData'));
-        $this->assertSame('web', $owners->ownerOf('App\\Web\\Data\\AppContextData'));
+        $this->assertSame('web', $owners->ownerOf('App\\Http\\Pages\\AppContext\\AppContextData'));
         $this->assertSame('shared', $owners->ownerOf('Tests\\Fixtures\\ClientDeclarations\\RecentNotesData'));
     }
 

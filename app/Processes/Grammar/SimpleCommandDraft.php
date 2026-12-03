@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Processes\Grammar;
 
-use App\CommandRules\Enums\TokenType;
-use App\Values\Redirect;
+use App\Http\Data\Redirect;
+use App\Shell\Enums\TokenType;
 
 /**
  * A simple command part-way through: its parts so far, and whether a word turned it into an array assignment.

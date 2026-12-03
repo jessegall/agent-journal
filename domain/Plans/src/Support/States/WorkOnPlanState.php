@@ -4,9 +4,10 @@ declare(strict_types=1);
 
 namespace Domain\Plans\Support\States;
 
-use App\Contracts\Events\Event;
+use App\Agents\Data\AgentText;
 use App\States\AgentState;
 use App\States\Attributes\StateType;
+use App\States\Contracts\Events\Event;
 use App\States\Contracts\Work\DurableState;
 use App\States\Contracts\Work\FinishingState;
 use App\States\Contracts\Work\InstructingState;
@@ -15,7 +16,6 @@ use App\States\Contracts\Work\WaitingState;
 use App\States\Contracts\Work\WorkState;
 use App\States\References\SubjectReference;
 use App\Support\RecordIdentity;
-use App\Values\AgentText;
 use Domain\Plans\Events\PlanCancelled;
 use Domain\Plans\Events\PlanEvent;
 use Domain\Plans\Events\PlanFinished;
@@ -74,11 +74,13 @@ final class WorkOnPlanState extends AgentState implements DurableState, Finishin
      */
     public function instruction(): Option
     {
-        return new Some(AgentText::of('plans.working_on', [
+        $agentText = AgentText::of('plans.working_on', [
             'plan' => $this->number,
             'finished' => $this->hasFinished,
             'total' => $this->total,
-        ]));
+        ]);
+
+        return new Some($agentText);
     }
 
     public function listensTo(Event $event): bool

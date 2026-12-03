@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Processes\Enums;
 
-use App\Values\ExecutionPlan;
+use App\Processes\Data\ExecutionPlan;
 
 /**
  * How a run attempt ended as a whole: by its root plan's status, never by one part's exit.

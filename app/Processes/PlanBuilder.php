@@ -4,21 +4,21 @@ declare(strict_types=1);
 
 namespace App\Processes;
 
-use App\Access\Values\ShellNode;
-use App\CommandRules\Enums\BuiltinCommand;
-use App\CommandRules\Enums\NodeType;
-use App\CommandRules\Enums\ParseOutcome;
-use App\CommandRules\Enums\StepType;
-use App\CommandRules\Enums\WordSegmentType;
-use App\Exceptions\ExecutionPlanRefused;
+use App\Access\Data\ShellNode;
+use App\Processes\Data\HereDocument;
+use App\Processes\Data\PlanRedirect;
+use App\Processes\Data\PlanStep;
+use App\Processes\Data\PlanWord;
+use App\Processes\Data\ShellTree;
+use App\Processes\Data\Word;
 use App\Processes\Enums\ShellDialect;
-use App\Processes\Values\HereDocument;
-use App\Processes\Values\PlanRedirect;
-use App\Processes\Values\PlanStep;
-use App\Processes\Values\PlanWord;
+use App\Processes\Exceptions\ExecutionPlanRefused;
+use App\Shell\Enums\BuiltinCommand;
+use App\Shell\Enums\NodeType;
+use App\Shell\Enums\ParseOutcome;
+use App\Shell\Enums\StepType;
+use App\Shell\Enums\WordSegmentType;
 use App\Support\Syntax\TreeParser;
-use App\Values\ShellTree;
-use App\Values\Word;
 
 /**
  * Builds the steps of one execution plan from a syntax tree, numbering each shell context as it goes: a pipeline
@@ -297,15 +297,17 @@ final class PlanBuilder
      */
     private function runnableChildren(ShellNode $node): array
     {
-        return array_values(
-            array_filter(
-                $this->tree->children($node->id),
-                fn (ShellNode $child) => ! in_array(
-                    $child->type,
-                    [NodeType::Comment, NodeType::Redirect, NodeType::Assignment, NodeType::HereDocument],
-                    true,
-                ),
+        $children = array_filter(
+            $this->tree->children($node->id),
+            fn (ShellNode $child) => ! in_array(
+                $child->type,
+                [NodeType::Comment, NodeType::Redirect, NodeType::Assignment, NodeType::HereDocument],
+                true,
             ),
+        );
+
+        return array_values(
+            $children,
         );
     }
 

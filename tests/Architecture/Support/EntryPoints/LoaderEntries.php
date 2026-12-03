@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Support\EntryPoints;
 
-use App\Declarations\RegisteredLoader;
+use App\Http\Pages\AppContext\AppContextData;
 use App\Support\ClientDeclarations;
-use App\Web\Data\AppContextData;
+use App\Support\Declarations\RegisteredLoader;
 
 /**
  * Every read a test is written for: the reader of each declared loader and each class of READ_ENTRIES, which builds

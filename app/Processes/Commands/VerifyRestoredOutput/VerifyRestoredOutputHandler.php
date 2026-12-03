@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace App\Processes\Commands\VerifyRestoredOutput;
 
 use App\Bus\Contracts\CommandHandler;
-use App\Models\Runs\ProcessRun;
+use App\Processes\Data\PartCapture;
+use App\Processes\Data\RestoredCaptures;
 use App\Processes\ManifestCheck;
-use App\Processes\Values\PartCapture;
-use App\Processes\Values\RestoredCaptures;
+use App\Processes\Models\ProcessRun;
 
 /**
  * Sets each part's capture from its manifest as the disk holds it now: complete only when every chunk is there with

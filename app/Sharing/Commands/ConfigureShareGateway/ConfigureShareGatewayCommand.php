@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace App\Sharing\Commands\ConfigureShareGateway;
 
 use App\Agents\Enums\AccessType;
-use App\Attributes\Commands\Authorize;
+use App\Bus\Attributes\Authorize;
 use App\Bus\Attributes\Commands\RequiresRequestKey;
-use App\Policies\SharingPolicy;
+use App\Sharing\Policies\SharingPolicy;
 use App\Sharing\Support\Gateways\GatewayConfiguration;
 use App\Support\Command;
 

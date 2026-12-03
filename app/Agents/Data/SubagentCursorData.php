@@ -4,9 +4,8 @@ declare(strict_types=1);
 
 namespace App\Agents\Data;
 
-use App\Agents\Values\SubagentPosition;
-use App\Models\Agents\Agent;
-use App\Models\Agents\SubagentJob;
+use App\Agents\Models\Agent;
+use App\Agents\Models\SubagentJob;
 use App\Support\ActorReference;
 use Carbon\CarbonImmutable;
 use Spatie\LaravelData\Data;

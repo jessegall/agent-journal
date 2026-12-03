@@ -1,0 +1,21 @@
+# The direct file access sites outside the Files area: 0 still waiting to move to App\Support\Files\Contracts\Files,
+# and 12 exempt. One line per file and form, without line numbers. A task that moves a site removes its own
+# lines here, in the same task; the waiting part only shrinks. An 'exempt' line names a method marked
+# #[OutsideThePlaces(PlaceExemption::...)], for a reason the user settled.
+# tests/Architecture/DirectFileAccessTest.php fails on a site that is not listed and on a listed site the code no
+# longer has. Regenerate with: php tools/refactoring/direct-file-sites.php --write
+# The exemptions:
+#   CommandFileSystem: the classified command's own file system: its folder, tools and worktree
+#   UserNamedFile: a file the user names on the command line, wherever it lies
+#   GatewayBinary: a sharing gateway's program in the host's tool folders
+#   HostSecretFile: the host's secret file the sign-in runner is given
+#   HostAccountFolder: the host's own account folders, written by the host tools without the application
+
+exempt CommandFileSystem app/Processes/ExecutableCheck.php hash_file()
+exempt CommandFileSystem app/Processes/ExecutableCheck.php is_file()
+exempt CommandFileSystem app/Shell/PackageScripts.php file_get_contents()
+exempt CommandFileSystem app/Shell/PackageScripts.php is_file()
+exempt GatewayBinary app/Sharing/Support/Gateways/NgrokGateway.php is_executable()
+exempt GatewayBinary app/Sharing/Support/Gateways/NgrokGateway.php is_file()
+exempt GatewayBinary app/Sharing/Support/Gateways/TunlerGateway.php is_executable()
+exempt GatewayBinary app/Sharing/Support/Gateways/TunlerGateway.php is_file()

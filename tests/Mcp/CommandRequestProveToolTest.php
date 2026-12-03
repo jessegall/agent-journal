@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Mcp;
 
-use App\CommandRules\Commands\ProveReader\ProveReaderCommand;
 use App\Mcp\Tools\CommandRequestProveTool;
+use App\Shell\Commands\ProveReader\ProveReaderCommand;
 use Illuminate\Support\Str;
 use Tests\Support\Entries\Attributes\TestsMcpTool;
 use Tests\Support\Entries\McpToolEntryTestCase;

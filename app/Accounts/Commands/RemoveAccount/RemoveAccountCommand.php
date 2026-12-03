@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Accounts\Commands\RemoveAccount;
 
+use App\Accounts\Policies\AccountPolicy;
 use App\Agents\Enums\AccessType;
-use App\Attributes\Commands\Authorize;
-use App\Policies\AccountPolicy;
+use App\Bus\Attributes\Authorize;
 use App\Support\Command;
 
 /**

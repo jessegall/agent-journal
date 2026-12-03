@@ -5,25 +5,27 @@ declare(strict_types=1);
 namespace Domain\Rules;
 
 use App\Access\Contracts\PolicyProvider;
-use App\Access\Values\PolicyDefinition;
+use App\Access\Data\PolicyDefinition;
 use App\Agents\Enums\AccessType;
-use App\Concerns\HasLinkRecords;
-use App\Concerns\HasStates;
+use App\Http\Navigation\Contracts\NavigationProvider;
+use App\Http\Navigation\Declarations\NavigationItem;
+use App\Http\Navigation\Enums\Icon;
 use App\Mcp\Contracts\McpToolProvider;
-use App\Navigation\Contracts\NavigationProvider;
-use App\Navigation\Declarations\NavigationItem;
-use App\Navigation\Enums\Icon;
 use App\Records\Contracts\BaseStateProvider;
 use App\Records\Contracts\LinkRecordProvider;
 use App\Records\Contracts\StateProvider;
 use App\Skills\Contracts\SkillProvider;
 use App\States\AgentState;
 use App\Support\Domain;
+use App\Support\Eloquent\Concerns\HasLinkRecords;
+use App\Support\Eloquent\Concerns\HasStates;
 use App\Support\Exports;
 use App\Support\SearchSource;
 use Domain\Rules\Commands\ApproveRule\ApproveRuleCommand;
 use Domain\Rules\Commands\DenyRule\DenyRuleCommand;
-use Domain\Rules\Contracts\RuleResolver;
+use Domain\Rules\Contracts\RuleLookup;
+use Domain\Rules\Data\RuleDetails;
+use Domain\Rules\Data\RuleFilters;
 use Domain\Rules\Data\RuleList;
 use Domain\Rules\Data\RuleView;
 use Domain\Rules\Enums\RuleStatus;
@@ -45,8 +47,6 @@ use Domain\Rules\Support\RuleSearchAccess;
 use Domain\Rules\Support\RuleSearchProvider;
 use Domain\Rules\Support\Skills\RulesSkill;
 use Domain\Rules\Support\States\RulesState;
-use Domain\Rules\Values\RuleDetails;
-use Domain\Rules\Values\RuleFilters;
 
 final class RulesDomain extends Domain implements
     BaseStateProvider,
@@ -93,7 +93,7 @@ final class RulesDomain extends Domain implements
     {
         return Exports::make()
             ->events(RuleApproved::class, RuleRefused::class, RuleRemoved::class)
-            ->contracts(RuleResolver::class)
+            ->contracts(RuleLookup::class)
             ->values(
                 RuleFilters::class,
                 RuleDetails::class,

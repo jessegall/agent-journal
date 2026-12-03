@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\Domains\Searching\Logs;
 
-use App\Search\Values\RefreshCandidates;
-use App\Search\Values\SearchBatch;
-use App\Search\Values\SearchQuery;
+use App\Search\Data\RefreshCandidates;
+use App\Search\Data\SearchBatch;
+use App\Search\Data\SearchQuery;
 use App\Support\Domain;
 use App\Support\Exports;
 use App\Support\SearchSource;

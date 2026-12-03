@@ -4,20 +4,20 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Models;
 
-use App\Concerns\BoundedReads;
-use App\Concerns\Linkable;
-use App\Exceptions\InboxUnavailable;
-use App\Models\Inboxes\Inbox;
-use App\Models\Messages\Message;
-use App\Models\Support\Accessor;
-use App\Models\Support\JournalModel;
+use App\Inboxes\Models\Inbox;
+use App\Mcp\Concerns\BoundedReads;
+use App\Mcp\Concerns\Linkable;
+use App\Messages\Exceptions\InboxUnavailable;
+use App\Messages\Models\Message;
 use App\Records\Contracts\AuthoredModel;
 use App\Records\Contracts\ReadableModel;
 use App\Support\ActorReference;
+use App\Support\Eloquent\Accessor;
+use App\Support\Eloquent\JournalModel;
 use Carbon\CarbonImmutable;
 use Domain\Chat\Enums\ChatMessageType;
 use Domain\Chat\Events\ChatMessageChanged;
-use Domain\Questions\Values\QuestionNotificationKeys;
+use Domain\Questions\Data\QuestionNotificationKeys;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;

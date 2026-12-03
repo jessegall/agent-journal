@@ -7,9 +7,9 @@ namespace App\Actors;
 use App\Actors\Contracts\Actor;
 use App\Actors\Contracts\ActorLabelProvider;
 use App\Actors\Contracts\ActorLabels;
+use App\Actors\Contracts\ActorLookup;
 use App\Actors\Contracts\ActorProvider;
 use App\Actors\Contracts\ActorProviderRegistration;
-use App\Actors\Contracts\ActorResolver;
 use App\Actors\Contracts\ActorTypes;
 use App\Actors\Contracts\ActorVisibility;
 use App\Actors\Contracts\ActorVisibilityProvider;
@@ -18,10 +18,10 @@ use App\Actors\Contracts\RecipientActor;
 use App\Actors\Contracts\StoredActor;
 use App\Actors\Exceptions\ActorProviderMissing;
 use App\Actors\Exceptions\ActorProviderRepeated;
+use App\Actors\Exceptions\ActorUnavailable;
 use App\Actors\Exceptions\CrossOwnerReadRefused;
-use App\Contracts\Work\ActorStackSessions;
-use App\Exceptions\ActorUnavailable;
 use App\States\Contracts\Work\ActorStackSessionProvider;
+use App\States\Contracts\Work\ActorStackSessions;
 use App\Support\ActorNames;
 use App\Support\ActorReference;
 use App\Support\Reflector;
@@ -39,8 +39,8 @@ use PhpOption\Option;
  */
 final class ActorProviderRegistry implements
     ActorLabels,
+    ActorLookup,
     ActorProviderRegistration,
-    ActorResolver,
     ActorStackSessions,
     ActorTypes,
     ActorVisibility
@@ -104,10 +104,12 @@ final class ActorProviderRegistry implements
 
     public function requestTypes(): array
     {
-        $types = array_keys(array_filter(
+        $actorClasses = array_filter(
             $this->actorClasses,
             fn (string $actorClass) => Reflector::of($actorClass)->implements(RecipientActor::class),
-        ));
+        );
+
+        $types = array_keys($actorClasses);
 
         return array_map(strval(...), $types);
     }

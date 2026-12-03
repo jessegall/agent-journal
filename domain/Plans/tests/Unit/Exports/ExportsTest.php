@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Plans\Tests\Unit\Exports;
 
-use App\Bootstrap\Exceptions\MalformedExports;
+use App\Support\Bootstrap\Exceptions\MalformedExports;
 use App\Support\Exports;
 use ArrayObject;
 use Domain\Plans\Events\PlanProgressChanged;

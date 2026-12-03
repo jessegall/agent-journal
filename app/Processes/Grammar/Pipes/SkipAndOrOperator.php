@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace App\Processes\Grammar\Pipes;
 
 use App\Bus\Contracts\Pipe;
-use App\CommandRules\Enums\NodeType;
-use App\CommandRules\Enums\TokenType;
 use App\Processes\Grammar\AndOrChain;
 use App\Processes\Grammar\AndOrLink;
+use App\Shell\Enums\NodeType;
+use App\Shell\Enums\TokenType;
 
 /**
  * Steps past the && or || of an and-or chain, and the newlines and comments after it.

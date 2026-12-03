@@ -11,20 +11,24 @@ use App\Access\AdmittedRecipients;
 use App\Access\Contracts\AuthorizerProviderRegistry;
 use App\Access\Contracts\JournalAdmission as JournalAdmissionContract;
 use App\Access\Contracts\PolicyCatalogue;
+use App\Access\Data\PolicyDefinition;
 use App\Access\InboxEligibility;
 use App\Access\InboxMemberRoutes;
 use App\Access\JournalAdmission;
+use App\Access\Models\Passkey;
+use App\Access\Models\User;
 use App\Access\OwnerAuthorizerProvider;
+use App\Access\Policies\EnvironmentAccessPolicy;
 use App\Access\PresentUserCounter;
 use App\Access\UserActivity;
 use App\Access\UserActors;
 use App\Access\UserAssignees;
 use App\Access\UserLabels;
 use App\Access\UserVisibility;
-use App\Access\Values\PolicyDefinition;
 use App\Actors\Contracts\ActiveActorCounterRegistry;
 use App\Actors\Contracts\ActorProviderRegistration;
-use App\Actors\Contracts\CurrentUserResolver as CurrentUserResolverContract;
+use App\Actors\Contracts\CurrentUserLookup as CurrentUserResolverContract;
+use App\Actors\Lookups\CurrentUserLookup;
 use App\Agents\Enums\AccessType;
 use App\Assignments\ActivityDefinition;
 use App\Assignments\AssigneeDefinition;
@@ -33,11 +37,7 @@ use App\Http\Responses\SignOutResponse;
 use App\Inboxes\Contracts\InboxEligibility as InboxEligibilityContract;
 use App\Inboxes\Contracts\InboxMemberRoutes as InboxMemberRoutesContract;
 use App\Messages\Contracts\AdmittedRecipients as AdmittedRecipientsContract;
-use App\Models\Access\Passkey;
-use App\Models\Access\User;
-use App\Policies\EnvironmentAccessPolicy;
-use App\Reflection\Contracts\TypeReflections;
-use App\Resolvers\CurrentUserResolver;
+use App\Support\Reflection\Contracts\TypeReflections;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\RateLimiter;
@@ -54,7 +54,7 @@ class AccessServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        $this->app->bind(CurrentUserResolverContract::class, CurrentUserResolver::class);
+        $this->app->bind(CurrentUserResolverContract::class, CurrentUserLookup::class);
         $this->app->bind(JournalAdmissionContract::class, JournalAdmission::class);
         $this->app->bind(AdmittedRecipientsContract::class, AdmittedRecipients::class);
         $this->app->bind(InboxEligibilityContract::class, InboxEligibility::class);

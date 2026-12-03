@@ -4,18 +4,18 @@ declare(strict_types=1);
 
 namespace App\Scripts;
 
-use App\CommandRules\Enums\SyntaxForm;
 use App\Profiles\Enums\DiagnosticCode;
 use App\Profiles\Enums\KeywordCategory;
+use App\Scripts\Data\BlockOperand;
+use App\Scripts\Data\BooleanOperand;
+use App\Scripts\Data\CommandOperand;
+use App\Scripts\Data\ParsedHandler;
+use App\Scripts\Data\ParsedStatement;
+use App\Scripts\Data\ScriptKeywordDefinition;
+use App\Scripts\Data\ScriptLine;
+use App\Scripts\Data\TextOperand;
 use App\Scripts\Exceptions\ScriptSyntaxError;
-use App\Scripts\Values\BlockOperand;
-use App\Scripts\Values\CommandOperand;
-use App\Scripts\Values\ParsedHandler;
-use App\Scripts\Values\ParsedStatement;
-use App\Scripts\Values\ScriptLine;
-use App\Values\BooleanOperand;
-use App\Values\ScriptKeywordDefinition;
-use App\Values\TextOperand;
+use App\Shell\Enums\SyntaxForm;
 
 final readonly class ScriptParser
 {

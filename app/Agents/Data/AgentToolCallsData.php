@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Agents\Data;
 
-use App\Models\Agents\Agent;
-use App\Models\Agents\AgentToolCall;
+use App\Agents\Models\Agent;
+use App\Agents\Models\AgentToolCall;
 use Illuminate\Database\Eloquent\Collection;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Data;

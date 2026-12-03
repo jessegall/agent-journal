@@ -2,7 +2,7 @@
 /**
  * A chip that acts or toggles, such as a reaction, a sequence run, a window chip or a suggested answer, in four sizes,
  * square or pill, with a leading icon, dot or spinner and a trailing count. A toggle is pressed; `own` marks the
- * viewer's own reaction and `selected` the active window. Measures: docs/designs/kit-components.md.
+ * viewer's own reaction and `selected` the active window.
  */
 import { computed } from "vue";
 

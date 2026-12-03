@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Domains;
 
-use App\Bootstrap\Exceptions\DomainNotFound;
-use App\Exceptions\DomainCycle;
-use App\Exceptions\DomainListedTwice;
-use App\Exceptions\DomainRequiresItself;
-use App\Exceptions\NotADomain;
-use App\Exceptions\RequiredDomainMissing;
-use App\Exceptions\RequiredDomainTwice;
+use App\Support\Bootstrap\Exceptions\DomainNotFound;
+use App\Support\Exceptions\DomainCycle;
+use App\Support\Exceptions\DomainListedTwice;
+use App\Support\Exceptions\DomainRequiresItself;
+use App\Support\Exceptions\NotADomain;
+use App\Support\Exceptions\RequiredDomainMissing;
+use App\Support\Exceptions\RequiredDomainTwice;
 use PHPUnit\Framework\TestCase;
 use Throwable;
 

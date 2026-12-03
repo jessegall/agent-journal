@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace Domain\Questions\Listeners;
 
-use App\Attributes\Listeners\InCommandTransaction;
-use App\Contracts\Events\Listener;
+use App\Bus\Attributes\Listeners\InCommandTransaction;
+use App\Bus\Contracts\Events\Listener;
 use App\Notifications\Contracts\NotificationDelivery;
 use App\Notifications\Data\NotificationTarget;
 use App\Notifications\Enums\NotificationSourceType;
+use Domain\Questions\Data\QuestionNotificationKeys;
 use Domain\Questions\Events\QuestionAsked;
-use Domain\Questions\Values\QuestionNotificationKeys;
 
 /**
  * A question asked of an actor becomes one notification for that actor alone.
@@ -22,8 +22,10 @@ final readonly class NotifyQuestionTarget implements Listener
 
     public function handle(QuestionAsked $event): void
     {
+        $occurrenceKey = QuestionNotificationKeys::occurrenceKey($event->questionId);
+
         $this->delivery->deliver(
-            QuestionNotificationKeys::occurrenceKey($event->questionId),
+            $occurrenceKey,
             NotificationSourceType::Question,
             new NotificationTarget(QuestionNotificationKeys::target(), $event->questionId),
             [$event->target],

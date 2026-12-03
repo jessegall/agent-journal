@@ -6,8 +6,8 @@ namespace App\Agents;
 
 use App\Actors\Contracts\ActiveActorCounter;
 use App\Actors\PresenceWindow;
-use App\Models\Agents\Agent;
-use App\Models\Agents\AgentSession;
+use App\Agents\Models\Agent;
+use App\Agents\Models\AgentSession;
 use Carbon\CarbonImmutable;
 
 /**

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\Listeners;
 
-use App\Attributes\Listeners\InCommandTransaction;
+use App\Bus\Attributes\Listeners\InCommandTransaction;
 use Domain\Plans\Events\PlanProgressChanged;
 use Illuminate\Contracts\Queue\ShouldQueue;
 

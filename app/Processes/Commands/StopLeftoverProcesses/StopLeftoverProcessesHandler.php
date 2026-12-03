@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Processes\Commands\StopLeftoverProcesses;
 
 use App\Bus\Contracts\CommandHandler;
-use App\Models\Runs\ProcessRun;
 use App\Processes\Exceptions\RetryRefused;
+use App\Processes\Models\ProcessRun;
 
 final readonly class StopLeftoverProcessesHandler implements CommandHandler
 {

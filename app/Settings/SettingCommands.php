@@ -4,8 +4,7 @@ declare(strict_types=1);
 
 namespace App\Settings;
 
-use App\Navigation\Contracts\GroupDeclaration;
-use App\Reflection\Contracts\ReflectorFactory;
+use App\Http\Navigation\Contracts\GroupDeclaration;
 use App\Settings\Commands\DisableSettingGroup\DisableSettingGroupCommand;
 use App\Settings\Commands\EnableSettingGroup\EnableSettingGroupCommand;
 use App\Settings\Commands\ResetSetting\ResetSettingCommand;
@@ -18,6 +17,9 @@ use App\Settings\Commands\SetStringChoice\SetStringChoiceCommand;
 use App\Settings\Commands\SetStringSetting\SetStringSettingCommand;
 use App\Settings\Contracts\Setting;
 use App\Settings\Contracts\SettingCommands as SettingCommandsContract;
+use App\Settings\Data\Decimal;
+use App\Settings\Data\GroupReference;
+use App\Settings\Data\SettingReference;
 use App\Settings\Declarations\BooleanSetting;
 use App\Settings\Declarations\ChoiceSetting;
 use App\Settings\Declarations\DecimalSetting;
@@ -28,9 +30,7 @@ use App\Settings\Declarations\StringSetting;
 use App\Settings\Declarations\ToggleGroup;
 use App\Settings\Exceptions\SettingHandleUnknown;
 use App\Settings\Exceptions\SettingValueInvalid;
-use App\Settings\Values\Decimal;
-use App\Settings\Values\GroupReference;
-use App\Settings\Values\SettingReference;
+use App\Support\Reflection\Contracts\ReflectorFactory;
 use BackedEnum;
 
 /**

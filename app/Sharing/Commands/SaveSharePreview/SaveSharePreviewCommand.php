@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Sharing\Commands\SaveSharePreview;
 
 use App\Agents\Enums\AccessType;
-use App\Attributes\Commands\Authorize;
-use App\Policies\SharingPolicy;
+use App\Bus\Attributes\Authorize;
+use App\Sharing\Policies\SharingPolicy;
 use App\Sharing\Support\SavedSharePreview;
 use App\Support\Command;
 

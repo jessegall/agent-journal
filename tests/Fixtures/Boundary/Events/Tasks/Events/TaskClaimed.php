@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\Boundary\Events\Tasks\Events;
 
-use App\Attributes\Listeners\TransactionListenerConsent;
-use App\Contracts\Events\Event;
+use App\Bus\Attributes\Listeners\TransactionListenerConsent;
+use App\States\Contracts\Events\Event;
 
 /**
  * A fact whose write owner declares that a Plans listener enforces an invariant of it.

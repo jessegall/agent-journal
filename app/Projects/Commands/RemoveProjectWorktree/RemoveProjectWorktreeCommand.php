@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Projects\Commands\RemoveProjectWorktree;
 
 use App\Agents\Enums\AccessType;
-use App\Attributes\Commands\Authorize;
-use App\Policies\ConnectionsPolicy;
+use App\Bus\Attributes\Authorize;
+use App\Projects\Policies\ConnectionsPolicy;
 use App\Support\Command;
 
 /**

@@ -4,15 +4,15 @@ declare(strict_types=1);
 
 namespace Tests\Commands\Processes;
 
-use App\Models\Runs\OutputAssessment;
-use App\Models\Runs\PartRun;
-use App\Models\Runs\ProcessRun;
-use App\Models\Runs\ResultReceipt;
 use App\Processes\Commands\AssessPartOutput\AssessPartOutputCommand;
 use App\Processes\Commands\ReplayResult\ReplayResultCommand;
+use App\Processes\Data\PartKey;
 use App\Processes\Enums\RunMode;
 use App\Processes\Exceptions\ReplayRefused;
-use App\Processes\Values\PartKey;
+use App\Processes\Models\OutputAssessment;
+use App\Processes\Models\PartRun;
+use App\Processes\Models\ProcessRun;
+use App\Processes\Models\ResultReceipt;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\Processes\StartsWithApprovedAcmePair;
 use Tests\Support\RefreshHookDatabase;

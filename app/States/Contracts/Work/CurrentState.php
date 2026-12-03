@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace App\States\Contracts\Work;
 
 use App\States\AgentState;
+use App\States\Data\StackTarget;
 use App\States\Frames\Frame;
 use App\Support\RecordIdentity;
-use App\Values\StackTarget;
 use PhpOption\Option;
 
 /**

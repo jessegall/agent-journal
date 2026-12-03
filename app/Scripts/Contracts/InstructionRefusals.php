@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Scripts\Contracts;
 
 use App\Agents\Enums\AccessType;
-use App\Values\ProfileDefinition;
+use App\Profiles\Data\ProfileDefinition;
 
 /**
  * Why a profile may not run an instruction of its script: a host action against its host scope, an object read

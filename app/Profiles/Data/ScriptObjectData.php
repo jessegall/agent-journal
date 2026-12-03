@@ -4,8 +4,7 @@ declare(strict_types=1);
 
 namespace App\Profiles\Data;
 
-use App\Profiles\Values\ObjectMember;
-use App\Values\ObjectDefinition;
+use App\Scripts\Data\ObjectDefinition;
 use Spatie\LaravelData\Data;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 

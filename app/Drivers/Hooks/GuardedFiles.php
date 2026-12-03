@@ -6,12 +6,12 @@ namespace App\Drivers\Hooks;
 
 use App\Access\Contracts\FileAccessPolicy;
 use App\Actors\Contracts\AgentTexts;
-use App\Agents\Values\CommandPart;
+use App\Agents\Data\AgentText;
+use App\Agents\Data\CommandPart;
 use App\Drivers\Contracts\DriverCall;
-use App\Files\Enums\FileAccess;
-use App\Support\Inputs\Values\HookIdentity;
-use App\Values\AgentText;
-use App\Values\ShellCommand;
+use App\Processes\Data\ShellCommand;
+use App\Support\Files\Enums\FileAccess;
+use App\Support\Inputs\Data\HookIdentity;
 use Closure;
 use PhpOption\None;
 use PhpOption\Option;

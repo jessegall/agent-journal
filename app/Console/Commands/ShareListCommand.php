@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Console\Commands;
 
 use App\Bus\ConsoleOwner;
-use App\Models\Sharing\Share;
 use App\Sharing\Enums\ShareStatus;
+use App\Sharing\Models\Share;
 use App\Sharing\Support\ShareListFilters;
 use Illuminate\Console\Command;
 

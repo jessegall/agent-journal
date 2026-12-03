@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace App\Sessions\Commands\ReleaseStopHold;
 
+use App\Agents\Exceptions\StartRefused;
+use App\Agents\Models\Agent;
+use App\Agents\Models\AgentSession;
 use App\Bus\Answers\AfterCommit;
 use App\Bus\Contracts\CommandHandler;
-use App\Events\Sessions\StopHoldReleased;
-use App\Exceptions\StartRefused;
-use App\Models\Agents\Agent;
-use App\Models\Agents\AgentSession;
+use App\Sessions\Events\StopHoldReleased;
 use Generator;
 
 final readonly class ReleaseStopHoldHandler implements CommandHandler

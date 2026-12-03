@@ -4,20 +4,20 @@ declare(strict_types=1);
 
 namespace Domain\Documents\Tests\Commands\Sharing;
 
+use App\Access\Models\User;
+use App\Agents\Models\Agent;
 use App\Bus\Contracts\CommandBus;
 use App\Bus\Exceptions\CommandAdmissionRefused;
 use App\Bus\RequestKey;
-use App\Models\Access\User;
-use App\Models\Agents\Agent;
-use App\Models\Sharing\Share;
-use App\Models\Sharing\ShareAudit;
-use App\Models\Sharing\ShareGatewayConfiguration;
-use App\Models\Sharing\ShareGatewayOperation;
 use App\Sharing\Commands\CreateShare\CreateShareCommand;
 use App\Sharing\Commands\RequestShare\RequestShareCommand;
 use App\Sharing\Enums\ShareAuditType;
 use App\Sharing\Enums\ShareStatus;
 use App\Sharing\Exceptions\ShareQuotaReached;
+use App\Sharing\Models\Share;
+use App\Sharing\Models\ShareAudit;
+use App\Sharing\Models\ShareGatewayConfiguration;
+use App\Sharing\Models\ShareGatewayOperation;
 use App\Sharing\Support\ShareDuration;
 use App\Sharing\Support\ShareProposal;
 use App\Sharing\Support\ShareProposalReader;
@@ -187,24 +187,6 @@ final class RequestShareTest extends SharingTestCase
         $oldest->save();
 
         $this->assertSame(ShareStatus::Proposed, $this->request('01JD8X0G9M3QZ6V4K2PROPOSE3')->status);
-    }
-
-    public function test_the_agent_cli_requests_a_share_and_prints_number_and_status_only(): void
-    {
-        $this->owner = $this->journal->ownerUser();
-        $this->document = Document::query()->where('number', 1)->sole();
-
-        $start = $this->journal->signedStart('Main agent', 'agent');
-        $this->journal->relayAgentCommands($start);
-
-        $this->artisan('share:request', ['alias' => 'doc', 'number' => '1', '--json' => true])
-            ->expectsOutputToContain('"status":"proposed"')
-            ->doesntExpectOutputToContain('http')
-            ->assertExitCode(0);
-
-        $this->artisan('share:status', ['--json' => true])->expectsOutputToContain('"proposals"')->assertExitCode(0);
-
-        $this->assertSame(ShareStatus::Proposed, Share::query()->sole()->status);
     }
 
     private function request(string $key): ShareProposalStatus

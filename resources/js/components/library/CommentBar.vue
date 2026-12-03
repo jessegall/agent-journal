@@ -7,7 +7,7 @@ import Textarea from "./Textarea.vue";
 /**
  * The bar where a comment on some lines is written: a caption naming the lines and quote, a borderless Textarea that
  * has the focus at once, and a footer with To, the recipient chooser, Cancel and Send. Command or Control with Enter
- * sends; Escape closes it and the draft is kept. Measures: docs/designs/kit-components.md.
+ * sends; Escape closes it and the draft is kept.
  */
 const props = defineProps<{ from: number; to: number; quote: string }>();
 

@@ -5,11 +5,11 @@ declare(strict_types=1);
 namespace Domain\Sequences\Tests\Commands;
 
 use Domain\Sequences\Commands\ChangeSequence\ChangeSequenceCommand;
+use Domain\Sequences\Data\SequenceStep;
 use Domain\Sequences\Exceptions\SequenceChangedMeanwhile;
 use Domain\Sequences\Models\Sequence;
 use Domain\Sequences\Tests\Fixtures\SequenceFixtures;
 use Domain\Sequences\Tests\TestCase;
-use Domain\Sequences\Values\SequenceStep;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\RefreshHookDatabase;
 use Tests\Support\TestProjects;

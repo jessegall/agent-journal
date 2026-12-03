@@ -6,7 +6,7 @@ namespace Tests\Fixtures\Scripts;
 
 use App\Scripts\Attributes\ScriptMember;
 use App\Scripts\Attributes\ScriptObject;
-use App\Scripts\Values\ScriptContext;
+use App\Scripts\Data\ScriptContext;
 
 #[ScriptObject('invalid')]
 final readonly class InvalidScriptObject

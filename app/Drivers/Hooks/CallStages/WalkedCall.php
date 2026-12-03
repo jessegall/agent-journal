@@ -6,7 +6,7 @@ namespace App\Drivers\Hooks\CallStages;
 
 use App\Actors\AttentionOrigin;
 use App\Agents\Contracts\RunningTools;
-use App\Models\Agents\AgentStackRow;
+use App\Agents\Models\AgentStackRow;
 use App\States\AgentStack;
 use App\States\HookAnswer;
 use App\Support\ActorReference;

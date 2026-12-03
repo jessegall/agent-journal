@@ -4,17 +4,17 @@ declare(strict_types=1);
 
 namespace Tests\Commands\CommandRules;
 
-use App\CommandRules\Commands\OpenCommandRequest\OpenCommandRequestCommand;
-use App\CommandRules\Commands\ProposeCommandRule\ProposeCommandRuleCommand;
-use App\CommandRules\Commands\ProposeReader\ProposeReaderCommand;
-use App\CommandRules\Enums\RequestPauseReason;
-use App\CommandRules\Enums\RequestStatus;
-use App\CommandRules\Exceptions\ReaderDefinitionInvalid;
-use App\CommandRules\Exceptions\ReaderProposalRefused;
-use App\Models\Agents\Agent;
-use App\Models\CommandRules\CommandRequest;
-use App\Models\Runs\ReaderRevision;
-use App\Values\ReaderDefinition;
+use App\Agents\Models\Agent;
+use App\Processes\Models\ReaderRevision;
+use App\Shell\Commands\OpenCommandRequest\OpenCommandRequestCommand;
+use App\Shell\Commands\ProposeCommandRule\ProposeCommandRuleCommand;
+use App\Shell\Commands\ProposeReader\ProposeReaderCommand;
+use App\Shell\Data\ReaderDefinition;
+use App\Shell\Enums\RequestPauseReason;
+use App\Shell\Enums\RequestStatus;
+use App\Shell\Exceptions\ReaderDefinitionInvalid;
+use App\Shell\Exceptions\ReaderProposalRefused;
+use App\Shell\Models\CommandRequest;
 use Tests\Fixtures\Agents\TestStart;
 use Tests\Fixtures\Processes\AcmeDeclarations;
 use Tests\Support\Entries\Attributes\TestsCommand;

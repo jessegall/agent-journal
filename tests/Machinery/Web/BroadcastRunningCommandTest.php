@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Tests\Machinery\Web;
 
-use App\Events\Hooks\RunningToolChanged;
-use App\Events\Web\RunningCommandChanged;
-use App\Listeners\BroadcastRunningCommand;
-use App\Models\Inboxes\InboxMember;
-use App\Web\UserChannel;
+use App\Agents\Events\RunningToolChanged;
+use App\Http\Events\RunningCommandChanged;
+use App\Http\UserChannel;
+use App\Inboxes\Models\InboxMember;
+use App\Sessions\Listeners\BroadcastRunningCommand;
 use Carbon\CarbonImmutable;
 use Illuminate\Broadcasting\PrivateChannel;
 use Illuminate\Support\Facades\Event;

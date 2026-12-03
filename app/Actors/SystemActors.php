@@ -6,7 +6,7 @@ namespace App\Actors;
 
 use App\Actors\Contracts\Actor;
 use App\Actors\Contracts\ActorProvider;
-use App\Exceptions\ActorUnavailable;
+use App\Actors\Exceptions\ActorUnavailable;
 use App\Support\ActorReference;
 
 /**

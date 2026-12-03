@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Sharing\Commands\PruneShareAudit;
 
-use App\Attributes\Commands\Entry;
+use App\Bus\Attributes\Entry;
 use App\Bus\Enums\CommandEntry;
 use App\Sharing\Support\AuditPruning;
 use App\Support\Command;

@@ -9,19 +9,24 @@ use App\Mcp\Data\NextAction;
 use App\Mcp\Data\ToolResult;
 use App\Mcp\Exceptions\ToolArgumentInvalid;
 use App\Mcp\Support\Continuation;
+use App\Mcp\Support\Text\TextPreview;
 use App\Mcp\Support\ToolArguments;
-use App\Text\TextPreview;
-use Domain\Documents\Contracts\Documents\DocumentResolver;
-use Domain\Documents\Contracts\Reports\ReportResolver;
+use Domain\Documents\Contracts\Documents\DocumentLookup;
+use Domain\Documents\Contracts\Reports\ReportLookup;
 use Domain\Documents\Data\DocumentFilters;
 use Domain\Documents\Data\PublicationCard;
 use Domain\Documents\Enums\AttentionFilter;
 
 final readonly class PublicationLists
 {
+    /**
+     * The selector a publication list's continuation is issued and opened under.
+     */
+    private const string SELECTOR = 'publications';
+
     public function __construct(
-        private DocumentResolver $documents,
-        private ReportResolver $reports,
+        private DocumentLookup $documents,
+        private ReportLookup $reports,
         private Continuations $continuations,
     ) {}
 
@@ -57,7 +62,7 @@ final readonly class PublicationLists
         $cursor = $arguments->continuation();
 
         if ($cursor !== null) {
-            return $this->continuations->open($cursor, $tool, '');
+            return $this->continuations->open($cursor, $tool, self::SELECTOR);
         }
 
         $search = $arguments->optionalText('search');
@@ -66,10 +71,14 @@ final readonly class PublicationLists
             throw ToolArgumentInvalid::for('search', 'at most 200 characters');
         }
 
-        return new Continuation($tool, '', [
+        $filters = [
             'search' => $search,
             'state' => $state?->value,
-        ], $arguments->positiveIntegerOr('page', 1, 1_000_000));
+        ];
+
+        $offset = $arguments->positiveIntegerOr('page', 1, 1_000_000);
+
+        return new Continuation($tool, self::SELECTOR, $filters, $offset);
     }
 
     /**

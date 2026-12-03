@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace App\Search\Contracts;
 
+use App\Search\Data\DeclaredSearchable;
+use App\Search\Data\DiscoveryPage;
+use App\Search\Data\SearchReader;
 use App\Search\Exceptions\SearchableMissing;
 use App\Search\Exceptions\SearchValueInvalid;
-use App\Search\Values\DeclaredSearchable;
-use App\Search\Values\DiscoveryPage;
-use App\Search\Values\SearchReader;
 
 /**
  * The declared sources a reader may search: one by its key, its access policy, the hints for input too short to

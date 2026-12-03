@@ -5,17 +5,17 @@ declare(strict_types=1);
 namespace App\Assignments;
 
 use App\Actors\Contracts\CurrentActor;
-use App\Assignments\Contracts\AssignedWorkResolver;
+use App\Assignments\Contracts\AssignedWorkLookup;
 use App\Assignments\Contracts\AssignmentProviders;
 use App\Assignments\Contracts\AutoAssignmentAccess;
 use App\Assignments\Enums\AutoAssignmentStatus;
 use App\Assignments\Exceptions\AssignmentCandidatesTooLarge;
 use App\Assignments\Exceptions\AssignmentCandidatesUnavailable;
-use App\Bootstrap\Contracts\Domains\DomainAvailability;
-use App\Exceptions\AssignmentTypeUnavailable;
-use App\Models\Records\AutoAssignment;
+use App\Assignments\Exceptions\AssignmentTypeUnavailable;
+use App\Records\Models\AutoAssignment;
 use App\Support\AssigneeIdentity;
 use App\Support\AutoAssignmentFact;
+use App\Support\Bootstrap\Contracts\Domains\DomainAvailability;
 use PhpOption\None;
 use PhpOption\Option;
 use PhpOption\Some;
@@ -33,7 +33,7 @@ final readonly class AutoAssignmentStatuses
         private AutoAssignmentAccess $access,
         private AssignmentProviders $providers,
         private DomainAvailability $domains,
-        private AssignedWorkResolver $work,
+        private AssignedWorkLookup $work,
         private AssignmentRoom $room,
     ) {}
 
@@ -114,14 +114,17 @@ final readonly class AutoAssignmentStatuses
         Option $candidates,
         Option $totals,
     ): AutoAssignmentView {
+        $size = Some::create($fact->size);
+        $lastAssignedAt = Option::fromValue($fact->lastServedAt);
+
         return new AutoAssignmentView(
             $fact->isEnabled,
             $status,
             $fact->revision,
             $candidates,
-            Some::create($fact->size),
+            $size,
             $totals,
-            Option::fromValue($fact->lastServedAt),
+            $lastAssignedAt,
         );
     }
 }

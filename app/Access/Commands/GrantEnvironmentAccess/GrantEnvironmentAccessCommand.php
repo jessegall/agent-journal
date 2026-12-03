@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace App\Access\Commands\GrantEnvironmentAccess;
 
+use App\Access\Policies\EnvironmentAccessPolicy;
 use App\Agents\Enums\AccessType;
-use App\Attributes\Commands\Authorize;
+use App\Bus\Attributes\Authorize;
 use App\Messages\Enums\InboxPermission;
-use App\Policies\EnvironmentAccessPolicy;
 use App\Support\Command;
 
 /**

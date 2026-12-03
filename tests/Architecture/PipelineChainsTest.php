@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Architecture;
 
-use App\Pipelines\Support\PipelineValidator;
+use App\Support\Pipelines\Support\PipelineValidator;
 use Tests\Fixtures\Pipelines\Broken\CountDroppedCountPipeline;
 use Tests\Fixtures\Pipelines\CountTextPipeline;
 

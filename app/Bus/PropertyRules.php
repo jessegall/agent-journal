@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace App\Bus;
 
-use App\Attributes\Validation\ValidationOnRead;
 use App\Bus\Exceptions\CommandDeclarationInvalid;
-use App\Reflection\AttributeEntry;
-use App\Reflection\Contracts\ReflectorFactory;
-use App\Reflection\ReflectedProperty;
+use App\Bus\Support\Validation\ValidationOnRead;
 use App\Support\DeclaredType;
+use App\Support\Reflection\AttributeEntry;
+use App\Support\Reflection\Contracts\ReflectorFactory;
+use App\Support\Reflection\ReflectedProperty;
 use App\Support\Reflector;
 use Illuminate\Support\Arr;
 use Spatie\LaravelData\Attributes\Validation\ActiveUrl;

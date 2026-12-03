@@ -5,15 +5,15 @@ declare(strict_types=1);
 namespace App\Mcp\Support;
 
 use App\Access\Contracts\ReadGrant;
+use App\Access\Data\StartProfileAuthority;
 use App\Actors\Contracts\CurrentActor;
-use App\Attributes\Commands\Authorize;
+use App\Bus\Attributes\Authorize;
 use App\Bus\Attributes\Dispatches;
 use App\Mcp\Contracts\JobPermissionReader as JobPermissionReaderContract;
 use App\Mcp\Enums\DiscoveryProfile;
 use App\Mcp\Tools\JournalReadTool;
 use App\Mcp\Tools\JournalTool;
 use App\Support\CommandRegistry;
-use App\Values\StartProfileAuthority;
 
 final readonly class JobPermissionReader implements JobPermissionReaderContract
 {

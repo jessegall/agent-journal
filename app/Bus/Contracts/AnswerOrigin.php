@@ -5,12 +5,12 @@ declare(strict_types=1);
 namespace App\Bus\Contracts;
 
 use App\Bus\Exceptions\HandlerAnswerRefused;
-use App\Contracts\Events\Event;
 use App\States\AgentState;
+use App\States\Contracts\Events\Event;
+use App\States\Data\StackTarget;
 use App\States\Decisions\ContextLine;
 use App\States\Decisions\MessageLine;
 use App\Support\Decisions\Decision;
-use App\Values\StackTarget;
 use Closure;
 
 /**

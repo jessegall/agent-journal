@@ -6,8 +6,8 @@ namespace App\Projects;
 
 use App\Projects\Contracts\CurrentProject;
 use App\Projects\Contracts\ProjectDestination as ProjectDestinationContract;
+use App\Projects\Data\ProjectOwner;
 use App\Projects\Exceptions\ProjectNotChosen;
-use App\Values\ProjectOwner;
 use PhpOption\Option;
 
 /**

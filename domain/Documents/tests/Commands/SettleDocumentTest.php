@@ -13,7 +13,7 @@ use Domain\Documents\Commands\CreateReport\CreateReportCommand;
 use Domain\Documents\Commands\OpenDocument\OpenDocumentCommand;
 use Domain\Documents\Commands\ReplaceDocumentText\ReplaceDocumentTextCommand;
 use Domain\Documents\Commands\SettleDocument\SettleDocumentCommand;
-use Domain\Documents\Contracts\Documents\DocumentResolver;
+use Domain\Documents\Contracts\Documents\DocumentLookup;
 use Domain\Documents\Enums\AttentionStatus;
 use Domain\Documents\Events\DocumentClosed;
 use Domain\Documents\Events\DocumentCreated;
@@ -182,9 +182,9 @@ final class SettleDocumentTest extends TestCase
         $this->assertCount(1, $document->settlements());
     }
 
-    private function documents(): DocumentResolver
+    private function documents(): DocumentLookup
     {
-        return $this->app->make(DocumentResolver::class);
+        return $this->app->make(DocumentLookup::class);
     }
 
     private function bus(): CommandBus

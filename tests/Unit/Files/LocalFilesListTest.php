@@ -4,16 +4,16 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Files;
 
-use App\Exceptions\FileReadReentered;
-use App\Exceptions\FolderMissing;
-use App\Exceptions\PlaceUnavailable;
-use App\Files\Enums\Place;
-use App\Files\Files;
-use App\Files\Values\Depth;
-use App\Navigation\Exceptions\FolderClosed;
+use App\Skills\Exceptions\FolderMissing;
+use App\Skills\Navigation\Exceptions\FolderClosed;
+use App\Support\Files\Data\Depth;
+use App\Support\Files\Data\FilePath;
+use App\Support\Files\Data\FolderEntry;
+use App\Support\Files\Enums\Place;
+use App\Support\Files\Exceptions\FileReadReentered;
+use App\Support\Files\Exceptions\PlaceUnavailable;
+use App\Support\Files\Files;
 use App\Support\Reflector;
-use App\Values\FilePath;
-use App\Values\FolderEntry;
 use Illuminate\Filesystem\Filesystem;
 use Tests\TestCase;
 

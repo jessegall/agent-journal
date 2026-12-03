@@ -4,17 +4,17 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Tests\Unit\Docking;
 
-use App\Data\Pages\RecordCard;
-use App\Models\Messages\Message;
+use App\Messages\Models\Message;
 use App\Processes\Enums\Tone;
-use App\Records\Contracts\RecordResolver;
+use App\Records\Contracts\RecordLookup;
 use App\Records\Contracts\RecordSummaries;
-use App\Records\Values\RecordStanding;
-use App\Records\Values\RecordSummary;
-use App\Records\Values\SummaryLine;
-use App\Records\Values\SummaryPage;
-use App\Records\Values\SummaryPeriod;
-use App\Records\Values\SummaryProgress;
+use App\Records\Data\RecordStanding;
+use App\Records\Data\RecordSummary;
+use App\Records\Data\SummaryLine;
+use App\Records\Data\SummaryPage;
+use App\Records\Data\SummaryPeriod;
+use App\Records\Data\SummaryProgress;
+use App\Records\Pages\Data\RecordCard;
 use App\Support\ActorReference;
 use DateTimeImmutable;
 use Domain\Chat\Contracts\Docking\DockRegistry as DockRegistrationContract;
@@ -42,7 +42,7 @@ final class DockDefinitionsTest extends TestCase
 
     public function test_every_record_type_docks_and_one_with_no_owner_of_its_own_uses_the_fallback(): void
     {
-        $types = $this->app->make(RecordResolver::class)->types();
+        $types = $this->app->make(RecordLookup::class)->types();
 
         foreach ($types as $type) {
             $this->assertTrue($this->definitions()->offersDock($type));

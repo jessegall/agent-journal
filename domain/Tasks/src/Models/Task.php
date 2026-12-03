@@ -8,30 +8,33 @@ use App\Actors\Contracts\Actor;
 use App\Assignments\CandidatesMembers;
 use App\Assignments\Contracts\Assignable;
 use App\Assignments\Enums\CandidatesMembersType;
-use App\Concerns\BoundedReads;
-use App\Concerns\HasNumber;
-use App\Concerns\Linkable;
-use App\Concerns\OrdersById;
-use App\Contracts\Events\EventSource;
-use App\Engine\Enums\NoSubject;
-use App\Models\Support\Accessor;
-use App\Models\Support\AssignableListing;
-use App\Models\Support\JournalModel;
-use App\Models\Support\ProjectMembership;
+use App\Mcp\Concerns\BoundedReads;
+use App\Mcp\Concerns\Linkable;
 use App\Projects\Contracts\ProjectOwned;
+use App\Projects\Data\ProjectOwner;
 use App\Records\Contracts\Commentable;
 use App\Records\Contracts\Numbered;
 use App\Records\Contracts\ReadableModel;
 use App\States\Contracts\Work\Focusable;
+use App\States\Engine\Enums\NoSubject;
 use App\States\References\SubjectReference;
 use App\Support\ActorNames;
 use App\Support\ActorReference;
 use App\Support\AssignmentHolder;
+use App\Support\Concerns\OrdersById;
+use App\Support\Eloquent\Accessor;
+use App\Support\Eloquent\AssignableListing;
+use App\Support\Eloquent\Concerns\HasNumber;
+use App\Support\Eloquent\Contracts\EventSource;
+use App\Support\Eloquent\JournalModel;
+use App\Support\Eloquent\ProjectMembership;
 use App\Support\OrderedRecordIds;
 use App\Support\RecordIdentity;
-use App\Values\ProjectOwner;
 use Carbon\CarbonImmutable;
+use Domain\Tasks\Data\TaskCard;
 use Domain\Tasks\Data\TaskDetails;
+use Domain\Tasks\Data\TaskExecution;
+use Domain\Tasks\Data\TaskSummary;
 use Domain\Tasks\Database\Factories\TaskFactory;
 use Domain\Tasks\Enums\TaskStatus;
 use Domain\Tasks\Enums\TaskTextLimit;
@@ -46,9 +49,6 @@ use Domain\Tasks\Exceptions\TaskMissing;
 use Domain\Tasks\Exceptions\TaskRestartRefused;
 use Domain\Tasks\Policies\TaskRunPolicy;
 use Domain\Tasks\Support\TaskDetailsFactory;
-use Domain\Tasks\Values\TaskCard;
-use Domain\Tasks\Values\TaskExecution;
-use Domain\Tasks\Values\TaskSummary;
 use Illuminate\Contracts\Database\Query\Builder as QueryBuilder;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\UseFactory;
@@ -268,14 +268,19 @@ final class Task extends JournalModel implements
         bool $isClaimed,
         Option $focuser,
     ): TaskExecution {
+        $actorLabel = $labels->nameOf($runner);
+
+        $isRunningNow = $isClaimed && $this->status === TaskStatus::Started;
+        $focusedBy = $focuser->map(fn (ActorReference $agent) => $labels->nameOf($agent) ?? "agent {$agent->id}");
+
         return new TaskExecution(
             $runner->type,
             $runner->id,
-            $labels->nameOf($runner),
+            $actorLabel,
             $this->run_number,
             $this->status,
-            $isClaimed && $this->status === TaskStatus::Started,
-            $focuser->map(fn (ActorReference $agent) => $labels->nameOf($agent) ?? "agent {$agent->id}"),
+            $isRunningNow,
+            $focusedBy,
         );
     }
 

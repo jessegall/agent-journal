@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\States;
 
 use App\Bus\Contracts\Command;
-use App\Contracts\Events\Event;
 use App\Drivers\Hooks\Contracts\HookDecider;
+use App\States\Contracts\Events\Event;
 use App\States\Decisions\Contracts\AnswerPart;
 use App\States\Inputs\Contracts\HookHandler;
 use App\Support\Decisions\Decision;

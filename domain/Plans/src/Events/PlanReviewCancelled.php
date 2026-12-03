@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Plans\Events;
 
-use App\Navigation\Contracts\ClientUpdate;
+use App\Http\Navigation\Contracts\ClientUpdate;
 use Domain\Plans\Contracts\PlanReviewEvent;
 
 /**

@@ -4,16 +4,16 @@ declare(strict_types=1);
 
 namespace Domain\Documents\Tests\Mcp;
 
-use App\Events\Sessions\SessionClosed;
+use App\Sessions\Events\SessionClosed;
 use App\Support\StackTransaction;
 use Domain\Documents\Commands\CreateDocument\CreateDocumentCommand;
 use Domain\Documents\Commands\EditDocument\EditDocumentCommand;
 use Domain\Documents\Commands\OpenDocument\OpenDocumentCommand;
+use Domain\Documents\Data\DraftTarget;
 use Domain\Documents\DocumentsDomain;
 use Domain\Documents\Listeners\CloseEndedSessionDraft;
 use Domain\Documents\Mcp\Tools\ReadRetainedDraftTool;
 use Domain\Documents\Models\RetainedDraft;
-use Domain\Documents\Values\DraftTarget;
 use Tests\Support\DomainBoot;
 use Tests\Support\Entries\Attributes\TestsMcpTool;
 use Tests\Support\Entries\McpToolEntryTestCase;

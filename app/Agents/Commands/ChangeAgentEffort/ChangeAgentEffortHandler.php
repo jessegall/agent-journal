@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace App\Agents\Commands\ChangeAgentEffort;
 
 use App\Agents\Exceptions\SessionSettingRefused;
+use App\Agents\Models\AgentSession;
 use App\Bus\Contracts\CommandHandler;
 use App\Drivers\DriverService;
-use App\Models\Agents\AgentSession;
 
 final readonly class ChangeAgentEffortHandler implements CommandHandler
 {

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Agents\Data;
 
-use App\Models\Agents\SubagentJob;
+use App\Agents\Models\SubagentJob;
 use Spatie\LaravelData\Attributes\MapName;
 use Spatie\LaravelData\Data;
 use Spatie\LaravelData\Mappers\SnakeCaseMapper;

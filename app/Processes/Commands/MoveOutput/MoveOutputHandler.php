@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace App\Processes\Commands\MoveOutput;
 
 use App\Bus\Contracts\CommandHandler;
-use App\Models\Runs\ProcessOutput;
-use App\Models\Runs\ProcessRun;
 use App\Processes\Exceptions\MoveRefused;
+use App\Processes\Models\ProcessOutput;
+use App\Processes\Models\ProcessRun;
 use Carbon\CarbonImmutable;
 
 /**

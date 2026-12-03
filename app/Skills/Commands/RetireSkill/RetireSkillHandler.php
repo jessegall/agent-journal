@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace App\Skills\Commands\RetireSkill;
 
 use App\Bus\Contracts\CommandHandler;
-use App\Models\Skills\Skill;
-use App\Models\Skills\SkillRevision;
+use App\Skills\Data\SkillRevisionResult;
+use App\Skills\Models\Skill;
+use App\Skills\Models\SkillRevision;
 use App\Skills\StoredSkillWrites;
-use App\Skills\Values\SkillRevisionResult;
 
 final readonly class RetireSkillHandler implements CommandHandler
 {
@@ -18,10 +18,9 @@ final readonly class RetireSkillHandler implements CommandHandler
     {
         $skillId = $command->skill;
 
-        return $this->writes->once($command->requestId, hash(
-            'sha256',
-            "retire|{$skillId}|{$command->expectedRevision}",
-        ), function () use ($command, $skillId) {
+        $inputDigest = hash('sha256', "retire|{$skillId}|{$command->expectedRevision}");
+
+        return $this->writes->once($command->requestId, $inputDigest, function () use ($command, $skillId) {
             $skill = Skill::findLockedVisible($skillId);
             $skill->assertWritableAt($command->expectedRevision);
 

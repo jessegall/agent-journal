@@ -6,13 +6,13 @@ namespace App\Actors;
 
 use App\Actors\Contracts\ActorAttention as ActorAttentionContract;
 use App\Actors\Contracts\AgentTexts;
+use App\Agents\Data\AgentText;
 use App\Agents\Jobs\RunSession;
-use App\Events\Sessions\TurnWorkArrived;
-use App\Models\Agents\Agent;
-use App\Models\Agents\AgentSession;
+use App\Agents\Models\Agent;
+use App\Agents\Models\AgentSession;
 use App\Sessions\Data\TurnRequest;
+use App\Sessions\Events\TurnWorkArrived;
 use App\Support\ActorReference;
-use App\Values\AgentText;
 use Illuminate\Contracts\Bus\Dispatcher;
 use Illuminate\Contracts\Events\Dispatcher as Events;
 

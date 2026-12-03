@@ -7,14 +7,14 @@ namespace Tests\Support\Seeding;
 use App\Actors\ActorStore;
 use App\Bus\Enums\CommandEntry;
 use App\Bus\JournalCommands;
-use App\Models\Profiles\Profile;
-use App\Models\Profiles\ProfileDraft;
 use App\Profiles\Commands\ActivateProfiles\ActivateProfilesCommand;
 use App\Profiles\Commands\InstallBuiltInProfiles\InstallBuiltInProfilesCommand;
 use App\Profiles\Commands\SaveProfileDraft\SaveProfileDraftCommand;
+use App\Profiles\Data\ProfileKey;
+use App\Profiles\Models\Profile;
+use App\Profiles\Models\ProfileDraft;
 use App\Profiles\ProfileProposal;
-use App\Values\ProfileKey;
-use App\Values\ScriptSource;
+use App\Scripts\Data\ScriptSource;
 use PHPUnit\Framework\Assert;
 use Tests\Support\Seeding\Exceptions\FixtureRefused;
 

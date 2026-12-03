@@ -7,7 +7,7 @@ namespace App\Http\Loaders\Shell;
 use App\Actors\Contracts\CurrentActor;
 use App\Notifications\Data\NotificationChangePage;
 use App\Notifications\Data\NotificationChangesInput;
-use App\Resolvers\Support\NotificationChanges;
+use App\Notifications\Lookups\Support\NotificationChanges;
 
 /**
  * What changed in the viewer's own notifications since a cursor; a cursor of another scope is refused as an invalid

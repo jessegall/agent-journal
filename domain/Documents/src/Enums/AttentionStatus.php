@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Documents\Enums;
 
 use App\Processes\Enums\Tone;
-use App\Records\Values\RecordStanding;
+use App\Records\Data\RecordStanding;
 
 /**
  * Whether a record still asks for attention, or was settled as needing none.

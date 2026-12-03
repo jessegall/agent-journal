@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Domain\Plans\Support;
 
-use App\Data\Pages\DraftedRecordData;
+use App\Http\Drafts\DraftAnswers;
+use App\Http\Navigation\Contracts\DraftProducer;
+use App\Http\Pages\Data\DraftedRecordData;
 use App\Messages\Data\DraftQuestionData;
-use App\Navigation\Contracts\DraftProducer;
-use App\Web\Drafts\DraftAnswers;
 use Domain\Plans\Enums\PlanType;
 use Domain\Plans\Models\Plan;
 

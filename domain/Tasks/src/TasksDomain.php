@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Tasks;
 
 use App\Access\Contracts\PolicyProvider;
-use App\Access\Values\PolicyDefinition;
+use App\Access\Data\PolicyDefinition;
 use App\Agents\Enums\AccessType;
 use App\Assignments\AutoAssignerDefinition;
 use App\Assignments\CandidatesDefinition;
@@ -15,40 +15,56 @@ use App\Assignments\Contracts\InternalAssignableContributor;
 use App\Bus\CommandScope;
 use App\Bus\Contracts\CommandMiddlewareProvider;
 use App\Bus\MiddlewareDeclaration;
-use App\Concerns\HasAssignables;
-use App\Concerns\HasLinkRecords;
-use App\Concerns\HasStates;
+use App\Http\Navigation\Contracts\DraftProducerProvider;
+use App\Http\Navigation\Contracts\NavigationProvider;
+use App\Http\Navigation\Declarations\NavigationItem;
+use App\Http\Navigation\Enums\Icon;
 use App\Mcp\Contracts\McpToolProvider;
-use App\Navigation\Contracts\DraftProducerProvider;
-use App\Navigation\Contracts\NavigationProvider;
-use App\Navigation\Declarations\NavigationItem;
-use App\Navigation\Enums\Icon;
 use App\Records\Contracts\LinkRecordProvider;
 use App\Records\Contracts\StateProvider;
 use App\Skills\Contracts\SkillProvider;
 use App\Support\Domain;
+use App\Support\Eloquent\Concerns\HasAssignables;
+use App\Support\Eloquent\Concerns\HasLinkRecords;
+use App\Support\Eloquent\Concerns\HasStates;
 use App\Support\Exports;
 use App\Support\SearchSource;
 use Domain\Comments\CommentsDomain;
 use Domain\Tasks\CommandMiddleware\RememberRefusedTaskStart;
 use Domain\Tasks\Commands\ApplyTaskWaits\ApplyTaskWaitsCommand;
 use Domain\Tasks\Commands\StartTask\StartTaskCommand;
-use Domain\Tasks\Contracts\TaskActivityResolver;
-use Domain\Tasks\Contracts\TaskAssignmentResolver;
-use Domain\Tasks\Contracts\TaskGraphResolver;
+use Domain\Tasks\Contracts\TaskActivityLookup;
+use Domain\Tasks\Contracts\TaskAssignmentLookup;
+use Domain\Tasks\Contracts\TaskGraphLookup;
+use Domain\Tasks\Contracts\TaskLookup;
 use Domain\Tasks\Contracts\TaskProgressCounter;
-use Domain\Tasks\Contracts\TaskResolver;
 use Domain\Tasks\Contracts\TaskRunEndEvent;
 use Domain\Tasks\Contracts\TaskStateEvent;
 use Domain\Tasks\Contracts\TaskVisibility;
-use Domain\Tasks\Contracts\TaskWaitResolver;
+use Domain\Tasks\Contracts\TaskWaitLookup;
+use Domain\Tasks\Data\TaskAssignmentCompletion;
+use Domain\Tasks\Data\TaskCard;
 use Domain\Tasks\Data\TaskDetails;
+use Domain\Tasks\Data\TaskExecution;
+use Domain\Tasks\Data\TaskFilters;
 use Domain\Tasks\Data\TaskGraph;
 use Domain\Tasks\Data\TaskGraphDestinations;
 use Domain\Tasks\Data\TaskGraphEdge;
 use Domain\Tasks\Data\TaskGraphNode;
 use Domain\Tasks\Data\TaskGraphSuggestion;
+use Domain\Tasks\Data\TaskHistoryPage;
+use Domain\Tasks\Data\TaskList;
+use Domain\Tasks\Data\TaskLogLine;
+use Domain\Tasks\Data\TaskLogPage;
+use Domain\Tasks\Data\TaskProgress;
+use Domain\Tasks\Data\TaskProof;
+use Domain\Tasks\Data\TaskProofPage;
+use Domain\Tasks\Data\TaskSummary;
 use Domain\Tasks\Data\TaskText;
+use Domain\Tasks\Data\TaskTransition;
+use Domain\Tasks\Data\TaskWaitLink;
+use Domain\Tasks\Data\TaskWaitPair;
+use Domain\Tasks\Data\TaskWaits;
 use Domain\Tasks\Enums\TaskHolderFilter;
 use Domain\Tasks\Enums\TaskStatus;
 use Domain\Tasks\Enums\TaskWaitChange;
@@ -64,15 +80,15 @@ use Domain\Tasks\Events\TaskWaitChanged;
 use Domain\Tasks\Exceptions\TaskGraphChanged;
 use Domain\Tasks\Exceptions\TaskMissing;
 use Domain\Tasks\Exceptions\TaskWaitRefused;
+use Domain\Tasks\Lookups\TaskAssignmentProvider;
+use Domain\Tasks\Lookups\TaskRecords;
+use Domain\Tasks\Lookups\TaskRunAssignmentProvider;
 use Domain\Tasks\Mcp\Resources\TaskResource;
 use Domain\Tasks\Models\Task;
 use Domain\Tasks\Models\TaskRun;
 use Domain\Tasks\Policies\TaskPolicy;
 use Domain\Tasks\Policies\TaskRunPolicy;
 use Domain\Tasks\Policies\TaskStartWaitPolicy;
-use Domain\Tasks\Resolvers\TaskAssignmentProvider;
-use Domain\Tasks\Resolvers\TaskRecords;
-use Domain\Tasks\Resolvers\TaskRunAssignmentProvider;
 use Domain\Tasks\Support\Assignments\AssignedWorkProvider;
 use Domain\Tasks\Support\Assignments\AutoAssigner;
 use Domain\Tasks\Support\Assignments\NamedTaskCandidatesFactory;
@@ -89,22 +105,6 @@ use Domain\Tasks\Support\TaskReferenceRecognizer;
 use Domain\Tasks\Support\TaskSearchAccess;
 use Domain\Tasks\Support\TaskSearchProvider;
 use Domain\Tasks\Support\TaskType;
-use Domain\Tasks\Values\TaskAssignmentCompletion;
-use Domain\Tasks\Values\TaskCard;
-use Domain\Tasks\Values\TaskExecution;
-use Domain\Tasks\Values\TaskFilters;
-use Domain\Tasks\Values\TaskHistoryPage;
-use Domain\Tasks\Values\TaskList;
-use Domain\Tasks\Values\TaskLogLine;
-use Domain\Tasks\Values\TaskLogPage;
-use Domain\Tasks\Values\TaskProgress;
-use Domain\Tasks\Values\TaskProof;
-use Domain\Tasks\Values\TaskProofPage;
-use Domain\Tasks\Values\TaskSummary;
-use Domain\Tasks\Values\TaskTransition;
-use Domain\Tasks\Values\TaskWaitLink;
-use Domain\Tasks\Values\TaskWaitPair;
-use Domain\Tasks\Values\TaskWaits;
 
 final class TasksDomain extends Domain implements
     AssignableContributor,
@@ -164,12 +164,12 @@ final class TasksDomain extends Domain implements
                 TaskStateEvent::class,
                 TaskRunEndEvent::class,
                 TaskProgressCounter::class,
-                TaskActivityResolver::class,
-                TaskWaitResolver::class,
-                TaskGraphResolver::class,
+                TaskActivityLookup::class,
+                TaskWaitLookup::class,
+                TaskGraphLookup::class,
                 TaskVisibility::class,
-                TaskAssignmentResolver::class,
-                TaskResolver::class,
+                TaskAssignmentLookup::class,
+                TaskLookup::class,
             )
             ->values(
                 TaskProgress::class,

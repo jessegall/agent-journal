@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Rules\Events;
 
-use App\Navigation\Contracts\ClientUpdate;
+use App\Http\Navigation\Contracts\ClientUpdate;
 
 /**
  * The owner refused a proposed rule. Raised once the change has committed.

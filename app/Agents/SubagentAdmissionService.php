@@ -6,28 +6,28 @@ namespace App\Agents;
 
 use App\Actors\Contracts\PersonalInboxProvisioner;
 use App\Agents\Commands\StartSubagent\StartSubagentCommand;
+use App\Agents\Data\AdmittedSubagentPolicy;
 use App\Agents\Enums\ProjectAccess;
 use App\Agents\Enums\SubagentOriginType;
 use App\Agents\Exceptions\SubagentStartRefused;
-use App\Agents\Values\AdmittedSubagentPolicy;
+use App\Agents\Models\Agent;
+use App\Agents\Models\AgentSession;
+use App\Agents\Models\SubagentAssignment;
+use App\Agents\Models\SubagentJob;
+use App\Agents\Models\SubagentOrigin;
+use App\Agents\Models\SubagentProfileReservation;
+use App\Inboxes\Data\InboxMembers;
 use App\Inboxes\InboxAddresses;
-use App\Inboxes\Values\InboxMembers;
-use App\Models\Agents\Agent;
-use App\Models\Agents\AgentSession;
-use App\Models\Agents\SubagentAssignment;
-use App\Models\Agents\SubagentJob;
-use App\Models\Agents\SubagentOrigin;
-use App\Models\Agents\SubagentProfileReservation;
-use App\Models\Messages\Message;
-use App\Models\Projects\ProjectFolder;
+use App\Messages\Models\Message;
+use App\Profiles\Data\DelegationPolicy;
+use App\Profiles\Data\ProfileKey;
+use App\Profiles\Data\ProfileSnapshot;
 use App\Profiles\Enums\InstancePolicy;
 use App\Projects\Enums\WorkspaceMode;
-use App\Sessions\Contracts\ProfileResolver;
+use App\Projects\Models\ProjectFolder;
+use App\Sessions\Contracts\ProfileLookup;
 use App\Sessions\Contracts\SessionPolicyReader;
 use App\Support\ActorReference;
-use App\Values\DelegationPolicy;
-use App\Values\ProfileKey;
-use App\Values\ProfileSnapshot;
 use Carbon\CarbonImmutable;
 
 /**
@@ -39,7 +39,7 @@ final readonly class SubagentAdmissionService
 {
     public function __construct(
         private SessionPolicyReader $policies,
-        private ProfileResolver $profiles,
+        private ProfileLookup $profiles,
         private PersonalInboxProvisioner $personalInboxes,
         private InboxAddresses $inboxes,
     ) {}
@@ -50,7 +50,7 @@ final readonly class SubagentAdmissionService
     public function admit(Agent $parent, AgentSession $issuing, StartSubagentCommand $command): SubagentJob
     {
         $rights = $this->policies->policyFor($issuing->id)->delegationRights();
-        $profile = $this->profiles->snapshotFor(ProfileKey::from($command->profileKey));
+        $profile = $this->profiles->snapshotFor(ProfileKey::fromString($command->profileKey));
 
         if (! $rights->permits($profile->key)) {
             throw SubagentStartRefused::profileNotDelegable($command->profileKey);
@@ -75,22 +75,26 @@ final readonly class SubagentAdmissionService
         $number = $inbox->takeMessageNumber();
         $brief = Message::create($inbox, $number, $sender, $command->brief);
 
+        $policy = new AdmittedSubagentPolicy(
+            $profile->key->key,
+            $profile->revision,
+            $issuing->account_id,
+            $issuing->driver_key,
+            $command->model ?? $issuing->model,
+            $command->effort ?? $issuing->effort,
+            $profile->start->delegation,
+        );
+
+        $deadline = $this->deadlineOf($assignment, $rights, $now, $authorizing);
+
         $job = SubagentJob::create(
             $assignment,
             $issuing,
             $child,
             $inbox->id,
             $brief->id,
-            new AdmittedSubagentPolicy(
-                $profile->key->key,
-                $profile->revision,
-                $issuing->account_id,
-                $issuing->driver_key,
-                $command->model ?? $issuing->model,
-                $command->effort ?? $issuing->effort,
-                $profile->start->delegation,
-            ),
-            $this->deadlineOf($assignment, $rights, $now, $authorizing),
+            $policy,
+            $deadline,
         );
 
         $brief->tagJob($job->id);

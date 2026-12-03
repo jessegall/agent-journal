@@ -6,8 +6,8 @@ namespace Tests\Support\Settings;
 
 use App\Bus\Contracts\Command;
 use App\Bus\Contracts\CommandBus;
-use App\Models\Records\SettingsRecord;
-use App\Settings\Values\SettingsChange;
+use App\Records\Models\SettingsRecord;
+use App\Settings\Data\SettingsChange;
 use Closure;
 use Throwable;
 

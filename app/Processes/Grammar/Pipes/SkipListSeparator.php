@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace App\Processes\Grammar\Pipes;
 
+use App\Agents\Data\AgentText;
 use App\Bus\Contracts\Pipe;
-use App\CommandRules\Enums\TokenType;
-use App\Exceptions\ShellGrammarStopped;
+use App\Processes\Exceptions\ShellGrammarStopped;
 use App\Processes\Grammar\ListItems;
+use App\Shell\Enums\TokenType;
 use App\Support\Syntax\TokenCursor;
-use App\Values\AgentText;
 
 /**
  * Steps past the ; that ends a list item and the newlines and comments after it; a ;; or a ; where a command should be

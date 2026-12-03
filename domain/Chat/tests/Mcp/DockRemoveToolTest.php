@@ -6,10 +6,10 @@ namespace Domain\Chat\Tests\Mcp;
 
 use Domain\Chat\ChatDomain;
 use Domain\Chat\Commands\UndockSource\UndockSourceCommand;
+use Domain\Chat\Data\DockResult;
 use Domain\Chat\Enums\DockOutcome;
 use Domain\Chat\Mcp\Tools\DockRemoveTool;
 use Domain\Chat\Tests\Fixtures\ChatFixtures;
-use Domain\Chat\Values\DockResult;
 use Illuminate\Support\Str;
 use Tests\Support\DomainBoot;
 use Tests\Support\Entries\Attributes\TestsMcpTool;

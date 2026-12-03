@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Support;
 
-use App\Exceptions\InvalidAssignmentPage;
+use App\Support\Exceptions\InvalidAssignmentPage;
 use Illuminate\Support\Str;
 
 /**

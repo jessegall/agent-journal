@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Support\Types;
 
-use App\Declarations\RegisteredLoader;
 use App\Support\ClientDeclarations;
+use App\Support\Declarations\RegisteredLoader;
 use Illuminate\Support\Str;
 
 /**

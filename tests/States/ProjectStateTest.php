@@ -5,12 +5,12 @@ declare(strict_types=1);
 namespace Tests\States;
 
 use App\Agents\Enums\ProjectAccess;
-use App\Events\Connections\ProjectRemovalRequested;
+use App\Projects\Events\ProjectRemovalRequested;
 use App\States\AgentState;
+use App\States\Data\StackTarget;
 use App\States\ProjectState;
 use App\States\StartPayloads\ProjectStart;
 use App\States\StateBuilder;
-use App\Values\StackTarget;
 use Tests\Support\Assertions\StateAssert;
 use Tests\Support\CommitsHookRows;
 use Tests\Support\Entries\Attributes\TestsState;

@@ -7,7 +7,7 @@ namespace Tests\Support\Entries;
 use App\Bus\Attributes\Dispatches;
 use App\Bus\Contracts\Command;
 use App\Mcp\Tools\JournalTool;
-use App\Reflection\Attributes;
+use App\Support\Reflection\Attributes;
 use App\Support\Reflector;
 use Illuminate\Container\Container;
 use Illuminate\Routing\Route;
@@ -25,6 +25,12 @@ final readonly class DeclaredCommands
     public static function ofRoute(Route $route): array
     {
         $controller = (string) $route->getControllerClass();
+
+        // A route answered by a closure, such as the MCP endpoint, declares no command of its own.
+        if ($controller === '') {
+            return self::ofMiddleware($route);
+        }
+
         // Laravel names an invokable controller's action by the controller itself.
         $action = $route->getActionMethod() === $controller ? '__invoke' : $route->getActionMethod();
 

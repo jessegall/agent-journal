@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace App\Sharing\Commands\PruneShareAudit;
 
-use App\Models\Sharing\Share;
-use App\Models\Sharing\ShareAudit;
 use App\Sharing\Commands\Support\SharingCommandHandler;
 use App\Sharing\Enums\ShareAuditType;
+use App\Sharing\Models\Share;
+use App\Sharing\Models\ShareAudit;
 use App\Sharing\Support\AuditPruning;
 use App\Support\ActorReference;
 use Carbon\CarbonImmutable;

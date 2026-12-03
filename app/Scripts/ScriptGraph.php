@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace App\Scripts;
 
 use App\Profiles\Enums\DiagnosticCode;
+use App\Scripts\Data\CompiledScript;
+use App\Scripts\Data\Instruction;
+use App\Scripts\Data\ScriptHandler;
 use App\Scripts\Exceptions\ScriptSyntaxError;
-use App\Scripts\Values\Instruction;
-use App\Scripts\Values\ScriptHandler;
-use App\Values\CompiledScript;
 
 final class ScriptGraph
 {

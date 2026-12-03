@@ -4,16 +4,16 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Tests\Machinery;
 
+use App\Inboxes\Models\Inbox;
 use App\Messages\Commands\SendMessage\SendMessageCommand;
-use App\Models\Inboxes\Inbox;
-use App\Models\Messages\Message;
-use App\Models\Messages\MessageReadEntry;
+use App\Messages\Models\Message;
+use App\Messages\Models\MessageReadEntry;
 use App\Sessions\Contracts\AgentDirectory;
 use App\Support\MarkdownText;
 use Carbon\CarbonImmutable;
 use Domain\Chat\Data\MessageEntryData;
 use Domain\Chat\Enums\DeliveryStatus;
-use Domain\Chat\Resolvers\Support\ChatWindowReader;
+use Domain\Chat\Lookups\Support\ChatWindowReader;
 use Domain\Chat\Tests\Fixtures\ChatFixtures;
 use Domain\Chat\Tests\TestCase;
 use Tests\Support\CommitsHookRows;

@@ -4,10 +4,11 @@ declare(strict_types=1);
 
 namespace Domain\Plans\Http\View;
 
-use App\Navigation\Contracts\DraftProducers;
+use App\Http\Navigation\Contracts\DraftProducers;
 use App\Projects\ProjectRowLabel;
-use Domain\Plans\Contracts\PlanResolver;
+use Domain\Plans\Contracts\PlanLookup;
 use Domain\Plans\Data\PhaseReaderData;
+use Domain\Plans\Data\PlanCard;
 use Domain\Plans\Data\PlanCardData;
 use Domain\Plans\Data\PlanFiltersData;
 use Domain\Plans\Data\PlanReaderData;
@@ -16,13 +17,12 @@ use Domain\Plans\Http\Requests\PhaseRequest;
 use Domain\Plans\Http\Requests\PlanRequest;
 use Domain\Plans\Http\Requests\PlansRequest;
 use Domain\Plans\Http\Requests\PlanTaskRequest;
+use Domain\Plans\Lookups\PlanLookup as PlanCardResolver;
 use Domain\Plans\Models\Plan;
-use Domain\Plans\Resolvers\PlanResolver as PlanCardResolver;
 use Domain\Plans\Support\PlanGraphEditor;
 use Domain\Plans\Support\PlanOutline;
 use Domain\Plans\Support\PlanReviewView;
-use Domain\Plans\Values\PlanCard;
-use Domain\Tasks\Contracts\TaskGraphResolver;
+use Domain\Tasks\Contracts\TaskGraphLookup;
 use Spatie\LaravelData\Attributes\FromContainer;
 use Spatie\LaravelData\Attributes\Hidden;
 use Spatie\LaravelData\Data;
@@ -60,8 +60,8 @@ final class PlansPage extends Data
     public function __construct(
         // ----------[ Dependencies ]----------
 
-        #[Hidden, FromContainer(PlanResolver::class)]
-        public readonly PlanResolver $resolver,
+        #[Hidden, FromContainer(PlanLookup::class)]
+        public readonly PlanLookup $resolver,
         #[Hidden, FromContainer(ProjectRowLabel::class)]
         public readonly ProjectRowLabel $projectLabels,
         #[Hidden, FromContainer(DraftProducers::class)]
@@ -76,8 +76,8 @@ final class PlansPage extends Data
         public readonly PlanOutline $outline,
         #[Hidden, FromContainer(PlanReviewView::class)]
         public readonly PlanReviewView $review,
-        #[Hidden, FromContainer(TaskGraphResolver::class)]
-        public readonly TaskGraphResolver $graphs,
+        #[Hidden, FromContainer(TaskGraphLookup::class)]
+        public readonly TaskGraphLookup $graphs,
         #[Hidden, FromContainer(PlanGraphEditor::class)]
         public readonly PlanGraphEditor $editing,
         #[Hidden, FromContainer(PhaseReaderRead::class)]
@@ -109,15 +109,17 @@ final class PlansPage extends Data
     {
         $page = $this->resolver->list($this->filters->toDomain());
 
-        return new PlanListView(
-            array_map(fn (PlanCard $card) => new PlanRow(
-                PlanCardData::fromPlanCard($card),
-                $this->projectLabels->labelFor($card->owner),
-            ), $page->cards),
-            $page->total,
-            $page->page,
-            max(1, $page->lastPage),
-        );
+        $rows = array_map(fn (PlanCard $card) => PlanRow::from([
+            'card' => PlanCardData::fromPlanCard($card),
+            'project' => $this->projectLabels->labelFor($card->owner),
+        ]), $page->cards);
+
+        return PlanListView::from([
+            'rows' => $rows,
+            'total' => $page->total,
+            'page' => $page->page,
+            'lastPage' => max(1, $page->lastPage),
+        ]);
     }
 
     private function resolveReader(): PlanReaderView|null
@@ -131,8 +133,10 @@ final class PlansPage extends Data
         $tab = $this->planRequest->chosenTab();
         $number = (string) $card->number;
 
+        $planCardData = PlanCardData::fromPlanCard($card);
+
         return new PlanReaderView(
-            PlanCardData::fromPlanCard($card),
+            $planCardData,
             $tab,
             $tab === 'tasks' ? PlanReaderData::forPlan(
                 $card,

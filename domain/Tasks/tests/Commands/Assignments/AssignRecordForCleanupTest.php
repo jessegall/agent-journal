@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Tests\Commands\Assignments;
 
+use App\Access\Data\TrustedEntryAuthority;
 use App\Actors\Contracts\CurrentActorSetter;
 use App\Actors\SystemActor;
 use App\Assignments\Commands\AssignRecordForCleanup\AssignRecordForCleanupCommand;
@@ -14,10 +15,9 @@ use App\Bus\Contracts\CommandBus;
 use App\Bus\Enums\CommandEntry;
 use App\Bus\Exceptions\CommandNotRegistered;
 use App\Bus\RequestKey;
-use App\Engine\EngineAccess;
-use App\Engine\Exceptions\EngineAccessRefused;
-use App\Models\Records\AssignmentRecord;
-use App\Values\TrustedEntryAuthority;
+use App\Records\Models\AssignmentRecord;
+use App\States\Engine\EngineAccess;
+use App\States\Engine\Exceptions\EngineAccessRefused;
 use Domain\Tasks\Models\Task;
 use Domain\Tasks\TasksDomain;
 use Tests\Support\CommitsHookRows;

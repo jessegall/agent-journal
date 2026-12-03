@@ -7,12 +7,12 @@ namespace Domain\Documents\Commands\CreateDocument;
 use App\Records\Contracts\RecordLinker;
 use App\Sessions\Contracts\SessionProvenance;
 use Domain\Documents\Commands\Support\DocumentCommandHandler;
+use Domain\Documents\Data\CreatedRecord;
 use Domain\Documents\Enums\UploadType;
 use Domain\Documents\Models\Document;
 use Domain\Documents\Models\DocumentRevision;
 use Domain\Documents\Support\MarkdownCheck;
 use Domain\Documents\Support\UploadStore;
-use Domain\Documents\Values\CreatedRecord;
 
 final readonly class CreateDocumentHandler extends DocumentCommandHandler
 {
@@ -28,14 +28,19 @@ final readonly class CreateDocumentHandler extends DocumentCommandHandler
         $body = $this->uploads->bodyOf($command->body, $command->uploadId, UploadType::DocumentBody);
         $document = Document::create($actor, $command->owner());
 
-        $document->startWith(DocumentRevision::create(
+        $title = trim($command->title);
+        $abstract = trim($command->abstract);
+
+        $documentRevision = DocumentRevision::create(
             $document,
-            trim($command->title),
-            trim($command->abstract),
+            $title,
+            $abstract,
             MarkdownCheck::publication($body)->text,
             $actor->actorType(),
             $actor->actorId(),
-        ));
+        );
+
+        $document->startWith($documentRevision);
 
         $this->provenance->record($document);
         $this->provenance->record(DocumentRevision::findCurrentOf($document));

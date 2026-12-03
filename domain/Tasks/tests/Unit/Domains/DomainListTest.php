@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Tests\Unit\Domains;
 
-use App\Files\Contracts\Files;
 use App\Providers\DomainEventServiceProvider;
 use App\Support\DomainEntry;
 use App\Support\DomainRegistry;
+use App\Support\Files\Contracts\Files;
 use Domain\Comments\CommentsDomain;
 use Domain\Tasks\TasksDomain;
 use Tests\TestCase;
@@ -56,8 +56,8 @@ final class DomainListTest extends TestCase
             $this->assertContains($folder, $paths);
         }
 
-        $this->assertContains(app_path('Listeners'), $paths);
-        $this->assertNotContains(app_path('Http/Listeners'), $paths);
+        $this->assertContains(app_path('Agents/Listeners'), $paths);
+        $this->assertNotContains(app_path('Bus/Attributes/Listeners'), $paths);
     }
 
     public function test_a_domain_switch_says_whether_it_hides_pages_or_only_agent_tools(): void

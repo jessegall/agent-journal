@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Data;
 
-use App\Web\Creation\Exceptions\MissingFields;
+use App\Http\Creation\Exceptions\MissingFields;
 use Spatie\LaravelData\Optional;
 
 abstract class ChatFields

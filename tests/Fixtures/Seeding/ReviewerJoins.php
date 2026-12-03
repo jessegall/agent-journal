@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\Seeding;
 
-use App\Models\Agents\Agent;
+use App\Agents\Models\Agent;
 use Tests\Support\Seeding\ScenarioRequirements;
 use Tests\Support\Seeding\StartScenario;
 use Tests\Support\Seeding\TestJournal;

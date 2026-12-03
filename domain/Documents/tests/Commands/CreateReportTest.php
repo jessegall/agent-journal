@@ -7,8 +7,8 @@ namespace Domain\Documents\Tests\Commands;
 use App\Bus\Contracts\CommandBus;
 use Domain\Documents\Commands\CreateDocument\CreateDocumentCommand;
 use Domain\Documents\Commands\CreateReport\CreateReportCommand;
-use Domain\Documents\Contracts\Documents\DocumentResolver;
-use Domain\Documents\Contracts\Reports\ReportResolver;
+use Domain\Documents\Contracts\Documents\DocumentLookup;
+use Domain\Documents\Contracts\Reports\ReportLookup;
 use Domain\Documents\Data\DocumentFilters;
 use Domain\Documents\Exceptions\DraftMarkdownInvalid;
 use Domain\Documents\Exceptions\ReportMissing;
@@ -60,10 +60,10 @@ final class CreateReportTest extends TestCase
         ));
 
         $this->assertSame(self::FIRST_REPORT, $report->label());
-        $this->assertSame(self::GOOD_REPORT, $this->app->make(ReportResolver::class)->show(1)->body);
-        $this->assertCount(1, $this->app->make(DocumentResolver::class)->list(new DocumentFilters())->rows);
+        $this->assertSame(self::GOOD_REPORT, $this->app->make(ReportLookup::class)->show(1)->body);
+        $this->assertCount(1, $this->app->make(DocumentLookup::class)->list(new DocumentFilters())->rows);
         $this->expectException(ReportMissing::class);
-        $this->app->make(ReportResolver::class)->show(2);
+        $this->app->make(ReportLookup::class)->show(2);
     }
 
     public function test_markdown_that_cannot_be_published_is_refused(): void

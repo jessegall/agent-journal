@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Projects\Commands\SettleProjectFolder;
 
 use App\Bus\Contracts\CommandHandler;
-use App\Models\Projects\ProjectFolder;
+use App\Projects\Models\ProjectFolder;
 
 final readonly class SettleProjectFolderHandler implements CommandHandler
 {

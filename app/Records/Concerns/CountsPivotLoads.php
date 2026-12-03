@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Records\Concerns;
 
-use App\Reads\ReadMeter;
+use App\Support\Reads\ReadMeter;
 use Illuminate\Database\Eloquent\Model;
 
 /**

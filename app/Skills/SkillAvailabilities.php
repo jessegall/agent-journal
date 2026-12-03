@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace App\Skills;
 
-use App\Models\Profiles\Profile;
-use App\Models\Skills\DisabledSkill;
-use App\Models\Skills\ProfileSkill;
-use App\Skills\Values\SkillAvailability;
-use App\Values\ProfileKey;
+use App\Profiles\Data\ProfileKey;
+use App\Profiles\Models\Profile;
+use App\Skills\Data\SkillAvailability;
+use App\Skills\Models\DisabledSkill;
+use App\Skills\Models\ProfileSkill;
 
 /**
  * Reads what a profile's sessions may be given now: the skills switched off for the whole journal, and the profile's
@@ -18,9 +18,12 @@ final readonly class SkillAvailabilities
 {
     public function forProfile(ProfileKey $key): SkillAvailability
     {
+        $disabledKeys = DisabledSkill::resolveKeys();
+        $accesses = ProfileSkill::resolveAccessesOf(Profile::findByKey($key)->id);
+
         return SkillAvailability::of(
-            DisabledSkill::resolveKeys(),
-            ProfileSkill::resolveAccessesOf(Profile::findByKey($key)->id),
+            $disabledKeys,
+            $accesses,
         );
     }
 }

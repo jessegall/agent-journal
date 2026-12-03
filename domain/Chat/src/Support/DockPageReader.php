@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Chat\Support;
 
 use App\Actors\Contracts\CurrentActor;
-use App\Models\Inboxes\Inbox;
+use App\Inboxes\Models\Inbox;
 use Domain\Chat\Contracts\Docking\CardContext;
 use Domain\Chat\Contracts\Docking\CardEncoder;
 use Domain\Chat\Contracts\Docking\DestinationGate;
@@ -194,8 +194,10 @@ final readonly class DockPageReader
      */
     private function composed(Collection $placements, CardContext $context): DockCards
     {
+        $sources = array_values($placements->map(fn (DockPlacement $placement) => $placement->source)->all());
+
         return $this->composedSources(
-            array_values($placements->map(fn (DockPlacement $placement) => $placement->source)->all()),
+            $sources,
             $context,
         );
     }

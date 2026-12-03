@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace App\Accounts\Commands\StartSignIn;
 
 use App\Accounts\Enums\SignInMethod;
+use App\Accounts\Policies\AccountPolicy;
 use App\Agents\Enums\AccessType;
-use App\Attributes\Commands\Authorize;
+use App\Bus\Attributes\Authorize;
 use App\Bus\Contracts\TargetedCommand;
-use App\Policies\AccountPolicy;
 use App\Support\Command;
 
 /**

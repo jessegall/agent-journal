@@ -11,14 +11,14 @@ use Domain\Documents\Commands\CreateDocument\CreateDocumentCommand;
 use Domain\Documents\Commands\OpenDocument\OpenDocumentCommand;
 use Domain\Documents\Commands\RecoverDocument\RecoverDocumentCommand;
 use Domain\Documents\Commands\ReplaceDocumentText\ReplaceDocumentTextCommand;
-use Domain\Documents\Contracts\Documents\DocumentResolver;
+use Domain\Documents\Contracts\Documents\DocumentLookup;
+use Domain\Documents\Data\DraftTarget;
 use Domain\Documents\Data\DraftView;
 use Domain\Documents\Enums\CloseCause;
 use Domain\Documents\Exceptions\DraftConflict;
 use Domain\Documents\Models\DocumentClose;
 use Domain\Documents\Models\DocumentDraft;
 use Domain\Documents\Tests\TestCase;
-use Domain\Documents\Values\DraftTarget;
 use Tests\Support\CommitsHookRows;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\TestIds;
@@ -122,9 +122,9 @@ final class RecoverDocumentTest extends TestCase
         $this->bus()->run(new RecoverDocumentCommand(new DraftTarget('1', 'any', 1), 'Mine now.'));
     }
 
-    private function documents(): DocumentResolver
+    private function documents(): DocumentLookup
     {
-        return $this->app->make(DocumentResolver::class);
+        return $this->app->make(DocumentLookup::class);
     }
 
     private function bus(): CommandBus

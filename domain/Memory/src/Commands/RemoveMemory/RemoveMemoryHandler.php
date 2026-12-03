@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Memory\Commands\RemoveMemory;
 
-use App\Exceptions\ModelMissing;
+use App\Projects\Exceptions\ModelMissing;
 use Domain\Memory\Commands\Support\MemoryCommandHandler;
 use Domain\Memory\Models\Memory;
 

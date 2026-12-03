@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Problems;
 
-use App\Problems\Values\ProblemText;
+use App\Problems\Data\ProblemText;
 use Tests\TestCase;
 
 /**

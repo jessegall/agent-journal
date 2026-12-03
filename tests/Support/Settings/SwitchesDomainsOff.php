@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Support\Settings;
 
-use App\Models\Records\SettingsRecord;
+use App\Records\Models\SettingsRecord;
 use App\Settings\Storage\EncodedEntry;
 use App\Settings\Storage\EncodedValue;
 

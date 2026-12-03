@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace App\Support;
 
 use App\Bus\Contracts\CallerReceipts as CallerReceiptsContract;
-use App\Bus\Values\ReceiptAnswer;
-use App\CommandRules\ReceiptCallers;
-use App\Models\CommandRules\CommandReceipt;
+use App\Bus\Data\ReceiptAnswer;
+use App\Shell\Models\CommandReceipt;
+use App\Shell\ReceiptCallers;
 
 /**
  * The current caller's receipts from the command receipts table, read as the bus receipts the command.

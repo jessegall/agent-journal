@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace App\Access\StateEvents;
 
-use App\Access\Values\FrameGrant;
+use App\Access\Data\FrameGrant;
 use App\Actors\Contracts\CurrentActor;
-use App\Contracts\Events\Event;
 use App\Sessions\Contracts\AgentCallContext;
+use App\States\Contracts\Events\Event;
+use App\States\Data\StackTarget;
 use App\Support\AgentContext;
-use App\Values\StackTarget;
 use Closure;
 use Illuminate\Container\Attributes\Scoped;
 use PhpOption\None;

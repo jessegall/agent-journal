@@ -5,11 +5,11 @@ declare(strict_types=1);
 namespace App\Skills;
 
 use App\Skills\Contracts\Skill;
+use App\Skills\Data\RenderedSkill;
+use App\Skills\Data\SkillKey;
+use App\Skills\Data\SkillOwner;
+use App\Skills\Data\SkillSection;
 use App\Skills\Exceptions\SkillDeclarationInvalid;
-use App\Skills\Values\RenderedSkill;
-use App\Values\SkillKey;
-use App\Values\SkillOwner;
-use App\Values\SkillSection;
 use Symfony\Component\Yaml\Yaml;
 
 /**
@@ -31,7 +31,7 @@ final readonly class CanonicalRenderer
 
     public function render(Skill $skill, SkillOwner $owner): RenderedSkill
     {
-        $key = SkillKey::from($skill->key());
+        $key = SkillKey::fromString($skill->key());
         $sections = $skill->sections()->resolve($this->parts, $owner, $skill->name());
         $this->checkSections($key, $sections);
         $this->assertValidDescription($key, $skill->description());

@@ -4,15 +4,15 @@ declare(strict_types=1);
 
 namespace App\Skills;
 
-use App\Files\Contracts\Files;
-use App\Files\Enums\Permissions;
-use App\Files\Enums\Place;
-use App\Files\Values\Depth;
-use App\Models\Agents\AgentSession;
-use App\Models\Skills\SkillGeneration;
-use App\Skills\Contracts\SkillResolver;
-use App\Skills\Resolvers\Support\SkillContextReader;
-use App\Values\FilePath;
+use App\Agents\Models\AgentSession;
+use App\Skills\Contracts\SkillLookup;
+use App\Skills\Lookups\Support\SkillContextReader;
+use App\Skills\Models\SkillGeneration;
+use App\Support\Files\Contracts\Files;
+use App\Support\Files\Data\Depth;
+use App\Support\Files\Data\FilePath;
+use App\Support\Files\Enums\Permissions;
+use App\Support\Files\Enums\Place;
 
 /**
  * Hands a session its skills once, at its first run: the skills its profile and context select from the newest ready
@@ -23,7 +23,7 @@ final readonly class SessionSkillService
 {
     public function __construct(
         private Files $files,
-        private SkillResolver $skills,
+        private SkillLookup $skills,
         private SkillSelection $selection,
         private SkillContextReader $contexts,
     ) {}
@@ -69,9 +69,11 @@ final readonly class SessionSkillService
     {
         $selected = $this->selection->select($this->skills->all(), $this->contexts->forSession($session));
 
-        return array_values(array_filter(
+        $selectedKeys = array_filter(
             $selected->selectedKeys(),
             fn (string $key) => $generation->entry($key) !== null,
-        ));
+        );
+
+        return array_values($selectedKeys);
     }
 }

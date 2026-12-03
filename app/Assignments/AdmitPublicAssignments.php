@@ -9,9 +9,9 @@ use App\Access\Contracts\CurrentAuthorizer;
 use App\Actors\Contracts\CurrentActor;
 use App\Assignments\Commands\AssignRecordForCleanup\AssignRecordForCleanupCommand;
 use App\Assignments\Contracts\AssigneeLocks;
-use App\Assignments\Contracts\AssignmentDestinationResolver;
+use App\Assignments\Contracts\AssignmentDestinationLookup;
 use App\Assignments\Contracts\AssignmentProviders;
-use App\Policies\AssignmentRecipientPolicy;
+use App\Assignments\Policies\AssignmentRecipientPolicy;
 use App\Projects\Contracts\ProjectEdges;
 use App\Support\AssigneeIdentity;
 use App\Support\RecordIdentity;
@@ -28,7 +28,7 @@ final readonly class AdmitPublicAssignments
         private CurrentAuthorizer $authorizer,
         private AssignmentProviders $providers,
         private AssigneeLocks $locks,
-        private AssignmentDestinationResolver $destinations,
+        private AssignmentDestinationLookup $destinations,
         private CleanupAdmission $cleanup,
         private ProjectEdges $edges,
     ) {}

@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Tests\Unit\Settings;
 
 use App\Settings\ChoiceOptions;
+use App\Settings\Data\Choice;
+use App\Settings\Data\Decimal;
 use App\Settings\Declarations\BooleanSetting;
 use App\Settings\Declarations\ChoiceSetting;
 use App\Settings\Declarations\DecimalSetting;
@@ -12,8 +14,6 @@ use App\Settings\Declarations\EnumSetting;
 use App\Settings\Declarations\IntegerSetting;
 use App\Settings\Enums\SettingType;
 use App\Settings\Exceptions\SettingDeclarationInvalid;
-use App\Settings\Values\Choice;
-use App\Settings\Values\Decimal;
 use Closure;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Fixtures\Domains\Reviews\Enums\ReviewLevel;

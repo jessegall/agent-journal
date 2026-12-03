@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Machinery\Bus;
 
+use App\Bus\Data\TransactionOptions;
 use App\Bus\Enums\TransactionIsolation;
 use App\Bus\Transaction;
-use App\Bus\Values\TransactionOptions;
 use App\Support\StackOperationDeadline;
 use Illuminate\Support\Facades\DB;
 use Tests\Support\CommitsHookRows;

@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Tests\Machinery\Web;
 
 use App\Http\Middleware\RecordRequests;
-use App\Models\Requests\RequestLogEntry;
-use App\Requests\RequestMask;
+use App\Http\Models\RequestLogEntry;
+use App\Http\RequestLog\RequestMask;
 use Illuminate\Database\QueryException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;

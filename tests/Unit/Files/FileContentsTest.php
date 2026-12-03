@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Files;
 
-use App\Files\Enums\Place;
-use App\Files\FileContents;
-use App\Files\Values\FileStat;
-use App\Values\FilePath;
+use App\Support\Files\Data\FilePath;
+use App\Support\Files\Data\FileStat;
+use App\Support\Files\Enums\Place;
+use App\Support\Files\FileContents;
 use Carbon\CarbonImmutable;
 use Illuminate\Filesystem\Filesystem;
 use JsonException;

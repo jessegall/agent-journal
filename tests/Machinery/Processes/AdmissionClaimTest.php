@@ -5,11 +5,11 @@ declare(strict_types=1);
 namespace Tests\Machinery\Processes;
 
 use App\Access\Contracts\ShellAdmission;
-use App\Access\Values\Admission;
-use App\Models\Runs\ProcessRun;
+use App\Access\Data\Admission;
+use App\Access\Data\AdmissionRefusal;
+use App\Processes\Data\ExecutionContext;
 use App\Processes\Enums\ShellDialect;
-use App\Values\AdmissionRefusal;
-use App\Values\ExecutionContext;
+use App\Processes\Models\ProcessRun;
 use Tests\Fixtures\Agents\TestStart;
 use Tests\Support\Entries\Attributes\TestsMachinery;
 use Tests\Support\RefreshHookDatabase;

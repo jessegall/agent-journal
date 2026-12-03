@@ -12,7 +12,7 @@ node_modules, and this project's rule for pages.
   `backWith()`), never with JSON; a refusal comes back as the page's errors. A flashed `notice` shows as a toast.
 - A page reads extra data through a loader its owner declares with `Loader::make(key, Reader::class)` in its
   `loaders()` (a `LoaderProvider`; `->visibleWhen(Check::class)` guards it; the shell's own loaders are in
-  `App\Pages\ShellLoaders`). The frontend calls
+  `App\Http\Pages\ShellLoaders`). The frontend calls
   `load(descriptor, input)` or, riding on a write, `loadAfter(descriptor, input, send)` from `@kit/loaders`, with the
   typed descriptors generated into `resources/js/generated/loaders.ts`. The call is a same-page partial reload whose
   `X-Journal-Loader` header names the loader; `App\Http\Responses\LoaderProps` answers it under `load_<key>` or
@@ -22,13 +22,13 @@ node_modules, and this project's rule for pages.
   `Lazy::inertiaDeferred` after the first paint), its dependencies as `#[Hidden, FromContainer]` constructor
   parameters and each prop from a private `resolveX()`; the controller only renders it. The server never names a
   component, window, slot or layout; the Vue page decides what is shown, its props typed from the page object.
-- What every page receives beside its page object is the typed app context, `App\Web\Data\AppContextData`, a page
+- What every page receives beside its page object is the typed app context, `App\Http\Pages\AppContext\AppContextData`, a page
   object of the same shape shared from the Inertia middleware's `share()`, read with `useAppContext()` from
   `@kit/appContext`.
 - Every link to a journal page is Inertia's `<Link>`, given a Wayfinder route object (`:href="task(7)"`); the shared
   `Button`, `MenuItem` and `TextLink` render one when given an `href`. A plain `<a>` is only for another site or a
   place on the same page.
-- Pages stay current through Inertia live props: `App\Web\LiveProps` marks a page's props live on the
+- Pages stay current through Inertia live props: `App\Http\LiveProps` marks a page's props live on the
   viewer's `journal.user` channel, `resources/js/framework/liveTransport.ts` carries them over the tab's one
   connection, and `composables/usePageChanges.ts` takes over each live reload as an async read that never cancels a
   form or a navigation.

@@ -1,0 +1,27 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Chat\Data;
+
+use Domain\Chat\Enums\DockOutcome;
+use Spatie\LaravelData\Dto;
+
+/**
+ * The answer of a dock or an undock, the same over the browser, the journal and MCP: its outcome and, unless nothing
+ * was there to act on, the placement.
+ */
+final class DockResult extends Dto
+{
+    private function __construct(public readonly DockOutcome $outcome, public readonly string|null $placementId) {}
+
+    public static function of(DockOutcome $outcome, string $placementId): self
+    {
+        return new self($outcome, $placementId);
+    }
+
+    public static function unavailable(): self
+    {
+        return new self(DockOutcome::Unavailable, null);
+    }
+}

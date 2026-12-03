@@ -4,30 +4,30 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\Processes;
 
-use App\CommandRules\Enums\CommandClass;
-use App\CommandRules\Enums\CommandType;
-use App\CommandRules\Enums\EmptySelection;
-use App\CommandRules\Enums\FramingType;
-use App\CommandRules\Enums\Outcome;
-use App\CommandRules\Enums\OutputEncoding;
-use App\CommandRules\Enums\StreamUse;
-use App\CommandRules\Enums\SummaryRule;
-use App\CommandRules\Enums\ToolType;
-use App\CommandRules\Values\EmptyRunPolicy;
-use App\CommandRules\Values\ExitBranch;
-use App\CommandRules\Values\ExitPolicy;
-use App\CommandRules\Values\ProgramSpellings;
-use App\CommandRules\Values\ProposedRule;
-use App\CommandRules\Values\RuleExample;
-use App\CommandRules\Values\RuleScope;
+use App\Shell\Enums\CommandClass;
+use App\Shell\Enums\CommandType;
+use App\Shell\Enums\EmptySelection;
+use App\Shell\Enums\FramingType;
+use App\Shell\Enums\Outcome;
+use App\Shell\Enums\OutputEncoding;
+use App\Shell\Enums\StreamUse;
+use App\Shell\Enums\SummaryRule;
+use App\Shell\Enums\ToolType;
+use App\Shell\Data\EmptyRunPolicy;
+use App\Shell\Data\ExitBranch;
+use App\Shell\Data\ExitPolicy;
+use App\Shell\Data\ProgramSpellings;
+use App\Shell\Data\ProposedRule;
+use App\Shell\Data\RuleExample;
+use App\Shell\Data\RuleScope;
 use App\Processes\Declarations\VerificationContract;
-use App\Processes\Values\ExecutableBinding;
-use App\Values\ArgumentGrammar;
-use App\Values\CommandClassSet;
-use App\Values\CommandRule;
-use App\Values\OutputContract;
-use App\Values\ProgressPolicy;
-use App\Values\ReaderReference;
+use App\Processes\Data\ExecutableBinding;
+use App\Shell\Data\ArgumentGrammar;
+use App\Shell\Data\CommandClassSet;
+use App\Shell\Data\CommandRule;
+use App\Shell\Data\OutputContract;
+use App\Shell\Data\ProgressPolicy;
+use App\Shell\Data\ReaderReference;
 
 /**
  * The hypothetical acme verify check as a project declaration with its proven exits.

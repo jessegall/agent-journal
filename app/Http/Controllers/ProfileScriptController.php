@@ -17,8 +17,8 @@ final readonly class ProfileScriptController
 
     public function __construct(private ResponseFactory $inertia) {}
 
-    public function __invoke(string $profile): Response
+    public function __invoke(): Response
     {
-        return $this->inertia->render(self::PAGE, ProfileScriptPage::from(['profile' => $profile]));
+        return $this->inertia->render(self::PAGE, ProfileScriptPage::from());
     }
 }

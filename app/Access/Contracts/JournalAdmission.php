@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Access\Contracts;
 
 use App\Actors\Contracts\Actor;
-use App\Exceptions\ConsoleOwnerMissing;
+use App\Bus\Exceptions\ConsoleOwnerMissing;
 use App\Support\ActorReference;
 
 /**

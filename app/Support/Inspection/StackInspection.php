@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Support\Inspection;
 
 use App\Agents\Enums\StackStatus;
-use App\Models\Agents\AgentStackRow;
+use App\Agents\Models\AgentStackRow;
 use App\States\AgentStack;
 use App\States\Frames\Frame;
 use Spatie\LaravelData\Attributes\DataCollectionOf;

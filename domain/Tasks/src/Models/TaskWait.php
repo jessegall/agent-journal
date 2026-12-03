@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Models;
 
-use App\Concerns\BoundedReads;
-use App\Concerns\Linkable;
-use App\Concerns\OrdersById;
-use App\Models\Support\JournalModel;
+use App\Mcp\Concerns\BoundedReads;
+use App\Mcp\Concerns\Linkable;
 use App\Records\Contracts\ReadableModel;
 use App\Support\ActorReference;
+use App\Support\Concerns\OrdersById;
+use App\Support\Eloquent\JournalModel;
 use Carbon\CarbonImmutable;
 use Domain\Tasks\Enums\TaskStatus;
 use Domain\Tasks\Enums\TaskWaitChange;

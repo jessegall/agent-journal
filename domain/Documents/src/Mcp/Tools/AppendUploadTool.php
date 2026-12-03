@@ -37,11 +37,16 @@ final class AppendUploadTool extends JournalWriteTool
 
     protected function command(ToolArguments $arguments): AppendUploadCommand
     {
+        $uploadId = $arguments->ulid('upload_id');
+        $index = $arguments->wholeNumber('index');
+        $text = $arguments->text('text');
+        $digest = $arguments->text('digest');
+
         return new AppendUploadCommand(
-            $arguments->ulid('upload_id'),
-            $arguments->wholeNumber('index'),
-            $arguments->text('text'),
-            $arguments->text('digest'),
+            $uploadId,
+            $index,
+            $text,
+            $digest,
         );
     }
 

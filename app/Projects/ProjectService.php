@@ -4,26 +4,26 @@ declare(strict_types=1);
 
 namespace App\Projects;
 
+use App\Agents\Data\ProjectAccessEdit;
 use App\Agents\Enums\ProjectAccess;
-use App\Agents\Values\ProjectAccessEdit;
-use App\Contracts\Work\StackTransaction;
-use App\Events\Connections\ProjectChangeRequested;
-use App\Models\Agents\Agent;
-use App\Models\Agents\AgentProjectChange;
-use App\Models\Agents\AgentProjectGrant;
-use App\Models\Agents\AgentSession;
-use App\Models\Projects\Project;
-use App\Models\Projects\ProjectFolder;
-use App\Models\Sessions\SessionPolicy;
-use App\Models\Sessions\SessionTurn;
+use App\Agents\Models\Agent;
+use App\Agents\Models\AgentProjectChange;
+use App\Agents\Models\AgentProjectGrant;
+use App\Agents\Models\AgentSession;
+use App\Projects\Contracts\Work\StackTransaction;
+use App\Projects\Data\ProjectExport;
+use App\Projects\Data\ProjectMounts;
 use App\Projects\Enums\WorkspaceMode;
+use App\Projects\Events\ProjectChangeRequested;
 use App\Projects\Exceptions\ProjectFolderRefused;
 use App\Projects\Exceptions\ProjectInUse;
 use App\Projects\Exceptions\ProjectLocationRefused;
 use App\Projects\Exceptions\ProjectOccupancyUncertain;
-use App\Projects\Values\ProjectExport;
-use App\Projects\Values\ProjectMounts;
-use App\Sessions\Values\FrozenWorkspace;
+use App\Projects\Models\Project;
+use App\Projects\Models\ProjectFolder;
+use App\Sessions\Data\FrozenWorkspace;
+use App\Sessions\Models\SessionPolicy;
+use App\Sessions\Models\SessionTurn;
 use App\States\AgentStacks;
 use App\States\ProjectState;
 use App\States\StartPayloads\ProjectStart;
@@ -257,12 +257,15 @@ final readonly class ProjectService
 
     private function stateOf(AgentSession $session, ProjectMounts $mounts): ProjectState
     {
+        $folder = $mounts->workingFolder();
+        $assignmentRevision = SessionPolicy::resolveWorkspaceGenerationOf($session->id);
+
         $start = new ProjectStart(
             $session->target,
             $mounts->projectId,
-            $mounts->workingFolder(),
+            $folder,
             $mounts->access,
-            SessionPolicy::resolveWorkspaceGenerationOf($session->id),
+            $assignmentRevision,
         );
 
         return $this->states->makeAs(ProjectState::class, $start);

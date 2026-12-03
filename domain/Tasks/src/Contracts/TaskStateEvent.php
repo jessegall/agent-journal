@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Contracts;
 
-use App\Attributes\Listeners\TransactionListenerConsent;
-use App\Contracts\Events\Event;
+use App\Bus\Attributes\Listeners\TransactionListenerConsent;
+use App\States\Contracts\Events\Event;
 use Domain\Tasks\Enums\TaskStatus;
 
 /**

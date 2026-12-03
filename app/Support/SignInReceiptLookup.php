@@ -6,10 +6,10 @@ namespace App\Support;
 
 use App\Accounts\Data\SignInReceiptData;
 use App\Accounts\Enums\SignInReceiptStatus;
+use App\Accounts\Models\SignInAttempt;
 use App\Bus\Contracts\CallerReceipts;
-use App\CommandRules\Enums\ReceiptStatus;
-use App\Models\Accounts\SignInAttempt;
 use App\Profiles\Data\SignInReceiptInput;
+use App\Shell\Enums\ReceiptStatus;
 
 /**
  * Notifies the owner what became of a sign-in start under its request key. It reads only the owner's receipt of that

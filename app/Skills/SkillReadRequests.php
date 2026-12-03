@@ -5,13 +5,13 @@ declare(strict_types=1);
 namespace App\Skills;
 
 use App\Bus\Answers\AnswerFrames;
-use App\Contracts\Work\StackTransactionRunner;
-use App\Events\Skills\SkillReadAsked;
+use App\Skills\Contracts\Work\StackTransactionRunner;
+use App\Skills\Events\SkillReadAsked;
 use App\States\Contracts\Work\AgentStacks;
+use App\States\Data\StackTarget;
 use App\States\ReadSkillState;
 use App\States\StartPayloads\SessionStart;
 use App\States\StateBuilder;
-use App\Values\StackTarget;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Str;
 
@@ -40,10 +40,12 @@ final readonly class SkillReadRequests
         $this->transactions->run(function () use ($target, $keys): void {
             $this->stacks->push($target, $this->states->makeAs(ReadSkillState::class, new SessionStart($target)));
 
+            $askId = strtolower((string) Str::ulid());
+
             $this->answers->afterCommit(new SkillReadAsked(
                 $target->sessionId,
                 $keys,
-                strtolower((string) Str::ulid()),
+                $askId,
                 (int) CarbonImmutable::now()->format('Uu'),
             ));
         });

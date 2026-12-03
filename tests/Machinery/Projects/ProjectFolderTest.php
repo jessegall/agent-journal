@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Machinery\Projects;
 
-use App\Models\Projects\ProjectFolder;
 use App\Projects\Enums\ProjectFolderStatus;
+use App\Projects\Models\ProjectFolder;
 use Tests\Support\Entries\Attributes\TestsMachinery;
 use Tests\Support\RefreshHookDatabase;
 use Tests\TestCase;

@@ -8,9 +8,9 @@ use App\States\AgentState;
 use App\States\Exceptions\StateTypeRepeated;
 use App\States\Exceptions\StateTypesFrozen;
 use App\States\Exceptions\StateTypeUnknown;
+use App\States\StateCatalog\Registration\Contracts\StateRegistration as StateRegistrationContract;
 use App\States\StateLoading\RegisteredStateType;
 use App\Support\Registry;
-use App\Support\StateCatalog\Registration\Contracts\StateRegistration as StateRegistrationContract;
 
 /**
  * Every state type under its type key. Each domain registers its own state types while it is being built; then it is
@@ -61,9 +61,11 @@ final class StateTypeRegistry implements StateRegistrationContract
         }
 
         if (count($types) > 1) {
+            $typeKeys = array_map(fn (RegisteredStateType $type) => $type->key, $types);
+
             throw StateTypeUnknown::sharedClass(
                 $state::class,
-                array_map(fn (RegisteredStateType $type) => $type->key, $types),
+                $typeKeys,
             );
         }
 

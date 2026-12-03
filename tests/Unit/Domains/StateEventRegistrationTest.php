@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Domains;
 
+use App\Agents\States\Delivery\StateEventDelivery;
 use App\Bus\Exceptions\InvalidListener;
 use App\Providers\DomainEventServiceProvider;
-use App\Support\Delivery\StateEventDelivery;
 use App\Support\Domain;
 use App\Support\DomainRegistry;
 use Illuminate\Events\Dispatcher;

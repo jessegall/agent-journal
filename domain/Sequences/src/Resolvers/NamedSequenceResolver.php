@@ -1,0 +1,39 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Sequences\Resolvers;
+
+use App\Http\Pages\Resolver;
+use Domain\Sequences\Exceptions\SequenceMissing;
+use Domain\Sequences\Http\Requests\NewSequenceRequest;
+use Domain\Sequences\Models\Sequence;
+use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
+
+/**
+ * The sequence the Sequences page's address names, read once for the request; none on the list or a new sequence's
+ * editor, and one that is not there is not found.
+ *
+ * @extends Resolver<Sequence|null>
+ */
+final class NamedSequenceResolver extends Resolver
+{
+    private Sequence|null $sequence = null;
+
+    public function __construct(private readonly NewSequenceRequest $request) {}
+
+    public function resolve(): Sequence|null
+    {
+        $id = $this->request->sequenceId();
+
+        if ($id === null) {
+            return null;
+        }
+
+        try {
+            return $this->sequence ??= Sequence::findById($id);
+        } catch (SequenceMissing $missing) {
+            throw new NotFoundHttpException(previous: $missing);
+        }
+    }
+}

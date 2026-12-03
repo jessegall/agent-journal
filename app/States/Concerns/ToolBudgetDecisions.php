@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace App\States\Concerns;
 
+use App\Agents\Data\AgentText;
 use App\Drivers\Hooks\ToolBudgetDecider;
 use App\Support\Decisions\Decision;
 use App\Support\Inputs\FileEditRequested;
 use App\Support\Inputs\ShellCommandRequested;
 use App\Support\Inputs\ToolRequested;
-use App\Values\AgentText;
 
 /**
  * The hooks of a state that lets the agent work until its tool budget runs out: a read-only call always passes, any

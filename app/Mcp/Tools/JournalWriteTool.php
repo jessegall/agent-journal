@@ -40,8 +40,10 @@ abstract class JournalWriteTool extends JournalTool
         return $call->answerTool($this->name(), $request->all(), function () use ($request, $bus, $key): ToolResult {
             $arguments = $this->arguments($request);
 
+            $requestKey = $arguments->text('request_key');
+
             return $key->within(
-                $arguments->text('request_key'),
+                $requestKey,
                 fn () => $this->present($bus->run($this->command($arguments))),
             );
         });

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Bus\Exceptions;
 
-use App\Bus\Values\ListenerRun;
+use App\Bus\Data\ListenerRun;
 use RuntimeException;
 use Throwable;
 

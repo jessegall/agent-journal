@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace App\Processes\Grammar\Syntax;
 
-use App\CommandRules\Enums\NodeType;
-use App\CommandRules\Enums\TokenType;
-use App\Exceptions\ShellGrammarStopped;
+use App\Agents\Data\AgentText;
+use App\Processes\Exceptions\ShellGrammarStopped;
+use App\Processes\Grammar\Data\SourceRange;
 use App\Processes\Grammar\GrammarContext;
-use App\Processes\Grammar\Values\SourceRange;
-use App\Values\AgentText;
+use App\Shell\Enums\NodeType;
+use App\Shell\Enums\TokenType;
 
 /**
  * Shell constructs the grammar does not support (loops, conditionals, coprocesses, arithmetic commands, array
@@ -44,8 +44,10 @@ final readonly class UnsupportedConstructs
         }
 
         if ($construct->needsClosing()) {
+            $agentText = AgentText::of('core.shell.not_closed_by', ['opener' => $opener, 'terminator' => $terminator]);
+
             throw ShellGrammarStopped::invalid(
-                AgentText::of('core.shell.not_closed_by', ['opener' => $opener, 'terminator' => $terminator]),
+                $agentText,
                 $start,
             );
         }

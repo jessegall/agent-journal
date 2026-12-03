@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace App\Support;
 
-use App\Exceptions\ClientManifestInvalid;
-use App\Files\Contracts\Files;
+use App\Support\Exceptions\ClientManifestInvalid;
+use App\Support\Files\Contracts\Files;
+use App\Support\Files\Data\FilePath;
 use App\Support\Types\LoaderTypes;
-use App\Values\FilePath;
 use Illuminate\Contracts\View\Factory;
 use Throwable;
 
@@ -175,7 +175,8 @@ final readonly class ClientManifest
 
         $this->files->locked($lock, function () use ($base, $artifacts, $digest): void {
             foreach ($artifacts as $path => $content) {
-                $this->files->write($base->child("{$path}.{$digest}.tmp"), $content);
+                $file = $base->child("{$path}.{$digest}.tmp");
+                $this->files->write($file, $content);
             }
 
             $replaced = [];
@@ -184,7 +185,8 @@ final readonly class ClientManifest
                 foreach (array_keys($artifacts) as $path) {
                     $this->keepPrevious($base, $path, $digest);
                     $replaced[] = $path;
-                    $this->files->move($base->child("{$path}.{$digest}.tmp"), $base->child($path));
+                    $child = $base->child("{$path}.{$digest}.tmp");
+                    $this->files->move($child, $base->child($path));
                 }
             } catch (Throwable $failure) {
                 $this->restorePrevious($base, $replaced, array_keys($artifacts), $digest);
@@ -201,7 +203,9 @@ final readonly class ClientManifest
     private function keepPrevious(FilePath $base, string $path, string $digest): void
     {
         if ($this->files->exists($base->child($path))) {
-            $this->files->move($base->child($path), $base->child("{$path}.{$digest}.previous"));
+            $child = $base->child($path);
+            $to = $base->child("{$path}.{$digest}.previous");
+            $this->files->move($child, $to);
         }
     }
 
@@ -215,13 +219,15 @@ final readonly class ClientManifest
     {
         foreach ($replaced as $path) {
             if ($this->files->exists($base->child("{$path}.{$digest}.previous"))) {
-                $this->files->move($base->child("{$path}.{$digest}.previous"), $base->child($path));
+                $child = $base->child("{$path}.{$digest}.previous");
+                $this->files->move($child, $base->child($path));
             }
         }
 
         foreach ($paths as $path) {
             if ($this->files->exists($base->child("{$path}.{$digest}.tmp"))) {
-                $this->files->delete($base->child("{$path}.{$digest}.tmp"));
+                $file = $base->child("{$path}.{$digest}.tmp");
+                $this->files->delete($file);
             }
         }
     }
@@ -229,7 +235,8 @@ final readonly class ClientManifest
     private function forgetPrevious(FilePath $base, string $path, string $digest): void
     {
         if ($this->files->exists($base->child("{$path}.{$digest}.previous"))) {
-            $this->files->delete($base->child("{$path}.{$digest}.previous"));
+            $file = $base->child("{$path}.{$digest}.previous");
+            $this->files->delete($file);
         }
     }
 

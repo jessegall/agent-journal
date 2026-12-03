@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Scripts\Contracts;
 
-use App\Values\CompiledScript;
-use App\Values\ProfileDefinition;
-use App\Values\ScriptSource;
+use App\Profiles\Data\ProfileDefinition;
+use App\Scripts\Data\CompiledScript;
+use App\Scripts\Data\ScriptSource;
 
 interface ScriptCompilation
 {

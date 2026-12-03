@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace Tests\Commands\CommandRules;
 
-use App\CommandRules\Commands\OpenCommandRequest\OpenCommandRequestCommand;
-use App\CommandRules\Commands\ProposeCommandRule\ProposeCommandRuleCommand;
-use App\CommandRules\Commands\StartSample\StartSampleCommand;
-use App\CommandRules\Enums\RequestPauseReason;
-use App\CommandRules\Enums\RequestStatus;
-use App\CommandRules\Exceptions\SampleRefused;
+use App\Shell\Commands\OpenCommandRequest\OpenCommandRequestCommand;
+use App\Shell\Commands\ProposeCommandRule\ProposeCommandRuleCommand;
+use App\Shell\Commands\StartSample\StartSampleCommand;
+use App\Shell\Enums\RequestPauseReason;
+use App\Shell\Enums\RequestStatus;
+use App\Shell\Exceptions\SampleRefused;
 use Tests\Fixtures\Agents\TestStart;
 use Tests\Fixtures\Processes\AcmeDeclarations;
 use Tests\Support\Entries\Attributes\TestsCommand;

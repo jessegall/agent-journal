@@ -4,14 +4,12 @@ declare(strict_types=1);
 
 namespace Domain\Rules\Http\View;
 
-use Domain\Rules\Contracts\RuleResolver;
+use App\Http\Pages\Attributes\Resolver;
 use Domain\Rules\Data\RuleFiltersData;
 use Domain\Rules\Data\RuleList;
-use Domain\Rules\Http\Requests\RulesRequest;
-use Spatie\LaravelData\Attributes\FromContainer;
-use Spatie\LaravelData\Attributes\Hidden;
+use Domain\Rules\Resolvers\RuleFiltersResolver;
+use Domain\Rules\Resolvers\RuleListResolver;
 use Spatie\LaravelData\Data;
-use Spatie\LaravelData\Lazy;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
@@ -20,26 +18,10 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[TypeScript]
 final class RulesPage extends Data
 {
-    public readonly RuleFiltersData $filters;
-
-    public readonly Lazy|RuleList $rules;
-
     public function __construct(
-        // ----------[ Dependencies ]----------
-
-        #[Hidden, FromContainer(RuleResolver::class)]
-        public readonly RuleResolver $resolver,
-        #[Hidden, FromContainer(RulesRequest::class)]
-        public readonly RulesRequest $request,
-    ) {
-        $this->filters = $this->request->filters();
-        $this->rules = Lazy::closure(fn () => $this->resolveRules());
-    }
-
-    // ----------[ Resolvers ]----------
-
-    private function resolveRules(): RuleList
-    {
-        return $this->resolver->list($this->filters->toDomain());
-    }
+        #[Resolver(RuleFiltersResolver::class)]
+        public readonly RuleFiltersData $filters,
+        #[Resolver(RuleListResolver::class)]
+        public readonly RuleList $rules,
+    ) {}
 }

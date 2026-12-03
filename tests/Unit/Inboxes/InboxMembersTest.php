@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Inboxes;
 
+use App\Inboxes\Data\InboxMembers;
 use App\Inboxes\Exceptions\InvalidInboxMembers;
-use App\Inboxes\Values\InboxMembers;
 use App\Support\ActorReference;
 use Tests\TestCase;
 

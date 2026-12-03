@@ -5,23 +5,23 @@ declare(strict_types=1);
 namespace App\Http\Loaders\Shell;
 
 use App\Actors\Contracts\CurrentActor;
-use App\Data\Palette\PaletteHitData;
-use App\Data\Palette\PaletteSearchData;
-use App\Data\Palette\SearchInput;
+use App\Http\Palette\PaletteHitData;
+use App\Http\Palette\PaletteSearchData;
+use App\Http\Palette\SearchInput;
 use App\Mcp\Support\DeclaredSearch;
-use App\Records\Contracts\RecordResolver;
+use App\Records\Contracts\RecordLookup;
 use App\Search\Contracts\RecordSearch;
 use App\Search\Contracts\SearchSources;
+use App\Search\Data\DeclaredSearchable;
+use App\Search\Data\EmittedHit;
+use App\Search\Data\SearchAnswer;
+use App\Search\Data\SearchOwner;
+use App\Search\Data\SearchReader;
+use App\Search\Data\SearchRequest;
+use App\Search\Data\SearchWords;
 use App\Search\Enums\SearchSurface;
 use App\Search\Exceptions\SearchWordsInvalid;
 use App\Search\SearchOwnerService;
-use App\Search\Values\DeclaredSearchable;
-use App\Search\Values\EmittedHit;
-use App\Search\Values\SearchAnswer;
-use App\Search\Values\SearchOwner;
-use App\Search\Values\SearchReader;
-use App\Search\Values\SearchRequest;
-use App\Search\Values\SearchWords;
 use Illuminate\Contracts\Session\Session;
 
 /**
@@ -36,7 +36,7 @@ final readonly class SearchLoader
     public function __construct(
         private RecordSearch $coordinator,
         private SearchSources $eligibility,
-        private RecordResolver $records,
+        private RecordLookup $records,
         private CurrentActor $actors,
         private SearchOwnerService $owners,
         private Session $session,
@@ -48,12 +48,17 @@ final readonly class SearchLoader
             return $this->tooShort($input->query);
         }
 
-        $answer = $this->coordinator->search($this->owner(), $this->reader(), SearchRequest::parse(
+        $owner = $this->owner();
+        $reader = $this->reader();
+
+        $request = SearchRequest::parse(
             query: $input->continuation === null ? $input->query : null,
             within: $input->continuation === null ? $input->within : null,
             limit: $input->limit,
             continuation: $input->continuation,
-        ));
+        );
+
+        $answer = $this->coordinator->search($owner, $reader, $request);
 
         return $this->dataOf($answer);
     }

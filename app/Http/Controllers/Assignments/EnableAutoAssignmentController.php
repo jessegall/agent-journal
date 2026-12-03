@@ -9,7 +9,7 @@ use App\Assignments\Data\AutoAssignmentChangeData;
 use App\Bus\Attributes\Dispatches;
 use App\Bus\Contracts\CommandBus;
 use App\Http\Requests\Assignments\ChangeAutoAssignmentRequest;
-use App\Records\Contracts\RecordResolver;
+use App\Records\Contracts\RecordLookup;
 use Illuminate\Http\JsonResponse;
 
 /**
@@ -20,7 +20,7 @@ final readonly class EnableAutoAssignmentController
     #[Dispatches(EnableAutoAssignmentCommand::class)]
     public function __invoke(
         ChangeAutoAssignmentRequest $request,
-        RecordResolver $records,
+        RecordLookup $records,
         CommandBus $commands,
     ): JsonResponse {
         return new JsonResponse(AutoAssignmentChangeData::of($commands->run($request->enableCommand($records))));

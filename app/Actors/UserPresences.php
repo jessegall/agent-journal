@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Actors;
 
 use App\Agents\Status\Contracts\UserPresences as UserPresencesContract;
-use App\Models\Presence\UserPresence;
+use App\Sessions\Models\UserPresence;
 use Carbon\CarbonImmutable;
 
 /**

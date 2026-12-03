@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Processes\Grammar;
 
-use App\CommandRules\Enums\WordPlace;
+use App\Processes\Data\Word;
 use App\Processes\Grammar\Concerns\UsesGrammarContext;
-use App\Values\Word;
+use App\Shell\Enums\WordPlace;
 
 /**
  * One word of a simple command, read in order: it may start an array assignment, name an assignment or be an argument.

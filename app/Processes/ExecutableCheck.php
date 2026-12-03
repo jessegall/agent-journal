@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace App\Processes;
 
-use App\Attributes\Rules\OutsideThePlaces;
-use App\Files\Enums\PlaceExemption;
-use App\Processes\Values\ExecutableBinding;
-use App\Processes\Values\ExecutableVerdict;
-use App\Processes\Values\ProgramIdentity;
-use App\Values\ExecutionContext;
+use App\Processes\Data\ExecutableBinding;
+use App\Processes\Data\ExecutableVerdict;
+use App\Processes\Data\ExecutionContext;
+use App\Processes\Data\ProgramIdentity;
+use App\Shell\Attributes\OutsideThePlaces;
+use App\Support\Files\Enums\PlaceExemption;
 
 /**
  * Verifies that the executable a command names is the one its binding trusts, from the

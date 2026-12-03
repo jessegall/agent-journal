@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Machinery\Web;
 
-use App\Declarations\RegisteredNavigation;
 use App\Support\ClientDeclarations;
+use App\Support\Declarations\RegisteredNavigation;
 use App\Support\NavigationReader;
 use Illuminate\Routing\Router;
 use Tests\Support\Entries\Attributes\TestsMachinery;

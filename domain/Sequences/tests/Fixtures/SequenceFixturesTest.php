@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Sequences\Tests\Fixtures;
 
 use App\Agents\Exceptions\StackAlreadyClosed;
-use App\Models\Agents\AgentStackRow;
+use App\Agents\Models\AgentStackRow;
 use Carbon\CarbonImmutable;
 use Domain\Sequences\Commands\AdvanceSequence\AdvanceSequenceCommand;
 use Domain\Sequences\Enums\SequenceRunStatus;

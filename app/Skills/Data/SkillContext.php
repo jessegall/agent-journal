@@ -1,0 +1,26 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Skills\Data;
+
+use App\Drivers\Data\DriverKey;
+use App\Support\ActorReference;
+use Spatie\LaravelData\Dto;
+
+/**
+ * The facts every skill condition of one boundary reads: who acts, its session, environment, start profile with what
+ * it grants, driver and provider. A driver or provider the start does not resolve is null, and the
+ * conditions that need it answer unavailable. It holds no token or secret.
+ */
+final class SkillContext extends Dto
+{
+    public function __construct(
+        public readonly ActorReference $actor,
+        public readonly string $sessionId,
+        public readonly string $environment,
+        public readonly StartProfile $profile,
+        public readonly DriverKey|null $driver,
+        public readonly ProviderKey|null $provider,
+    ) {}
+}

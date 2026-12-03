@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Domain\Plans\Tests\States;
 
-use App\Models\Agents\AgentSession;
+use App\Agents\Data\AgentText;
+use App\Agents\Models\AgentSession;
 use App\States\AgentState;
 use App\States\Contracts\StateBuilder;
-use App\Values\AgentText;
 use Domain\Plans\Commands\AddPhaseTasks\AddPhaseTasksCommand;
 use Domain\Plans\Commands\CancelPlan\CancelPlanCommand;
 use Domain\Plans\Commands\StartPlan\StartPlanCommand;

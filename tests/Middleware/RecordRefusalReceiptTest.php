@@ -4,15 +4,15 @@ declare(strict_types=1);
 
 namespace Tests\Middleware;
 
-use App\Access\Contracts\OperationResolver;
+use App\Access\Contracts\OperationLookup;
 use App\Access\Exceptions\OperationUnavailable;
 use App\Bus\CommandMiddleware\RecordRefusalReceipt;
 use App\Bus\Contracts\CommandBus;
 use App\Bus\Exceptions\CommandRefused;
 use App\Bus\Exceptions\EventUnitRefused;
 use App\Bus\RequestKey;
-use App\CommandRules\Enums\ReceiptStatus;
-use App\CommandRules\Exceptions\RefusalReplayed;
+use App\Shell\Enums\ReceiptStatus;
+use App\Shell\Exceptions\RefusalReplayed;
 use Tests\Fixtures\Agents\TestStart;
 use Tests\Fixtures\Modules\Notes\Commands\IgnoreFailedNote\IgnoreFailedNoteCommand;
 use Tests\Fixtures\Modules\Notes\Commands\RefuseNote\RefuseNoteCommand;
@@ -63,7 +63,7 @@ final class RecordRefusalReceiptTest extends TestCase
         $this->assertThrows(fn () => $bus->run(new RefuseNoteCommand('refused')), RefusalReplayed::class, $message);
         $this->assertSame(
             ReceiptStatus::Refused,
-            $this->app->make(OperationResolver::class)->operation(self::KEY)->status,
+            $this->app->make(OperationLookup::class)->operation(self::KEY)->status,
         );
         $this->assertSame(0, $this->rowCount());
     }
@@ -78,7 +78,7 @@ final class RecordRefusalReceiptTest extends TestCase
         );
 
         $this->assertThrows(
-            fn () => $this->app->make(OperationResolver::class)->operation(self::KEY),
+            fn () => $this->app->make(OperationLookup::class)->operation(self::KEY),
             OperationUnavailable::class,
         );
         $id = $bus->run(new WriteNoteCommand('retried'));

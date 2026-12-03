@@ -5,32 +5,41 @@ declare(strict_types=1);
 namespace Domain\Plans;
 
 use App\Access\Contracts\PolicyProvider;
-use App\Access\Values\PolicyDefinition;
+use App\Access\Data\PolicyDefinition;
 use App\Agents\Enums\AccessType;
 use App\Assignments\CandidatesDefinition;
 use App\Assignments\Contracts\AssignableContributor;
 use App\Assignments\Contracts\AutoAssignmentProvider;
-use App\Concerns\HasAssignables;
-use App\Concerns\HasLinkRecords;
-use App\Concerns\HasStates;
+use App\Http\Navigation\Contracts\DraftProducerProvider;
+use App\Http\Navigation\Contracts\NavigationProvider;
+use App\Http\Navigation\Declarations\NavigationItem;
+use App\Http\Navigation\Enums\Icon;
 use App\Mcp\Contracts\McpToolProvider;
-use App\Navigation\Contracts\DraftProducerProvider;
-use App\Navigation\Contracts\NavigationProvider;
-use App\Navigation\Declarations\NavigationItem;
-use App\Navigation\Enums\Icon;
 use App\Records\Contracts\LinkRecordProvider;
 use App\Records\Contracts\ShareRecordContributor;
 use App\Records\Contracts\StateProvider;
-use App\Records\Values\ShareRecordDefinition;
+use App\Records\Data\ShareRecordDefinition;
 use App\Skills\Contracts\SkillProvider;
 use App\Support\Domain;
+use App\Support\Eloquent\Concerns\HasAssignables;
+use App\Support\Eloquent\Concerns\HasLinkRecords;
+use App\Support\Eloquent\Concerns\HasStates;
 use App\Support\Exports;
 use App\Support\SearchSource;
 use Domain\Plans\Commands\AssignPlanWork\AssignPlanWorkCommand;
 use Domain\Plans\Commands\ReassignPlanWork\ReassignPlanWorkCommand;
 use Domain\Plans\Commands\StartPlan\StartPlanCommand;
 use Domain\Plans\Commands\UnassignPlanWork\UnassignPlanWorkCommand;
-use Domain\Plans\Contracts\PlanResolver;
+use Domain\Plans\Contracts\PlanLookup;
+use Domain\Plans\Data\AssignedPlanFilters;
+use Domain\Plans\Data\AssignedPlanList;
+use Domain\Plans\Data\PhaseDetails;
+use Domain\Plans\Data\PlanCard;
+use Domain\Plans\Data\PlanDetails;
+use Domain\Plans\Data\PlanFilters;
+use Domain\Plans\Data\PlanList;
+use Domain\Plans\Data\PlanProgress;
+use Domain\Plans\Data\PlanSelection;
 use Domain\Plans\Enums\PlanReviewStatus;
 use Domain\Plans\Enums\PlanStatus;
 use Domain\Plans\Enums\PlanType;
@@ -62,15 +71,6 @@ use Domain\Plans\Support\PlanShareProvider;
 use Domain\Plans\Support\Skills\PlanSkill;
 use Domain\Plans\Support\States\ReviewPlanState;
 use Domain\Plans\Support\States\WorkOnPlanState;
-use Domain\Plans\Values\AssignedPlanFilters;
-use Domain\Plans\Values\AssignedPlanList;
-use Domain\Plans\Values\PhaseDetails;
-use Domain\Plans\Values\PlanCard;
-use Domain\Plans\Values\PlanDetails;
-use Domain\Plans\Values\PlanFilters;
-use Domain\Plans\Values\PlanList;
-use Domain\Plans\Values\PlanProgress;
-use Domain\Plans\Values\PlanSelection;
 use Domain\Tasks\Support\TaskType;
 use Domain\Tasks\TasksDomain;
 
@@ -123,7 +123,7 @@ final class PlansDomain extends Domain implements
                 PlanReviewDecided::class,
             )
             ->contracts(
-                PlanResolver::class
+                PlanLookup::class
             )
             ->values(
                 PlanFilters::class,

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Bus\Contracts;
 
-use App\Values\StackTarget;
+use App\States\Data\StackTarget;
 
 interface AgentStackCommand
 {

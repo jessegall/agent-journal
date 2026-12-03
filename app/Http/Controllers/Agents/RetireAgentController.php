@@ -20,11 +20,15 @@ final readonly class RetireAgentController
     #[Dispatches(RetireAgentCommand::class)]
     public function __invoke(RetireAgentRequest $request, CommandBus $commands): JsonResponse
     {
+        $change = $commands->run(new RetireAgentCommand($request->agentId()));
+
+        $assignmentResultData = AssignmentResultData::of(
+            $change,
+            new AssignmentHolders([]),
+        );
+
         return new JsonResponse(
-            AssignmentResultData::of(
-                $commands->run(new RetireAgentCommand($request->agentId())),
-                new AssignmentHolders([]),
-            ),
+            $assignmentResultData,
         );
     }
 }

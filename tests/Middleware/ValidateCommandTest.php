@@ -4,10 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Middleware;
 
-use App\Access\Contracts\OperationResolver;
+use App\Access\Contracts\OperationLookup;
 use App\Access\Exceptions\OperationUnavailable;
 use App\Actors\ActorStore;
-use App\Api\Exceptions\InputRefused;
 use App\Bus\CommandMiddleware\ValidateCommand;
 use App\Bus\Contracts\CommandBus;
 use App\Bus\Exceptions\CommandInputInvalid;
@@ -15,8 +14,8 @@ use App\Bus\Exceptions\CommandNotRegistered;
 use App\Bus\Exceptions\CommandRefused;
 use App\Bus\RefusalMapper;
 use App\Bus\RequestKey;
-use App\Engine\Enums\RefusalCode;
-use App\Text\OneLineRule;
+use App\States\Engine\Enums\RefusalCode;
+use App\Support\Text\OneLineRule;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Validator;
 use Tests\Fixtures\Modules\Notes\Commands\CopyLimitNote\CopyLimitNoteCommand;
@@ -45,8 +44,6 @@ final class ValidateCommandTest extends TestCase
     private const string REFUSED_HEAD = "The input was refused.\ntitle: The title must be one line";
 
     private const string REVISION_LINE = "\nexpectedRevision: The expected revision field must be at least 1.";
-
-    private const string CONSOLE_HEAD = "The journal refused the call (invalid_input): The input was refused.\ntitle: ";
 
     private const string SECRET_TITLE = "Secret\nnotes";
 
@@ -110,7 +107,7 @@ final class ValidateCommandTest extends TestCase
 
         $this->assertThrows(fn () => $bus->run(new LimitNoteCommand('sixsix')), CommandInputInvalid::class);
         $this->assertThrows(
-            fn () => $this->app->make(OperationResolver::class)->operation(self::KEY),
+            fn () => $this->app->make(OperationLookup::class)->operation(self::KEY),
             OperationUnavailable::class,
         );
 
@@ -176,27 +173,12 @@ final class ValidateCommandTest extends TestCase
             ->assertSessionHasInput('title', self::SECRET_TITLE);
     }
 
-    public function test_refused_input_is_invalid_input_to_mcp_and_an_agent_route(): void
+    public function test_refused_input_is_invalid_input_to_mcp(): void
     {
         $refusal = $this->app->make(RefusalMapper::class)->refusal($this->refusedInput(), 'test', 'id');
-        Route::post('/agent/bus-test/invalid-input', fn () => throw $this->refusedInput());
 
         $this->assertSame(RefusalCode::InvalidInput, $refusal->code);
         $this->assertFalse($refusal->code->isRetryable());
-        $this->postJson('/agent/bus-test/invalid-input')
-            ->assertStatus(422)
-            ->assertJsonPath('code', 'invalid_input')
-            ->assertJsonPath('message', $this->refusedInput()->getMessage());
-    }
-
-    public function test_the_console_prints_the_refusal_after_its_code(): void
-    {
-        $refused = InputRefused::answered('invalid_input', $this->refusedInput()->getMessage(), 'call', null, []);
-
-        $this->assertStringStartsWith(
-            self::CONSOLE_HEAD,
-            $refused->consoleLines()[0],
-        );
     }
 
     private function refusedInput(): CommandInputInvalid

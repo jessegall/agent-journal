@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Search;
 
-use App\Search\Values\SearchCallMeter;
 use Psr\Log\LoggerInterface;
 
 /**

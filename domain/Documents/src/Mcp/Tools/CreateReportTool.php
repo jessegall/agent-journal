@@ -39,13 +39,21 @@ final class CreateReportTool extends JournalWriteTool
 
     protected function command(ToolArguments $arguments): CreateReportCommand
     {
+        $title = $arguments->text('title');
+        $abstract = $arguments->text('abstract');
+        $body = $arguments->optionalText('body');
+
+        $projectId = $this->projectId();
+        $relatedRecords = $this->sources($arguments);
+        $uploadId = $arguments->optionalUlid('upload_id');
+
         return new CreateReportCommand(
-            $arguments->text('title'),
-            $arguments->text('abstract'),
-            $arguments->optionalText('body'),
-            $this->projectId(),
-            $this->sources($arguments),
-            $arguments->optionalUlid('upload_id'),
+            $title,
+            $abstract,
+            $body,
+            $projectId,
+            $relatedRecords,
+            $uploadId,
         );
     }
 

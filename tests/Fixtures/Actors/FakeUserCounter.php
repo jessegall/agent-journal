@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Fixtures\Actors;
 
 use App\Actors\Contracts\ActiveActorCounter;
-use App\Models\Access\User;
+use App\Access\Models\User;
 use Carbon\CarbonImmutable;
 
 /**

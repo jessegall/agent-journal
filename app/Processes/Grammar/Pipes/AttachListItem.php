@@ -4,15 +4,15 @@ declare(strict_types=1);
 
 namespace App\Processes\Grammar\Pipes;
 
+use App\Agents\Data\AgentText;
 use App\Bus\Contracts\Pipe;
-use App\CommandRules\Enums\NodeType;
-use App\CommandRules\Enums\TokenType;
-use App\Exceptions\ShellGrammarStopped;
+use App\Processes\Exceptions\ShellGrammarStopped;
 use App\Processes\Grammar\ListItem;
 use App\Processes\Grammar\ListItems;
 use App\Processes\Grammar\UnparsedList;
+use App\Shell\Enums\NodeType;
+use App\Shell\Enums\TokenType;
 use App\Support\Syntax\TokenCursor;
-use App\Values\AgentText;
 
 /**
  * Places a read item in its list, in the background when a & follows it; only a command's end may follow it, and only
@@ -39,8 +39,10 @@ final readonly class AttachListItem implements Pipe
         if (! $this->endsCommand($cursor)) {
             $unexpected = $cursor->currentType()->value;
 
+            $agentText = AgentText::of('core.shell.unexpected_after_command', ['token' => $unexpected]);
+
             throw ShellGrammarStopped::invalid(
-                AgentText::of('core.shell.unexpected_after_command', ['token' => $unexpected]),
+                $agentText,
                 $cursor->position(),
             );
         }

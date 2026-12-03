@@ -6,8 +6,8 @@ namespace App\Bus\CommandMiddleware;
 
 use App\Bus\CommandCall;
 use App\Bus\Contracts\CommandMiddleware;
-use App\Exceptions\ModelMissing;
-use App\Exceptions\RecordUnavailable;
+use App\Projects\Exceptions\ModelMissing;
+use App\Records\Exceptions\RecordUnavailable;
 use Closure;
 
 /**

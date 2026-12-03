@@ -8,12 +8,12 @@ use App\Assignments\AssignmentChange;
 use App\Assignments\AssignmentOutcome;
 use App\Assignments\Contracts\AssignmentStorage as AssignmentStorageContract;
 use App\Assignments\Enums\AssignmentOutcomeType;
+use App\Assignments\Events\AssignmentsEnded;
 use App\Assignments\Exceptions\AssignmentConflict;
 use App\Assignments\Exceptions\AssignmentTransactionRequired;
 use App\Bus\Answers\AnswerFrames;
 use App\Bus\Transaction;
-use App\Events\Assignments\AssignmentsEnded;
-use App\Models\Records\AssignmentRecord;
+use App\Records\Models\AssignmentRecord;
 use App\Support\AssigneeIdentity;
 use App\Support\Assignment;
 use App\Support\AssignmentReference;
@@ -124,19 +124,23 @@ final readonly class AssignmentStorage implements AssignmentStorageContract
             $this->answers->afterCommit(new AssignmentsEnded($endedIds));
         }
 
+        $outcomes = array_map(
+            fn (Assignment $assignment) => new AssignmentOutcome(
+                $assignment->record,
+                null,
+                AssignmentOutcomeType::Changed,
+            ),
+            $released,
+        );
+
+        $changes = array_map(
+            fn (Assignment $assignment) => new AssignmentChange($assignment->record, $assignment, null),
+            $released,
+        );
+
         return new AssignmentResult(
-            array_map(
-                fn (Assignment $assignment) => new AssignmentOutcome(
-                    $assignment->record,
-                    null,
-                    AssignmentOutcomeType::Changed,
-                ),
-                $released,
-            ),
-            array_map(
-                fn (Assignment $assignment) => new AssignmentChange($assignment->record, $assignment, null),
-                $released,
-            ),
+            $outcomes,
+            $changes,
         );
     }
 

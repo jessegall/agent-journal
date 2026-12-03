@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Skills;
 
-use App\Models\Agents\AgentSession;
-use App\Models\Skills\SkillGeneration;
+use App\Agents\Models\AgentSession;
+use App\Skills\Models\SkillGeneration;
 
 /**
  * The files of the skills a session was handed, in the layout every driver reads: a folder per skill key holding its

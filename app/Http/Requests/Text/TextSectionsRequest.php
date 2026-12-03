@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Requests\Text;
 
 use App\Http\Requests\RecordTargetRequest;
-use App\Reads\Values\PageSize;
+use App\Support\Reads\Data\PageSize;
 
 /**
  * A page of the sections of one version of a record's text, after a section number.
@@ -49,6 +49,6 @@ final class TextSectionsRequest extends RecordTargetRequest
 
     public function pageSize(): PageSize
     {
-        return PageSize::from($this->filled('per_page') ? $this->integer('per_page') : null);
+        return PageSize::of($this->filled('per_page') ? $this->integer('per_page') : null);
     }
 }

@@ -6,8 +6,8 @@ namespace Tests\Support\Assertions;
 
 use App\Skills\CanonicalRenderer;
 use App\Skills\Contracts\Skill;
+use App\Skills\Data\SkillOwner;
 use App\Skills\MarkdownParts;
-use App\Values\SkillOwner;
 
 /**
  * A shipped skill names its Markdown file and renders from it: the text under the file's title as its purpose, when

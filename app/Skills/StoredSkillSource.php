@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Skills;
 
-use App\Models\Skills\Skill;
-use App\Models\Skills\SkillRevision;
-use App\Skills\Resolvers\Support\SkillContextReader;
+use App\Skills\Lookups\Support\SkillContextReader;
+use App\Skills\Models\Skill;
+use App\Skills\Models\SkillRevision;
 
 /**
  * The current revision of every unretired stored skill visible in this environment, read in two queries.

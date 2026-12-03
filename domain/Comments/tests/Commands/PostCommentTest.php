@@ -5,15 +5,15 @@ declare(strict_types=1);
 namespace Domain\Comments\Tests\Commands;
 
 use App\Bus\Contracts\CommandBus;
-use App\Exceptions\RecordUnavailable;
-use App\Exceptions\SubmissionKeyConflict;
-use App\Records\Contracts\RecordResolver;
+use App\Records\Contracts\RecordLookup;
+use App\Records\Exceptions\RecordUnavailable;
 use App\Support\ActorReference;
+use App\Support\Exceptions\SubmissionKeyConflict;
 use App\Support\IdListPage;
 use App\Support\RecordIdentity;
 use Domain\Comments\Commands\PostComment\PostCommentCommand;
 use Domain\Comments\CommentsDomain;
-use Domain\Comments\Contracts\CommentResolver;
+use Domain\Comments\Contracts\CommentLookup;
 use Domain\Comments\Data\RecordCommentLocation;
 use Domain\Comments\Data\RecordCommentView;
 use Domain\Comments\Models\Comment;
@@ -137,8 +137,8 @@ final class PostCommentTest extends TestCase
             new PostCommentCommand($this->target(), self::QUESTION, (string) Str::uuid()),
         );
 
-        $items = $this->app->make(CommentResolver::class)->list($this->target(), new IdListPage())->comments;
-        $location = $this->app->make(CommentResolver::class)->location($this->target(), $commentId);
+        $items = $this->app->make(CommentLookup::class)->list($this->target(), new IdListPage())->comments;
+        $location = $this->app->make(CommentLookup::class)->location($this->target(), $commentId);
 
         $this->assertInstanceOf(RecordCommentView::class, $items[0]);
         $this->assertSame(self::QUESTION, $items[0]->comment->body);
@@ -162,7 +162,7 @@ final class PostCommentTest extends TestCase
         ];
 
         DB::enableQueryLog();
-        $cards = $this->app->make(RecordResolver::class)->visibleCards($wanted);
+        $cards = $this->app->make(RecordLookup::class)->visibleCards($wanted);
         $queries = count(DB::getQueryLog());
 
         $this->assertSame(

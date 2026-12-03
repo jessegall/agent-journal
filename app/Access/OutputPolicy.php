@@ -4,17 +4,17 @@ declare(strict_types=1);
 
 namespace App\Access;
 
-use App\Access\Values\HiddenOutput;
-use App\Access\Values\OutputVerdict;
-use App\Access\Values\ShellNode;
-use App\CommandRules\Enums\NodeType;
-use App\CommandRules\Enums\OutputRequirement;
-use App\CommandRules\Enums\RedirectType;
-use App\CommandRules\Enums\StreamUse;
-use App\Values\Classification;
-use App\Values\PartClassification;
-use App\Values\Redirect;
-use App\Values\ShellTree;
+use App\Access\Data\HiddenOutput;
+use App\Access\Data\OutputVerdict;
+use App\Access\Data\ShellNode;
+use App\Http\Data\Redirect;
+use App\Processes\Data\ShellTree;
+use App\Shell\Data\Classification;
+use App\Shell\Data\PartClassification;
+use App\Shell\Enums\NodeType;
+use App\Shell\Enums\OutputRequirement;
+use App\Shell\Enums\RedirectType;
+use App\Shell\Enums\StreamUse;
 
 /**
  * Refuses a command line that would hide the output of a check or build before anything starts: a pipe out of the part or anything around it, a redirect of its output or errors to a file or
@@ -108,11 +108,13 @@ final readonly class OutputPolicy
 
     private function isBeforeTheLastCommand(ShellTree $tree, ShellNode $pipeline, ShellNode $command): bool
     {
+        $children = array_filter(
+            $tree->children($pipeline->id),
+            fn (ShellNode $child) => ! in_array($child->type, [NodeType::Comment, NodeType::Redirect], true),
+        );
+
         $commands = array_values(
-            array_filter(
-                $tree->children($pipeline->id),
-                fn (ShellNode $child) => ! in_array($child->type, [NodeType::Comment, NodeType::Redirect], true),
-            ),
+            $children,
         );
 
         return $commands !== [] && $commands[array_key_last($commands)]->id !== $command->id;

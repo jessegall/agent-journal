@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace Tests\Support\Processes;
 
 use App\Bus\Contracts\CommandClassifier;
+use App\Processes\Data\ExecutionContext;
 use App\Processes\Enums\ShellDialect;
+use App\Shell\Data\Classification;
 use App\Support\Syntax\TreeParser;
-use App\Values\Classification;
-use App\Values\ExecutionContext;
 
 /**
  * Classifies a bash line as the runner would in the project folder.

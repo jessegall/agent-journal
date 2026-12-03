@@ -6,12 +6,12 @@ namespace Tests\Commands\Agents;
 
 use App\Agents\Commands\FailTurn\FailTurnCommand;
 use App\Agents\Commands\StartTurn\StartTurnCommand;
+use App\Agents\Models\AgentSession;
 use App\Bus\Enums\CommandEntry;
-use App\Models\Agents\AgentSession;
-use App\Models\Sessions\SessionTurn;
 use App\Sessions\Data\TurnRequest;
 use App\Sessions\Enums\SessionTurnStatus;
 use App\Sessions\Enums\TurnStatus;
+use App\Sessions\Models\SessionTurn;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\RefreshHookDatabase;
 use Tests\TestCase;

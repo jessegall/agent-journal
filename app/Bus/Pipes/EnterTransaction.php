@@ -6,9 +6,9 @@ namespace App\Bus\Pipes;
 
 use App\Bus\Contracts\Pipe;
 use App\Bus\CurrentTransaction;
+use App\Bus\Data\CommandOutcome;
+use App\Bus\Data\CommandTransactionRun;
 use App\Bus\EventUnitLifecycle;
-use App\Bus\Values\CommandOutcome;
-use App\Bus\Values\CommandTransactionRun;
 use Closure;
 use Illuminate\Database\ConnectionInterface;
 

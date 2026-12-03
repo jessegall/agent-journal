@@ -4,14 +4,14 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Tests\Support;
 
+use App\Access\Models\User;
+use App\Agents\Models\Agent;
 use App\Inboxes\Commands\JoinInbox\JoinInboxCommand;
 use App\Inboxes\Commands\LeaveInbox\LeaveInboxCommand;
 use App\Inboxes\Commands\OpenInbox\OpenInboxCommand;
+use App\Inboxes\Models\Inbox;
+use App\Inboxes\Models\InboxMember;
 use App\Messages\Commands\SendMessage\SendMessageCommand;
-use App\Models\Access\User;
-use App\Models\Agents\Agent;
-use App\Models\Inboxes\Inbox;
-use App\Models\Inboxes\InboxMember;
 use App\Support\ActorReference;
 
 /**

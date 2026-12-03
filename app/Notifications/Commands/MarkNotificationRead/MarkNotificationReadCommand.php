@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Notifications\Commands\MarkNotificationRead;
 
 use App\Agents\Enums\AccessType;
-use App\Attributes\Commands\Authorize;
-use App\Policies\MessagePolicy;
+use App\Bus\Attributes\Authorize;
+use App\Messages\Policies\MessagePolicy;
 use App\Support\Command;
 
 /**

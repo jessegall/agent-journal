@@ -13,8 +13,8 @@ use App\Settings\Declarations\IntegerSetting;
 use App\Settings\Declarations\SettingGroup;
 use App\Settings\Declarations\StringSetting;
 use App\Settings\Declarations\ToggleGroup;
-use App\Settings\Values\Choice;
-use App\Settings\Values\Decimal;
+use App\Settings\Data\Choice;
+use App\Settings\Data\Decimal;
 use Tests\Fixtures\Domains\Reviews\Enums\ReviewLevel;
 use Tests\Fixtures\Domains\Reviews\Enums\ReviewMode;
 

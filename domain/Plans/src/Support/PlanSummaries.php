@@ -4,17 +4,17 @@ declare(strict_types=1);
 
 namespace Domain\Plans\Support;
 
-use App\Exceptions\RecordUnavailable;
+use App\Projects\Data\ProjectOwner;
 use App\Records\Contracts\SummaryProvider;
-use App\Records\Values\RecordSummary;
-use App\Records\Values\SummaryLine;
-use App\Records\Values\SummaryPage;
-use App\Records\Values\SummaryProgress;
-use App\Values\ProjectOwner;
+use App\Records\Data\RecordSummary;
+use App\Records\Data\SummaryLine;
+use App\Records\Data\SummaryPage;
+use App\Records\Data\SummaryProgress;
+use App\Records\Exceptions\RecordUnavailable;
+use Domain\Plans\Data\PlanCard;
+use Domain\Plans\Lookups\PlanLookup;
 use Domain\Plans\Models\Phase;
 use Domain\Plans\Models\Plan;
-use Domain\Plans\Resolvers\PlanResolver;
-use Domain\Plans\Values\PlanCard;
 use Illuminate\Database\Eloquent\Collection;
 
 /**
@@ -24,7 +24,7 @@ use Illuminate\Database\Eloquent\Collection;
  */
 final readonly class PlanSummaries implements SummaryProvider
 {
-    public function __construct(private PlanResolver $plans) {}
+    public function __construct(private PlanLookup $plans) {}
 
     public function requireReadable(string $id): RecordSummary
     {
@@ -65,9 +65,11 @@ final readonly class PlanSummaries implements SummaryProvider
             $titles["{$phase->plan_id}:{$phase->number}"] = $phase->title;
         }
 
+        $cardsOfPlans = $this->plans->cardsOfPlans($plans);
+
         return array_map(
             fn (PlanCard $card) => self::summary($card, $titles["{$card->id}:{$card->currentPhase}"] ?? null),
-            $this->plans->cardsOfPlans($plans),
+            $cardsOfPlans,
         );
     }
 

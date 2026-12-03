@@ -4,25 +4,25 @@ declare(strict_types=1);
 
 namespace App\Processes;
 
-use App\Attributes\Rules\DecodesAnyJson;
-use App\CommandRules\Enums\FramingType;
-use App\CommandRules\Enums\OutputEncoding;
-use App\CommandRules\Enums\StreamUse;
-use App\CommandRules\Enums\SummaryRule;
+use App\Processes\Data\OutputFrame;
+use App\Processes\Data\OutputRecord;
+use App\Processes\Data\PartEnd;
+use App\Processes\Data\ReaderCheckpoint;
+use App\Processes\Data\ReaderResult;
+use App\Processes\Data\ReadProgress;
 use App\Processes\Enums\ClaimedOutcome;
 use App\Processes\Enums\OutputStream;
 use App\Processes\Enums\ProblemCode;
-use App\Processes\Resolvers\Support\CheckpointBuilder;
-use App\Processes\Resolvers\Support\LineNormalizer;
-use App\Processes\Values\OutputFrame;
-use App\Processes\Values\OutputRecord;
-use App\Processes\Values\ReaderCheckpoint;
-use App\Processes\Values\ReaderResult;
-use App\Processes\Values\ReadProgress;
+use App\Processes\Lookups\Support\CheckpointBuilder;
+use App\Processes\Lookups\Support\LineNormalizer;
 use App\Records\Enums\RecordRole;
-use App\Values\OutputContract;
-use App\Values\PartEnd;
-use App\Values\ReaderDefinition;
+use App\Shell\Attributes\DecodesAnyJson;
+use App\Shell\Data\OutputContract;
+use App\Shell\Data\ReaderDefinition;
+use App\Shell\Enums\FramingType;
+use App\Shell\Enums\OutputEncoding;
+use App\Shell\Enums\StreamUse;
+use App\Shell\Enums\SummaryRule;
 
 /**
  * Reads a part's committed output with one declarative definition under its output contract. Each stream is decoded apart: a line is read once, when its newline arrives, so a line or a character

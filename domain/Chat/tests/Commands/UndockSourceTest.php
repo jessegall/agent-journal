@@ -4,20 +4,20 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Tests\Commands;
 
+use App\Access\Models\User;
+use App\Agents\Models\Agent;
 use App\Bus\Contracts\CommandBus;
 use App\Bus\RequestKey;
-use App\Models\Access\User;
-use App\Models\Agents\Agent;
 use App\Support\ActorReference;
 use App\Support\Command;
 use Domain\Chat\ChatDomain;
 use Domain\Chat\Commands\DockSource\DockSourceCommand;
 use Domain\Chat\Commands\UndockSource\UndockSourceCommand;
+use Domain\Chat\Data\DockResult;
 use Domain\Chat\Models\DockPlacement;
 use Domain\Chat\Support\DockRequests;
 use Domain\Chat\Tests\Fixtures\ChatFixtures;
 use Domain\Chat\Tests\TestCase;
-use Domain\Chat\Values\DockResult;
 use Illuminate\Support\Str;
 use Tests\Fixtures\Modules\Cards\CardsDomain;
 use Tests\Fixtures\Modules\Notes\Models\Note;

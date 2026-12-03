@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace App\Problems\Commands\ReconcileProblem;
 
 use App\Bus\Contracts\CommandHandler;
-use App\Models\Problems\Problem;
 use App\Problems\Enums\ProblemCheckType;
 use App\Problems\Enums\ProblemStatus;
+use App\Problems\Models\Problem;
 use App\Problems\Sources\InstallationProblems;
 
 /**

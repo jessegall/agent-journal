@@ -27,7 +27,7 @@ final readonly class Continuations implements ContinuationsContract
 
     public function issue(Continuation $continuation): string
     {
-        $encodedCursor = self::encode(ContinuationPayload::from([
+        $bytes = ContinuationPayload::from([
             'agent' => $this->agent->agentId,
             'session' => $this->agent->sessionId,
             'expires' => CarbonImmutable::now()->addMinutes(self::LIFETIME_MINUTES)->getTimestamp(),
@@ -38,7 +38,9 @@ final readonly class Continuations implements ContinuationsContract
             'character_offset' => $continuation->characterOffset,
             'revision' => $continuation->revision,
             'retained_page' => $continuation->retainedPageId,
-        ])->toJson(JSON_THROW_ON_ERROR));
+        ])->toJson(JSON_THROW_ON_ERROR);
+
+        $encodedCursor = self::encode($bytes);
 
         return $encodedCursor.'.'.$this->signatureOf($encodedCursor);
     }
@@ -96,7 +98,9 @@ final readonly class Continuations implements ContinuationsContract
 
     private function signatureOf(string $encodedCursor): string
     {
-        return self::encode(hash_hmac('sha256', self::PURPOSE."\n".$encodedCursor, $this->encrypter->getKey(), true));
+        $bytes = hash_hmac('sha256', self::PURPOSE."\n".$encodedCursor, $this->encrypter->getKey(), true);
+
+        return self::encode($bytes);
     }
 
     private static function encode(string $bytes): string

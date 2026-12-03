@@ -8,7 +8,7 @@ use App\Bus\Answers\AnswerFrames;
 use App\Bus\Answers\ChildCommands;
 use App\Bus\Answers\HandlerAnswer;
 use App\Projects\CurrentProject;
-use App\Values\StackTarget;
+use App\States\Data\StackTarget;
 
 /**
  * Drives the lifecycle moments of a change to a stack, under the target agent's project and inside the open unit:

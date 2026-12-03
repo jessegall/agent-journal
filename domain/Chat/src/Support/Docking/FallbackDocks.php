@@ -4,18 +4,18 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Support\Docking;
 
-use App\Records\Contracts\RecordResolver;
+use App\Records\Contracts\RecordLookup;
 use App\Records\Contracts\RecordSummaries;
 use Domain\Chat\Contracts\Docking\FallbackDocks as FallbackDocksContract;
+use Domain\Chat\Data\DockDefinition;
 use Domain\Chat\Exceptions\DockDefinitionInvalid;
-use Domain\Chat\Values\DockDefinition;
 
 /**
  * Every record whose owner summarizes it docks as that summary, and every other record type with its link card.
  */
 final readonly class FallbackDocks implements FallbackDocksContract
 {
-    public function __construct(private RecordResolver $records, private RecordSummaries $summaries) {}
+    public function __construct(private RecordLookup $records, private RecordSummaries $summaries) {}
 
     public function covers(string $type): bool
     {

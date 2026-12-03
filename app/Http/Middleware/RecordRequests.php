@@ -5,12 +5,12 @@ declare(strict_types=1);
 namespace App\Http\Middleware;
 
 use App\Actors\Contracts\CurrentActor;
-use App\Models\Requests\RequestLogEntry;
-use App\Reads\Contracts\ReadMeter;
-use App\Reads\Values\ReadCounts;
-use App\Requests\RequestLogRetention;
-use App\Requests\RequestMask;
-use App\Requests\Values\RecordedRequest;
+use App\Http\Models\RequestLogEntry;
+use App\Http\RequestLog\Data\RecordedRequest;
+use App\Http\RequestLog\RequestLogRetention;
+use App\Http\RequestLog\RequestMask;
+use App\Support\Reads\Contracts\ReadMeter;
+use App\Support\Reads\Data\ReadCounts;
 use Closure;
 use Illuminate\Container\Attributes\Config;
 use Illuminate\Contracts\Debug\ExceptionHandler;
@@ -67,15 +67,19 @@ final readonly class RecordRequests
         $durationMs = intdiv(hrtime(true) - $startedAt, 1_000_000);
 
         try {
-            RequestLogEntry::create(RecordedRequest::of(
+            $actor = $request->attributes->get(self::ACTOR);
+
+            $recordedRequest = RecordedRequest::of(
                 $request,
                 $response,
                 $durationMs,
                 $reads,
-                $request->attributes->get(self::ACTOR),
+                $actor,
                 $this->mask,
                 $this->bodyLimit,
-            ));
+            );
+
+            RequestLogEntry::create($recordedRequest);
 
             $this->retention->prune();
         } catch (Throwable $failure) {

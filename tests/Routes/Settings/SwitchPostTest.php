@@ -6,9 +6,9 @@ namespace Tests\Routes\Settings;
 
 use App\Settings\Commands\DisableSettingGroup\DisableSettingGroupCommand;
 use App\Settings\Commands\EnableSettingGroup\EnableSettingGroupCommand;
+use App\Settings\Data\GroupReference;
+use App\Settings\Data\SettingsChange;
 use App\Settings\Enums\SettingsOutcome;
-use App\Settings\Values\GroupReference;
-use App\Settings\Values\SettingsChange;
 use Tests\Support\Entries\Attributes\TestsRoute;
 use Tests\Support\Entries\Caller;
 use Tests\Support\Entries\GuardedRouteEntryTestCase;

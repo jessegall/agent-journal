@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace App\Bus;
 
 use App\Access\Contracts\CurrentAuthorizer;
+use App\Access\Exceptions\ActorNotAllowed;
 use App\Bus\Contracts\Command;
 use App\Bus\Contracts\RecordCommand;
-use App\Exceptions\ActorNotAllowed;
 use App\Support\CommandRegistry;
 use Closure;
 use Illuminate\Container\Attributes\Scoped;

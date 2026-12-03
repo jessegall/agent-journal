@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Processes\Grammar\Exceptions;
 
-use App\CommandRules\Enums\AnalysisLimit;
-use App\Values\AgentText;
+use App\Agents\Data\AgentText;
+use App\Shell\Enums\AnalysisLimit;
 use RuntimeException;
 
 /**

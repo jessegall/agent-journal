@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Support;
 
-use App\Numbers\NumberedTypeRegistry;
+use App\Records\Numbers\NumberedTypeRegistry;
 use App\Support\DomainEntry;
 use Tests\Fixtures\Modules\Notes\NotesDomain;
 use Tests\Fixtures\Modules\Notes\Providers\NotesServiceProvider;

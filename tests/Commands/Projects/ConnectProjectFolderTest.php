@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace Tests\Commands\Projects;
 
-use App\Models\Projects\Environment;
-use App\Models\Projects\Project;
-use App\Models\Projects\ProjectFolder;
 use App\Projects\Commands\ConnectProjectFolder\ConnectProjectFolderCommand;
 use App\Projects\Enums\ProjectFolderStatus;
 use App\Projects\Exceptions\ProjectFolderRefused;
 use App\Projects\Jobs\PrepareProjectFolder;
+use App\Projects\Models\Environment;
+use App\Projects\Models\Project;
+use App\Projects\Models\ProjectFolder;
 use Illuminate\Support\Facades\Queue;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\RefreshHookDatabase;

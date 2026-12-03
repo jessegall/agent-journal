@@ -5,11 +5,11 @@ declare(strict_types=1);
 namespace App\Profiles\Commands\RevokeProfiles;
 
 use App\Bus\Contracts\CommandHandler;
-use App\Models\Profiles\Profile;
-use App\Models\Profiles\ProfileRevision;
-use App\Models\Profiles\ProfileRevisionRetirement;
-use App\Time\Contracts\ServerClock;
-use App\Values\ProfileKey;
+use App\Profiles\Data\ProfileKey;
+use App\Profiles\Models\Profile;
+use App\Profiles\Models\ProfileRevision;
+use App\Profiles\Models\ProfileRevisionRetirement;
+use App\Support\Time\Contracts\ServerClock;
 
 /**
  * Retires each profile under its lock and its current revision exactly, in one transaction: sessions started from that
@@ -26,7 +26,7 @@ final readonly class RevokeProfilesHandler implements CommandHandler
         foreach ($profiles as $profile) {
             $revision = ProfileRevision::findCurrentOf($profile);
             $profile->retire();
-            ProfileRevisionRetirement::create(ProfileKey::from($profile->key), $revision, $this->clock->now());
+            ProfileRevisionRetirement::create(ProfileKey::fromString($profile->key), $revision, $this->clock->now());
         }
 
         return count($profiles);

@@ -4,16 +4,16 @@ declare(strict_types=1);
 
 namespace App\Mcp\Tools;
 
-use App\Api\Processes\NumberedOutputRead;
 use App\Bus\Attributes\Dispatches;
 use App\Bus\Contracts\Command;
-use App\Engine\Enums\CoreToolName;
 use App\Mcp\Attributes\VisibleToProfiles;
 use App\Mcp\Data\ToolResult;
 use App\Mcp\Enums\DiscoveryProfile;
 use App\Mcp\Support\ToolArguments;
 use App\Processes\Commands\ReadNumberedOutput\ReadNumberedOutputCommand;
+use App\Processes\Data\NumberedOutputRead;
 use App\Processes\Enums\OutputStream;
+use App\States\Engine\Enums\CoreToolName;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Server\Attributes\Description;
 use Laravel\Mcp\Server\Attributes\Name;
@@ -44,10 +44,14 @@ final class OutputsReadTool extends JournalWriteTool
 
     protected function command(ToolArguments $arguments): Command
     {
+        $number = $arguments->positiveInteger('output');
+        $stream = $arguments->enum('stream', OutputStream::class);
+        $lines = $arguments->positiveIntegerOr('lines', 200, self::LINE_LIMIT);
+
         return new ReadNumberedOutputCommand(
-            $arguments->positiveInteger('output'),
-            $arguments->enum('stream', OutputStream::class),
-            $arguments->positiveIntegerOr('lines', 200, self::LINE_LIMIT),
+            $number,
+            $stream,
+            $lines,
         );
     }
 

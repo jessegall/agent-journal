@@ -54,14 +54,16 @@ final readonly class NumberedPages implements NumberedPagesContract
         $retainedPageId = $continuation->retainedPageId ?? throw ContinuationInvalid::unreadable();
         $page = $read(ToolArguments::fromPageFilters($continuation->filters));
 
+        $retainedCards = $this->retained->resolve(
+            $retainedPageId,
+            $continuation->offset,
+            fn (array $references): array => $page->cards,
+        );
+
         return $this->fit(
             $continuation,
             $page,
-            $this->retained->resolve(
-                $retainedPageId,
-                $continuation->offset,
-                fn (array $references): array => $page->cards,
-            ),
+            $retainedCards,
         );
     }
 
@@ -92,8 +94,10 @@ final readonly class NumberedPages implements NumberedPagesContract
             default => [],
         };
 
+        $responseFields = $this->payload($page, array_slice($cards, 0, $count), $retainedCards->unavailableCount);
+
         return ToolResult::succeeded(
-            $this->payload($page, array_slice($cards, 0, $count), $retainedCards->unavailableCount),
+            $responseFields,
             $nextActions,
         );
     }

@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace App\Support;
 
-use App\Exceptions\DraftProducerMissing;
-use App\Exceptions\DraftProducerRepeated;
-use App\Navigation\Contracts\DraftProducer;
-use App\Navigation\Contracts\DraftProducers as DraftProducersContract;
+use App\Http\Navigation\Contracts\DraftProducer;
+use App\Http\Navigation\Contracts\DraftProducers as DraftProducersContract;
+use App\Support\Exceptions\DraftProducerMissing;
+use App\Support\Exceptions\DraftProducerRepeated;
 use Illuminate\Container\Container;
 
 /**

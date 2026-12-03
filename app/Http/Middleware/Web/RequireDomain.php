@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Http\Middleware\Web;
 
-use App\Bootstrap\Contracts\Domains\DomainAvailability;
 use App\Http\Responses\PageActionAnswers;
+use App\Support\Bootstrap\Contracts\Domains\DomainAvailability;
 use App\Support\DomainRegistry;
 use Closure;
 use Illuminate\Http\Request;
@@ -34,8 +34,10 @@ final readonly class RequireDomain
             throw new NotFoundHttpException();
         }
 
+        $url = route('settings.settings', ['section' => DomainRegistry::switchKeyOf($domain)], false);
+
         return $this->answers->toWithNotice(
-            route('settings.settings', ['section' => DomainRegistry::switchKeyOf($domain)], false),
+            $url,
             "{$domain} is switched off. Switch it on here to open its pages.",
         );
     }

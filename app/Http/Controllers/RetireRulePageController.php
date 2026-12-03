@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace App\Http\Controllers;
 
 use App\Bus\Attributes\Dispatches;
-use App\CommandRules\Commands\RetireCommandRule\RetireCommandRuleCommand;
 use App\Http\Requests\Processes\ReviewRequest;
 use App\Http\Responses\Processes\ReviewResponses;
+use App\Shell\Commands\RetireCommandRule\RetireCommandRuleCommand;
 use Illuminate\Http\RedirectResponse;
 
 /**

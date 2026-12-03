@@ -5,12 +5,12 @@ declare(strict_types=1);
 namespace Domain\Chat;
 
 use App\Access\Contracts\PolicyProvider;
-use App\Access\Values\PolicyDefinition;
+use App\Access\Data\PolicyDefinition;
 use App\Agents\Enums\AccessType;
+use App\Http\Navigation\Contracts\LoaderProvider;
+use App\Http\Navigation\Declarations\Loader;
 use App\Mcp\Contracts\McpToolProvider;
 use App\Messages\MessageSearchAccess;
-use App\Navigation\Contracts\LoaderProvider;
-use App\Navigation\Declarations\Loader;
 use App\Search\Contracts\MessageSearch;
 use App\Skills\Contracts\SkillProvider;
 use App\Support\Domain;

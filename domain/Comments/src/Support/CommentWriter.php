@@ -4,15 +4,15 @@ declare(strict_types=1);
 
 namespace Domain\Comments\Support;
 
-use App\Exceptions\SubmissionKeyConflict;
-use App\Exceptions\TargetHasNoText;
-use App\Reads\Contracts\TextContent;
 use App\Records\Contracts\Commentable;
-use App\Records\Contracts\RecordResolver;
+use App\Records\Contracts\RecordLookup;
+use App\Records\Exceptions\TargetHasNoText;
+use App\Records\Reads\Contracts\TextContent;
 use App\Support\ActorReference;
+use App\Support\Exceptions\SubmissionKeyConflict;
 use App\Support\MarkdownText;
 use App\Support\RecordIdentity;
-use App\Values\TextRange;
+use App\Support\Text\Data\TextRange;
 use Domain\Comments\Enums\WholeRecord;
 use Domain\Comments\Exceptions\TargetNotCommentable;
 use Domain\Comments\Models\Comment;
@@ -26,7 +26,7 @@ use Illuminate\Database\Eloquent\Model;
 final readonly class CommentWriter
 {
     public function __construct(
-        private RecordResolver $records,
+        private RecordLookup $records,
     ) {}
 
     public function post(

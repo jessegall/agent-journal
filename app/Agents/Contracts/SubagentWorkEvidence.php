@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Agents\Contracts;
 
 use App\Agents\Data\SubagentEvidenceData;
-use App\Models\Agents\SubagentJob;
+use App\Agents\Models\SubagentJob;
 
 /**
  * What a domain shows of the work a delegated job left, such as the tasks its child made; each domain that has some

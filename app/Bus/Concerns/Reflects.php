@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Bus\Concerns;
 
-use App\Reflection\Exceptions\ClassMissing;
+use App\Support\Reflection\Exceptions\ClassMissing;
 use App\Support\Reflector;
 
 /**

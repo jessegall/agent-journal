@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace App\Http\View\Skills;
 
-use App\Models\Profiles\Profile;
-use App\Models\Skills\DisabledSkill;
-use App\Models\Skills\ProfileSkill;
-use App\Skills\Contracts\SkillResolver;
+use App\Profiles\Models\Profile;
+use App\Skills\Contracts\SkillLookup;
+use App\Skills\Data\SkillEntry;
 use App\Skills\Enums\SkillOrigin;
+use App\Skills\Models\DisabledSkill;
+use App\Skills\Models\ProfileSkill;
 use App\Skills\Shipped\JournalSkill;
-use App\Skills\Values\SkillEntry;
 
 /**
  * Every skill of the catalogue as a row of the Skills page and of a profile's skills: whether it is on, where it comes
@@ -20,7 +20,7 @@ final readonly class SkillRows
 {
     public const int PROFILES = 100;
 
-    public function __construct(private SkillResolver $catalogue) {}
+    public function __construct(private SkillLookup $catalogue) {}
 
     /**
      * @return list<SkillRow>
@@ -44,10 +44,12 @@ final readonly class SkillRows
     {
         $isAlwaysOn = $entry->key->key === new JournalSkill()->key();
 
+        $source = $this->sourceOf($entry);
+
         return new SkillRow(
             $entry->key->key,
             $entry->description,
-            $this->sourceOf($entry),
+            $source,
             $profileCount,
             $isAlwaysOn || ! in_array($entry->key->key, $disabled, true),
             $isAlwaysOn,

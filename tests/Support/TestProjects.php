@@ -5,11 +5,11 @@ declare(strict_types=1);
 namespace Tests\Support;
 
 use App\Actors\Contracts\Actor;
-use App\Models\Projects\Environment;
-use App\Models\Projects\Project;
 use App\Projects\Contracts\ProjectOwned;
-use App\Projects\Values\ProjectWorkspace;
-use App\Values\ProjectOwner;
+use App\Projects\Data\ProjectOwner;
+use App\Projects\Data\ProjectWorkspace;
+use App\Projects\Models\Environment;
+use App\Projects\Models\Project;
 
 /**
  * The installation's own project with its default environment, as projects:local-provision makes them, made on first

@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace App\Processes;
 
-use App\Models\Runs\OutputChunk;
-use App\Models\Runs\PartRun;
 use App\Processes\Contracts\StoredOutput as StoredOutputContract;
+use App\Processes\Data\OutputFrame;
 use App\Processes\Enums\OutputStream;
-use App\Processes\Values\OutputFrame;
+use App\Processes\Models\OutputChunk;
+use App\Processes\Models\PartRun;
 use Illuminate\Contracts\Filesystem\Factory;
 use Illuminate\Support\Collection;
 

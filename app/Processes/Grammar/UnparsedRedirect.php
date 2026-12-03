@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Processes\Grammar;
 
+use App\Processes\Data\Word;
 use App\Processes\Grammar\Concerns\UsesGrammarContext;
-use App\Processes\Grammar\Values\SourceRange;
-use App\Values\Word;
+use App\Processes\Grammar\Data\SourceRange;
 
 /**
  * A redirect operator at the cursor, with the node that owns it.

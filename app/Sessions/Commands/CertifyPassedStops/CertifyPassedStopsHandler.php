@@ -6,7 +6,7 @@ namespace App\Sessions\Commands\CertifyPassedStops;
 
 use App\Access\Contracts\CleanupAdmission;
 use App\Bus\Contracts\CommandHandler;
-use App\Models\Sessions\StopCheck;
+use App\Sessions\Models\StopCheck;
 
 /**
  * Certifies a bounded batch of passed, uncertified stops under the engine's hooks.certify grant.

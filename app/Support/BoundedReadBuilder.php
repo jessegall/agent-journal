@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace App\Support;
 
-use App\Exceptions\ReadLimitExceeded;
-use App\Exceptions\ReadShapeUnsupported;
-use App\Exceptions\RelationReadUndeclared;
-use App\Reads\Values\PageSize;
 use App\Records\Contracts\ReadableModel;
+use App\Support\Exceptions\ReadLimitExceeded;
+use App\Support\Exceptions\ReadShapeUnsupported;
+use App\Support\Exceptions\RelationReadUndeclared;
+use App\Support\Reads\Data\PageSize;
 use Closure;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
@@ -123,7 +123,7 @@ class BoundedReadBuilder extends Builder
      */
     public function paginate($perPage = null, $columns = ['*'], $pageName = 'page', $page = null, $total = null)
     {
-        return parent::paginate(PageSize::from($perPage)->rows, $columns, $pageName, $page, $total);
+        return parent::paginate(PageSize::of($perPage)->rows, $columns, $pageName, $page, $total);
     }
 
     /**
@@ -134,7 +134,7 @@ class BoundedReadBuilder extends Builder
      */
     public function simplePaginate($perPage = null, $columns = ['*'], $pageName = 'page', $page = null)
     {
-        return parent::simplePaginate(PageSize::from($perPage)->rows, $columns, $pageName, $page);
+        return parent::simplePaginate(PageSize::of($perPage)->rows, $columns, $pageName, $page);
     }
 
     /**
@@ -144,7 +144,7 @@ class BoundedReadBuilder extends Builder
      */
     public function cursorPaginate($perPage = null, $columns = ['*'], $cursorName = 'cursor', $cursor = null)
     {
-        return parent::cursorPaginate(PageSize::from($perPage)->rows, $columns, $cursorName, $cursor);
+        return parent::cursorPaginate(PageSize::of($perPage)->rows, $columns, $cursorName, $cursor);
     }
 
     /**

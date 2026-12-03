@@ -9,7 +9,7 @@ require dirname(__DIR__, 2).'/vendor/autoload.php';
 /*
  * Qualifies the journal's shell syntax on the private corpus in ../shell-corpus-private: it compares each chunk's reading
  * by tools/processes/analyse-shell-lines.php with tools/shell-oracle, resuming after its last complete chunk. Details
- * stay private; without the corpus or the oracle it exits nonzero, never a pass. See docs/processes/shell-corpus.md.
+ * stay private; without the corpus or the oracle it exits nonzero, never a pass.
  *
  *   php tools/processes/qualify-shell-corpus.php
  */

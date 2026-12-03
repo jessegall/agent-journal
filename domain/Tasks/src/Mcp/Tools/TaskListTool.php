@@ -13,9 +13,9 @@ use App\Support\AssignmentData;
 use App\Support\AssignmentHolder;
 use App\Support\NumberedPage;
 use Domain\Tasks\Data\TaskExecutionData;
+use Domain\Tasks\Data\TaskFilters;
+use Domain\Tasks\Data\TaskList;
 use Domain\Tasks\Enums\TaskStatus;
-use Domain\Tasks\Values\TaskFilters;
-use Domain\Tasks\Values\TaskList;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 
 /**

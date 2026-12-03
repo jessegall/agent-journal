@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\Skills\Guide;
 
-use App\Reads\Values\MarkdownPart;
+use App\Skills\Support\Reads\Data\MarkdownPart;
 use App\Skills\Conditions\Conditions;
 use App\Skills\Contracts\Skill;
 use App\Skills\Contracts\SkillCondition;
-use App\Skills\Values\SkillSections;
-use App\Values\SkillSection;
+use App\Skills\Data\SkillSections;
+use App\Skills\Data\SkillSection;
 
 /**
  * The guide fixture skill under another class name, with the same key and text.

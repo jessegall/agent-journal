@@ -5,13 +5,13 @@ declare(strict_types=1);
 namespace Tests\Commands\Processes;
 
 use App\Bus\Contracts\CommandBus;
-use App\Models\Runs\ProcessOutput;
-use App\Models\Runs\ProcessRun;
 use App\Processes\Commands\MoveOutput\MoveOutputCommand;
+use App\Processes\Data\PartKey;
 use App\Processes\Exceptions\MoveRefused;
 use App\Processes\Exceptions\OutputNumberUnknown;
+use App\Processes\Models\ProcessOutput;
+use App\Processes\Models\ProcessRun;
 use App\Processes\ProcessOutputAccess;
-use App\Processes\Values\PartKey;
 use App\States\AgentState;
 use App\States\Contracts\StateBuilder;
 use App\States\StartPayloads\OutputStart;

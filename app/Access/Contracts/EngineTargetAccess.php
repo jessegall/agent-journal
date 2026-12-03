@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Access\Contracts;
 
-use App\Access\Values\FrameGrant;
+use App\Access\Data\FrameGrant;
 use App\Actors\Contracts\Actor;
-use App\Values\StackTarget;
+use App\States\Data\StackTarget;
 use Closure;
 use PhpOption\Option;
 

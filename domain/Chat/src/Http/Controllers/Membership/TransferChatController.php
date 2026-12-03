@@ -29,10 +29,13 @@ final readonly class TransferChatController
     ): RedirectResponse {
         $chats->attached($input->inboxId);
 
+        $actor = $actors->actor();
+        $to = ActorReference::fromText($input->participant);
+
         $commands->run(new HandOverInboxCommand(
             $input->inboxId,
-            $actors->actor(),
-            ActorReference::fromText($input->participant),
+            $actor,
+            $to,
         ));
 
         return $redirect->back(303);

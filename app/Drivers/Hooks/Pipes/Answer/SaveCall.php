@@ -4,14 +4,14 @@ declare(strict_types=1);
 
 namespace App\Drivers\Hooks\Pipes\Answer;
 
+use App\Agents\Models\PendingAgentMessage;
 use App\Bus\Contracts\Pipe;
 use App\Drivers\Hooks\CallStages\RenderedCall;
 use App\Drivers\Hooks\DriverReply;
-use App\Models\Agents\PendingAgentMessage;
-use App\Models\Drivers\HookCall;
-use App\Models\Records\Link;
+use App\Drivers\Models\HookCall;
+use App\Drivers\Support\Storage\RecordedSteps;
+use App\Records\Models\Link;
 use App\States\StateTypes;
-use App\Support\Storage\RecordedSteps;
 
 /**
  * Saves the stack as the answer left it, records the call with its reply and steps so a retry gets the same bytes,
@@ -39,10 +39,13 @@ final readonly class SaveCall implements Pipe
         $rendered->row->saveFrames($answer->stack->records(), $this->types->ticking());
         $call = new HookCall();
 
+        $recordedAs = $rendered->reply->recordedAs($answer->decision->answerType());
+        $recordedSteps = RecordedSteps::of($answer->steps);
+
         $call->recordFor(
             $rendered->call->identity,
-            $rendered->reply->recordedAs($answer->decision->answerType()),
-            RecordedSteps::of($answer->steps),
+            $recordedAs,
+            $recordedSteps,
         );
 
         Link::createForModels($rendered->row, $call);

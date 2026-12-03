@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Events;
 
-use App\Contracts\Events\InboxScopedFact;
-use App\Navigation\Contracts\AgentActivityUpdate;
+use App\Http\Navigation\Contracts\AgentActivityUpdate;
+use App\Http\Navigation\Support\Contracts\Events\InboxScopedFact;
 
 /**
  * An entry of an inbox's chat appeared or changed; the open windows of that inbox read it again.

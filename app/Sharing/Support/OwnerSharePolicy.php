@@ -9,8 +9,8 @@ use App\Access\Contracts\SharePolicy;
 use App\Access\Exceptions\SharingNotAllowed;
 use App\Actors\Contracts\Actor;
 use App\Messages\Contracts\AdmittedRecipients;
-use App\Models\Sharing\Share;
 use App\Sharing\Exceptions\UnknownShareRecordType;
+use App\Sharing\Models\Share;
 use App\Support\RecordIdentity;
 
 /**

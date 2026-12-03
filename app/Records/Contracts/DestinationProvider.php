@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Records\Contracts;
 
-use App\Exceptions\AssigneeUnavailable;
+use App\Assignments\Exceptions\AssigneeUnavailable;
 use App\Support\AssigneeIdentity;
 
 /**

@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace App\Sharing\Commands\RequestShare;
 
 use App\Agents\Enums\AccessType;
-use App\Attributes\Commands\Authorize;
+use App\Bus\Attributes\Authorize;
 use App\Bus\Attributes\Commands\RequiresRequestKey;
-use App\Policies\ShareRequestPolicy;
+use App\Sharing\Policies\ShareRequestPolicy;
 use App\Sharing\Support\ShareProposalStatus;
 use App\Support\Command;
 

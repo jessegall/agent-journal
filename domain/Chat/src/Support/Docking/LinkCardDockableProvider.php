@@ -4,18 +4,18 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Support\Docking;
 
-use App\Data\Pages\RecordCard;
-use App\Exceptions\RecordUnavailable;
 use App\Projects\Contracts\ProjectOwned;
-use App\Records\Contracts\RecordResolver;
+use App\Projects\Data\ProjectOwner;
+use App\Records\Contracts\RecordLookup;
+use App\Records\Exceptions\RecordUnavailable;
+use App\Records\Pages\Data\RecordCard;
 use App\Support\RecordIdentity;
-use App\Values\ProjectOwner;
 use Domain\Chat\Contracts\Docking\CardContext;
 use Domain\Chat\Contracts\Docking\Dockable;
 use Domain\Chat\Contracts\Docking\DockableProvider;
+use Domain\Chat\Data\DockDefinition;
 use Domain\Chat\Exceptions\DockSourceUnavailable;
 use Domain\Chat\Support\Cards\ComposedCard;
-use Domain\Chat\Values\DockDefinition;
 
 /**
  * Reads records with no card of their own through their record provider: one the actor may read for docking, and the
@@ -23,7 +23,7 @@ use Domain\Chat\Values\DockDefinition;
  */
 final readonly class LinkCardDockableProvider implements DockableProvider
 {
-    public function __construct(private RecordResolver $records, private DeclaredPageRoutes $pages) {}
+    public function __construct(private RecordLookup $records, private DeclaredPageRoutes $pages) {}
 
     public function requireReadable(DockDefinition $definition, string $id): Dockable
     {

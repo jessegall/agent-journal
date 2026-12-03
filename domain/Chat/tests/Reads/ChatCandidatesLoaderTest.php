@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Tests\Reads;
 
-use App\Exceptions\InboxUnavailable;
+use App\Messages\Exceptions\InboxUnavailable;
 use Domain\Chat\Commands\StartChat\StartChatCommand;
 use Domain\Chat\Data\ChatCandidatesData;
 use Domain\Chat\Data\ChatInput;

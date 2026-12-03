@@ -8,11 +8,11 @@ use App\Assignments\AssignmentRelease;
 use App\Assignments\Contracts\AssignmentStorage;
 use App\Assignments\Contracts\ResponsibilityWriter;
 use App\Assignments\ProvedClaims;
-use App\Models\Inboxes\Inbox;
-use App\Models\Inboxes\InboxMember;
-use App\Models\Records\ClaimAuthorization;
+use App\Inboxes\Models\Inbox;
+use App\Inboxes\Models\InboxMember;
 use App\Processes\Contracts\RunClaims as RunClaimsContract;
 use App\Processes\Exceptions\RunClaimRefused;
+use App\Records\Models\ClaimAuthorization;
 use App\Support\ActorReference;
 use App\Support\AssigneeIdentity;
 use App\Support\Assignment;
@@ -132,9 +132,12 @@ final readonly class RunClaims implements RunClaimsContract
             throw RunClaimRefused::notTheHolder($run->id);
         }
 
+        $inboxId = $work->holder()->id;
+        $actor = ActorReference::fromStored($claimant->type, $claimant->id);
+
         $member = InboxMember::findActiveOf(
-            $work->holder()->id,
-            ActorReference::fromStored($claimant->type, $claimant->id),
+            $inboxId,
+            $actor,
         )->getOrThrow(RunClaimRefused::notTheHolder($run->id));
 
         $claim = $this->responsibilities->assign($run, $claimant)->reference;

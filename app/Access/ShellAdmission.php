@@ -5,48 +5,48 @@ declare(strict_types=1);
 namespace App\Access;
 
 use App\Access\Contracts\ShellAdmission as ShellAdmissionContract;
+use App\Access\Data\Admission;
+use App\Access\Data\AdmissionRefusal;
+use App\Access\Data\AdmittedRun;
+use App\Access\Data\ClassFact;
 use App\Access\Exceptions\ClassificationUnavailable;
-use App\Access\Values\Admission;
-use App\Access\Values\AdmittedRun;
-use App\Access\Values\ClassFact;
 use App\Actors\Contracts\CurrentActor;
+use App\Agents\Data\AgentText;
 use App\Bus\Contracts\CommandBus;
 use App\Bus\Contracts\CommandClassifier;
-use App\Bus\Contracts\CommandPermissionResolver;
-use App\CommandRules\ActiveRules;
-use App\CommandRules\Commands\OpenCommandRequest\OpenCommandRequestCommand;
-use App\CommandRules\Enums\AdmissionRefusalCode;
-use App\CommandRules\Enums\OutputRequirement;
-use App\CommandRules\Enums\ParseOutcome;
-use App\CommandRules\Enums\RequestPauseReason;
-use App\Exceptions\CommandRuleConflict;
-use App\Exceptions\ExecutionPlanRefused;
-use App\Models\CommandRules\CommandRequest;
-use App\Models\CommandRules\RuleRevision;
-use App\Models\Runs\ProcessRun;
+use App\Bus\Contracts\CommandPermissionLookup;
+use App\Processes\Data\ExecutionContext;
+use App\Processes\Data\ExecutionPlan;
+use App\Processes\Data\RunAdmission;
+use App\Processes\Data\ShellTree;
 use App\Processes\Enums\RunMode;
 use App\Processes\Enums\ShellDialect;
+use App\Processes\Exceptions\ExecutionPlanRefused;
 use App\Processes\ExecutionPlanner;
 use App\Processes\ForegroundDeadline;
+use App\Processes\Models\ProcessRun;
 use App\Processes\OutputDiskCapacity;
 use App\Processes\RunnerCapability;
 use App\Projects\Contracts\CurrentProject;
 use App\Projects\SelectedProject;
 use App\Sessions\Contracts\SessionPolicyReader;
+use App\Shell\ActiveRules;
+use App\Shell\Commands\OpenCommandRequest\OpenCommandRequestCommand;
+use App\Shell\Data\Classification;
+use App\Shell\Data\CommandPermissions;
+use App\Shell\Data\PartClassification;
+use App\Shell\Enums\AdmissionRefusalCode;
+use App\Shell\Enums\OutputRequirement;
+use App\Shell\Enums\ParseOutcome;
+use App\Shell\Enums\RequestPauseReason;
+use App\Shell\Exceptions\CommandRuleConflict;
+use App\Shell\Models\CommandRequest;
+use App\Shell\Models\RuleRevision;
 use App\States\StackAccess;
 use App\Support\ActorReference;
 use App\Support\StackTransaction;
 use App\Support\Syntax\TreeParser;
-use App\Time\Contracts\VerificationTiming;
-use App\Values\AdmissionRefusal;
-use App\Values\AgentText;
-use App\Values\Classification;
-use App\Values\CommandPermissions;
-use App\Values\ExecutionContext;
-use App\Values\ExecutionPlan;
-use App\Values\PartClassification;
-use App\Values\RunAdmission;
-use App\Values\ShellTree;
+use App\Support\Time\Contracts\VerificationTiming;
 use Closure;
 use Illuminate\Database\UniqueConstraintViolationException;
 
@@ -64,7 +64,7 @@ final readonly class ShellAdmission implements ShellAdmissionContract
         private TreeParser $syntax,
         private Closure $classifier,
         private OutputPolicy $outputs,
-        private CommandPermissionResolver $permissions,
+        private CommandPermissionLookup $permissions,
         private VerificationTiming $timing,
         private ActiveRules $rules,
         private ExecutionPlanner $planner,
@@ -358,9 +358,11 @@ final readonly class ShellAdmission implements ShellAdmissionContract
 
             $operation = $part->contracts[0]->operation;
 
+            $bindingDigest = hash('sha256', $operation);
+
             $this->commands->run(new OpenCommandRequestCommand(
                 $operation,
-                hash('sha256', $operation),
+                $bindingDigest,
                 $tree->source,
                 $context->workingFolder,
                 RequestPauseReason::ReaderRequired,
@@ -440,10 +442,12 @@ final readonly class ShellAdmission implements ShellAdmissionContract
         }
 
         if ($earlier->isStale()) {
+            $agentText = AgentText::of('core.shell.run_stale', ['reason' => $earlier->stale_reason]);
+
             return $this->refused(
                 AdmissionRefusalCode::RuleRevisionChanged,
                 $tree,
-                AgentText::of('core.shell.run_stale', ['reason' => $earlier->stale_reason]),
+                $agentText,
                 $this->newKey(),
             );
         }
@@ -463,11 +467,13 @@ final readonly class ShellAdmission implements ShellAdmissionContract
         ActorReference $actor,
         array $references,
     ): AdmittedRun {
+        $contextDigest = hash('sha256', $stored->working_folder);
+
         return AdmittedRun::admitted(
             $stored->admission_id,
             $plan,
             $stored->source_digest,
-            hash('sha256', $stored->working_folder),
+            $contextDigest,
             $stored->registry_revision,
             $stored->policy_revision,
             $references,

@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace Tests\Commands\Messages;
 
-use App\Events\Messages\MessageHandlingGranted;
 use App\Messages\Commands\ClaimMessage\ClaimMessageCommand;
 use App\Messages\Commands\HandleMessageRead\HandleMessageReadCommand;
 use App\Messages\Enums\ReaderAction;
-use App\Models\Messages\Message;
-use App\Models\Messages\MessageHandling;
+use App\Messages\Events\MessageHandlingGranted;
+use App\Messages\Models\Message;
+use App\Messages\Models\MessageHandling;
 use Illuminate\Support\Facades\Event;
 use Tests\Support\CommitsHookRows;
 use Tests\Support\Entries\Attributes\TestsCommand;

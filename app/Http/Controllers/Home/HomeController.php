@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Home;
 
-use App\Web\Contracts\HomeDestination;
+use App\Http\Contracts\HomeDestination;
 use Illuminate\Http\RedirectResponse;
 use Inertia\Response;
 use Inertia\ResponseFactory;

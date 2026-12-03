@@ -5,10 +5,6 @@ declare(strict_types=1);
 namespace App\Sharing\Commands\ReadShare;
 
 use App\Bus\CurrentTransaction;
-use App\Models\Sharing\Share;
-use App\Models\Sharing\ShareAudit;
-use App\Models\Sharing\ShareMember;
-use App\Reads\Contracts\ReadMeter;
 use App\Records\Contracts\ShareBudget as ShareBudgetContract;
 use App\Records\Enums\ShareRelationType;
 use App\Records\Exceptions\ShareBudgetExceeded;
@@ -18,6 +14,9 @@ use App\Sharing\Exceptions\ShareReadNested;
 use App\Sharing\Exceptions\ShareReadRefused;
 use App\Sharing\Exceptions\UnknownShareRecordType;
 use App\Sharing\Exceptions\UnknownShareRelation;
+use App\Sharing\Models\Share;
+use App\Sharing\Models\ShareAudit;
+use App\Sharing\Models\ShareMember;
 use App\Sharing\Support\OwnerSharePolicy;
 use App\Sharing\Support\ReadPermits;
 use App\Sharing\Support\ShareBudget;
@@ -29,6 +28,7 @@ use App\Sharing\Support\SharePlace;
 use App\Sharing\Support\ShareReadPath;
 use App\Sharing\Support\ShareRecordRegistry;
 use App\Support\ActorReference;
+use App\Support\Reads\Contracts\ReadMeter;
 use App\Support\RecordIdentity;
 use App\Support\ShareContentRequest;
 use App\Support\ShareRelationRequest;
@@ -183,11 +183,13 @@ final readonly class ReadShareHandler extends SharingCommandHandler
         string|null $cursor,
         ShareBudgetContract $budget,
     ): array {
+        $relations = array_filter(
+            $this->records->relations($target->type)->relations,
+            fn ($relation) => $relation->type === ShareRelationType::Owned,
+        );
+
         $owned = array_values(
-            array_filter(
-                $this->records->relations($target->type)->relations,
-                fn ($relation) => $relation->type === ShareRelationType::Owned,
-            ),
+            $relations,
         );
 
         if ($owned === []) {

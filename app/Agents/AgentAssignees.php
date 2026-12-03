@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace App\Agents;
 
 use App\Actors\Contracts\CurrentActor;
+use App\Agents\Models\Agent;
 use App\Assignments\Contracts\Assignee;
 use App\Assignments\Contracts\AssigneeProvider;
-use App\Exceptions\AssigneeUnavailable;
-use App\Models\Agents\Agent;
+use App\Assignments\Exceptions\AssigneeUnavailable;
 use App\Sessions\Exceptions\AgentNotAvailable;
 use App\Support\AssigneeIdentity;
 use App\Support\AssigneeName;

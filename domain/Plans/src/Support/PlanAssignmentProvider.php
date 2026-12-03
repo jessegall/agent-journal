@@ -7,7 +7,7 @@ namespace Domain\Plans\Support;
 use App\Actors\Contracts\CurrentActor;
 use App\Assignments\Contracts\Assignable;
 use App\Assignments\Contracts\AssignableProvider;
-use App\Exceptions\RecordUnavailable;
+use App\Records\Exceptions\RecordUnavailable;
 use App\Support\RecordIdentity;
 use Domain\Plans\Models\Plan;
 use Illuminate\Container\Attributes\Scoped;
@@ -59,9 +59,11 @@ final readonly class PlanAssignmentProvider implements AssignableProvider
      */
     public function finishedRecords(array $records): array
     {
-        return array_values(array_map(
+        $assignmentIdentities = array_map(
             fn (Plan $plan) => $plan->assignmentIdentity(),
             array_filter($records, fn (Assignable $record) => $record instanceof Plan && $record->status->hasEnded()),
-        ));
+        );
+
+        return array_values($assignmentIdentities);
     }
 }

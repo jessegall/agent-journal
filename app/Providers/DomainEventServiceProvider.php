@@ -4,20 +4,20 @@ declare(strict_types=1);
 
 namespace App\Providers;
 
-use App\Bootstrap\CoreListenerFolders;
+use App\Agents\States\Delivery\StateEventDelivery;
 use App\Bus\AvailableListener;
 use App\Bus\Contracts\PipelineRunner;
 use App\Bus\Exceptions\InvalidListener;
 use App\Bus\ListenerOwnership;
 use App\Bus\ListenerRegistry;
-use App\Engine\Enums\ListenerLane;
-use App\Reflection\Contracts\ReflectorFactory;
 use App\States\Declarations\StateEvents;
 use App\States\Declarations\StateMethods;
+use App\States\Engine\Enums\ListenerLane;
 use App\States\StateListenerDeclarations;
 use App\States\StateTypes;
-use App\Support\Delivery\StateEventDelivery;
+use App\Support\Bootstrap\CoreListenerFolders;
 use App\Support\DomainRegistry;
+use App\Support\Reflection\Contracts\ReflectorFactory;
 use App\Support\Registration\ListenerRegistration;
 use Illuminate\Contracts\Events\Dispatcher;
 use Illuminate\Foundation\Support\Providers\EventServiceProvider;
@@ -135,9 +135,12 @@ final class DomainEventServiceProvider extends EventServiceProvider
 
     private function stateEvents(): StateEvents
     {
+        $ownership = $this->listenerOwnership();
+        $reflectors = $this->app->make(ReflectorFactory::class);
+
         return new StateListenerDeclarations(
-            $this->listenerOwnership(),
-            $this->app->make(ReflectorFactory::class),
+            $ownership,
+            $reflectors,
         )->declarations(
             $this->app->make(StateTypes::class)->registrationSnapshot(),
             $this->app->make(StateMethods::class),
@@ -192,10 +195,15 @@ final class DomainEventServiceProvider extends EventServiceProvider
 
     private function listenerOwnership(): ListenerOwnership
     {
+        $registry = $this->app->make(DomainRegistry::class);
+
+        $coreListenerFolders = $this->coreListenerFolders();
+        $reflectors = $this->app->make(ReflectorFactory::class);
+
         return new ListenerOwnership(
-            $this->app->make(DomainRegistry::class),
-            $this->coreListenerFolders(),
-            $this->app->make(ReflectorFactory::class),
+            $registry,
+            $coreListenerFolders,
+            $reflectors,
             $this->app->path(),
         );
     }

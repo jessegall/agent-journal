@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace Domain\Plans\Support;
 
 use App\Actors\Contracts\CurrentActor;
-use App\Data\Pages\RecordCard;
-use App\Exceptions\RecordUnavailable;
-use App\Links\Concerns\ProvidesModelRecords;
+use App\Records\Concerns\ProvidesModelRecords;
 use App\Records\Contracts\RecordProvider;
+use App\Records\Exceptions\RecordUnavailable;
+use App\Records\Pages\Data\RecordCard;
 use App\Support\BoundedReadBuilder;
 use App\Support\RecordIdentity;
 use Domain\Plans\Models\Phase;

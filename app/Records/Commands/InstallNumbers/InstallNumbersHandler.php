@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Records\Commands\InstallNumbers;
 
 use App\Bus\Contracts\CommandHandler;
-use App\Models\Records\GlobalGroup;
+use App\Records\Models\GlobalGroup;
 
 /**
  * Creates the journal's global number group unless it exists.

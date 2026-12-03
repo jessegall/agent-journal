@@ -6,9 +6,9 @@ namespace Tests\Commands\Agents;
 
 use App\Agents\Commands\RetireAgent\RetireAgentCommand;
 use App\Agents\Enums\SubagentOutcomeType;
-use App\Models\Agents\AgentSession;
-use App\Values\DelegationPolicy;
-use App\Values\ProfileBase;
+use App\Agents\Models\AgentSession;
+use App\Profiles\Data\DelegationPolicy;
+use App\Profiles\Data\ProfileBase;
 use Tests\Fixtures\Profiles\TestProposals;
 use Tests\Support\CommitsHookRows;
 use Tests\Support\Entries\Attributes\TestsCommand;

@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Processes;
 
-use App\Models\Runs\ProcessOutput;
-use App\Models\Runs\ProcessRun;
 use App\Processes\Exceptions\OutputNumberUnknown;
+use App\Processes\Models\ProcessOutput;
+use App\Processes\Models\ProcessRun;
 
 /**
  * Finds the run behind an output number for the calling actor: a number that is unknown and one of a run the caller

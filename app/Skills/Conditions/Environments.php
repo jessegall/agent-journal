@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Skills\Conditions;
 
 use App\Skills\Contracts\SkillCondition;
-use App\Skills\Values\ConditionResult;
-use App\Skills\Values\SkillContext;
+use App\Skills\Data\ConditionResult;
+use App\Skills\Data\SkillContext;
 
 /**
  * Matches a session in one of these environments.

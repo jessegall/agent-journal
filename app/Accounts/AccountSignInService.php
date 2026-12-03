@@ -8,20 +8,20 @@ use App\Accounts\Enums\SignInMethod;
 use App\Accounts\Enums\SignInStatus;
 use App\Accounts\Exceptions\SignInRefused;
 use App\Accounts\Jobs\WatchSignIn;
+use App\Accounts\Models\Account;
+use App\Accounts\Models\SignInAttempt;
 use App\Docker\Contracts\DockerService as Docker;
-use App\Docker\Values\ContainerStart;
-use App\Docker\Values\Mount;
+use App\Docker\Data\ContainerStart;
+use App\Docker\Data\Mount;
 use App\Drivers\AgentImageService;
 use App\Drivers\Contracts\ContainerSignIn;
 use App\Drivers\Contracts\PastedSignIn;
 use App\Drivers\DriverService;
-use App\Files\Contracts\Files;
-use App\Files\Enums\Permissions;
-use App\Files\Enums\Place;
-use App\Files\Values\Depth;
-use App\Models\Accounts\Account;
-use App\Models\Accounts\SignInAttempt;
-use App\Values\FilePath;
+use App\Support\Files\Contracts\Files;
+use App\Support\Files\Data\Depth;
+use App\Support\Files\Data\FilePath;
+use App\Support\Files\Enums\Permissions;
+use App\Support\Files\Enums\Place;
 use Carbon\CarbonImmutable;
 use Illuminate\Container\Attributes\Config;
 use Illuminate\Contracts\Bus\Dispatcher;
@@ -234,7 +234,8 @@ final readonly class AccountSignInService
             $this->docker->removeContainer($attempt->container_id);
         }
 
-        $this->files->deleteFolder(FilePath::in(Place::Accounts, self::SIGN_INS."/{$attempt->id}"), Depth::levels(8));
+        $folder = FilePath::in(Place::Accounts, self::SIGN_INS."/{$attempt->id}");
+        $this->files->deleteFolder($folder, Depth::levels(8));
     }
 
     private function configFolder(SignInAttempt $attempt): FilePath

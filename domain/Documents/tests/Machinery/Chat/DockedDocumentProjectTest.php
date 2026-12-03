@@ -4,21 +4,21 @@ declare(strict_types=1);
 
 namespace Domain\Documents\Tests\Machinery\Chat;
 
+use App\Access\Models\User;
+use App\Agents\Models\Agent;
 use App\Bus\Contracts\CommandBus;
 use App\Bus\RequestKey;
-use App\Models\Access\User;
-use App\Models\Agents\Agent;
 use App\Support\ActorReference;
 use App\Support\Command;
 use Domain\Chat\Commands\DockSource\DockSourceCommand;
+use Domain\Chat\Data\DockResult;
 use Domain\Chat\Models\DockPlacement;
 use Domain\Chat\Support\DockRequests;
 use Domain\Chat\Tests\Fixtures\ChatFixtures;
-use Domain\Chat\Values\DockResult;
 use Domain\Documents\Commands\CreateDocument\CreateDocumentCommand;
+use Domain\Documents\Data\CreatedRecord;
 use Domain\Documents\Models\Document;
 use Domain\Documents\Tests\TestCase;
-use Domain\Documents\Values\CreatedRecord;
 use Illuminate\Support\Str;
 use Tests\Support\CommitsHookRows;
 use Tests\Support\Entries\Attributes\TestsMachinery;

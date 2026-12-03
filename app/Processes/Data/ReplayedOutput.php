@@ -1,0 +1,15 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Processes\Data;
+
+use Spatie\LaravelData\Dto;
+
+/**
+ * A reader replayed over a part's stored output: where it stopped reading each stream, and what it made of it.
+ */
+final class ReplayedOutput extends Dto
+{
+    public function __construct(public readonly ReaderCheckpoint $consumed, public readonly ReaderResult $result) {}
+}

@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Commands\Agents;
 
 use App\Agents\Commands\RecordHeartbeat\RecordHeartbeatCommand;
-use App\Exceptions\CredentialRefused;
+use App\Agents\Exceptions\CredentialRefused;
 use App\Sessions\Enums\SessionStatus;
 use App\Support\ServerClock;
 use Carbon\CarbonImmutable;

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Bus\Contracts;
 
-use App\Exceptions\ConsoleOwnerMissing;
+use App\Bus\Exceptions\ConsoleOwnerMissing;
 
 /**
  * Runs a command on the bus as the journal's configured owner, for a console command that changes what only the

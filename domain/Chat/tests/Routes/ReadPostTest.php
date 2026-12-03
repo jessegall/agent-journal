@@ -6,8 +6,8 @@ namespace Domain\Chat\Tests\Routes;
 
 use App\Messages\Commands\ReadMessage\ReadMessageCommand;
 use App\Messages\Commands\SendMessage\SendMessageCommand;
+use App\Messages\Models\Message;
 use App\Messages\ShownMessage;
-use App\Models\Messages\Message;
 use Domain\Chat\ChatDomain;
 use Domain\Chat\Tests\Fixtures\ChatFixtures;
 use Illuminate\Support\Str;

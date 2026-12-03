@@ -6,25 +6,25 @@ namespace App\Providers;
 
 use App\Access\Contracts\FileAccessPolicy as FileAccessPolicyContract;
 use App\Access\Contracts\PolicyCatalogue;
-use App\Access\Values\PolicyDefinition;
+use App\Access\Data\PolicyDefinition;
 use App\Agents\Enums\AccessType;
-use App\Policies\SkillAuthoringPolicy;
-use App\Policies\SkillPolicy;
-use App\Reads\Contracts\MarkdownParts as MarkdownPartsContract;
-use App\Reads\ReadOnlyStretch;
-use App\Resolvers\CatalogueOnFirstRead;
-use App\Resolvers\Support\SessionSkillStatusReader;
 use App\Skills\CanonicalRenderer;
 use App\Skills\ConditionTree;
-use App\Skills\Contracts\SkillResolver;
+use App\Skills\Contracts\SkillLookup;
+use App\Skills\Data\SkillContext;
 use App\Skills\FileAccessPolicy;
+use App\Skills\Lookups\CatalogueOnFirstRead;
+use App\Skills\Lookups\SkillCatalogue;
+use App\Skills\Lookups\Support\SessionSkillStatusReader;
+use App\Skills\Lookups\Support\SkillContextReader;
 use App\Skills\MarkdownParts;
-use App\Skills\Resolvers\SkillCatalogue;
-use App\Skills\Resolvers\Support\SkillContextReader;
+use App\Skills\Policies\SkillAuthoringPolicy;
+use App\Skills\Policies\SkillPolicy;
 use App\Skills\SkillRegistry;
 use App\Skills\SkillTables;
 use App\Skills\StoredSkillSource;
-use App\Skills\Values\SkillContext;
+use App\Skills\Support\Reads\Contracts\MarkdownParts as MarkdownPartsContract;
+use App\Support\Reads\ReadOnlyStretch;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Database\DatabaseManager;
@@ -54,7 +54,7 @@ final class SkillsServiceProvider extends ServiceProvider
             ['skills', 'skill_revisions', 'skill_requests', 'skill_generations', 'disabled_skills', 'profile_skills'],
         ));
 
-        $this->app->scoped(SkillResolver::class, fn (Application $app) => new CatalogueOnFirstRead(
+        $this->app->scoped(SkillLookup::class, fn (Application $app) => new CatalogueOnFirstRead(
             fn () => SkillCatalogue::build(
                 $app->make(SkillRegistry::class),
                 $app,

@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace App\Processes\Grammar\Pipes;
 
-use App\Pipelines\Support\PipelineAdapter;
 use App\Processes\Grammar\CompoundParts;
 use App\Processes\Grammar\ListRead;
 use App\Processes\Grammar\Pipelines\ReadListPipeline;
 use App\Processes\Grammar\UnparsedList;
+use App\Processes\Support\PipelineAdapter;
 
 /**
  * Reads the list inside a subshell or group through the list pipeline again.

@@ -15,8 +15,6 @@ final class ClaudeCaptureTest extends TestCase
 {
     private const string SIGNED_OUT_REPLY = 'Not logged in';
 
-    private const string VERSION_LINE = 'Claude Code %s';
-
     private const string FIXTURES = __DIR__.'/../../Fixtures/Accounts/Claude';
 
     public function test_the_start_invocation_keeps_out_settings_and_mcp_the_journal_did_not_supply(): void
@@ -45,15 +43,6 @@ final class ClaudeCaptureTest extends TestCase
         $this->assertSame(0, $run['duration_api_ms']);
         $this->assertSame(0, $run['total_cost_usd']);
         $this->assertStringStartsWith(self::SIGNED_OUT_REPLY, $run['result']);
-    }
-
-    public function test_the_document_names_the_captured_version_and_digest(): void
-    {
-        $capture = self::fixture('capture.json');
-        $document = (string) file_get_contents(__DIR__.'/../../../docs/accounts/claude-integration.md');
-
-        $this->assertStringContainsString(sprintf(self::VERSION_LINE, $capture['version']), $document);
-        $this->assertStringContainsString($capture['binary_sha256'], $document);
     }
 
     /**

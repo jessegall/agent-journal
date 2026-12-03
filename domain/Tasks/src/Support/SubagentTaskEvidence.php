@@ -6,7 +6,7 @@ namespace Domain\Tasks\Support;
 
 use App\Agents\Contracts\SubagentWorkEvidence;
 use App\Agents\Data\SubagentEvidenceData;
-use App\Models\Agents\SubagentJob;
+use App\Agents\Models\SubagentJob;
 use App\Support\ActorReference;
 use Carbon\CarbonImmutable;
 use Domain\Tasks\Models\Task;
@@ -23,8 +23,10 @@ final readonly class SubagentTaskEvidence implements SubagentWorkEvidence
 
     public function evidenceOf(SubagentJob $job): array
     {
+        $maker = ActorReference::forAgent($job->child_agent_id);
+
         $tasks = Task::findMadeByDuring(
-            ActorReference::forAgent($job->child_agent_id),
+            $maker,
             $job->created_at,
             $job->settled_at ?? CarbonImmutable::now(),
             self::TASK_LIMIT,

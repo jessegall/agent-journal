@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Settings;
 
-use App\Reflection\CatalogueReflectorFactory;
 use App\Settings\Commands\DisableSettingGroup\DisableSettingGroupCommand;
 use App\Settings\Commands\EnableSettingGroup\EnableSettingGroupCommand;
 use App\Settings\Commands\ResetSetting\ResetSettingCommand;
@@ -17,15 +16,16 @@ use App\Settings\Commands\SetStringChoice\SetStringChoiceCommand;
 use App\Settings\Commands\SetStringSetting\SetStringSettingCommand;
 use App\Settings\Contracts\SettingCommands as SettingCommandsContract;
 use App\Settings\CoreSettings;
+use App\Settings\Data\Decimal;
+use App\Settings\Data\GroupReference;
+use App\Settings\Data\SettingReference;
 use App\Settings\Declarations\IntegerSetting;
 use App\Settings\Exceptions\SettingHandleUnknown;
 use App\Settings\Exceptions\SettingReferenceInvalid;
 use App\Settings\Exceptions\SettingValueInvalid;
 use App\Settings\SettingCommands;
-use App\Settings\Values\Decimal;
-use App\Settings\Values\GroupReference;
-use App\Settings\Values\SettingReference;
 use App\Support\DomainRegistry;
+use App\Support\Reflection\CatalogueReflectorFactory;
 use Tests\Fixtures\Domains\Reviews\Enums\ReviewLevel;
 use Tests\Fixtures\Domains\Reviews\Enums\ReviewMode;
 use Tests\Fixtures\Domains\Reviews\ReviewsDomain;

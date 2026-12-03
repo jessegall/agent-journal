@@ -4,21 +4,21 @@ declare(strict_types=1);
 
 namespace App\Processes;
 
-use App\Agents\Exceptions\FileExists;
 use App\Agents\Exceptions\FileUnwritable;
 use App\Bus\Answers\AnswerFrames;
-use App\Events\Processes\OutputChunkCommitted;
-use App\Files\Contracts\Files;
-use App\Files\Enums\Permissions;
-use App\Files\Enums\Place;
-use App\Models\Runs\OutputChunk;
-use App\Models\Runs\PartRun;
+use App\Processes\Data\CapturedChunk;
+use App\Processes\Data\PartEnd;
+use App\Processes\Events\OutputChunkCommitted;
+use App\Processes\Exceptions\FileExists;
 use App\Processes\Exceptions\OutputStorageFailed;
-use App\Reads\Contracts\OutputRecorder as OutputRecorderContract;
-use App\Reads\Values\OutputPosition;
-use App\Values\CapturedChunk;
-use App\Values\FilePath;
-use App\Values\PartEnd;
+use App\Processes\Models\OutputChunk;
+use App\Processes\Models\PartRun;
+use App\Processes\Support\Reads\Contracts\OutputRecorder as OutputRecorderContract;
+use App\Processes\Support\Reads\Data\OutputPosition;
+use App\Support\Files\Contracts\Files;
+use App\Support\Files\Data\FilePath;
+use App\Support\Files\Enums\Permissions;
+use App\Support\Files\Enums\Place;
 
 /**
  * Keeps every byte a part writes on the private process-output disk: each piece is

@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Tests\Fixtures\Modules\Notes\Links;
 
 use App\Actors\Contracts\CurrentActor;
-use App\Data\Pages\RecordCard;
-use App\Links\Concerns\ProvidesModelRecords;
+use App\Records\Pages\Data\RecordCard;
+use App\Records\Concerns\ProvidesModelRecords;
 use App\Records\Contracts\RecordProvider;
 use App\Support\BoundedReadBuilder;
 use Illuminate\Container\Attributes\Scoped;

@@ -7,7 +7,7 @@ namespace Domain\Plans\Mcp\Resources;
 use App\Access\Contracts\ReadGrant;
 use App\Mcp\Resources\JournalResource;
 use App\Mcp\Support\ToolArguments;
-use App\Values\ReadRequest;
+use App\Support\Reads\Data\ReadRequest;
 use Domain\Plans\Support\Mcp\PlanReadResult;
 use Laravel\Mcp\Request;
 use Laravel\Mcp\Response;

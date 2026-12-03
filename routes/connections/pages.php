@@ -2,7 +2,6 @@
 
 declare(strict_types=1);
 
-use App\Connections\ConnectionsOwnerCheck;
 use App\Http\Controllers\Connections\CancelProjectChangeController;
 use App\Http\Controllers\Connections\ChooseProjectWorkspaceController;
 use App\Http\Controllers\Connections\ConnectProjectFolderController;
@@ -11,7 +10,8 @@ use App\Http\Controllers\Connections\ProjectsController;
 use App\Http\Controllers\Connections\ReattachProjectFolderController;
 use App\Http\Controllers\Connections\RemoveProjectController;
 use App\Http\Controllers\Connections\RemoveProjectWorktreeController;
-use App\Navigation\DeclaredPages;
+use App\Http\Navigation\DeclaredPages;
+use App\Projects\ConnectionsOwnerCheck;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware(['web', 'auth', 'journal.user'])->group(function (): void {

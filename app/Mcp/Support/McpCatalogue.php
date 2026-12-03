@@ -17,9 +17,9 @@ use App\Mcp\Exceptions\McpToolNameTaken;
 use App\Mcp\Resources\JournalResource;
 use App\Mcp\Tools\JournalTool;
 use App\Mcp\Tools\JournalWriteTool;
-use App\Reflection\Contracts\ReflectorFactory;
 use App\Sessions\Enums\TransportProfileType;
 use App\Support\CommandRegistry;
+use App\Support\Reflection\Contracts\ReflectorFactory;
 use Illuminate\Contracts\Container\Container;
 use Laravel\Mcp\Server\Attributes\Name;
 
@@ -177,10 +177,12 @@ final class McpCatalogue implements JournalToolNames, McpRegistration
      */
     public function toolNamesFor(JobPermissionReader $permissions): array
     {
-        return array_keys(array_filter(
+        $tools = array_filter(
             $this->tools,
             fn (string $class) => $permissions->allows($this->definitionOf($class)),
-        ));
+        );
+
+        return array_keys($tools);
     }
 
     /**

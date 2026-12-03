@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace App\Processes\Grammar\Syntax;
 
-use App\CommandRules\Enums\AnalysisLimit;
-use App\CommandRules\Enums\ParseOutcome;
 use App\Processes\Enums\ShellDialect;
+use App\Processes\Grammar\Data\TreeDiagnostic;
 use App\Processes\Grammar\Exceptions\ShellLineUnreadable;
-use App\Processes\Grammar\Values\TreeDiagnostic;
+use App\Shell\Enums\AnalysisLimit;
+use App\Shell\Enums\ParseOutcome;
 
 /**
  * Splits one shell line into tokens without running anything. Quoting is decided here:

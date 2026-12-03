@@ -4,14 +4,14 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Support\Mcp;
 
-use App\CommandRules\Enums\ReadView;
 use App\Mcp\Data\ToolResult;
-use Domain\Tasks\Contracts\TaskActivityResolver;
-use Domain\Tasks\Contracts\TaskResolver;
+use App\Shell\Enums\ReadView;
+use Domain\Tasks\Contracts\TaskActivityLookup;
+use Domain\Tasks\Contracts\TaskLookup;
+use Domain\Tasks\Data\TaskLogLine;
+use Domain\Tasks\Data\TaskLogLocation;
 use Domain\Tasks\Exceptions\TaskLocationUnavailable;
 use Domain\Tasks\Models\TaskLogEntry;
-use Domain\Tasks\Values\TaskLogLine;
-use Domain\Tasks\Values\TaskLogLocation;
 
 /**
  * One log line of a task, as search opened it, with the lines just before and after it. The task is read through
@@ -27,8 +27,8 @@ final readonly class TaskLogReadResult
     private const int CONTEXT_LINES = 3;
 
     public function __construct(
-        private TaskResolver $tasks,
-        private TaskActivityResolver $log,
+        private TaskLookup $tasks,
+        private TaskActivityLookup $log,
     ) {}
 
     /**

@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Providers;
 
-use App\Reflection\CatalogueReflectorFactory;
-use App\Reflection\Contracts\ReflectorFactory;
-use App\Reflection\Contracts\TypeReflections;
+use App\Support\Reflection\CatalogueReflectorFactory;
+use App\Support\Reflection\Contracts\ReflectorFactory;
+use App\Support\Reflection\Contracts\TypeReflections;
 use Illuminate\Support\ServiceProvider;
 
 /**

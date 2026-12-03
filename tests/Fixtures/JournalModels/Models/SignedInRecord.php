@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\JournalModels\Models;
 
-use App\Models\Support\HasUlidKey;
+use App\Support\Eloquent\HasUlidKey;
 use Illuminate\Foundation\Auth\User;
 
 /**

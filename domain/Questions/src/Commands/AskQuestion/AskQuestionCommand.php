@@ -5,14 +5,14 @@ declare(strict_types=1);
 namespace Domain\Questions\Commands\AskQuestion;
 
 use App\Agents\Enums\AccessType;
-use App\Attributes\Commands\Authorize;
-use App\Attributes\Commands\RepeatableRead;
-use App\Attributes\Commands\RetainedActorRequestKey;
-use App\Policies\MessagePolicy;
+use App\Bus\Attributes\Authorize;
+use App\Bus\Attributes\RepeatableRead;
+use App\Bus\Attributes\RetainedActorRequestKey;
+use App\Messages\Policies\MessagePolicy;
 use App\Projects\Contracts\ProjectCommand;
+use App\Projects\Data\ProjectOwner;
 use App\Support\ActorReference;
 use App\Support\Command;
-use App\Values\ProjectOwner;
 use Domain\Questions\Enums\QuestionType;
 use Spatie\LaravelData\Attributes\Validation\Required;
 

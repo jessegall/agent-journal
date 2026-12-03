@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Mcp;
 
 use App\Mcp\Tools\ListStartableProfilesTool;
-use App\Values\ProfileBase;
+use App\Profiles\Data\ProfileBase;
 use Tests\Support\Entries\Attributes\TestsMcpTool;
 use Tests\Support\Entries\McpToolEntryTestCase;
 use Tests\Support\Entries\ToolCall;

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Web;
 
-use App\Web\LoginPrefill;
+use App\Http\LoginPrefill;
 use Inertia\Response;
 use Inertia\ResponseFactory;
 

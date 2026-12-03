@@ -7,8 +7,8 @@ namespace App\Projects;
 use App\Projects\Contracts\CurrentProject;
 use App\Projects\Contracts\ProjectDirectory;
 use App\Projects\Data\ProjectData;
+use App\Projects\Data\ProjectOwner;
 use App\Projects\Enums\ProjectSelectionType;
-use App\Values\ProjectOwner;
 
 /**
  * The words a list row names its project by: under All projects the project's label, with its key beside a label two

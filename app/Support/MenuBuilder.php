@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace App\Support;
 
-use App\Declarations\RegisteredMenu;
-use App\Declarations\RegisteredMenuItem;
-use App\Navigation\Contracts\RecordMenus as RecordMenusContract;
-use App\Navigation\Layout\LayoutMenuData;
-use App\Navigation\Layout\LayoutMenuGroupData;
-use App\Navigation\Layout\LayoutMenuItemData;
+use App\Http\Navigation\Contracts\RecordMenus as RecordMenusContract;
+use App\Http\Navigation\Layout\LayoutMenuData;
+use App\Http\Navigation\Layout\LayoutMenuGroupData;
+use App\Http\Navigation\Layout\LayoutMenuItemData;
 use App\Settings\Enums\ActionMethod;
+use App\Support\Declarations\RegisteredMenu;
+use App\Support\Declarations\RegisteredMenuItem;
 use Illuminate\Contracts\Routing\UrlGenerator;
 use Illuminate\Routing\Route;
 use Illuminate\Routing\Router;

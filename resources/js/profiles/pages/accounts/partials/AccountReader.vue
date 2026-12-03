@@ -42,6 +42,19 @@ const summary = computed(() => {
     return account.value.expiresAt === null ? type : `${type} · Expires ${dayOf(account.value.expiresAt)}`;
 });
 
+// Where new starts of this driver run, as the server worked it out: this account, the default one or the first signed in.
+const startDefaultHint = computed(() => {
+    const reader = props.reader;
+    if (account.value.isStartDefault) return "New starts run on this account.";
+    if (reader.hasStartDefault) return `New starts run on ${reader.startAccountLabel}, the default.`;
+    if (reader.startAccountId === null) return "No account is the default, and none is signed in.";
+    if (reader.startAccountId === account.value.id) {
+        return "No account is the default, so new starts run on this account, the first one signed in.";
+    }
+
+    return `No account is the default, so new starts run on ${reader.startAccountLabel}, the first one signed in.`;
+});
+
 const signInHelp = computed(() => {
     const current = account.value;
     if (current.status === "authenticated") {
@@ -114,11 +127,7 @@ const effortOptions = computed(() => [
             <template v-if="account.status === 'authenticated'">
                 <SettingRow
                     title="Default for new starts"
-                    :hint="
-                        account.isStartDefault
-                            ? 'New starts run on this account.'
-                            : 'New starts run on another account.'
-                    "
+                    :hint="startDefaultHint"
                 >
                     <Toggle
                         :model-value="account.isStartDefault"

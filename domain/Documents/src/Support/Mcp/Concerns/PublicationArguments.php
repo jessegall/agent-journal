@@ -7,7 +7,7 @@ namespace Domain\Documents\Support\Mcp\Concerns;
 use App\Mcp\Exceptions\ToolArgumentInvalid;
 use App\Mcp\Support\ToolArguments;
 use App\Support\RecordIdentity;
-use Domain\Documents\Values\DraftTarget;
+use Domain\Documents\Data\DraftTarget;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Illuminate\JsonSchema\Types\Type;
 
@@ -42,9 +42,12 @@ trait PublicationArguments
      */
     protected function target(ToolArguments $arguments, int|null $expectedRevision = null): DraftTarget
     {
+        $documentNumber = $arguments->recordReferenceText('doc_id');
+        $token = $arguments->text('edit_id');
+
         return new DraftTarget(
-            $arguments->recordReferenceText('doc_id'),
-            $arguments->text('edit_id'),
+            $documentNumber,
+            $token,
             $expectedRevision,
         );
     }

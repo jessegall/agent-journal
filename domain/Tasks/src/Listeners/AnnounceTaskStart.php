@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Listeners;
 
-use App\Attributes\Listeners\InCommandTransaction;
 use App\Bus\Answers\AfterCommit;
+use App\Bus\Attributes\Listeners\InCommandTransaction;
 use App\Bus\Contracts\TransactionAnswerListener;
 use Domain\Tasks\Events\TaskStartCommitted;
 use Domain\Tasks\Events\TaskStarted;

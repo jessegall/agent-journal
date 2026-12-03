@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Support\Inspection;
 
-use App\Engine\Enums\FrameLiveness;
+use App\States\Engine\Enums\FrameLiveness;
 use App\States\Frames\Frame;
 use App\States\References\SubjectReference;
 use App\States\StateLoading\StateValues;

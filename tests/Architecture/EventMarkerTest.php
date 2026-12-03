@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Tests\Architecture;
 
 use App\Bus\Contracts\CommandHandler;
-use App\Contracts\Events\Event;
-use App\Contracts\Events\Listener;
+use App\Bus\Contracts\Events\Listener;
+use App\States\Contracts\Events\Event;
 use App\Support\Reflector;
 use PhpOption\None;
 use PHPUnit\Framework\Attributes\DataProvider;

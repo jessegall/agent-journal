@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Processes\Grammar\Pipes\Lexing;
 
 use App\Bus\Contracts\Pipe;
-use App\CommandRules\Enums\TokenType;
 use App\Processes\Grammar\Syntax\LexerCursor;
+use App\Shell\Enums\TokenType;
 
 /**
  * Emits the newline and reads the here-documents named on that line.

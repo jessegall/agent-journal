@@ -34,10 +34,14 @@ final class ReassignRecordTool extends AssignmentWriteTool
 
     protected function command(ToolArguments $arguments): ReassignRecordCommand
     {
+        $record = $this->record($arguments);
+        $expected = $this->expected($arguments);
+        $recipient = $this->recipient($arguments);
+
         return new ReassignRecordCommand(
-            $this->record($arguments),
-            $this->expected($arguments),
-            $this->recipient($arguments),
+            $record,
+            $expected,
+            $recipient,
         );
     }
 }

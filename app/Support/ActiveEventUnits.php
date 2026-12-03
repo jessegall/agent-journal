@@ -7,7 +7,7 @@ namespace App\Support;
 use App\Bus\Answers\AnswerWork;
 use App\Bus\Contracts\Events\FactStaging;
 use App\Bus\EventUnit;
-use App\Exceptions\OverlappingTransactionOwner;
+use App\Support\Exceptions\OverlappingTransactionOwner;
 use Closure;
 use Illuminate\Database\Connection;
 use Illuminate\Database\ConnectionInterface;

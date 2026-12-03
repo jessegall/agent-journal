@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Support;
 
-use App\Bootstrap\Exceptions\TraitInterfaceMissing;
-use App\Bootstrap\TraitRequirements;
+use App\Support\Bootstrap\Exceptions\TraitInterfaceMissing;
+use App\Support\Bootstrap\TraitRequirements;
 use App\Support\DomainEntry;
 use Tests\Fixtures\Domains\Stateless\StatelessDomain;
 use Tests\Fixtures\TraitRequirements\PoliteGreeter;

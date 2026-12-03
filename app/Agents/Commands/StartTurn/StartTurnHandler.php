@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace App\Agents\Commands\StartTurn;
 
+use App\Agents\Models\AgentSession;
 use App\Bus\Contracts\CommandHandler;
-use App\Models\Agents\AgentSession;
-use App\Models\Sessions\SessionTurn;
-use App\Models\Sessions\TurnOriginReceipt;
 use App\Projects\ProjectService;
 use App\Sessions\Enums\SessionTurnStatus;
 use App\Sessions\Enums\TurnAdmission;
+use App\Sessions\Models\SessionTurn;
+use App\Sessions\Models\TurnOriginReceipt;
 
 /**
  * Admits the request on its own session only: a session that ended or is to leave closes it, another live turn makes

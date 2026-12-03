@@ -5,18 +5,18 @@ declare(strict_types=1);
 namespace Domain\Plans\Support;
 
 use App\Actors\Contracts\CurrentActor;
-use App\Assignments\Contracts\AssignmentResolver;
-use App\Contracts\Work\ActorStackSessions;
+use App\Assignments\Contracts\AssignmentLookup;
+use App\States\Contracts\Work\ActorStackSessions;
 use App\Support\AssigneeIdentity;
 use App\Support\IdListPage;
-use App\Time\Contracts\VerificationTiming;
-use App\Time\Values\TimingVerdict;
+use App\Support\Time\Contracts\VerificationTiming;
+use App\Support\Time\Data\TimingVerdict;
 use Domain\Plans\Enums\PlanStatus;
 use Domain\Plans\Models\PhaseTask;
 use Domain\Plans\Models\Plan;
 use Domain\Tasks\Contracts\TaskProgressCounter;
 use Domain\Tasks\Contracts\TaskVisibility;
-use Domain\Tasks\Values\TaskSummary;
+use Domain\Tasks\Data\TaskSummary;
 
 /**
  * Holds an agent's tests and checks while the current phase of a started plan it holds still has open or started
@@ -29,7 +29,7 @@ final readonly class PhaseTiming implements VerificationTiming
     public function __construct(
         private CurrentActor $actors,
         private ActorStackSessions $stackSessions,
-        private AssignmentResolver $assignments,
+        private AssignmentLookup $assignments,
         private TaskVisibility $tasks,
         private TaskProgressCounter $taskCounts,
     ) {}
@@ -113,8 +113,10 @@ final readonly class PhaseTiming implements VerificationTiming
      */
     private function verdictForPhase(int $planNumber, int $phaseNumber, array $taskIds): TimingVerdict
     {
+        $summaries = $this->tasks->summaries($taskIds);
+
         $holding = array_filter(
-            $this->tasks->summaries($taskIds),
+            $summaries,
             fn (TaskSummary $task) => $task->status->isHoldingChecks(),
         );
 

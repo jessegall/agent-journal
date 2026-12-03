@@ -9,7 +9,7 @@ use App\Bus\CommandNesting;
 use App\Bus\Contracts\CommandAdmission;
 use App\Bus\Contracts\CommandMiddleware;
 use App\Bus\Enums\CommandEntry;
-use App\Engine\Enums\CommandAdmissionStage;
+use App\States\Engine\Enums\CommandAdmissionStage;
 use App\Support\CommandRegistry;
 use Closure;
 

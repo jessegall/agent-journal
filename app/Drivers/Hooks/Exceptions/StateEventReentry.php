@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Drivers\Hooks\Exceptions;
 
-use App\Values\StackTarget;
+use App\States\Data\StackTarget;
 use LogicException;
 
 final class StateEventReentry extends LogicException

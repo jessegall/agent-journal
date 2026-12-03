@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace App\Http\Responses\Sharing;
 
-use App\Exceptions\FileJsonInvalid;
-use App\Files\Contracts\Files;
-use App\Files\Enums\Place;
-use App\Values\FilePath;
+use App\Support\Files\Contracts\Files;
+use App\Support\Files\Data\FilePath;
+use App\Support\Files\Enums\Place;
+use App\Support\Files\Exceptions\FileJsonInvalid;
 
 /**
  * The files of the public reader's own build, as its manifest lists them: the only files the share listener serves.

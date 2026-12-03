@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Reminders\Commands\FinishReminder;
 
-use App\Exceptions\ModelMissing;
+use App\Projects\Exceptions\ModelMissing;
 use Domain\Reminders\Commands\Support\ReminderCommandHandler;
 use Domain\Reminders\Exceptions\ReminderEnded;
 use Domain\Reminders\Models\Reminder;

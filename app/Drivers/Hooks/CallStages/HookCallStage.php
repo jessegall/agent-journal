@@ -5,15 +5,15 @@ declare(strict_types=1);
 namespace App\Drivers\Hooks\CallStages;
 
 use App\Actors\Contracts\AgentTexts;
+use App\Agents\Contracts\HookInput;
 use App\Agents\Contracts\RunningTools;
+use App\Agents\Models\AgentStackRow;
 use App\Drivers\Hooks\DriverCapabilities;
 use App\Drivers\Hooks\DriverReply;
-use App\Models\Agents\AgentStackRow;
+use App\States\Data\StackTarget;
 use App\States\HookAnswer;
 use App\Support\Decisions\Decision;
-use App\Support\Inputs\Contracts\HookInput;
-use App\Support\Inputs\Values\HookIdentity;
-use App\Values\StackTarget;
+use App\Support\Inputs\Data\HookIdentity;
 use Closure;
 
 /**

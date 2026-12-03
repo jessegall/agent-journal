@@ -32,7 +32,7 @@ final readonly class ModelWrites
     public static function across(string $projectRoot): self
     {
         $folders = [
-            "{$projectRoot}/app/Models",
+            ...glob("{$projectRoot}/app/*/Models", GLOB_ONLYDIR) ?: [],
             ...glob("{$projectRoot}/domain/*/src/Models", GLOB_ONLYDIR) ?: [],
         ];
 

@@ -6,9 +6,9 @@ namespace Domain\Documents\Tests\Routes;
 
 use App\Http\Middleware\Web\SelectProject;
 use Domain\Documents\Commands\CreateDocument\CreateDocumentCommand;
+use Domain\Documents\Data\CreatedRecord;
 use Domain\Documents\DocumentsDomain;
 use Domain\Documents\Http\Requests\CreateRecordRequest;
-use Domain\Documents\Values\CreatedRecord;
 use Illuminate\Support\Str;
 use Tests\Support\DomainBoot;
 use Tests\Support\Entries\Attributes\TestsRoute;

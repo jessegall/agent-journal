@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Processes\Execution;
 
+use App\Processes\Data\PartEnd;
 use App\Processes\Enums\ExitStatus;
 use App\Processes\Enums\PartEndType;
-use App\Values\PartEnd;
 
 /**
  * The status a step ended with, which the next branch decides on: one the journal decides itself, or the exit code a

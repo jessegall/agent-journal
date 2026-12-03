@@ -5,11 +5,11 @@ declare(strict_types=1);
 namespace Tests\Support;
 
 use App\Inboxes\Commands\OpenInbox\OpenInboxCommand;
+use App\Inboxes\Models\Inbox;
 use App\Messages\Commands\ReadMessage\ReadMessageCommand;
 use App\Messages\Contracts\MessageReaderPolicy;
 use App\Messages\Enums\ReaderAction;
-use App\Models\Inboxes\Inbox;
-use App\Models\Messages\Message;
+use App\Messages\Models\Message;
 use Tests\Fixtures\Communication\ReaderActions;
 use Tests\TestCase;
 

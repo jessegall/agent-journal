@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Projects\Commands\CancelProjectChange;
 
+use App\Agents\Models\AgentProjectChange;
 use App\Bus\Contracts\CommandHandler;
-use App\Models\Agents\AgentProjectChange;
 
 final readonly class CancelProjectChangeHandler implements CommandHandler
 {

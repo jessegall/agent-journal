@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Support\Assertions\Facts;
 
-use App\Models\Agents\Agent;
-use App\Models\Agents\AgentSession;
+use App\Agents\Models\Agent;
+use App\Agents\Models\AgentSession;
 use Tests\Support\Assertions\Contracts\Facts;
 
 /**

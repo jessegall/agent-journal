@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace App\Support;
 
-use App\Exceptions\TextLineTooLong;
-use App\Exceptions\TextMatchInvalid;
 use App\Skills\Exceptions\ContentMissing;
 use App\Skills\Exceptions\ContentTooLarge;
 use App\Skills\Exceptions\MarkdownInvalid;
-use App\Text\Exceptions\SectionMissing;
-use App\Text\Section;
+use App\Support\Exceptions\TextLineTooLong;
+use App\Support\Exceptions\TextMatchInvalid;
+use App\Support\Text\Exceptions\SectionMissing;
+use App\Support\Text\Section;
 use League\CommonMark\Environment\Environment;
 use League\CommonMark\Event\DocumentParsedEvent;
 use League\CommonMark\Extension\CommonMark\CommonMarkCoreExtension;
@@ -297,10 +297,13 @@ final readonly class MarkdownText
         $replaced = array_slice($lines, $section->firstLine - 1, $section->lastLine - $section->firstLine + 1);
         $blankLinesAfter = count($replaced) - count(self::withoutTrailingBlankLines($replaced));
 
+        $offset = $section->firstLine - 1;
+        $length = count($replaced);
+
         array_splice(
             $lines,
-            $section->firstLine - 1,
-            count($replaced),
+            $offset,
+            $length,
             [...$replacement, ...array_fill(0, $blankLinesAfter, '')],
         );
 
@@ -386,10 +389,12 @@ final readonly class MarkdownText
      */
     public static function publicHtmlOf(string $text): string
     {
+        $rendered = self::rendered($text, null);
+
         return (string) preg_replace_callback(
             '/<a rel="noopener noreferrer" href="([^"]*)">(.*?)<\/a>/s',
             fn (array $link) => preg_match('/^https?:\/\//i', html_entity_decode($link[1])) === 1 ? $link[0] : $link[2],
-            self::rendered($text, null),
+            $rendered,
         );
     }
 

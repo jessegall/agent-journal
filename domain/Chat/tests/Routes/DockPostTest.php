@@ -6,8 +6,8 @@ namespace Domain\Chat\Tests\Routes;
 
 use Domain\Chat\ChatDomain;
 use Domain\Chat\Commands\DockSource\DockSourceCommand;
+use Domain\Chat\Data\DockResult;
 use Domain\Chat\Enums\DockOutcome;
-use Domain\Chat\Values\DockResult;
 use Illuminate\Support\Str;
 use Tests\Support\DomainBoot;
 use Tests\Support\Entries\Attributes\TestsRoute;

@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Search;
 
+use App\Search\Data\HitIdentity;
+use App\Search\Data\RecordLocation;
+use App\Search\Data\SearchResult;
+use App\Search\Data\SourceHit;
 use App\Search\Enums\ScoreTier;
-use App\Search\Values\HitIdentity;
-use App\Search\Values\RecordLocation;
-use App\Search\Values\SearchResult;
 use App\Support\RecordIdentity;
-use App\Values\SourceHit;
 use PHPUnit\Framework\TestCase;
 
 /**

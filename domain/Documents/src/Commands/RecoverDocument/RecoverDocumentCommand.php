@@ -5,12 +5,12 @@ declare(strict_types=1);
 namespace Domain\Documents\Commands\RecoverDocument;
 
 use App\Agents\Enums\AccessType;
-use App\Attributes\Commands\Authorize;
+use App\Bus\Attributes\Authorize;
 use App\Support\Command;
+use Domain\Documents\Data\CloseResult;
+use Domain\Documents\Data\DraftTarget;
 use Domain\Documents\Models\Document;
 use Domain\Documents\Policies\DocumentAdministrationPolicy;
-use Domain\Documents\Values\CloseResult;
-use Domain\Documents\Values\DraftTarget;
 use Spatie\LaravelData\Attributes\Validation\Max;
 use Spatie\LaravelData\Attributes\Validation\Required;
 

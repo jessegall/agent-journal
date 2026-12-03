@@ -5,27 +5,27 @@ declare(strict_types=1);
 namespace Domain\Documents;
 
 use App\Access\Contracts\PolicyProvider;
-use App\Access\Values\PolicyDefinition;
+use App\Access\Data\PolicyDefinition;
 use App\Agents\Enums\AccessType;
-use App\Concerns\HasLinkRecords;
-use App\Concerns\HasStates;
+use App\Http\Navigation\Contracts\DraftProducerProvider;
+use App\Http\Navigation\Contracts\LoaderProvider;
+use App\Http\Navigation\Contracts\MenuProvider;
+use App\Http\Navigation\Contracts\NavigationProvider;
+use App\Http\Navigation\Declarations\Loader;
+use App\Http\Navigation\Declarations\Menu;
+use App\Http\Navigation\Declarations\MenuItem;
+use App\Http\Navigation\Declarations\NavigationItem;
+use App\Http\Navigation\Enums\Icon;
 use App\Mcp\Contracts\McpToolProvider;
 use App\Mcp\Resources\JournalResource;
 use App\Mcp\Tools\JournalTool;
-use App\Navigation\Contracts\DraftProducerProvider;
-use App\Navigation\Contracts\LoaderProvider;
-use App\Navigation\Contracts\MenuProvider;
-use App\Navigation\Contracts\NavigationProvider;
-use App\Navigation\Declarations\Loader;
-use App\Navigation\Declarations\Menu;
-use App\Navigation\Declarations\MenuItem;
-use App\Navigation\Declarations\NavigationItem;
-use App\Navigation\Enums\Icon;
 use App\Records\Contracts\LinkRecordProvider;
 use App\Records\Contracts\ShareRecordContributor;
 use App\Records\Contracts\StateProvider;
-use App\Records\Values\ShareRecordDefinition;
+use App\Records\Data\ShareRecordDefinition;
 use App\Support\Domain;
+use App\Support\Eloquent\Concerns\HasLinkRecords;
+use App\Support\Eloquent\Concerns\HasStates;
 use App\Support\Exports;
 use App\Support\ProjectCode;
 use App\Support\SearchSource;
@@ -43,23 +43,28 @@ use Domain\Documents\Commands\ReplaceDocumentBody\ReplaceDocumentBodyCommand;
 use Domain\Documents\Commands\ReplaceDocumentText\ReplaceDocumentTextCommand;
 use Domain\Documents\Commands\SettleDocument\SettleDocumentCommand;
 use Domain\Documents\Contracts\Attachments\AttachmentReader;
+use Domain\Documents\Contracts\Documents\DocumentLookup;
 use Domain\Documents\Contracts\Documents\DocumentReader;
-use Domain\Documents\Contracts\Documents\DocumentResolver;
+use Domain\Documents\Contracts\Drafts\DraftLookup;
 use Domain\Documents\Contracts\Drafts\DraftReader;
-use Domain\Documents\Contracts\Drafts\DraftResolver;
+use Domain\Documents\Contracts\Reports\ReportLookup;
 use Domain\Documents\Contracts\Reports\ReportReader;
-use Domain\Documents\Contracts\Reports\ReportResolver;
 use Domain\Documents\Data\CloseCard;
+use Domain\Documents\Data\CloseResult;
+use Domain\Documents\Data\CreatedRecord;
 use Domain\Documents\Data\DockSuggestion;
 use Domain\Documents\Data\DocumentFilters;
 use Domain\Documents\Data\DocumentView;
+use Domain\Documents\Data\DraftReference;
 use Domain\Documents\Data\DraftState;
+use Domain\Documents\Data\DraftTarget;
 use Domain\Documents\Data\DraftView;
 use Domain\Documents\Data\PublicationCard;
 use Domain\Documents\Data\PublicationList;
 use Domain\Documents\Data\RecordInspection;
 use Domain\Documents\Data\RecordText;
 use Domain\Documents\Data\ReportView;
+use Domain\Documents\Data\RetainedDraftView;
 use Domain\Documents\Data\RevisionCard;
 use Domain\Documents\Data\RevisionView;
 use Domain\Documents\Data\SettlementCard;
@@ -102,11 +107,6 @@ use Domain\Documents\Support\ReportSearchAccess;
 use Domain\Documents\Support\ReportSearchProvider;
 use Domain\Documents\Support\ReportShareProvider;
 use Domain\Documents\Support\States\EditDocumentState;
-use Domain\Documents\Values\CloseResult;
-use Domain\Documents\Values\CreatedRecord;
-use Domain\Documents\Values\DraftReference;
-use Domain\Documents\Values\DraftTarget;
-use Domain\Documents\Values\RetainedDraftView;
 
 final class DocumentsDomain extends Domain implements
     DraftProducerProvider,
@@ -160,7 +160,7 @@ final class DocumentsDomain extends Domain implements
                 DraftKept::class,
                 RecordSettled::class,
             )
-            ->contracts(DraftResolver::class, DraftReader::class, DocumentResolver::class, ReportResolver::class)
+            ->contracts(DraftLookup::class, DraftReader::class, DocumentLookup::class, ReportLookup::class)
             ->contracts(AttachmentReader::class, DocumentReader::class, ReportReader::class)
             ->values(
                 DockSuggestion::class,

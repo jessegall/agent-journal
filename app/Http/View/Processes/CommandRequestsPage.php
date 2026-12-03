@@ -4,19 +4,19 @@ declare(strict_types=1);
 
 namespace App\Http\View\Processes;
 
-use App\CommandRules\CommandRuleRegistry;
-use App\CommandRules\Enums\RequestStatus;
-use App\CommandRules\ProjectRules;
 use App\Http\Requests\Processes\CommandRequestsRequest;
-use App\Models\CommandRules\ClassificationRule;
-use App\Models\CommandRules\CommandRequest;
-use App\Models\CommandRules\ModuleRuleBundle;
 use App\Processes\Data\BundleListPartData;
 use App\Processes\Data\BundleRowData;
 use App\Processes\Data\ClassificationRuleRowData;
 use App\Processes\Data\RequestRowData;
 use App\Processes\Enums\RequestSort;
-use App\Values\RuleBundle;
+use App\Shell\CommandRuleRegistry;
+use App\Shell\Data\RuleBundle;
+use App\Shell\Enums\RequestStatus;
+use App\Shell\Models\ClassificationRule;
+use App\Shell\Models\CommandRequest;
+use App\Shell\Models\ModuleRuleBundle;
+use App\Shell\ProjectRules;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Attributes\FromContainer;
 use Spatie\LaravelData\Attributes\Hidden;

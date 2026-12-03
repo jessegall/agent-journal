@@ -4,15 +4,15 @@ declare(strict_types=1);
 
 namespace App\Mcp\Support;
 
-use App\Engine\Enums\RefusalCode;
 use App\Mcp\Data\ContractSnapshotData;
 use App\Mcp\Enums\DiscoveryProfile;
 use App\Mcp\Servers\JournalServer;
+use App\States\Engine\Enums\RefusalCode;
 use Laravel\Mcp\Enums\ProtocolVersion;
 
 final readonly class ContractSnapshot
 {
-    public const string PATH = 'docs/mcp/contract-v1.json';
+    public const string PATH = 'resources/mcp/contract-v1.json';
 
     private const int JSON_FLAGS = JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE;
 
@@ -32,13 +32,15 @@ final readonly class ContractSnapshot
         $refusals = array_column(RefusalCode::cases(), 'value');
         sort($refusals);
 
-        return json_encode(self::sorted([
+        $sorted = self::sorted([
             'contract_version' => JournalServer::contractVersion(),
             'protocol_versions' => $versions,
             'profiles' => $profiles,
             'resources' => $this->catalogue->resourceDefinitions(),
             'refusal_codes' => $refusals,
-        ]), self::JSON_FLAGS | JSON_PRETTY_PRINT)."\n";
+        ]);
+
+        return json_encode($sorted, self::JSON_FLAGS | JSON_PRETTY_PRINT)."\n";
     }
 
     /**

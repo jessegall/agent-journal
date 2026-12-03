@@ -4,20 +4,20 @@ declare(strict_types=1);
 
 namespace App\Processes;
 
-use App\Api\Processes\OutputSummary;
-use App\Api\Processes\PartSummary;
+use App\Agents\Data\EvidenceRange;
 use App\Bus\Contracts\CommandBus;
 use App\Bus\Contracts\ResultReceipts;
-use App\CommandRules\ActiveRules;
-use App\CommandRules\Commands\RecordEvidenceReads\RecordEvidenceReadsCommand;
-use App\Models\CommandRules\CommandRequest;
-use App\Models\Runs\OutputAssessment;
-use App\Models\Runs\PartRun;
-use App\Models\Runs\ProcessRun;
-use App\Models\Runs\RunOutcome;
+use App\Processes\Data\OutputProblem;
+use App\Processes\Data\OutputSummary;
+use App\Processes\Data\PartSummary;
+use App\Processes\Models\OutputAssessment;
+use App\Processes\Models\PartRun;
+use App\Processes\Models\ProcessRun;
+use App\Processes\Models\RunOutcome;
 use App\Processes\Run\PartResult;
-use App\Processes\Values\OutputProblem;
-use App\Values\EvidenceRange;
+use App\Shell\ActiveRules;
+use App\Shell\Commands\RecordEvidenceReads\RecordEvidenceReadsCommand;
+use App\Shell\Models\CommandRequest;
 
 /**
  * Builds a run's output summary and records it as evidence read: each part with how it ended and its result as the

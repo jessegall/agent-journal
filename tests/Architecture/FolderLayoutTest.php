@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Architecture;
 
-use App\Console\Commands\GenerateApiCommand;
+use App\Console\Commands\CheckPipelinesCommand;
 use App\Support\Reflector;
 use Tests\Architecture\Support\DomainFiles;
 use Tests\Architecture\Support\FolderType;
@@ -130,10 +130,10 @@ final class FolderLayoutTest extends TestCase
 
         $this->assertSame(FolderType::ArtisanCommands, $adapterFolder);
         $this->assertSame(FolderType::Commands, $pairFolder);
-        $this->assertNull($adapterFolder->requirementNotMetBy(Reflector::of(GenerateApiCommand::class)));
+        $this->assertNull($adapterFolder->requirementNotMetBy(Reflector::of(CheckPipelinesCommand::class)));
         $this->assertNull($pairFolder->requirementNotMetBy(Reflector::of(PlantCommand::class)));
         $this->assertNotNull($adapterFolder->requirementNotMetBy(Reflector::of(PlantCommand::class)));
-        $this->assertNotNull($pairFolder->requirementNotMetBy(Reflector::of(GenerateApiCommand::class)));
+        $this->assertNotNull($pairFolder->requirementNotMetBy(Reflector::of(CheckPipelinesCommand::class)));
     }
 
     public function test_every_type_folder_holds_only_its_own_type(): void

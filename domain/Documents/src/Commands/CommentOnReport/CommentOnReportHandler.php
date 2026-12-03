@@ -7,8 +7,8 @@ namespace Domain\Documents\Commands\CommentOnReport;
 use App\Support\RecordIdentity;
 use App\Support\RecordReference;
 use Domain\Documents\Commands\Support\DocumentCommandHandler;
+use Domain\Documents\Lookups\ReportLookup;
 use Domain\Documents\Models\Report;
-use Domain\Documents\Resolvers\ReportResolver;
 use Domain\Documents\Support\RecordComments;
 use Generator;
 
@@ -19,7 +19,7 @@ final readonly class CommentOnReportHandler extends DocumentCommandHandler
     public function handle(CommentOnReportCommand $command): Generator
     {
         $reference = RecordReference::idOrNumber($command->reportId);
-        $id = is_int($reference) ? ReportResolver::published($reference)->id : $reference;
+        $id = is_int($reference) ? ReportLookup::published($reference)->id : $reference;
 
         return yield $this->comments->commentOn(
             new RecordIdentity(Report::linkType(), $id),

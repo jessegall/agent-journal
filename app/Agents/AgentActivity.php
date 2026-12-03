@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Agents;
 
+use App\Agents\Models\Agent;
+use App\Agents\Models\AgentSession;
 use App\Assignments\Contracts\AutoAssignmentActivity;
-use App\Models\Agents\Agent;
-use App\Models\Agents\AgentSession;
 use App\Support\ActorReference;
 
 /**

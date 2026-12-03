@@ -5,12 +5,12 @@ declare(strict_types=1);
 namespace Tests\Commands\Processes;
 
 use App\Bus\Contracts\CommandBus;
-use App\Models\CommandRules\EvidenceRead;
 use App\Processes\Commands\ReadOutputTail\ReadOutputTailCommand;
 use App\Processes\Commands\RecordRunChunk\RecordRunChunkCommand;
+use App\Processes\Data\PartKey;
 use App\Processes\Enums\OutputStream;
 use App\Processes\StoredOutput;
-use App\Processes\Values\PartKey;
+use App\Shell\Models\EvidenceRead;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\RefreshHookDatabase;
 use Tests\TestCase;

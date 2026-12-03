@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Documents\Data;
 
-use App\Data\Pages\RecordCard;
+use App\Records\Pages\Data\RecordCard;
 use Domain\Documents\Enums\AttentionStatus;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Data;

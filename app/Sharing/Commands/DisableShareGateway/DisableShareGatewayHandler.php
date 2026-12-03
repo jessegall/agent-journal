@@ -5,16 +5,16 @@ declare(strict_types=1);
 namespace App\Sharing\Commands\DisableShareGateway;
 
 use App\Access\Contracts\SharePolicy;
-use App\Models\Sharing\Share;
-use App\Models\Sharing\ShareAudit;
-use App\Models\Sharing\ShareGatewayConfiguration;
-use App\Models\Sharing\ShareGatewayEndpoint;
-use App\Models\Sharing\ShareGatewayOperation;
-use App\Models\Sharing\ShareInstallation;
 use App\Sharing\Commands\Support\SharingCommandHandler;
 use App\Sharing\Enums\GatewayOperationType;
 use App\Sharing\Enums\GatewayOutcome;
 use App\Sharing\Enums\ShareAuditType;
+use App\Sharing\Models\Share;
+use App\Sharing\Models\ShareAudit;
+use App\Sharing\Models\ShareGatewayConfiguration;
+use App\Sharing\Models\ShareGatewayEndpoint;
+use App\Sharing\Models\ShareGatewayOperation;
+use App\Sharing\Models\ShareInstallation;
 use App\Sharing\Support\Gateways\GatewayConfiguration;
 use App\Sharing\Support\ShareEnding;
 

@@ -7,7 +7,7 @@ namespace Domain\Tasks\Mcp\Tools;
 use App\Mcp\Data\ToolResult;
 use App\Mcp\Support\ToolArguments;
 use App\Mcp\Tools\JournalReadTool;
-use App\Values\ReadRequest;
+use App\Support\Reads\Data\ReadRequest;
 use Domain\Tasks\Support\Mcp\TaskLogReadResult;
 use Domain\Tasks\Support\Mcp\TaskReadResult;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
@@ -45,9 +45,12 @@ final class TaskLogReadTool extends JournalReadTool
 
     protected function read(ToolArguments $arguments): ToolResult
     {
+        $taskId = $arguments->ulid(TaskReadResult::ID_ARGUMENT);
+        $entryId = $arguments->ulid(TaskLogReadResult::ENTRY_ARGUMENT);
+
         return $this->lines->read(
-            $arguments->ulid(TaskReadResult::ID_ARGUMENT),
-            $arguments->ulid(TaskLogReadResult::ENTRY_ARGUMENT),
+            $taskId,
+            $entryId,
         );
     }
 }

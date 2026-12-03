@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace App\Providers;
 
 use App\Access\Contracts\PolicyCatalogue;
-use App\Access\Values\PolicyDefinition;
+use App\Access\Data\PolicyDefinition;
 use App\Agents\Enums\AccessType;
-use App\Policies\ProblemPolicy;
 use App\Problems\Contracts\ProblemConversation;
+use App\Problems\Policies\ProblemPolicy;
 use App\Problems\ProblemChangePrune;
 use App\Problems\ProblemScan;
 use App\Problems\UnavailableConversation;

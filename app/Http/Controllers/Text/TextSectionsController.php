@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Text;
 
 use App\Http\Requests\Text\TextSectionsRequest;
-use App\Reads\Contracts\TextResolver;
-use App\Records\Contracts\RecordResolver;
+use App\Records\Contracts\RecordLookup;
+use App\Records\Reads\Contracts\TextLookup;
 use Illuminate\Http\JsonResponse;
 
 /**
@@ -14,15 +14,19 @@ use Illuminate\Http\JsonResponse;
  */
 final readonly class TextSectionsController
 {
-    public function __invoke(TextSectionsRequest $request, TextResolver $text, RecordResolver $records): JsonResponse
+    public function __invoke(TextSectionsRequest $request, TextLookup $text, RecordLookup $records): JsonResponse
     {
+        $target = $request->target($records);
+
+        $sections = $text->sections(
+            $target,
+            $request->version(),
+            $request->afterSection(),
+            $request->pageSize(),
+        );
+
         return new JsonResponse(
-            $text->sections(
-                $request->target($records),
-                $request->version(),
-                $request->afterSection(),
-                $request->pageSize(),
-            ),
+            $sections,
         );
     }
 }

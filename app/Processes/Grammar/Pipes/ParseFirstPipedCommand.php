@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace App\Processes\Grammar\Pipes;
 
-use App\Pipelines\Support\PipelineAdapter;
 use App\Processes\Grammar\NodeRead;
 use App\Processes\Grammar\PipedCommands;
 use App\Processes\Grammar\Pipelines\ReadCommandPipeline;
 use App\Processes\Grammar\UnparsedCommand;
 use App\Processes\Grammar\UnparsedPipedCommands;
+use App\Processes\Support\PipelineAdapter;
 
 /**
  * Reads the first command of a shell pipeline through the command pipeline.

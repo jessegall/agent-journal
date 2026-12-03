@@ -7,7 +7,6 @@ namespace Domain\Tasks\Data;
 use App\Support\ActorNames;
 use Domain\Tasks\Enums\TaskStatus;
 use Domain\Tasks\Enums\TaskWaitTargetType;
-use Domain\Tasks\Values\TaskWaitLink;
 use Spatie\LaravelData\Data;
 use Spatie\LaravelData\Optional;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
@@ -33,7 +32,7 @@ final class TaskWaitItemData extends Data
 
     public static function ofLink(TaskWaitLink $link, ActorNames $names): self
     {
-        return self::from(array_filter([
+        $payloads = array_filter([
             'type' => $link->number === null ? TaskWaitTargetType::Removed : TaskWaitTargetType::Task,
             'isSatisfied' => $link->isSatisfied,
             'number' => $link->number === null ? null : (string) $link->number,
@@ -42,6 +41,8 @@ final class TaskWaitItemData extends Data
             'skippedAt' => $link->skippedAt?->toIso8601String(),
             'skippedBy' => $link->skippedBy === null ? null : $names->nameOf($link->skippedBy) ?? 'Someone who is gone',
             'skipReason' => $link->skipReason,
-        ], fn (mixed $itemValue) => $itemValue !== null));
+        ], fn (mixed $itemValue) => $itemValue !== null);
+
+        return self::from($payloads);
     }
 }

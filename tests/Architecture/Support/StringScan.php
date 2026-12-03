@@ -9,7 +9,7 @@ use PhpParser\Node\Scalar\String_;
 use PhpParser\NodeFinder;
 
 /**
- * Every string, string part or heredoc of a file that names project code, such as 'App\Models\Messages\Message'.
+ * Every string, string part or heredoc of a file that names project code, such as 'App\Messages\Models\Message'.
  */
 final class StringScan
 {

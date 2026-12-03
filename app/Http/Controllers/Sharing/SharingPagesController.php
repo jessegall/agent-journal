@@ -45,6 +45,6 @@ final readonly class SharingPagesController
 
     public function share(ShareRequest $request): Response
     {
-        return $this->inertia->render(self::SHARE_PAGE, SharePage::from(['share' => $request->share()]));
+        return $this->inertia->render(self::SHARE_PAGE, SharePage::from());
     }
 }

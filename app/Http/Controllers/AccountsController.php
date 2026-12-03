@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers;
 
+use App\Http\LiveProps;
 use App\Http\View\Accounts\AccountsPage;
-use App\Web\LiveProps;
 use Inertia\Response;
 use Inertia\ResponseFactory;
 

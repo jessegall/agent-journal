@@ -5,12 +5,12 @@ declare(strict_types=1);
 namespace Domain\Chat\Commands\DockSource;
 
 use App\Agents\Enums\AccessType;
-use App\Attributes\Commands\Authorize;
-use App\Attributes\Commands\RetainedActorRequestKey;
+use App\Bus\Attributes\Authorize;
+use App\Bus\Attributes\RetainedActorRequestKey;
 use App\Support\Command;
+use Domain\Chat\Data\DockDefinition;
+use Domain\Chat\Data\DockResult;
 use Domain\Chat\Policies\DockPlacementPolicy;
-use Domain\Chat\Values\DockDefinition;
-use Domain\Chat\Values\DockResult;
 
 /**
  * Docks one readable source in a conversation the actor takes part in, for both sides of it: the one named, or the

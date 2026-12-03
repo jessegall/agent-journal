@@ -4,16 +4,16 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Support\Docking;
 
-use App\Exceptions\RecordUnavailable;
+use App\Projects\Data\ProjectOwner;
 use App\Records\Contracts\RecordSummaries;
-use App\Records\Values\RecordSummary;
-use App\Values\ProjectOwner;
+use App\Records\Data\RecordSummary;
+use App\Records\Exceptions\RecordUnavailable;
 use Domain\Chat\Contracts\Docking\CardContext;
 use Domain\Chat\Contracts\Docking\Dockable;
 use Domain\Chat\Contracts\Docking\DockableProvider;
+use Domain\Chat\Data\DockDefinition;
 use Domain\Chat\Exceptions\DockSourceUnavailable;
 use Domain\Chat\Support\Cards\ComposedCard;
-use Domain\Chat\Values\DockDefinition;
 
 /**
  * Reads the records whose owner summarizes them through that owner's summary provider: one the actor may read for
@@ -43,13 +43,15 @@ final readonly class SummaryDockableProvider implements DockableProvider
 
     public function cardsFor(DockDefinition $definition, array $ids, CardContext $context): array
     {
+        $visibleSummaries = $this->summaries->providerOf($definition->type)->visibleSummaries($ids);
+
         return array_map(
             function (RecordSummary $summary) use ($definition, $context) {
                 $dockable = new SummaryDockable($summary);
 
                 return new ComposedCard($dockable->identifyFor($definition), $dockable->composeDockCard($context));
             },
-            $this->summaries->providerOf($definition->type)->visibleSummaries($ids),
+            $visibleSummaries,
         );
     }
 }

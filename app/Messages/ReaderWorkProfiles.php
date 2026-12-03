@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace App\Messages;
 
+use App\Agents\Models\AgentSession;
 use App\Messages\Enums\ReaderAction;
-use App\Models\Agents\AgentSession;
-use App\Models\Profiles\Profile;
-use App\Models\Profiles\ProfileRevision;
+use App\Profiles\Data\ProfileKey;
+use App\Profiles\Models\Profile;
+use App\Profiles\Models\ProfileRevision;
 use App\Support\ActorReference;
-use App\Values\ProfileKey;
 
 /**
  * What a reader's profile says about the work of a message it read: the explicit choice of the profile revision its
@@ -40,7 +40,7 @@ final class ReaderWorkProfiles
             return ReaderAction::Participate;
         }
 
-        $profile = Profile::findByKey(ProfileKey::from($session->profile_key));
+        $profile = Profile::findByKey(ProfileKey::fromString($session->profile_key));
 
         return ProfileRevision::findNumbered($profile, $session->profile_revision)->message_work
             ?? ReaderAction::Participate;

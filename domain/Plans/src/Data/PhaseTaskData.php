@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Plans\Data;
 
+use Domain\Tasks\Data\TaskSummary;
 use Domain\Tasks\Enums\TaskStatus;
-use Domain\Tasks\Values\TaskSummary;
 use Spatie\LaravelData\Data;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 

@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Domain\Plans\Mcp\Tools;
 
-use App\CommandRules\Enums\ReadView;
 use App\Mcp\Data\ToolResult;
 use App\Mcp\Support\ToolArguments;
 use App\Mcp\Tools\JournalReadTool;
-use App\Values\ReadRequest;
+use App\Shell\Enums\ReadView;
+use App\Support\Reads\Data\ReadRequest;
 use Domain\Plans\Support\Mcp\PlanReadResult;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Server\Attributes\Description;

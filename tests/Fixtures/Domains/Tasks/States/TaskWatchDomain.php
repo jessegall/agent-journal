@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace Tests\Fixtures\Domains\Tasks\States;
 
 use App\Access\Contracts\PolicyProvider;
-use App\Access\Values\PolicyDefinition;
+use App\Access\Data\PolicyDefinition;
 use App\Agents\Enums\AccessType;
 use App\Bus\Contracts\CommandProvider;
-use App\Concerns\HasStates;
+use App\Support\Eloquent\Concerns\HasStates;
 use App\Records\Contracts\StateProvider;
 use App\Support\Domain;
 use App\Support\Exports;

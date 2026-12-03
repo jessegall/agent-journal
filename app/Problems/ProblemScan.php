@@ -6,10 +6,10 @@ namespace App\Problems;
 
 use App\Bus\Contracts\JournalCommands;
 use App\Bus\Enums\CommandEntry;
-use App\Models\Problems\Problem;
 use App\Problems\Commands\ReconcileProblem\ReconcileProblemCommand;
+use App\Problems\Data\ProblemSubject;
+use App\Problems\Models\Problem;
 use App\Problems\Sources\InstallationProblems;
-use App\Problems\Values\ProblemSubject;
 use Illuminate\Contracts\Debug\ExceptionHandler;
 use Illuminate\Database\Eloquent\Collection;
 use Throwable;

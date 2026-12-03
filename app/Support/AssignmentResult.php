@@ -61,10 +61,12 @@ final readonly class AssignmentResult
      */
     public function currentAssignments(): AssignmentSet
     {
+        $assignments = array_values(
+            array_filter(array_map(fn (AssignmentOutcome $outcome) => $outcome->current, $this->outcomes)),
+        );
+
         return new AssignmentSet(
-            array_values(
-                array_filter(array_map(fn (AssignmentOutcome $outcome) => $outcome->current, $this->outcomes)),
-            ),
+            $assignments,
         );
     }
 }

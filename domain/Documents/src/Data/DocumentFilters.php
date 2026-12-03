@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Documents\Data;
 
-use App\Reads\Values\PageSize;
+use App\Support\Reads\Data\PageSize;
 use Domain\Documents\Enums\AttentionFilter;
 use PhpOption\Option;
 use Spatie\LaravelData\Attributes\Validation\Max;
@@ -53,6 +53,6 @@ final class DocumentFilters extends Data
 
     public function pageSize(): PageSize
     {
-        return PageSize::from($this->perPage);
+        return PageSize::of($this->perPage);
     }
 }

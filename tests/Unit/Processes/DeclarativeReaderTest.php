@@ -4,24 +4,24 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Processes;
 
-use App\CommandRules\Enums\EmptySelection;
-use App\CommandRules\Enums\FramingType;
-use App\CommandRules\Enums\OutputEncoding;
-use App\CommandRules\Enums\StreamUse;
-use App\CommandRules\Enums\SummaryRule;
-use App\CommandRules\Values\EmptyRunPolicy;
-use App\CommandRules\Values\RecordRule;
+use App\Processes\Data\OutputFrame;
+use App\Processes\Data\PartEnd;
+use App\Processes\Data\ReaderCheckpoint;
+use App\Processes\Data\ReaderResult;
 use App\Processes\DeclarativeReader;
 use App\Processes\Enums\ClaimedOutcome;
 use App\Processes\Enums\OutputStream;
 use App\Processes\Enums\ProblemCode;
-use App\Processes\Values\OutputFrame;
-use App\Processes\Values\ReaderCheckpoint;
-use App\Processes\Values\ReaderResult;
 use App\Records\Enums\RecordRole;
-use App\Values\OutputContract;
-use App\Values\PartEnd;
-use App\Values\ReaderDefinition;
+use App\Shell\Data\EmptyRunPolicy;
+use App\Shell\Data\OutputContract;
+use App\Shell\Data\ReaderDefinition;
+use App\Shell\Data\RecordRule;
+use App\Shell\Enums\EmptySelection;
+use App\Shell\Enums\FramingType;
+use App\Shell\Enums\OutputEncoding;
+use App\Shell\Enums\StreamUse;
+use App\Shell\Enums\SummaryRule;
 use Tests\TestCase;
 
 /**

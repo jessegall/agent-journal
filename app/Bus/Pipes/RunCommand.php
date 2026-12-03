@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Bus\Pipes;
 
 use App\Bus\Contracts\Pipe;
-use App\Bus\Values\CommandOutcome;
-use App\Bus\Values\CommandTransactionRun;
+use App\Bus\Data\CommandOutcome;
+use App\Bus\Data\CommandTransactionRun;
 
 /**
  * Runs the command itself, at the end of its transaction's steps.

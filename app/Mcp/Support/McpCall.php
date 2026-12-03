@@ -5,11 +5,11 @@ declare(strict_types=1);
 namespace App\Mcp\Support;
 
 use App\Agents\AgentToolCallLogService;
-use App\Agents\Values\RecordedToolCall;
+use App\Agents\Data\RecordedToolCall;
+use App\Agents\Models\AgentToolCall;
 use App\Bus\Contracts\Refusals\RefusalMapper;
 use App\Mcp\Contracts\McpCall as McpCallContract;
 use App\Mcp\Data\ToolResult;
-use App\Models\Agents\AgentToolCall;
 use App\Support\ActorReference;
 use App\Support\AgentContext;
 use Closure;
@@ -46,7 +46,9 @@ final readonly class McpCall implements McpCallContract
             fn (Refusal $refusal) => $refusal->toolResponse(),
         );
 
-        $this->toolCalls->record(ActorReference::forAgent($this->agent->agentId), new RecordedToolCall(
+        $agent = ActorReference::forAgent($this->agent->agentId);
+
+        $this->toolCalls->record($agent, new RecordedToolCall(
             $tool,
             json_encode((object) $arguments, JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE),
             $answered->response->responses()->map(fn (Response $part) => (string) $part->content())->implode("\n"),

@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Profiles;
 
-use App\Exceptions\ProfileKeyInvalid;
-use App\Values\ProfileKey;
+use App\Profiles\Data\ProfileKey;
+use App\Profiles\Exceptions\ProfileKeyInvalid;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
@@ -13,9 +13,9 @@ final class ProfileKeyTest extends TestCase
 {
     public function test_a_lowercase_hyphenated_key_is_kept_as_written(): void
     {
-        $this->assertSame('journal-reviewer', ProfileKey::from('journal-reviewer')->key);
-        $this->assertSame('a', ProfileKey::from('a')->key);
-        $this->assertSame(str_repeat('a', 64), ProfileKey::from(str_repeat('a', 64))->key);
+        $this->assertSame('journal-reviewer', ProfileKey::fromString('journal-reviewer')->key);
+        $this->assertSame('a', ProfileKey::fromString('a')->key);
+        $this->assertSame(str_repeat('a', 64), ProfileKey::fromString(str_repeat('a', 64))->key);
     }
 
     /**
@@ -49,6 +49,6 @@ final class ProfileKeyTest extends TestCase
     {
         $this->expectException(ProfileKeyInvalid::class);
 
-        ProfileKey::from($text);
+        ProfileKey::fromString($text);
     }
 }

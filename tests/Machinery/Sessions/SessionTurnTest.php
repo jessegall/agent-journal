@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace Tests\Machinery\Sessions;
 
-use App\Exceptions\StartRefused;
-use App\Models\Agents\AgentSession;
-use App\Models\Sessions\SessionPolicy;
-use App\Models\Sessions\SessionTurn;
-use App\Models\Sessions\TurnOriginReceipt;
+use App\Agents\Exceptions\StartRefused;
+use App\Agents\Models\AgentSession;
 use App\Sessions\Data\TurnRequest;
 use App\Sessions\Enums\SessionTurnStatus;
+use App\Sessions\Models\SessionPolicy;
+use App\Sessions\Models\SessionTurn;
+use App\Sessions\Models\TurnOriginReceipt;
 use Illuminate\Support\Str;
 use Tests\Support\Entries\Attributes\TestsMachinery;
 use Tests\Support\RefreshHookDatabase;

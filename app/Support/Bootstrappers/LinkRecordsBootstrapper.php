@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Support\Bootstrappers;
 
-use App\Contracts\Domains\DomainBootstrapper;
 use App\Records\Contracts\RecordProviderRegistration;
+use App\Support\Contracts\Domains\DomainBootstrapper;
 use App\Support\DomainEntry;
 
 /**

@@ -4,18 +4,18 @@ declare(strict_types=1);
 
 namespace Tests\Commands\Skills;
 
-use App\Access\Values\OwnerAuthority;
+use App\Access\Data\OwnerAuthority;
 use App\Actors\Contracts\CurrentActorSetter;
 use App\Bus\Contracts\Command;
 use App\Bus\Contracts\CommandBus;
-use App\Models\Skills\Skill;
-use App\Models\Skills\SkillRevision;
 use App\Skills\Commands\CreateSkill\CreateSkillCommand;
 use App\Skills\Commands\RetireSkill\RetireSkillCommand;
+use App\Skills\Data\SectionDraft;
+use App\Skills\Data\SkillDraft;
+use App\Skills\Data\SkillRevisionResult;
 use App\Skills\Exceptions\SkillOwnerRequired;
-use App\Skills\Values\SectionDraft;
-use App\Skills\Values\SkillDraft;
-use App\Skills\Values\SkillRevisionResult;
+use App\Skills\Models\Skill;
+use App\Skills\Models\SkillRevision;
 use App\Support\DomainRegistry;
 use Illuminate\Support\Facades\Artisan;
 use Tests\Support\CommitsHookRows;

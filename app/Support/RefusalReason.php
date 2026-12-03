@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Support;
 
 use App\Bus\Contracts\CommandRefusal;
-use App\Contracts\Refusals\CodedRefusal;
-use App\Contracts\Refusals\StaleRefusal;
+use App\Bus\Contracts\Refusals\StaleRefusal;
+use App\Sharing\Contracts\Refusals\CodedRefusal;
 use Illuminate\Support\Str;
 
 /**

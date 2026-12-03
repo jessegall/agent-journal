@@ -7,12 +7,12 @@ namespace Domain\Documents\Support\Mcp;
 use App\Mcp\Contracts\OverviewContribution;
 use App\Mcp\Data\NextAction;
 use App\Mcp\Data\OverviewSection;
-use Domain\Documents\Contracts\Reports\ReportResolver;
+use Domain\Documents\Contracts\Reports\ReportLookup;
 use Domain\Documents\Enums\AttentionFilter;
 
 final readonly class OpenReportsOverview implements OverviewContribution
 {
-    public function __construct(private ReportResolver $reports) {}
+    public function __construct(private ReportLookup $reports) {}
 
     public function section(): string
     {

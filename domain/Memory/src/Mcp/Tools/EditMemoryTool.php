@@ -32,11 +32,16 @@ final class EditMemoryTool extends MemoryWriteTool
 
     protected function command(ToolArguments $arguments): EditMemoryCommand
     {
+        $memoryId = $arguments->ulid('memory_id');
+        $expectedRevision = $arguments->positiveInteger('expected_revision');
+        $text = $arguments->optionalText('text');
+        $weight = $arguments->optionalWholeNumber('weight');
+
         return new EditMemoryCommand(
-            $arguments->ulid('memory_id'),
-            $arguments->positiveInteger('expected_revision'),
-            $arguments->optionalText('text'),
-            $arguments->optionalWholeNumber('weight'),
+            $memoryId,
+            $expectedRevision,
+            $text,
+            $weight,
         );
     }
 }

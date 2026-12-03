@@ -5,9 +5,10 @@ declare(strict_types=1);
 namespace App\Drivers\Hooks;
 
 use App\Actors\Contracts\AgentTexts;
-use App\Agents\Exceptions\InvalidObservationAnswer;
-use App\Agents\Exceptions\InvalidShellAnswer;
-use App\Agents\Exceptions\InvalidStopAnswer;
+use App\Agents\Data\AgentText;
+use App\Drivers\Exceptions\InvalidObservationAnswer;
+use App\Drivers\Exceptions\InvalidShellAnswer;
+use App\Drivers\Exceptions\InvalidStopAnswer;
 use App\Drivers\Hooks\Enums\AnswerType;
 use App\Drivers\Hooks\Enums\DriverPermission;
 use App\Drivers\Hooks\Enums\DriverStopDecision;
@@ -15,8 +16,7 @@ use App\Drivers\Hooks\Enums\HookEvent;
 use App\Drivers\Hooks\Enums\RewriteSupport;
 use App\Drivers\Hooks\Enums\ToolAllowance;
 use App\States\HookAnswer;
-use App\Support\Inputs\Values\DriverToolInput;
-use App\Values\AgentText;
+use App\Support\Inputs\Data\DriverToolInput;
 
 /**
  * The reply shapes Claude Code and Codex share for a pre-tool call and a stop. Shapes only: the walk already decided.
@@ -30,10 +30,12 @@ final class DriverReplies
      */
     public static function allowTool(array $context, ToolAllowance $allowance): DriverReply
     {
-        return DriverReply::json(PreToolBody::from(['hookSpecificOutput' => [
+        $preToolBody = PreToolBody::from(['hookSpecificOutput' => [
             ...$allowance->decisionFields(),
             'additionalContext' => PreToolOutput::contextText($context),
-        ]]));
+        ]]);
+
+        return DriverReply::json($preToolBody);
     }
 
     /**
@@ -50,11 +52,13 @@ final class DriverReplies
      */
     public static function denyTool(string $reason, array $context): DriverReply
     {
-        return DriverReply::json(PreToolBody::from(['hookSpecificOutput' => [
+        $preToolBody = PreToolBody::from(['hookSpecificOutput' => [
             'permissionDecision' => DriverPermission::Deny,
             'permissionDecisionReason' => $reason,
             'additionalContext' => PreToolOutput::contextText($context),
-        ]]));
+        ]]);
+
+        return DriverReply::json($preToolBody);
     }
 
     /**
@@ -63,11 +67,13 @@ final class DriverReplies
      */
     public static function rewriteTool(array $updatedInput, array $context): DriverReply
     {
-        return DriverReply::json(PreToolBody::from(['hookSpecificOutput' => [
+        $preToolBody = PreToolBody::from(['hookSpecificOutput' => [
             'permissionDecision' => DriverPermission::Allow,
             'additionalContext' => PreToolOutput::contextText($context),
             'updatedInput' => $updatedInput,
-        ]]));
+        ]]);
+
+        return DriverReply::json($preToolBody);
     }
 
     /**
@@ -167,9 +173,11 @@ final class DriverReplies
             return DriverReply::emptyObject();
         }
 
-        return DriverReply::json(ContextBody::from(['hookSpecificOutput' => [
+        $contextBody = ContextBody::from(['hookSpecificOutput' => [
             'hookEventName' => $event->value,
             'additionalContext' => implode("\n", $answer->shownContext($texts)),
-        ]]));
+        ]]);
+
+        return DriverReply::json($contextBody);
     }
 }

@@ -4,15 +4,15 @@ declare(strict_types=1);
 
 namespace Tests\Support;
 
-use App\Engine\Enums\NoSubject;
-use App\Models\Agents\Agent;
-use App\Models\Agents\AgentStackRow;
+use App\Agents\Models\Agent;
+use App\Agents\Models\AgentStackRow;
 use App\Sessions\States\ProfileState;
+use App\States\Data\StackTarget;
+use App\States\Engine\Enums\NoSubject;
 use App\States\References\SubjectReference;
 use App\States\StateTypes;
 use App\Support\Storage\FrameRecord;
 use App\Support\Storage\FrameRecords;
-use App\Values\StackTarget;
 use Carbon\CarbonImmutable;
 
 /**

@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace Domain\Rules\Tests\Commands\Settings;
 
-use App\Models\Records\SettingsRecord;
+use App\Records\Models\SettingsRecord;
 use App\Settings\Commands\ResetSetting\ResetSettingCommand;
+use App\Settings\Data\SettingsChange;
 use App\Settings\Enums\SettingsOutcome;
 use App\Settings\Storage\EncodedEntry;
 use App\Settings\Storage\EncodedValue;
-use App\Settings\Values\SettingsChange;
 use App\Support\Storage\SettingsDocument;
 use Domain\Rules\RulesDomain;
 use Tests\Support\CommitsHookRows;

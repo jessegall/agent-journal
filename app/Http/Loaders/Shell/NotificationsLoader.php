@@ -7,7 +7,7 @@ namespace App\Http\Loaders\Shell;
 use App\Actors\Contracts\CurrentActor;
 use App\Notifications\Data\NotificationPage;
 use App\Notifications\Data\NotificationPageInput;
-use App\Resolvers\Support\NotificationFeed;
+use App\Notifications\Lookups\Support\NotificationFeed;
 
 /**
  * A page of the viewer's own notifications: the newest, or an older one by its cursor; a cursor of another scope is

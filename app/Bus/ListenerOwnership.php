@@ -5,11 +5,11 @@ declare(strict_types=1);
 namespace App\Bus;
 
 use App\Bus\Exceptions\InvalidListener;
-use App\Contracts\Events\Event;
-use App\Reflection\Contracts\ReflectorFactory;
+use App\States\Contracts\Events\Event;
 use App\Support\DomainEntry;
 use App\Support\DomainRegistry;
 use App\Support\ProjectCode;
+use App\Support\Reflection\Contracts\ReflectorFactory;
 use App\Support\Reflector;
 use Illuminate\Support\Str;
 use PhpOption\Option;
@@ -163,10 +163,12 @@ final readonly class ListenerOwnership
      */
     public function eventsOf(string $group): array
     {
-        return array_values(array_filter(
+        $eventClasses = array_filter(
             $this->eventClasses(),
             fn (string $event) => in_array($group, Reflector::of($event)->typeNames(), true),
-        ));
+        );
+
+        return array_values($eventClasses);
     }
 
     /**
@@ -176,10 +178,10 @@ final readonly class ListenerOwnership
      */
     public function eventClasses(): array
     {
-        // Core keeps its events in one folder per area, a domain in its one Events folder.
+        // Core keeps its events in each subject's Events folder, a domain in its one Events folder.
         $folders = [
-            "{$this->corePath}/Events",
-            "{$this->corePath}/Events/*",
+            "{$this->corePath}/*/Events",
+            "{$this->corePath}/*/Events/*",
             ...array_map(fn (DomainEntry $entry) => "{$entry->folder}/Events", $this->registry->all()),
         ];
 

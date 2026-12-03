@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace App\Processes;
 
-use App\Files\Contracts\Files;
-use App\Files\Enums\Place;
-use App\Models\Runs\OutputChunk;
-use App\Models\Runs\PartRun;
 use App\Processes\Enums\CaptureStatus;
-use App\Values\FilePath;
+use App\Processes\Models\OutputChunk;
+use App\Processes\Models\PartRun;
+use App\Support\Files\Contracts\Files;
+use App\Support\Files\Data\FilePath;
+use App\Support\Files\Enums\Place;
 use Illuminate\Support\Collection;
 
 /**

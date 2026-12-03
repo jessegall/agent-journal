@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Autoload;
 
-use App\Bootstrap\Psr4ClassNames;
-use App\Files\Enums\Place;
+use App\Support\Bootstrap\Psr4ClassNames;
+use App\Support\Files\Data\FilePath;
+use App\Support\Files\Enums\Place;
 use App\Support\ProjectCode;
-use App\Values\FilePath;
 use Illuminate\Console\Command;
 use PHPUnit\Framework\TestCase;
 

@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace Domain\Documents\Commands\ChangeDocumentDetails;
 
 use Domain\Documents\Commands\Support\DocumentCommandHandler;
+use Domain\Documents\Data\DraftReference;
 use Domain\Documents\Support\DraftEditor;
 use Domain\Documents\Support\DraftText;
-use Domain\Documents\Values\DraftReference;
 
 final readonly class ChangeDocumentDetailsHandler extends DocumentCommandHandler
 {

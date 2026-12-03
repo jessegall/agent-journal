@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Notifications\Exceptions;
 
-use App\Contracts\Refusals\CodedRefusal;
-use App\Engine\Enums\RefusalCode;
 use App\Notifications\Contracts\Refusals\FieldRefusal;
+use App\Sharing\Contracts\Refusals\CodedRefusal;
+use App\States\Engine\Enums\RefusalCode;
 use Illuminate\Http\JsonResponse;
 use RuntimeException;
 

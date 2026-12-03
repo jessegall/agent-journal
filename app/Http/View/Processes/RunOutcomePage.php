@@ -4,12 +4,11 @@ declare(strict_types=1);
 
 namespace App\Http\View\Processes;
 
+use App\Http\Pages\Attributes\Resolver;
 use App\Processes\Data\RunOutcomeSummaryData;
-use App\Processes\Resolvers\Support\RunOutcomeSummaries;
-use Spatie\LaravelData\Attributes\FromContainer;
-use Spatie\LaravelData\Attributes\Hidden;
+use App\Processes\Resolvers\OutcomeRunIdResolver;
+use App\Processes\Resolvers\RunOutcomeSummaryResolver;
 use Spatie\LaravelData\Data;
-use Spatie\LaravelData\Lazy;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
@@ -19,18 +18,10 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[TypeScript]
 final class RunOutcomePage extends Data
 {
-    public readonly Lazy|RunOutcomeSummaryData|null $summary;
-
     public function __construct(
-        // ----------[ Dependencies ]----------
-
-        #[Hidden, FromContainer(RunOutcomeSummaries::class)]
-        public readonly RunOutcomeSummaries $summaries,
-
-        // ----------[ Input ]----------
-
+        #[Resolver(OutcomeRunIdResolver::class)]
         public readonly string $runId,
-    ) {
-        $this->summary = Lazy::closure(fn () => $this->summaries->summaryOf($this->runId)->getOrElse(null));
-    }
+        #[Resolver(RunOutcomeSummaryResolver::class)]
+        public readonly RunOutcomeSummaryData|null $summary,
+    ) {}
 }

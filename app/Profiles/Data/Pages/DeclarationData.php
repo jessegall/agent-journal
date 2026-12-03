@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace App\Profiles\Data\Pages;
 
-use App\CommandRules\Values\RuleExample;
-use App\CommandRules\Values\RuleReference;
-use App\Models\CommandRules\RuleProposalRevision;
 use App\Processes\Declarations\VerificationContract;
-use App\Values\CommandClassSet;
+use App\Shell\Data\CommandClassSet;
+use App\Shell\Data\RuleExample;
+use App\Shell\Data\RuleReference;
+use App\Shell\Models\RuleProposalRevision;
 use Spatie\LaravelData\Data;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
@@ -53,10 +53,12 @@ final class DeclarationData extends Data
         $rule = $revision->payload;
         $replaces = array_map(fn (RuleReference $replaced) => $replaced->label(), $rule->replaces);
 
-        $contract = array_merge([], ...array_map(
+        $descriptions = array_map(
             fn (VerificationContract $contract) => $contract->description(),
             $rule->contracts,
-        ));
+        );
+
+        $contract = array_merge([], ...$descriptions);
 
         $examples = array_map(fn (RuleExample $example) => $example->label(), $revision->examples->items());
 

@@ -7,7 +7,7 @@ import { readFileSync } from 'node:fs';
 
 export type ViewRecord = { ranAt: string; designHash: string; differencesLeft: number };
 
-export const DESIGN_FILE = 'docs/designs/home-v6/index.html';
+export const DESIGN_FILE = 'tools/design-compare/designs/home-v6/index.html';
 export const RECORD_FILE = 'tools/design-compare/record.json';
 
 export function designHash(): string {

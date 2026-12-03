@@ -4,15 +4,15 @@ declare(strict_types=1);
 
 namespace Domain\Plans\Support\Mcp;
 
-use App\CommandRules\Enums\ReadView;
 use App\Mcp\Contracts\Continuations;
 use App\Mcp\Contracts\TextFields;
 use App\Mcp\Data\ToolResult;
 use App\Mcp\Support\Continuation;
 use App\Mcp\Support\ToolArguments;
-use Domain\Plans\Contracts\PlanResolver;
-use Domain\Plans\Values\PhaseDetails;
-use Domain\Plans\Values\PlanDetails;
+use App\Shell\Enums\ReadView;
+use Domain\Plans\Contracts\PlanLookup;
+use Domain\Plans\Data\PhaseDetails;
+use Domain\Plans\Data\PlanDetails;
 
 /**
  * Presents the same plan details for the tool and resource.
@@ -28,7 +28,7 @@ final readonly class PlanReadResult
     private const int INLINE_TEXT_BYTES = 600;
 
     public function __construct(
-        private PlanResolver $plans,
+        private PlanLookup $plans,
         private Continuations $continuations,
         private TextFields $fields,
     ) {}

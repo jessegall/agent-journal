@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace Domain\Sequences\Tests\Commands;
 
 use Domain\Sequences\Commands\DefineSequence\DefineSequenceCommand;
+use Domain\Sequences\Data\SequenceStep;
 use Domain\Sequences\Events\SequenceDefined;
 use Domain\Sequences\Models\Sequence;
 use Domain\Sequences\Tests\TestCase;
-use Domain\Sequences\Values\SequenceStep;
 use Illuminate\Support\Facades\Event;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\RefreshHookDatabase;

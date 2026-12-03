@@ -59,7 +59,7 @@ final class TaskReaderData extends Data
     ): self {
         $execution = $details->execution;
 
-        return self::from(array_filter([
+        $payloads = array_filter([
             'number' => (string) $details->number,
             'title' => $details->title,
             'status' => $details->status,
@@ -89,6 +89,8 @@ final class TaskReaderData extends Data
             'cancelReason' => $details->status === TaskStatus::Cancelled && $details->text instanceof TaskText
                 ? $details->text->cancelReason
                 : null,
-        ], fn (mixed $readerValue) => $readerValue !== null));
+        ], fn (mixed $readerValue) => $readerValue !== null);
+
+        return self::from($payloads);
     }
 }

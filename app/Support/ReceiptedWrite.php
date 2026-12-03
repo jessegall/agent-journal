@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Support;
 
-use App\CommandRules\Enums\ReceiptStatus;
-use App\Engine\Enums\RefusalCode;
+use App\Shell\Enums\ReceiptStatus;
+use App\States\Engine\Enums\RefusalCode;
 use Carbon\CarbonImmutable;
 
 /**

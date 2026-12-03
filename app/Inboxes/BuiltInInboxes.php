@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Inboxes;
 
-use App\Models\Inboxes\Inbox;
+use App\Inboxes\Models\Inbox;
 
 /**
  * The inboxes Core installs, ordinary inboxes bound to operational names even with no members: main, where the main

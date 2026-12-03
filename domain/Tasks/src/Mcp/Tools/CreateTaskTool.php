@@ -37,9 +37,12 @@ final class CreateTaskTool extends TaskWriteTool
 
     protected function command(ToolArguments $arguments): CreateTaskCommand
     {
+        $title = $arguments->text('title');
+        $brief = $arguments->text('brief');
+
         return new CreateTaskCommand(
-            $arguments->text('title'),
-            $arguments->text('brief'),
+            $title,
+            $brief,
             $this->projectId(),
         );
     }

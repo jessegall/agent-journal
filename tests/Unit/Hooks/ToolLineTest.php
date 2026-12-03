@@ -4,14 +4,14 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Hooks;
 
+use App\Access\Data\Operation;
+use App\Access\Data\ResourceRequest;
+use App\Agents\Data\ShownShellLine;
+use App\Agents\Data\ToolLine;
 use App\Agents\Enums\AccessType;
-use App\Agents\Inputs\Values\FileChange;
-use App\Agents\Inputs\Values\FileChanges;
-use App\Files\Enums\FileOperation;
-use App\Values\Operation;
-use App\Values\ResourceRequest;
-use App\Values\ShownShellLine;
-use App\Values\ToolLine;
+use App\Agents\Inputs\Data\FileChange;
+use App\Agents\Inputs\Data\FileChanges;
+use App\Support\Files\Enums\FileOperation;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
 

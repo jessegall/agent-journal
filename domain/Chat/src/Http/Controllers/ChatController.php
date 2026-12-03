@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Http\Controllers;
 
-use App\Web\Attributes\Live;
-use App\Web\LiveProps;
+use App\Http\Attributes\Live;
+use App\Http\LiveProps;
 use Closure;
 use Domain\Chat\Data\ChatWindowData;
 use Domain\Chat\Http\Requests\ConversationRequest;

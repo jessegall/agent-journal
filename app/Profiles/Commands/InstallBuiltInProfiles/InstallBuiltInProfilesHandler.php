@@ -6,9 +6,9 @@ namespace App\Profiles\Commands\InstallBuiltInProfiles;
 
 use App\Bus\Contracts\CommandHandler;
 use App\Profiles\Commands\ActivateProfiles\ActivateProfilesHandler;
+use App\Profiles\Data\ProfileActivation;
 use App\Profiles\Exceptions\ProfilePolicyRefused;
 use App\Profiles\ProfileProposal;
-use App\Profiles\Values\ProfileActivation;
 use Illuminate\Container\Attributes\Config;
 
 /**

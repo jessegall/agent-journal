@@ -8,7 +8,7 @@ import { tabsKey } from "./tabs";
 /**
  * One tab of a Tabs list; a long label shrinks to an ellipsis, and the chosen tab is marked by a bottom line and is the
  * only tab stop. A closable tab shows a close button on hover, selection or focus, and closes on Delete, Backspace or a
- * middle click. Measures: docs/designs/kit-components.md.
+ * middle click.
  */
 const props = defineProps<{
     value: string;

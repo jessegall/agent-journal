@@ -4,13 +4,10 @@ declare(strict_types=1);
 
 namespace Domain\Reminders\Http\View;
 
+use App\Http\Pages\Attributes\Resolver;
 use Domain\Reminders\Data\ReminderList;
-use Domain\Reminders\Http\Requests\RemindersRequest;
-use Domain\Reminders\Resolvers\Support\ReminderReader;
-use Spatie\LaravelData\Attributes\FromContainer;
-use Spatie\LaravelData\Attributes\Hidden;
+use Domain\Reminders\Resolvers\OwnRemindersResolver;
 use Spatie\LaravelData\Data;
-use Spatie\LaravelData\Lazy;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
@@ -19,23 +16,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[TypeScript]
 final class RemindersPage extends Data
 {
-    public readonly Lazy|ReminderList $reminders;
-
     public function __construct(
-        // ----------[ Dependencies ]----------
-
-        #[Hidden, FromContainer(ReminderReader::class)]
-        public readonly ReminderReader $reader,
-        #[Hidden, FromContainer(RemindersRequest::class)]
-        public readonly RemindersRequest $request,
-    ) {
-        $this->reminders = Lazy::closure(fn () => $this->resolveReminders());
-    }
-
-    // ----------[ Resolvers ]----------
-
-    private function resolveReminders(): ReminderList
-    {
-        return $this->reader->own($this->request->pageNumber());
-    }
+        #[Resolver(OwnRemindersResolver::class)]
+        public readonly ReminderList $reminders,
+    ) {}
 }

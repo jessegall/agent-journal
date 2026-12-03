@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace App\Access;
 
+use App\Access\Models\EnvironmentUserGrant;
+use App\Access\Models\User;
 use App\Inboxes\Contracts\InboxEligibility as InboxEligibilityContract;
 use App\Messages\Enums\InboxPermission;
-use App\Models\Access\EnvironmentUserGrant;
-use App\Models\Access\User;
 use App\Support\ActorReference;
 
 /**

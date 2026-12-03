@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Projects\Contracts;
 
-use App\Values\ProjectSelection;
+use App\Projects\Data\ProjectSelection;
 
 /**
  * The projects this request reads, answered from who acts.

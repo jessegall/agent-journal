@@ -8,7 +8,7 @@ declare(strict_types=1);
  *
  *   php tools/refactoring/test-only-methods.php
  *       prints "file:line<TAB>Model::method" for each such method and fails while there is one that
- *       docs/naming/test-only-model-methods.txt does not list yet; that list holds the methods already known, each
+ *       tools/refactoring/naming/test-only-model-methods.txt does not list yet; that list holds the methods already known, each
  *       waiting for its own decision, so only a new one fails.
  */
 
@@ -74,7 +74,7 @@ $domainTests = array_map(fn (string $path) => substr($path, strlen($root) + 1).'
 $domainDatabase = array_map(fn (string $path) => substr($path, strlen($root) + 1).'/database', $domains);
 $application = corpusOf($root, [...APPLICATION, ...$domainCode, ...$domainDatabase]);
 $tests = corpusOf($root, [...TESTS, ...$domainTests]);
-$knownFile = "{$root}/docs/naming/test-only-model-methods.txt";
+$knownFile = "{$root}/tools/refactoring/naming/test-only-model-methods.txt";
 $known = is_file($knownFile) ? array_filter(array_map(trim(...), file($knownFile) ?: [])) : [];
 $found = 0;
 

@@ -7,14 +7,14 @@ namespace App\Agents\Commands\WaitForSubagents;
 use App\Agents\Data\SubagentResultData;
 use App\Agents\Data\SubagentResultsData;
 use App\Agents\Exceptions\SubagentMessageRefused;
+use App\Agents\Models\SubagentJob;
 use App\Bus\Contracts\CommandHandler;
-use App\Models\Agents\SubagentJob;
 use App\Sessions\Contracts\CurrentSession;
 use App\States\AgentStacks;
+use App\States\Data\StackTarget;
 use App\States\StartPayloads\SubagentWaitStart;
 use App\States\StateBuilder;
 use App\States\SubagentWaitState;
-use App\Values\StackTarget;
 
 final readonly class WaitForSubagentsHandler implements CommandHandler
 {
@@ -52,9 +52,12 @@ final readonly class WaitForSubagentsHandler implements CommandHandler
         }
 
         if ($open !== []) {
+            $target = new StackTarget($parentId, $this->session->sessionId());
+            $state = $this->states->makeAs(SubagentWaitState::class, new SubagentWaitStart($parentId, $open));
+
             $this->stacks->push(
-                new StackTarget($parentId, $this->session->sessionId()),
-                $this->states->makeAs(SubagentWaitState::class, new SubagentWaitStart($parentId, $open)),
+                $target,
+                $state,
             );
         }
 

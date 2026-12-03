@@ -6,40 +6,41 @@ namespace Tests\Support\Seeding;
 
 use App\Access\AccessSettings;
 use App\Access\Commands\GrantEnvironmentAccess\GrantEnvironmentAccessCommand;
+use App\Access\Models\User;
 use App\Accounts\Enums\SignInMethod;
+use App\Accounts\Models\Account;
 use App\Agents\AgentCreation;
 use App\Agents\Commands\RecordHeartbeat\RecordHeartbeatCommand;
+use App\Agents\Data\NoProject;
+use App\Agents\Models\Agent;
+use App\Agents\Models\AgentSession;
 use App\Bus\Enums\CommandEntry;
-use App\Files\Contracts\Files;
-use App\Files\Enums\Place;
+use App\Drivers\DriverService;
 use App\Inboxes\Commands\InstallInboxes\InstallInboxesCommand;
-use App\Inboxes\Values\InboxMembers;
+use App\Inboxes\Data\InboxMembers;
+use App\Inboxes\Models\Inbox;
+use App\Inboxes\Models\InboxMember;
 use App\Messages\Enums\InboxPermission;
-use App\Models\Access\User;
-use App\Models\Accounts\Account;
-use App\Models\Agents\Agent;
-use App\Models\Agents\AgentSession;
-use App\Models\Inboxes\Inbox;
-use App\Models\Inboxes\InboxMember;
-use App\Models\Messages\Message;
-use App\Models\Profiles\Profile;
-use App\Models\Projects\Environment;
-use App\Models\Projects\Project;
-use App\Models\Projects\ProjectFolder;
+use App\Messages\Models\Message;
 use App\Profiles\Commands\InstallBuiltInProfiles\InstallBuiltInProfilesCommand;
+use App\Profiles\Models\Profile;
 use App\Projects\Contracts\AgentProjectService as AgentProjects;
 use App\Projects\CurrentProject;
-use App\Projects\Values\NoProject;
-use App\Projects\Values\ProjectWorkspace;
+use App\Projects\Data\ProjectSelection;
+use App\Projects\Data\ProjectWorkspace;
+use App\Projects\Models\Environment;
+use App\Projects\Models\Project;
+use App\Projects\Models\ProjectFolder;
 use App\Sessions\AgentSessions;
 use App\Sessions\SessionTokens;
+use App\States\Data\StackTarget;
 use App\Support\ActorReference;
 use App\Support\Command;
 use App\Support\DomainRegistry;
-use App\Time\Contracts\ServerClock;
-use App\Values\FilePath;
-use App\Values\ProjectSelection;
-use App\Values\StackTarget;
+use App\Support\Files\Contracts\Files;
+use App\Support\Files\Data\FilePath;
+use App\Support\Files\Enums\Place;
+use App\Support\Time\Contracts\ServerClock;
 use Carbon\Carbon;
 use Carbon\CarbonImmutable;
 use Closure;
@@ -409,6 +410,28 @@ final class TestJournal
         }
 
         $this->accounts[$label] = Account::create($driver, $label, SignInMethod::ApiKey);
+
+        return $this;
+    }
+
+    /**
+     * The labelled account signed in: its driver's login file is in its folder, as a finished sign-in leaves it.
+     */
+    public function signInAccount(string $label): self
+    {
+        $account = $this->accountCalled($label);
+        $file = basename($this->app->make(DriverService::class)->get($account->driver)->credentialsFile());
+        $this->app->make(Files::class)->write(FilePath::in(Place::Accounts, "{$account->id}/{$file}"), '{}');
+
+        return $this;
+    }
+
+    /**
+     * The labelled account made its driver's default for new starts, as the owner switches it on in its detail.
+     */
+    public function chooseStartDefault(string $label): self
+    {
+        $this->accountCalled($label)->setStartDefaults(null, null, true);
 
         return $this;
     }

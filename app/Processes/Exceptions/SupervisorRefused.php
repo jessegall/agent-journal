@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Processes\Exceptions;
 
-use App\CommandRules\Enums\StepType;
+use App\Shell\Enums\StepType;
 use RuntimeException;
 
 /**

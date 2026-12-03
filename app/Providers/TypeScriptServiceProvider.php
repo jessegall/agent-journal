@@ -66,8 +66,10 @@ final class TypeScriptServiceProvider extends TypeScriptTransformerApplicationSe
      */
     private function sourceFolders(DomainRegistry $registry): array
     {
+        $folders = array_map(fn (DomainEntry $entry) => $entry->folder, $registry->all());
+
         $outside = array_filter(
-            array_map(fn (DomainEntry $entry) => $entry->folder, $registry->all()),
+            $folders,
             fn (string $folder) => ! str_starts_with($folder, app_path()),
         );
 

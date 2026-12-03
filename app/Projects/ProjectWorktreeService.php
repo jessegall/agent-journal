@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace App\Projects;
 
-use App\Models\Agents\AgentSession;
-use App\Models\Projects\Environment;
-use App\Models\Projects\ProjectFolder;
-use App\Models\Projects\ProjectWorktree;
-use App\Models\Sessions\SessionPolicy;
+use App\Agents\Models\AgentSession;
 use App\Projects\Data\WorktreeReceiptData;
 use App\Projects\Exceptions\ProjectFolderRefused;
+use App\Projects\Models\Environment;
+use App\Projects\Models\ProjectFolder;
+use App\Projects\Models\ProjectWorktree;
+use App\Sessions\Models\SessionPolicy;
 
 /**
  * Gives an agent its own linked Git worktree of an exported project: reserved once per agent and environment, made by

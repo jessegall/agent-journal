@@ -5,12 +5,12 @@ declare(strict_types=1);
 namespace App\Notifications;
 
 use App\Bus\Answers\AnswerFrames;
-use App\Events\Messages\NotificationsCancelled;
-use App\Models\Notifications\NotificationReceipt;
-use App\Models\Notifications\NotificationScope;
+use App\Messages\Events\NotificationsCancelled;
 use App\Notifications\Contracts\Notifications as NotificationsContract;
 use App\Notifications\Data\NotificationTarget;
 use App\Notifications\Enums\NotificationSourceType;
+use App\Notifications\Models\NotificationReceipt;
+use App\Notifications\Models\NotificationScope;
 use App\Support\ActorReference;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Builder;

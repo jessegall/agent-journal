@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Tests\Fixtures;
 
-use App\Models\Inboxes\InboxMember;
+use App\Inboxes\Models\InboxMember;
 use Domain\Chat\Commands\UnpinMessage\UnpinMessageCommand;
 use Domain\Chat\Tests\TestCase;
 use Tests\Support\RefreshHookDatabase;

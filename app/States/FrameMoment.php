@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\States;
 
 use App\Bus\Contracts\Command;
-use App\Contracts\Events\Event;
-use App\Engine\Enums\StackMoment;
+use App\States\Contracts\Events\Event;
+use App\States\Engine\Enums\StackMoment;
 use App\States\Frames\Frame;
 
 /**

@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Support\Seeding;
 
-use App\Models\Sharing\Share;
-use App\Models\Sharing\ShareGatewayConfiguration;
 use App\Sharing\Enums\ShareStatus;
+use App\Sharing\Models\Share;
+use App\Sharing\Models\ShareGatewayConfiguration;
 use App\Sharing\Support\ShareGrant;
 use App\Sharing\Support\ShareToken;
 use App\Support\RecordIdentity;

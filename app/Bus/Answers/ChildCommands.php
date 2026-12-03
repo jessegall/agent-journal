@@ -12,11 +12,11 @@ use App\Bus\Contracts\Command;
 use App\Bus\Contracts\CommandBus;
 use App\Bus\Contracts\GuardedCommandBus;
 use App\Bus\Contracts\JournalCommands;
+use App\Bus\Data\ChildScope;
 use App\Bus\Exceptions\DroppedAnswerOrigin;
 use App\Bus\TrustedChildren;
-use App\Bus\Values\ChildScope;
-use App\Engine\Enums\CommandOriginStatus;
 use App\Sessions\Contracts\AgentCallContext;
+use App\States\Engine\Enums\CommandOriginStatus;
 use Closure;
 
 /**
@@ -105,11 +105,15 @@ final readonly class ChildCommands
     {
         $actor = $this->actors->actor();
 
+        $authority = $this->actors->authority();
+        $session = $this->session->context();
+        $engineFrame = $this->engine->frameGrantFor($actor);
+
         return new ChildScope(
             $actor,
-            $this->actors->authority(),
-            $this->session->context(),
-            $this->engine->frameGrantFor($actor),
+            $authority,
+            $session,
+            $engineFrame,
             $this->entrance->opened(),
         );
     }

@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace Domain\Plans\Http\View;
 
-use App\CommandRules\Enums\ReadView;
+use App\Shell\Enums\ReadView;
 use Domain\Plans\Http\Requests\PlanTaskRequest;
 use Domain\Plans\Models\Plan;
-use Domain\Tasks\Contracts\TaskResolver;
+use Domain\Tasks\Contracts\TaskLookup;
 use Domain\Tasks\Contracts\TaskVisibility;
+use Domain\Tasks\Data\TaskSummary;
 use Domain\Tasks\Data\TaskText;
-use Domain\Tasks\Values\TaskSummary;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 /**
@@ -18,7 +18,7 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
  */
 final readonly class PlanTaskRead
 {
-    public function __construct(private TaskResolver $tasks, private TaskVisibility $visible) {}
+    public function __construct(private TaskLookup $tasks, private TaskVisibility $visible) {}
 
     public function read(PlanTaskRequest $input): PlanTaskView
     {
@@ -32,10 +32,13 @@ final readonly class PlanTaskRead
 
         $task = $this->tasks->details($ids[$position], ReadView::Context);
 
+        $planUrl = route('plans.plan', ['plan' => $plan->number, ...$input->returnQuery()], false);
+        $taskUrl = route('tasks.task', ['task' => $task->number], false);
+
         return new PlanTaskView(
             (string) $plan->number,
-            route('plans.plan', ['plan' => $plan->number, ...$input->returnQuery()], false),
-            route('tasks.task', ['task' => $task->number], false),
+            $planUrl,
+            $taskUrl,
             (string) $task->number,
             $task->title,
             $task->text instanceof TaskText ? $task->text->brief : '',

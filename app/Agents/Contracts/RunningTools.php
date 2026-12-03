@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Agents\Contracts;
 
-use App\Values\StackTarget;
-use App\Values\ToolLine;
+use App\Agents\Data\ToolLine;
+use App\States\Data\StackTarget;
 
 /**
  * Keeps the tool call each agent's activity line names, as its hooks start, finish and clear it.

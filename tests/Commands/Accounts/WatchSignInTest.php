@@ -9,7 +9,7 @@ use App\Accounts\Commands\StartSignIn\StartSignInCommand;
 use App\Accounts\Commands\WatchSignIn\WatchSignInCommand;
 use App\Accounts\Enums\SignInMethod;
 use App\Bus\Enums\CommandEntry;
-use App\Files\Enums\Place;
+use App\Support\Files\Enums\Place;
 use Illuminate\Support\Facades\Queue;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\Files\UsesTemporaryPlaces;

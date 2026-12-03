@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-use App\Models\Access\User;
+use App\Access\Models\User;
 
 return [
 

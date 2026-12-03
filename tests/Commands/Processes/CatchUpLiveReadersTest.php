@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Commands\Processes;
 
-use App\Models\Runs\ReaderPosition;
 use App\Processes\Commands\CatchUpLiveReaders\CatchUpLiveReadersCommand;
 use App\Processes\Enums\PositionPurpose;
+use App\Processes\Models\ReaderPosition;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\Processes\StartsWithApprovedAcmePair;
 use Tests\Support\RefreshHookDatabase;

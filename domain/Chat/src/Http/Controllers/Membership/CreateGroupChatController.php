@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Http\Controllers\Membership;
 
+use App\Access\Models\User;
 use App\Actors\Contracts\CurrentActor;
 use App\Bus\Attributes\Dispatches;
 use App\Bus\Contracts\CommandBus;
-use App\Models\Access\User;
 use App\Support\ActorReference;
 use Domain\Chat\Commands\StartChat\StartChatCommand;
 use Domain\Chat\Data\CreateGroupInput;
@@ -32,9 +32,11 @@ final readonly class CreateGroupChatController
         $chats->assertCanCreate();
         $viewer = $actors->actor();
 
+        $userIds = array_values(array_unique($input->userIds));
+
         $users = array_map(
             fn (string $userId) => ActorReference::ofClass(User::class, $userId),
-            array_values(array_unique($input->userIds)),
+            $userIds,
         );
 
         $others = array_values(array_filter($users, fn (ActorReference $user) => ! $user->isSameAs($viewer)));

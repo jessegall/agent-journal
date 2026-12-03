@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-use App\Navigation\DeclaredPages;
+use App\Http\Navigation\DeclaredPages;
 use Domain\Chat\Http\Controllers\AnswerQuestionController;
 use Domain\Chat\Http\Controllers\ChatController;
 use Domain\Chat\Http\Controllers\DockController;

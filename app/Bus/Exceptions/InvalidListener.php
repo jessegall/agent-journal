@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Bus\Exceptions;
 
-use App\Exceptions\DomainDeclarationError;
+use App\Support\Bootstrap\Exceptions\DomainDeclarationError;
 
 /**
  * A listener the application may not register: it listens to an event its domain may not see, or the event cache no
@@ -42,7 +42,7 @@ final class InvalidListener extends DomainDeclarationError
     {
         return new self(
             sprintf(
-                '%s listens to %s, which is not a concrete class implementing App\\Contracts\\Events\\Event; type the listener on the concrete event.',
+                '%s listens to %s, which is not a concrete class implementing App\\States\\Contracts\\Events\\Event; type the listener on the concrete event.',
                 $listener,
                 $event,
             ),

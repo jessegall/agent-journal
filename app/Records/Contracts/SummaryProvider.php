@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Records\Contracts;
 
-use App\Exceptions\RecordUnavailable;
-use App\Records\Values\RecordSummary;
-use App\Values\ProjectOwner;
+use App\Projects\Data\ProjectOwner;
+use App\Records\Data\RecordSummary;
+use App\Records\Exceptions\RecordUnavailable;
 
 /**
  * Reads the summaries of one record type for the current actor: one record's, refused alike when it is missing or

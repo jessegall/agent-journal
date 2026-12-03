@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Machinery\Engine;
 
-use App\Engine\AdvisoryEngineLock;
-use App\Engine\EngineSettings;
-use App\Engine\Exceptions\EngineConnectionLost;
+use App\States\Engine\AdvisoryEngineLock;
+use App\States\Engine\EngineSettings;
+use App\States\Engine\Exceptions\EngineConnectionLost;
 use Illuminate\Database\Connection;
 use Illuminate\Database\DatabaseManager;
 use Tests\Support\CommitsHookRows;

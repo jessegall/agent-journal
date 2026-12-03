@@ -6,19 +6,19 @@ namespace App\Settings;
 
 use App\Bus\Answers\AnswerFrames;
 use App\Bus\Contracts\CommandTransaction;
-use App\Events\Settings\SettingsChanged;
-use App\Exceptions\CommandTransactionMissing;
-use App\Models\Records\SettingsRecord;
+use App\Bus\Exceptions\CommandTransactionMissing;
+use App\Records\Models\SettingsRecord;
 use App\Settings\Contracts\Setting;
+use App\Settings\Data\SettingsChange;
 use App\Settings\Declarations\ToggleGroup;
 use App\Settings\Enums\SettingsOutcome;
 use App\Settings\Enums\SettingTarget;
+use App\Settings\Events\SettingsChanged;
 use App\Settings\Exceptions\SettingDisabled;
 use App\Settings\Exceptions\SettingsConflict;
 use App\Settings\Exceptions\SettingStorageInvalid;
 use App\Settings\Storage\EncodedEntry;
 use App\Settings\Storage\EncodedValue;
-use App\Settings\Values\SettingsChange;
 use App\Support\Storage\SettingsDocument;
 
 /**
@@ -34,7 +34,7 @@ final readonly class SettingsWriter
         private CommandTransaction $transaction,
         private SettingRegistry $registry,
         private SettingCodec $codec,
-        private SettingsResolver $resolver,
+        private SettingsLookup $resolver,
         private AnswerFrames $answers,
     ) {}
 
@@ -59,9 +59,11 @@ final readonly class SettingsWriter
             return $this->unchanged($record);
         }
 
+        $document = $record->document->withSetting(new EncodedEntry($setting->key(), $encodedSetting));
+
         return $this->revise(
             $record,
-            $record->document->withSetting(new EncodedEntry($setting->key(), $encodedSetting)),
+            $document,
             SettingTarget::Setting,
             $setting->key(),
         );
@@ -85,9 +87,11 @@ final readonly class SettingsWriter
             return $this->unchanged($record);
         }
 
+        $document = $record->document->withoutSetting($setting->key());
+
         return $this->revise(
             $record,
-            $record->document->withoutSetting($setting->key()),
+            $document,
             SettingTarget::Setting,
             $setting->key(),
         );
@@ -113,9 +117,11 @@ final readonly class SettingsWriter
             return $this->unchanged($record);
         }
 
+        $document = $record->document->withToggle(new EncodedEntry($group->key, $encodedToggle));
+
         return $this->revise(
             $record,
-            $record->document->withToggle(new EncodedEntry($group->key, $encodedToggle)),
+            $document,
             SettingTarget::Group,
             $group->key,
         );

@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Support;
 
-use App\Bootstrap\Contracts\Domains\DomainAvailability;
-use App\Navigation\Contracts\ClientOwnerAvailability as ClientOwnerAvailabilityContract;
-use App\Navigation\Declarations\DomainClient;
+use App\Http\Navigation\Contracts\ClientOwnerAvailability as ClientOwnerAvailabilityContract;
+use App\Http\Navigation\Declarations\DomainClient;
+use App\Support\Bootstrap\Contracts\Domains\DomainAvailability;
 
 /**
  * Whether the owner of a page, section or navigation item is available now: a listed domain asks its availability

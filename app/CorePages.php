@@ -4,15 +4,15 @@ declare(strict_types=1);
 
 namespace App;
 
-use App\Navigation\Declarations\DomainClient;
-use App\Pages\ConnectionsPages;
-use App\Pages\ProcessPages;
-use App\Pages\ProfilesPages;
-use App\Pages\ScriptsPages;
-use App\Pages\SettingsPages;
-use App\Pages\SharingPages;
-use App\Pages\ShellLoaders;
-use App\Pages\WebPages;
+use App\Http\Navigation\Declarations\DomainClient;
+use App\Http\Pages\ConnectionsPages;
+use App\Http\Pages\ProcessPages;
+use App\Http\Pages\ProfilesPages;
+use App\Http\Pages\ScriptsPages;
+use App\Http\Pages\SettingsPages;
+use App\Http\Pages\SharingPages;
+use App\Http\Pages\ShellLoaders;
+use App\Http\Pages\WebPages;
 
 /**
  * Core's own page declarations, served beside the domains': Web's, Connections', Processes', Profiles', Scripts',

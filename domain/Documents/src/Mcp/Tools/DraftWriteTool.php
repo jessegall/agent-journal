@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Domain\Documents\Mcp\Tools;
 
 use App\Mcp\Data\ToolResult;
+use App\Mcp\Support\Text\TextPreview;
 use App\Mcp\Tools\JournalWriteTool;
-use App\Text\TextPreview;
 use Domain\Documents\Support\Mcp\Concerns\PublicationArguments;
 
 abstract class DraftWriteTool extends JournalWriteTool

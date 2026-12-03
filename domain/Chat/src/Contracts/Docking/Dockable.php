@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Contracts\Docking;
 
+use Domain\Chat\Data\DockDefinition;
 use Domain\Chat\Support\Cards\DockCard;
 use Domain\Chat\Support\Cards\DockIdentity;
-use Domain\Chat\Values\DockDefinition;
 
 /**
  * A durable source a conversation can dock: it names itself under its registered definition and is the one author

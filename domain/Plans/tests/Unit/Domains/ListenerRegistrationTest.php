@@ -4,15 +4,15 @@ declare(strict_types=1);
 
 namespace Domain\Plans\Tests\Unit\Domains;
 
-use App\Bootstrap\CoreListenerFolders;
 use App\Bus\Contracts\PipelineRunner;
 use App\Bus\Exceptions\InvalidListener;
 use App\Bus\ListenerOwnership;
-use App\Listeners\BroadcastPageChange;
-use App\Navigation\Contracts\ClientUpdate;
+use App\Http\Listeners\BroadcastPageChange;
+use App\Http\Navigation\Contracts\ClientUpdate;
 use App\Providers\DomainEventServiceProvider;
-use App\Reflection\CatalogueReflectorFactory;
+use App\Support\Bootstrap\CoreListenerFolders;
 use App\Support\DomainRegistry;
+use App\Support\Reflection\CatalogueReflectorFactory;
 use App\Support\Registration\ListenerRegistration;
 use Domain\Plans\Events\PlanProgressChanged;
 use Domain\Plans\PlansDomain as InstalledPlansDomain;

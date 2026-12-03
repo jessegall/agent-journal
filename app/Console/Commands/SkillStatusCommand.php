@@ -4,14 +4,14 @@ declare(strict_types=1);
 
 namespace App\Console\Commands;
 
-use App\Exceptions\ConsoleOwnerMissing;
-use App\Exceptions\SkillSessionHidden;
-use App\Resolvers\Support\SessionSkillStatusReader;
+use App\Bus\Exceptions\ConsoleOwnerMissing;
+use App\Skills\Data\GenerationReport;
+use App\Skills\Data\HandedSkillsReport;
+use App\Skills\Data\SessionSkillStatus;
+use App\Skills\Data\SkillStatus;
+use App\Skills\Exceptions\SkillSessionHidden;
+use App\Skills\Lookups\Support\SessionSkillStatusReader;
 use App\Skills\SkillAuthoringService;
-use App\Skills\Values\GenerationReport;
-use App\Skills\Values\HandedSkillsReport;
-use App\Values\SessionSkillStatus;
-use App\Values\SkillStatus;
 use Illuminate\Console\Command;
 
 /**
@@ -75,6 +75,17 @@ final class SkillStatusCommand extends Command
             return;
         }
 
+        $rows = array_map(fn (SessionSkillStatus $skill) => [
+            $skill->key,
+            $skill->storedRevision === null ? 'shipped' : (string) $skill->storedRevision,
+            $skill->generatedDigest === null ? 'not generated' : substr($skill->generatedDigest, 0, 12),
+            $skill->isSelected ? 'yes' : "no: {$skill->selectionReason}",
+            $skill->handedText(),
+            $skill->hasChanged ? 'yes' : 'no',
+            $skill->lastReadText(),
+            $skill->isStillToRead ? 'yes' : 'no',
+        ], $skills);
+
         $this->table(
             [
                 'Skill',
@@ -86,16 +97,7 @@ final class SkillStatusCommand extends Command
                 'Last read',
                 'Still to read',
             ],
-            array_map(fn (SessionSkillStatus $skill) => [
-                $skill->key,
-                $skill->storedRevision === null ? 'shipped' : (string) $skill->storedRevision,
-                $skill->generatedDigest === null ? 'not generated' : substr($skill->generatedDigest, 0, 12),
-                $skill->isSelected ? 'yes' : "no: {$skill->selectionReason}",
-                $skill->handedText(),
-                $skill->hasChanged ? 'yes' : 'no',
-                $skill->lastReadText(),
-                $skill->isStillToRead ? 'yes' : 'no',
-            ], $skills),
+            $rows,
         );
     }
 
@@ -109,13 +111,15 @@ final class SkillStatusCommand extends Command
             return;
         }
 
+        $rows = array_map(fn (HandedSkillsReport $handed) => [
+            $handed->sessionId,
+            $handed->generationId ?? 'none',
+            $handed->skillKeys === [] ? 'none' : implode(', ', $handed->skillKeys),
+        ], $status->sessions);
+
         $this->table(
             ['Session', 'Generation', 'Handed skills'],
-            array_map(fn (HandedSkillsReport $handed) => [
-                $handed->sessionId,
-                $handed->generationId ?? 'none',
-                $handed->skillKeys === [] ? 'none' : implode(', ', $handed->skillKeys),
-            ], $status->sessions),
+            $rows,
         );
     }
 

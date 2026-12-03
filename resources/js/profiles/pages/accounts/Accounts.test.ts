@@ -73,11 +73,12 @@ describe("the Accounts page", () => {
                 chosen: "acc-1",
                 back: null,
                 accounts: list,
-                reader: { account: work },
+                reader: { account: { ...work, isStartDefault: false }, startAccountId: "acc-2", startAccountLabel: "Home", hasStartDefault: true },
             },
         });
 
         expect(view.get("[data-account-reader]").text()).toContain("Default for new starts");
+        expect(view.get("[data-account-reader]").text()).toContain("New starts run on Home, the default.");
         expect((view.get("[data-account-name]").element as HTMLInputElement).value).toBe("Work");
         expect(view.get("[data-account-reader]").text()).toContain("Remove account");
     });

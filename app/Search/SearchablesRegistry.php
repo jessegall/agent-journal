@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace App\Search;
 
+use App\Search\Data\DeclaredSearchable;
+use App\Search\Data\SearchWords;
 use App\Search\Exceptions\SearchableInvalid;
 use App\Search\Exceptions\SearchableMissing;
-use App\Search\Values\DeclaredSearchable;
-use App\Search\Values\SearchWords;
 use App\Support\Registry;
 use App\Support\SearchSource;
 

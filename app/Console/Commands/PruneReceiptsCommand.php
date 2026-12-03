@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Console\Commands;
 
-use App\Models\CommandRules\CommandReceipt;
+use App\Shell\Models\CommandReceipt;
 use App\Support\ReceiptExpiry;
 use Carbon\CarbonImmutable;
 use Illuminate\Console\Command;

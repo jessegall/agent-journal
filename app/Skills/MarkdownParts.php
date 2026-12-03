@@ -4,25 +4,25 @@ declare(strict_types=1);
 
 namespace App\Skills;
 
-use App\Exceptions\FileMissing;
-use App\Exceptions\FileUnreadable;
-use App\Exceptions\FolderMissing;
-use App\Exceptions\SkillSourceInvalid;
-use App\Files\Contracts\Files;
-use App\Navigation\Exceptions\FileOutsidePlaces;
-use App\Navigation\Exceptions\FilePathInvalid;
-use App\Navigation\Exceptions\FolderClosed;
-use App\Navigation\Exceptions\LinkLeavesPlace;
-use App\Navigation\Exceptions\LinkLoop;
-use App\Reads\Contracts\MarkdownParts as MarkdownPartsContract;
-use App\Reads\Values\MarkdownPart;
+use App\Skills\Data\SkillOwner;
+use App\Skills\Data\SkillSection;
 use App\Skills\Exceptions\ContentMissing;
 use App\Skills\Exceptions\ContentTooLarge;
+use App\Skills\Exceptions\FolderMissing;
 use App\Skills\Exceptions\MarkdownInvalid;
+use App\Skills\Exceptions\SkillSourceInvalid;
+use App\Skills\Navigation\Exceptions\FileOutsidePlaces;
+use App\Skills\Navigation\Exceptions\FilePathInvalid;
+use App\Skills\Navigation\Exceptions\FolderClosed;
+use App\Skills\Navigation\Exceptions\LinkLeavesPlace;
+use App\Skills\Navigation\Exceptions\LinkLoop;
+use App\Skills\Support\Reads\Contracts\MarkdownParts as MarkdownPartsContract;
+use App\Skills\Support\Reads\Data\MarkdownPart;
+use App\Support\Files\Contracts\Files;
+use App\Support\Files\Exceptions\FileMissing;
+use App\Support\Files\Exceptions\FileUnreadable;
 use App\Support\MarkdownText;
-use App\Text\Section;
-use App\Values\SkillOwner;
-use App\Values\SkillSection;
+use App\Support\Text\Section;
 use Illuminate\Support\Str;
 
 /**
@@ -81,10 +81,12 @@ final readonly class MarkdownParts implements MarkdownPartsContract
                 throw SkillSourceInvalid::headingWithoutKey($file, $heading->heading);
             }
 
+            $part = MarkdownPart::heading($file, [$name, $heading->heading]);
+
             $sections[] = SkillSection::markdown(
                 $key,
                 $heading->heading,
-                MarkdownPart::heading($file, [$name, $heading->heading]),
+                $part,
             );
         }
 

@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Connections;
 
+use App\Http\LiveProps;
 use App\Http\View\Projects\ProjectsPage;
-use App\Web\LiveProps;
 use Inertia\Response;
 use Inertia\ResponseFactory;
 

@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Agents\Commands\MarkSubagentOriginsDelivered;
 
 use App\Agents\Enums\AccessType;
-use App\Attributes\Commands\Authorize;
-use App\Policies\AgentPolicy;
+use App\Agents\Policies\AgentPolicy;
+use App\Bus\Attributes\Authorize;
 use App\Support\Command;
 
 /**

@@ -4,17 +4,17 @@ declare(strict_types=1);
 
 namespace App\Drivers\Hooks;
 
+use App\Agents\Data\AgentText;
+use App\Drivers\Exceptions\UnsupportedHook;
 use App\Drivers\Hooks\Contracts\HookDecider;
 use App\Drivers\Hooks\Enums\RewriteSupport;
-use App\Exceptions\UnsupportedHook;
 use App\States\AgentStack;
 use App\States\HookAnswer;
 use App\Support\Decisions\Decision;
-use App\Values\AgentText;
 
 /**
  * What the journal's contract with one driver covers: the reply schema it was written against, the hooks it maps and
- * how it takes a rewrite. The evidence that a driver version was tested is in docs/hooks/driver-capabilities.md.
+ * how it takes a rewrite.
  */
 final readonly class DriverCapabilities implements HookDecider
 {
@@ -40,10 +40,10 @@ final readonly class DriverCapabilities implements HookDecider
             return $answer;
         }
 
-        return $answer->replacedBy($this, Decision::deny(AgentText::of(
-            'core.drivers.rewrite_refused',
-            ['line' => $answer->decision->replacementLine()],
-        )), $stackBefore);
+        $agentText = AgentText::of('core.drivers.rewrite_refused', ['line' => $answer->decision->replacementLine()]);
+        $deny = Decision::deny($agentText);
+
+        return $answer->replacedBy($this, $deny, $stackBefore);
     }
 
     public function supports(string $hookMethod): bool

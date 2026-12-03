@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Processes;
 
-use App\Docker\ExecFrames;
 use App\Processes\Exceptions\WatchedStartFailed;
+use App\Processes\Support\Docker\ExecFrames;
 use App\Processes\Watched\WatchedHandshake;
 use Tests\TestCase;
 

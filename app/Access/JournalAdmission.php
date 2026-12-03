@@ -6,7 +6,7 @@ namespace App\Access;
 
 use App\Access\Contracts\JournalAdmission as JournalAdmissionContract;
 use App\Actors\Contracts\Actor;
-use App\Exceptions\ConsoleOwnerMissing;
+use App\Bus\Exceptions\ConsoleOwnerMissing;
 use App\Support\ActorReference;
 
 /**

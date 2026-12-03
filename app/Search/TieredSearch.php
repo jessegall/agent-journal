@@ -4,22 +4,22 @@ declare(strict_types=1);
 
 namespace App\Search;
 
-use App\Exceptions\StatementTimedOut;
 use App\Processes\Contracts\StatementDeadlines;
 use App\Records\Contracts\ReferenceRecognizer;
 use App\Search\Contracts\TieredSearch as TieredSearchContract;
+use App\Search\Data\BodyMatch;
+use App\Search\Data\HitIdentity;
+use App\Search\Data\RefreshCandidates;
+use App\Search\Data\SearchableBody;
+use App\Search\Data\SearchBatch;
+use App\Search\Data\SearchQuery;
+use App\Search\Data\SearchResult;
+use App\Search\Data\SourcePosition;
+use App\Search\Data\TieredSearchSource;
 use App\Search\Enums\ScoreTier;
+use App\Search\Exceptions\StatementTimedOut;
 use App\Search\Exceptions\WorkBudgetSpent;
-use App\Search\Values\BodyMatch;
-use App\Search\Values\HitIdentity;
-use App\Search\Values\RefreshCandidates;
-use App\Search\Values\SearchableBody;
-use App\Search\Values\SearchBatch;
-use App\Search\Values\SearchQuery;
-use App\Search\Values\SearchResult;
-use App\Search\Values\TieredSearchSource;
 use App\Support\TextSearch;
-use App\Values\SourcePosition;
 use Closure;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
@@ -28,7 +28,7 @@ use Illuminate\Support\Collection;
 /**
  * The bounded tiered search every domain's provider shares: a complete reference first at tier 500, then blocks of at
  * most 32 rows tier by tier from exact title down to contains, each hit certified at its highest tier, then long texts
- * read in overlapping segments. The full walk is in docs/search/tiered-search.md.
+ * read in overlapping segments.
  */
 final readonly class TieredSearch implements TieredSearchContract
 {

@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers;
 
-use App\Attributes\Web\RefreshesAppContext;
 use App\Bus\Attributes\Dispatches;
 use App\Bus\Contracts\Command;
 use App\Bus\Contracts\CommandBus;
+use App\Http\Attributes\RefreshesAppContext;
 use App\Http\Requests\Settings\SaveSettingsRequest;
 use App\Http\Responses\PageActionAnswers;
 use App\Settings\Commands\SetBooleanSetting\SetBooleanSettingCommand;
@@ -17,11 +17,11 @@ use App\Settings\Commands\SetStringSetting\SetStringSettingCommand;
 use App\Settings\Contracts\SettingsCatalogue;
 use App\Settings\Data\SettingData;
 use App\Settings\Data\SettingGroupData;
+use App\Settings\Data\SettingReference;
+use App\Settings\Data\SettingsChange;
 use App\Settings\Data\StringChoiceValueData;
 use App\Settings\Enums\SettingType;
 use App\Settings\SettingsValues;
-use App\Settings\Values\SettingReference;
-use App\Settings\Values\SettingsChange;
 use Illuminate\Http\RedirectResponse;
 
 /**

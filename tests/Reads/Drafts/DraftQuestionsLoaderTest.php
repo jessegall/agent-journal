@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Tests\Reads\Drafts;
 
-use App\Exceptions\DraftProducerMissing;
+use App\Http\Drafts\Data\DraftQuestionsInput;
 use App\Http\Loaders\Drafts\DraftQuestionsLoader;
 use App\Messages\Data\DraftQuestionsData;
 use App\Support\DraftProducers;
-use App\Web\Drafts\Data\DraftQuestionsInput;
+use App\Support\Exceptions\DraftProducerMissing;
 use Tests\Fixtures\ClientDeclarations\StubDraftProducer;
 use Tests\Support\Entries\Attributes\TestsRead;
 use Tests\Support\RefreshHookDatabase;

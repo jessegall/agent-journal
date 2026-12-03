@@ -6,17 +6,17 @@ namespace Domain\Tasks\Tests\Middleware;
 
 use App\Access\AccessSettings;
 use App\Access\Contracts\ReadAdmission;
+use App\Access\Data\AccessDecision;
 use App\Agents\Commands\RecordHeartbeat\RecordHeartbeatCommand;
+use App\Agents\Data\AgentText;
 use App\Assignments\Commands\AssignRecord\AssignRecordCommand;
 use App\Bus\CommandMiddleware\CheckJobGrant;
-use App\Engine\Enums\CommandEffectType;
-use App\Models\Records\AssignmentRecord;
 use App\Profiles\Enums\AccessRuleType;
-use App\Reads\ReadGrant;
+use App\Records\Models\AssignmentRecord;
+use App\States\Engine\Enums\CommandEffectType;
 use App\Support\CommandRegistry;
-use App\Values\AccessDecision;
-use App\Values\AgentText;
-use App\Values\ReadRequest;
+use App\Support\Reads\Data\ReadRequest;
+use App\Support\Reads\ReadGrant;
 use Domain\Tasks\Commands\StartTask\StartTaskCommand;
 use Domain\Tasks\Models\Task;
 use Domain\Tasks\TasksDomain;
@@ -83,8 +83,8 @@ final class CheckJobGrantTest extends TestCase
             ->assertJsonPath('error.code', -32602);
 
         $this->assign($start, $this->journal->signedStart('Main agent', 'agent'), Task::factory()->create())
-            ->assertForbidden()
-            ->assertJsonPath('code', 'forbidden');
+            ->assertBadRequest()
+            ->assertJsonPath('error.code', -32602);
 
         $this->assertSame(0, AssignmentRecord::query()->count());
     }
@@ -115,24 +115,16 @@ final class CheckJobGrantTest extends TestCase
         }
 
         $this->assertFalse($reads->allows(new ReadRequest('plans_list')));
-
-        $this->journal->agentCall(
-            $this->journal->signedStart('Main agent', 'agent'),
-            'POST',
-            '/agent/tasks/assigned',
-            [],
-        )->assertForbidden();
     }
 
     private function assign(TestStart $start, TestStart $recipient, Task $task): TestResponse
     {
-        return $this->journal->agentCall($start, 'POST', '/agent/assignments/assign', [
+        return $this->journal->mcpRequest($start, 'tools/call', ['name' => 'assignments_assign', 'arguments' => [
             'record_type' => 'tasks.task',
             'record_id' => $task->id,
-            'recipient_type' => 'agent',
-            'recipient_id' => $recipient->agent->id,
+            'recipient' => ['type' => 'agent', 'id' => $recipient->agent->id],
             'request_key' => self::KEY,
-        ]);
+        ]]);
     }
 
     /**

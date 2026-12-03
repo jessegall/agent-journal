@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Machinery\Seeding;
 
-use App\Models\Projects\Project;
 use App\Projects\Enums\ProjectFolderStatus;
+use App\Projects\Models\Project;
 use App\Projects\ProjectExportCatalogue;
 use Tests\Support\Entries\Attributes\TestsMachinery;
 use Tests\Support\RefreshHookDatabase;

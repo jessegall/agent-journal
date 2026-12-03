@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Search\Stored;
 
+use App\Search\Data\BufferedHit;
+use App\Search\Data\HitIdentity;
 use App\Search\Enums\ScoreTier;
-use App\Search\Values\BufferedHit;
-use App\Search\Values\HitIdentity;
 use Spatie\LaravelData\Data;
 
 /**
@@ -35,9 +35,12 @@ final class StoredSearchHit extends Data
 
     public function toBufferedHit(): BufferedHit
     {
+        $identity = new HitIdentity($this->source, $this->type, $this->id, $this->location);
+        $score = ScoreTier::from($this->score);
+
         return new BufferedHit(
-            new HitIdentity($this->source, $this->type, $this->id, $this->location),
-            ScoreTier::from($this->score),
+            $identity,
+            $score,
         );
     }
 }

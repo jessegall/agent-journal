@@ -4,18 +4,18 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Models;
 
-use App\Concerns\BoundedReads;
-use App\Concerns\Linkable;
-use App\Concerns\OrdersById;
-use App\Models\Support\Accessor;
-use App\Models\Support\JournalModel;
+use App\Mcp\Concerns\BoundedReads;
+use App\Mcp\Concerns\Linkable;
+use App\Processes\Data\PublishedResult;
 use App\Records\Contracts\ReadableModel;
-use App\Records\Values\ReadOrder;
+use App\Records\Data\ReadOrder;
 use App\Support\ActorReference;
-use App\Values\PublishedResult;
+use App\Support\Concerns\OrdersById;
+use App\Support\Eloquent\Accessor;
+use App\Support\Eloquent\JournalModel;
 use Carbon\CarbonImmutable;
+use Domain\Tasks\Data\TaskProof;
 use Domain\Tasks\Events\TaskCheckRecorded;
-use Domain\Tasks\Values\TaskProof;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;

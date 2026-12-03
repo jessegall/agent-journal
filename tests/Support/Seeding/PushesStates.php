@@ -4,17 +4,17 @@ declare(strict_types=1);
 
 namespace Tests\Support\Seeding;
 
-use App\Contracts\Work\StackTransaction;
+use App\Agents\Contracts\HookInput;
+use App\Agents\Models\AgentSession;
 use App\Drivers\Hooks\DriverCapabilities;
 use App\Drivers\Hooks\Enums\RewriteSupport;
-use App\Models\Agents\AgentSession;
+use App\Projects\Contracts\Work\StackTransaction;
 use App\States\AgentStacks;
 use App\States\AgentState;
 use App\States\Contracts\FrameFactory;
+use App\States\Data\StackTarget;
 use App\States\Frames\Frame;
 use App\States\HookAnswer;
-use App\Support\Inputs\Contracts\HookInput;
-use App\Values\StackTarget;
 use Closure;
 use PHPUnit\Framework\Assert;
 

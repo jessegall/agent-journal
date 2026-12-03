@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace App\Problems;
 
-use App\Models\Problems\Problem;
-use App\Models\Problems\ProblemIgnore;
+use App\Problems\Data\ProblemVersion;
 use App\Problems\Exceptions\ProblemRefused;
-use App\Problems\Values\ProblemVersion;
+use App\Problems\Models\Problem;
+use App\Problems\Models\ProblemIgnore;
 use App\Support\ActorReference;
 use Illuminate\Database\Eloquent\Collection;
 

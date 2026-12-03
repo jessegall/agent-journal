@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Profiles;
 
-use App\Values\OperationGrant;
-use App\Values\ResourceRequest;
+use App\Access\Data\OperationGrant;
+use App\Access\Data\ResourceRequest;
 
 /**
  * One exact operation a proposal grants, limited to the resources it lists.

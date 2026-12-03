@@ -14,7 +14,7 @@ use App\States\References\SubjectReference;
 use App\Support\Decisions\Decision;
 use App\Support\Inputs\StopRequested;
 use App\Support\RecordIdentity;
-use App\Values\AgentText;
+use App\Agents\Data\AgentText;
 use PhpOption\Option;
 use PhpOption\Some;
 use Tests\Support\TestText;
@@ -25,7 +25,11 @@ use Tests\Support\TestText;
  */
 final class InMemoryTaskState extends AgentState implements UniqueSubjectState, FinishingState, SubjectState, WaitingState, InstructingState
 {
-    public function __construct(private readonly int $number, private readonly int $runNumber, private readonly InMemoryTasks $tasks) {}
+    public function __construct(
+        private readonly int $number,
+        private readonly int $runNumber,
+        private readonly InMemoryTasks $tasks,
+    ) {}
 
     public function subject(): SubjectReference
     {

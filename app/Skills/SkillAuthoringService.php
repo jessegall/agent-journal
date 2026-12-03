@@ -5,23 +5,23 @@ declare(strict_types=1);
 namespace App\Skills;
 
 use App\Bus\ConsoleOwner;
-use App\Exceptions\ConsoleOwnerMissing;
-use App\Models\Skills\Skill;
-use App\Models\Skills\SkillRevision;
-use App\Skills\Contracts\SkillResolver;
+use App\Bus\Exceptions\ConsoleOwnerMissing;
+use App\Skills\Contracts\SkillLookup;
+use App\Skills\Data\SectionDraft;
+use App\Skills\Data\SkillDraft;
+use App\Skills\Data\SkillKey;
+use App\Skills\Data\SkillRevisionResult;
 use App\Skills\Data\SkillRevisionRow;
 use App\Skills\Data\SkillRevisionView;
+use App\Skills\Data\SkillSection;
 use App\Skills\Data\SkillWriteReceipt;
 use App\Skills\Enums\SkillOrigin;
 use App\Skills\Exceptions\ShippedSkillReadOnly;
 use App\Skills\Exceptions\SkillConditionInvalid;
 use App\Skills\Exceptions\SkillMissing;
-use App\Skills\Values\SectionDraft;
-use App\Skills\Values\SkillDraft;
-use App\Skills\Values\SkillRevisionResult;
+use App\Skills\Models\Skill;
+use App\Skills\Models\SkillRevision;
 use App\Support\MarkdownText;
-use App\Values\SkillKey;
-use App\Values\SkillSection;
 use Closure;
 use Illuminate\Support\Str;
 
@@ -34,7 +34,7 @@ final readonly class SkillAuthoringService
 {
     public function __construct(
         private ConsoleOwner $console,
-        private SkillResolver $skills,
+        private SkillLookup $skills,
     ) {}
 
     /**
@@ -72,7 +72,7 @@ final readonly class SkillAuthoringService
             return Skill::query()->whereKey($id)->firstOrFail();
         }
 
-        $key = SkillKey::from($numberOrKey);
+        $key = SkillKey::fromString($numberOrKey);
         $stored = Skill::query()->withKey($key)->first();
 
         if ($stored !== null) {
@@ -259,13 +259,15 @@ final readonly class SkillAuthoringService
      */
     public function historyRows(Skill $skill, int $rows): array
     {
+        $findHistory = SkillRevision::findHistoryOf($skill, $rows);
+
         return array_map(fn (SkillRevision $revision) => new SkillRevisionRow(
             revision: $revision->revision,
             name: $revision->name,
             author: "{$revision->author_type}:{$revision->author_id}",
             copiedFrom: $revision->source_key,
             savedAt: $revision->created_at->toIso8601String(),
-        ), SkillRevision::findHistoryOf($skill, $rows));
+        ), $findHistory);
     }
 
     /**

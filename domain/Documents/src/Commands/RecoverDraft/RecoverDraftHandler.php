@@ -6,13 +6,13 @@ namespace Domain\Documents\Commands\RecoverDraft;
 
 use Domain\Documents\Commands\OpenDocument\OpenDocumentCommand;
 use Domain\Documents\Commands\Support\DocumentCommandHandler;
+use Domain\Documents\Data\DraftReference;
+use Domain\Documents\Data\DraftTarget;
 use Domain\Documents\Exceptions\DraftHeld;
+use Domain\Documents\Lookups\DraftReader;
 use Domain\Documents\Models\Document;
 use Domain\Documents\Models\DocumentDraft;
-use Domain\Documents\Resolvers\DraftReader;
 use Domain\Documents\Support\DraftEditor;
-use Domain\Documents\Values\DraftReference;
-use Domain\Documents\Values\DraftTarget;
 use Generator;
 
 final readonly class RecoverDraftHandler extends DocumentCommandHandler

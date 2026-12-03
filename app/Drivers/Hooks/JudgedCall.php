@@ -5,13 +5,13 @@ declare(strict_types=1);
 namespace App\Drivers\Hooks;
 
 use App\Actors\Contracts\AgentTexts;
+use App\Agents\Contracts\HookInput;
 use App\Drivers\Contracts\DriverCall;
 use App\Drivers\Hooks\Enums\HookEvent;
 use App\States\HookAnswer;
-use App\Support\Inputs\Contracts\HookInput;
+use App\Support\Inputs\Data\HookIdentity;
+use App\Support\Inputs\Data\ToolResult;
 use App\Support\Inputs\ToolFinished;
-use App\Support\Inputs\Values\HookIdentity;
-use App\Support\Inputs\Values\ToolResult;
 use Closure;
 
 /**

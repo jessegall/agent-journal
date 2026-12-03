@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Listeners;
 
-use App\Contracts\Events\Listener;
-use App\Navigation\Contracts\ClientUpdate;
+use App\Bus\Contracts\Events\Listener;
+use App\Http\Navigation\Contracts\ClientUpdate;
 use App\Records\Contracts\RecordChanged;
 use Domain\Chat\Contracts\Docking\DockedSources;
 use Domain\Chat\Events\DockedSourceChanged;

@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace App\Processes\Grammar\Pipes;
 
-use App\Pipelines\Support\PipelineAdapter;
 use App\Processes\Grammar\AndOrChain;
 use App\Processes\Grammar\AndOrLink;
 use App\Processes\Grammar\NodeRead;
 use App\Processes\Grammar\Pipelines\ReadPipedCommandsPipeline;
 use App\Processes\Grammar\UnparsedNode;
+use App\Processes\Support\PipelineAdapter;
 
 /**
  * Reads the pipeline after an && or || and joins it to the chain from the left.

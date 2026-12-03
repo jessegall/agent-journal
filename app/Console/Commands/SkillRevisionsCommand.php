@@ -6,7 +6,7 @@ namespace App\Console\Commands;
 
 use App\Console\Concerns\NamesStoredSkill;
 use App\Console\Concerns\PrintsSkillRefusals;
-use App\Models\Skills\SkillRevision;
+use App\Skills\Models\SkillRevision;
 use App\Skills\SkillAuthoringService;
 use Illuminate\Console\Command;
 
@@ -29,18 +29,22 @@ final class SkillRevisionsCommand extends Command
         return $this->printRefusals($console, function () use ($console) {
             $skill = $console->storedSkill($this->skillNumber());
 
+            $findHistory = SkillRevision::findHistoryOf($skill, self::ROWS);
+
+            $rows = array_map(
+                fn (SkillRevision $revision) => [
+                    $revision->revision,
+                    $revision->name,
+                    "{$revision->author_type}:{$revision->author_id}",
+                    $revision->source_key ?? '',
+                    $revision->created_at->toIso8601String(),
+                ],
+                $findHistory,
+            );
+
             $this->table(
                 ['Revision', 'Name', 'Author', 'Copied from', 'Saved'],
-                array_map(
-                    fn (SkillRevision $revision) => [
-                        $revision->revision,
-                        $revision->name,
-                        "{$revision->author_type}:{$revision->author_id}",
-                        $revision->source_key ?? '',
-                        $revision->created_at->toIso8601String(),
-                    ],
-                    SkillRevision::findHistoryOf($skill, self::ROWS),
-                ),
+                $rows,
             );
 
             return $console->statusLines($skill);

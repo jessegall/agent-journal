@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace App\Processes\Grammar\Pipes;
 
 use App\Bus\Contracts\Pipe;
-use App\CommandRules\Enums\NodeType;
-use App\CommandRules\Enums\WordPlace;
 use App\Processes\Grammar\UnparsedWord;
+use App\Shell\Enums\NodeType;
+use App\Shell\Enums\WordPlace;
 
 /**
  * A word before the first argument that starts as NAME= becomes an Assignment node of the command; any other word is

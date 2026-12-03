@@ -6,10 +6,10 @@ namespace Domain\Documents\Mcp\Resources;
 
 use App\Access\Contracts\ReadGrant;
 use App\Mcp\Contracts\JobPermissionReader;
-use App\Values\ReadRequest;
+use App\Support\Reads\Data\ReadRequest;
 use Domain\Documents\Contracts\Reports\ReportReader as ReportReaderContract;
+use Domain\Documents\Lookups\ReportReader;
 use Domain\Documents\Mcp\Tools\ReadReportTool;
-use Domain\Documents\Resolvers\ReportReader;
 use Laravel\Mcp\Request;
 use Laravel\Mcp\Response;
 use Laravel\Mcp\Server\Attributes\Description;
@@ -40,8 +40,10 @@ final class ReportResource extends PublicationResource implements HasUriTemplate
         $id = $this->pathArguments($request, ['id'])->recordReference('id');
         $this->reads->assertAllowed(new ReadRequest(ReportReader::TOOL));
 
+        $page = $this->reports->report($id, $this->bodyArguments($request, ReportReader::TOOL));
+
         return $this->markdown(
-            $this->reports->report($id, $this->bodyArguments($request, ReportReader::TOOL)),
+            $page,
             $request,
         );
     }

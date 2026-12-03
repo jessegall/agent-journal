@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Contracts;
 
-use App\Exceptions\CrossProjectEdge;
 use App\Projects\Contracts\ProjectOwned;
+use App\Projects\Exceptions\CrossProjectEdge;
+use Domain\Tasks\Data\TaskSummary;
 use Domain\Tasks\Exceptions\TaskMissing;
-use Domain\Tasks\Values\TaskSummary;
 
 /**
  * Checks that tasks named by id exist and may be read by whoever acts in this request. It changes nothing; a check

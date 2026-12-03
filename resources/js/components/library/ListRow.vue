@@ -5,7 +5,7 @@ import NameBlock from "./NameBlock.vue";
 /**
  * One row of a list: a lead slot, a NameBlock of the title and subline, and a trail of fixed-width cells that line up
  * from row to row, in the single, two or grid form. A row that opens is the pointer target while its link stays the
- * keyboard's control; in a listbox it is an option. Measures: docs/designs/kit-components.md.
+ * keyboard's control; in a listbox it is an option.
  */
 const props = withDefaults(
     defineProps<{

@@ -6,10 +6,10 @@ namespace App\States;
 
 use App\Access\Contracts\CurrentAuthorizer;
 use App\Agents\Enums\AccessType;
-use App\Models\Agents\Agent;
-use App\Policies\AgentCleanupPolicy;
+use App\Agents\Models\Agent;
+use App\Agents\Policies\AgentCleanupPolicy;
 use App\States\Contracts\Work\UserStack as UserStackContract;
-use App\Values\StackTarget;
+use App\States\Data\StackTarget;
 
 /**
  * Pushes a state onto a running agent's stack for the user of this request, such as a message they want answered. The

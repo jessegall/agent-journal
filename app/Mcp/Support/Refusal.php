@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Mcp\Support;
 
-use App\Bus\Values\MappedRefusal;
-use App\Engine\Enums\RefusalCode;
-use App\Text\TextPreview;
+use App\Bus\Data\MappedRefusal;
+use App\Mcp\Support\Text\TextPreview;
+use App\States\Engine\Enums\RefusalCode;
 use Laravel\Mcp\Response;
 use Laravel\Mcp\ResponseFactory;
 
@@ -47,10 +47,12 @@ final readonly class Refusal
             ...array_intersect_key($this->details, ['next_action' => true]),
         ];
 
+        $responses = Response::error(
+            json_encode($structured, JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE),
+        );
+
         return Response::make(
-            Response::error(
-                json_encode($structured, JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE),
-            ),
+            $responses,
         )
             ->withStructuredContent($structured);
     }

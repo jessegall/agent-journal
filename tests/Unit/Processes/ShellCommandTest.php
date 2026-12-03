@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Processes;
 
-use App\Agents\Values\CommandPart;
-use App\CommandRules\Enums\CommandEffect;
-use App\CommandRules\Enums\CommandType;
-use App\CommandRules\Enums\ParseOutcome;
+use App\Agents\Data\CommandPart;
+use App\Processes\Data\ShellCommand;
 use App\Processes\Enums\PartJoin;
 use App\Processes\Enums\ShellDialect;
-use App\Values\ShellCommand;
+use App\Shell\Enums\CommandEffect;
+use App\Shell\Enums\CommandType;
+use App\Shell\Enums\ParseOutcome;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 

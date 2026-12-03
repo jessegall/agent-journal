@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Support;
 
-use App\Exceptions\SignInAnswerUndelivered;
-use App\Exceptions\SignInProtocolMissing;
+use App\Support\Exceptions\SignInAnswerUndelivered;
+use App\Support\Exceptions\SignInProtocolMissing;
 use Closure;
 
 /**

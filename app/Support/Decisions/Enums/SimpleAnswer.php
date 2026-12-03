@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Support\Decisions\Enums;
 
 use App\Drivers\Hooks\Enums\AnswerType;
-use App\Support\Decisions\Contracts\Answer;
+use App\States\Contracts\Answer;
 
 enum SimpleAnswer: string implements Answer
 {

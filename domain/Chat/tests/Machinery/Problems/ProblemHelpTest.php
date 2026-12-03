@@ -6,10 +6,10 @@ namespace Domain\Chat\Tests\Machinery\Problems;
 
 use App\Access\Contracts\JournalAdmission;
 use App\Problems\Contracts\ProblemConversation;
+use App\Problems\Data\ProblemPicker;
 use App\Problems\Exceptions\ProblemRefused;
 use App\Problems\ProblemHelp;
 use App\Problems\UnavailableConversation;
-use App\Problems\Values\ProblemPicker;
 use App\Support\ActorReference;
 use Domain\Chat\ChatDomain;
 use Domain\Chat\Tests\TestCase;

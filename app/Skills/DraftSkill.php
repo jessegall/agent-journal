@@ -6,9 +6,9 @@ namespace App\Skills;
 
 use App\Skills\Contracts\Skill;
 use App\Skills\Contracts\SkillCondition;
-use App\Skills\Values\SectionDraft;
-use App\Skills\Values\SkillDraft;
-use App\Skills\Values\SkillSections;
+use App\Skills\Data\SectionDraft;
+use App\Skills\Data\SkillDraft;
+use App\Skills\Data\SkillSections;
 
 /**
  * A submitted draft seen as a skill, so it is rendered and checked against every limit before anything is saved.

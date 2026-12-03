@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace App\Sessions;
 
 use App\Actors\Contracts\IdentityLinks;
-use App\Links\LinkRemoval;
-use App\Models\Agents\AgentSession;
-use App\Models\Records\Link;
+use App\Agents\Models\AgentSession;
+use App\Records\LinkRemoval;
+use App\Records\Models\Link;
 use App\Sessions\Contracts\CurrentSession;
 use App\Sessions\Contracts\SessionProvenance as SessionProvenanceContract;
 use App\Support\RecordIdentity;

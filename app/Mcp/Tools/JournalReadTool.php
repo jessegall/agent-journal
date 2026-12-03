@@ -7,10 +7,10 @@ namespace App\Mcp\Tools;
 use App\Access\Contracts\ReadGrant;
 use App\Mcp\Contracts\McpCall;
 use App\Mcp\Data\ToolResult;
+use App\Mcp\Support\Reads\ReadOnlyTransaction;
 use App\Mcp\Support\ToolArguments;
-use App\Reads\ReadOnlyStretch;
-use App\Reads\ReadOnlyTransaction;
-use App\Values\ReadRequest;
+use App\Support\Reads\Data\ReadRequest;
+use App\Support\Reads\ReadOnlyStretch;
 use Laravel\Mcp\Request;
 use Laravel\Mcp\ResponseFactory;
 

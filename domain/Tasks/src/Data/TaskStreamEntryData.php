@@ -6,8 +6,6 @@ namespace Domain\Tasks\Data;
 
 use Domain\Tasks\Enums\TaskStatus;
 use Domain\Tasks\Enums\TaskStreamEntryType;
-use Domain\Tasks\Values\TaskLogLine;
-use Domain\Tasks\Values\TaskTransition;
 use Spatie\LaravelData\Data;
 use Spatie\LaravelData\Optional;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
@@ -33,7 +31,7 @@ final class TaskStreamEntryData extends Data
 
     public static function ofTransition(TaskTransition $transition): self
     {
-        return self::from(array_filter([
+        $payloads = array_filter([
             'id' => $transition->id,
             'type' => TaskStreamEntryType::Change,
             'at' => $transition->at->toIso8601String(),
@@ -43,7 +41,9 @@ final class TaskStreamEntryData extends Data
             'text' => $transition->text,
             'fromState' => $transition->fromState,
             'toState' => $transition->toState,
-        ], fn (mixed $entryValue) => $entryValue !== null));
+        ], fn (mixed $entryValue) => $entryValue !== null);
+
+        return self::from($payloads);
     }
 
     public static function ofLine(TaskLogLine $line): self

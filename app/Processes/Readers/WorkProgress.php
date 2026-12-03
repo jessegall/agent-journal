@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace App\Processes\Readers;
 
-use App\Models\Agents\AgentStackRow;
+use App\Agents\Models\AgentStackRow;
 use App\Processes\Readers\Contracts\Work\WorkProgress as WorkProgressContract;
+use App\States\Data\WorkReference;
 use App\Support\ActorReference;
-use App\Values\WorkReference;
 use Carbon\CarbonImmutable;
 
 final readonly class WorkProgress implements WorkProgressContract

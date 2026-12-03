@@ -8,14 +8,14 @@ use App\Actors\Contracts\CurrentActor;
 use App\Assignments\Contracts\Assignee;
 use App\Assignments\Contracts\AssignmentProviders;
 use App\Assignments\Contracts\AutoAssignmentAccess;
+use App\Assignments\Exceptions\AssigneeUnavailable;
+use App\Assignments\Exceptions\AssignmentRefused;
+use App\Assignments\Exceptions\AssignmentTypeUnavailable;
 use App\Assignments\Exceptions\AutoAssignmentCandidatesUnknown;
 use App\Assignments\Exceptions\AutoAssignmentRefused;
-use App\Exceptions\AssigneeUnavailable;
-use App\Exceptions\AssignmentRefused;
-use App\Exceptions\AssignmentTypeUnavailable;
-use App\Exceptions\CrossProjectEdge;
 use App\Projects\Contracts\ProjectEdges;
-use App\Records\Contracts\RecordResolver;
+use App\Projects\Exceptions\CrossProjectEdge;
+use App\Records\Contracts\RecordLookup;
 use App\Support\AssigneeIdentity;
 use App\Support\AutoAssignmentInput;
 use App\Support\AutoAssignmentKey;
@@ -31,7 +31,7 @@ final readonly class AutoAssignmentAdmission
         private CurrentActor $actors,
         private AutoAssignmentAccess $access,
         private AssignmentProviders $providers,
-        private RecordResolver $records,
+        private RecordLookup $records,
         private ProjectEdges $edges,
     ) {}
 

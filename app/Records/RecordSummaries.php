@@ -7,7 +7,7 @@ namespace App\Records;
 use App\Records\Contracts\RecordSummaries as RecordSummariesContract;
 use App\Records\Contracts\SummaryProvider;
 use App\Records\Exceptions\RecordProviderInvalid;
-use App\Reflection\Contracts\ReflectorFactory;
+use App\Support\Reflection\Contracts\ReflectorFactory;
 use App\Support\Registry;
 use Illuminate\Container\Attributes\Singleton;
 use Illuminate\Container\Container;

@@ -6,12 +6,12 @@ namespace Tests\Architecture;
 
 use App\Bus\Attributes\Dispatches;
 use App\Bus\Contracts\Command;
-use App\Contracts\Work\StackEditor;
-use App\Contracts\Work\StackTransactionRunner;
 use App\Mcp\Resources\JournalResource;
 use App\Mcp\Tools\JournalReadTool;
 use App\Mcp\Tools\JournalWriteTool;
+use App\Skills\Contracts\Work\StackTransactionRunner;
 use App\States\Contracts\Work\AgentStacks;
+use App\States\Contracts\Work\StackEditor;
 use App\Support\Reflector;
 use Illuminate\Contracts\Events\Dispatcher;
 use Illuminate\Database\ConnectionInterface;

@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace App\Processes\Commands\RevokeRunOutcomeAccess;
 
+use App\Access\Models\User;
 use App\Bus\Contracts\CommandHandler;
-use App\Models\Access\User;
-use App\Models\Runs\ProcessRun;
 use App\Notifications\Contracts\Notifications;
 use App\Notifications\Data\NotificationTarget;
 use App\Processes\Exceptions\RunOutcomeAccessRefused;
-use App\Processes\Resolvers\RunNotificationTarget;
+use App\Processes\Lookups\RunNotificationTarget;
+use App\Processes\Models\ProcessRun;
 use App\Support\ActorReference;
 
 final readonly class RevokeRunOutcomeAccessHandler implements CommandHandler

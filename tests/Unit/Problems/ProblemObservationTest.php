@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Problems;
 
+use App\Problems\Data\ProblemObservation;
+use App\Problems\Data\ProblemSubject;
 use App\Problems\Enums\ProblemReason;
 use App\Problems\Enums\ProblemSeverity;
 use App\Problems\Enums\ProblemType;
-use App\Problems\Values\ProblemObservation;
-use App\Problems\Values\ProblemSubject;
 use Carbon\CarbonImmutable;
 use Tests\TestCase;
 

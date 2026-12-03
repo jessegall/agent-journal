@@ -6,13 +6,13 @@ namespace App\Bus\Pipes;
 
 use App\Bus\Contracts\Pipe;
 use App\Bus\CurrentTransaction;
+use App\Bus\Data\CommandOutcome;
+use App\Bus\Data\CommandTransactionRun;
 use App\Bus\Enums\TransactionIsolation;
 use App\Bus\EventUnitLifecycle;
 use App\Bus\Exceptions\CommandTransactionMismatch;
 use App\Bus\OuterTransactionOwner;
 use App\Bus\Transaction;
-use App\Bus\Values\CommandOutcome;
-use App\Bus\Values\CommandTransactionRun;
 use App\Support\ActiveEventUnits;
 use Closure;
 use Illuminate\Database\ConnectionInterface;

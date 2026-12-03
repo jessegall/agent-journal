@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Tests\Routes\Scripts;
 
 use App\Profiles\Commands\SaveProfileDraft\SaveProfileDraftCommand;
-use App\Values\ProfileKey;
-use App\Values\ScriptSource;
+use App\Profiles\Data\ProfileKey;
+use App\Scripts\Data\ScriptSource;
 use Tests\Support\Entries\Attributes\TestsRoute;
 use Tests\Support\Entries\Caller;
 use Tests\Support\Entries\GuardedRouteEntryTestCase;
@@ -32,7 +32,7 @@ final class DraftSavePostTest extends GuardedRouteEntryTestCase
             ])
             ->reply(SaveProfileDraftCommand::class, 1)
             ->expects(SaveProfileDraftCommand::class, [
-                'profile' => ProfileKey::from('draft-test'),
+                'profile' => ProfileKey::fromString('draft-test'),
                 'expectedRevision' => 0,
                 'source' => new ScriptSource('start'),
             ]);

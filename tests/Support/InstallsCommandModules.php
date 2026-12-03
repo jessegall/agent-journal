@@ -5,13 +5,13 @@ declare(strict_types=1);
 namespace Tests\Support;
 
 use App\Access\Contracts\PolicyCatalogue;
-use App\Access\Values\PolicyDefinition;
+use App\Access\Data\PolicyDefinition;
 use App\Agents\Enums\AccessType;
 use App\Bus\CommandOwner;
 use App\Bus\Contracts\PipelineRunner;
 use App\Bus\MiddlewareDeclaration;
 use App\CoreCommands;
-use App\Numbers\NumberedTypeRegistry;
+use App\Records\Numbers\NumberedTypeRegistry;
 use App\Support\CommandRegistry;
 use App\Support\DomainEntry;
 use App\Support\DomainRegistry;

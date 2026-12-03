@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Bus;
 
-use App\Engine\Enums\ListenerLane;
+use App\States\Engine\Enums\ListenerLane;
 
 /**
  * Every event listener, by event and by lane, each a Class@method name or an invokable that gates it by its domain's

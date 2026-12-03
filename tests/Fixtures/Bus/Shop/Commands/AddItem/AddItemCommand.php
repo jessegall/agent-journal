@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Tests\Fixtures\Bus\Shop\Commands\AddItem;
 
 use App\Agents\Enums\AccessType;
-use App\Attributes\Commands\Authorize;
-use App\Attributes\Commands\RepeatableRead;
+use App\Bus\Attributes\Authorize;
+use App\Bus\Attributes\RepeatableRead;
 use App\Support\Command;
 use Tests\Fixtures\Bus\Policies\FixturePolicy;
 use Tests\Fixtures\Bus\Shop\Enums\ItemSize;

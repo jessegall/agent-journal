@@ -11,18 +11,18 @@ use App\Assignments\AutoAssignmentStatuses;
 use App\Assignments\AutoAssignmentView;
 use App\Assignments\Contracts\AssignmentTransaction;
 use App\Assignments\Contracts\AutoAssignmentAccess;
-use App\Assignments\Contracts\AutoAssignmentResolver;
+use App\Assignments\Contracts\AutoAssignmentLookup;
 use App\Assignments\Contracts\AutoAssignmentWriter;
 use App\Assignments\Exceptions\AutoAssignmentMissing;
 use App\Assignments\Exceptions\AutoAssignmentRevisionChanged;
-use App\Models\Records\AutoAssignment;
+use App\Records\Models\AutoAssignment;
 use App\Support\ActorReference;
 use App\Support\AutoAssignmentFact;
 use App\Support\AutoAssignmentInput;
 use App\Support\AutoAssignmentKey;
 use App\Support\CursorPage;
 use App\Support\IdListPage;
-use App\Time\Contracts\ServerClock;
+use App\Support\Time\Contracts\ServerClock;
 use Closure;
 use Generator;
 use PhpOption\None;
@@ -33,7 +33,7 @@ use PhpOption\Some;
  * The auto-assignments kept in their table: read by key or by page, and changed only inside the bus's repeatable-read
  * transaction against the revision the caller read.
  */
-final readonly class DatabaseAutoAssignments implements AutoAssignmentResolver, AutoAssignmentWriter
+final readonly class DatabaseAutoAssignments implements AutoAssignmentLookup, AutoAssignmentWriter
 {
     public function __construct(
         private AssignmentTransaction $transaction,

@@ -7,7 +7,7 @@ namespace Tests\Unit\StateLoading;
 use App\States\Exceptions\StateValuesRefused;
 use App\States\StateLoading\RegisteredStateType;
 use App\States\StateLoading\StateValues;
-use App\Support\StateLoading\StateBuilder;
+use App\States\Support\StateLoading\StateBuilder;
 use Tests\Fixtures\Hooks\StateLoading\KeptValuesState;
 use Tests\Fixtures\Hooks\States\FinishedSubjects;
 use Tests\Fixtures\Web\Types\ShelfStatus;

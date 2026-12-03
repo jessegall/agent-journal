@@ -4,17 +4,17 @@ declare(strict_types=1);
 
 namespace App\Agents\Commands\StartAgent;
 
+use App\Accounts\Models\Account;
 use App\Actors\Contracts\PersonalInboxProvisioner;
 use App\Agents\AgentCreation;
+use App\Agents\Data\NoProject;
+use App\Agents\Exceptions\StartRefused;
 use App\Bus\Contracts\CommandHandler;
 use App\Drivers\DriverService;
-use App\Exceptions\StartRefused;
-use App\Models\Accounts\Account;
-use App\Projects\Values\NoProject;
+use App\Profiles\Data\ProfileKey;
 use App\Sessions\AgentSessions;
-use App\Sessions\Contracts\ProfileResolver;
+use App\Sessions\Contracts\ProfileLookup;
 use App\Support\ActorReference;
-use App\Values\ProfileKey;
 
 final readonly class StartAgentHandler implements CommandHandler
 {
@@ -22,7 +22,7 @@ final readonly class StartAgentHandler implements CommandHandler
         private DriverService $drivers,
         private AgentSessions $sessions,
         private PersonalInboxProvisioner $inboxes,
-        private ProfileResolver $profiles,
+        private ProfileLookup $profiles,
     ) {}
 
     /**
@@ -37,7 +37,7 @@ final readonly class StartAgentHandler implements CommandHandler
             throw StartRefused::accountOfOtherDriver($account->label, $driver->label());
         }
 
-        $profile = $this->profiles->snapshotFor(ProfileKey::from($command->profileKey));
+        $profile = $this->profiles->snapshotFor(ProfileKey::fromString($command->profileKey));
 
         if (! $profile->isAttachable()) {
             throw StartRefused::profileOnlyForSubagents($command->profileKey);

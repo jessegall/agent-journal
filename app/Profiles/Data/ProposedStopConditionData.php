@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Profiles\Data;
 
 use App\Agents\Enums\AccessType;
-use App\Values\StopCondition;
+use App\Scripts\Data\StopCondition;
 use Spatie\LaravelData\Attributes\MapName;
 use Spatie\LaravelData\Data;
 use Spatie\LaravelData\Mappers\SnakeCaseMapper;

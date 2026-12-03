@@ -6,7 +6,7 @@ namespace Tests\Fixtures\HookDeciders;
 
 use App\Drivers\Hooks\Contracts\HookDecider;
 use App\States\Decisions\MessageLine;
-use App\Values\AgentText;
+use App\Agents\Data\AgentText;
 
 /**
  * Answers with a line as a HookDecider, which the hook answer test lets through.

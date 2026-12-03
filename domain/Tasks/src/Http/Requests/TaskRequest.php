@@ -6,10 +6,10 @@ namespace Domain\Tasks\Http\Requests;
 
 use App\Http\Requests\Web\Concerns\ReadsCommentsPage;
 use App\Http\Requests\Web\Concerns\ReadsRouteNumber;
+use Domain\Tasks\Data\TaskBriefLocation;
 use Domain\Tasks\Exceptions\TaskLocationUnavailable;
 use Domain\Tasks\Http\Requests\Concerns\ReadsTaskFilters;
 use Domain\Tasks\Models\Task;
-use Domain\Tasks\Values\TaskBriefLocation;
 use Illuminate\Foundation\Http\FormRequest;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
@@ -169,6 +169,14 @@ final class TaskRequest extends FormRequest
     public function entryId(): string
     {
         return $this->string('entry')->toString();
+    }
+
+    /**
+     * Whether the page's route names a task to read beside the list.
+     */
+    public function isForTask(): bool
+    {
+        return $this->route('task') !== null;
     }
 
     public function taskId(): string

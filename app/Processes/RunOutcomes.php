@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace App\Processes;
 
-use App\Models\Runs\ProcessRun;
-use App\Models\Runs\RunOutcome;
-use App\Models\Runs\RunResultConflict;
 use App\Processes\Enums\RunLogicalResult;
 use App\Processes\Enums\RunResultSource;
+use App\Processes\Models\ProcessRun;
+use App\Processes\Models\RunOutcome;
+use App\Processes\Models\RunResultConflict;
 
 /**
  * Records a run attempt's logical result once, under the attempt's own lock: the first authoritative result wins over

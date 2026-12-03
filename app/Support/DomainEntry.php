@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Support;
 
 use App\Access\Contracts\PolicyProvider;
-use App\Access\Values\PolicyDefinition;
+use App\Access\Data\PolicyDefinition;
 use App\Assignments\ActivityDefinition;
 use App\Assignments\AssigneeDefinition;
 use App\Assignments\AutoAssignerDefinition;
@@ -15,49 +15,49 @@ use App\Assignments\Contracts\AssignableProvider;
 use App\Assignments\Contracts\AssigneeContributor;
 use App\Assignments\Contracts\AutoAssignmentProvider;
 use App\Assignments\Contracts\InternalAssignableContributor;
-use App\Bootstrap\Exceptions\TraitInterfaceMissing;
-use App\Bootstrap\ExportValidator as ExportsCheck;
-use App\Bootstrap\TraitRequirements;
 use App\Bus\CommandOwner;
 use App\Bus\Contracts\Command;
 use App\Bus\Contracts\CommandMiddlewareProvider;
 use App\Bus\Contracts\CommandProvider;
 use App\Bus\Contracts\CommandRuleProvider;
 use App\Bus\MiddlewareDeclaration;
-use App\CommandRules\Values\RuleScope;
-use App\Contracts\Events\Event;
-use App\Contracts\Work\IncomingWorkProvider;
-use App\Exceptions\DomainRequiresItself;
-use App\Exceptions\NotADomain;
-use App\Exceptions\RequiredDomainTwice;
-use App\Exceptions\SkillConditionRefused;
-use App\Exceptions\SkillDeclarationRefused;
-use App\Files\Contracts\Files;
+use App\Http\Navigation\Declarations\DomainClient;
+use App\Http\Navigation\Declarations\Loader;
+use App\Http\Navigation\Declarations\Menu;
+use App\Http\Navigation\Declarations\MenuItem;
+use App\Http\Navigation\Declarations\NavigationItem;
+use App\Http\Navigation\Declarations\SidebarGroup;
 use App\Mcp\Contracts\McpRegistration;
 use App\Mcp\Contracts\McpToolProvider;
-use App\Navigation\Declarations\DomainClient;
-use App\Navigation\Declarations\Loader;
-use App\Navigation\Declarations\Menu;
-use App\Navigation\Declarations\MenuItem;
-use App\Navigation\Declarations\NavigationItem;
-use App\Navigation\Declarations\SidebarGroup;
 use App\Records\Contracts\BaseStateProvider;
 use App\Records\Contracts\LinkRecordProvider;
 use App\Records\Contracts\RecordProvider;
 use App\Records\Contracts\ShareRecordContributor;
 use App\Records\Contracts\StateProvider;
-use App\Records\Values\ShareRecordDefinition;
+use App\Records\Data\ShareRecordDefinition;
 use App\Settings\Contracts\SettingsDefinition;
 use App\Settings\Contracts\SettingsProvider;
 use App\Settings\EmptySettingsDefinition;
+use App\Shell\Data\CommandRule;
+use App\Shell\Data\RuleScope;
 use App\Skills\Contracts\Skill;
 use App\Skills\Contracts\SkillConditionProvider;
 use App\Skills\Contracts\SkillProvider;
-use App\Skills\Values\SkillConditionDefinition;
+use App\Skills\Data\SkillConditionDefinition;
+use App\Skills\Data\SkillOwner;
 use App\States\AgentState;
+use App\States\Contracts\Events\Event;
 use App\States\Contracts\Work\IncomingWork;
-use App\Values\CommandRule;
-use App\Values\SkillOwner;
+use App\States\Contracts\Work\IncomingWorkProvider;
+use App\Support\Bootstrap\Exceptions\TraitInterfaceMissing;
+use App\Support\Bootstrap\ExportValidator as ExportsCheck;
+use App\Support\Bootstrap\TraitRequirements;
+use App\Support\Exceptions\DomainRequiresItself;
+use App\Support\Exceptions\NotADomain;
+use App\Support\Exceptions\RequiredDomainTwice;
+use App\Support\Exceptions\SkillConditionRefused;
+use App\Support\Exceptions\SkillDeclarationRefused;
+use App\Support\Files\Contracts\Files;
 use Illuminate\Contracts\Container\Container;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Support\Str;
@@ -395,11 +395,13 @@ final readonly class DomainEntry
     {
         $sourceRoot = $this->isPackage() ? dirname($this->folder) : $this->folder;
 
+        $isFirstParty = str_starts_with($sourceRoot, base_path('domain').DIRECTORY_SEPARATOR);
+
         return new SkillOwner(
             $this->name,
             $sourceRoot,
             $this->skills,
-            str_starts_with($sourceRoot, base_path('domain').DIRECTORY_SEPARATOR),
+            $isFirstParty,
         );
     }
 
@@ -663,13 +665,18 @@ final readonly class DomainEntry
      */
     public function commandOwner(): CommandOwner
     {
+        $domainClass = $this->className();
+        $commands = $this->commands();
+        $middleware = $this->commandMiddleware();
+        $requires = array_map(self::nameOf(...), $this->requires);
+
         return new CommandOwner(
             name: $this->name,
             namespace: $this->namespace,
-            domainClass: $this->className(),
-            commands: $this->commands(),
-            middleware: $this->commandMiddleware(),
-            requires: array_map(self::nameOf(...), $this->requires),
+            domainClass: $domainClass,
+            commands: $commands,
+            middleware: $middleware,
+            requires: $requires,
             exports: $this->exports,
         );
     }

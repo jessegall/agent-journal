@@ -4,9 +4,10 @@ declare(strict_types=1);
 
 namespace Domain\Plans\Support;
 
-use App\Exceptions\RecordUnavailable;
+use App\Projects\Data\ProjectOwner;
 use App\Records\Contracts\ShareBudget;
 use App\Records\Contracts\ShareRecordProvider;
+use App\Records\Exceptions\RecordUnavailable;
 use App\Support\RecordIdentity;
 use App\Support\ShareContentRequest;
 use App\Support\SharedContent;
@@ -15,7 +16,6 @@ use App\Support\ShareRecords;
 use App\Support\ShareRelationRequest;
 use App\Support\ShareSelection;
 use App\Support\ShareTargetRequest;
-use App\Values\ProjectOwner;
 use Domain\Plans\Models\Plan;
 
 /**
@@ -76,14 +76,18 @@ final readonly class PlanShareProvider implements ShareRecordProvider
             $budget->chargeMetadata($card->title);
         }
 
+        $targets = array_filter(
+            $read->targets,
+            fn (RecordIdentity $target) => ! in_array($target->id, $publishedPlanIds, true),
+        );
+
+        $ineligible = array_values(
+            $targets,
+        );
+
         return new ShareRecords(
             $cards,
-            array_values(
-                array_filter(
-                    $read->targets,
-                    fn (RecordIdentity $target) => ! in_array($target->id, $publishedPlanIds, true),
-                ),
-            ),
+            $ineligible,
             null,
         );
     }

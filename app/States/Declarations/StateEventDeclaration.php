@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\States\Declarations;
 
-use App\Contracts\Events\Event;
+use App\States\Contracts\Events\Event;
 
 /**
  * A checked subscription to one concrete application event.

@@ -8,14 +8,14 @@ use App\Mcp\Contracts\Continuations;
 use App\Mcp\Contracts\TextFields;
 use App\Mcp\Data\ToolResult;
 use App\Mcp\Support\Continuation;
-use Domain\Memory\Contracts\MemoryResolver;
+use Domain\Memory\Contracts\MemoryLookup;
 
 final readonly class MemoryReadResult
 {
     public const string TOOL = 'memories_read';
 
     public function __construct(
-        private MemoryResolver $memories,
+        private MemoryLookup $memories,
         private Continuations $continuations,
         private TextFields $fields,
     ) {}

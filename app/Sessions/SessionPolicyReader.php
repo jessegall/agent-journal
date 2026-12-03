@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Sessions;
 
-use App\Models\Sessions\SessionPolicy;
 use App\Sessions\Contracts\SessionPolicyReader as SessionPolicyReaderContract;
-use App\Sessions\Values\StartPolicy;
+use App\Sessions\Data\StartPolicy;
+use App\Sessions\Models\SessionPolicy;
 
 /**
  * Reads a session's policy from the row its start froze.

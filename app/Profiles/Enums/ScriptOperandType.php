@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace App\Profiles\Enums;
 
-use App\Values\BooleanOperand;
-use App\Values\NamedCommand;
-use App\Values\ScriptOperand;
-use App\Values\TextOperand;
+use App\Scripts\Data\BooleanOperand;
+use App\Scripts\Data\NamedCommand;
+use App\Scripts\Data\ScriptOperand;
+use App\Scripts\Data\TextOperand;
 
 /**
  * What a script instruction acts on: a named command it runs, a condition it tests, or a text it says.

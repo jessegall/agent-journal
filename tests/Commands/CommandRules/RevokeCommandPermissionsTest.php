@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace Tests\Commands\CommandRules;
 
-use App\CommandRules\Commands\RevokeCommandPermissions\RevokeCommandPermissionsCommand;
-use App\CommandRules\Enums\CommandClass;
-use App\Models\Profiles\PermissionRevocation;
-use App\Sessions\Values\ProcessGrants;
-use App\Values\CommandClassSet;
-use App\Values\CommandPermissions;
+use App\Profiles\Models\PermissionRevocation;
+use App\Sessions\Data\ProcessGrants;
+use App\Shell\Commands\RevokeCommandPermissions\RevokeCommandPermissionsCommand;
+use App\Shell\Data\CommandClassSet;
+use App\Shell\Data\CommandPermissions;
+use App\Shell\Enums\CommandClass;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\RefreshHookDatabase;
 use Tests\TestCase;

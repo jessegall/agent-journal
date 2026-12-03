@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Http\View\Projects;
 
-use App\Models\Agents\Agent;
-use App\Models\Agents\AgentProjectChange;
-use App\Models\Agents\AgentProjectGrant;
+use App\Agents\Models\Agent;
+use App\Agents\Models\AgentProjectChange;
+use App\Agents\Models\AgentProjectGrant;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Data;

@@ -7,7 +7,7 @@ namespace Tests\Commands\Projects;
 use App\Agents\Commands\StopAgent\StopAgentCommand;
 use App\Agents\Enums\AgentProjectChangeStage;
 use App\Agents\Enums\ProjectAccessSetting;
-use App\Models\Agents\AgentProjectChange;
+use App\Agents\Models\AgentProjectChange;
 use App\Projects\Commands\CancelProjectChange\CancelProjectChangeCommand;
 use App\Projects\Commands\ChooseProjectWorkspace\ChooseProjectWorkspaceCommand;
 use App\Projects\Commands\EditProjectGrant\EditProjectGrantCommand;

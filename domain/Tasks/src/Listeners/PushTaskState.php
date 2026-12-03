@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Listeners;
 
-use App\Attributes\Listeners\InCommandTransaction;
-use App\Contracts\Events\Listener;
+use App\Bus\Attributes\Listeners\InCommandTransaction;
+use App\Bus\Contracts\Events\Listener;
 use App\States\Contracts\StateBuilder;
 use App\States\Contracts\Work\AgentStacks;
 use Domain\Tasks\Events\TaskStarted;
-use Domain\Tasks\Resolvers\Support\TaskFinder;
+use Domain\Tasks\Lookups\Support\TaskFinder;
 use Domain\Tasks\Support\States\StartPayloads\TaskWorkStart;
 
 /**

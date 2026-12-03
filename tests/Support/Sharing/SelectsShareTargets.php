@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Support\Sharing;
 
-use App\Models\Sharing\ShareGatewayConfiguration;
+use App\Sharing\Models\ShareGatewayConfiguration;
 use App\Sharing\Support\ConsumedPreview;
 use App\Sharing\Support\ShareCandidates;
 use App\Sharing\Support\ShareLinkedCandidate;

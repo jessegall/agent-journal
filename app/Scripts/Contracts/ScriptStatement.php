@@ -5,11 +5,11 @@ declare(strict_types=1);
 namespace App\Scripts\Contracts;
 
 use App\Scripts\CompileContext;
-use App\Scripts\Values\FlowShape;
-use App\Scripts\Values\Instruction;
-use App\Scripts\Values\ParsedStatement;
-use App\Scripts\Values\RunContext;
-use App\Values\StepOutcome;
+use App\Scripts\Data\FlowShape;
+use App\Scripts\Data\Instruction;
+use App\Scripts\Data\ParsedStatement;
+use App\Scripts\Data\RunContext;
+use App\States\Engine\Data\StepOutcome;
 
 interface ScriptStatement
 {

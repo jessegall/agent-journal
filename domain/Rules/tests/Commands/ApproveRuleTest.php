@@ -6,11 +6,11 @@ namespace Domain\Rules\Tests\Commands;
 
 use App\Bus\Contracts\CommandBus;
 use App\Bus\Exceptions\CommandAdmissionRefused;
-use App\Events\Web\PageChanged;
-use App\Exceptions\CrossProjectEdge;
+use App\Http\Events\PageChanged;
+use App\Http\UserChannel;
+use App\Projects\Data\ProjectOwner;
+use App\Projects\Exceptions\CrossProjectEdge;
 use App\Support\ActorReference;
-use App\Values\ProjectOwner;
-use App\Web\UserChannel;
 use Domain\Rules\Commands\ApproveRule\ApproveRuleCommand;
 use Domain\Rules\Commands\DenyRule\DenyRuleCommand;
 use Domain\Rules\Enums\RuleStatus;

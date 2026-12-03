@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Support;
 
-use App\Exceptions\InvalidAssignmentPage;
+use App\Support\Exceptions\InvalidAssignmentPage;
 
 /**
  * Which numbered page of a list to read, from 1, and how many entries a page holds, 1 to 100, 20 unless asked.

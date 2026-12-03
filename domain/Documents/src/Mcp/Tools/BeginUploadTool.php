@@ -41,10 +41,14 @@ final class BeginUploadTool extends JournalWriteTool
 
     protected function command(ToolArguments $arguments): BeginUploadCommand
     {
+        $type = $arguments->enum('type', UploadType::class);
+        $bytes = $arguments->positiveInteger('bytes', BeginUploadCommand::MAX_BYTES);
+        $digest = $arguments->text('digest');
+
         return new BeginUploadCommand(
-            $arguments->enum('type', UploadType::class),
-            $arguments->positiveInteger('bytes', BeginUploadCommand::MAX_BYTES),
-            $arguments->text('digest'),
+            $type,
+            $bytes,
+            $digest,
             $this->projectId(),
         );
     }

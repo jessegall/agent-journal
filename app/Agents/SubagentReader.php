@@ -5,25 +5,25 @@ declare(strict_types=1);
 namespace App\Agents;
 
 use App\Agents\Contracts\SubagentWorkEvidence;
+use App\Agents\Data\ProfileResource;
 use App\Agents\Data\SubagentActivityData;
 use App\Agents\Data\SubagentBranchData;
 use App\Agents\Data\SubagentCursorData;
 use App\Agents\Data\SubagentDetailData;
 use App\Agents\Data\SubagentEvidenceData;
+use App\Agents\Data\SubagentPosition;
 use App\Agents\Data\SubagentSummaryData;
 use App\Agents\Enums\SubagentStatus;
 use App\Agents\Exceptions\SubagentReadRefused;
-use App\Agents\Values\SubagentPosition;
-use App\Models\Agents\Agent;
-use App\Models\Agents\AgentSession;
-use App\Models\Agents\AgentToolCall;
-use App\Models\Agents\SubagentJob;
-use App\Models\Messages\Message;
-use App\Models\Profiles\Profile;
-use App\Models\Sessions\SessionTurn;
-use App\Profiles\Data\ProfileResource;
+use App\Agents\Models\Agent;
+use App\Agents\Models\AgentSession;
+use App\Agents\Models\AgentToolCall;
+use App\Agents\Models\SubagentJob;
+use App\Messages\Models\Message;
+use App\Profiles\Models\Profile;
 use App\Sessions\Contracts\SessionPolicyReader;
 use App\Sessions\Enums\TurnStatus;
+use App\Sessions\Models\SessionTurn;
 use App\Support\ActorReference;
 use Carbon\CarbonImmutable;
 use Illuminate\Container\Attributes\Tag;
@@ -159,8 +159,10 @@ final readonly class SubagentReader
         $job = $this->jobInTree($root, $jobId);
         $child = Agent::findWithId($job->child_agent_id)->getOrThrow(SubagentReadRefused::outsideTree($job->id));
 
+        $agent = ActorReference::of($child);
+
         $calls = AgentToolCall::findNewestOfDuring(
-            ActorReference::of($child),
+            $agent,
             $job->created_at,
             $job->settled_at ?? CarbonImmutable::now(),
         );

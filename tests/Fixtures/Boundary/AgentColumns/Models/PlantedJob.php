@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Fixtures\Boundary\AgentColumns\Models;
 
 use App\Support\AgentContext;
-use App\Values\StackTarget;
+use App\States\Data\StackTarget;
 use Illuminate\Database\Eloquent\Model;
 
 /**

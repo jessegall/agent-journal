@@ -131,6 +131,7 @@ function chatWith(inboxId: string, runningCommand: RunningCommandData | null = n
                               isReadByViewer: false,
                               delivery: "sent",
                               deliveryFailure: null,
+                              driverKey: null,
                           },
                       },
                   ]

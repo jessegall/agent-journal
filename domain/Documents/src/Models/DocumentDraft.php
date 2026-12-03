@@ -4,21 +4,21 @@ declare(strict_types=1);
 
 namespace Domain\Documents\Models;
 
-use App\Concerns\BoundedReads;
-use App\Concerns\Linkable;
-use App\Models\Agents\Agent;
-use App\Models\Support\Accessor;
-use App\Models\Support\JournalModel;
+use App\Agents\Models\Agent;
+use App\Mcp\Concerns\BoundedReads;
+use App\Mcp\Concerns\Linkable;
 use App\Records\Contracts\ReadableModel;
 use App\Support\ActorReference;
+use App\Support\Eloquent\Accessor;
+use App\Support\Eloquent\JournalModel;
 use App\Support\MarkdownText;
 use Carbon\CarbonImmutable;
+use Domain\Documents\Data\DraftReference;
 use Domain\Documents\Data\DraftView;
 use Domain\Documents\Events\DocumentDraftSaved;
 use Domain\Documents\Events\DocumentOpened;
 use Domain\Documents\Support\DraftText;
 use Domain\Documents\Support\RecordViewFactory;
-use Domain\Documents\Values\DraftReference;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;

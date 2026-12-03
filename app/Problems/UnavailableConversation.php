@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Problems;
 
 use App\Problems\Contracts\ProblemConversation;
+use App\Problems\Data\ProblemHandoffConversation;
 use App\Problems\Exceptions\ProblemRefused;
-use App\Problems\Values\ProblemHandoffConversation;
 use App\Support\ActorReference;
 
 /**

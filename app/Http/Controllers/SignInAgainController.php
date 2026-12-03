@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace App\Http\Controllers;
 
 use App\Accounts\Commands\SignInAgain\SignInAgainCommand;
-use App\Attributes\Web\RefreshesAppContext;
 use App\Bus\Attributes\Dispatches;
 use App\Bus\Contracts\CommandBus;
+use App\Http\Attributes\RefreshesAppContext;
 use App\Http\Requests\Profiles\SignInAgainRequest;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Routing\Redirector;

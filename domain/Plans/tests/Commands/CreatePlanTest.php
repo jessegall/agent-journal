@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Plans\Tests\Commands;
 
+use App\Access\Models\User;
 use App\Bus\Exceptions\CommandInputInvalid;
-use App\Models\Access\User;
 use Domain\Plans\Commands\CreatePlan\CreatePlanCommand;
 use Domain\Plans\Enums\PlanStatus;
 use Domain\Plans\Enums\PlanType;

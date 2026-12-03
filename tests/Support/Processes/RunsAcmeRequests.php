@@ -4,32 +4,34 @@ declare(strict_types=1);
 
 namespace Tests\Support\Processes;
 
-use App\CommandRules\Commands\ApproveRuleProposal\ApproveRuleProposalCommand;
-use App\CommandRules\Commands\ApproveSample\ApproveSampleCommand;
-use App\CommandRules\Commands\OpenCommandRequest\OpenCommandRequestCommand;
-use App\CommandRules\Commands\ProposeCommandRule\ProposeCommandRuleCommand;
-use App\CommandRules\Commands\ProposeReader\ProposeReaderCommand;
-use App\CommandRules\Commands\ProveReader\ProveReaderCommand;
-use App\CommandRules\Commands\SettleSample\SettleSampleCommand;
-use App\CommandRules\Commands\StartSample\StartSampleCommand;
-use App\CommandRules\Enums\RequestPauseReason;
-use App\CommandRules\Values\OwnerApproval;
-use App\CommandRules\Values\ReaderApproval;
-use App\CommandRules\Values\RecordRule;
-use App\Models\Agents\Agent;
-use App\Models\CommandRules\CommandRequest;
-use App\Models\CommandRules\RuleProposal;
-use App\Models\Runs\PartRun;
-use App\Models\Runs\ProcessRun;
+use App\Agents\Models\Agent;
+use App\Processes\Commands\ReadOutputTail\ReadOutputTailCommand;
+use App\Processes\Data\CapturedChunk;
+use App\Processes\Data\PartEnd;
+use App\Processes\Data\PartKey;
 use App\Processes\Enums\OutputStream;
 use App\Processes\Enums\RunMode;
+use App\Processes\Models\PartRun;
+use App\Processes\Models\ProcessRun;
 use App\Processes\OutputRecorder;
-use App\Processes\Values\PartKey;
+use App\Processes\OutputSummaries;
 use App\Records\Enums\RecordRole;
+use App\Shell\Commands\ApproveRuleProposal\ApproveRuleProposalCommand;
+use App\Shell\Commands\ApproveSample\ApproveSampleCommand;
+use App\Shell\Commands\OpenCommandRequest\OpenCommandRequestCommand;
+use App\Shell\Commands\ProposeCommandRule\ProposeCommandRuleCommand;
+use App\Shell\Commands\ProposeReader\ProposeReaderCommand;
+use App\Shell\Commands\ProveReader\ProveReaderCommand;
+use App\Shell\Commands\SettleSample\SettleSampleCommand;
+use App\Shell\Commands\StartSample\StartSampleCommand;
+use App\Shell\Data\OwnerApproval;
+use App\Shell\Data\ReaderApproval;
+use App\Shell\Data\ReaderDefinition;
+use App\Shell\Data\RecordRule;
+use App\Shell\Enums\RequestPauseReason;
+use App\Shell\Models\CommandRequest;
+use App\Shell\Models\RuleProposal;
 use App\Support\ActorReference;
-use App\Values\CapturedChunk;
-use App\Values\PartEnd;
-use App\Values\ReaderDefinition;
 use Carbon\CarbonImmutable;
 use Tests\Fixtures\Agents\TestStart;
 use Tests\Fixtures\Processes\AcmeDeclarations;
@@ -117,19 +119,7 @@ trait RunsAcmeRequests
         $recorder->finish($part, PartEnd::exited($status));
 
         if ($isRead) {
-            $this->journal->agentCall(
-                $this->start,
-                'POST',
-                "/agent/processes/runs/{$runId}/output/summary",
-                [],
-            )->assertOk();
-            $tail = ['part' => 1, 'stream' => 'stdout', 'lines' => 50];
-            $this->journal->agentCall(
-                $this->start,
-                'POST',
-                "/agent/processes/runs/{$runId}/output/tail",
-                $tail,
-            )->assertOk();
+            $this->readAsAuthor($runId);
         }
 
         $this->journal->actAsAgentIds(
@@ -138,6 +128,17 @@ trait RunsAcmeRequests
         )->runUnkeyed(new SettleSampleCommand($this->requestId));
 
         return $runId;
+    }
+
+    /**
+     * The sample's author reads its summary and the last lines of its output, as the outputs tool reads them.
+     */
+    private function readAsAuthor(string $runId): void
+    {
+        $this->journal->actAsAgentIds($this->start->agent->id, $this->start->session->id);
+        $run = ProcessRun::query()->withoutGlobalScopes()->findOrFail($runId);
+        $this->app->make(OutputSummaries::class)->of($run);
+        $this->journal->runAsStart($this->start, new ReadOutputTailCommand($runId, 1, OutputStream::Stdout, 50));
     }
 
     private function request(): CommandRequest

@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\States\Decisions;
 
+use App\Agents\Data\AgentText;
 use App\States\Decisions\Contracts\AnswerPart;
-use App\Values\AgentText;
 
 /**
  * A line a state adds to the agent's context that also asks the agent for a turn when the hook leaves it idle, and is kept for
@@ -20,6 +20,6 @@ final readonly class MessageLine implements AnswerPart
      */
     public function __construct(AgentText|string $text)
     {
-        $this->text = AgentText::from($text);
+        $this->text = AgentText::fromString($text);
     }
 }

@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Scripts\Contracts;
 
-use App\Values\ScriptCheck;
-use App\Values\ScriptSource;
+use App\Scripts\Data\ScriptCheck;
+use App\Scripts\Data\ScriptSource;
 
 interface ScriptChecks
 {

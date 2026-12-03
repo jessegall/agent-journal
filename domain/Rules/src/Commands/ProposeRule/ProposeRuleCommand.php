@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace Domain\Rules\Commands\ProposeRule;
 
 use App\Agents\Enums\AccessType;
-use App\Attributes\Commands\Authorize;
+use App\Bus\Attributes\Authorize;
 use App\Projects\Contracts\ProjectCommand;
+use App\Projects\Data\ProjectOwner;
 use App\Support\Command;
-use App\Values\ProjectOwner;
 use Domain\Rules\Models\Rule;
 use Domain\Rules\Policies\RulePolicy;
 use Spatie\LaravelData\Attributes\Validation\Max;
