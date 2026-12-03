@@ -26,9 +26,8 @@ final readonly class EnvironmentTaskReader implements EnvironmentTasksContract
         $matching = Task::query()->amongIds($held)->inEnvironments([$environmentId]);
         $tasks = $matching->clone()->orderBy('number')->limit($most)->get();
 
-        return new EnvironmentTaskList(
-            $matching->count(),
-            array_values($tasks->map(fn (Task $task) => new EnvironmentTask($task->number, $task->title))->all()),
-        );
+        $listed = array_values($tasks->map(fn (Task $task) => new EnvironmentTask($task->number, $task->title))->all());
+
+        return new EnvironmentTaskList($matching->count(), $listed);
     }
 }

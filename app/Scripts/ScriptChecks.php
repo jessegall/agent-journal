@@ -50,10 +50,11 @@ final readonly class ScriptChecks implements ScriptChecksContract
             throw ScriptSyntaxError::at(DiagnosticCode::InvalidForm, new ScriptRange(1, 1, 1), 'Expected UTF-8.');
         }
 
+        $indexes = array_keys($source);
         $lines = array_map(
             fn (string $line, int $number) => ScriptLine::read($line, $number + 1),
             $source,
-            array_keys($source),
+            $indexes,
         );
 
         return array_values(array_filter($lines, fn (ScriptLine $line) => ! $line->isBlank()));

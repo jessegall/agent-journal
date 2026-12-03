@@ -197,12 +197,13 @@ final class ShareGatewayConfiguration extends JournalModel implements ReadableMo
      */
     public static function findLockedAllById(array $ids): array
     {
-        return array_values(self::query()
+        $configurations = self::query()
             ->whereKey($ids)
             ->oldestFirst()
             ->lockForUpdate()
-            ->get()
-            ->all());
+            ->get();
+
+        return array_values($configurations->all());
     }
 
     /**

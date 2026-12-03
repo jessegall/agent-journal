@@ -105,13 +105,15 @@ abstract class Domain
 
         $drafts = $this instanceof DraftProducerProvider ? [DraftProducersBootstrapper::class] : [];
 
-        return array_values(array_unique([
+        $bootstrappers = array_unique([
             MigrationsBootstrapper::class,
             MorphAliasesBootstrapper::class,
             ...$fromTraits,
             ...$scripts,
             ...$drafts,
             ...$this->bootstrappers(),
-        ]));
+        ]);
+
+        return array_values($bootstrappers);
     }
 }

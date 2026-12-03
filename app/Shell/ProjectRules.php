@@ -27,13 +27,14 @@ final readonly class ProjectRules
     public function activeRevisions(): array
     {
         try {
-            return array_values(ClassificationRule::query()
+            $revisions = ClassificationRule::query()
                 ->active()
                 ->withActiveRevision()
                 ->limit(1_000)
                 ->get()
-                ->map(fn (ClassificationRule $rule) => $rule->activeRevision)
-                ->all());
+                ->map(fn (ClassificationRule $rule) => $rule->activeRevision);
+
+            return array_values($revisions->all());
         } catch (QueryException $failure) {
             throw ClassificationUnavailable::storeFailed($failure, $this->texts);
         }

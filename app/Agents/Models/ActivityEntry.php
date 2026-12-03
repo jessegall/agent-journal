@@ -110,15 +110,25 @@ final class ActivityEntry extends JournalModel implements ProjectOwned, Readable
         $entry->type = $type;
         $entry->subject = mb_substr($subject, 0, self::SUBJECT_CHARACTER_LIMIT);
 
-        $entry->found = $found === [] ? null : array_map(
-            fn (string $each) => mb_substr($each, 0, self::FOUND_CHARACTER_LIMIT),
-            array_slice($found, 0, self::FOUND_COUNT_LIMIT),
-        );
+        $entry->found = $found === [] ? null : self::shortenedFound($found);
 
         $entry->occurred_at = CarbonImmutable::now();
         $entry->save();
 
         return $entry;
+    }
+
+    // ----------[ Internals ]----------
+
+    /**
+     * @param  list<string>  $found
+     * @return list<string>
+     */
+    private static function shortenedFound(array $found): array
+    {
+        $kept = array_slice($found, 0, self::FOUND_COUNT_LIMIT);
+
+        return array_map(fn (string $each) => mb_substr($each, 0, self::FOUND_CHARACTER_LIMIT), $kept);
     }
 
     // ----------[ Scopes ]----------

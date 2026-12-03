@@ -201,10 +201,9 @@ final class TaskWait extends JournalModel implements ReadableModel
 
         $waits = self::findWaitsOfTasks($ids);
 
-        return array_values(array_filter(
-            $waits->all(),
-            fn (self $wait) => isset($among[$wait->prerequisite_task_id]),
-        ));
+        $within = array_filter($waits->all(), fn (self $wait) => isset($among[$wait->prerequisite_task_id]));
+
+        return array_values($within);
     }
 
     /**

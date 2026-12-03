@@ -43,10 +43,18 @@ final readonly class TaskAssignmentRepository implements TaskAssignmentResolverC
     {
         $states = $this->statesOf(array_merge(...array_values($groups)));
 
-        return array_map(fn (array $taskIds) => new TaskAssignmentCompletion(
-            count($taskIds),
-            count(array_filter($taskIds, fn (string $taskId) => ! $states[$taskId]->hasEnded())),
-        ), $groups);
+        return array_map(fn (array $taskIds) => self::completionOfTasks($taskIds, $states), $groups);
+    }
+
+    /**
+     * @param  list<string>  $taskIds
+     * @param  array<string, TaskStatus>  $states
+     */
+    private static function completionOfTasks(array $taskIds, array $states): TaskAssignmentCompletion
+    {
+        $open = array_filter($taskIds, fn (string $taskId) => ! $states[$taskId]->hasEnded());
+
+        return new TaskAssignmentCompletion(count($taskIds), count($open));
     }
 
     /**

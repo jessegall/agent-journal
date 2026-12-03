@@ -65,6 +65,7 @@ final class WatchedRunReport
 
     public function output(OutputStream $stream, string $bytes): void
     {
+        $chunk = base64_encode($bytes);
         $this->offsets[$stream->value] = $this->commands->runAsJournal(
             CommandEntry::Application,
             self::ENTRY,
@@ -75,7 +76,7 @@ final class WatchedRunReport
                 $this->part->operation,
                 $stream,
                 $this->offsets[$stream->value] ?? 0,
-                base64_encode($bytes),
+                $chunk,
             ),
         );
     }

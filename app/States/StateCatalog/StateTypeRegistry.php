@@ -51,10 +51,11 @@ final class StateTypeRegistry implements StateRegistrationContract
      */
     public function typeOf(AgentState $state): RegisteredStateType
     {
-        $types = array_values(array_filter(
+        $matching = array_filter(
             $this->types->all(),
             fn (RegisteredStateType $type) => $type->stateClass === $state::class,
-        ));
+        );
+        $types = array_values($matching);
 
         if ($types === []) {
             throw StateTypeUnknown::forClass($state::class);

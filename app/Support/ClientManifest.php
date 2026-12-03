@@ -56,10 +56,7 @@ final readonly class ClientManifest
             ]),
             'resources/css/generated/domain-sources.css' => $this->render('domain-sources.css', [
                 'hash' => $digest,
-                'sources' => array_map(
-                    fn (string $path) => '../../../'.$path,
-                    array_values($folders),
-                ),
+                'sources' => array_map(fn (string $path) => '../../../'.$path, array_values($folders)),
             ]),
             'resources/js/generated/loaders.ts' => $this->render('loaders.ts', [
                 'hash' => $digest,
@@ -218,15 +215,17 @@ final readonly class ClientManifest
     private function restorePrevious(FilePath $base, array $replaced, array $paths, string $digest): void
     {
         foreach ($replaced as $path) {
-            if ($this->files->exists($base->child("{$path}.{$digest}.previous"))) {
-                $child = $base->child("{$path}.{$digest}.previous");
+            $child = $base->child("{$path}.{$digest}.previous");
+
+            if ($this->files->exists($child)) {
                 $this->files->move($child, $base->child($path));
             }
         }
 
         foreach ($paths as $path) {
-            if ($this->files->exists($base->child("{$path}.{$digest}.tmp"))) {
-                $file = $base->child("{$path}.{$digest}.tmp");
+            $file = $base->child("{$path}.{$digest}.tmp");
+
+            if ($this->files->exists($file)) {
                 $this->files->delete($file);
             }
         }
@@ -234,8 +233,9 @@ final readonly class ClientManifest
 
     private function forgetPrevious(FilePath $base, string $path, string $digest): void
     {
-        if ($this->files->exists($base->child("{$path}.{$digest}.previous"))) {
-            $file = $base->child("{$path}.{$digest}.previous");
+        $file = $base->child("{$path}.{$digest}.previous");
+
+        if ($this->files->exists($file)) {
             $this->files->delete($file);
         }
     }

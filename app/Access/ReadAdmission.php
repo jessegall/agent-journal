@@ -53,18 +53,24 @@ final readonly class ReadAdmission implements ReadAdmissionContract
         $entitlement = $this->reads->of($request->name);
 
         return match ($entitlement->type) {
-            ReadEntitlementType::Resolver => AccessDecision::allowed(
-                AccessRuleType::ScopeGrant,
-                AgentText::of('core.access.resolver_checks_records', ['name' => $request->name]),
-            ),
+            ReadEntitlementType::Resolver => self::resolverRead($request),
             ReadEntitlementType::Grant => $entitlement->isGrantedBy($profile->authorization->grants(...))
                 ? AccessDecision::allowed(AccessRuleType::ScopeGrant, AgentText::of('core.access.profile_grants_read'))
                 : $this->scoped($request, $profile->authorization),
-            ReadEntitlementType::Named => $this->named($request, $profile->authorization->holdsRead(
-                $request->name,
-                $request->target,
-            )),
+            ReadEntitlementType::Named => $this->namedRead($request, $profile->authorization),
         };
+    }
+
+    private static function resolverRead(ReadRequest $request): AccessDecision
+    {
+        $agentText = AgentText::of('core.access.resolver_checks_records', ['name' => $request->name]);
+
+        return AccessDecision::allowed(AccessRuleType::ScopeGrant, $agentText);
+    }
+
+    private function namedRead(ReadRequest $request, ProfileAuthorization $authorization): AccessDecision
+    {
+        return $this->named($request, $authorization->holdsRead($request->name, $request->target));
     }
 
     /**
@@ -111,9 +117,11 @@ final readonly class ReadAdmission implements ReadAdmissionContract
             );
         }
 
+        $agentText = AgentText::of('core.access.profile_does_not_grant', ['name' => $request->name]);
+
         return AccessDecision::refused(
             AccessRuleType::NotGranted,
-            AgentText::of('core.access.profile_does_not_grant', ['name' => $request->name]),
+            $agentText,
         );
     }
 
@@ -141,9 +149,11 @@ final readonly class ReadAdmission implements ReadAdmissionContract
             );
         }
 
+        $agentText = AgentText::of('core.access.profile_does_not_hold', ['name' => $request->name]);
+
         return AccessDecision::refused(
             AccessRuleType::NotGranted,
-            AgentText::of('core.access.profile_does_not_hold', ['name' => $request->name]),
+            $agentText,
         );
     }
 }

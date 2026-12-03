@@ -133,8 +133,10 @@ final class Environment extends JournalModel implements ProjectOwned, ReadableMo
      */
     public static function findListedOfProjects(array $ids): array
     {
-        return array_values(self::query()->ofProjects($ids)->inLabelOrder()
-            ->limit(self::LISTED_LIMIT * max(count($ids), 1))->get()->all());
+        $environments = self::query()->ofProjects($ids)->inLabelOrder()
+            ->limit(self::LISTED_LIMIT * max(count($ids), 1))->get();
+
+        return array_values($environments->all());
     }
 
     // ----------[ Scopes ]----------

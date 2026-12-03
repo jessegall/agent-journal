@@ -74,10 +74,9 @@ final class ProjectCode
     {
         $found = CachedCodebase::in($folders, $type, fn () => self::read($folders, $type));
 
-        return array_values(array_filter(
-            $found,
-            fn (string $class) => Reflector::factory()->is($class, $type),
-        ));
+        $matching = array_filter($found, fn (string $class) => Reflector::factory()->is($class, $type));
+
+        return array_values($matching);
     }
 
     /**

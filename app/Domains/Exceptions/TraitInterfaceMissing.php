@@ -16,11 +16,13 @@ final class TraitInterfaceMissing extends LogicException
      */
     public static function for(string $class, string $trait, array $interfaces): self
     {
+        $interfaceList = implode(' or ', $interfaces);
+
         return new self(sprintf(
             '%s uses %s, which needs it to implement %s; implement one or drop the trait.',
             $class,
             $trait,
-            implode(' or ', $interfaces),
+            $interfaceList,
         ));
     }
 }

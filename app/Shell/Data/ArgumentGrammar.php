@@ -291,13 +291,15 @@ final class ArgumentGrammar extends Data
             fn (OptionGrammar $option) => $option->isRequired && ! in_array($option, $seen, true),
         );
 
-        return array_values(array_map(
-            fn (OptionGrammar $option) => new UnresolvedFact(
-                UnresolvedType::UnknownOption,
-                $node,
-                AgentText::of('core.shell.option_required', ['option' => $option->names[0]]),
-            ),
-            $missing,
-        ));
+        $facts = array_map(fn (OptionGrammar $option) => self::requiredOptionFact($option, $node), $missing);
+
+        return array_values($facts);
+    }
+
+    private static function requiredOptionFact(OptionGrammar $option, int $node): UnresolvedFact
+    {
+        $text = AgentText::of('core.shell.option_required', ['option' => $option->names[0]]);
+
+        return new UnresolvedFact(UnresolvedType::UnknownOption, $node, $text);
     }
 }

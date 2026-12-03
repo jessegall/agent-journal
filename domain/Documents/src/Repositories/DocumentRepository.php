@@ -61,14 +61,14 @@ final readonly class DocumentRepository implements DocumentResolverContract
 
         $page = $documents->take($size);
 
+        $rows = $page->map(
+            fn (Document $document) => $filters->searches()
+                ? $document->searchResult($words->get(), $searched)
+                : $document->card,
+        );
+
         return PublicationList::from([
-            'rows' => array_values(
-                $page->map(
-                    fn (Document $document) => $filters->searches()
-                        ? $document->searchResult($words->get(), $searched)
-                        : $document->card,
-                )->all(),
-            ),
+            'rows' => array_values($rows->all()),
             'page' => $filters->page,
             'hasNextPage' => $documents->count() > $size,
             'next' => $documents->count() > $size ? $page->last()?->id : null,
@@ -102,11 +102,9 @@ final readonly class DocumentRepository implements DocumentResolverContract
     {
         $document = self::published($number);
 
-        return array_values($document->revisions()->closed()->byNumber()->forPage(
-            $page,
-            50,
-        )->get()
-            ->map(fn (DocumentRevision $revision) => $revision->card)->all());
+        $revisions = $document->revisions()->closed()->byNumber()->forPage($page, 50)->get();
+
+        return array_values($revisions->map(fn (DocumentRevision $revision) => $revision->card)->all());
     }
 
     public function revision(int $documentNumber, int $revisionNumber): RevisionView

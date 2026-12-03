@@ -158,13 +158,13 @@ final readonly class TaskReaderRead
             new TaskFilters(search: $search, page: new NumberedPage(1, self::CHOICES)),
         )->cards;
 
+        $others = array_filter($choices, fn (TaskCard $card) => $card->id !== $taskId);
+        $choiceData = array_map(fn (TaskCard $card) => TaskWaitChoiceData::ofCard($card), $others);
+
         return TaskWaitActionsData::from([
             'canEdit' => ! $hasEnded && in_array(AccessType::Edit, $allowed, true),
             'canSkip' => ! $hasEnded && in_array(AccessType::Admin, $allowed, true),
-            'choices' => array_values(array_map(
-                fn (TaskCard $card) => TaskWaitChoiceData::ofCard($card),
-                array_filter($choices, fn (TaskCard $card) => $card->id !== $taskId),
-            )),
+            'choices' => array_values($choiceData),
             'reason' => $hasEnded
                 ? "Task {$task->number} has ended, so its waits no longer change."
                 : Optional::create(),

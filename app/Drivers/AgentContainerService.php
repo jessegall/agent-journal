@@ -68,23 +68,27 @@ final readonly class AgentContainerService
         $image = $this->images->prepare($driver);
         $this->docker->buildImage($image);
 
+        $command = $driver->command($run);
+        $mounts = [
+            $this->homeOf($driver, $run),
+            $this->credentialsOf($driver, $run),
+            $this->accountOf($run),
+            $this->skillsOf($driver, $run),
+            ...$project->map(fn (ProjectMounts $mounts) => $mounts->mounts())->getOrElse([$this->scratchOf($run)]),
+        ];
+        $workingFolder = $project
+            ->map(fn (ProjectMounts $mounts) => $mounts->workingFolder())
+            ->getOrElse(ExecutionPolicy::SCRATCH_FOLDER);
+
         return $this->docker->startContainer(new ContainerStart(
             $image->name(),
             $name,
-            $driver->command($run),
+            $command,
             ['JOURNAL_URL' => self::JOURNAL_URL, 'JOURNAL_TOKEN' => $journalToken],
             [self::JOURNAL_HOST => $this->journalAddress],
-            [
-                $this->homeOf($driver, $run),
-                $this->credentialsOf($driver, $run),
-                $this->accountOf($run),
-                $this->skillsOf($driver, $run),
-                ...$project->map(fn (ProjectMounts $mounts) => $mounts->mounts())->getOrElse([$this->scratchOf($run)]),
-            ],
+            $mounts,
             [self::TURN_LABEL => $turnId, self::SESSION_LABEL => $run->session],
-            $project
-                ->map(fn (ProjectMounts $mounts) => $mounts->workingFolder())
-                ->getOrElse(ExecutionPolicy::SCRATCH_FOLDER),
+            $workingFolder,
         ));
     }
 

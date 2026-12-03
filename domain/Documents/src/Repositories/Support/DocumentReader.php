@@ -57,13 +57,7 @@ final readonly class DocumentReader implements DocumentReaderContract
         $card = new DocumentReadCard($document->number, $document->id, $revision->number);
 
         return match ($view) {
-            PublicationView::Summary => $this->pages->summary(
-                MarkdownText::body($revision->body),
-                $revision->abstract,
-                $position,
-                self::KEY,
-                $card,
-            ),
+            PublicationView::Summary => $this->summary($revision, $position, $card),
             PublicationView::Body => $this->body($revision, $position, $arguments, $card),
             PublicationView::Revisions => $this->revisions($document, $position, $card),
             PublicationView::Comments => $this->pages->comments(
@@ -106,6 +100,13 @@ final readonly class DocumentReader implements DocumentReaderContract
             : $position;
 
         return $this->chunks->page($revision->body, $bodyPosition, self::KEY, $card->toArray());
+    }
+
+    private function summary(DocumentRevision $revision, Continuation $position, DocumentReadCard $card): ToolResult
+    {
+        $text = MarkdownText::body($revision->body);
+
+        return $this->pages->summary($text, $revision->abstract, $position, self::KEY, $card);
     }
 
     private function revisions(Document $document, Continuation $position, DocumentReadCard $card): ToolResult

@@ -69,15 +69,9 @@ final readonly class PlanAssignmentGroup
      */
     private function taskIdsOf(Collection $phases): array
     {
-        return array_map(
-            strval(...),
-            array_values(
-                PhaseTask::query()->ofPhases($phases->modelKeys())
-                    ->byPhaseIdThenPosition()
-                    ->pluck('task_id')
-                    ->all(),
-            ),
-        );
+        $taskIds = PhaseTask::query()->ofPhases($phases->modelKeys())->byPhaseIdThenPosition()->pluck('task_id')->all();
+
+        return array_map(strval(...), array_values($taskIds));
     }
 
     /**

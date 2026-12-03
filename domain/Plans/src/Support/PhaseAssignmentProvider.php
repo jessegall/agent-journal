@@ -47,10 +47,9 @@ final readonly class PhaseAssignmentProvider implements AssignableProvider
             array_map(fn (RecordIdentity $record) => $record->id, $records),
         )->pluck('id')->all();
 
-        return array_values(array_filter(
-            $records,
-            fn (RecordIdentity $record) => in_array($record->id, $visiblePhaseIds, true),
-        ));
+        $visible = array_filter($records, fn (RecordIdentity $record) => in_array($record->id, $visiblePhaseIds, true));
+
+        return array_values($visible);
     }
 
     public function ownersOf(array $records): array
@@ -66,12 +65,8 @@ final readonly class PhaseAssignmentProvider implements AssignableProvider
      */
     public function finishedRecords(array $records): array
     {
-        $phaseIds = array_values(
-            array_map(
-                fn (Phase $phase) => $phase->id,
-                array_filter($records, fn (Assignable $record) => $record instanceof Phase),
-            ),
-        );
+        $phases = array_filter($records, fn (Assignable $record) => $record instanceof Phase);
+        $phaseIds = array_values(array_map(fn (Phase $phase) => $phase->id, $phases));
 
         $taskGroups = array_fill_keys($phaseIds, []);
 
@@ -85,9 +80,10 @@ final readonly class PhaseAssignmentProvider implements AssignableProvider
 
         $completion = $this->tasks->completionOf($taskGroups);
 
-        return array_values(array_map(
-            fn (string $phaseId) => new RecordIdentity(Phase::linkType(), $phaseId),
-            array_filter($phaseIds, fn (string $phaseId) => $completion[$phaseId]->isFinished()),
-        ));
+        $finished = array_filter($phaseIds, fn (string $phaseId) => $completion[$phaseId]->isFinished());
+
+        $identities = array_map(fn (string $phaseId) => new RecordIdentity(Phase::linkType(), $phaseId), $finished);
+
+        return array_values($identities);
     }
 }

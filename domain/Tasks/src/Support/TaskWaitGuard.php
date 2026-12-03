@@ -93,10 +93,8 @@ final readonly class TaskWaitGuard
         $lastShown = [$prerequisite->id];
 
         while ($lastShown !== []) {
-            $next = array_values(array_filter(
-                TaskWait::resolvePrerequisiteIdsOf($lastShown, self::MOST_TASKS_WALKED),
-                fn (string $id) => ! isset($seen[$id]),
-            ));
+            $prerequisiteIds = TaskWait::resolvePrerequisiteIdsOf($lastShown, self::MOST_TASKS_WALKED);
+            $next = array_values(array_filter($prerequisiteIds, fn (string $id) => ! isset($seen[$id])));
 
             if (in_array($dependent->id, $next, true)) {
                 throw TaskWaitRefused::wouldCycle($dependent->number, $prerequisite->number);

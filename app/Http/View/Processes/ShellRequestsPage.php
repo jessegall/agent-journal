@@ -92,14 +92,12 @@ final class ShellRequestsPage extends Data
         $page = min($this->request->page(), $lastPage);
 
         $rows = $matching->forPage($page, self::PAGE_SIZE)->get()->map(
-            fn (ShellRequest $request) => RequestRowData::fromRequest(
-                $request,
-                route('processes.shell-request', ['request' => $request->id], false),
-            ),
+            fn (ShellRequest $request) => self::rowOf($request),
         );
+        $requestRows = array_values($rows->all());
 
         return new RequestList(
-            array_values($rows->all()),
+            $requestRows,
             $total,
             $page,
             $lastPage,
@@ -128,5 +126,12 @@ final class ShellRequestsPage extends Data
         );
 
         return BundleListPartData::from(['bundles' => array_values(array_map(BundleRowData::fromBundle(...), $waiting))]);
+    }
+
+    private static function rowOf(ShellRequest $request): RequestRowData
+    {
+        $address = route('processes.shell-request', ['request' => $request->id], false);
+
+        return RequestRowData::fromRequest($request, $address);
     }
 }

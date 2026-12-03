@@ -149,7 +149,8 @@ final class RequestKey implements RequestKeyContract
             return null;
         }
 
-        $digest = substr(hash('sha256', $this->key.$part), 0, self::PART_DIGEST_LENGTH);
+        $fullDigest = hash('sha256', $this->key.$part);
+        $digest = substr($fullDigest, 0, self::PART_DIGEST_LENGTH);
 
         return substr($this->key, 0, self::PART_KEY_PREFIX_LIMIT).'-'.$digest;
     }

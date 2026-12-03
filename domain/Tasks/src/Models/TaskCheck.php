@@ -126,7 +126,17 @@ final class TaskCheck extends JournalModel implements ReadableModel
      */
     protected function proof(): Attribute
     {
-        return Accessor::get(fn () => new TaskProof(
+        return Accessor::get(fn () => $this->taskProof());
+    }
+
+    // ----------[ Internals ]----------
+
+    private function taskProof(): TaskProof
+    {
+        $createdAt = CarbonImmutable::parse($this->created_at);
+        $boundAt = $this->bound_at === null ? null : CarbonImmutable::parse($this->bound_at);
+
+        return new TaskProof(
             $this->id,
             $this->operation,
             $this->run_number,
@@ -135,9 +145,9 @@ final class TaskCheck extends JournalModel implements ReadableModel
             $this->process_run_id,
             $this->result_receipt_id,
             $this->outcome,
-            CarbonImmutable::parse($this->created_at),
-            $this->bound_at === null ? null : CarbonImmutable::parse($this->bound_at),
-        ));
+            $createdAt,
+            $boundAt,
+        );
     }
 
     // ----------[ Queries ]----------

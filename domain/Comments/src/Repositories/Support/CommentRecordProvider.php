@@ -64,14 +64,12 @@ final readonly class CommentRecordProvider implements RecordProvider
 
         $visibleTargets = [];
 
-        foreach ($this->records->visibleCards(
-            array_values(
-                $targets
-                    ->map(fn (Comment $comment) => $comment->target)
-                    ->unique(fn (RecordIdentity $target) => $target->type.' '.$target->id)
-                    ->all(),
-            ),
-        ) as $card) {
+        $targetRecords = $targets
+            ->map(fn (Comment $comment) => $comment->target)
+            ->unique(fn (RecordIdentity $target) => $target->type.' '.$target->id)
+            ->all();
+
+        foreach ($this->records->visibleCards(array_values($targetRecords)) as $card) {
             $visibleTargets["{$card->type} {$card->id}"] = $card;
         }
 

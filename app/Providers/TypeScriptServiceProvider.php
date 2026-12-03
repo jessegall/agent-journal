@@ -33,13 +33,7 @@ final class TypeScriptServiceProvider extends TypeScriptTransformerApplicationSe
     {
         parent::register();
 
-        $this->app->singleton(
-            TypeOwners::class,
-            fn () => TypeOwners::of(
-                $this->app->make(DomainRegistry::class)->namesByNamespace(),
-                $this->app->make(ClientDeclarations::class),
-            ),
-        );
+        $this->app->singleton(TypeOwners::class, $this->typeOwners(...));
     }
 
     protected function configure(TypeScriptTransformerConfigFactory $config): void
@@ -74,5 +68,13 @@ final class TypeScriptServiceProvider extends TypeScriptTransformerApplicationSe
         );
 
         return array_values(array_unique([app_path(), ...$outside]));
+    }
+
+    private function typeOwners(): TypeOwners
+    {
+        $names = $this->app->make(DomainRegistry::class)->namesByNamespace();
+        $declarations = $this->app->make(ClientDeclarations::class);
+
+        return TypeOwners::of($names, $declarations);
     }
 }

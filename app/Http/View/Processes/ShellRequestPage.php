@@ -126,14 +126,16 @@ final class ShellRequestPage extends Data
         $classes = $active === null ? ShellClassSet::none() : $active->activeRevision->payload->classes;
         $revisions = $proposal->revisions()->newestRevisionFirst()->limit(self::REVISIONS)->get();
 
+        $declarations = $revisions->map(
+            fn (RuleProposalRevision $revision) => DeclarationData::fromRevision($revision, $classes),
+        );
+
         return ProposalData::from([
             'id' => $proposal->id,
             'state' => $proposal->status->value,
             'currentRevision' => $proposal->current_revision,
             'author' => "{$proposal->author_type}:{$proposal->author_id}",
-            'revisions' => array_values($revisions->map(
-                fn (RuleProposalRevision $revision) => DeclarationData::fromRevision($revision, $classes),
-            )->all()),
+            'revisions' => array_values($declarations->all()),
         ]);
     }
 
@@ -144,10 +146,16 @@ final class ShellRequestPage extends Data
     {
         $permits = EvidencePermit::query()->ofShellRequest($request->id)->limit(self::SAMPLES)->get();
 
-        return array_values($permits->map(fn (EvidencePermit $permit) => SampleData::fromPermit(
-            $permit,
-            $permit->process_run_id === null ? [] : $this->partsOf($permit->process_run_id),
-        ))->all());
+        $samples = $permits->map(fn (EvidencePermit $permit) => $this->sampleOf($permit));
+
+        return array_values($samples->all());
+    }
+
+    private function sampleOf(EvidencePermit $permit): SampleData
+    {
+        $parts = $permit->process_run_id === null ? [] : $this->partsOf($permit->process_run_id);
+
+        return SampleData::fromPermit($permit, $parts);
     }
 
     /**
@@ -155,10 +163,13 @@ final class ShellRequestPage extends Data
      */
     private function partsOf(string $runId): array
     {
-        return array_values(PartRun::query()->ofProcessRun($runId)->limit(self::PARTS)->get()->map(
+        $parts = PartRun::query()->ofProcessRun($runId)->limit(self::PARTS)->get();
+        $lines = $parts->map(
             fn (PartRun $part) => "{$part->operation}: {$part->lifecycle->value}, end {$part->end_type->value}"
                 .($part->end->hasStatus() ? " {$part->end_code}" : '').", capture {$part->capture_state->value}",
-        )->all());
+        );
+
+        return array_values($lines->all());
     }
 
     /**
@@ -168,16 +179,27 @@ final class ShellRequestPage extends Data
     {
         $readers = ReaderRevision::query()->ofShellRequest($request->id)->limit(self::READERS)->get();
 
-        return array_values($readers->map(fn (ReaderRevision $reader) => new ReaderProofData(
-            $reader->id,
-            $reader->declaration_revision,
-            array_values(ReaderProof::query()->ofReaderRevision($reader->id)->limit(self::PROOFS)->get()->map(
-                fn (ReaderProof $proof) => "{$proof->id}: ".implode(', ', array_map(
-                    fn (ProvenBranch $branch) => "exit {$branch->status} {$branch->outcome->value}",
-                    $proof->proven_branches->items(),
-                )),
-            )->all()),
-        ))->all());
+        $readerProofs = $readers->map(fn (ReaderRevision $reader) => self::readerProofOf($reader));
+
+        return array_values($readerProofs->all());
+    }
+
+    private static function readerProofOf(ReaderRevision $reader): ReaderProofData
+    {
+        $proofs = ReaderProof::query()->ofReaderRevision($reader->id)->limit(self::PROOFS)->get();
+        $proofLines = $proofs->map(fn (ReaderProof $proof) => self::proofLineOf($proof));
+
+        return new ReaderProofData($reader->id, $reader->declaration_revision, array_values($proofLines->all()));
+    }
+
+    private static function proofLineOf(ReaderProof $proof): string
+    {
+        $branches = array_map(
+            fn (ProvenBranch $branch) => "exit {$branch->status} {$branch->outcome->value}",
+            $proof->proven_branches->items(),
+        );
+
+        return "{$proof->id}: ".implode(', ', $branches);
     }
 
     /**

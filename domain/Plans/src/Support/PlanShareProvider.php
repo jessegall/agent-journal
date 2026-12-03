@@ -57,18 +57,11 @@ final readonly class PlanShareProvider implements ShareRecordProvider
 
     public function readTargets(ShareTargetRequest $read, ShareBudget $budget): ShareRecords
     {
-        $ids = array_values(
-            array_map(
-                fn (RecordIdentity $target) => $target->id,
-                array_filter($read->targets, fn (RecordIdentity $target) => $target->type === Plan::linkType()),
-            ),
-        );
+        $planTargets = array_filter($read->targets, fn (RecordIdentity $target) => $target->type === Plan::linkType());
+        $ids = array_values(array_map(fn (RecordIdentity $target) => $target->id, $planTargets));
 
-        $cards = array_values(
-            Plan::query()->whereKey($ids)->get(self::SUMMARY_COLUMNS)->map(
-                fn (Plan $plan) => $plan->share_card,
-            )->all(),
-        );
+        $plans = Plan::query()->whereKey($ids)->get(self::SUMMARY_COLUMNS);
+        $cards = array_values($plans->map(fn (Plan $plan) => $plan->share_card)->all());
 
         $publishedPlanIds = array_map(fn (ShareRecordCard $card) => $card->record->id, $cards);
 

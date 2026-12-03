@@ -67,9 +67,8 @@ final class PlanTaskRequest extends FormRequest
      */
     public function returnQuery(): array
     {
-        return array_filter(
-            array_map(strval(...), $this->only(self::RETURN_KEYS)),
-            fn (string $value) => $value !== '',
-        );
+        $values = array_map(strval(...), $this->only(self::RETURN_KEYS));
+
+        return array_filter($values, fn (string $value) => $value !== '');
     }
 }

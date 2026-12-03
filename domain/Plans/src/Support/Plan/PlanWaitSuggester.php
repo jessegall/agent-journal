@@ -26,10 +26,8 @@ final readonly class PlanWaitSuggester
 
         $needed = array_values($edges);
 
-        $kept = array_values(array_filter(
-            $needed,
-            fn (TaskGraphEdge $edge) => ! $this->isImplied($edge, $needed),
-        ));
+        $unimplied = array_filter($needed, fn (TaskGraphEdge $edge) => ! $this->isImplied($edge, $needed));
+        $kept = array_values($unimplied);
 
         return TaskGraphSuggestion::from(['baseVersion' => $graph->version, 'edges' => $kept]);
     }

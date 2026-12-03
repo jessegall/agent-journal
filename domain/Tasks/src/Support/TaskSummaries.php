@@ -67,12 +67,14 @@ final readonly class TaskSummaries implements SummaryProvider
             array_values($tasks->map(fn (Task $task) => $task->assignmentIdentity())->all()),
         );
 
-        return array_values($tasks->map(function (Task $task) use ($holders) {
+        $summaries = $tasks->map(function (Task $task) use ($holders) {
             $holder = $holders->forRecord($task->assignmentIdentity())
                 ->map(fn (AssignmentHolder $assigned) => [new SummaryLine('holder', $assigned->name)])
                 ->getOrElse([]);
 
             return new RecordSummary($task->id, $task->title, $task->status->standing(), $holder);
-        })->all());
+        });
+
+        return array_values($summaries->all());
     }
 }

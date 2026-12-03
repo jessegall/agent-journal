@@ -164,10 +164,9 @@ final readonly class DomainClient
 
         $ownedDataClass = $this->ownedDataClass($declaration, $reader, $input);
 
-        return new LoaderTypes(
-            $ownedDataClass,
-            $this->ownedDataClass($declaration, $reader, $answer),
-        );
+        $answerDataClass = $this->ownedDataClass($declaration, $reader, $answer);
+
+        return new LoaderTypes($ownedDataClass, $answerDataClass);
     }
 
     /**

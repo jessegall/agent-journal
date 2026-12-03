@@ -17,12 +17,13 @@ final class PruneHookHistoryCommand extends Command
     {
         $pruned = $pruning->prune();
 
-        $this->info(sprintf(
+        $summary = sprintf(
             'Removed %d hook calls and %d closed stacks, and the raw output of %d stop results.',
             $pruned->hookCalls,
             $pruned->closedStacks,
             $pruned->stopOutputs,
-        ));
+        );
+        $this->info($summary);
 
         return self::SUCCESS;
     }

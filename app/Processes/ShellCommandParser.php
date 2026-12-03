@@ -73,14 +73,17 @@ final readonly class ShellCommandParser implements ShellCommandParserContract
     private function partOf(ShellTree $tree, Classification $classification, PartClassification $part): CommandPart
     {
         $argv = $classification->argvOf($part);
+        $arguments = array_slice($argv, 1);
+        $effect = $this->effectOf($classification, $part);
+        $join = $this->joinAfter($tree, $tree->node($part->node));
 
         return new CommandPart(
             $part->program === null ? '' : $part->program->original,
-            array_slice($argv, 1),
-            $this->effectOf($classification, $part),
+            $arguments,
+            $effect,
             $part->isKnown() ? $part->purpose : ShellType::Unknown,
             $part->isKnown() && $part->isTestOrBuild(),
-            $this->joinAfter($tree, $tree->node($part->node)),
+            $join,
         );
     }
 

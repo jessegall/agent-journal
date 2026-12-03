@@ -124,19 +124,7 @@ final class SkillRevision extends JournalModel implements ReadableModel
      */
     protected function draft(): Attribute
     {
-        return Accessor::get(fn () => new SkillDraft(
-            $this->name,
-            $this->description,
-            array_map(
-                fn (SkillSection $section) => new SectionDraft(
-                    $section->key,
-                    $section->heading,
-                    $section->storedText(),
-                ),
-                $this->sections->items(),
-            ),
-            $this->condition->toJson(),
-        ));
+        return Accessor::get(fn () => $this->skillDraft());
     }
 
     // ----------[ Asserts ]----------
@@ -149,6 +137,18 @@ final class SkillRevision extends JournalModel implements ReadableModel
     private function assertUnedited(): never
     {
         throw SkillRevisionImmutable::for($this->id);
+    }
+
+    // ----------[ Internals ]----------
+
+    private function skillDraft(): SkillDraft
+    {
+        $sections = array_map(
+            fn (SkillSection $section) => new SectionDraft($section->key, $section->heading, $section->storedText()),
+            $this->sections->items(),
+        );
+
+        return new SkillDraft($this->name, $this->description, $sections, $this->condition->toJson());
     }
 
     // ----------[ Queries ]----------

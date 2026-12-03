@@ -247,12 +247,16 @@ final readonly class ProjectService
         $isWritable = $frozen->permitsWrites() && $folder->allows_direct_write;
         $access = $isWritable ? ProjectAccess::Writable : ProjectAccess::ReadOnly;
 
-        return $this->exports->find($folder->export_id)->map(fn (ProjectExport $export) => new ProjectMounts(
-            $workspace->projectId,
-            $export,
-            Project::resolveContainerFolderOf($workspace->projectId),
-            $access,
-        ));
+        return $this->exports->find($folder->export_id)->map(
+            fn (ProjectExport $export) => $this->mountsOf($workspace, $export, $access),
+        );
+    }
+
+    private function mountsOf(FrozenWorkspace $workspace, ProjectExport $export, ProjectAccess $access): ProjectMounts
+    {
+        $containerFolder = Project::resolveContainerFolderOf($workspace->projectId);
+
+        return new ProjectMounts($workspace->projectId, $export, $containerFolder, $access);
     }
 
     private function stateOf(AgentSession $session, ProjectMounts $mounts): ProjectState

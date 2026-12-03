@@ -38,10 +38,12 @@ final readonly class SearchSources implements SearchSourcesContract
      */
     public function eligible(SearchReader $reader): array
     {
-        return array_values(array_filter(
+        $admitted = array_filter(
             $this->searchables->all(),
             fn (DeclaredSearchable $source) => $this->admits($reader, $source),
-        ));
+        );
+
+        return array_values($admitted);
     }
 
     public function admits(SearchReader $reader, DeclaredSearchable $source): bool
@@ -113,10 +115,8 @@ final readonly class SearchSources implements SearchSourcesContract
             }
         }
 
-        $labelled = array_values(array_filter(
-            $eligible,
-            fn (DeclaredSearchable $source) => $source->hasLabel($chosen),
-        ));
+        $withLabel = array_filter($eligible, fn (DeclaredSearchable $source) => $source->hasLabel($chosen));
+        $labelled = array_values($withLabel);
 
         if (count($labelled) === 1) {
             return ScopeResolution::resolved($labelled[0]);
@@ -166,8 +166,9 @@ final readonly class SearchSources implements SearchSourcesContract
             throw SearchValueInvalid::outOfRange('discovery page size', DiscoveryPage::SIZE_LIMIT);
         }
 
+        $sources = $this->eligible($reader);
         $eligible = array_filter(
-            $this->eligible($reader),
+            $sources,
             fn (DeclaredSearchable $source) => ($after === null || strcmp($source->qualifiedKey, $after) > 0)
                 && $source->startsWith($prefix),
         );

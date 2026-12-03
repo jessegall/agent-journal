@@ -128,10 +128,8 @@ final readonly class AgentList
      */
     private function optionsOf(array $rows): array
     {
-        $byAgent = array_column(array_map(fn (RankedAgent $row) => [
-            $row->agentId,
-            $row,
-        ], $rows), 1, 0);
+        $pairs = array_map(fn (RankedAgent $row) => [$row->agentId, $row], $rows);
+        $byAgent = array_column($pairs, 1, 0);
 
         $agents = $this->agents->visibleAmong(array_keys($byAgent));
         $inboxIds = array_values(array_filter(array_map(fn (RankedAgent $row) => $row->inboxId, $rows)));
@@ -183,7 +181,7 @@ final readonly class AgentList
      */
     private function rowsOf(Builder $ranked): array
     {
-        return array_values($ranked->get()->map(function (Agent $agent): RankedAgent {
+        $rankedAgents = $ranked->get()->map(function (Agent $agent): RankedAgent {
             $inboxId = $agent->getRawOriginal('inbox_id');
             $activity = $agent->getRawOriginal('last_active_at');
 
@@ -192,7 +190,9 @@ final readonly class AgentList
                 is_string($inboxId) ? $inboxId : null,
                 is_string($activity) ? $activity : null,
             );
-        })->all());
+        });
+
+        return array_values($rankedAgents->all());
     }
 
     /**
@@ -202,11 +202,13 @@ final readonly class AgentList
      */
     private function pairChatIds(): array
     {
-        return array_values(array_map(strval(...), $this->chats->joined()
+        $chatIds = $this->chats->joined()
             ->whereIn('id', InboxMember::query()->inboxIdsWithMemberCount(2))
             ->limit(InboxMember::ATTACHED_LIMIT)
             ->pluck('id')
-            ->all()));
+            ->all();
+
+        return array_values(array_map(strval(...), $chatIds));
     }
 
     /**
@@ -228,12 +230,13 @@ final readonly class AgentList
     {
         $viewer = $this->actors->actor();
 
-        $questionIds = array_values(array_map(strval(...), ChatMessage::query()->ofInboxes($inboxIds)
+        $sourceIds = ChatMessage::query()->ofInboxes($inboxIds)
             ->ofType(ChatMessageType::Question)
             ->newestCreatedFirst()
             ->limit(self::QUESTIONS_READ)
             ->pluck('source_id')
-            ->all()));
+            ->all();
+        $questionIds = array_values(array_map(strval(...), $sourceIds));
 
         $open = new Collection($this->questions->shownByIds($questionIds))->filter(
             fn (ShownQuestion $question) => $question->answer === null

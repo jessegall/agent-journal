@@ -175,14 +175,9 @@ final class Skill extends JournalModel implements Numbered, ReadableModel
      */
     public static function findActiveIn(string $environment, int $limit): array
     {
-        return array_values(
-            self::query()->visibleIn($environment)
-                ->unretired()
-                ->inKeyOrder()
-                ->limit($limit)
-                ->get()
-                ->all(),
-        );
+        $skills = self::query()->visibleIn($environment)->unretired()->inKeyOrder()->limit($limit)->get();
+
+        return array_values($skills->all());
     }
 
     // ----------[ Scopes ]----------

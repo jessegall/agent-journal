@@ -290,12 +290,7 @@ final readonly class CommandClassifier implements CommandClassifierContract
         $wrapper = $this->wrappers->byFamily()[$program->family] ?? null;
 
         return match (true) {
-            in_array($program->family, self::SOURCE_READERS, true) => $this->unknown(
-                $node,
-                $program,
-                UnresolvedType::InterpretedSource,
-                AgentText::of('core.shell.source_unseen', ['program' => $program->family]),
-            ),
+            in_array($program->family, self::SOURCE_READERS, true) => $this->unseenSource($node, $program),
             array_key_exists($program->family, self::SHELL_DIALECTS) => $this->shellPart(
                 $program,
                 $boundWords,
@@ -409,10 +404,9 @@ final readonly class CommandClassifier implements CommandClassifierContract
                 continue;
             }
 
-            $source = str_starts_with($line, '@') ? $this->referencedCommand(
-                $program->family,
-                substr($line, 1),
-            ) : $line;
+            $source = str_starts_with($line, '@')
+                ? $this->referencedCommand($program->family, substr($line, 1))
+                : $line;
 
             $inner = $this->classifyTree($this->syntax->parse($source, ShellDialect::Bash), $depth + 1, $context);
 
@@ -637,11 +631,13 @@ final readonly class CommandClassifier implements CommandClassifierContract
         $source = ($words[$index + 1] ?? null)?->literal();
 
         if ($source === null) {
+            $agentText = AgentText::of('core.shell.inline_source_dynamic', ['program' => $program->family]);
+
             return $this->unknown(
                 $node,
                 $program,
                 UnresolvedType::DynamicWord,
-                AgentText::of('core.shell.inline_source_dynamic', ['program' => $program->family]),
+                $agentText,
             );
         }
 
@@ -702,8 +698,9 @@ final readonly class CommandClassifier implements CommandClassifierContract
                     );
                 }
 
+                $wrappedWords = array_slice($words, $index + 1, $end - $index - 1);
                 $children[] = $this->classifyWords(
-                    array_slice($words, $index + 1, $end - $index - 1),
+                    $wrappedWords,
                     $node,
                     $depth + 1,
                     $context,
@@ -755,6 +752,13 @@ final readonly class CommandClassifier implements CommandClassifierContract
         }
 
         return $special[0]->purpose;
+    }
+
+    private function unseenSource(int $node, ProgramIdentity $program): PartClassification
+    {
+        $agentText = AgentText::of('core.shell.source_unseen', ['program' => $program->family]);
+
+        return $this->unknown($node, $program, UnresolvedType::InterpretedSource, $agentText);
     }
 
     private function unknown(

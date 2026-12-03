@@ -68,13 +68,16 @@ final class SequenceRunListResolver extends Resolver
         $page = $this->runs->runsOf($follower, $this->request->pageNumber());
         $names = $this->labels->labelsFor($followers);
 
+        $runFollowers = array_map(
+            fn (ActorReference $each) => new RunFollower($each->text(), $names->nameOf($each) ?? $each->text()),
+            $followers,
+        );
+        $rows = array_map(SequenceRunRow::fromRun(...), $page->runs);
+
         return new SequenceRunList(
-            array_map(
-                fn (ActorReference $each) => new RunFollower($each->text(), $names->nameOf($each) ?? $each->text()),
-                $followers,
-            ),
+            $runFollowers,
             $follower->text(),
-            array_map(SequenceRunRow::fromRun(...), $page->runs),
+            $rows,
             $page->total,
             $page->page->number,
             $page->lastPage(),

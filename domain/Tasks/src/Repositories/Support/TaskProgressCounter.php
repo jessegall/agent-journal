@@ -57,13 +57,19 @@ final readonly class TaskProgressCounter implements TaskProgressCounterContract
 
         $stateOfTask = Task::query()->whereKey($allTaskIds)->pluck('status', 'id')->all();
 
-        return array_map(
-            fn (array $taskIds) => self::progressOfStates(array_count_values(array_map(
-                fn (string $taskId) => $stateOfTask[$taskId]->value,
-                array_values(array_filter($taskIds, fn (string $taskId) => isset($stateOfTask[$taskId]))),
-            ))),
-            $idGroups,
-        );
+        return array_map(fn (array $taskIds) => self::progressOfTasks($taskIds, $stateOfTask), $idGroups);
+    }
+
+    /**
+     * @param  list<string>  $taskIds
+     * @param  array<string, TaskStatus>  $stateOfTask
+     */
+    private static function progressOfTasks(array $taskIds, array $stateOfTask): TaskProgress
+    {
+        $known = array_values(array_filter($taskIds, fn (string $taskId) => isset($stateOfTask[$taskId])));
+        $stateValues = array_map(fn (string $taskId) => $stateOfTask[$taskId]->value, $known);
+
+        return self::progressOfStates(array_count_values($stateValues));
     }
 
     /**

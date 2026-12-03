@@ -57,10 +57,14 @@ final readonly class CommandAdmissions implements CommandAdmission
     {
         return $this->commands->applicationAuthorizeOf($command)->map(
             fn (Authorize $authorize) => $this->admitsDeclared($command, $authorize),
-        )->getOrCall(fn () => AccessDecision::refused(
-            AccessRuleType::NotGranted,
-            AgentText::of('core.access.no_application_command', ['command' => $command]),
-        ));
+        )->getOrCall(fn () => self::notApplicationCommand($command));
+    }
+
+    private static function notApplicationCommand(string $command): AccessDecision
+    {
+        $agentText = AgentText::of('core.access.no_application_command', ['command' => $command]);
+
+        return AccessDecision::refused(AccessRuleType::NotGranted, $agentText);
     }
 
     /**

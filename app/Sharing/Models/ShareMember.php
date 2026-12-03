@@ -100,14 +100,9 @@ final class ShareMember extends JournalModel implements ReadableModel
      */
     public static function findCurrentOf(Share $share): array
     {
-        return array_values(
-            self::query()
-                ->ofScope($share)
-                ->stillApproved()
-                ->oldestFirst()
-                ->get()
-                ->all(),
-        );
+        $members = self::query()->ofScope($share)->stillApproved()->oldestFirst()->get();
+
+        return array_values($members->all());
     }
 
     /**
@@ -117,16 +112,9 @@ final class ShareMember extends JournalModel implements ReadableModel
      */
     public static function resolveApprovedLinkIdsOf(Share $share): array
     {
-        return array_values(
-            array_map(
-                strval(...),
-                self::query()
-                    ->ofScope($share)
-                    ->stillApproved()
-                    ->pluck('link_id')
-                    ->all(),
-            ),
-        );
+        $linkIds = self::query()->ofScope($share)->stillApproved()->pluck('link_id')->all();
+
+        return array_values(array_map(strval(...), $linkIds));
     }
 
     /**

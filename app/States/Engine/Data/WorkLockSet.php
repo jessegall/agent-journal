@@ -23,10 +23,8 @@ final class WorkLockSet extends Dto
     {
         $declared = $command instanceof TickSubjectLocks ? $command->lockedSubjects() : [];
 
-        $others = array_values(array_filter(
-            $declared,
-            fn (WorkOccurrence $subject) => ! $subject->isSameWorkAs($origin),
-        ));
+        $otherWork = array_filter($declared, fn (WorkOccurrence $subject) => ! $subject->isSameWorkAs($origin));
+        $others = array_values($otherWork);
 
         usort(
             $others,

@@ -51,11 +51,13 @@ final readonly class LinkRemoval
     {
         $links = $query->get();
 
-        return array_values($links->map(function (Link $link): string {
+        $removedIds = $links->map(function (Link $link): string {
             $link->remove();
 
             return $link->id;
-        })->all());
+        });
+
+        return array_values($removedIds->all());
     }
 
     /**

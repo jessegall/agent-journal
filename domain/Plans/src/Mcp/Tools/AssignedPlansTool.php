@@ -54,12 +54,17 @@ final class AssignedPlansTool extends JournalReadTool
                 'page' => $initialArguments->positiveIntegerOr('page', 1),
                 'per_page' => $initialArguments->positiveIntegerOr('per_page', 20, NumberedPage::LARGEST_SIZE),
             ],
-            fn (ToolArguments $filters) => $this->page(new AssignedPlanFilters(
-                search: $filters->optionalText('search'),
-                states: array_map(PlanStatus::from(...), $filters->list('states')),
-                page: new NumberedPage($filters->positiveInteger('page'), $filters->positiveInteger('per_page')),
-            )),
+            fn (ToolArguments $filters) => $this->page(self::filtersOf($filters)),
         );
+    }
+
+    private static function filtersOf(ToolArguments $filters): AssignedPlanFilters
+    {
+        $search = $filters->optionalText('search');
+        $states = array_map(PlanStatus::from(...), $filters->list('states'));
+        $page = new NumberedPage($filters->positiveInteger('page'), $filters->positiveInteger('per_page'));
+
+        return new AssignedPlanFilters(search: $search, states: $states, page: $page);
     }
 
     private function page(AssignedPlanFilters $filters): ListedPage

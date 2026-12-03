@@ -25,8 +25,9 @@ final readonly class PlanTaskRead
         $plan = Plan::query()->findOrFail($input->planId());
         $ids = $plan->taskIds();
 
+        $summaries = $this->visible->summaries($ids);
         $position = array_find_key(
-            $this->visible->summaries($ids),
+            $summaries,
             fn (TaskSummary $summary) => $summary->number === $input->taskNumber(),
         ) ?? throw new NotFoundHttpException();
 

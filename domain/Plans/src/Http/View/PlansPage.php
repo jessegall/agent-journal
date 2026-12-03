@@ -23,6 +23,7 @@ use Domain\Plans\Support\Plan\PlanGraphEditor;
 use Domain\Plans\Support\PlanOutline;
 use Domain\Plans\Support\PlanReviewView;
 use Domain\Tasks\Contracts\TaskGraphQuery;
+use Domain\Tasks\Data\TaskGraph;
 use Spatie\LaravelData\Attributes\FromContainer;
 use Spatie\LaravelData\Attributes\Hidden;
 use Spatie\LaravelData\Data;
@@ -138,18 +139,24 @@ final class PlansPage extends Data
         return new PlanReaderView(
             $planCardData,
             $tab,
-            $tab === 'tasks' ? PlanReaderData::forPlan(
-                $card,
-                $plan->brief,
-                $this->outline->of($plan->id, $card->currentPhase, $this->planRequest->outlinePageAsk()),
-                $this->review->of($plan->id),
-            ) : null,
-            $tab === 'graph' ? $this->editing->offered($this->graphs->graphOf(
-                $plan->id,
-                $plan->taskIds(),
-                $this->planRequest->selectedNode(),
-                route('plans.plan', ['plan' => $number, 'tab' => 'graph'], false),
-            ), $number) : null,
+            $tab === 'tasks' ? $this->readerData($plan, $card) : null,
+            $tab === 'graph' ? $this->offeredGraph($plan, $number) : null,
         );
+    }
+
+    private function readerData(Plan $plan, PlanCard $card): PlanReaderData
+    {
+        $outline = $this->outline->of($plan->id, $card->currentPhase, $this->planRequest->outlinePageAsk());
+        $review = $this->review->of($plan->id);
+
+        return PlanReaderData::forPlan($card, $plan->brief, $outline, $review);
+    }
+
+    private function offeredGraph(Plan $plan, string $number): TaskGraph
+    {
+        $address = route('plans.plan', ['plan' => $number, 'tab' => 'graph'], false);
+        $graph = $this->graphs->graphOf($plan->id, $plan->taskIds(), $this->planRequest->selectedNode(), $address);
+
+        return $this->editing->offered($graph, $number);
     }
 }

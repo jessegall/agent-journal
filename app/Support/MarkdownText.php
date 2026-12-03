@@ -165,11 +165,17 @@ final readonly class MarkdownText
         return match (count($named)) {
             0 => throw SectionMissing::named($heading),
             1 => $named[0],
-            default => throw SectionMissing::ambiguous(
-                $heading,
-                array_map(fn (Section $section) => $section->number, $named),
-            ),
+            default => throw SectionMissing::ambiguous($heading, self::numbersOf($named)),
         };
+    }
+
+    /**
+     * @param  list<Section>  $sections
+     * @return list<int>
+     */
+    private static function numbersOf(array $sections): array
+    {
+        return array_map(fn (Section $section) => $section->number, $sections);
     }
 
     /**

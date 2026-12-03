@@ -176,15 +176,10 @@ final class TurnState extends AgentState implements BaseState, SubjectState, Uni
             return null;
         }
 
-        $this->attempt = new TurnRequest(
-            strtolower((string) Str::ulid()),
-            $this->agentId,
-            $this->sessionId,
-            1,
-            null,
-            implode("\n\n", array_values(array_unique($this->pending))),
-            array_keys($this->pending),
-        );
+        $id = strtolower((string) Str::ulid());
+        $prompt = implode("\n\n", array_values(array_unique($this->pending)));
+        $originKeys = array_keys($this->pending);
+        $this->attempt = new TurnRequest($id, $this->agentId, $this->sessionId, 1, null, $prompt, $originKeys);
 
         $this->attemptTexts = $this->pending;
         $this->pending = [];

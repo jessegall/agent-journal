@@ -32,16 +32,11 @@ final readonly class ActorNameReader implements AssigneeResolverContract
     {
         $names = [];
 
-        foreach (array_unique(
-            array_map(fn (AssigneeIdentity $actor) => $actor->type, $actors),
-            SORT_REGULAR,
-        ) as $type) {
-            array_push(
-                $names,
-                ...$this->providers->assigneeProvider($type)->names(
-                    array_values(array_filter($actors, fn (AssigneeIdentity $actor) => $actor->type === $type)),
-                ),
-            );
+        $types = array_unique(array_map(fn (AssigneeIdentity $actor) => $actor->type, $actors), SORT_REGULAR);
+
+        foreach ($types as $type) {
+            $typeActors = array_values(array_filter($actors, fn (AssigneeIdentity $actor) => $actor->type === $type));
+            array_push($names, ...$this->providers->assigneeProvider($type)->names($typeActors));
         }
 
         return $names;

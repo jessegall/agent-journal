@@ -36,10 +36,10 @@ final readonly class PlanOutline
         $headings = Phase::findHeadingsIn($planId, $ask->phasesAfter, self::PHASES_PER_PAGE + 1);
         $shown = $headings->take(self::PHASES_PER_PAGE);
 
+        $phaseHeadings = $shown->map(fn (Phase $phase) => PhaseHeadingData::ofPhase($phase, $currentPhase));
+
         $fields = [
-            'phases' => array_values($shown->map(
-                fn (Phase $phase) => PhaseHeadingData::ofPhase($phase, $currentPhase),
-            )->all()),
+            'phases' => array_values($phaseHeadings->all()),
             'phasesAfter' => (string) $ask->phasesAfter,
         ];
 

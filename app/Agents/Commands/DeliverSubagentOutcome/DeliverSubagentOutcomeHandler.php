@@ -31,13 +31,7 @@ final readonly class DeliverSubagentOutcomeHandler implements CommandHandler
         $job = SubagentJob::findLockedForUpdate($command->jobId);
         $key = SubagentOriginType::Outcome->keyFor($job->id);
 
-        $origin = SubagentOrigin::findWithKey($key) ?? SubagentOrigin::create(
-            $job,
-            $key,
-            SubagentOriginType::Outcome,
-            $this->texts->render(AgentText::of('core.subagents.outcome_ready', ['job' => $job->id])),
-            $job->issuing_session_id,
-        );
+        $origin = SubagentOrigin::findWithKey($key) ?? $this->outcomeOrigin($job, $key);
 
         if ($origin->isDelivered() || ! AgentSession::isRunningWithId($job->issuing_session_id)) {
             return;
@@ -46,5 +40,12 @@ final readonly class DeliverSubagentOutcomeHandler implements CommandHandler
         $this->events->dispatch(
             new TurnWorkArrived($job->parent_agent_id, $job->issuing_session_id, $key, $origin->prompt),
         );
+    }
+
+    private function outcomeOrigin(SubagentJob $job, string $key): SubagentOrigin
+    {
+        $prompt = $this->texts->render(AgentText::of('core.subagents.outcome_ready', ['job' => $job->id]));
+
+        return SubagentOrigin::create($job, $key, SubagentOriginType::Outcome, $prompt, $job->issuing_session_id);
     }
 }

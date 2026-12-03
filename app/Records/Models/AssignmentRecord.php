@@ -151,11 +151,12 @@ final class AssignmentRecord extends MorphPivot implements ReadableModel
      */
     public static function findForRecords(string $type, array $ids): array
     {
-        return array_values(self::query()
+        $assignments = self::query()
             ->withoutGlobalScope(SignedInScope::class)
             ->ofRecordIds($type, $ids)
-            ->get()
-            ->all());
+            ->get();
+
+        return array_values($assignments->all());
     }
 
     // ----------[ Scopes ]----------

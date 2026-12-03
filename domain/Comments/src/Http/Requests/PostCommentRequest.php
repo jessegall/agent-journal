@@ -145,12 +145,14 @@ final class PostCommentRequest extends RecordTargetRequest
             return new PostCommentCommand($target, $this->body(), $this->submissionKey());
         }
 
+        $typeValue = array_search($this->givenAnchorFields(), self::FIELDS_OF_TYPE, true);
+        $anchorType = TextAnchorType::from((string) $typeValue);
+        $range = $this->range($anchorType);
+
         return new PostTextCommentCommand(
             $target,
             $this->body(),
-            $this->range(
-                TextAnchorType::from((string) array_search($this->givenAnchorFields(), self::FIELDS_OF_TYPE, true)),
-            ),
+            $range,
             $this->submissionKey(),
         );
     }

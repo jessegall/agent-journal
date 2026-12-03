@@ -7,6 +7,8 @@ namespace Domain\Tasks\Repositories\Support;
 use App\Actors\Contracts\ActorLabels;
 use App\Processes\Contracts\RunClaims;
 use App\States\Contracts\Work\AgentFocusStore;
+use App\Support\ActorNames;
+use App\Support\ActorReference;
 use Domain\Tasks\Data\TaskExecution;
 use Domain\Tasks\Models\Task;
 use Domain\Tasks\Models\TaskRun;
@@ -51,14 +53,26 @@ final readonly class TaskExecutionReader
         foreach ($tasks as $task) {
             $runner = $runners[$task->id] ?? null;
 
-            $executions[$task->id] = $runner === null ? null : $task->executionBy(
-                $runner,
-                $labels,
-                isset($holders[$runs[$task->id]->id]),
-                Option::fromArraysValue($focusers, $task->focusIdentity()->reference()),
-            );
+            $executions[$task->id] = $runner === null
+                ? null
+                : self::executionOf($task, $runner, $labels, isset($holders[$runs[$task->id]->id]), $focusers);
         }
 
         return $executions;
+    }
+
+    /**
+     * @param  array<string, ActorReference>  $focusers
+     */
+    private static function executionOf(
+        Task $task,
+        ActorReference $runner,
+        ActorNames $labels,
+        bool $isClaimed,
+        array $focusers,
+    ): TaskExecution {
+        $focuser = Option::fromArraysValue($focusers, $task->focusIdentity()->reference());
+
+        return $task->executionBy($runner, $labels, $isClaimed, $focuser);
     }
 }

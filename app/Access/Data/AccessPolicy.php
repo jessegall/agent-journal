@@ -78,9 +78,11 @@ final class AccessPolicy extends Data
         }
 
         if (array_any($operation->resources, self::isProtected(...))) {
+            $agentText = AgentText::of('core.access.protected_path', ['operation' => $operation->name]);
+
             return AccessDecision::refused(
                 AccessRuleType::ProtectedPath,
-                AgentText::of('core.access.protected_path', ['operation' => $operation->name]),
+                $agentText,
             );
         }
 
@@ -88,16 +90,20 @@ final class AccessPolicy extends Data
             $operation->resources,
             fn (ResourceRequest $resource) => $resource->isUnknown(),
         )) {
+            $agentText = AgentText::of('core.access.unclassified', ['operation' => $operation->name]);
+
             return AccessDecision::refused(
                 AccessRuleType::Unclassified,
-                AgentText::of('core.access.unclassified', ['operation' => $operation->name]),
+                $agentText,
             );
         }
 
         if (array_any($this->operationGrants, fn (OperationGrant $grant) => $grant->covers($operation))) {
+            $agentText = AgentText::of('core.access.granted_by_name', ['operation' => $operation->name]);
+
             return AccessDecision::allowed(
                 AccessRuleType::OperationGrant,
-                AgentText::of('core.access.granted_by_name', ['operation' => $operation->name]),
+                $agentText,
             );
         }
 
@@ -106,21 +112,25 @@ final class AccessPolicy extends Data
 
             foreach ($operation->accessTypes as $access) {
                 if ($scope === null || ! $scope->permits($access)) {
+                    $agentText = AgentText::of('core.access.scope_missing', [
+                        'operation' => $operation->name,
+                        'access' => $access->value,
+                        'target' => $resource->target,
+                    ]);
+
                     return AccessDecision::refused(
                         AccessRuleType::NotGranted,
-                        AgentText::of('core.access.scope_missing', [
-                            'operation' => $operation->name,
-                            'access' => $access->value,
-                            'target' => $resource->target,
-                        ]),
+                        $agentText,
                     );
                 }
             }
         }
 
+        $agentText = AgentText::of('core.access.granted_where_it_acts', ['operation' => $operation->name]);
+
         return AccessDecision::allowed(
             AccessRuleType::ScopeGrant,
-            AgentText::of('core.access.granted_where_it_acts', ['operation' => $operation->name]),
+            $agentText,
         );
     }
 

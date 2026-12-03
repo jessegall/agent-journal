@@ -71,6 +71,8 @@ final readonly class RunStateCommand implements Listener
      */
     private function keyOf(StateCommandAnswered $answered): string
     {
-        return 'state-'.substr(hash('sha256', $answered->target->description().serialize($answered->command)), 0, 40);
+        $digest = hash('sha256', $answered->target->description().serialize($answered->command));
+
+        return 'state-'.substr($digest, 0, 40);
     }
 }

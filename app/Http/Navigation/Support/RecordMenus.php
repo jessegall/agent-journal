@@ -70,21 +70,28 @@ final readonly class RecordMenus implements RecordMenusContract
             (string) $other,
         ]);
 
+        $groupKeys = array_keys($grouped);
+        $groups = array_map(
+            fn (int|string $group) => $this->groupData($group, $grouped[$group], $routeValues),
+            $groupKeys,
+        );
+
         return LayoutMenuData::build()
             ->key($menu->key)
             ->label($menu->label)
-            ->groups(
-                array_map(fn (int|string $group) => LayoutMenuGroupData::build()
-                    ->key((string) $group)
-                    ->items(
-                        array_map(
-                            fn (RegisteredMenuItem $item) => $this->itemData($item, $routeValues),
-                            $grouped[$group],
-                        ),
-                    )
-                    ->finish(), array_keys($grouped)),
-            )
+            ->groups($groups)
             ->finish();
+    }
+
+    /**
+     * @param  list<RegisteredMenuItem>  $items
+     * @param  array<string, string>  $routeValues
+     */
+    private function groupData(int|string $group, array $items, array $routeValues): LayoutMenuGroupData
+    {
+        $itemData = array_map(fn (RegisteredMenuItem $item) => $this->itemData($item, $routeValues), $items);
+
+        return LayoutMenuGroupData::build()->key((string) $group)->items($itemData)->finish();
     }
 
     /**

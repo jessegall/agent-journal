@@ -86,12 +86,8 @@ trait SharesPublishedRecords
      */
     private function publishedCards(array $records, ShareBudget $budget): array
     {
-        $ids = array_values(
-            array_map(
-                fn (RecordIdentity $record) => $record->id,
-                array_filter($records, fn (RecordIdentity $record) => $record->type === $this->linkType()),
-            ),
-        );
+        $ofType = array_filter($records, fn (RecordIdentity $record) => $record->type === $this->linkType());
+        $ids = array_values(array_map(fn (RecordIdentity $record) => $record->id, $ofType));
 
         $cards = $ids === [] ? [] : $this->cardsOf($ids);
 

@@ -180,14 +180,15 @@ final class AgentProjectGrant extends JournalModel implements ReadableModel
      */
     public static function resolveFrozenOfAgent(Agent $agent): array
     {
-        return array_values(self::query()->ofAgent($agent->id)->byProject()->with('project')
+        $grants = self::query()->ofAgent($agent->id)->byProject()->with('project')
             ->limit(self::GRANT_LIMIT)->get()
             ->map(fn (self $grant) => FrozenGrant::from([
                 'workspace' => FrozenWorkspace::ofWorkspace($grant->workspace, $agent->actorId()),
                 'access' => $grant->access,
                 'folderName' => $grant->project->folder_name,
-            ]))
-            ->all());
+            ]));
+
+        return array_values($grants->all());
     }
 
     /**

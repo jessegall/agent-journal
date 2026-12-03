@@ -29,14 +29,7 @@ final class TaskListResolver extends Resolver
     {
         $page = $this->tasks->list($this->request->filters()->toDomain());
 
-        $rows = array_map(fn (TaskCard $card) => new TaskRow(
-            $card->id,
-            $card->number,
-            $card->title,
-            $card->status,
-            $card->execution?->focusedBy->getOrElse(null),
-            $this->projects->labelFor($card->owner),
-        ), $page->cards);
+        $rows = array_map(fn (TaskCard $card) => $this->rowOf($card), $page->cards);
 
         $lastPage = max(1, (int) ceil($page->total / $page->page->size));
 
@@ -46,5 +39,13 @@ final class TaskListResolver extends Resolver
             $page->page->number,
             $lastPage,
         );
+    }
+
+    private function rowOf(TaskCard $card): TaskRow
+    {
+        $focusedBy = $card->execution?->focusedBy->getOrElse(null);
+        $projectLabel = $this->projects->labelFor($card->owner);
+
+        return new TaskRow($card->id, $card->number, $card->title, $card->status, $focusedBy, $projectLabel);
     }
 }

@@ -24,13 +24,12 @@ final readonly class NotificationChangeRetention
         $deleted = 0;
 
         do {
-            $batch = NotificationChange::query()
-                ->withAnyId(NotificationChange::query()
-                    ->createdBefore($before)
-                    ->byCreatedAt()
-                    ->limit(self::BATCH_LIMIT)
-                    ->keys())
-                ->delete();
+            $oldestIds = NotificationChange::query()
+                ->createdBefore($before)
+                ->byCreatedAt()
+                ->limit(self::BATCH_LIMIT)
+                ->keys();
+            $batch = NotificationChange::query()->withAnyId($oldestIds)->delete();
 
             $deleted += $batch;
         } while ($batch === self::BATCH_LIMIT);

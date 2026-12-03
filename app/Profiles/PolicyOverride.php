@@ -58,10 +58,11 @@ final readonly class PolicyOverride
      */
     public function appliedTo(array $classes): array
     {
-        $kept = array_values(array_filter($classes, fn (RootRule $class) => ! array_any(
+        $remaining = array_filter($classes, fn (RootRule $class) => ! array_any(
             $this->removePaths,
             fn (RootRule $removed) => $removed->isSameAs($class),
-        )));
+        ));
+        $kept = array_values($remaining);
 
         $allowPaths = array_filter($this->allowPaths, fn (RootRule $class) => ! array_any(
             $kept,

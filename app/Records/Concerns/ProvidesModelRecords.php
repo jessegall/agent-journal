@@ -60,13 +60,9 @@ trait ProvidesModelRecords
 
     public function identityOf(int $number): RecordIdentity
     {
-        $record = $this->readableRecords()->where(
-            'number',
-            $number,
-        )->firstOr(RecordUnavailable::throwing()->numbered(
-            $this->referenceWord(),
-            $number,
-        ));
+        $numbered = $this->readableRecords()->where('number', $number);
+        $missing = RecordUnavailable::throwing()->numbered($this->referenceWord(), $number);
+        $record = $numbered->firstOr($missing);
 
         return new RecordIdentity($this->linkType(), (string) $record->getKey());
     }

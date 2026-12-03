@@ -109,7 +109,16 @@ final class TaskHistoryEntry extends JournalModel implements ReadableModel
      */
     protected function transition(): Attribute
     {
-        return Accessor::get(fn () => new TaskTransition(
+        return Accessor::get(fn () => $this->taskTransition());
+    }
+
+    // ----------[ Internals ]----------
+
+    private function taskTransition(): TaskTransition
+    {
+        $createdAt = CarbonImmutable::parse($this->created_at);
+
+        return new TaskTransition(
             $this->id,
             $this->run_number,
             $this->actor_type,
@@ -118,11 +127,9 @@ final class TaskHistoryEntry extends JournalModel implements ReadableModel
             $this->to_state,
             $this->text,
             $this->sequence,
-            CarbonImmutable::parse($this->created_at),
-        ));
+            $createdAt,
+        );
     }
-
-    // ----------[ Internals ]----------
 
     private static function lastSequenceOf(string $taskId): int
     {

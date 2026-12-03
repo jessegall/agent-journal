@@ -194,11 +194,11 @@ final class Reflector implements ReflectorContract
                 continue;
             }
 
-            if (! self::valuesMatch(
-                $property->readFrom($first),
-                $secondClass->property($name)->readFrom($second),
-                self::leftOutBelow($leftOut, $name),
-            )) {
+            $firstValue = $property->readFrom($first);
+            $secondValue = $secondClass->property($name)->readFrom($second);
+            $leftOutBelow = self::leftOutBelow($leftOut, $name);
+
+            if (! self::valuesMatch($firstValue, $secondValue, $leftOutBelow)) {
                 return false;
             }
         }
@@ -438,12 +438,20 @@ final class Reflector implements ReflectorContract
     {
         $name = $this->name();
 
-        return $this->cases ??= enum_exists($name)
-            ? array_values(array_map(
-                fn (ReflectionEnumUnitCase $case) => new ReflectedEnumCase($case),
-                new ReflectionEnum($name)->getCases(),
-            ))
-            : [];
+        return $this->cases ??= enum_exists($name) ? self::enumCasesOf($name) : [];
+    }
+
+    /**
+     * @return list<ReflectedEnumCase>
+     */
+    private static function enumCasesOf(string $name): array
+    {
+        $cases = array_map(
+            fn (ReflectionEnumUnitCase $case) => new ReflectedEnumCase($case),
+            new ReflectionEnum($name)->getCases(),
+        );
+
+        return array_values($cases);
     }
 
     public function isFinal(): bool
@@ -819,9 +827,8 @@ final class Reflector implements ReflectorContract
     {
         $prefix = "{$name}.";
 
-        return array_values(array_map(
-            fn (string $path) => substr($path, strlen($prefix)),
-            array_filter($out, fn (string $path) => str_starts_with($path, $prefix)),
-        ));
+        $below = array_filter($out, fn (string $path) => str_starts_with($path, $prefix));
+
+        return array_values(array_map(fn (string $path) => substr($path, strlen($prefix)), $below));
     }
 }

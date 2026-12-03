@@ -327,10 +327,12 @@ final readonly class ConditionTree
             throw SkillConditionInvalid::field($node->at('children'), $emptyProblem);
         }
 
+        $indexes = array_keys($children);
+
         return array_map(
             fn (mixed $child, int $index) => $this->node($child, $node->at("children[{$index}]")),
             $children,
-            array_keys($children),
+            $indexes,
         );
     }
 

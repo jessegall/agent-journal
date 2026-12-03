@@ -41,10 +41,7 @@ final class ProfileActivateCommand extends Command
         array $profiles,
     ): int {
         try {
-            $activation = $owner->within(fn (): ProfileActivation => $commands->run(new ActivateProfilesCommand(
-                ProfileProposal::fromConfiguration($profiles)->withBuiltIns(),
-                DraftExpectations::fromOptions(array_values(array_filter($this->option('draft'), is_string(...)))),
-            )));
+            $activation = $owner->within(fn (): ProfileActivation => $this->activation($commands, $profiles));
         } catch (ConsoleOwnerMissing) {
             $this->warn(self::NO_OWNER_YET);
 
@@ -63,5 +60,16 @@ final class ProfileActivateCommand extends Command
     private function describe(ActivatedProfile $profile): string
     {
         return "{$profile->key}: revision {$profile->revision}, {$profile->change->value}";
+    }
+
+    /**
+     * @param  array<string, mixed>  $profiles
+     */
+    private function activation(CommandBus $commands, array $profiles): ProfileActivation
+    {
+        $proposal = ProfileProposal::fromConfiguration($profiles)->withBuiltIns();
+        $drafts = array_values(array_filter($this->option('draft'), is_string(...)));
+
+        return $commands->run(new ActivateProfilesCommand($proposal, DraftExpectations::fromOptions($drafts)));
     }
 }

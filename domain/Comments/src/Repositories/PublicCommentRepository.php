@@ -31,16 +31,15 @@ final readonly class PublicCommentRepository implements PublicCommentResolverCon
         $shown = $rows->take($size);
         $last = $shown->last();
 
-        $comments = array_values(
-            $shown->map(
-                fn (Comment $comment) => new PublicComment(
-                    $comment->shareIdentity(),
-                    $comment->created_at->toIso8601String(),
-                    (string) $comment->getAttribute('excerpt'),
-                    $comment->anchor?->quote,
-                ),
-            )->all(),
+        $publicComments = $shown->map(
+            fn (Comment $comment) => new PublicComment(
+                $comment->shareIdentity(),
+                $comment->created_at->toIso8601String(),
+                (string) $comment->getAttribute('excerpt'),
+                $comment->anchor?->quote,
+            ),
         );
+        $comments = array_values($publicComments->all());
 
         return new PublicCommentPage(
             $comments,

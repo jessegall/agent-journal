@@ -43,14 +43,15 @@ final class SharePreviewResolver extends Resolver
         $live = Share::findLiveFor($root);
         $approved = $live->map(fn (Share $share) => ShareMember::resolveApprovedLinkIdsOf($share))->getOrElse([]);
         $saved = SharePreview::findOpenFor($this->actors->actor()->actorId(), $root);
+        $candidateData = array_map(
+            fn (ShareLinkedCandidate $candidate) => ShareCandidateData::fromCandidate($candidate, $approved),
+            $candidates->linked,
+        );
 
         return SharePreviewData::build()
             ->rootReference($this->request->rootReference())
             ->rootTitle($candidates->root->title)
-            ->candidates(array_map(
-                fn (ShareLinkedCandidate $candidate) => ShareCandidateData::fromCandidate($candidate, $approved),
-                $candidates->linked,
-            ))
+            ->candidates($candidateData)
             ->savedPreview(SavedSharePreviewData::optionalOrMissing($saved->getOrElse(null)))
             ->liveShare(RootShareData::optionalOrMissing($live->getOrElse(null)))
             ->openProposals(array_map(RootShareData::fromShare(...), Share::findOpenProposalsFor($root)))

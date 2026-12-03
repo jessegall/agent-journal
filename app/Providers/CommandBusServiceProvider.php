@@ -83,15 +83,7 @@ final class CommandBusServiceProvider extends ServiceProvider
         $this->app->scoped(CommandTransactionContract::class, CommandTransaction::class);
         $this->app->alias(CommandStops::class, CommandStopsContract::class);
 
-        $this->app->scoped(
-            LaravelCommandBus::class,
-            fn ($app) => LaravelCommandBus::forRequest(
-                $app,
-                $app->make(CommandRegistry::class),
-                $app->make(CommandOriginChecks::class),
-                $app->make(MiddlewareRunner::class),
-            ),
-        );
+        $this->app->scoped(LaravelCommandBus::class, $this->commandBus(...));
 
         $this->app->alias(LaravelCommandBus::class, CommandBus::class);
         $this->app->alias(LaravelCommandBus::class, GuardedCommandBus::class);
@@ -126,5 +118,14 @@ final class CommandBusServiceProvider extends ServiceProvider
         $connection->beforeStartingTransaction(
             static fn () => Container::getInstance()->make(CurrentTransaction::class)->assertNoExplicitTransaction(),
         );
+    }
+
+    private function commandBus(Container $app): LaravelCommandBus
+    {
+        $registry = $app->make(CommandRegistry::class);
+        $origins = $app->make(CommandOriginChecks::class);
+        $middleware = $app->make(MiddlewareRunner::class);
+
+        return LaravelCommandBus::forRequest($app, $registry, $origins, $middleware);
     }
 }

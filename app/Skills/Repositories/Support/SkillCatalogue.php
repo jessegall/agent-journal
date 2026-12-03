@@ -62,15 +62,17 @@ final readonly class SkillCatalogue implements SkillRepository
                 }
 
                 try {
+                    $condition = $conditions->check($skill->condition());
+                    $rendered = $renderer->render($skill, $owner);
                     $skillsByKey[$key->key] = new SkillEntry(
                         $key,
                         $skill->name(),
                         $owner->name,
                         SkillOrigin::Shipped,
                         $skill->description(),
-                        $conditions->check($skill->condition()),
+                        $condition,
                         null,
-                        $renderer->render($skill, $owner),
+                        $rendered,
                     );
                 } catch (SkillSourceInvalid|SkillConditionInvalid|SkillDeclarationInvalid $invalid) {
                     throw SkillDeclarationInvalid::inSkill($owner->name, $key->key, $invalid);
@@ -87,6 +89,7 @@ final readonly class SkillCatalogue implements SkillRepository
                 throw SkillConflict::between($key->key, $skillsByKey[$key->key]->owner, $storedOwner->name);
             }
 
+            $storedRendered = $renderer->render($storedSkill, $storedOwner);
             $skillsByKey[$key->key] = new SkillEntry(
                 $key,
                 $storedSkill->name(),
@@ -95,7 +98,7 @@ final readonly class SkillCatalogue implements SkillRepository
                 $storedSkill->description(),
                 $storedSkill->condition(),
                 $storedSkill->revisionNumber(),
-                $renderer->render($storedSkill, $storedOwner),
+                $storedRendered,
             );
         }
 

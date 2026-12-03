@@ -36,13 +36,17 @@ final readonly class RunNotificationTargetQuery implements NotificationTargetQue
      */
     private function linkFor(string $targetId): Option
     {
-        return $this->summaries->summaryOf($targetId)->map(fn (RunOutcomeSummaryData $summary) => new NotificationLink(
-            $summary->label,
-            $this->pages->addressOf(self::OUTCOME_PAGE, [
-                'run' => $summary->runId,
-                ProjectSelection::ADDRESS_PARAMETER => $summary->projectId,
-            ]),
-        ));
+        return $this->summaries->summaryOf($targetId)->map($this->linkOf(...));
+    }
+
+    private function linkOf(RunOutcomeSummaryData $summary): NotificationLink
+    {
+        $address = $this->pages->addressOf(self::OUTCOME_PAGE, [
+            'run' => $summary->runId,
+            ProjectSelection::ADDRESS_PARAMETER => $summary->projectId,
+        ]);
+
+        return new NotificationLink($summary->label, $address);
     }
 
     public function disclosesMissing(): bool

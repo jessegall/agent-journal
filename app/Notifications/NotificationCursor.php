@@ -39,6 +39,8 @@ final readonly class NotificationCursor
 
     public function text(): string
     {
-        return rtrim(strtr(base64_encode("{$this->scopeId}.{$this->beforeSequence}"), '+/', '-_'), '=');
+        $encoded = base64_encode("{$this->scopeId}.{$this->beforeSequence}");
+
+        return rtrim(strtr($encoded, '+/', '-_'), '=');
     }
 }

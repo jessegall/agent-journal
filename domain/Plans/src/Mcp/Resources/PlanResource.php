@@ -39,9 +39,9 @@ final class PlanResource extends JournalResource implements HasUriTemplate
 
         $this->reads->assertAllowed(ReadRequest::forRecord(PlanReadResult::TOOL, PlanReadResult::ID_ARGUMENT, $planId));
 
-        return Response::text(json_encode(
-            $this->plans->read($planId, $view)->structuredContent(),
-            JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE,
-        ));
+        $content = $this->plans->read($planId, $view)->structuredContent();
+        $json = json_encode($content, JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
+
+        return Response::text($json);
     }
 }

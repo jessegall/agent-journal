@@ -67,12 +67,11 @@ final readonly class TaskStream
         $historyNext = self::nextOf($historyBefore, $changes, array_column($shown, 'change'));
         $logNext = self::nextOf($logBefore, $lines, array_column($shown, 'line'));
 
+        $entries = array_map(fn (array $entry) => $entry['entry'], $shown);
+
         return TaskStreamPageData::from([
             'before' => $before,
-            'entries' => array_reverse(array_map(
-                fn (array $entry) => $entry['entry'],
-                $shown,
-            )),
+            'entries' => array_reverse($entries),
             'olderBefore' => $historyNext === '0' && $logNext === '0' ? Optional::create() : "{$historyNext},{$logNext}",
         ]);
     }

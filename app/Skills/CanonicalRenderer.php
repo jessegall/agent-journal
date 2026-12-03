@@ -38,13 +38,14 @@ final readonly class CanonicalRenderer
 
         $frontMatter = rtrim(Yaml::dump(['name' => $key->key, 'description' => $skill->description()]), "\n");
 
-        $body = implode('', array_map(fn (SkillSection $section) => <<<SECTION
+        $sectionTexts = array_map(fn (SkillSection $section) => <<<SECTION
 
 
             ## {$section->heading}
 
             {$this->bodyOf($section, $owner)}
-            SECTION, $sections));
+            SECTION, $sections);
+        $body = implode('', $sectionTexts);
 
         $page = <<<MARKDOWN
             ---

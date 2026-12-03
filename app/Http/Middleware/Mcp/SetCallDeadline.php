@@ -38,10 +38,8 @@ final readonly class SetCallDeadline
     {
         $issuedAt = $this->calls->context()->getOrThrow(AgentContextMissing::forRequest())->call->issuedAt;
 
-        $signedLeft = (int) CarbonImmutable::now()->diffInMilliseconds(
-            $issuedAt->addMilliseconds(self::SIGNED_MILLISECONDS),
-            false,
-        );
+        $signedUntil = $issuedAt->addMilliseconds(self::SIGNED_MILLISECONDS);
+        $signedLeft = (int) CarbonImmutable::now()->diffInMilliseconds($signedUntil, false);
 
         $deadline = new StackOperationDeadline(min(self::ENTRY_MILLISECONDS, $signedLeft));
 

@@ -110,11 +110,13 @@ final readonly class ShellWordScanner
         $escapeStart = $cursor->position;
         $cursor->position += min(2, strlen($cursor->source) - $cursor->position);
 
+        $text = substr($cursor->source, $escapeStart + 1, $cursor->position - $escapeStart - 1);
+
         $word->add(
             $escapeStart,
             new WordSegment(
                 WordSegmentType::Escaped,
-                substr($cursor->source, $escapeStart + 1, $cursor->position - $escapeStart - 1),
+                $text,
                 new SourceRange($escapeStart, $cursor->position),
             ),
         );
@@ -131,9 +133,10 @@ final readonly class ShellWordScanner
             throw ShellLineUnreadable::unfinished('a single-quoted string', $cursor->position);
         }
 
+        $text = substr($cursor->source, $cursor->position + 1, $close - $cursor->position - 1);
         $segment = new WordSegment(
             WordSegmentType::SingleQuoted,
-            substr($cursor->source, $cursor->position + 1, $close - $cursor->position - 1),
+            $text,
             new SourceRange($cursor->position, $close + 1),
         );
 

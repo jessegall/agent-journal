@@ -50,10 +50,12 @@ final class PendingSkillReads extends Data
      */
     public function answeredBy(string $skillKey, int $atMicroseconds): array
     {
-        return array_values(array_map(
-            fn (PendingSkillRead $read) => $read->ask,
-            array_filter($this->reads, fn (PendingSkillRead $read) => $read->isAnsweredBy($skillKey, $atMicroseconds)),
-        ));
+        $answered = array_filter(
+            $this->reads,
+            fn (PendingSkillRead $read) => $read->isAnsweredBy($skillKey, $atMicroseconds),
+        );
+
+        return array_values(array_map(fn (PendingSkillRead $read) => $read->ask, $answered));
     }
 
     /**

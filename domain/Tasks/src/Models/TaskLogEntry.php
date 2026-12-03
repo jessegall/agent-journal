@@ -97,15 +97,24 @@ final class TaskLogEntry extends JournalModel implements ReadableModel
      */
     protected function line(): Attribute
     {
-        return Accessor::get(fn () => new TaskLogLine(
+        return Accessor::get(fn () => $this->taskLogLine());
+    }
+
+    // ----------[ Internals ]----------
+
+    private function taskLogLine(): TaskLogLine
+    {
+        $createdAt = CarbonImmutable::parse($this->created_at);
+
+        return new TaskLogLine(
             $this->id,
             $this->run_number,
             $this->actor_type,
             $this->actor_id,
             $this->text,
             $this->sequence,
-            CarbonImmutable::parse($this->created_at),
-        ));
+            $createdAt,
+        );
     }
 
     // ----------[ Queries ]----------

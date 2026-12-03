@@ -38,11 +38,7 @@ final readonly class RefusalMapper implements RefusalMapperContract
         $recovery = $failure instanceof RefusalRecovery ? $failure->recovery() : null;
 
         return match (true) {
-            $failure instanceof CodedRefusal => new MappedRefusal(
-                $failure->refusalCode(),
-                $failure->getMessage(),
-                RecoveryCall::detailsOf($recovery),
-            ),
+            $failure instanceof CodedRefusal => self::codedRefusalOf($failure, $recovery),
             $failure instanceof CommandRefusal => new MappedRefusal(RefusalCode::Forbidden, $failure->getMessage()),
             $failure instanceof ValidationException => new MappedRefusal(
                 RefusalCode::InvalidInput,
@@ -64,6 +60,11 @@ final readonly class RefusalMapper implements RefusalMapperContract
             $failure instanceof HttpExceptionInterface => $this->ofStatus($failure, $subject, $correlationId),
             default => $this->unexpected($failure, $subject, $correlationId),
         };
+    }
+
+    private static function codedRefusalOf(CodedRefusal $failure, RecoveryCall|null $recovery): MappedRefusal
+    {
+        return new MappedRefusal($failure->refusalCode(), $failure->getMessage(), RecoveryCall::detailsOf($recovery));
     }
 
     private function ofStatus(HttpExceptionInterface $failure, string $subject, string $correlationId): MappedRefusal

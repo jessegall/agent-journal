@@ -23,9 +23,8 @@ final readonly class CoreListenerFolders
         $code = ProjectCode::ofProcess();
         $folders = $code->folder(FilePath::in(Place::Project, 'app/*/Listeners'));
 
-        return array_values(array_map(
-            fn (FolderEntry $entry) => $code->realPathOf($entry->path),
-            array_filter(iterator_to_array($folders, false), fn (FolderEntry $entry) => $entry->isFolder()),
-        ));
+        $entries = array_filter(iterator_to_array($folders, false), fn (FolderEntry $entry) => $entry->isFolder());
+
+        return array_values(array_map(fn (FolderEntry $entry) => $code->realPathOf($entry->path), $entries));
     }
 }

@@ -146,12 +146,10 @@ final readonly class SearchStates
         self::assertFits($advanced);
         $this->cache->put(self::searchKey($searchId), $advanced, self::LIFETIME_SECONDS);
 
-        return new SearchPosition(
-            $this->handleOf($owner, $searchId, $positionId),
-            $position->state,
-            $page,
-            $this->handleOf($owner, $searchId, $successorId),
-        );
+        $handle = $this->handleOf($owner, $searchId, $positionId);
+        $successorHandle = $this->handleOf($owner, $searchId, $successorId);
+
+        return new SearchPosition($handle, $position->state, $page, $successorHandle);
     }
 
     private function positionOf(
@@ -161,9 +159,10 @@ final readonly class SearchStates
         StoredSearchPosition $position,
     ): SearchPosition {
         $successor = $position->successor;
+        $handle = $this->handleOf($owner, $searchId, $positionId);
 
         return new SearchPosition(
-            $this->handleOf($owner, $searchId, $positionId),
+            $handle,
             $position->state,
             $position->page,
             $successor === null ? null : $this->handleOf($owner, $searchId, $successor),
@@ -177,10 +176,11 @@ final readonly class SearchStates
     {
         $active = $this->cache->get(self::principalKey($owner), []);
 
-        $active = array_values(array_filter(
+        $live = array_filter(
             is_array($active) ? $active : [],
             fn (mixed $id) => is_string($id) && $this->cache->has(self::searchKey($id)),
-        ));
+        );
+        $active = array_values($live);
 
         while (count($active) >= self::ACTIVE_SEARCH_LIMIT) {
             $this->cache->forget(self::searchKey(array_shift($active)));

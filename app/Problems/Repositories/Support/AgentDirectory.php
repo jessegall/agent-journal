@@ -75,9 +75,9 @@ final readonly class AgentDirectory implements AgentDirectoryContract
     {
         $sessions = AgentSession::query()->ofAgents($agents->modelKeys())->running()->get()->keyBy('agent_id');
 
-        return array_values($agents->map(
-            fn (Agent $agent) => $this->optionOf($agent, $sessions->get($agent->id)),
-        )->all());
+        $options = $agents->map(fn (Agent $agent) => $this->optionOf($agent, $sessions->get($agent->id)));
+
+        return array_values($options->all());
     }
 
     private function optionOf(Agent $agent, AgentSession|null $session): HomeAgent
@@ -86,6 +86,10 @@ final readonly class AgentDirectory implements AgentDirectoryContract
         $presence = AgentPresence::of($agent->isRetired(), $isLive);
         $offered = AgentAction::offeredFor($agent->isRetired(), $isLive);
         $activity = $session?->turn_status->activity() ?? SessionActivityStatus::Stopped;
+        $actions = array_map(
+            fn (AgentAction $action) => StatusAction::of(StatusActionType::from($action->value)),
+            $offered,
+        );
 
         $status = new AgentStatus(
             $activity,
@@ -95,7 +99,7 @@ final readonly class AgentDirectory implements AgentDirectoryContract
             null,
             null,
             null,
-            array_map(fn (AgentAction $action) => StatusAction::of(StatusActionType::from($action->value)), $offered),
+            $actions,
         );
 
         return new HomeAgent(

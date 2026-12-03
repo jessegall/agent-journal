@@ -54,12 +54,9 @@ final readonly class OutputPolicy
                 $lost = $this->lostBy($redirect, $part);
 
                 if ($lost !== []) {
-                    $hidden[] = new HiddenOutput(
-                        $part->node,
-                        implode(' and ', $lost),
-                        $tree->textOf($redirect->range),
-                        $correction,
-                    );
+                    $streams = implode(' and ', $lost);
+                    $redirectText = $tree->textOf($redirect->range);
+                    $hidden[] = new HiddenOutput($part->node, $streams, $redirectText, $correction);
                 }
             }
 
@@ -108,14 +105,13 @@ final readonly class OutputPolicy
 
     private function isBeforeTheLastCommand(ShellTree $tree, ShellNode $pipeline, ShellNode $command): bool
     {
+        $pipelineChildren = $tree->children($pipeline->id);
         $children = array_filter(
-            $tree->children($pipeline->id),
+            $pipelineChildren,
             fn (ShellNode $child) => ! in_array($child->type, [NodeType::Comment, NodeType::Redirect], true),
         );
 
-        $commands = array_values(
-            $children,
-        );
+        $commands = array_values($children);
 
         return $commands !== [] && $commands[array_key_last($commands)]->id !== $command->id;
     }

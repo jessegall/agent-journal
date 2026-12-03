@@ -47,16 +47,15 @@ final readonly class ResultBudget
         $structured = $toolResult->structuredContent();
         $text = json_encode($structured, self::JSON_FLAGS);
 
-        $resultBytes = strlen(
-            json_encode(
-                [
-                    'content' => [['type' => 'text', 'text' => $text]],
-                    'isError' => false,
-                    'structuredContent' => $structured,
-                ],
-                self::JSON_FLAGS,
-            ),
+        $result = json_encode(
+            [
+                'content' => [['type' => 'text', 'text' => $text]],
+                'isError' => false,
+                'structuredContent' => $structured,
+            ],
+            self::JSON_FLAGS,
         );
+        $resultBytes = strlen($result);
 
         if ($resultBytes > self::RESULT_BYTES) {
             throw ResultTooLarge::for('whole', $resultBytes, self::RESULT_BYTES);

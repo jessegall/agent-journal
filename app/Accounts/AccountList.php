@@ -71,10 +71,11 @@ final readonly class AccountList
      */
     public function startAccountOf(string $driver): Account|null
     {
-        $own = array_values(array_filter(
+        $signedIn = array_filter(
             Account::findListed(),
             fn (Account $account) => $account->driver === $driver && $this->hasLogin($account),
-        ));
+        );
+        $own = array_values($signedIn);
 
         $defaults = array_values(array_filter($own, fn (Account $account) => $account->is_start_default));
 

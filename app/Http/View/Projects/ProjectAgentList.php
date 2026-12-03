@@ -37,19 +37,17 @@ final class ProjectAgentList extends Data
     public static function inProject(LengthAwarePaginator $page, array $changes, string $projectId): self
     {
         $grants = self::grantsOf($page);
-
-        return new self(
-            array_map(
-                fn (Agent $agent) => ProjectAgentRow::inProject(
-                    $agent,
-                    $changes[$agent->id] ?? null,
-                    $grants[$agent->id][$projectId],
-                ),
-                array_values($page->items()),
+        $agents = array_values($page->items());
+        $rows = array_map(
+            fn (Agent $agent) => ProjectAgentRow::inProject(
+                $agent,
+                $changes[$agent->id] ?? null,
+                $grants[$agent->id][$projectId],
             ),
-            $page->currentPage(),
-            $page->lastPage(),
+            $agents,
         );
+
+        return new self($rows, $page->currentPage(), $page->lastPage());
     }
 
     /**
@@ -62,18 +60,14 @@ final class ProjectAgentList extends Data
         $grants = self::grantsOf($page);
         $changes = AgentProjectChange::findLatestOfAgents(self::idsOf($page));
 
-        return new self(
-            array_map(
-                fn (Agent $agent) => ProjectAgentRow::outsideProject(
-                    $agent,
-                    $grants[$agent->id][$projectId] ?? null,
-                    self::pendingIn($changes[$agent->id] ?? null, $projectId),
-                ),
-                array_values($page->items()),
-            ),
-            $page->currentPage(),
-            $page->lastPage(),
-        );
+        $agents = array_values($page->items());
+        $rows = array_map(function (Agent $agent) use ($grants, $changes, $projectId): ProjectAgentRow {
+            $pending = self::pendingIn($changes[$agent->id] ?? null, $projectId);
+
+            return ProjectAgentRow::outsideProject($agent, $grants[$agent->id][$projectId] ?? null, $pending);
+        }, $agents);
+
+        return new self($rows, $page->currentPage(), $page->lastPage());
     }
 
     /**

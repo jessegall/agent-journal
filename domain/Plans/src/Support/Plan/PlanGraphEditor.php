@@ -115,10 +115,14 @@ final readonly class PlanGraphEditor
     {
         $present = array_flip(array_map(fn (TaskGraphEdge $edge) => self::waitKeyOf($edge), $others));
 
-        return array_values(array_map(
+        $missing = array_filter($edges, fn (TaskGraphEdge $edge) => ! isset($present[self::waitKeyOf($edge)]));
+
+        $pairs = array_map(
             fn (TaskGraphEdge $edge) => new TaskWaitPair($edge->dependentId, $edge->prerequisiteId),
-            array_filter($edges, fn (TaskGraphEdge $edge) => ! isset($present[self::waitKeyOf($edge)])),
-        ));
+            $missing,
+        );
+
+        return array_values($pairs);
     }
 
     private static function waitKeyOf(TaskGraphEdge $edge): string

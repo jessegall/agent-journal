@@ -59,6 +59,8 @@ final readonly class Frame
 
     public function record(): FrameRecord
     {
+        $values = StateValues::of($this->state);
+
         return new FrameRecord(
             $this->id,
             $this->typeKey,
@@ -66,7 +68,7 @@ final readonly class Frame
             $this->isBottom,
             $this->schemaVersion,
             $this->enteredAt,
-            StateValues::of($this->state),
+            $values,
         );
     }
 

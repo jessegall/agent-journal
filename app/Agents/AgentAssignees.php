@@ -64,9 +64,9 @@ final readonly class AgentAssignees implements AssigneeProvider
         $this->actors->actor();
         $ids = array_values(array_unique(array_map(fn (AssigneeIdentity $actor) => $actor->id, $actors)));
 
-        return array_values(Agent::query()->whereKey($ids)->oldestFirst()->get()
-            ->map(fn (Agent $agent) => new AssigneeName(AssigneeIdentity::of($agent), $agent->name))
-            ->all());
+        $agents = Agent::query()->whereKey($ids)->oldestFirst()->get();
+
+        return array_values($agents->map(fn (Agent $agent) => self::nameOf($agent))->all());
     }
 
     /**
@@ -84,11 +84,13 @@ final readonly class AgentAssignees implements AssigneeProvider
 
         $shown = $agents->take($page->limit);
 
-        return new CursorPage(
-            array_values(
-                $shown->map(fn (Agent $agent) => new AssigneeName(AssigneeIdentity::of($agent), $agent->name))->all(),
-            ),
-            $agents->count() > $page->limit ? $shown->last()?->id : null,
-        );
+        $names = array_values($shown->map(fn (Agent $agent) => self::nameOf($agent))->all());
+
+        return new CursorPage($names, $agents->count() > $page->limit ? $shown->last()?->id : null);
+    }
+
+    private static function nameOf(Agent $agent): AssigneeName
+    {
+        return new AssigneeName(AssigneeIdentity::of($agent), $agent->name);
     }
 }

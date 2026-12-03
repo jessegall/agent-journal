@@ -204,11 +204,13 @@ final readonly class PlanRepository implements PlanResolverContract
             array_values($plans->map(fn (Plan $plan) => $plan->assignmentIdentity())->all()),
         );
 
-        return array_values($plans->map(fn (Plan $plan) => $plan->card(
-            $currentPhaseOf[$plan->id] ?? null,
-            $holders->forRecord($plan->assignmentIdentity()),
-            $focused->getOrElse(null) === $plan->id,
-        ))->all());
+        $cards = $plans->map(function (Plan $plan) use ($currentPhaseOf, $holders, $focused): PlanCard {
+            $holder = $holders->forRecord($plan->assignmentIdentity());
+
+            return $plan->card($currentPhaseOf[$plan->id] ?? null, $holder, $focused->getOrElse(null) === $plan->id);
+        });
+
+        return array_values($cards->all());
     }
 
     /**

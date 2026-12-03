@@ -105,14 +105,10 @@ final readonly class TaskRepository implements TaskResolverContract
 
         $executions = $this->executions->of($tasks);
 
-        $cards = array_values(
-            $tasks->map(
-                fn (Task $task) => $task->card(
-                    $holders->forRecord($task->assignmentIdentity()),
-                    $executions[$task->id],
-                ),
-            )->all(),
+        $taskCards = $tasks->map(
+            fn (Task $task) => $task->card($holders->forRecord($task->assignmentIdentity()), $executions[$task->id]),
         );
+        $cards = array_values($taskCards->all());
 
         return new TaskList(
             $cards,

@@ -50,10 +50,9 @@ final class NewSequenceRequest extends FormRequest
      */
     public function stepTitles(): array
     {
-        return array_values(array_filter(
-            array_map(trim(...), explode("\n", $this->string('steps')->toString())),
-            fn (string $title) => $title !== '',
-        ));
+        $titles = array_map(trim(...), explode("\n", $this->string('steps')->toString()));
+
+        return array_values(array_filter($titles, fn (string $title) => $title !== ''));
     }
 
     public function doneWhen(): string

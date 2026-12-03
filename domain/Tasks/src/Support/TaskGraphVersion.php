@@ -19,10 +19,7 @@ final readonly class TaskGraphVersion
      */
     public function of(array $tasks, array $waits): string
     {
-        $states = array_values(array_map(fn (Task $task) => [
-            $task->id,
-            $task->status->value,
-        ], $tasks));
+        $states = array_values(array_map(fn (Task $task) => [$task->id, $task->status->value], $tasks));
 
         $edges = array_map(
             fn (TaskWait $wait) => [

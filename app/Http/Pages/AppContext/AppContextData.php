@@ -195,10 +195,7 @@ final class AppContextData extends Data
         $this->selectedProject = $this->resolveSelectedProject();
         $this->startLocations = $this->resolveStartLocations();
 
-        $this->problemSummary = $this->ownerProblems(fn (ActorReference $owner) => ContextLazy::live(
-            fn () => $this->problems->summary($owner),
-            LiveListeners::pageChanges($owner->actorId()),
-        ));
+        $this->problemSummary = $this->ownerProblems($this->liveProblemSummary(...));
 
         $this->problemConsole = $this->ownerProblems(fn (ActorReference $owner) => ContextLazy::optional(
             fn () => $this->problems->console($owner, ProblemView::fromRequest($this->request, $owner)),
@@ -280,10 +277,7 @@ final class AppContextData extends Data
     private function resolveNavigation(): Lazy|Optional
     {
         return $this->user
-            ->map(fn (CurrentUser $signedIn) => ContextLazy::live(
-                fn () => $this->navigationRecords->tree($this->request),
-                LiveListeners::pageChanges($signedIn->id),
-            ))
+            ->map($this->liveNavigation(...))
             ->getOrElse(Optional::create());
     }
 
@@ -293,11 +287,7 @@ final class AppContextData extends Data
     private function resolveNavigationCounts(): Lazy|Optional
     {
         return $this->ownerUser()
-            ->map(fn (CurrentUser $signedIn) => ContextLazy::deferredLive(
-                fn () => $this->navigationRecords->counts(),
-                self::COUNTS_GROUP,
-                LiveListeners::pageChanges($signedIn->id),
-            ))
+            ->map($this->liveNavigationCounts(...))
             ->getOrElse(Optional::create());
     }
 
@@ -348,10 +338,7 @@ final class AppContextData extends Data
     private function resolveStartAccounts(): Lazy|Optional
     {
         return $this->ownerUser()
-            ->map(fn (CurrentUser $signedIn) => ContextLazy::live(
-                fn () => $this->accountList->forStarts(),
-                LiveListeners::pageChanges($signedIn->id),
-            ))
+            ->map($this->liveStartAccounts(...))
             ->getOrElse(Optional::create());
     }
 
@@ -378,5 +365,33 @@ final class AppContextData extends Data
         }
 
         return $prop($this->actors->actor());
+    }
+
+    private function liveProblemSummary(ActorReference $owner): ContextLazy
+    {
+        $listeners = LiveListeners::pageChanges($owner->actorId());
+
+        return ContextLazy::live(fn () => $this->problems->summary($owner), $listeners);
+    }
+
+    private function liveNavigation(CurrentUser $signedIn): ContextLazy
+    {
+        $listeners = LiveListeners::pageChanges($signedIn->id);
+
+        return ContextLazy::live(fn () => $this->navigationRecords->tree($this->request), $listeners);
+    }
+
+    private function liveNavigationCounts(CurrentUser $signedIn): ContextLazy
+    {
+        $listeners = LiveListeners::pageChanges($signedIn->id);
+
+        return ContextLazy::deferredLive(fn () => $this->navigationRecords->counts(), self::COUNTS_GROUP, $listeners);
+    }
+
+    private function liveStartAccounts(CurrentUser $signedIn): ContextLazy
+    {
+        $listeners = LiveListeners::pageChanges($signedIn->id);
+
+        return ContextLazy::live(fn () => $this->accountList->forStarts(), $listeners);
     }
 }

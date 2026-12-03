@@ -23,10 +23,9 @@ final class ShellClassSet extends Data
 
     public static function of(ShellClass ...$classes): self
     {
-        return new self(array_values(array_filter(
-            ShellClass::cases(),
-            fn (ShellClass $class) => in_array($class, $classes, true),
-        )));
+        $chosen = array_filter(ShellClass::cases(), fn (ShellClass $class) => in_array($class, $classes, true));
+
+        return new self(array_values($chosen));
     }
 
     /**

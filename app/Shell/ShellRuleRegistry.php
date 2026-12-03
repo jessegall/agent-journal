@@ -108,10 +108,12 @@ final readonly class ShellRuleRegistry
             $rules[$rule->scope->name()][] = $rule;
         }
 
-        return array_values(array_map(
+        $bundles = array_map(
             fn (array $owned) => new RuleBundle($owned[0]->scope->owner, $owned[0]->scope->version, $owned),
             $rules,
-        ));
+        );
+
+        return array_values($bundles);
     }
 
     /**
@@ -252,13 +254,15 @@ final readonly class ShellRuleRegistry
      */
     private static function withoutReplaced(array $rules): array
     {
-        return array_values(array_filter(
+        $kept = array_filter(
             $rules,
             fn (ShellRule $rule) => ! array_any(
                 $rules,
                 fn (ShellRule $other) => $other->replaces($rule),
             ),
-        ));
+        );
+
+        return array_values($kept);
     }
 
     /**

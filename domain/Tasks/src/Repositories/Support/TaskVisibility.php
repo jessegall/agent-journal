@@ -33,10 +33,8 @@ final readonly class TaskVisibility implements TaskVisibilityContract
         $this->actors->actor();
         $requestedTaskIds = array_values(array_unique($ids));
 
-        $visibleTaskIds = array_values(array_map(
-            strval(...),
-            Task::query()->whereKey($requestedTaskIds)->pluck('id')->all(),
-        ));
+        $foundIds = Task::query()->whereKey($requestedTaskIds)->pluck('id')->all();
+        $visibleTaskIds = array_values(array_map(strval(...), $foundIds));
 
         $this->assertAllFound($requestedTaskIds, $visibleTaskIds);
     }

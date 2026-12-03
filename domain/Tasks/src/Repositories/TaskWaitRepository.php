@@ -42,19 +42,21 @@ final readonly class TaskWaitRepository implements TaskWaitResolverContract
 
         $self = Task::findForId($taskId);
 
-        $waitsFor = array_values($waits->map(fn (TaskWait $wait) => self::linkOf(
+        $prerequisiteLinks = $waits->map(fn (TaskWait $wait) => self::linkOf(
             $wait,
             $others[$wait->prerequisite_task_id] ?? null,
             $wait->prerequisite_task_id,
             $others[$wait->prerequisite_task_id] ?? null,
-        ))->all());
+        ));
+        $waitsFor = array_values($prerequisiteLinks->all());
 
-        $holdsUp = array_values($holds->map(fn (TaskWait $wait) => self::linkOf(
+        $dependentLinks = $holds->map(fn (TaskWait $wait) => self::linkOf(
             $wait,
             $others[$wait->dependent_task_id] ?? null,
             $wait->dependent_task_id,
             $self,
-        ))->all());
+        ));
+        $holdsUp = array_values($dependentLinks->all());
 
         return new TaskWaits(
             $waitsFor,

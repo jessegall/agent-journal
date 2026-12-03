@@ -35,14 +35,7 @@ final readonly class TaskGraphQuery implements TaskGraphResolverContract
 
         $waits = TaskWait::findWithin($ids);
 
-        $edges = array_map(
-            fn (TaskWait $wait) => new TaskGraphEdge(
-                $wait->prerequisite_task_id,
-                $wait->dependent_task_id,
-                $wait->isSatisfiedBy($tasks[$wait->prerequisite_task_id]->state ?? null),
-            ),
-            $waits,
-        );
+        $edges = array_map(fn (TaskWait $wait) => self::edgeOf($wait, $tasks), $waits);
 
         $nodes = array_values(array_map(fn (Task $task) => $this->nodeOf($task), $tasks));
 
@@ -82,5 +75,15 @@ final readonly class TaskGraphQuery implements TaskGraphResolverContract
         }
 
         return 'You may not change the waits of this task.';
+    }
+
+    /**
+     * @param  array<string, Task>  $tasks
+     */
+    private static function edgeOf(TaskWait $wait, array $tasks): TaskGraphEdge
+    {
+        $isSatisfied = $wait->isSatisfiedBy($tasks[$wait->prerequisite_task_id]->state ?? null);
+
+        return new TaskGraphEdge($wait->prerequisite_task_id, $wait->dependent_task_id, $isSatisfied);
     }
 }

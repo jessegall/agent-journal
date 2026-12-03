@@ -38,9 +38,9 @@ final class TaskResource extends JournalResource implements HasUriTemplate
 
         $this->reads->assertAllowed(TaskReadResult::requestFor($taskId));
 
-        return Response::text(json_encode(
-            $this->tasks->read($taskId, $view)->structuredContent(),
-            JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE,
-        ));
+        $content = $this->tasks->read($taskId, $view)->structuredContent();
+        $json = json_encode($content, JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
+
+        return Response::text($json);
     }
 }

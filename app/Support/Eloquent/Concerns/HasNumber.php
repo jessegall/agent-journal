@@ -60,10 +60,10 @@ trait HasNumber
     #[Scope]
     protected function numberedInJournal(Builder $query, int $number): void
     {
-        $query->where($query->qualifyColumn('number'), $number)->whereIn(
-            $query->qualifyColumn('number_group_id'),
-            NumberGroup::query()->ofJournal($query->getModel()->getMorphClass())->select('id'),
-        );
+        $groupIds = NumberGroup::query()->ofJournal($query->getModel()->getMorphClass())->select('id');
+
+        $query->where($query->qualifyColumn('number'), $number)
+            ->whereIn($query->qualifyColumn('number_group_id'), $groupIds);
     }
 
     public function assignNumber(string $groupId, int $number): void

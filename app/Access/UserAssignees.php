@@ -70,9 +70,9 @@ final readonly class UserAssignees implements AssigneeProvider
         $this->actors->actor();
         $ids = array_values(array_unique(array_map(fn (AssigneeIdentity $actor) => $actor->id, $actors)));
 
-        return array_values(User::query()->whereKey($ids)->byId()->get()
-            ->map(fn (User $user) => new AssigneeName(AssigneeIdentity::of($user), $user->name))
-            ->all());
+        $users = User::query()->whereKey($ids)->byId()->get();
+
+        return array_values($users->map(fn (User $user) => self::nameOf($user))->all());
     }
 
     /**
@@ -101,6 +101,11 @@ final readonly class UserAssignees implements AssigneeProvider
             $names,
             $nextAfterId,
         );
+    }
+
+    private static function nameOf(User $user): AssigneeName
+    {
+        return new AssigneeName(AssigneeIdentity::of($user), $user->name);
     }
 
     /**

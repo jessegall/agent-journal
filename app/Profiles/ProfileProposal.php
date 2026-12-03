@@ -56,10 +56,8 @@ final readonly class ProfileProposal
         try {
             $written = ProfileConfigurationData::from($configuration);
 
-            $profiles = array_map(
-                fn (string $key) => self::profile($key, $written->profiles[$key]),
-                array_map(strval(...), array_keys($written->profiles)),
-            );
+            $keys = array_map(strval(...), array_keys($written->profiles));
+            $profiles = array_map(fn (string $key) => self::profile($key, $written->profiles[$key]), $keys);
 
             return new self($written->revision, $written->toBaseOverrides(), $profiles);
         } catch (TypeError|ValueError|CannotCreateData|CannotCastEnum $failure) {

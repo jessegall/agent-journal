@@ -23,10 +23,15 @@ final readonly class StateMethodSelector
      */
     public function forHook(AgentStack $stack, HookInput $input): array
     {
-        return $this->select($stack, fn (AgentState $state) => Option::fromArraysValue(
-            $this->methods->forState($state::class),
-            $input->methodName(),
-        ));
+        return $this->select($stack, fn (AgentState $state) => $this->hookMethodOf($state, $input));
+    }
+
+    /**
+     * @return Option<StateMethod>
+     */
+    private function hookMethodOf(AgentState $state, HookInput $input): Option
+    {
+        return Option::fromArraysValue($this->methods->forState($state::class), $input->methodName());
     }
 
     /**

@@ -65,10 +65,7 @@ final readonly class PlanReadResult
      */
     private function phases(PlanDetails $plan, Continuation $position, array $text): ToolResult
     {
-        $phases = $position->offset === 0 ? $plan->phases : array_values(array_filter(
-            $plan->phases,
-            fn (PhaseDetails $phase) => $phase->taskIds !== [],
-        ));
+        $phases = $position->offset === 0 ? $plan->phases : self::phasesWithTasks($plan);
 
         $phaseOffset = (int) $position->filters['phase_offset'];
         $page = array_slice($phases, $phaseOffset, self::PHASES_PER_RESULT);
@@ -173,5 +170,13 @@ final readonly class PlanReadResult
             'finish_note' => $plan->finishNote,
             'cancel_reason' => $plan->cancelReason,
         ], is_string(...));
+    }
+
+    /**
+     * @return list<PhaseDetails>
+     */
+    private static function phasesWithTasks(PlanDetails $plan): array
+    {
+        return array_values(array_filter($plan->phases, fn (PhaseDetails $phase) => $phase->taskIds !== []));
     }
 }
