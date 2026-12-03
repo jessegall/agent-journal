@@ -26,9 +26,13 @@ use App\Inboxes\Models\InboxMember;
 use App\Messages\Models\Message;
 use App\Profiles\Commands\InstallBuiltInProfiles\InstallBuiltInProfilesCommand;
 use App\Profiles\Models\Profile;
+use App\Projects\Commands\ConfirmProjectExportAttempt\ConfirmProjectExportAttemptCommand;
+use App\Projects\Commands\IssueProjectExportAttempt\IssueProjectExportAttemptCommand;
+use App\Projects\Commands\RecordProjectExportPath\RecordProjectExportPathCommand;
 use App\Projects\Contracts\AgentProjectService as AgentProjects;
 use App\Projects\CurrentProject;
 use App\Projects\Dtos\ProjectSelection;
+use App\Projects\Models\HostMachineFolder;
 use App\Projects\Models\Project;
 use App\Projects\Models\ProjectFolder;
 use App\Sessions\AgentSessions;
@@ -562,6 +566,21 @@ final class TestJournal
         );
 
         return $folder;
+    }
+
+    /**
+     * A folder on another computer linked as a project the way its folder line links it: the owner asks for a line,
+     * its script reports the path and the computer's name, and the owner confirms; the linked folder is given back.
+     */
+    public function linkedFolder(string $path, string $hostMachineName): HostMachineFolder
+    {
+        $digest = hash('sha256', "{$hostMachineName}:{$path}");
+        $attemptId = $this->asOwner(new IssueProjectExportAttemptCommand($digest, null));
+        $report = new RecordProjectExportPathCommand($digest, $path, $hostMachineName);
+        $this->runAsJournal(CommandEntry::FolderReport, 'folder report', $report);
+        $this->asOwner(new ConfirmProjectExportAttemptCommand($attemptId));
+
+        return HostMachineFolder::query()->acrossActors()->where('path', $path)->sole();
     }
 
     /**

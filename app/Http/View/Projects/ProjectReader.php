@@ -6,6 +6,7 @@ namespace App\Http\View\Projects;
 
 use App\Projects\Data\ProjectData;
 use Spatie\LaravelData\Data;
+use Spatie\LaravelData\Optional;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
@@ -20,6 +21,8 @@ final class ProjectReader extends Data
         public readonly ProjectAgentList $assigned,
         public readonly ProjectAgentList $others,
         public readonly bool $hasReadyFolder,
+        public readonly bool $isDisconnectable,
+        public readonly LinkedFolderSection|Optional $linkedFolder,
         public readonly bool $isWritable,
         public readonly bool $allowsWorktrees,
         public readonly string|null $worktreeDiagnostic,

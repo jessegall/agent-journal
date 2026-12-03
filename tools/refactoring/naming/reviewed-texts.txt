@@ -142,6 +142,8 @@ Diagnostics
 Disable
 Disabled
 Disabling revokes these shares:
+Disconnect
+Disconnect project
 Dismiss
 Documents
 Domain off
@@ -302,6 +304,7 @@ Offline: start the sharing service.
 Older entries
 Older requests
 On
+On {{ folder.hostMachineName }}
 One piece of text, without spaces.
 Only a JSON answer is kept; this one was {{ entry.responseContentType ?? "empty" }}.
 Only one new {{ driverLabel(shownDriver) }} account signs in at a time. Resume this one, or cancel it and choose again.
@@ -388,7 +391,6 @@ Reject
 Removal
 Remove
 Remove account
-Remove project
 Remove stored output ({{ storedBytes }} bytes)
 Removed
 Removed, branch kept

@@ -10,8 +10,8 @@ use App\Bus\Command;
 use App\Projects\Policies\ConnectionsPolicy;
 
 /**
- * The owner removes an exported project while no agent works in it: its folder leaves the projects agents may use,
- * every grant of it ends and its waiting changes are cancelled; its contents, history and ids stay.
+ * The owner disconnects a project while it keeps no worktree: its folder, exported here or linked from another
+ * computer, leaves the projects agents may use and its agents leave it; its contents, history and ids stay.
  *
  * @extends Command<null>
  */

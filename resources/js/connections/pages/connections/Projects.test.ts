@@ -46,6 +46,7 @@ const reader: ProjectReader = {
         lastPage: 1,
     },
     hasReadyFolder: false,
+    isDisconnectable: false,
     isWritable: false,
     allowsWorktrees: false,
     worktreeDiagnostic: "not_a_plain_git_checkout",
@@ -70,8 +71,21 @@ describe("the Projects page", () => {
         expect(view.get("[data-project-agent]").text()).toContain("Works in its own worktree");
     });
 
+    it("names the computer and path of a project whose folder is on another computer, and offers to disconnect it", () => {
+        const linkedFolder = { hostMachineName: "lees-mac", path: "/Users/lee/tunler", line: "The files stay on that computer." };
+        const view = mount(Projects, {
+            props: { projects: [shop], shown: { ...reader, isDisconnectable: true, linkedFolder }, machineFolders: [], exports: [], githubAccount },
+        });
+
+        expect(view.get("[data-linked-folder]").text()).toContain("/Users/lee/tunler");
+        expect(view.get("[data-linked-folder]").text()).toContain("lees-mac");
+        expect(view.get("[data-remove-project]").text()).toContain("Disconnect project");
+    });
+
     it("offers each other agent the folder once the project's folder is verified", () => {
-        const view = mount(Projects, { props: { projects: [shop], shown: { ...reader, hasReadyFolder: true }, machineFolders: [], exports: [], githubAccount } });
+        const view = mount(Projects, {
+            props: { projects: [shop], shown: { ...reader, hasReadyFolder: true, isDisconnectable: true }, machineFolders: [], exports: [], githubAccount },
+        });
 
         expect(view.get("[data-project-others]").text()).toContain("Writer");
         expect(view.findAll("[data-give-folder]")).toHaveLength(2);

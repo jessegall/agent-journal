@@ -12,6 +12,7 @@ return [
     'ProjectExportAttempt::confirm',
     'ProjectExportAttempt::confirmLink',
     'HostMachineFolder::create',
+    'HostMachineFolder::remove',
     'ProjectExportAttempt::cancel',
     'Project::create',
     'ProjectFolder::verify',

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Routes\Connections;
 
 use App\Http\Controllers\Connections\ProjectsController;
+use App\Http\View\Projects\LinkedFolderSection;
 use App\Http\View\Projects\ProjectAgentRow;
 use App\Projects\Commands\IssueProjectExportAttempt\IssueProjectExportAttemptCommand;
 use Inertia\Testing\AssertableInertia;
@@ -28,6 +29,21 @@ final class ProjectsGetTest extends GuardedRouteEntryTestCase
                 ->where('shown.project.id', $shop->id)
                 ->where('shown.assigned.agents.0.name', 'Reader')
                 ->where('shown.assigned.agents.0.line', ProjectAgentRow::SCRATCH_LINE)
+                ->etc(),
+        );
+    }
+
+    public function test_a_project_linked_from_another_computer_can_be_disconnected(): void
+    {
+        $journal = $this->journal->owner();
+        $linked = $journal->linkedFolder('/Users/lee/tunler', 'lees-mac');
+
+        $this->actingAs($journal->ownerUser())->get(route('connections.projects', ['shown' => $linked->project_id]))->assertInertia(
+            fn (AssertableInertia $page) => $page->where('shown.hasReadyFolder', false)
+                ->where('shown.isDisconnectable', true)
+                ->where('shown.linkedFolder.hostMachineName', 'lees-mac')
+                ->where('shown.linkedFolder.path', '/Users/lee/tunler')
+                ->where('shown.linkedFolder.line', LinkedFolderSection::LINE)
                 ->etc(),
         );
     }

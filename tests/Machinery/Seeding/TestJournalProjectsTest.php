@@ -37,6 +37,13 @@ final class TestJournalProjectsTest extends TestCase
         $this->assertSame([ProjectFolderStatus::Ready, 'Orchard'], [$folder->status, Project::findForId($folder->project_id)->label]);
     }
 
+    public function test_a_linked_folder_is_a_project_on_another_computer(): void
+    {
+        $folder = $this->journal->owner()->linkedFolder('/Users/lee/tunler', 'lees-mac');
+
+        $this->assertSame(['lees-mac', 'tunler'], [$folder->host_machine_name, Project::findForId($folder->project_id)->label]);
+    }
+
     public function test_exported_folders_are_read_from_the_installation_list(): void
     {
         $this->journal->exportFolders(['orchard' => '/srv/orchard']);

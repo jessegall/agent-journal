@@ -9,6 +9,7 @@ use App\Agents\Models\Agent;
 use App\Bus\Contracts\CommandHandler;
 use App\Projects\Events\ProjectRemovalRequested;
 use App\Projects\Exceptions\ProjectFolderRefused;
+use App\Projects\Models\HostMachineFolder;
 use App\Projects\Models\ProjectFolder;
 use App\Projects\Models\ProjectWorktree;
 use App\Projects\Project\ProjectService;
@@ -19,7 +20,12 @@ final readonly class RemoveProjectHandler implements CommandHandler
 
     public function handle(RemoveProjectCommand $command): void
     {
-        $folder = ProjectFolder::findLockedOfProject($command->projectId);
+        $folder = ProjectFolder::findLockedDestination($command->projectId);
+        $linked = HostMachineFolder::findLockedLinkedOfProject($command->projectId);
+
+        if ($folder === null && $linked === null) {
+            throw ProjectFolderRefused::nothingToRemove($command->projectId);
+        }
 
         $this->projects->ask(new ProjectRemovalRequested($command->projectId));
 
@@ -31,6 +37,7 @@ final readonly class RemoveProjectHandler implements CommandHandler
             $this->assignment->leave($agent, $command->projectId);
         }
 
-        $folder->remove();
+        $folder?->remove();
+        $linked?->remove();
     }
 }

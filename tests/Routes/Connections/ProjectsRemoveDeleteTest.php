@@ -23,6 +23,16 @@ final class ProjectsRemoveDeleteTest extends GuardedRouteEntryTestCase
 
     private const string CHANGE = '01m7y41pesrb3jvbxmhd5ssfet';
 
+    public function test_a_disconnected_project_lands_on_the_list_without_it(): void
+    {
+        $journal = $this->journal->owner();
+        $linked = $journal->linkedFolder('/Users/lee/tunler', 'lees-mac');
+
+        $this->actingAs($journal->ownerUser())
+            ->delete(route('connections.projects.remove', ['project' => $linked->project_id]))
+            ->assertRedirect(route('connections.projects', absolute: false));
+    }
+
     protected function arrange(TestJournal $journal): RouteCall
     {
         $journal->owner()->user('Member');

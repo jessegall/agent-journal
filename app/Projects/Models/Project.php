@@ -227,7 +227,8 @@ final class Project extends JournalModel implements ReadableModel
     #[Scope]
     protected function withoutRemovedFolder(Builder $query): void
     {
-        $query->whereNotIn('id', ProjectFolder::query()->removedProjectIds());
+        $query->whereNotIn('id', ProjectFolder::query()->removedProjectIds())
+            ->whereNotIn('id', HostMachineFolder::query()->acrossActors()->removedProjectIds());
     }
 
     /**

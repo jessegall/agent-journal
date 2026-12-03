@@ -4,17 +4,19 @@ declare(strict_types=1);
 
 namespace App\Projects\Resolvers;
 
-use Spatie\LaravelData\Optional;
 use App\Agents\Models\Agent;
 use App\Http\Pages\Resolver;
 use App\Http\Requests\Connections\ProjectsRequest;
+use App\Http\View\Projects\LinkedFolderSection;
 use App\Http\View\Projects\ProjectAgentList;
 use App\Http\View\Projects\ProjectReader;
 use App\Http\View\Projects\ProjectWorktreeList;
 use App\Projects\Data\ProjectData;
 use App\Projects\Enums\ProjectFolderDiagnostic;
+use App\Projects\Models\HostMachineFolder;
 use App\Projects\Models\ProjectFolder;
 use App\Projects\Models\ProjectWorktree;
+use Spatie\LaravelData\Optional;
 
 /**
  * The project the Projects page shows beside the list, the first when none was chosen, with the agents that work in it,
@@ -41,12 +43,15 @@ final class ProjectReaderResolver extends Resolver
 
         $assigned = Agent::findListedInProject($project->id, $this->request->assignedPage());
         $folder = ProjectFolder::findReadyOfProject($project->id);
+        $linked = HostMachineFolder::findLinkedOfProject($project->id);
 
         return ProjectReader::from([
             'project' => $project,
             'assigned' => ProjectAgentList::inProject($assigned),
             'others' => $this->othersOf($project),
             'hasReadyFolder' => $folder !== null,
+            'isDisconnectable' => $folder !== null || $linked !== null,
+            'linkedFolder' => $this->linkedFolderOf($linked),
             'isWritable' => $folder !== null && $folder->allows_direct_write,
             'allowsWorktrees' => $folder !== null && $folder->allows_worktrees,
             'worktreeDiagnostic' => ProjectFolderDiagnostic::sentenceFor($folder?->worktree_diagnostic),
@@ -54,6 +59,15 @@ final class ProjectReaderResolver extends Resolver
                 ProjectWorktree::findPageOfProject($project->id, $this->request->worktreePage()),
             ),
         ]);
+    }
+
+    private function linkedFolderOf(HostMachineFolder|null $linked): LinkedFolderSection|Optional
+    {
+        if ($linked === null) {
+            return Optional::create();
+        }
+
+        return LinkedFolderSection::fromHostMachineFolder($linked);
     }
 
     private function othersOf(ProjectData $project): ProjectAgentList

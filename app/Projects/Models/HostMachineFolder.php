@@ -7,6 +7,7 @@ namespace App\Projects\Models;
 use App\Mcp\Concerns\BoundedReads;
 use App\Mcp\Concerns\Linkable;
 use App\Projects\Events\HostMachineFolderConnected;
+use App\Projects\Events\HostMachineFolderRemoved;
 use App\Projects\Resources\HostMachineFolderResource;
 use App\Records\Contracts\ReadableModel;
 use App\Support\Eloquent\BelongsToOneActor;
@@ -63,6 +64,22 @@ final class HostMachineFolder extends JournalModel implements ReadableModel
         return $folder;
     }
 
+    // ----------[ Mutations ]----------
+
+    /**
+     * The owner disconnected the project: the journal no longer lists the folder, which stays on its computer.
+     */
+    public function remove(): void
+    {
+        if ($this->removed_at !== null) {
+            return;
+        }
+
+        $this->removed_at = CarbonImmutable::now();
+        $this->saveAndAssert();
+        $this->raise(new HostMachineFolderRemoved($this->id, $this->project_id, $this->removed_at));
+    }
+
     // ----------[ Queries ]----------
 
     /**
@@ -73,6 +90,22 @@ final class HostMachineFolder extends JournalModel implements ReadableModel
     public static function findLinked(): array
     {
         return array_values(self::query()->linked()->latest()->limit(100)->get()->all());
+    }
+
+    /**
+     * The project's linked folder on another computer, locked for its removal; none for a project with no such folder.
+     */
+    public static function findLockedLinkedOfProject(string $projectId): self|null
+    {
+        return self::query()->acrossActors()->linked()->where('project_id', $projectId)->lockForUpdate()->first();
+    }
+
+    /**
+     * The project's folder linked from another computer; none for a project with no such folder, or a removed one.
+     */
+    public static function findLinkedOfProject(string $projectId): self|null
+    {
+        return self::query()->acrossActors()->linked()->where('project_id', $projectId)->first();
     }
 
     public function asResource(): HostMachineFolderResource
@@ -89,5 +122,14 @@ final class HostMachineFolder extends JournalModel implements ReadableModel
     protected function linked(Builder $query): void
     {
         $query->whereNull('removed_at');
+    }
+
+    /**
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function removedProjectIds(Builder $query): void
+    {
+        $query->select('project_id')->whereNotNull('removed_at');
     }
 }

@@ -80,6 +80,11 @@ final class ProjectFolderRefused extends RuntimeException implements CodedRefusa
         return new self("Project {$projectId} still keeps agents' worktrees: remove each clean one first, or keep the project.", RefusalCode::Conflict);
     }
 
+    public static function nothingToRemove(string $projectId): self
+    {
+        return new self("Project {$projectId} has no folder to disconnect.", RefusalCode::RecordUnavailable);
+    }
+
     public static function worktreesNotOffered(string $diagnostic): self
     {
         return new self("The folder offers no Git worktrees ({$diagnostic}): it needs a plain Git checkout with a commit.", RefusalCode::Unavailable);

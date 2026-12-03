@@ -6,9 +6,9 @@ namespace App\Http\Controllers\Connections;
 
 use App\Bus\Attributes\Dispatches;
 use App\Bus\Contracts\CommandBus;
+use App\Http\Responses\PageActionResponses;
 use App\Projects\Commands\RemoveProject\RemoveProjectCommand;
 use Illuminate\Http\RedirectResponse;
-use Illuminate\Routing\Redirector;
 
 /**
  * Removes an exported project through the bus and returns to the Projects page; agents still working in it refuse.
@@ -19,10 +19,11 @@ final readonly class RemoveProjectController
     public function __invoke(
         string $project,
         CommandBus $commands,
-        Redirector $redirect,
+        PageActionResponses $responses,
     ): RedirectResponse {
         $commands->run(new RemoveProjectCommand($project));
+        $list = route('connections.projects', absolute: false);
 
-        return $redirect->back(303);
+        return $responses->toWithNotice($list, 'Project disconnected');
     }
 }

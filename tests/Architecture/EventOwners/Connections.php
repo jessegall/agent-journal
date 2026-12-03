@@ -5,6 +5,7 @@ declare(strict_types=1);
 use App\Projects\Enums\ProjectExportAttemptStatus;
 use App\Projects\Enums\ProjectWorktreeStatus;
 use App\Projects\Events\HostMachineFolderConnected;
+use App\Projects\Events\HostMachineFolderRemoved;
 use App\Projects\Events\ProjectCreated;
 use App\Projects\Events\ProjectExportAttemptChanged;
 use App\Projects\Events\ProjectFolderFailed;
@@ -28,6 +29,13 @@ return [
         'migrated' => true,
         'producers' => [],
         'sample' => fn () => new HostMachineFolderConnected('folder', 'project', CarbonImmutable::now()),
+    ],
+    HostMachineFolderRemoved::class => [
+        'role' => EventRole::RowFact,
+        'owner' => 'HostMachineFolder::remove',
+        'migrated' => true,
+        'producers' => [],
+        'sample' => fn () => new HostMachineFolderRemoved('folder', 'project', CarbonImmutable::now()),
     ],
     ProjectExportAttemptChanged::class => [
         'role' => EventRole::RowFact,

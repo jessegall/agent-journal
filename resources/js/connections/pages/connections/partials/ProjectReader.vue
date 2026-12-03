@@ -8,6 +8,7 @@ import SettingGroup from "@library/SettingGroup";
 import SettingRow from "@library/SettingRow";
 import type { ProjectExportRowData, ProjectReader } from "@library/CoreTypes";
 import FolderActions from "./FolderActions.vue";
+import LinkedFolderCard from "./LinkedFolderCard.vue";
 import { sendPageAction } from "@library/pageActions";
 import { remove } from "@generated/routes/connections/projects";
 import { remove as removeWorktree } from "@generated/routes/connections/worktrees";
@@ -32,7 +33,7 @@ function removeTree(tree: string): void {
 }
 
 function removeProject(): void {
-    sendPageAction(remove(project.value.id), {}, { only: ["projects", "shown", "exports"] });
+    sendPageAction(remove(project.value.id), {}, { only: ["projects", "shown", "exports", "machineFolders"] });
 }
 </script>
 
@@ -40,12 +41,12 @@ function removeProject(): void {
     <article class="space-y-4 p-4" data-project-reader>
         <div class="flex items-center justify-between gap-2">
             <h2 class="text-title font-semibold">{{ project.label }}</h2>
-            <template v-if="reader.hasReadyFolder">
+            <template v-if="reader.isDisconnectable">
                 <span data-remove-project>
                     <ConfirmAction
-                        label="Remove project"
-                        :question="`Remove ${project.label}? Its folder and history stay; its agents work in scratch.`"
-                        confirm-label="Remove"
+                        label="Disconnect project"
+                        :question="`Disconnect ${project.label}? Its folder and history stay; its agents work in scratch.`"
+                        confirm-label="Disconnect"
                         @confirm="removeProject"
                     />
                 </span>
@@ -53,6 +54,9 @@ function removeProject(): void {
         </div>
         <template v-if="folder">
             <FolderActions :folder="folder" />
+        </template>
+        <template v-if="reader.linkedFolder">
+            <LinkedFolderCard :folder="reader.linkedFolder" />
         </template>
         <FormErrors :errors="page.props.errors" />
         <template v-if="reader.hasReadyFolder">
