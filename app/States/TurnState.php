@@ -7,6 +7,7 @@ namespace App\States;
 use App\Agents\Commands\AcceptTurnPrompt\AcceptTurnPromptCommand;
 use App\Agents\Commands\QueueTurn\QueueTurnCommand;
 use App\Agents\Commands\RecordAgentStopped\RecordAgentStoppedCommand;
+use App\Agents\Commands\ShareClosingWords\ShareClosingWordsCommand;
 use App\Agents\Inputs\PromptSubmitted;
 use App\Agents\Inputs\StopRequested;
 use App\Sessions\Contracts\SessionFact;
@@ -57,9 +58,9 @@ final class TurnState extends AgentState implements BaseState, SubjectState, Uni
     private bool $isAttemptDelivered = false;
 
     /**
-     * The words the agent closed its latest stop with, recorded with its stop when the turn ends as one.
+     * Whether the running turn's closing words were shared already, so a stop asked again within the turn shares none.
      */
-    private string $closingWords = '';
+    private bool $isClosingShared = false;
 
     /**
      * @var array<string, int>
@@ -108,13 +109,20 @@ final class TurnState extends AgentState implements BaseState, SubjectState, Uni
     }
 
     /**
-     * The agent asks to stop: the words it closed the turn with are kept, the latest stop's winning.
+     * The agent asks to stop, and every state above has let it: the words it closed the turn with are shared once a
+     * turn, in the agent's own name, which a hook moment carries and a fact does not.
      *
-     * @return Generator<int, Decision>
+     * @return Generator<int, ShareClosingWordsCommand|Decision>
      */
     public function onStopRequested(StopRequested $input): Generator
     {
-        $this->closingWords = $input->stop->closingWords;
+        if ($input->stop->hasClosingWords() && ! $this->isClosingShared) {
+            $this->isClosingShared = true;
+
+            $stack = new StackTarget($this->agentId, $this->sessionId);
+
+            yield new ShareClosingWordsCommand($stack, $input->stop->closingWords);
+        }
 
         yield Decision::delegate();
     }
@@ -174,14 +182,13 @@ final class TurnState extends AgentState implements BaseState, SubjectState, Uni
         $this->attempt = null;
         $this->attemptTexts = [];
         $this->isAttemptDelivered = false;
-        $closingWords = $this->closingWords;
-        $this->closingWords = '';
+        $this->isClosingShared = false;
         $queued = $this->claim();
 
         if ($queued !== null) {
             yield $queued;
         } elseif ($event->status === SessionTurnStatus::Exited) {
-            yield new RecordAgentStoppedCommand($stack, $event->turnId, $closingWords);
+            yield new RecordAgentStoppedCommand($stack, $event->turnId);
         }
     }
 

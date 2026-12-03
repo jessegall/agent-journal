@@ -36,10 +36,9 @@ final class AgentStop extends JournalModel implements ReadableModel
     // ----------[ Constructors ]----------
 
     /**
-     * Records the agent's stop after this turn, once, and says whether this was the first record; the first record
-     * raises that the agent stopped.
+     * Records the agent's stop after this turn, once; the first record raises that the agent stopped.
      */
-    public static function create(string $turnId, Agent $agent, string $sessionId): bool
+    public static function create(string $turnId, Agent $agent, string $sessionId): void
     {
         $stop = new self();
         $stop->id = $turnId;
@@ -47,12 +46,8 @@ final class AgentStop extends JournalModel implements ReadableModel
         $stop->parent_agent_id = $agent->parent_agent_id;
         $stop->session_id = $sessionId;
 
-        $isFirstRecord = $stop->insertIfAbsent();
-
-        if ($isFirstRecord) {
+        if ($stop->insertIfAbsent()) {
             $stop->raise(new AgentStopped($stop->agent_id, $stop->parent_agent_id, $stop->session_id, $stop->id));
         }
-
-        return $isFirstRecord;
     }
 }

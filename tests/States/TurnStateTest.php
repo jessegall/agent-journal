@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\States;
 
+use App\Actors\ActorReference;
 use App\Agents\Jobs\RunSession;
 use App\Agents\Models\AgentStop;
 use App\Messages\Commands\ReadUnreadMessages\ReadUnreadMessagesCommand;
@@ -28,7 +29,7 @@ use Tests\TestCase;
 /**
  * The turn state keeps the work waiting for its session and runs one turn at a time: new work while a turn runs waits
  * for it, a failed turn puts its work back to try again, and work whose turns failed past the limit is parked. A turn
- * that exits with no work left records the agent's stop, and a subagent's closing words reach the inbox of its parent.
+ * that exits with no work left records the agent's stop; a subagent's closing words reach its parent once a turn.
  */
 #[TestsState(TurnState::class)]
 final class TurnStateTest extends TestCase
@@ -116,7 +117,7 @@ final class TurnStateTest extends TestCase
         $this->assertSame([$turnId], AgentStop::query()->pluck('id')->all());
     }
 
-    public function test_a_subagents_closing_words_go_into_the_inbox_it_shares_with_its_parent_when_it_stops(): void
+    public function test_a_subagents_closing_words_go_in_its_own_name_into_the_inbox_it_shares_with_its_parent_when_it_stops(): void
     {
         $this->journal->installProfiles()->installInboxes()->agent('Lead')->subagent('Lead', 'Scribe', 'Count to five.');
         $session = $this->journal->sessionCalled('Scribe');
@@ -137,8 +138,9 @@ final class TurnStateTest extends TestCase
             ->steps([SessionHook::stop($turnId, 'Counted to five.')], fn (StateAssert $state) => $state->isLive())
             ->event($this->ended($turnId, 'Scribe'), fn (StateAssert $state) => $state->isLive()));
 
-        $bodies = Message::query()->inInbox($inbox->id)->inNumberOrder()->pluck('body')->all();
-        $this->assertSame(['Count to five.', '1, 2, 3, 4, 5', 'Counted to five.'], $bodies);
+        $messages = Message::query()->inInbox($inbox->id)->inNumberOrder()->get();
+        $this->assertSame(['Count to five.', '1, 2, 3, 4, 5', 'Counted to five.'], $messages->pluck('body')->all());
+        $this->assertTrue($messages->last()->sender->isSameAs(ActorReference::of($this->journal->agentCalled('Scribe'))));
     }
 
     private function ended(string $turnId, string $agent = 'Writer'): SessionTurnRecorded
