@@ -82,4 +82,17 @@ describe("AgentsAtWorkButton", () => {
             shown.get("[data-agents-at-work-button]").text(),
         ]).toEqual([false, "Agents at work · 1"]);
     });
+
+    it("appears once a child is dispatched after the chat opened", async () => {
+        vi.useFakeTimers();
+        children = [];
+        const button = mount(AgentsAtWorkButton, { props: { agentId: "lead" } });
+        await flushPromises();
+        children = [child("reader", "Reader", "working", "Working")];
+        await vi.advanceTimersByTimeAsync(5_000);
+        await flushPromises();
+        vi.useRealTimers();
+
+        expect(button.get("[data-agents-at-work-button]").text()).toBe("Agents at work · 1");
+    });
 });
