@@ -13,7 +13,7 @@ use Spatie\LaravelData\Mappers\SnakeCaseMapper;
  * discovery profile's tools, the resources and the refusal codes.
  */
 #[MapName(SnakeCaseMapper::class)]
-final class ContractSnapshotData extends Dto
+final class RecordedContract extends Dto
 {
     /**
      * @param  list<string>  $protocolVersions

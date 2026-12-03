@@ -7,11 +7,11 @@ namespace App\Profiles;
 use App\Agents\Enums\ExecutionModeType;
 use App\Profiles\Data\ProfileBase;
 use App\Profiles\Data\ProfileKey;
-use App\Profiles\Dtos\PolicyOverrideData;
 use App\Profiles\Dtos\ProfileConfiguration;
-use App\Profiles\Dtos\ProposedProfileData;
+use App\Profiles\Dtos\ProposedPolicyOverride;
+use App\Profiles\Dtos\ProposedProfileFields;
+use App\Profiles\Dtos\ProposedRefusedGrant;
 use App\Profiles\Dtos\ProposedStopCondition;
-use App\Profiles\Dtos\RefusedGrantData;
 use App\Profiles\Enums\ModelTier;
 use App\Profiles\Exceptions\ProfileProposalRefused;
 use Spatie\LaravelData\Exceptions\CannotCastEnum;
@@ -115,7 +115,7 @@ final readonly class ProfileProposal
             }
         }
 
-        $fields = ProposedProfileData::from($profile);
+        $fields = ProposedProfileFields::from($profile);
         $base = ProfileBase::of($fields->base);
 
         $profileKey = ProfileKey::fromString($key);
@@ -123,7 +123,7 @@ final readonly class ProfileProposal
         $label = $fields->label ?? $key;
         $tier = self::tier($key, $fields->tier, $base);
         $container = $fields->container === null ? null : self::executionMode($fields->container);
-        $override = PolicyOverrideData::from($profile)->toPolicyOverride();
+        $override = ProposedPolicyOverride::from($profile)->toPolicyOverride();
 
         $stopConditions = array_map(
             fn (ProposedStopCondition $condition) => $condition->toStopCondition(),
@@ -131,7 +131,7 @@ final readonly class ProfileProposal
         );
 
         $refusedGrants = array_map(
-            fn (RefusedGrantData $refused) => $refused->toRefusedGrant(),
+            fn (ProposedRefusedGrant $refused) => $refused->toRefusedGrant(),
             $fields->refusedGrants,
         );
 

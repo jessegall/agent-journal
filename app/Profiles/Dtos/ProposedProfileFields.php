@@ -17,11 +17,11 @@ use Spatie\LaravelData\Mappers\SnakeCaseMapper;
  * the profile's key.
  */
 #[MapName(SnakeCaseMapper::class)]
-final class ProposedProfileData extends Dto
+final class ProposedProfileFields extends Dto
 {
     /**
      * @param  list<ProposedStopCondition>  $stopConditions
-     * @param  list<RefusedGrantData>  $refusedGrants  grants of its base this profile does not hold
+     * @param  list<ProposedRefusedGrant>  $refusedGrants  grants of its base this profile does not hold
      * @param  list<string>  $refusedCommands  application command classes the profile refuses outright
      */
     public function __construct(
@@ -35,7 +35,7 @@ final class ProposedProfileData extends Dto
         public readonly string|null $container = null,
         #[DataCollectionOf(ProposedStopCondition::class)]
         public readonly array $stopConditions = [],
-        #[DataCollectionOf(RefusedGrantData::class)]
+        #[DataCollectionOf(ProposedRefusedGrant::class)]
         public readonly array $refusedGrants = [],
         public readonly array $refusedCommands = [],
         public readonly string $instances = 'reusable',

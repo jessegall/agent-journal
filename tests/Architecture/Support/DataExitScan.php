@@ -63,7 +63,7 @@ final readonly class DataExitScan implements FileScan
 
     public function key(): string
     {
-        return 'data-exits-16';
+        return 'data-exits-17';
     }
 
     public function resultsIn(ParsedFile $file): array
@@ -444,6 +444,11 @@ final readonly class DataExitScan implements FileScan
                 fn (string $receiver) => self::CALL_MARK.$receiver.'::'.$value->name->toString(),
                 self::typesOf($value->var, $variables, $properties, $returns),
             ),
+            // What a function such as array_map(Item::of(...), $rows) gives back is made from its arguments.
+            $value instanceof FuncCall && ! $value->isFirstClassCallable() => array_merge(...array_map(
+                fn (Node\Arg $argument) => self::typesOf($argument->value, $variables, $properties, $returns),
+                $value->getArgs(),
+            )),
             default => [],
         };
     }

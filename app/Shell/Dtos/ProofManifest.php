@@ -13,10 +13,10 @@ use Spatie\LaravelData\Dto;
 final class ProofManifest extends Dto
 {
     /**
-     * @param  list<ProofSampleData>  $samples
+     * @param  list<ListedProofSample>  $samples
      */
     public function __construct(
-        #[DataCollectionOf(ProofSampleData::class)]
+        #[DataCollectionOf(ListedProofSample::class)]
         public readonly array $samples,
     ) {}
 
@@ -25,6 +25,6 @@ final class ProofManifest extends Dto
      */
     public function samples(): array
     {
-        return array_map(fn (ProofSampleData $sample) => $sample->sample(), $this->samples);
+        return array_map(fn (ListedProofSample $sample) => $sample->sample(), $this->samples);
     }
 }

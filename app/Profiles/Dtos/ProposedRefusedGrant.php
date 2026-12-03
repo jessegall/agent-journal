@@ -11,7 +11,7 @@ use Spatie\LaravelData\Dto;
 /**
  * One refused grant as a proposal writes it: the policy class and the access.
  */
-final class RefusedGrantData extends Dto
+final class ProposedRefusedGrant extends Dto
 {
     /**
      * @param  class-string<Policy>  $policy

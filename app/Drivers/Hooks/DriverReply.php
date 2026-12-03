@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Drivers\Hooks;
 
 use App\Drivers\Exceptions\DriverReplyMalformed;
+use App\Drivers\Hooks\Dtos\DriverReplyBody;
 use App\Drivers\Hooks\Enums\AnswerType;
 use App\Drivers\Support\Storage\RecordedAnswer;
 use JsonException;
@@ -42,7 +43,7 @@ final readonly class DriverReply implements JsonSerializable
     public static function fromJournal(string $body): self
     {
         try {
-            return DriverReplyData::from(json_decode($body, true, 4, JSON_THROW_ON_ERROR))->reply();
+            return DriverReplyBody::from(json_decode($body, true, 4, JSON_THROW_ON_ERROR))->reply();
         } catch (CannotCreateData|TypeError $malformed) {
             throw DriverReplyMalformed::because($malformed);
         }

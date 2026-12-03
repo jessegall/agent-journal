@@ -9,7 +9,7 @@ use Spatie\LaravelData\Dto;
 /**
  * One sample a proof manifest lists: its output file, the exit status it ended with and the branch it proves.
  */
-final class ProofSampleData extends Dto
+final class ListedProofSample extends Dto
 {
     public function __construct(
         public readonly string $file,

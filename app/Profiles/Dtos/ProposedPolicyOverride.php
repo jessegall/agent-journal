@@ -15,7 +15,7 @@ use Spatie\LaravelData\Mappers\SnakeCaseMapper;
  * The policy override fields of a proposed profile or base override, as the proposal writes them.
  */
 #[MapName(SnakeCaseMapper::class)]
-final class PolicyOverrideData extends Dto
+final class ProposedPolicyOverride extends Dto
 {
     /**
      * @param  list<string>  $allowPaths

@@ -20390,10 +20390,10 @@
     {
         "revision": "bdce732c50505d415f2bec306606553eb3acdbeb",
         "blob": "4d59b6368c7fa63a5ae28133ca6877cbaa911c28",
-        "old_path": "app/Assignments/Dtos/CandidatesDefinitionData.php",
-        "old_class": "App\\Assignments\\Dtos\\CandidatesDefinitionData",
-        "final_path": "app/Assignments/Dtos/CandidatesDefinitionData.php",
-        "final_class": "App\\Assignments\\Dtos\\CandidatesDefinitionData",
+        "old_path": "app/Assignments/Data/CandidatesDefinitionData.php",
+        "old_class": "App\\Assignments\\Data\\CandidatesDefinitionData",
+        "final_path": "app/Assignments/Data/CandidatesDefinitionData.php",
+        "final_class": "App\\Assignments\\Data\\CandidatesDefinitionData",
         "status": "stay",
         "kind": "class",
         "generator": {
@@ -49364,10 +49364,10 @@
     {
         "revision": "bdce732c50505d415f2bec306606553eb3acdbeb",
         "blob": "37c99138969c74fa3b2c7f7547927b7ea6c91f7e",
-        "old_path": "app/Mcp/Dtos/ContractSnapshotData.php",
-        "old_class": "App\\Mcp\\Dtos\\ContractSnapshotData",
-        "final_path": "app/Mcp/Dtos/ContractSnapshotData.php",
-        "final_class": "App\\Mcp\\Dtos\\ContractSnapshotData",
+        "old_path": "app/Mcp/Dtos/RecordedContract.php",
+        "old_class": "App\\Mcp\\Dtos\\RecordedContract",
+        "final_path": "app/Mcp/Dtos/RecordedContract.php",
+        "final_class": "App\\Mcp\\Dtos\\RecordedContract",
         "status": "stay",
         "kind": "class",
         "generator": {

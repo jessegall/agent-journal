@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Sharing\Support\Gateways;
 
-use App\Sharing\Dtos\TunlerStatusData;
+use App\Sharing\Dtos\TunlerStatusOutput;
 use App\Sharing\Exceptions\TunlerStatusUnreadable;
 use JsonException;
 use Spatie\LaravelData\Exceptions\CannotCreateData;
@@ -26,7 +26,7 @@ final readonly class TunlerStatus
     public static function fromOutput(string $output): self
     {
         try {
-            $status = TunlerStatusData::from(json_decode($output, true, 4, JSON_THROW_ON_ERROR));
+            $status = TunlerStatusOutput::from(json_decode($output, true, 4, JSON_THROW_ON_ERROR));
         } catch (JsonException|CannotCreateData|TypeError $failure) {
             throw TunlerStatusUnreadable::because($failure);
         }

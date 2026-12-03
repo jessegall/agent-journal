@@ -19,12 +19,12 @@ use Spatie\LaravelData\Mappers\SnakeCaseMapper;
 final class ProfileConfiguration extends Dto
 {
     /**
-     * @param  array<string, PolicyOverrideData>  $baseOverrides  by the key of the built-in base they override
+     * @param  array<string, ProposedPolicyOverride>  $baseOverrides  by the key of the built-in base they override
      * @param  array<string, array<string, mixed>>  $profiles
      */
     public function __construct(
         public readonly int $revision = 0,
-        #[DataCollectionOf(PolicyOverrideData::class)]
+        #[DataCollectionOf(ProposedPolicyOverride::class)]
         public readonly array $baseOverrides = [],
         public readonly array $profiles = [],
     ) {}

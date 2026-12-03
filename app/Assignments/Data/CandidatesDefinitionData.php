@@ -2,15 +2,15 @@
 
 declare(strict_types=1);
 
-namespace App\Assignments\Dtos;
+namespace App\Assignments\Data;
 
 use App\Assignments\CandidatesDefinition;
-use Spatie\LaravelData\Dto;
+use Spatie\LaravelData\Data;
 
 /**
  * One candidates a record type may be drawn from: the key to choose it by, and its label.
  */
-final class CandidatesDefinitionData extends Dto
+final class CandidatesDefinitionData extends Data
 {
     public function __construct(
         public readonly string $key,

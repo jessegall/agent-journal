@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Mcp\Support;
 
-use App\Mcp\Dtos\ContractSnapshotData;
+use App\Mcp\Dtos\RecordedContract;
 use App\Mcp\Enums\DiscoveryProfile;
 use App\Mcp\Servers\JournalServer;
 use App\States\Engine\Enums\RefusalCode;
@@ -48,8 +48,8 @@ final readonly class ContractSnapshot
      */
     public function differences(string $recorded, string $current): array
     {
-        $before = ContractSnapshotData::from(json_decode($recorded, true, flags: JSON_THROW_ON_ERROR));
-        $after = ContractSnapshotData::from(json_decode($current, true, flags: JSON_THROW_ON_ERROR));
+        $before = RecordedContract::from(json_decode($recorded, true, flags: JSON_THROW_ON_ERROR));
+        $after = RecordedContract::from(json_decode($current, true, flags: JSON_THROW_ON_ERROR));
 
         $changes = [
             ...$this->changedFields($before->topLevelFields(), $after->topLevelFields()),
