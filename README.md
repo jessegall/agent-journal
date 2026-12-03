@@ -8,7 +8,8 @@ Paste this into a terminal on a Mac or a Linux server that runs Docker with the 
 curl -fsSL https://raw.githubusercontent.com/jessegall/agent-journal/version-6/install.sh | sh
 ```
 
-It downloads the `version-6` branch into `~/agent-journal` (set `JOURNAL_FOLDER` to choose another folder), writes a
+It downloads the `version-6` branch into `~/agent-journal` (set `JOURNAL_FOLDER` to choose another folder; an
+installation already there is removed with its containers and volumes when you answer yes), writes a
 `.env` with fresh keys and an owner password, and starts the updater, which builds the images, runs the migrations,
 makes the owner account and starts every service. The first build takes a while. When it is done it prints the address
 and the owner's sign-in. Agents run in the journal's own Docker daemon (`AGENTS_ARRANGEMENT=contained`). On Ubuntu

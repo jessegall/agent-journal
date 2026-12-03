@@ -12,7 +12,7 @@ main() {
     password=$(make_password)
 
     require_docker
-    refuse_existing "$folder"
+    offer_removal "$folder"
     fetch_branch "$repository" "$branch" "$folder"
     cd "$folder"
     . scripts/lib/settings.sh
@@ -33,8 +33,24 @@ require_docker() {
     docker compose version >/dev/null 2>&1 || fail "Docker Compose is needed: install the compose plugin first."
 }
 
-refuse_existing() {
-    [ ! -e "$1" ] || fail "$1 exists already: remove it, or name another folder with JOURNAL_FOLDER=<folder>."
+# An installation already in the folder is removed with its containers and volumes only when the user says yes, in
+# JOURNAL_REPLACE or on the terminal, since the script itself arrives on standard input.
+offer_removal() {
+    local answer=${JOURNAL_REPLACE:-}
+    [ -e "$1" ] || return 0
+    if [ -z "$answer" ]; then
+        printf '%s exists already. Remove it, with its containers and volumes, and install again? [y/N] ' "$1"
+        read -r answer < /dev/tty || answer=
+    fi
+    case "$answer" in
+        y | Y | yes) remove_installation "$1" ;;
+        *) fail "Nothing was changed. Name another folder with JOURNAL_FOLDER=<folder> to install beside it." ;;
+    esac
+}
+
+remove_installation() {
+    [ ! -f "$1/compose.yaml" ] || (cd "$1" && docker compose --profile updater --profile contained down --volumes --remove-orphans)
+    rm -rf "$1"
 }
 
 # The branch's files only, never a git checkout, as the updater keeps them.

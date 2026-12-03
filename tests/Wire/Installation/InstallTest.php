@@ -61,15 +61,27 @@ final class InstallTest extends TestCase
         $this->assertStringContainsString($this->setting('JOURNAL_OWNER_PASSWORD'), $install->getOutput());
     }
 
-    public function test_an_existing_folder_is_left_alone(): void
+    public function test_an_existing_folder_is_left_alone_when_the_user_says_no(): void
     {
         File::makeDirectory($this->folder());
 
-        $install = $this->install();
+        $install = $this->install(['JOURNAL_REPLACE' => 'no']);
 
         $this->assertFalse($install->isSuccessful());
         $this->assertFileDoesNotExist("{$this->folder()}/.env");
         $this->assertStringNotContainsString(self::UPDATER_START, $this->calls());
+    }
+
+    public function test_an_existing_installation_is_replaced_when_the_user_says_yes(): void
+    {
+        File::makeDirectory($this->folder());
+        File::put("{$this->folder()}/compose.yaml", '');
+
+        $install = $this->install(['JOURNAL_REPLACE' => 'yes']);
+
+        $this->assertTrue($install->isSuccessful(), $install->getErrorOutput());
+        $this->assertStringContainsString('down --volumes', $this->calls());
+        $this->assertStringContainsString(self::UPDATER_START, $this->calls());
     }
 
     public function test_a_failed_install_ends_in_failure(): void
@@ -82,11 +94,15 @@ final class InstallTest extends TestCase
         $this->assertFileExists("{$this->folder()}/.failed-commit");
     }
 
-    private function install(): Process
+    /**
+     * @param  array<string, string>  $answers
+     */
+    private function install(array $answers = []): Process
     {
         $install = new Process(['sh', base_path('install.sh')], $this->scratch, [
             'JOURNAL_FOLDER' => $this->folder(),
             ...$this->docker->environment(),
+            ...$answers,
         ]);
         $install->run();
 
