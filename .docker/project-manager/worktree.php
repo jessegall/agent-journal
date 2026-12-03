@@ -26,6 +26,11 @@ $receipt = [
 ];
 
 try {
+    // An action it does not know runs no Git and touches no file.
+    if (! in_array($action, ['make', 'remove'], true)) {
+        throw new RuntimeException('unknown_operation');
+    }
+
     identityOfRoot();
     checkMarker($folderId);
     assertSupportedRepository();
@@ -33,7 +38,9 @@ try {
     if ($action === 'remove') {
         $receipt['branch'] = removeCleanCheckout(ROOT.'/'.$relativePath, $branch);
         $receipt['isRemoved'] = true;
-    } else {
+    }
+
+    if ($action === 'make') {
         [$receipt['branch'], $receipt['baseCommit']] = checkout(ROOT.'/'.$relativePath, $branch, $startCommit);
         excludeJournalFolder();
     }

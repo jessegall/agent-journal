@@ -91,6 +91,18 @@ final class ProjectWorktreeManagerTest extends DockerTestCase
     }
 
     #[Test]
+    public function an_unknown_action_touches_nothing(): void
+    {
+        $this->repository();
+
+        $refused = $this->worktree('journal/environment-1/agent-1', 'rebuild');
+        $listed = $this->inExport('git -c safe.directory=* -C '.self::MACHINE_PATH.' worktree list --porcelain');
+
+        $this->assertSame('unknown_operation', $refused->diagnostic);
+        $this->assertStringNotContainsString(self::TREE_PATH, $listed);
+    }
+
+    #[Test]
     public function a_taken_branch_name_gets_a_number(): void
     {
         $this->repository();

@@ -29,6 +29,11 @@ $receipt = [
 ];
 
 try {
+    // An operation it does not know reads and writes nothing.
+    if (! in_array($operation, ['prepare', 'inspect'], true)) {
+        throw new RuntimeException('unknown_operation');
+    }
+
     $receipt['identity'] = identityOfRoot();
 
     if ($operation === 'prepare') {
