@@ -77,6 +77,12 @@ function cancel(address: string): void {
     }, ["tests"]);
 }
 
+function receiptStatus(admitted: boolean, response: boolean | null): string {
+    if (!admitted) return "Refused by the profile";
+    if (response === null) return "No response supplied";
+    return response ? "Passed" : "Failed";
+}
+
 </script>
 
 <template>
@@ -111,8 +117,10 @@ function cancel(address: string): void {
                         >Line {{ answer.line }}</Button>
                     </div>
                     <p>{{ answer.matches ? "Matched" : "Did not match" }}</p>
-                    <ul v-if="answer.commands.length">
-                        <li v-for="(command, index) in answer.commands" :key="index">{{ command }}</li>
+                    <ul v-if="answer.receipts.length">
+                        <li v-for="(receipt, index) in answer.receipts" :key="index">
+                            {{ receipt.command }} · {{ receiptStatus(receipt.admitted, receipt.response) }}
+                        </li>
                     </ul>
                     <pre v-if="answer.stdout || answer.stderr" class="whitespace-pre-wrap">{{ answer.stdout }}{{ answer.stderr }}</pre>
                 </li>

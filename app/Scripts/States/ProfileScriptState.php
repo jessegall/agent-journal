@@ -6,6 +6,7 @@ namespace App\Scripts\States;
 
 use App\Agents\Contracts\HookInput;
 use App\Bus\Contracts\Command;
+use App\Drivers\Hooks\Dtos\NativeHookObservation;
 use App\Scripts\Contracts\ScriptedMoments;
 use App\Scripts\ScriptMomentExecution;
 use App\Sessions\Contracts\SessionFact;
@@ -40,9 +41,9 @@ final class ProfileScriptState extends AgentState implements PassiveState, Scrip
     }
 
     /** @return Generator<int, Command<mixed>> */
-    public function handleHook(HookInput $input): Generator
+    public function handleHook(HookInput $input, NativeHookObservation|null $observation = null): Generator
     {
-        yield from $this->execution->commands($this->sessionId, substr($input->methodName(), 2), $input);
+        yield from $this->execution->forHook($this->sessionId, $input, $observation);
     }
 
     /** @return Generator<int, Command<mixed>> */

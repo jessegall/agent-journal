@@ -49,6 +49,11 @@ final readonly class GuardedCall implements DriverCall
         );
     }
 
+    public function walksStack(): bool
+    {
+        return true;
+    }
+
     public function replyWith(Closure $byJournal): DriverReply
     {
         return $byJournal($this->input, $this->render);

@@ -20,6 +20,7 @@ return new class extends Migration
             $table->json('authorization');
             $table->json('access');
             $table->json('scenario');
+            $table->json('frame');
             $table->char('catalogue_digest', 64);
             $table->string('author_type', 16);
             $table->string('author_id');

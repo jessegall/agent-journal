@@ -34,11 +34,12 @@ final readonly class WalkStack implements Pipe
         $input = $restored->call->input;
         $capabilities = $restored->call->capabilities;
         $stack = $restored->stackBefore;
+        $observation = $restored->call->observation;
 
         if (! $input instanceof ShellCommandRequested) {
-            return $capabilities->finalReply($stack->reply($input, $this->texts), $stack);
+            return $capabilities->finalReply($stack->reply($input, $this->texts, $observation), $stack);
         }
 
-        return $capabilities->finalReply($this->rewrite->reply($stack, $input), $stack);
+        return $capabilities->finalReply($this->rewrite->reply($stack, $input, $observation), $stack);
     }
 }

@@ -15,8 +15,10 @@ use App\Drivers\Exceptions\UnsupportedHook;
 use App\Drivers\Hooks\Data\HookFailure;
 use App\Drivers\Hooks\Data\HookResponse;
 use App\Drivers\Hooks\DriverReplies;
+use App\Drivers\Hooks\Dtos\NativeHookObservation;
 use App\Drivers\Hooks\Exceptions\HookDigestChanged;
 use App\Http\Requests\Hooks\HookRequest;
+use App\Scripts\ScriptMomentExecution;
 use App\States\Exceptions\HookIdentityExpired;
 use App\States\Exceptions\IncomingWorkFailed;
 use App\States\StackAccess;
@@ -43,8 +45,12 @@ final readonly class HookController
      * The stack access and the machine are asked for per call: a controller lives on its route across requests,
      * so anything that holds the calling agent must not be kept on it.
      */
-    public function __invoke(HookRequest $request, StackAccess $access, AgentStateMachine $machine): JsonResponse
-    {
+    public function __invoke(
+        HookRequest $request,
+        StackAccess $access,
+        AgentStateMachine $machine,
+        ScriptMomentExecution $scripts,
+    ): JsonResponse {
         // A hook address names a protocol no adapter reads: there is no such endpoint.
         if (! $this->adapters->supports($request->driver())) {
             throw new NotFoundHttpException(HookProtocolUnknown::for($request->driver())->getMessage());
@@ -62,13 +68,25 @@ final readonly class HookController
                 return new JsonResponse(HookResponse::from($refusal));
             }
 
-            $call = $adapter->callFor($hookInput, $access->hookIdentity());
+            $identity = $access->hookIdentity();
+            $observation = NativeHookObservation::fromPayload($request->driver(), $identity, $hookInput);
+            $call = $adapter->callFor($hookInput, $identity);
             $capabilities = $adapter->capabilities();
             $deadline = $this->deadline;
 
             $reply = $call->replyWith(
-                fn (HookInput $input, Closure $render) => $machine->reply($input, $capabilities, $deadline, $render),
+                fn (HookInput $input, Closure $render) => $machine->reply(
+                    $input, $capabilities, $deadline, $render, $observation,
+                ),
             );
+
+            if (! $call->walksStack()) {
+                $compiled = $scripts->compiledFor($identity->sessionId);
+
+                if (isset($compiled->handlers[NativeHookObservation::TRIGGER])) {
+                    $reply = $machine->reply($observation, $capabilities, $deadline, static fn () => $reply);
+                }
+            }
         } catch (UnsupportedHook|UnreadablePayload $refused) {
             return $this->failure($refused->getMessage(), Response::HTTP_UNPROCESSABLE_ENTITY);
         } catch (HookIdentityExpired|HookDigestChanged|ConversationIncompatible $conflict) {

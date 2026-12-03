@@ -17,6 +17,7 @@ use App\Scripts\Data\CompiledScript;
 use App\Scripts\Data\ScriptScenario;
 use App\Scripts\Data\ScriptSource;
 use App\Scripts\Data\ScriptTestAnswer;
+use App\Scripts\Data\ScriptTestFrame;
 use App\Scripts\Resources\ScriptTestRunResource;
 use App\Support\Eloquent\JournalModel;
 use Illuminate\Database\Eloquent\Attributes\Scope;
@@ -38,6 +39,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property string $author_type
  * @property string $author_id
  * @property bool $cancelled
+ * @property ScriptTestFrame $frame
  * @property-read Collection<int, ScriptTestStep> $steps
  */
 final class ScriptTestRun extends JournalModel implements ReadableModel
@@ -56,6 +58,7 @@ final class ScriptTestRun extends JournalModel implements ReadableModel
             'access' => AccessPolicy::class,
             'scenario' => ScriptScenario::class,
             'cancelled' => 'boolean',
+            'frame' => ScriptTestFrame::class,
         ];
     }
 
@@ -82,6 +85,7 @@ final class ScriptTestRun extends JournalModel implements ReadableModel
         $run->author_type = $author->type;
         $run->author_id = $author->id;
         $run->cancelled = false;
+        $run->frame = ScriptTestFrame::begin();
         $run->saveAndAssert();
         $run->setRelation('steps', new Collection());
 
@@ -90,9 +94,16 @@ final class ScriptTestRun extends JournalModel implements ReadableModel
 
     // ----------[ Mutations ]----------
 
+    public function advance(ScriptTestAnswer $answer): void
+    {
+        ScriptTestStep::record($this, $answer);
+        $this->frame = $this->frame->after($answer);
+        $this->saveAndAssert();
+    }
+
     public function cancel(): void
     {
-        if ($this->cancelled || count($this->answers()) === count($this->scenario->steps)) {
+        if ($this->cancelled || $this->frame->nextOrdinal > count($this->scenario->steps)) {
             return;
         }
 
@@ -110,12 +121,6 @@ final class ScriptTestRun extends JournalModel implements ReadableModel
     }
 
     // ----------[ Queries ]----------
-
-    /** @return list<ScriptTestAnswer> */
-    public function answers(): array
-    {
-        return ScriptTestStep::answersFor($this, count($this->scenario->steps));
-    }
 
     /** @return list<ScriptTestRunResource> */
     public static function recentOf(ProfileKey $profile, int $limit): array

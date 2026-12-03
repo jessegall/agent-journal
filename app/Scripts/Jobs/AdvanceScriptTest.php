@@ -11,7 +11,6 @@ use App\Http\Events\PageDataChanged;
 use App\Profiles\Models\ProfileRevisionRetirement;
 use App\Profiles\Models\ScriptEditorBinding;
 use App\Scripts\Models\ScriptTestRun;
-use App\Scripts\Models\ScriptTestStep;
 use Illuminate\Contracts\Events\Dispatcher;
 use Illuminate\Contracts\Queue\ShouldQueueAfterCommit;
 use Illuminate\Database\ConnectionInterface;
@@ -39,7 +38,7 @@ final class AdvanceScriptTest implements ShouldQueueAfterCommit
             return false;
         }
 
-        $next = count($run->answers());
+        $next = $run->frame->nextOrdinal - 1;
         if (! isset($run->scenario->steps[$next])) {
             return false;
         }
@@ -54,7 +53,7 @@ final class AdvanceScriptTest implements ShouldQueueAfterCommit
             return true;
         }
 
-        ScriptTestStep::record($run, $driver->answerStep($run, $next));
+        $run->advance($driver->answerStep($run, $next));
 
         return true;
     }

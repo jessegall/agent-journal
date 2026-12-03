@@ -42,7 +42,7 @@ final class HookPayload extends Dto
         public readonly array|Optional $toolInput = new Optional(),
         // Claude Code sends the tool's response as an object, Codex as the text the tool printed.
         #[Rule(new TextOrArrayRule())]
-        public readonly array|string|Optional $toolResponse = new Optional(),
+        public readonly array|string|Optional|null $toolResponse = new Optional(),
         public readonly bool|Optional $stopHookActive = new Optional(),
         public readonly string|Optional $reason = new Optional(),
         #[ExternalId('the driver')]
@@ -237,7 +237,7 @@ final class HookPayload extends Dto
             return ToolOutcome::Failed;
         }
 
-        $response = $this->toolResponse instanceof Optional ? [] : $this->toolResponse;
+        $response = is_array($this->toolResponse) ? $this->toolResponse : [];
 
         $isError = ($response['is_error'] ?? false) === true || ($response['success'] ?? true) === false;
 

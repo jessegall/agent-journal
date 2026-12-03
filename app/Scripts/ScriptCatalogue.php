@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Scripts;
 
 use App\Agents\Contracts\HookInput;
+use App\Drivers\Hooks\Dtos\NativeHookObservation;
 use App\Bus\Contracts\Command;
 use App\Domains\Contracts\DomainAvailability;
 use App\Domains\DomainEntry;
@@ -105,7 +106,7 @@ final readonly class ScriptCatalogue
     /** @return array<string, class-string<HookInput>> */
     public function hooks(): array
     {
-        $hooks = [];
+        $hooks = [NativeHookObservation::TRIGGER => NativeHookObservation::class];
 
         $handler = $this->reflectors->make(HookHandler::class);
 

@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 namespace App\Scripts;
 
+use App\Agents\Contracts\HookInput;
 use App\Bus\Contracts\Command;
 use App\Bus\Contracts\CommandAdmission;
+use App\Drivers\Hooks\Dtos\NativeHookObservation;
 use App\Profiles\Data\ProfileKey;
 use App\Scripts\Contracts\ProfileScripts;
 use App\Scripts\Data\CompiledScript;
@@ -78,9 +80,24 @@ final readonly class ScriptMomentExecution
     }
 
     /** @return Generator<int, Command<mixed>> */
-    public function commands(string $sessionId, string $trigger, object $input): Generator
+    public function forHook(string $sessionId, HookInput $input, NativeHookObservation|null $observation): Generator
     {
-        yield from $this->admittedDispatches($this->compiledFor($sessionId), $trigger, $input);
+        $script = $this->compiledFor($sessionId);
+        $input = $this->hookInput($script, $input, $observation);
+
+        yield from $this->admittedDispatches($script, substr($input->methodName(), 2), $input);
+    }
+
+    public function hookInput(
+        CompiledScript $script,
+        HookInput $input,
+        NativeHookObservation|null $observation,
+    ): HookInput {
+        if (isset($script->handlers[substr($input->methodName(), 2)])) {
+            return $input;
+        }
+
+        return $observation ?? $input;
     }
 
     /** @return Generator<int, Command<mixed>> */

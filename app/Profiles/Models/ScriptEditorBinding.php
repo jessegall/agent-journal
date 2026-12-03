@@ -9,6 +9,7 @@ use App\Actors\AttentionOrigin;
 use App\Agents\Models\AgentSession;
 use App\Profiles\Data\ProfileKey;
 use App\Profiles\Exceptions\ProfileDraftRefused;
+use App\Profiles\Resources\ScriptEditorBindingResource;
 use App\Sessions\Models\SessionTurn;
 use App\Sessions\Models\TurnOriginReceipt;
 use App\Support\Eloquent\JournalModel;
@@ -132,6 +133,13 @@ final class ScriptEditorBinding extends JournalModel
     {
         return $this->generation === $generation && $this->due_at <= $now
             && $this->stopped_at === null && $this->removed_at === null;
+    }
+
+    // ----------[ Transformers ]----------
+
+    public function asResource(): ScriptEditorBindingResource
+    {
+        return ScriptEditorBindingResource::from($this);
     }
 
     // ----------[ Queries ]----------

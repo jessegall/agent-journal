@@ -5,9 +5,8 @@ declare(strict_types=1);
 namespace App\Scripts\Models;
 
 use App\Scripts\Data\ScriptTestAnswer;
+use App\Scripts\Resources\ScriptTestStepResource;
 use App\Support\Eloquent\JournalModel;
-use Illuminate\Database\Eloquent\Attributes\Scope;
-use Illuminate\Database\Eloquent\Builder;
 
 /**
  * @property string $id
@@ -35,21 +34,10 @@ final class ScriptTestStep extends JournalModel
         $step->saveAndAssert();
     }
 
-    // ----------[ Queries ]----------
+    // ----------[ Transformers ]----------
 
-    /** @return list<ScriptTestAnswer> */
-    public static function answersFor(ScriptTestRun $run, int $limit): array
+    public function asResource(): ScriptTestStepResource
     {
-        return self::query()->ofRun($run)->orderBy('ordinal')->limit($limit)->get()
-            ->map(fn (self $step) => $step->answer)->all();
-    }
-
-    // ----------[ Scopes ]----------
-
-    /** @param Builder<self> $query */
-    #[Scope]
-    protected function ofRun(Builder $query, ScriptTestRun $run): void
-    {
-        $query->where('run_id', $run->id);
+        return ScriptTestStepResource::from($this);
     }
 }

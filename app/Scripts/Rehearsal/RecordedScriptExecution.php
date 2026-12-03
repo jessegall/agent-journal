@@ -9,6 +9,7 @@ use App\Scripts\Contracts\ScriptExecution;
 use App\Scripts\Data\BooleanOperand;
 use App\Scripts\Data\NamedCommand;
 use App\Scripts\Data\ScriptScenarioStep;
+use App\Scripts\Data\ScriptTestReceipt;
 use App\Scripts\ScriptExecution as ProductionExecution;
 use App\States\Engine\Dtos\StepOutcome;
 
@@ -20,11 +21,18 @@ final class RecordedScriptExecution implements ScriptExecution
     /** @var list<string> */
     public private(set) array $refused = [];
 
+    /** @var list<ScriptTestReceipt> */
+    public private(set) array $receipts = [];
+
     public function __construct(private readonly ScriptScenarioStep $step, private readonly AccessPolicy $access) {}
 
     public function run(NamedCommand $command): StepOutcome
     {
-        if (! $this->access->decide(ProductionExecution::operationFor($command))->isAllowed) {
+        $admitted = $this->access->decide(ProductionExecution::operationFor($command))->isAllowed;
+        $response = $this->step->commandResults[$command->key] ?? null;
+        $this->receipts[] = new ScriptTestReceipt($command->key, [], $admitted, $response);
+
+        if (! $admitted) {
             $this->refused[] = $command->key;
 
             return StepOutcome::failed("The profile refuses {$command->key}.");

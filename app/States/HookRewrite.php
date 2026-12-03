@@ -6,6 +6,7 @@ namespace App\States;
 
 use App\Actors\Contracts\AgentTextRenderer;
 use App\Agents\Inputs\ShellCommandRequested;
+use App\Drivers\Hooks\Dtos\NativeHookObservation;
 use App\Processes\Contracts\ShellCommandParser;
 use App\States\Exceptions\RepeatedCommandRewrite;
 
@@ -17,9 +18,12 @@ final readonly class HookRewrite
 {
     public function __construct(private ShellCommandParser $parser, private AgentTextRenderer $texts) {}
 
-    public function reply(AgentStack $stack, ShellCommandRequested $input): HookReply
-    {
-        $first = $stack->reply($input, $this->texts);
+    public function reply(
+        AgentStack $stack,
+        ShellCommandRequested $input,
+        NativeHookObservation|null $observation = null,
+    ): HookReply {
+        $first = $stack->reply($input, $this->texts, $observation);
 
         if (! $first->isRewrite()) {
             return $first;
