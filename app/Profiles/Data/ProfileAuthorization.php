@@ -38,9 +38,9 @@ final class ProfileAuthorization extends Data
      * @param  list<PolicyGrant>  $grants
      * @param  list<class-string<Command<mixed>>>  $refusedCommands
      * @param  list<ScopedRead>  $reads  the named reads the profile holds, each for one target or every target
-     * @param  bool|null  $mayDispatchSubagents  whether its agents dispatch journal subagents; none on a revision made
+     * @param  bool|null  $canDispatchSubagents  whether its agents dispatch journal subagents; none on a revision made
      *                                           before the setting, which keeps the right its grants give
-     * @param  bool  $mayDispatchNativeSubagents  whether its agents may start their driver's own subagents
+     * @param  bool  $canDispatchNativeSubagents  whether its agents may start their driver's own subagents
      */
     public function __construct(
         public readonly AuthorizationType $type,
@@ -49,8 +49,8 @@ final class ProfileAuthorization extends Data
         public readonly array $refusedCommands = [],
         #[DataCollectionOf(ScopedRead::class)]
         public readonly array $reads = [],
-        public readonly bool|null $mayDispatchSubagents = null,
-        public readonly bool $mayDispatchNativeSubagents = false,
+        public readonly bool|null $canDispatchSubagents = null,
+        public readonly bool $canDispatchNativeSubagents = false,
     ) {}
 
     /**
@@ -95,15 +95,16 @@ final class ProfileAuthorization extends Data
      *
      * @throws ProfilePolicyRefused
      */
-    public function withDispatch(ProfileKey $key, bool|null $journal, bool $native): self
+    public function withDispatch(ProfileKey $key, bool|null $canDispatch, bool $canDispatchNative): self
     {
-        $authorization = clone ($this, ['mayDispatchSubagents' => $journal, 'mayDispatchNativeSubagents' => $native]);
+        $settings = ['canDispatchSubagents' => $canDispatch, 'canDispatchNativeSubagents' => $canDispatchNative];
+        $authorization = clone ($this, $settings);
 
-        if ($journal === true && in_array(DispatchSubagentCommand::class, $this->refusedCommands, true)) {
+        if ($canDispatch === true && in_array(DispatchSubagentCommand::class, $this->refusedCommands, true)) {
             throw ProfilePolicyRefused::dispatchConflict($key);
         }
 
-        if ($native && ! $authorization->permitsJournalDispatch()) {
+        if ($canDispatchNative && ! $authorization->permitsJournalDispatch()) {
             throw ProfilePolicyRefused::dispatchConflict($key);
         }
 
@@ -115,7 +116,7 @@ final class ProfileAuthorization extends Data
      */
     public function permitsJournalDispatch(): bool
     {
-        return $this->mayDispatchSubagents ?? $this->admitsCreating(DispatchSubagentCommand::class);
+        return $this->canDispatchSubagents ?? $this->admitsCreating(DispatchSubagentCommand::class);
     }
 
     /**
@@ -123,7 +124,7 @@ final class ProfileAuthorization extends Data
      */
     public function permitsDirectStart(): bool
     {
-        return $this->mayDispatchSubagents !== false && $this->admitsCreating(StartAgentCommand::class);
+        return $this->canDispatchSubagents !== false && $this->admitsCreating(StartAgentCommand::class);
     }
 
     /**
@@ -260,7 +261,7 @@ final class ProfileAuthorization extends Data
             return false;
         }
 
-        if ($other->mayDispatchNativeSubagents && ! $this->mayDispatchNativeSubagents) {
+        if ($other->canDispatchNativeSubagents && ! $this->canDispatchNativeSubagents) {
             return false;
         }
 

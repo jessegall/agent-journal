@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace App\Agents\Models;
 
+use App\Profiles\Data\ProfileAuthorization;
+use App\Agents\Exceptions\DispatchSettingRefused;
+use App\Agents\Enums\DispatchSetting;
 use App\Actors\ActorReference;
 use App\Actors\Concerns\HasDefaultInbox;
 use App\Actors\Contracts\DefaultInboxHolder;
@@ -71,6 +74,8 @@ use PhpOption\Some;
  * @property int $runtime_generation
  * @property CarbonImmutable|null $created_at
  * @property CarbonImmutable|null $updated_at
+ * @property bool|null $dispatch_override
+ * @property bool|null $native_dispatch_override
  * @property-read Project|null $project
  * @property-read Collection<int, InboxMember> $inboxMemberships
  * @property-read int|null $inbox_memberships_count
@@ -121,6 +126,8 @@ final class Agent extends JournalModel implements
             'retired_at' => 'datetime',
             'project_revision' => 'integer',
             'workspace_revision' => 'integer',
+            'dispatch_override' => 'boolean',
+            'native_dispatch_override' => 'boolean',
         ];
     }
 
@@ -195,7 +202,42 @@ final class Agent extends JournalModel implements
         $this->raise(new AgentRetired($this->id));
     }
 
+    /**
+     * The owner sets one dispatch right: setting journal dispatch off also sets native off, so turning it on later never
+     * brings native back unasked; native on needs journal dispatch.
+     *
+     * @throws DispatchSettingRefused
+     */
+    public function setDispatch(DispatchSetting $setting, bool $isEnabled, ProfileAuthorization $profile): void
+    {
+        if ($setting === DispatchSetting::Native) {
+            $this->assertNativeDispatchAllowed($isEnabled, $profile);
+            $this->native_dispatch_override = $isEnabled;
+        } else {
+            $this->native_dispatch_override = $this->nativeAfterJournalSet($isEnabled, $profile);
+            $this->dispatch_override = $isEnabled;
+        }
+
+        $this->saveAndAssert();
+    }
+
     // ----------[ Predicates ]----------
+
+    /**
+     * Whether the agent may dispatch journal subagents: as the owner set it, else as its profile says.
+     */
+    public function canDispatch(ProfileAuthorization $profile): bool
+    {
+        return $this->dispatch_override ?? $profile->permitsJournalDispatch();
+    }
+
+    /**
+     * Whether the agent may start its driver's own subagents: only while it may dispatch journal subagents.
+     */
+    public function canDispatchNative(ProfileAuthorization $profile): bool
+    {
+        return $this->canDispatch($profile) && ($this->native_dispatch_override ?? $profile->canDispatchNativeSubagents);
+    }
 
     public function isCurrentRuntime(AgentSession $session): bool
     {
@@ -303,6 +345,16 @@ final class Agent extends JournalModel implements
     // ----------[ Asserts ]----------
 
     /**
+     * @throws DispatchSettingRefused
+     */
+    private function assertNativeDispatchAllowed(bool $isEnabled, ProfileAuthorization $profile): void
+    {
+        if ($isEnabled && ! $this->canDispatch($profile)) {
+            throw DispatchSettingRefused::journalRequired();
+        }
+    }
+
+    /**
      * @param  list<string>  $projectIds
      * @param  array<string, ProjectFolder>  $folders
      *
@@ -318,6 +370,18 @@ final class Agent extends JournalModel implements
     }
 
     // ----------[ Internals ]----------
+
+    /**
+     * Native dispatch once journal dispatch is set: off when journal is set off or was off before, kept otherwise.
+     */
+    private function nativeAfterJournalSet(bool $isEnabled, ProfileAuthorization $profile): bool|null
+    {
+        if (! $isEnabled || ! $this->canDispatch($profile)) {
+            return false;
+        }
+
+        return $this->native_dispatch_override;
+    }
 
     private function savePlacement(): void
     {
@@ -340,6 +404,14 @@ final class Agent extends JournalModel implements
         $agent = self::findExisting($agentId);
 
         return $agent->desiredWorkspaces();
+    }
+
+    /**
+     * The agent of this id, locked until the transaction ends while the owner sets its dispatch rights.
+     */
+    public static function findLockedForSettings(string $id): self
+    {
+        return self::query()->lockForUpdate()->findOrFail($id);
     }
 
     /**

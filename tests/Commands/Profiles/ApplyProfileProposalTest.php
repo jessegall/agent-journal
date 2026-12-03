@@ -39,10 +39,10 @@ final class ApplyProfileProposalTest extends TestCase
     {
         $this->journal->owner()->installProfiles();
 
-        $this->journal->asOwner(new ApplyProfileProposalCommand($this->proposal(['may_dispatch_subagents' => false])));
+        $this->journal->asOwner(new ApplyProfileProposalCommand($this->proposal(['can_dispatch_subagents' => false])));
 
         $authorization = $this->authorizationOf('scribe');
-        $rights = [$authorization->permitsJournalDispatch(), $authorization->permitsDirectStart(), $authorization->mayDispatchNativeSubagents];
+        $rights = [$authorization->permitsJournalDispatch(), $authorization->permitsDirectStart(), $authorization->canDispatchNativeSubagents];
         $this->assertSame([false, false, false], $rights);
     }
 
@@ -50,7 +50,7 @@ final class ApplyProfileProposalTest extends TestCase
     {
         $this->journal->owner()->installProfiles();
         $revisions = ProfileRevision::query()->count();
-        $proposal = $this->proposal(['may_dispatch_subagents' => false, 'may_dispatch_native_subagents' => true]);
+        $proposal = $this->proposal(['can_dispatch_subagents' => false, 'can_dispatch_native_subagents' => true]);
 
         $this->assertThrows(fn () => $this->journal->asOwner(new ApplyProfileProposalCommand($proposal)), ProfilePolicyRefused::class);
 
@@ -63,9 +63,9 @@ final class ApplyProfileProposalTest extends TestCase
 
         $authorization = $this->authorizationOf(ProfileBase::agent()->key);
 
-        $this->assertNull($authorization->mayDispatchSubagents);
+        $this->assertNull($authorization->canDispatchSubagents);
         $this->assertTrue($authorization->permitsJournalDispatch());
-        $this->assertFalse($authorization->mayDispatchNativeSubagents);
+        $this->assertFalse($authorization->canDispatchNativeSubagents);
     }
 
     /**

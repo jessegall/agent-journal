@@ -89,7 +89,7 @@ final readonly class PolicyQuery
         $authorization = BuiltInAuthorizations::for($profile->base, $this->policies->grantable())
             ->without($profile->refusedGrants)
             ->denying($this->applicationCommands($profile->key, $profile->refusedCommands))
-            ->withDispatch($profile->key, $profile->mayDispatchSubagents, $profile->mayDispatchNativeSubagents);
+            ->withDispatch($profile->key, $profile->canDispatchSubagents, $profile->canDispatchNativeSubagents);
 
         return new ProfileDefinition(
             $profile->key,

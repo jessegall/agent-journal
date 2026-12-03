@@ -9,6 +9,7 @@ use App\Support\Handover\OneTimeCode;
 use Closure;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use SensitiveParameter;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
@@ -29,8 +30,7 @@ final readonly class AuthenticateHostMachineFolder
      */
     public function handle(Request $request, Closure $next): Response
     {
-        $key = (string) $request->bearerToken();
-        $folder = $key === '' ? null : HostMachineFolder::findLinkedByKeyDigest($this->codes->digestOf($key));
+        $folder = $this->folderOf((string) $request->bearerToken());
 
         if ($folder === null) {
             return new JsonResponse(['code' => 'unauthenticated'], Response::HTTP_UNAUTHORIZED);
@@ -39,5 +39,17 @@ final readonly class AuthenticateHostMachineFolder
         $request->attributes->set(self::FOLDER, $folder);
 
         return $next($request);
+    }
+
+    /**
+     * The linked folder the key belongs to; none without a key or for one the journal does not know.
+     */
+    private function folderOf(#[SensitiveParameter] string $key): HostMachineFolder|null
+    {
+        if ($key === '') {
+            return null;
+        }
+
+        return HostMachineFolder::findLinkedByKeyDigest($this->codes->digestOf($key));
     }
 }

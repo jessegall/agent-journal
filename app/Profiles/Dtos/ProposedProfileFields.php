@@ -20,8 +20,8 @@ final class ProposedProfileFields extends Dto
      * @param  list<ProposedStopCondition>  $stopConditions
      * @param  list<ProposedRefusedGrant>  $refusedGrants  grants of its base this profile does not hold
      * @param  list<string>  $refusedCommands  application command classes the profile refuses outright
-     * @param  bool|null  $mayDispatchSubagents  whether its agents dispatch journal subagents; left out, its grants say
-     * @param  bool  $mayDispatchNativeSubagents  whether its agents may start their driver's own subagents
+     * @param  bool|null  $canDispatchSubagents  whether its agents dispatch journal subagents; left out, its grants say
+     * @param  bool  $canDispatchNativeSubagents  whether its agents may start their driver's own subagents
      */
     public function __construct(
         public readonly string $base,
@@ -37,8 +37,8 @@ final class ProposedProfileFields extends Dto
         #[DataCollectionOf(ProposedRefusedGrant::class)]
         public readonly array $refusedGrants = [],
         public readonly array $refusedCommands = [],
-        public readonly bool|null $mayDispatchSubagents = null,
-        public readonly bool $mayDispatchNativeSubagents = false,
+        public readonly bool|null $canDispatchSubagents = null,
+        public readonly bool $canDispatchNativeSubagents = false,
     ) {}
 
 }
