@@ -10,7 +10,7 @@ export const projectWays: Record<LinkWay, { title: string; description: string; 
     },
     folder: {
         title: "Choose a folder",
-        description: "Link a folder already on this computer.",
+        description: "Link a folder already on this machine.",
         icon: "folder",
     },
     cli: {

@@ -11,6 +11,7 @@ use App\Agents\Data\AgentToolCallsData;
 use App\Agents\Data\AgentToolCallsInput;
 use App\Http\Data\InstallationData;
 use App\Http\Data\InstallationUpdateData;
+use App\Http\Data\InstallationUpdateNoticeData;
 use App\Http\Data\LoaderReplyData;
 use App\Http\Data\LoginInput;
 use App\Http\Data\ViewerData;
@@ -68,6 +69,7 @@ final class WebPages implements LoaderProvider, NavigationProvider, TypeProvider
             DraftQuestionsInput::class,
             InstallationData::class,
             InstallationUpdateData::class,
+            InstallationUpdateNoticeData::class,
             InstallationUpdateStep::class,
             LoaderReplyData::class,
             LoaderStatus::class,

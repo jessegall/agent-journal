@@ -76,7 +76,7 @@ final class SequencesPage extends ListPage
         return new PageNoticeData(
             Icon::Sequence,
             'Sequences',
-            'A sequence is steps an agent follows one at a time. Choose one to read it.',
+            'Choose a sequence to see its steps.',
         );
     }
 

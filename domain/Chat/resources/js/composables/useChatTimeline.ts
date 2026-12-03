@@ -6,11 +6,6 @@ import { computed, onBeforeUnmount, ref, shallowRef, watch } from "vue";
 import type { ComputedRef, Ref } from "vue";
 
 /**
- * How often an event whose card shows a record still running is read again, so its state and time stay current.
- */
-const RUNNING_CARD_READ_MS = 3000;
-
-/**
  * The server read the timeline makes: the page of entries before the one named, or the newest page.
  */
 export type ChatTimelineClient = {
@@ -156,19 +151,6 @@ export function useChatTimeline(
         hasOlder.value = page.hasOlder;
         merge(page.entries);
     }
-
-    const runningRead = setInterval(() => {
-        const inboxId = shownInboxId;
-
-        if (inboxId !== undefined && entries.value.some((entry) => isRunning(entry.event?.root ?? null))) {
-            void client.rows(inboxId, null).then((page) => {
-                if (shownInboxId === inboxId) {
-                    merge(page.entries);
-                }
-            });
-        }
-    }, RUNNING_CARD_READ_MS);
-    onBeforeUnmount(() => clearInterval(runningRead));
 
     const isFromAnother = (entry: ChatEntryData) => entry.author !== conversation.value?.viewer;
     const unreadShown = computed(() =>

@@ -221,7 +221,7 @@ function undo(): void {
                     </span>
                 </template>
                 <template v-if="step === 'asking'">
-                    <span role="status" aria-live="polite">Looking for a better order. Now stays as it is.</span>
+                    <span role="status" aria-live="polite">Finding a better order. Your current order won’t change yet.</span>
                 </template>
                 <template v-if="step === 'failed'">
                     <span role="alert" class="flex items-center gap-2">
@@ -268,7 +268,7 @@ function undo(): void {
                 <template v-if="step === 'conflict'">
                     <p role="alert" class="flex flex-wrap items-center gap-2 text-text">
                         Waits changed since this suggestion was made. The comparison is kept.
-                        <Button variant="bordered" size="small" @click="recompute">Reload and recompute</Button>
+                        <Button variant="bordered" size="small" @click="recompute">Refresh suggestion</Button>
                     </p>
                 </template>
                 <template v-if="step === 'failedApply'">

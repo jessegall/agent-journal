@@ -1,11 +1,14 @@
 // @vitest-environment happy-dom
 import { flushPromises, mount } from "@vue/test-utils";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { reactive } from "vue";
 import type { AgentToolCallRowData } from "@library/CoreTypes";
 
 type Read = { key: string; input: Record<string, string> };
 type Answer = { status: "ok"; value: unknown } | { status: "unavailable" };
 const reads: Read[] = [];
+const props = reactive({ toolCallsVersion: 0 });
+vi.mock("@inertiajs/vue3", () => ({ usePage: () => ({ props }) }));
 let logAnswer: () => Answer;
 let callAnswer: () => Answer;
 
@@ -52,8 +55,6 @@ describe("AgentToolLog panel", () => {
         callAnswer = () => ({ status: "ok", value: { arguments: '{"task":7}', reply: '{"done":true}' } });
         document.body.innerHTML = "";
     });
-
-    afterEach(() => vi.useRealTimers());
 
     it("lists the calls collapsed under the agent's name: tool, refusal code and duration", async () => {
         const refused = call("call-2", { tool: "plan_ready", outcome: "not_entitled", isRefused: true });
@@ -122,14 +123,13 @@ describe("AgentToolLog panel", () => {
     });
 
     it("keeps newer calls behind New calls while the list is scrolled down, and shows them on its click", async () => {
-        vi.useFakeTimers({ toFake: ["setInterval", "clearInterval"] });
         logAnswer = logOf([call("call-1")]);
         const panel = await openPanel();
         const body = panel.get<HTMLElement>("[data-tool-log]").element;
         Object.defineProperty(body, "scrollTop", { value: 120, writable: true, configurable: true });
 
         logAnswer = logOf([call("call-2"), call("call-1")]);
-        await vi.advanceTimersByTimeAsync(10_000);
+        props.toolCallsVersion++;
         await flushPromises();
 
         expect(panel.findAll("[data-tool-call]")).toHaveLength(1);

@@ -1,8 +1,15 @@
 // @vitest-environment happy-dom
 import { flushPromises, mount } from "@vue/test-utils";
 import { describe, expect, it, vi } from "vitest";
+import { reactive } from "vue";
 import type { SessionActivityStatus } from "@library/CoreTypes";
 import type { SubagentData } from "@generated/types/chat";
+
+const props = reactive({ chat: 0 });
+vi.mock("@inertiajs/vue3", async (importOriginal) => ({
+    ...(await importOriginal<typeof import("@inertiajs/vue3")>()),
+    usePage: () => ({ props }),
+}));
 
 const reads: { key: string; input: Record<string, unknown> }[] = [];
 let children: SubagentData[] = [];
@@ -100,14 +107,12 @@ describe("AgentsAtWorkButton", () => {
     });
 
     it("appears once a child is dispatched after the chat opened", async () => {
-        vi.useFakeTimers();
         children = [];
         const button = mount(AgentsAtWorkButton, { props: { agentId: "lead" } });
         await flushPromises();
         children = [child("reader", "Reader", "working", "Working")];
-        await vi.advanceTimersByTimeAsync(5_000);
+        props.chat++;
         await flushPromises();
-        vi.useRealTimers();
 
         expect(button.get("[data-agents-at-work-button]").text()).toBe("Subagents · 1");
     });

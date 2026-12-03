@@ -55,6 +55,11 @@ final class ContextLazy extends ConditionalLazy
         return new self(fn () => true, fn () => $read);
     }
 
+    public static function resolved(LiveProp|Closure $prop): self
+    {
+        return new self(fn () => true, fn () => $prop);
+    }
+
     /**
      * A prop sent only when a partial reload asks for it by name, never with the page.
      */

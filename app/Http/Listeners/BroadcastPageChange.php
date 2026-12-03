@@ -8,7 +8,9 @@ use App\Access\Models\User;
 use App\Actors\ActorReference;
 use App\Bus\Contracts\Events\Listener;
 use App\Http\Events\AgentActivityChanged;
+use App\Http\Events\LivePropInvalidated;
 use App\Http\Events\PageChanged;
+use App\Http\Events\PageDataChanged;
 use App\Http\Navigation\Contracts\AgentActivityUpdate;
 use App\Http\Navigation\Contracts\ClientUpdate;
 use App\Http\Navigation\Support\Contracts\Events\InboxScopedFact;
@@ -39,6 +41,20 @@ final readonly class BroadcastPageChange implements Listener
             return;
         }
 
+        if ($fact instanceof PageDataChanged) {
+            $this->events->dispatch(new LivePropInvalidated($fact->data, $userIds));
+
+            return;
+        }
+
+        $this->broadcastPage($fact, $userIds);
+    }
+
+    /**
+     * @param  list<string>  $userIds
+     */
+    private function broadcastPage(ClientUpdate $fact, array $userIds): void
+    {
         if ($fact instanceof AgentActivityUpdate) {
             $this->events->dispatch(new AgentActivityChanged($userIds));
 

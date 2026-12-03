@@ -111,14 +111,16 @@ final readonly class StackTransaction implements StackTransactionContract, Stack
     {
         // Inside a unit already open the work joins it; a transaction with no unit gets one of its own only when its
         // owner is the registered outer owner, such as a test's own, so every stack write belongs to a unit.
-        if ($this->transaction->isOpen() && $this->units->activeFor($this->database)->isDefined()) {
-            $this->assertLimitsAreSet();
+        if ($this->transaction->isOpen()) {
+            if ($this->units->activeFor($this->database)->isDefined()) {
+                $this->assertLimitsAreSet();
 
-            return $work();
-        }
+                return $work();
+            }
 
-        if ($this->transaction->isOpen() && ! $this->outerOwner->isRegistered()) {
-            throw CommandTransactionMismatch::notEnlisted('the stack transaction');
+            if (! $this->outerOwner->isRegistered()) {
+                throw CommandTransactionMismatch::notEnlisted('the stack transaction');
+            }
         }
 
         try {

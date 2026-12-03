@@ -1,0 +1,21 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Http\Data;
+
+use Spatie\LaravelData\Data;
+use Spatie\LaravelData\Optional;
+use Spatie\TypeScriptTransformer\Attributes\TypeScript;
+
+/**
+ * An update bar read with the updater's latest status when it has one.
+ */
+#[TypeScript]
+final class InstallationUpdateNoticeData extends Data
+{
+    public function __construct(
+        public readonly bool $isAvailable,
+        public readonly InstallationUpdateData|Optional $current,
+    ) {}
+}

@@ -6,11 +6,6 @@ import { notificationVisits } from "./notificationVisits";
 import { onPurge } from "./protectedView";
 
 /**
- * How often a visible tab reads its snapshot again, even while the live connection is healthy.
- */
-const REFRESH_MILLISECONDS = LEASE_MILLISECONDS;
-
-/**
  * How often a visible tab checks whether its snapshot outlived its lease.
  */
 const LEASE_CHECK_MILLISECONDS = 1_000;
@@ -23,12 +18,10 @@ onPurge(store.purge);
 
 /**
  * How the tab follows its notifications: who presents new arrivals, how many components show the snapshot, and the
- * timers that read it again while the tab is visible. A hidden tab runs no timer.
+ * lease timer while the tab is visible.
  */
 class NotificationFollowing {
     private users = 0;
-
-    private refreshTimer: ReturnType<typeof setInterval> | undefined;
 
     private leaseTimer: ReturnType<typeof setInterval> | undefined;
 
@@ -97,15 +90,12 @@ class NotificationFollowing {
     }
 
     private stopTimers(): void {
-        clearInterval(this.refreshTimer);
         clearInterval(this.leaseTimer);
-        this.refreshTimer = undefined;
         this.leaseTimer = undefined;
     }
 
     private startTimers(): void {
         this.stopTimers();
-        this.refreshTimer = setInterval(() => void this.snapshot.refresh(), REFRESH_MILLISECONDS);
         this.leaseTimer = setInterval(this.snapshot.checkLease, LEASE_CHECK_MILLISECONDS);
     }
 }
@@ -130,12 +120,16 @@ export function followNotificationsSignal(): void {
  * After a reconnect the tab takes a fresh snapshot silently: what it missed is counted, never presented.
  */
 export function reconcileNotifications(): void {
+    store.followConnection();
     void store.refresh();
 }
 
+export function stopFollowingNotifications(): void {
+    store.loseConnection();
+}
+
 /**
- * The shell's notification snapshot: read on mount, on focus, when the tab is shown again and every thirty seconds
- * while it is visible. Every component that mounts it shares the one store.
+ * The shell's notification snapshot: read on mount, on focus, on changes and when the tab is shown again. Every component that mounts it shares the one store.
  */
 export function useNotifications(): NotificationStore {
     onMounted(() => following.join());

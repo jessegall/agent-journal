@@ -7,7 +7,7 @@ import type { ProjectAgentRow, WorkspaceMode } from "@library/CoreTypes";
 import { choose } from "@generated/routes/connections/projects/agents";
 
 /**
- * One agent beside a project: Give folder for an agent that works elsewhere, and for one that works here the choice
+ * One agent beside a project: Add to project for an agent that works elsewhere, and for one that works here the choice
  * of working in the folder itself or in its own worktree, where the folder offers worktrees. A running session
  * refuses the change until it ends.
  */
@@ -36,7 +36,7 @@ function giveFolder(mode: WorkspaceMode): void {
             <div class="flex items-center gap-2">
                 <template v-if="!agent.worksHere">
                     <Button size="small" variant="bordered" data-give-folder @click="giveFolder('direct')"
-                        >Give folder</Button
+                        >Add to project</Button
                     >
                 </template>
                 <template v-if="agent.worksHere && allowsWorktrees && agent.mode">

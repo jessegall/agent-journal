@@ -64,13 +64,11 @@ final class PolicyDefinition extends Dto
 
     private function isGrantedToAgent(AccessType $access, bool $isCoordinator, bool $isReadOnly): bool
     {
-        if (! $access->audience()->admitsAgent($isCoordinator, $isReadOnly)) {
-            return false;
-        }
-
-        if ($isReadOnly
-            && Reflector::factory()->isSubclassOf($this->policy, WorkspacePolicy::class)
-            && $access->changesFiles()) {
+        if (! $access->audience()->admitsAgent($isCoordinator, $isReadOnly)
+            || ($isReadOnly
+                && Reflector::factory()->isSubclassOf($this->policy, WorkspacePolicy::class)
+                && $access->changesFiles())
+        ) {
             return false;
         }
 

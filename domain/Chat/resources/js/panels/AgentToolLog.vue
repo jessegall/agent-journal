@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { usePage } from "@inertiajs/vue3";
 import SkeletonBar from "@library/SkeletonBar";
 import Button from "@library/Button";
 import Icon from "@library/Icon";
@@ -6,7 +7,7 @@ import SidePanelHeader from "@library/SidePanelHeader";
 import SwitchCase from "@library/SwitchCase";
 import { load, LoaderCancelled, webAgentToolCalls } from "@library/loaders";
 import type { AgentToolCallsData } from "@library/CoreTypes";
-import { computed, onBeforeUnmount, ref, useTemplateRef, watch } from "vue";
+import { computed, ref, useTemplateRef, watch } from "vue";
 import ToolCallLine from "../components/toolLog/ToolCallLine.vue";
 import HintText from "@library/HintText";
 
@@ -18,8 +19,6 @@ import HintText from "@library/HintText";
 const props = defineProps<{ recordKey: string }>();
 const emit = defineEmits<{ close: [] }>();
 
-// The log has no live event, so it is read again while the panel is open; a loader answer is no page prop for usePoll.
-const REREAD_MILLISECONDS = 10_000;
 const SKELETON_LINE_WIDTHS = [124, 96, 140, 80, 110, 132, 88, 116, 100, 124, 94, 138, 104];
 
 const log = ref<AgentToolCallsData | null>(null);
@@ -69,7 +68,7 @@ function takeNewer(answer: AgentToolCallsData): void {
 }
 
 function readAgain(): void {
-    if (document.hidden || logStatus.value === "reading" || logStatus.value === "unreadable") return;
+    if (logStatus.value === "reading" || logStatus.value === "unreadable") return;
 
     read(props.recordKey, takeNewer);
 }
@@ -82,8 +81,8 @@ function showNewCalls(): void {
 
 watch(() => props.recordKey, readAnew, { immediate: true });
 
-const rereading = setInterval(readAgain, REREAD_MILLISECONDS);
-onBeforeUnmount(() => clearInterval(rereading));
+const page = usePage();
+watch(() => page.props.toolCallsVersion, readAgain);
 </script>
 
 <template>
@@ -110,7 +109,7 @@ onBeforeUnmount(() => clearInterval(rereading));
                         data-tool-log-empty
                     >
                         <b class="text-empty font-medium text-text-2">No tool calls yet</b>
-                        <HintText>The tools {{ log?.agentName }} calls show here as it works.</HintText>
+                        <HintText>Tools used by {{ log?.agentName }} will appear here.</HintText>
                     </div>
                 </template>
                 <template #unreadable>
@@ -120,7 +119,7 @@ onBeforeUnmount(() => clearInterval(rereading));
                         data-tool-log-unreadable
                     >
                         <b class="text-empty font-medium text-text-2">The log could not be read</b>
-                        <HintText>The journal did not answer. Nothing was lost.</HintText>
+                        <HintText>Couldn’t load recent activity. Please try again.</HintText>
                         <Button size="small" class="mt-2.5" data-tool-log-retry @click="readAnew">Try again</Button>
                     </div>
                 </template>

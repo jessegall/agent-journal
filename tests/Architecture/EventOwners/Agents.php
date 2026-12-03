@@ -5,6 +5,8 @@ declare(strict_types=1);
 use App\Agents\Events\ActivityRecorded;
 use App\Agents\Events\AgentFocusCleared;
 use App\Agents\Events\AgentFocusMoved;
+use App\Agents\Events\AgentProjectKept;
+use App\Agents\Events\AgentProjectLeft;
 use App\Agents\Events\AgentProjectsChanged;
 use App\Agents\Events\AgentRestartApplied;
 use App\Agents\Events\AgentRestartAsked;
@@ -26,6 +28,9 @@ use App\Sessions\Events\AgentSessionHeartbeatRecorded;
 use App\Sessions\Events\SessionClosed;
 use App\Sessions\Events\SessionGitStartRecorded;
 use App\Sessions\Events\SessionOpened;
+use App\Sessions\Events\SessionProjectAdmitted;
+use App\Sessions\Events\SessionProjectChanged;
+use App\Sessions\Events\SessionProjectReleased;
 use App\Sessions\Events\SessionSettingsChanged;
 use App\Sessions\Events\SessionSkillsHanded;
 use App\Sessions\Events\SessionTokenIssued;
@@ -297,5 +302,40 @@ return [
         'migrated' => true,
         'producers' => [],
         'sample' => fn () => new PendingAgentMessageDelivered('message', 'agent'),
+    ],
+    AgentProjectKept::class => [
+        'role' => EventRole::RowFact,
+        'owner' => 'AgentProject::keep',
+        'migrated' => true,
+        'producers' => [],
+        'sample' => fn () => new AgentProjectKept('agent', 'project'),
+    ],
+    AgentProjectLeft::class => [
+        'role' => EventRole::RowFact,
+        'owner' => 'AgentProject::leave',
+        'migrated' => true,
+        'producers' => [],
+        'sample' => fn () => new AgentProjectLeft('agent', 'project'),
+    ],
+    SessionProjectAdmitted::class => [
+        'role' => EventRole::RowFact,
+        'owner' => 'SessionProject::admit',
+        'migrated' => true,
+        'producers' => [],
+        'sample' => fn () => new SessionProjectAdmitted('session', 'project'),
+    ],
+    SessionProjectChanged::class => [
+        'role' => EventRole::RowFact,
+        'owner' => 'SessionProject::changeTo',
+        'migrated' => true,
+        'producers' => [],
+        'sample' => fn () => new SessionProjectChanged('session', 'project'),
+    ],
+    SessionProjectReleased::class => [
+        'role' => EventRole::RowFact,
+        'owner' => 'SessionProject::release',
+        'migrated' => true,
+        'producers' => [],
+        'sample' => fn () => new SessionProjectReleased('session', 'project'),
     ],
 ];

@@ -10,7 +10,7 @@ import Stack from "./Stack.vue";
 import SwitchCase from "./SwitchCase.vue";
 
 /**
- * The two ways to connect an account of a service: paste a token, or run one line on a computer where the service's
+ * The two ways to connect an account of a service: paste a token, or run one line on a machine where the service's
  * command-line tool is signed in. The page listens for the account over its live props and shows it by itself.
  */
 const props = defineProps<{
@@ -38,8 +38,8 @@ const options = computed(() => [
     {
         value: "cli" as const,
         title: `Connect with the ${props.service} CLI`,
-        description: `Run one line on a computer where the ${props.service} CLI is signed in.`,
-        aside: "Any computer",
+        description: `Run one line on a machine where the ${props.service} CLI is signed in.`,
+        aside: "Any machine",
     },
 ]);
 
@@ -84,7 +84,7 @@ function goBack(): void {
             <template #cli>
                 <template v-if="issued !== null">
                     <OneTimeCommand :code-line="issued.codeLine" :expires-at="issued.expiresAt">
-                        Run this in a terminal on a computer where the {{ service }} CLI is signed in. It names the login
+                        Run this in a terminal on a machine where the {{ service }} CLI is signed in. It names the login
                         and asks once before it connects.
                     </OneTimeCommand>
                 </template>

@@ -12,9 +12,10 @@ type SentForm = {
 };
 
 const forms: SentForm[] = [];
+const pageProps = reactive({ drivers: undefined as typeof declaredLooks | undefined, signInReceiptsVersion: 0 });
 
 vi.mock("@inertiajs/vue3", () => ({
-    usePage: () => ({ props: { drivers: declaredLooks } }),
+    usePage: () => ({ props: pageProps }),
     useForm: (fields: Record<string, unknown>) => {
         let shape: () => Record<string, unknown> = () => ({ ...fields });
         const form = reactive({
@@ -88,6 +89,8 @@ vi.mock("@library/usePageChanges", () => ({
 }));
 
 import { declaredLooks } from "@library/testing/driverLooks";
+
+pageProps.drivers = declaredLooks;
 import type {
     AccountRowData,
     DriverMethodsData,
@@ -328,7 +331,7 @@ describe("AddAccountWizard", () => {
         expect(view.text()).toContain("Reconnecting to the sign-in…");
 
         await view.setProps({ attempts: [attempt("waiting")] });
-        await vi.advanceTimersByTimeAsync(2000);
+        pageProps.signInReceiptsVersion++;
         await flushPromises();
 
         expect(view.text()).toContain("Where to get it.");

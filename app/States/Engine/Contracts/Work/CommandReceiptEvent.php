@@ -12,4 +12,6 @@ use App\States\Contracts\Events\Event;
 interface CommandReceiptEvent extends Event
 {
     public string $receiptId { get; }
+
+    public string|null $command { get; }
 }

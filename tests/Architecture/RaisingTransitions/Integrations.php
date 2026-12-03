@@ -7,6 +7,10 @@ declare(strict_types=1);
  * listener or a model (ModelRaiseCallerTest).
  */
 return [
+    'GithubImport::request',
+    'GithubImport::startCloning',
+    'GithubImport::finish',
+    'GithubImport::fail',
     'IntegrationAccount::hold',
     'IntegrationAccount::disconnect',
     'GithubHandover::issue',

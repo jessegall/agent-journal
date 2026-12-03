@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 use App\Http\Events\AgentActivityChanged;
 use App\Http\Events\InboxAccessEnded;
+use App\Http\Events\LivePropInvalidated;
 use App\Http\Events\NotificationsInvalidated;
 use App\Http\Events\PageChanged;
+use App\Http\Events\PageDataChanged;
 use App\Http\Events\ProtectedViewInvalidated;
 use App\Http\Events\RunningCommandChanged;
 use Tests\Architecture\Support\EventRole;
@@ -16,6 +18,21 @@ use Tests\Architecture\Support\EventRole;
  * EventProducerTest fails on any producer not listed here.
  */
 return [
+    PageDataChanged::class => [
+        'role' => EventRole::Projection,
+        'migrated' => false,
+        'producers' => [
+            'app/Accounts/Listeners/NotifySignInReceipts.php',
+            'app/Agents/AgentToolCallLogService.php',
+            'app/Http/InstallationChanges.php',
+            'app/Http/Middleware/RecordRequests.php',
+        ],
+    ],
+    LivePropInvalidated::class => [
+        'role' => EventRole::Projection,
+        'migrated' => false,
+        'producers' => ['app/Http/Listeners/BroadcastPageChange.php'],
+    ],
     AgentActivityChanged::class => [
         'role' => EventRole::Projection,
         'migrated' => false,

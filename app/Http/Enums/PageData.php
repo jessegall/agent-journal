@@ -1,0 +1,19 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Http\Enums;
+
+enum PageData: string
+{
+    case InstallationUpdate = 'update';
+    case Services = 'servicesVersion';
+    case RequestLog = 'requestLogVersion';
+    case ToolCalls = 'toolCallsVersion';
+    case SignInReceipts = 'signInReceiptsVersion';
+
+    public function eventName(): string
+    {
+        return 'page.data.'.$this->value;
+    }
+}

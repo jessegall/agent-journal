@@ -14,7 +14,7 @@ final class FrontendTexts
     /**
      * The attributes and script keys whose value a user reads.
      */
-    public const string LABEL_KEYS = 'title|label|placeholder|aria-label|alt|description|heading|hint|message|summary|empty-text|confirm-label|text|send-label|confirmation|guided-way';
+    public const string LABEL_KEYS = 'title|label|placeholder|aria-label|alt|description|heading|hint|aside|message|summary|empty-text|confirm-label|text|send-label|confirmation|guided-way';
 
     /**
      * The static text between a template's tags and the static values of its label-like attributes.

@@ -1,9 +1,10 @@
 <script setup lang="ts">
+import { usePage } from "@inertiajs/vue3";
 import Button from "@library/Button";
 import Dot from "@library/Dot";
 import { load, chatSubagents } from "@library/loaders";
 import type { SubagentData, SubagentsData } from "@generated/types/chat";
-import { computed, onBeforeUnmount, ref, watch } from "vue";
+import { computed, ref, watch } from "vue";
 import { agentStates } from "../../../sessionLooks";
 
 /**
@@ -12,9 +13,6 @@ import { agentStates } from "../../../sessionLooks";
  */
 const props = defineProps<{ agentId: string }>();
 const emit = defineEmits<{ open: [] }>();
-
-// A loader answer is no page prop, so usePoll cannot reread it: a child dispatched after the chat opened shows within this.
-const REREAD_MILLISECONDS = 5_000;
 
 const branch = ref<SubagentsData | null>(null);
 const isOneWorking = computed(() => branch.value?.children.some(isWorking) === true);
@@ -29,10 +27,6 @@ function read(): void {
     });
 }
 
-function readAgain(): void {
-    if (!document.hidden) read();
-}
-
 watch(
     () => props.agentId,
     () => {
@@ -41,8 +35,8 @@ watch(
     },
     { immediate: true },
 );
-const timer = window.setInterval(readAgain, REREAD_MILLISECONDS);
-onBeforeUnmount(() => window.clearInterval(timer));
+const page = usePage();
+watch(() => page.props.chat, read);
 </script>
 
 <template>

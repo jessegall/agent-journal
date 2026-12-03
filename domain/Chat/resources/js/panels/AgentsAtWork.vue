@@ -1,11 +1,12 @@
 <script setup lang="ts">
+import { usePage } from "@inertiajs/vue3";
 import SkeletonLines from "@library/SkeletonLines";
 import Button from "@library/Button";
 import EmptyState from "@library/EmptyState";
 import SidePanelHeader from "@library/SidePanelHeader";
 import { load, LoaderCancelled, chatSubagents } from "@library/loaders";
 import type { SubagentData, SubagentsData } from "@generated/types/chat";
-import { onBeforeUnmount, ref, watch } from "vue";
+import { ref, watch } from "vue";
 import AgentDetail from "../components/agentsAtWork/AgentDetail.vue";
 import AgentTreeRow from "../components/agentsAtWork/AgentTreeRow.vue";
 
@@ -15,9 +16,6 @@ import AgentTreeRow from "../components/agentsAtWork/AgentTreeRow.vue";
  */
 const props = defineProps<{ recordKey: string }>();
 const emit = defineEmits<{ close: [] }>();
-
-// A loader answer is no page prop, so usePoll cannot reread it; the chat's live prop does not carry the tree.
-const REREAD_MILLISECONDS = 5_000;
 
 const branch = ref<SubagentsData | null>(null);
 const isUnreadable = ref(false);
@@ -39,10 +37,6 @@ function read(): void {
     );
 }
 
-function readAgain(): void {
-    if (!document.hidden) read();
-}
-
 watch(
     () => props.recordKey,
     () => {
@@ -52,8 +46,8 @@ watch(
     },
     { immediate: true },
 );
-const timer = window.setInterval(readAgain, REREAD_MILLISECONDS);
-onBeforeUnmount(() => window.clearInterval(timer));
+const page = usePage();
+watch(() => page.props.chat, read);
 </script>
 
 <template>
@@ -66,7 +60,7 @@ onBeforeUnmount(() => window.clearInterval(timer));
         <template v-else>
             <div class="min-h-0 flex-1 overflow-y-auto">
                 <template v-if="isUnreadable">
-                    <EmptyState role="alert" density="panel" title="The subagents could not be read" text="The journal did not answer.">
+                    <EmptyState role="alert" density="panel" title="Couldn’t load subagents" text="Please try again.">
                         <Button size="small" @click="read">Try again</Button>
                     </EmptyState>
                 </template>
@@ -74,7 +68,7 @@ onBeforeUnmount(() => window.clearInterval(timer));
                     <SkeletonLines :count="5" />
                 </template>
                 <template v-else-if="branch.children.length === 0">
-                    <EmptyState density="panel" title="No subagents" text="This agent has dispatched no subagent yet." />
+                    <EmptyState density="panel" title="No subagents" text="This agent hasn’t started any subagents yet." />
                 </template>
                 <template v-else>
                     <ul role="tree" aria-label="Subagents" class="py-1 text-body">

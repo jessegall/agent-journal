@@ -168,7 +168,7 @@ final class AgentRestart extends JournalModel implements AuthoredModel, Readable
     }
 
     /**
-     * The agent the restart belongs to, in whose chat it shows.
+     * The agent the restart belongs to.
      */
     public function author(): ActorReference
     {

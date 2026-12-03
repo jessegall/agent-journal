@@ -101,7 +101,7 @@ function submit(): void {
 </script>
 
 <template>
-    <Dialog :open="true" title="Switch driver" size="md" @close="emit('close')">
+    <Dialog :open="true" title="Change provider or account" size="md" @close="emit('close')">
         <form class="flex w-full max-w-[500px] flex-col gap-3" data-switch-driver @submit.prevent="submit">
             <SettingRow compact width="long" title="Now" data-now>
                 <div class="flex items-center gap-2 text-small text-text-2">

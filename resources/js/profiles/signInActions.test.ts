@@ -11,6 +11,7 @@ const challengeAnswers: Array<(read: ChallengeRead) => void> = [];
 const sent: Options[] = [];
 
 vi.mock("@inertiajs/vue3", () => ({
+    usePage: () => ({ props: {} }),
     useForm: (fields: Record<string, unknown>) => {
         const form = reactive({
             ...fields,
@@ -41,7 +42,8 @@ vi.mock("@library/usePageChanges", () => ({
         onFinish: () => undefined,
     }),
 }));
-vi.mock("./signIn", () => ({
+vi.mock("./signIn", async (importOriginal) => ({
+    ...(await importOriginal<typeof import("./signIn")>()),
     readChallenge: () => new Promise((resolve) => challengeAnswers.push(resolve)),
 }));
 
@@ -50,6 +52,7 @@ const { signInActions } = await import("./signInActions");
 function mountActions(
     followed = ref<SignInAttemptData | undefined>({
         id: "attempt-1",
+        status: "waiting",
     } as SignInAttemptData),
 ) {
     let actions: ReturnType<typeof signInActions> | undefined;
@@ -70,7 +73,7 @@ describe("signInActions", () => {
     it("never shows a late challenge of an attempt that was replaced", async () => {
         const { followed, actions } = mountActions();
 
-        followed.value = { id: "attempt-2" } as SignInAttemptData;
+        followed.value = { id: "attempt-2", status: "waiting" } as SignInAttemptData;
         await flushPromises();
         challengeAnswers[0]({
             status: "read",

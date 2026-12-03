@@ -392,11 +392,8 @@ final readonly class RecordSearch implements RecordSearchContract
 
             $firstSource->dropHead();
 
-            if ($progress->wasDelivered($head->identity) || ! $progress->isAfterLastShown($head)) {
-                continue;
-            }
-
-            if (! isset($visible[self::recordKey($head->identity->recordType, $head->identity->recordId)])) {
+            if ($progress->wasDelivered($head->identity) || ! $progress->isAfterLastShown($head)
+                || ! isset($visible[self::recordKey($head->identity->recordType, $head->identity->recordId)])) {
                 continue;
             }
 

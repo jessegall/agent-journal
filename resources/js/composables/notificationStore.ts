@@ -65,6 +65,8 @@ export type NotificationStore = {
     // Reads the changes since the held cursor and answers the new, still visible, unread arrivals among them.
     catchUp(): Promise<NotificationItem[]>;
     checkLease(): void;
+    followConnection(): void;
+    loseConnection(): void;
     purge(): void;
 };
 
@@ -79,6 +81,7 @@ export function notificationStore(client: NotificationClient, now: () => number 
     const pending = ref<ReadonlySet<string>>(new Set());
     let generation = 0;
     let authorizedAt = 0;
+    let isConnected = false;
     let changesCursor: string | null = null;
     const listed = shallowRef<NotificationItem[]>([]);
     const olderCursor = ref<string | null>(null);
@@ -317,7 +320,7 @@ export function notificationStore(client: NotificationClient, now: () => number 
     }
 
     function checkLease(): void {
-        if (snapshot.value !== null && now() - authorizedAt >= LEASE_MILLISECONDS) {
+        if (!isConnected && snapshot.value !== null && now() - authorizedAt >= LEASE_MILLISECONDS) {
             state.value = "expired";
         }
     }
@@ -333,6 +336,7 @@ export function notificationStore(client: NotificationClient, now: () => number 
         olderLoaded = false;
         pending.value = new Set();
         authorizedAt = 0;
+        isConnected = false;
         state.value = "loading";
     }
 
@@ -377,6 +381,13 @@ export function notificationStore(client: NotificationClient, now: () => number 
             ),
         catchUp,
         checkLease,
+        followConnection() {
+            isConnected = true;
+        },
+        loseConnection() {
+            if (isConnected) authorizedAt = now();
+            isConnected = false;
+        },
         purge,
     };
 }

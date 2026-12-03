@@ -8,7 +8,7 @@ import ProjectIcon from "./ProjectIcon.vue";
 import SwitchCase from "@library/SwitchCase";
 
 /**
- * A folder linked on this computer as the list shows it: its name, then its path, or why it failed. Its state is the
+ * A folder linked on this machine as the list shows it: its name, then its path, or why it failed. Its state is the
  * mark on its icon, named for a screen reader: a check once connected, a spinner while it connects or waits, an alert
  * when it failed. Its actions are in the reader the row opens.
  */

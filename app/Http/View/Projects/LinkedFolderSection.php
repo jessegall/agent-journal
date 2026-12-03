@@ -9,14 +9,13 @@ use Spatie\LaravelData\Data;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
- * Where a project linked from another computer lives, as its reader shows it: the computer, the folder's path there,
+ * Where a project linked from another machine lives, as its reader shows it: the machine, the folder's path there,
  * and what the journal does with it.
  */
 #[TypeScript]
 final class LinkedFolderSection extends Data
 {
-    public const string LINE = 'The files stay on that computer. Agents work in this folder through terminal chats '
-        .'there; the journal does not read its files.';
+    public const string LINE = 'The files stay on that machine. Agents work in this folder from a terminal session there.';
 
     public function __construct(
         public readonly string $hostMachineName,

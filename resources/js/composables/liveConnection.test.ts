@@ -28,7 +28,7 @@ vi.mock("./usePageChanges", () => ({
 }));
 vi.mock("@/framework/liveTransport", () => ({ attachLiveConnection: vi.fn() }));
 vi.mock("./protectedView", () => ({ clearProtectedViews: vi.fn(), purge: vi.fn() }));
-vi.mock("./useNotifications", () => ({ followNotificationsSignal: vi.fn(), reconcileNotifications: vi.fn() }));
+vi.mock("./useNotifications", () => ({ followNotificationsSignal: vi.fn(), reconcileNotifications: vi.fn(), stopFollowingNotifications: vi.fn() }));
 
 const { liveStage, retryLiveConnection, useLiveConnection } = await import("./useLiveConnection");
 const { markDirty, markShownPropsDirty } = await import("./usePageChanges");

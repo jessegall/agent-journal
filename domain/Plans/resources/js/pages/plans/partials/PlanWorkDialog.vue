@@ -109,7 +109,7 @@ function send(): void {
                 <FactItem term="Moves">{{ moves }}</FactItem>
             </FactList>
             <template v-if="work.isOverLimit">
-                <p role="alert" class="text-small text-danger">This work unit exceeds the 1,000-record limit.</p>
+                <p role="alert" class="text-small text-danger">Choose 1,000 items or fewer before assigning this work.</p>
             </template>
             <SendNotices
                 :refusal="refusal"

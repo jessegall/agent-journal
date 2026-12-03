@@ -75,7 +75,7 @@ final class SequenceRunsPage extends ListPage
 
     protected function emptyNotice(): PageNoticeData
     {
-        return new PageNoticeData(Icon::Sequence, 'No sequence runs', 'No sequence run for this actor yet.');
+        return new PageNoticeData(Icon::Sequence, 'No sequence runs', 'No sequences have run here yet.');
     }
 
     protected function startNotice(): PageNoticeData

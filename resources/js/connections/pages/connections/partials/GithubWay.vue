@@ -5,6 +5,7 @@ import OutcomeMark from "@library/OutcomeMark";
 import OutcomeText from "@library/OutcomeText";
 import AccountConnectChoices from "@library/AccountConnectChoices";
 import Stack from "@library/Stack";
+import TextLink from "@library/TextLink";
 import type { RepositoryAccountData } from "@library/CoreTypes";
 import type { RepositoryData } from "@generated/types/connections";
 import RepositoryPicker from "./RepositoryPicker.vue";
@@ -20,7 +21,12 @@ const chosen = defineModel<RepositoryData | null>({ required: true });
 <template>
     <template v-if="account.isConnected">
         <Stack gap="tight" class="min-h-0 flex-1" data-github-way>
-            <p class="text-small text-text-3" data-github-connected>Connected to GitHub as {{ account.login }}</p>
+            <div class="flex flex-wrap items-baseline justify-between gap-2 text-small">
+                <p class="text-text-3" data-github-connected>Connected to GitHub as {{ account.login }}</p>
+                <template v-if="account.connectHref">
+                    <TextLink :href="account.connectHref">Go to Integrations</TextLink>
+                </template>
+            </div>
             <RepositoryPicker v-model="chosen" />
         </Stack>
     </template>

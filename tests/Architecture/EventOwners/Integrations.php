@@ -3,7 +3,9 @@
 declare(strict_types=1);
 
 use Domain\Integrations\Enums\GithubHandoverStatus;
+use Domain\Integrations\Enums\GithubImportStatus;
 use Domain\Integrations\Events\GithubHandoverChanged;
+use Domain\Integrations\Events\GithubImportChanged;
 use Domain\Integrations\Events\IntegrationAccountConnected;
 use Domain\Integrations\Events\IntegrationAccountDisconnected;
 use Tests\Architecture\Support\EventRole;
@@ -13,6 +15,13 @@ use Tests\Architecture\Support\EventRole;
  * EventProducerTest fails on any producer not listed here.
  */
 return [
+    GithubImportChanged::class => [
+        'role' => EventRole::RowFact,
+        'owner' => ['GithubImport::request', 'GithubImport::startCloning', 'GithubImport::finish', 'GithubImport::fail'],
+        'migrated' => true,
+        'producers' => [],
+        'sample' => fn () => new GithubImportChanged('import', GithubImportStatus::Waiting),
+    ],
     IntegrationAccountConnected::class => [
         'role' => EventRole::RowFact,
         'owner' => 'IntegrationAccount::hold',

@@ -162,14 +162,8 @@ final readonly class ShellExpansionScanner
                 continue;
             }
 
-            if ($character === '<' && $cursor->at($index + 1) === '<' && $cursor->at($index + 2) === '<') {
-                $index += 3;
-
-                continue;
-            }
-
             if ($character === '<' && $cursor->at($index + 1) === '<') {
-                $index = $this->pastNestedHereDocument($cursor, $index, $start, $what);
+                $index = $this->pastInputRedirect($cursor, $index, $start, $what);
 
                 continue;
             }
@@ -371,6 +365,15 @@ final readonly class ShellExpansionScanner
      *
      * @throws ShellLineUnreadable
      */
+    private function pastInputRedirect(LexerCursor $cursor, int $index, int $start, string $what): int
+    {
+        if ($cursor->at($index + 2) === '<') {
+            return $index + 3;
+        }
+
+        return $this->pastNestedHereDocument($cursor, $index, $start, $what);
+    }
+
     private function pastNestedHereDocument(LexerCursor $cursor, int $index, int $start, string $what): int
     {
         $delimiterStart = $index + 2;

@@ -1,6 +1,6 @@
 import type { SignInAttemptData, SignInMethod, SignInReceiptData } from "@generated/types/accounts";
 import { cancelSignIn, signInAgain, startSignIn, submitCode } from "@generated/routes/accounts";
-import { router, useForm } from "@inertiajs/vue3";
+import { router, useForm, usePage } from "@inertiajs/vue3";
 import { formSendingHooks } from "@library/usePageChanges";
 import type { Ref } from "vue";
 import { onBeforeUnmount, ref, watch } from "vue";
@@ -19,7 +19,7 @@ const KEEP_THE_WIZARD = {
 
 /**
  * What the add-account wizard does with a sign-in: start one, send the code or secret it waits for, and cancel it;
- * while it runs its challenge is read every 2 s. A typed code or secret lives only here and is cleared once sent,
+ * when it is ready, its challenge is read separately. A typed code or secret lives only here and is cleared once sent,
  * cancelled or left.
  */
 export function signInActions(followed: Ref<SignInAttemptData | undefined>) {
@@ -28,7 +28,7 @@ export function signInActions(followed: Ref<SignInAttemptData | undefined>) {
     const cancelling = useForm({});
     const answer = useForm({ code: "" });
     const challenge = ref<SignInChallenge>({ address: null, code: null });
-    let timer: ReturnType<typeof setTimeout> | undefined;
+    const page = usePage();
 
     /**
      * Whether the last answer's reply never came: the attempt is read again, and only an attempt still waiting for
@@ -55,7 +55,6 @@ export function signInActions(followed: Ref<SignInAttemptData | undefined>) {
         method: SignInMethod | null;
         isAbsent: boolean;
     } | null = null;
-    let receiptTimer: ReturnType<typeof setTimeout> | undefined;
 
     async function reconnect(key: string, target: ReceiptTarget): Promise<void> {
         const receipt = await readReceipt(key, target);
@@ -65,8 +64,6 @@ export function signInActions(followed: Ref<SignInAttemptData | undefined>) {
         }
 
         if (receipt === null || receipt.status === "pending") {
-            receiptTimer = setTimeout(() => void reconnect(key, target), 2000);
-
             return;
         }
 
@@ -94,7 +91,7 @@ export function signInActions(followed: Ref<SignInAttemptData | undefined>) {
      */
     let generation = 0;
 
-    async function pollChallenge(attemptId: string, asked = generation): Promise<void> {
+    async function loadChallenge(attemptId: string, asked = generation): Promise<void> {
         const read = await readChallenge(attemptId);
 
         if (asked !== generation || followed.value?.id !== attemptId) {
@@ -117,9 +114,6 @@ export function signInActions(followed: Ref<SignInAttemptData | undefined>) {
         challengeRead.value = "read";
         challenge.value = read.challenge;
 
-        if (read.challenge.address === null) {
-            timer = setTimeout(() => void pollChallenge(attemptId, asked), 2000);
-        }
     }
 
     /**
@@ -129,13 +123,12 @@ export function signInActions(followed: Ref<SignInAttemptData | undefined>) {
     function retryChallenge(): void {
         if (followed.value !== undefined) {
             challengeRead.value = "reading";
-            void pollChallenge(followed.value.id);
+            void loadChallenge(followed.value.id);
         }
     }
 
     function forget(): void {
         generation++;
-        clearTimeout(timer);
         challenge.value = { address: null, code: null };
         isAnswerLost.value = false;
         challengeRead.value = "reading";
@@ -144,31 +137,31 @@ export function signInActions(followed: Ref<SignInAttemptData | undefined>) {
     }
 
     watch(
-        () => followed.value?.status,
-        (state) => {
-            if (state !== undefined && !isLiveStatus(state)) {
-                clearTimeout(timer);
-                challenge.value = { address: null, code: null };
-            }
-        },
-    );
+        () => [followed.value?.id, followed.value?.status] as const,
+        ([attemptId, status], previous) => {
+            if (attemptId !== previous?.[0]) forget();
 
-    watch(
-        () => followed.value?.id,
-        (attemptId) => {
-            forget();
+            if (attemptId === undefined || status === undefined) return;
 
-            if (attemptId !== undefined) {
-                void pollChallenge(attemptId);
+            if (!isLiveStatus(status)) {
+                forget();
+                return;
             }
+
+            if (status === "waiting") void loadChallenge(attemptId);
         },
         { immediate: true },
     );
 
+    watch(() => page.props.signInReceiptsVersion, () => {
+        if (isReconnecting.value && lastStart !== null) {
+            void reconnect(lastStart.key, lastStart.target);
+        }
+    });
+
     onBeforeUnmount(() => {
         forget();
         lastStart = null;
-        clearTimeout(receiptTimer);
     });
 
     /**
@@ -214,7 +207,6 @@ export function signInActions(followed: Ref<SignInAttemptData | undefined>) {
      */
     function begin(driver: string, method: SignInMethod): void {
         generation++;
-        clearTimeout(receiptTimer);
         reconnected.value = null;
         start.clearErrors();
         const target = { driver };
@@ -228,7 +220,6 @@ export function signInActions(followed: Ref<SignInAttemptData | undefined>) {
      */
     function beginAgain(accountId: string): void {
         generation++;
-        clearTimeout(receiptTimer);
         reconnected.value = null;
         const target = { account: accountId };
 

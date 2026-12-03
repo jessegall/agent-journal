@@ -63,11 +63,8 @@ final class StateEventDispatcher extends Dispatcher
      */
     public function dispatch($event, $arguments = [], $halt = false)
     {
-        if (! $event instanceof Event || ! $this->deliversToStates($event::class)) {
-            return $this->send($event, $arguments, $halt);
-        }
-
-        if ($arguments instanceof StateEventPayload && $arguments->hasKey($this->payloadKey)) {
+        if (! $event instanceof Event || ! $this->deliversToStates($event::class)
+            || ($arguments instanceof StateEventPayload && $arguments->hasKey($this->payloadKey))) {
             return $this->send($event, $arguments, $halt);
         }
 
@@ -177,11 +174,8 @@ final class StateEventDispatcher extends Dispatcher
             return $listener;
         }
 
-        if (is_string($listener) || $listener instanceof Closure || $listener instanceof AvailableListener) {
-            return new IsolatedListener($eventName, $listener);
-        }
-
-        if (self::isClassMethodPair($listener)) {
+        if (is_string($listener) || $listener instanceof Closure || $listener instanceof AvailableListener
+            || self::isClassMethodPair($listener)) {
             return new IsolatedListener($eventName, $listener);
         }
 

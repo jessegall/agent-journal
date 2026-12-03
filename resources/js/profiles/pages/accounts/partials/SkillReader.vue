@@ -23,9 +23,9 @@ import HintText from "@library/HintText";
 const props = defineProps<{ reader: SkillReader }>();
 
 const ACCESS_WORDS: Record<SkillAccess, { label: string; hint: string }> = {
-    none: { label: "No access", hint: "Cannot load it." },
-    access: { label: "Access", hint: "Loads it when its work calls for it." },
-    mandatory: { label: "Mandatory", hint: "Reads it before it starts." },
+    none: { label: "No access", hint: "Agents cannot use this skill." },
+    access: { label: "Access", hint: "Agents can use this skill when needed." },
+    mandatory: { label: "Mandatory", hint: "Agents read this skill before starting." },
 };
 
 const CHOICES = (Object.keys(ACCESS_WORDS) as SkillAccess[]).map((value) => ({

@@ -39,12 +39,8 @@ final readonly class ListenerOwnership
     ): void {
         $owner = $this->eventDomain($event, $listener);
 
-        if ($domain === $owner || $this->listensThroughOpenGroup($event, $listener, $method, $domain)) {
-            return;
-        }
-
-        // Every core event may be received: core keeps nothing private.
-        if ($owner === null) {
+        if ($domain === $owner || $this->listensThroughOpenGroup($event, $listener, $method, $domain)
+            || $owner === null) {
             return;
         }
 
@@ -209,11 +205,8 @@ final readonly class ListenerOwnership
         $handler = $this->reflectors->make($listenerClass)->method($method);
         $group = $handler->firstParameterClass()->getOrElse('');
 
-        if (! Reflector::exists($group) || ! self::isGroup($group)) {
-            return false;
-        }
-
-        if (! Reflector::exists($event) || ! in_array($group, $this->reflectors->make($event)->typeNames(), true)) {
+        if (! Reflector::exists($group) || ! self::isGroup($group)
+            || ! Reflector::exists($event) || ! in_array($group, $this->reflectors->make($event)->typeNames(), true)) {
             return false;
         }
 

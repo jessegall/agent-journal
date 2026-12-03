@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Controllers;
 
 use App\Http\Contracts\LivePageProps;
+use App\Http\Enums\PageData;
 use App\Http\View\Accounts\AccountsPage;
 use Inertia\Response;
 use Inertia\ResponseFactory;
@@ -29,6 +30,9 @@ final readonly class AccountsController
 
     public function __invoke(): Response
     {
-        return $this->inertia->render(self::PAGE, $this->live->page(AccountsPage::from(), self::LIVE));
+        $receipts = PageData::SignInReceipts;
+
+        return $this->inertia->render(self::PAGE, $this->live->page(AccountsPage::from(), self::LIVE))
+            ->with($receipts->value, $this->live->version($receipts));
     }
 }

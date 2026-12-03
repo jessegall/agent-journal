@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Commands\Projects;
 
 use App\Agents\Enums\RestartSetting;
+use App\Agents\Events\AgentProjectKept;
 use App\Agents\Events\AgentProjectsChanged;
 use App\Agents\Models\AgentProject;
 use App\Agents\Models\AgentRestart;
@@ -58,7 +59,13 @@ final class GiveProjectToAgentTest extends TestCase
         $reader = $this->journal->agentCalled('Reader');
         $this->journal->asOwner(new GiveProjectToAgentCommand($this->projectId, $reader->id, WorkspaceMode::Direct));
 
-        $this->journal->asOwner(new GiveProjectToAgentCommand($plain->project_id, $reader->id, WorkspaceMode::Direct));
+        $this->journal->observeEvents(AgentProjectKept::class)
+            ->asOwner(new GiveProjectToAgentCommand($plain->project_id, $reader->id, WorkspaceMode::Direct));
+        $this->journal->assertEvent(
+            AgentProjectKept::class,
+            fn (AgentProjectKept $kept) => $kept->agentId === $reader->id && $kept->projectId === $this->projectId,
+            count: 2,
+        );
 
         $rows = AgentProject::findOfAgent($reader->id);
         $this->assertSame(

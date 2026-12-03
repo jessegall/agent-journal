@@ -187,11 +187,8 @@ final class Reflector implements ReflectorContract
         foreach (self::of($first)->properties() as $property) {
             $name = $property->name();
 
-            if (! $property->isPublic() || $property->isStatic() || in_array($name, $leftOut, true)) {
-                continue;
-            }
-
-            if (! $secondClass->hasProperty($name) || ! $secondClass->property($name)->isPublic()) {
+            if (! $property->isPublic() || $property->isStatic() || in_array($name, $leftOut, true)
+                || ! $secondClass->hasProperty($name) || ! $secondClass->property($name)->isPublic()) {
                 continue;
             }
 

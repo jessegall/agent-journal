@@ -17,7 +17,7 @@ const { driverLabel } = useAppContext();
 function detail(): string {
     const type = accountTypeOf(props.item.account.signIn.method, driverLabel(props.item.account.driver));
 
-    return props.item.account.isStartDefault ? `${type} · default for new starts` : type;
+    return props.item.account.isStartDefault ? `${type} · default for new agents` : type;
 }
 
 function usage(): { value: number; tip: string } | null {

@@ -18,10 +18,12 @@ use App\Drivers\DriverService;
 use App\Http\AppContextFreshness;
 use App\Http\ContextLazy;
 use App\Http\Contracts\InstalledVersion;
+use App\Http\Contracts\LivePageProps;
 use App\Http\Data\InstallationData;
-use App\Http\Data\InstallationUpdateData;
+use App\Http\Data\InstallationUpdateNoticeData;
 use App\Http\Data\ViewerData;
 use App\Http\Dtos\LiveListeners;
+use App\Http\Enums\PageData;
 use App\Http\Enums\ViewerType;
 use App\Http\InstallationUpdates;
 use App\Http\Navigation\Contracts\NavigationRecords;
@@ -72,7 +74,9 @@ final class AppContextData extends Data
     /**
      * The updater's last update, for the update bar on every page; left out on a journal no updater installs.
      */
-    public InstallationUpdateData|Optional $update;
+    public Lazy|InstallationUpdateNoticeData|Optional $update;
+
+    public Lazy|Optional|string $toolCallsVersion;
 
     /**
      * @var Lazy|list<DriverLookData>
@@ -148,6 +152,8 @@ final class AppContextData extends Data
         public readonly SharePolicy $sharing,
         #[Hidden, FromContainer(InstalledVersion::class)]
         public readonly InstalledVersion $version,
+        #[Hidden, FromContainer(LivePageProps::class)]
+        public readonly LivePageProps $live,
         #[Hidden, FromContainer(InstallationUpdates::class)]
         public readonly InstallationUpdates $updates,
         #[Hidden, FromContainer(DriverService::class)]
@@ -181,7 +187,12 @@ final class AppContextData extends Data
         );
 
         $this->viewer = ContextLazy::always(fn () => $this->resolveViewer());
-        $this->update = $this->updates->last()->getOrElse(Optional::create());
+        $this->update = $this->user
+            ->map(fn (CurrentUser $signedIn) => $this->liveInstallationUpdate($signedIn))
+            ->getOrElse(Optional::create());
+        $this->toolCallsVersion = $this->ownerUser()
+            ->map(fn () => ContextLazy::resolved($this->live->version(PageData::ToolCalls)))
+            ->getOrElse(Optional::create());
 
         $this->drivers = ContextLazy::once(
             fn () => $this->resolveDrivers(),
@@ -353,6 +364,23 @@ final class AppContextData extends Data
         $listeners = LiveListeners::pageChanges($owner->actorId());
 
         return ContextLazy::live(fn () => $this->problems->summary($owner), $listeners);
+    }
+
+    private function liveInstallationUpdate(CurrentUser $signedIn): ContextLazy
+    {
+        $listeners = LiveListeners::forData($signedIn->id, PageData::InstallationUpdate);
+
+        return ContextLazy::live($this->readInstallationUpdate(...), $listeners);
+    }
+
+    private function readInstallationUpdate(): InstallationUpdateNoticeData
+    {
+        $last = $this->updates->last();
+
+        return InstallationUpdateNoticeData::from([
+            'isAvailable' => $last->isDefined(),
+            'current' => $last->getOrElse(Optional::create()),
+        ]);
     }
 
     private function liveNavigation(CurrentUser $signedIn): ContextLazy

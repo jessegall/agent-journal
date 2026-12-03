@@ -59,20 +59,28 @@ final readonly class ScriptKeywordRegistry implements ScriptKeywordRegistryContr
             throw ScriptDefinitionRefused::invalidKeyword($token);
         }
 
-        if ($keyword instanceof ScriptKeywordDefinition && $keyword->category === KeywordCategory::Statement
-            && ! $keyword->form->isStatement()) {
-            throw ScriptDefinitionRefused::invalidKeyword($token);
-        }
-
-        if ($keyword instanceof ScriptKeywordDefinition && $keyword->category === KeywordCategory::Statement) {
-            $this->assertPorts($keyword);
-        }
-
-        if ($keyword instanceof ScriptKeywordDefinition && $keyword->category === KeywordCategory::Trigger) {
-            $this->trigger($keyword);
+        if ($keyword instanceof ScriptKeywordDefinition) {
+            $this->validateDefinition($keyword);
         }
 
         $this->keywords->put($token, new RegisteredKeyword($keyword, $owner));
+    }
+
+    private function validateDefinition(ScriptKeywordDefinition $keyword): void
+    {
+        if ($keyword->category === KeywordCategory::Statement) {
+            if (! $keyword->form->isStatement()) {
+                throw ScriptDefinitionRefused::invalidKeyword($keyword->token());
+            }
+
+            $this->assertPorts($keyword);
+
+            return;
+        }
+
+        if ($keyword->category === KeywordCategory::Trigger) {
+            $this->trigger($keyword);
+        }
     }
 
     public function get(string $token): RegisteredKeyword

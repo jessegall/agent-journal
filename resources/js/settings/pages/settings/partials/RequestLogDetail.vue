@@ -69,7 +69,7 @@ function copyWhole(): void {
             <template #payload>
                 <LogBodySection :body="entry.requestBody" :cut="entry.isRequestBodyCut">
                     <template #empty>This request carried no payload.</template>
-                    <template #note>Cut where the log's body limit ends.</template>
+                    <template #note>Only the beginning was saved because the body exceeded the size limit.</template>
                     <template #default="{ text }">
                         <JsonView heading="Payload" :text="text" :masked-mark="entry.maskedMark" />
                     </template>
@@ -80,7 +80,7 @@ function copyWhole(): void {
                     <template #empty>
                             Only a JSON answer is kept; this one was {{ entry.responseContentType ?? "empty" }}.
                         </template>
-                    <template #note>Cut where the log's body limit ends.</template>
+                    <template #note>Only the beginning was saved because the body exceeded the size limit.</template>
                     <template #default="{ text }">
                         <JsonView :heading="`Response · ${row.status}`" :text="text" :masked-mark="entry.maskedMark" />
                     </template>

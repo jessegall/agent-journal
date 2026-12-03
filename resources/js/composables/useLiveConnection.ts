@@ -7,7 +7,7 @@ import { connectUser } from "@/echo";
 import { attachLiveConnection } from "@/framework/liveTransport";
 import { liveTrace } from "./liveTrace";
 import { clearProtectedViews, purge } from "./protectedView";
-import { followNotificationsSignal, reconcileNotifications } from "./useNotifications";
+import { followNotificationsSignal, reconcileNotifications, stopFollowingNotifications } from "./useNotifications";
 import { forgetPageChanges, markDirty, markShownPropsDirty, useLiveVisits } from "./usePageChanges";
 
 /**
@@ -107,8 +107,14 @@ export function useLiveConnection(): void {
                 state.subscribed();
                 reconcileNotifications();
             }),
-            onLost: whileCurrent(() => state.lost()),
-            onRefused: whileCurrent(() => state.refused()),
+            onLost: whileCurrent(() => {
+                stopFollowingNotifications();
+                state.lost();
+            }),
+            onRefused: whileCurrent(() => {
+                stopFollowingNotifications();
+                state.refused();
+            }),
         };
     }
 

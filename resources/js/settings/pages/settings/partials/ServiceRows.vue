@@ -26,7 +26,7 @@ function since(row: ServiceRowData): string {
 
 <template>
     <div>
-        <div class="grid items-center gap-3 border-b border-line px-3 py-2 text-group text-text-3"
+        <div class="grid items-center gap-3 border-b border-line px-3 py-1 text-group text-text-3"
             :class="[COLUMNS, { [WIDE_COLUMNS]: !selected }]" aria-hidden="true">
             <span>{{ group === "engine" ? "Service" : "Container" }}</span>
             <span>Status</span>

@@ -138,11 +138,7 @@ final class StateValues
      */
     public static function cast(RegisteredStateType $type, string $name, DeclaredType $declared, mixed $value): mixed
     {
-        if ($value === null || $declared->isBuiltin()) {
-            return $value;
-        }
-
-        if (! self::isEnumOrData($declared->name())) {
+        if ($value === null || $declared->isBuiltin() || ! self::isEnumOrData($declared->name())) {
             return $value;
         }
 

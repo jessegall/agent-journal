@@ -12,11 +12,11 @@ import { projectWays, type LinkWay } from "./projectWays";
 const props = defineProps<{ isLocalInstallation: boolean; githubAccount: RepositoryAccountData }>();
 const emit = defineEmits<{ open: [way: LinkWay] }>();
 
-/** Choose a folder is offered only where the journal runs on this computer: a server cannot reach its folders. */
+/** Choose a folder is offered only where the journal runs on this machine: a server cannot reach its folders. */
 const options = computed(() => {
     const ways = [
         { ...projectWays.repository, value: "repository" as const, aside: props.githubAccount.login ?? "" },
-        { ...projectWays.folder, value: "folder" as const, aside: "This computer" },
+        { ...projectWays.folder, value: "folder" as const, aside: "This machine" },
         { ...projectWays.cli, value: "cli" as const, aside: "Any machine" },
     ];
 
