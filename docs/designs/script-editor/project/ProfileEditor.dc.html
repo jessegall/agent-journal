@@ -37,13 +37,13 @@ body{margin:0}
 <p style="margin: 2px 0 0; font-size: 12px; color: var(--text-3)">{{ metaText }}</p>
 </div>
 <sc-if value="{{ isRead }}" hint-placeholder-val="{{ true }}">
-<a href="#" style="height: 32px; display: inline-flex; align-items: center; padding: 0 12px; border: 1px solid var(--border-2); border-radius: 7px; background: var(--bg); color: var(--text); font-size: 12.5px; text-decoration: none">Edit script</a>
-<button type="button" style="height: 32px; padding: 0 14px; border: 1px solid var(--brand); border-radius: 7px; background: var(--brand); color: var(--bg); font: inherit; font-size: 12.5px; font-weight: 500; cursor: pointer">Edit profile</button>
+<a href="#" style="height: 28px; box-sizing: border-box; display: inline-flex; align-items: center; padding: 0 11px; border: 1px solid var(--border-2); border-radius: 7px; background: var(--bg); color: var(--text); font-size: 12.5px; text-decoration: none">Edit script</a>
+<button type="button" style="height: 28px; padding: 0 11px; border: 1px solid var(--brand); border-radius: 7px; background: var(--brand); color: var(--bg); font: inherit; font-size: 12.5px; cursor: pointer">Edit profile</button>
 </sc-if>
 <sc-if value="{{ isEditing }}" hint-placeholder-val="{{ false }}">
 <div style="display: flex; flex-direction: column; align-items: flex-end; gap: 2px">
 <div style="display: flex; gap: 8px">
-<button type="button" style="height: 32px; padding: 0 12px; border: 1px solid var(--border-2); border-radius: 7px; background: var(--bg); color: var(--text); font: inherit; font-size: 12.5px; cursor: pointer">{{ cancelLabel }}</button>
+<button type="button" style="height: 28px; padding: 0 11px; border: 1px solid var(--border-2); border-radius: 7px; background: var(--bg); color: var(--text); font: inherit; font-size: 12.5px; cursor: pointer">{{ cancelLabel }}</button>
 <button type="button" disabled="{{ draftDisabled }}" style="{{ draftStyle }}">Save draft</button>
 <button type="button" disabled="{{ applyDisabled }}" style="{{ applyStyle }}"><sc-if value="{{ isApplying }}" hint-placeholder-val="{{ false }}"><span aria-hidden="true" style="width: 11px; height: 11px; box-sizing: border-box; border-radius: 999px; border: 1.5px solid currentColor; border-right-color: transparent; animation: spin .8s linear infinite"></span></sc-if>{{ applyLabel }}</button>
 </div>
@@ -56,7 +56,7 @@ body{margin:0}
 <div role="status" style="flex: none; margin: 12px 20px 0; display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px; border: 1px solid var(--border-2); border-radius: 8px; background: var(--raised)">
 <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="{{ bannerTone }}" stroke-width="1.5" style="flex: none; margin-top: 1px"><circle cx="8" cy="8" r="6.25"></circle><path d="M8 4.75v3.75M8 10.75v.5" stroke-linecap="round"></path></svg>
 <div style="flex: 1; font-size: 12px; color: var(--text-2)"><div style="font-size: 12.5px; font-weight: 600; color: var(--text)">{{ bannerTitle }}</div><div>{{ bannerText }}</div></div>
-<sc-if value="{{ hasBannerAction }}" hint-placeholder-val="{{ false }}"><button type="button" style="height: 28px; padding: 0 10px; border: 1px solid var(--border-2); border-radius: 7px; background: var(--bg); color: var(--text); font: inherit; font-size: 12px; cursor: pointer; flex: none">{{ bannerAction }}</button></sc-if>
+<sc-if value="{{ hasBannerAction }}" hint-placeholder-val="{{ false }}"><button type="button" style="height: 24px; padding: 0 9px; border: 1px solid var(--border-2); border-radius: 7px; background: var(--bg); color: var(--text); font: inherit; font-size: 12px; cursor: pointer; flex: none">{{ bannerAction }}</button></sc-if>
 </div>
 </sc-if>
 
@@ -73,7 +73,7 @@ body{margin:0}
 <sc-if value="{{ r.isInput }}" hint-placeholder-val="{{ false }}"><label style="display: flex"><span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">{{ r.title }}</span><input type="text" value="{{ r.value }}" style="{{ r.inputStyle }}"></label></sc-if>
 <sc-if value="{{ r.isArea }}" hint-placeholder-val="{{ false }}"><label style="display: flex"><span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">{{ r.title }}</span><textarea rows="2" style="{{ r.inputStyle }}">{{ r.value }}</textarea></label></sc-if>
 <sc-if value="{{ r.isSelect }}" hint-placeholder-val="{{ false }}"><label style="display: flex"><span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">{{ r.title }}</span><select aria-invalid="{{ r.hasError }}" style="{{ r.inputStyle }}"><option>{{ r.value }}</option></select></label></sc-if>
-<sc-if value="{{ r.isSegments }}" hint-placeholder-val="{{ false }}"><div role="radiogroup" aria-label="{{ r.title }}" style="display: inline-flex; border: 1px solid var(--border-2); border-radius: 7px; overflow: hidden; align-self: flex-start"><sc-for list="{{ r.segments }}" as="g" hint-placeholder-count="4"><button type="button" role="radio" aria-checked="{{ g.on }}" style="{{ g.style }}">{{ g.label }}</button></sc-for></div></sc-if>
+<sc-if value="{{ r.isSegments }}" hint-placeholder-val="{{ false }}"><div role="radiogroup" aria-label="{{ r.title }}" style="display: inline-flex; gap: 2px; padding: 2px; border: 1px solid var(--border-2); border-radius: 7px; align-self: flex-start"><sc-for list="{{ r.segments }}" as="g" hint-placeholder-count="4"><button type="button" role="radio" aria-checked="{{ g.on }}" style="{{ g.style }}">{{ g.label }}</button></sc-for></div></sc-if>
 <sc-if value="{{ r.hasNote }}" hint-placeholder-val="{{ false }}"><span style="font-size: 11.5px; color: var(--text-3)">{{ r.note }}</span></sc-if>
 <sc-if value="{{ r.hasError }}" hint-placeholder-val="{{ false }}"><span style="font-size: 11.5px; color: var(--danger)">{{ r.error }}</span></sc-if>
 </div>
@@ -102,7 +102,7 @@ body{margin:0}
 <div style="border: 1px solid var(--line); border-radius: 8px; overflow: hidden">
 <sc-for list="{{ skillRows }}" as="s" hint-placeholder-count="3">
 <div style="{{ s.rowStyle }}"><span style="font-family: 'Geist Mono', ui-monospace, monospace; font-size: 12px; flex: 1; display: flex; gap: 6px; align-items: center">{{ s.key }}<sc-if value="{{ s.changed }}" hint-placeholder-val="{{ false }}"><span style="font-family: Geist, system-ui, sans-serif; font-size: 10.5px; padding: 0 5px; border-radius: 4px; background: var(--chip); color: var(--text-2)">changed</span></sc-if></span>
-<sc-if value="{{ isEditing }}" hint-placeholder-val="{{ false }}"><div role="radiogroup" aria-label="Access to {{ s.key }}" style="display: inline-flex; border: 1px solid var(--border-2); border-radius: 7px; overflow: hidden"><sc-for list="{{ s.segments }}" as="g" hint-placeholder-count="3"><button type="button" role="radio" aria-checked="{{ g.on }}" style="{{ g.style }}">{{ g.label }}</button></sc-for></div></sc-if>
+<sc-if value="{{ isEditing }}" hint-placeholder-val="{{ false }}"><div role="radiogroup" aria-label="Access to {{ s.key }}" style="display: inline-flex; gap: 2px; padding: 2px; border: 1px solid var(--border-2); border-radius: 7px"><sc-for list="{{ s.segments }}" as="g" hint-placeholder-count="3"><button type="button" role="radio" aria-checked="{{ g.on }}" style="{{ g.style }}">{{ g.label }}</button></sc-for></div></sc-if>
 <sc-if value="{{ isRead }}" hint-placeholder-val="{{ true }}"><span style="font-size: 12px; color: var(--text-2)">{{ s.access }}</span></sc-if>
 </div>
 </sc-for>
@@ -131,8 +131,8 @@ Applied as revision 6. New agents start with it; running ones keep theirs.
 <script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["light","dark"],"default":"light"},"scenario":{"editor":"enum","options":["read","edit","staged","applying","saved","conflict","invalid","builtin"],"default":"read"},"$preview":{"width":1280,"height":800}}'>
 class Component extends DCLogic {
   palette(theme) {
-    const light = { bg: '#ffffff', 'bg-2': '#fbfaf9', raised: '#f7f6f4', sel: '#e8e5e1', chip: '#edeae6', 'border-2': '#dcd8d3', line: '#e9e6e2', text: '#1c1a18', 'text-2': '#4a4540', 'text-3': '#625c56', brand: '#262422', 'tone-good': '#2e8a4e', 'tone-warn': '#a4731a', danger: '#bf4f3d', 'status-working': '#5d7fae', 'changed-bg': '#fbf6ea' };
-    const dark = { bg: '#141312', 'bg-2': '#11100f', raised: '#1a1817', sel: '#252220', chip: '#282523', 'border-2': '#33302d', line: '#252220', text: '#e9e6e2', 'text-2': '#b0aaa3', 'text-3': '#a09a93', brand: '#e8e6e3', 'tone-good': '#63b37c', 'tone-warn': '#d8a94a', danger: '#df8b7e', 'status-working': '#8aa2c4', 'changed-bg': '#221d12' };
+    const light = { bg: '#ffffff', 'bg-2': '#fbfaf9', raised: '#f7f6f4', sel: '#e8e5e1', chip: '#edeae6', 'border-2': '#dcd8d3', 'border-3': '#cbc6c0', line: '#e9e6e2', text: '#1c1a18', 'text-2': '#4a4540', 'text-3': '#625c56', brand: '#262422', 'tone-good': '#2e8a4e', 'tone-warn': '#a4731a', danger: '#bf4f3d', 'status-working': '#5d7fae', 'changed-bg': '#fbf6ea' };
+    const dark = { bg: '#141312', 'bg-2': '#11100f', raised: '#1a1817', sel: '#252220', chip: '#282523', 'border-2': '#33302d', 'border-3': '#403c38', line: '#252220', text: '#e9e6e2', 'text-2': '#b0aaa3', 'text-3': '#a09a93', brand: '#e8e6e3', 'tone-good': '#63b37c', 'tone-warn': '#d8a94a', danger: '#df8b7e', 'status-working': '#8aa2c4', 'changed-bg': '#221d12' };
     const chosen = theme === 'dark' ? dark : light;
     return Object.keys(chosen).map((key) => '--' + key + ': ' + chosen[key]).join('; ');
   }
@@ -145,8 +145,8 @@ class Component extends DCLogic {
     const invalid = s === 'invalid';
     const changes = editing && !isBuiltIn;
     const rowStyle = (changed, last) => 'display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: 16px; align-items: start; padding: 10px 12px; ' + (last ? '' : 'border-bottom: 1px solid var(--line); ') + (changed ? 'background: var(--changed-bg)' : '');
-    const input = (bad) => 'width: 100%; box-sizing: border-box; min-height: 30px; padding: 5px 8px; border: 1px solid ' + (bad ? 'var(--danger)' : 'var(--border-2)') + '; border-radius: 7px; background: var(--bg); color: var(--text); font: inherit; font-size: 12.5px; resize: none';
-    const segs = (labels, on) => labels.map((label) => ({ label, on: label === on, style: 'height: 28px; padding: 0 10px; border: 0; border-right: 1px solid var(--border-2); font: inherit; font-size: 12px; cursor: pointer; ' + (label === on ? 'background: var(--brand); color: var(--bg)' : 'background: var(--bg); color: var(--text-2)') }));
+    const input = (bad) => 'width: 100%; box-sizing: border-box; min-height: 30px; padding: 4px 10px; border: 1px solid ' + (bad ? 'var(--danger)' : 'var(--border-3)') + '; border-radius: 8px; background: var(--bg); color: var(--text); font: inherit; font-size: 12.5px; resize: none';
+    const segs = (labels, on) => labels.map((label) => ({ label, on: label === on, style: 'padding: 2px 10px; border: 0; border-radius: 5px; font: inherit; font-size: 12px; cursor: pointer; ' + (label === on ? 'background: var(--sel); color: var(--text)' : 'background: transparent; color: var(--text-3)') }));
     const field = (title, hint, value, kind, changed, last, extra) => Object.assign({ title, hint, value, changed: changes && changed,
       isText: !editing || kind === 'text', isInput: editing && kind === 'input', isArea: editing && kind === 'area', isSelect: editing && kind === 'select', isSegments: editing && kind === 'segments',
       valueStyle: 'font-size: 12.5px; color: var(--text)', inputStyle: input(false), hasError: false, error: '', hasNote: false, note: '', segments: [], rowStyle: rowStyle(changes && changed, last) }, extra || {});
@@ -169,7 +169,7 @@ class Component extends DCLogic {
       ] }
     ];
     const chip = (name, on, inherited, denied, changed, editable) => ({ label: name + (inherited ? ' · base' : '') + (denied ? ' · denied' : ''), on, editable,
-      style: 'display: inline-flex; align-items: center; gap: 5px; height: 24px; padding: 0 8px; border-radius: 999px; font-size: 11.5px; ' + (changed ? 'border: 1px solid var(--tone-warn); background: var(--changed-bg); color: var(--text)' : (denied ? 'border: 1px solid var(--border-2); color: var(--text-3); text-decoration: line-through' : (inherited ? 'border: 1px dashed var(--text-3); color: var(--text)' : (on ? 'border: 1px solid var(--border-2); background: var(--chip); color: var(--text)' : 'border: 1px dashed var(--border-2); color: var(--text-3)')))) });
+      style: 'display: inline-flex; align-items: center; gap: 4px; box-sizing: border-box; height: 22px; padding: 0 8px; border-radius: 5px; font-size: 11.5px; ' + (changed ? 'border: 1px solid var(--tone-warn); background: var(--changed-bg); color: var(--text)' : (denied ? 'border: 1px solid var(--border-2); color: var(--text-3); text-decoration: line-through' : (inherited ? 'border: 1px dashed var(--text-3); color: var(--text)' : (on ? 'border: 1px solid var(--border-2); background: var(--chip); color: var(--text)' : 'border: 1px dashed var(--border-2); color: var(--text-3)')))) });
     const grant = (policy, items, last) => {
       const shown = editing ? items : items.filter((i) => i[1] || i[2] || i[3]);
       return { policy, isNone: shown.length === 0, rowStyle: 'display: grid; grid-template-columns: 180px minmax(0, 1fr); gap: 12px; align-items: center; padding: 8px 12px; ' + (last ? '' : 'border-bottom: 1px solid var(--line)'),
@@ -199,7 +199,7 @@ class Component extends DCLogic {
       builtin: ['var(--status-working)', 'Script editor is a built-in profile', 'You can change its name, description and defaults. An update that brings a new version of it asks before it replaces your changes.', '']
     }[s];
     const blockedApply = invalid || s === 'applying' || isBuiltIn;
-    const button = (primary, off) => 'display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 14px; border-radius: 7px; font: inherit; font-size: 12.5px; font-weight: 500; ' + (off ? 'border: 1px solid var(--border-2); background: var(--chip); color: var(--text-3); cursor: not-allowed' : (primary ? 'border: 1px solid var(--brand); background: var(--brand); color: var(--bg); cursor: pointer' : 'border: 1px solid var(--border-2); background: var(--bg); color: var(--text); cursor: pointer'));
+    const button = (primary, off) => 'display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 11px; border-radius: 7px; font: inherit; font-size: 12.5px; cursor: pointer; ' + (primary ? 'border: 1px solid var(--brand); background: var(--brand); color: var(--bg); ' : 'border: 1px solid var(--border-2); background: var(--bg); color: var(--text); ') + (off ? 'opacity: .45; cursor: not-allowed' : '');
     return {
       rootStyle: this.palette(theme),
       isRead: !editing, isEditing: editing, isApplying: s === 'applying',

@@ -19,7 +19,7 @@ body{margin:0}
 <div style="{{ rootStyle }}">
 <div style="width: 1280px; height: 800px; display: flex; flex-direction: column; background: var(--bg); color: var(--text); font-family: Geist, -apple-system, 'Segoe UI', system-ui, sans-serif; font-size: 13px; overflow: hidden; position: relative">
 
-<header style="height: 60px; flex: none; display: flex; align-items: center; gap: 16px; border-bottom: 1px solid var(--line); padding: 0 16px">
+<header style="height: 52px; flex: none; display: flex; align-items: center; gap: 16px; border-bottom: 1px solid var(--line); padding: 0 16px">
 <div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px">
 <h1 style="margin: 0; font-size: 16px; font-weight: 600">Script of <span style="font-family: 'Geist Mono', ui-monospace, monospace; font-weight: 500">reviewer</span></h1>
 <sc-if value="{{ isLoading }}" hint-placeholder-val="{{ false }}"><span aria-hidden="true" style="display: block; width: 180px; height: 10px; border-radius: 4px; background: var(--chip); animation: pulse 1.4s ease-in-out infinite"></span></sc-if>
@@ -49,8 +49,8 @@ body{margin:0}
 <div>{{ bannerText }}</div>
 </div>
 <div style="display: flex; gap: 8px; flex: none">
-<sc-if value="{{ hasBannerSecondary }}" hint-placeholder-val="{{ false }}"><button type="button" style="height: 28px; padding: 0 10px; border: 1px solid var(--border-2); border-radius: 7px; background: var(--bg); color: var(--text); font: inherit; font-size: 12px; cursor: pointer">{{ bannerSecondary }}</button></sc-if>
-<button type="button" style="height: 28px; padding: 0 10px; border: 1px solid var(--brand); border-radius: 7px; background: var(--brand); color: var(--bg); font: inherit; font-size: 12px; font-weight: 500; cursor: pointer">{{ bannerPrimary }}</button>
+<sc-if value="{{ hasBannerSecondary }}" hint-placeholder-val="{{ false }}"><button type="button" style="height: 24px; padding: 0 9px; border: 1px solid var(--border-2); border-radius: 7px; background: var(--bg); color: var(--text); font: inherit; font-size: 12px; cursor: pointer">{{ bannerSecondary }}</button></sc-if>
+<button type="button" style="height: 24px; padding: 0 9px; border: 1px solid var(--brand); border-radius: 7px; background: var(--brand); color: var(--bg); font: inherit; font-size: 12px; cursor: pointer">{{ bannerPrimary }}</button>
 </div>
 </div>
 </sc-if>
@@ -60,7 +60,7 @@ body{margin:0}
 <svg aria-hidden="true" width="24" height="24" viewBox="0 0 16 16" fill="none" stroke="var(--tone-warn)" stroke-width="1.3" style="margin-bottom: 10px"><circle cx="8" cy="8" r="6.25"></circle><path d="M8 4.75v3.75M8 10.75v.5" stroke-linecap="round"></path></svg>
 <div style="font-size: 14px; font-weight: 600">The script could not be read</div>
 <p style="margin: 4px 0 14px; max-width: 420px; font-size: 12.5px; color: var(--text-2)">The journal did not answer when this page asked for the draft of reviewer. Nothing is lost: no text was typed yet.</p>
-<button type="button" style="height: 32px; padding: 0 14px; border: 1px solid var(--brand); border-radius: 7px; background: var(--brand); color: var(--bg); font: inherit; font-size: 12.5px; font-weight: 500; cursor: pointer">Try again</button>
+<button type="button" style="height: 28px; padding: 0 11px; border: 1px solid var(--brand); border-radius: 7px; background: var(--brand); color: var(--bg); font: inherit; font-size: 12.5px; cursor: pointer">Try again</button>
 </div>
 </sc-if>
 
@@ -80,7 +80,7 @@ body{margin:0}
 <div role="status" style="flex: none; display: flex; align-items: center; gap: 8px; padding: 6px 12px; border-bottom: 1px solid var(--line); background: var(--added-bg); font-size: 12px; color: var(--text)">
 <svg aria-hidden="true" width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="var(--tone-good)" stroke-width="1.5" stroke-linecap="round"><path d="M3 13l2.5-.5L13 5l-2-2-7.5 7.5z"></path></svg>
 <span style="flex: 1">Script editor agent changed line 7. You can undo it like your own typing.</span>
-<button type="button" style="height: 24px; padding: 0 8px; border: 1px solid var(--border-2); border-radius: 6px; background: var(--bg); color: var(--text); font: inherit; font-size: 11.5px; cursor: pointer">Undo</button>
+<button type="button" style="height: 24px; padding: 0 9px; border: 1px solid var(--border-2); border-radius: 7px; background: var(--bg); color: var(--text); font: inherit; font-size: 12px; cursor: pointer">Undo</button>
 </div>
 </sc-if>
 <sc-if value="{{ hasEditor }}" hint-placeholder-val="{{ true }}">
@@ -103,8 +103,8 @@ body{margin:0}
 <div style="font-size: 14px; font-weight: 500; color: var(--text-2)">No script yet</div>
 <p style="margin: 4px 0 14px; max-width: 420px; font-size: 12.5px; color: var(--text-3)">A script reacts to a hook moment of the agents with this profile. A handler starts with ON and its trigger, such as ON STOP, and ends with END.</p>
 <div style="display: flex; gap: 8px">
-<button type="button" style="height: 32px; padding: 0 14px; border: 1px solid var(--brand); border-radius: 7px; background: var(--brand); color: var(--bg); font: inherit; font-size: 12.5px; font-weight: 500; cursor: pointer">Start from an example</button>
-<button type="button" style="height: 32px; padding: 0 14px; border: 1px solid var(--border-2); border-radius: 7px; background: var(--bg); color: var(--text); font: inherit; font-size: 12.5px; cursor: pointer">Write from scratch</button>
+<button type="button" style="height: 28px; padding: 0 11px; border: 1px solid var(--brand); border-radius: 7px; background: var(--brand); color: var(--bg); font: inherit; font-size: 12.5px; cursor: pointer">Start from an example</button>
+<button type="button" style="height: 28px; padding: 0 11px; border: 1px solid var(--border-2); border-radius: 7px; background: var(--bg); color: var(--text); font: inherit; font-size: 12.5px; cursor: pointer">Write from scratch</button>
 </div>
 </div>
 </sc-if>
@@ -117,7 +117,7 @@ body{margin:0}
 <sc-for list="{{ group.items }}" as="item" hint-placeholder-count="3">
 <div role="option" aria-selected="{{ item.selected }}" style="{{ item.rowStyle }}">
 <span style="{{ item.iconStyle }}">{{ item.icon }}</span>
-<span style="flex: 1; font-family: 'Geist Mono', ui-monospace, monospace; font-size: 12.5px"><span style="font-weight: 600">{{ item.typed }}</span>{{ item.rest }}</span>
+<span style="flex: 1; font-family: 'Geist Mono', ui-monospace, monospace; font-size: 12px"><span style="font-weight: 600">{{ item.typed }}</span>{{ item.rest }}</span>
 <span style="font-size: 11px; color: var(--text-3)">{{ item.kind }}</span>
 </div>
 </sc-for>
@@ -155,7 +155,7 @@ body{margin:0}
 <section aria-labelledby="test-title" style="flex: 1; min-height: 0; display: flex; flex-direction: column">
 <header style="flex: none; padding: 14px 16px 10px; display: flex; flex-direction: column; gap: 4px; border-bottom: 1px solid var(--line)">
 <div style="display: flex; align-items: center; gap: 8px"><h2 id="test-title" style="margin: 0; font-size: 13px; font-weight: 600; flex: 1">Test run 3</h2><span style="font-size: 12px; color: var(--tone-good)">6 passed</span><span style="font-size: 12px; color: var(--danger)">1 failed</span>
-<label style="display: flex"><span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Run</span><select style="height: 26px; border: 1px solid var(--border-2); border-radius: 6px; background: var(--bg); color: var(--text); font: inherit; font-size: 11.5px; padding: 0 6px"><option>Run 3 · newest</option><option>Run 2</option><option>Run 1</option></select></label></div>
+<label style="display: flex"><span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Run</span><select style="height: 30px; border: 1px solid var(--border-2); border-radius: 8px; background: var(--bg); color: var(--text); font: inherit; font-size: 12.5px; padding: 0 10px"><option>Run 3 · newest</option><option>Run 2</option><option>Run 1</option></select></label></div>
 <span style="font-size: 11.5px; color: var(--text-3)">Fake test driver, Claude Code moments · steered by Script editor agent · 14:05 · working copy version 18 · nothing ran outside the test</span>
 </header>
 <ol style="list-style: none; margin: 0; padding: 0; flex: 1; min-height: 0; overflow: auto">
@@ -168,13 +168,13 @@ body{margin:0}
 <div style="font-size: 12px; color: var(--text)"><span style="color: var(--text-3)">Expected </span>{{ t.expected }}</div>
 <sc-if value="{{ t.hasCaptured }}" hint-placeholder-val="{{ false }}"><div style="font-size: 11.5px; color: var(--text-3)">Captured, not run: {{ t.captured }}</div></sc-if>
 </div>
-<button type="button" style="height: 24px; padding: 0 8px; border: 1px solid var(--border-2); border-radius: 6px; background: var(--bg); color: var(--text); font: inherit; font-size: 11.5px; cursor: pointer; flex: none">Lines {{ t.lines }}</button>
+<button type="button" style="height: 24px; padding: 0 9px; border: 1px solid var(--border-2); border-radius: 7px; background: var(--bg); color: var(--text); font: inherit; font-size: 12px; cursor: pointer; flex: none">Lines {{ t.lines }}</button>
 </li>
 </sc-for>
 </ol>
 <footer style="flex: none; padding: 10px 16px; border-top: 1px solid var(--line); display: flex; gap: 8px; align-items: center; font-size: 11.5px; color: var(--text-3)">
 <span style="flex: 1">The agent steers the driver from the chat. Each moment has the shape a real driver sends.</span>
-<button type="button" style="height: 28px; padding: 0 10px; border: 1px solid var(--border-2); border-radius: 7px; background: var(--bg); color: var(--text); font: inherit; font-size: 12px; cursor: pointer">Run again</button>
+<button type="button" style="height: 24px; padding: 0 9px; border: 1px solid var(--border-2); border-radius: 7px; background: var(--bg); color: var(--text); font: inherit; font-size: 12px; cursor: pointer">Run again</button>
 </footer>
 </section>
 </sc-if>
@@ -198,7 +198,7 @@ body{margin:0}
 <li style="display: flex; gap: 8px; color: var(--text-3)"><span aria-hidden="true">–</span>Has no other tools: no shell, files, other profiles or chats</li>
 </ul>
 </div>
-<div style="display: flex; justify-content: flex-end; margin-top: 4px"><button type="button" style="height: 32px; padding: 0 14px; border: 1px solid var(--brand); border-radius: 7px; background: var(--brand); color: var(--bg); font: inherit; font-size: 12.5px; font-weight: 500; cursor: pointer">Start the chat</button></div>
+<div style="display: flex; justify-content: flex-end; margin-top: 4px"><button type="button" style="height: 28px; padding: 0 11px; border: 1px solid var(--brand); border-radius: 7px; background: var(--brand); color: var(--bg); font: inherit; font-size: 12.5px; cursor: pointer">Start the chat</button></div>
 </form>
 </sc-if>
 
@@ -207,13 +207,13 @@ body{margin:0}
 <span aria-hidden="true" style="width: 24px; height: 24px; border-radius: 999px; background: var(--chip); display: inline-flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 600; color: var(--text-2)">{{ chatInitial }}</span>
 <span style="display: flex; flex-direction: column; flex: 1; min-width: 0"><span style="font-size: 12.5px; font-weight: 600">{{ chatName }}</span><span style="font-size: 11.5px; color: var(--text-3)">{{ chatSubline }}</span></span>
 <span style="font-size: 11px; padding: 2px 6px; border-radius: 4px; background: var(--chip); color: var(--text-2)">{{ chatChip }}</span>
-<button type="button" aria-label="Chat actions" style="width: 28px; height: 28px; border: 0; border-radius: 6px; background: transparent; color: var(--text-2); cursor: pointer"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 16 16" fill="currentColor"><circle cx="3.5" cy="8" r="1.2"></circle><circle cx="8" cy="8" r="1.2"></circle><circle cx="12.5" cy="8" r="1.2"></circle></svg></button>
+<button type="button" aria-label="Chat actions" style="width: 26px; height: 26px; border: 0; border-radius: 6px; background: transparent; color: var(--text-2); cursor: pointer"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 16 16" fill="currentColor"><circle cx="3.5" cy="8" r="1.2"></circle><circle cx="8" cy="8" r="1.2"></circle><circle cx="12.5" cy="8" r="1.2"></circle></svg></button>
 </header>
 <sc-if value="{{ isChatLater }}" hint-placeholder-val="{{ false }}">
 <div role="status" style="margin: 12px 16px 0; padding: 10px 12px; border: 1px solid var(--border-2); border-radius: 8px; background: var(--raised); font-size: 12px; color: var(--text-2)">
 <div style="font-size: 12.5px; font-weight: 600; color: var(--text)">This helper chat stopped</div>
 <div>It stopped after 30 minutes with no message. Its conversation stays beside this script. Write to start it again, or start a new one.</div>
-<div style="display: flex; gap: 8px; margin-top: 8px"><button type="button" style="height: 28px; padding: 0 10px; border: 1px solid var(--border-2); border-radius: 7px; background: var(--bg); color: var(--text); font: inherit; font-size: 12px; cursor: pointer">New helper chat</button><button type="button" style="height: 28px; padding: 0 10px; border: 1px solid var(--border-2); border-radius: 7px; background: var(--bg); color: var(--text); font: inherit; font-size: 12px; cursor: pointer">End and remove</button></div>
+<div style="display: flex; gap: 8px; margin-top: 8px"><button type="button" style="height: 24px; padding: 0 9px; border: 1px solid var(--border-2); border-radius: 7px; background: var(--bg); color: var(--text); font: inherit; font-size: 12px; cursor: pointer">New helper chat</button><button type="button" style="height: 24px; padding: 0 9px; border: 1px solid var(--border-2); border-radius: 7px; background: var(--bg); color: var(--text); font: inherit; font-size: 12px; cursor: pointer">End and remove</button></div>
 </div>
 </sc-if>
 <ol style="{{ chatListStyle }}">
@@ -225,16 +225,16 @@ body{margin:0}
 <div style="display: flex; align-items: center; gap: 8px; padding: 7px 10px; border: 1px solid var(--line); border-radius: 7px; background: var(--bg); font-size: 12px">
 <svg aria-hidden="true" width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="var(--tone-good)" stroke-width="1.5" stroke-linecap="round"><path d="M3 13l2.5-.5L13 5l-2-2-7.5 7.5z"></path></svg>
 <span style="flex: 1">{{ m.editText }}</span>
-<button type="button" style="height: 24px; padding: 0 8px; border: 1px solid var(--border-2); border-radius: 6px; background: var(--bg); color: var(--text); font: inherit; font-size: 11.5px; cursor: pointer">Show</button>
+<button type="button" style="height: 24px; padding: 0 9px; border: 1px solid var(--border-2); border-radius: 7px; background: var(--bg); color: var(--text); font: inherit; font-size: 12px; cursor: pointer">Show</button>
 </div>
 </sc-if>
 </li>
 </sc-for>
 <sc-if value="{{ chatWorking }}" hint-placeholder-val="{{ false }}"><li style="display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--status-working)"><span aria-hidden="true" style="width: 11px; height: 11px; box-sizing: border-box; border-radius: 999px; border: 1.5px solid currentColor; border-right-color: transparent; animation: spin .8s linear infinite"></span>Writing the draft…</li></sc-if>
 </ol>
-<form style="flex: none; margin: 0 16px 16px; border: 1px solid var(--border-2); border-radius: 8px; background: var(--bg); padding: 8px 10px; display: flex; gap: 8px; align-items: flex-end">
+<form style="flex: none; margin: 0 16px 16px; border: 1px solid var(--border-2); border-radius: 14px; background: var(--bg); padding: 8px 10px; display: flex; gap: 8px; align-items: flex-end">
 <label style="flex: 1; display: flex; flex-direction: column"><span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Message</span><textarea rows="2" placeholder="{{ composerHint }}" style="border: 0; resize: none; background: transparent; font: inherit; font-size: 12.5px; color: var(--text); outline: none"></textarea></label>
-<button type="button" style="height: 28px; padding: 0 12px; border: 1px solid var(--brand); border-radius: 7px; background: var(--brand); color: var(--bg); font: inherit; font-size: 12px; font-weight: 500; cursor: pointer">Send</button>
+<button type="button" style="height: 24px; padding: 0 9px; border: 1px solid var(--brand); border-radius: 7px; background: var(--brand); color: var(--bg); font: inherit; font-size: 12px; cursor: pointer">Send</button>
 </form>
 </sc-if>
 
@@ -257,7 +257,7 @@ body{margin:0}
 </div>
 </sc-if>
 <sc-if value="{{ hasCheckAgain }}" hint-placeholder-val="{{ false }}">
-<button type="button" style="margin-top: 10px; height: 28px; padding: 0 10px; border: 1px solid var(--border-2); border-radius: 7px; background: var(--bg); color: var(--text); font: inherit; font-size: 12px; cursor: pointer">Check again</button>
+<button type="button" style="margin-top: 10px; height: 24px; padding: 0 9px; border: 1px solid var(--border-2); border-radius: 7px; background: var(--bg); color: var(--text); font: inherit; font-size: 12px; cursor: pointer">Check again</button>
 </sc-if>
 <sc-if value="{{ hasProblems }}" hint-placeholder-val="{{ false }}">
 <ul role="list" aria-label="Problems" style="{{ problemListStyle }}">
@@ -370,7 +370,7 @@ class Component extends DCLogic {
   }
 
   completion(scenario) {
-    const item = (icon, typed, rest, kind, selected, tone) => ({ icon, typed, rest, kind, selected, iconStyle: 'width: 18px; height: 18px; flex: none; display: inline-flex; align-items: center; justify-content: center; border-radius: 4px; font-family: Geist Mono, monospace; font-size: 10px; font-weight: 600; background: var(--chip); color: ' + tone, rowStyle: 'display: flex; align-items: center; gap: 8px; height: 28px; padding: 0 10px; margin: 0 4px; border-radius: 5px; ' + (selected ? 'background: var(--sel)' : '') });
+    const item = (icon, typed, rest, kind, selected, tone) => ({ icon, typed, rest, kind, selected, iconStyle: 'width: 18px; height: 18px; flex: none; display: inline-flex; align-items: center; justify-content: center; border-radius: 4px; font-family: Geist Mono, monospace; font-size: 10px; font-weight: 600; background: var(--chip); color: ' + tone, rowStyle: 'display: flex; align-items: center; gap: 9px; padding: 6px 8px; margin: 0 4px; border-radius: 6px; font-size: 12px; ' + (selected ? 'background: var(--sel)' : '') });
     if (scenario === 'complete-trigger') {
       return { at: [2, 4], groups: [
         { title: 'Hook moments', items: [item('H', 'S', 'TOP', 'trigger', true, 'var(--syn-trigger)')], isEmpty: false },
@@ -411,7 +411,7 @@ class Component extends DCLogic {
     const isChatPanel = s.indexOf('chat-') === 0;
     const writtenLines = s === 'chat-writing' ? [7] : [];
     const chat = this.chatFor(s);
-    const tabStyle = (on) => 'height: 40px; display: inline-flex; align-items: center; gap: 6px; border: 0; border-bottom: 2px solid ' + (on ? 'var(--text)' : 'transparent') + '; background: transparent; font: inherit; font-size: 12.5px; font-weight: ' + (on ? '600' : '400') + '; color: ' + (on ? 'var(--text)' : 'var(--text-3)') + '; cursor: pointer; padding: 0';
+    const tabStyle = (on) => 'display: inline-flex; align-items: center; gap: 6px; padding: 7px 0; border: 0; box-shadow: ' + (on ? 'inset 0 -2px 0 var(--brand)' : 'none') + '; background: transparent; font: inherit; font-size: 11.5px; letter-spacing: .03em; color: ' + (on ? 'var(--text)' : 'var(--text-3)') + '; cursor: pointer';
     const lines = source.map((text, i) => {
       const num = i + 1;
       const own = problems.filter((p) => p.line === num);
@@ -466,7 +466,7 @@ class Component extends DCLogic {
       statusSpin: status[0] === 'busy', statusDotShown: status[0] !== 'busy', statusText: status[1],
       hasSave: !isReadError, isSaving: s === 'saving', saveDisabled,
       saveLabel: s === 'saving' ? 'Saving…' : (s === 'saved' ? 'Save revision 6' : (s === 'conflict' ? 'Save as revision 6' : (isEmpty ? 'Save revision 1' : 'Save revision 5'))),
-      saveStyle: 'display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 14px; border-radius: 7px; font: inherit; font-size: 12.5px; font-weight: 500; cursor: pointer; ' + (saveDisabled ? 'border: 1px solid var(--border-2); background: var(--chip); color: var(--text-3); cursor: not-allowed' : 'border: 1px solid var(--brand); background: var(--brand); color: var(--bg)'),
+      saveStyle: 'display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 11px; border-radius: 7px; border: 1px solid var(--brand); background: var(--brand); color: var(--bg); font: inherit; font-size: 12.5px; cursor: pointer; ' + (saveDisabled ? 'opacity: .45; cursor: not-allowed' : ''),
       hasSaveHint: saveHint !== '', saveHint,
       hasBanner: banner !== undefined, bannerTone: banner ? banner[0] : '', bannerTitle: banner ? banner[1] : '', bannerText: banner ? banner[2] : '', hasBannerSecondary: banner ? banner[3] !== '' : false, bannerSecondary: banner ? banner[3] : '', bannerPrimary: banner ? banner[4] : '',
       hasBody: !isReadError, hasEditor: !isLoading, skeleton, lines,
