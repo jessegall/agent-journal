@@ -236,17 +236,6 @@ function connectFolder(folder: ProjectExportRowData): void {
             <template v-else-if="chosen === 'repository'">
                 <GithubWay :account="githubAccount" />
             </template>
-            <template v-else-if="chosen === 'folder' && !isLocalInstallation">
-                <CenteredState data-folder-unavailable>
-                    <OutcomeMark tone="quiet"><Icon name="folder" :size="18" /></OutcomeMark>
-                    <h3 class="font-semibold">This journal runs on a server</h3>
-                    <OutcomeText>
-                        The browser cannot open a folder on a server. Run Connect using CLI's command in the folder on that
-                        machine instead.
-                    </OutcomeText>
-                    <Button variant="primary" data-use-cli @click="continueWith('cli')">Use Connect using CLI</Button>
-                </CenteredState>
-            </template>
             <template v-else-if="chosen === 'folder'">
                 <CenteredState data-folder-chooser>
                     <OutcomeMark tone="quiet"><Icon name="folder" :size="18" /></OutcomeMark>

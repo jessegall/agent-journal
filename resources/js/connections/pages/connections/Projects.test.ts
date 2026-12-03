@@ -209,18 +209,17 @@ describe("the Projects page", () => {
         expect(linked.get("[data-github-connected]").text()).toContain("octo-owner");
     });
 
-    it("opens a way on its own screen, says why a folder cannot be chosen on a server, and goes back", async () => {
+    it("offers no folder chooser on a server, opens a way on its own screen, and goes back", async () => {
         const view = mount(Projects, {
             props: { projects: [shop], shown: reader, machineFolders: [], exports: [], githubAccount, isLocalInstallation: false },
             global: DIALOG_INLINE,
         });
 
         await view.get("[data-add-project]").trigger("click");
-        expect(view.get("[data-option='repository']").find("[data-option-warning]").exists()).toBe(false);
-        expect(view.get("[data-option='folder']").find("[data-option-warning]").exists()).toBe(true);
-        await view.get("[data-option='folder']").trigger("click");
+        expect(view.findAll("[data-option]").map((option) => option.attributes("data-option"))).toEqual(["repository", "cli"]);
+        await view.get("[data-option='repository']").trigger("click");
 
-        expect(view.find("[data-folder-unavailable]").exists()).toBe(true);
+        expect(view.find("[data-github-way]").exists()).toBe(true);
         expect(view.find("[data-link-project-ways]").exists()).toBe(false);
         await view.get("[data-way-back]").trigger("click");
         expect(view.find("[data-link-project-ways]").exists()).toBe(true);
