@@ -47,7 +47,7 @@ is_working_copy() {
 }
 
 # An installed journal or a working copy: either has folders to bind and services to report.
-holds_journal() {
+has_journal() {
     [ -f .installed-commit ] || is_working_copy
 }
 
@@ -160,7 +160,7 @@ install() {
 # thousand log lines for the Services page; the repair pass writes their states (storage/installation/faults.json).
 write_service_logs() {
     local folder=storage/installation/service-logs profiles service
-    holds_journal || return 0
+    has_journal || return 0
     . scripts/lib/settings.sh
     profiles="$(compose_profiles) --profile updater"
     mkdir -p "$folder"
@@ -204,7 +204,7 @@ write_whole() {
 # A folder the owner asked for on the Projects page is bound between commits too: the export step runs again and the
 # agent daemon starts on the new binds; a refused list keeps the old binds and says why in project-exports.
 bind_asked_exports() {
-    holds_journal || return 0
+    has_journal || return 0
     [ -f project-exports/asked.list ] || return 0
     ! cmp -s project-exports/asked.list project-exports/bound.list || return 0
     . scripts/lib/settings.sh
