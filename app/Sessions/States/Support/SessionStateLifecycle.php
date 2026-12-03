@@ -150,11 +150,11 @@ final readonly class SessionStateLifecycle
      * carried over.
      */
     /**
-     * @param  class-string<AgentState>  $baseState
+     * @param  class-string<AgentState>  $state
      */
-    private function baseFrameOfClass(string $baseState, SessionStart $start, bool $isBottom): FrameRecord
+    private function baseFrameOfClass(string $state, SessionStart $start, bool $isBottom): FrameRecord
     {
-        return $this->baseFrameOf($this->states->makeAs($baseState, $start), $isBottom);
+        return $this->baseFrameOf($this->states->makeAs($state, $start), $isBottom);
     }
 
     private function baseFrameOf(AgentState $state, bool $isBottom): FrameRecord

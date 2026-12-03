@@ -19,10 +19,7 @@ final readonly class TaskGraphVersion
      */
     public function of(array $tasks, array $waits): string
     {
-        $states = array_values(array_map(fn (Task $task) => [
-            $task->id,
-            $task->status->value,
-        ], $tasks));
+        $states = self::statesOf($tasks);
 
         $edges = array_map(
             fn (TaskWait $wait) => [
@@ -48,5 +45,21 @@ final readonly class TaskGraphVersion
     public function current(array $ids): string
     {
         return $this->of(Task::findForIds($ids), TaskWait::findWithin($ids));
+    }
+
+    /**
+     * Each task's id and status, in the graph's order.
+     *
+     * @param  array<string, Task>  $tasks
+     * @return list<array{string, string}>
+     */
+    private static function statesOf(array $tasks): array
+    {
+        $states = array_map(fn (Task $task) => [
+            $task->id,
+            $task->status->value,
+        ], $tasks);
+
+        return array_values($states);
     }
 }

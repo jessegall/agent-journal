@@ -61,12 +61,12 @@ final readonly class TaskProgressCounter implements TaskProgressCounterContract
     }
 
     /**
-     * @param  list<string>  $taskIds
+     * @param  list<string>  $ids
      * @param  array<string, TaskStatus>  $stateOfTask
      */
-    private static function progressOfTasks(array $taskIds, array $stateOfTask): TaskProgress
+    private static function progressOfTasks(array $ids, array $stateOfTask): TaskProgress
     {
-        $known = array_values(array_filter($taskIds, fn (string $taskId) => isset($stateOfTask[$taskId])));
+        $known = array_values(array_filter($ids, fn (string $taskId) => isset($stateOfTask[$taskId])));
         $stateValues = array_map(fn (string $taskId) => $stateOfTask[$taskId]->value, $known);
 
         return self::progressOfStates(array_count_values($stateValues));

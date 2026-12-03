@@ -503,7 +503,7 @@
                 },
                 "name": "command_requests_propose_reader",
                 "outputSchema": null,
-                "title": "Command Request Propose Reader Tool"
+                "title": "Shell Request Propose Reader Tool"
             },
             "command_requests_prove": {
                 "inputSchema": {
@@ -541,7 +541,7 @@
                 },
                 "name": "command_requests_prove",
                 "outputSchema": null,
-                "title": "Command Request Prove Tool"
+                "title": "Shell Request Prove Tool"
             },
             "command_requests_sample": {
                 "inputSchema": {
@@ -569,7 +569,7 @@
                 },
                 "name": "command_requests_sample",
                 "outputSchema": null,
-                "title": "Command Request Sample Tool"
+                "title": "Shell Request Sample Tool"
             },
             "command_requests_show": {
                 "inputSchema": {
@@ -587,7 +587,7 @@
                 },
                 "name": "command_requests_show",
                 "outputSchema": null,
-                "title": "Command Request Show Tool"
+                "title": "Shell Request Show Tool"
             },
             "command_types_propose": {
                 "inputSchema": {
@@ -614,7 +614,7 @@
                 },
                 "name": "command_types_propose",
                 "outputSchema": null,
-                "title": "Command Type Propose Tool"
+                "title": "Shell Type Propose Tool"
             },
             "dock_add": {
                 "inputSchema": {
@@ -3091,7 +3091,7 @@
                 },
                 "name": "command_requests_show",
                 "outputSchema": null,
-                "title": "Command Request Show Tool"
+                "title": "Shell Request Show Tool"
             },
             "docs_list": {
                 "inputSchema": {
@@ -3943,7 +3943,7 @@
                 },
                 "name": "command_requests_propose_reader",
                 "outputSchema": null,
-                "title": "Command Request Propose Reader Tool"
+                "title": "Shell Request Propose Reader Tool"
             },
             "command_requests_prove": {
                 "inputSchema": {
@@ -3981,7 +3981,7 @@
                 },
                 "name": "command_requests_prove",
                 "outputSchema": null,
-                "title": "Command Request Prove Tool"
+                "title": "Shell Request Prove Tool"
             },
             "command_requests_sample": {
                 "inputSchema": {
@@ -4009,7 +4009,7 @@
                 },
                 "name": "command_requests_sample",
                 "outputSchema": null,
-                "title": "Command Request Sample Tool"
+                "title": "Shell Request Sample Tool"
             },
             "command_requests_show": {
                 "inputSchema": {
@@ -4027,7 +4027,7 @@
                 },
                 "name": "command_requests_show",
                 "outputSchema": null,
-                "title": "Command Request Show Tool"
+                "title": "Shell Request Show Tool"
             },
             "command_types_propose": {
                 "inputSchema": {
@@ -4054,7 +4054,7 @@
                 },
                 "name": "command_types_propose",
                 "outputSchema": null,
-                "title": "Command Type Propose Tool"
+                "title": "Shell Type Propose Tool"
             },
             "dock_add": {
                 "inputSchema": {

@@ -50,17 +50,22 @@ final class DockedOutput extends Dto implements Dockable
         $attempt = $this->attempt > 1 ? " (attempt {$this->attempt})" : '';
         $label = "Part {$this->part} · {$this->stream->value}{$attempt}";
 
-        if ($this->lines === []) {
-            $root = Stack::root(new Title('title', $label), new StateLabel('state', 'Waiting for output', Tone::Muted));
+        return DockCard::named($label, $this->bodyOf($label));
+    }
 
-            return DockCard::named($label, $root);
+    /**
+     * The card's body under its title: a waiting note until the part printed something, then its last lines.
+     */
+    private function bodyOf(string $label): Stack
+    {
+        $title = new Title('title', $label);
+
+        if ($this->lines === []) {
+            return Stack::root($title, new StateLabel('state', 'Waiting for output', Tone::Muted));
         }
 
-        $root = Stack::root(
-            new Title('title', $label),
-            new ConsoleOutput('output', ConsoleStream::of($this->stream), $this->lines, $this->isTruncated),
-        );
+        $output = new ConsoleOutput('output', ConsoleStream::of($this->stream), $this->lines, $this->isTruncated);
 
-        return DockCard::named($label, $root);
+        return Stack::root($title, $output);
     }
 }

@@ -47,14 +47,14 @@ final readonly class TaskAssignmentRepository implements TaskAssignmentResolverC
     }
 
     /**
-     * @param  list<string>  $taskIds
+     * @param  list<string>  $ids
      * @param  array<string, TaskStatus>  $states
      */
-    private static function completionOfTasks(array $taskIds, array $states): TaskAssignmentCompletion
+    private static function completionOfTasks(array $ids, array $states): TaskAssignmentCompletion
     {
-        $open = array_filter($taskIds, fn (string $taskId) => ! $states[$taskId]->hasEnded());
+        $open = array_filter($ids, fn (string $taskId) => ! $states[$taskId]->hasEnded());
 
-        return new TaskAssignmentCompletion(count($taskIds), count($open));
+        return new TaskAssignmentCompletion(count($ids), count($open));
     }
 
     /**
