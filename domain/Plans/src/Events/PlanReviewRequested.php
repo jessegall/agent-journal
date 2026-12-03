@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Plans\Events;
 
+use App\Actors\ActorReference;
 use App\Http\Navigation\Contracts\ClientUpdate;
-use App\Support\ActorReference;
 use Domain\Plans\Contracts\PlanReviewEvent;
 
 /**

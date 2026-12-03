@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Sharing\Commands\RecordGatewayHealth;
 
 use App\Bus\Attributes\Entry;
+use App\Bus\Command;
 use App\Bus\Enums\CommandEntry;
-use App\Support\Command;
 
 /**
  * The sharing supervisor's run reports whether an endpoint version it holds answered its health check; a stale run is

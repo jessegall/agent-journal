@@ -11,8 +11,8 @@ use App\Agents\Models\AgentStackRow;
 use App\Drivers\Hooks\DriverCapabilities;
 use App\Drivers\Hooks\DriverReply;
 use App\States\Data\StackTarget;
+use App\States\Decisions\Decision;
 use App\States\HookAnswer;
-use App\Support\Decisions\Decision;
 use App\Support\Inputs\Data\HookIdentity;
 use Closure;
 

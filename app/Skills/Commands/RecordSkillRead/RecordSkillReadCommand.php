@@ -6,9 +6,9 @@ namespace App\Skills\Commands\RecordSkillRead;
 
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
+use App\Bus\Command;
 use App\Skills\Enums\ReadEvidence;
 use App\Skills\Policies\SkillPolicy;
-use App\Support\Command;
 
 /**
  * Records that a session read one of its delivered skills whole, on proven evidence; answers whether it was recorded.

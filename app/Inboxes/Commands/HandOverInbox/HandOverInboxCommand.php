@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Inboxes\Commands\HandOverInbox;
 
-use App\Support\ActorReference;
-use App\Support\Command;
+use App\Actors\ActorReference;
+use App\Bus\Command;
 
 /**
  * Hands the inbox from one actor to another: the new actor joins and the old one leaves.

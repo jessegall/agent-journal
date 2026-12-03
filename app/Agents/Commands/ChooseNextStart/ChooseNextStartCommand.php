@@ -7,8 +7,8 @@ namespace App\Agents\Commands\ChooseNextStart;
 use App\Agents\Data\ChosenAccount;
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
+use App\Bus\Command;
 use App\Profiles\Policies\ProfileAdministrationPolicy;
-use App\Support\Command;
 
 /**
  * The owner switches the driver of an agent that runs no session: nothing starts now, and the agent's next message

@@ -6,8 +6,8 @@ namespace App\Projects\Commands\CancelProjectChange;
 
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
+use App\Bus\Command;
 use App\Projects\Policies\ConnectionsPolicy;
-use App\Support\Command;
 
 /**
  * The owner cancels an agent's change that still waits for its session to leave; a change already applied or gone

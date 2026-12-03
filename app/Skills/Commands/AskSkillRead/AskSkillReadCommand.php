@@ -6,9 +6,9 @@ namespace App\Skills\Commands\AskSkillRead;
 
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
+use App\Bus\Command;
 use App\Skills\Data\AskedSkillReads;
 use App\Skills\Policies\SkillPolicy;
-use App\Support\Command;
 
 /**
  * Asks a session's agent to read skills its start handed it whole; answers the keys it was asked to read.

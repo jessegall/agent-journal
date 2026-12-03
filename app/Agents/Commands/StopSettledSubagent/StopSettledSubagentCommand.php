@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Agents\Commands\StopSettledSubagent;
 
 use App\Bus\Attributes\Entry;
+use App\Bus\Command;
 use App\Bus\Enums\CommandEntry;
-use App\Support\Command;
 
 /**
  * The journal stops the child's session bound to a job that ended, so a child that reported or was given up on uses no

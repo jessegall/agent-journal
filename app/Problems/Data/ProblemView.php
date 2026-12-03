@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Problems\Data;
 
+use App\Actors\ActorReference;
 use App\Problems\Enums\ProblemSection;
 use App\Problems\Enums\ProblemSeverity;
-use App\Support\ActorReference;
 use Illuminate\Http\Request;
 use Spatie\LaravelData\Dto;
 

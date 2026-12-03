@@ -6,6 +6,7 @@ namespace Tests\Unit\Web;
 
 use App\Access\Data\InboxMemberAuthority;
 use App\Access\Data\OwnerAuthority;
+use App\Actors\ActorReference;
 use App\Actors\Contracts\CurrentActorSetter;
 use App\Http\Exceptions\LoaderInputUnreadable;
 use App\Http\Navigation\Contracts\ClientOwnerAvailability;
@@ -14,7 +15,6 @@ use App\Http\Navigation\Declarations\Loader;
 use App\Http\Responses\LoaderProps;
 use App\Inboxes\Contracts\InboxMemberRoutes;
 use App\Notifications\Exceptions\NotificationCursorInvalid;
-use App\Support\ActorReference;
 use App\Support\ClientDeclarations;
 use App\Support\DomainEntry;
 use Illuminate\Http\Request;

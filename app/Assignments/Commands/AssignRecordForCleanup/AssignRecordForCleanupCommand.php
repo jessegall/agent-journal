@@ -7,11 +7,11 @@ namespace App\Assignments\Commands\AssignRecordForCleanup;
 use App\Bus\Attributes\Effect;
 use App\Bus\Attributes\Entry;
 use App\Bus\Attributes\RepeatableRead;
+use App\Bus\Command;
 use App\Bus\Enums\CommandEntry;
 use App\States\Engine\Enums\CommandEffectType;
 use App\Support\AssigneeIdentity;
 use App\Support\AssignmentResult;
-use App\Support\Command;
 use App\Support\RecordIdentity;
 
 /**

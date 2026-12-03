@@ -6,7 +6,7 @@ namespace Tests\Fixtures\Skills;
 
 use App\States\AgentState;
 use App\States\Contracts\Work\AgentStacks;
-use App\Support\ActorReference;
+use App\Actors\ActorReference;
 use App\States\Data\StackTarget;
 
 /**

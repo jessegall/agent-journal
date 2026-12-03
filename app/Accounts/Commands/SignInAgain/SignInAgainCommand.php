@@ -7,8 +7,8 @@ namespace App\Accounts\Commands\SignInAgain;
 use App\Accounts\Policies\AccountPolicy;
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
+use App\Bus\Command;
 use App\Bus\Contracts\TargetedCommand;
-use App\Support\Command;
 
 /**
  * The owner signs a saved account in again by the method it was signed in with; the answer is the sign-in.

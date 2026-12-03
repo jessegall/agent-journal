@@ -62,6 +62,7 @@ final readonly class LayoutRoots
         'Assignments',
         'Bus',
         'Docker',
+        'Domains',
         'Drivers',
         'Inboxes',
         'Messages',

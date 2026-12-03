@@ -9,6 +9,7 @@ use App\Access\Contracts\EngineTargetAccess;
 use App\Console\Commands\TickCommand;
 use App\Processes\Contracts\LoopTimeout as LoopTimeoutContract;
 use App\Processes\Contracts\StopTimes as StopTimesContract;
+use App\Processes\StopTimes;
 use App\States\Engine\AdvisoryEngineLock;
 use App\States\Engine\EngineAccess;
 use App\States\Engine\EngineLoop;
@@ -22,7 +23,6 @@ use App\Support\Time\Contracts\MonotonicClock as MonotonicClockContract;
 use App\Support\Time\Contracts\Sleeper as SleeperContract;
 use App\Support\Time\MonotonicClock;
 use App\Support\Time\Sleeper;
-use App\Support\Time\StopTimes;
 use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Support\ServiceProvider;
 

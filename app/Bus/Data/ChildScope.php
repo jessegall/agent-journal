@@ -6,9 +6,9 @@ namespace App\Bus\Data;
 
 use App\Access\Contracts\AuthoritySource;
 use App\Access\Data\FrameGrant;
+use App\Actors\ActorReference;
+use App\Agents\AgentContext;
 use App\Bus\Enums\CommandEntry;
-use App\Support\ActorReference;
-use App\Support\AgentContext;
 use PhpOption\Option;
 use Spatie\LaravelData\Dto;
 

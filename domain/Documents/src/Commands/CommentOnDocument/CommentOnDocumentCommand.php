@@ -6,7 +6,7 @@ namespace Domain\Documents\Commands\CommentOnDocument;
 
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
-use App\Support\Command;
+use App\Bus\Command;
 use Domain\Comments\Policies\CommentPolicy;
 
 /**

@@ -6,8 +6,8 @@ namespace App\Projects\Commands\ConnectProjectFolder;
 
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
+use App\Bus\Command;
 use App\Projects\Policies\ConnectionsPolicy;
-use App\Support\Command;
 
 /**
  * The owner connects a folder the installation exports as a project under a label, or retries one whose preparation

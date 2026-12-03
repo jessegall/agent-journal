@@ -7,7 +7,7 @@ namespace Tests\Fixtures\Modules\Notes\Commands\RetainNote;
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
 use App\Bus\Attributes\RetainedActorRequestKey;
-use App\Support\Command;
+use App\Bus\Command;
 use Tests\Fixtures\Modules\Notes\Policies\NoteWorkPolicy;
 
 /**

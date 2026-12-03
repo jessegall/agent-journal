@@ -7,7 +7,7 @@ namespace App\Agents\Commands\MarkSubagentOriginsDelivered;
 use App\Agents\Enums\AccessType;
 use App\Agents\Policies\AgentPolicy;
 use App\Bus\Attributes\Authorize;
-use App\Support\Command;
+use App\Bus\Command;
 
 /**
  * A turn whose prompt the driver handed in delivered the work it carried: each delegated job's origin among it counts

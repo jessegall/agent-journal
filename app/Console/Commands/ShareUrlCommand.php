@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Console\Commands;
 
+use App\Actors\ActorReference;
 use App\Bus\ConsoleOwner;
 use App\Sharing\Support\ShareLinkReader;
-use App\Support\ActorReference;
 use Illuminate\Console\Command;
 
 /**

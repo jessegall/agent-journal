@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Shell\Models;
 
+use App\Actors\ActorReference;
 use App\Mcp\Concerns\BoundedReads;
 use App\Mcp\Concerns\Linkable;
 use App\Processes\Events\EvidencePermitConsumed;
@@ -16,7 +17,6 @@ use App\Shell\Data\CommandRule;
 use App\Shell\Data\PermitLimits;
 use App\Shell\Data\PermittedLine;
 use App\Shell\Exceptions\EvidencePermitRefused;
-use App\Support\ActorReference;
 use App\Support\Eloquent\JournalModel;
 use App\Support\Eloquent\ProjectMembership;
 use Carbon\CarbonImmutable;

@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace App\Support\Eloquent\Concerns;
 
+use App\Domains\Bootstrappers\StatesBootstrapper;
+use App\Domains\Contracts\DomainBootstrapper;
 use App\Records\Contracts\StateProvider;
 use App\Support\Bootstrap\Attributes\Rules\RequiresInterface;
-use App\Support\Bootstrappers\StatesBootstrapper;
-use App\Support\Contracts\Domains\DomainBootstrapper;
 
 /**
  * Boots the agent states a domain declares through its capability interface.

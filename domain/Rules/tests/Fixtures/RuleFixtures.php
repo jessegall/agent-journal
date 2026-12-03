@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Rules\Tests\Fixtures;
 
-use App\Support\ActorReference;
+use App\Actors\ActorReference;
 use Domain\Rules\Enums\RuleStatus;
 use Domain\Rules\Models\Rule;
 use PHPUnit\Framework\Assert;

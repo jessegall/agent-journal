@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Agents\Commands\EndNestedSubagents;
 
 use App\Bus\Attributes\Entry;
+use App\Bus\Command;
 use App\Bus\Enums\CommandEntry;
-use App\Support\Command;
 
 /**
  * The journal ends every open job delegated under a job that ended, deepest first, as cancelled; it answers how many

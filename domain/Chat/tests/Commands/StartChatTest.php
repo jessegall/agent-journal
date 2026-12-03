@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Tests\Commands;
 
+use App\Actors\ActorReference;
 use App\Inboxes\Models\Inbox;
 use App\Messages\Models\Message;
-use App\Support\ActorReference;
 use Domain\Chat\Commands\StartChat\StartChatCommand;
 use Domain\Chat\Tests\TestCase;
 use Illuminate\Support\Str;

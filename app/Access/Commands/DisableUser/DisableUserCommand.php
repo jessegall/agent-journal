@@ -7,7 +7,7 @@ namespace App\Access\Commands\DisableUser;
 use App\Access\Policies\EnvironmentAccessPolicy;
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
-use App\Support\Command;
+use App\Bus\Command;
 
 /**
  * The owner disables a user account so it is admitted nowhere, and every inbox of the user ends for it.

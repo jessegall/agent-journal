@@ -7,9 +7,9 @@ namespace App\States;
 use App\Actors\Contracts\AgentTexts;
 use App\Drivers\Hooks\Enums\AnswerType;
 use App\States\Contracts\Events\Event;
+use App\States\Decisions\Decision;
 use App\States\Declarations\StateMethod;
 use App\States\Frames\Frame;
-use App\Support\Decisions\Decision;
 use App\Support\Storage\WalkStep;
 
 /**

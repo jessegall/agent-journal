@@ -12,7 +12,7 @@ use App\Records\Pages\Data\RecordCard;
 use App\Records\Reads\Contracts\TextContent;
 use App\Support\ActorNames;
 use App\Support\BoundedReadBuilder;
-use App\Support\IdListPage;
+use App\Support\IdListPaging;
 use App\Support\MarkdownText;
 use App\Support\RecordIdentity;
 use App\Support\TextSelection;
@@ -36,7 +36,7 @@ final readonly class CommentLookup implements CommentResolverContract
 {
     public function __construct(private RecordLookup $records, private ActorLabels $labels) {}
 
-    public function list(RecordIdentity $target, IdListPage $page): CommentList
+    public function list(RecordIdentity $target, IdListPaging $page): CommentList
     {
         $record = $this->commentable($target);
         $card = $this->records->card($target);

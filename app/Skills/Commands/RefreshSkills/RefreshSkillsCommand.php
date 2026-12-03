@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace App\Skills\Commands\RefreshSkills;
 
 use App\Bus\Attributes\Entry;
+use App\Bus\Command;
 use App\Bus\Enums\CommandEntry;
 use App\Skills\Data\RefreshResult;
-use App\Support\Command;
 
 /**
  * The journal checks and renders the whole catalogue as one generation, reusing the previous one when nothing changed,

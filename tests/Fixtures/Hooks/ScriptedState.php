@@ -6,16 +6,16 @@ namespace Tests\Fixtures\Hooks;
 
 use App\States\Contracts\Work\FinishingState;
 use App\States\AgentState;
-use App\Support\Decisions\Decision;
-use App\Support\Inputs\ContextCompacted;
-use App\Support\Inputs\FileEditRequested;
-use App\Support\Inputs\PromptSubmitted;
-use App\Support\Inputs\SessionEnded;
-use App\Support\Inputs\SessionStarted;
-use App\Support\Inputs\ShellCommandRequested;
-use App\Support\Inputs\StopRequested;
-use App\Support\Inputs\ToolFinished;
-use App\Support\Inputs\ToolRequested;
+use App\States\Decisions\Decision;
+use App\Agents\Inputs\ContextCompacted;
+use App\Agents\Inputs\FileEditRequested;
+use App\Agents\Inputs\PromptSubmitted;
+use App\Agents\Inputs\SessionEnded;
+use App\Agents\Inputs\SessionStarted;
+use App\Agents\Inputs\ShellCommandRequested;
+use App\Agents\Inputs\StopRequested;
+use App\Agents\Inputs\ToolFinished;
+use App\Agents\Inputs\ToolRequested;
 
 /**
  * A test state that gives the same answer to every hook, a decision or a delegate to pass, and counts how often a hook

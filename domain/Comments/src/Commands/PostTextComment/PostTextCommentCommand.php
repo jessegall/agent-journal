@@ -6,7 +6,7 @@ namespace Domain\Comments\Commands\PostTextComment;
 
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
-use App\Support\Command;
+use App\Bus\Command;
 use App\Support\RecordIdentity;
 use App\Support\Text\Data\TextRange;
 use Domain\Comments\Policies\CommentPolicy;

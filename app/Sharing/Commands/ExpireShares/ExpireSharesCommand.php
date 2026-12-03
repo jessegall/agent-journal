@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace App\Sharing\Commands\ExpireShares;
 
 use App\Bus\Attributes\Entry;
+use App\Bus\Command;
 use App\Bus\Enums\CommandEntry;
 use App\Sharing\Support\ShareExpiry;
-use App\Support\Command;
 
 /**
  * The sharing supervisor expires, oldest first, at most 100 shares and proposals whose deadline has passed, and says

@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-use App\Support\ActorReference;
+use App\Actors\ActorReference;
 use Domain\Tasks\Enums\TaskStatus;
 use Domain\Tasks\Enums\TaskWaitChange;
 use Domain\Tasks\Events\StartWaitRecorded;

@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace App\Inboxes;
 
+use App\Actors\ActorReference;
 use App\Actors\Contracts\Actor;
 use App\Actors\Contracts\ActorInboxLookup as ActorInboxResolverContract;
 use App\Inboxes\Contracts\LabelledInbox;
 use App\Inboxes\Models\Inbox;
-use App\Support\ActorReference;
 
 /**
  * An actor's own inbox is its personal inbox.

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Messages\Models;
 
+use App\Actors\ActorReference;
 use App\Agents\Models\AgentSession;
 use App\Inboxes\Models\Inbox;
 use App\Mcp\Concerns\BoundedReads;
@@ -16,7 +17,6 @@ use App\Messages\Events\MessageSent;
 use App\Messages\Events\MessageTaggedWithJob;
 use App\Records\Contracts\AuthoredModel;
 use App\Records\Contracts\ReadableModel;
-use App\Support\ActorReference;
 use App\Support\Eloquent\Accessor;
 use App\Support\Eloquent\JournalModel;
 use Carbon\CarbonImmutable;

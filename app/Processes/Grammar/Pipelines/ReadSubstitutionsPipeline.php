@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Processes\Grammar\Pipelines;
 
 use App\Bus\Contracts\PipelineDefinition;
+use App\Bus\Pipelines\Support\Step;
 use App\Processes\Grammar\Pipes\CompleteSubstitutions;
 use App\Processes\Grammar\Pipes\FindNextSubstitution;
 use App\Processes\Grammar\Pipes\ParseFoundSubstitution;
@@ -12,7 +13,6 @@ use App\Processes\Grammar\Pipes\QueueWordSegments;
 use App\Processes\Grammar\SubstitutionQueue;
 use App\Processes\Grammar\SubstitutionsRead;
 use App\Processes\Grammar\UnparsedSubstitutions;
-use App\Support\Pipelines\Support\Step;
 
 /**
  * Reads every command and process substitution of a word as a line of its own, into children of the owner node.

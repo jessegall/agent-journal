@@ -5,12 +5,12 @@ declare(strict_types=1);
 namespace App\Sessions\Listeners;
 
 use App\Access\Models\User;
+use App\Actors\ActorReference;
 use App\Agents\Events\RunningToolChanged;
 use App\Bus\Contracts\Events\Listener;
 use App\Http\Data\RunningCommandData;
 use App\Http\Events\RunningCommandChanged;
 use App\Inboxes\Models\InboxMember;
-use App\Support\ActorReference;
 use Illuminate\Contracts\Events\Dispatcher;
 
 /**

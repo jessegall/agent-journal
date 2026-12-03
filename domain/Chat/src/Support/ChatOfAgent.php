@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Support;
 
+use App\Actors\ActorReference;
 use App\Actors\Contracts\CurrentActor;
 use App\Agents\Models\Agent;
 use App\Http\Contracts\AgentConversationAddress;
-use App\Support\ActorReference;
 
 /**
  * The viewer's chat with an agent opens on that chat's own page, addressed by its inbox; with no such chat yet there is

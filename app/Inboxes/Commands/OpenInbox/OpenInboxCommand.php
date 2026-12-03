@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Inboxes\Commands\OpenInbox;
 
+use App\Actors\ActorReference;
 use App\Bus\Attributes\ReceiptPartition;
-use App\Support\ActorReference;
-use App\Support\Command;
+use App\Bus\Command;
 
 /**
  * Opens the inbox of exactly these members, or finds the one they already have; returns its id. A title is only what a

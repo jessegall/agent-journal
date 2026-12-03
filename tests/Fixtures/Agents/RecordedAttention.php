@@ -7,7 +7,7 @@ namespace Tests\Fixtures\Agents;
 use App\Actors\AttentionOrigin;
 use App\Actors\AttentionOutcome;
 use App\Actors\Contracts\ActorAttention;
-use App\Support\ActorReference;
+use App\Actors\ActorReference;
 
 /**
  * Keeps every attention request instead of asking a runtime: who was asked, and the turn request key of the origin.

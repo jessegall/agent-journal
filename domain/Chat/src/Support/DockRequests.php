@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Support;
 
+use App\Actors\ActorReference;
 use App\Actors\Contracts\CurrentActor;
 use App\Agents\Models\Agent;
 use App\Inboxes\Contracts\InboxLookup;
@@ -13,7 +14,6 @@ use App\Inboxes\Models\InboxMember;
 use App\Projects\Data\ProjectOwner;
 use App\Sessions\Contracts\AgentDirectory;
 use App\States\Exceptions\StackTargetRefused;
-use App\Support\ActorReference;
 use Domain\Chat\Contracts\Docking\DockableProvider;
 use Domain\Chat\Contracts\Docking\DockRegistry;
 use Domain\Chat\Data\DockDefinition;

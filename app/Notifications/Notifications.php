@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Notifications;
 
+use App\Actors\ActorReference;
 use App\Bus\Answers\AnswerFrames;
 use App\Messages\Events\NotificationsCancelled;
 use App\Notifications\Contracts\Notifications as NotificationsContract;
@@ -11,7 +12,6 @@ use App\Notifications\Data\NotificationTarget;
 use App\Notifications\Enums\NotificationSourceType;
 use App\Notifications\Models\NotificationReceipt;
 use App\Notifications\Models\NotificationScope;
-use App\Support\ActorReference;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Builder;
 

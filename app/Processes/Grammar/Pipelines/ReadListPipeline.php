@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Processes\Grammar\Pipelines;
 
 use App\Bus\Contracts\PipelineDefinition;
+use App\Bus\Pipelines\Support\Step;
 use App\Processes\Grammar\ListItems;
 use App\Processes\Grammar\ListRead;
 use App\Processes\Grammar\Pipes\AttachListItem;
@@ -13,7 +14,6 @@ use App\Processes\Grammar\Pipes\CompleteList;
 use App\Processes\Grammar\Pipes\ParseListItem;
 use App\Processes\Grammar\Pipes\SkipListSeparator;
 use App\Processes\Grammar\UnparsedList;
-use App\Support\Pipelines\Support\Step;
 
 /**
  * list := and_or ((; | & | newline) and_or)*, up to the closing token of a subshell or group, or the end.

@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace App\Messages;
 
+use App\Actors\ActorReference;
 use App\Messages\Enums\ReaderAction;
 use App\Messages\Models\Message;
 use App\Messages\Models\MessageHandling;
-use App\Support\ActorReference;
 use App\Support\Time\Contracts\ServerClock;
 
 /**

@@ -6,10 +6,10 @@ namespace App\Shell\Commands\ApproveRuleProposal;
 
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
+use App\Bus\Command;
 use App\Shell\Data\ApprovalReceipt;
 use App\Shell\Data\OwnerApproval;
 use App\Shell\Policies\ProcessAdministrationPolicy;
-use App\Support\Command;
 
 /**
  * A project owner approves a proposal's current revision, with its proven reader when it is a test, check or build.

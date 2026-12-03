@@ -14,7 +14,7 @@ use App\Mcp\Support\Continuation;
 use App\Mcp\Support\Continuations;
 use App\Mcp\Support\ToolArguments;
 use App\Support\AssigneeName;
-use App\Support\IdListPage;
+use App\Support\IdListPaging;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Server\Attributes\Description;
 use Laravel\Mcp\Server\Attributes\Name;
@@ -44,7 +44,7 @@ final class AssigneesListTool extends JournalReadTool
                 $this->actorTypes->requestTypes(),
             )->required(),
             'after_id' => $this->optionalRecordIdArgument($schema),
-            'limit' => $this->wholeNumberArgument($schema, IdListPage::LARGEST_LIMIT),
+            'limit' => $this->wholeNumberArgument($schema, IdListPaging::LARGEST_LIMIT),
             'continuation' => $schema->string(),
         ];
     }
@@ -57,13 +57,13 @@ final class AssigneesListTool extends JournalReadTool
         $filters = $cursor === null
             ? [
                 'after_id' => $arguments->optionalText('after_id'),
-                'limit' => $arguments->positiveIntegerOr('limit', self::DEFAULT_LIMIT, IdListPage::LARGEST_LIMIT),
+                'limit' => $arguments->positiveIntegerOr('limit', self::DEFAULT_LIMIT, IdListPaging::LARGEST_LIMIT),
             ]
             : $this->continuations->open($cursor, $this->name(), $type)->filters;
 
         $assigneePage = $this->assignees->eligible(
             $type,
-            new IdListPage($filters['after_id'], $filters['limit']),
+            new IdListPaging($filters['after_id'], $filters['limit']),
         );
 
         $nextActions = $assigneePage->nextAfterId === null ? [] : [new NextAction($this->name(), [

@@ -6,8 +6,8 @@ namespace App\Shell\Commands\ApproveRuleBundle;
 
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
+use App\Bus\Command;
 use App\Shell\Policies\ProcessAdministrationPolicy;
-use App\Support\Command;
 
 /**
  * A project owner activates one installed module's rule bundle at the exact version and digest they reviewed.

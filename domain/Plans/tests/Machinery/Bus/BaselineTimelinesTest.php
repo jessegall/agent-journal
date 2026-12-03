@@ -10,7 +10,7 @@ use App\Agents\Models\AgentStackRow;
 use App\Assignments\Events\AssignmentsChanged;
 use App\Bus\Contracts\CommandBus;
 use App\Bus\JournalCommands;
-use App\Support\StackTransaction;
+use App\States\StackTransaction;
 use Domain\Plans\Commands\StartPlan\StartPlanCommand;
 use Domain\Plans\Events\PlanProgressChanged;
 use Domain\Plans\Events\PlanStarted;

@@ -7,7 +7,7 @@ namespace App\Agents\Commands\AuthorizeSubagentAssignment;
 use App\Agents\Enums\AccessType;
 use App\Agents\Policies\AgentPolicy;
 use App\Bus\Attributes\Authorize;
-use App\Support\Command;
+use App\Bus\Command;
 
 /**
  * The owner lets the root agent delegate work under one of the owner's own messages in a conversation with it; the

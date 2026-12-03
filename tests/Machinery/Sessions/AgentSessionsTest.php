@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Machinery\Sessions;
 
+use App\Actors\ActorReference;
 use App\Agents\Data\AdmittedSubagentPolicy;
 use App\Agents\Exceptions\StartRefused;
 use App\Agents\Models\Agent;
@@ -19,7 +20,6 @@ use App\Sessions\Contracts\SessionPolicyReader;
 use App\Sessions\Data\StartPolicy;
 use App\Sessions\Data\SubagentJobBinding;
 use App\Sessions\Models\SessionPolicy;
-use App\Support\ActorReference;
 use Carbon\CarbonImmutable;
 use Tests\Fixtures\Profiles\TestProposals;
 use Tests\Support\Entries\Attributes\TestsMachinery;

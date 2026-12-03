@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Documents\Tests\Commands\Sharing;
 
 use App\Access\Models\User;
+use App\Actors\ActorReference;
 use App\Agents\Models\Agent;
 use App\Bus\Contracts\CommandBus;
 use App\Bus\Exceptions\CommandAdmissionRefused;
@@ -22,7 +23,6 @@ use App\Sharing\Support\ShareDuration;
 use App\Sharing\Support\ShareProposal;
 use App\Sharing\Support\ShareProposalReader;
 use App\Sharing\Support\ShareProposalStatus;
-use App\Support\ActorReference;
 use App\Support\RecordIdentity;
 use Carbon\CarbonImmutable;
 use Domain\Documents\Commands\CreateDocument\CreateDocumentCommand;

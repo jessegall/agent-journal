@@ -9,7 +9,7 @@ use App\Search\Data\AdmittedConstraints;
 use App\Search\Data\OpenAction;
 use App\Search\Data\RecordLocation;
 use App\Search\Data\SearchReader;
-use App\Support\ActorReference;
+use App\Actors\ActorReference;
 use App\Support\Reads\Data\ReadRequest;
 
 /**

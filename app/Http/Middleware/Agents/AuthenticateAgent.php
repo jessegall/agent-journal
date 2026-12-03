@@ -6,11 +6,11 @@ namespace App\Http\Middleware\Agents;
 
 use App\Actors\PresenceWindow;
 use App\Agents\AgentActorScope;
+use App\Agents\AgentContext;
 use App\Agents\AgentContextFactory;
 use App\Agents\Commands\RecordHeartbeat\RecordHeartbeatCommand;
 use App\Agents\Exceptions\CredentialRefused;
 use App\Bus\Contracts\CommandBus;
-use App\Support\AgentContext;
 use Carbon\CarbonImmutable;
 use Closure;
 use Illuminate\Http\JsonResponse;

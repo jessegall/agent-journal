@@ -6,7 +6,7 @@ namespace Domain\Reminders\Commands\CreateReminder;
 
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
-use App\Support\Command;
+use App\Bus\Command;
 use Domain\Reminders\Models\Reminder;
 use Domain\Reminders\Policies\ReminderPolicy;
 use Spatie\LaravelData\Attributes\Validation\Date;

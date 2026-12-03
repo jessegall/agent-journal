@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Support\Eloquent\Concerns;
 
-use App\Support\Bootstrappers\LinkRecordsBootstrapper;
-use App\Support\Contracts\Domains\DomainBootstrapper;
+use App\Domains\Bootstrappers\LinkRecordsBootstrapper;
+use App\Domains\Contracts\DomainBootstrapper;
 
 /**
  * Boots the record providers a domain declares through LinkRecordProvider.

@@ -9,7 +9,7 @@ use App\Agents\Enums\AccessType;
 use App\Assignments\AssignmentGroup;
 use App\Assignments\Contracts\AssigneeLookup;
 use App\Support\AssigneeName;
-use App\Support\IdListPage;
+use App\Support\IdListPaging;
 use Domain\Plans\Data\PlanReviewData;
 use Domain\Plans\Data\PlanReviewReceiptData;
 use Domain\Plans\Data\PlanWorkPreviewData;
@@ -88,7 +88,7 @@ final readonly class PlanReviewView
      */
     private function recipients(): array
     {
-        return $this->assignees->eligible('agent', new IdListPage(null, self::RECIPIENTS_SHOWN))->items;
+        return $this->assignees->eligible('agent', new IdListPaging(null, self::RECIPIENTS_SHOWN))->items;
     }
 
     private static function receiptOrMissing(PlanReviewEdition|null $edition): PlanReviewReceiptData|Optional

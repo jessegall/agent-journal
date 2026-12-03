@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Search;
 
 use App\Access\Contracts\ReadGrant;
+use App\Domains\Contracts\DomainAvailability;
 use App\Search\Contracts\SearchAccess;
 use App\Search\Contracts\SearchSources as SearchSourcesContract;
 use App\Search\Data\DeclaredSearchable;
@@ -14,7 +15,6 @@ use App\Search\Data\SearchReader;
 use App\Search\Data\SearchRequest;
 use App\Search\Exceptions\SearchableMissing;
 use App\Search\Exceptions\SearchValueInvalid;
-use App\Support\Bootstrap\Contracts\Domains\DomainAvailability;
 use Illuminate\Contracts\Container\Container;
 
 /**

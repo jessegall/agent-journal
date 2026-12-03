@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Agents;
 
+use App\Actors\ActorReference;
 use App\Agents\Data\RecordedToolCall;
 use App\Agents\Models\AgentToolCall;
-use App\Support\ActorReference;
 
 /**
  * An agent's rolling log of its MCP tool calls: each call is kept, and the log holds only the newest

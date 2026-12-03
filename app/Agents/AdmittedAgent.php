@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Agents;
 
 use App\Access\Contracts\AuthoritySource;
-use App\Support\AgentContext;
 
 /**
  * An agent call that passed its credential, its signature and its profile pin: the context it acts in and the profile

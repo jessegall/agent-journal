@@ -6,8 +6,8 @@ namespace App\Notifications\Commands\MarkAllNotificationsRead;
 
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
+use App\Bus\Command;
 use App\Messages\Policies\MessagePolicy;
-use App\Support\Command;
 
 /**
  * The acting actor marks read the next batch of its unread receipts up to the watermark of the list it saw, and

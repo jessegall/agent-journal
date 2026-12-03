@@ -6,7 +6,7 @@ namespace Domain\Tasks\Support;
 
 use App\Search\Data\OpenAction;
 use App\Search\Data\RecordLocation;
-use App\Support\ReadToolSearchAccess;
+use App\Search\ReadToolSearchAccess;
 use Domain\Tasks\Support\Mcp\TaskLogReadResult;
 use Domain\Tasks\Support\Mcp\TaskReadResult;
 

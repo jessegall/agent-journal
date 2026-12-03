@@ -14,7 +14,7 @@ use App\Bus\Exceptions\HandlerAnswerRefused;
 use App\Inboxes\Events\InboxOpened;
 use App\States\AgentState;
 use App\States\Contracts\Events\Event;
-use App\Support\Decisions\Decision;
+use App\States\Decisions\Decision;
 use Generator;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;

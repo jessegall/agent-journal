@@ -11,9 +11,9 @@ use App\Processes\Enums\ShellDialect;
 use App\Processes\Exceptions\ShellGrammarStopped;
 use App\Processes\Grammar\Data\SourceRange;
 use App\Processes\Grammar\Data\TreeDiagnostic;
+use App\Processes\Grammar\Pipelines\BuildShellTreePipeline;
 use App\Shell\Enums\NodeType;
 use App\Support\Lines\ShellLine;
-use App\Support\Pipelines\BuildShellTreePipeline;
 
 /**
  * Core's shell syntax: runs the line through the shell analysis pipeline. Invalid syntax or a limit keeps only a

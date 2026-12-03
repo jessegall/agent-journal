@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Listeners;
 
 use App\Access\Models\User;
+use App\Actors\ActorReference;
 use App\Bus\Contracts\Events\Listener;
 use App\Http\Events\AgentActivityChanged;
 use App\Http\Events\PageChanged;
@@ -13,7 +14,6 @@ use App\Http\Navigation\Contracts\ClientUpdate;
 use App\Http\Navigation\Support\Contracts\Events\InboxScopedFact;
 use App\Inboxes\Models\InboxMember;
 use App\Messages\Contracts\AdmittedRecipients;
-use App\Support\ActorReference;
 use Illuminate\Contracts\Events\Dispatcher;
 use Psr\Log\LoggerInterface;
 

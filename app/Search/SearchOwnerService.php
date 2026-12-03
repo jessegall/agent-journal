@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace App\Search;
 
+use App\Actors\ActorReference;
 use App\Projects\Contracts\CurrentProject;
 use App\Projects\Contracts\ServedEnvironment;
 use App\Search\Data\SearchOwner;
 use App\Search\Enums\SearchSurface;
-use App\Support\ActorReference;
 
 /**
  * The owner of a search: who asks, from which session and surface, in the environment and project the request serves.

@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Lookups;
 
+use App\Actors\ActorReference;
 use App\Actors\Contracts\CurrentActor;
-use App\Support\ActorReference;
 use Carbon\CarbonImmutable;
 use Domain\Tasks\Contracts\TaskVisibility;
 use Domain\Tasks\Contracts\TaskWaitLookup as TaskWaitResolverContract;

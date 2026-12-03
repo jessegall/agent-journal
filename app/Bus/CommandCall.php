@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace App\Bus;
 
+use App\Actors\ActorReference;
 use App\Actors\Exceptions\ActorContextMissing;
 use App\Bus\Contracts\Command;
 use App\Bus\Exceptions\CommandReplacedWithOtherClass;
-use App\Support\ActorReference;
 
 /**
  * One command on its way through the bus: the command as it is now, the command as the caller passed it, its owner,

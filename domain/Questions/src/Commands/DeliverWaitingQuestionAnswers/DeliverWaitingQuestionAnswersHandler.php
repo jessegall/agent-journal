@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Questions\Commands\DeliverWaitingQuestionAnswers;
 
+use App\Actors\ActorReference;
 use App\Agents\Models\Agent;
-use App\Support\ActorReference;
 use Domain\Questions\Commands\Support\QuestionCommandHandler;
 use Domain\Questions\Models\QuestionAnswerNotice;
 use Domain\Questions\Support\AnswerNoticeSender;

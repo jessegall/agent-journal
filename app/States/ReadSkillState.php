@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace App\States;
 
 use App\Agents\Data\AgentText;
+use App\Agents\Inputs\StopRequested;
+use App\Agents\Inputs\ToolFinished;
 use App\Skills\Contracts\SkillSessionEvent;
 use App\Skills\Events\SkillRead;
 use App\Skills\Events\SkillReadAsked;
@@ -18,11 +20,9 @@ use App\States\Contracts\Work\UniqueState;
 use App\States\Contracts\Work\WaitingState;
 use App\States\Data\PendingSkillRead;
 use App\States\Data\PendingSkillReads;
+use App\States\Decisions\Decision;
 use App\States\References\SubjectReference;
 use App\States\StartPayloads\SessionStart;
-use App\Support\Decisions\Decision;
-use App\Support\Inputs\StopRequested;
-use App\Support\Inputs\ToolFinished;
 use PhpOption\Option;
 use PhpOption\Some;
 

@@ -7,7 +7,7 @@ namespace Tests\Fixtures\Modules\Notes\Commands\SetIntegerSettingThenFail;
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
 use App\Settings\Data\SettingReference;
-use App\Support\Command;
+use App\Bus\Command;
 use Tests\Fixtures\Modules\Notes\Policies\NoteWorkPolicy;
 
 /**

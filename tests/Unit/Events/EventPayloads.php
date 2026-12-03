@@ -74,7 +74,7 @@ final class EventPayloads
             AssignmentsChanged::class => [
                 'fields' => [
                     'operationId' => 'string',
-                    'actor' => 'App\Support\ActorReference',
+                    'actor' => 'App\Actors\ActorReference',
                     'reason' => 'App\Assignments\Enums\AssignmentReason',
                     'changes' => 'array',
                     'occurredAt' => 'DateTimeImmutable',
@@ -84,21 +84,21 @@ final class EventPayloads
                 'fields' => [
                     'messageId' => 'string',
                     'inboxId' => 'string',
-                    'reader' => 'App\Support\ActorReference',
+                    'reader' => 'App\Actors\ActorReference',
                 ],
             ],
             MessageClaimed::class => [
                 'fields' => [
                     'messageId' => 'string',
                     'inboxId' => 'string',
-                    'reader' => 'App\Support\ActorReference',
+                    'reader' => 'App\Actors\ActorReference',
                 ],
             ],
             MessageHandlingGranted::class => [
                 'fields' => [
                     'messageId' => 'string',
                     'inboxId' => 'string',
-                    'reader' => 'App\Support\ActorReference',
+                    'reader' => 'App\Actors\ActorReference',
                 ],
             ],
             MessageSent::class => [
@@ -107,7 +107,7 @@ final class EventPayloads
                     'inboxId' => 'string',
                     'number' => 'int',
                     'targetMessageId' => '?string',
-                    'sender' => 'App\Support\ActorReference',
+                    'sender' => 'App\Actors\ActorReference',
                 ],
             ],
             EngineTicked::class => [

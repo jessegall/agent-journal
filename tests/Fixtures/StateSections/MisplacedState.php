@@ -6,9 +6,9 @@ namespace Tests\Fixtures\StateSections;
 
 use App\States\Contracts\Work\InstructingState;
 use App\States\AgentState;
-use App\Support\Decisions\Decision;
-use App\Support\Inputs\SessionStarted;
-use App\Support\Inputs\StopRequested;
+use App\States\Decisions\Decision;
+use App\Agents\Inputs\SessionStarted;
+use App\Agents\Inputs\StopRequested;
 use App\Agents\Data\AgentText;
 use PhpOption\None;
 use PhpOption\Option;

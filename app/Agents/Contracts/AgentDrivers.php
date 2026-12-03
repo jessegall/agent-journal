@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Agents\Contracts;
 
-use App\Support\ActorReference;
+use App\Actors\ActorReference;
 
 /**
  * The last driver each agent ran, as the roster of agents shows it.

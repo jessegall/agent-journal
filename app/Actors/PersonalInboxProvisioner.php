@@ -8,7 +8,6 @@ use App\Actors\Contracts\PersonalInboxProvisioner as PersonalInboxProvisionerCon
 use App\Inboxes\Data\InboxMembers;
 use App\Inboxes\InboxAddresses;
 use App\Inboxes\Models\Inbox;
-use App\Support\ActorReference;
 
 /**
  * Gives every newly admitted actor an ordinary inbox of its own, bound to it by its personal name, in the caller's

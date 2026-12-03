@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Support;
 
+use App\Agents\AgentContext;
 use App\States\Data\StackTarget;
 use App\States\Engine\Enums\TypeShape;
-use App\Support\AgentContext;
 use App\Support\DeclaredType;
 use App\Support\ReflectedMethod;
 use App\Support\ReflectedParameter;

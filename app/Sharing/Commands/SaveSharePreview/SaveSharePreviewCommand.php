@@ -6,9 +6,9 @@ namespace App\Sharing\Commands\SaveSharePreview;
 
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
+use App\Bus\Command;
 use App\Sharing\Policies\SharingPolicy;
 use App\Sharing\Support\SavedSharePreview;
-use App\Support\Command;
 
 /**
  * The owner previews sharing a root with some of its linked records, under a gateway configuration or, without one,

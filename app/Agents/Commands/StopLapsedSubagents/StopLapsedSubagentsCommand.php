@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Agents\Commands\StopLapsedSubagents;
 
 use App\Bus\Attributes\Entry;
+use App\Bus\Command;
 use App\Bus\Enums\CommandEntry;
-use App\Support\Command;
 
 /**
  * The journal stops every child agent whose parent's session ended or went quiet for the lease's length: the child's

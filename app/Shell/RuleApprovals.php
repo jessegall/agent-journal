@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Shell;
 
+use App\Actors\ActorReference;
 use App\Actors\Contracts\AgentTexts;
 use App\Bus\Answers\AnswerFrames;
 use App\Processes\Data\ProvenBranch;
@@ -23,7 +24,6 @@ use App\Shell\Models\ClassificationRule;
 use App\Shell\Models\RuleProposal;
 use App\Shell\Models\RuleProposalRevision;
 use App\Shell\Models\RuleRevision;
-use App\Support\ActorReference;
 
 /**
  * An owner's approval of a proposal's current revision, all in the bus's one transaction: the exact revision, no conflict with Core, module or active project rules, a proof that binds

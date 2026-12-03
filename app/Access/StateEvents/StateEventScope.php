@@ -6,10 +6,10 @@ namespace App\Access\StateEvents;
 
 use App\Access\Data\FrameGrant;
 use App\Actors\Contracts\CurrentActor;
+use App\Agents\AgentContext;
 use App\Sessions\Contracts\AgentCallContext;
 use App\States\Contracts\Events\Event;
 use App\States\Data\StackTarget;
-use App\Support\AgentContext;
 use Closure;
 use Illuminate\Container\Attributes\Scoped;
 use PhpOption\None;

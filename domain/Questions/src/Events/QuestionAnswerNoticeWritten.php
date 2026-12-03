@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Questions\Events;
 
-use App\Support\ActorReference;
+use App\Actors\ActorReference;
 use Domain\Questions\Contracts\QuestionAnswerNoticeEvent;
 
 /**

@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Models;
 
+use App\Actors\ActorReference;
 use App\Mcp\Concerns\BoundedReads;
 use App\Mcp\Concerns\Linkable;
 use App\Processes\Data\PublishedResult;
 use App\Records\Contracts\ReadableModel;
 use App\Records\Data\ReadOrder;
-use App\Support\ActorReference;
 use App\Support\Concerns\OrdersById;
 use App\Support\Eloquent\Accessor;
 use App\Support\Eloquent\JournalModel;

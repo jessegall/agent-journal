@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace App\Problems\Data;
 
+use App\Actors\ActorReference;
 use App\Problems\Contracts\ProblemChange;
 use App\Problems\Enums\ProblemRowActionType;
 use App\Problems\ProblemPreferences;
-use App\Support\ActorReference;
 use Spatie\LaravelData\Dto;
 
 /**

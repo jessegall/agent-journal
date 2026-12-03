@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Chat\Lookups\Support;
 
 use App\Access\Models\User;
+use App\Actors\ActorReference;
 use App\Actors\Contracts\ActorLabels;
 use App\Actors\Contracts\CurrentActor;
 use App\Agents\Contracts\AgentDrivers;
@@ -20,7 +21,6 @@ use App\Messages\Contracts\MessageParticipants;
 use App\Messages\Enums\InboxPermission;
 use App\Messages\Models\Message;
 use App\Messages\Models\MessageReadEntry;
-use App\Support\ActorReference;
 use App\Support\HomeAgent;
 use App\Support\MarkdownText;
 use Domain\Chat\Data\ChatCapabilitiesData;

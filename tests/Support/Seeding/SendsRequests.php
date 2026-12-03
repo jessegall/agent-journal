@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Support\Seeding;
 
 use App\Actors\Contracts\CurrentActorSetter;
-use App\Support\AgentContext;
+use App\Agents\AgentContext;
 use Closure;
 use Illuminate\Contracts\Auth\Factory as AuthFactory;
 use Illuminate\Http\Client\Request;

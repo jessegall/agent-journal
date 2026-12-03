@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace App\Agents\Commands\ResumeAgent;
 
 use App\Bus\Attributes\Entry;
+use App\Bus\Command;
 use App\Bus\Enums\CommandEntry;
 use App\Sessions\Data\TurnRequest;
-use App\Support\Command;
 
 /**
  * The queue worker binds a turn request to the agent's running session, starting a new session like its last one when

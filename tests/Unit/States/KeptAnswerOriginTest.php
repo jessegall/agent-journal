@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace Tests\Unit\States;
 
 use App\Inboxes\Events\InboxOpened;
+use App\States\Decisions\Decision;
 use App\States\Exceptions\StateAnswerRefused;
 use App\States\KeptAnswerOrigin;
-use App\Support\Decisions\Decision;
 use Generator;
 use PHPUnit\Framework\TestCase;
 use Tests\Fixtures\Modules\Notes\Commands\WriteNote\WriteNoteCommand;

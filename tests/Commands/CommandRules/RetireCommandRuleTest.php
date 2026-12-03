@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Commands\CommandRules;
 
+use App\Actors\ActorReference;
 use App\Agents\Models\Agent;
 use App\Processes\Models\ProcessRun;
 use App\Shell\Commands\RetireCommandRule\RetireCommandRuleCommand;
@@ -15,7 +16,6 @@ use App\Shell\Data\ProgramSpellings;
 use App\Shell\Data\RuleScope;
 use App\Shell\Enums\CommandClass;
 use App\Shell\Models\ClassificationRule;
-use App\Support\ActorReference;
 use Tests\Fixtures\Processes\AcmeDeclarations;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\RefreshHookDatabase;

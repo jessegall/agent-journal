@@ -6,7 +6,7 @@ namespace Tests\Fixtures\Domains\Tasks\States;
 
 use App\States\Attributes\StateType;
 use App\States\Contracts\Work\DurableState;
-use App\Support\Decisions\Decision;
+use App\States\Decisions\Decision;
 use Domain\Tasks\Events\TaskCancelled;
 use Tests\Fixtures\Domains\Tasks\States\Commands\RecordTaskCancelled\RecordTaskCancelledCommand;
 

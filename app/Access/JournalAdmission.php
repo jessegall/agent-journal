@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace App\Access;
 
 use App\Access\Contracts\JournalAdmission as JournalAdmissionContract;
+use App\Actors\ActorReference;
 use App\Actors\Contracts\Actor;
 use App\Bus\Exceptions\ConsoleOwnerMissing;
-use App\Support\ActorReference;
 
 /**
  * Only the configured owner joins the journal. With no owner configured, nobody gets in; signing up or being the first

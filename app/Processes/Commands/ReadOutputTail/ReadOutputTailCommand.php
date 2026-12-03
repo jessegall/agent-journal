@@ -6,10 +6,10 @@ namespace App\Processes\Commands\ReadOutputTail;
 
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
+use App\Bus\Command;
 use App\Processes\Data\OutputTail;
 use App\Processes\Enums\OutputStream;
 use App\Processes\Policies\ProcessPolicy;
-use App\Support\Command;
 
 /**
  * Reads the last lines of one stream of a run's part and records the byte range the actor was shown.

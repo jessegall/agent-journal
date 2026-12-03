@@ -12,7 +12,7 @@ use App\Drivers\Hooks\Contracts\HookDecider;
 use App\Drivers\Hooks\Enums\AnswerType;
 use App\States\Contracts\Events\Event;
 use App\States\Data\ContextReceipt;
-use App\Support\Decisions\Decision;
+use App\States\Decisions\Decision;
 use App\Support\Storage\WalkStep;
 use PhpOption\Option;
 

@@ -9,8 +9,8 @@ use App\Bus\Contracts\CommandMiddleware;
 use App\Bus\Data\CommandOutcome;
 use App\Bus\Data\CommandTransactionRun;
 use App\Bus\Pipelines\RunCommandTransactionPipeline;
+use App\Bus\Pipelines\Support\PipelineRunner;
 use App\Bus\Transaction;
-use App\Support\Pipelines\Support\PipelineRunner;
 use Closure;
 
 /**

@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Assignments\Contracts;
 
+use App\Actors\ActorReference;
 use App\Assignments\CandidatesDescription;
-use App\Support\ActorReference;
 use App\Support\CandidatesReference;
 
 /**

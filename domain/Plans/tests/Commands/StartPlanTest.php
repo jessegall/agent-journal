@@ -6,7 +6,7 @@ namespace Domain\Plans\Tests\Commands;
 
 use App\Access\Models\User;
 use App\Actors\Exceptions\ActorContextMissing;
-use App\Support\StackTransaction;
+use App\States\StackTransaction;
 use Domain\Plans\Commands\StartPlan\StartPlanCommand;
 use Domain\Plans\Data\PlanFilters;
 use Domain\Plans\Enums\PlanStatus;

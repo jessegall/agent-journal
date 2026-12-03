@@ -2,8 +2,8 @@
 
 declare(strict_types=1);
 
+use App\Actors\ActorReference;
 use App\Agents\Models\Agent;
-use App\Support\ActorReference;
 use Domain\Questions\Events\QuestionAnswered;
 use Domain\Questions\Events\QuestionAnswerNoticeDelivered;
 use Domain\Questions\Events\QuestionAnswerNoticeWritten;

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Rules\Models;
 
+use App\Actors\ActorReference;
 use App\Mcp\Concerns\BoundedReads;
 use App\Mcp\Concerns\Linkable;
 use App\Projects\Contracts\ProjectOwned;
@@ -11,7 +12,6 @@ use App\Projects\Data\ProjectOwner;
 use App\Projects\Exceptions\CrossProjectEdge;
 use App\Records\Contracts\Numbered;
 use App\Records\Contracts\ReadableModel;
-use App\Support\ActorReference;
 use App\Support\Concerns\OrdersById;
 use App\Support\Eloquent\Concerns\HasNumber;
 use App\Support\Eloquent\JournalModel;

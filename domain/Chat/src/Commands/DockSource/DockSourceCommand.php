@@ -7,7 +7,7 @@ namespace Domain\Chat\Commands\DockSource;
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
 use App\Bus\Attributes\RetainedActorRequestKey;
-use App\Support\Command;
+use App\Bus\Command;
 use Domain\Chat\Data\DockDefinition;
 use Domain\Chat\Data\DockResult;
 use Domain\Chat\Policies\DockPlacementPolicy;

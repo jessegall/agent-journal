@@ -8,7 +8,7 @@ use App\Agents\Enums\AccessType;
 use App\Agents\Policies\AgentPolicy;
 use App\Bus\Attributes\Authorize;
 use App\Bus\Attributes\RetainedActorRequestKey;
-use App\Support\Command;
+use App\Bus\Command;
 
 /**
  * A parent stops a job it delegated: the job ends as cancelled unless it already ended, and its child's session is

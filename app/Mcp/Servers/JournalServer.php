@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Mcp\Servers;
 
+use App\Agents\AgentContext;
 use App\Mcp\Support\McpCatalogue;
-use App\Support\AgentContext;
 use App\Support\Reflector;
 use Laravel\Mcp\Server;
 use Laravel\Mcp\Server\Attributes\Instructions;

@@ -5,11 +5,11 @@ declare(strict_types=1);
 namespace Tests\Machinery\Actors;
 
 use App\Actors\ActorAttention;
+use App\Actors\ActorReference;
 use App\Actors\AttentionOrigin;
 use App\Actors\AttentionOutcome;
 use App\Agents\Commands\StopAgent\StopAgentCommand;
 use App\Agents\Jobs\RunSession;
-use App\Support\ActorReference;
 use Illuminate\Support\Facades\Bus;
 use Tests\Support\Entries\Attributes\TestsMachinery;
 use Tests\Support\RefreshHookDatabase;

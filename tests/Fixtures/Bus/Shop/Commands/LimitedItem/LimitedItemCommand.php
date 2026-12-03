@@ -6,7 +6,7 @@ namespace Tests\Fixtures\Bus\Shop\Commands\LimitedItem;
 
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
-use App\Support\Command;
+use App\Bus\Command;
 use Spatie\LaravelData\Attributes\Validation\Between;
 use Spatie\LaravelData\Attributes\Validation\Max;
 use Tests\Fixtures\Bus\Policies\FixturePolicy;

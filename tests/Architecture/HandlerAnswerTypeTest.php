@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Architecture;
 
 use App\Bus\Answers\AfterCommit;
-use App\Support\Decisions\Decision;
+use App\States\Decisions\Decision;
 use Tests\Architecture\Support\DomainFiles;
 use Tests\Architecture\Support\HandlerAnswerTypeScan;
 use Tests\Fixtures\HandlerAnswerType\AfterCommitResultHandler;

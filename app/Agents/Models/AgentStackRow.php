@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Agents\Models;
 
+use App\Actors\ActorReference;
 use App\Agents\Enums\StackStatus;
 use App\Agents\Exceptions\StackAlreadyClosed;
 use App\Agents\Exceptions\StackMissing;
@@ -18,7 +19,6 @@ use App\States\Events\AgentStackClosed;
 use App\States\Events\AgentStackFramesSaved;
 use App\States\Events\AgentStackHeldForInvestigation;
 use App\States\Events\AgentStackStarted;
-use App\Support\ActorReference;
 use App\Support\Concerns\OrdersById;
 use App\Support\Eloquent\Accessor;
 use App\Support\Eloquent\AgentSessionScope;

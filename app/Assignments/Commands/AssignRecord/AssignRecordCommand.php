@@ -10,10 +10,10 @@ use App\Bus\Attributes\Authorize;
 use App\Bus\Attributes\Effect;
 use App\Bus\Attributes\RepeatableRead;
 use App\Bus\Attributes\RetainedActorRequestKey;
+use App\Bus\Command;
 use App\States\Engine\Enums\CommandEffectType;
 use App\Support\AssigneeIdentity;
 use App\Support\AssignmentResult;
-use App\Support\Command;
 use App\Support\RecordIdentity;
 
 /**

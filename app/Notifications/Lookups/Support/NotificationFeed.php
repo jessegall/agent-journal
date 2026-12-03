@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Notifications\Lookups\Support;
 
+use App\Actors\ActorReference;
 use App\Notifications\Data\NotificationDestination;
 use App\Notifications\Data\NotificationItem;
 use App\Notifications\Data\NotificationLink;
@@ -14,7 +15,6 @@ use App\Notifications\Models\NotificationScope;
 use App\Notifications\NotificationCursor;
 use App\Notifications\NotificationScopes;
 use App\Notifications\NotificationTargets;
-use App\Support\ActorReference;
 use PhpOption\None;
 use PhpOption\Option;
 use PhpOption\Some;

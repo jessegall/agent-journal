@@ -6,12 +6,12 @@ namespace Tests\Architecture;
 
 use App\Actors\ActorStore;
 use App\Actors\Contracts\CurrentActorSetter;
+use App\Assignments\AssignmentRegistry;
 use App\Assignments\Contracts\AssignmentRegistration;
 use App\Processes\Contracts\ShellCommandParser as ShellCommandParserContract;
 use App\Processes\ShellCommandParser;
 use App\Support\DomainRegistry;
 use App\Support\Exports;
-use App\Support\Registry\AssignmentRegistry;
 use Tests\Architecture\Support\BindingRules;
 use Tests\Architecture\Support\BoundaryReport;
 use Tests\Architecture\Support\DomainFiles;
@@ -57,13 +57,13 @@ final class BindingRulesTest extends TestCase
      */
     private const array ASSIGNMENT_REGISTRATION_SITES = [
         'app/Assignments/Contracts/AssignmentRegistration.php',
-        'app/Support/Registry/AssignmentRegistry.php',
+        'app/Assignments/AssignmentRegistry.php',
         'app/Providers/AssignmentsServiceProvider.php',
         'app/Providers/AgentsServiceProvider.php',
         'app/Providers/AccessServiceProvider.php',
         'app/Providers/CommunicationServiceProvider.php',
         'app/Providers/CoreServiceProvider.php',
-        'app/Support/Bootstrappers/AssignablesBootstrapper.php',
+        'app/Domains/Bootstrappers/AssignablesBootstrapper.php',
     ];
 
     public function test_every_stated_binding_of_the_app_is_sound(): void

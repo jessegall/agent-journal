@@ -7,9 +7,9 @@ namespace App\Sharing\Commands\RequestShare;
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
 use App\Bus\Attributes\Commands\RequiresRequestKey;
+use App\Bus\Command;
 use App\Sharing\Policies\ShareRequestPolicy;
 use App\Sharing\Support\ShareProposalStatus;
-use App\Support\Command;
 
 /**
  * An agent proposes sharing a record it may read: the proposal waits seven days for the owner, holds no token and

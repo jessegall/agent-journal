@@ -4,9 +4,8 @@ declare(strict_types=1);
 
 namespace App\Agents;
 
+use App\Actors\ActorReference;
 use App\Actors\Contracts\CurrentActorSetter;
-use App\Support\ActorReference;
-use App\Support\AgentContext;
 use App\Support\ContainerScope;
 use Closure;
 

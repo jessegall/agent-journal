@@ -7,8 +7,8 @@ namespace App\Shell\Commands\RecordEvidenceReads;
 use App\Agents\Data\EvidenceRange;
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
+use App\Bus\Command;
 use App\Processes\Policies\ProcessPolicy;
-use App\Support\Command;
 
 /**
  * Records what an output read showed the current actor of one run, one receipt per envelope or byte range.

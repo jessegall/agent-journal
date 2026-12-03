@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Tests\Commands\CommandRules;
 
+use App\Actors\ActorReference;
 use App\Agents\Models\Agent;
 use App\Shell\Commands\IssueEvidencePermit\IssueEvidencePermitCommand;
 use App\Shell\Exceptions\EvidencePermitRefused;
 use App\Shell\Models\EvidencePermit;
-use App\Support\ActorReference;
 use Tests\Fixtures\Agents\TestStart;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\Processes\ProcessOutputDisk;

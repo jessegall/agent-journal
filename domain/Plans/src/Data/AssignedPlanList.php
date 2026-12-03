@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Plans\Data;
 
-use App\Support\NumberedPage;
+use App\Support\NumberedPaging;
 use Spatie\LaravelData\Dto;
 
 /**
@@ -17,7 +17,7 @@ final class AssignedPlanList extends Dto
      */
     public function __construct(
         public readonly array $cards,
-        public readonly NumberedPage $page,
+        public readonly NumberedPaging $page,
         public readonly int $total,
     ) {}
 }

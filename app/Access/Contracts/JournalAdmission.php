@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Access\Contracts;
 
+use App\Actors\ActorReference;
 use App\Actors\Contracts\Actor;
 use App\Bus\Exceptions\ConsoleOwnerMissing;
-use App\Support\ActorReference;
 
 /**
  * Who may join the journal, and the owner it admits for work no one signed in for. Core owns it; Access fills it.

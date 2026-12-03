@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Http\Loaders\Drafts;
 
 use App\Http\Drafts\Data\DraftAnswersInput;
+use App\Http\Navigation\Support\DraftProducers;
 use App\Http\Pages\Data\DraftedRecordData;
-use App\Support\DraftProducers;
 
 /**
  * Runs the draft producer registered for a noun on the caller's own answers and returns the fields it drafted; it

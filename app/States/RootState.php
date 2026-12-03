@@ -4,17 +4,17 @@ declare(strict_types=1);
 
 namespace App\States;
 
+use App\Agents\Inputs\ContextCompacted;
+use App\Agents\Inputs\SessionStarted;
+use App\Agents\Inputs\ShellCommandRequested;
 use App\States\Attributes\StateType;
 use App\States\Contracts\Work\BaseState;
 use App\States\Contracts\Work\SubjectState;
 use App\States\Contracts\Work\UniqueState;
 use App\States\Decisions\ContextLine;
+use App\States\Decisions\Decision;
 use App\States\References\SubjectReference;
 use App\States\StartPayloads\SessionStart;
-use App\Support\Decisions\Decision;
-use App\Support\Inputs\ContextCompacted;
-use App\Support\Inputs\SessionStarted;
-use App\Support\Inputs\ShellCommandRequested;
 
 /**
  * The permanent bottom of every session's stack: it gives the agent the journal's own guide, how and when to run its

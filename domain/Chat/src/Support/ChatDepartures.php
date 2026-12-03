@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Support;
 
+use App\Actors\ActorReference;
 use App\Inboxes\Contracts\InboxParticipationEnding;
 use App\Inboxes\InboxAddresses;
 use App\Inboxes\Models\Inbox;
 use App\Inboxes\Models\InboxMember;
-use App\Support\ActorReference;
 use App\Support\Time\Contracts\ServerClock;
 
 /**

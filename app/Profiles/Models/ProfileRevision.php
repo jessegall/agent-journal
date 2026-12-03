@@ -4,9 +4,11 @@ declare(strict_types=1);
 
 namespace App\Profiles\Models;
 
+use App\Actors\ActorReference;
 use App\Mcp\Concerns\BoundedReads;
 use App\Mcp\Concerns\Linkable;
 use App\Messages\Enums\ReaderAction;
+use App\Profiles\Concerns\PreventsRevisionUpdates;
 use App\Profiles\Data\ProfileAuthorization;
 use App\Profiles\Data\ProfileBase;
 use App\Profiles\Data\ProfileDefinition;
@@ -22,9 +24,7 @@ use App\Profiles\Support\Casts\ProfileBaseCast;
 use App\Records\Contracts\ReadableModel;
 use App\Scripts\Data\CompiledScript;
 use App\Scripts\Data\ScriptSource;
-use App\Support\ActorReference;
 use App\Support\Eloquent\Accessor;
-use App\Support\Eloquent\Concerns\PreventsRevisionUpdates;
 use App\Support\Eloquent\JournalModel;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Scope;

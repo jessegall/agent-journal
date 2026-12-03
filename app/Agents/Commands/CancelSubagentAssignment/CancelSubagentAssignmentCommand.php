@@ -7,7 +7,7 @@ namespace App\Agents\Commands\CancelSubagentAssignment;
 use App\Agents\Enums\AccessType;
 use App\Agents\Policies\AgentPolicy;
 use App\Bus\Attributes\Authorize;
-use App\Support\Command;
+use App\Bus\Command;
 
 /**
  * The owner cancels the root agent's assignment: no new job starts under it, and its open jobs are fenced to be stopped.

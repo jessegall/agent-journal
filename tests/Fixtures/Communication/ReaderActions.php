@@ -6,7 +6,7 @@ namespace Tests\Fixtures\Communication;
 
 use App\Messages\Contracts\MessageReaderPolicy;
 use App\Messages\Enums\ReaderAction;
-use App\Support\ActorReference;
+use App\Actors\ActorReference;
 
 /**
  * A reader policy a test sets: each named actor's action, and one action for every other reader.

@@ -6,8 +6,8 @@ namespace Domain\Tasks\Commands\BlockTask;
 
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
+use App\Bus\Command;
 use App\Bus\Contracts\RecordCommand;
-use App\Support\Command;
 use Domain\Tasks\Models\Task;
 use Domain\Tasks\Policies\TaskRunPolicy;
 use Spatie\LaravelData\Attributes\Validation\Max;

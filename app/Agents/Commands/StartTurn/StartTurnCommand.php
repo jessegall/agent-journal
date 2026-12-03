@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace App\Agents\Commands\StartTurn;
 
 use App\Bus\Attributes\Entry;
+use App\Bus\Command;
 use App\Bus\Enums\CommandEntry;
 use App\Sessions\Data\TurnRequest;
 use App\Sessions\Enums\TurnAdmission;
-use App\Support\Command;
 
 /**
  * The queue worker admits a turn request before its container is made: it reserves the turn with the origins it

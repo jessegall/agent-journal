@@ -7,7 +7,7 @@ namespace App\Accounts\Commands\RenameAccount;
 use App\Accounts\Policies\AccountPolicy;
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
-use App\Support\Command;
+use App\Bus\Command;
 
 /**
  * The owner gives an account a new name.

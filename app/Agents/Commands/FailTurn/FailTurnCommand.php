@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Agents\Commands\FailTurn;
 
 use App\Bus\Attributes\Entry;
+use App\Bus\Command;
 use App\Bus\Enums\CommandEntry;
-use App\Support\Command;
 
 /**
  * The queue worker marks a turn as failed when its container could not be started; a turn that ran or never was

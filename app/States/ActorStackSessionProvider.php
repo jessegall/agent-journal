@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace App\States;
 
+use App\Actors\ActorReference;
 use App\Agents\Models\AgentSession;
 use App\Sessions\Contracts\CurrentSession;
 use App\States\Contracts\Work\ActorStackSessionProvider as ActorStackSessionProviderContract;
-use App\Support\ActorReference;
 
 /**
  * An agent works on the stack of the session its signed call came from; an agent acting outside a signed call has

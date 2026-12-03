@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace Domain\Rules\Tests\Commands;
 
+use App\Actors\ActorReference;
 use App\Bus\Contracts\CommandBus;
 use App\Bus\Exceptions\CommandAdmissionRefused;
 use App\Http\Events\PageChanged;
 use App\Http\UserChannel;
 use App\Projects\Data\ProjectOwner;
 use App\Projects\Exceptions\CrossProjectEdge;
-use App\Support\ActorReference;
 use Domain\Rules\Commands\ApproveRule\ApproveRuleCommand;
 use Domain\Rules\Commands\DenyRule\DenyRuleCommand;
 use Domain\Rules\Enums\RuleStatus;

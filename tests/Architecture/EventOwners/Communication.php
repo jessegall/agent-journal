@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Actors\ActorReference;
 use App\Agents\Models\Agent;
 use App\Inboxes\Events\InboxForwardingStarted;
 use App\Inboxes\Events\InboxJoined;
@@ -28,7 +29,6 @@ use App\Messages\Events\NotificationsMarkAllAdvanced;
 use App\Messages\Events\NotificationsMarkAllFinished;
 use App\Messages\Events\NotificationsMarkAllStarted;
 use App\Messages\Events\UserPresenceConfirmed;
-use App\Support\ActorReference;
 use Tests\Architecture\Support\EventRole;
 
 /**

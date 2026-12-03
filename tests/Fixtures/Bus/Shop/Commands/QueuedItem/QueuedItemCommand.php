@@ -6,7 +6,7 @@ namespace Tests\Fixtures\Bus\Shop\Commands\QueuedItem;
 
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
-use App\Support\Command;
+use App\Bus\Command;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Tests\Fixtures\Bus\Policies\FixturePolicy;
 
