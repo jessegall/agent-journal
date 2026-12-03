@@ -6,8 +6,8 @@ namespace App\Processes\Grammar;
 
 use App\Http\Data\Redirect;
 use App\Processes\Grammar\Data\SourceRange;
-use App\Shell\Enums\TokenType;
 use App\Processes\Grammar\Unparsed\UnparsedCompound;
+use App\Shell\Enums\TokenType;
 
 /**
  * A subshell or group part-way through: its node, the range read so far and its trailing redirects.

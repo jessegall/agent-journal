@@ -6,7 +6,7 @@ namespace App\Http\Requests\Assignments;
 
 use App\Actors\ActorReference;
 use App\Actors\Contracts\ActorTypes;
-use App\Support\IdListPaging;
+use App\Support\IdListPage;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -44,8 +44,8 @@ final class ListAutoAssignmentsRequest extends FormRequest
         );
     }
 
-    public function page(): IdListPaging
+    public function page(): IdListPage
     {
-        return new IdListPaging($this->filled('after') ? $this->string('after')->lower()->toString() : null);
+        return new IdListPage($this->filled('after') ? $this->string('after')->lower()->toString() : null);
     }
 }

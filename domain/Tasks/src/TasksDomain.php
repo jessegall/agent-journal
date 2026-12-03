@@ -98,12 +98,12 @@ use Domain\Tasks\Support\Skills\TasksSkill;
 use Domain\Tasks\Support\States\LogDueState;
 use Domain\Tasks\Support\States\WaitForTaskStartState;
 use Domain\Tasks\Support\States\WorkOnTaskState;
-use Domain\Tasks\Support\TaskDraftProducer;
-use Domain\Tasks\Support\TaskLogSearchAccess;
-use Domain\Tasks\Support\TaskLogSearchProvider;
 use Domain\Tasks\Support\Task\TaskReferenceRecognizer;
 use Domain\Tasks\Support\Task\TaskSearchAccess;
 use Domain\Tasks\Support\Task\TaskSearchProvider;
+use Domain\Tasks\Support\TaskDraftProducer;
+use Domain\Tasks\Support\TaskLogSearchAccess;
+use Domain\Tasks\Support\TaskLogSearchProvider;
 use Domain\Tasks\Support\TaskType;
 
 final class TasksDomain extends Domain implements

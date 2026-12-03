@@ -13,13 +13,13 @@ use App\Actors\Contracts\Actor;
 use App\Actors\SystemActor;
 use App\Projects\CurrentProject;
 use App\States\Data\StackTarget;
+use App\States\Engine\CleanupGrant;
 use App\States\Engine\Exceptions\EngineAccessRefused;
+use App\States\Engine\NoEngineGrant;
 use Closure;
 use PhpOption\None;
 use PhpOption\Option;
 use PhpOption\Some;
-use App\States\Engine\CleanupGrant;
-use App\States\Engine\NoEngineGrant;
 
 /**
  * What the engine may address in this operation, one grant at a time: a frame's target or a listener's declared

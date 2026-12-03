@@ -7,7 +7,7 @@ namespace Tests\Unit\Bus;
 use App\Actors\ActorReference;
 use App\Bus\Command;
 use App\Bus\CommandGrammar;
-use App\Support\Exceptions\CommandDispatcherMissing;
+use App\Bus\Exceptions\CommandDispatcherMissing;
 use App\Support\PlainValue;
 use App\Support\Reflection\ReflectedProperty;
 use App\Support\Reflection\Reflector;

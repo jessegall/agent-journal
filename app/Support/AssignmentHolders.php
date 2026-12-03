@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace App\Support;
 
+use App\Support\Assign\AssignmentHolder;
 use PhpOption\None;
 use PhpOption\Option;
 use PhpOption\Some;
-use App\Support\Assign\AssignmentHolder;
 
 /**
  * The named holders of the records a read asked about; a record without a holder, or whose holder has no name any

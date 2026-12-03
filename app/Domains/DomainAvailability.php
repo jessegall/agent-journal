@@ -4,7 +4,10 @@ declare(strict_types=1);
 
 namespace App\Domains;
 
+use App\Domains\Bootstrap\Domain\DomainStatus;
+use App\Domains\Bootstrap\Domain\DomainSwitches;
 use App\Domains\Contracts\DomainAvailability as DomainAvailabilityContract;
+use App\Domains\Exceptions\DomainNotFound;
 use App\Settings\Contracts\SettingsSnapshot;
 use App\Settings\Declarations\ToggleGroup;
 use App\Settings\DisabledSettingsGroup;
@@ -12,9 +15,6 @@ use App\Settings\Exceptions\SettingStorageInvalid;
 use App\Settings\Exceptions\SettingsUnavailable;
 use App\Settings\Resolvers\CurrentSettingsResolver;
 use App\Settings\Setting\SettingRegistry;
-use App\Support\Bootstrap\Domain\DomainStatus;
-use App\Support\Bootstrap\Domain\DomainSwitches;
-use App\Support\Bootstrap\Exceptions\DomainNotFound;
 
 /**
  * Works out each owner's availability from one read of Core's settings: a switchable domain is available while its

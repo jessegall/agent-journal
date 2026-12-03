@@ -11,7 +11,7 @@ use App\Assignments\Exceptions\AssignmentRefused;
 use App\Assignments\Exceptions\AutoAssignmentRefused;
 use App\Support\AutoAssignmentFact;
 use App\Support\AutoAssignmentKey;
-use App\Support\IdListPaging;
+use App\Support\IdListPage;
 use PhpOption\Option;
 
 /**
@@ -40,12 +40,12 @@ interface AutoAssignmentRepository
      *
      * @return CursorPage<AutoAssignmentFact>
      */
-    public function enabled(IdListPaging $page): CursorPage;
+    public function enabled(IdListPage $page): CursorPage;
 
     /**
      * One page of the actor's auto-assignments, on or off, by id.
      *
      * @return CursorPage<AutoAssignmentFact>
      */
-    public function listFor(ActorReference $actor, IdListPaging $page): CursorPage;
+    public function listFor(ActorReference $actor, IdListPage $page): CursorPage;
 }

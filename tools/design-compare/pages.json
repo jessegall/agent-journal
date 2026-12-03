@@ -86,8 +86,8 @@
     "accounts.skills": {
         "noDesign": "The Skills page was built from the Design canvas; the comparison has no view of it yet."
     },
-    "processes.command-requests": {
-        "noDesign": "The design draws no command requests page yet."
+    "processes.shell-requests": {
+        "noDesign": "The design draws no shell requests page yet."
     },
     "processes.runs": {
         "noDesign": "The design draws no process runs page yet."

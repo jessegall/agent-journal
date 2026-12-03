@@ -78,31 +78,6 @@ final class ShellReceipt extends JournalModel implements ReadableModel
         ];
     }
 
-    /**
-     * A retry uses the original command and field names in its digest, including keys taken before a rename.
-     */
-    private static function fingerprintOf(object $command): string
-    {
-        $name = $command::class;
-
-        if (! str_starts_with($name, 'App\\Shell\\Commands\\')) {
-            return PlainValue::digestOf($command);
-        }
-
-        $storedName = strtr($name, [
-            'ShellRequest' => 'CommandRequest',
-            'ShellRule' => 'CommandRule',
-            'ShellPermissions' => 'CommandPermissions',
-        ]);
-        $fields = [];
-
-        foreach (get_object_vars($command) as $field => $value) {
-            $fields[$field === 'shellRequestId' ? 'commandRequestId' : $field] = $value;
-        }
-
-        return PlainValue::digestNamed($storedName, $fields);
-    }
-
     protected static function booted(): void
     {
         self::addGlobalScope(
@@ -133,7 +108,7 @@ final class ShellReceipt extends JournalModel implements ReadableModel
         $receipt->contract_major = self::CONTRACT_MAJOR;
         $receipt->request_key = $requestKey;
         $receipt->command = $command::class;
-        $receipt->fingerprint = self::fingerprintOf($command);
+        $receipt->fingerprint = PlainValue::digestOf($command);
         $receipt->target = $command instanceof TargetedCommand ? $command->receiptTarget() : null;
         $receipt->answers_until = $retention->answersUntil($now);
         $receipt->refuses_until = $retention->refusesUntil($now);
@@ -186,7 +161,7 @@ final class ShellReceipt extends JournalModel implements ReadableModel
 
     public function isFor(object $command): bool
     {
-        return hash_equals($this->fingerprint, self::fingerprintOf($command));
+        return hash_equals($this->fingerprint, PlainValue::digestOf($command));
     }
 
     /**

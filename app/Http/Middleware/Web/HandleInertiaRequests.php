@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Middleware\Web;
 
-use App\Actors\Contracts\CurrentUserSource;
+use App\Actors\Resolvers\CurrentUserResolver;
 use App\Http\AppContextFreshness;
 use App\Http\Pages\AppContext\AppContextData;
 use App\Http\Responses\LoaderProps;
@@ -30,7 +30,7 @@ class HandleInertiaRequests extends Middleware
 
     public function __construct(
         private readonly LoaderProps $loaders,
-        private readonly CurrentUserSource $users,
+        private readonly CurrentUserResolver $users,
         private readonly ResponseFactory $inertia,
         private readonly AppContextFreshness $freshness,
     ) {}

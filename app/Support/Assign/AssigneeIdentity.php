@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Support\Assign;
 
 use App\Actors\ActorReference;
+use App\Actors\Concerns\ComparesTypeAndId;
 use App\Actors\Contracts\Actor;
-use App\Support\Concerns\ComparesTypeAndId;
 
 /**
  * Who holds a record: the registered assignee type and its id. An actor is one kind of assignee; a desk is another.

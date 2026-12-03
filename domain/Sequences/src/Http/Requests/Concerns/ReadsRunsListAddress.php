@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Sequences\Http\Requests\Concerns;
 
 use App\Actors\ActorReference;
-use App\Support\Exceptions\InvalidActorText;
+use App\Actors\Exceptions\InvalidActorText;
 
 /**
  * Reads the runs list's address from a request: the actor whose runs it shows, when one was chosen, and the page.

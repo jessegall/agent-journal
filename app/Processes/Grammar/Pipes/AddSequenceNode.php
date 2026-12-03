@@ -6,8 +6,8 @@ namespace App\Processes\Grammar\Pipes;
 
 use App\Bus\Contracts\Pipe;
 use App\Processes\Grammar\Data\SourceRange;
-use App\Processes\Grammar\Unparsed\GrammarContext;
 use App\Processes\Grammar\Lines\ScannedSource;
+use App\Processes\Grammar\Unparsed\GrammarContext;
 use App\Processes\Grammar\Unparsed\UnparsedList;
 use App\Shell\Enums\NodeType;
 use App\Support\Syntax\TokenCursor;

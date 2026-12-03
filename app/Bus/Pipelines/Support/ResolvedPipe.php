@@ -63,7 +63,7 @@ final readonly class ResolvedPipe
             throw StepOutOfOrder::handing($this->pipe::class, $carried);
         }
 
-        $argument = $this->signature->takesContext ? new CarriedValue($carried) : $carried;
+        $argument = $this->signature->takesContext ? new PipelineContext($carried) : $carried;
 
         if ($this->signature->takesNext) {
             return $this->pipe->handle($argument, $next);

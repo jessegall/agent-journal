@@ -16,14 +16,14 @@ use Tests\Support\ScanCache\FileScan;
 
 /**
  * The hook methods whose name is not on followed by the exact name of the input they take: a method that takes one
- * input of App\Support\Inputs, the method name an input gives, and the state method an input calls, each as
+ * input of App\Agents\Inputs, the method name an input gives, and the state method an input calls, each as
  * line and the name it should have.
  *
  * @implements FileScan<array{line: int, name: string, expected: string}>
  */
 final readonly class HookMethodNames implements FileScan
 {
-    private const string INPUTS = 'App\\Support\\Inputs\\';
+    private const string INPUTS = 'App\\Agents\\Inputs\\';
 
     public function key(): string
     {

@@ -5,12 +5,12 @@ declare(strict_types=1);
 namespace Domain\Tasks\Tests\Unit\Domains;
 
 use App\Actors\Contracts\Actor;
+use App\Domains\Bootstrap\ExportValidator;
 use App\Domains\DomainRegistry;
+use App\Domains\Exceptions\AmbiguousDomainRoot;
+use App\Domains\Exceptions\InvalidExports;
 use App\States\Contracts\Events\Event;
-use App\Support\Bootstrap\Exceptions\InvalidExports;
 use App\Support\Bootstrap\ExportBuilder;
-use App\Support\Bootstrap\ExportValidator;
-use App\Support\Exceptions\AmbiguousDomainRoot;
 use App\Support\Exports as DeclaredExports;
 use Domain\Tasks\Contracts\TaskVisibility as TaskVisibilityContract;
 use Domain\Tasks\Data\TaskSummary;

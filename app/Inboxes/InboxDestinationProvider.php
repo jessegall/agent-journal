@@ -7,8 +7,8 @@ namespace App\Inboxes;
 use App\Assignments\Exceptions\AssigneeUnavailable;
 use App\Inboxes\Models\Inbox;
 use App\Records\Contracts\DestinationProvider;
-use App\Records\Contracts\Destinations;
-use App\Records\RecipientDestinations;
+use App\Records\Contracts\Destinations as DestinationsContract;
+use App\Records\Destinations;
 use App\Support\Assign\AssigneeIdentity;
 
 /**
@@ -16,12 +16,12 @@ use App\Support\Assign\AssigneeIdentity;
  */
 final readonly class InboxDestinationProvider implements DestinationProvider
 {
-    public function destinationsFor(AssigneeIdentity $requested): Destinations
+    public function destinationsFor(AssigneeIdentity $requested): DestinationsContract
     {
         $inbox = Inbox::query()->named()->whereKey($requested->id)->sharedLock()->firstOr(
             AssigneeUnavailable::throwing()->forActor($requested),
         );
 
-        return RecipientDestinations::resolved($inbox, $inbox);
+        return Destinations::resolved($inbox, $inbox);
     }
 }

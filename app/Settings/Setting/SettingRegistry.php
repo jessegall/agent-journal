@@ -8,10 +8,10 @@ use App\Http\Navigation\Contracts\GroupDeclaration;
 use App\Settings\Contracts\Setting;
 use App\Settings\Contracts\SettingsDefinition;
 use App\Settings\Declarations\ToggleGroup;
+use App\Settings\EmptySettingsDefinition;
 use App\Settings\Exceptions\SettingDeclarationInvalid;
 use App\Settings\Exceptions\SettingHandleUnknown;
 use App\Settings\Exceptions\SettingUnavailable;
-use App\Settings\EmptySettingsDefinition;
 
 /**
  * Every owner's settings definition, checked once at start-up and never changed. A setting or group resolves to its

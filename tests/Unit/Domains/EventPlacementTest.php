@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Domains;
 
+use App\Domains\Bootstrap\ExportValidator;
 use App\States\Contracts\Events\Event;
-use App\Support\Bootstrap\ExportValidator;
 use App\Support\Exports as ExportList;
 use App\Support\Reflection\Reflector;
 use Tests\Fixtures\ExportedEvents\Api\Events\DraftSaved;

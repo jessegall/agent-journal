@@ -52,16 +52,6 @@ return new class extends Migration
         $this->renameMorphAliases(self::MORPH_ALIASES);
     }
 
-    public function down(): void
-    {
-        $this->renameMorphAliases(array_flip(self::MORPH_ALIASES));
-        $this->renameReceiptCommands(array_flip(self::RECEIPTED_COMMANDS));
-        $this->renameRequestReferences('shell_request_id', 'command_request_id');
-
-        Schema::rename('shell_receipts', 'command_receipts');
-        Schema::rename('shell_requests', 'command_requests');
-    }
-
     private function renameRequestReferences(string $from, string $to): void
     {
         foreach (self::REQUEST_REFERENCES as $tableName) {

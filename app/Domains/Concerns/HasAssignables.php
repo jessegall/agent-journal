@@ -8,9 +8,9 @@ use App\Assignments\Contracts\AssignableContributor;
 use App\Assignments\Contracts\AssigneeContributor;
 use App\Assignments\Contracts\AutoAssignmentProvider;
 use App\Assignments\Contracts\InternalAssignableContributor;
+use App\Domains\Bootstrap\Attributes\Rules\RequiresInterface;
 use App\Domains\Bootstrappers\AssignablesBootstrapper;
 use App\Domains\Contracts\DomainBootstrapper;
-use App\Support\Bootstrap\Attributes\Rules\RequiresInterface;
 
 /**
  * Boots the records actors may hold, or actor types that hold records a domain declares through its capability

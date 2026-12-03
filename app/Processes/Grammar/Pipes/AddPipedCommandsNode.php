@@ -7,8 +7,8 @@ namespace App\Processes\Grammar\Pipes;
 use App\Bus\Contracts\Pipe;
 use App\Processes\Grammar\Data\SourceRange;
 use App\Processes\Grammar\NodeRead;
-use App\Processes\Grammar\Unparsed\PipedCommands;
 use App\Processes\Grammar\Syntax\TreeDraft;
+use App\Processes\Grammar\Unparsed\PipedCommands;
 use App\Shell\Enums\NodeType;
 
 /**

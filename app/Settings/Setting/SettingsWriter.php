@@ -11,6 +11,7 @@ use App\Records\Models\SettingsRecord;
 use App\Settings\Contracts\Setting;
 use App\Settings\Data\SettingsChange;
 use App\Settings\Declarations\ToggleGroup;
+use App\Settings\DisabledSettingsGroup;
 use App\Settings\Enums\SettingsOutcome;
 use App\Settings\Enums\SettingTarget;
 use App\Settings\Events\SettingsChanged;
@@ -20,9 +21,8 @@ use App\Settings\Exceptions\SettingStorageInvalid;
 use App\Settings\Repositories\SettingsRepository;
 use App\Settings\Storage\EncodedEntry;
 use App\Settings\Storage\EncodedValue;
-use App\Support\Storage\SettingsDocument;
-use App\Settings\DisabledSettingsGroup;
 use App\Settings\StoredSettings;
+use App\Support\Storage\SettingsDocument;
 
 /**
  * Changes one owner's stored settings inside the running bus command: it makes the owner's record when there is none,

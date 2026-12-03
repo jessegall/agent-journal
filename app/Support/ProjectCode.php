@@ -17,13 +17,13 @@ use App\Support\Files\FolderWalker;
 use App\Support\Files\PathConfinement;
 use App\Support\Files\PlaceRoots;
 use App\Support\Files\PlaceRootSettings;
+use App\Support\Reflection\Reflector;
 use Closure;
 use Composer\InstalledVersions;
 use Illuminate\Config\Repository;
 use Illuminate\Console\Command;
 use Illuminate\Container\Container;
 use Illuminate\Foundation\Application;
-use App\Support\Reflection\Reflector;
 
 /**
  * The project's own code as this process read it first: each folder listing and class file is read once and kept,

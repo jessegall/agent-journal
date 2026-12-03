@@ -6,9 +6,9 @@ namespace App\Bus;
 
 use App\Bus\Exceptions\CommandDeclarationInvalid;
 use App\Bus\Support\Validation\ValidationOnRead;
-use App\Support\Reflection\DeclaredType;
 use App\Support\Reflection\AttributeEntry;
 use App\Support\Reflection\Contracts\ReflectorFactory;
+use App\Support\Reflection\DeclaredType;
 use App\Support\Reflection\ReflectedProperty;
 use App\Support\Reflection\Reflector;
 use Illuminate\Support\Arr;

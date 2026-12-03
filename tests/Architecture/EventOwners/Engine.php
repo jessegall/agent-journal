@@ -71,14 +71,14 @@ return [
     ],
     CommandReceiptCompleted::class => [
         'role' => EventRole::RowFact,
-        'owner' => 'CommandReceipt::complete',
+        'owner' => 'ShellReceipt::complete',
         'migrated' => true,
         'producers' => [],
         'sample' => fn () => new CommandReceiptCompleted('receipt'),
     ],
     CommandReceiptRefused::class => [
         'role' => EventRole::RowFact,
-        'owner' => 'CommandReceipt::refuse',
+        'owner' => 'ShellReceipt::refuse',
         'migrated' => true,
         'producers' => [],
         'sample' => fn () => new CommandReceiptRefused('receipt', RefusalCode::cases()[0]),

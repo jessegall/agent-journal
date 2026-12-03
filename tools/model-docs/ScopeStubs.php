@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Tools\ModelDocs;
 
-use App\Support\Reflection\DeclaredType;
 use App\Support\Files\Contracts\Files;
 use App\Support\Files\Data\Depth;
 use App\Support\Files\Data\FilePath;
 use App\Support\Files\Enums\Place;
+use App\Support\Reflection\DeclaredType;
 use App\Support\Reflection\ReflectedMethod;
 use App\Support\Reflection\ReflectedParameter;
 use App\Support\Reflection\Reflector;

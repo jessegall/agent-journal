@@ -7,6 +7,8 @@ namespace Domain\Documents\Http\View\Document;
 use App\Http\Pages\Attributes\Resolver;
 use Domain\Documents\Data\DocumentFilters;
 use Domain\Documents\Enums\LibraryTypeFilter;
+use Domain\Documents\Http\View\LibraryList;
+use Domain\Documents\Http\View\ReportRecordView;
 use Domain\Documents\Resolvers\DocumentDraftOfferResolver;
 use Domain\Documents\Resolvers\LibraryDocumentsResolver;
 use Domain\Documents\Resolvers\LibraryFiltersResolver;
@@ -15,8 +17,6 @@ use Domain\Documents\Resolvers\LibraryTypeResolver;
 use Domain\Documents\Resolvers\OpenRecordResolver;
 use Spatie\LaravelData\Data;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
-use Domain\Documents\Http\View\LibraryList;
-use Domain\Documents\Http\View\ReportRecordView;
 
 /**
  * The Documents page: the library's filters and type, the documents and reports they find, and the document or report

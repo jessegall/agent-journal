@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Plans\Data;
 
-use App\Support\NumberedPaging;
+use App\Support\NumberedPage;
 use Domain\Plans\Enums\PlanStatus;
 use Spatie\LaravelData\Dto;
 
@@ -20,6 +20,6 @@ final class AssignedPlanFilters extends Dto
     public function __construct(
         public readonly string|null $search = null,
         public readonly array $states = [],
-        public readonly NumberedPaging $page = new NumberedPaging(),
+        public readonly NumberedPage $page = new NumberedPage(),
     ) {}
 }

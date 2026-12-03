@@ -6,8 +6,8 @@ namespace Domain\Chat\Support\Docking;
 
 use App\Support\Reflection\Contracts\ReflectorFactory;
 use App\Support\Registry;
-use Domain\Chat\Contracts\Docking\Dockable\Dockable;
-use Domain\Chat\Contracts\Docking\Dockable\DockableProvider;
+use Domain\Chat\Contracts\Docking\Dockable;
+use Domain\Chat\Contracts\Docking\DockableProvider;
 use Domain\Chat\Contracts\Docking\DockRegistry as DockRegistrationContract;
 use Domain\Chat\Contracts\Docking\FallbackDocks;
 use Domain\Chat\Data\DockDefinition;

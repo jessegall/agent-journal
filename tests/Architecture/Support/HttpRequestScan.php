@@ -11,10 +11,9 @@ use PhpParser\NodeFinder;
 use Tests\Support\ScanCache\FileScan;
 
 /**
- * Every HTTP request a file sends: a get, post, put, patch, delete, head or send call on a chain that starts at the
- * HTTP client, a property or a method of the class typed as the client's Factory or PendingRequest, or the Http
- * facade. Each names the method it sits in, whether that method is private, how many requests the method sends, and
- * the variable the request's response is assigned to, if any.
+ * Every HTTP request a file sends, on a chain from the HTTP client, a Factory or PendingRequest member or the Http
+ * facade: the method it sits in, whether that method is private, how many requests it sends, and the variable its
+ * response is assigned to.
  *
  * @implements FileScan<array{
  *     line: int,

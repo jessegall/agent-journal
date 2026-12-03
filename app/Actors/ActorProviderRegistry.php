@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Actors;
 
-use App\Actors\ActorReference;
 use App\Actors\Contracts\Actor;
 use App\Actors\Contracts\ActorLabelProvider;
 use App\Actors\Contracts\ActorLabels;
@@ -39,8 +38,8 @@ use PhpOption\Option;
  */
 final class ActorProviderRegistry implements
     ActorLabels,
-    ActorRepository,
     ActorProviderRegistration,
+    ActorRepository,
     ActorStackSessions,
     ActorTypes,
     ActorVisibility

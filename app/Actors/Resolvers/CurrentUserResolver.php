@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Actors\Resolvers;
 
 use App\Access\Models\User;
-use App\Actors\Contracts\CurrentUserSource as CurrentUserResolverContract;
 use App\Actors\CurrentUser;
 use App\Http\Pages\Resolver;
 use Illuminate\Container\Attributes\Scoped;
@@ -18,7 +17,7 @@ use PhpOption\Some;
  * @extends Resolver<Option<CurrentUser>>
  */
 #[Scoped]
-final class CurrentUserResolver extends Resolver implements CurrentUserResolverContract
+final class CurrentUserResolver extends Resolver
 {
     public function __construct(private readonly Guard $auth) {}
 

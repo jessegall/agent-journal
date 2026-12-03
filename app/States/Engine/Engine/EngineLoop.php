@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\States\Engine\Engine;
 
 use App\Processes\Contracts\LoopTimeout;
+use App\States\Engine\TickDelivery;
 use App\States\Engine\Ticks\ElapsedTime;
 use App\States\Events\EngineTicked;
 use App\Support\Time\Contracts\MonotonicClock;
@@ -15,7 +16,6 @@ use Illuminate\Contracts\Events\Dispatcher;
 use Illuminate\Database\DatabaseManager;
 use Psr\Log\LoggerInterface;
 use Throwable;
-use App\States\Engine\TickDelivery;
 
 /**
  * The engine's life: it takes the lock, then runs one pass on each one-second boundary of the monotonic clock, never

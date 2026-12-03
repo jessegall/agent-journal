@@ -11,7 +11,7 @@ use App\Mcp\Support\ToolArguments;
 use App\Mcp\Tools\JournalReadTool;
 use App\Support\Assign\AssignmentData;
 use App\Support\Assign\AssignmentHolder;
-use App\Support\NumberedPaging;
+use App\Support\NumberedPage;
 use Domain\Tasks\Data\TaskExecutionData;
 use Domain\Tasks\Data\TaskFilters;
 use Domain\Tasks\Data\TaskList;
@@ -34,7 +34,7 @@ abstract class TaskListTool extends JournalReadTool
             'search' => $schema->string()->max(240),
             'states' => $schema->array()->items($this->caseArgument($schema, TaskStatus::class)),
             'page' => $schema->integer()->min(1),
-            'per_page' => $this->wholeNumberArgument($schema, NumberedPaging::LARGEST_SIZE),
+            'per_page' => $this->wholeNumberArgument($schema, NumberedPage::LARGEST_SIZE),
             'continuation' => $schema->string(),
         ];
     }
@@ -48,12 +48,12 @@ abstract class TaskListTool extends JournalReadTool
                 'search' => $initialArguments->optionalText('search'),
                 'states' => $initialArguments->stateValues(TaskStatus::class),
                 'page' => $initialArguments->positiveIntegerOr('page', 1),
-                'per_page' => $initialArguments->positiveIntegerOr('per_page', 20, NumberedPaging::LARGEST_SIZE),
+                'per_page' => $initialArguments->positiveIntegerOr('per_page', 20, NumberedPage::LARGEST_SIZE),
             ],
             fn (ToolArguments $filters) => $this->page(new TaskFilters(
                 search: $filters->optionalText('search'),
                 states: array_map(TaskStatus::from(...), $filters->list('states')),
-                page: new NumberedPaging($filters->positiveInteger('page'), $filters->positiveInteger('per_page')),
+                page: new NumberedPage($filters->positiveInteger('page'), $filters->positiveInteger('per_page')),
             )),
         );
     }

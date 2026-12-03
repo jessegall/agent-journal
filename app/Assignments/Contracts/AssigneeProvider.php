@@ -7,7 +7,7 @@ namespace App\Assignments\Contracts;
 use App\Assignments\CursorPage;
 use App\Support\Assign\AssigneeIdentity;
 use App\Support\Assign\AssigneeName;
-use App\Support\IdListPaging;
+use App\Support\IdListPage;
 
 /**
  * What the owner of one type of actor answers for assignments: whether an actor may receive work, the names actors are
@@ -36,5 +36,5 @@ interface AssigneeProvider
      *
      * @return CursorPage<AssigneeName>
      */
-    public function eligible(IdListPaging $page): CursorPage;
+    public function eligible(IdListPage $page): CursorPage;
 }

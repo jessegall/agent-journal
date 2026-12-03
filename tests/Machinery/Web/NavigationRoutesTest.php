@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Machinery\Web;
 
-use App\Http\Navigation\Support\NavigationReader;
+use App\Http\Navigation\Support\NavigationRecords;
 use App\Support\ClientDeclarations;
 use App\Support\Declarations\RegisteredNavigation;
 use Illuminate\Routing\Router;
@@ -15,7 +15,7 @@ use Tests\TestCase;
  * Every navigation item of the installed domains opens a route that exists, and its values fill that route's
  * parameters exactly; every menu item names a route its menu's record fills.
  */
-#[TestsMachinery(NavigationReader::class)]
+#[TestsMachinery(NavigationRecords::class)]
 final class NavigationRoutesTest extends TestCase
 {
     public function test_every_item_opens_a_route_its_values_fill(): void

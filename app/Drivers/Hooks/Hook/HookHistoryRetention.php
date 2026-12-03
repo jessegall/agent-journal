@@ -5,13 +5,13 @@ declare(strict_types=1);
 namespace App\Drivers\Hooks\Hook;
 
 use App\Agents\Models\AgentStackRow;
+use App\Drivers\Hooks\PrunedHistory;
 use App\Drivers\Models\HookCall;
 use App\Records\LinkRemoval;
 use App\Sessions\Models\StopConditionResult;
 use App\Support\BoundedReadBuilder;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Model;
-use App\Drivers\Hooks\PrunedHistory;
 
 /**
  * Removes hook calls and closed stacks past their retention, in bounded batches, with their links, and forgets the
