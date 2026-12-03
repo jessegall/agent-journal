@@ -7,6 +7,7 @@ namespace App\Http;
 use App\Actors\CurrentUser;
 use App\Actors\Resolvers\CurrentUserResolver;
 use App\Http\Attributes\Live;
+use App\Http\Contracts\LivePageProps as LivePagePropsContract;
 use App\Http\Dtos\LiveListeners;
 use Closure;
 use Inertia\LiveProp;
@@ -19,7 +20,7 @@ use Spatie\LaravelData\Data;
  * Inertia props that refresh when the viewer's page changes: each is marked live on the viewer's own channel, and a
  * guest, who has no channel, gets the same prop unmarked.
  */
-final readonly class LiveProps
+final readonly class LivePageProps implements LivePagePropsContract
 {
     public function __construct(private CurrentUserResolver $users, private ResponseFactory $inertia) {}
 

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers;
 
-use App\Http\LiveProps;
+use App\Http\Contracts\LivePageProps;
 use App\Http\View\Accounts\AccountsPage;
 use Inertia\Response;
 use Inertia\ResponseFactory;
@@ -25,7 +25,7 @@ final readonly class AccountsController
         'reader',
     ];
 
-    public function __construct(private ResponseFactory $inertia, private LiveProps $live) {}
+    public function __construct(private ResponseFactory $inertia, private LivePageProps $live) {}
 
     public function __invoke(): Response
     {

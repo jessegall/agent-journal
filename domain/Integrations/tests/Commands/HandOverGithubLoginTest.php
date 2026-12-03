@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Integrations\Tests\Commands;
 
 use App\Bus\Enums\CommandEntry;
+use App\Http\Events\PageChanged;
 use Domain\Integrations\Commands\HandOverGithubLogin\HandOverGithubLoginCommand;
 use Domain\Integrations\Commands\IssueGithubHandover\IssueGithubHandoverCommand;
 use Domain\Integrations\Enums\CredentialSource;
@@ -13,6 +14,7 @@ use Domain\Integrations\Exceptions\GithubHandoverRefused;
 use Domain\Integrations\Models\GithubHandover;
 use Domain\Integrations\Tests\Fixtures\IntegrationFixtures;
 use Domain\Integrations\Tests\TestCase;
+use Illuminate\Support\Facades\Event;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\RefreshHookDatabase;
 
@@ -40,6 +42,17 @@ final class HandOverGithubLoginTest extends TestCase
         $this->assertSame([GithubHandoverStatus::HandedOver, null], [$handover->status, $handover->code_digest]);
         $account = $this->integrations->githubAccountOf('Owner');
         $this->assertSame(['octo-owner', CredentialSource::CliHandover], [$account->login, $account->source]);
+    }
+
+    public function test_the_connection_notifies_the_owners_open_pages_to_read_the_account_again(): void
+    {
+        $this->journal->asOwner(new IssueGithubHandoverCommand('digest-1'));
+        Event::fake([PageChanged::class]);
+
+        $this->handOver('digest-1');
+
+        $ownerId = $this->journal->ownerUser()->id;
+        Event::assertDispatched(PageChanged::class, fn (PageChanged $change) => in_array($ownerId, $change->userIds, true));
     }
 
     public function test_a_spent_code_is_refused(): void

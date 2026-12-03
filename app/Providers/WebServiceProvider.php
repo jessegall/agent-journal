@@ -17,9 +17,11 @@ use App\Domains\DomainRegistry;
 use App\Http\Contracts\AgentConversationAddress;
 use App\Http\Contracts\HomeDestination;
 use App\Http\Contracts\InstalledVersion as InstalledVersionContract;
+use App\Http\Contracts\LivePageProps as LivePagePropsContract;
 use App\Http\Contracts\ProtectedViews as ProtectedViewsContract;
 use App\Http\InstallationFaults;
 use App\Http\InstalledVersion;
+use App\Http\LivePageProps;
 use App\Http\Middleware\Web\CheckProblemOwner;
 use App\Http\Navigation\Contracts\ClientOwnerAvailability as ClientOwnerAvailabilityContract;
 use App\Http\Navigation\Contracts\DeclaredPages as DeclaredPagesContract;
@@ -86,6 +88,7 @@ final class WebServiceProvider extends ServiceProvider
         $this->app->alias(DraftProducers::class, DraftProducersContract::class);
         $this->app->bind(InstalledVersionContract::class, InstalledVersion::class);
         $this->app->bind(ProtectedViewsContract::class, ProtectedViews::class);
+        $this->app->bind(LivePagePropsContract::class, LivePageProps::class);
 
         $this->app->bind(InstallationFaults::class, $this->installationFaults(...));
 

@@ -2,7 +2,7 @@
 import { flushPromises, mount } from "@vue/test-utils";
 import { describe, expect, it, vi } from "vitest";
 
-const calls = vi.hoisted(() => ({ posts: [] as string[], polls: 0 }));
+const calls = vi.hoisted(() => ({ posts: [] as string[] }));
 
 vi.mock("@inertiajs/vue3", () => ({
     useForm: (data: object) => ({ ...data, errors: {}, processing: false, post: () => undefined, reset: () => undefined }),
@@ -15,7 +15,6 @@ vi.mock("@inertiajs/vue3", () => ({
             return Promise.resolve();
         },
     }),
-    usePoll: () => ({ start: () => (calls.polls += 1), stop: () => undefined, polling: false }),
 }));
 
 const { default: AccountConnectChoices } = await import("./AccountConnectChoices.vue");
@@ -24,7 +23,6 @@ const props = {
     service: "GitHub",
     tokenAddress: "/integrations/github/token",
     handoverAddress: "/integrations/github/handovers",
-    reloadOnly: ["githubAccount"],
 };
 
 describe("AccountConnectChoices", () => {
@@ -39,7 +37,7 @@ describe("AccountConnectChoices", () => {
         expect(view.find("[data-option='cli']").exists()).toBe(true);
     });
 
-    it("makes the CLI line, shows it masked, and watches for the account while it waits", async () => {
+    it("makes the CLI line and shows it masked until it is shown", async () => {
         const view = mount(AccountConnectChoices, { props });
 
         await view.get("[data-option='cli']").trigger("click");
@@ -48,6 +46,5 @@ describe("AccountConnectChoices", () => {
         expect(calls.posts).toEqual(["/integrations/github/handovers"]);
         expect(view.find("[data-one-time-command]").exists()).toBe(true);
         expect(view.html()).not.toContain("code.sh");
-        expect(calls.polls).toBe(1);
     });
 });

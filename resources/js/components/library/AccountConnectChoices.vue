@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { useHttp, usePoll } from "@inertiajs/vue3";
+import { useHttp } from "@inertiajs/vue3";
 import { computed, ref } from "vue";
 import Button from "./Button.vue";
 import InlineLoading from "./InlineLoading.vue";
@@ -11,13 +11,12 @@ import SwitchCase from "./SwitchCase.vue";
 
 /**
  * The two ways to connect an account of a service: paste a token, or run one line on a computer where the service's
- * command-line tool is signed in. While the line waits, the props it names are read again until the account shows.
+ * command-line tool is signed in. The page listens for the account over its live props and shows it by itself.
  */
 const props = defineProps<{
     service: string;
     tokenAddress: string;
     handoverAddress: string;
-    reloadOnly: string[];
 }>();
 
 type Way = "token" | "cli";
@@ -44,12 +43,6 @@ const options = computed(() => [
     },
 ]);
 
-const { start: watchAccount, stop: stopWatching } = usePoll(
-    3000,
-    { only: props.reloadOnly, preserveErrors: true },
-    { autoStart: false, background: "pause" },
-);
-
 async function choose(chosen: Way | null): Promise<void> {
     way.value = chosen;
     notice.value = null;
@@ -69,11 +62,9 @@ async function issueLine(): Promise<void> {
 
 function takeLine(line: unknown): void {
     issued.value = line as IssuedCommand;
-    watchAccount();
 }
 
 function goBack(): void {
-    stopWatching();
     issued.value = null;
     way.value = null;
 }

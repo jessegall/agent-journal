@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Connections;
 
-use App\Http\LiveProps;
+use App\Http\Contracts\LivePageProps;
 use App\Http\View\Projects\ProjectsPage;
 use Inertia\Response;
 use Inertia\ResponseFactory;
@@ -24,9 +24,10 @@ final readonly class ProjectsController
         'projects',
         'shown',
         'exports',
+        'githubAccount',
     ];
 
-    public function __construct(private ResponseFactory $inertia, private LiveProps $live) {}
+    public function __construct(private ResponseFactory $inertia, private LivePageProps $live) {}
 
     public function index(): Response
     {

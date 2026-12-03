@@ -31,7 +31,7 @@ defineProps<{ account: RepositoryAccountData }>();
         <Stack gap="wide" data-github-way>
             <h3 class="font-semibold">Connect GitHub</h3>
             <AccountConnectChoices service="GitHub" :token-address="account.tokenAddress"
-                :handover-address="account.handoverAddress" :reload-only="['githubAccount']" />
+                :handover-address="account.handoverAddress" />
         </Stack>
     </template>
     <template v-else>

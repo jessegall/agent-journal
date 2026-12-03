@@ -59,7 +59,7 @@ function disconnect(): void {
                             fine-grained token needs read access to Contents and Metadata.
                         </p>
                         <AccountConnectChoices service="GitHub" :token-address="githubToken().url"
-                            :handover-address="githubHandovers().url" :reload-only="['github']" />
+                            :handover-address="githubHandovers().url" />
                     </template>
                 </div>
             </Card>

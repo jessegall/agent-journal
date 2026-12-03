@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Chat\Http\Controllers;
 
 use App\Http\Attributes\Live;
-use App\Http\LiveProps;
+use App\Http\Contracts\LivePageProps;
 use Closure;
 use Domain\Chat\Data\ChatWindowData;
 use Domain\Chat\Http\Requests\ConversationRequest;
@@ -31,7 +31,7 @@ final readonly class ChatController
 
     public function __construct(
         private ResponseFactory $inertia,
-        private LiveProps $live,
+        private LivePageProps $live,
         private ChatReader $reader,
     ) {}
 

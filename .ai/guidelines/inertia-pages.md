@@ -30,7 +30,7 @@ node_modules, and this project's rule for pages.
 - Every link to a journal page is Inertia's `<Link>`, given a Wayfinder route object (`:href="task(7)"`); the shared
   `Button`, `MenuItem` and `TextLink` render one when given an `href`. A plain `<a>` is only for another site or a
   place on the same page.
-- Pages stay current through Inertia live props: `App\Http\LiveProps` marks a page's props live on the
+- Pages stay current through Inertia live props: `App\Http\LivePageProps` marks a page's props live on the
   viewer's `journal.user` channel, `resources/js/framework/liveTransport.ts` carries them over the tab's one
   connection, and `composables/usePageChanges.ts` takes over each live reload as an async read that never cancels a
   form or a navigation.
