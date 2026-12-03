@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Domain\Plans\Tests\Routes;
 
+use App\Domains\DomainRegistry;
 use App\Http\Responses\PageActionAnswers;
 use App\Settings\Commands\DisableSettingGroup\DisableSettingGroupCommand;
 use App\Settings\Data\GroupReference;
-use App\Support\DomainRegistry;
 use Domain\Plans\Http\Controllers\PlansController;
 use Domain\Plans\PlansDomain;
 use Domain\Plans\Tests\Fixtures\PlanFixtures;

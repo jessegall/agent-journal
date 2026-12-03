@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Plans\Tests\Machinery\Web;
 
-use App\Support\DomainRegistry;
+use App\Domains\DomainRegistry;
 use Domain\Plans\Enums\PlanType;
 use Domain\Plans\Models\Plan;
 use Domain\Plans\Tests\TestCase;

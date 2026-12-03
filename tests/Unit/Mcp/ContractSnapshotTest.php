@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Mcp;
 
+use App\Domains\DomainRegistry;
 use App\Mcp\Support\ContractSnapshot;
-use App\Support\DomainRegistry;
 use Illuminate\Filesystem\Filesystem;
 use Tests\TestCase;
 

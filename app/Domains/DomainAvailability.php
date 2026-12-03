@@ -15,8 +15,6 @@ use App\Settings\SettingRegistry;
 use App\Support\Bootstrap\DomainStatus;
 use App\Support\Bootstrap\DomainSwitches;
 use App\Support\Bootstrap\Exceptions\DomainNotFound;
-use App\Support\DomainEntry;
-use App\Support\DomainRegistry;
 
 /**
  * Works out each owner's availability from one read of Core's settings: a switchable domain is available while its

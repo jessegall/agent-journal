@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Support;
 
-use App\Support\DomainEntry;
+use App\Domains\DomainEntry;
 
 /**
  * A domain or Core as the owner of the tables its migrations create: only its own files use them.

@@ -11,7 +11,7 @@ use App\Bus\CommandScope;
 use App\Bus\Contracts\CommandMiddlewareProvider;
 use App\Bus\Contracts\CommandProvider;
 use App\Bus\MiddlewareDeclaration;
-use App\Support\Domain;
+use App\Domains\Domain;
 use App\Support\Exports;
 use Tests\Fixtures\Modules\Cards\CommandMiddleware\RecordCards;
 use Tests\Fixtures\Modules\Cards\Commands\DealCards\DealCardsCommand;

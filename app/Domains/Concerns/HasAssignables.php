@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\Support\Eloquent\Concerns;
+namespace App\Domains\Concerns;
 
 use App\Assignments\Contracts\AssignableContributor;
 use App\Assignments\Contracts\AssigneeContributor;

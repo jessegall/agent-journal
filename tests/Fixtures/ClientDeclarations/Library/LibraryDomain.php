@@ -9,7 +9,7 @@ use App\Http\Navigation\Contracts\SidebarGroupProvider;
 use App\Http\Navigation\Declarations\NavigationItem;
 use App\Http\Navigation\Declarations\SidebarGroup;
 use App\Http\Navigation\Enums\Icon;
-use App\Support\Domain;
+use App\Domains\Domain;
 use App\Support\Exports;
 
 /**

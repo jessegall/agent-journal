@@ -10515,10 +10515,10 @@
     {
         "revision": "bdce732c50505d415f2bec306606553eb3acdbeb",
         "blob": "c4db19adc3c5e2557689b63d0aaef5468a243191",
-        "old_path": "app/Support/Eloquent/Concerns/HasAssignables.php",
-        "old_class": "App\\Support\\Eloquent\\Concerns\\HasAssignables",
-        "final_path": "app/Support/Eloquent/Concerns/HasAssignables.php",
-        "final_class": "App\\Support\\Eloquent\\Concerns\\HasAssignables",
+        "old_path": "app/Domains/Concerns/HasAssignables.php",
+        "old_class": "App\\Domains\\Concerns\\HasAssignables",
+        "final_path": "app/Domains/Concerns/HasAssignables.php",
+        "final_class": "App\\Domains\\Concerns\\HasAssignables",
         "status": "stay",
         "kind": "class",
         "generator": {
@@ -10553,10 +10553,10 @@
     {
         "revision": "bdce732c50505d415f2bec306606553eb3acdbeb",
         "blob": "4cea78b5ac93248110e518dd163b08c5503e7395",
-        "old_path": "app/Support/Concerns/HasIncomingWork.php",
-        "old_class": "App\\Support\\Concerns\\HasIncomingWork",
-        "final_path": "app/Support/Concerns/HasIncomingWork.php",
-        "final_class": "App\\Support\\Concerns\\HasIncomingWork",
+        "old_path": "app/Domains/Concerns/HasIncomingWork.php",
+        "old_class": "App\\Domains\\Concerns\\HasIncomingWork",
+        "final_path": "app/Domains/Concerns/HasIncomingWork.php",
+        "final_class": "App\\Domains\\Concerns\\HasIncomingWork",
         "status": "stay",
         "kind": "class",
         "generator": {
@@ -10572,10 +10572,10 @@
     {
         "revision": "bdce732c50505d415f2bec306606553eb3acdbeb",
         "blob": "ca1479f7473e938e6367957046a182a37b51348b",
-        "old_path": "app/Support/Eloquent/Concerns/HasLinkRecords.php",
-        "old_class": "App\\Support\\Eloquent\\Concerns\\HasLinkRecords",
-        "final_path": "app/Support/Eloquent/Concerns/HasLinkRecords.php",
-        "final_class": "App\\Support\\Eloquent\\Concerns\\HasLinkRecords",
+        "old_path": "app/Domains/Concerns/HasLinkRecords.php",
+        "old_class": "App\\Domains\\Concerns\\HasLinkRecords",
+        "final_path": "app/Domains/Concerns/HasLinkRecords.php",
+        "final_class": "App\\Domains\\Concerns\\HasLinkRecords",
         "status": "stay",
         "kind": "class",
         "generator": {
@@ -10610,10 +10610,10 @@
     {
         "revision": "bdce732c50505d415f2bec306606553eb3acdbeb",
         "blob": "7f541b747894d5af63baa3c473607375513657b1",
-        "old_path": "app/Support/Eloquent/Concerns/HasStates.php",
-        "old_class": "App\\Support\\Eloquent\\Concerns\\HasStates",
-        "final_path": "app/Support/Eloquent/Concerns/HasStates.php",
-        "final_class": "App\\Support\\Eloquent\\Concerns\\HasStates",
+        "old_path": "app/Domains/Concerns/HasStates.php",
+        "old_class": "App\\Domains\\Concerns\\HasStates",
+        "final_path": "app/Domains/Concerns/HasStates.php",
+        "final_class": "App\\Domains\\Concerns\\HasStates",
         "status": "stay",
         "kind": "class",
         "generator": {
@@ -39395,10 +39395,10 @@
     {
         "revision": "bdce732c50505d415f2bec306606553eb3acdbeb",
         "blob": "2e90309bcfc9eb7f8429ac32c4007696f9677a09",
-        "old_path": "app/Support/Exceptions/NotADomain.php",
-        "old_class": "App\\Support\\Exceptions\\NotADomain",
-        "final_path": "app/Support/Exceptions/NotADomain.php",
-        "final_class": "App\\Support\\Exceptions\\NotADomain",
+        "old_path": "app/Domains/Exceptions/NotADomain.php",
+        "old_class": "App\\Domains\\Exceptions\\NotADomain",
+        "final_path": "app/Domains/Exceptions/NotADomain.php",
+        "final_class": "App\\Domains\\Exceptions\\NotADomain",
         "status": "stay",
         "kind": "class",
         "generator": {
@@ -77655,10 +77655,10 @@
     {
         "revision": "bdce732c50505d415f2bec306606553eb3acdbeb",
         "blob": "4eee65c0662bf9c7b043ba93e9c0993e1341d17f",
-        "old_path": "app/Support/Domain.php",
-        "old_class": "App\\Support\\Domain",
-        "final_path": "app/Support/Domain.php",
-        "final_class": "App\\Support\\Domain",
+        "old_path": "app/Domains/Domain.php",
+        "old_class": "App\\Domains\\Domain",
+        "final_path": "app/Domains/Domain.php",
+        "final_class": "App\\Domains\\Domain",
         "status": "stay",
         "kind": "class",
         "generator": {
@@ -77674,10 +77674,10 @@
     {
         "revision": "bdce732c50505d415f2bec306606553eb3acdbeb",
         "blob": "952ddf380c121ad3535e2aad18b2fd3bb6424aa3",
-        "old_path": "app/Support/DomainEntry.php",
-        "old_class": "App\\Support\\DomainEntry",
-        "final_path": "app/Support/DomainEntry.php",
-        "final_class": "App\\Support\\DomainEntry",
+        "old_path": "app/Domains/DomainEntry.php",
+        "old_class": "App\\Domains\\DomainEntry",
+        "final_path": "app/Domains/DomainEntry.php",
+        "final_class": "App\\Domains\\DomainEntry",
         "status": "stay",
         "kind": "class",
         "generator": {
@@ -77693,10 +77693,10 @@
     {
         "revision": "bdce732c50505d415f2bec306606553eb3acdbeb",
         "blob": "9d1879146b3e569927b8d06bdde0c48b5af99ecf",
-        "old_path": "app/Support/DomainRegistry.php",
-        "old_class": "App\\Support\\DomainRegistry",
-        "final_path": "app/Support/DomainRegistry.php",
-        "final_class": "App\\Support\\DomainRegistry",
+        "old_path": "app/Domains/DomainRegistry.php",
+        "old_class": "App\\Domains\\DomainRegistry",
+        "final_path": "app/Domains/DomainRegistry.php",
+        "final_class": "App\\Domains\\DomainRegistry",
         "status": "stay",
         "kind": "class",
         "generator": {

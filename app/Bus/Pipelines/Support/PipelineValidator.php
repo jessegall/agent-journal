@@ -6,8 +6,8 @@ namespace App\Bus\Pipelines\Support;
 
 use App\Bus\Contracts\Pipe;
 use App\Bus\Contracts\PipelineDefinition;
-use App\Support\DomainEntry;
-use App\Support\DomainRegistry;
+use App\Domains\DomainEntry;
+use App\Domains\DomainRegistry;
 use App\Support\ProjectCode;
 use App\Support\Reflection\Contracts\ReflectorFactory;
 use Illuminate\Container\Attributes\Config;

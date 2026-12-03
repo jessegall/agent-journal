@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Domains\Bootstrappers;
 
 use App\Domains\Contracts\DomainBootstrapper;
+use App\Domains\DomainEntry;
 use App\States\Contracts\Work\IncomingWorkRegistry;
-use App\Support\DomainEntry;
 
 /**
  * Hands a domain's incoming work to the hooks, in the order the domain declares it.

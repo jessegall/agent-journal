@@ -6,7 +6,7 @@ namespace Tests\Fixtures\Domains\Leaflets;
 
 use App\Records\Contracts\ShareRecordContributor;
 use App\Records\Data\ShareRecordDefinition;
-use App\Support\Domain;
+use App\Domains\Domain;
 use App\Support\Exports;
 use Tests\Fixtures\Domains\Pamphlets\Pamphlet;
 use Tests\Fixtures\Domains\Pamphlets\PamphletShareProvider;

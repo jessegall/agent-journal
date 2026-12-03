@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Unit\Search;
 
 use App\Actors\ActorReference;
+use App\Domains\DomainRegistry;
 use App\Search\Data\ScopeResolution;
 use App\Search\Data\SearchBatch;
 use App\Search\Data\SearchQuery;
@@ -17,7 +18,6 @@ use App\Search\Exceptions\SearchRequestInvalid;
 use App\Search\Exceptions\SearchWordsInvalid;
 use App\Search\SearchablesRegistry;
 use App\Search\SearchSources;
-use App\Support\DomainRegistry;
 use App\Support\SearchSource;
 use Closure;
 use Illuminate\Container\Container;

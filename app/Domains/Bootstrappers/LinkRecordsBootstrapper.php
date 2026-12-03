@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Domains\Bootstrappers;
 
 use App\Domains\Contracts\DomainBootstrapper;
+use App\Domains\DomainEntry;
 use App\Records\Contracts\RecordProviderRegistration;
-use App\Support\DomainEntry;
 
 /**
  * Registers the record providers the domain declares, so Core can read and link its records by alias.

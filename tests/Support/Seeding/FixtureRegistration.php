@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Support\Seeding;
 
-use App\Support\DomainEntry;
+use App\Domains\DomainEntry;
 use Closure;
 
 /**

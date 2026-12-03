@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Support\Seeding;
 
-use App\Support\Domain;
+use App\Domains\Domain;
 
 /**
  * What a start scenario needs in place before it writes: the domains it uses, the users and agents it takes by name,

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Architecture;
 
-use App\Support\DomainRegistry;
+use App\Domains\DomainRegistry;
 use App\Support\Reflection\ReflectionCatalogue;
 use Tests\Support\ScanCache\ScanCache;
 use Tests\TestCase as BaseTestCase;

@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Tests\Unit\Domains;
 
+use App\Domains\DomainEntry;
+use App\Domains\DomainRegistry;
 use App\Providers\DomainEventServiceProvider;
-use App\Support\DomainEntry;
-use App\Support\DomainRegistry;
 use App\Support\Files\Contracts\Files;
 use Domain\Comments\CommentsDomain;
 use Domain\Tasks\TasksDomain;

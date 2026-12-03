@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Architecture;
 
-use App\Support\Domain;
-use App\Support\DomainRegistry;
+use App\Domains\Domain;
+use App\Domains\DomainRegistry;
 use Tests\Architecture\Support\BoundaryReport;
 use Tests\Architecture\Support\DeclarationRules;
 use Tests\Architecture\Support\DomainFiles;

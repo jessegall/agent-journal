@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace Tests\Fixtures\Domains\QuestionReminders;
 
 use App\Bus\Contracts\CommandProvider;
-use App\Support\Eloquent\Concerns\HasStates;
+use App\Domains\Concerns\HasStates;
 use App\Records\Contracts\StateProvider;
-use App\Support\Domain;
+use App\Domains\Domain;
 use App\Support\Exports;
 use Tests\Fixtures\Domains\QuestionReminders\Commands\SendQuestionReminder\SendQuestionReminderCommand;
 use Tests\Fixtures\Domains\QuestionReminders\States\AwaitAnswerState;

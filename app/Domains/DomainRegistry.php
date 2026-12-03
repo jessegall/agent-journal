@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\Support;
+namespace App\Domains;
 
 use App\Bus\CheckedCommandRegistries;
 use App\Bus\CommandOwner;
@@ -19,6 +19,8 @@ use App\Skills\Data\SkillConditionDefinition;
 use App\Skills\Data\SkillOwner;
 use App\Support\Bootstrap\DomainSwitches;
 use App\Support\Bootstrap\Exceptions\DomainNotFound;
+use App\Support\ClientDeclarations;
+use App\Support\CommandRegistry;
 use App\Support\Exceptions\AmbiguousDomainRoot;
 use App\Support\Exceptions\DomainCycle;
 use App\Support\Exceptions\DomainListedTwice;
@@ -96,6 +98,16 @@ final readonly class DomainRegistry
     public function all(): array
     {
         return array_values($this->domainsByName);
+    }
+
+    /**
+     * Each installed domain's name by its namespace.
+     *
+     * @return array<string, string>
+     */
+    public function namesByNamespace(): array
+    {
+        return array_column($this->all(), 'name', 'namespace');
     }
 
     public function has(string $name): bool

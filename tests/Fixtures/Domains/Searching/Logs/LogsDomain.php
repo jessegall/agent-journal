@@ -7,7 +7,7 @@ namespace Tests\Fixtures\Domains\Searching\Logs;
 use App\Search\Data\RefreshCandidates;
 use App\Search\Data\SearchBatch;
 use App\Search\Data\SearchQuery;
-use App\Support\Domain;
+use App\Domains\Domain;
 use App\Support\Exports;
 use App\Support\SearchSource;
 use Tests\Fixtures\Search\ClosedSearchAccess;

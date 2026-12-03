@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Architecture;
 
-use App\Support\Domain;
-use App\Support\DomainRegistry;
+use App\Domains\Domain;
+use App\Domains\DomainRegistry;
 use Domain\Plans\Support\PlanStructureEditor;
 use Tests\Architecture\Support\BoundaryChecker;
 use Tests\Architecture\Support\BoundaryReport;

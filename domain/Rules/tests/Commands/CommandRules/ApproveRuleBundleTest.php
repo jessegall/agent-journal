@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Rules\Tests\Commands\CommandRules;
 
 use App\Bus\Contracts\CommandClassifier;
+use App\Domains\DomainEntry;
 use App\Processes\Data\ExecutionContext;
 use App\Processes\Enums\ShellDialect;
 use App\Shell\CommandRuleRegistry;
@@ -12,7 +13,6 @@ use App\Shell\Commands\ApproveRuleBundle\ApproveRuleBundleCommand;
 use App\Shell\Data\CommandRule;
 use App\Shell\Data\RuleBundle;
 use App\Shell\Exceptions\ApprovalRefused;
-use App\Support\DomainEntry;
 use App\Support\Syntax\TreeParser;
 use Domain\Rules\RulesDomain;
 use Tests\Fixtures\Modules\Notes\NotesDomain;

@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\Support;
+namespace App\Domains;
 
 use App\Access\Contracts\PolicyProvider;
 use App\Access\Data\PolicyDefinition;
@@ -21,6 +21,7 @@ use App\Bus\Contracts\CommandMiddlewareProvider;
 use App\Bus\Contracts\CommandProvider;
 use App\Bus\Contracts\CommandRuleProvider;
 use App\Bus\MiddlewareDeclaration;
+use App\Domains\Exceptions\NotADomain;
 use App\Http\Navigation\Declarations\DomainClient;
 use App\Http\Navigation\Declarations\Loader;
 use App\Http\Navigation\Declarations\Menu;
@@ -53,11 +54,13 @@ use App\Support\Bootstrap\Exceptions\TraitInterfaceMissing;
 use App\Support\Bootstrap\ExportValidator as ExportsCheck;
 use App\Support\Bootstrap\TraitRequirements;
 use App\Support\Exceptions\DomainRequiresItself;
-use App\Support\Exceptions\NotADomain;
 use App\Support\Exceptions\RequiredDomainTwice;
 use App\Support\Exceptions\SkillConditionRefused;
 use App\Support\Exceptions\SkillDeclarationRefused;
+use App\Support\Exports;
 use App\Support\Files\Contracts\Files;
+use App\Support\ProjectCode;
+use App\Support\Reflector;
 use Illuminate\Contracts\Container\Container;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Support\Str;
