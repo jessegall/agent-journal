@@ -74,6 +74,7 @@ write_settings() {
     set_setting JOURNAL_OWNER_EMAIL "$4"
     set_setting JOURNAL_OWNER_PASSWORD "$5"
     set_setting APP_KEY "base64:$(openssl rand -base64 32)"
+    set_setting REVERB_APP_ID "$(openssl rand -hex 4)"
     set_setting REVERB_APP_KEY "$(make_password)"
     set_setting VITE_REVERB_APP_KEY "$(read_setting REVERB_APP_KEY)"
     set_setting REVERB_APP_SECRET "$(make_password)"

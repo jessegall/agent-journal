@@ -128,6 +128,7 @@ install() {
         start_services &&
         restart_changed_mounts &&
         activate_profiles &&
+        build_agent_images &&
         artisan exec cache:forget installed-version &&
         check_front_door
 }
@@ -212,6 +213,11 @@ restart_changed_mounts() {
 }
 
 # Its output is shown only when it fails, so a failed install says why.
+# The agent daemon builds each driver's image now, so a first sign-in or session never waits on a build.
+build_agent_images() {
+    [ -z "$profiles" ] || artisan exec agents:build-images
+}
+
 activate_profiles() {
     local activated
     activated=$(artisan exec profile:activate 2>&1) || { printf '%s\n' "$activated"; return 1; }

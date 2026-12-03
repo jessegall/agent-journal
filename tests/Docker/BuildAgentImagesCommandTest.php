@@ -1,0 +1,28 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Docker;
+
+use App\Drivers\AgentImageService;
+use PHPUnit\Framework\Attributes\Test;
+use Tests\Docker\Fixtures\TestDriver;
+use Tests\Support\TimeLimits\TimeLimit;
+
+/**
+ * The updater's image step builds every driver's agent image on the real agent daemon, so a sign-in finds it built.
+ */
+#[TimeLimit(seconds: 600, reason: 'A first build downloads the base image and its packages; later builds reuse the cache.')]
+final class BuildAgentImagesCommandTest extends DockerTestCase
+{
+    #[Test]
+    public function it_builds_the_image_of_every_driver(): void
+    {
+        config(['journal.drivers' => [TestDriver::class]]);
+
+        $this->artisan('agents:build-images')->assertSuccessful();
+
+        $image = $this->app->make(AgentImageService::class)->prepare(new TestDriver());
+        $this->assertSame(0, $this->exitCodeOf($this->start($image->name(), ['test', '-f', TestDriver::FILE])));
+    }
+}

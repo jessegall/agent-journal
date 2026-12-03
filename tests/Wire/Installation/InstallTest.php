@@ -56,6 +56,7 @@ final class InstallTest extends TestCase
         $this->assertStringStartsWith('base64:', $this->setting('APP_KEY'));
         $this->assertSame(32, strlen($this->setting('JOURNAL_OWNER_PASSWORD')));
         $this->assertSame($this->setting('REVERB_APP_KEY'), $this->setting('VITE_REVERB_APP_KEY'));
+        $this->assertNotSame('', $this->setting('REVERB_APP_ID'));
         $this->assertStringContainsString(self::UPDATER_START, $this->calls());
         $this->assertStringContainsString(self::OWNER, $install->getOutput());
         $this->assertStringContainsString($this->setting('JOURNAL_OWNER_PASSWORD'), $install->getOutput());

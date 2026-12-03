@@ -57,7 +57,7 @@ final class UpdateTest extends TestCase
         parent::tearDown();
     }
 
-    public function test_a_first_install_records_the_commit_and_provisions_the_projects(): void
+    public function test_a_first_install_records_the_commit_provisions_the_projects_and_builds_the_agent_images(): void
     {
         $pushed = $this->installation->push(['README.md' => 'first']);
 
@@ -66,6 +66,7 @@ final class UpdateTest extends TestCase
         $this->assertSame(0, $update->getExitCode(), $update->getOutput().$update->getErrorOutput());
         $this->assertSame($pushed, $this->installation->installedCommit());
         $this->assertTrue($this->installation->docker->wasAsked('artisan', 'projects:local-provision'));
+        $this->assertTrue($this->installation->docker->wasAsked('artisan', 'agents:build-images'));
     }
 
     public function test_a_push_whose_images_come_out_the_same_leaves_the_running_app_and_saves_no_image(): void
