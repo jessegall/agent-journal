@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import DeliveryStrip from "@library/DeliveryStrip";
 import Button from "@library/Button";
 import Icon from "@library/Icon";
 import type { RecoveryEntry } from "../../../composables/useMessageDrafts";
@@ -22,7 +23,7 @@ const emit = defineEmits<{
         >
             {{ entry.text }}
         </p>
-        <span class="flex flex-wrap items-center justify-end gap-x-1.5 text-right text-meta leading-[15px] text-text-4">
+        <DeliveryStrip>
             <span class="inline-flex items-center gap-1 font-medium text-danger"
                 ><Icon name="alert" :size="12" />Not delivered</span
             >
@@ -30,6 +31,6 @@ const emit = defineEmits<{
             <span class="text-text-3">{{ reason }}</span>
             <Button size="small" variant="ghost" @click="emit('restore', entry.intentKey)">Retry</Button>
             <Button size="small" variant="ghost" @click="emit('discard', entry.intentKey)">Discard</Button>
-        </span>
+        </DeliveryStrip>
     </div>
 </template>

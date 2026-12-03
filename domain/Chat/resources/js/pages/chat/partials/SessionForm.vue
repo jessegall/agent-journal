@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import SettingRow from "@library/SettingRow";
 import Avatar from "@library/Avatar";
 import Button from "@library/Button";
 import Dialog from "@library/Dialog";
@@ -102,12 +103,13 @@ function submit(): void {
 <template>
     <Dialog :open="true" title="Switch driver" size="md" @close="emit('close')">
         <form class="flex w-full max-w-[500px] flex-col gap-3" data-switch-driver @submit.prevent="submit">
-            <p class="flex items-center gap-2 text-small text-text-2" data-now>
-                <span class="w-24 text-text-3">Now</span>
+            <SettingRow compact width="long" title="Now" data-now>
+                <div class="flex items-center gap-2 text-small text-text-2">
                 <Avatar :participant="{ kind: 'agent', driver: agent.sessionDriver ?? '' }" />
                 <span>{{ nowLabel }}</span>
                 <span class="text-text-3">· {{ agent.status.label }}</span>
-            </p>
+                </div>
+            </SettingRow>
             <DriverChoiceFields :picker="picker" />
             <div
                 class="flex flex-col gap-1.5 rounded-field border border-line p-3 text-small text-text-2"

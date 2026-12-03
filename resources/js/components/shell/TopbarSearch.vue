@@ -2,8 +2,6 @@
 import { router } from "@inertiajs/vue3";
 import { computed, ref, useId, useTemplateRef, watch } from "vue";
 import Button from "@/components/library/Button.vue";
-import Icon from "@/components/library/Icon.vue";
-import Input from "@/components/library/Input.vue";
 import ListBox from "@/components/library/ListBox.vue";
 import MenuGroup from "@/components/library/MenuGroup.vue";
 import MenuItem from "@/components/library/MenuItem.vue";
@@ -25,8 +23,7 @@ const search = useSearchPalette();
 const pickingScope = ref(false);
 const scopeFilter = ref("");
 const activeScope = ref<string | null>(null);
-const box = useTemplateRef<InstanceType<typeof Input>>("box");
-const field = useTemplateRef<HTMLElement>("field");
+const field = useTemplateRef<InstanceType<typeof SearchField>>("field");
 const scopeList = useTemplateRef<InstanceType<typeof ListBox>>("scopeList");
 const scopeListId = `search-scope-${useId()}`;
 const panelId = `search-panel-${useId()}`;
@@ -53,7 +50,7 @@ function closeWhenFocusLeaves(event: FocusEvent): void {
 function chooseScope(source: PaletteSourceData | null): void {
     search.within.value = source;
     pickingScope.value = false;
-    box.value?.focus();
+    field.value?.focus();
     search.searchSoon();
 }
 
@@ -95,21 +92,14 @@ function run(): void {
     results.value?.press("Enter");
 }
 
-function press(event: KeyboardEvent): void {
-    const actions: Record<string, () => void> = {
-        ArrowDown: () => results.value?.press("ArrowDown"),
-        ArrowUp: () => results.value?.press("ArrowUp"),
-        Enter: run,
-        Escape: close,
-    };
-
-    if (!(event.key in actions)) {
-        return;
-    }
-
-    event.preventDefault();
+function move(step: 1 | -1): void {
     open();
-    actions[event.key]();
+    results.value?.press(step === 1 ? "ArrowDown" : "ArrowUp");
+}
+
+function openResult(): void {
+    open();
+    run();
 }
 
 watch(search.words, () => {
@@ -139,29 +129,24 @@ watch(isSearchOpen, (isOpen) => {
 
 <template>
     <div class="relative w-56" @focusout="closeWhenFocusLeaves">
-        <label ref="field" class="relative flex items-center">
-            <Icon name="search" :size="13" class="pointer-events-none absolute left-2.5 text-text-3" />
-            <Input
-                ref="box"
-                v-model="search.words.value"
-                size="sm"
-                class="w-full pl-7"
-                role="combobox"
-                aria-label="Search"
-                aria-autocomplete="list"
-                :aria-expanded="isSearchOpen"
-                :aria-controls="panelId"
-                :aria-activedescendant="results?.activeId ?? undefined"
-                placeholder="Search"
-                autocomplete="off"
-                @focus="open"
-                @keydown="press"
-            />
-        </label>
+        <SearchField
+            ref="field"
+            v-model="search.words.value"
+            inset
+            label="Search"
+            placeholder="Search"
+            :expanded="isSearchOpen"
+            :controls="panelId"
+            :active-descendant="results?.activeId ?? undefined"
+            @focus="open"
+            @move="move"
+            @run="openResult"
+            @close="close"
+        />
         <Popover
             v-model:open="isSearchOpen"
             label="Search results"
-            :anchor="field"
+            :anchor="field?.anchor ?? null"
             align="right"
             :width="512"
             keeps-focus

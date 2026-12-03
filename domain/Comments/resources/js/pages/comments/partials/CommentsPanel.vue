@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import TitledSection from "@library/TitledSection";
 import { useHostProp } from "@library/hostProp";
 import { router } from "@inertiajs/vue3";
 import { ref, watch } from "vue";
@@ -102,8 +103,7 @@ function readMore(): void {
 </script>
 
 <template>
-    <section class="flex flex-col gap-3">
-        <h2 class="text-heading">Comments</h2>
+    <TitledSection title="Comments">
         <template v-if="failure">
             <p class="text-small text-warn">{{ failure }}</p>
         </template>
@@ -124,5 +124,5 @@ function readMore(): void {
             />
         </template>
         <CommentComposer :target="target" :version="version" :reads="reads" :thread="thread" />
-    </section>
+    </TitledSection>
 </template>

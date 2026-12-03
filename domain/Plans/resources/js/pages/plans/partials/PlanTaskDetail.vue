@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import Stack from "@library/Stack";
 import IconButton from "@library/IconButton";
 import Button from "@library/Button";
 import FactItem from "@library/FactItem";
@@ -14,7 +15,7 @@ defineProps<{ task: PlanTaskView }>();
 </script>
 
 <template>
-    <div class="flex flex-col" data-plan-task-detail>
+    <Stack data-plan-task-detail gap="none">
         <div class="px-5.5 pt-3">
             <IconButton icon="back" :href="task.planUrl" :label="`Back to plan ${task.planNumber}`" />
         </div>
@@ -25,5 +26,5 @@ defineProps<{ task: PlanTaskView }>();
                 <FactItem term="State">{{ task.status.charAt(0).toUpperCase() + task.status.slice(1) }}</FactItem>
             </FactList>
         </Reader>
-    </div>
+    </Stack>
 </template>

@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import TitledSection from "@library/TitledSection";
+import RetryNotice from "@library/RetryNotice";
 import InlineLoading from "@library/InlineLoading";
 import { dateTime } from "@library/format";
 import { Link } from "@inertiajs/vue3";
@@ -105,10 +107,12 @@ function spoken(direction: "waitsFor" | "holdsUp", item: TaskWaitItemData): stri
 <template>
     <div ref="list" class="flex flex-col gap-3">
         <template v-if="status === 'failed'">
-            <p role="alert" class="flex items-center gap-2 text-small text-text-2">
-                <span>The waits could not be read.</span>
-                <Button size="small" variant="bordered" @click="ask">Retry</Button>
-            </p>
+            <RetryNotice>
+                The waits could not be read.
+                <template #action>
+                    <Button size="small" variant="bordered" @click="ask">Retry</Button>
+                </template>
+            </RetryNotice>
         </template>
         <template v-else-if="status === 'loading' && shown === undefined">
             <InlineLoading>Loading the waits</InlineLoading>
@@ -125,10 +129,7 @@ function spoken(direction: "waitsFor" | "holdsUp", item: TaskWaitItemData): stri
         </template>
         <template v-if="shown !== undefined">
             <template v-for="direction in ['waitsFor', 'holdsUp'] as const" :key="direction">
-                <section class="flex flex-col gap-1" :aria-label="direction === 'waitsFor' ? 'Waits for' : 'Holds up'">
-                    <h3 class="text-small font-medium text-text-2">
-                        {{ direction === "waitsFor" ? "Waits for" : "Holds up" }}
-                    </h3>
+                <TitledSection :title="direction === 'waitsFor' ? 'Waits for' : 'Holds up'" :level="3" compact :aria-label="direction === 'waitsFor' ? 'Waits for' : 'Holds up'">
                     <template v-if="shown[direction].length === 0">
                         <p class="text-small text-text-3">None</p>
                     </template>
@@ -179,7 +180,7 @@ function spoken(direction: "waitsFor" | "holdsUp", item: TaskWaitItemData): stri
                             </li>
                         </template>
                     </ul>
-                </section>
+                </TitledSection>
             </template>
         </template>
         <template v-if="dialog !== null">

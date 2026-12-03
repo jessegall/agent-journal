@@ -1,14 +1,10 @@
 <script setup lang="ts">
-/**
- * The reader of a chosen row: a meta line when it has one, the title with its buttons, an abstract, then the body,
- * padded 18 by 22 and at most 760 wide as the design draws it, with no rule between the head and the body.
- */
-defineProps<{ title: string; abstract?: string }>();
+defineProps<{ title: string; abstract?: string; compact?: boolean }>();
 </script>
 
 <template>
-    <article data-reader class="flex max-w-190 flex-col">
-        <header class="px-5.5 pt-4.5">
+    <article data-reader class="flex flex-col" :class="{ 'max-w-190': !compact }">
+        <header :class="compact ? 'px-4 pt-4' : 'px-5.5 pt-4.5'">
             <template v-if="$slots.meta">
                 <div class="mb-1 flex min-h-[18px] items-center gap-2 text-badge text-text-3">
                     <slot name="meta" />
@@ -33,6 +29,6 @@ defineProps<{ title: string; abstract?: string }>();
                 </div>
             </div>
         </header>
-        <div class="px-5.5 pb-4.5"><slot /></div>
+        <div :class="compact ? 'space-y-4 p-4' : 'px-5.5 pb-4.5'"><slot /></div>
     </article>
 </template>

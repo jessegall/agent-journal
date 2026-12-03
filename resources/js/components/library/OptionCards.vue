@@ -14,6 +14,7 @@ const props = defineProps<{
         title: string;
         aside: string;
         description: string;
+        warning?: boolean;
     }[];
 }>();
 
@@ -25,6 +26,7 @@ const emit = defineEmits<{
 
 defineSlots<{
     icon?: (props: { value: TValue }) => unknown;
+    aside?: (props: { value: TValue; aside: string; warning: boolean }) => unknown;
 }>();
 
 const group = ref<HTMLElement | null>(null);
@@ -56,6 +58,7 @@ function isTabStop(value: TValue, index: number): boolean {
         <template v-for="(option, index) in options" :key="option.value">
             <OptionCard
                 :title="option.title"
+                :data-option="option.value"
                 :aside="option.aside"
                 :description="option.description"
                 :is-chosen="chosen === option.value"
@@ -68,6 +71,9 @@ function isTabStop(value: TValue, index: number): boolean {
             >
                 <template #icon>
                     <slot name="icon" :value="option.value" />
+                </template>
+                <template v-if="$slots.aside" #aside>
+                    <slot name="aside" :value="option.value" :aside="option.aside" :warning="option.warning === true" />
                 </template>
             </OptionCard>
         </template>

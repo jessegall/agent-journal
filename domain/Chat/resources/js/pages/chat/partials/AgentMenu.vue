@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import NameBlock from "@library/NameBlock";
 import Button from "@library/Button";
 import DriverMark from "@library/DriverMark";
 import Icon from "@library/Icon";
@@ -154,14 +155,12 @@ function endSession(): void {
             <div ref="controls" class="flex flex-col" data-agent-menu @keydown="move">
                 <div class="flex items-center gap-2 border-b border-line py-2.5 pr-2 pl-3">
                     <DriverMark :driver="driverOf(agent) ?? ''" :size="16" />
-                    <span class="flex min-w-0 flex-1 flex-col leading-[1.25]">
-                        <b class="truncate text-body font-medium text-text">{{ agent.name }}</b>
-                        <template v-if="driverLine !== ''">
-                            <small class="truncate text-badge text-text-3" data-agent-driver-line>{{
-                                driverLine
-                            }}</small>
+                    <NameBlock tight>
+                        <template #title><b class="font-medium">{{ agent.name }}</b></template>
+                        <template v-if="driverLine !== ''" #subline>
+                            <span data-agent-driver-line>{{ driverLine }}</span>
                         </template>
-                    </span>
+                    </NameBlock>
                     <IconButton
                         icon="clock"
                         label="Recent activity"

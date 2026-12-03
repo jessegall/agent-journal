@@ -1,4 +1,7 @@
 <script setup lang="ts">
+import HistoryEntry from "@library/HistoryEntry";
+import MetaLine from "@library/MetaLine";
+import RetryNotice from "@library/RetryNotice";
 import InlineLoading from "@library/InlineLoading";
 import { dateTime } from "@library/format";
 import { onMounted, reactive, watch } from "vue";
@@ -76,10 +79,12 @@ onMounted(() => {
                 <p class="text-body text-text-3">You can't read this task's proofs.</p>
             </template>
             <template #failed>
-                <p role="alert" class="flex items-center gap-2 text-small text-text-2">
-                    <span>The proofs could not be read.</span>
-                    <Button size="small" variant="bordered" @click="ask(state.askedAfter)">Retry</Button>
-                </p>
+                <RetryNotice>
+                    The proofs could not be read.
+                    <template #action>
+                        <Button size="small" variant="bordered" @click="ask(state.askedAfter)">Retry</Button>
+                    </template>
+                </RetryNotice>
             </template>
             <template v-if="state.proofs.length === 0" #loading>
                 <InlineLoading>Loading the proofs</InlineLoading>
@@ -90,22 +95,22 @@ onMounted(() => {
         </SwitchCase>
         <ol class="flex flex-col gap-2" aria-label="Proofs">
             <template v-for="proof in state.proofs" :key="proof.id">
-                <li class="flex flex-col gap-0.5 border-l-2 border-border pl-2 text-small">
+                <HistoryEntry class="text-small">
                     <span class="font-medium text-text-2 [overflow-wrap:anywhere]">{{ proof.operation }}</span>
                     <span class="text-text-2">{{
                         proof.outcome === undefined ? "Waiting for its result" : `Outcome: ${proof.outcome}`
                     }}</span>
-                    <span class="flex flex-wrap gap-x-2 text-text-3">
+                    <MetaLine size="inherit">
                         <span class="tabular-nums">Run {{ proof.runNumber }}</span>
                         <span>{{ proof.producerType }} {{ proof.producerId }}</span>
                         <time :datetime="proof.registeredAt">{{ dateTime(proof.registeredAt) }}</time>
-                    </span>
+                    </MetaLine>
                     <span class="text-text-3">{{
                         proof.receiptId === undefined
                             ? `Process run ${proof.processRunId}, no receipt yet`
                             : `Receipt ${proof.receiptId}`
                     }}</span>
-                </li>
+                </HistoryEntry>
             </template>
         </ol>
         <template v-if="state.nextAfter !== undefined">

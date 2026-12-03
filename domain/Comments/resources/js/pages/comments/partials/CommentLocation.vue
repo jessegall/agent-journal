@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import Stack from "@library/Stack";
 import { Link, router } from "@inertiajs/vue3";
 import { onMounted, ref, watch } from "vue";
 import type { RecordCommentLocation, TextCommentLocation } from "@generated/types/comments";
@@ -46,7 +47,7 @@ onMounted(() => {
 </script>
 
 <template>
-    <section class="flex flex-col gap-2" aria-live="polite">
+    <Stack aria-live="polite" as="section">
         <SwitchItem :item="loaded" by="state">
             <template #loading>
                 <p class="text-small text-text-3">Opening the comment's place…</p>
@@ -75,5 +76,5 @@ onMounted(() => {
         <div>
             <Button @click="$emit('close')">Close</Button>
         </div>
-    </section>
+    </Stack>
 </template>

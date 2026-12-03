@@ -1,7 +1,8 @@
 <script setup lang="ts">
+import RowAction from "@library/RowAction";
+import SettingRow from "@library/SettingRow";
 import Avatar from "@library/Avatar";
 import AccountOption from "./AccountOption.vue";
-import Button from "@library/Button";
 import Icon from "@library/Icon";
 import ListBox from "@library/ListBox";
 import MenuItem from "@library/MenuItem";
@@ -25,7 +26,7 @@ const ADD_ACCOUNT_ID = "agent-choice-add-account";
 const isOpen = ref(false);
 const activeId = ref<string | null>(null);
 const choices = useTemplateRef<HTMLElement>("choices");
-const trigger = useTemplateRef<InstanceType<typeof Button>>("trigger");
+const trigger = useTemplateRef<InstanceType<typeof RowAction>>("trigger");
 const anchor = computed<HTMLElement | null>(() => trigger.value?.$el ?? null);
 const list = useTemplateRef<InstanceType<typeof ListBox>>("list");
 
@@ -119,14 +120,14 @@ function changeDefaults(): void {
 
 <template>
     <div data-agent-choice>
-        <Button
+        <RowAction
             ref="trigger"
-            variant="bare"
-            type="button"
+            appearance="card"
+            marked
             aria-haspopup="dialog"
-            :aria-expanded="isOpen"
+            :expanded="isOpen"
             :disabled="disabled"
-            class="flex w-full items-center gap-2.5 rounded-field border border-border-2 px-2.5 py-1.5 text-left hover:border-border-3 hover:bg-hover"
+            class="gap-2.5 hover:border-border-3"
             data-agent-card
             @click="toggle"
             @keydown.down.prevent="open"
@@ -144,7 +145,7 @@ function changeDefaults(): void {
                 </template>
             </template>
             <Icon name="caret" :size="13" class="flex-none text-text-3" />
-        </Button>
+        </RowAction>
         <Popover v-model:open="isOpen" label="Agent" :anchor="anchor" :width="360">
             <div ref="choices" tabindex="-1" class="outline-none" @keydown="press">
                 <ListBox
@@ -176,8 +177,7 @@ function changeDefaults(): void {
                 </ListBox>
                 <template v-if="driver !== undefined">
                     <div class="space-y-2 border-t border-line px-3 py-2.5">
-                        <div class="flex items-start gap-2">
-                            <span class="w-12 flex-none pt-1.5 text-meta text-text-3">Model</span>
+                        <SettingRow compact width="short" title="Model" start>
                             <SegmentedControl
                                 v-model="model"
                                 label="Model"
@@ -185,11 +185,10 @@ function changeDefaults(): void {
                                 class="min-w-0 flex-wrap"
                                 data-agent-model
                             />
-                        </div>
-                        <div class="flex items-center gap-2">
-                            <span class="w-12 text-meta text-text-3">Effort</span>
+                        </SettingRow>
+                        <SettingRow compact width="short" title="Effort">
                             <SegmentedControl v-model="effort" label="Effort" :items="efforts" data-agent-effort />
-                        </div>
+                        </SettingRow>
                     </div>
                 </template>
                 <div class="border-t border-line py-1">

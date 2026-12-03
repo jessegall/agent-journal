@@ -1,6 +1,9 @@
 <script setup lang="ts">
 import { computed, ref } from "vue";
 import Button from "@library/Button";
+import InlineLoading from "@library/InlineLoading";
+import Stack from "@library/Stack";
+import TerminalBlock from "@library/TerminalBlock";
 
 /**
  * The one command that adds a folder: masked until shown, copied as a whole, with when it stops working. It holds a
@@ -12,11 +15,10 @@ const props = defineProps<{
     folderName: string | null;
     isLocalInstallation: boolean;
 }>();
-const emit = defineEmits<{ cancel: [] }>();
 
 const isShown = ref(false);
 const copyNotice = ref<string | null>(null);
-const shownLine = computed(() => (isShown.value ? props.codeLine : props.codeLine.replace(/\/[^/\s]+\.sh /, "/••••••.sh ")));
+const shownLine = computed(() => (isShown.value ? props.codeLine : "••••••••••••••••••••••••"));
 const expiryTime = computed(() => new Date(props.expiresAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }));
 const where = computed(() => (props.isLocalInstallation ? "on this computer" : "on the server"));
 
@@ -31,28 +33,23 @@ async function copyLine(): Promise<void> {
 </script>
 
 <template>
-    <div class="flex flex-col gap-2" data-folder-report-line>
+    <Stack gap="wide" data-folder-report-line>
         <p class="text-small text-text">
             <template v-if="folderName !== null">
                 Open a terminal in <b>{{ folderName }}</b> {{ where }} and run this command.
             </template>
             <template v-else>Open a terminal {{ where }} in the folder you want to add, and run this command.</template>
         </p>
-        <code
-            class="max-h-24 overflow-y-auto rounded-field bg-raised px-2 py-1.5 font-mono text-small break-all select-all"
-            data-folder-report-command
-            >{{ shownLine }}</code
-        >
-        <div class="flex items-center gap-2">
-            <Button size="small" variant="bordered" data-copy-command @click="copyLine">Copy</Button>
-            <Button size="small" variant="ghost" :pressed="isShown" data-show-command @click="isShown = !isShown">{{
-                isShown ? "Hide" : "Show"
-            }}</Button>
-            <span class="text-small text-text-3" role="status">{{ copyNotice }}</span>
-            <Button size="small" variant="ghost" class="ml-auto" data-cancel-command @click="emit('cancel')">Cancel</Button>
-        </div>
-        <p class="text-small text-text-3" data-command-expiry>
-            Waiting for the command. It works once, until {{ expiryTime }}.
-        </p>
-    </div>
+        <TerminalBlock language="sh">
+            <template #actions>
+                <Button size="small" variant="bare" class="rounded-control px-2 py-1 text-term-text hover:bg-white/10"
+                    :pressed="isShown" data-show-command @click="isShown = !isShown">{{ isShown ? "Hide" : "Show" }}</Button>
+                <Button size="small" variant="bare" class="rounded-control px-2 py-1 text-term-text hover:bg-white/10"
+                    data-copy-command @click="copyLine">Copy</Button>
+            </template>
+            <span class="select-all" data-folder-report-command>{{ shownLine }}</span>
+        </TerminalBlock>
+        <InlineLoading data-command-expiry>Waiting for the command. It works once, until {{ expiryTime }}.</InlineLoading>
+        <template v-if="copyNotice"><p class="text-small text-text-3" role="status">{{ copyNotice }}</p></template>
+    </Stack>
 </template>

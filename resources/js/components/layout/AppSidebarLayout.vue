@@ -8,6 +8,7 @@ import KeyboardHelp from "@/components/shell/KeyboardHelp.vue";
 import AppSidebar from "@/components/shell/AppSidebar.vue";
 import AppTopbar from "@/components/shell/AppTopbar.vue";
 import ProblemConsole from "@/components/Problems/ProblemConsole.vue";
+import InstallationUpdateBar from "@/components/shell/InstallationUpdateBar.vue";
 import ToastRegion from "@/components/shell/ToastRegion.vue";
 import SidePanelStack from "@/components/shell/SidePanelStack.vue";
 import { liveStage, retryLiveConnection, useLiveConnection } from "@/composables/useLiveConnection";
@@ -48,26 +49,29 @@ const documentTitle = useDocumentTitle(() => tabTitle.value);
     <template v-if="tabTitle !== null">
         <Head :title="documentTitle" />
     </template>
-    <div class="flex h-dvh w-full overflow-hidden bg-bg text-text">
-        <AppSidebar />
-        <div class="relative flex min-w-0 flex-1 flex-col">
-            <AppTopbar :title="title" />
-            <template v-if="liveStage === 'refused'">
-                <p
-                    role="status"
-                    class="flex items-center gap-2 border-b border-border px-4 py-1 text-small text-text-3"
-                >
-                    Reconnecting…
-                    <TextLink @click="retryLiveConnection()">Retry</TextLink>
-                </p>
-            </template>
-            <template v-if="page.props.accountNotices">
-            </template>
-            <main class="min-h-0 flex-1 overflow-hidden"><slot /></main>
-            <SidePanelStack />
-            <template v-if="canOpenProblems">
-                <ProblemConsole />
-            </template>
+    <div class="flex h-dvh w-full flex-col overflow-hidden bg-bg text-text">
+        <InstallationUpdateBar />
+        <div class="flex min-h-0 flex-1">
+            <AppSidebar />
+            <div class="relative flex min-w-0 flex-1 flex-col">
+                <AppTopbar :title="title" />
+                <template v-if="liveStage === 'refused'">
+                    <p
+                        role="status"
+                        class="flex items-center gap-2 border-b border-border px-4 py-1 text-small text-text-3"
+                    >
+                        Reconnecting…
+                        <TextLink @click="retryLiveConnection()">Retry</TextLink>
+                    </p>
+                </template>
+                <template v-if="page.props.accountNotices">
+                </template>
+                <main class="min-h-0 flex-1 overflow-hidden"><slot /></main>
+                <SidePanelStack />
+                <template v-if="canOpenProblems">
+                    <ProblemConsole />
+                </template>
+            </div>
         </div>
         <ToastRegion />
         <GuidedChatDialog />

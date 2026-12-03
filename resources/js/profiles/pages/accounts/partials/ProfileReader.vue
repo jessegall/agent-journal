@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import Reader from "@library/Reader";
 import SettingGroup from "@library/SettingGroup";
 import ProfileSkills from "./ProfileSkills.vue";
 import SettingRow from "@library/SettingRow";
@@ -15,13 +16,7 @@ const TIER_HELP = "A start runs the model of this tier, and any other model can 
 </script>
 
 <template>
-    <article class="space-y-4 p-4" data-profile-reader>
-        <header>
-            <h2 class="text-title font-semibold">{{ profile.label }}</h2>
-            <template v-if="profile.description">
-                <p class="text-text-2">{{ profile.description }}</p>
-            </template>
-        </header>
+    <Reader compact :title="profile.label" :abstract="profile.description ?? undefined" data-profile-reader>
         <template v-if="profile.isRetired">
             <p class="text-text-2" data-profile-retired>This profile is retired.</p>
         </template>
@@ -54,5 +49,5 @@ const TIER_HELP = "A start runs the model of this tier, and any other model can 
                 </template>
             </SettingGroup>
         </template>
-    </article>
+    </Reader>
 </template>

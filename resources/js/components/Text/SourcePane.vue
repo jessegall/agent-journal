@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import CodeBlock from "@library/CodeBlock";
+import Stack from "@library/Stack";
 import { useHostProp } from "@library/hostProp";
 import { router } from "@inertiajs/vue3";
 import { computed, onMounted, ref, watch } from "vue";
@@ -25,7 +27,6 @@ const emit = defineEmits<{ choose: [range: TextRangeChoice]; close: [] }>();
 const part = ref<TextPart | null>(null);
 const failure = ref("");
 const lines = computed(() => (part.value === null ? [] : part.value.text.split("\n")));
-const pane = ref<HTMLElement | null>(null);
 const chosen = ref<TextRangeChoice | null>(null);
 const typedFirst = ref(String(props.firstLine));
 const typedLast = ref(String(props.lastLine));
@@ -110,21 +111,19 @@ function confirm(): void {
 </script>
 
 <template>
-    <section class="flex flex-col gap-2" aria-label="Source text">
+    <Stack aria-label="Source text" as="section">
         <p class="text-small text-text-3">Version {{ version }}, lines {{ firstLine }}–{{ lastLine }}</p>
         <template v-if="failure">
             <p class="text-small text-warn">
                 {{ failure }} Choose fewer lines, or comment on the lines instead of a quote.
             </p>
         </template>
-        <pre
-            ref="pane"
-            class="font-mono text-small overflow-x-auto"
+        <CodeBlock
+           
             tabindex="0"
             @mouseup="takeSelection"
-            @keyup="takeSelection"
-        ><template v-for="(line, index) in lines" :key="index"><span class="text-text-3 tabular-nums select-none">{{ String((part?.firstLine ?? 0) + index).padStart(4, ' ') }}  </span><span :data-line="(part?.firstLine ?? 0) + index">{{ line }}</span>
-</template></pre>
+            @keyup="takeSelection"><template v-for="(line, index) in lines" :key="index"><span class="text-text-3 tabular-nums select-none">{{ String((part?.firstLine ?? 0) + index).padStart(4, ' ') }}  </span><span :data-line="(part?.firstLine ?? 0) + index">{{ line }}</span>
+</template></CodeBlock>
         <div class="flex flex-wrap items-center gap-2">
             <label class="text-small"
                 >From line <Input v-model="typedFirst" type="number" class="w-20" :min="firstLine" :max="lastLine"
@@ -144,5 +143,5 @@ function confirm(): void {
                 The source holds Markdown marks (such as ** or a link) that the page shows as formatting.
             </p>
         </template>
-    </section>
+    </Stack>
 </template>

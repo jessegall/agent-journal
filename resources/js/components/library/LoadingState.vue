@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import CenteredState from "@library/CenteredState";
 import Spinner from "@library/Spinner";
 
 /**
@@ -7,8 +8,8 @@ import Spinner from "@library/Spinner";
 </script>
 
 <template>
-    <div class="flex flex-1 flex-col items-center justify-center gap-3 pb-3 text-center" role="status">
+    <CenteredState role="status">
         <Spinner large class="text-brand" />
         <p class="text-field text-text-2"><slot /></p>
-    </div>
+    </CenteredState>
 </template>

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import NativeDisclosure from "@library/NativeDisclosure";
 import type { PartOutputData } from "@generated/types/processes";
 
 /**
@@ -9,8 +10,8 @@ defineProps<{ output: PartOutputData }>();
 </script>
 
 <template>
-    <details>
-        <summary>{{ output.stream }}: bytes {{ output.startsAt }} to {{ output.size }} of {{ output.size }}</summary>
+    <NativeDisclosure>
+        <template #summary>{{ output.stream }}: bytes {{ output.startsAt }} to {{ output.size }} of {{ output.size }}</template>
         <pre tabindex="0">{{ output.text }}</pre>
-    </details>
+    </NativeDisclosure>
 </template>

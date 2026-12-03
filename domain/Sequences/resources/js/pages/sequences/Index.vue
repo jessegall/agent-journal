@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import Reader from "@library/Reader";
 import { Link, setLayoutProps } from "@inertiajs/vue3";
 import Button from "@library/Button";
 import CreationButton from "@library/CreationButton";
@@ -85,16 +86,10 @@ function detailOf(row: { stepCount: number; summary: string }): string {
                 <SequenceEditor v-bind="editor" />
             </template>
             <template v-else-if="chosen">
-                <article class="space-y-4 p-4" data-sequence-reader>
-                    <header class="flex items-start gap-3">
-                        <div class="flex-1">
-                            <h2 class="text-title font-semibold">{{ chosen.name }}</h2>
-                            <template v-if="chosen.summary">
-                                <p class="text-text-2">{{ chosen.summary }}</p>
-                            </template>
-                        </div>
+                <Reader compact :title="chosen.name" :abstract="chosen.summary ?? undefined" data-sequence-reader>
+                    <template #actions>
                         <Button :href="edit.url(chosen.id)" variant="bordered" size="small">Edit steps</Button>
-                    </header>
+                    </template>
                     <ol class="divide-y divide-border" data-sequence-steps>
                         <template v-for="(step, place) in chosen.steps" :key="step.id">
                             <li class="flex gap-3 py-2">
@@ -108,7 +103,7 @@ function detailOf(row: { stepCount: number; summary: string }): string {
                             </li>
                         </template>
                     </ol>
-                </article>
+                </Reader>
             </template>
             <template v-else>
                 <ReaderStart

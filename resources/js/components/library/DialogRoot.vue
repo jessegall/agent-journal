@@ -1,0 +1,127 @@
+<script setup lang="ts">
+import { nextTick, onBeforeUnmount, useTemplateRef, watch } from "vue";
+import { overlayTarget } from "@/composables/overlayLayer";
+
+const props = withDefaults(
+    defineProps<{
+        open: boolean;
+        placement?: "center" | "top-64" | "top-72" | "pane";
+        initialFocus?: string;
+        returnFocus?: HTMLElement;
+        mobileSheet?: boolean;
+        suspended?: boolean;
+    }>(),
+    {
+        placement: "center",
+        initialFocus: undefined,
+        returnFocus: undefined,
+        mobileSheet: false,
+        suspended: false,
+    },
+);
+
+const emit = defineEmits<{ close: [] }>();
+
+defineSlots<{ default: () => unknown }>();
+
+const FOCUSABLE =
+    'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
+const FIELD = "input:not([disabled]), select:not([disabled]), textarea:not([disabled])";
+
+const content = useTemplateRef<HTMLElement>("overlay");
+let opener: HTMLElement | null = null;
+
+function dialogElement(): HTMLElement | null {
+    return content.value?.querySelector<HTMLElement>('[role="dialog"]') ?? null;
+}
+
+function giveFocusBack(): void {
+    (props.returnFocus ?? opener)?.focus();
+    opener = null;
+}
+
+async function takeFocus(): Promise<void> {
+    opener = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    await nextTick();
+
+    const dialog = dialogElement();
+    const wanted = props.initialFocus === undefined ? null : dialog?.querySelector<HTMLElement>(props.initialFocus);
+
+    (wanted ?? dialog?.querySelector<HTMLElement>(FIELD) ?? dialog)?.focus();
+}
+
+function keepFocusInside(event: KeyboardEvent): void {
+    if (props.suspended) return;
+    if (event.key === "Escape") {
+        event.stopPropagation();
+        emit("close");
+
+        return;
+    }
+
+    const dialog = dialogElement();
+
+    if (event.key !== "Tab" || dialog === null) {
+        return;
+    }
+
+    const focusable = [...dialog.querySelectorAll<HTMLElement>(FOCUSABLE)];
+
+    if (focusable.length === 0) {
+        event.preventDefault();
+
+        return;
+    }
+
+    const first = focusable[0];
+    const last = focusable[focusable.length - 1];
+    const isLeaving = event.shiftKey
+        ? document.activeElement === first || document.activeElement === dialog
+        : document.activeElement === last;
+
+    if (!isLeaving) {
+        return;
+    }
+
+    event.preventDefault();
+    (event.shiftKey ? last : first).focus();
+}
+
+watch(
+    () => props.open,
+    (isOpen) => (isOpen ? void takeFocus() : giveFocusBack()),
+    { immediate: true },
+);
+
+onBeforeUnmount(() => {
+    if (props.open) {
+        giveFocusBack();
+    }
+});
+</script>
+
+<template>
+    <Teleport :to="overlayTarget()" :disabled="placement === 'pane'">
+        <template v-if="open">
+            <div
+                class="inset-0 flex justify-center"
+                :class="[
+                    {
+                        center: 'fixed z-(--z-dialog) items-center',
+                        'top-64': 'fixed z-(--z-dialog) items-start pt-16',
+                        'top-72': 'fixed z-(--z-dialog) items-start pt-18',
+                        pane: 'absolute z-5 items-center',
+                    }[placement],
+                    { 'max-[759px]:items-end max-[759px]:pt-0': mobileSheet },
+                ]"
+                :inert="suspended"
+                :aria-hidden="suspended || undefined"
+                ref="overlay"
+                data-dialog-overlay
+                @keydown="keepFocusInside"
+            >
+                <slot />
+            </div>
+        </template>
+    </Teleport>
+</template>

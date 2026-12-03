@@ -1,4 +1,7 @@
 <script setup lang="ts">
+import OutcomeMark from "@library/OutcomeMark";
+import OutcomeText from "@library/OutcomeText";
+import CenteredState from "@library/CenteredState";
 import IconButton from "@library/IconButton";
 import LoadingState from "@library/LoadingState";
 import { useAppContext } from "@library/appContext";
@@ -352,16 +355,13 @@ function cancelAndClose(): void {
         <div class="flex min-h-[420px] flex-col gap-4" data-wizard-steps>
             <template v-if="isAskingToClose && shownMethod !== undefined">
                 <ChosenSignIn :driver="shownDriver" :method="shownMethod" />
-                <div class="flex flex-1 flex-col items-center justify-center gap-3 pb-3 text-center">
-                    <span
-                        class="flex size-10 items-center justify-center rounded-full bg-chip text-lg font-semibold text-text-3"
-                        >?</span
-                    >
+                <CenteredState>
+                    <OutcomeMark tone="quiet">?</OutcomeMark>
                     <h4 class="mt-1 font-semibold text-card text-text">Keep the sign-in waiting?</h4>
-                    <p class="max-w-[340px] text-field leading-relaxed text-text-2">
+                    <OutcomeText>
                         It waits until it expires. Resume it from the Accounts header, or cancel it now.
-                    </p>
-                </div>
+                    </OutcomeText>
+                </CenteredState>
             </template>
             <template v-else-if="step === 1">
                 <ChooseSignIn
@@ -381,13 +381,13 @@ function cancelAndClose(): void {
             </template>
             <template v-else-if="step === 2 && isOtherMethodRunning">
                 <ChosenSignIn :driver="shownDriver" :method="shownMethod!" />
-                <div class="flex flex-1 flex-col items-center justify-center gap-3 pb-3 text-center" role="status">
+                <CenteredState role="status">
                     <h4 class="mt-1 font-semibold text-card text-text">This sign-in is already running</h4>
-                    <p class="max-w-[340px] text-field leading-relaxed text-text-2">
+                    <OutcomeText>
                         Only one new {{ driverLabel(shownDriver) }} account signs in at a time. Resume this one, or
                         cancel it and choose again.
-                    </p>
-                </div>
+                    </OutcomeText>
+                </CenteredState>
             </template>
             <template v-else-if="step === 2 && actions.isReconnecting.value">
                 <LoadingState>Reconnecting to the sign-in…</LoadingState>

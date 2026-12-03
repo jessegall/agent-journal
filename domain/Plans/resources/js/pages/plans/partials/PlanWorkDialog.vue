@@ -1,4 +1,7 @@
 <script setup lang="ts">
+import FactItem from "@library/FactItem";
+import FactList from "@library/FactList";
+import Stack from "@library/Stack";
 import { computed, ref } from "vue";
 import Button from "@library/Button";
 import { keyedPost } from "@library/keyedPost";
@@ -90,7 +93,7 @@ function send(): void {
         :title="holder === undefined ? `Assign plan ${number}` : `Reassign plan ${number}`"
         @close="emit('close')"
     >
-        <div class="flex flex-col gap-3">
+        <Stack gap="wide">
             <fieldset class="flex flex-col gap-1">
                 <legend class="text-small text-text-3">Worker</legend>
                 <template v-if="work.recipients.length === 0">
@@ -98,16 +101,12 @@ function send(): void {
                 </template>
                 <OptionCards v-model="chosen" label="Worker" :options="recipientOptions" />
             </fieldset>
-            <dl class="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-small">
-                <dt class="text-text-3">Scope</dt>
-                <dd class="text-text-2">{{ scope }}</dd>
-                <dt class="text-text-3">Held by</dt>
-                <dd class="text-text-2">{{ holder?.name ?? "Nobody" }}</dd>
-                <dt class="text-text-3">Goes to</dt>
-                <dd class="text-text-2">{{ recipient?.name ?? "Choose a worker" }}</dd>
-                <dt class="text-text-3">Moves</dt>
-                <dd class="text-text-2">{{ moves }}</dd>
-            </dl>
+            <FactList compact>
+                <FactItem term="Scope">{{ scope }}</FactItem>
+                <FactItem term="Held by">{{ holder?.name ?? "Nobody" }}</FactItem>
+                <FactItem term="Goes to">{{ recipient?.name ?? "Choose a worker" }}</FactItem>
+                <FactItem term="Moves">{{ moves }}</FactItem>
+            </FactList>
             <template v-if="work.isOverLimit">
                 <p role="alert" class="text-small text-danger">This work unit exceeds the 1,000-record limit.</p>
             </template>
@@ -116,7 +115,7 @@ function send(): void {
                 :is-unknown="status === 'unknown'"
                 unknown="the work may or may not have moved."
             />
-        </div>
+        </Stack>
         <template #footer>
             <Button @click="emit('close')">Keep it as it is</Button>
             <template v-if="status === 'unknown'">

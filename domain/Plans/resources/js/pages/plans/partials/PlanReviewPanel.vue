@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import RetryNotice from "@library/RetryNotice";
+import Field from "@library/Field";
 import { dateTime } from "@library/format";
 import Textarea from "@library/Textarea";
 import { computed, nextTick, ref, useTemplateRef } from "vue";
@@ -117,10 +119,12 @@ function decidedText(decidedById: string, decidedByType: string, decidedAt: stri
             <p role="alert" class="text-small text-danger">{{ refusal }}</p>
         </template>
         <template v-if="lost">
-            <p role="status" class="flex items-center gap-2 text-small text-text-2">
-                <span>Outcome unknown: the review may or may not have changed.</span>
-                <Button size="small" variant="bordered" @click="post(lost.url, lost.data, lost.key)">Check plan</Button>
-            </p>
+            <RetryNotice role="status">
+                Outcome unknown: the review may or may not have changed.
+                <template #action>
+                    <Button size="small" variant="bordered" @click="post(lost.url, lost.data, lost.key)">Check plan</Button>
+                </template>
+            </RetryNotice>
         </template>
         <template v-if="notice !== ''">
             <p role="alert" class="text-small text-text-2">{{ notice }}</p>
@@ -162,10 +166,9 @@ function decidedText(decidedById: string, decidedByType: string, decidedAt: stri
             </template>
         </div>
         <template v-if="review.canDecide && review.reviewNumber">
-            <label class="flex flex-col gap-1 text-small text-text-2">
-                <span>What has to change</span>
-                <Textarea ref="reasonField" v-model="reason" :rows="2" />
-            </label>
+            <Field label="What has to change" v-slot="{ id, describedBy, invalid }">
+                <Textarea :id="id" :aria-describedby="describedBy" :invalid="invalid" ref="reasonField" v-model="reason" :rows="2" />
+            </Field>
             <div>
                 <Button size="small" :pending="pending" @click="askForChanges(review.reviewNumber)"
                     >Request changes</Button

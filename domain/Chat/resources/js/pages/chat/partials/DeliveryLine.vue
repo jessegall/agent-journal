@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import DeliveryStrip from "@library/DeliveryStrip";
 import Button from "@library/Button";
 import DeliveryTicks from "@library/DeliveryTicks";
 import Icon from "@library/Icon";
@@ -32,10 +33,7 @@ const words = computed(
 </script>
 
 <template>
-    <span
-        class="flex flex-wrap items-center justify-end gap-x-1.5 self-end text-right text-meta leading-[15px] text-text-4"
-        :data-delivery="message.delivery"
-    >
+    <DeliveryStrip align-end>
         <template v-if="message.delivery === 'failed'">
             <span class="inline-flex items-center gap-1 font-medium text-danger"
                 ><Icon name="alert" :size="12" />Not delivered</span
@@ -51,5 +49,5 @@ const words = computed(
             </template>
             <DeliveryTicks :state="message.delivery" :label="words" />
         </template>
-    </span>
+    </DeliveryStrip>
 </template>

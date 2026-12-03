@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import SkeletonLines from "@library/SkeletonLines";
 import Button from "@library/Button";
 import EmptyState from "@library/EmptyState";
 import SidePanelHeader from "@library/SidePanelHeader";
@@ -65,24 +66,15 @@ onBeforeUnmount(() => window.clearInterval(timer));
         <template v-else>
             <div class="min-h-0 flex-1 overflow-y-auto">
                 <template v-if="isUnreadable">
-                    <div role="alert" class="p-6">
-                        <EmptyState title="The subagents could not be read" text="The journal did not answer." />
-                        <div class="mt-2 flex justify-center">
-                            <Button size="small" @click="read">Try again</Button>
-                        </div>
-                    </div>
+                    <EmptyState role="alert" density="panel" title="The subagents could not be read" text="The journal did not answer.">
+                        <Button size="small" @click="read">Try again</Button>
+                    </EmptyState>
                 </template>
                 <template v-else-if="branch === null">
-                    <div class="space-y-2 p-4" aria-busy="true">
-                        <template v-for="line in 5" :key="line">
-                            <div class="h-5 animate-pulse rounded bg-hover motion-reduce:animate-none" />
-                        </template>
-                    </div>
+                    <SkeletonLines :count="5" />
                 </template>
                 <template v-else-if="branch.children.length === 0">
-                    <div class="p-6">
-                        <EmptyState title="No subagents" text="This agent has dispatched no subagent yet." />
-                    </div>
+                    <EmptyState density="panel" title="No subagents" text="This agent has dispatched no subagent yet." />
                 </template>
                 <template v-else>
                     <ul role="tree" aria-label="Subagents" class="py-1 text-body">

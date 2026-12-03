@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import NameBlock from "@library/NameBlock";
 import { computed, ref, useId, useTemplateRef } from "vue";
 import Button from "@/components/library/Button.vue";
 import ListBox from "@/components/library/ListBox.vue";
@@ -82,10 +83,9 @@ defineExpose({ press, listId, activeId });
                         :aria-label="nameOf(hit)"
                         @click="emit('open', hit)"
                     >
-                        <span class="flex min-w-0 flex-col">
-                            <span class="truncate text-body text-text">{{ nameOf(hit) }}</span>
-                            <span class="truncate text-small text-text-3"
-                                ><span>{{ hit.sourceLabel }} · </span
+                        <NameBlock class="text-body">
+                            <template #title>{{ nameOf(hit) }}</template>
+                            <template #subline><span>{{ hit.sourceLabel }} · </span
                                 ><template v-for="(part, index) in partsOf(hit.excerpt)" :key="index"
                                     ><template v-if="part.matched"
                                         ><mark class="bg-transparent font-medium text-text-2">{{
@@ -94,9 +94,8 @@ defineExpose({ press, listId, activeId });
                                     ><template v-else
                                         ><span>{{ part.text }}</span></template
                                     ></template
-                                ></span
-                            >
-                        </span>
+                                ></template>
+                        </NameBlock>
                     </MenuItem>
                 </template>
             </ListBox>

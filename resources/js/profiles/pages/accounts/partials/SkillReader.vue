@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import CodeBlock from "@library/CodeBlock";
+import TitledSection from "@library/TitledSection";
 import { computed, ref } from "vue";
 import Icon from "@library/Icon";
 import RichText from "@library/RichText";
@@ -114,11 +116,8 @@ function choose(profile: SkillProfileAccess, chosen: SkillAccess): void {
             </p>
         </template>
 
-        <section class="space-y-2">
-            <div class="flex items-baseline justify-between">
-                <h3 class="font-medium">Profiles</h3>
-                <span class="text-small text-text-3">{{ summary }}</span>
-            </div>
+        <TitledSection title="Profiles" :level="3" compact>
+            <template #summary><span class="text-small text-text-3">{{ summary }}</span></template>
             <SettingGroup>
                 <template v-for="profile in reader.profiles" :key="profile.profileKey">
                     <SettingRow :title="profile.profileLabel" :hint="ACCESS_WORDS[profile.access].hint">
@@ -135,17 +134,16 @@ function choose(profile: SkillProfileAccess, chosen: SkillAccess): void {
                     </SettingRow>
                 </template>
             </SettingGroup>
-        </section>
+        </TitledSection>
 
-        <section class="space-y-2">
-            <h3 class="font-medium">What it says</h3>
+        <TitledSection title="What it says" :level="3" compact>
             <template v-if="reader.frontMatter !== ''">
-                <pre class="overflow-x-auto rounded-field border border-line bg-code-bg px-3 py-2.5 font-mono text-small text-text-2" data-skill-front-matter>{{
+                <CodeBlock data-skill-front-matter framed class="text-text-2">{{
                     reader.frontMatter
-                }}</pre>
+                }}</CodeBlock>
             </template>
             <RichText :html="reader.bodyHtml" />
-        </section>
+        </TitledSection>
 
         <Teleport to="body">
             <template v-if="turnedOff">

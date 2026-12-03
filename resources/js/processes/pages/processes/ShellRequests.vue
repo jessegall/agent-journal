@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import TitledSection from "@library/TitledSection";
 import { provideHostProp } from "@library/hostProp";
 import { setLayoutProps } from "@inertiajs/vue3";
 import type { ShellRequestsPage } from "@library/CoreTypes";
@@ -28,8 +29,7 @@ setLayoutProps({ title: "Command review" });
         <h1 class="text-heading">Command review</h1>
         <p class="text-text-3">Classifying a command does not allow it to run.</p>
         <RequestTable :list="requests" :search="search" :status="status" :sort="sort" />
-        <section class="flex flex-col gap-2" aria-label="Rules" data-command-rules>
-            <h2 class="text-heading">Rules</h2>
+        <TitledSection title="Rules" compact aria-label="Rules" data-command-rules>
             <template v-if="rules.length === 0">
                 <p class="text-text-3">The project has no rule of its own yet.</p>
             </template>
@@ -43,7 +43,7 @@ setLayoutProps({ title: "Command review" });
                     </template>
                 </ul>
             </template>
-        </section>
+        </TitledSection>
         <BundleApprovals v-bind="bundles" />
     </main>
 </template>

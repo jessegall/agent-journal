@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useTemplateRef } from "vue";
 import Icon from "./Icon.vue";
 import Input from "./Input.vue";
 
@@ -8,13 +9,19 @@ import Input from "./Input.vue";
  * `controls` names the list's id and `activeDescendant` the active row's id.
  */
 defineProps<{
+    inset?: boolean;
+    expanded?: boolean;
     label: string;
     placeholder?: string;
     controls?: string;
     activeDescendant?: string;
 }>();
 const value = defineModel<string>({ default: "" });
-const emit = defineEmits<{ move: [step: 1 | -1]; run: []; close: [] }>();
+const emit = defineEmits<{ move: [step: 1 | -1]; run: []; focus: []; close: [] }>();
+
+const anchor = useTemplateRef<HTMLElement>("anchor");
+const input = useTemplateRef<InstanceType<typeof Input>>("input");
+defineExpose({ anchor, focus: () => input.value?.focus() });
 
 function press(event: KeyboardEvent): void {
     const actions: Record<string, () => void> = {
@@ -32,21 +39,23 @@ function press(event: KeyboardEvent): void {
 </script>
 
 <template>
-    <div class="flex items-center gap-2 border-b border-line px-3 py-[9px] text-text-3">
-        <Icon name="search" size="md" />
+    <div ref="anchor" :class="inset ? 'relative flex items-center' : 'flex items-center gap-2 border-b border-line px-3 py-[9px] text-text-3'">
+        <Icon name="search" :size="inset ? 13 : 'md'" :class="{ 'pointer-events-none absolute left-2.5 text-text-3': inset }" />
         <Input
             v-model="value"
-            bare
+            ref="input"
+            :bare="!inset"
+            :size="inset ? 'sm' : 'md'"
             role="combobox"
             aria-autocomplete="list"
-            aria-expanded="true"
+            :aria-expanded="expanded ?? true"
             :aria-label="label"
             :aria-controls="controls"
             :aria-activedescendant="activeDescendant"
             :placeholder="placeholder"
             autocomplete="off"
-            class="flex-1"
-            @keydown="press"
+            :class="inset ? 'w-full pl-7' : 'flex-1'"
+            @focus="emit('focus')" @keydown="press"
         />
     </div>
 </template>

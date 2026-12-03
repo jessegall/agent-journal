@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import DeliveryStrip from "@library/DeliveryStrip";
 import type { ConversationIntent } from "../../../composables/useConversationIntents";
 import { UNKNOWN_OUTCOME_TEXT } from "../../../composables/useConversationIntents";
 import Button from "@library/Button";
@@ -26,7 +27,7 @@ const statusLabels: Record<ConversationIntent["status"], string> = {
         <p class="rounded-[10px_10px_4px_10px] bg-bubble px-3 py-2 text-body whitespace-pre-wrap text-text opacity-70">
             {{ intent.text }}
         </p>
-        <span class="flex flex-wrap items-center justify-end gap-x-1.5 text-right text-meta leading-[15px] text-text-4">
+        <DeliveryStrip>
             <span class="inline-flex items-center gap-1.5">
                 <template v-if="intent.status === 'sending' || intent.status === 'uncertain'">
                     <Spinner />
@@ -36,6 +37,6 @@ const statusLabels: Record<ConversationIntent["status"], string> = {
             <template v-if="intent.status === 'unknown'">
                 <Button size="small" variant="ghost" @click="emit('checkAgain', intent)">Check again</Button>
             </template>
-        </span>
+        </DeliveryStrip>
     </div>
 </template>

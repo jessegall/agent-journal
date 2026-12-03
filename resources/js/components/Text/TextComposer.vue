@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import Stack from "@library/Stack";
 import Textarea from "@library/Textarea";
 import Button from "@library/Button";
 import FormErrors from "@/components/library/FormErrors.vue";
@@ -24,7 +25,7 @@ const text = defineModel<string>({ required: true });
 </script>
 
 <template>
-    <form class="flex flex-col gap-2" @submit.prevent="$emit('send')">
+    <Stack @submit.prevent="$emit('send')" as="form">
         <slot name="before" />
         <Textarea v-model="text" :rows="3" :placeholder="placeholder" />
         <div class="flex flex-wrap gap-2">
@@ -35,5 +36,5 @@ const text = defineModel<string>({ required: true });
         </div>
         <slot name="after" />
         <FormErrors :errors="errors" />
-    </form>
+    </Stack>
 </template>

@@ -1,14 +1,9 @@
 <script setup lang="ts">
-/**
- * One fact in a FactList: the term in --text-3 and its value in --text-2 from the slot. An empty value is written
- * by the caller ("Nobody yet" or "nothing"), never left blank.
- */
-defineProps<{ term: string }>();
+defineProps<{ term: string; header?: boolean }>();
 </script>
-
 <template>
-    <div class="contents">
-        <dt class="text-text-3">{{ term }}</dt>
-        <dd class="m-0 text-text-2 [overflow-wrap:anywhere]"><slot /></dd>
+    <div :class="header ? 'flex flex-col gap-0.5 px-2.5 py-1.5 md:flex-row md:gap-3' : 'contents'">
+        <dt class="text-text-3" :class="{ 'md:w-40 md:flex-none': header }">{{ term }}</dt>
+        <dd class="m-0 min-w-0 text-text-2 [overflow-wrap:anywhere]"><slot /></dd>
     </div>
 </template>

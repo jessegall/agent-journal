@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import ToastSurface from "@library/ToastSurface";
 import { onBeforeUnmount, onMounted } from "vue";
 import Button from "./Button.vue";
 
@@ -25,13 +26,13 @@ function undoIt(): void {
 </script>
 
 <template>
-    <div
+    <ToastSurface
         role="status"
-        class="absolute right-4 bottom-26 z-(--z-toast) flex w-90 animate-[toast-in_var(--duration-pop)_var(--ease-journal)] items-center gap-2.5 rounded-menu border border-border-2 bg-raised px-3 py-[9px] text-small text-text-2 shadow-pop"
+        class="absolute right-4 bottom-26 z-(--z-toast) w-90 animate-[toast-in_var(--duration-pop)_var(--ease-journal)] motion-reduce:animate-none"
     >
-        <span class="min-w-0 flex-1">{{ text }}</span>
-        <template v-if="undo">
+        {{ text }}
+        <template v-if="undo" #actions>
             <Button variant="bordered" size="sm" @click="undoIt">Undo</Button>
         </template>
-    </div>
+    </ToastSurface>
 </template>

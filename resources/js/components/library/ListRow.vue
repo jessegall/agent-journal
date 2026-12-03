@@ -86,6 +86,7 @@ function moveBetweenOptions(event: KeyboardEvent): void {
                 <template v-if="$slots.subline && variant !== 'single'" #subline>
                     <slot name="subline" />
                 </template>
+                <template v-if="$slots.extra" #extra><slot name="extra" /></template>
             </NameBlock>
             <slot name="trail" />
         </template>

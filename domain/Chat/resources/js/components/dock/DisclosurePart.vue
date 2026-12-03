@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import NativeDisclosure from "@library/NativeDisclosure";
 import type { DisclosureNode } from "@library/dockCards";
 import DockPart from "./DockPart.vue";
 import { useDockFolds } from "../../dock/dockFolds";
@@ -10,20 +11,20 @@ import { useDockFolds } from "../../dock/dockFolds";
 const props = defineProps<{ node: DisclosureNode; path: string }>();
 const { folds, fold } = useDockFolds();
 
-function toggled(event: Event): void {
-    fold(props.path, (event.target as HTMLDetailsElement).open);
+function toggled(open: boolean): void {
+    fold(props.path, open);
 }
 </script>
 
 <template>
-    <details :open="folds[path] ?? node.initial === 'open'" @toggle="toggled">
-        <summary class="cursor-pointer text-small font-medium text-text-2">
+    <NativeDisclosure :open="folds[path] ?? node.initial === 'open'" @update:open="toggled">
+        <template #summary><span class="font-medium">
             {{ node.title }}
-        </summary>
+        </span></template>
         <div class="mt-1 flex flex-col gap-1 pl-3">
             <template v-for="child in node.children" :key="child.key">
                 <DockPart :node="child" :path="`${path}/${child.key}`" />
             </template>
         </div>
-    </details>
+    </NativeDisclosure>
 </template>

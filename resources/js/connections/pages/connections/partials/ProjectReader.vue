@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import TitledSection from "@library/TitledSection";
 import { computed } from "vue";
 import { usePage } from "@inertiajs/vue3";
 import FormErrors from "@library/FormErrors";
@@ -58,8 +59,7 @@ function removeProject(): void {
                 }}
             </p>
         </template>
-        <section>
-            <h3 class="mb-2 font-medium">Agents in this project</h3>
+        <TitledSection title="Agents in this project" :level="3" compact>
             <template v-if="assigned.agents.length === 0">
                 <p class="text-small text-text-3">No agent works in this project.</p>
             </template>
@@ -76,10 +76,9 @@ function removeProject(): void {
                 </template>
             </SettingGroup>
             <ListPager :page="assigned.page" :last-page="assigned.lastPage" parameter="assignedPage" />
-        </section>
+        </TitledSection>
         <template v-if="reader.hasReadyFolder">
-            <section data-project-others>
-                <h3 class="mb-2 font-medium">Other agents</h3>
+            <TitledSection title="Other agents" :level="3" compact data-project-others>
                 <template v-if="others.agents.length === 0">
                     <p class="text-small text-text-3">Every agent works in this project.</p>
                 </template>
@@ -91,11 +90,10 @@ function removeProject(): void {
                     </template>
                 </SettingGroup>
                 <ListPager :page="others.page" :last-page="others.lastPage" parameter="otherPage" />
-            </section>
+            </TitledSection>
         </template>
         <template v-if="worktrees.worktrees.length > 0">
-            <section data-project-worktrees>
-                <h3 class="mb-2 font-medium">Agents' worktrees</h3>
+            <TitledSection title="Agents' worktrees" :level="3" compact data-project-worktrees>
                 <SettingGroup label="Agents' worktrees">
                     <template v-for="tree in worktrees.worktrees" :key="tree.id">
                         <SettingRow
@@ -118,7 +116,7 @@ function removeProject(): void {
                     </template>
                 </SettingGroup>
                 <ListPager :page="worktrees.page" :last-page="worktrees.lastPage" parameter="worktreePage" />
-            </section>
+            </TitledSection>
         </template>
     </article>
 </template>

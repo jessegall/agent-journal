@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { setLayoutProps } from "@inertiajs/vue3";
 import PageHeader from "@library/PageHeader";
+import ScrollPage from "@library/ScrollPage";
 import type { ProfileScriptPage } from "@library/CoreTypes";
 import ScriptEditorPart from "./ScriptEditorPart.vue";
 
@@ -16,8 +17,8 @@ setLayoutProps({ title: `Script of ${props.profile}` });
 </script>
 
 <template>
-    <div class="h-full overflow-y-auto" scroll-region>
+    <ScrollPage>
         <PageHeader :title="`Script of ${script.draft.profile}`" />
         <div class="px-4 pb-4"><ScriptEditorPart v-bind="script" /></div>
-    </div>
+    </ScrollPage>
 </template>

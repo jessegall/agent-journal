@@ -18,6 +18,7 @@ const props = withDefaults(
         hint?: string;
         error?: string;
         size?: "md" | "sm";
+        inline?: boolean;
         width?: number;
         multiline?: boolean;
         rows?: number;
@@ -82,8 +83,10 @@ function submitFromKeys(event: KeyboardEvent): void {
 </script>
 
 <template>
-    <div class="flex flex-col" :style="width ? { width: `${width}px` } : undefined">
-        <FieldLabel :for="inputId" data-field-label>{{ label }}</FieldLabel>
+    <div
+        :class="inline ? 'flex items-center gap-3' : 'flex flex-col'"
+        :style="width ? { width: `${width}px` } : undefined">
+        <FieldLabel :for="inputId" :class="inline && 'w-16 shrink-0 text-small text-text-3'" data-field-label>{{ label }}</FieldLabel>
         <slot :id="inputId" :described-by="describedBy" :invalid="invalid">
             <div class="relative flex">
                 <template v-if="multiline">

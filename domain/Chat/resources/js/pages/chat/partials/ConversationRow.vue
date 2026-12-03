@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import NameBlock from "@library/NameBlock";
 import Avatar from "@library/Avatar";
 import Chip from "@library/Chip";
 import Icon from "@library/Icon";
@@ -50,21 +51,15 @@ const doing = computed(() => matchParts(props.agent.status.label, props.search))
             size="lg"
             :state="agentStateOf(agent)"
         />
-        <span class="flex min-w-0 flex-1 flex-col leading-[1.25]">
-            <span class="flex items-center gap-1.5 text-body text-text">
-                <span class="truncate"
-                    >{{ name.before }}<u>{{ name.match }}</u
-                    >{{ name.after }}</span
-                >
-                <template v-if="agent.isRetired">
-                    <Chip variant="faint">Retired</Chip>
-                </template>
-            </span>
-            <small class="truncate text-badge text-text-3"
-                >{{ doing.before }}<u>{{ doing.match }}</u
-                >{{ doing.after }}</small
-            >
-        </span>
+        <NameBlock tight>
+            <template #title>
+                <span class="flex items-center gap-1.5">
+                    <span class="truncate">{{ name.before }}<u>{{ name.match }}</u>{{ name.after }}</span>
+                    <Chip v-if="agent.isRetired" variant="faint">Retired</Chip>
+                </span>
+            </template>
+            <template #subline>{{ doing.before }}<u>{{ doing.match }}</u>{{ doing.after }}</template>
+        </NameBlock>
         <span class="flex items-center gap-1.5 text-badge text-text-3">
             <template v-if="agent.waitsOnYou">
                 <Chip data-waits-on-you>Waits on you</Chip>

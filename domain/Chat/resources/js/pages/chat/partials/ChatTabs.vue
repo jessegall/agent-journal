@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import TabCount from "@library/TabCount";
 import Button from "@library/Button";
 import DriverMark from "@library/DriverMark";
 import Tab from "@library/Tab";
@@ -7,7 +8,7 @@ import Icon from "@library/Icon";
 import IconButton from "@library/IconButton";
 import Toast from "@library/Toast";
 import { useAppContext } from "@library/appContext";
-import { computed, onBeforeUnmount, onMounted, watch } from "vue";
+import { computed, nextTick, onBeforeUnmount, onMounted, watch } from "vue";
 import type { AgentOptionData, AgentPageCursorData } from "@generated/types/chat";
 import { agentStateOf, driverOf } from "../../../sessionLooks";
 import { useOpenChats } from "../../../composables/useOpenChats";
@@ -63,7 +64,7 @@ function choose(agent: AgentOptionData): void {
 
 onChatChoiceRequest(chooseById);
 
-function close(agent: AgentOptionData): void {
+async function close(agent: AgentOptionData): Promise<void> {
     const place = tabs.value.indexOf(agent);
     openChats.close(agent.id, agent.name);
     const neighbour = tabs.value[Math.min(place, tabs.value.length - 1)];
@@ -71,6 +72,15 @@ function close(agent: AgentOptionData): void {
     if (agent.id === props.selectedAgentId && neighbour !== undefined) {
         choose(neighbour);
     }
+
+    await nextTick();
+    document.getElementById(neighbour === undefined ? "new-chat-tab" : tabId(neighbour))?.focus();
+}
+
+function closeTab(id: string): void {
+    const agent = tabs.value.find((each) => each.id === id);
+
+    if (agent !== undefined) void close(agent);
 }
 
 function chooseTab(id: string): void {
@@ -107,34 +117,26 @@ onBeforeUnmount(() => window.removeEventListener("keydown", openOnShortcut));
             :model-value="selectedAgentId ?? ''"
             class="min-w-0 overflow-x-auto [scrollbar-width:none]"
             @update:model-value="chooseTab"
+            @close="closeTab"
         >
             <template #tabs>
                 <template v-for="agent in tabs" :key="agent.id">
-                    <div
-                        class="group/tab flex max-w-[220px] flex-none cursor-pointer items-center gap-1.5 border-r border-line px-2.5 text-small"
-                        :class="
-                            agent.id === selectedAgentId
-                                ? 'bg-bg text-text shadow-[inset_0_-2px_0_var(--brand)]'
-                                : 'text-text-2 hover:bg-hover'
-                        "
-                    >
                         <Tab
                             bare
+                            strip
+                            closable
                             :value="agent.id"
                             :label="agent.name"
                             :id="tabId(agent)"
                             :data-chat-tab="agent.id"
                             class="flex min-w-0 items-center gap-1.5 whitespace-nowrap"
-                            @keydown.delete.prevent="close(agent)"
                         >
                             <DriverMark :driver="driverOf(agent) ?? ''" :size="12" :state="agentStateOf(agent)" />
                             <span class="min-w-0 truncate">{{ agent.name }}</span>
                             <template v-if="agent.unreadCount > 0">
-                                <span class="font-medium text-text" :aria-label="`${agent.unreadCount} unread`">{{
-                                    agent.unreadCount
-                                }}</span>
+                                <TabCount :count="agent.unreadCount" :aria-label="`${agent.unreadCount} unread`" />
                             </template>
-                        </Tab>
+                        <template #close="{ close: closeCurrent }">
                         <IconButton
                             icon="close"
                             size="xs"
@@ -142,9 +144,10 @@ onBeforeUnmount(() => window.removeEventListener("keydown", openOnShortcut));
                             :label="`Close the tab of ${agent.name}`"
                             class="opacity-0 group-hover/tab:opacity-100 focus-visible:opacity-100"
                             :data-close-tab="agent.id"
-                            @click="close(agent)"
+                            @click="closeCurrent()"
                         />
-                    </div>
+                        </template>
+                        </Tab>
                 </template>
             </template>
         </Tabs>
@@ -153,6 +156,7 @@ onBeforeUnmount(() => window.removeEventListener("keydown", openOnShortcut));
             class="flex flex-none items-center gap-1.5 px-2.5 text-small whitespace-nowrap text-text-2 hover:bg-hover"
             :href="newChat()"
             title="New chat · ⌥N"
+            id="new-chat-tab"
             data-new-chat-tab
         >
             <Icon name="plus" :size="14" />

@@ -1,6 +1,8 @@
 <script setup lang="ts">
+import Chip from "@library/Chip";
+import RowAction from "@library/RowAction";
+import SkeletonBar from "@library/SkeletonBar";
 import InlineLoading from "@library/InlineLoading";
-import Button from "@library/Button";
 import Icon from "@library/Icon";
 import SwitchCase from "@library/SwitchCase";
 import { milliseconds, timeOfDayToTheSecond } from "@library/format";
@@ -44,12 +46,12 @@ function toggle(): void {
 
 <template>
     <li class="border-b border-line" data-tool-call>
-        <Button
-            variant="bare"
-            type="button"
+        <RowAction
+            appearance="log"
+            marked
             class="flex h-[34px] w-full items-center gap-2 pr-3 pl-2.5 text-left text-text hover:bg-hover focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus"
             :class="isOpen && 'bg-sel hover:bg-sel'"
-            :aria-expanded="isOpen"
+            :expanded="isOpen"
             :aria-controls="detailId"
             :title="call.tool"
             @click="toggle"
@@ -62,17 +64,13 @@ function toggle(): void {
             />
             <span class="min-w-0 flex-1 truncate font-mono text-small">{{ call.tool }}</span>
             <template v-if="call.isRefused">
-                <span
-                    class="flex-none rounded-badge border border-danger/40 bg-danger/8 px-1.5 font-mono text-meta leading-[17px] text-danger"
-                    data-tool-call-refused
-                    >{{ call.outcome }}</span
-                >
+                <Chip variant="danger" class="flex-none font-mono" data-tool-call-refused>{{ call.outcome }}</Chip>
             </template>
             <span class="w-[62px] flex-none text-right text-badge text-text-3 tabular-nums">{{ duration }}</span>
             <span class="w-[56px] flex-none text-right text-badge whitespace-nowrap text-text-3 tabular-nums">{{
                 timeOfDayToTheSecond(call.calledAt)
             }}</span>
-        </Button>
+        </RowAction>
         <template v-if="isOpen">
             <div :id="detailId" class="flex flex-col gap-2.5 pt-1.5 pr-3 pb-3 pl-8" data-tool-call-detail>
                 <template v-if="isLongName">
@@ -89,10 +87,7 @@ function toggle(): void {
                                 aria-label="Reading the call"
                             >
                                 <template v-for="width in SKELETON_BAR_WIDTHS" :key="width">
-                                    <div
-                                        class="h-[9px] animate-pulse rounded-[3px] bg-skel motion-reduce:animate-none"
-                                        :style="{ width }"
-                                    />
+                                    <SkeletonBar height="argument" :width="width" />
                                 </template>
                             </div>
                         </div>

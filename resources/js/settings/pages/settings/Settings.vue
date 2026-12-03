@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { router, setLayoutProps } from "@inertiajs/vue3";
-import { computed } from "vue";
+import { router, setLayoutProps, usePage } from "@inertiajs/vue3";
+import { computed, onMounted, onUnmounted, reactive, ref } from "vue";
 import Button from "@library/Button";
 import EmptyState from "@library/EmptyState";
 import Input from "@library/Input";
@@ -16,6 +16,11 @@ import Toggle from "@library/Toggle";
 import { useListQuery } from "@library/useListQuery";
 import { reset, save, settings as settingsRoute, switchMethod } from "@generated/routes/settings";
 import type { SettingRowView, SettingsGroupView, SettingsPage } from "@library/CoreTypes";
+import { useAppContext } from "@library/appContext";
+import { load, settingsServices } from "@library/loaders";
+import type { ServiceGroup, ServiceRowData, ServicesPageData } from "@generated/types/settings";
+import { SERVICES_SECTION, serviceState, updateProgress } from "@/settings/services";
+import ServicesReader from "./partials/ServicesReader.vue";
 import RequestLogReader from "./partials/RequestLogReader.vue";
 
 /**
@@ -34,8 +39,62 @@ setLayoutProps({ title: "Settings" });
 // The request log is no settings group: its section reads the log beside the list.
 const REQUEST_LOG = "request-log";
 const isRequestLog = computed(() => props.section === REQUEST_LOG);
+const isServices = computed(() => props.section === SERVICES_SECTION);
+const isDiagnostic = computed(() => isRequestLog.value || isServices.value);
+const page = usePage();
+const { update } = useAppContext();
+const isUpdating = computed(() => update.value !== undefined && updateProgress[update.value.step].step !== undefined);
+const requestedService = computed(() => new URLSearchParams(page.url.split("?")[1]).get("service") ?? undefined);
+const reports = reactive<Partial<Record<ServiceGroup, ServicesPageData>>>({});
+const engineRows = ref<ServiceRowData[]>([]);
+const lastObserved = ref<string | null>(null);
+const serviceSummary = computed(() => {
+    const counts: string[] = [];
+    if (reports.engine?.isAvailable) counts.push(`${engineRows.value.length} engine services`);
+    if (reports.agents?.isAvailable) counts.push(`${reports.agents.rows.length} agent containers`);
+
+    return counts.length ? counts.join(", ") : "Engine services and agent containers";
+});
+const serviceStatus = computed(() => {
+    if (isUpdating.value) return { label: "Updating", tone: "busy" } as const;
+    if (!reports.engine?.isAvailable) return { label: "Not reporting", tone: "waiting" } as const;
+    const down = engineRows.value.filter((row) => serviceState(row, true, false).tone === "danger").length;
+    return down > 0 ? { label: `${down} down`, tone: "danger" } as const : { label: "All running", tone: "good" } as const;
+});
+let reading = false;
+let active = true;
+let refreshTimer: ReturnType<typeof setInterval> | undefined;
+const READ_INTERVAL = 10_000;
+
+async function readServices(): Promise<void> {
+    if (reading || !active) return;
+
+    reading = true;
+    for (const group of ["engine", "agents"] as const) {
+        const answer = await load(settingsServices, { group }).catch(() => undefined);
+        if (!active) return;
+        const report = answer?.status === "ok" ? answer.value : { group, isAvailable: false, observedAt: null, rows: [] };
+        reports[group] = report;
+        if (group === "engine" && report.isAvailable) {
+            engineRows.value = report.rows;
+            lastObserved.value = report.observedAt;
+        }
+    }
+    reading = false;
+}
+
+onMounted(() => {
+    void readServices();
+    refreshTimer = setInterval(() => {
+        if (isServices.value && !document.hidden) void readServices();
+    }, READ_INTERVAL);
+});
+onUnmounted(() => {
+    active = false;
+    clearInterval(refreshTimer);
+});
 const chosen = computed(() =>
-    isRequestLog.value ? null : (props.groups.find((group) => group.key === props.section) ?? props.groups[0] ?? null),
+    isDiagnostic.value ? null : (props.groups.find((group) => group.key === props.section) ?? props.groups[0] ?? null),
 );
 
 // The journal's name is the row the design shows under General.
@@ -75,7 +134,7 @@ function switchGroup(group: SettingsGroupView, isOn: boolean): void {
     <ListReaderLayout
         :narrow-shows="section ? 'reader' : 'list'"
         :back="{ href: settingsRoute.url(), label: 'Settings' }"
-        :reader-width="isRequestLog ? 'unrestricted' : 'settings'"
+        :reader-width="isDiagnostic ? 'unrestricted' : 'settings'"
     >
         <template #top>
             <PageHeader title="Settings" />
@@ -126,11 +185,23 @@ function switchGroup(group: SettingsGroupView, isOn: boolean): void {
                             <template #subline>The newest requests the journal served</template>
                         </ListRow>
                     </li>
+                    <li>
+                        <ListRow variant="two" opens :selected="isServices" data-setting-group="services"
+                            @click="visit({ section: SERVICES_SECTION, service: null })">
+                            <template #title>Services</template>
+                            <template #subline>{{ serviceSummary }}</template>
+                            <template #trail><StateBadge v-bind="serviceStatus" /></template>
+                        </ListRow>
+                    </li>
                 </ul>
             </template>
         </template>
         <template #reader>
-            <template v-if="isRequestLog"><RequestLogReader /></template>
+            <template v-if="isServices">
+                <ServicesReader :reports="reports" :engine-rows="engineRows" :is-updating="isUpdating"
+                    :requested-service="requestedService" :last-observed="lastObserved" @refresh="readServices" />
+            </template>
+            <template v-else-if="isRequestLog"><RequestLogReader /></template>
             <template v-else-if="chosen">
                 <section class="space-y-3 p-4" :data-setting-reader="chosen.key">
                     <header class="flex items-start gap-3">
