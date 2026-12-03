@@ -15,8 +15,8 @@ use Tests\Support\Seeding\TestJournal;
 /**
  * The owner lists the candidate sets tasks can be taken from: nothing is sent on.
  */
-#[TestsRoute('GET', 'assignments.auto.pools')]
-final class AutoAssignmentCandidatesControllerAutoPoolsGetTest extends GuardedRouteEntryTestCase
+#[TestsRoute('GET', 'assignments.auto.candidates')]
+final class AutoAssignmentCandidatesControllerAutoCandidatesGetTest extends GuardedRouteEntryTestCase
 {
     protected static function bootedDomains(): array
     {

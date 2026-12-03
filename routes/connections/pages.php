@@ -6,6 +6,7 @@ use App\Http\Controllers\Connections\CancelProjectExportAttemptController;
 use App\Http\Controllers\Connections\ConfirmProjectExportAttemptController;
 use App\Http\Controllers\Connections\ConnectProjectFolderController;
 use App\Http\Controllers\Connections\FolderReportScriptController;
+use App\Http\Controllers\Connections\FolderReportStatusController;
 use App\Http\Controllers\Connections\GiveProjectToAgentController;
 use App\Http\Controllers\Connections\IssueProjectExportAttemptController;
 use App\Http\Controllers\Connections\ProjectsController;
@@ -59,3 +60,7 @@ Route::get('{code}.sh', FolderReportScriptController::class)
 Route::post('connections/projects/folder-reports', RecordProjectExportPathController::class)
     ->name('connections.projects.folder-reports')
     ->middleware('throttle:20,1');
+
+Route::get('connections/projects/folder-report-status', FolderReportStatusController::class)
+    ->name('connections.projects.folder-report-status')
+    ->middleware('throttle:60,1,folder-report-status');

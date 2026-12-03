@@ -17,7 +17,7 @@ final readonly class RecordProjectExportPathHandler implements CommandHandler
     {
         $attempt = ProjectExportAttempt::findWaitingByDigest($command->codeDigest);
 
-        if ($attempt === null || ! $attempt->isLive()) {
+        if ($attempt === null) {
             throw ProjectFolderRefused::codeUnknown();
         }
 

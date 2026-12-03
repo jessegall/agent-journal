@@ -7,6 +7,7 @@ namespace App\Projects\Models;
 use App\Actors\ActorReference;
 use App\Mcp\Concerns\BoundedReads;
 use App\Mcp\Concerns\Linkable;
+use App\Projects\Enums\FolderReportStatus;
 use App\Projects\Enums\ProjectExportAttemptStatus;
 use App\Projects\Events\ProjectExportAttemptChanged;
 use App\Projects\Exceptions\ProjectFolderRefused;
@@ -26,6 +27,7 @@ use Illuminate\Database\Eloquent\Builder;
  * @property string $actor_type
  * @property string $actor_id
  * @property string|null $code_digest
+ * @property string|null $report_status_digest
  * @property ProjectExportAttemptStatus $status
  * @property string|null $folder_name
  * @property string|null $reported_path
@@ -84,6 +86,8 @@ final class ProjectExportAttempt extends JournalModel implements ReadableModel
      */
     public function recordPath(string $path, string|null $hostMachineName): void
     {
+        $this->assertCanReport();
+        $this->report_status_digest = self::reportStatusDigest($this->code_digest);
         $this->code_digest = null;
         $this->reported_path = $path;
         $this->host_machine_name = $hostMachineName;
@@ -166,6 +170,14 @@ final class ProjectExportAttempt extends JournalModel implements ReadableModel
 
     // ----------[ Asserts ]----------
 
+    /** @phpstan-assert string $this->code_digest */
+    private function assertCanReport(): void
+    {
+        if ($this->code_digest === null || ! $this->isLive() || $this->status !== ProjectExportAttemptStatus::Waiting) {
+            throw ProjectFolderRefused::codeUnknown();
+        }
+    }
+
     /**
      * @throws ProjectFolderRefused when the request ended or its script reported nothing yet
      */
@@ -243,6 +255,39 @@ final class ProjectExportAttempt extends JournalModel implements ReadableModel
             ->first();
 
         return $attempt !== null && $attempt->isLive();
+    }
+
+    public static function resolveFolderReportStatus(string $codeDigest): FolderReportStatus
+    {
+        $attempt = self::query()->acrossActors()
+            ->reportedWith(self::reportStatusDigest($codeDigest))
+            ->first();
+
+        return $attempt?->reportStatus() ?? FolderReportStatus::Unavailable;
+    }
+
+    /** @param Builder<self> $query */
+    #[Scope]
+    protected function reportedWith(Builder $query, string $digest): void
+    {
+        $query->where('report_status_digest', $digest);
+    }
+
+    private function reportStatus(): FolderReportStatus
+    {
+        return match ($this->status) {
+            ProjectExportAttemptStatus::Waiting => FolderReportStatus::Unavailable,
+            ProjectExportAttemptStatus::Reported => $this->isLive()
+                ? FolderReportStatus::Waiting
+                : FolderReportStatus::Expired,
+            ProjectExportAttemptStatus::Confirmed => FolderReportStatus::Confirmed,
+            ProjectExportAttemptStatus::Cancelled => FolderReportStatus::Refused,
+        };
+    }
+
+    private static function reportStatusDigest(string $codeDigest): string
+    {
+        return hash('sha256', 'folder-report-status:'.$codeDigest);
     }
 
     /**

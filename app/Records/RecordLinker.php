@@ -26,10 +26,9 @@ final readonly class RecordLinker implements RecordLinkerContract
 
     public function link(RecordIdentity $source, RecordIdentity $target): void
     {
-        $from = $this->isMadeByThisAction($source)
-            ? $this->records->requireReadable($source)
-            : $this->records->requireWritable($source);
-        Link::createForModels(...$this->lockedPair($from, $target));
+        $from = $this->sourceForLink($source);
+        [$from, $to] = $this->lockedPair($from, $target);
+        Link::createForModels($from, $to);
     }
 
     public function unlink(RecordIdentity $source, RecordIdentity $target): void
@@ -37,15 +36,17 @@ final readonly class RecordLinker implements RecordLinkerContract
         $this->removal->removeBetween(...$this->lockedPair($this->records->requireWritable($source), $target));
     }
 
-    /**
-     * Whether the action running now inserted the record, which it may link from whatever the actor may later change,
-     * as a published report it may never change.
-     */
-    private function isMadeByThisAction(RecordIdentity $record): bool
+    private function sourceForLink(RecordIdentity $record): Model
     {
-        return $this->units->activeFor($this->database)
+        $inserted = $this->units->activeFor($this->database)
             ->map(fn (EventUnit $unit): bool => $unit->inserted($record))
             ->getOrElse(false);
+
+        if ($inserted) {
+            return $this->records->requireReadable($record);
+        }
+
+        return $this->records->requireWritable($record);
     }
 
     /**

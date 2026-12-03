@@ -38,6 +38,7 @@ final class FolderReportScriptControllerProjectsFolderScriptGetTest extends Rout
 
         $this->assertStringContainsString(self::CODE, $script);
         $this->assertStringContainsString(route('connections.projects.folder-reports'), $script);
+        $this->assertStringContainsString(route('connections.projects.folder-report-status'), $script);
     }
 
     public function test_a_code_no_live_request_waits_on_is_not_found(): void

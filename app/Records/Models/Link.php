@@ -370,6 +370,13 @@ final class Link extends MorphPivot implements EventSource, ProjectOwned, Readab
         $query->where('source_type', $type);
     }
 
+    /** @param Builder<self> $query */
+    #[Scope]
+    protected function fromSourceColumn(Builder $query, string $column): void
+    {
+        $query->whereColumn('source_id', $column);
+    }
+
     /**
      * Only the target of each row, as a subquery.
      *

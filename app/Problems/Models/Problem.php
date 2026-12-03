@@ -393,10 +393,10 @@ final class Problem extends JournalModel implements ReadableModel
         return Link::query()
             ->fromSourceType(self::linkType())
             ->toTargetType(Message::linkType())
-            ->whereColumn('source_id', $this->getQualifiedKeyName())
+            ->fromSourceColumn($this->getQualifiedKeyName())
             ->newestFirst()
             ->limit(1)
-            ->select('target_id');
+            ->targetIds();
     }
 
     /**

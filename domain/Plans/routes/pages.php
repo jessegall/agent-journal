@@ -67,7 +67,7 @@ Route::middleware(['web', 'auth', 'journal.user', 'journal.domain:Plans'])->grou
         ->name('plans.request-review');
 
     Route::post('plans/{plan}/review/withdraw', CancelPlanReviewPageController::class)
-        ->name('plans.withdraw-review');
+        ->name('plans.cancel-review');
 
     Route::post('plans/{plan}/review/approve', ApprovePlanReviewPageController::class)
         ->name('plans.approve-review');

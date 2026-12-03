@@ -17,8 +17,8 @@ use Tests\Support\Seeding\TestJournal;
 /**
  * The owner withdraws the review of a plan.
  */
-#[TestsRoute('POST', 'plans.withdraw-review')]
-final class CancelPlanReviewPageControllerWithdrawReviewPostTest extends GuardedRouteEntryTestCase
+#[TestsRoute('POST', 'plans.cancel-review')]
+final class CancelPlanReviewPageControllerCancelReviewPostTest extends GuardedRouteEntryTestCase
 {
     protected static function bootedDomains(): array
     {

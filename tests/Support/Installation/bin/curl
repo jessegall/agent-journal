@@ -10,10 +10,22 @@ project=$here/../../../..
 main() {
     printf '%s\n' "$*" >> "$STAND_IN/requests.log"
     case "$*" in
+        *"/connections/projects/folder-reports") cat "$STAND_IN/folder-report" ;;
+        *"/connections/projects/folder-report-status") folder_report_status ;;
         *"http://127.0.0.1:"*) probe_port "$*" ;;
         *"/.docker/updater/update.sh -o "*) cp "$project/.docker/updater/update.sh" "$(read_option -o "$@")" ;;
         *"/archive/refs/heads/"*) tar -cz -C "$project" --transform 's,^,agent-journal-branch/,' .env.example scripts/lib ;;
     esac
+}
+
+folder_report_status() {
+    if [ -f "$STAND_IN/folder-waiting" ]; then
+        cat "$STAND_IN/folder-waiting"
+        rm "$STAND_IN/folder-waiting"
+        return
+    fi
+
+    cat "$STAND_IN/folder-decision"
 }
 
 # Nothing listens on a free port, so curl cannot connect; a taken one answers.
