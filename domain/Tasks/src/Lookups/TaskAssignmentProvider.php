@@ -42,10 +42,9 @@ final readonly class TaskAssignmentProvider implements AssignableProvider
             array_map(fn (RecordIdentity $record) => $record->id, $records),
         )->pluck('id')->all();
 
-        return array_values(array_filter(
-            $records,
-            fn (RecordIdentity $record) => in_array($record->id, $visibleTaskIds, true),
-        ));
+        $visible = array_filter($records, fn (RecordIdentity $record) => in_array($record->id, $visibleTaskIds, true));
+
+        return array_values($visible);
     }
 
     public function ownersOf(array $records): array
@@ -59,10 +58,11 @@ final readonly class TaskAssignmentProvider implements AssignableProvider
      */
     public function finishedRecords(array $records): array
     {
-        $assignmentIdentities = array_map(
-            fn (Task $task) => $task->assignmentIdentity(),
-            array_filter($records, fn (Assignable $record) => $record instanceof Task && $record->status->hasEnded()),
+        $finished = array_filter(
+            $records,
+            fn (Assignable $record) => $record instanceof Task && $record->status->hasEnded(),
         );
+        $assignmentIdentities = array_map(fn (Task $task) => $task->assignmentIdentity(), $finished);
 
         return array_values($assignmentIdentities);
     }

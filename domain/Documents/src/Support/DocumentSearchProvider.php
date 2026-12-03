@@ -84,9 +84,11 @@ final readonly class DocumentSearchProvider implements SearchProvider
         $excerpt = new PublicationLocation((int) $document->getAttribute('revision'), $match->line);
         $title = (string) $document->getAttribute('title');
 
+        $matchExcerpt = $match->excerpt(self::EXCERPT_CONTEXT_CHARACTERS);
+
         return SearchResult::shortened(
             "Doc {$document->number} · {$title}",
-            $match->excerpt(self::EXCERPT_CONTEXT_CHARACTERS),
+            $matchExcerpt,
             new RecordIdentity(Document::linkType(), $document->id),
             ScoreTier::BodyContains,
             $excerpt->location(),

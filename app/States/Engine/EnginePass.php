@@ -45,11 +45,20 @@ final readonly class EnginePass
      */
     public function run(callable $work): mixed
     {
-        return $this->scope->fresh(fn () => $this->scope->binding(
-            StackOperationDeadline::class,
-            $this->passDeadline($this->clock->nanoseconds()),
-            fn () => $this->runMeasured($work),
-        ));
+        return $this->scope->fresh(fn () => $this->measuredWithinDeadline($work));
+    }
+
+    /**
+     * @template TValue
+     *
+     * @param  callable(): TValue  $work
+     * @return TValue
+     */
+    private function measuredWithinDeadline(callable $work): mixed
+    {
+        $deadline = $this->passDeadline($this->clock->nanoseconds());
+
+        return $this->scope->binding(StackOperationDeadline::class, $deadline, fn () => $this->runMeasured($work));
     }
 
     /**

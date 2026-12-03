@@ -52,10 +52,11 @@ final class SkillStatusCommand extends Command
         }
 
         if ($this->option('json')) {
-            $this->line(json_encode(
+            $json = json_encode(
                 [...$status->jsonSerialize(), 'skills' => $skills],
                 JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES,
-            ));
+            );
+            $this->line($json);
 
             return self::SUCCESS;
         }

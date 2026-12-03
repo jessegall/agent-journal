@@ -44,11 +44,14 @@ final class StateValues
      */
     public static function dataProperties(string $class): array
     {
-        return array_values(array_filter(
-            self::declaredProperties($class),
+        $declaredProperties = self::declaredProperties($class);
+        $properties = array_filter(
+            $declaredProperties,
             fn (ReflectedProperty $property) => ! $property->isStatic()
                 && $property->type()->map(self::isData(...))->getOrElse(false),
-        ));
+        );
+
+        return array_values($properties);
     }
 
     /**
@@ -60,13 +63,16 @@ final class StateValues
      */
     public static function collaboratorProperties(string $class): array
     {
-        return array_values(array_filter(
-            self::declaredProperties($class),
+        $declaredProperties = self::declaredProperties($class);
+        $properties = array_filter(
+            $declaredProperties,
             fn (ReflectedProperty $property) => ! $property->isStatic()
                 && $property->type()->map(
                     fn (DeclaredType $type) => $type->namesClass() && ! $type->allowsNull && ! self::isData($type),
                 )->getOrElse(false),
-        ));
+        );
+
+        return array_values($properties);
     }
 
     /**

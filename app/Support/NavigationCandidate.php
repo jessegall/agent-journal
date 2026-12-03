@@ -79,10 +79,8 @@ final readonly class NavigationCandidate
             return [];
         }
 
-        $children = array_merge(
-            [],
-            ...array_map(fn (self $child) => $child->withoutDropped($dropped), $this->children),
-        );
+        $kept = array_map(fn (self $child) => $child->withoutDropped($dropped), $this->children);
+        $children = array_merge([], ...$kept);
 
         if ($this->navigation->routeName === null && $children === []) {
             return [];

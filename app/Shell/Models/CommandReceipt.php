@@ -199,15 +199,7 @@ final class CommandReceipt extends JournalModel implements ReadableModel
      */
     protected function toOperation(): Attribute
     {
-        return Accessor::get(fn () => new ReceiptedWrite(
-            $this->request_key,
-            CommandName::of($this->command),
-            $this->status,
-            $this->result?->value,
-            $this->refusal_code === null ? null : RefusalCode::from($this->refusal_code),
-            $this->refusal_message,
-            CarbonImmutable::instance($this->created_at ?? CarbonImmutable::now()),
-        ));
+        return Accessor::get(fn () => $this->receiptedWrite());
     }
 
     // ----------[ Asserts ]----------
@@ -236,6 +228,23 @@ final class CommandReceipt extends JournalModel implements ReadableModel
     }
 
     // ----------[ Internals ]----------
+
+    private function receiptedWrite(): ReceiptedWrite
+    {
+        $name = CommandName::of($this->command);
+        $refusal = $this->refusal_code === null ? null : RefusalCode::from($this->refusal_code);
+        $createdAt = CarbonImmutable::instance($this->created_at ?? CarbonImmutable::now());
+
+        return new ReceiptedWrite(
+            $this->request_key,
+            $name,
+            $this->status,
+            $this->result?->value,
+            $refusal,
+            $this->refusal_message,
+            $createdAt,
+        );
+    }
 
     /**
      * The request keys of those receipts the current caller may read back, keyed by receipt id; another caller's

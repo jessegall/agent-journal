@@ -144,9 +144,11 @@ enum ClaudeTool: string
             self::ListMcpResources, self::ReadMcpResource, self::ReadMcpResourceDirectory => $this->refuseOperation(),
         };
 
+        $name = sprintf('claude:%s', $this->value);
+
         return new Operation(
             self::SURFACE,
-            sprintf('claude:%s', $this->value),
+            $name,
             $access,
             [ResourceRequest::from(['type' => $type, 'target' => $target])],
             [$target],

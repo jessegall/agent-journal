@@ -69,10 +69,12 @@ final readonly class ActorAuthorizers
         object|string $subject,
         array $accesses,
     ): array {
-        return array_values(array_filter(
+        $allowed = array_filter(
             $accesses,
             fn (AccessType $access) => $this->evaluate($authorizer, $policy, $actor, $subject, $access)->allowed(),
-        ));
+        );
+
+        return array_values($allowed);
     }
 
     /**

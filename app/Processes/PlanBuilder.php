@@ -98,16 +98,16 @@ final class PlanBuilder
 
     private function command(ShellNode $node, int $context): PlanStep
     {
-        $substitutions = array_values(
-            array_filter(
-                $this->tree->children($node->id),
-                fn (ShellNode $child) => in_array(
-                    $child->type,
-                    [NodeType::CommandSubstitution, NodeType::ProcessSubstitution],
-                    true,
-                ),
+        $nodeChildren = $this->tree->children($node->id);
+        $substitutionNodes = array_filter(
+            $nodeChildren,
+            fn (ShellNode $child) => in_array(
+                $child->type,
+                [NodeType::CommandSubstitution, NodeType::ProcessSubstitution],
+                true,
             ),
         );
+        $substitutions = array_values($substitutionNodes);
 
         foreach ($substitutions as $substitution) {
             if ($substitution->type === NodeType::ProcessSubstitution) {
@@ -115,18 +115,7 @@ final class PlanBuilder
             }
         }
 
-        $children = array_map(
-            fn (ShellNode $substitution) => PlanStep::from([
-                'type' => StepType::Substitution,
-                'node' => $this->firstNode + $substitution->id,
-                'context' => ++$this->contexts,
-                'children' => array_map(
-                    fn (ShellNode $inner) => $this->step($inner->id, $this->contexts),
-                    $this->runnableChildren($substitution),
-                ),
-            ]),
-            $substitutions,
-        );
+        $children = array_map(fn (ShellNode $substitution) => $this->substitutionStep($substitution), $substitutions);
 
         $argv = array_map(fn (Word $word) => $this->planWord($word, $node, $substitutions), $node->words);
 
@@ -260,12 +249,11 @@ final class PlanBuilder
                 continue;
             }
 
-            $substitution = array_values(
-                array_filter(
-                    $substitutions,
-                    fn (ShellNode $candidate) => $candidate->range->start === $segment->range->start,
-                ),
+            $matching = array_filter(
+                $substitutions,
+                fn (ShellNode $candidate) => $candidate->range->start === $segment->range->start,
             );
+            $substitution = array_values($matching);
 
             if ($substitution === []) {
                 throw ExecutionPlanRefused::dynamicWord($node->id);
@@ -297,8 +285,9 @@ final class PlanBuilder
      */
     private function runnableChildren(ShellNode $node): array
     {
+        $nodeChildren = $this->tree->children($node->id);
         $children = array_filter(
-            $this->tree->children($node->id),
+            $nodeChildren,
             fn (ShellNode $child) => ! in_array(
                 $child->type,
                 [NodeType::Comment, NodeType::Redirect, NodeType::Assignment, NodeType::HereDocument],
@@ -306,9 +295,25 @@ final class PlanBuilder
             ),
         );
 
-        return array_values(
-            $children,
-        );
+        return array_values($children);
+    }
+
+    /**
+     * The step of a command substitution in its own context, with the steps of the commands inside it.
+     */
+    private function substitutionStep(ShellNode $substitution): PlanStep
+    {
+        $node = $this->firstNode + $substitution->id;
+        $context = ++$this->contexts;
+        $inner = $this->runnableChildren($substitution);
+        $steps = array_map(fn (ShellNode $child) => $this->step($child->id, $this->contexts), $inner);
+
+        return PlanStep::from([
+            'type' => StepType::Substitution,
+            'node' => $node,
+            'context' => $context,
+            'children' => $steps,
+        ]);
     }
 
     /**

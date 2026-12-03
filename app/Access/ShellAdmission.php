@@ -19,6 +19,7 @@ use App\Processes\Data\ExecutionContext;
 use App\Processes\Data\ExecutionPlan;
 use App\Processes\Data\RunAdmission;
 use App\Processes\Data\ShellTree;
+use App\Processes\Declarations\VerificationContract;
 use App\Processes\Enums\RunMode;
 use App\Processes\Enums\ShellDialect;
 use App\Processes\Exceptions\ExecutionPlanRefused;
@@ -372,13 +373,41 @@ final readonly class ShellAdmission implements ShellAdmissionContract
 
     private function hasApprovedReader(PartClassification $part): bool
     {
-        return $part->contracts !== [] && array_all(
-            $part->contracts,
-            fn ($contract) => array_any(
-                $this->rules->approvedFor($contract->operation),
-                fn (RuleRevision $revision) => $revision->reader_approvals->count() > 0,
-            ),
-        );
+        return $part->contracts !== [] && array_all($part->contracts, $this->hasApprovedRevision(...));
+    }
+
+    private function hasApprovedRevision(VerificationContract $contract): bool
+    {
+        $revisions = $this->rules->approvedFor($contract->operation);
+
+        return array_any($revisions, fn (RuleRevision $revision) => $revision->reader_approvals->count() > 0);
+    }
+
+    private function createdRun(
+        ActorReference $actor,
+        string $requestKey,
+        ShellTree $tree,
+        Classification $classification,
+        ExecutionContext $context,
+        ExecutionPlan $plan,
+        CommandPermissions $policy,
+    ): ProcessRun {
+        $projectId = $this->currentProject->selection()->isForUnassignedAgent() ? null : $this->selected->find()->id;
+        $sourceDigest = hash('sha256', $tree->source);
+
+        return ProcessRun::create($actor, new RunAdmission(
+            $requestKey,
+            RunMode::Normal,
+            $projectId,
+            $sourceDigest,
+            $tree->dialect,
+            $this->rules->registry()->revision(),
+            "{$policy->source}@{$policy->revision}",
+            $context->workingFolder,
+            $plan,
+            $classification->waitDecision(),
+            $this->deadline->seconds(),
+        ));
     }
 
     private function admitted(
@@ -396,19 +425,9 @@ final readonly class ShellAdmission implements ShellAdmissionContract
         // The admitted run is written in the unit of the hook or command that asks, or in one of its own from a route.
         // Two first admissions of one key at once write one run: the one that loses the insert answers the other's.
         try {
-            $stored = $this->transaction->run(fn () => ProcessRun::create($actor, new RunAdmission(
-                $requestKey,
-                RunMode::Normal,
-                $this->currentProject->selection()->isForUnassignedAgent() ? null : $this->selected->find()->id,
-                hash('sha256', $tree->source),
-                $tree->dialect,
-                $this->rules->registry()->revision(),
-                "{$policy->source}@{$policy->revision}",
-                $context->workingFolder,
-                $plan,
-                $classification->waitDecision(),
-                $this->deadline->seconds(),
-            )));
+            $stored = $this->transaction->run(
+                fn () => $this->createdRun($actor, $requestKey, $tree, $classification, $context, $plan, $policy),
+            );
         } catch (UniqueConstraintViolationException) {
             $earlier = ProcessRun::query()->ownedBy($actor)->ofAdmission($requestKey)->sole();
 

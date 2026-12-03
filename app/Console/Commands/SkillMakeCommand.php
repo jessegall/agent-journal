@@ -34,12 +34,11 @@ final class SkillMakeCommand extends Command
         return $this->printRefusals($console, function () use ($console, $commands, $requestId) {
             $key = (string) $this->argument('key');
 
-            $draft = new SkillDraft(
-                (string) ($this->option('name') ?? $key),
-                (string) $this->option('description'),
-                $console->sectionsOf((string) $this->option('body')),
-                $console->conditionOf($this->conditionsOption(), $this->audience()),
-            );
+            $name = (string) ($this->option('name') ?? $key);
+            $description = (string) $this->option('description');
+            $sections = $console->sectionsOf((string) $this->option('body'));
+            $condition = $console->conditionOf($this->conditionsOption(), $this->audience());
+            $draft = new SkillDraft($name, $description, $sections, $condition);
 
             return $console->savedLines($commands->run(new CreateSkillCommand($key, $requestId, $draft)));
         });

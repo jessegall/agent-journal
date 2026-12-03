@@ -49,10 +49,8 @@ final readonly class Explanations
         $context = new ExecutionContext($dialect, base_path(), base_path());
         $classification = $this->classifier->classify($tree, $context);
 
-        $nodes = array_map(
-            fn (ShellNode $node) => $this->nodeOf($tree, $node, $classification),
-            array_values($tree->nodes),
-        );
+        $treeNodes = array_values($tree->nodes);
+        $nodes = array_map(fn (ShellNode $node) => $this->nodeOf($tree, $node, $classification), $treeNodes);
 
         $classes = $classification->requiredClasses()->classes;
 
@@ -107,39 +105,41 @@ final readonly class Explanations
             ? '(here-document body left out)'
             : self::safe($this->sliceWithoutBodies($tree, $node->range));
 
-        $facts = array_values(array_filter(
-            $classification->facts(),
-            fn (ClassFact $fact) => $fact->node === $node->id,
-        ));
+        $nodeFacts = array_filter($classification->facts(), fn (ClassFact $fact) => $fact->node === $node->id);
+        $facts = array_values($nodeFacts);
 
-        $parts = array_values(array_filter(
-            $classification->parts,
-            fn (PartClassification $part) => $part->node === $node->id,
-        ));
+        $nodeParts = array_filter($classification->parts, fn (PartClassification $part) => $part->node === $node->id);
+        $parts = array_values($nodeParts);
 
         $unresolved = array_merge(...array_map(fn (PartClassification $part) => $part->unresolved, $parts));
         $contracts = $parts[0]->contracts ?? [];
         $program = $parts[0]->program ?? null;
+        $redirects = array_map(fn (Redirect $redirect) => $this->redirectOf($tree, $redirect), $node->redirects);
+        $classes = array_values(array_unique(array_map(fn (ClassFact $fact) => $fact->class->value, $facts)));
+        $classOrigins = array_map(
+            fn (ClassFact $fact) => $fact->class->value.' from '.$fact->origin->reference(),
+            $facts,
+        );
+        $unresolvedTexts = array_map(
+            fn (UnresolvedFact $fact) => "{$fact->type->value}: {$this->texts->render($fact->reason)}",
+            $unresolved,
+        );
+        $contractDescriptions = array_map(fn (VerificationContract $contract) => $contract->description(), $contracts);
+        $descriptions = array_merge(...$contractDescriptions);
 
         return new ExplainedNodeData(
             $node->id,
             $node->type->value,
             $node->isRoot ? null : $node->parent,
             $excerpt,
-            array_map(fn (Redirect $redirect) => $this->redirectOf($tree, $redirect), $node->redirects),
+            $redirects,
             $program?->family,
             $program === null ? null : self::safe($program->original),
-            array_values(array_unique(array_map(fn (ClassFact $fact) => $fact->class->value, $facts))),
-            array_map(fn (ClassFact $fact) => $fact->class->value.' from '.$fact->origin->reference(), $facts),
-            array_map(
-                fn (UnresolvedFact $fact) => "{$fact->type->value}: {$this->texts->render($fact->reason)}",
-                $unresolved,
-            ),
+            $classes,
+            $classOrigins,
+            $unresolvedTexts,
             $parts === [] ? null : $parts[0]->purpose->label(),
-            array_merge(...array_map(
-                fn (VerificationContract $contract) => $contract->description(),
-                $contracts,
-            )),
+            $descriptions,
         );
     }
 

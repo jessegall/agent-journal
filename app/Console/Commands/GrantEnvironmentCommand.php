@@ -36,10 +36,11 @@ final class GrantEnvironmentCommand extends Command
             return self::SUCCESS;
         }
 
-        $permissions = array_values(array_filter(
+        $chosen = array_filter(
             InboxPermission::cases(),
             fn (InboxPermission $permission) => $this->option(str_replace('_', '-', $permission->value)) === true,
-        ));
+        );
+        $permissions = array_values($chosen);
 
         $commands->run(new GrantEnvironmentAccessCommand($user->id, $environment, $permissions));
         $this->info("Granted {$user->email}.");

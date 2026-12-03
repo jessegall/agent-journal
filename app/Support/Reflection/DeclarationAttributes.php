@@ -91,17 +91,28 @@ final class DeclarationAttributes
      * @param  class-string<A>  $type
      * @return Attributes<A>
      */
+    private function newSelection(AttributeMatch $match, string $type): Attributes
+    {
+        $matching = array_filter(
+            $this->occurrences(),
+            fn (AttributeOccurrence $occurrence) => $match->selects($occurrence->name(), $type),
+        );
+        $entries = array_map(fn (AttributeOccurrence $occurrence) => new AttributeEntry($occurrence, $type), $matching);
+
+        return new Attributes(array_values($entries));
+    }
+
+    /**
+     * @template A of object
+     *
+     * @param  class-string<A>  $type
+     * @return Attributes<A>
+     */
     private function selection(AttributeMatch $match, string $type): Attributes
     {
         $key = $match->value.':'.strtolower(ltrim($type, '\\'));
 
-        $selection = $this->selections[$key] ??= new Attributes(array_values(array_map(
-            fn (AttributeOccurrence $occurrence) => new AttributeEntry($occurrence, $type),
-            array_filter(
-                $this->occurrences(),
-                fn (AttributeOccurrence $occurrence) => $match->selects($occurrence->name(), $type),
-            ),
-        )));
+        $selection = $this->selections[$key] ??= $this->newSelection($match, $type);
 
         /**
          * A selection is kept only under the class it was made for.

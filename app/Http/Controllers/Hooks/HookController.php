@@ -57,10 +57,8 @@ final readonly class HookController
             $hookInput = $request->payload();
 
             if ($hookInput->isFromNativeChild() || $hookInput->callsAnyOf($adapter->nativeChildTools())) {
-                $refusal = DriverReplies::denyTool(
-                    $this->texts->render(AgentText::of('core.drivers.own_subagents')),
-                    [],
-                );
+                $reason = $this->texts->render(AgentText::of('core.drivers.own_subagents'));
+                $refusal = DriverReplies::denyTool($reason, []);
 
                 return new JsonResponse(HookResponse::fromDriverReply($refusal));
             }

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Shell\Commands\ImportRuleProposals;
 
 use App\Bus\Contracts\CommandHandler;
+use App\Projects\Models\Project;
 use App\Projects\SelectedProject;
 use App\Shell\Data\DeclaredProposal;
 use App\Shell\Data\ImportedProposals;
@@ -14,6 +15,7 @@ use App\Shell\Exceptions\DeclarationInvalid;
 use App\Shell\Exceptions\RuleProposalRefused;
 use App\Shell\ProposalChecks;
 use App\Shell\RuleProposals;
+use App\Support\ActorReference;
 
 /**
  * Reads every declaration of the file first and stores nothing when one is refused; then opens one proposal per
@@ -42,11 +44,18 @@ final readonly class ImportRuleProposalsHandler implements CommandHandler
             $this->checks->check($declaration->proposed->rule, false);
         }
 
-        $open = fn (DeclaredProposal $declaration) => ProposalReceipt::of(
-            $this->proposals->open($project, $actor, $declaration->requestId, $declaration->proposed, null),
-            $declaration->proposed,
+        $receipts = array_map(
+            fn (DeclaredProposal $declaration) => $this->receiptOf($project, $actor, $declaration),
+            $declared,
         );
 
-        return new ImportedProposals(array_map($open, $declared));
+        return new ImportedProposals($receipts);
+    }
+
+    private function receiptOf(Project $project, ActorReference $actor, DeclaredProposal $declaration): ProposalReceipt
+    {
+        $proposal = $this->proposals->open($project, $actor, $declaration->requestId, $declaration->proposed, null);
+
+        return ProposalReceipt::of($proposal, $declaration->proposed);
     }
 }

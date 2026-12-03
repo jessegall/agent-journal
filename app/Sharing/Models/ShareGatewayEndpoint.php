@@ -143,12 +143,16 @@ final class ShareGatewayEndpoint extends JournalModel implements ReadableModel
      */
     protected function toGatewayEndpoint(): Attribute
     {
-        return Accessor::get(fn () => new GatewayEndpoint(
-            $this->run_id,
-            $this->endpoint_version,
-            $this->public_origin,
-            GatewayEndpoint::referenceOf($this->run_id, $this->endpoint_version),
-        ));
+        return Accessor::get(fn () => $this->gatewayEndpoint());
+    }
+
+    // ----------[ Internals ]----------
+
+    private function gatewayEndpoint(): GatewayEndpoint
+    {
+        $reference = GatewayEndpoint::referenceOf($this->run_id, $this->endpoint_version);
+
+        return new GatewayEndpoint($this->run_id, $this->endpoint_version, $this->public_origin, $reference);
     }
 
     // ----------[ Queries ]----------

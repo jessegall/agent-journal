@@ -81,9 +81,8 @@ final readonly class ReportShareProvider implements ShareRecordProvider
 
     private function cardsOf(array $ids): array
     {
-        return array_values(Report::query()->sharedPublished()->whereKey($ids)->get(
-            self::CARD_COLUMNS,
-        )
-            ->map(fn (Report $report) => $report->share_card)->all());
+        $reports = Report::query()->sharedPublished()->whereKey($ids)->get(self::CARD_COLUMNS);
+
+        return array_values($reports->map(fn (Report $report) => $report->share_card)->all());
     }
 }

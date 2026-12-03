@@ -165,12 +165,9 @@ final class Document extends JournalModel implements
      */
     public function closes(): array
     {
-        return array_values(DocumentClose::query()
-            ->ofDocument($this->id)
-            ->lastClosedFirst()
-            ->get()
-            ->map(fn (DocumentClose $close) => $close->card)
-            ->all());
+        $closes = DocumentClose::query()->ofDocument($this->id)->lastClosedFirst()->get();
+
+        return array_values($closes->map(fn (DocumentClose $close) => $close->card)->all());
     }
 
     /**

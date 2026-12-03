@@ -30,9 +30,12 @@ final class OwnRunsResolver extends Resolver
         $parts = PartRun::query()->ofRuns($runs->modelKeys())->limit(self::PARTS)->get();
         $operations = $parts->groupBy('process_run_id');
 
-        return array_values($runs->map(fn (ProcessRun $run) => RunRowData::fromRun(
-            $run,
-            array_values(array_unique($operations->get($run->id, new Collection())->pluck('operation')->all())),
-        ))->all());
+        $rows = $runs->map(function (ProcessRun $run) use ($operations): RunRowData {
+            $runOperations = $operations->get($run->id, new Collection())->pluck('operation')->all();
+
+            return RunRowData::fromRun($run, array_values(array_unique($runOperations)));
+        });
+
+        return array_values($rows->all());
     }
 }

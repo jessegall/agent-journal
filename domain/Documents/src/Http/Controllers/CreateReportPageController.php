@@ -23,13 +23,15 @@ final readonly class CreateReportPageController
         ProjectDestination $destination,
         Redirector $redirect,
     ): RedirectResponse {
+        $project = $destination->projectFor($request->chosenProject());
+        $about = $request->about($records);
         $created = $commands->run(
             new CreateReportCommand(
                 $request->title(),
                 $request->abstract(),
                 $request->body(),
-                $destination->projectFor($request->chosenProject()),
-                $request->about($records),
+                $project,
+                $about,
             ),
         );
 

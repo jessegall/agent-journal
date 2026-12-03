@@ -22,6 +22,7 @@ use App\Skills\Exceptions\SkillMissing;
 use App\Skills\Models\Skill;
 use App\Skills\Models\SkillRevision;
 use App\Support\MarkdownText;
+use App\Support\Text\Section;
 use Closure;
 use Illuminate\Support\Str;
 
@@ -103,20 +104,19 @@ final readonly class SkillAuthoringService
 
         $top = min(array_map(fn ($section) => $section->level, $headings));
 
-        return array_values(array_map(
-            fn ($section) => new SectionDraft(
-                Str::slug($section->heading),
-                $section->heading,
-                trim(
-                    $section->lastLine > $section->firstLine ? $text->lines(
-                        $section->firstLine + 1,
-                        $section->lastLine,
-                    ) : '',
-                    "\n",
-                ),
-            ),
-            array_filter($headings, fn ($section) => $section->level === $top),
-        ));
+        $topSections = array_filter($headings, fn (Section $section) => $section->level === $top);
+        $drafts = array_map(fn (Section $section) => self::sectionDraftOf($section, $text), $topSections);
+
+        return array_values($drafts);
+    }
+
+    private static function sectionDraftOf(Section $section, MarkdownText $text): SectionDraft
+    {
+        $lines = $section->lastLine > $section->firstLine
+            ? $text->lines($section->firstLine + 1, $section->lastLine)
+            : '';
+
+        return new SectionDraft(Str::slug($section->heading), $section->heading, trim($lines, "\n"));
     }
 
     /**

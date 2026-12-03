@@ -169,13 +169,15 @@ final readonly class ShippedReaderInstaller
             ReaderReference::required(),
         );
 
+        $replaced = RuleReference::from([
+            'scope' => RuleScope::core(),
+            'id' => $core->id,
+            'revision' => $core->revision,
+        ]);
+
         return $core->verifiedBy($contract)
             ->ownedBy(RuleScope::project(), 1)
-            ->replacing(RuleReference::from([
-                'scope' => RuleScope::core(),
-                'id' => $core->id,
-                'revision' => $core->revision,
-            ]));
+            ->replacing($replaced);
     }
 
     /**

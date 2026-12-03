@@ -106,10 +106,8 @@ trait ReadsAutoAssignmentInput
      */
     public function autoAssignmentInput(RecordLookup $records): AutoAssignmentInput
     {
-        $ids = array_map(
-            fn (string $name) => $records->identify(RecordReference::parse($name))->id,
-            array_values(array_map(strval(...), $this->array('records'))),
-        );
+        $names = array_values(array_map(strval(...), $this->array('records')));
+        $ids = array_map(fn (string $name) => $records->identify(RecordReference::parse($name))->id, $names);
 
         return new AutoAssignmentInput(
             $this->key(),

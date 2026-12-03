@@ -42,10 +42,11 @@ final readonly class ShellExpansionScanner
             }
 
             $cursor->position = $close + 1;
+            $text = substr($cursor->source, $start + 1, $close - $start - 1);
 
             return new WordSegment(
                 WordSegmentType::Expansion,
-                substr($cursor->source, $start + 1, $close - $start - 1),
+                $text,
                 new SourceRange($start, $cursor->position),
             );
         }
@@ -55,10 +56,11 @@ final readonly class ShellExpansionScanner
         if ($next === "'" && $cursor->dialect !== ShellDialect::Sh) {
             $close = $this->closingQuote($cursor, "'", $start + 2, $start, 'an ANSI-C quoted string');
             $cursor->position = $close + 1;
+            $text = stripcslashes(substr($cursor->source, $start + 2, $close - $start - 2));
 
             return new WordSegment(
                 WordSegmentType::SingleQuoted,
-                stripcslashes(substr($cursor->source, $start + 2, $close - $start - 2)),
+                $text,
                 new SourceRange($start, $cursor->position),
             );
         }
@@ -76,10 +78,11 @@ final readonly class ShellExpansionScanner
             }
 
             $cursor->position = $this->closingBrace($cursor, $start) + 1;
+            $text = substr($cursor->source, $start, $cursor->position - $start);
 
             return new WordSegment(
                 WordSegmentType::Expansion,
-                substr($cursor->source, $start, $cursor->position - $start),
+                $text,
                 new SourceRange($start, $cursor->position),
             );
         }
@@ -99,10 +102,11 @@ final readonly class ShellExpansionScanner
         }
 
         $cursor->position = $start + 1 + $nameLength;
+        $text = substr($cursor->source, $start, $cursor->position - $start);
 
         return new WordSegment(
             WordSegmentType::Expansion,
-            substr($cursor->source, $start, $cursor->position - $start),
+            $text,
             new SourceRange($start, $cursor->position),
         );
     }
@@ -177,10 +181,11 @@ final readonly class ShellExpansionScanner
                 $depth++;
             } elseif ($character === ')' && --$depth === 0) {
                 $cursor->position = $index + 1;
+                $text = substr($cursor->source, $contentStart, $index - $contentStart);
 
                 return new WordSegment(
                     WordSegmentType::Expansion,
-                    substr($cursor->source, $contentStart, $index - $contentStart),
+                    $text,
                     new SourceRange($start, $cursor->position),
                 );
             }

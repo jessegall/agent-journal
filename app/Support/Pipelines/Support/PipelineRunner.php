@@ -140,11 +140,31 @@ final class PipelineRunner implements PipelineRunnerContract
     {
         $runs = array_map($this->runOf(...), $steps);
 
-        return fn (object $carried, Closure $next): object => array_reduce(
-            array_reverse($runs),
-            fn (Closure $rest, Closure $run): Closure => fn (object $value): object => $run($value, $rest),
-            $next,
-        )($carried);
+        return fn (object $carried, Closure $next): object => $this->chained($runs, $next)($carried);
+    }
+
+    /**
+     * The runs chained from the last back, so each one's next is the rest and the last one's is the given next.
+     *
+     * @param  list<Closure(object, Closure(object): object): object>  $runs
+     * @param  Closure(object): object  $next
+     * @return Closure(object): object
+     */
+    private function chained(array $runs, Closure $next): Closure
+    {
+        $runsLastFirst = array_reverse($runs);
+
+        return array_reduce($runsLastFirst, self::linked(...), $next);
+    }
+
+    /**
+     * @param  Closure(object): object  $rest
+     * @param  Closure(object, Closure(object): object): object  $run
+     * @return Closure(object): object
+     */
+    private static function linked(Closure $rest, Closure $run): Closure
+    {
+        return fn (object $value): object => $run($value, $rest);
     }
 
     /**

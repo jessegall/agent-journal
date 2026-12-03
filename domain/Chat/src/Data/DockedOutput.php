@@ -56,9 +56,11 @@ final class DockedOutput extends Dto implements Dockable
             return DockCard::named($label, $root);
         }
 
-        return DockCard::named($label, Stack::root(
+        $root = Stack::root(
             new Title('title', $label),
             new ConsoleOutput('output', ConsoleStream::of($this->stream), $this->lines, $this->isTruncated),
-        ));
+        );
+
+        return DockCard::named($label, $root);
     }
 }

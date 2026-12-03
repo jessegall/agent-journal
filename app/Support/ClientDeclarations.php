@@ -53,11 +53,8 @@ final readonly class ClientDeclarations
         $menus = [];
 
         foreach ($domains as $owner) {
-            self::assertUniqueKeys(
-                $owner,
-                'sidebar group',
-                array_map(fn (SidebarGroup $group) => $group->key, $owner->sidebarGroups),
-            );
+            $groupKeys = array_map(fn (SidebarGroup $group) => $group->key, $owner->sidebarGroups);
+            self::assertUniqueKeys($owner, 'sidebar group', $groupKeys);
 
             foreach ($owner->sidebarGroups as $group) {
                 $registeredGroup = RegisteredSidebarGroup::of($owner, $group);
@@ -80,11 +77,8 @@ final readonly class ClientDeclarations
                 $owner->navigation,
             );
 
-            self::assertUniqueKeys(
-                $owner,
-                'navigation',
-                array_merge([], ...array_map(fn (RegisteredNavigation $root) => $root->keys(), $roots)),
-            );
+            $navigationKeys = array_merge([], ...array_map(fn (RegisteredNavigation $root) => $root->keys(), $roots));
+            self::assertUniqueKeys($owner, 'navigation', $navigationKeys);
 
             foreach ($roots as $root) {
                 $group = $root->navigationItem->group;
@@ -219,11 +213,8 @@ final readonly class ClientDeclarations
         $items = [];
 
         foreach ($domains as $owner) {
-            self::assertUniqueKeys(
-                $owner,
-                'menu item',
-                array_map(fn (MenuItem $item) => $item->key, $owner->menuItems),
-            );
+            $itemKeys = array_map(fn (MenuItem $item) => $item->key, $owner->menuItems);
+            self::assertUniqueKeys($owner, 'menu item', $itemKeys);
 
             foreach ($owner->menuItems as $item) {
                 $registered = RegisteredMenuItem::of($owner, $item, $menus);

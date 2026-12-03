@@ -92,14 +92,12 @@ final class CommandRequestsPage extends Data
         $page = min($this->request->page(), $lastPage);
 
         $rows = $matching->forPage($page, self::PAGE_SIZE)->get()->map(
-            fn (CommandRequest $request) => RequestRowData::fromRequest(
-                $request,
-                route('processes.command-request', ['request' => $request->id], false),
-            ),
+            fn (CommandRequest $request) => self::rowOf($request),
         );
+        $requestRows = array_values($rows->all());
 
         return new RequestList(
-            array_values($rows->all()),
+            $requestRows,
             $total,
             $page,
             $lastPage,
@@ -128,5 +126,12 @@ final class CommandRequestsPage extends Data
         );
 
         return BundleListPartData::from(['bundles' => array_values(array_map(BundleRowData::fromBundle(...), $waiting))]);
+    }
+
+    private static function rowOf(CommandRequest $request): RequestRowData
+    {
+        $address = route('processes.command-request', ['request' => $request->id], false);
+
+        return RequestRowData::fromRequest($request, $address);
     }
 }

@@ -22,10 +22,8 @@ final readonly class DockedSources implements DockedSourcesContract
 
     public function inboxesDocking(DockIdentity $source): array
     {
-        return array_values(array_map(strval(...), DockPlacement::query()
-            ->ofSource($source)
-            ->limit(self::INBOX_LIMIT)
-            ->pluck('inbox_id')
-            ->all()));
+        $inboxIds = DockPlacement::query()->ofSource($source)->limit(self::INBOX_LIMIT)->pluck('inbox_id')->all();
+
+        return array_values(array_map(strval(...), $inboxIds));
     }
 }

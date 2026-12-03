@@ -54,15 +54,7 @@ final class SkillsServiceProvider extends ServiceProvider
             ['skills', 'skill_revisions', 'skill_requests', 'skill_generations', 'disabled_skills', 'profile_skills'],
         ));
 
-        $this->app->scoped(SkillLookup::class, fn (Application $app) => new CatalogueOnFirstRead(
-            fn () => SkillCatalogue::build(
-                $app->make(SkillRegistry::class),
-                $app,
-                $app->make(CanonicalRenderer::class),
-                $app->make(ConditionTree::class),
-                $app->make(StoredSkillSource::class),
-            ),
-        ));
+        $this->app->scoped(SkillLookup::class, $this->catalogueOnFirstRead(...));
     }
 
     public function boot(PolicyCatalogue $policies): void
@@ -83,5 +75,20 @@ final class SkillsServiceProvider extends ServiceProvider
             SkillAuthoringPolicy::class,
             [AccessType::Create, AccessType::Edit],
         ));
+    }
+
+    private function catalogueOnFirstRead(Application $app): CatalogueOnFirstRead
+    {
+        return new CatalogueOnFirstRead(fn () => $this->catalogue($app));
+    }
+
+    private function catalogue(Application $app): SkillCatalogue
+    {
+        $registry = $app->make(SkillRegistry::class);
+        $renderer = $app->make(CanonicalRenderer::class);
+        $conditions = $app->make(ConditionTree::class);
+        $stored = $app->make(StoredSkillSource::class);
+
+        return SkillCatalogue::build($registry, $app, $renderer, $conditions, $stored);
     }
 }

@@ -190,9 +190,8 @@ final readonly class NavigationIndexBuilder
      */
     private function declaredKeys(): array
     {
-        return array_merge(
-            [],
-            ...array_map(fn (RegisteredNavigation $root) => $root->keys(), $this->declarations->navigation()),
-        );
+        $keys = array_map(fn (RegisteredNavigation $root) => $root->keys(), $this->declarations->navigation());
+
+        return array_merge([], ...$keys);
     }
 }

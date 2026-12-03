@@ -52,10 +52,8 @@ trait Settles
      */
     public function settlements(): array
     {
-        return array_values(RecordSettlement::query()
-            ->onRecord(static::linkType(), $this->id)
-            ->get()
-            ->map(fn (RecordSettlement $settlement) => $settlement->card)
-            ->all());
+        $settlements = RecordSettlement::query()->onRecord(static::linkType(), $this->id)->get();
+
+        return array_values($settlements->map(fn (RecordSettlement $settlement) => $settlement->card)->all());
     }
 }

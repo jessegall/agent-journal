@@ -55,10 +55,7 @@ class DomainServiceProvider extends ServiceProvider
 
         $this->app->singleton(
             CommandRegistry::class,
-            fn (Application $app) => $registry->commandDeclarations(
-                CoreCommands::owner(),
-                $app->make(PipelineRunner::class),
-            ),
+            fn (Application $app) => $this->commandRegistry($registry, $app),
         );
 
         $this->app->singleton(
@@ -204,5 +201,10 @@ class DomainServiceProvider extends ServiceProvider
         }
 
         return $settings;
+    }
+
+    private function commandRegistry(DomainRegistry $registry, Application $app): CommandRegistry
+    {
+        return $registry->commandDeclarations(CoreCommands::owner(), $app->make(PipelineRunner::class));
     }
 }

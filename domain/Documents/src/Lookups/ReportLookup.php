@@ -47,12 +47,12 @@ final readonly class ReportLookup implements ReportResolverContract
 
         $page = $reports->take($size);
 
+        $rows = $page->map(
+            fn (Report $report) => $filters->searches() ? $report->searchResult($words->get()) : $report->card,
+        );
+
         return PublicationList::from([
-            'rows' => array_values(
-                $page->map(
-                    fn (Report $report) => $filters->searches() ? $report->searchResult($words->get()) : $report->card,
-                )->all(),
-            ),
+            'rows' => array_values($rows->all()),
             'page' => $filters->page,
             'hasNextPage' => $reports->count() > $size,
             'next' => $reports->count() > $size ? $page->last()?->id : null,

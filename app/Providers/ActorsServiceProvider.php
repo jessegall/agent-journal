@@ -67,11 +67,7 @@ final class ActorsServiceProvider extends ServiceProvider
         $this->app->singleton(ReadEntitlementsContract::class, ReadEntitlements::class);
         $this->app->bind(ActorReference::class, fn (Application $app) => $app->make(CurrentActor::class)->actor());
 
-        $this->app->singleton(PresenceWindow::class, fn (Application $app) => new PresenceWindow(
-            $app->make('config')->integer('journal.actors.presence_seconds'),
-            $app->make('config')->integer('journal.actors.heartbeat_seconds'),
-            $app->make('config')->integer('journal.actors.signed_call_refresh_seconds'),
-        ));
+        $this->app->singleton(PresenceWindow::class, $this->presenceWindow(...));
 
         $this->app->bind(ServerClockContract::class, ServerClock::class);
         $this->app->singleton(ActiveActorCounterRegistry::class);
@@ -100,5 +96,15 @@ final class ActorsServiceProvider extends ServiceProvider
         $authorizers->register(SystemActor::class, SystemAuthorizerProvider::class);
         $this->app->booted(fn () => $authorizers->requireEveryType($types));
         $this->loadCoreRoutes('actors/actors.php');
+    }
+
+    private function presenceWindow(Application $app): PresenceWindow
+    {
+        $config = $app->make('config');
+        $presenceSeconds = $config->integer('journal.actors.presence_seconds');
+        $heartbeatSeconds = $config->integer('journal.actors.heartbeat_seconds');
+        $signedCallRefreshSeconds = $config->integer('journal.actors.signed_call_refresh_seconds');
+
+        return new PresenceWindow($presenceSeconds, $heartbeatSeconds, $signedCallRefreshSeconds);
     }
 }

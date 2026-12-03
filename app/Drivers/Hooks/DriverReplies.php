@@ -90,10 +90,7 @@ final class DriverReplies
 
         return match ($type) {
             AnswerType::Allow => self::allowTool($answer->shownContext($texts), $allowance),
-            AnswerType::Deny => self::denyTool(
-                $texts->render($answer->decision->refusalReason()),
-                $answer->shownContext($texts),
-            ),
+            AnswerType::Deny => self::refusedTool($answer, $texts),
             AnswerType::Rewrite => self::rewrite($rewrites, $answer, $original, $texts),
             AnswerType::Delegate => throw InvalidShellAnswer::forAnswer($type->value),
         };
@@ -109,18 +106,43 @@ final class DriverReplies
         AgentTexts $texts,
     ): DriverReply {
         return match ($rewrites) {
-            RewriteSupport::WithoutApproval => self::rewriteTool(
-                $original->withCommand($answer->decision->replacementLine()),
-                $answer->shownContext($texts),
-            ),
-            RewriteSupport::NeedsApproval => self::denyTool(
-                $texts->render(AgentText::of(
-                    'core.drivers.rewrite_refused',
-                    ['line' => $answer->decision->replacementLine()],
-                )),
-                $answer->shownContext($texts),
-            ),
+            RewriteSupport::WithoutApproval => self::rewrittenTool($answer, $original, $texts),
+            RewriteSupport::NeedsApproval => self::refusedRewrite($answer, $texts),
         };
+    }
+
+    private static function refusedTool(HookAnswer $answer, AgentTexts $texts): DriverReply
+    {
+        $reason = $texts->render($answer->decision->refusalReason());
+
+        return self::denyTool($reason, $answer->shownContext($texts));
+    }
+
+    private static function rewrittenTool(HookAnswer $answer, DriverToolInput $original, AgentTexts $texts): DriverReply
+    {
+        $rewritten = $original->withCommand($answer->decision->replacementLine());
+
+        return self::rewriteTool($rewritten, $answer->shownContext($texts));
+    }
+
+    private static function refusedRewrite(HookAnswer $answer, AgentTexts $texts): DriverReply
+    {
+        $text = AgentText::of('core.drivers.rewrite_refused', ['line' => $answer->decision->replacementLine()]);
+
+        return self::denyTool($texts->render($text), $answer->shownContext($texts));
+    }
+
+    /**
+     * The reply that blocks a stop or a prompt for the reason given.
+     */
+    private static function blocked(string $reason): DriverReply
+    {
+        return DriverReply::json(BlockBody::from(['decision' => DriverStopDecision::Block, 'reason' => $reason]));
+    }
+
+    private static function stopReasonOf(HookAnswer $answer, AgentTexts $texts): string
+    {
+        return implode("\n", [$texts->render($answer->decision->refusalReason()), ...$answer->shownContext($texts)]);
     }
 
     public static function stop(HookAnswer $answer, AgentTexts $texts): DriverReply
@@ -128,13 +150,7 @@ final class DriverReplies
         $type = $answer->decision->answerType();
 
         return match ($type) {
-            AnswerType::Deny => DriverReply::json(BlockBody::from([
-                'decision' => DriverStopDecision::Block,
-                'reason' => implode("\n", [
-                    $texts->render($answer->decision->refusalReason()),
-                    ...$answer->shownContext($texts),
-                ]),
-            ])),
+            AnswerType::Deny => self::blocked(self::stopReasonOf($answer, $texts)),
             AnswerType::Allow => DriverReply::emptyObject(),
             AnswerType::Delegate, AnswerType::Rewrite => throw InvalidStopAnswer::forAnswer($type->value),
         };
@@ -148,10 +164,7 @@ final class DriverReplies
         $type = $answer->decision->answerType();
 
         return match ($type) {
-            AnswerType::Deny => DriverReply::json(BlockBody::from([
-                'decision' => DriverStopDecision::Block,
-                'reason' => $texts->render($answer->decision->refusalReason()),
-            ])),
+            AnswerType::Deny => self::blocked($texts->render($answer->decision->refusalReason())),
             AnswerType::Allow => self::observation(HookEvent::UserPromptSubmit, $answer, $texts),
             AnswerType::Delegate, AnswerType::Rewrite => throw InvalidObservationAnswer::forAnswer($type->value),
         };

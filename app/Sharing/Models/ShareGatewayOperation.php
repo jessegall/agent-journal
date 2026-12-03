@@ -205,12 +205,14 @@ final class ShareGatewayOperation extends JournalModel implements ReadableModel
      */
     public static function resolveConfigurationsWaitingToOpen(array $ids): array
     {
-        return array_values(array_unique(self::query()
+        $configurationIds = self::query()
             ->unfinished()
             ->ofConfigurations($ids)
             ->ofType(GatewayOperationType::Open)
             ->pluck('share_gateway_configuration_id')
-            ->all()));
+            ->all();
+
+        return array_values(array_unique($configurationIds));
     }
 
     /**

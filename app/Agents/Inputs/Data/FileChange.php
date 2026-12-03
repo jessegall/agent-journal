@@ -25,9 +25,11 @@ final class FileChange extends Dto
      */
     public function asOperation(): Operation
     {
+        $name = sprintf('file:%s', $this->operation->value);
+
         return new Operation(
             self::SURFACE,
-            sprintf('file:%s', $this->operation->value),
+            $name,
             $this->operation->accessTypes(),
             [ResourceRequest::path($this->path)],
             [$this->path],

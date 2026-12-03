@@ -124,10 +124,7 @@ final class HooksServiceProvider extends ServiceProvider
         $this->app->bindIf(StopPreparer::class, NoStopPreparation::class);
         $this->app->bind(ActorGuidanceContract::class, ActorGuidance::class);
 
-        $this->app->singleton(RetentionPeriods::class, fn () => new RetentionPeriods(
-            $this->app->make('config')->integer('journal.hooks.hook_call_days'),
-            $this->app->make('config')->integer('journal.hooks.closed_stack_days'),
-        ));
+        $this->app->singleton(RetentionPeriods::class, $this->retentionPeriods(...));
 
         $this->app->scoped(FrameFactoryContract::class, FrameFactory::class);
 
@@ -216,5 +213,13 @@ final class HooksServiceProvider extends ServiceProvider
         }
 
         return $type->name();
+    }
+
+    private function retentionPeriods(): RetentionPeriods
+    {
+        $hookCallDays = $this->app->make('config')->integer('journal.hooks.hook_call_days');
+        $closedStackDays = $this->app->make('config')->integer('journal.hooks.closed_stack_days');
+
+        return new RetentionPeriods($hookCallDays, $closedStackDays);
     }
 }

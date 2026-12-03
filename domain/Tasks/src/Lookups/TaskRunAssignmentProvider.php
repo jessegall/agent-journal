@@ -30,10 +30,9 @@ final readonly class TaskRunAssignmentProvider implements AssignableProvider
             ->pluck('id')
             ->all();
 
-        return array_values(array_filter(
-            $records,
-            fn (RecordIdentity $record) => in_array($record->id, $visibleRunIds, true),
-        ));
+        $visible = array_filter($records, fn (RecordIdentity $record) => in_array($record->id, $visibleRunIds, true));
+
+        return array_values($visible);
     }
 
     public function ownersOf(array $records): array

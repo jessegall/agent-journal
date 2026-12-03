@@ -17,12 +17,13 @@ final readonly class EditDocumentHandler extends DocumentCommandHandler
 
     public function handle(EditDocumentCommand $command): DraftReference
     {
-        return $this->drafts->saveEdit(
-            $command->draft,
-            fn (DraftText $draft) => $draft->withSectionReplaced(
-                $command->section,
-                $this->uploads->bodyOf($command->body, $command->uploadId, UploadType::EditReplacement),
-            ),
-        );
+        return $this->drafts->saveEdit($command->draft, fn (DraftText $draft) => $this->edited($draft, $command));
+    }
+
+    private function edited(DraftText $draft, EditDocumentCommand $command): DraftText
+    {
+        $body = $this->uploads->bodyOf($command->body, $command->uploadId, UploadType::EditReplacement);
+
+        return $draft->withSectionReplaced($command->section, $body);
     }
 }

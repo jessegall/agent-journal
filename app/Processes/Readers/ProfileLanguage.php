@@ -29,18 +29,10 @@ final readonly class ProfileLanguage implements ProfileLanguageContract
 
     public function language(): ProfileLanguageData
     {
-        $keywords = array_values(array_filter(array_map(
-            fn (RegisteredKeyword $keyword) => $this->keyword($keyword),
-            $this->keywords->all(),
-        )));
+        $described = array_map(fn (RegisteredKeyword $keyword) => $this->keyword($keyword), $this->keywords->all());
+        $keywords = array_values(array_filter($described));
 
-        $objects = array_map(
-            fn (ObjectDefinition $object) => ScriptObjectData::fromDefinition(
-                $object,
-                $this->objects->isAvailable($object),
-            ),
-            $this->objects->all(),
-        );
+        $objects = array_map(fn (ObjectDefinition $object) => $this->objectDataOf($object), $this->objects->all());
 
         return ProfileLanguageData::from([
             'keywords' => $keywords,
@@ -65,5 +57,10 @@ final readonly class ProfileLanguage implements ProfileLanguageContract
             $ports,
             $isAvailable,
         );
+    }
+
+    private function objectDataOf(ObjectDefinition $object): ScriptObjectData
+    {
+        return ScriptObjectData::fromDefinition($object, $this->objects->isAvailable($object));
     }
 }

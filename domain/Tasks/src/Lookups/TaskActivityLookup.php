@@ -46,8 +46,10 @@ final readonly class TaskActivityLookup implements TaskActivityResolverContract
         $size = self::sizeOf($limit);
         $lines = TaskLogEntry::findPageAfter($taskId, $sequence, $size);
 
+        $logLines = array_values($lines->map(fn (TaskLogEntry $entry) => $entry->line)->all());
+
         return new TaskLogPage(
-            array_values($lines->map(fn (TaskLogEntry $entry) => $entry->line)->all()),
+            $logLines,
             null,
             $lines->isEmpty() ? $sequence : $lines->last()->sequence,
         );
@@ -60,10 +62,9 @@ final readonly class TaskActivityLookup implements TaskActivityResolverContract
         $entries = TaskHistoryEntry::findPageOf($taskId, $beforeSequence, $size + 1);
         $shown = $entries->take($size);
 
-        return new TaskHistoryPage(
-            array_values($shown->map(fn (TaskHistoryEntry $entry) => $entry->transition)->all()),
-            $entries->count() > $size ? $entries[$size - 1]->sequence : null,
-        );
+        $transitions = array_values($shown->map(fn (TaskHistoryEntry $entry) => $entry->transition)->all());
+
+        return new TaskHistoryPage($transitions, $entries->count() > $size ? $entries[$size - 1]->sequence : null);
     }
 
     public function proofsOf(string $taskId, string|null $afterId, int $limit): TaskProofPage
@@ -103,11 +104,9 @@ final readonly class TaskActivityLookup implements TaskActivityResolverContract
      */
     private function page(Collection $lines, bool $hasOlder, int|null $newerAfter): TaskLogPage
     {
-        return new TaskLogPage(
-            array_values($lines->map(fn (TaskLogEntry $entry) => $entry->line)->all()),
-            $hasOlder ? $lines->first()?->sequence : null,
-            $newerAfter,
-        );
+        $logLines = array_values($lines->map(fn (TaskLogEntry $entry) => $entry->line)->all());
+
+        return new TaskLogPage($logLines, $hasOlder ? $lines->first()?->sequence : null, $newerAfter);
     }
 
     private static function sizeOf(int $limit): int

@@ -38,10 +38,10 @@ final readonly class ChatCandidatesLoader
             $resolveAttachedTo,
         );
 
-        $candidates = array_values(array_map(
-            fn (string $userId) => ActorReference::ofClass(User::class, $userId),
-            array_diff($this->eligibility->invitableUserIds(null, self::CANDIDATE_LIMIT), $members),
-        ));
+        $invitable = $this->eligibility->invitableUserIds(null, self::CANDIDATE_LIMIT);
+        $outsiders = array_diff($invitable, $members);
+        $users = array_map(fn (string $userId) => ActorReference::ofClass(User::class, $userId), $outsiders);
+        $candidates = array_values($users);
 
         $names = $this->labels->labelsFor($candidates);
 

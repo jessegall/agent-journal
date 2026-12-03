@@ -120,13 +120,14 @@ final class PendingAgentMessage extends JournalModel implements ReadableModel
      */
     public static function findLockedWaitingFor(ActorReference $agent): array
     {
-        return array_values(self::query()
+        $messages = self::query()
             ->ownedBy($agent)
             ->byCreatedAt()
             ->lockForUpdate()
             ->limit(self::DELIVERY_LIMIT)
-            ->get()
-            ->all());
+            ->get();
+
+        return array_values($messages->all());
     }
 
     /**

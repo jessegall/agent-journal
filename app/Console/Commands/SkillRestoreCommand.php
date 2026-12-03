@@ -32,16 +32,16 @@ final class SkillRestoreCommand extends Command
         return $this->printRefusals($console, function () use ($console, $commands, $requestId) {
             $skill = $console->storedSkill($this->skillNumber());
 
-            return $console->savedLines(
-                $commands->run(
-                    new RestoreSkillCommand(
-                        $skill->id,
-                        (int) $this->option('revision'),
-                        (int) $this->option('expected-revision'),
-                        $requestId,
-                    ),
+            $revision = $commands->run(
+                new RestoreSkillCommand(
+                    $skill->id,
+                    (int) $this->option('revision'),
+                    (int) $this->option('expected-revision'),
+                    $requestId,
                 ),
             );
+
+            return $console->savedLines($revision);
         });
     }
 }

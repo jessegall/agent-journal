@@ -27,13 +27,14 @@ final readonly class StoredSkillSource
         $skills = Skill::findActiveIn(SkillContextReader::ENVIRONMENT, self::MOST_SKILLS);
         $revisions = SkillRevision::findCurrentOfEach($skills);
 
-        return array_values(array_map(
-            fn (Skill $skill) => new StoredSkill(
-                $skill->key,
-                $revisions[$skill->id],
-                $revisions[$skill->id]->conditionThrough($this->conditions),
-            ),
-            array_filter($skills, fn (Skill $skill) => array_key_exists($skill->id, $revisions)),
-        ));
+        $revised = array_filter($skills, fn (Skill $skill) => array_key_exists($skill->id, $revisions));
+        $storedSkills = array_map(fn (Skill $skill) => $this->storedSkillOf($skill, $revisions[$skill->id]), $revised);
+
+        return array_values($storedSkills);
+    }
+
+    private function storedSkillOf(Skill $skill, SkillRevision $revision): StoredSkill
+    {
+        return new StoredSkill($skill->key, $revision, $revision->conditionThrough($this->conditions));
     }
 }

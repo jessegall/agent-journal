@@ -42,15 +42,13 @@ final readonly class SaveFrameTimesHandler implements CommandHandler
      */
     private function recordMany(array $settlements): void
     {
-        EngineFrameTime::query()->upsert(
-            array_map(fn (FrameSettlement $settlement) => [
-                'id' => (string) Str::ulid(),
-                'frame_id' => $settlement->frameId,
-                'stack_id' => $settlement->stackId,
-                'settled_at' => $settlement->settledAt,
-            ], $settlements),
-            ['frame_id'],
-            ['stack_id', 'settled_at'],
-        );
+        $rows = array_map(fn (FrameSettlement $settlement) => [
+            'id' => (string) Str::ulid(),
+            'frame_id' => $settlement->frameId,
+            'stack_id' => $settlement->stackId,
+            'settled_at' => $settlement->settledAt,
+        ], $settlements);
+
+        EngineFrameTime::query()->upsert($rows, ['frame_id'], ['stack_id', 'settled_at']);
     }
 }

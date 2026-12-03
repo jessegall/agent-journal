@@ -9,6 +9,7 @@ use App\Bus\Contracts\CommandHandler;
 use App\Processes\Commands\ReadOutputTail\ReadOutputTailCommand;
 use App\Processes\Data\NumberedOutputRead;
 use App\Processes\Data\OutputTail;
+use App\Processes\Models\ProcessRun;
 use App\Processes\Data\PartSummary;
 use App\Processes\Exceptions\OutputNumberUnknown;
 use App\Processes\Models\PartRun;
@@ -36,14 +37,7 @@ final readonly class ReadNumberedOutputHandler implements CommandHandler
         $run = $this->outputs->runOf($command->number);
 
         // A run that ran no part has no newest node: its read is the explicit empty one, still told to its agent.
-        $tail = PartRun::hasAnyOf($run->id)
-            ? $this->commands->run(new ReadOutputTailCommand(
-                $run->id,
-                PartRun::resolveNewestNodeOf($run->id),
-                $command->stream,
-                $command->lines,
-            ))
-            : OutputTail::ofNoPart($command->stream);
+        $tail = PartRun::hasAnyOf($run->id) ? $this->tailOf($run, $command) : OutputTail::ofNoPart($command->stream);
 
         $parts = array_map(
             fn (PartSummary $part) => $this->describe($part),
@@ -59,5 +53,14 @@ final readonly class ReadNumberedOutputHandler implements CommandHandler
         $result = PartResult::fromAnswer($part->partSummary)->describe();
 
         return "{$part->operation} {$part->end}{$code}".($result === '' ? '' : ": {$result}");
+    }
+
+    private function tailOf(ProcessRun $run, ReadNumberedOutputCommand $command): OutputTail
+    {
+        $newestNode = PartRun::resolveNewestNodeOf($run->id);
+
+        return $this->commands->run(
+            new ReadOutputTailCommand($run->id, $newestNode, $command->stream, $command->lines),
+        );
     }
 }

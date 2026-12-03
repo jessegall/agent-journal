@@ -53,24 +53,28 @@ final class DocumentCommentsPartData extends Data
         array $recipients = [],
         string|null $feedbackAddress = null,
     ): self {
+        $blocks = MarkdownBlocks::of($body);
+        $anchored = array_filter(
+            $comments->comments,
+            fn (object $view) => $view instanceof TextCommentView && $view->anchor->versionLabel === $revision,
+        );
+        $threads = array_map(
+            fn (TextCommentView $view) => new DocumentThreadData(
+                $view->comment->id,
+                $view->anchor->firstLine,
+                $view->anchor->lastLine,
+                "{$view->comment->authorType} {$view->comment->authorId}",
+                $view->comment->body,
+            ),
+            $anchored,
+        );
+
         return new self(
             $revision,
             $target,
             $commentAddress,
-            MarkdownBlocks::of($body),
-            array_values(array_map(
-                fn (TextCommentView $view) => new DocumentThreadData(
-                    $view->comment->id,
-                    $view->anchor->firstLine,
-                    $view->anchor->lastLine,
-                    "{$view->comment->authorType} {$view->comment->authorId}",
-                    $view->comment->body,
-                ),
-                array_filter(
-                    $comments->comments,
-                    fn (object $view) => $view instanceof TextCommentView && $view->anchor->versionLabel === $revision,
-                ),
-            )),
+            $blocks,
+            array_values($threads),
             $recipients,
             $feedbackAddress ?? Optional::create(),
         );

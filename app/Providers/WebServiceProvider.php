@@ -52,6 +52,7 @@ use Illuminate\Auth\AuthenticationException;
 use Illuminate\Broadcasting\BroadcastManager;
 use Illuminate\Contracts\Debug\ExceptionHandler;
 use Illuminate\Contracts\Events\Dispatcher;
+use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Exceptions\Handler;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
@@ -86,14 +87,7 @@ final class WebServiceProvider extends ServiceProvider
         $this->app->bind(InstalledVersionContract::class, InstalledVersion::class);
         $this->app->bind(ProtectedViewsContract::class, ViewInvalidation::class);
 
-        $this->app->bind(
-            InstallationFaults::class,
-            fn () => new InstallationFaults(
-                $this->app->make(Files::class),
-                FilePath::in(Place::Project, 'storage/installation/faults.json'),
-                $this->app->make(LoggerInterface::class),
-            ),
-        );
+        $this->app->bind(InstallationFaults::class, $this->installationFaults(...));
 
         $this->app->bind(ClientOwnerAvailabilityContract::class, ClientOwnerAvailability::class);
         $this->app->bind(SettingsAccessPolicy::class, OwnerSettingsAccess::class);
@@ -109,16 +103,7 @@ final class WebServiceProvider extends ServiceProvider
         $this->app->bind(DeclaredPagesContract::class, DeclaredPages::class);
 
         // Inertia's page check reads the declared components, and the guest layout through its usual finder.
-        $this->app->bind('inertia.view-finder', fn ($app) => new PageComponents(
-            $app->make(ClientDeclarations::class),
-            new FileViewFinder(
-                $app['files'],
-                $app['config']->get('inertia.pages.paths'),
-                $app['config']->get('inertia.pages.extensions'),
-            ),
-            $app->make(Files::class),
-            $app->basePath(),
-        ));
+        $this->app->bind('inertia.view-finder', $this->pageComponents(...));
     }
 
     public function boot(
@@ -271,5 +256,24 @@ final class WebServiceProvider extends ServiceProvider
     private function refusalAnswer(string $code, string $message, array $fields, int $status): JsonResponse
     {
         return new JsonResponse(['code' => $code, 'message' => $message, 'fields' => (object) $fields], $status);
+    }
+
+    private function installationFaults(): InstallationFaults
+    {
+        $files = $this->app->make(Files::class);
+        $path = FilePath::in(Place::Project, 'storage/installation/faults.json');
+        $logger = $this->app->make(LoggerInterface::class);
+
+        return new InstallationFaults($files, $path, $logger);
+    }
+
+    private function pageComponents(Application $app): PageComponents
+    {
+        $declarations = $app->make(ClientDeclarations::class);
+        $paths = $app['config']->get('inertia.pages.paths');
+        $extensions = $app['config']->get('inertia.pages.extensions');
+        $finder = new FileViewFinder($app['files'], $paths, $extensions);
+
+        return new PageComponents($declarations, $finder, $app->make(Files::class), $app->basePath());
     }
 }

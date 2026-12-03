@@ -138,13 +138,10 @@ final class DomainEventServiceProvider extends EventServiceProvider
         $ownership = $this->listenerOwnership();
         $reflectors = $this->app->make(ReflectorFactory::class);
 
-        return new StateListenerDeclarations(
-            $ownership,
-            $reflectors,
-        )->declarations(
-            $this->app->make(StateTypes::class)->registrationSnapshot(),
-            $this->app->make(StateMethods::class),
-        );
+        $declarations = new StateListenerDeclarations($ownership, $reflectors);
+        $snapshot = $this->app->make(StateTypes::class)->registrationSnapshot();
+
+        return $declarations->declarations($snapshot, $this->app->make(StateMethods::class));
     }
 
     /**

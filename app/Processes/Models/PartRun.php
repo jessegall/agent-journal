@@ -282,15 +282,7 @@ final class PartRun extends JournalModel implements ReadableModel
      */
     public function shownRanges(): array
     {
-        return array_map(
-            fn (OutputStream $stream) => EvidenceRange::bytes(
-                $this->id,
-                EvidenceSource::of($stream),
-                0,
-                $this->stream_offsets[$stream->value],
-            ),
-            $this->recordedStreams(),
-        );
+        return array_map(fn (OutputStream $stream) => $this->shownRangeOf($stream), $this->recordedStreams());
     }
 
     // ----------[ Accessors ]----------
@@ -361,6 +353,11 @@ final class PartRun extends JournalModel implements ReadableModel
     }
 
     // ----------[ Internals ]----------
+
+    private function shownRangeOf(OutputStream $stream): EvidenceRange
+    {
+        return EvidenceRange::bytes($this->id, EvidenceSource::of($stream), 0, $this->stream_offsets[$stream->value]);
+    }
 
     private function finishAs(LifecycleStatus $status): void
     {

@@ -185,20 +185,19 @@ final class SharePreview extends JournalModel implements ReadableModel
             $selection,
         );
 
-        return hash(
-            'sha256',
-            json_encode(
-                [
-                    $ownerUserId,
-                    $root->type,
-                    $root->id,
-                    $targets,
-                    $configuration->id,
-                    $configuration->configuration_version,
-                ],
-                JSON_THROW_ON_ERROR,
-            ),
+        $fields = json_encode(
+            [
+                $ownerUserId,
+                $root->type,
+                $root->id,
+                $targets,
+                $configuration->id,
+                $configuration->configuration_version,
+            ],
+            JSON_THROW_ON_ERROR,
         );
+
+        return hash('sha256', $fields);
     }
 
     // ----------[ Queries ]----------

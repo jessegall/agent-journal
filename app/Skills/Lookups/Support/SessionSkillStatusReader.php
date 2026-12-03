@@ -74,6 +74,7 @@ final readonly class SessionSkillStatusReader
 
             $changed = $selected !== ($handedDigest !== null)
                 || ($handedDigest !== null && $handedDigest !== $entry->rendered->digest);
+            $isWaiting = in_array($key, $waitingKeys, true);
 
             return new SessionSkillStatus(
                 $key,
@@ -84,7 +85,7 @@ final readonly class SessionSkillStatusReader
                 $handedDigest === null ? null : $session->skill_generation_id,
                 $changed,
                 $lastReads[$key] ?? null,
-                in_array($key, $waitingKeys, true),
+                $isWaiting,
             );
         }, $skillEntries);
     }
@@ -153,12 +154,11 @@ final readonly class SessionSkillStatusReader
         try {
             $selected = $this->selection->select($entries, $this->contexts->forSession($session));
         } catch (SkillContextUnavailable $refused) {
+            $keys = array_map(fn (SkillEntry $entry) => $entry->key->key, $entries);
+
             return [
                 'selected' => [],
-                'reasons' => array_fill_keys(
-                    array_map(fn (SkillEntry $entry) => $entry->key->key, $entries),
-                    $refused->getMessage(),
-                ),
+                'reasons' => array_fill_keys($keys, $refused->getMessage()),
             ];
         }
 
@@ -208,10 +208,10 @@ final readonly class SessionSkillStatusReader
      */
     private function statusOf(array $sessions): SkillStatus
     {
-        return new SkillStatus(
-            SkillGeneration::findLatest()?->report,
-            array_map(fn (AgentSession $session) => HandedSkillsReport::of($session), $sessions),
-        );
+        $report = SkillGeneration::findLatest()?->report;
+        $handed = array_map(fn (AgentSession $session) => HandedSkillsReport::of($session), $sessions);
+
+        return new SkillStatus($report, $handed);
     }
 
     /**

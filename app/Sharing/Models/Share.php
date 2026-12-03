@@ -491,11 +491,15 @@ final class Share extends JournalModel implements Numbered, ProjectOwned, Readab
      */
     public static function findLockedAwaitingGatewayOf(string $configurationId): array
     {
-        return array_values(
-            self::query()->servedBy($configurationId)->awaitingGateway()->oldestFirst()->lockForUpdate()->limit(
-                self::LIVE_LIMIT,
-            )->get()->all(),
-        );
+        $shares = self::query()
+            ->servedBy($configurationId)
+            ->awaitingGateway()
+            ->oldestFirst()
+            ->lockForUpdate()
+            ->limit(self::LIVE_LIMIT)
+            ->get();
+
+        return array_values($shares->all());
     }
 
     /**
@@ -506,16 +510,14 @@ final class Share extends JournalModel implements Numbered, ProjectOwned, Readab
      */
     public static function resolveReopenableConfigurations(): array
     {
-        return array_values(
-            array_unique(
-                array_map(
-                    strval(...),
-                    self::query()->liveNow()->throughGateway()->limit(
-                        self::LIVE_LIMIT,
-                    )->pluck('share_gateway_configuration_id')->all(),
-                ),
-            ),
-        );
+        $configurationIds = self::query()
+            ->liveNow()
+            ->throughGateway()
+            ->limit(self::LIVE_LIMIT)
+            ->pluck('share_gateway_configuration_id')
+            ->all();
+
+        return array_values(array_unique(array_map(strval(...), $configurationIds)));
     }
 
     /**
@@ -526,11 +528,9 @@ final class Share extends JournalModel implements Numbered, ProjectOwned, Readab
      */
     public static function findUnendedOf(string $configurationId): array
     {
-        return array_values(
-            self::query()->servedBy($configurationId)->unended()->oldestFirst()->limit(
-                self::LIVE_LIMIT,
-            )->get()->all(),
-        );
+        $shares = self::query()->servedBy($configurationId)->unended()->oldestFirst()->limit(self::LIVE_LIMIT)->get();
+
+        return array_values($shares->all());
     }
 
     /**
@@ -540,11 +540,15 @@ final class Share extends JournalModel implements Numbered, ProjectOwned, Readab
      */
     public static function findLockedUnendedOf(string $configurationId): array
     {
-        return array_values(
-            self::query()->servedBy($configurationId)->unended()->oldestFirst()->lockForUpdate()->limit(
-                self::LIVE_LIMIT,
-            )->get()->all(),
-        );
+        $shares = self::query()
+            ->servedBy($configurationId)
+            ->unended()
+            ->oldestFirst()
+            ->lockForUpdate()
+            ->limit(self::LIVE_LIMIT)
+            ->get();
+
+        return array_values($shares->all());
     }
 
     /**
@@ -554,11 +558,15 @@ final class Share extends JournalModel implements Numbered, ProjectOwned, Readab
      */
     public static function findLockedPendingOf(string $configurationId): array
     {
-        return array_values(
-            self::query()->servedBy($configurationId)->inState(
-                ShareStatus::Pending,
-            )->oldestFirst()->lockForUpdate()->limit(self::LIVE_LIMIT)->get()->all(),
-        );
+        $shares = self::query()
+            ->servedBy($configurationId)
+            ->inState(ShareStatus::Pending)
+            ->oldestFirst()
+            ->lockForUpdate()
+            ->limit(self::LIVE_LIMIT)
+            ->get();
+
+        return array_values($shares->all());
     }
 
     /**
@@ -669,11 +677,9 @@ final class Share extends JournalModel implements Numbered, ProjectOwned, Readab
      */
     public static function findOpenProposalsFor(RecordIdentity $root): array
     {
-        return array_values(
-            self::query()->ofRoot($root)->proposedNow()->newestFirst()->limit(
-                self::PROPOSED_LIMIT,
-            )->get()->all(),
-        );
+        $shares = self::query()->ofRoot($root)->proposedNow()->newestFirst()->limit(self::PROPOSED_LIMIT)->get();
+
+        return array_values($shares->all());
     }
 
     /**
@@ -787,10 +793,9 @@ final class Share extends JournalModel implements Numbered, ProjectOwned, Readab
             ...ShareStatus::liveStates(),
         ];
 
-        $query->whereIn(
-            'status',
-            array_map(fn (ShareStatus $status) => $status->value, $open),
-        )->where('expires_at', '<=', CarbonImmutable::now());
+        $openValues = array_map(fn (ShareStatus $status) => $status->value, $open);
+
+        $query->whereIn('status', $openValues)->where('expires_at', '<=', CarbonImmutable::now());
     }
 
     /**
@@ -835,10 +840,9 @@ final class Share extends JournalModel implements Numbered, ProjectOwned, Readab
     #[Scope]
     protected function liveNow(Builder $query): void
     {
-        $query->whereIn(
-            'status',
-            array_map(fn (ShareStatus $status) => $status->value, ShareStatus::liveStates()),
-        )->where('expires_at', '>', CarbonImmutable::now());
+        $liveValues = array_map(fn (ShareStatus $status) => $status->value, ShareStatus::liveStates());
+
+        $query->whereIn('status', $liveValues)->where('expires_at', '>', CarbonImmutable::now());
     }
 
     /**

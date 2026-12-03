@@ -43,9 +43,11 @@ final class PlanWord extends Data
      */
     public function textWith(array $substitutionOutputs): string
     {
-        return implode('', array_map(
+        $pieceTexts = array_map(
             fn (string|int $excerpt) => is_int($excerpt) ? $substitutionOutputs[$excerpt] : $excerpt,
             $this->pieces,
-        ));
+        );
+
+        return implode('', $pieceTexts);
     }
 }

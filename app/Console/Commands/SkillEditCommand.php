@@ -49,11 +49,11 @@ final class SkillEditCommand extends Command
                 ) : $current->condition,
             );
 
-            return $console->savedLines(
-                $commands->run(
-                    new ReviseSkillCommand($skill->id, (int) $this->option('expected-revision'), $requestId, $draft),
-                ),
+            $revision = $commands->run(
+                new ReviseSkillCommand($skill->id, (int) $this->option('expected-revision'), $requestId, $draft),
             );
+
+            return $console->savedLines($revision);
         });
     }
 }

@@ -279,9 +279,11 @@ final class AgentStackRow extends JournalModel implements ReadableModel
             return [];
         }
 
-        return array_values(self::query()->historyOf($actor)->ofSessions($sessions)
+        $stacks = self::query()->historyOf($actor)->ofSessions($sessions)
             ->inStatus(StackStatus::Active)
-            ->inSessionOrder()->lockForUpdate()->get()->all());
+            ->inSessionOrder()->lockForUpdate()->get();
+
+        return array_values($stacks->all());
     }
 
     // ----------[ Scopes ]----------
@@ -313,13 +315,14 @@ final class AgentStackRow extends JournalModel implements ReadableModel
      */
     public static function findActiveOfSessionsHolding(array $ids, string $typeKey): array
     {
-        return array_values(self::query()->withoutGlobalScope(AgentSessionScope::class)
+        $stacks = self::query()->withoutGlobalScope(AgentSessionScope::class)
             ->ofSessions($ids)
             ->inStatus(StackStatus::Active)
             ->limit(max(count($ids), 1))
             ->get()
-            ->filter(fn (self $row) => $row->frames->holdAnyOf([$typeKey]))
-            ->all());
+            ->filter(fn (self $row) => $row->frames->holdAnyOf([$typeKey]));
+
+        return array_values($stacks->all());
     }
 
     /**

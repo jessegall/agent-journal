@@ -333,13 +333,14 @@ final class AgentProjectChange extends JournalModel implements ReadableModel
      */
     public static function findWaitingFor(string $sessionId): array
     {
-        return array_values(self::query()
+        $changes = self::query()
             ->pending()
             ->awaiting($sessionId)
             ->oldestFirst()
             ->limit(self::PROJECTS_PER_AGENT_LIMIT)
-            ->get()
-            ->all());
+            ->get();
+
+        return array_values($changes->all());
     }
 
     /**
@@ -347,12 +348,13 @@ final class AgentProjectChange extends JournalModel implements ReadableModel
      */
     public static function findReadyToApply(int $limit): array
     {
-        return array_values(self::query()
+        $changes = self::query()
             ->pending()
             ->afterSessionEnd()
             ->limit($limit)
-            ->get()
-            ->all());
+            ->get();
+
+        return array_values($changes->all());
     }
 
     // ----------[ Scopes ]----------

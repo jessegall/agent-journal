@@ -147,11 +147,13 @@ final readonly class ChatWindowReader
         $inboxIds = array_values($chats->map(fn (Inbox $inbox) => $inbox->id)->all());
         $unread = Message::unreadCountsIn($inboxIds, $this->viewerModel());
 
-        return array_values($chats->map(fn (Inbox $inbox) => ChatSummaryData::from([
+        $summaries = $chats->map(fn (Inbox $inbox) => ChatSummaryData::from([
             'inboxId' => $inbox->id,
             'label' => $inbox->label,
             'unread' => $unread[$inbox->id] ?? 0,
-        ]))->all());
+        ]));
+
+        return array_values($summaries->all());
     }
 
     /**
@@ -176,7 +178,7 @@ final readonly class ChatWindowReader
         $questions = $this->questionsAmong($rows);
         $rows->load(['source' => fn (MorphTo $source) => $source->morphWith([Message::class => ['target']])]);
 
-        return array_values($rows->map(function (
+        $entries = $rows->map(function (
             ChatMessage $row,
         ) use ($names, $events, $viewer, $readIds, $readByOthers, $questions): ChatEntryData {
             $author = $row->author;
@@ -198,7 +200,9 @@ final readonly class ChatWindowReader
             }
 
             return ChatEntryData::from($fields);
-        })->all());
+        });
+
+        return array_values($entries->all());
     }
 
     /**
@@ -267,10 +271,8 @@ final readonly class ChatWindowReader
      */
     private function questionsAmong(Collection $rows): array
     {
-        $ids = array_values(array_map(
-            strval(...),
-            $rows->where('type', ChatMessageType::Question)->pluck('source_id')->all(),
-        ));
+        $sourceIds = $rows->where('type', ChatMessageType::Question)->pluck('source_id')->all();
+        $ids = array_values(array_map(strval(...), $sourceIds));
 
         $questions = [];
 
@@ -291,11 +293,9 @@ final readonly class ChatWindowReader
     {
         $messageIds = $rows->where('source_type', Message::linkType())->pluck('source_id')->all();
 
-        return array_values(array_map(strval(...), MessageReadEntry::query()
-            ->ofReader($reader)
-            ->ofMessages($messageIds)
-            ->pluck('message_id')
-            ->all()));
+        $readIds = MessageReadEntry::query()->ofReader($reader)->ofMessages($messageIds)->pluck('message_id')->all();
+
+        return array_values(array_map(strval(...), $readIds));
     }
 
     /**
@@ -306,10 +306,8 @@ final readonly class ChatWindowReader
      */
     private function readByOthersAmong(Collection $rows, MessageParticipant $reader): array
     {
-        $messageIds = array_values(array_map(
-            strval(...),
-            $rows->where('source_type', Message::linkType())->pluck('source_id')->all(),
-        ));
+        $sourceIds = $rows->where('source_type', Message::linkType())->pluck('source_id')->all();
+        $messageIds = array_values(array_map(strval(...), $sourceIds));
 
         $read = MessageReadEntry::query()->ofMessages($messageIds)->notOfReader($reader)->pluck('message_id')->all();
         $answered = Message::query()->answering($messageIds)->whereNotSender($reader)->pluck('target_message_id')->all();

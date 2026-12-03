@@ -332,10 +332,12 @@ final class AssignmentRegistry implements AssignmentProviders, AssignmentRegistr
 
     public function candidates(string $type): array
     {
-        return array_values(array_filter(
+        $ofType = array_filter(
             $this->candidates->all(),
             fn (CandidatesDefinition $candidates) => $candidates->assignableType === $type,
-        ));
+        );
+
+        return array_values($ofType);
     }
 
     /**

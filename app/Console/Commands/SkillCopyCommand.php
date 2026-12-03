@@ -29,15 +29,15 @@ final class SkillCopyCommand extends Command
         $this->line("Request id: {$requestId}");
 
         return $this->printRefusals($console, function () use ($console, $commands, $requestId) {
-            return $console->savedLines(
-                $commands->run(
-                    new CopySkillCommand(
-                        (string) $this->argument('key'),
-                        (string) $this->argument('new-key'),
-                        $requestId,
-                    ),
+            $revision = $commands->run(
+                new CopySkillCommand(
+                    (string) $this->argument('key'),
+                    (string) $this->argument('new-key'),
+                    $requestId,
                 ),
             );
+
+            return $console->savedLines($revision);
         });
     }
 }

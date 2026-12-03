@@ -23,10 +23,9 @@ final class CommandClassSet extends Data
 
     public static function of(CommandClass ...$classes): self
     {
-        return new self(array_values(array_filter(
-            CommandClass::cases(),
-            fn (CommandClass $class) => in_array($class, $classes, true),
-        )));
+        $chosen = array_filter(CommandClass::cases(), fn (CommandClass $class) => in_array($class, $classes, true));
+
+        return new self(array_values($chosen));
     }
 
     /**

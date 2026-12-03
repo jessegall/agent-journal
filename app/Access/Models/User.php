@@ -220,10 +220,9 @@ class User extends Authenticatable implements
     {
         $users = self::query()->get(['name', 'email']);
 
-        return array_merge(...$users->map(fn (self $user) => [
-            $user->name,
-            $user->email,
-        ])->all());
+        $values = $users->map(fn (self $user) => [$user->name, $user->email]);
+
+        return array_merge(...$values->all());
     }
 
     /**
@@ -242,13 +241,15 @@ class User extends Authenticatable implements
      */
     public static function resolveEnabledIdsGrantedOrOwner(Builder $ids, string|null $ownerId, int $limit): array
     {
-        return array_values(array_map(strval(...), self::query()
+        $userIds = self::query()
             ->enabled()
             ->grantedOrOwner($ids, $ownerId)
             ->byName()
             ->limit($limit)
             ->pluck('id')
-            ->all()));
+            ->all();
+
+        return array_values(array_map(strval(...), $userIds));
     }
 
     /**
