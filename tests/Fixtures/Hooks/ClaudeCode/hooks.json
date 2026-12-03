@@ -213,6 +213,43 @@
                 "file_path": "/redacted/notes.txt"
             },
             "tool_use_id": "toolu-redacted"
+        },
+        "skill loaded": {
+            "session_id": "session-redacted",
+            "transcript_path": "/redacted/transcript.jsonl",
+            "cwd": "/redacted",
+            "prompt_id": "prompt-redacted",
+            "permission_mode": "bypassPermissions",
+            "effort": {
+                "level": "medium"
+            },
+            "hook_event_name": "PostToolUse",
+            "tool_name": "Skill",
+            "tool_input": {
+                "skill": "journal-plans"
+            },
+            "tool_response": {
+                "success": true,
+                "commandName": "journal-plans"
+            },
+            "tool_use_id": "toolu-redacted",
+            "duration_ms": 9
+        },
+        "skill load": {
+            "session_id": "session-redacted",
+            "transcript_path": "/redacted/transcript.jsonl",
+            "cwd": "/redacted",
+            "prompt_id": "prompt-redacted",
+            "permission_mode": "bypassPermissions",
+            "effort": {
+                "level": "medium"
+            },
+            "hook_event_name": "PreToolUse",
+            "tool_name": "Skill",
+            "tool_input": {
+                "skill": "journal"
+            },
+            "tool_use_id": "toolu-redacted"
         }
     }
 }

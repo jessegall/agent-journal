@@ -22,19 +22,18 @@ final readonly class SubagentsLoader
     {
         $this->agents->visibleAgent($input->agentId);
         $parent = Agent::findExisting($input->agentId);
-        $childIds = array_map($this->idOf(...), Agent::findChildrenOf($parent));
-        $childCounts = Agent::countChildrenAmong($childIds);
+        $childCounts = [];
+
+        foreach (Agent::findChildrenOf($parent) as $child) {
+            $childCounts[$child->id] = $child->children_count;
+        }
+
         $subagents = [];
 
-        foreach ($this->agents->visibleAmong($childIds) as $child) {
+        foreach ($this->agents->visibleAmong(array_keys($childCounts)) as $child) {
             $subagents[] = SubagentData::fromHomeAgent($child, $childCounts[$child->agentId]);
         }
 
         return SubagentsData::from(['children' => $subagents]);
-    }
-
-    private function idOf(Agent $agent): string
-    {
-        return $agent->id;
     }
 }

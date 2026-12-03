@@ -14,6 +14,7 @@ use App\Agents\Inputs\PromptSubmitted;
 use App\Agents\Inputs\SessionEnded;
 use App\Agents\Inputs\SessionStarted;
 use App\Agents\Inputs\ShellCommandRequested;
+use App\Agents\Inputs\SkillLoaded;
 use App\Agents\Inputs\StopRequested;
 use App\Agents\Inputs\ToolRequested;
 use App\Drivers\Claude\Enums\ClaudeTool;
@@ -29,6 +30,7 @@ use App\Drivers\Hooks\Enums\ContextStartType;
 use App\Drivers\Hooks\Enums\HookEvent;
 use App\Drivers\Hooks\Enums\RewriteSupport;
 use App\Drivers\Hooks\Enums\ToolAllowance;
+use App\Drivers\Hooks\Enums\ToolOutcome;
 use App\Drivers\Hooks\GuardedFiles;
 use App\Drivers\Hooks\JournalToolCall;
 use App\Drivers\Hooks\JournalTools;
@@ -42,6 +44,7 @@ use App\Drivers\Inputs\Dtos\StopDetails;
 use App\Processes\Contracts\ShellCommandParser;
 use App\Processes\Dtos\ShellCommand;
 use App\Processes\Enums\ShellDialect;
+use App\Skills\Enums\ReadEvidence;
 use App\States\HookReply;
 use App\Support\Files\Enums\FileAccess;
 use App\Support\Inputs\Data\DriverToolInput;
@@ -72,7 +75,6 @@ final readonly class ClaudeAdapter implements DriverAdapter
         'SendMessage',
         'ListAgents',
         'RemoteTrigger',
-        'Skill',
     ];
 
     public const array NATIVE_EVENTS = [
@@ -143,6 +145,7 @@ final readonly class ClaudeAdapter implements DriverAdapter
                 'onToolRequested',
                 'onStopRequested',
                 'onToolFinished',
+                'onSkillLoaded',
                 'onSessionEnded',
             ],
             RewriteSupport::WithoutApproval,
@@ -169,7 +172,7 @@ final readonly class ClaudeAdapter implements DriverAdapter
                 fn (HookReply $reply, AgentTextRenderer $texts) => DriverReplies::prompt($reply, $texts),
             ),
             HookEvent::PreToolUse => $this->toolCall($hookInput, $hook),
-            HookEvent::PostToolUse => $this->finishedToolCall($hookInput, $hook),
+            HookEvent::PostToolUse => $this->finishedCall($hookInput, $hook),
             HookEvent::Stop => new JudgedCall(
                 new StopRequested($hook, new StopDetails(
                     $hook->hookId,
@@ -280,11 +283,36 @@ final readonly class ClaudeAdapter implements DriverAdapter
             );
         }
 
-        if ($tool->hasOwnTaskList()) {
+        if ($tool->hasOwnTaskList() || $tool->loadsSkill()) {
             return new UnjudgedCall(DriverReplies::allowTool([], self::ALLOWANCE));
         }
 
         return $this->judgedTool($hook, $tool->operation($hookInput->toolArguments()), $hookInput);
+    }
+
+    /**
+     * A finished tool call: a skill the Skill tool loaded is reported as read whole; any other, a failed load included, is
+     * judged as finished.
+     */
+    private function finishedCall(HookPayload $hookInput, HookIdentity $hook): DriverCall
+    {
+        $tool = ClaudeTool::tryFrom($hookInput->toolNameText());
+        $isSkillLoaded = $tool?->loadsSkill() === true && $hookInput->toolOutcome() === ToolOutcome::Succeeded;
+
+        if (! $isSkillLoaded) {
+            return $this->finishedToolCall($hookInput, $hook);
+        }
+
+        $loaded = new SkillLoaded($hook, $hookInput->argument('skill'), ReadEvidence::ClaudeSkillTool);
+
+        return new JudgedCall(
+            $loaded,
+            fn (HookReply $reply, AgentTextRenderer $texts) => DriverReplies::observation(
+                HookEvent::PostToolUse,
+                $reply,
+                $texts,
+            ),
+        );
     }
 
     /**

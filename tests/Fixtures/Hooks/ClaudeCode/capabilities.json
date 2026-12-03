@@ -15,7 +15,9 @@
         "subagent stop": "unsupported",
         "notification": "unsupported",
         "unknown tool": "unsupported",
-        "subagent tool call": "onToolRequested"
+        "subagent tool call": "onToolRequested",
+        "skill load": "allowed",
+        "skill loaded": "onSkillLoaded"
     },
     "unmapped inputs": []
 }

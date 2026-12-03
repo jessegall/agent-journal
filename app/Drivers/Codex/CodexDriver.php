@@ -97,6 +97,14 @@ final readonly class CodexDriver implements AgentDriver
         return '/home/agent/.codex/skills';
     }
 
+    /**
+     * Whether its hooks report a skill it loaded: no recorded build of it reports a skill it read.
+     */
+    public function reportsSkillReads(): bool
+    {
+        return false;
+    }
+
     public function signInCode(): SignInCodeDirection
     {
         return SignInCodeDirection::Outgoing;

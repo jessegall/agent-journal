@@ -42,6 +42,7 @@ use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Override;
 use PhpOption\None;
@@ -56,6 +57,7 @@ use PhpOption\Some;
  * @property string|null $current_grant_id
  * @property int $workspace_revision
  * @property string|null $parent_agent_id
+ * @property-read int $children_count
  * @property int $project_revision
  * @property CarbonImmutable|null $retired_at
  * @property string|null $current_session_id
@@ -288,6 +290,16 @@ final class Agent extends JournalModel implements
     // ----------[ Relations ]----------
 
     /**
+     * The agents this one dispatched.
+     *
+     * @return HasMany<self, $this>
+     */
+    public function children(): HasMany
+    {
+        return $this->hasMany(self::class, 'parent_agent_id');
+    }
+
+    /**
      * @return HasOne<AgentSession, $this>
      */
     public function latestSession(): HasOne
@@ -437,34 +449,16 @@ final class Agent extends JournalModel implements
     }
 
     /**
-     * The agents the parent dispatched, oldest first.
+     * The agents the parent dispatched, oldest first, each with how many it dispatched in turn.
      *
      * @return list<self>
      */
     public static function findChildrenOf(self $parent): array
     {
-        $children = self::query()->childrenOf([$parent->id])->byCreatedAt()->limit(self::CHILD_LIMIT)->get();
+        $children = self::query()->childrenOf([$parent->id])->withCount('children')->byCreatedAt()
+            ->limit(self::CHILD_LIMIT)->get();
 
         return array_values($children->all());
-    }
-
-    /**
-     * How many children each of these agents dispatched, in one query; an agent with none counts none.
-     *
-     * @param  list<string>  $parentIds
-     * @return array<string, int>
-     */
-    public static function countChildrenAmong(array $parentIds): array
-    {
-        $counts = self::query()->childrenOf($parentIds)->groupBy('parent_agent_id')->limit(count($parentIds))
-            ->selectRaw('parent_agent_id, count(*) as child_count')->pluck('child_count', 'parent_agent_id');
-
-        $none = array_fill_keys($parentIds, 0);
-
-        return [
-            ...$none,
-            ...array_map(intval(...), $counts->all()),
-        ];
     }
 
     /**

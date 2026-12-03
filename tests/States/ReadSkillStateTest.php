@@ -10,32 +10,36 @@ use App\Processes\Contracts\ShellCommandParser;
 use App\Skills\Enums\ReadEvidence;
 use App\Skills\Events\SkillRead;
 use App\Skills\Events\SkillReadAsked;
+use App\Skills\SessionSkillService;
 use App\States\AgentState;
 use App\States\ReadSkillState;
 use App\States\StartPayloads\SessionStart;
 use App\States\StateBuilder;
+use App\Support\Files\Enums\Place;
 use Tests\Fixtures\Hooks\ListedCommandParser;
 use Tests\Support\Assertions\StateAssert;
 use Tests\Support\CommitsHookRows;
 use Tests\Support\Entries\Attributes\TestsState;
+use Tests\Support\Files\UsesTemporaryPlaces;
 use Tests\Support\Seeding\SessionHook;
 use Tests\Support\Seeding\StateHandle;
 use Tests\TestCase;
 
 /**
  * The read skill state on the real engine: pushed empty it asks nothing; an ask puts skills on its list, a read takes
- * one off, and it ends when the list is empty; five finished tool uses later it refuses changes naming only the skills
+ * one off, a skill the driver loaded whole is recorded as read, and it ends when the list is empty; five finished tool uses later it refuses changes naming only the skills
  * still to read, but never a read, and its first refused stop passes the next one.
  */
 #[TestsState(ReadSkillState::class)]
 final class ReadSkillStateTest extends TestCase
 {
     use CommitsHookRows;
+    use UsesTemporaryPlaces;
 
     /**
      * Facts reach a stack once its change commits, so these tests commit and empty what they wrote.
      */
-    private const array TABLES = ['agent_stacks', 'shell_receipts'];
+    private const array TABLES = ['agent_stacks', 'shell_receipts', 'skill_generations', 'skill_reads'];
 
     private AgentSession $session;
 
@@ -89,6 +93,19 @@ final class ReadSkillStateTest extends TestCase
                 ->where('hasBeenAsked', true))
             ->steps([$this->asked('beta', 'gamma')], fn (StateAssert $state) => $state
                 ->where('skillKeys', ['alpha', 'beta', 'gamma'])));
+    }
+
+    public function test_a_handed_skill_the_driver_loaded_whole_is_recorded_and_comes_off_the_list(): void
+    {
+        $this->placeInTemporaryFolder(Place::SessionSkills);
+        $this->journal->refreshSkills();
+        $this->app->make(SessionSkillService::class)->hand($this->session);
+
+        $this->journal->stateOn('Writer', $this->reading, fn (StateHandle $reading) => $reading
+            ->steps([$this->asked('journal', 'journal-tasks')], fn (StateAssert $state) => $state
+                ->where('skillKeys', ['journal', 'journal-tasks']))
+            ->steps([SessionHook::skillLoaded('journal')], fn (StateAssert $state) => $state
+                ->where('skillKeys', ['journal-tasks'])));
     }
 
     public function test_a_replayed_ask_changes_nothing_and_a_new_skill_starts_a_fresh_budget(): void

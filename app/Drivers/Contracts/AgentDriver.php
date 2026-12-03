@@ -88,4 +88,9 @@ interface AgentDriver extends DockerImage
      * Where in the container the driver finds its skills, one folder per skill holding its SKILL.md.
      */
     public function skillsFolder(): string;
+
+    /**
+     * Whether the driver's hooks report a skill it loaded whole, so its agent can be asked to read skills.
+     */
+    public function reportsSkillReads(): bool;
 }

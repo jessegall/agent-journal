@@ -10,6 +10,7 @@ use App\Agents\Inputs\PromptSubmitted;
 use App\Agents\Inputs\SessionEnded;
 use App\Agents\Inputs\SessionStarted;
 use App\Agents\Inputs\ShellCommandRequested;
+use App\Agents\Inputs\SkillLoaded;
 use App\Agents\Inputs\StopRequested;
 use App\Agents\Inputs\ToolFinished;
 use App\Agents\Inputs\ToolRequested;
@@ -141,6 +142,16 @@ abstract class AgentState implements HookDecider, HookHandler
      * @return ReplyPart|Command<mixed>|Event|AgentState|Generator<int, ReplyPart|Command<mixed>|Event|AgentState>|void
      */
     public function onToolFinished(ToolFinished $input)
+    {
+        return Decision::delegate();
+    }
+
+    /**
+     * A tool call of the agent ended by loading one of its handed skills whole, as its driver reports it.
+     *
+     * @return ReplyPart|Command<mixed>|Event|AgentState|Generator<int, ReplyPart|Command<mixed>|Event|AgentState>|void
+     */
+    public function onSkillLoaded(SkillLoaded $input)
     {
         return Decision::delegate();
     }

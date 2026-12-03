@@ -12,6 +12,7 @@ use App\Agents\Inputs\FileEditRequested;
 use App\Agents\Inputs\PromptSubmitted;
 use App\Agents\Inputs\SessionStarted;
 use App\Agents\Inputs\ShellCommandRequested;
+use App\Agents\Inputs\SkillLoaded;
 use App\Agents\Inputs\StopRequested;
 use App\Agents\Inputs\ToolFinished;
 use App\Drivers\Hooks\Enums\ContextStartType;
@@ -21,6 +22,7 @@ use App\Drivers\Inputs\Dtos\CompactionDetails;
 use App\Drivers\Inputs\Dtos\PromptDetails;
 use App\Drivers\Inputs\Dtos\StopDetails;
 use App\Processes\Enums\ShellDialect;
+use App\Skills\Enums\ReadEvidence;
 use App\States\Data\StackTarget;
 use App\Support\Files\Enums\FileOperation;
 use App\Support\Inputs\Data\DriverToolInput;
@@ -104,6 +106,18 @@ final readonly class SessionHook
             implode(',', $paths),
             'hook-input',
             fn (HookIdentity $identity) => new FileEditRequested($identity, new FileChanges($changes)),
+        );
+    }
+
+    /**
+     * The driver loaded one of the session's handed skills whole with its own skill tool.
+     */
+    public static function skillLoaded(string $skillKey): self
+    {
+        return new self(
+            'skill',
+            "skill-{$skillKey}",
+            fn (HookIdentity $identity) => new SkillLoaded($identity, $skillKey, ReadEvidence::ClaudeSkillTool),
         );
     }
 

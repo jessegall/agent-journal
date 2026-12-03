@@ -44,8 +44,8 @@ final class MessageReactionTool extends MessageWriteTool
     /**
      * @return array<string, mixed>
      */
-    protected function payload(mixed $messageReply): array
+    protected function payload(mixed $reply): array
     {
-        return ['message_id' => $messageReply];
+        return ['message_id' => $reply];
     }
 }

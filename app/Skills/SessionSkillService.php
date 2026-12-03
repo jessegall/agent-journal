@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Skills;
 
 use App\Agents\Models\AgentSession;
+use App\Drivers\DriverService;
 use App\Skills\Contracts\SkillRepository;
 use App\Skills\Dtos\SkillEntry;
 use App\Skills\Models\SkillGeneration;
@@ -27,6 +28,7 @@ final readonly class SessionSkillService
         private SkillRepository $skills,
         private SkillSelection $selection,
         private SkillContextReader $contexts,
+        private DriverService $drivers,
     ) {}
 
     /**
@@ -43,7 +45,7 @@ final readonly class SessionSkillService
         }
 
         $keys = $this->selectedKeys($session, $generation);
-        $session->handSkills($generation, $keys, $this->mandatoryAmong($keys));
+        $session->handSkills($generation, $keys, $this->mandatoryAmong($keys, $session));
 
         foreach (SessionSkillFiles::of($session, $generation)->files as $path => $bytes) {
             $file = $folder->child($path);
@@ -80,13 +82,18 @@ final readonly class SessionSkillService
     }
 
     /**
-     * The keys among these whose skills every agent handed them must read before its work.
+     * The keys among these whose skills the session's agent must read before its work; none when its driver cannot
+     * report a read, as such an agent could never finish reading.
      *
      * @param  list<string>  $keys
      * @return list<string>
      */
-    private function mandatoryAmong(array $keys): array
+    private function mandatoryAmong(array $keys, AgentSession $session): array
     {
+        if (! $this->drivers->get($session->driver_key)->reportsSkillReads()) {
+            return [];
+        }
+
         $mandatory = array_filter($this->skills->all(), fn (SkillEntry $skill) => $skill->isMandatory);
         $mandatoryKeys = array_map(fn (SkillEntry $skill) => $skill->key->key, $mandatory);
 

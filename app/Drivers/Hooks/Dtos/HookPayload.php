@@ -219,7 +219,9 @@ final class HookPayload extends Dto
 
         $response = $this->toolResponse instanceof Optional ? [] : $this->toolResponse;
 
-        if (($response['is_error'] ?? false) === true) {
+        $isError = ($response['is_error'] ?? false) === true || ($response['success'] ?? true) === false;
+
+        if ($isError) {
             return ToolOutcome::Failed;
         }
 

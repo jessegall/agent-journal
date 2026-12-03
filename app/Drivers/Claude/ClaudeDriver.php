@@ -107,6 +107,14 @@ final readonly class ClaudeDriver implements AgentDriver
         return '/home/agent/.claude/skills';
     }
 
+    /**
+     * Whether its hooks report a skill it loaded: its Skill tool loads a handed skill whole and its hook reports it.
+     */
+    public function reportsSkillReads(): bool
+    {
+        return true;
+    }
+
     public function signInCode(): SignInCodeDirection
     {
         return SignInCodeDirection::PasteBack;

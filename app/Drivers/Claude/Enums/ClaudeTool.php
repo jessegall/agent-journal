@@ -33,6 +33,7 @@ enum ClaudeTool: string
     case ListMcpResources = 'ListMcpResourcesTool';
     case ReadMcpResource = 'ReadMcpResourceTool';
     case ReadMcpResourceDirectory = 'ReadMcpResourceDirTool';
+    case Skill = 'Skill';
 
     public const string SURFACE = 'claude';
 
@@ -49,7 +50,7 @@ enum ClaudeTool: string
             self::Edit, self::MultiEdit, self::Write, self::NotebookEdit => true,
             self::Bash, self::Read, self::Glob, self::Grep, self::LS, self::WebFetch, self::WebSearch,
             self::TodoWrite, self::ToolSearch, self::ListMcpResources, self::ReadMcpResource,
-            self::ReadMcpResourceDirectory => false,
+            self::ReadMcpResourceDirectory, self::Skill => false,
         };
     }
 
@@ -62,6 +63,14 @@ enum ClaudeTool: string
     }
 
     /**
+     * Whether the tool loads one of the skills the journal handed the session, whole, from its read-only folder.
+     */
+    public function loadsSkill(): bool
+    {
+        return $this === self::Skill;
+    }
+
+    /**
      * Whether the tool reads, lists or searches files by the paths its input names.
      */
     public function isFileReader(): bool
@@ -70,7 +79,7 @@ enum ClaudeTool: string
             self::Read, self::Glob, self::Grep, self::LS => true,
             self::Bash, self::Edit, self::MultiEdit, self::Write, self::NotebookEdit, self::WebFetch, self::WebSearch,
             self::TodoWrite, self::ToolSearch, self::ListMcpResources, self::ReadMcpResource,
-            self::ReadMcpResourceDirectory => false,
+            self::ReadMcpResourceDirectory, self::Skill => false,
         };
     }
 
@@ -90,7 +99,7 @@ enum ClaudeTool: string
         return match ($this) {
             self::ToolSearch, self::ListMcpResources, self::ReadMcpResource, self::ReadMcpResourceDirectory => true,
             self::Bash, self::Edit, self::MultiEdit, self::Write, self::NotebookEdit, self::Read,
-            self::Glob, self::Grep, self::LS, self::WebFetch, self::WebSearch, self::TodoWrite => false,
+            self::Glob, self::Grep, self::LS, self::WebFetch, self::WebSearch, self::TodoWrite, self::Skill => false,
         };
     }
 
@@ -103,7 +112,7 @@ enum ClaudeTool: string
             self::ListMcpResources, self::ReadMcpResource, self::ReadMcpResourceDirectory => true,
             self::Bash, self::Edit, self::MultiEdit, self::Write, self::NotebookEdit, self::Read,
             self::Glob, self::Grep, self::LS, self::WebFetch, self::WebSearch, self::TodoWrite,
-            self::ToolSearch => false,
+            self::ToolSearch, self::Skill => false,
         };
     }
 
@@ -141,7 +150,8 @@ enum ClaudeTool: string
                 'web search',
             ],
             self::Bash, self::Edit, self::MultiEdit, self::Write, self::NotebookEdit, self::TodoWrite, self::ToolSearch,
-            self::ListMcpResources, self::ReadMcpResource, self::ReadMcpResourceDirectory => $this->refuseOperation(),
+            self::ListMcpResources, self::ReadMcpResource, self::ReadMcpResourceDirectory,
+            self::Skill => $this->refuseOperation(),
         };
 
         $name = sprintf('claude:%s', $this->value);

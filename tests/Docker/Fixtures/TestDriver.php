@@ -79,6 +79,11 @@ final readonly class TestDriver implements AgentDriver
         return '/home/agent/test-driver-skills';
     }
 
+    public function reportsSkillReads(): bool
+    {
+        return true;
+    }
+
     public function signInCode(): SignInCodeDirection
     {
         return SignInCodeDirection::PasteBack;

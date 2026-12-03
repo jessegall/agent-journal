@@ -123,6 +123,7 @@ trait PushesStates
                 'onShellCommandRequested',
                 'onFileEditRequested',
                 'onToolFinished',
+                'onSkillLoaded',
                 'onStopRequested',
             ],
             RewriteSupport::WithoutApproval,

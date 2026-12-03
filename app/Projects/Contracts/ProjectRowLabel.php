@@ -11,5 +11,8 @@ use App\Projects\Dtos\ProjectOwner;
  */
 interface ProjectRowLabel
 {
+    /**
+     * The words a row of this owner names its project by, or none where the list shows one project.
+     */
     public function labelFor(ProjectOwner $owner): string|null;
 }
