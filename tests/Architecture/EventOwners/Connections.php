@@ -3,7 +3,6 @@
 declare(strict_types=1);
 
 use App\Projects\Enums\ProjectWorktreeStatus;
-use App\Projects\Events\EnvironmentOpened;
 use App\Projects\Events\ProjectCreated;
 use App\Projects\Events\ProjectFolderFailed;
 use App\Projects\Events\ProjectFolderPreparationStarted;
@@ -19,13 +18,6 @@ use Tests\Architecture\Support\EventRole;
  * EventProducerTest fails on any producer not listed here.
  */
 return [
-    EnvironmentOpened::class => [
-        'role' => EventRole::RowFact,
-        'owner' => 'Environment::create',
-        'migrated' => true,
-        'producers' => [],
-        'sample' => fn () => new EnvironmentOpened('environment', 'project', new DateTimeImmutable('2026-01-01')),
-    ],
     ProjectCreated::class => [
         'role' => EventRole::RowFact,
         'owner' => 'Project::create',

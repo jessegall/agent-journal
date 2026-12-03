@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Console\Commands;
 
-use App\Access\AccessSettings;
 use App\Bus\Contracts\JournalCommands;
 use App\Bus\Enums\CommandEntry;
 use App\Projects\Commands\ProvisionLocalProject\ProvisionLocalProjectCommand as ProvisionLocalProject;
@@ -12,14 +11,13 @@ use Illuminate\Console\Command;
 use Illuminate\Container\Attributes\Config;
 
 /**
- * Makes the installation's own project, its Main environment and the owner's grants on it, once the owner exists and
- * while the installation runs agents itself; run again, it makes nothing twice.
+ * Makes the installation's own project while the installation runs agents itself; run again, it makes nothing twice.
  */
 final class ProvisionLocalProjectCommand extends Command
 {
     protected $signature = 'projects:local-provision';
 
-    protected $description = 'Create the local project, its Main environment and the owner\'s grants on it';
+    protected $description = 'Create the local project';
 
     public function handle(
         #[Config('journal.processes.local_execution')]
@@ -28,7 +26,6 @@ final class ProvisionLocalProjectCommand extends Command
         string $projectKey,
         #[Config('journal.processes.project_label')]
         string $label,
-        AccessSettings $access,
         JournalCommands $commands,
     ): int {
         if (! $isLocalExecution) {
@@ -37,19 +34,10 @@ final class ProvisionLocalProjectCommand extends Command
             return self::SUCCESS;
         }
 
-        $ownerId = $access->ownerId;
-
-        if ($ownerId === null) {
-            $this->info('No owner account exists yet, so no local project is made.');
-
-            return self::SUCCESS;
-        }
-
         $commands->runAsJournal(
             CommandEntry::HostControl,
             'projects local-provision',
             new ProvisionLocalProject(
-                $ownerId,
                 $projectKey,
                 $label,
             ),

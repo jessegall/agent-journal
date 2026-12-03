@@ -4,73 +4,29 @@ declare(strict_types=1);
 
 namespace App\Access;
 
-use App\Access\Models\EnvironmentUserGrant;
 use App\Access\Models\User;
 use App\Actors\ActorReference;
 use App\Inboxes\Contracts\InboxEligibility as InboxEligibilityContract;
 use App\Messages\Enums\InboxPermission;
 
 /**
- * Inbox eligibility from environment grants: the owner holds every permission without one, any other user what its
- * active grant allows, and a disabled account or an actor that is not a user nothing.
+ * Inbox eligibility of users: every enabled account the owner keeps takes part in inboxes with every permission, and
+ * a disabled account or an actor that is not a user none.
  */
 final readonly class InboxEligibility implements InboxEligibilityContract
 {
-    public function __construct(private AccessSettings $settings) {}
-
-    public function lockAdmission(ActorReference $user, string|null $environmentId): void
-    {
-        if (! $user->isUser()) {
-            return;
-        }
-
-        User::query()->whereKey($user->id)->lockForUpdate()->first();
-        EnvironmentUserGrant::query()->activeFor($user->id, $environmentId)->lockForUpdate()->first();
-    }
-
     public function isAdmitted(ActorReference $user): bool
     {
-        if (! $this->isActiveUser($user)) {
-            return false;
-        }
-
-        return $this->isOwner($user)
-            || EnvironmentUserGrant::query()->activeFor($user->id, null)->exists();
+        return $user->isUser() && User::isEnabledUser($user->id);
     }
 
     public function holds(ActorReference $user, InboxPermission $permission): bool
     {
-        if (! $this->isActiveUser($user)) {
-            return false;
-        }
-
-        if ($this->isOwner($user)) {
-            return true;
-        }
-
-        $grant = EnvironmentUserGrant::query()->activeFor($user->id, null)->first();
-
-        return $grant !== null && $grant->allows($permission);
+        return $this->isAdmitted($user);
     }
 
-    public function invitableUserIds(string|null $environmentId, int $limit): array
+    public function invitableUserIds(int $limit): array
     {
-        $granted = EnvironmentUserGrant::query()
-            ->inEnvironment($environmentId)
-            ->allowing(InboxPermission::ReceiveInvitations)
-            ->userIds();
-
-        return User::resolveEnabledIdsGrantedOrOwner($granted, $this->settings->ownerId, $limit);
-    }
-
-    private function isActiveUser(ActorReference $user): bool
-    {
-        return $user->isUser()
-            && User::isEnabledUser($user->id);
-    }
-
-    private function isOwner(ActorReference $user): bool
-    {
-        return $this->settings->ownerId !== null && $user->id === $this->settings->ownerId;
+        return User::resolveEnabledIds($limit);
     }
 }

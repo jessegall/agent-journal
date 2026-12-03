@@ -7,7 +7,6 @@ namespace Tests\Support;
 use App\Actors\Contracts\Actor;
 use App\Projects\Contracts\ProjectOwned;
 use App\Projects\Dtos\ProjectOwner;
-use App\Projects\Models\Environment;
 use App\Projects\Models\Project;
 
 /**
@@ -18,13 +17,7 @@ final class TestProjects
 {
     public static function local(): Project
     {
-        $project = Project::createForLocal('Journal');
-
-        if (Environment::query()->inProject($project->id)->doesntExist()) {
-            Environment::createForDefault($project);
-        }
-
-        return $project;
+        return Project::createForLocal('Journal');
     }
 
     /**

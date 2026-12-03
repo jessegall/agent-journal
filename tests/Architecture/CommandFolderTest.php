@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Architecture;
 
-use App\Access\Commands\GrantEnvironmentAccess\GrantEnvironmentAccessCommand;
+use App\Access\Commands\DisableUser\DisableUserCommand;
 use App\Bus\Attributes\Authorize;
 use App\Bus\Attributes\Commands\RequiresRequestKey;
 use App\Bus\Attributes\Entry;
@@ -52,7 +52,7 @@ final class CommandFolderTest extends TestCase
             fn (string $class) => str_ends_with($class, 'Command') && ! $registry->has($class),
         );
 
-        $this->assertContains(GrantEnvironmentAccessCommand::class, $this->classesIn('Commands'));
+        $this->assertContains(DisableUserCommand::class, $this->classesIn('Commands'));
 
         $this->assertNoResults(
             array_values($unlisted),

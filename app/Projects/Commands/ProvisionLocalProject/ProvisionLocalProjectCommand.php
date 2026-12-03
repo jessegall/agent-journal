@@ -9,8 +9,8 @@ use App\Bus\Command;
 use App\Bus\Enums\CommandEntry;
 
 /**
- * Makes the installation's own project, its Main environment and the owner's grants on it, run as the journal when the
- * installation runs agents itself; a project of the key already there is left as it is.
+ * Makes the installation's own project, which scopes the records of the agents that work in scratch, run as the journal
+ * when the installation runs agents itself; a project of the key already there is left as it is.
  *
  * @extends Command<null>
  */
@@ -18,7 +18,6 @@ use App\Bus\Enums\CommandEntry;
 final readonly class ProvisionLocalProjectCommand extends Command
 {
     public function __construct(
-        public string $ownerId,
         public string $key,
         public string $label,
     ) {}

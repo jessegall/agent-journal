@@ -20,7 +20,7 @@ use Illuminate\Contracts\Encryption\Encrypter;
 /**
  * The private state of running searches behind signed handles: a foreign or changed handle is refused, and the owner's
  * handle of a gone search answers restart. A search lives ten minutes and holds at most 64 KiB; each principal keeps
- * eight per environment, the oldest set aside for a ninth.
+ * eight, the oldest set aside for a ninth.
  */
 final readonly class SearchStates
 {

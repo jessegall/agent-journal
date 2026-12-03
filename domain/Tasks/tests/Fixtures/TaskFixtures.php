@@ -37,19 +37,13 @@ final class TaskFixtures
 
     /**
      * An open task, made by the owner unless another creator is given, of the creator's project when it is an agent and
-     * the local project otherwise, in the environments named by id.
-     *
-     * @param  list<string>  $environmentIds
+     * the local project otherwise.
      */
-    public function task(
-        string $name,
-        string $brief = self::BRIEF,
-        Actor|null $creator = null,
-        array $environmentIds = [],
-    ): self {
+    public function task(string $name, string $brief = self::BRIEF, Actor|null $creator = null): self
+    {
         $this->aliases->claim($name);
         $maker = $creator ?? $this->journal->ownerUser();
-        $task = Task::create($name, $brief, $maker, TestProjects::ownerOf($maker), $environmentIds);
+        $task = Task::create($name, $brief, $maker, TestProjects::ownerOf($maker));
         $this->aliases->remember($name, $task);
 
         return $this;
@@ -57,16 +51,10 @@ final class TaskFixtures
 
     /**
      * The open task the naming verb makes, given back at once instead of read back by its name.
-     *
-     * @param  list<string>  $environmentIds
      */
-    public function createTask(
-        string $name,
-        string $brief = self::BRIEF,
-        Actor|null $creator = null,
-        array $environmentIds = [],
-    ): Task {
-        return $this->task($name, $brief, $creator, $environmentIds)->taskCalled($name);
+    public function createTask(string $name, string $brief = self::BRIEF, Actor|null $creator = null): Task
+    {
+        return $this->task($name, $brief, $creator)->taskCalled($name);
     }
 
     /**

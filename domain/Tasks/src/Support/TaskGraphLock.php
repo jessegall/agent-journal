@@ -31,7 +31,7 @@ final readonly class TaskGraphLock
     }
 
     /**
-     * The task locked for a start: the graph of waits of its environment first, then its own row, so a start and a
+     * The task locked for a start: the graph of waits of its project first, then its own row, so a start and a
      * change of its waits never check against each other's stale state.
      */
     public function lockForStart(Task $task): Task
@@ -40,7 +40,7 @@ final readonly class TaskGraphLock
     }
 
     /**
-     * Locks the wait graphs of every environment these tasks are in, then each task row by id ascending: the one order
+     * Locks the wait graphs of every project these tasks are in, then each task row by id ascending: the one order
      * every wait change takes, so two changes never wait on each other.
      *
      * @param  list<string>  $ids
@@ -50,13 +50,12 @@ final readonly class TaskGraphLock
     {
         $unique = array_values(array_unique($ids));
 
-        $environmentOf = Task::query()->whereKey($unique)
-            ->pluck('environment_id', 'id')->all();
+        $projectOf = Task::query()->whereKey($unique)->pluck('project_id', 'id')->all();
+        $graphs = array_values(array_unique(array_map($this->graphOf(...), $projectOf)));
+        sort($graphs);
 
-        $graphs = array_values(array_map(fn (mixed $environment) => "task-waits:{$environment}", $environmentOf));
-
-        return $this->advisoryLock->lockAll($graphs, function () use ($environmentOf): array {
-            $sorted = array_map(strval(...), array_keys($environmentOf));
+        return $this->advisoryLock->lockAll($graphs, function () use ($projectOf): array {
+            $sorted = array_map(strval(...), array_keys($projectOf));
             sort($sorted);
             $locked = [];
 
@@ -66,5 +65,13 @@ final readonly class TaskGraphLock
 
             return $locked;
         });
+    }
+
+    /**
+     * The name of the lock on the wait graph of the project, or of the tasks of no project.
+     */
+    private function graphOf(string|null $projectId): string
+    {
+        return 'task-waits:project:'.($projectId ?? 'none');
     }
 }

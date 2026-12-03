@@ -13,11 +13,6 @@ use App\Actors\ActorReference;
 interface InboxParticipationEnding
 {
     /**
-     * The user's grant for one environment was revoked: its inboxes there end for it.
-     */
-    public function endInEnvironment(ActorReference $user, string|null $environmentId): void;
-
-    /**
      * The user's account was disabled: every inbox it is in ends for it.
      */
     public function endEverywhere(ActorReference $user): void;

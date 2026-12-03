@@ -39,9 +39,9 @@ function giveFolder(mode: WorkspaceMode): void {
                         >Give folder</Button
                     >
                 </template>
-                <template v-if="agent.worksHere && allowsWorktrees">
+                <template v-if="agent.worksHere && allowsWorktrees && agent.mode">
                     <SegmentedControl
-                        :model-value="agent.mode ?? undefined"
+                        :model-value="agent.mode"
                         :label="`${agent.name}: where in ${projectLabel}`"
                         :items="MODES"
                         :data-project-mode="agent.id"

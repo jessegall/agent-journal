@@ -31,8 +31,6 @@ use App\Processes\ShellCommandParser;
 use App\Processes\StoredOutput;
 use App\Processes\Support\Reads\Contracts\OutputRecorder as OutputRecorderContract;
 use App\Processes\Watched\WatchedRunReport;
-use App\Projects\Contracts\ServedEnvironment as ServedEnvironmentContract;
-use App\Projects\ServedEnvironment;
 use App\Providers\Concerns\LoadsCoreRoutes;
 use App\Shell\ActiveRules;
 use App\Shell\Policies\ProcessAdministrationPolicy;
@@ -61,8 +59,6 @@ final class ProcessesServiceProvider extends ServiceProvider
         $this->app->scoped(ShellCommandParserContract::class, ShellCommandParser::class);
         $this->app->singleton(TreeParser::class);
         $this->app->scoped(CommandClassifierContract::class, CommandClassifier::class);
-        $this->app->scoped(ServedEnvironment::class);
-        $this->app->scoped(ServedEnvironmentContract::class, fn ($app) => $app->make(ServedEnvironment::class));
         $this->app->scoped(ProjectRules::class);
         $this->app->scoped(ActiveRules::class);
         $this->app->scoped(ShellAdmissionContract::class, ShellAdmission::class);

@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Data;
 
-use App\Agents\Data\AgentWorkspaceData;
 use App\Agents\Enums\AgentAction;
 use App\Agents\Enums\AgentPresence;
 use App\Support\HomeAgent;
@@ -45,8 +44,7 @@ final class AgentOptionData extends Data
         public readonly string|null $lastActiveAt,
         // Whether a question of it waits for the viewer's answer.
         public readonly bool $waitsOnYou,
-        public readonly AgentWorkspaceData|null $workspace = null,
-        public readonly string|null $scratchFolderDescription = null,
+        public readonly string $scratchFolderDescription,
     ) {}
 
     public static function fromAgentOption(
@@ -72,8 +70,7 @@ final class AgentOptionData extends Data
             'unreadCount' => $activity->unreadCount,
             'lastActiveAt' => $activity->lastActiveAt?->toIso8601String(),
             'waitsOnYou' => $activity->waitsOnYou,
-            'workspace' => $agent->workspace,
-            'scratchFolderDescription' => $agent->workspace === null ? $scratchFolderDescription : null,
+            'scratchFolderDescription' => $scratchFolderDescription,
         ]);
     }
 }

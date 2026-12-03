@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Support;
 
-use App\Agents\Data\AgentWorkspaceData;
 use App\Agents\Enums\AgentAction;
 use App\Agents\Enums\AgentPresence;
 use App\Support\Assign\AssigneeIdentity;
@@ -32,6 +31,5 @@ final readonly class HomeAgent
         public string|null $sessionDriverLabel = null,
         public string|null $sessionModel = null,
         public string|null $sessionEffort = null,
-        public AgentWorkspaceData|null $workspace = null,
     ) {}
 }

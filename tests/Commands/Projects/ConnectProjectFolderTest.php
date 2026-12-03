@@ -8,7 +8,6 @@ use App\Projects\Commands\ConnectProjectFolder\ConnectProjectFolderCommand;
 use App\Projects\Enums\ProjectFolderStatus;
 use App\Projects\Exceptions\ProjectFolderRefused;
 use App\Projects\Jobs\PrepareProjectFolder;
-use App\Projects\Models\Environment;
 use App\Projects\Models\Project;
 use App\Projects\Models\ProjectFolder;
 use Illuminate\Support\Facades\Queue;
@@ -41,7 +40,6 @@ final class ConnectProjectFolderTest extends TestCase
         $folder = ProjectFolder::findOfExport('orchard');
         $project = Project::query()->whereKey($folder?->project_id)->sole();
         $this->assertSame(['Orchard', ProjectFolderStatus::Preparing], [$project->label, $folder?->status]);
-        $this->assertSame(1, Environment::query()->where('project_id', $project->id)->count());
         Queue::assertPushed(PrepareProjectFolder::class, fn (PrepareProjectFolder $job) => $job->folderId === $folder?->id);
     }
 

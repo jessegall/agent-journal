@@ -28,7 +28,6 @@ final class ExportValidator
         'App\Domains\Concerns\HasAssignables',
         'App\Domains\Concerns\HasLinkRecords',
         'App\Domains\Concerns\HasStates',
-        'App\Access\Concerns\GrantedInEnvironment',
         'App\Support\Eloquent\BelongsToOneActor',
         'App\States\AgentState',
         'App\Mcp\Concerns\Linkable',

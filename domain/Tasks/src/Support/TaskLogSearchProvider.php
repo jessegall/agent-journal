@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Domain\Tasks\Support;
 
 use App\Processes\Contracts\StatementDeadlines;
-use App\Projects\Contracts\ServedEnvironment;
 use App\Search\Contracts\SearchProvider;
 use App\Search\Dtos\AdmittedConstraints;
 use App\Search\Dtos\RefreshCandidates;
@@ -53,7 +52,6 @@ final readonly class TaskLogSearchProvider implements SearchProvider
 
     public function __construct(
         private TaskLogSearchAccess $access,
-        private ServedEnvironment $environment,
         private StatementDeadlines $deadline,
     ) {}
 
@@ -172,13 +170,13 @@ final readonly class TaskLogSearchProvider implements SearchProvider
     }
 
     /**
-     * The lines of the tasks the reader may search: of the served environment, limited to the admitted task ids.
+     * The lines of the tasks the reader may search, limited to the admitted task ids.
      *
      * @return BoundedReadBuilder<TaskLogEntry>
      */
     private function lines(AdmittedConstraints $constraints): BoundedReadBuilder
     {
-        $tasks = $constraints->narrow(Task::query()->inEnvironments($this->environment->environmentIds()));
+        $tasks = $constraints->narrow(Task::query());
 
         return TaskLogEntry::query()->ofTasksIn($tasks);
     }

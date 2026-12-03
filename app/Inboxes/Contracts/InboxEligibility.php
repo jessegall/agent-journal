@@ -8,17 +8,10 @@ use App\Actors\ActorReference;
 use App\Messages\Enums\InboxPermission;
 
 /**
- * Which users take part in inboxes of one environment, and what each may do there; the installation's owner holds every
- * permission, a disabled account none. An environment id of null is this installation's own work.
+ * Which users take part in inboxes and what each may do there; a disabled account takes part in none.
  */
 interface InboxEligibility
 {
-    /**
-     * Holds the user's account and active grant under row locks to the end of the transaction, so a change to the
-     * user's membership never commits against a grant revoked meanwhile. It is the first lock a membership change takes.
-     */
-    public function lockAdmission(ActorReference $user, string|null $environmentId): void;
-
     /**
      * Whether the user may use inboxes across the journal.
      */
@@ -30,9 +23,10 @@ interface InboxEligibility
     public function holds(ActorReference $user, InboxPermission $permission): bool;
 
     /**
-     * The ids of the admitted users who may receive an invitation, at most the given number, for candidate search.
+     * The ids of the admitted users who may receive an invitation, by name, at most the given number, for candidate
+     * search.
      *
      * @return list<string>
      */
-    public function invitableUserIds(string|null $environmentId, int $limit): array;
+    public function invitableUserIds(int $limit): array;
 }

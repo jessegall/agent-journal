@@ -237,16 +237,14 @@ class User extends Authenticatable implements
     }
 
     /**
-     * The ids of the users not disabled among the granted ones and the owner, by name, at most this many.
+     * The ids of the users not disabled, by name, at most this many.
      *
-     * @param  Builder<EnvironmentUserGrant>  $ids
      * @return list<string>
      */
-    public static function resolveEnabledIdsGrantedOrOwner(Builder $ids, string|null $ownerId, int $limit): array
+    public static function resolveEnabledIds(int $limit): array
     {
         $userIds = self::query()
             ->enabled()
-            ->grantedOrOwner($ids, $ownerId)
             ->byName()
             ->limit($limit)
             ->pluck('id')
@@ -283,18 +281,6 @@ class User extends Authenticatable implements
     protected function enabled(Builder $query): void
     {
         $query->whereNull('disabled_at');
-    }
-
-    /**
-     * The users among the granted ones, and the owner.
-     *
-     * @param  Builder<self>  $query
-     * @param  Builder<EnvironmentUserGrant>  $ids
-     */
-    #[Scope]
-    protected function grantedOrOwner(Builder $query, Builder $ids, string|null $ownerId): void
-    {
-        $query->where(fn (Builder $users) => $users->whereIn('id', $ids)->orWhere('id', $ownerId));
     }
 
     /**

@@ -9,15 +9,14 @@ use App\Search\Enums\SearchSurface;
 use Spatie\LaravelData\Dto;
 
 /**
- * Whom a search belongs to: the authenticated session, the actor, the environment, the project selection's key, the
- * tool and the surface. A handle opens only for the same owner on every replay.
+ * Whom a search belongs to: the authenticated session, the actor, the project selection's key, the tool and the
+ * surface. A handle opens only for the same owner on every replay.
  */
 final class SearchOwner extends Dto
 {
     public function __construct(
         public readonly string $sessionId,
         public readonly ActorReference $actor,
-        public readonly string $environmentId,
         public readonly string $projectKey,
         public readonly string $tool,
         public readonly SearchSurface $surface,
@@ -32,7 +31,6 @@ final class SearchOwner extends Dto
             $this->sessionId,
             $this->actor->type,
             $this->actor->id,
-            $this->environmentId,
             $this->projectKey,
             $this->tool,
             $this->surface->value,
@@ -40,10 +38,10 @@ final class SearchOwner extends Dto
     }
 
     /**
-     * The principal and environment the active-search limit counts per.
+     * The principal the active-search limit counts per.
      */
     public function principal(): string
     {
-        return hash('sha256', implode("\n", [$this->actor->type, $this->actor->id, $this->environmentId]));
+        return hash('sha256', implode("\n", [$this->actor->type, $this->actor->id]));
     }
 }

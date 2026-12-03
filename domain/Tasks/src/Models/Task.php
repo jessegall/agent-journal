@@ -77,7 +77,6 @@ use PhpOption\Some;
  * @property string|null $cancel_reason
  * @property CarbonImmutable|null $created_at
  * @property CarbonImmutable|null $updated_at
- * @property string|null $environment_id
  * @property string $project_id
  * @property-read mixed $state_text
  * @property-read mixed $summary
@@ -144,25 +143,16 @@ final class Task extends JournalModel implements
     // ----------[ Constructors ]----------
 
     /**
-     * A new open task an actor files, with its title and brief, in the environment of the connected binding it was
-     * made through: none or one.
-     *
-     * @param  list<string>  $environmentIds
+     * A new open task an actor files, with its title and brief, in the project it belongs to.
      */
-    public static function create(
-        string $title,
-        string $brief,
-        Actor $creator,
-        ProjectOwner $owner,
-        array $environmentIds = [],
-    ): self {
+    public static function create(string $title, string $brief, Actor $creator, ProjectOwner $owner): self
+    {
         $task = new self();
         $task->title = $title;
         $task->brief = $brief;
         $task->creator_type = $creator->actorType();
         $task->creator_id = $creator->actorId();
         $task->project_id = $owner->projectId();
-        $task->environment_id = $environmentIds[0] ?? null;
         $task->saveAndAssert();
 
         return $task;
@@ -603,23 +593,6 @@ final class Task extends JournalModel implements
     protected function unfinished(Builder $query): void
     {
         $query->whereIn('status', TaskStatus::unfinished());
-    }
-
-    /**
-     * Tasks made through a binding of one of these environments; no environment named leaves every task, those made
-     * here as well.
-     *
-     * @param  Builder<self>  $query
-     * @param  list<string>  $ids
-     */
-    #[Scope]
-    protected function inEnvironments(Builder $query, array $ids): void
-    {
-        if ($ids === []) {
-            return;
-        }
-
-        $query->whereIn('environment_id', $ids);
     }
 
     /**

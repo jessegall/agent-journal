@@ -12,8 +12,6 @@ use App\Inboxes\Contracts\InboxParticipationEnding;
  */
 final readonly class KeptInboxParticipation implements InboxParticipationEnding
 {
-    public function endInEnvironment(ActorReference $user, string|null $environmentId): void {}
-
     public function endEverywhere(ActorReference $user): void {}
 
     public function endForRetirement(ActorReference $agent): void {}

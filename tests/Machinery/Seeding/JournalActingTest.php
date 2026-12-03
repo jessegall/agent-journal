@@ -33,7 +33,7 @@ final class JournalActingTest extends TestCase
 {
     use CommitsHookRows;
 
-    protected const array TABLES = ['projects', 'project_environments'];
+    protected const array TABLES = ['projects'];
 
     public function test_an_agent_presented_to_the_journal_is_available_by_name(): void
     {

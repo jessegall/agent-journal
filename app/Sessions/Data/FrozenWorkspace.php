@@ -6,7 +6,6 @@ namespace App\Sessions\Data;
 
 use App\Projects\Contracts\AgentPlacement;
 use App\Projects\Dtos\ProjectWorkspace;
-use App\Projects\Enums\ProjectSourceType;
 use App\Projects\Enums\WorkspaceMode;
 use App\Support\Files\Dtos\RelativeWorkspacePath;
 use PhpOption\Option;
@@ -15,17 +14,15 @@ use Spatie\LaravelData\Data;
 use Spatie\LaravelData\Mappers\SnakeCaseMapper;
 
 /**
- * The workspace a start was frozen in: its agent's project, environment, source and mode, and the agent's own
- * worktree folder inside the source when it works in one.
+ * The workspace a start was frozen in: its agent's project, that project's folder and the mode, and the agent's own
+ * worktree folder inside the folder when it works in one.
  */
 #[MapName(SnakeCaseMapper::class)]
 final class FrozenWorkspace extends Data
 {
     public function __construct(
         public readonly string $projectId,
-        public readonly string $environmentId,
-        public readonly ProjectSourceType $sourceType,
-        public readonly string $sourceId,
+        public readonly string $folderId,
         public readonly WorkspaceMode $mode,
         public readonly string|null $worktree,
     ) {}
@@ -47,23 +44,10 @@ final class FrozenWorkspace extends Data
     {
         return self::from([
             'project_id' => $workspace->projectId,
-            'environment_id' => $workspace->environmentId,
-            'source_type' => $workspace->sourceType,
-            'source_id' => $workspace->sourceId,
+            'folder_id' => $workspace->folderId,
             'mode' => $workspace->mode,
             'worktree' => self::worktree($workspace, $actorId),
         ]);
-    }
-
-    public function chosen(): ProjectWorkspace
-    {
-        return new ProjectWorkspace(
-            $this->projectId,
-            $this->environmentId,
-            $this->sourceType,
-            $this->sourceId,
-            $this->mode,
-        );
     }
 
     private static function worktree(ProjectWorkspace $workspace, string $actorId): string|null
@@ -72,6 +56,6 @@ final class FrozenWorkspace extends Data
             return null;
         }
 
-        return RelativeWorkspacePath::agentWorktree($workspace->environmentId, $actorId)->path;
+        return RelativeWorkspacePath::agentWorktree($workspace->projectId, $actorId)->path;
     }
 }

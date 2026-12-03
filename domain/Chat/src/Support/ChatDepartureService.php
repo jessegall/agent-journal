@@ -19,11 +19,6 @@ final readonly class ChatDepartureService implements InboxParticipationEnding
 {
     public function __construct(private ServerClock $clock, private InboxAddresses $addresses) {}
 
-    public function endInEnvironment(ActorReference $user, string|null $environmentId): void
-    {
-        $this->leaveAll($user);
-    }
-
     public function endEverywhere(ActorReference $user): void
     {
         $this->leaveAll($user);

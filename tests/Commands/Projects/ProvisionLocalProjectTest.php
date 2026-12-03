@@ -4,21 +4,16 @@ declare(strict_types=1);
 
 namespace Tests\Commands\Projects;
 
-use App\Access\Models\EnvironmentUserGrant;
-use App\Access\Models\User;
 use App\Bus\Enums\CommandEntry;
 use App\Bus\JournalCommands;
-use App\Messages\Enums\InboxPermission;
 use App\Projects\Commands\ProvisionLocalProject\ProvisionLocalProjectCommand;
-use App\Projects\Models\Environment;
 use App\Projects\Models\Project;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\RefreshHookDatabase;
 use Tests\TestCase;
 
 /**
- * The journal provisions the installation's own project: one project of the key, its Main environment and the owner's
- * grant of every permission on that environment's real id; provisioning again makes nothing twice.
+ * The journal provisions the installation's own project by its key and label; provisioning again makes nothing twice.
  */
 #[TestsCommand(ProvisionLocalProjectCommand::class)]
 final class ProvisionLocalProjectTest extends TestCase
@@ -29,42 +24,27 @@ final class ProvisionLocalProjectTest extends TestCase
 
     private const string LABEL = 'Journal';
 
-    public function test_it_makes_the_project_its_main_environment_and_the_owners_grant_on_its_real_id(): void
+    public function test_it_makes_the_project_of_the_key_and_label(): void
     {
-        $owner = $this->journal->owner('Ada')->ownerUser();
+        $this->provision();
 
-        $this->provision($owner);
-
-        $project = Project::query()->withKey(self::KEY)->sole();
-        $environment = Environment::query()->where('project_id', $project->id)->sole();
-        $grant = EnvironmentUserGrant::query()->where('user_id', $owner->id)->sole();
-        $this->assertSame(self::LABEL, $project->label);
-        $this->assertSame(Environment::DEFAULT_LABEL, $environment->label);
-        $this->assertSame($environment->id, $grant->environment_key);
-
-        foreach (InboxPermission::cases() as $permission) {
-            $this->assertTrue($grant->allows($permission), $permission->value);
-        }
+        $this->assertSame(self::LABEL, Project::query()->withKey(self::KEY)->sole()->label);
     }
 
     public function test_provisioning_again_makes_nothing_twice(): void
     {
-        $owner = $this->journal->owner('Ada')->ownerUser();
+        $this->provision();
+        $this->provision();
 
-        $this->provision($owner);
-        $this->provision($owner);
-
-        $this->assertSame(1, Project::query()->count());
-        $this->assertSame(1, Environment::query()->count());
-        $this->assertSame(1, EnvironmentUserGrant::query()->count());
+        $this->assertSame(1, Project::query()->withKey(self::KEY)->count());
     }
 
-    private function provision(User $owner): void
+    private function provision(): void
     {
         $this->app->make(JournalCommands::class)->runAsJournal(
             CommandEntry::HostControl,
             'projects local-provision',
-            new ProvisionLocalProjectCommand($owner->id, self::KEY, self::LABEL),
+            new ProvisionLocalProjectCommand(self::KEY, self::LABEL),
         );
     }
 }

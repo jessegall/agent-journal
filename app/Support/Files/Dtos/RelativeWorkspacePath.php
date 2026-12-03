@@ -37,20 +37,16 @@ final class RelativeWorkspacePath extends Dto
     }
 
     /**
-     * The worktree of one agent in one environment, under the project's own .journal folder.
+     * The worktree of one agent in one project, under the project's own .journal folder.
      *
      * @throws WorkspacePathRefused when an id is not one plain part
      */
-    public static function agentWorktree(string $environmentId, string $agentId): self
+    public static function agentWorktree(string $projectId, string $agentId): self
     {
-        foreach ([
-            $environmentId,
-            $agentId,
-        ] as $id) {
-            self::assertId($id);
-        }
+        self::assertId($projectId);
+        self::assertId($agentId);
 
-        return self::ofRegistration(self::WORKTREES_FOLDER."/{$environmentId}/{$agentId}");
+        return self::ofRegistration(self::WORKTREES_FOLDER."/{$projectId}/{$agentId}");
     }
 
     public static function agentScratch(string $agentId): self

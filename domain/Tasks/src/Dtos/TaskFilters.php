@@ -16,13 +16,11 @@ final class TaskFilters extends Dto
 {
     /**
      * @param  list<TaskStatus>  $states
-     * @param  list<string>  $environmentIds  the environments of the bindings tasks were made through; none for all
      */
     public function __construct(
         public readonly string|null $search = null,
         public readonly array $states = [],
         public readonly NumberedPage $page = new NumberedPage(),
-        public readonly array $environmentIds = [],
         public readonly TaskHolderFilter $holder = TaskHolderFilter::Any,
     ) {}
 }

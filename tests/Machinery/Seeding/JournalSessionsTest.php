@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Tests\Machinery\Seeding;
 
-use App\Access\Models\EnvironmentUserGrant;
 use App\Agents\Models\AgentSession;
 use App\Agents\Models\AgentStackRow;
 use Tests\Support\Entries\Attributes\TestsMachinery;
@@ -66,23 +65,5 @@ final class JournalSessionsTest extends TestCase
         $this->assertSame($this->journal->startOf('Ada')->token, $start->token);
         $this->assertSame($this->journal->sessionOf('Ada')->id, $start->session->id);
         $this->assertSame(1, AgentSession::query()->count());
-    }
-
-    public function test_an_environment_of_a_project_is_granted_to_a_user(): void
-    {
-        $this->journal->owner()->user('Sam')->project('Shop')->environment(
-            'Staging',
-            'Shop',
-        )->grantEnvironment('Staging', 'Sam');
-
-        $this->assertSame(
-            $this->journal->projectCalled('Shop')->id,
-            $this->journal->environmentCalled('Staging')->project_id,
-        );
-        $this->assertTrue(EnvironmentUserGrant::query()
-            ->activeFor(
-                $this->journal->userCalled('Sam')->id,
-                $this->journal->environmentCalled('Staging')->id,
-            )->exists());
     }
 }

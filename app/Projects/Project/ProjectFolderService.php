@@ -13,7 +13,6 @@ use App\Projects\Enums\ProjectFolderOperationType;
 use App\Projects\Exceptions\ProjectFolderReceiptMissing;
 use App\Projects\Exceptions\ProjectFolderRefused;
 use App\Projects\Jobs\PrepareProjectFolder;
-use App\Projects\Models\Environment;
 use App\Projects\Models\Project;
 use App\Projects\Models\ProjectFolder;
 use Illuminate\Container\Attributes\Config;
@@ -132,7 +131,6 @@ final readonly class ProjectFolderService
     private function reserve(string $export, string $label): ProjectFolder
     {
         $project = Project::create("folder-{$export}-".Str::lower(Str::random(6)), $label);
-        Environment::createForDefault($project);
 
         return ProjectFolder::create($project, $export) ?? throw ProjectFolderRefused::exportTaken($export);
     }

@@ -8,7 +8,6 @@ use App\Mcp\Concerns\BoundedReads;
 use App\Mcp\Concerns\Linkable;
 use App\Projects\Dtos\ProjectWorkspace;
 use App\Projects\Enums\ProjectFolderStatus;
-use App\Projects\Enums\ProjectSourceType;
 use App\Projects\Enums\WorkspaceMode;
 use App\Projects\Events\ProjectFolderFailed;
 use App\Projects\Events\ProjectFolderPreparationStarted;
@@ -281,20 +280,11 @@ final class ProjectFolder extends JournalModel implements ReadableModel
     }
 
     /**
-     * The folder as a workspace an agent works in, directly or in its own linked worktree, in its project's default
-     * environment.
+     * The folder as a workspace an agent works in, directly or in its own linked worktree.
      */
     public function resolveWorkspace(WorkspaceMode $mode): ProjectWorkspace
     {
-        $environmentId = Environment::findDefaultOf($this->project_id)->id;
-
-        return new ProjectWorkspace(
-            $this->project_id,
-            $environmentId,
-            ProjectSourceType::Folder,
-            $this->id,
-            $mode,
-        );
+        return new ProjectWorkspace($this->project_id, $this->id, $mode);
     }
 
     /**

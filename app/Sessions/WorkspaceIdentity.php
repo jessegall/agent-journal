@@ -18,9 +18,7 @@ final class WorkspaceIdentity
 
         $identity = json_encode([
             $chosen?->projectId,
-            $chosen?->environmentId,
-            $chosen?->sourceType,
-            $chosen?->sourceId,
+            $chosen?->folderId,
             $chosen?->mode,
             $projectRevision,
         ], JSON_THROW_ON_ERROR);

@@ -26,7 +26,6 @@ use Illuminate\Database\Eloquent\Model;
  * @property string $id
  * @property string $actor_type
  * @property string $actor_id
- * @property string|null $environment_id
  * @property string|null $project_id
  * @property ActivityLevel $level
  * @property ActivityType $type
@@ -52,7 +51,7 @@ final class ActivityEntry extends JournalModel implements ProjectOwned, Readable
     public const int READ_ENTRY_LIMIT = 100;
 
     /**
-     * The most entries kept for one environment; older ones are pruned.
+     * The most entries kept for one project, or for the entries of no project; older ones are pruned.
      */
     public const int KEPT_ENTRY_LIMIT = 2000;
 
@@ -97,14 +96,12 @@ final class ActivityEntry extends JournalModel implements ProjectOwned, Readable
         ActorReference $actor,
         ActivityType $type,
         string $subject,
-        string|null $environmentId,
         ProjectOwner $owner,
         array $found = [],
     ): self {
         $entry = new self();
         $entry->actor_type = $actor->type;
         $entry->actor_id = $actor->id;
-        $entry->environment_id = $environmentId;
         $entry->assignOwner($owner);
         $entry->level = $type->defaultLevel();
         $entry->type = $type;
@@ -134,32 +131,6 @@ final class ActivityEntry extends JournalModel implements ProjectOwned, Readable
     // ----------[ Scopes ]----------
 
     /**
-     * An environment's entries older than the entry a reader saw last, newest first.
-     *
-     * @param  Builder<self>  $query
-     */
-    #[Scope]
-    protected function newestBefore(Builder $query, string|null $environmentId, self|null $cursor): void
-    {
-        $query
-            ->where('environment_id', $environmentId)
-            ->when($cursor !== null, fn (Builder $older) => $older->olderThanCursor($cursor))
-            ->orderByDesc('occurred_at')
-            ->orderByDesc('id');
-    }
-
-    /**
-     * An environment's entries made after the one with this id, oldest first.
-     *
-     * @param  Builder<self>  $query
-     */
-    #[Scope]
-    protected function after(Builder $query, string|null $environmentId, string $entryId): void
-    {
-        $query->where('environment_id', $environmentId)->where('id', '>', $entryId)->orderBy('id');
-    }
-
-    /**
      * The rows of any of the given ids.
      *
      * @param  Builder<self>  $query
@@ -172,7 +143,7 @@ final class ActivityEntry extends JournalModel implements ProjectOwned, Readable
     }
 
     /**
-     * The entries of each environment older than the newest ones it keeps.
+     * The entries of each project, and of no project, older than the newest ones each keeps.
      *
      * @param  Builder<self>  $query
      */
@@ -180,7 +151,7 @@ final class ActivityEntry extends JournalModel implements ProjectOwned, Readable
     protected function pastKeptLimit(Builder $query): void
     {
         $ranked = self::query()->selectRaw(
-            'id, row_number() over (partition by environment_id order by occurred_at desc, id desc) as place',
+            'id, row_number() over (partition by project_id order by occurred_at desc, id desc) as place',
         );
 
         $query->whereIn('id', fn ($pruned) => $pruned->fromSub($ranked, 'ranked')
@@ -199,27 +170,5 @@ final class ActivityEntry extends JournalModel implements ProjectOwned, Readable
         }
 
         return self::shortenedFound($found);
-    }
-
-    /**
-     * @param  Builder<self>  $query
-     */
-    #[Scope]
-    protected function beforeCursor(Builder $query, ActivityEntry|null $cursor): void
-    {
-        $query
-            ->where('occurred_at', '<', $cursor->occurred_at)
-            ->orWhere(fn (Builder $same) => $same
-                ->where('occurred_at', $cursor->occurred_at)
-                ->where('id', '<', $cursor->id));
-    }
-
-    /**
-     * @param  Builder<self>  $query
-     */
-    #[Scope]
-    protected function olderThanCursor(Builder $query, ActivityEntry|null $cursor): void
-    {
-        $query->where(fn (Builder $before) => $before->beforeCursor($cursor));
     }
 }

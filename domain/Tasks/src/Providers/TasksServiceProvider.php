@@ -7,7 +7,6 @@ namespace Domain\Tasks\Providers;
 use App\Access\Contracts\ReadEntitlements;
 use App\Access\Contracts\SystemEntryPolicies;
 use App\Access\Dtos\ReadEntitlement;
-use App\Projects\Contracts\Work\EnvironmentTasks as EnvironmentTasksContract;
 use App\Records\Contracts\RecordSummaryRegistry as RecordSummaryRegistryContract;
 use Domain\Tasks\Contracts\TaskActivityRepository as TaskActivityResolverContract;
 use Domain\Tasks\Contracts\TaskAssignmentRepository as TaskAssignmentResolverContract;
@@ -26,7 +25,6 @@ use Domain\Tasks\Repositories\TaskActivityRepository;
 use Domain\Tasks\Repositories\TaskAssignmentRepository;
 use Domain\Tasks\Repositories\TaskRepository;
 use Domain\Tasks\Repositories\TaskWaitRepository;
-use Domain\Tasks\Support\EnvironmentTaskReader;
 use Domain\Tasks\Support\TaskSummaries;
 use Illuminate\Support\ServiceProvider;
 
@@ -45,7 +43,6 @@ final class TasksServiceProvider extends ServiceProvider
         $this->app->bind(TaskVisibilityContract::class, TaskVisibility::class);
         $this->app->scoped(TaskAssignmentResolverContract::class, TaskAssignmentRepository::class);
         $this->app->scoped(TaskResolverContract::class, TaskRepository::class);
-        $this->app->scoped(EnvironmentTasksContract::class, EnvironmentTaskReader::class);
     }
 
     public function boot(

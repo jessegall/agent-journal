@@ -11,7 +11,7 @@ use Illuminate\Support\Str;
 
 /**
  * A corpus of about a million tasks for measuring search: realistic titles and briefs from a small vocabulary,
- * spread over five environments, numbered in a group of their own, with a few planted titles the measurement
+ * numbered in a group of their own, with a few planted titles the measurement
  * looks for. It is run on purpose for a measurement, never by the ordinary suite or the database seeder.
  */
 final class SearchCorpusSeeder extends Seeder
@@ -25,14 +25,6 @@ final class SearchCorpusSeeder extends Seeder
     private const int CHUNK = 1000;
 
     private const string HOLDER_TYPE = 'search-corpus';
-
-    private const array ENVIRONMENTS = [
-        null,
-        null,
-        'environment-a',
-        'environment-b',
-        'environment-c',
-    ];
 
     private const array WORDS = [
         'review',
@@ -84,7 +76,6 @@ final class SearchCorpusSeeder extends Seeder
                     'brief' => $this->briefFor($number),
                     'creator_type' => 'user',
                     'creator_id' => 'search-corpus',
-                    'environment_id' => self::ENVIRONMENTS[$number % count(self::ENVIRONMENTS)],
                     'created_at' => $now,
                     'updated_at' => $now,
                 ];

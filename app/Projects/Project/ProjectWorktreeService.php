@@ -7,10 +7,8 @@ namespace App\Projects\Project;
 use App\Agents\Models\AgentSession;
 use App\Projects\Data\WorktreeReceiptData;
 use App\Projects\Exceptions\ProjectFolderRefused;
-use App\Projects\Models\Environment;
 use App\Projects\Models\ProjectFolder;
 use App\Projects\Models\ProjectWorktree;
-use App\Sessions\Models\SessionPolicy;
 
 /**
  * Gives an agent its own linked Git worktree of an exported project: reserved once per agent and environment, made by
@@ -25,15 +23,13 @@ final readonly class ProjectWorktreeService
     ) {}
 
     /**
-     * The agent's worktree of the folder's project in its default environment, made or found by the manager when it
-     * is not ready for the folder yet; a manager answer lost on the way is asked again under the same operation.
+     * The agent's worktree of the folder's project, made or found by the manager when it is not ready for the folder
+     * yet; a manager answer lost on the way is asked again under the same operation.
      */
     public function checkoutFor(ProjectFolder $folder, string $agentId): ProjectWorktree
     {
-        $environmentId = Environment::findDefaultOf($folder->project_id)->id;
-
-        $tree = ProjectWorktree::findLockedOfAgentIn($folder->project_id, $environmentId, $agentId)
-            ?? ProjectWorktree::create($folder, $environmentId, $agentId);
+        $tree = ProjectWorktree::findLockedOfAgentIn($folder->project_id, $agentId)
+            ?? ProjectWorktree::create($folder, $agentId);
 
         if ($tree->isReadyFor($folder)) {
             return $tree;
@@ -49,17 +45,16 @@ final readonly class ProjectWorktreeService
     }
 
     /**
-     * Removes an agent's checkout for the owner, keeping its branch, while no session of the agent works in the
-     * project: the manager removes it only when nothing in it would be lost, and otherwise it stays with the reason.
+     * Removes an agent's checkout for the owner, keeping its branch, while the agent runs no session: the manager
+     * removes it only when nothing in it would be lost, and otherwise it stays with the reason.
      *
-     * @throws ProjectFolderRefused when a session of the agent still works in the project
+     * @throws ProjectFolderRefused when a session of the agent still runs
      */
     public function remove(string $treeId): ProjectWorktree
     {
         $tree = ProjectWorktree::findLocked($treeId);
-        $live = AgentSession::findLiveOf($tree->agent_id);
 
-        if ($live !== null && SessionPolicy::resolveWorkspaceOf($live->id)->isDefined()) {
+        if (AgentSession::findLiveOf($tree->agent_id) !== null) {
             throw ProjectFolderRefused::worktreeInUse($tree->id);
         }
 

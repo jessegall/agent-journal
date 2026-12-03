@@ -38,7 +38,7 @@ final readonly class ChatCandidatesLoader
             $resolveAttachedTo,
         );
 
-        $invitable = $this->eligibility->invitableUserIds(null, self::CANDIDATE_LIMIT);
+        $invitable = $this->eligibility->invitableUserIds(self::CANDIDATE_LIMIT);
         $outsiders = array_diff($invitable, $members);
         $users = array_map(fn (string $userId) => ActorReference::ofClass(User::class, $userId), $outsiders);
         $candidates = array_values($users);

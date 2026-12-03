@@ -89,8 +89,7 @@ final readonly class TaskRepository implements TaskResolverContract
         return $this->transaction->run(function () use ($filters, $holder): TaskList {
             $heldIds = $this->heldAssignments->allRecordIdsFor(Task::linkType(), $holder);
 
-            $matching = Task::query()->amongIds($heldIds)->matching($filters->search)->inStates($filters->states)
-                ->inEnvironments($filters->environmentIds);
+            $matching = Task::query()->amongIds($heldIds)->matching($filters->search)->inStates($filters->states);
 
             $total = $matching->clone()->count();
             $tasks = $matching->orderBy('id')->forPage($filters->page->number, $filters->page->size)->get();
@@ -130,8 +129,7 @@ final readonly class TaskRepository implements TaskResolverContract
     {
         $caller = AssigneeIdentity::of($this->actors->actor());
 
-        $tasks = Task::query()->matching($filters->search)->inStates($filters->states)
-            ->inEnvironments($filters->environmentIds);
+        $tasks = Task::query()->matching($filters->search)->inStates($filters->states);
 
         return $this->heldAs(
             $tasks,

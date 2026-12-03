@@ -14,12 +14,7 @@ use App\Http\Middleware\Web\SelectProject;
 use App\Projects\Contracts\AgentProjectService as AgentProjects;
 use App\Projects\Contracts\ProjectDirectory;
 use App\Projects\CurrentProject;
-use App\Projects\Data\ProjectLocationPageData;
 use App\Projects\Dtos\ProjectSelection;
-use App\Projects\Dtos\ProjectWorkspace;
-use App\Projects\Enums\ProjectSourceType;
-use App\Projects\Enums\WorkspaceMode;
-use App\Projects\Exceptions\ProjectLocationRefused;
 use Illuminate\Http\Request;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
@@ -158,39 +153,6 @@ final class SelectProjectTest extends TestCase
             public function scratchFolderDescription(): string
             {
                 return 'An empty folder for the agent.';
-            }
-
-            public function locationsOfProject(string $projectId): ProjectLocationPageData
-            {
-                return $this->locations('', null);
-            }
-
-            public function ownerLocations(string $search, string|null $cursor): ProjectLocationPageData
-            {
-                return $this->locations($search, $cursor);
-            }
-
-            public function locations(string $search, string|null $cursor): ProjectLocationPageData
-            {
-                return new ProjectLocationPageData([], null, 'The agent keeps its own folder.');
-            }
-
-            public function assertUsable(ProjectWorkspace $workspace): void {}
-
-            public function ownerWorkspaceFor(
-                string $sourceId,
-                ProjectSourceType $sourceType,
-                WorkspaceMode $mode,
-            ): ProjectWorkspace {
-                return $this->workspaceFor($sourceId, $sourceType, $mode);
-            }
-
-            public function workspaceFor(
-                string $sourceId,
-                ProjectSourceType $sourceType,
-                WorkspaceMode $mode,
-            ): ProjectWorkspace {
-                throw ProjectLocationRefused::inaccessible();
             }
         };
     }

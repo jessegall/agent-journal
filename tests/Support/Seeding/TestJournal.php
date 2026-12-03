@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Tests\Support\Seeding;
 
 use App\Access\AccessSettings;
-use App\Access\Commands\GrantEnvironmentAccess\GrantEnvironmentAccessCommand;
 use App\Access\Models\User;
 use App\Accounts\Enums\SignInMethod;
 use App\Accounts\Models\Account;
@@ -24,14 +23,12 @@ use App\Inboxes\Commands\InstallInboxes\InstallInboxesCommand;
 use App\Inboxes\Dtos\InboxMembers;
 use App\Inboxes\Models\Inbox;
 use App\Inboxes\Models\InboxMember;
-use App\Messages\Enums\InboxPermission;
 use App\Messages\Models\Message;
 use App\Profiles\Commands\InstallBuiltInProfiles\InstallBuiltInProfilesCommand;
 use App\Profiles\Models\Profile;
 use App\Projects\Contracts\AgentProjectService as AgentProjects;
 use App\Projects\CurrentProject;
 use App\Projects\Dtos\ProjectSelection;
-use App\Projects\Models\Environment;
 use App\Projects\Models\Project;
 use App\Projects\Models\ProjectFolder;
 use App\Sessions\AgentSessions;
@@ -138,11 +135,6 @@ final class TestJournal
      * @var array<string, Project>
      */
     private array $projects = [];
-
-    /**
-     * @var array<string, Environment>
-     */
-    private array $environments = [];
 
     private User|null $owner = null;
 
@@ -532,7 +524,6 @@ final class TestJournal
         bool $allowsWorktrees = true,
     ): ProjectFolder {
         $project = Project::create("folder-{$exportId}", $label);
-        Environment::createForDefault($project);
         $folder = ProjectFolder::create($project, $exportId) ?? throw FixtureRefused::exportTaken($exportId);
         $folder->verify(
             $folder->operation_id,
@@ -561,33 +552,6 @@ final class TestJournal
     public function inAllProjects(): self
     {
         $this->app->make(CurrentProject::class)->select(ProjectSelection::all());
-
-        return $this;
-    }
-
-    /**
-     * An environment of the named project, or of the local project when none is named.
-     */
-    public function environment(string $name, string|null $project = null): self
-    {
-        if (array_key_exists($name, $this->environments)) {
-            throw FixtureRefused::occupiedAlias($name, 'environment');
-        }
-
-        $this->environments[$name] = Environment::create(
-            $project === null ? TestProjects::local() : $this->projectCalled($project),
-            $name,
-        );
-
-        return $this;
-    }
-
-    /**
-     * The owner admits the user of this name to the inboxes of the named environment.
-     */
-    public function grantEnvironment(string $environment, string $user): self
-    {
-        $this->grantAsOwner($this->userCalled($user), $this->environmentCalled($environment)->id);
 
         return $this;
     }
@@ -637,11 +601,11 @@ final class TestJournal
     }
 
     /**
-     * The owner admits the user of this name to the journal's inboxes, as the owner's own grant does.
+     * The user of this name takes part in the journal's inboxes, as every enabled account does.
      */
     public function admitInboxMember(string $name): self
     {
-        $this->grantAsOwner($this->userCalled($name), null);
+        $this->userCalled($name);
         $this->members[$name] = true;
 
         return $this;
@@ -900,11 +864,6 @@ final class TestJournal
         return $this->projects[$name] ?? throw FixtureRefused::missingAlias('project', $name, self::OWNER);
     }
 
-    public function environmentCalled(string $name): Environment
-    {
-        return $this->environments[$name] ?? throw FixtureRefused::missingAlias('environment', $name, self::OWNER);
-    }
-
     /**
      * The personal inbox of the user or agent of this name.
      */
@@ -983,17 +942,6 @@ final class TestJournal
         $this->inboxes->personal(ActorReference::of($user));
 
         return $user;
-    }
-
-    private function grantAsOwner(User $user, string|null $environmentId): void
-    {
-        $owner = $this->ownerUser();
-        $this->requests->during(
-            fn () => $this->requests->asUser($owner),
-            fn () => $this->run(
-                new GrantEnvironmentAccessCommand($user->id, $environmentId, [InboxPermission::OpenInboxes]),
-            ),
-        );
     }
 
     /**

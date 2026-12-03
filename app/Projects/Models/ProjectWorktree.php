@@ -29,7 +29,6 @@ use Illuminate\Support\Str;
  *
  * @property string $id
  * @property string $project_id
- * @property string $environment_id
  * @property string $agent_id
  * @property int $folder_generation
  * @property string $branch
@@ -68,23 +67,23 @@ final class ProjectWorktree extends JournalModel implements ReadableModel
     // ----------[ Constructors ]----------
 
     /**
-     * Reserves the agent's worktree of the folder's project in the environment, on its own branch and path; two starts
-     * reserving it at once share one row, the one already there.
+     * Reserves the agent's worktree of the folder's project, on its own branch and path; two starts reserving it at
+     * once share one row, the one already there.
      */
-    public static function create(ProjectFolder $folder, string $environmentId, string $agentId): self
+    public static function create(ProjectFolder $folder, string $agentId): self
     {
+        $projectId = $folder->project_id;
         $tree = new self();
-        $tree->project_id = $folder->project_id;
-        $tree->environment_id = $environmentId;
+        $tree->project_id = $projectId;
         $tree->agent_id = $agentId;
         $tree->folder_generation = $folder->generation;
-        $tree->branch = "journal/{$environmentId}/{$agentId}";
-        $tree->relative_path = RelativeWorkspacePath::agentWorktree($environmentId, $agentId)->path;
+        $tree->branch = "journal/{$projectId}/{$agentId}";
+        $tree->relative_path = RelativeWorkspacePath::agentWorktree($projectId, $agentId)->path;
         $tree->status = ProjectWorktreeStatus::Preparing;
         $tree->operation_id = strtolower((string) Str::ulid());
         $tree->insertIfAbsent();
 
-        return self::findOfAgentIn($folder->project_id, $environmentId, $agentId);
+        return self::findOfAgentIn($projectId, $agentId);
     }
 
     // ----------[ Mutations ]----------
@@ -241,19 +240,19 @@ final class ProjectWorktree extends JournalModel implements ReadableModel
     }
 
     /**
-     * The agent's worktree of the project in the environment, once it is reserved.
+     * The agent's worktree of the project, once it is reserved.
      */
-    public static function findOfAgentIn(string $projectId, string $environmentId, string $agentId): self
+    public static function findOfAgentIn(string $projectId, string $agentId): self
     {
-        return self::query()->ofAgentIn($projectId, $environmentId, $agentId)->sole();
+        return self::query()->ofAgentIn($projectId, $agentId)->sole();
     }
 
     /**
-     * The agent's worktree of the project in the environment, locked for the change; none before it is reserved.
+     * The agent's worktree of the project, locked for the change; none before it is reserved.
      */
-    public static function findLockedOfAgentIn(string $projectId, string $environmentId, string $agentId): self|null
+    public static function findLockedOfAgentIn(string $projectId, string $agentId): self|null
     {
-        return self::query()->ofAgentIn($projectId, $environmentId, $agentId)->lockForUpdate()->first();
+        return self::query()->ofAgentIn($projectId, $agentId)->lockForUpdate()->first();
     }
 
     // ----------[ Scopes ]----------
@@ -289,8 +288,8 @@ final class ProjectWorktree extends JournalModel implements ReadableModel
      * @param  Builder<self>  $query
      */
     #[Scope]
-    protected function ofAgentIn(Builder $query, string $projectId, string $environmentId, string $agentId): void
+    protected function ofAgentIn(Builder $query, string $projectId, string $agentId): void
     {
-        $query->where('project_id', $projectId)->where('environment_id', $environmentId)->where('agent_id', $agentId);
+        $query->where('project_id', $projectId)->where('agent_id', $agentId);
     }
 }

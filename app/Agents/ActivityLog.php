@@ -10,32 +10,27 @@ use App\Agents\Enums\ActivityType;
 use App\Agents\Events\ActivityRecorded;
 use App\Agents\Models\ActivityEntry;
 use App\Projects\Contracts\AgentProjectService as AgentProjects;
-use App\Projects\Contracts\ServedEnvironment;
 use App\Projects\Dtos\ProjectOwner;
 use Illuminate\Contracts\Events\Dispatcher;
 
 /**
- * Writes what an agent did as an entry of the environment the request serves and of the agent's project, and notifies
- * open pages once per entry.
+ * Writes what an agent did as an entry of the agent's project, and notifies open pages once per entry.
  */
 final readonly class ActivityLog implements ActivityLogContract
 {
     public function __construct(
-        private ServedEnvironment $served,
         private Dispatcher $events,
         private AgentProjects $agents,
     ) {}
 
     public function record(ActorReference $agent, ActivityType $type, string $subject): void
     {
-        $environmentId = $this->served->environmentId();
         $owner = $this->ownerOf($agent);
 
         $entry = ActivityEntry::create(
             $agent,
             $type,
             $subject,
-            $environmentId,
             $owner,
         );
 

@@ -15,7 +15,7 @@ use Tests\TestCase;
 
 /**
  * Search handles open only for their owner, a retained position replays its page, a set-aside search answers
- * restart, and a principal keeps at most eight active searches per environment.
+ * restart, and a principal keeps at most eight active searches.
  */
 final class SearchStatesTest extends TestCase
 {
@@ -70,7 +70,7 @@ final class SearchStatesTest extends TestCase
         $states = $this->app->make(SearchStates::class);
         $handle = $states->start(self::owner(self::OWNER_ID), 'state');
         $agent = ActorReference::forAgent(self::OWNER_ID);
-        $palette = new SearchOwner('session', $agent, 'main', 'all', 'search', SearchSurface::Palette);
+        $palette = new SearchOwner('session', $agent, 'all', 'search', SearchSurface::Palette);
 
         $this->expectException(SearchHandleRefused::class);
 
@@ -150,7 +150,6 @@ final class SearchStatesTest extends TestCase
         return new SearchOwner(
             'session',
             ActorReference::forAgent($agentId),
-            'main',
             $projectKey,
             'search',
             SearchSurface::AgentTool,

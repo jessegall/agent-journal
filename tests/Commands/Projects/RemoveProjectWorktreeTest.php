@@ -8,7 +8,6 @@ use App\Projects\Commands\RemoveProject\RemoveProjectCommand;
 use App\Projects\Commands\RemoveProjectWorktree\RemoveProjectWorktreeCommand;
 use App\Projects\Enums\ProjectWorktreeStatus;
 use App\Projects\Exceptions\ProjectFolderRefused;
-use App\Projects\Models\Environment;
 use App\Projects\Models\ProjectWorktree;
 use Tests\Support\CommitsHookRows;
 use Tests\Support\Entries\Attributes\TestsCommand;
@@ -34,7 +33,6 @@ final class RemoveProjectWorktreeTest extends TestCase
             ->readyFolder('orchard', 'Orchard');
         $tree = ProjectWorktree::create(
             $folder,
-            Environment::findDefaultOf($folder->project_id)->id,
             $this->journal->agentCalled('Writer')->id,
         );
 

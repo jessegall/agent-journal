@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Access\Commands\DisableUser;
 
-use App\Access\Policies\EnvironmentAccessPolicy;
+use App\Access\Policies\UserAccountPolicy;
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
 use App\Bus\Command;
@@ -14,7 +14,7 @@ use App\Bus\Command;
  *
  * @extends Command<null>
  */
-#[Authorize(EnvironmentAccessPolicy::class, AccessType::Edit)]
+#[Authorize(UserAccountPolicy::class, AccessType::Edit)]
 final readonly class DisableUserCommand extends Command
 {
     public function __construct(public string $userId) {}

@@ -40,8 +40,6 @@ use App\Problems\Problem\ProblemHelp;
 use App\Projects\Contracts\CurrentProject;
 use App\Projects\Contracts\ProjectDirectory;
 use App\Projects\Data\ProjectData;
-use App\Projects\Data\ProjectLocationPageData;
-use App\Projects\Dtos\LocationQuery;
 use App\Projects\Enums\ProjectSelectionType;
 use App\Settings\Contracts\SettingsRepository;
 use App\Settings\CoreSettings;
@@ -109,11 +107,6 @@ final class AppContextData extends Data
     public readonly Lazy|ProblemConsoleData|Optional $problemHistory;
 
     public readonly Lazy|ProblemTransitionsData|Optional $problemTransitions;
-
-    /**
-     * For the owner, one page of the places a new agent may start in, only when a partial reload asks for it.
-     */
-    public readonly Lazy|ProjectLocationPageData|Optional $startLocations;
 
     private readonly ViewerType $type;
 
@@ -193,7 +186,6 @@ final class AppContextData extends Data
         $this->navigationCounts = $this->resolveNavigationCounts();
         $this->projects = $this->resolveProjects();
         $this->selectedProject = $this->resolveSelectedProject();
-        $this->startLocations = $this->resolveStartLocations();
 
         $this->problemSummary = $this->ownerProblems($this->liveProblemSummary(...));
 
@@ -312,16 +304,6 @@ final class AppContextData extends Data
         return null;
     }
 
-    /**
-     * The places a new agent may start in, read only when the new conversation dialog reloads them.
-     */
-    private function resolveStartLocations(): Lazy|Optional
-    {
-        return $this->ownerUser()
-            ->map($this->startLocationsPage(...))
-            ->getOrElse(Optional::create());
-    }
-
     // ----------[ Internals ]----------
 
     private function resolveStartAccounts(): Lazy|Optional
@@ -409,14 +391,6 @@ final class AppContextData extends Data
     {
         return ContextLazy::optional(
             fn () => $this->problems->transitions($owner, ProblemCursor::fromRequest($this->request)),
-        );
-    }
-
-    private function startLocationsPage(): ContextLazy
-    {
-        return ContextLazy::optional(
-            fn () => LocationQuery::fromRequest($this->request, $this->actors->actor())
-                ->pageIn($this->projectDirectory),
         );
     }
 }

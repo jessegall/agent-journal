@@ -18,7 +18,7 @@ use App\Access\JournalAdmission;
 use App\Access\Models\Passkey;
 use App\Access\Models\User;
 use App\Access\OwnerAuthorizerProvider;
-use App\Access\Policies\EnvironmentAccessPolicy;
+use App\Access\Policies\UserAccountPolicy;
 use App\Access\PresentUserCounter;
 use App\Access\UserActivity;
 use App\Access\UserActors;
@@ -77,7 +77,7 @@ class AccessServiceProvider extends ServiceProvider
         $actors->register(User::class, UserActors::class);
         $assignments->registerAssignees(new AssigneeDefinition(User::storedType(), UserAssignees::class));
         $assignments->registerActivity(new ActivityDefinition(User::storedType(), UserActivity::class));
-        $policies->register('Core', new PolicyDefinition(EnvironmentAccessPolicy::class, [AccessType::Edit]));
+        $policies->register('Core', new PolicyDefinition(UserAccountPolicy::class, [AccessType::Edit]));
         $authorizers->register(User::class, OwnerAuthorizerProvider::class);
         $actors->registerLabels(User::class, UserLabels::class);
         $actors->registerVisibility(User::class, UserVisibility::class);

@@ -19,7 +19,6 @@ class DatabaseSeeder extends Seeder
         $this->call(InboxesSeeder::class);
         $this->call(ProfilesSeeder::class);
         $this->call(OwnerSeeder::class);
-        $owner = $this->container->make(OwnerSeeder::class)->owner();
-        $this->callWith(LocalProjectSeeder::class, ['owner' => $owner]);
+        $this->call(LocalProjectSeeder::class);
     }
 }

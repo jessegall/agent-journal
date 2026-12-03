@@ -6,7 +6,6 @@ namespace Tests\Machinery\Projects;
 
 use App\Projects\Data\WorktreeReceiptData;
 use App\Projects\Enums\ProjectWorktreeStatus;
-use App\Projects\Models\Environment;
 use App\Projects\Models\ProjectWorktree;
 use Tests\Support\Entries\Attributes\TestsMachinery;
 use Tests\Support\RefreshHookDatabase;
@@ -26,10 +25,10 @@ final class ProjectWorktreeTest extends TestCase
         $folder = $this->journal->owner()->exportFolders(['orchard' => '/srv/orchard'])->idleAgent('Writer')
             ->readyFolder('orchard', 'Orchard');
         $agentId = $this->journal->agentCalled('Writer')->id;
-        $environmentId = Environment::findDefaultOf($folder->project_id)->id;
+        $projectId = $folder->project_id;
 
-        $tree = ProjectWorktree::create($folder, $environmentId, $agentId);
-        $twice = ProjectWorktree::create($folder, $environmentId, $agentId);
+        $tree = ProjectWorktree::create($folder, $agentId);
+        $twice = ProjectWorktree::create($folder, $agentId);
         $tree->settle($this->receipt($tree, 'another-operation', null));
 
         $this->assertSame($tree->id, $twice->id);
@@ -38,7 +37,7 @@ final class ProjectWorktreeTest extends TestCase
         $tree->settle($this->receipt($tree, $tree->operation_id, null));
 
         $this->assertTrue($tree->isReadyFor($folder));
-        $this->assertSame(["journal/{$environmentId}/{$agentId}", 'base-1'], [$tree->branch, $tree->base_commit]);
+        $this->assertSame(["journal/{$projectId}/{$agentId}", 'base-1'], [$tree->branch, $tree->base_commit]);
     }
 
     public function test_a_failed_reply_keeps_its_diagnostic_and_requests_to_be_made_again(): void
@@ -47,7 +46,6 @@ final class ProjectWorktreeTest extends TestCase
             ->readyFolder('orchard', 'Orchard');
         $tree = ProjectWorktree::create(
             $folder,
-            Environment::findDefaultOf($folder->project_id)->id,
             $this->journal->agentCalled('Writer')->id,
         );
 

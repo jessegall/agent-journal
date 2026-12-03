@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Support\Task;
 
-use App\Projects\Contracts\ServedEnvironment;
 use App\Search\Contracts\SearchProvider;
 use App\Search\Contracts\TieredSearch;
 use App\Search\Dtos\AdmittedConstraints;
@@ -25,8 +24,8 @@ use Domain\Tasks\Models\Task;
 
 /**
  * Searches tasks through the shared bounded tiered search: a task reference such as task 2241 first, then the
- * title tiers, then the briefs, whose hits name the excerpt they were found at. Only tasks of the served environment
- * the reader's grant admits are read.
+ * title tiers, then the briefs, whose hits name the excerpt they were found at. Only tasks the reader's grant admits
+ * are read.
  */
 final readonly class TaskSearchProvider implements SearchProvider
 {
@@ -39,7 +38,6 @@ final readonly class TaskSearchProvider implements SearchProvider
     public function __construct(
         private TaskSearchAccess $access,
         private TaskReferenceRecognizer $recognizer,
-        private ServedEnvironment $environment,
         private TieredSearch $tiers,
     ) {}
 
@@ -66,13 +64,13 @@ final readonly class TaskSearchProvider implements SearchProvider
     }
 
     /**
-     * The tasks the reader may search: those of the served environment, limited to the admitted ids.
+     * The tasks the reader may search, limited to the admitted ids.
      *
      * @return BoundedReadBuilder<Task>
      */
     private function admitted(AdmittedConstraints $constraints): BoundedReadBuilder
     {
-        return $constraints->narrow(Task::query()->inEnvironments($this->environment->environmentIds()));
+        return $constraints->narrow(Task::query());
     }
 
     private static function hitOf(Task $task, ScoreTier $tier): SearchResult
