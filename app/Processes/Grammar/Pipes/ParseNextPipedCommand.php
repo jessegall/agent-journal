@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Processes\Grammar\Pipes;
 
 use App\Processes\Grammar\NodeRead;
-use App\Processes\Grammar\Unparsed\PipedCommands;
 use App\Processes\Grammar\Pipelines\ReadCommandPipeline;
+use App\Processes\Grammar\Unparsed\PipedCommands;
 use App\Processes\Grammar\Unparsed\UnparsedCommand;
 use App\Processes\Support\PipelineAdapter;
 

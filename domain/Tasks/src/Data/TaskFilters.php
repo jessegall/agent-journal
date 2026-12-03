@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Data;
 
-use App\Support\NumberedPaging;
+use App\Support\NumberedPage;
 use Domain\Tasks\Enums\TaskHolderFilter;
 use Domain\Tasks\Enums\TaskStatus;
 use Spatie\LaravelData\Dto;
@@ -21,7 +21,7 @@ final class TaskFilters extends Dto
     public function __construct(
         public readonly string|null $search = null,
         public readonly array $states = [],
-        public readonly NumberedPaging $page = new NumberedPaging(),
+        public readonly NumberedPage $page = new NumberedPage(),
         public readonly array $environmentIds = [],
         public readonly TaskHolderFilter $holder = TaskHolderFilter::Any,
     ) {}

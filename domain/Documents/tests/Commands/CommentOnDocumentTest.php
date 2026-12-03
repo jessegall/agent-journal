@@ -10,7 +10,7 @@ use App\Actors\Contracts\CurrentActorSetter;
 use App\Agents\Models\Agent;
 use App\Bus\Contracts\CommandBus;
 use App\Records\Contracts\RecordRepository;
-use App\Support\IdListPaging;
+use App\Support\IdListPage;
 use App\Support\RecordIdentity;
 use App\Support\RecordReference;
 use App\Support\Text\Data\TextRange;
@@ -111,7 +111,7 @@ final class CommentOnDocumentTest extends TestCase
         $this->comment('Looks right.', WholeRecord::Record);
         $this->comment('Which editor?', TextRange::quote('1', 2, 2, 'the editor', 5, 15));
 
-        $items = $this->comments()->list($this->document(), new IdListPaging())->comments;
+        $items = $this->comments()->list($this->document(), new IdListPage())->comments;
 
         $this->assertSame(['Looks right.', 'Which editor?'], array_map(fn ($item) => $item->comment->body, $items));
 
@@ -199,7 +199,7 @@ final class CommentOnDocumentTest extends TestCase
         try {
             $this->comment('Hm.', TextRange::quote('1', 2, 2, 'the plan', 5, 13));
         } finally {
-            $this->assertSame([], $this->comments()->list($this->document(), new IdListPaging())->comments);
+            $this->assertSame([], $this->comments()->list($this->document(), new IdListPage())->comments);
         }
     }
 
@@ -215,7 +215,7 @@ final class CommentOnDocumentTest extends TestCase
             new OwnerAuthority('test'),
         );
 
-        $comment = $this->comments()->list($this->document(), new IdListPaging())->comments[0]->comment;
+        $comment = $this->comments()->list($this->document(), new IdListPage())->comments[0]->comment;
 
         $this->assertSame([Agent::storedType(), $agent->id], [$comment->authorType, $comment->authorId]);
     }
@@ -226,7 +226,7 @@ final class CommentOnDocumentTest extends TestCase
 
         $this->assertStringNotContainsString(
             '<script>',
-            $this->comments()->list($this->document(), new IdListPaging())->comments[0]->comment->bodyHtml,
+            $this->comments()->list($this->document(), new IdListPage())->comments[0]->comment->bodyHtml,
         );
     }
 

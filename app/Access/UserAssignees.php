@@ -14,7 +14,7 @@ use App\Assignments\Exceptions\AssigneeUnavailable;
 use App\Messages\Contracts\AdmittedRecipients;
 use App\Support\Assign\AssigneeIdentity;
 use App\Support\Assign\AssigneeName;
-use App\Support\IdListPaging;
+use App\Support\IdListPage;
 
 /**
  * Users as holders of work: only a user the journal admits now may receive work, and names are display names, never an
@@ -78,7 +78,7 @@ final readonly class UserAssignees implements AssigneeProvider
     /**
      * @return CursorPage<AssigneeName>
      */
-    public function eligible(IdListPaging $page): CursorPage
+    public function eligible(IdListPage $page): CursorPage
     {
         $this->actors->actor();
 

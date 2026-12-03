@@ -6,10 +6,10 @@ namespace App\Access;
 
 use App\Access\Contracts\ReadAdmission;
 use App\Access\Contracts\ReadGrant as ReadGrantContract;
+use App\Access\Exceptions\ReadGrantRefused;
 use App\Actors\Contracts\AgentTexts;
 use App\Shell\Data\AllowedNames;
 use App\Support\Reads\Data\ReadRequest;
-use App\Support\Reads\Exceptions\ReadGrantRefused;
 
 final readonly class ReadGrant implements ReadGrantContract
 {

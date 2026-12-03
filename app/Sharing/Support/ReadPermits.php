@@ -7,9 +7,9 @@ namespace App\Sharing\Support;
 use App\Sharing\Exceptions\ReadPermitMissing;
 use App\Sharing\Exceptions\ShareLinkRefused;
 use App\Sharing\Models\Share;
+use App\Sharing\Support\Share\ShareToken;
 use App\Support\Registry;
 use Illuminate\Container\Attributes\Scoped;
-use App\Sharing\Support\Share\ShareToken;
 
 /**
  * The read permits of one request: the public bridge issues one from a token, the read command takes it once by its

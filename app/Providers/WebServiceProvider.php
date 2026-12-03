@@ -29,12 +29,12 @@ use App\Http\Navigation\Contracts\RecordMenus as RecordMenusContract;
 use App\Http\Navigation\DeclaredPages;
 use App\Http\Navigation\Support\ClientOwnerAvailability;
 use App\Http\Navigation\Support\DraftProducers;
-use App\Http\Navigation\Support\MenuBuilder;
-use App\Http\Navigation\Support\NavigationReader;
+use App\Http\Navigation\Support\NavigationRecords;
+use App\Http\Navigation\Support\RecordMenus;
 use App\Http\NoAgentConversationAddress;
 use App\Http\NoHomeDestination;
+use App\Http\ProtectedViews;
 use App\Http\UserChannel;
-use App\Http\ViewInvalidation;
 use App\Notifications\Contracts\Refusals\FieldRefusal;
 use App\Providers\Concerns\LoadsCoreRoutes;
 use App\Sessions\Policies\PresencePolicy;
@@ -80,12 +80,12 @@ final class WebServiceProvider extends ServiceProvider
     {
         $this->app->bind(HomeDestination::class, NoHomeDestination::class);
         $this->app->bind(AgentConversationAddress::class, NoAgentConversationAddress::class);
-        $this->app->bind(NavigationRecordsContract::class, NavigationReader::class);
-        $this->app->bind(RecordMenusContract::class, MenuBuilder::class);
+        $this->app->bind(NavigationRecordsContract::class, NavigationRecords::class);
+        $this->app->bind(RecordMenusContract::class, RecordMenus::class);
         $this->app->singleton(DraftProducers::class);
         $this->app->alias(DraftProducers::class, DraftProducersContract::class);
         $this->app->bind(InstalledVersionContract::class, InstalledVersion::class);
-        $this->app->bind(ProtectedViewsContract::class, ViewInvalidation::class);
+        $this->app->bind(ProtectedViewsContract::class, ProtectedViews::class);
 
         $this->app->bind(InstallationFaults::class, $this->installationFaults(...));
 

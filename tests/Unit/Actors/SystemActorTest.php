@@ -8,8 +8,8 @@ use App\Access\Data\OwnerAuthority;
 use App\Access\Models\User;
 use App\Actors\ActorReference;
 use App\Actors\ActorStore;
+use App\Actors\Exceptions\InvalidActorText;
 use App\Actors\SystemActor;
-use App\Support\Exceptions\InvalidActorText;
 use Tests\Support\Exceptions\SimulatedFailure;
 use Tests\TestCase;
 

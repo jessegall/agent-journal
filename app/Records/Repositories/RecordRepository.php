@@ -6,7 +6,7 @@ namespace App\Records\Repositories;
 
 use App\Records\Contracts\RecordProvider;
 use App\Records\Contracts\RecordProviderRegistration;
-use App\Records\Contracts\RecordRepository;
+use App\Records\Contracts\RecordRepository as RecordRepositoryContract;
 use App\Records\Exceptions\RecordProviderInvalid;
 use App\Records\Exceptions\UnknownLinkType;
 use App\Records\Models\Link;
@@ -24,7 +24,7 @@ use Illuminate\Database\Eloquent\Model;
  * registered is refused by name before any class is resolved.
  */
 #[Singleton]
-final class RecordRepository implements RecordRepository, RecordProviderRegistration
+final class RecordRepository implements RecordProviderRegistration, RecordRepositoryContract
 {
     public const int MOST_LINKS_SHOWN = 200;
 

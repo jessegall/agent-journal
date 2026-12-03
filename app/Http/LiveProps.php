@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Http;
 
-use App\Actors\Contracts\CurrentUserSource;
 use App\Actors\CurrentUser;
+use App\Actors\Resolvers\CurrentUserResolver;
 use App\Http\Attributes\Live;
 use App\Http\Data\LiveListeners;
 use Closure;
@@ -21,7 +21,7 @@ use Spatie\LaravelData\Data;
  */
 final readonly class LiveProps
 {
-    public function __construct(private CurrentUserSource $users, private ResponseFactory $inertia) {}
+    public function __construct(private CurrentUserResolver $users, private ResponseFactory $inertia) {}
 
     /**
      * A prop read on every visit that does not leave it out.

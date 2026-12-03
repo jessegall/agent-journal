@@ -6,10 +6,10 @@ namespace Domain\Chat\Support\Docking;
 
 use App\Actors\Contracts\CurrentActor;
 use App\Inboxes\Models\Inbox;
-use Domain\Chat\Contracts\Docking\Dockable\CardContext;
+use Domain\Chat\Contracts\Docking\CardContext;
 use Domain\Chat\Contracts\Docking\CardEncoder;
 use Domain\Chat\Contracts\Docking\DestinationGate;
-use Domain\Chat\Contracts\Docking\Dockable\DockableProvider;
+use Domain\Chat\Contracts\Docking\DockableProvider;
 use Domain\Chat\Contracts\Docking\DockRegistry;
 use Domain\Chat\Data\DockedSourceData;
 use Domain\Chat\Data\DockListData;

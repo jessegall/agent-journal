@@ -7,7 +7,7 @@ namespace Tests\Fixtures\Bus\Shop\Commands\LooseItem;
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
 use App\Bus\Contracts\Command;
-use App\Support\Exceptions\CommandDispatcherMissing;
+use App\Bus\Exceptions\CommandDispatcherMissing;
 use App\Actors\ActorReference;
 use Tests\Fixtures\Bus\Policies\FixturePolicy;
 

@@ -6,7 +6,7 @@ namespace App\Agents\States\Delivery;
 
 use App\Access\StateEvents\StateEventDispatch;
 use App\Access\StateEvents\StateEventScope;
-use App\Agents\States\Events\StateEventPayload;
+use App\Agents\States\EventDelivery\StateEventPayload;
 use App\Bus\AvailableListener;
 use App\Bus\Contracts\Events\AnsweredAtOnce;
 use App\Bus\IsolatedListener;

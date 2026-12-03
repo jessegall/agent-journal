@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Access;
 
-use App\Actors\Contracts\CurrentUserSource;
+use App\Actors\Resolvers\CurrentUserResolver;
 use Tests\TestCase;
 
 /**
@@ -14,6 +14,6 @@ final class CurrentUserResolverTest extends TestCase
 {
     public function test_a_guest_has_no_current_user(): void
     {
-        $this->assertTrue($this->app->make(CurrentUserSource::class)->resolve()->isEmpty());
+        $this->assertTrue($this->app->make(CurrentUserResolver::class)->resolve()->isEmpty());
     }
 }

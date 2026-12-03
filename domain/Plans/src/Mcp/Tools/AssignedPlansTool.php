@@ -11,7 +11,7 @@ use App\Mcp\Enums\DiscoveryProfile;
 use App\Mcp\Support\ListedPage;
 use App\Mcp\Support\ToolArguments;
 use App\Mcp\Tools\JournalReadTool;
-use App\Support\NumberedPaging;
+use App\Support\NumberedPage;
 use Domain\Plans\Contracts\PlanRepository;
 use Domain\Plans\Data\AssignedPlanFilters;
 use Domain\Plans\Data\PlanCardData;
@@ -38,7 +38,7 @@ final class AssignedPlansTool extends JournalReadTool
             'search' => $schema->string()->max(240),
             'states' => $schema->array()->items($this->caseArgument($schema, PlanStatus::class)),
             'page' => $schema->integer()->min(1),
-            'per_page' => $this->wholeNumberArgument($schema, NumberedPaging::LARGEST_SIZE),
+            'per_page' => $this->wholeNumberArgument($schema, NumberedPage::LARGEST_SIZE),
             'continuation' => $schema->string(),
         ];
     }
@@ -52,7 +52,7 @@ final class AssignedPlansTool extends JournalReadTool
                 'search' => $initialArguments->optionalText('search'),
                 'states' => $initialArguments->stateValues(PlanStatus::class),
                 'page' => $initialArguments->positiveIntegerOr('page', 1),
-                'per_page' => $initialArguments->positiveIntegerOr('per_page', 20, NumberedPaging::LARGEST_SIZE),
+                'per_page' => $initialArguments->positiveIntegerOr('per_page', 20, NumberedPage::LARGEST_SIZE),
             ],
             fn (ToolArguments $filters) => $this->page(self::filtersOf($filters)),
         );
@@ -62,7 +62,7 @@ final class AssignedPlansTool extends JournalReadTool
     {
         $search = $filters->optionalText('search');
         $states = array_map(PlanStatus::from(...), $filters->list('states'));
-        $page = new NumberedPaging($filters->positiveInteger('page'), $filters->positiveInteger('per_page'));
+        $page = new NumberedPage($filters->positiveInteger('page'), $filters->positiveInteger('per_page'));
 
         return new AssignedPlanFilters(search: $search, states: $states, page: $page);
     }

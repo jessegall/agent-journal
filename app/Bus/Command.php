@@ -6,7 +6,7 @@ namespace App\Bus;
 
 use App\Actors\ActorReference;
 use App\Bus\Contracts\Command as CommandContract;
-use App\Support\Exceptions\CommandDispatcherMissing;
+use App\Bus\Exceptions\CommandDispatcherMissing;
 
 /**
  * The shared base of every bus command: it carries the actor the bus bound as its dispatcher.

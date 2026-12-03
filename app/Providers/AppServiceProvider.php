@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace App\Providers;
 
+use App\Domains\Bootstrap\TraitRequirements;
 use App\Projects\Exceptions\ModelMissing;
 use App\Records\Exceptions\RecordUnavailable;
 use App\Records\MorphAliases;
-use App\Support\Bootstrap\TraitRequirements;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\Relation;

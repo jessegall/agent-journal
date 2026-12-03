@@ -12,7 +12,7 @@ use App\Assignments\AutoAssignmentStatuses;
 use App\Assignments\AutoAssignmentView;
 use App\Assignments\Contracts\AssignmentTransaction;
 use App\Assignments\Contracts\AutoAssignmentAccess;
-use App\Assignments\Contracts\AutoAssignmentRepository;
+use App\Assignments\Contracts\AutoAssignmentRepository as AutoAssignmentRepositoryContract;
 use App\Assignments\Contracts\AutoAssignmentWriter;
 use App\Assignments\CursorPage;
 use App\Assignments\Exceptions\AutoAssignmentMissing;
@@ -21,7 +21,7 @@ use App\Records\Models\AutoAssignment;
 use App\Support\AutoAssignmentFact;
 use App\Support\AutoAssignmentInput;
 use App\Support\AutoAssignmentKey;
-use App\Support\IdListPaging;
+use App\Support\IdListPage;
 use App\Support\Time\Contracts\ServerClock;
 use Closure;
 use Generator;
@@ -33,7 +33,7 @@ use PhpOption\Some;
  * The auto-assignments kept in their table: read by key or by page, and changed only inside the bus's repeatable-read
  * transaction against the revision the caller read.
  */
-final readonly class AutoAssignmentRepository implements AutoAssignmentRepository, AutoAssignmentWriter
+final readonly class AutoAssignmentRepository implements AutoAssignmentRepositoryContract, AutoAssignmentWriter
 {
     public function __construct(
         private AssignmentTransaction $transaction,
@@ -69,7 +69,7 @@ final readonly class AutoAssignmentRepository implements AutoAssignmentRepositor
     /**
      * @return CursorPage<AutoAssignmentFact>
      */
-    public function enabled(IdListPaging $page): CursorPage
+    public function enabled(IdListPage $page): CursorPage
     {
         return AutoAssignment::resolveEnabledPage($page);
     }
@@ -77,7 +77,7 @@ final readonly class AutoAssignmentRepository implements AutoAssignmentRepositor
     /**
      * @return CursorPage<AutoAssignmentFact>
      */
-    public function listFor(ActorReference $actor, IdListPaging $page): CursorPage
+    public function listFor(ActorReference $actor, IdListPage $page): CursorPage
     {
         return AutoAssignment::resolvePageFor($actor, $page);
     }

@@ -6,8 +6,8 @@ namespace App\Bus;
 
 use App\Bus\Answers\HandlerAnswer;
 use App\States\Engine\Enums\TypeShape;
-use App\Support\Reflection\DeclaredType;
 use App\Support\ProjectCode;
+use App\Support\Reflection\DeclaredType;
 use App\Support\Reflection\ReflectedMethod;
 use App\Support\Reflection\ReflectedProperty;
 use App\Support\Reflection\Reflector;

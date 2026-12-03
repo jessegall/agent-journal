@@ -14,7 +14,7 @@ final class GrammarDesk
      */
     public function __construct(private array $owners) {}
 
-    public function kept(string $class): bool
+    public function hasKeptOwner(string $class): bool
     {
         $owns = fn (string $owner) => str_starts_with($class, $owner);
 
@@ -26,28 +26,28 @@ final class GrammarDesk
         return fn (string $class) => array_any($this->owners, fn (string $owner) => str_starts_with($class, $owner));
     }
 
-    public function looped(string $class): bool
+    public function hasLoopedOwner(string $class): bool
     {
         return $class === '' || array_any($this->owners, fn (string $owner) => str_starts_with($class, $owner));
     }
 
-    public function askedByName(string $class): bool
+    public function hasOwnerByName(string $class): bool
     {
-        return $class === '' || $this->oneLevel($class);
+        return $class === '' || $this->hasOwner($class);
     }
 
     public function passedOn(): callable
     {
-        return $this->mayName(...);
+        return $this->canName(...);
     }
 
-    public function oneLevel(string $class): bool
+    public function hasOwner(string $class): bool
     {
         return array_any($this->owners, fn (string $owner) => str_starts_with($class, $owner));
     }
 
-    private function mayName(string $class): bool
+    private function canName(string $class): bool
     {
-        return $this->oneLevel($class);
+        return $this->hasOwner($class);
     }
 }

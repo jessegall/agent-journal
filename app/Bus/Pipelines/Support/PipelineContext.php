@@ -1,0 +1,20 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Bus\Pipelines\Support;
+
+use App\Bus\Contracts\PipelineContext as PipelineContextContract;
+
+/**
+ * The context a pipe that takes one is handed: the value carried to it.
+ */
+final readonly class PipelineContext implements PipelineContextContract
+{
+    public function __construct(private object $carried) {}
+
+    public function carried(): object
+    {
+        return $this->carried;
+    }
+}

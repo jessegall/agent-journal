@@ -18,7 +18,7 @@ use App\Support\BoundedReadBuilder;
 use App\Support\CandidatesReference;
 use App\Support\Eloquent\HasActorColumns;
 use App\Support\Eloquent\JournalModel;
-use App\Support\IdListPaging;
+use App\Support\IdListPage;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
@@ -149,7 +149,7 @@ final class AutoAssignment extends JournalModel implements ReadableModel
      * @param  BoundedReadBuilder<self>  $query
      * @return CursorPage<AutoAssignmentFact>
      */
-    private static function pageOf(BoundedReadBuilder $query, IdListPaging $page): CursorPage
+    private static function pageOf(BoundedReadBuilder $query, IdListPage $page): CursorPage
     {
         $rows = $query
             ->pageAfter($page->afterId)
@@ -182,7 +182,7 @@ final class AutoAssignment extends JournalModel implements ReadableModel
      *
      * @return CursorPage<AutoAssignmentFact>
      */
-    public static function resolveEnabledPage(IdListPaging $page): CursorPage
+    public static function resolveEnabledPage(IdListPage $page): CursorPage
     {
         return self::pageOf(self::query()->enabled(), $page);
     }
@@ -192,7 +192,7 @@ final class AutoAssignment extends JournalModel implements ReadableModel
      *
      * @return CursorPage<AutoAssignmentFact>
      */
-    public static function resolvePageFor(ActorReference $actor, IdListPaging $page): CursorPage
+    public static function resolvePageFor(ActorReference $actor, IdListPage $page): CursorPage
     {
         return self::pageOf(self::query()->ofActor($actor), $page);
     }

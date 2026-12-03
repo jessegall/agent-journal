@@ -10,13 +10,13 @@ use App\Profiles\Data\ProfileSnapshot;
 use App\Profiles\Models\Profile;
 use App\Profiles\Models\ProfileRevision;
 use App\Scripts\Contracts\ProfileScripts;
-use App\Sessions\Contracts\ProfileRepository;
+use App\Sessions\Contracts\ProfileRepository as ProfileRepositoryContract;
 use App\Sessions\Exceptions\ProfileRetired;
 
 /**
  * Reads profiles from their stored revisions: the current revision of a profile that is not retired.
  */
-final readonly class ProfileRepository implements ProfileRepository, ProfileScripts
+final readonly class ProfileRepository implements ProfileRepositoryContract, ProfileScripts
 {
     public function snapshotFor(ProfileKey $key): ProfileSnapshot
     {

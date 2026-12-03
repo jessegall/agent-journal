@@ -80,7 +80,10 @@ $isListingNested = in_array('--nested', $argv, true);
 $root = array_values(array_filter(array_slice($argv, 1), fn (string $argument) => ! str_starts_with($argument, '--')))[0]
     ?? dirname(__DIR__, 2);
 
-$codeRoots = ["{$root}/app", ...(glob("{$root}/domain/*/src", GLOB_ONLYDIR) ?: [])];
+$codeRoots = [
+    "{$root}/app",
+    ...(glob("{$root}/domain/*/src", GLOB_ONLYDIR) ?: []),
+];
 $finder = new NodeFinder();
 
 if ($isListingGroups || $isListingNested) {

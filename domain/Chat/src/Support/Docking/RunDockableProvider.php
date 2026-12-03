@@ -6,9 +6,9 @@ namespace Domain\Chat\Support\Docking;
 
 use App\Processes\Models\ProcessRun;
 use App\Projects\Data\ProjectOwner;
-use Domain\Chat\Contracts\Docking\Dockable\CardContext;
-use Domain\Chat\Contracts\Docking\Dockable\Dockable;
-use Domain\Chat\Contracts\Docking\Dockable\DockableProvider;
+use Domain\Chat\Contracts\Docking\CardContext;
+use Domain\Chat\Contracts\Docking\Dockable;
+use Domain\Chat\Contracts\Docking\DockableProvider;
 use Domain\Chat\Data\DockDefinition;
 use Domain\Chat\Exceptions\DockSourceUnavailable;
 use Domain\Chat\Support\Cards\ComposedCard;

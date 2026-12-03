@@ -7,7 +7,7 @@ namespace Domain\Plans\Support\Mcp;
 use App\Mcp\Contracts\OverviewContribution;
 use App\Mcp\Data\NextAction;
 use App\Mcp\Data\OverviewSection;
-use App\Support\NumberedPaging;
+use App\Support\NumberedPage;
 use Domain\Plans\Contracts\PlanRepository;
 use Domain\Plans\Data\AssignedPlanFilters;
 use Domain\Plans\Enums\PlanStatus;
@@ -31,7 +31,7 @@ final readonly class HeldPlansOverview implements OverviewContribution
         );
 
         $held = $this->plans->assignedToCaller(
-            new AssignedPlanFilters(states: $states, page: new NumberedPaging(1, 1)),
+            new AssignedPlanFilters(states: $states, page: new NumberedPage(1, 1)),
         )->total;
 
         $stateNames = array_map(fn (PlanStatus $status) => $status->value, $states);

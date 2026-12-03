@@ -13,7 +13,7 @@ use App\States\Contracts\Work\CurrentState;
 use App\States\Frames\Frame;
 use App\States\References\SubjectReference;
 use App\Support\Assign\AssigneeIdentity;
-use App\Support\NumberedPaging;
+use App\Support\NumberedPage;
 use Domain\Plans\Contracts\PlanRepository as PlanResolverContract;
 use Domain\Plans\Data\AssignedPlanFilters;
 use Domain\Plans\Data\AssignedPlanList;
@@ -58,7 +58,7 @@ final readonly class PlanRepository implements PlanResolverContract
     {
         $focused = $this->focusedPlanId();
         $total = $this->listed($filters)->count();
-        $size = min(max(1, $filters->perPage), NumberedPaging::LARGEST_SIZE);
+        $size = min(max(1, $filters->perPage), NumberedPage::LARGEST_SIZE);
         $lastPage = max(1, (int) ceil($total / $size));
         $page = min(max(1, $filters->page), $lastPage);
         $plans = $this->listed($filters)->listOrder($focused)->forPage($page, $size)->get();

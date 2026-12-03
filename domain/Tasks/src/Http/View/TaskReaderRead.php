@@ -9,7 +9,7 @@ use App\Actors\Contracts\ActorLabels;
 use App\Agents\Enums\AccessType;
 use App\Records\Contracts\RecordHolderLabel;
 use App\Shell\Enums\ReadView;
-use App\Support\NumberedPaging;
+use App\Support\NumberedPage;
 use App\Support\RecordIdentity;
 use Domain\Comments\Contracts\CommentRepository;
 use Domain\Tasks\Contracts\TaskActivityRepository;
@@ -155,7 +155,7 @@ final readonly class TaskReaderRead
         $search = $input->prerequisiteSearch();
 
         $choices = $search === '' || $hasEnded ? [] : $this->tasks->list(
-            new TaskFilters(search: $search, page: new NumberedPaging(1, self::CHOICES)),
+            new TaskFilters(search: $search, page: new NumberedPage(1, self::CHOICES)),
         )->cards;
 
         $others = array_filter($choices, fn (TaskCard $card) => $card->id !== $taskId);

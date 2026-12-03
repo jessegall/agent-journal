@@ -115,9 +115,6 @@ final class AppContextData extends Data
      */
     public readonly Lazy|ProjectLocationPageData|Optional $startLocations;
 
-    /**
-     * @var Option<CurrentUser>
-     */
     private readonly ViewerType $type;
 
     // What rarely changes is sent with the first page and kept by the browser, sent again once a route changed it.
@@ -126,6 +123,9 @@ final class AppContextData extends Data
     // Each viewer keeps its own copy: a sign-in or a sign-out never shows the one kept for another.
     private readonly string $viewerKey;
 
+    /**
+     * @param  Option<CurrentUser>  $user
+     */
     public function __construct(
         // ----------[ Input ]----------
 

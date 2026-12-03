@@ -13,6 +13,6 @@ return [
     'AgentStackRow::closeAt',
     'NumberGroup::takeNumber',
     'NumberGroup::retire',
-    'CommandReceipt::complete',
-    'CommandReceipt::refuse',
+    'ShellReceipt::complete',
+    'ShellReceipt::refuse',
 ];

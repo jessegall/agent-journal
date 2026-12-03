@@ -34,9 +34,11 @@ final class SettingsServiceProvider extends ServiceProvider
         // One reader per request or job, so each owner's record is read once there; the writer forgets what it changes.
         $this->app->scoped(SettingsRepository::class);
         $this->app->alias(SettingsRepository::class, SettingsResolverContract::class);
+
         $this->app->bind(CurrentSettingsResolver::class, static fn () => new CurrentSettingsResolver(
             static fn () => Container::getInstance()->make(SettingsResolverContract::class),
         ));
+
         $this->app->scoped(SettingsCatalogueContract::class, SettingsCatalogue::class);
     }
 

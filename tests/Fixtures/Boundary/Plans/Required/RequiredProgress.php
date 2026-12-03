@@ -8,7 +8,7 @@ use App\Bus\Attributes\Listeners\InCommandTransaction;
 use App\Bus\Attributes\Listeners\TransactionListenerConsent;
 use App\Bus\Contracts\CommandFacts;
 use App\Bus\Exceptions\RaisedOutsideUnit;
-use App\Support\Eloquent\Exceptions\RowWriteRefused;
+use App\Records\Exceptions\RowWriteRefused;
 
 /**
  * A domain listener the command's transaction requires, using the seams and exceptions Core exports for it.

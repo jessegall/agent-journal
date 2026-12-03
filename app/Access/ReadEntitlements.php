@@ -6,7 +6,7 @@ namespace App\Access;
 
 use App\Access\Contracts\ReadEntitlements as ReadEntitlementsContract;
 use App\Access\Data\ReadEntitlement;
-use App\Support\Reads\Exceptions\ReadEntitlementMissing;
+use App\Access\Exceptions\ReadEntitlementMissing;
 use App\Support\Registry;
 
 /**

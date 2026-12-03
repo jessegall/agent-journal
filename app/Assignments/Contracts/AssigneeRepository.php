@@ -9,7 +9,7 @@ use App\Assignments\CursorPage;
 use App\Support\Assign\AssigneeIdentity;
 use App\Support\Assign\AssigneeName;
 use App\Support\AssignmentHolders;
-use App\Support\IdListPaging;
+use App\Support\IdListPage;
 use App\Support\RecordIdentity;
 
 /**
@@ -28,7 +28,7 @@ interface AssigneeRepository
      *
      * @return CursorPage<AssigneeName>
      */
-    public function eligible(string $type, IdListPaging $page): CursorPage;
+    public function eligible(string $type, IdListPage $page): CursorPage;
 
     /**
      * The holders of a set of assignments with their names, read with one call per actor type.

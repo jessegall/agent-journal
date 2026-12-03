@@ -6,8 +6,8 @@ namespace Domain\Chat\Data;
 
 use App\Processes\Enums\OutputStream;
 use App\Processes\Enums\Tone;
-use Domain\Chat\Contracts\Docking\Dockable\CardContext;
-use Domain\Chat\Contracts\Docking\Dockable\Dockable;
+use Domain\Chat\Contracts\Docking\CardContext;
+use Domain\Chat\Contracts\Docking\Dockable;
 use Domain\Chat\Enums\ConsoleStream;
 use Domain\Chat\Support\Cards\ConsoleOutput;
 use Domain\Chat\Support\Cards\DockCard;

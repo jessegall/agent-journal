@@ -18,7 +18,7 @@ final readonly class SupportHelperFaults
      */
     private const string ACTING_FOLDER = '#/(Listeners|Repositories|Queries|Policies|Observers|Commands|Jobs|States|Events|Models|Controllers|Pages)/#';
 
-    private const string ACTING_NAME = '/(Listener|Repository|Query|Policy|Observer|Handler|Job|Controller|Page|Command)$/';
+    private const string ACTING_NAME = '/(Listener|Repository|Query|Policy|Observer|Handler|Job|Controller|Command)$/';
 
     /**
      * @param  string  $supportFolder  the Support folder judged

@@ -8,10 +8,10 @@ use App\Access\Contracts\Authorizer;
 use App\Access\Contracts\AuthorizerProvider;
 use App\Access\Data\TrustedEntryAuthority;
 use App\Access\Exceptions\ActorNotAllowed;
+use App\Access\UnrestrictedAuthorizer;
 use App\Actors\Contracts\Actor;
 use App\Actors\Contracts\CurrentActor;
 use App\States\Engine\Engine\EngineAccess;
-use App\Access\UnrestrictedAuthorizer;
 
 /**
  * The journal itself acts as the system through several trusted entries; each entry may act only on the subjects of

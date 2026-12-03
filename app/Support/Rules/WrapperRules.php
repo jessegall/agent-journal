@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Support\Rules;
 
+use App\Bus\Data\WrapperRule;
 use App\Shell\Data\OptionGrammar;
 use App\Shell\Data\ShellClassSet;
-use App\Shell\Data\WrapperRule;
 use App\Shell\Enums\OperandType;
 use App\Shell\Enums\ShellClass;
 

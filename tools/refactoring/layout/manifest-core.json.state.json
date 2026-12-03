@@ -1998,7 +1998,7 @@
             "result": "314b376b6e85f7f5740f6bcffdb11240c0f2543a",
             "move": "batch"
         },
-        "app/Support/Bootstrap/ExportValidator.php": {
+        "app/Domains/Bootstrap/ExportValidator.php": {
             "prior": "926a27d808ddb58c5ec7a4f16cf1d493c7d4c9d2",
             "result": "f813b6fb54e8a3018280f9652055477fb3f12e08",
             "move": "batch"

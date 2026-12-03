@@ -59,13 +59,13 @@ final readonly class CommandDeclarations
      */
     public function grammarFor(CommandOwner $owner): CommandGrammar
     {
-        return new CommandGrammar(fn (string $class) => $this->mayName($owner, $class));
+        return new CommandGrammar(fn (string $class) => $this->canName($owner, $class));
     }
 
     /**
      * Whether the owner's commands may name the class: one of the owner's own, or one another owner exports to it.
      */
-    private function mayName(CommandOwner $owner, string $class): bool
+    private function canName(CommandOwner $owner, string $class): bool
     {
         return $owner->owns($class) || $this->isExportedTo($owner, $class);
     }

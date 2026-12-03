@@ -9,13 +9,13 @@ use App\Actors\Contracts\CurrentActor;
 use App\Agents\AgentInspection;
 use App\Agents\AgentLabel;
 use App\Agents\Models\Agent;
-use App\Sessions\Contracts\AgentRepository;
+use App\Sessions\Contracts\AgentRepository as AgentRepositoryContract;
 
 /**
  * Reads agent labels for the actor of this request: the user sees every agent, an agent only itself. Without an actor
  * it refuses before reading anything.
  */
-final readonly class AgentRepository implements ActorLabelProvider, AgentRepository
+final readonly class AgentRepository implements ActorLabelProvider, AgentRepositoryContract
 {
     public function __construct(private CurrentActor $actors, private AgentInspection $inspection) {}
 

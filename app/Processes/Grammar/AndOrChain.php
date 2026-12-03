@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Processes\Grammar;
 
+use App\Processes\Grammar\Unparsed\UnparsedNode;
 use App\Shell\Enums\NodeType;
 use App\Shell\Enums\TokenType;
-use App\Processes\Grammar\Unparsed\UnparsedNode;
 
 /**
  * An and-or chain part-way through: the node of what was read so far.
