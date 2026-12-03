@@ -6,8 +6,11 @@ namespace App\Console\Commands;
 
 use App\Bus\ConsoleOwner;
 use App\Bus\Contracts\CommandBus;
+use App\Bus\Contracts\JournalCommands;
+use App\Bus\Enums\CommandEntry;
 use App\Bus\Exceptions\ConsoleOwnerMissing;
 use App\Profiles\Commands\ActivateProfiles\ActivateProfilesCommand;
+use App\Profiles\Commands\InstallBuiltInProfiles\InstallBuiltInProfilesCommand;
 use App\Profiles\Data\ActivatedProfile;
 use App\Profiles\Data\ProfileActivation;
 use App\Profiles\Dtos\DraftExpectations;
@@ -17,15 +20,18 @@ use Illuminate\Container\Attributes\Config;
 
 /**
  * The local owner activates the proposal in config/journal.php (profiles): it is checked whole, and each profile gets its next
- * revision only when every one passes.
+ * revision only when every one passes. Before the owner signs up the journal installs the built-ins itself, so every
+ * update brings a changed built-in definition; an unchanged one adds no revision.
  */
 final class ProfileActivateCommand extends Command
 {
     /**
-     * A journal whose owner has not signed up yet has nobody to activate the profiles as: the install goes on, says
-     * so, and the first install after the owner signs up activates them.
+     * A journal whose owner has not signed up yet has nobody to activate the profiles as: the journal installs them
+     * itself, as its first install does, and says so.
      */
-    public const string NO_OWNER_YET = 'No owner has signed up yet, so the profiles are activated by the first install after the owner signs up.';
+    public const string NO_OWNER_YET = 'No owner has signed up yet, so the journal installs the profiles itself.';
+
+    private const string TRUSTED_ENTRY = 'built-in profiles';
 
     protected $signature = 'profile:activate {--draft=* : Expected revisions as profile=revision}';
 
@@ -37,6 +43,7 @@ final class ProfileActivateCommand extends Command
     public function handle(
         ConsoleOwner $owner,
         CommandBus $commands,
+        JournalCommands $journal,
         #[Config('journal.profiles')]
         array $profiles,
     ): int {
@@ -44,8 +51,11 @@ final class ProfileActivateCommand extends Command
             $activation = $owner->within(fn (): ProfileActivation => $this->activation($commands, $profiles));
         } catch (ConsoleOwnerMissing) {
             $this->warn(self::NO_OWNER_YET);
-
-            return self::SUCCESS;
+            $activation = $journal->runAsJournal(
+                CommandEntry::HostControl,
+                self::TRUSTED_ENTRY,
+                new InstallBuiltInProfilesCommand(),
+            );
         }
 
         $this->line("Configuration {$activation->configurationDigest}");

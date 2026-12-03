@@ -19,7 +19,7 @@ final class ApplyProfileProposalTest extends TestCase
 {
     use RefreshHookDatabase;
 
-    public function test_each_profile_gets_its_next_revision(): void
+    public function test_a_profile_its_proposal_leaves_unchanged_keeps_its_current_revision(): void
     {
         $this->journal->owner()->installProfiles();
         $proposal = ProfileProposal::fromConfiguration(config('journal.profiles'))->withBuiltIns();
@@ -27,6 +27,6 @@ final class ApplyProfileProposalTest extends TestCase
 
         $this->journal->asOwner(new ApplyProfileProposalCommand($proposal));
 
-        $this->assertSame($revisions + count($proposal->profiles), ProfileRevision::query()->count());
+        $this->assertSame($revisions, ProfileRevision::query()->count());
     }
 }

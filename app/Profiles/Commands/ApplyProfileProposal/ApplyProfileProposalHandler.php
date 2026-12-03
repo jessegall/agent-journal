@@ -125,6 +125,10 @@ final readonly class ApplyProfileProposalHandler implements CommandHandler
         ScriptDiff $diff,
         CompiledScript $script,
     ): ActivatedProfile {
+        if ($change === ProfileChangeType::Unchanged && ! $diff->isChange()) {
+            return $this->keptAsItIs($definition, $diff);
+        }
+
         $revision = $this->activateDefinition($definition, $author, $diff->after, $script)->revision;
 
         $publishedChange = $change === ProfileChangeType::Unchanged && $diff->isChange()
@@ -132,6 +136,17 @@ final readonly class ApplyProfileProposalHandler implements CommandHandler
             : $change;
 
         return new ActivatedProfile($definition->key, $revision, $publishedChange, $diff);
+    }
+
+    /**
+     * A profile whose definition and script are both as its current revision says stays on that revision.
+     */
+    private function keptAsItIs(ProfileDefinition $definition, ScriptDiff $diff): ActivatedProfile
+    {
+        $profile = Profile::findByKey($definition->key);
+        $current = ProfileRevision::findCurrentOf($profile);
+
+        return new ActivatedProfile($definition->key, $current->revision, ProfileChangeType::Unchanged, $diff);
     }
 
     private function changeOf(ProfileDefinition $definition): ProfileChangeType

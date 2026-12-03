@@ -49,6 +49,8 @@ final class UpdateTest extends TestCase
 
     private const string DAEMON_START = 'up -d --wait agent-docker';
 
+    private const string ACTIVATE_PROFILES = 'profile:activate';
+
     private MockInstallation $installation;
 
     protected function setUp(): void
@@ -79,6 +81,19 @@ final class UpdateTest extends TestCase
         $this->assertTrue($this->installation->holdsFile('storage/installation/machine-id'));
         $this->assertTrue($this->installation->holdsFile('storage/installation/root.txt'));
         $this->assertSame([$pushed, 'done'], [$this->installation->updateState()['commit'], $this->installation->updateState()['step']]);
+    }
+
+    public function test_every_install_activates_the_profiles_so_a_changed_built_in_comes_with_it(): void
+    {
+        $this->installation->push(['README.md' => 'first']);
+        $this->installation->update();
+        $this->installation->docker->forgetCalls();
+        $this->installation->push(['docs/notes.md' => '# Notes']);
+
+        $update = $this->installation->update();
+
+        $this->assertTrue($update->isSuccessful(), $update->getErrorOutput());
+        $this->assertTrue($this->installation->docker->wasAsked('artisan', self::ACTIVATE_PROFILES));
     }
 
     public function test_a_round_writes_each_service_s_last_log_lines_for_the_services_page(): void
