@@ -218,6 +218,22 @@ final readonly class AgentStack implements HookDecider
     }
 
     /**
+     * Whether any frame of the state's type and subject is on the stack, live or finished.
+     */
+    public function holds(AgentState $state): bool
+    {
+        $sought = $this->factory->frameOf($state);
+
+        foreach ($this->frames as $frame) {
+            if ($frame->isFor($sought)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /**
      * Whether a frame of the state is on the stack as live work, read for the stack's own agent.
      */
     public function holdsLive(AgentState $state): bool

@@ -80,6 +80,18 @@ final readonly class AgentStacks implements AgentStacksContract
         $this->addressed->push($target, $state);
     }
 
+    public function pushOnceFor(ActorReference $actor, AgentState $state): void
+    {
+        foreach ($this->targets->lockedRowsOf($actor) as $row) {
+            $this->addressed->pushOnce($row->target, $state);
+        }
+    }
+
+    public function pushOnceForSession(StackTarget $target, AgentState $state): void
+    {
+        $this->addressed->pushOnce($target, $state);
+    }
+
     public function releaseForSession(StackTarget $target, AgentState $state): void
     {
         $this->addressed->release($target, $state);

@@ -5,10 +5,12 @@ declare(strict_types=1);
 namespace Tests\Machinery\Seeding;
 
 use App\Accounts\Commands\RenameAccount\RenameAccountCommand;
+use App\Actors\ActorReference;
 use App\Bus\CommandCall;
 use App\Bus\CommandMiddleware\LogCommand;
 use App\Bus\CommandOwner;
 use App\Bus\Contracts\CommandEnd;
+use App\Inboxes\Commands\OpenInbox\OpenInboxCommand;
 use App\Messages\Commands\SendMessage\SendMessageCommand;
 use App\Settings\Commands\SetBooleanSetting\SetBooleanSettingCommand;
 use App\Settings\Commands\SetStringSetting\SetStringSettingCommand;
@@ -220,25 +222,26 @@ final class TestJournalRecordsCommandsTest extends TestCase
     public function test_a_stringable_reply_to_a_command_that_returns_a_string_comes_back_as_that_string(): void
     {
         $this->journal->owner()->agent('Ada')->sharedInbox('Owner', 'Ada')->recordCommands();
-        $inbox = $this->journal->sharedInboxOf('Owner', 'Ada');
         $id = Str::ulid();
-        $this->journal->recorderReply(SendMessageCommand::class, $id);
+        $this->journal->recorderReply(OpenInboxCommand::class, $id);
+        $members = [ActorReference::of($this->journal->agentCalled('Ada'))];
 
-        $this->assertSame((string) $id, $this->journal->run(new SendMessageCommand($inbox->id, 'Hi')));
+        $this->assertSame((string) $id, $this->journal->run(new OpenInboxCommand($members, 'Notes')));
     }
 
     public function test_a_reply_its_handler_could_not_give_is_refused(): void
     {
         $this->journal->owner()->agent('Ada')->sharedInbox('Owner', 'Ada')->recordCommands();
-        $inbox = $this->journal->sharedInboxOf('Owner', 'Ada');
 
-        $this->assertThrows(fn () => $this->journal->recorderReply(SendMessageCommand::class, 7), RecordedReplyRefused::class);
+        $members = [ActorReference::of($this->journal->agentCalled('Ada'))];
+
+        $this->assertThrows(fn () => $this->journal->recorderReply(OpenInboxCommand::class, 7), RecordedReplyRefused::class);
         $this->assertThrows(
             fn () => $this->journal->recorderReply(SetBooleanSettingCommand::class, 'saved'),
             RecordedReplyRefused::class,
         );
         $this->assertThrows(
-            fn () => $this->journal->run(new SendMessageCommand($inbox->id, 'Hi')),
+            fn () => $this->journal->run(new OpenInboxCommand($members, 'Notes')),
             RecordedReplyRefused::class,
         );
     }

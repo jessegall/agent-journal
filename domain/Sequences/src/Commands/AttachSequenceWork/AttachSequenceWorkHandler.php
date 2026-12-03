@@ -24,6 +24,6 @@ final readonly class AttachSequenceWorkHandler extends SequenceCommandHandler
     public function handle(AttachSequenceWorkCommand $command): void
     {
         $followed = $this->runs->followedBy($command->target, $command->runId);
-        $this->stacks->push($command->target, $this->states->make(new SequenceRunStart($followed)));
+        $this->stacks->pushOnceForSession($command->target, $this->states->make(new SequenceRunStart($followed)));
     }
 }

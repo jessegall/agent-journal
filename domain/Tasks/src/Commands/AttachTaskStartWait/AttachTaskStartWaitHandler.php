@@ -21,6 +21,6 @@ final readonly class AttachTaskStartWaitHandler extends TaskCommandHandler
     {
         $start = new TaskStartWaitStart($command->waitId, $command->taskId, $command->taskNumber, $command->unmet);
 
-        $this->stacks->pushFor($command->agent, $this->states->make($start));
+        $this->stacks->pushOnceFor($command->agent, $this->states->make($start));
     }
 }

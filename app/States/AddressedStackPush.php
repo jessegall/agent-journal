@@ -25,11 +25,20 @@ final readonly class AddressedStackPush
 
     public function push(StackTarget $target, AgentState $state): void
     {
-        $this->transaction->assertOpen($target);
+        $this->statePush->push($target, $this->runningStackOf($target), $state);
+    }
 
-        $this->assertRunning($target);
-        $stack = AgentStackRow::findLockedAuthorizedFor($target);
-        $this->statePush->push($target, $stack, $state);
+    /**
+     * Pushes the state unless the running stack of the target already holds a frame of it, so attaching work twice
+     * leaves one frame of it.
+     */
+    public function pushOnce(StackTarget $target, AgentState $state): void
+    {
+        $stack = $this->runningStackOf($target);
+
+        if (! $this->restorer->restore($stack->frames, $stack->target)->holds($state)) {
+            $this->statePush->push($target, $stack, $state);
+        }
     }
 
     /**
@@ -39,10 +48,7 @@ final readonly class AddressedStackPush
      */
     public function release(StackTarget $target, AgentState $state): void
     {
-        $this->transaction->assertOpen($target);
-
-        $this->assertRunning($target);
-        $this->statePush->release($target, AgentStackRow::findLockedAuthorizedFor($target), $state);
+        $this->statePush->release($target, $this->runningStackOf($target), $state);
     }
 
     /**
@@ -70,6 +76,17 @@ final readonly class AddressedStackPush
         $target = $stack->target;
         $this->transaction->assertOpen($target);
         $this->statePush->push($target, $stack, $state);
+    }
+
+    /**
+     * The target's stack row, locked, once the stack transaction is open and the target's session runs.
+     */
+    private function runningStackOf(StackTarget $target): AgentStackRow
+    {
+        $this->transaction->assertOpen($target);
+        $this->assertRunning($target);
+
+        return AgentStackRow::findLockedAuthorizedFor($target);
     }
 
     /**

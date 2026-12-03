@@ -64,6 +64,16 @@ final class RecordingStack implements AgentStacks
         $this->pushed[] = $state;
     }
 
+    public function pushOnceFor(ActorReference $actor, AgentState $state): void
+    {
+        $this->pushed[] = $state;
+    }
+
+    public function pushOnceForSession(StackTarget $target, AgentState $state): void
+    {
+        $this->pushed[] = $state;
+    }
+
     public function releaseForSession(StackTarget $target, AgentState $state): void
     {
         $this->released[] = $state;

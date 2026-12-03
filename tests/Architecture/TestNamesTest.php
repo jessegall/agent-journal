@@ -26,13 +26,13 @@ final class TestNamesTest extends TestCase
 
     public function test_every_test_of_the_project_is_named_after_what_it_tests(): void
     {
-        $this->assertNoResults(TestNames::misnamedIn(self::testFolders()));
+        $this->assertNoResults(TestNames::misnamedIn(self::foldersWithTests()));
     }
 
     /**
      * @return list<string>
      */
-    private static function test_folders(): array
+    private static function foldersWithTests(): array
     {
         $coreFolders = glob(base_path('tests/*'), GLOB_ONLYDIR) ?: [];
         $domainFolders = glob(base_path('domain/*/tests/*'), GLOB_ONLYDIR) ?: [];
