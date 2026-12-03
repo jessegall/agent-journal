@@ -69,11 +69,7 @@ final class ProvisionActorInboxTest extends TestCase
     {
         $actor = ActorReference::of(User::factory()->create(['name' => $name]));
 
-        $this->journal->runAsJournal(
-            CommandEntry::HostControl,
-            self::TRUSTED_ENTRY,
-            new ProvisionActorInboxCommand($actor, $name),
-        );
+        $this->journal->asSystem(new ProvisionActorInboxCommand($actor, $name));
 
         return $actor;
     }

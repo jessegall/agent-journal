@@ -54,11 +54,17 @@ interface AssignmentWriter
      */
     public function assignUnfinished(AssigneeIdentity $recipient, AssignmentGroup $records): AssignmentResult;
 
+    /**
+     * Moves the group to the recipient when its root is still held as the caller saw it; finished records stay.
+     */
     public function reassignUnfinished(
         AssignmentReference $expectedRoot,
         AssigneeIdentity $recipient,
         AssignmentGroup $records,
     ): AssignmentResult;
 
+    /**
+     * Releases the group when its root is still held as the caller saw it; finished records stay.
+     */
     public function unassignUnfinished(AssignmentReference $expectedRoot, AssignmentGroup $records): AssignmentResult;
 }

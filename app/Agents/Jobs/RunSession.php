@@ -5,9 +5,8 @@ declare(strict_types=1);
 namespace App\Agents\Jobs;
 
 use App\Agents\Commands\FailTurn\FailTurnCommand;
-use App\Agents\Commands\ResumeAgent\ResumeAgentCommand;
+use App\Agents\Commands\PrepareAgentTurn\PrepareAgentTurnCommand;
 use App\Agents\Commands\RunSession\RunSessionCommand;
-use App\Agents\Commands\StartTurn\StartTurnCommand;
 use App\Bus\Contracts\JournalCommands;
 use App\Bus\Enums\CommandEntry;
 use App\Messages\Commands\FailDeliveries\FailDeliveriesCommand;
@@ -48,16 +47,10 @@ final class RunSession implements ShouldQueueAfterCommit
         $request = $this->request;
 
         try {
-            $request = $commands->runAsJournal(
-                CommandEntry::DriverWorker,
-                'session resume',
-                new ResumeAgentCommand($request),
-            );
-
             $admission = $commands->runAsJournal(
                 CommandEntry::DriverWorker,
-                'turn start',
-                new StartTurnCommand($request),
+                'turn preparation',
+                new PrepareAgentTurnCommand($request),
             );
 
             if ($admission === TurnAdmission::Busy) {

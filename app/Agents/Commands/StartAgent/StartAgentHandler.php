@@ -6,30 +6,34 @@ namespace App\Agents\Commands\StartAgent;
 
 use App\Accounts\Models\Account;
 use App\Actors\ActorReference;
-use App\Actors\Contracts\PersonalInboxProvisioner;
 use App\Agents\Exceptions\StartRefused;
 use App\Agents\Models\Agent;
 use App\Agents\Models\AgentSession;
+use App\Bus\Attributes\AtomicChildren;
 use App\Bus\Contracts\CommandHandler;
 use App\Drivers\Contracts\AgentDriver;
 use App\Drivers\DriverService;
+use App\Inboxes\Commands\ProvisionActorInbox\ProvisionActorInboxCommand;
 use App\Profiles\Data\ProfileKey;
 use App\Sessions\AgentSessions;
 use App\Sessions\Contracts\ProfileRepository;
+use Generator;
 
+#[AtomicChildren('A started agent has its personal inbox.')]
 final readonly class StartAgentHandler implements CommandHandler
 {
     public function __construct(
         private DriverService $drivers,
         private AgentSessions $sessions,
-        private PersonalInboxProvisioner $inboxes,
         private ProfileRepository $profiles,
     ) {}
 
     /**
+     * @return Generator<int, ProvisionActorInboxCommand, null, string>
+     *
      * @throws StartRefused
      */
-    public function handle(StartAgentCommand $command): string
+    public function handle(StartAgentCommand $command): Generator
     {
         $start = $command->start;
         $driver = $this->drivers->get($start->driver);
@@ -44,7 +48,8 @@ final readonly class StartAgentHandler implements CommandHandler
         }
 
         $agent = $this->agentStartedBy($starter, $start->name, $profile->key->key);
-        $this->inboxes->provision(ActorReference::of($agent), $agent->name);
+
+        yield new ProvisionActorInboxCommand(ActorReference::of($agent), $agent->name);
         $this->sessions->start($agent, $driver->key(), $start->accountId, $start->model, $start->effort);
 
         return $agent->id;

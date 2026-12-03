@@ -6,6 +6,7 @@ namespace App\Access\Commands\EnsureInstallationOwner;
 
 use App\Access\Data\InstallationOwnerResult;
 use App\Bus\Attributes\Entry;
+use App\Bus\Attributes\RepeatableRead;
 use App\Bus\Command;
 use App\Bus\Enums\CommandEntry;
 use SensitiveParameter;
@@ -16,6 +17,7 @@ use SensitiveParameter;
  *
  * @extends Command<InstallationOwnerResult>
  */
+#[RepeatableRead]
 #[Entry(CommandEntry::HostControl)]
 final readonly class EnsureInstallationOwnerCommand extends Command
 {

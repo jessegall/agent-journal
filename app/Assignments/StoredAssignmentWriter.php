@@ -176,11 +176,11 @@ final readonly class StoredAssignmentWriter implements
      *
      * @return array{AssignmentGroup, list<RecordIdentity>}
      */
-    private function expectedGroup(AssignmentGroup $records, AssignmentReference $expectedRoot): array
+    private function expectedGroup(AssignmentGroup $records, AssignmentReference $root): array
     {
         $this->transaction->assertOpen();
         [$group, $finished] = $this->checkedGroup($records);
-        $this->store->lockExpected($group->root, $expectedRoot);
+        $this->store->lockExpected($group->root, $root);
 
         return [
             $group,
