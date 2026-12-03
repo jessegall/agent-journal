@@ -30,6 +30,7 @@ final class CommandSubjects
     public function __construct(
         private readonly CommandRegistry $registry,
         private readonly CurrentAuthorizer $authorizer,
+        private readonly CreationAccesses $creationAccesses,
     ) {}
 
     /**
@@ -48,7 +49,10 @@ final class CommandSubjects
 
         $command = $call->command();
         $subject = $command instanceof RecordCommand ? $command->subject() : $authorize->policy::model();
-        $this->authorizer->authorize($authorize->policy, $subject, $authorize->access);
+
+        if (! $this->creationAccesses->admitsPastProfile($call->name(), $authorize)) {
+            $this->authorizer->authorize($authorize->policy, $subject, $authorize->access);
+        }
 
         return $call->authorizedOn($subject);
     }

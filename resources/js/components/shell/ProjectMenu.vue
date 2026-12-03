@@ -4,6 +4,7 @@ import type { ShellData } from "@/types/generated";
 import Icon from "@components/icon/Icon.vue";
 import MenuGroup from "@components/menu/MenuGroup.vue";
 import MenuItem from "@components/menu/MenuItem.vue";
+import MenuItemSub from "@components/menu/MenuItemSub.vue";
 import MenuSeparator from "@components/menu/MenuSeparator.vue";
 import MenuTrigger from "@components/menu/MenuTrigger.vue";
 import { projectLabel, useProject } from "@/composables/useProject";
@@ -28,7 +29,7 @@ const buttonLabel = computed(() =>
             <MenuGroup :label="shell.projectsLabel">
                 <MenuItem radio :checked="selected === null" @click="choose(null)">
                     <span>{{ shell.allProjects }}</span>
-                    <span class="text-badge text-text-3">{{ shell.allProjectsHint }}</span>
+                    <MenuItemSub>{{ shell.allProjectsHint }}</MenuItemSub>
                 </MenuItem>
             </MenuGroup>
             <MenuSeparator />

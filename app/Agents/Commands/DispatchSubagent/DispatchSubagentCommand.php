@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Agents\Commands\DispatchSubagent;
 
+use App\Agents\AgentCreationAccess;
 use App\Agents\Data\DispatchedAgentData;
 use App\Agents\Dtos\AgentDispatch;
 use App\Agents\Enums\AccessType;
@@ -23,7 +24,7 @@ use App\Bus\Command;
  */
 #[ReadsOneSnapshot]
 #[RetainedActorRequestKey]
-#[Authorize(AgentPolicy::class, AccessType::Create)]
+#[Authorize(AgentPolicy::class, AccessType::Create, AgentCreationAccess::class)]
 final readonly class DispatchSubagentCommand extends Command
 {
     public function __construct(public AgentDispatch $dispatch) {}

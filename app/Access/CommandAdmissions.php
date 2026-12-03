@@ -12,6 +12,7 @@ use App\Agents\Data\AgentText;
 use App\Bus\Attributes\Authorize;
 use App\Bus\Contracts\Command;
 use App\Bus\Contracts\CommandAdmission;
+use App\Bus\CreationAccesses;
 use App\Bus\Dtos\CommandDecision;
 use App\Bus\Dtos\EffectiveCommand;
 use App\Profiles\Enums\AccessRuleType;
@@ -30,6 +31,7 @@ final readonly class CommandAdmissions implements CommandAdmission
         private CommandRegistry $commands,
         private CurrentSession $session,
         private AgentTextRenderer $texts,
+        private CreationAccesses $creationAccesses,
     ) {}
 
     /**
@@ -72,6 +74,10 @@ final readonly class CommandAdmissions implements CommandAdmission
      */
     public function admitsDeclared(string $command, Authorize $authorize): AccessDecision
     {
+        if ($this->creationAccesses->admitsPastProfile($command, $authorize)) {
+            return AccessDecision::allowed(AccessRuleType::ScopeGrant, AgentText::of('core.subagents.dispatch_set_on'));
+        }
+
         return $this->actors->startProfileAuthority()->map(
             fn (StartProfileAuthority $authority) => $authority->profile->authorization->admits($command, $authorize),
         )->getOrCall(fn () => AccessDecision::allowed(

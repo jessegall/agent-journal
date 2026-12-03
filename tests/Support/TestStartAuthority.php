@@ -13,6 +13,7 @@ use App\Profiles\Data\ProfileBase;
 use App\Profiles\Data\ProfileKey;
 use App\Profiles\Data\ProfileSnapshot;
 use App\Profiles\Enums\ModelTier;
+use App\Sessions\Contracts\ProfileRepository;
 use Illuminate\Container\Container;
 use Tests\Fixtures\Profiles\TestStartPolicies;
 
@@ -32,7 +33,19 @@ final class TestStartAuthority
 
         $base = array_find(ProfileBase::every(), fn (ProfileBase $base) => $base->key === $profileKey);
 
-        return self::of($base ?? ProfileBase::agent());
+        if ($base !== null || ! is_string($profileKey)) {
+            return self::of($base ?? ProfileBase::agent());
+        }
+
+        // A profile the test activated itself acts under its own active revision and grants, as a real start pins it.
+        $key = ProfileKey::fromString($profileKey);
+        $profiles = Container::getInstance()->make(ProfileRepository::class);
+
+        if (! $profiles->has($key)) {
+            return self::of(ProfileBase::agent());
+        }
+
+        return new StartProfileAuthority($profiles->snapshotFor($key));
     }
 
     public static function of(ProfileBase|null $base = null): StartProfileAuthority

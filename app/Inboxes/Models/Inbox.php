@@ -25,6 +25,7 @@ use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use PhpOption\Option;
 
@@ -241,6 +242,18 @@ final class Inbox extends JournalModel implements Assignee, LabelledInbox, Reada
     protected function unnamed(Builder $query): void
     {
         $query->whereNull('name');
+    }
+
+    /**
+     * The inboxes whose ids the query of ids does not hold.
+     *
+     * @param  Builder<self>  $query
+     * @param  Builder<covariant Model>  $ids
+     */
+    #[Scope]
+    protected function withoutIds(Builder $query, Builder $ids): void
+    {
+        $query->whereNotIn('id', $ids);
     }
 
     /**
