@@ -9,6 +9,7 @@ use App\Support\Data\TextSelection;
 use App\Support\Text\Exceptions\SectionMissing;
 use Domain\Documents\Data\DocumentFilters;
 use Domain\Documents\Data\DocumentView;
+use Domain\Documents\Data\PublicationCard;
 use Domain\Documents\Data\PublicationList;
 use Domain\Documents\Data\RecordInspection;
 use Domain\Documents\Data\RecordText;
@@ -26,6 +27,15 @@ interface DocumentRepository
      * The documents that match the filters.
      */
     public function list(DocumentFilters $filters): PublicationList;
+
+    /**
+     * The cards of these published documents by id, or with words given each as a search result that shows where they
+     * matched.
+     *
+     * @param  list<string>  $ids
+     * @return array<string, PublicationCard>
+     */
+    public function cardsOf(array $ids, string $words): array;
 
     /**
      * @throws DocumentMissing

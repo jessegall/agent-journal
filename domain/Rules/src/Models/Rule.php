@@ -285,6 +285,17 @@ final class Rule extends JournalModel implements Numbered, ProjectOwned, Readabl
     }
 
     /**
+     * The rules proposed and waiting for review.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function awaitingReview(Builder $query): void
+    {
+        $query->where('status', RuleStatus::Proposed->value);
+    }
+
+    /**
      * @param  Builder<self>  $query
      */
     #[Scope]

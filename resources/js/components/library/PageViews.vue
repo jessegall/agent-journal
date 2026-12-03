@@ -1,11 +1,11 @@
 <script setup lang="ts">
 import { Link } from "@inertiajs/vue3";
-import type { PageView } from "./listPage";
+import type { PageLinkData } from "@/generated/types/core";
 
 /**
  * A page's views under its header, such as Sequences beside Runs, at the header's own spacing.
  */
-defineProps<{ views: PageView[] }>();
+defineProps<{ views: PageLinkData[] }>();
 </script>
 
 <template>

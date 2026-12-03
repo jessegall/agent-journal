@@ -5,17 +5,26 @@ declare(strict_types=1);
 namespace Domain\Plans\Http\View;
 
 use App\Http\Navigation\Contracts\DraftProducers;
+use App\Http\Navigation\Enums\Icon;
+use App\Http\Pages\ListPage\Data\CreationFieldData;
+use App\Http\Pages\ListPage\Data\CreationFormData;
+use App\Http\Pages\ListPage\Data\CreationOptionData;
+use App\Http\Pages\ListPage\Data\ListPageRowData;
+use App\Http\Pages\ListPage\Data\PageActionData;
+use App\Http\Pages\ListPage\Data\PageActionSetData;
+use App\Http\Pages\ListPage\Data\PageNoticeData;
+use App\Http\Pages\ListPage\ListPage;
+use App\Http\Pages\ListPage\Search\TitleSearch;
 use App\Projects\Contracts\ProjectRowLabel;
 use Domain\Plans\Contracts\PlanRepository;
 use Domain\Plans\Data\PhaseReaderData;
 use Domain\Plans\Data\PlanCardData;
-use Domain\Plans\Data\PlanFiltersData;
 use Domain\Plans\Data\PlanReaderData;
 use Domain\Plans\Dtos\PlanCard;
+use Domain\Plans\Enums\PlanStatus;
 use Domain\Plans\Enums\PlanType;
 use Domain\Plans\Http\Requests\PhaseRequest;
 use Domain\Plans\Http\Requests\PlanRequest;
-use Domain\Plans\Http\Requests\PlansRequest;
 use Domain\Plans\Http\Requests\PlanTaskRequest;
 use Domain\Plans\Models\Plan;
 use Domain\Plans\Repositories\PlanRepository as PlanCardResolver;
@@ -24,34 +33,27 @@ use Domain\Plans\Support\PlanOutline;
 use Domain\Plans\Support\PlanReviewView;
 use Domain\Tasks\Contracts\TaskGraphQuery;
 use Domain\Tasks\Data\TaskGraph;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection as EloquentCollection;
+use Illuminate\Http\Request;
+use Illuminate\Support\Collection;
 use Spatie\LaravelData\Attributes\FromContainer;
 use Spatie\LaravelData\Attributes\Hidden;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
-use Spatie\LaravelData\Data;
 use Spatie\LaravelData\Lazy;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 /**
- * The Plans page: the filters it was asked with, the page of plans they find, what a new plan may be, and the plan, phase
- * or plan's task open beside them when one is.
+ * The Plans page: every plan, searched and paged, what a new plan may be, and the plan, phase or plan's task open beside
+ * the list when one is.
+ *
+ * @extends ListPage<Plan>
  */
 #[TypeScript]
-final class PlansPage extends Data
+final class PlansPage extends ListPage
 {
-    public readonly PlanFiltersData $filters;
-
-    public readonly Lazy|PlanListView $plans;
-
-    /**
-     * Whether an agent can plan new work after asking a few questions.
-     */
-    public readonly bool $canDraft;
-
-    /**
-     * @var list<PlanType>
-     */
-    public readonly array $types;
+    private const string NEW_PLAN = 'plan';
 
     public readonly Lazy|PlanReaderView|null $reader;
 
@@ -68,8 +70,8 @@ final class PlansPage extends Data
         public readonly ProjectRowLabel $projectLabels,
         #[Hidden, FromContainer(DraftProducers::class)]
         public readonly DraftProducers $producers,
-        #[Hidden, FromContainer(PlansRequest::class)]
-        public readonly PlansRequest $request,
+        #[Hidden, FromContainer(Request::class)]
+        public readonly Request $request,
         #[Hidden, FromContainer(PlanRequest::class)]
         public readonly PlanRequest $planRequest,
         #[Hidden, FromContainer(PlanCardResolver::class)]
@@ -94,10 +96,6 @@ final class PlansPage extends Data
         #[Hidden]
         public readonly PlanTaskRequest|null $planTaskRequest = null,
     ) {
-        $this->filters = $this->request->filters();
-        $this->canDraft = $this->producers->offersGuided('plan');
-        $this->types = PlanType::cases();
-        $this->plans = Lazy::closure(fn () => $this->resolvePlans());
         $this->reader = Lazy::closure(fn () => $this->resolveReader());
         $this->phase = Lazy::closure(fn () => $this->resolvePhase());
         $this->planTask = Lazy::closure(fn () => $this->resolvePlanTask());
@@ -105,21 +103,118 @@ final class PlansPage extends Data
 
     // ----------[ Resolvers ]----------
 
-    private function resolvePlans(): PlanListView
+    protected function title(): string
     {
-        $page = $this->resolver->list($this->filters->toDomain());
+        return 'Plans';
+    }
 
-        $rows = array_map(fn (PlanCard $card) => PlanRow::from([
-            'card' => PlanCardData::fromPlanCard($card),
-            'project' => $this->projectLabels->labelFor($card->owner),
-        ]), $page->cards);
+    protected function query(): Builder
+    {
+        return $this->cards->query();
+    }
 
-        return PlanListView::from([
-            'rows' => $rows,
-            'total' => $page->total,
-            'page' => $page->page,
-            'lastPage' => max(1, $page->lastPage),
-        ]);
+    protected function rowsOf(Collection $items): array
+    {
+        $plans = new EloquentCollection($items->all());
+
+        return array_map($this->rowOf(...), $this->cards->cardsOfPlans($plans));
+    }
+
+    protected function emptyNotice(): PageNoticeData
+    {
+        return new PageNoticeData(
+            Icon::Plan,
+            'No plans yet',
+            'A plan breaks bigger work into phases and tasks that agents can pick up.',
+        );
+    }
+
+    protected function startNotice(): PageNoticeData
+    {
+        return new PageNoticeData(Icon::Plan, 'Plans', 'A plan breaks bigger work into phases and tasks. Choose one to read it.');
+    }
+
+    protected function actions(): PageActionSetData
+    {
+        $newPlan = PageActionData::dialog('New plan', self::NEW_PLAN);
+        $ways = [
+            PageActionData::dialog('Write it yourself', self::NEW_PLAN),
+            PageActionData::draft('Plan it with an agent', self::NEW_PLAN),
+        ];
+
+        $offered = $this->canDraft() ? $ways : [];
+
+        return PageActionSetData::led($newPlan->withOptions($offered, 'More ways to make a plan'));
+    }
+
+    protected function creationForms(): array
+    {
+        $types = array_map(fn (PlanType $type) => CreationOptionData::named($type->value), PlanType::cases());
+        $fields = [
+            CreationFieldData::line('title', 'Title'),
+            CreationFieldData::line('brief', 'Goal'),
+            CreationFieldData::choice('type', 'Type', $types),
+        ];
+        $url = route('plans.create-plan', absolute: false);
+        $noun = $this->canDraft() ? 'plan' : null;
+
+        $form = CreationFormData::forRecord(self::NEW_PLAN, 'New plan', $url, $fields, 'Create plan', 'Plan created');
+
+        return [$form->draftedAs($noun, 'Plan it with an agent')];
+    }
+
+    protected function selectedKey(): string|null
+    {
+        $plan = $this->request->route('plan');
+
+        return is_string($plan) ? $plan : null;
+    }
+
+    protected function searchLabel(): string
+    {
+        return 'Search plans';
+    }
+
+    protected function searchProvider(): string
+    {
+        return TitleSearch::class;
+    }
+
+    /**
+     * Whether an agent can plan new work after asking a few questions.
+     */
+    private function canDraft(): bool
+    {
+        return $this->producers->offersGuided('plan');
+    }
+
+    private function rowOf(PlanCard $card): ListPageRowData
+    {
+        $project = $this->projectLabels->labelFor($card->owner) ?? 'Global';
+        $address = route('plans.plan', ['plan' => $card->number], false);
+        $href = $this->keepingListQuery($address);
+
+        $line = "{$project} · {$this->progressOf($card)}";
+
+        return new ListPageRowData(
+            key: (string) $card->number,
+            label: "Plan {$card->number} · {$card->title}",
+            line: $line,
+            href: $href,
+            icon: Icon::Plan,
+        );
+    }
+
+    /**
+     * Where a plan stands, in words: cancelled, no tasks yet, or how many of its tasks are done.
+     */
+    private function progressOf(PlanCard $card): string
+    {
+        return match (true) {
+            $card->status === PlanStatus::Cancelled => 'Cancelled',
+            $card->progress->total === 0 => 'No tasks',
+            default => "{$card->progress->finished} of {$card->progress->total} tasks done",
+        };
     }
 
     private function resolveReader(): PlanReaderView|null

@@ -17,6 +17,7 @@ use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Database\Eloquent\Builder;
 use PhpOption\None;
 use PhpOption\Option;
+use PhpOption\Some;
 
 /**
  * The named reads of rules, newest first, for whoever acts in this request; every agent and the user read every rule.
@@ -57,6 +58,39 @@ final readonly class RuleRepository implements RuleResolverContract
             'selected' => $selected->map(self::viewOf(...))->getOrElse(null),
             'isSelectionMissing' => $filters->selectedRuleId !== null && $selected->isEmpty(),
         ]);
+    }
+
+    /**
+     * @return Builder<Rule>
+     */
+    public function query(): Builder
+    {
+        $this->actors->actor();
+
+        return Rule::query()->newestFirst();
+    }
+
+    /**
+     * @return Option<RuleView>
+     */
+    public function view(string $ruleId): Option
+    {
+        $this->actors->actor();
+
+        $rule = Rule::query()->find($ruleId);
+
+        if ($rule === null) {
+            return None::create();
+        }
+
+        return new Some(self::viewOf($rule));
+    }
+
+    public function isAwaitingReview(): bool
+    {
+        $this->actors->actor();
+
+        return Rule::query()->awaitingReview()->exists();
     }
 
     public function rule(string $ruleId): RuleDetails

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Routes\Accounts;
 
 use App\Http\Controllers\AccountsController;
+use Illuminate\Support\Collection;
 use Inertia\Testing\AssertableInertia;
 use Tests\Support\Entries\Attributes\TestsRoute;
 use Tests\Support\Entries\Caller;
@@ -26,11 +27,11 @@ final class AccountsGetTest extends GuardedRouteEntryTestCase
         $this->actingAs($journal->ownerUser())->get(route('accounts.accounts'))
             ->assertInertia(fn (AssertableInertia $page) => $page
                 ->component(AccountsController::PAGE)
-                ->has('accounts.rows', 1)
-                ->where('accounts.rows.0.label', 'Work')
-                ->where('accounts.rows.0.driver', 'codex')
-                ->where('accounts.rows.0.status', 'unauthenticated')
-                ->missing('accounts.addForm')
+                ->has('layout.rows', 1)
+                ->where('layout.rows.0.label', 'Work')
+                ->where('layout.rows.0.account.driver', 'codex')
+                ->where('layout.rows.0.account.status', 'unauthenticated')
+                ->where('addForm', null)
                 ->missing('reader')
                 ->etc());
     }
@@ -39,15 +40,15 @@ final class AccountsGetTest extends GuardedRouteEntryTestCase
     {
         $this->actingAs($this->journal->owner()->ownerUser())->get(route('accounts.accounts', ['add' => 1]))
             ->assertInertia(fn (AssertableInertia $page) => $page
-                ->where('accounts.addForm.methods', fn ($drivers) => collect($drivers)->pluck('driver')->all() === ['claude', 'codex'])
-                ->where('accounts.addForm.methods.0.methods', fn ($methods) => count($methods) === 3)
+                ->where('addForm.methods', fn (Collection $drivers) => $drivers->pluck('driver')->all() === ['claude', 'codex'])
+                ->where('addForm.methods.0.methods', fn ($methods) => count($methods) === 3)
                 ->etc());
     }
 
     public function test_with_no_account_the_page_lists_none(): void
     {
         $this->actingAs($this->journal->owner()->ownerUser())->get(route('accounts.accounts'))
-            ->assertInertia(fn (AssertableInertia $page) => $page->has('accounts.rows', 0)->etc());
+            ->assertInertia(fn (AssertableInertia $page) => $page->has('layout.rows', 0)->etc());
     }
 
     protected function arrange(TestJournal $journal): RouteCall

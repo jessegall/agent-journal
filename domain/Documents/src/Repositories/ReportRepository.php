@@ -8,6 +8,7 @@ use App\Records\Contracts\RecordRepository;
 use App\Support\Data\TextSelection;
 use Domain\Documents\Contracts\Reports\ReportRepository as ReportResolverContract;
 use Domain\Documents\Data\DocumentFilters;
+use Domain\Documents\Data\PublicationCard;
 use Domain\Documents\Data\PublicationList;
 use Domain\Documents\Data\RecordInspection;
 use Domain\Documents\Data\RecordText;
@@ -57,6 +58,21 @@ final readonly class ReportRepository implements ReportResolverContract
             'next' => $reports->count() > $size ? $page->last()?->id : null,
             'total' => $matches->count(),
         ]);
+    }
+
+    /**
+     * @param  list<string>  $ids
+     * @return array<string, PublicationCard>
+     */
+    public function cardsOf(array $ids, string $words): array
+    {
+        $reports = Report::query()->whereKey($ids)->get();
+
+        if ($words === '') {
+            return $reports->mapWithKeys(fn (Report $report) => [$report->id => $report->card])->all();
+        }
+
+        return $reports->mapWithKeys(fn (Report $report) => [$report->id => $report->searchResult($words)])->all();
     }
 
     /**

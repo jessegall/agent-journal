@@ -4,40 +4,226 @@ declare(strict_types=1);
 
 namespace Domain\Documents\Http\View\Document;
 
+use App\Http\Navigation\Enums\Icon;
 use App\Http\Pages\Attributes\Resolver;
-use Domain\Documents\Data\DocumentFilters;
-use Domain\Documents\Enums\LibraryTypeFilter;
-use Domain\Documents\Http\View\LibraryList;
+use App\Http\Pages\ListPage\Data\CreationFieldData;
+use App\Http\Pages\ListPage\Data\CreationFormData;
+use App\Http\Pages\ListPage\Data\ListPageRowData;
+use App\Http\Pages\ListPage\Data\PageActionData;
+use App\Http\Pages\ListPage\Data\PageActionSetData;
+use App\Http\Pages\ListPage\Data\PageNoticeData;
+use App\Http\Pages\ListPage\ListPage;
+use App\Projects\Contracts\ProjectRowLabel;
+use App\Projects\Dtos\ProjectOwner;
+use Domain\Documents\Contracts\Documents\DocumentRepository;
+use Domain\Documents\Contracts\Reports\ReportRepository;
+use Domain\Documents\Data\PublicationCard;
+use Domain\Documents\Enums\AttentionFilter;
+use Domain\Documents\Http\View\LibrarySearch;
 use Domain\Documents\Http\View\ReportRecordView;
+use Domain\Documents\Models\LibraryEntry;
 use Domain\Documents\Resolvers\DocumentDraftOfferResolver;
-use Domain\Documents\Resolvers\LibraryDocumentsResolver;
-use Domain\Documents\Resolvers\LibraryFiltersResolver;
-use Domain\Documents\Resolvers\LibraryReportsResolver;
-use Domain\Documents\Resolvers\LibraryTypeResolver;
-use Domain\Documents\Resolvers\OpenRecordResolver;
-use Spatie\LaravelData\Data;
+use Domain\Documents\Resolvers\RecordViewResolver;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Collection;
+use Illuminate\Support\Str;
+use Spatie\LaravelData\Attributes\FromContainer;
+use Spatie\LaravelData\Attributes\Hidden;
+use Spatie\LaravelData\Optional;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
- * The Documents page: the library's filters and type, the documents and reports they find, and the document or report
- * open on its own page beside them.
+ * The Documents page: the published documents and reports as one list, newest first, searched by their text and
+ * filtered by attention, with the record chosen open beside the list.
+ *
+ * @extends ListPage<LibraryEntry>
  */
 #[TypeScript]
-final class DocumentsPage extends Data
+final class DocumentsPage extends ListPage
 {
+    public const string NEW_DOCUMENT = 'document';
+
+    public const string NEW_REPORT = 'report';
+
     public function __construct(
-        #[Resolver(LibraryFiltersResolver::class)]
-        public readonly DocumentFilters $filters,
-        #[Resolver(LibraryTypeResolver::class)]
-        public readonly LibraryTypeFilter $type,
-        #[Resolver(LibraryDocumentsResolver::class)]
-        public readonly LibraryList|null $documents,
-        #[Resolver(LibraryReportsResolver::class)]
-        public readonly LibraryList|null $reports,
         // Whether an agent can draft a new document after asking a few questions.
-        #[Resolver(DocumentDraftOfferResolver::class)]
+        #[Hidden, Resolver(DocumentDraftOfferResolver::class)]
         public readonly bool $canDraft,
-        #[Resolver(OpenRecordResolver::class)]
-        public readonly DocumentRecordView|ReportRecordView|null $record,
+        #[Resolver(RecordViewResolver::class)]
+        public readonly DocumentRecordView|ReportRecordView|Optional $record,
+        #[Hidden, FromContainer(DocumentRepository::class)]
+        public readonly DocumentRepository $documents,
+        #[Hidden, FromContainer(ReportRepository::class)]
+        public readonly ReportRepository $reports,
+        #[Hidden, FromContainer(ProjectRowLabel::class)]
+        public readonly ProjectRowLabel $projectLabels,
     ) {}
+
+    protected function title(): string
+    {
+        return 'Documents';
+    }
+
+    protected function query(): Builder
+    {
+        return LibraryEntry::published();
+    }
+
+    protected function rowsOf(Collection $items): array
+    {
+        $words = $this->searchWords();
+        $documentIds = $this->idsOf($items, LibraryEntry::DOCUMENT);
+        $reportIds = $this->idsOf($items, LibraryEntry::REPORT);
+        $documents = $this->documents->cardsOf($documentIds, $words);
+        $reports = $this->reports->cardsOf($reportIds, $words);
+
+        $rows = [];
+
+        foreach ($items as $entry) {
+            if ($entry->type === LibraryEntry::DOCUMENT) {
+                $rows[] = $this->documentRow($documents[$entry->id]);
+
+                continue;
+            }
+
+            $rows[] = $this->reportRow($reports[$entry->id]);
+        }
+
+        return $rows;
+    }
+
+    protected function emptyNotice(): PageNoticeData
+    {
+        return new PageNoticeData(Icon::Docs, 'No documents yet', 'Designs, plans and notes that you and the agents write are kept here.');
+    }
+
+    protected function startNotice(): PageNoticeData
+    {
+        return new PageNoticeData(
+            Icon::Docs,
+            'Documents',
+            'Documents hold what lasts, reports what was checked. Choose one to read it.',
+        );
+    }
+
+    protected function actions(): PageActionSetData
+    {
+        $newReport = PageActionData::dialog('New report', self::NEW_REPORT);
+
+        return PageActionSetData::led($this->newDocumentAction(), [$newReport]);
+    }
+
+    protected function creationForms(): array
+    {
+        $fields = [
+            CreationFieldData::line('title', 'Title'),
+            CreationFieldData::line('abstract', 'One line about it'),
+            CreationFieldData::text('body', 'Text'),
+        ];
+        $documentUrl = route('documents.create-document', absolute: false);
+        $reportUrl = route('documents.create-report', absolute: false);
+        $noun = $this->canDraft ? 'document' : null;
+
+        $document = CreationFormData::forRecord(
+            self::NEW_DOCUMENT,
+            'New document',
+            $documentUrl,
+            $fields,
+            'Create document',
+            'Document filed',
+        );
+        $report = CreationFormData::forRecord(self::NEW_REPORT, 'New report', $reportUrl, $fields, 'Create report', 'Report filed');
+
+        return [$document->draftedAs($noun, 'Write it with an agent')->allowingGlobal(), $report];
+    }
+
+    protected function selectedKey(): string|null
+    {
+        if ($this->record instanceof Optional) {
+            return null;
+        }
+
+        return $this->record->libraryKey();
+    }
+
+    /**
+     * The library is searched from outside the page, so it shows no field of its own.
+     */
+    protected function searchLabel(): string|null
+    {
+        return null;
+    }
+
+    protected function searchProvider(): string
+    {
+        return LibrarySearch::class;
+    }
+
+    protected function filterType(): string
+    {
+        return AttentionFilter::class;
+    }
+
+    /**
+     * New document, with writing it yourself or with an agent behind its caret when an agent can draft one.
+     */
+    private function newDocumentAction(): PageActionData
+    {
+        $newDocument = PageActionData::dialog('New document', self::NEW_DOCUMENT);
+        $ways = [
+            PageActionData::dialog('Write it yourself', self::NEW_DOCUMENT),
+            PageActionData::draft('Write it with an agent', self::NEW_DOCUMENT),
+        ];
+        $offered = $this->canDraft ? $ways : [];
+
+        return $newDocument->withOptions($offered, 'More ways to make a document');
+    }
+
+    /**
+     * @param  Collection<int, LibraryEntry>  $items
+     * @return list<string>
+     */
+    private function idsOf(Collection $items, string $type): array
+    {
+        $ids = $items->where('type', $type)->map(fn (LibraryEntry $entry): string => $entry->id);
+
+        return array_values($ids->all());
+    }
+
+    private function documentRow(PublicationCard $card): ListPageRowData
+    {
+        return $this->rowOf($card, LibraryEntry::DOCUMENT, 'documents.document', Icon::Docs);
+    }
+
+    private function reportRow(PublicationCard $card): ListPageRowData
+    {
+        return $this->rowOf($card, LibraryEntry::REPORT, 'documents.report', Icon::File);
+    }
+
+    /**
+     * A record's row, opening on its own page: the route names the record by its number under the parameter named
+     * after its page (document or report).
+     */
+    private function rowOf(PublicationCard $card, string $type, string $route, Icon $icon): ListPageRowData
+    {
+        $parameter = Str::afterLast($route, '.');
+        $address = route($route, [$parameter => $card->number], false);
+        $key = "{$type}-{$card->number}";
+        $label = "{$type} {$card->number} · {$card->title}";
+        $href = $this->keepingListQuery($address);
+
+        return new ListPageRowData($key, $label, $this->summaryOf($card), $href, $icon);
+    }
+
+    /**
+     * The line a search found the record by, or its project, or Global for one of no project.
+     */
+    private function summaryOf(PublicationCard $card): string
+    {
+        if (! $card->excerpt instanceof Optional && ! $card->foundIn instanceof Optional) {
+            return "{$card->foundIn}: {$card->excerpt}";
+        }
+
+        return $this->projectLabels->labelFor(ProjectOwner::fromKey($card->ownerKey)) ?? 'Global';
+    }
 }

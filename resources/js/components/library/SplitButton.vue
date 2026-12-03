@@ -5,15 +5,15 @@ import Menu from "./Menu.vue";
 import Tooltip from "./Tooltip.vue";
 
 /**
- * A create action whose second way sits behind a chevron: a main button with its icon and label, and a chevron named
- * More ways to create a <noun> that opens a Menu of the other ways. The hint is the main half's tooltip, and disabled
- * disables both halves.
+ * An action whose other ways sit behind a chevron: a main button with its icon and label, and a chevron read by its
+ * menu label that opens a Menu of the other ways. The hint is the main half's tooltip, and disabled disables both
+ * halves.
  */
 defineProps<{
     label: string;
     icon?: IconName;
     hint: string;
-    noun: string;
+    menuLabel: string;
     disabled?: boolean;
 }>();
 
@@ -40,7 +40,7 @@ const emit = defineEmits<{ create: [] }>();
             </template>
         </Tooltip>
         <Menu
-            :label="`More ways to create a ${noun}`"
+            :label="menuLabel"
             :disabled="disabled"
             :trigger-class="'h-6 rounded-l-none rounded-r-button border border-l-0 border-border-2 bg-background px-1.5 text-text hover:bg-hover focus-visible:z-10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand'"
         >

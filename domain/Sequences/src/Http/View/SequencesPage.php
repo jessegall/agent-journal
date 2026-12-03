@@ -4,44 +4,114 @@ declare(strict_types=1);
 
 namespace Domain\Sequences\Http\View;
 
+use App\Http\Navigation\Enums\Icon;
 use App\Http\Pages\Attributes\Resolver;
+use App\Http\Pages\ListPage\Concerns\MakesRowsOneByOne;
+use App\Http\Pages\ListPage\Data\ListPageRowData;
+use App\Http\Pages\ListPage\Data\PageActionData;
+use App\Http\Pages\ListPage\Data\PageActionSetData;
+use App\Http\Pages\ListPage\Data\PageNoticeData;
+use App\Http\Pages\ListPage\ListPage;
 use Domain\Sequences\Data\SequenceEditorPartData;
-use Domain\Sequences\Resolvers\ChosenSequenceResolver;
-use Domain\Sequences\Resolvers\NewestSequencesResolver;
+use Domain\Sequences\Models\Sequence;
 use Domain\Sequences\Resolvers\RunListOfferResolver;
+use Domain\Sequences\Resolvers\SequenceDetailResolver;
 use Domain\Sequences\Resolvers\SequenceDraftOfferResolver;
 use Domain\Sequences\Resolvers\SequenceEditorResolver;
 use Domain\Sequences\Resolvers\SequenceIdResolver;
-use Spatie\LaravelData\Attributes\DataCollectionOf;
+use Illuminate\Database\Eloquent\Builder;
+use Spatie\LaravelData\Attributes\Hidden;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
-use Spatie\LaravelData\Data;
+use Spatie\LaravelData\Optional;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
- * The Sequences page: the newest sequences, and beside them the one chosen, or the editor of a new sequence or of the
- * chosen one's steps. A sequence that is not there is not found.
+ * The Sequences page: every sequence, newest first, and beside them the one chosen with its steps, or the editor of a
+ * new sequence or of the chosen one's steps.
+ *
+ * @extends ListPage<Sequence>
  */
 #[TypeScript]
-final class SequencesPage extends Data
+final class SequencesPage extends ListPage
 {
-    /**
-     * @param  list<SequenceRow>  $sequences
-     */
+    use MakesRowsOneByOne;
+
+    public const string NEW_SEQUENCE = 'sequence';
+
     public function __construct(
-        #[DataCollectionOf(SequenceRow::class), Resolver(NewestSequencesResolver::class)]
-        public readonly array $sequences,
-        #[Resolver(ChosenSequenceResolver::class)]
-        public readonly SequenceDetail|null $chosen,
+        #[Resolver(SequenceDetailResolver::class)]
+        public readonly SequenceDetail|Optional $chosen,
         #[Resolver(SequenceEditorResolver::class)]
         public readonly SequenceEditorPartData|null $editor,
-        // Whether an agent can draft a new sequence after asking a few questions.
-        #[Resolver(SequenceDraftOfferResolver::class)]
+        #[Hidden, Resolver(SequenceDraftOfferResolver::class)]
         public readonly bool $canDraft,
-        // Whether the caller may read every owner's runs, so the Runs view is offered.
-        #[Resolver(RunListOfferResolver::class)]
+        #[Hidden, Resolver(RunListOfferResolver::class)]
         public readonly bool $canReadRuns,
         #[Ulid]
-        #[Resolver(SequenceIdResolver::class)]
+        #[Hidden, Resolver(SequenceIdResolver::class)]
         public readonly string|null $sequenceId,
     ) {}
+
+    protected function title(): string
+    {
+        return 'Sequences';
+    }
+
+    protected function query(): Builder
+    {
+        return Sequence::query()->newestCreatedFirst();
+    }
+
+    protected function emptyNotice(): PageNoticeData
+    {
+        return new PageNoticeData(
+            Icon::Sequence,
+            'No sequences yet',
+            'A sequence is a list of steps an agent follows the same way each time.',
+        );
+    }
+
+    protected function startNotice(): PageNoticeData
+    {
+        return new PageNoticeData(
+            Icon::Sequence,
+            'Sequences',
+            'A sequence is steps an agent follows one at a time. Choose one to read it.',
+        );
+    }
+
+    protected function actions(): PageActionSetData
+    {
+        $href = route('sequences.new', absolute: false);
+        $newSequence = PageActionData::visit('New sequence', $href);
+        $ways = [
+            PageActionData::visit('Write the steps yourself', $href),
+            PageActionData::draft('Build it with an agent', self::NEW_SEQUENCE),
+        ];
+
+        $offered = $this->canDraft ? $ways : [];
+
+        return PageActionSetData::led($newSequence->withOptions($offered, 'More ways to make a sequence'));
+    }
+
+    protected function views(): array
+    {
+        return SequenceViews::of($this->canReadRuns, SequenceViews::SEQUENCES);
+    }
+
+    protected function selectedKey(): string|null
+    {
+        return $this->sequenceId;
+    }
+
+    private function rowOf(Sequence $sequence): ListPageRowData
+    {
+        $resource = $sequence->asResource();
+        $steps = count($sequence->stepList());
+        $stepWords = $steps === 1 ? '1 step' : "{$steps} steps";
+        $line = $resource->summary === '' ? $stepWords : "{$stepWords} · {$resource->summary}";
+        $href = route('sequences.sequence', ['sequence' => $resource->id], false);
+
+        return new ListPageRowData(key: $resource->id, label: $resource->name, line: $line, href: $href);
+    }
 }

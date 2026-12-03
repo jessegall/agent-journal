@@ -25,4 +25,5 @@ enum Icon: string
     case Skills = 'skill';
     case Project = 'folder';
     case File = 'file';
+    case Back = 'back';
 }

@@ -337,6 +337,30 @@ final class Document extends JournalModel implements
     // ----------[ Scopes ]----------
 
     /**
+     * The published documents and reports as library entries, one list read from both tables.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function libraryEntries(Builder $query): void
+    {
+        $query->asLibraryEntries()->unionAll(Report::query()->asLibraryEntries());
+    }
+
+    /**
+     * The published documents as library entries: their type, id, the revision they show, attention and creation.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function asLibraryEntries(Builder $query): void
+    {
+        $query->sharedPublished()->selectRaw(
+            "'".LibraryEntry::DOCUMENT."' as type, id, current_revision_id as revision_id, attention, created_at",
+        );
+    }
+
+    /**
      * Every document: documents are published to every signed-in actor.
      *
      * @param  Builder<self>  $query

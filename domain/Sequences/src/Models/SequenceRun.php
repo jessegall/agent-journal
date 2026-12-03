@@ -81,6 +81,17 @@ final class SequenceRun extends JournalModel implements AuthoredModel, Numbered,
     // ----------[ Constructors ]----------
 
     /**
+     * The runs newest first, by their number.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function newestFirst(Builder $query): void
+    {
+        $query->orderByDesc('number');
+    }
+
+    /**
      * The runs this actor follows, within a read already across owners.
      *
      * @param  Builder<self>  $query

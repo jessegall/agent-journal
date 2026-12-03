@@ -6,8 +6,8 @@ namespace Domain\Sequences\Providers;
 
 use App\Records\Contracts\RecordSummaryRegistry as RecordSummaryRegistryContract;
 use Domain\Sequences\Models\SequenceRun;
-use Domain\Sequences\Resolvers\AskedSequenceRunResolver;
 use Domain\Sequences\Resolvers\NamedSequenceResolver;
+use Domain\Sequences\Resolvers\SequenceRunResolver;
 use Domain\Sequences\Support\SequenceRunSummaryProvider;
 use Illuminate\Support\ServiceProvider;
 
@@ -19,7 +19,7 @@ final class SequencesServiceProvider extends ServiceProvider
 {
     public function register(): void
     {
-        $this->app->scoped(AskedSequenceRunResolver::class);
+        $this->app->scoped(SequenceRunResolver::class);
         $this->app->scoped(NamedSequenceResolver::class);
     }
 

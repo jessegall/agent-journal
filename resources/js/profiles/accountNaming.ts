@@ -1,5 +1,5 @@
 import { rename } from "@generated/routes/accounts";
-import type { AccountListPageData } from "@library/CoreTypes";
+import type { ListPageLayoutData } from "@library/CoreTypes";
 import { useForm } from "@inertiajs/vue3";
 import { formSendingHooks } from "@library/usePageChanges";
 import { computed, ref, watch } from "vue";
@@ -66,7 +66,7 @@ export function useAccountNaming(account: () => { id: string; label: string; nam
 
         naming
             .transform(() => ({ label, seenRevision: nameRevision }))
-            .optimistic<{ accounts?: AccountListPageData }>((props) => renamedIn(props.accounts, id, label))
+            .optimistic<{ layout?: ListPageLayoutData }>((props) => renamedIn(props.layout, id, label))
             .submit(rename({ account: id }), {
                 preserveScroll: true,
                 onSuccess: () => {
@@ -82,16 +82,16 @@ export function useAccountNaming(account: () => { id: string; label: string; nam
 }
 
 /**
- * The account list with the account's row renamed, when the page lists accounts; any other page is left as it is.
+ * The list page's layout with the account's row renamed, when the page lists accounts; any other page is left as it is.
  */
 function renamedIn(
-    accounts: AccountListPageData | undefined,
+    layout: ListPageLayoutData | undefined,
     id: string,
     label: string,
-): { accounts: AccountListPageData } | Record<string, never> {
-    if (accounts === undefined) {
+): { layout: ListPageLayoutData } | Record<string, never> {
+    if (layout === undefined) {
         return {};
     }
 
-    return { accounts: { ...accounts, rows: accounts.rows.map((row) => (row.id === id ? { ...row, label } : row)) } };
+    return { layout: { ...layout, rows: layout.rows.map((row) => (row.key === id ? { ...row, label } : row)) } };
 }

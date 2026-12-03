@@ -22,20 +22,36 @@ use Tests\Support\Seeding\TestJournal;
 #[TestsRoute('GET', 'rules.list')]
 final class ListGetTest extends GuardedRouteEntryTestCase
 {
-    public function test_the_page_sends_its_filters_and_the_rules_they_find_with_the_chosen_one(): void
+    public function test_the_page_sends_the_rules_its_search_finds_as_its_layout_with_the_chosen_one(): void
     {
         $journal = $this->journal->owner()->installProfiles();
-        $rules = $journal->fixtures(RuleFixtures::class)->proposedRule('Tidy', 'Keep the desk tidy', 'Owner');
+        $rules = $journal->fixtures(RuleFixtures::class)
+            ->proposedRule('Tidy', 'Keep the desk tidy', 'Owner')
+            ->proposedRule('Quiet', 'Speak softly', 'Owner');
         $id = $rules->ruleCalled('Tidy')->id;
 
         $this->actingAs($journal->ownerUser())->get(route('rules.list', ['q' => 'desk', 'rule' => $id]))->assertInertia(
             fn (AssertableInertia $page) => $page->component(RulesController::PAGE)
-                ->where('filters.q', 'desk')
-                ->where('rules.total', 1)
-                ->where('rules.rules.0.text', 'Keep the desk tidy')
-                ->where('rules.rules.0.status', RuleStatus::Proposed->value)
-                ->where('rules.selected.id', $id)
-                ->where('rules.isSelectionMissing', false),
+                ->where('layout.total', 1)
+                ->where('layout.rows.0.key', $id)
+                ->where('layout.rows.0.label', 'Keep the desk tidy')
+                ->where('layout.search.words', 'desk')
+                ->where('layout.selectedKey', $id)
+                ->where('layout.note', null)
+                ->where('selected.id', $id)
+                ->where('selected.status', RuleStatus::Proposed->value)
+                ->where('missing', null)
+                ->missing('request')
+                ->missing('rules'),
+        );
+    }
+
+    public function test_a_chosen_rule_that_is_gone_is_marked_missing(): void
+    {
+        $journal = $this->journal->owner()->installProfiles();
+
+        $this->actingAs($journal->ownerUser())->get(route('rules.list', ['rule' => 'gone']))->assertInertia(
+            fn (AssertableInertia $page) => $page->where('selected', null)->has('missing.title'),
         );
     }
 

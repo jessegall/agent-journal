@@ -1,6 +1,7 @@
 // @vitest-environment happy-dom
-import { mount } from "@vue/test-utils";
+import { flushPromises, mount } from "@vue/test-utils";
 import { describe, expect, it, vi } from "vitest";
+import { listPageLayout } from "@library/listPageTesting";
 import Accounts from "./Accounts.vue";
 import type { AccountRowData } from "@generated/types/accounts";
 
@@ -46,11 +47,20 @@ const work: AccountRowData = {
     recentStarts: [],
 };
 
-const list = { rows: [work], total: 1, page: 1, lastPage: 1, };
+const row = { key: "acc-1", label: "Work", line: null, href: "/accounts/acc-1", icon: null, mark: null, markLabel: null, account: work };
+const rowComponent = { owner: null, path: "profiles/pages/accounts/partials/AccountRow" };
+const addAccount = { label: "Add account", icon: null, href: "/accounts?add=1", dialog: null, options: [], isDrafted: false, optionsLabel: null };
+const actions = { primary: addAccount, secondary: [], menu: [], menuLabel: "More actions" };
+const empty = { icon: "accounts", title: "No accounts yet", text: "Add one." } as const;
+const start = { icon: "accounts", title: "Accounts", text: "Choose one." } as const;
+const layout = listPageLayout({ rows: [row], rowComponent, actions, empty, start });
+const base = { chosen: null, back: null, layout, reader: undefined, addForm: null };
 
 describe("the Accounts page", () => {
-    it("shows each account with its kind and sign-in state, and asks to choose one", () => {
-        const view = mount(Accounts, { props: { chosen: null, back: null, accounts: list, reader: undefined } });
+    it("draws each account through the account row with its kind and sign-in state, and asks to choose one", async () => {
+        const view = mount(Accounts, { props: base });
+        await vi.dynamicImportSettled();
+        await flushPromises();
 
         expect(view.get("[data-account-row='acc-1']").text()).toContain(
             "Claude Code subscription · default for new starts",
@@ -60,8 +70,7 @@ describe("the Accounts page", () => {
     });
 
     it("says there is no account yet, with the way to add one", () => {
-        const none = { ...list, rows: [], total: 0 };
-        const view = mount(Accounts, { props: { chosen: null, back: null, accounts: none, reader: undefined } });
+        const view = mount(Accounts, { props: { ...base, layout: listPageLayout({ actions, empty }) } });
 
         expect(view.get("[data-list-page-empty]").text()).toContain("No accounts yet");
         expect(view.get("[data-list-page-empty] [data-page-primary]").text()).toBe("Add account");
@@ -70,9 +79,8 @@ describe("the Accounts page", () => {
     it("reads the chosen account with its defaults for new starts", () => {
         const view = mount(Accounts, {
             props: {
+                ...base,
                 chosen: "acc-1",
-                back: null,
-                accounts: list,
                 reader: { account: { ...work, isStartDefault: false }, startAccountId: "acc-2", startAccountLabel: "Home", hasStartDefault: true },
             },
         });
@@ -84,10 +92,8 @@ describe("the Accounts page", () => {
     });
 
     it("opens the sign-in beside the list while an account is being added", () => {
-        const adding = { ...list, addForm: { rows: [], attempts: [], methods: [] } };
-        const view = mount(Accounts, { props: { chosen: null, back: "/?newChat=1", accounts: adding, reader: undefined } });
+        const view = mount(Accounts, { props: { ...base, addForm: { rows: [], attempts: [], methods: [] } } });
 
         expect(view.find("[data-add-account-part]").exists()).toBe(true);
-        expect(view.get("[data-page-action]").attributes("href")).toBe("/?newChat=1");
     });
 });

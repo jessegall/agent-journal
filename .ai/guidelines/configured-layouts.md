@@ -6,84 +6,94 @@ drawn by hand.
 
 ## The backend says what is shown
 
-- Every text a page shows comes from the backend: titles, labels, row lines, empty states, notices, button and menu
-  labels. The frontend holds no hard-coded wording, only layout and drawing.
-- A layout's configuration is a typed Data value the page object sends: its title, its rows, its actions, its empty
-  state, its search, its filters, its views and its pager. The Vue page passes it on whole (`v-bind`), never builds
+- Every text a page shows comes from the backend: titles, labels, row lines, empty states, notices, button, menu and
+  form labels. A layout and a page drawn on the list page layout hold no wording of their own;
+  `tests/Architecture/PageTextsTest.php` fails on one that does. A component (a page's partial, a reader, a row
+  component) may still hold its own words.
+- A layout's configuration is a typed Data value the page object sends. The Vue page passes it on whole, never builds
   it again.
-- An action is data too: its label, its icon, and what it does, a route it visits (with its method) or the name of
-  a dialog the page holds. Options behind a caret and a menu behind the ellipsis are lists of the same actions.
-- A layout adds no padding around the content it holds: content sits flush with the layout's edges. Content that wants
-  space adds its own padding.
-- A layout draws every action, empty state and row one way, so the same kind of action looks the same on every page.
+- An action is data: its label, its icon, and what it does: a route it visits, or the name of a dialog it opens,
+  filled in by hand or drafted by an agent (`PageActionData::visit`, `::dialog`, `::draft`). Options behind a caret
+  and a menu behind the ellipsis are lists of the same actions.
+- A layout adds no padding around the content it holds, and draws every action, empty state and row one way.
 
 ## A list page is a ListPage
 
-`App\Http\Pages\ListPage\ListPage` is the page object every list page extends. It carries what
-`resources/js/layouts/ListPageLayout.vue` draws: the title and count, the rows (`ListPageRowData`: key, label,
-line under it, address, icon and state mark), the selected row, the list's address, the actions
-(`PageActionSetData`: one primary, secondary ones, a menu), the empty state and the reader start
-(`PageNoticeData`), and when the page has them, its search, filters, views, pager, a note above the rows and a Show
-more.
+`App\Http\Pages\ListPage\ListPage` is the page object every list page extends; it sends one computed `layout`
+(`ListPageLayoutData`) that `resources/js/layouts/ListPageLayout.vue` draws. A page names what it lists and how; the
+base searches, filters and pages the query in the database, and makes rows of only the one page it fetched.
 
-A page extends it and fills in its data; nothing more:
+- `query()`: every row the page may list, in its order, as an Eloquent query. Rows the code holds in memory, such as
+  the skills it ships, are an `ItemQuery`.
+- `rowsOf(Collection $items)`: one page of items as `ListPageRowData` (key, label, line, address, icon, state mark),
+  read together so a page reads what they show in one go. A row component's data extends `ListPageRowData`.
+- `searchProvider()`: the class that narrows the query to the words searched for (`SearchProvider` for a database
+  query, `ItemSearch` for an item query), named by class string; `searchLabel()` null searches only from outside.
+- `filterType()`: the enum of the list's filters (`ListFilter` or `ItemFilter`); its case of value `''`, or else its
+  first case, shows when none is chosen. A page whose filters are not a fixed set overrides `filters()`.
+- `title()`, `emptyNotice()`, `startNotice()`, `actions()`, `views()`, `note()`, `selectedKey()`, `creationForms()`.
+- `rowComponent()`: null for the default row, or the path of the page's own row component from its owner's
+  `resources/js` folder, without `.vue`. A domain never writes `domain/<Domain>/...`: the journal prefixes the page's
+  own domain, and core names its components from `resources/js`.
 
 ```php
+/**
+ * @extends ListPage<Rule>
+ */
 #[TypeScript]
 final class RulesPage extends ListPage
 {
     public function __construct(
-        #[Resolver(RuleListResolver::class)]
-        public readonly RuleList $rules,
-        #[Resolver(RuleReaderResolver::class)]
-        public readonly ?RuleView $selected,
-    ) {
-        parent::__construct(
-            title: 'Rules',
-            rows: $rules->rows(),
-            selectedKey: $selected?->id,
-            actions: PageActionSetData::none(),
-            empty: PageNoticeData::make('rules', 'No rules yet', 'A rule holds for every agent until it is removed.'),
-            start: PageNoticeData::make('rules', 'Rules', 'Choose a rule to read it.'),
-            search: ListPageSearchData::make('Search rules', $rules->words, parameter: 'q'),
-            pager: $rules->pager(),
-        );
-    }
-}
-```
+        #[Hidden, FromContainer(Request::class)]
+        public readonly Request $request,
+        #[Hidden, FromContainer(RuleRepository::class)]
+        public readonly RuleRepository $rules,
+    ) {}
 
-A page whose rows draw differently names its own row component by overriding `rowComponent()`, which returns null
-for the layout's default row. The name is the component's path from its owner's `resources/js` folder, without
-`.vue`: a domain never writes `domain/<Domain>/...`, the journal prefixes the page's own domain, and core names its
-components from `resources/js`. The frontend finds the component among its owner's files, as it finds pages.
-
-```php
-final class DocumentsPage extends ListPage
-{
-    protected function rowComponent(): ?string
+    protected function title(): string
     {
-        return 'pages/documents/partials/DocumentRow';
+        return 'Rules';
+    }
+
+    protected function query(): Builder
+    {
+        return $this->rules->query();
+    }
+
+    protected function rowsOf(Collection $items): array
+    {
+        return array_values(array_map($this->rowOf(...), $items->all()));
+    }
+
+    protected function searchProvider(): string
+    {
+        return RuleListSearch::class;
+    }
+
+    protected function emptyNotice(): PageNoticeData
+    {
+        return new PageNoticeData(Icon::Rules, 'No rules yet', 'A rule holds for every agent until it is removed.');
     }
 }
 ```
 
-The Vue page then only passes the page on and fills what is its own, the reader:
+The Vue page passes the layout on and fills only what is its own, the reader:
 
 ```vue
 <script setup lang="ts">
-const page = defineProps<RulesPage>();
+defineProps<RulesPage>();
 </script>
 
 <template>
-    <ListPageLayout v-bind="page">
-        <template v-if="page.selected" #reader><RuleReader :rule="page.selected" /></template>
+    <ListPageLayout :layout="layout" :is-reader-shown="Boolean(selected)">
+        <template v-if="selected" #reader><RuleReader :rule="selected" /></template>
     </ListPageLayout>
 </template>
 ```
 
 ## What stays in the frontend
 
-- A component is written only for what data cannot say: a row that draws differently (named by `rowComponent()`),
-  the content of the reader, a dialog's form. It takes its texts from the data it is given.
-- A slot of a layout is for such a part only. A page never draws its own header, actions, empty state, search,
-  filters, views, pager or default rows: `ListPageArchitectureTest` fails on a page that does.
+- A component is written only for what data cannot say: a row that draws differently (named by `rowComponent()`,
+  such as a reminder's due time in the viewer's own time), the content of the reader, a form's inputs.
+- The reader is the one slot a list page fills. A page never draws its own header, actions, empty state, search,
+  filters, views, pager, rows or creation dialogs.

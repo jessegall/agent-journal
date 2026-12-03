@@ -1,0 +1,28 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Http\Pages\ListPage\Data;
+
+use App\Http\Navigation\Enums\Icon;
+use App\Http\Pages\ListPage\Enums\RowMark;
+use Spatie\LaravelData\Data;
+use Spatie\TypeScriptTransformer\Attributes\TypeScript;
+
+/**
+ * One row of a list page: its key, its label, the line under it, where it opens, its icon and the state mark on the
+ * icon. A page that draws its own rows extends it with what its row shows besides.
+ */
+#[TypeScript]
+class ListPageRowData extends Data
+{
+    public function __construct(
+        public readonly string $key,
+        public readonly string $label,
+        public readonly string|null $line = null,
+        public readonly string|null $href = null,
+        public readonly Icon|null $icon = null,
+        public readonly RowMark|null $mark = null,
+        public readonly string|null $markLabel = null,
+    ) {}
+}

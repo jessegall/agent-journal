@@ -4,30 +4,74 @@ declare(strict_types=1);
 
 namespace App\Http\View\Profiles;
 
+use App\Http\Navigation\Enums\Icon;
 use App\Http\Pages\Attributes\Resolver;
-use App\Profiles\Resolvers\ProfileRowsResolver;
-use App\Profiles\Resolvers\ShownProfileResolver;
-use App\Profiles\Resolvers\ShownProfileSkillsResolver;
-use Spatie\LaravelData\Attributes\DataCollectionOf;
-use Spatie\LaravelData\Data;
+use App\Http\Pages\ListPage\Concerns\MakesRowsOneByOne;
+use App\Http\Pages\ListPage\Data\ListPageRowData;
+use App\Http\Pages\ListPage\Data\PageNoticeData;
+use App\Http\Pages\ListPage\ListPage;
+use App\Profiles\Models\Profile;
+use App\Profiles\Resolvers\ProfileDetailResolver;
+use App\Profiles\Resolvers\ProfileSkillsResolver;
+use Illuminate\Database\Eloquent\Builder;
 use Spatie\LaravelData\Optional;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
- * The Profiles page: the first hundred profiles, and the one its address names read beside them.
+ * The Profiles page: every profile, each a kind of subagent, and the one the address names read beside them.
+ *
+ * @extends ListPage<Profile>
  */
 #[TypeScript]
-final class ProfilesPage extends Data
+final class ProfilesPage extends ListPage
 {
-    /**
-     * @param  list<ProfileRow>  $profiles
-     */
+    use MakesRowsOneByOne;
+
     public function __construct(
-        #[DataCollectionOf(ProfileRow::class), Resolver(ProfileRowsResolver::class)]
-        public readonly array $profiles,
-        #[Resolver(ShownProfileResolver::class)]
-        public readonly ProfileDetail|null $shown,
-        #[Resolver(ShownProfileSkillsResolver::class)]
+        #[Resolver(ProfileDetailResolver::class)]
+        public readonly ProfileDetail|Optional $shown,
+        #[Resolver(ProfileSkillsResolver::class)]
         public readonly ProfileSkills|Optional $skills,
     ) {}
+
+    protected function title(): string
+    {
+        return 'Profiles';
+    }
+
+    protected function query(): Builder
+    {
+        return Profile::query()->inKeyOrder();
+    }
+
+    protected function emptyNotice(): PageNoticeData
+    {
+        return new PageNoticeData(
+            Icon::Profiles,
+            'No profiles yet',
+            'A profile is a kind of subagent: the driver it runs, its models, its rules and whom it answers to.',
+        );
+    }
+
+    protected function startNotice(): PageNoticeData
+    {
+        return new PageNoticeData(
+            Icon::Profiles,
+            'Profiles',
+            'A profile is a kind of agent: what it runs on, its skills and its rules. Choose one to read it.',
+        );
+    }
+
+    protected function selectedKey(): string|null
+    {
+        return $this->shown instanceof ProfileDetail ? $this->shown->key : null;
+    }
+
+    private function rowOf(Profile $profile): ListPageRowData
+    {
+        $resource = $profile->asResource();
+        $href = route('accounts.profile', ['profile' => $resource->key], false);
+
+        return new ListPageRowData($resource->key, $resource->label, $resource->description, $href);
+    }
 }

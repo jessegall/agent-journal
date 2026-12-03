@@ -25,7 +25,6 @@ Activate this bundle
 Actor
 Add a secret
 Add a skill
-Add account
 Add an account
 Add another
 Add it as a new account
@@ -44,7 +43,6 @@ All states
 All {{ total }}
 Allow one sample run of this exact line
 Always on
-An agent asks a few questions, then drafts it.
 Any
 Anywhere
 Approve proposal {{ proposal.number }}
@@ -89,7 +87,6 @@ Chosen: {{ describeRange(chosen) }}.
 Classifying a command does not allow it to run.
 Claude Code
 Clear filters
-Clear search
 Cleared
 Cleared old entries on {{ audit.lastPrunedAt }}: {{ audit.prunedAllowedReads }} allowed and {{ audit.prunedRefusedReads }} refused reads, and {{ audit.prunedLifecycleRows }} others.
 Close
@@ -116,6 +113,7 @@ Confirm the folder to link it from {{ attempt.hostMachineName }} as a project of
 Connect using CLI
 Connected
 Connecting
+Containers appear while an agent takes a turn, an account signs in or a project folder is managed.
 Continue
 Continues on its own
 Contract
@@ -151,6 +149,7 @@ Driver
 Driver version
 Dropped compared with the rule in use: {{ revision.removedClasses.join(", ") || "none" }}
 Duration
+Each project is a folder or repository agents work in. Choose one to see its agents.
 Earlier fixes
 Edit
 Effort for new starts
@@ -162,6 +161,7 @@ Errors {{ summary.errors }}
 Every agent works in this project.
 Every host reaches the journal and runs its release, and nothing else needs your attention.
 Every profile reads it
+Every request the journal serves shows here as it arrives, newest first.
 Every skill is added
 Exact operation
 Examples
@@ -241,7 +241,6 @@ Method
 Model for new starts
 Module bundles waiting
 More
-More actions
 More agents
 More pages
 Name
@@ -270,6 +269,7 @@ No output yet. Status {{ part.lifecycle }}, ended by {{ part.end }}.
 No projects
 No request matches these filters
 No requests recorded yet
+No rows yet
 No rules
 No run yet.
 No samples
@@ -277,7 +277,6 @@ No settings
 No share matches these filters.
 No share uses this gateway.
 No shares yet.
-No skills are ${state.value}
 No skills yet
 No sources are available to search.
 No {{ open.severity === "error" ? "errors" : "warnings" }}. All shows the {{ total }} open.
@@ -289,6 +288,7 @@ Not shared yet
 Notable
 Nothing matches
 Nothing needs you
+Nothing this journal runs declares a setting.
 Nothing to show yet
 Notifications
 Off
@@ -402,6 +402,8 @@ Retry
 Reveal address
 Review this proposal
 Revision {{ revision.revision }}: {{ revision.operation }} ({{ revision.owner }})
+Rows
+Rows show here.
 Rule in use: {{ data.activeRevision === 0 ? "none yet" : `revision ${data.activeRevision}` }}
 Rules
 Rules it works under
@@ -425,7 +427,6 @@ Search again
 Search all
 Search commands, pages and records
 Search results
-Search skills
 Search {{ key }}
 Searching
 Secrets
@@ -486,6 +487,7 @@ Still to do: {{ data.steps.join("; ") }}
 Stopping
 Stops after {{ sample.byteCap }} bytes or {{ sample.secondsCap }} seconds
 Switch
+Switch the chat on in Settings to talk with your agents here.
 System
 Terminal
 Tests and checks
@@ -506,7 +508,9 @@ The driver's own
 The effort new starts run on this account; the driver's own when none is chosen.
 The folder did not pass the write check, so {{ agent.name }} reads it without changing it.
 The gateway provider can see the public address and everything a share shows.
+The journal did not answer. Requests are still recorded.
 The journal runs on a server. Use Connect using CLI and run its command in the folder on that machine.
+The journal's own project shows here once it is set up.
 The kind of agent it is.
 The log could not be read
 The model new starts run on this account; the driver's own when none is chosen.
@@ -595,6 +599,7 @@ errors
 every project and Global
 executable parts
 exit %s: %s when %s
+field
 fixed
 ignored
 in the list.
@@ -628,7 +633,7 @@ warnings
 {{ completed }} of {{ total }}
 {{ data.request.state }}: waiting because {{ data.request.pauseReason }}
 {{ failure }} Choose fewer lines, or comment on the lines instead of a quote.
-{{ guidedWay }} instead
+{{ form.guidedWay }} instead
 {{ index
 {{ list.total }} requests
 {{ name }}'s chat

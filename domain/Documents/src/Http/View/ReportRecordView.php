@@ -8,6 +8,7 @@ use App\Records\Pages\Data\RecordCard;
 use Domain\Comments\Data\RecordCommentsPartData;
 use Domain\Documents\Data\RecordInspection;
 use Domain\Documents\Data\ReportView;
+use Domain\Documents\Models\LibraryEntry;
 use Spatie\LaravelData\Data;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
@@ -30,4 +31,12 @@ final class ReportRecordView extends Data
         public readonly array|null $links,
         public readonly RecordInspection|null $details,
     ) {}
+
+    /**
+     * The report's key in the library list, which marks its row as the one open.
+     */
+    public function libraryKey(): string
+    {
+        return LibraryEntry::REPORT."-{$this->report->number}";
+    }
 }

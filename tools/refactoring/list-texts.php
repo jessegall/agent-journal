@@ -17,30 +17,11 @@ declare(strict_types=1);
 use PhpParser\Node\Scalar\String_;
 use PhpParser\Node\Stmt\ClassMethod;
 use PhpParser\NodeFinder;
+use Tests\Architecture\Support\FrontendTexts;
+use Tests\Architecture\Support\ScreenText;
 
 require dirname(__DIR__, 2).'/vendor/autoload.php';
 require_once __DIR__.'/php-parse.php';
-
-/**
- * One text a user reads, and where it is written.
- */
-final readonly class ScreenText
-{
-    public function __construct(public string $text, public string $file, public int $line) {}
-
-    /**
-     * The line the reviewed list keeps: the text alone, so a text moved to another file stays reviewed.
-     */
-    public function reviewLine(): string
-    {
-        return $this->text;
-    }
-}
-
-/**
- * The attributes and script keys whose value a user reads.
- */
-const LABEL_KEYS = 'title|label|placeholder|aria-label|alt|description|heading|hint|message|summary|empty-text|confirm-label';
 
 /**
  * PHP methods whose returned strings a user reads.
@@ -122,10 +103,10 @@ function screenTexts(array $folders): array
 
             $found = match ($file->getExtension()) {
                 'vue' => [
-                    ...templateTexts($path),
-                    ...scriptTexts($path),
+                    ...FrontendTexts::inTemplate($path),
+                    ...FrontendTexts::inScript($path),
                 ],
-                'ts' => scriptTexts($path),
+                'ts' => FrontendTexts::inScript($path),
                 'php' => phpTexts($path),
                 default => [],
             };
@@ -145,63 +126,6 @@ function screenTexts(array $folders): array
 }
 
 /**
- * The static text between a template's tags and the static values of its label-like attributes.
- *
- * @return list<ScreenText>
- */
-function templateTexts(string $path): array
-{
-    $source = (string) file_get_contents($path);
-
-    if (preg_match('/<template>(.*)<\/template>/s', $source, $template, PREG_OFFSET_CAPTURE) !== 1) {
-        return [];
-    }
-
-    [$markup, $offset] = $template[1];
-    $texts = [];
-    preg_match_all('/>([^<>]+)</', $markup, $between, PREG_OFFSET_CAPTURE);
-
-    foreach ($between[1] as [$text, $at]) {
-        $texts[] = textAt($text, $path, $source, $offset + $at);
-    }
-
-    preg_match_all('/\s:?(?:'.LABEL_KEYS.')="(?:\'([^\'"]+)\'|([^"{}]+))"/', $markup, $attributes, PREG_OFFSET_CAPTURE);
-
-    foreach ($attributes[0] as $index => [, $at]) {
-        $value = $attributes[1][$index][0] !== '' ? $attributes[1][$index][0] : $attributes[2][$index][0];
-        $bound = str_starts_with(ltrim($attributes[0][$index][0]), ':');
-        $texts[] = $bound && $attributes[1][$index][0] === '' ? null : textAt($value, $path, $source, $offset + $at);
-    }
-
-    return array_values(array_filter($texts));
-}
-
-/**
- * A string a script gives to a label-like key, such as { title: 'Rename' }.
- *
- * @return list<ScreenText>
- */
-function scriptTexts(string $path): array
-{
-    $source = (string) file_get_contents($path);
-    $script = preg_match('/<script[^>]*>(.*?)<\/script>/s', $source, $match, PREG_OFFSET_CAPTURE) === 1
-        ? $match[1]
-        : [
-            $source,
-            0,
-        ];
-    [$code, $offset] = $script;
-    preg_match_all('/\b(?:'.str_replace('-', '', LABEL_KEYS).')\s*:\s*([\'"`])((?:(?!\1).)+)\1/', $code, $keys, PREG_OFFSET_CAPTURE);
-    $texts = [];
-
-    foreach ($keys[2] as [$text, $at]) {
-        $texts[] = textAt($text, $path, $source, $offset + $at);
-    }
-
-    return array_values(array_filter($texts));
-}
-
-/**
  * The strings a PHP method named for a screen text holds.
  *
  * @return list<ScreenText>
@@ -218,40 +142,11 @@ function phpTexts(string $path): array
         }
 
         foreach ($finder->findInstanceOf($method->stmts ?? [], String_::class) as $string) {
-            $texts[] = readable($string->value) ? new ScreenText(oneLine($string->value), $path, $string->getStartLine()) : null;
+            $texts[] = FrontendTexts::isReadable($string->value)
+                ? new ScreenText(FrontendTexts::oneLine($string->value), $path, $string->getStartLine())
+                : null;
         }
     }
 
     return array_values(array_filter($texts));
-}
-
-function textAt(string $text, string $path, string $source, int $offset): ScreenText|null
-{
-    $leading = strlen($text) - strlen(ltrim($text));
-    $line = substr_count(substr($source, 0, $offset + $leading), "\n") + 1;
-
-    if (readable($text)) {
-        return new ScreenText(oneLine($text), $path, $line);
-    }
-
-    return null;
-}
-
-/**
- * Whether the text holds words a user reads, not only an expression, a code name or a single character.
- */
-function readable(string $text): bool
-{
-    $words = trim((string) preg_replace('/\{\{.*?\}\}/s', '', $text));
-
-    if (preg_match('/\p{L}{2,}/u', $words) !== 1) {
-        return false;
-    }
-
-    return str_contains($words, ' ') || preg_match('/[._\/:()=]|^[a-z]+[A-Z]|^[a-z]+-[a-z-]+$/', $words) !== 1;
-}
-
-function oneLine(string $text): string
-{
-    return trim((string) preg_replace('/\s+/', ' ', $text));
 }

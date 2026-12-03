@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Tasks\Http\View;
 
 use Spatie\LaravelData\Data;
+use Spatie\LaravelData\Optional;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
@@ -14,7 +15,23 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 final class TaskBriefExcerpt extends Data
 {
     public function __construct(
-        public readonly string $text,
+        public readonly string|Optional $text,
         public readonly bool $isGone,
     ) {}
+
+    /**
+     * The excerpt of a brief that still holds the part asked for.
+     */
+    public static function of(string $text): self
+    {
+        return new self($text, false);
+    }
+
+    /**
+     * The part asked for is no longer in the brief, so there is no text to show.
+     */
+    public static function gone(): self
+    {
+        return new self(Optional::create(), true);
+    }
 }

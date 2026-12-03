@@ -28,7 +28,7 @@ final class AccountGetTest extends GuardedRouteEntryTestCase
             ->get(route('accounts.account', ['account' => $work->id]))
             ->assertInertia(fn (AssertableInertia $page) => $page
                 ->component(AccountsController::PAGE)
-                ->has('accounts.rows', 2)
+                ->has('layout.rows', 2)
                 ->where('reader.account.id', $work->id)
                 ->where('reader.account.driver', $work->driver)
                 ->etc());

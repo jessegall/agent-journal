@@ -77,6 +77,14 @@ final readonly class PlanRepository implements PlanResolverContract
         );
     }
 
+    /**
+     * @return Builder<Plan>
+     */
+    public function query(): Builder
+    {
+        return Plan::query()->listOrder($this->focusedPlanId());
+    }
+
     public function assignedToCaller(AssignedPlanFilters $filters): AssignedPlanList
     {
         $holder = AssigneeIdentity::of($this->actors->actor());

@@ -1,6 +1,7 @@
 // @vitest-environment happy-dom
 import { mount } from "@vue/test-utils";
 import { describe, expect, it, vi } from "vitest";
+import { listPageLayout } from "@library/listPageTesting";
 import Index from "./Index.vue";
 import Runs from "./Runs.vue";
 
@@ -13,8 +14,12 @@ vi.mock("./SequenceEditor.vue", () => ({
     default: { props: ["name"], template: "<div data-editor>{{ name }}</div>" },
 }));
 
-const release = { id: "s1", name: "Release", summary: "", stepCount: 1 };
-const base = { sequences: [release], chosen: null, editor: null, sequenceId: null, canDraft: false, canReadRuns: true };
+const release = { key: "s1", label: "Release", line: "1 step", href: "/sequences/s1", icon: null, mark: null, markLabel: null };
+const views = [
+    { label: "Sequences", href: "/sequences", isCurrent: true },
+    { label: "Runs", href: "/sequences/runs", isCurrent: false },
+];
+const base = { layout: listPageLayout({ rows: [release], views }), chosen: undefined, editor: null };
 
 describe("the Sequences page", () => {
     it("lists the sequences with their step count and offers the runs view", () => {
@@ -31,7 +36,7 @@ describe("the Sequences page", () => {
             summary: "",
             steps: [{ id: "b", title: "Build", runsWhen: "held", doneWhen: "green" }],
         };
-        const view = mount(Index, { props: { ...base, chosen, sequenceId: "s1" } });
+        const view = mount(Index, { props: { ...base, chosen } });
 
         expect(view.get("[data-sequence-steps]").text()).toContain("done when green");
         expect(view.text()).toContain("Edit steps");
@@ -61,8 +66,8 @@ describe("the Runs page", () => {
             currentStep: 2,
             steps: ["Build", "Ship"],
         };
-        const list = { followers: [], follower: "user:1", runs: [run], total: 1, page: 1, lastPage: 1 };
-        const view = mount(Runs, { props: { list, run } });
+        const row = { key: "r1", label: "Run 3", line: "Release · step 2 of 2 · Ship", href: "/sequences/runs/3", icon: null, mark: null, markLabel: null };
+        const view = mount(Runs, { props: { layout: listPageLayout({ rows: [row], selectedKey: "r1" }), run } });
 
         expect(view.get("[data-runs]").text()).toContain("step 2 of 2 · Ship");
         expect(view.get("[aria-current='step']").text()).toContain("Current");

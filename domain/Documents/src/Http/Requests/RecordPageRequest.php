@@ -8,7 +8,6 @@ use App\Http\Requests\Concerns\ReadsChosenTab;
 use App\Http\Requests\Web\Concerns\ReadsCommentsPage;
 use App\Http\Requests\Web\Concerns\ReadsRouteNumber;
 use App\Support\Reads\Dtos\PageSize;
-use Domain\Documents\Http\Requests\Concerns\ReadsLibraryFilters;
 use Illuminate\Foundation\Http\FormRequest;
 
 /**
@@ -19,7 +18,6 @@ final class RecordPageRequest extends FormRequest
 {
     use ReadsChosenTab;
     use ReadsCommentsPage;
-    use ReadsLibraryFilters;
     use ReadsRouteNumber;
 
     /**
@@ -28,7 +26,6 @@ final class RecordPageRequest extends FormRequest
     public function rules(): array
     {
         return [
-            ...$this->libraryRules(),
             'commentsAfter' => [
                 'nullable',
                 'string',

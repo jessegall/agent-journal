@@ -31,7 +31,7 @@ final class TaskGetTest extends GuardedRouteEntryTestCase
             ->get(route('tasks.task', ['task' => $task->number]))
             ->assertInertia(fn (AssertableInertia $page) => $page
                 ->component(TasksController::PAGE)
-                ->has('tasks.rows', 1)
+                ->has('layout.rows', 1)
                 ->where('reader.task.number', (string) $task->number)
                 ->where('reader.task.title', 'Ship the dock')
                 ->where('reader.tab', 'waits')
@@ -107,7 +107,7 @@ final class TaskGetTest extends GuardedRouteEntryTestCase
         $journal = $this->journal->owner()->installProfiles();
 
         $this->actingAs($journal->ownerUser())->get(route('tasks.list'))->assertInertia(
-            fn (AssertableInertia $page) => $page->component(TasksController::PAGE)->where('reader', null)->etc(),
+            fn (AssertableInertia $page) => $page->component(TasksController::PAGE)->missing('reader')->etc(),
         );
     }
 

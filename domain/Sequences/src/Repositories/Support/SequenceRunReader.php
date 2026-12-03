@@ -7,10 +7,9 @@ namespace Domain\Sequences\Repositories\Support;
 use App\Actors\ActorReference;
 use App\Actors\Exceptions\CrossOwnerReadRefused;
 use App\States\Data\StackTarget;
-use App\Support\NumberedPage;
-use Domain\Sequences\Dtos\SequenceRunPage;
 use Domain\Sequences\Exceptions\SequenceRunMissing;
 use Domain\Sequences\Models\SequenceRun;
+use Illuminate\Database\Eloquent\Builder;
 
 /**
  * The named reads of sequence runs the Sequences domain answers for: the calling agent's own, and one the journal
@@ -18,8 +17,6 @@ use Domain\Sequences\Models\SequenceRun;
  */
 final readonly class SequenceRunReader
 {
-    public const int RUN_PAGE_SIZE = 25;
-
     public function get(string $runId): SequenceRun
     {
         return SequenceRun::query()->forActor()->findOr($runId, SequenceRunMissing::throwing()->forId($runId));
@@ -61,18 +58,15 @@ final readonly class SequenceRunReader
     }
 
     /**
-     * One numbered page of the runs this actor follows, newest first, for a caller that may read across owners.
+     * The runs this actor follows, newest first, for a caller that may read across owners.
+     *
+     * @return Builder<SequenceRun>
      *
      * @throws CrossOwnerReadRefused
      */
-    public function runsOf(ActorReference $follower, int $pageNumber): SequenceRunPage
+    public function runsOf(ActorReference $follower): Builder
     {
-        $page = new NumberedPage($pageNumber, self::RUN_PAGE_SIZE);
-        $runs = SequenceRun::query()->acrossOwners()->followedBy($follower);
-        $total = $runs->clone()->count();
-        $shown = $runs->orderByDesc('number')->forPage($page->number, $page->size)->get();
-
-        return new SequenceRunPage(array_values($shown->all()), $page, $total);
+        return SequenceRun::query()->acrossOwners()->followedBy($follower)->newestFirst();
     }
 
     /**

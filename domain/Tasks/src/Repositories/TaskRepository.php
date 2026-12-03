@@ -16,6 +16,7 @@ use App\Support\Assign\AssigneeIdentity;
 use Domain\Tasks\Contracts\TaskRepository as TaskResolverContract;
 use Domain\Tasks\Contracts\TaskVisibility;
 use Domain\Tasks\Data\TaskDetails;
+use Domain\Tasks\Dtos\TaskCard;
 use Domain\Tasks\Dtos\TaskFilters;
 use Domain\Tasks\Dtos\TaskList;
 use Domain\Tasks\Enums\TaskHolderFilter;
@@ -103,23 +104,36 @@ final readonly class TaskRepository implements TaskResolverContract
      */
     private function listOf(EloquentCollection $tasks, TaskFilters $filters, int $total): TaskList
     {
-        $holders = $this->assignees->holdersOfRecords(
-            array_values($tasks->map(fn (Task $task) => $task->assignmentIdentity())->all()),
-        );
+        $cards = $this->cardsOfTasks($tasks);
 
+        return new TaskList($cards, $filters->page, $total);
+    }
+
+    /**
+     * @return Builder<Task>
+     */
+    public function query(): Builder
+    {
+        $this->actors->actor();
+
+        return Task::query()->oldestFirst();
+    }
+
+    /**
+     * @param  EloquentCollection<int, Task>  $tasks
+     * @return list<TaskCard>
+     */
+    public function cardsOfTasks(EloquentCollection $tasks): array
+    {
+        $identities = array_values($tasks->map(fn (Task $task) => $task->assignmentIdentity())->all());
+        $holders = $this->assignees->holdersOfRecords($identities);
         $executions = $this->executions->of($tasks);
 
         $taskCards = $tasks->map(
             fn (Task $task) => $task->card($holders->forRecord($task->assignmentIdentity()), $executions[$task->id]),
         );
 
-        $cards = array_values($taskCards->all());
-
-        return new TaskList(
-            $cards,
-            $filters->page,
-            $total,
-        );
+        return array_values($taskCards->all());
     }
 
     /**

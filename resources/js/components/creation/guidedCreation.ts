@@ -1,6 +1,5 @@
 import { router } from "@inertiajs/vue3";
-import { ref, type Ref } from "vue";
-import type { PageAction } from "@/components/library/listPage";
+import { ref } from "vue";
 import type { DraftedRecordData } from "@/types/generated";
 
 /**
@@ -30,37 +29,12 @@ export function useGuidedCreation() {
 }
 
 /**
- * The two ways a list's New action offers when an agent can draft the record: write it on its page, or have an agent
- * ask a few questions and open the page with what it drafted.
+ * Has an agent ask a few questions and draft a record, then opens the record's own page with what it drafted, such as
+ * a new sequence's editor.
  */
-export function creationOptions(noun: string, href: string, plainWay: string, guidedWay: string): PageAction[] {
-    const onDraft = (draft: DraftedRecordData) => router.get(href, { ...draft.fields, draftedBy: draft.agent });
-
-    return [
-        { label: plainWay, href },
-        { label: guidedWay, run: () => (request.value = { noun, onDraft }) },
-    ];
+export function draftOnPage(noun: string, href: string): void {
+    request.value = { noun, onDraft: (draft) => router.get(href, { ...draft.fields, draftedBy: draft.agent }) };
 }
 
-/** What a page's New action needs of its creation dialog: to open it, and to have an agent draft the record into it. */
+/** What a page needs of its creation dialog: to open it, and to have an agent draft the record into it. */
 export type CreationDialogHandle = { open: () => void; startGuided: () => void };
-
-/**
- * A page's New action that opens its creation dialog, with the ways to write the record yourself or with an agent
- * behind a caret when an agent can draft it.
- */
-export function creationDialogAction(
-    label: string,
-    dialog: Ref<CreationDialogHandle | null>,
-    ways?: { plain: string; guided: string },
-): PageAction {
-    const open = () => dialog.value?.open();
-    const options = ways
-        ? [
-            { label: ways.plain, run: open },
-            { label: ways.guided, run: () => dialog.value?.startGuided() },
-        ]
-        : undefined;
-
-    return { label, run: open, options };
-}

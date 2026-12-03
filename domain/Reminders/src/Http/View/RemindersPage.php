@@ -4,20 +4,63 @@ declare(strict_types=1);
 
 namespace Domain\Reminders\Http\View;
 
-use App\Http\Pages\Attributes\Resolver;
-use Domain\Reminders\Data\ReminderList;
-use Domain\Reminders\Resolvers\OwnRemindersResolver;
-use Spatie\LaravelData\Data;
+use App\Http\Navigation\Enums\Icon;
+use App\Http\Pages\ListPage\Concerns\MakesRowsOneByOne;
+use App\Http\Pages\ListPage\Data\PageNoticeData;
+use App\Http\Pages\ListPage\ListPage;
+use Domain\Reminders\Models\Reminder;
+use Domain\Reminders\Repositories\Support\ReminderReader;
+use Illuminate\Database\Eloquent\Builder;
+use Spatie\LaravelData\Attributes\FromContainer;
+use Spatie\LaravelData\Attributes\Hidden;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
- * The Reminders page: one page of the calling actor's own reminders.
+ * The Reminders page: the calling actor's reminders, open ones first by due time, a page at a time, each drawn by the
+ * reminder row so its due time shows in the viewer's own time.
+ *
+ * @extends ListPage<Reminder>
  */
 #[TypeScript]
-final class RemindersPage extends Data
+final class RemindersPage extends ListPage
 {
+    use MakesRowsOneByOne;
+
     public function __construct(
-        #[Resolver(OwnRemindersResolver::class)]
-        public readonly ReminderList $reminders,
+        #[Hidden, FromContainer(ReminderReader::class)]
+        public readonly ReminderReader $reminders,
     ) {}
+
+    protected function title(): string
+    {
+        return 'Reminders';
+    }
+
+    protected function query(): Builder
+    {
+        return $this->reminders->own();
+    }
+
+    protected function emptyNotice(): PageNoticeData
+    {
+        return new PageNoticeData(
+            Icon::Reminder,
+            'No reminders yet',
+            'A reminder brings something back to you or an agent at the time you choose.',
+        );
+    }
+
+    protected function rowComponent(): string
+    {
+        return 'pages/reminders/partials/ReminderRow';
+    }
+
+    private function rowOf(Reminder $reminder): ReminderRowData
+    {
+        $resource = $reminder->asResource();
+
+        $state = ucfirst($resource->status->value);
+
+        return new ReminderRowData($resource->id, $resource->title, $resource->dueAt, $state);
+    }
 }

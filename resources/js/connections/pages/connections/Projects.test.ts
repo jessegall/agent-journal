@@ -115,7 +115,7 @@ describe("the Projects page", () => {
     });
 
     it("shows that there is no project yet", () => {
-        const view = mount(Projects, { props: { projects: [], shown: null, machineFolders: [], exports: [] } });
+        const view = mount(Projects, { props: { projects: [], shown: undefined, machineFolders: [], exports: [] } });
 
         expect(view.text()).toContain("No projects");
     });

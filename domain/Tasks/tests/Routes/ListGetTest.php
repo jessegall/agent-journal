@@ -21,18 +21,32 @@ use Tests\Support\Seeding\TestJournal;
 #[TestsRoute('GET', 'tasks.list')]
 final class ListGetTest extends GuardedRouteEntryTestCase
 {
-    public function test_the_page_sends_its_filters_and_the_tasks_they_find(): void
+    public function test_the_page_lays_out_the_tasks_its_search_and_filter_find(): void
+    {
+        $journal = $this->journal->owner()->installProfiles();
+        $tasks = $journal->fixtures(TaskFixtures::class);
+        $tasks->createTask('An example');
+        $tasks->createTask('Something else');
+
+        $this->actingAs($journal->ownerUser())->get(route('tasks.list', ['q' => 'example', 'filter' => 'open']))->assertInertia(
+            fn (AssertableInertia $page) => $page->component(TasksController::PAGE)
+                ->where('layout.search.words', 'example')
+                ->where('layout.total', 1)
+                ->where('layout.rows.0.line', 'Journal · Open')
+                ->where('layout.filters.0.label', 'Open')
+                ->where('layout.filters.0.isCurrent', true)
+                ->where('layout.filters.2.isCurrent', false)
+                ->etc(),
+        );
+    }
+
+    public function test_done_tasks_are_left_out_of_the_open_ones(): void
     {
         $journal = $this->journal->owner()->installProfiles();
         $journal->fixtures(TaskFixtures::class)->createTask('An example');
 
-        $this->actingAs($journal->ownerUser())->get(route('tasks.list', ['q' => 'example']))->assertInertia(
-            fn (AssertableInertia $page) => $page->component(TasksController::PAGE)
-                ->where('filters.q', 'example')
-                ->where('tasks.total', 1)
-                ->where('tasks.rows.0.title', 'An example')
-                ->where('tasks.rows.0.status', 'open')
-                ->etc(),
+        $this->actingAs($journal->ownerUser())->get(route('tasks.list', ['filter' => 'done']))->assertInertia(
+            fn (AssertableInertia $page) => $page->where('layout.total', 0)->where('layout.filters.1.isCurrent', true)->etc(),
         );
     }
 

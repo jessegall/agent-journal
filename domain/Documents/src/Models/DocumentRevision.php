@@ -240,6 +240,17 @@ final class DocumentRevision extends JournalModel implements Numbered, ReadableM
     }
 
     /**
+     * The ids of the closed revisions whose text holds the words.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function idsMatching(Builder $query, string $words): void
+    {
+        $query->closed()->matchingText($words)->select('id');
+    }
+
+    /**
      * The closed revisions.
      *
      * @param  Builder<self>  $query

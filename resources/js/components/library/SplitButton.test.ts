@@ -17,7 +17,7 @@ function splitButton(props: Record<string, unknown> = {}) {
             label: "New task",
             icon: "plus",
             hint: "Create a task with a form",
-            noun: "task",
+            menuLabel: "More ways to make a task",
             ...props,
         },
         slots: { default: () => [h(MenuItem, () => "With an agent")] },
@@ -49,10 +49,10 @@ describe("SplitButton", () => {
         );
     });
 
-    it("names the chevron by the noun, with aria-haspopup menu", () => {
+    it("names the chevron by its menu label, with aria-haspopup menu", () => {
         const chevron = splitButton().findAll("button")[1];
 
-        expect(chevron.attributes("aria-label")).toBe("More ways to create a task");
+        expect(chevron.attributes("aria-label")).toBe("More ways to make a task");
         expect(chevron.attributes("aria-haspopup")).toBe("menu");
     });
 

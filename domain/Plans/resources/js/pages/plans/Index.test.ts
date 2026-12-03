@@ -1,6 +1,7 @@
 // @vitest-environment happy-dom
 import { mount } from "@vue/test-utils";
 import { describe, expect, it, vi } from "vitest";
+import { listPageLayout } from "@library/listPageTesting";
 import Index from "./Index.vue";
 
 vi.mock("@inertiajs/vue3", () => ({
@@ -24,36 +25,37 @@ vi.mock("@library/hostProp", async (original) => {
     };
 });
 
-const card = {
-    id: "p1",
-    number: "7",
-    title: "Release",
-    type: "build" as const,
-    status: "started" as const,
-    isFocused: false,
-    finishedTasks: 2,
-    cancelledTasks: 0,
-    totalTasks: 5,
-    isReadyToFinish: false,
+const row = { key: "7", label: "Plan 7 · Release", line: "Global · 2 of 5 tasks done", href: "/plans/7", icon: "plan", mark: null, markLabel: null } as const;
+const planForm = {
+    name: "plan",
+    title: "New plan",
+    url: "/plans/create",
+    fields: [{ name: "title", label: "Title", isMultiline: false, options: [] }],
+    sendLabel: "Create plan",
+    confirmation: "Plan created",
+    draftNoun: null,
+    guidedWay: "Plan it with an agent",
+    allowsGlobal: false,
 };
+const newPlan = { label: "New plan", icon: null, href: null, dialog: "plan", options: [], isDrafted: false, optionsLabel: null };
 
 describe("the Plans page", () => {
-    it("lists the plans with their progress and links each to its page", () => {
+    it("draws the plans its page object lays out, and opens New plan as a dialog", async () => {
         const view = mount(Index, {
+            attachTo: document.body,
             props: {
-                filters: { q: null, page: 1 },
-                plans: { rows: [{ card, project: null }], total: 1, page: 1, lastPage: 1 },
-                canDraft: false,
+                layout: listPageLayout({ rows: [row], actions: { primary: newPlan, secondary: [], menu: [], menuLabel: "More" }, forms: [planForm] }),
                 reader: null,
                 phase: null,
                 planTask: null,
-                types: ["build", "fix", "research", "cleanup"] as const,
             },
         });
 
         expect(view.get("[data-plans] a").attributes("href")).toBe("/plans/7");
         // A form in the reader, such as Start plan, reloads the reader after it sends, so the plan's new state shows.
         expect(provided).toContain("reader");
-        expect(view.get("[data-list-page-row]").text()).toContain("2 of 5 tasks done");
+        await view.get("[data-page-primary]").trigger("click");
+        expect(document.body.querySelector("[data-creation-form]")).not.toBeNull();
+        view.unmount();
     });
 });

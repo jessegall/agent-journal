@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 import { reactive } from "vue";
 import { declaredLooks } from "@library/testing/driverLooks";
 
-type Projection = (props: { accounts?: unknown }) => unknown;
+type Projection = (props: { layout?: unknown }) => unknown;
 
 const submitted: Array<{
     projection: Projection;
@@ -38,15 +38,12 @@ vi.mock("@library/usePageChanges", () => ({ formSendingHooks: () => ({}) }));
 
 const { useAccountNaming } = await import("./accountNaming");
 
-const accounts = {
+const layout = {
+    title: "Accounts",
     rows: [
-        { id: "account-1", label: "Work" },
-        { id: "account-2", label: "Home" },
+        { key: "account-1", label: "Work" },
+        { key: "account-2", label: "Home" },
     ],
-    total: 2,
-    page: 1,
-    lastPage: 1,
-    addForm: null,
 };
 
 describe("useAccountNaming", () => {
@@ -61,12 +58,12 @@ describe("useAccountNaming", () => {
         save(() => undefined);
 
         expect(submitted[0].body).toEqual({ label: "Office", seenRevision: 3 });
-        expect(submitted[0].projection({ accounts })).toEqual({
-            accounts: {
-                ...accounts,
+        expect(submitted[0].projection({ layout })).toEqual({
+            layout: {
+                ...layout,
                 rows: [
-                    { id: "account-1", label: "Office" },
-                    { id: "account-2", label: "Home" },
+                    { key: "account-1", label: "Office" },
+                    { key: "account-2", label: "Home" },
                 ],
             },
         });

@@ -14,9 +14,7 @@ use Illuminate\Database\Eloquent\Model;
 final class TextSearch
 {
     /**
-     * @template TModel of Model
-     *
-     * @param  Builder<TModel>  $query
+     * @param  Builder<covariant Model>  $query
      */
     public static function narrow(Builder $query, string $column, string|null $search): void
     {

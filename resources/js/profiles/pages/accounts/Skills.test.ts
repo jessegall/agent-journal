@@ -1,6 +1,7 @@
 // @vitest-environment happy-dom
 import { mount } from "@vue/test-utils";
 import { describe, expect, it, vi } from "vitest";
+import { listPageLayout } from "@library/listPageTesting";
 import Skills from "./Skills.vue";
 import type { SkillReader, SkillRow } from "@library/CoreTypes";
 
@@ -30,30 +31,22 @@ const reader: SkillReader = {
     ],
 };
 
+const layout = listPageLayout({
+    rows: [
+        { key: "journal-shell", label: "journal-shell", line: "3 profiles · Read before running shell commands.", href: "/skills/journal-shell", icon: null, mark: null, markLabel: null },
+    ],
+});
+
 describe("the Skills page", () => {
-    it("links each skill to its own address, counts its profiles and marks one that is off", () => {
-        const view = mount(Skills, { props: { skills: [shell, memory], shown: undefined } });
+    it("draws the skills its page object lays out, each at its own address", () => {
+        const view = mount(Skills, { props: { layout, shown: undefined } });
 
         expect(view.get("[data-skills] a").attributes("href")).toBe("/skills/journal-shell");
         expect(view.get("[data-list-page-row='journal-shell']").text()).toContain("3 profiles");
-        expect(view.get("[data-list-page-row='journal-memory']").text()).toContain("Off");
-    });
-
-    it("offers to clear a search that matches nothing", async () => {
-        vi.useFakeTimers();
-        const view = mount(Skills, { props: { skills: [shell, memory], shown: undefined } });
-
-        await view.get("[data-list-search]").setValue("nothing like it");
-        vi.advanceTimersByTime(300);
-        await view.vm.$nextTick();
-
-        expect(view.find("[data-list-page-items]").exists()).toBe(false);
-        expect(view.find("[data-list-page-no-match]").exists()).toBe(true);
-        vi.useRealTimers();
     });
 
     it("reads a skill that is off but mandatory with a note naming who starts without it", () => {
-        const view = mount(Skills, { props: { skills: [shell, memory], shown: reader } });
+        const view = mount(Skills, { props: { layout, shown: reader } });
 
         expect(view.get("[data-skill-warning]").text()).toContain("an Agent starts without it");
         expect(view.get("[data-skill-front-matter]").text()).toBe("name: journal-memory");

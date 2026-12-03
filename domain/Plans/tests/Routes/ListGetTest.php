@@ -25,17 +25,21 @@ use Tests\Support\Seeding\TestJournal;
 #[TestsRoute('GET', 'plans.list')]
 final class ListGetTest extends GuardedRouteEntryTestCase
 {
-    public function test_the_page_sends_its_filters_the_plans_they_find_and_the_plan_types(): void
+    public function test_the_page_lays_out_the_plans_its_search_finds(): void
     {
         $journal = $this->journal->owner()->installProfiles();
-        $journal->fixtures(PlanFixtures::class)->createPlan('An example');
+        $plans = $journal->fixtures(PlanFixtures::class);
+        $plans->createPlan('An example');
+        $plans->createPlan('Something else');
 
         $this->actingAs($journal->ownerUser())->get(route('plans.list', ['q' => 'example']))->assertInertia(
             fn (AssertableInertia $page) => $page->component(PlansController::PAGE)
-                ->where('filters.q', 'example')
-                ->where('plans.total', 1)
-                ->where('plans.rows.0.card.title', 'An example')
-                ->has('types')
+                ->where('layout.search.words', 'example')
+                ->where('layout.total', 1)
+                ->where('layout.rows.0.label', 'Plan 1 · An example')
+                ->where('layout.rows.0.line', 'Journal · No tasks')
+                ->where('layout.actions.primary.dialog', 'plan')
+                ->missing('types')
                 ->etc(),
         );
     }

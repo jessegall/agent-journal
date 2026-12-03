@@ -14,10 +14,11 @@ use App\Projects\Resolvers\ListedProjectsResolver;
 use App\Projects\Resolvers\ProjectExportAttemptResolver;
 use App\Projects\Resolvers\ProjectExportRefusalResolver;
 use App\Projects\Resolvers\ProjectExportsResolver;
-use App\Projects\Resolvers\ShownProjectResolver;
+use App\Projects\Resolvers\ProjectReaderResolver;
 use App\Projects\Resources\HostMachineFolderResource;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Data;
+use Spatie\LaravelData\Optional;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
@@ -36,8 +37,8 @@ final class ProjectsPage extends Data
     public function __construct(
         #[DataCollectionOf(ProjectData::class), Resolver(ListedProjectsResolver::class)]
         public readonly array $projects,
-        #[Resolver(ShownProjectResolver::class)]
-        public readonly ProjectReader|null $shown,
+        #[Resolver(ProjectReaderResolver::class)]
+        public readonly ProjectReader|Optional $shown,
         #[DataCollectionOf(ProjectExportRowData::class), Resolver(ProjectExportsResolver::class)]
         public readonly array $exports,
         #[Resolver(ProjectExportRefusalResolver::class)]

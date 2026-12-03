@@ -280,6 +280,7 @@ function nameFaults(array $names, NameVocabulary $vocabulary, string $forbiddenW
             actionClassFault($declared, $commandVerbs, $nouns, $sharedVerbs),
             eventFault($declared),
             stateFault($declared, $happenings),
+            resolverFault($declared),
             participleOrderFault($declared, $verbs, $nouns, $happenings),
             commandMoodFault($declared, $verbs),
             questionFault($declared, $verbs),
@@ -483,6 +484,22 @@ function stateFault(DeclaredName $declared, array $happenings): string|null
 
     if ($declared->declarationType === 'enum' && str_ends_with($declared->name, 'State')) {
         return 'an enum of where something stands is named Status: State names an agent state';
+    }
+
+    return null;
+}
+
+/**
+ * A resolver is named for the value it resolves (SkillReaderResolver, TaskReaderResolver), never for how the page
+ * stands when it runs (ShownSkillResolver, OpenTaskResolver).
+ */
+function resolverFault(DeclaredName $declared): string|null
+{
+    $first = firstWordOf($declared->name);
+    $stateWords = ['shown', 'chosen', 'asked', 'open', 'own', 'selected'];
+
+    if (str_ends_with($declared->name, 'Resolver') && in_array($first, $stateWords, true)) {
+        return "a resolver is named for the value it resolves, not for a state of the page ({$first})";
     }
 
     return null;

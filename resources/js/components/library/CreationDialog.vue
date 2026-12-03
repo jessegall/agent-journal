@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, ref } from "vue";
+import type { CreationFormData } from "@/generated/types/core";
 import { useGuidedCreation } from "@/components/creation/guidedCreation";
 import { keyedPost } from "@/framework/keyedPost";
 import { newRequestId } from "@/library/requestId";
@@ -16,28 +17,10 @@ import Select from "./Select.vue";
  * Under All projects it also asks which project the record belongs to. When an agent drafts the record, the agent asks
  * a few questions and the dialog opens with what it drafted. creationDialogAction makes the page's New action for it.
  */
-const props = withDefaults(
-    defineProps<{
-        title: string;
-        sendLabel: string;
-        confirmation: string;
-        url: string;
-        fields: readonly {
-            name: string;
-            label: string;
-            multiline?: boolean;
-            options?: readonly { value: string; label: string }[];
-        }[];
-        noun?: string;
-        guidedWay?: string;
-        // A record that may belong to no project offers Global after the projects.
-        allowsGlobal?: boolean;
-    }>(),
-    { noun: undefined, guidedWay: "Write it with an agent", allowsGlobal: false },
-);
+const props = defineProps<{ form: CreationFormData }>();
 
 const { ask } = useGuidedCreation();
-const choice = useProjectChoice(() => props.allowsGlobal);
+const choice = useProjectChoice(() => props.form.allowsGlobal);
 const { project, isAsked: isProjectAsked, options: projectOptions } = choice;
 const toasts = useToasts();
 const isOpen = ref(false);
@@ -60,10 +43,10 @@ function close(): void {
 }
 
 function startGuided(): void {
-    if (props.noun === undefined) return;
+    if (props.form.draftNoun === null) return;
     isOpen.value = false;
     ask({
-        noun: props.noun,
+        noun: props.form.draftNoun,
         onDraft: (draft) => {
             values.value = { ...draft.fields };
             draftedBy.value = draft.agent;
@@ -78,9 +61,9 @@ function send(): void {
     isSending.value = true;
     errors.value = {};
     const body = choice.withProject(values.value);
-    keyedPost(props.url, body, requestId, {
+    keyedPost(props.form.url, body, requestId, {
         onAccepted: () => {
-            toasts.show({ key: requestId, type: "success", title: props.confirmation, href: null });
+            toasts.show({ key: requestId, type: "success", title: props.form.confirmation, href: null });
             close();
         },
         onRefused: (reason, field) => (errors.value = { [field ?? "command"]: reason ?? "It was not saved." }),
@@ -91,13 +74,13 @@ function send(): void {
 </script>
 
 <template>
-    <Dialog :open="isOpen" :title="title" @close="close">
+    <Dialog :open="isOpen" :title="form.title" @close="close">
         <form class="flex flex-col gap-3" data-creation-form @submit.prevent="send">
             <template v-if="draftedBy !== null">
                 <DraftedBanner :agent="draftedBy" />
             </template>
-            <template v-for="field in fields" :key="field.name">
-                <template v-if="field.options">
+            <template v-for="field in form.fields" :key="field.name">
+                <template v-if="field.options.length > 0">
                     <Field :label="field.label" :error="errors[field.name]" :data-creation-field="field.name">
                         <Select
                             :model-value="values[field.name] ?? null"
@@ -111,7 +94,7 @@ function send(): void {
                     <Field
                         v-model="values[field.name]"
                         :label="field.label"
-                        :multiline="field.multiline"
+                        :multiline="field.isMultiline"
                         :error="errors[field.name]"
                         :data-creation-field="field.name"
                     />
@@ -125,11 +108,11 @@ function send(): void {
             </template>
         </form>
         <template #footer>
-            <template v-if="noun">
-                <Button variant="ghost" @click="startGuided">{{ guidedWay }} instead</Button>
+            <template v-if="form.draftNoun">
+                <Button variant="ghost" @click="startGuided">{{ form.guidedWay }} instead</Button>
             </template>
             <Button variant="ghost" @click="close">Cancel</Button>
-            <Button variant="primary" :pending="isSending" data-creation-send @click="send">{{ sendLabel }}</Button>
+            <Button variant="primary" :pending="isSending" data-creation-send @click="send">{{ form.sendLabel }}</Button>
         </template>
     </Dialog>
 </template>

@@ -6,7 +6,7 @@ namespace App\Http\View\Processes;
 
 use App\Http\Pages\Attributes\Resolver;
 use App\Processes\Data\RunRowData;
-use App\Processes\Resolvers\OwnRunsResolver;
+use App\Processes\Resolvers\RunRowsResolver;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Data;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
@@ -21,7 +21,7 @@ final class RunListPage extends Data
      * @param  list<RunRowData>  $runs
      */
     public function __construct(
-        #[DataCollectionOf(RunRowData::class), Resolver(OwnRunsResolver::class)]
+        #[DataCollectionOf(RunRowData::class), Resolver(RunRowsResolver::class)]
         public readonly array $runs,
     ) {}
 }

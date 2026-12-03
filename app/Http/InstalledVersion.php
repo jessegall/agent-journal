@@ -57,9 +57,9 @@ final readonly class InstalledVersion implements InstalledVersionContract
 
     private function checkoutLabel(): string
     {
-        $commit = $this->gitAnswer('rev-parse', 'HEAD') ?? 'unknown';
-        $branch = $this->gitAnswer('rev-parse', '--abbrev-ref', 'HEAD') ?? '';
-        $tag = $this->gitAnswer('describe', '--tags', '--exact-match', 'HEAD') ?? '';
+        $commit = $this->gitOutput('rev-parse', 'HEAD') ?? 'unknown';
+        $branch = $this->gitOutput('rev-parse', '--abbrev-ref', 'HEAD') ?? '';
+        $tag = $this->gitOutput('describe', '--tags', '--exact-match', 'HEAD') ?? '';
 
         return $this->labelOf($commit, $branch, $tag);
     }
@@ -80,7 +80,7 @@ final readonly class InstalledVersion implements InstalledVersionContract
      * What git answers in the checkout, asked of git itself since the files layer keeps .git closed; none when it
      * cannot answer.
      */
-    private function gitAnswer(string ...$arguments): string|null
+    private function gitOutput(string ...$arguments): string|null
     {
         $git = $this->process->newPendingProcess()->run(['git', '-C', base_path(), ...$arguments]);
 

@@ -4,10 +4,13 @@ declare(strict_types=1);
 
 namespace Domain\Documents\Enums;
 
+use App\Http\Pages\ListPage\Contracts\ListFilter;
+use Illuminate\Database\Eloquent\Builder;
+
 /**
  * Which records a list shows by attention: those still asking for it, those settled, or all.
  */
-enum AttentionFilter: string
+enum AttentionFilter: string implements ListFilter
 {
     case Active = 'active';
     case Settled = 'settled';
@@ -32,5 +35,14 @@ enum AttentionFilter: string
             self::Settled => 'Settled',
             self::All => 'All',
         };
+    }
+
+    public function narrow(Builder $query): void
+    {
+        $state = $this->state();
+
+        if ($state !== null) {
+            $query->where('attention', $state->value);
+        }
     }
 }

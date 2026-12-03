@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Accounts;
 
 use App\Accounts\Data\AccountListData;
-use App\Accounts\Data\AccountListPageData;
 use App\Accounts\Data\AccountRowData;
 use App\Accounts\Data\EligibleAccountData;
 use App\Accounts\Data\EligibleAccountsData;
@@ -20,6 +19,7 @@ use App\Sessions\Enums\StartUnavailableReason;
 use App\Support\Files\Contracts\Files;
 use App\Support\Files\Dtos\FilePath;
 use App\Support\Files\Enums\Place;
+use Illuminate\Database\Eloquent\Builder;
 use Spatie\LaravelData\Optional;
 
 /**
@@ -33,19 +33,31 @@ final readonly class AccountList
      */
     private const int RECENT_START_LIMIT = 5;
 
+    private const int ADD_FORM_ACCOUNTS = 100;
+
     public function __construct(private DriverService $drivers, private Files $files) {}
 
-    public function page(int $page, int $size, bool $isAdding): AccountListPageData
+    /**
+     * Every account by label, for the Accounts page to page.
+     *
+     * @return Builder<Account>
+     */
+    public function query(): Builder
     {
-        $listed = Account::findListedPage($page, $size);
-        $rows = $this->rowsOf(array_values($listed->items()));
+        return Account::query()->byLabel();
+    }
 
-        return AccountListPageData::from([
-            'rows' => $rows,
-            'total' => $listed->total(),
-            'page' => $listed->currentPage(),
-            'lastPage' => $listed->lastPage(),
-            'addForm' => $this->shownAddForm($isAdding, $rows),
+    /**
+     * What the sign-in beside the list shows: the accounts there are, the sign-ins under way and the ways to sign in.
+     */
+    public function addForm(): AccountListData
+    {
+        $accounts = $this->query()->limit(self::ADD_FORM_ACCOUNTS)->get()->all();
+
+        return AccountListData::from([
+            'rows' => $this->rowsOf(array_values($accounts)),
+            'attempts' => SignInAttempt::findShown(),
+            'methods' => $this->drivers->all(),
         ]);
     }
 
@@ -121,25 +133,13 @@ final readonly class AccountList
      * @param  list<Account>  $accounts
      * @return list<AccountRowData>
      */
-    private function rowsOf(array $accounts): array
+    public function rowsOf(array $accounts): array
     {
         $ids = array_column($accounts, 'id');
         $running = AgentSession::resolveRunningCountsOf($ids);
         $recent = AgentSession::findRecentOfAccounts($ids, self::RECENT_START_LIMIT);
 
         return array_map(fn (Account $account) => $this->rowOf($account, $running, $recent), $accounts);
-    }
-
-    /**
-     * @param  list<AccountRowData>  $rows
-     */
-    private function addForm(array $rows): AccountListData
-    {
-        return AccountListData::from([
-            'rows' => $rows,
-            'attempts' => SignInAttempt::findShown(),
-            'methods' => $this->drivers->all(),
-        ]);
     }
 
     private function methodOf(Account $account): SignInMethodData
@@ -156,18 +156,6 @@ final readonly class AccountList
         $in = FilePath::in(Place::Accounts, "{$account->id}/{$file}");
 
         return $this->files->exists($in);
-    }
-
-    /**
-     * @param  list<AccountRowData>  $rows
-     */
-    private function shownAddForm(bool $isAdding, array $rows): AccountListData|Optional
-    {
-        if (! $isAdding) {
-            return Optional::create();
-        }
-
-        return $this->addForm($rows);
     }
 
     /**

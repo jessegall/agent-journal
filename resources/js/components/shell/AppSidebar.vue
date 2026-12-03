@@ -9,7 +9,7 @@ import NavigationList from "./NavigationList.vue";
 
 /**
  * The navigation sidebar: 216 px wide with the brand row, the pages with the current page marked, and the version that
- * runs here in faint small text at its foot (the tag on main, the commit elsewhere), collapsing to a 56 px rail of icons. On a phone it is not drawn; the topbar button opens the same navigation in a Sheet, which
+ * runs here in faint small text at the bottom (the tag on main, the commit elsewhere), collapsing to a 56 px rail of icons. On a phone it is not drawn; the topbar button opens the same navigation in a Sheet, which
  * closes when a page is chosen.
  */
 const page = usePage();

@@ -11,6 +11,7 @@ use Domain\Documents\Data\DocumentView;
 use Domain\Documents\Data\DraftState;
 use Domain\Documents\Data\RecordInspection;
 use Domain\Documents\Data\RevisionCard;
+use Domain\Documents\Models\LibraryEntry;
 use Spatie\LaravelData\Data;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
@@ -36,4 +37,12 @@ final class DocumentRecordView extends Data
         public readonly array|null $links,
         public readonly RecordInspection|null $details,
     ) {}
+
+    /**
+     * The document's key in the library list, which marks its row as the one open.
+     */
+    public function libraryKey(): string
+    {
+        return LibraryEntry::DOCUMENT."-{$this->document->number}";
+    }
 }

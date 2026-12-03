@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Domain\Reminders\Tests\Routes;
 
 use Carbon\CarbonImmutable;
-use Domain\Reminders\Enums\ReminderStatus;
 use Domain\Reminders\Http\Controllers\RemindersController;
 use Domain\Reminders\RemindersDomain;
 use Domain\Reminders\Tests\Fixtures\ReminderFixtures;
@@ -32,10 +31,11 @@ final class ListGetTest extends GuardedRouteEntryTestCase
 
         $this->actingAs($journal->ownerUser())->get(route('reminders.list'))->assertInertia(
             fn (AssertableInertia $page) => $page->component(RemindersController::PAGE)
-                ->where('reminders.page', 1)
-                ->where('reminders.lastPage', 1)
-                ->where('reminders.cards.0.title', 'Standup')
-                ->where('reminders.cards.0.status', ReminderStatus::Open->value),
+                ->where('layout.pager.page', 1)
+                ->where('layout.pager.lastPage', 1)
+                ->where('layout.rows.0.label', 'Standup')
+                ->where('layout.rows.0.state', 'Open')
+                ->where('layout.rowComponent.owner', 'Reminders'),
         );
     }
 

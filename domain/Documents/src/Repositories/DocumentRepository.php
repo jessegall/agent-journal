@@ -10,6 +10,7 @@ use Domain\Documents\Contracts\Documents\DocumentRepository as DocumentResolverC
 use Domain\Documents\Contracts\Drafts\DraftRepository;
 use Domain\Documents\Data\DocumentFilters;
 use Domain\Documents\Data\DocumentView;
+use Domain\Documents\Data\PublicationCard;
 use Domain\Documents\Data\PublicationList;
 use Domain\Documents\Data\RecordInspection;
 use Domain\Documents\Data\RecordText;
@@ -70,6 +71,25 @@ final readonly class DocumentRepository implements DocumentResolverContract
             'next' => $documents->count() > $size ? $page->last()?->id : null,
             'total' => $matches->count(),
         ]);
+    }
+
+    /**
+     * @param  list<string>  $ids
+     * @return array<string, PublicationCard>
+     */
+    public function cardsOf(array $ids, string $words): array
+    {
+        if ($words === '') {
+            $documents = Document::query()->whereKey($ids)->withCurrentRevisionCard()->get();
+
+            return $documents->mapWithKeys(fn (Document $document) => [$document->id => $document->card])->all();
+        }
+
+        $documents = Document::query()->whereKey($ids)->withCurrentRevision()->get();
+
+        return $documents->mapWithKeys(
+            fn (Document $document) => [$document->id => $document->searchResult($words, 'currentRevision')],
+        )->all();
     }
 
     /**

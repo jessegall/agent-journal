@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Routes\Accounts;
 
 use App\Http\Controllers\ProfilesController;
+use Illuminate\Support\Collection;
 use Inertia\Testing\AssertableInertia;
 use Tests\Support\Entries\Attributes\TestsRoute;
 use Tests\Support\Entries\Caller;
@@ -24,8 +25,8 @@ final class ProfilesGetTest extends GuardedRouteEntryTestCase
 
         $this->actingAs($journal->ownerUser())->get(route('accounts.profiles'))->assertInertia(
             fn (AssertableInertia $page) => $page->component(ProfilesController::PAGE)
-                ->where('profiles', fn ($profiles) => collect($profiles)->contains('key', 'agent'))
-                ->where('shown', null),
+                ->where('layout.rows', fn (Collection $rows) => $rows->pluck('key')->contains('agent'))
+                ->missing('shown'),
         );
     }
 

@@ -224,6 +224,28 @@ final class Report extends JournalModel implements
     // ----------[ Scopes ]----------
 
     /**
+     * The published reports as library entries: their type, id, no revision, attention and creation.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function asLibraryEntries(Builder $query): void
+    {
+        $query->sharedPublished()->selectRaw("'".LibraryEntry::REPORT."' as type, id, null as revision_id, attention, created_at");
+    }
+
+    /**
+     * The ids of the reports whose text holds the words.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function idsMatching(Builder $query, string $words): void
+    {
+        $query->matchingText($words)->select('id');
+    }
+
+    /**
      * Every report: reports are published to every signed-in actor.
      *
      * @param  Builder<self>  $query

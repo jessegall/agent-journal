@@ -1,0 +1,20 @@
+import type { ListPageLayoutData } from "@/generated/types/core";
+
+/** A list page layout as a page object sends it, with only what a test cares about given. */
+export function listPageLayout(given: Partial<ListPageLayoutData> = {}): ListPageLayoutData {
+    return {
+        title: "Rows",
+        total: given.rows?.length ?? 0,
+        rows: [],
+        selectedKey: null,
+        listHref: "/rows",
+        actions: { secondary: [], menu: [], menuLabel: "More actions" },
+        views: [],
+        filters: [],
+        pager: { page: 1, lastPage: 1, parameter: "page" },
+        note: null,
+        empty: { icon: "docs", title: "No rows yet", text: "Rows show here." },
+        forms: [],
+        ...given,
+    };
+}

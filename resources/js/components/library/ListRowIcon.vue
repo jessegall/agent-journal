@@ -2,7 +2,7 @@
 import Icon, { type IconName } from "./Icon.vue";
 import Spinner from "./Spinner.vue";
 import SwitchCase from "./SwitchCase.vue";
-import type { RowMark } from "./listPage";
+import type { RowMark } from "@/generated/types/core";
 
 /**
  * The icon a list row leads with, in its square tile, with the row's state as a small round mark on its corner,
