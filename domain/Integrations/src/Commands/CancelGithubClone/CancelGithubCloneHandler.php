@@ -11,6 +11,8 @@ final readonly class CancelGithubCloneHandler implements CommandHandler
 {
     public function handle(CancelGithubCloneCommand $command): void
     {
-        GithubImport::lockOf($command->dispatchedBy(), $command->importId)->cancel();
+        $owner = $command->dispatchedBy();
+        $import = GithubImport::findLockedOf($owner, $command->importId);
+        $import->cancel();
     }
 }

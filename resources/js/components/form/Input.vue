@@ -12,6 +12,7 @@ const props = withDefaults(
         bare?: boolean;
         choice?: "checkbox" | "radio";
         checked?: boolean;
+        file?: boolean;
     }>(),
     {
         size: "md",
@@ -30,11 +31,26 @@ const look = computed(() => {
 const element = useTemplateRef<HTMLInputElement>("element");
 
 defineOptions({ inheritAttrs: false });
-defineExpose({ focus: (): void => element.value?.focus() });
+const emit = defineEmits<{ files: [files: File[]] }>();
+
+function takeFiles(event: Event): void {
+    const input = event.currentTarget as HTMLInputElement;
+    const files = Array.from(input.files ?? []);
+    input.value = "";
+    emit("files", files);
+}
+
+defineExpose({
+    focus: (): void => element.value?.focus(),
+    openFilePicker: (): void => element.value?.click(),
+});
 </script>
 
 <template>
-    <template v-if="choice">
+    <template v-if="file">
+        <input ref="element" type="file" v-bind="$attrs" @change="takeFiles" />
+    </template>
+    <template v-else-if="choice">
         <input ref="element" :type="choice" :checked="checked" :aria-invalid="invalid || undefined" v-bind="$attrs" />
     </template>
     <template v-else>

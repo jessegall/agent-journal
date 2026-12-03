@@ -32,8 +32,8 @@ final class RecordGithubCloneProgressTest extends TestCase
         );
 
         $this->assertTrue($result);
-        $recorded = $import->refresh()->forProjects()->progress;
-        $this->assertInstanceOf(CloneProgressData::class, $recorded);
-        $this->assertSame($progress->toArray(), $recorded->toArray());
+        $import->refresh();
+        $this->assertSame($progress->percent, $import->progress_percent);
+        $this->assertSame($progress->received, $import->progress_received);
     }
 }

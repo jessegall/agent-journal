@@ -2,7 +2,7 @@
 import { mount } from "@vue/test-utils";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { nextTick } from "vue";
-import type { LayoutMenuData } from "@/generated/types/core";
+import type { LayoutMenuData } from "@shared/CoreTypes";
 
 const visit = vi.fn();
 
@@ -11,7 +11,7 @@ vi.mock("@inertiajs/vue3", () => ({
     router: { on: vi.fn(), visit: (...values: unknown[]) => visit(...values) },
 }));
 
-const { default: RecordMenu } = await import("@components/menu/RecordMenu.vue");
+const { default: RecordMenu } = await import("./RecordMenu.vue");
 
 function menuOn(record: string): LayoutMenuData {
     return {

@@ -1,0 +1,18 @@
+{
+    "hash": "5b05d682b085",
+    "owners": {
+        "accounts": "resources/js/profiles",
+        "chat": "domain/Chat/resources/js",
+        "comments": "domain/Comments/resources/js",
+        "documents": "domain/Documents/resources/js",
+        "integrations": "domain/Integrations/resources/js",
+        "plans": "domain/Plans/resources/js",
+        "reminders": "domain/Reminders/resources/js",
+        "rules": "domain/Rules/resources/js",
+        "scripts": "resources/js/scripts",
+        "sequences": "domain/Sequences/resources/js",
+        "settings": "resources/js/settings",
+        "sharing": "resources/js/sharing",
+        "tasks": "domain/Tasks/resources/js"
+    }
+}

@@ -1,8 +1,8 @@
 <script setup lang="ts">
-import type { LayoutMenuItemData } from "@/generated/types/core";
+import type { LayoutMenuItemData } from "@shared/CoreTypes";
 import Icon from "@components/icon/Icon.vue";
 import MenuItem from "@components/menu/MenuItem.vue";
-import MenuItemLabel from "@components/menu/MenuItemLabel.vue";
+import MenuItemLabel from "./MenuItemLabel.vue";
 
 /**
  * One item of a record's menu: a page it opens is a link, an action it sends is a button.

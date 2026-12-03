@@ -6,11 +6,14 @@ namespace Domain\Integrations\Support;
 
 use App\Actors\ActorReference;
 use App\Projects\Contracts\RepositoryAccounts;
+use App\Projects\Data\CloneProgressData;
 use App\Projects\Data\RepositoryAccountData;
+use App\Projects\Data\RepositoryImportData;
 use App\Projects\Data\RepositoryPageData;
 use App\Projects\Data\RepositoryPageInput;
 use Domain\Integrations\Models\GithubImport;
 use Domain\Integrations\Models\IntegrationAccount;
+use Domain\Integrations\Resources\GithubImportResource;
 use Spatie\LaravelData\Optional;
 
 /**
@@ -22,7 +25,7 @@ final readonly class GithubRepositoryAccounts implements RepositoryAccounts
 
     public function reservedExports(ActorReference $owner, array $exports): array
     {
-        return GithubImport::reservedExports($owner, $exports);
+        return GithubImport::resolveReservedExports($owner, $exports);
     }
 
     public function github(ActorReference $owner): RepositoryAccountData
@@ -39,14 +42,16 @@ final readonly class GithubRepositoryAccounts implements RepositoryAccounts
 
         $importAddress = route('integrations.github-imports', absolute: false);
 
-        $import = GithubImport::latestOf($owner);
+        $import = GithubImport::findLatestOf($owner);
 
-        return RepositoryAccountData::connectedAs(
-            $account->login,
-            $connectHref,
-            $importAddress,
-            $import?->forProjects() ?? Optional::create(),
-        );
+        $latest = Optional::create();
+
+        if ($import !== null) {
+            $resource = $import->asResource();
+            $latest = $this->importView($resource);
+        }
+
+        return RepositoryAccountData::connectedAs($account->login, $connectHref, $importAddress, $latest);
     }
 
     public function githubRepositories(ActorReference $owner, RepositoryPageInput $input): RepositoryPageData
@@ -56,5 +61,35 @@ final readonly class GithubRepositoryAccounts implements RepositoryAccounts
         }
 
         return $this->repositories->page($owner, $input->page, $input->words);
+    }
+
+    private function importView(GithubImportResource $import): RepositoryImportData
+    {
+        $progress = Optional::create();
+
+        if ($import->progressPercent !== null && $import->progressReceived !== null) {
+            $progress = CloneProgressData::from([
+                'percent' => $import->progressPercent,
+                'received' => $import->progressReceived,
+            ]);
+        }
+
+        $stop = Optional::create();
+
+        if (! $import->status->hasEnded()) {
+            $stop = route('integrations.github-cancel-import', ['import' => $import->id], false);
+        }
+
+        return RepositoryImportData::from([
+            'id' => $import->id,
+            'repositoryId' => $import->repositoryId,
+            'fullName' => $import->fullName,
+            'folder' => $import->exportId,
+            'status' => $import->status->value,
+            'failure' => $import->failure,
+            'failureOutput' => $import->failureOutput?->lines ?? [],
+            'progress' => $progress,
+            'stopAddress' => $stop,
+        ]);
     }
 }

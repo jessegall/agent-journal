@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import Button from "@components/button/Button.vue";
 import Icon from "@components/icon/Icon.vue";
 
 /**
@@ -10,8 +11,8 @@ defineEmits<{ toggle: [] }>();
 </script>
 
 <template>
-    <button
-        type="button"
+    <Button
+        variant="bare"
         :aria-expanded="expanded"
         :aria-controls="controls"
         class="inline-flex min-w-0 items-center gap-1.5 rounded-button text-left text-text hover:text-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-text"
@@ -24,5 +25,5 @@ defineEmits<{ toggle: [] }>();
             :class="{ 'rotate-90': expanded }"
         />
         <slot />
-    </button>
+    </Button>
 </template>

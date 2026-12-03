@@ -35,16 +35,32 @@ final class ProjectExportsResolver extends Resolver
         $waiting = $this->catalogue->waiting();
         $ids = array_map(fn (ProjectExport $export) => $export->id, [...$exports, ...$waiting]);
         $folders = ProjectFolder::findOfExports($ids);
-        $reserved = $this->repositories->reservedExports($this->actors->actor(), $ids);
-        $visible = fn (ProjectExport $export) => isset($folders[$export->id]) || ! in_array($export->id, $reserved, true);
+        $actor = $this->actors->actor();
+        $reserved = $this->repositories->reservedExports($actor, $ids);
+        $boundExports = $this->visibleExports($exports, $folders, $reserved);
+        $waitingExports = $this->visibleExports($waiting, $folders, $reserved);
 
         $bound = array_map(
             fn (ProjectExport $export) => ProjectExportRowData::fromExport($export, $folders[$export->id] ?? null),
-            array_filter($exports, $visible),
+            $boundExports,
         );
 
-        $waiting = array_map(ProjectExportRowData::fromWaiting(...), array_filter($waiting, $visible));
+        $waiting = array_map(ProjectExportRowData::fromWaiting(...), $waitingExports);
 
         return [...$bound, ...$waiting];
+    }
+
+    /**
+     * @param  list<ProjectExport>  $exports
+     * @param  array<string, ProjectFolder>  $folders
+     * @param  list<string>  $reserved
+     * @return array<int, ProjectExport>
+     */
+    private function visibleExports(array $exports, array $folders, array $reserved): array
+    {
+        return array_filter(
+            $exports,
+            fn (ProjectExport $export) => isset($folders[$export->id]) || ! in_array($export->id, $reserved, true),
+        );
     }
 }

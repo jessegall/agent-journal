@@ -8,17 +8,16 @@ use App\Actors\ActorReference;
 use App\Mcp\Concerns\BoundedReads;
 use App\Mcp\Concerns\Linkable;
 use App\Projects\Data\CloneProgressData;
-use App\Projects\Data\RepositoryImportData;
 use App\Records\Contracts\ReadableModel;
 use App\Support\Eloquent\BelongsToOneActor;
 use App\Support\Eloquent\JournalModel;
+use Domain\Integrations\Data\GithubCloneOutputData;
 use Domain\Integrations\Enums\GithubImportStatus;
 use Domain\Integrations\Events\GithubImportChanged;
 use Domain\Integrations\Exceptions\GithubImportRefused;
 use Domain\Integrations\Resources\GithubImportResource;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
-use Spatie\LaravelData\Optional;
 
 /**
  * Cloning a repository the owner picked into a new project: the repository, the managed project folder it is cloned
@@ -31,7 +30,7 @@ use Spatie\LaravelData\Optional;
  * @property GithubImportStatus $status
  * @property string|null $credential_digest
  * @property string|null $failure
- * @property list<string>|null $failure_output
+ * @property GithubCloneOutputData|null $failure_output
  * @property int|null $progress_percent
  * @property string|null $progress_received
  */
@@ -46,7 +45,7 @@ final class GithubImport extends JournalModel implements ReadableModel
      */
     protected function casts(): array
     {
-        return ['status' => GithubImportStatus::class, 'failure_output' => 'array'];
+        return ['status' => GithubImportStatus::class, 'failure_output' => GithubCloneOutputData::class];
     }
 
     // ----------[ Constructors ]----------
@@ -79,10 +78,7 @@ final class GithubImport extends JournalModel implements ReadableModel
      */
     public function startCloning(string $credentialDigest): void
     {
-        if ($this->status !== GithubImportStatus::Waiting) {
-            throw GithubImportRefused::ended($this->id);
-        }
-
+        $this->assertWaiting();
         $this->credential_digest = $credentialDigest;
         $this->status = GithubImportStatus::Cloning;
         $this->saveAndAssert();
@@ -111,12 +107,13 @@ final class GithubImport extends JournalModel implements ReadableModel
         $this->assertGoing();
         $this->credential_digest = null;
         $this->failure = $failure;
-        $this->failure_output = $details;
+        $this->failure_output = GithubCloneOutputData::from(['lines' => $details]);
         $this->status = GithubImportStatus::Failed;
         $this->saveAndAssert();
         $this->raise(new GithubImportChanged($this->id, $this->status));
     }
 
+    /** Stops an active import and revokes its relay credential. */
     public function cancel(): void
     {
         if ($this->status->hasEnded()) {
@@ -129,6 +126,7 @@ final class GithubImport extends JournalModel implements ReadableModel
         $this->raise(new GithubImportChanged($this->id, $this->status));
     }
 
+    /** Saves new transfer progress and says whether the clone is still running. */
     public function recordProgress(CloneProgressData $progress): bool
     {
         if ($this->status !== GithubImportStatus::Cloning) {
@@ -152,25 +150,6 @@ final class GithubImport extends JournalModel implements ReadableModel
         return GithubImportResource::from($this);
     }
 
-    public function forProjects(): RepositoryImportData
-    {
-        return RepositoryImportData::from([
-            'id' => $this->id,
-            'repositoryId' => $this->repository_id,
-            'fullName' => $this->full_name,
-            'folder' => $this->export_id,
-            'status' => $this->status->value,
-            'failure' => $this->failure,
-            'failureOutput' => $this->failure_output ?? [],
-            'progress' => $this->progress_percent === null || $this->progress_received === null
-                ? Optional::create()
-                : CloneProgressData::from(['percent' => $this->progress_percent, 'received' => $this->progress_received]),
-            'stopAddress' => $this->status->hasEnded()
-                ? Optional::create()
-                : route('integrations.github-cancel-import', ['import' => $this->id], false),
-        ]);
-    }
-
     // ----------[ Asserts ]----------
 
     /**
@@ -183,37 +162,45 @@ final class GithubImport extends JournalModel implements ReadableModel
         }
     }
 
-    // ----------[ Queries ]----------
-
-    public static function latestOf(ActorReference $owner): self|null
+    /** @throws GithubImportRefused */
+    private function assertWaiting(): void
     {
-        return self::query()->ownedBy($owner)->latest('id')->first();
+        if ($this->status !== GithubImportStatus::Waiting) {
+            throw GithubImportRefused::ended($this->id);
+        }
     }
 
-    public static function latestForRepository(ActorReference $owner, string $repositoryId): self|null
+    // ----------[ Queries ]----------
+
+    public static function findLatestOf(ActorReference $owner): self|null
     {
-        return self::query()->ownedBy($owner)->ofRepository($repositoryId)->latest('id')->lockForUpdate()->first();
+        return self::query()->ownedBy($owner)->newestFirst()->first();
+    }
+
+    public static function findLatestForRepository(ActorReference $owner, string $repositoryId): self|null
+    {
+        return self::query()->ownedBy($owner)->ofRepository($repositoryId)->newestFirst()->locked()->first();
     }
 
     /**
      * @param  list<string>  $ids
      * @return list<string>
      */
-    public static function reservedExports(ActorReference $owner, array $ids): array
+    public static function resolveReservedExports(ActorReference $owner, array $ids): array
     {
         $exports = self::query()->ownedBy($owner)->pendingExports($ids)->pluck('export_id')->all();
 
         return array_values(array_unique($exports));
     }
 
-    public static function lockOf(ActorReference $owner, string $importId): self
+    public static function findLockedOf(ActorReference $owner, string $importId): self
     {
-        return self::query()->ownedBy($owner)->whereKey($importId)->lockForUpdate()->firstOrFail();
+        return self::query()->ownedBy($owner)->whereKey($importId)->locked()->firstOrFail();
     }
 
-    public static function lockOfAnyone(string $importId): self|null
+    public static function findLockedOfAnyone(string $importId): self|null
     {
-        return self::query()->acrossActors()->whereKey($importId)->lockForUpdate()->first();
+        return self::query()->acrossActors()->whereKey($importId)->locked()->first();
     }
 
     public static function findOfAnyone(string $importId): self|null
@@ -227,6 +214,22 @@ final class GithubImport extends JournalModel implements ReadableModel
     public static function findCloningByDigest(string $credentialDigest): self|null
     {
         return self::query()->acrossActors()->cloningWith($credentialDigest)->first();
+    }
+
+    // ----------[ Scopes ]----------
+
+    /** @param Builder<self> $query */
+    #[Scope]
+    protected function newestFirst(Builder $query): void
+    {
+        $query->latest('id');
+    }
+
+    /** @param Builder<self> $query */
+    #[Scope]
+    protected function locked(Builder $query): void
+    {
+        $query->lockForUpdate();
     }
 
     /**

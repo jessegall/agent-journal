@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import Button from "@components/button/Button.vue";
 import Icon from "@components/icon/Icon.vue";
 import type { IconName } from "@components/icon/Icon.vue";
 
@@ -17,8 +18,8 @@ withDefaults(
 </script>
 
 <template>
-    <button
-        type="button"
+    <Button
+        variant="bare"
         :aria-expanded="expanded"
         :aria-controls="controls"
         class="inline-flex w-fit cursor-pointer items-center gap-1.75 border-0 bg-transparent p-0 text-left text-badge text-text-3 transition-colors duration-(--duration-hover) hover:text-text-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus motion-reduce:transition-none [&_b]:font-medium [&_b]:text-text-2 [&_strong]:font-medium [&_strong]:text-text-2"
@@ -32,5 +33,5 @@ withDefaults(
         >
             <Icon name="chevron" :size="12" />
         </span>
-    </button>
+    </Button>
 </template>

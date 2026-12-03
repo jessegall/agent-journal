@@ -11,7 +11,7 @@ final readonly class RecordGithubCloneProgressHandler implements CommandHandler
 {
     public function handle(RecordGithubCloneProgressCommand $command): bool
     {
-        $import = GithubImport::lockOfAnyone($command->importId);
+        $import = GithubImport::findLockedOfAnyone($command->importId);
 
         return $import?->recordProgress($command->progress) ?? false;
     }

@@ -44,6 +44,9 @@ const vocabulary = computed<ScriptVocabulary>(() => ({
             .map((object) => [object.key, Object.keys(object.members)]),
     ),
     commands: Object.keys(draft.value.commands),
+    events: data.value.language.events,
+    hooks: data.value.language.hooks,
+    dispatches: data.value.language.commands,
 }));
 
 function text(): string {
@@ -131,7 +134,7 @@ onMounted(() => {
         extensions: [
             basicSetup,
             scriptHighlighting(vocabulary.value),
-            autocompletion({ override: [scriptCompletion(vocabulary.value)] }),
+            autocompletion({ override: [(context) => scriptCompletion(vocabulary.value)(context)] }),
             linter(
                 async (view) => {
                     await check();

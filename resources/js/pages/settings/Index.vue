@@ -62,7 +62,11 @@ const serviceStatus = computed(() => {
     if (isUpdating.value) return { label: props.serviceLabels.updating, tone: "busy" } as const;
     if (!reports.engine?.isAvailable) return { label: props.serviceLabels.missing, tone: "waiting" } as const;
     const down = engineRows.value.filter((row) => serviceState(row, true, false).tone === "danger").length;
-    return down > 0 ? { label: `${down} ${props.serviceLabels.down}`, tone: "danger" } as const : { label: props.serviceLabels.running, tone: "good" } as const;
+    const downLabel = `${down} ${props.serviceLabels.down}`;
+
+    return down > 0
+        ? { label: downLabel, tone: "danger" } as const
+        : { label: props.serviceLabels.running, tone: "good" } as const;
 });
 let reading = false;
 let active = true;

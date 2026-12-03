@@ -27,6 +27,10 @@ final class DomainImportsTest extends TestCase
 
     private const string RELATIVE_PATH = 'a relative path leaves the domain';
 
+    private const string REMOVED_ALIAS = 'the shared library alias was removed';
+
+    private const string SHARED_FOLDER = 'a shared import leaves its folder';
+
     private const string UNPROVEN_IMPORT = 'cannot be proven to stay in the domain';
 
     protected function setUp(): void
@@ -82,8 +86,8 @@ final class DomainImportsTest extends TestCase
         $this->assertStringContainsString(self::THE_SHELL, $process->getErrorOutput());
         $this->assertStringContainsString(self::RELATIVE_PATH, $process->getErrorOutput());
         $this->assertStringContainsString(self::UNPROVEN_IMPORT, $process->getErrorOutput());
-        $this->assertStringContainsString('the shared library alias was removed', $process->getErrorOutput());
-        $this->assertStringContainsString('a shared import leaves its folder', $process->getErrorOutput());
+        $this->assertStringContainsString(self::REMOVED_ALIAS, $process->getErrorOutput());
+        $this->assertStringContainsString(self::SHARED_FOLDER, $process->getErrorOutput());
     }
 
     #[TimeLimit(10, 'It starts the node import check over every domain of the project.')]

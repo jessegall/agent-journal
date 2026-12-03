@@ -58,9 +58,11 @@ final class ListPageLayoutData extends Data
         string|null $note = null,
         PageNoticeData|Optional $start = new Optional(),
     ): self {
+        $total = count($rows);
+
         return new self(
             title: $title,
-            total: count($rows),
+            total: $total,
             isBlank: false,
             rows: $rows,
             selectedKey: $selectedKey,

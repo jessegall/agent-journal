@@ -41,10 +41,8 @@ final readonly class ProjectsController
         $response = $this->inertia->render(self::PAGE, $this->live->page($page, self::LIVE));
 
         if ($page->isLocalInstallation) {
-            $response->with(PageData::FolderSearch->value, $this->live->readOn(
-                PageData::FolderSearch,
-                $search->current(...),
-            ));
+            $folderSearch = $this->live->readOn(PageData::FolderSearch, $search->current(...));
+            $response->with(PageData::FolderSearch->value, $folderSearch);
         }
 
         return $response;

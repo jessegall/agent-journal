@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Integrations\Resources;
 
 use Carbon\CarbonImmutable;
+use Domain\Integrations\Data\GithubCloneOutputData;
 use Domain\Integrations\Enums\GithubImportStatus;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Resource;
@@ -27,5 +28,8 @@ final class GithubImportResource extends Resource
         public readonly string|null $failure,
         public readonly CarbonImmutable|null $createdAt,
         public readonly CarbonImmutable|null $updatedAt,
+        public readonly int|null $progressPercent = null,
+        public readonly string|null $progressReceived = null,
+        public readonly GithubCloneOutputData|null $failureOutput = null,
     ) {}
 }

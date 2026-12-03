@@ -200,16 +200,20 @@ final class SettingsPage extends Data
             ? 'This journal'
             : 'Domains';
 
-        return $this->row($group->key, $group->label, $line, $heading, $group->isSwitched && ! $group->isOn ? 'Off' : null);
+        $mark = $group->isSwitched && ! $group->isOn ? 'Off' : null;
+
+        return $this->row($group->key, $group->label, $line, $heading, $mark);
     }
 
     private function row(string $key, string $label, string|null $line, string $heading, string|null $mark = null): ListPageRowData
     {
+        $href = route(self::ROUTE, ['section' => $key], false);
+
         return new ListPageRowData(
             $key,
             $label,
             $line,
-            route(self::ROUTE, ['section' => $key], false),
+            $href,
             markLabel: $mark,
             groupLabel: $heading,
         );
