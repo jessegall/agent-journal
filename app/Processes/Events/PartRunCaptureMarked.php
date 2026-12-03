@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Processes\Events;
 
+use App\Bus\Results\DefersUntilCommit;
 use App\Processes\Contracts\PartRunEvent;
 use App\Processes\Enums\CaptureStatus;
 
@@ -12,6 +13,8 @@ use App\Processes\Enums\CaptureStatus;
  */
 final readonly class PartRunCaptureMarked implements PartRunEvent, ProcessEvent
 {
+    use DefersUntilCommit;
+
     public function __construct(
         public string $partId,
         public CaptureStatus $status,

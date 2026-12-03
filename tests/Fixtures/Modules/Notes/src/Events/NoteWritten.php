@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\Modules\Notes\Events;
 
+use App\Bus\Results\DefersUntilCommit;
 use App\States\Contracts\Events\Event;
 use Tests\Fixtures\Modules\Notes\Commands\RecordNoteEffect\RecordNoteEffectCommand;
 
@@ -12,6 +13,8 @@ use Tests\Fixtures\Modules\Notes\Commands\RecordNoteEffect\RecordNoteEffectComma
  */
 final readonly class NoteWritten implements Event
 {
+    use DefersUntilCommit;
+
     /**
      * @param  list<RecordNoteEffectCommand>  $ordinary
      * @param  list<RecordNoteEffectCommand>  $marked

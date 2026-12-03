@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Sessions\Events;
 
+use App\Bus\Results\DefersUntilCommit;
 use App\Sessions\Contracts\SessionFact;
 use App\Sessions\Contracts\StopCheckEvent;
 use App\Sessions\Enums\StopCheckStatus;
@@ -14,6 +15,8 @@ use App\Sessions\Enums\StopCheckStatus;
  */
 final readonly class StopCheckSettled implements SessionEvent, SessionFact, StopCheckEvent
 {
+    use DefersUntilCommit;
+
     public function __construct(
         public string $attemptId,
         public string $sessionId,

@@ -9,6 +9,8 @@ namespace App\Messages\Events;
  */
 final readonly class UploadStored implements MessageEvent
 {
+    use DefersUntilCommit;
+
     public function __construct(
         public string $uploadId,
     ) {}

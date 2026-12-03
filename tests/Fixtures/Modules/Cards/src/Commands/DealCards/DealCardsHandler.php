@@ -20,10 +20,10 @@ final class DealCardsHandler implements CommandHandler
     {
         $first = yield new DrawCardCommand($command->deck);
 
-        yield new AfterCommit(new CardPlaced($first));
+        yield new CardPlaced($first)->afterCommit();
         $second = yield new DrawCardCommand($command->deck);
 
-        yield new AfterCommit(new CardPlaced($second));
+        yield new CardPlaced($second)->afterCommit();
 
         if ($command->fails) {
             throw DealFailed::afterTheSecondCard();

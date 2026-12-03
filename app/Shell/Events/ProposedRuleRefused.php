@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Shell\Events;
 
+use App\Bus\Results\DefersUntilCommit;
 use App\Shell\Models\RuleProposal;
 
 /**
@@ -11,6 +12,8 @@ use App\Shell\Models\RuleProposal;
  */
 final readonly class ProposedRuleRefused implements ShellEvent
 {
+    use DefersUntilCommit;
+
     public function __construct(
         public string $proposalId,
         public string $authorType,

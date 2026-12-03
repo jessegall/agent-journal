@@ -20,7 +20,7 @@ use PHPStan\Rules\RuleErrorBuilder;
  */
 final readonly class HandlerRunsCommandRule implements Rule
 {
-    public const string MESSAGE = '%s reaches %s through %s: yield the child command, or yield new AfterCommit($fact) for a fact with no row.';
+    public const string MESSAGE = '%s reaches %s through %s: yield the child command, or yield $fact->afterCommit() for a fact with no row.';
 
     /**
      * The bus itself, which runs the commands a handler yields and stages the facts its models raise; the walk never

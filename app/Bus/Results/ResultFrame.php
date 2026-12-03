@@ -38,7 +38,7 @@ final readonly class ResultFrame
         return match (true) {
             $part instanceof HandlerResult => $this->acceptResult($part, $slot),
             $part instanceof Command => $this->acceptCommand($part, $slot),
-            $part instanceof AfterCommit => $this->acceptFact($part->event, $part, $slot),
+            $part instanceof AfterCommit => $this->acceptAfterCommit($part, $slot),
             $part instanceof Event => $this->acceptFact($part, $part, $slot),
             $part instanceof AgentState => $this->acceptState($part, $slot),
             $part instanceof Decision, $part instanceof ContextLine, $part instanceof MessageLine => $this->acceptControl($part, $slot),
@@ -93,6 +93,21 @@ final readonly class ResultFrame
         } catch (Throwable $failure) {
             throw $this->thrownFailure($slot, $failure);
         }
+    }
+
+    private function acceptAfterCommit(AfterCommit $part, ResultSlot $slot): null
+    {
+        if ($part->effect instanceof Event) {
+            return $this->acceptFact($part->effect, $part, $slot);
+        }
+
+        if ($slot === ResultSlot::Business) {
+            throw $this->refuse($part, 'a command is no business result');
+        }
+
+        $this->work->enqueueAfterCommit($this->origin, $this->origin->child($part->effect));
+
+        return null;
     }
 
     private function acceptFact(Event $event, Event|AfterCommit $part, ResultSlot $slot): null

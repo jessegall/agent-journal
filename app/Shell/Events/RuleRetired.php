@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Shell\Events;
 
+use App\Bus\Results\DefersUntilCommit;
 use App\Shell\Contracts\Events\ActiveRuleChange;
 use App\Shell\Models\ClassificationRule;
 
@@ -12,6 +13,8 @@ use App\Shell\Models\ClassificationRule;
  */
 final readonly class RuleRetired implements ActiveRuleChange, ShellEvent
 {
+    use DefersUntilCommit;
+
     public function __construct(
         public string $projectId,
         public string $ruleId,

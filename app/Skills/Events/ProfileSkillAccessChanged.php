@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Skills\Events;
 
+use App\Bus\Results\DefersUntilCommit;
 use App\Skills\Enums\SkillAccess;
 
 /**
@@ -11,6 +12,8 @@ use App\Skills\Enums\SkillAccess;
  */
 final readonly class ProfileSkillAccessChanged implements SkillEvent
 {
+    use DefersUntilCommit;
+
     public function __construct(
         public string $profileId,
         public string $skillKey,

@@ -34,9 +34,9 @@ final readonly class EventCallScan implements FileScan
     private const array HELPERS = ['event', 'broadcast'];
 
     /**
-     * The answer part a handler yields, returns or hands to then() to send a fact with no row after the commit.
+     * The method that sends a fact after the commit: a helper's afterCommit($fact), or a fact's own afterCommit().
      */
-    private const string AFTER_COMMIT = 'AfterCommit';
+    private const string AFTER_COMMIT = 'afterCommit';
 
     private const array RECEIVER_METHODS = [
         'listen' => false,
@@ -44,7 +44,7 @@ final readonly class EventCallScan implements FileScan
         'dispatch' => true,
         'until' => true,
         'raise' => true,
-        'afterCommit' => true,
+        self::AFTER_COMMIT => true,
     ];
 
     /**
@@ -66,7 +66,7 @@ final readonly class EventCallScan implements FileScan
 
     public function key(): string
     {
-        return 'event-calls-6';
+        return 'event-calls-7';
     }
 
     public function resultsIn(ParsedFile $file): array
@@ -126,20 +126,25 @@ final readonly class EventCallScan implements FileScan
             );
         }
 
-        foreach ($finder->findInstanceOf($file->statements, Expr\New_::class) as $part) {
-            if (! self::isAfterCommit($part)) {
-                continue;
-            }
-
-            $calls[] = self::eventCall($file, $part, 'new AfterCommit()', raises: true, takesOnlyEvents: true);
-        }
-
         return [...$calls, ...self::declaredRegistrations($file)];
     }
 
-    private static function isAfterCommit(Expr\New_ $part): bool
+    /**
+     * The value a call sends: its first argument, or the fact itself for a fact deferring itself with afterCommit().
+     */
+    private static function sentValueOf(Expr\CallLike $call): Expr|null
     {
-        return $part->class instanceof Name && $part->class->getLast() === self::AFTER_COMMIT;
+        $first = $call->getArgs()[0] ?? null;
+
+        if ($first instanceof Arg) {
+            return $first->value;
+        }
+
+        $defersItself = $call instanceof Expr\MethodCall
+            && $call->name instanceof Identifier
+            && $call->name->toString() === self::AFTER_COMMIT;
+
+        return $defersItself ? $call->var : null;
     }
 
     /**
@@ -246,8 +251,7 @@ final readonly class EventCallScan implements FileScan
         bool $raises,
         bool $takesOnlyEvents,
     ): EventCall {
-        $first = $call->getArgs()[0] ?? null;
-        $event = $first instanceof Arg ? $first->value : null;
+        $event = self::sentValueOf($call);
 
         [$eventClass, $eventMethod] = $event === null ? [null, null] : self::sentEventOf($event, $call);
 

@@ -4,7 +4,12 @@ declare(strict_types=1);
 
 namespace App\States\Contracts\Events;
 
+use App\Bus\Results\AfterCommit;
+
 /**
  * Marks a class as an event: something that happened, which Core, a domain or a module raises and others may listen to.
  */
-interface Event {}
+interface Event
+{
+    public function afterCommit(): AfterCommit;
+}

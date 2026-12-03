@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Comments\Events;
 
+use App\Bus\Results\DefersUntilCommit;
 use App\Http\Navigation\Contracts\ClientUpdate;
 use App\Support\Data\RecordIdentity;
 
@@ -12,5 +13,7 @@ use App\Support\Data\RecordIdentity;
  */
 final readonly class CommentPosted implements ClientUpdate, CommentEvent
 {
+    use DefersUntilCommit;
+
     public function __construct(public string $commentId, public RecordIdentity $target) {}
 }

@@ -18,7 +18,7 @@ final readonly class ReplyFixtureHandler
      */
     public function handle(string $taskId): Generator
     {
-        yield new AfterCommit(new FixtureChanged($taskId));
+        yield new FixtureChanged($taskId)->afterCommit();
 
         return null;
     }

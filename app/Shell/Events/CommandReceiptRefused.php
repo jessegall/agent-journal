@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Shell\Events;
 
+use App\Bus\Results\DefersUntilCommit;
 use App\States\Engine\Contracts\Work\CommandReceiptEvent;
 use App\States\Engine\Enums\RefusalCode;
 
@@ -12,6 +13,8 @@ use App\States\Engine\Enums\RefusalCode;
  */
 final readonly class CommandReceiptRefused implements CommandReceiptEvent, ShellEvent
 {
+    use DefersUntilCommit;
+
     public function __construct(
         public string $receiptId,
         public RefusalCode $code,

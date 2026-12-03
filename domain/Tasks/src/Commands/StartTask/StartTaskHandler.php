@@ -7,7 +7,6 @@ namespace Domain\Tasks\Commands\StartTask;
 use App\Actors\ActorReference;
 use App\Bus\Attributes\AtomicChildren;
 use App\Bus\Contracts\CommandFacts;
-use App\Bus\Results\AfterCommit;
 use App\Processes\Contracts\RunClaims;
 use Domain\Tasks\Commands\ActivateTaskWork\ActivateTaskWorkCommand;
 use Domain\Tasks\Commands\Support\TaskCommandHandler;
@@ -64,7 +63,7 @@ final readonly class StartTaskHandler extends TaskCommandHandler
             $run = TaskRun::create($task, $actor);
             $claim = $this->claims->take($run->assignmentIdentity(), $task->assignmentIdentity(), $actor);
 
-            yield new AfterCommit(new TaskRunClaimed($task->id, $run->run_number, $actor, $claim->assignmentIds()));
+            yield new TaskRunClaimed($task->id, $run->run_number, $actor, $claim->assignmentIds())->afterCommit();
         });
 
         $this->facts->runTransactionListeners();

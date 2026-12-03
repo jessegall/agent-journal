@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Plans\Events;
 
 use App\Actors\ActorReference;
+use App\Bus\Results\DefersUntilCommit;
 use App\Http\Navigation\Contracts\ClientUpdate;
 use Domain\Plans\Contracts\PlanReviewEvent;
 
@@ -13,6 +14,8 @@ use Domain\Plans\Contracts\PlanReviewEvent;
  */
 final readonly class PlanReviewRequested implements ClientUpdate, PlanEvent, PlanReviewEvent
 {
+    use DefersUntilCommit;
+
     /**
      * @param  list<ActorReference>  $reviewers
      */

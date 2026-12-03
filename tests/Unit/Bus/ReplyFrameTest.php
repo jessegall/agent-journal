@@ -77,7 +77,7 @@ final class ReplyFrameTest extends TestCase
         $plain = new InboxOpened('plain');
 
         $reply = $this->drive((function () use ($wrapped, $plain): Generator {
-            $sent = yield new AfterCommit($wrapped);
+            $sent = yield $wrapped->afterCommit();
 
             yield $plain;
 
@@ -89,9 +89,30 @@ final class ReplyFrameTest extends TestCase
         $this->assertSame([$wrapped, $plain], $this->origin->allowed);
     }
 
+    public function test_a_child_declared_after_commit_waits_for_publication(): void
+    {
+        $this->drive(new WriteNoteCommand('later')->afterCommit());
+
+        $this->assertFalse($this->work->runNextCommand());
+        $this->assertSame([], $this->origin->ran);
+
+        [$child] = $this->unit->takeDeferredCommands();
+        $this->assertSame(self::REPLY, $child->execute());
+        $this->assertSame([], $this->unit->takeDeferredCommands());
+    }
+
+    public function test_a_rolled_back_unit_discards_its_after_commit_commands(): void
+    {
+        $this->drive(new WriteNoteCommand('rolled-back')->afterCommit());
+        $this->unit->erase();
+
+        $this->assertSame([], $this->unit->takeDeferredCommands());
+        $this->assertSame([], $this->origin->ran);
+    }
+
     public function test_a_fact_or_a_command_in_the_business_slot_is_refused_naming_method_and_type(): void
     {
-        $fact = $this->refusal(HandlerResult::of(new AfterCommit(new InboxOpened('inbox'))));
+        $fact = $this->refusal(HandlerResult::of(new InboxOpened('inbox')->afterCommit()));
         $command = $this->refusal(HandlerResult::of(new WriteNoteCommand('result')));
 
         $this->assertSame(

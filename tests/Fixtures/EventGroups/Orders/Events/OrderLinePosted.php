@@ -9,5 +9,7 @@ namespace Tests\Fixtures\EventGroups\Orders\Events;
  */
 final readonly class OrderLinePosted implements OrderEvent
 {
+    use DefersUntilCommit;
+
     public function __construct(public string $orderId) {}
 }

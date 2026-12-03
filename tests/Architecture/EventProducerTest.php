@@ -31,7 +31,7 @@ final class EventProducerTest extends TestCase
 
     /**
      * The file that releases migrated facts after the commit, the one place allowed to send them; a fact with no row
-     * to raise on is yielded as an AfterCommit part, which counts as its producer's send.
+     * to raise on defers itself with ->afterCommit(), which counts as its producer's send.
      */
     private const string BUS_PUBLISHER = 'app/Bus/Publication.php';
 
@@ -80,7 +80,7 @@ final class EventProducerTest extends TestCase
         $this->assertSame([
             self::FIXTURES.'/Handlers/FinishFixtureHandler.php:21 FinishFixtureHandler::handle sends FixtureFinished through ->dispatch(), a migrated fact: only FixtureTask::finish raises it, and the bus releases it',
             self::FIXTURES.'/Handlers/ReplyFixtureHandler.php:21 ReplyFixtureHandler::handle sends FixtureChanged '
-                .'through new AfterCommit(): only '.self::FIXTURES.'/Senders/Forwarder.php send it',
+                .'through ->afterCommit(): only '.self::FIXTURES.'/Senders/Forwarder.php send it',
             self::FIXTURES.'/Models/FixtureTask.php:43 FixtureTask::announce sends FixtureChanged through '
                 .'->dispatch(): only '.self::FIXTURES.'/Senders/Forwarder.php send it',
             self::FIXTURES.'/Senders/OtherSenders.php:20 OtherSenders::byFacadeAlias sends FixtureChanged through '

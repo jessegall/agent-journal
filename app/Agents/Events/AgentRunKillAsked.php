@@ -6,12 +6,15 @@ namespace App\Agents\Events;
 
 use App\Agents\Contracts\AgentRestartEvent;
 use App\Agents\Events\Concerns\ChangesAgentRestart;
+use App\Bus\Results\DefersUntilCommit;
 
 /**
  * The running turn did not end in time for the restart, so its run was asked to end at once.
  */
 final readonly class AgentRunKillAsked implements AgentRestartEvent
 {
+    use DefersUntilCommit;
+
     use ChangesAgentRestart;
 
     public function __construct(public string $restartId, public string $agentId, public string $sessionId) {}

@@ -6,6 +6,7 @@ namespace App\Agents\Events;
 
 use App\Agents\Contracts\AgentRestartEvent;
 use App\Agents\Events\Concerns\ChangesAgentRestart;
+use App\Bus\Results\DefersUntilCommit;
 use Carbon\CarbonImmutable;
 
 /**
@@ -14,6 +15,8 @@ use Carbon\CarbonImmutable;
  */
 final readonly class AgentRestartAsked implements AgentRestartEvent
 {
+    use DefersUntilCommit;
+
     use ChangesAgentRestart;
 
     public function __construct(

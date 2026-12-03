@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\EventProducers\Events;
 
+use App\Bus\Results\DefersUntilCommit;
 use App\States\Contracts\Events\Event;
 use Tests\Fixtures\EventProducers\Models\FixtureTask;
 
@@ -12,5 +13,7 @@ use Tests\Fixtures\EventProducers\Models\FixtureTask;
  */
 final readonly class FixtureHeld implements Event
 {
+    use DefersUntilCommit;
+
     public function __construct(public FixtureTask $task) {}
 }

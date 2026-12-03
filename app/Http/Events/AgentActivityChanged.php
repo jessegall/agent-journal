@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Events;
 
+use App\Bus\Results\DefersUntilCommit;
 use App\Http\UserChannel;
 use Illuminate\Broadcasting\PrivateChannel;
 use Illuminate\Contracts\Broadcasting\ShouldBroadcast;
@@ -13,6 +14,8 @@ use Illuminate\Contracts\Broadcasting\ShouldBroadcast;
  */
 final readonly class AgentActivityChanged implements ShouldBroadcast, WebEvent
 {
+    use DefersUntilCommit;
+
     public const string NAME = 'agent.activity-changed';
 
     /**

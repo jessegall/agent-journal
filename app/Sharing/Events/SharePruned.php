@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Sharing\Events;
 
+use App\Bus\Results\DefersUntilCommit;
 use Carbon\CarbonImmutable;
 
 /**
@@ -11,5 +12,7 @@ use Carbon\CarbonImmutable;
  */
 final readonly class SharePruned implements ShareEvent
 {
+    use DefersUntilCommit;
+
     public function __construct(public string $shareId, public CarbonImmutable $at) {}
 }

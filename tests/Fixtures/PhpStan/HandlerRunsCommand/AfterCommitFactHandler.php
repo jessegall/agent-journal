@@ -17,7 +17,7 @@ final readonly class AfterCommitFactHandler implements CommandHandler
      */
     public function handle(Command $child): Generator
     {
-        yield new AfterCommit(new CardDrawn());
+        yield new CardDrawn()->afterCommit();
 
         return null;
     }

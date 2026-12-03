@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Plans\Events;
 
+use App\Bus\Results\DefersUntilCommit;
 use App\Http\Navigation\Contracts\ClientUpdate;
 use App\Records\Contracts\RecordChanged;
 use Domain\Plans\Models\Plan;
@@ -14,6 +15,8 @@ use Domain\Plans\Models\Plan;
  */
 final readonly class PlanProgressChanged implements ClientUpdate, PlanEvent, RecordChanged
 {
+    use DefersUntilCommit;
+
     public function __construct(
         public string $planId,
         public int $planNumber,

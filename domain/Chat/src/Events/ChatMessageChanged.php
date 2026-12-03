@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Events;
 
+use App\Bus\Results\DefersUntilCommit;
 use App\Http\Navigation\Contracts\AgentActivityUpdate;
 use App\Http\Navigation\Support\Contracts\Events\InboxScopedFact;
 
@@ -12,6 +13,8 @@ use App\Http\Navigation\Support\Contracts\Events\InboxScopedFact;
  */
 final readonly class ChatMessageChanged implements AgentActivityUpdate, ChatEvent, InboxScopedFact
 {
+    use DefersUntilCommit;
+
     public function __construct(public string $inboxId, public string $chatMessageId) {}
 
     public function scopedInboxId(): string

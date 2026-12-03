@@ -36,7 +36,7 @@ final readonly class RefuseRuleProposalHandler implements CommandHandler
 
         $refused = ProposedRuleRefused::forProposal($proposal, $command->reason);
 
-        yield new AfterCommit($refused);
+        yield $refused->afterCommit();
 
         return $proposal->getKey();
     }
