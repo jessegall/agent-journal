@@ -10,16 +10,14 @@ import Dialog from "./Dialog.vue";
 import DraftedBanner from "./DraftedBanner.vue";
 import Field from "./Field.vue";
 import Select from "./Select.vue";
-import CreationChoices from "./CreationChoices.vue";
 
 /**
- * A list's New button that opens a dialog of the record's fields and sends them once under its request key. Under All
- * projects it also asks which project the record belongs to. When an agent can draft the record, its menu offers that
- * too: the agent asks a few questions and the dialog opens with what it drafted.
+ * The dialog of a new record's fields, opened by the page's New action, that sends them once under its request key.
+ * Under All projects it also asks which project the record belongs to. When an agent drafts the record, the agent asks
+ * a few questions and the dialog opens with what it drafted. creationDialogAction makes the page's New action for it.
  */
 const props = withDefaults(
     defineProps<{
-        label: string;
         title: string;
         sendLabel: string;
         confirmation: string;
@@ -31,12 +29,11 @@ const props = withDefaults(
             options?: readonly { value: string; label: string }[];
         }[];
         noun?: string;
-        plainWay?: string;
         guidedWay?: string;
         // A record that may belong to no project offers Global after the projects.
         allowsGlobal?: boolean;
     }>(),
-    { noun: undefined, plainWay: "Write it yourself", guidedWay: "Write it with an agent", allowsGlobal: false },
+    { noun: undefined, guidedWay: "Write it with an agent", allowsGlobal: false },
 );
 
 const { ask } = useGuidedCreation();
@@ -75,6 +72,8 @@ function startGuided(): void {
     });
 }
 
+defineExpose({ open, startGuided });
+
 function send(): void {
     isSending.value = true;
     errors.value = {};
@@ -92,20 +91,6 @@ function send(): void {
 </script>
 
 <template>
-    <template v-if="noun">
-        <CreationChoices
-            :label="label"
-            :menu-label="title"
-            :noun="noun"
-            :plain-way="plainWay"
-            :guided-way="guidedWay"
-            @plain="open"
-            @guided="startGuided"
-        />
-    </template>
-    <template v-else>
-        <Button variant="bordered" size="small" data-creation-open @click="open">{{ label }}</Button>
-    </template>
     <Dialog :open="isOpen" :title="title" @close="close">
         <form class="flex flex-col gap-3" data-creation-form @submit.prevent="send">
             <template v-if="draftedBy !== null">

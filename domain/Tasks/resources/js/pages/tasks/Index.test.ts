@@ -37,14 +37,14 @@ describe("the Tasks page", () => {
             },
         });
 
-        expect(view.get("[data-task-row='12']").text()).toContain("Working");
-        expect(view.get("[data-task-row='12']").text()).toContain("In focus of Agent 2");
+        expect(view.get("[data-list-page-row='12']").text()).toContain("Working");
+        expect(view.get("[data-list-page-row='12']").text()).toContain("In focus of Agent 2");
         expect(view.get("[data-tasks] a").attributes("href")).toBe("/tasks/12");
         // A form in the reader, such as a task's waits, reloads the reader after it sends, so the change shows.
         expect(provided).toContain("reader");
     });
 
-    it("offers to show every task when the filters match none", () => {
+    it("offers to clear a search that matches no task", () => {
         const view = mount(Index, {
             props: {
                 filters: { q: "zebra", page: 1, holder: "any" as const },
@@ -54,10 +54,10 @@ describe("the Tasks page", () => {
             },
         });
 
-        expect(view.text()).toContain("No task matches these filters.");
+        expect(view.get("[data-list-page-no-match]").text()).toContain("zebra");
     });
 
-    it("shows the task states as tabs, the chosen one selected", () => {
+    it("shows the task states as filters, the chosen one pressed", () => {
         const view = mount(Index, {
             props: {
                 filters: { q: null, page: 1, holder: "any" as const, state: "done" },
@@ -67,8 +67,8 @@ describe("the Tasks page", () => {
             },
         });
 
-        const tabs = view.findAll("[data-task-states] [role=tab]");
-        expect(tabs.map((tab) => tab.text())).toEqual(["Open", "Done", "All"]);
-        expect(tabs[1]?.attributes("aria-selected")).toBe("true");
+        const states = view.findAll("[data-page-filters] button");
+        expect(states.map((state) => state.text())).toEqual(["Open", "Done", "All"]);
+        expect(states[1]?.attributes("aria-pressed")).toBe("true");
     });
 });

@@ -1,5 +1,5 @@
 import { router } from "@inertiajs/vue3";
-import { ref } from "vue";
+import { ref, type Ref } from "vue";
 import type { PageAction } from "@/components/library/listPage";
 import type { DraftedRecordData } from "@/types/generated";
 
@@ -40,4 +40,27 @@ export function creationOptions(noun: string, href: string, plainWay: string, gu
         { label: plainWay, href },
         { label: guidedWay, run: () => (request.value = { noun, onDraft }) },
     ];
+}
+
+/** What a page's New action needs of its creation dialog: to open it, and to have an agent draft the record into it. */
+export type CreationDialogHandle = { open: () => void; startGuided: () => void };
+
+/**
+ * A page's New action that opens its creation dialog, with the ways to write the record yourself or with an agent
+ * behind a caret when an agent can draft it.
+ */
+export function creationDialogAction(
+    label: string,
+    dialog: Ref<CreationDialogHandle | null>,
+    ways?: { plain: string; guided: string },
+): PageAction {
+    const open = () => dialog.value?.open();
+    const options = ways
+        ? [
+            { label: ways.plain, run: open },
+            { label: ways.guided, run: () => dialog.value?.startGuided() },
+        ]
+        : undefined;
+
+    return { label, run: open, options };
 }

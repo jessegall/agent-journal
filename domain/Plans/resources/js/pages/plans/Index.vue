@@ -1,14 +1,9 @@
 <script setup lang="ts">
-import { setLayoutProps } from "@inertiajs/vue3";
-import { computed } from "vue";
-import Button from "@library/Button";
+import { computed, ref } from "vue";
+import ListPageLayout from "@library/ListPageLayout";
+import type { ListPageItem, ListPageSearch, PageActionSet } from "@library/listPageConfig";
+import { creationDialogAction, type CreationDialogHandle } from "@library/guidedCreation";
 import CreationDialog from "@library/CreationDialog";
-import EmptyState from "@library/EmptyState";
-import ReaderStart from "@library/ReaderStart";
-import ListPager from "@library/ListPager";
-import ListReaderLayout from "@library/ListReaderLayout";
-import ListSearch from "@library/ListSearch";
-import PageHeader from "@library/PageHeader";
 import { useListQuery } from "@library/useListQuery";
 import { provideHostProp } from "@library/hostProp";
 import { provideRecordQuery } from "@library/useRecordQuery";
@@ -16,7 +11,6 @@ import { createPlan, list, plan as planRoute } from "@generated/routes/plans";
 import type { PlanFiltersData, PlansPage } from "@generated/types/plans";
 import PhaseDetail from "./partials/PhaseDetail.vue";
 import PlanDetail from "./partials/PlanDetail.vue";
-import PlanListRow from "./partials/PlanListRow.vue";
 import PlanTaskDetail from "./partials/PlanTaskDetail.vue";
 
 /**
@@ -41,8 +35,6 @@ provideRecordQuery(["reader"]);
 // The reader is what a form drawn in it changes, such as starting or finishing the plan: it reloads after one sends.
 provideHostProp("reader");
 
-setLayoutProps({ title: "Plans" });
-
 const fields = [
     { name: "title", label: "Title" },
     { name: "brief", label: "Goal" },
@@ -58,77 +50,75 @@ function queryOf(filters: PlanFiltersData): Record<string, string | number> {
     return query;
 }
 
-const isFiltered = () => props.filters.state !== undefined || (props.filters.q !== null && props.filters.q !== "");
+type PlanRow = NonNullable<PlansPage["plans"]>["rows"][number];
+
+const dialog = ref<CreationDialogHandle | null>(null);
+const actions: PageActionSet = {
+    primary: creationDialogAction(
+        "New plan",
+        dialog,
+        props.canDraft ? { plain: "Write it yourself", guided: "Plan it with an agent" } : undefined,
+    ),
+};
+
+const search = computed<ListPageSearch>(() => ({
+    label: "Search plans",
+    words: props.filters.q ?? "",
+    run: (words) => visit({ q: words, page: null }),
+}));
+
+/** Where a plan stands, in words: cancelled, no tasks, or how many of its tasks are finished. */
+function progressOf(row: PlanRow): string {
+    if (row.card.status === "cancelled") return "Cancelled";
+    if (row.card.totalTasks === 0) return "No tasks";
+
+    return `${row.card.finishedTasks} of ${row.card.totalTasks} tasks done`;
+}
+
+function rowOf(row: PlanRow): ListPageItem {
+    return {
+        key: String(row.card.number),
+        label: `Plan ${row.card.number} · ${row.card.title}`,
+        subline: `${row.project ?? "Global"} · ${progressOf(row)}`,
+        href: planRoute.url(row.card.number, { query: queryOf(props.filters) }),
+        icon: "plan",
+    };
+}
 </script>
 
 <template>
-    <ListReaderLayout
-        :narrow-shows="isOpen() ? 'reader' : 'list'"
-        :back="isOpen() ? { href: list.url({ query: queryOf(filters) }), label: 'Plans' } : undefined"
-        reader-width="unrestricted"
+    <ListPageLayout
+        title="Plans"
+        :items="plans.rows"
+        :row-of="rowOf"
+        :selected-key="openPlanNumber === undefined ? null : String(openPlanNumber)"
+        :list-href="list.url({ query: queryOf(filters) })"
+        :is-reader-shown="isOpen()"
+        :actions="actions"
+        :search="search"
+        :pager="{ page: plans.page, lastPage: plans.lastPage }"
+        :empty="{
+            icon: 'plan',
+            title: 'No plans yet',
+            text: 'A plan breaks bigger work into phases and tasks that agents can pick up.',
+        }"
+        :start="{ icon: 'plan', title: 'Plans', text: 'A plan breaks bigger work into phases and tasks. Choose one to read it.' }"
+        data-plans
     >
-        <template #top>
-            <PageHeader title="Plans" :count="plans.total">
-                <template #actions>
-                    <ListSearch
-                        label="Search plans"
-                        :words="filters.q ?? ''"
-                        @search="(words) => visit({ q: words, page: null })"
-                    />
-                    <CreationDialog
-                        label="New plan"
-                        title="New plan"
-                        send-label="Create plan"
-                        confirmation="Plan created"
-                        :url="createPlan.url()"
-                        :fields="fields"
-                        :noun="canDraft ? 'plan' : undefined"
-                        guided-way="Plan it with an agent"
-                    />
-                </template>
-            </PageHeader>
+        <template v-if="reader" #reader><PlanDetail :key="reader.card.number" :view="reader" /></template>
+        <template v-else-if="phase" #reader>
+            <PhaseDetail :key="`${phase.planNumber}-${phase.number}`" :phase="phase" />
         </template>
-        <template #list>
-            <template v-if="plans.rows.length === 0 && isFiltered()">
-                <EmptyState title="No plan matches these filters.">
-                    <Button size="small" @click="visit({ state: null, q: null, page: null })">Show all plans</Button>
-                </EmptyState>
-            </template>
-            <template v-else-if="plans.rows.length === 0">
-                <EmptyState
-                    title="No plans yet"
-                    text="A plan breaks bigger work into phases and tasks that agents can pick up."
-                    icon="plan"
-                />
-            </template>
-            <template v-else>
-                <ul role="list" data-plans>
-                    <template v-for="row in plans.rows" :key="row.card.id">
-                        <li>
-                            <PlanListRow
-                                :card="row.card"
-                                :project="row.project"
-                                :href="planRoute.url(row.card.number, { query: queryOf(filters) })"
-                                :selected="row.card.number === openPlanNumber"
-                            />
-                        </li>
-                    </template>
-                </ul>
-                <ListPager :page="plans.page" :last-page="plans.lastPage" />
-            </template>
-        </template>
-        <template #reader>
-            <template v-if="reader"><PlanDetail :key="reader.card.number" :view="reader" /></template>
-            <template v-else-if="phase"
-                ><PhaseDetail :key="`${phase.planNumber}-${phase.number}`" :phase="phase"
-            /></template>
-            <template v-else-if="planTask"><PlanTaskDetail :task="planTask" /></template>
-            <template v-else
-                ><ReaderStart
-                    icon="plan"
-                    title="Plans"
-                    text="A plan breaks bigger work into phases and tasks. Choose one to read it."
-            /></template>
-        </template>
-    </ListReaderLayout>
+        <template v-else-if="planTask" #reader><PlanTaskDetail :task="planTask" /></template>
+    </ListPageLayout>
+    <CreationDialog
+        ref="dialog"
+        title="New plan"
+        send-label="Create plan"
+        confirmation="Plan created"
+        :url="createPlan.url()"
+        :fields="fields"
+        :noun="canDraft ? 'plan' : undefined"
+        guided-way="Plan it with an agent"
+    />
 </template>

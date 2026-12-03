@@ -54,6 +54,6 @@ describe("the Plans page", () => {
         expect(view.get("[data-plans] a").attributes("href")).toBe("/plans/7");
         // A form in the reader, such as Start plan, reloads the reader after it sends, so the plan's new state shows.
         expect(provided).toContain("reader");
-        expect(view.get("[role='progressbar']").attributes("aria-valuetext")).toBe("2 of 5");
+        expect(view.get("[data-list-page-row]").text()).toContain("2 of 5 tasks done");
     });
 });

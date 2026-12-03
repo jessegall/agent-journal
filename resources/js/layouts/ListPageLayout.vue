@@ -16,6 +16,7 @@ import type {
     ListPageItem,
     ListPagePager,
     ListPageSearch,
+    PageAction,
     PageActionSet,
     PageFilter,
     PageNotice,
@@ -42,11 +43,16 @@ const props = withDefaults(
         views?: PageView[];
         filters?: PageFilter[];
         search?: ListPageSearch | null;
+        more?: PageAction | null;
+        // The words the list is narrowed to by a search outside the page, offered to clear when nothing matches.
+        matching?: ListPageSearch | null;
+        // How many there are in all, when the list shows only some of them.
+        total?: number | null;
         note?: string | null;
         empty: PageNotice;
         start?: PageNotice;
     }>(),
-    { selectedKey: null, listHref: "", isReaderShown: false, actions: () => ({}), pager: null, start: undefined, views: () => [], filters: () => [], search: null, note: null },
+    { selectedKey: null, listHref: "", isReaderShown: false, actions: () => ({}), pager: null, start: undefined, views: () => [], filters: () => [], search: null, note: null, more: null, matching: null, total: null },
 );
 
 defineSlots<{
@@ -59,7 +65,8 @@ defineSlots<{
 setLayoutProps({ title: props.title });
 
 const slots = useSlots();
-const isSearched = computed(() => (props.search?.words ?? "").trim() !== "");
+const narrowing = computed(() => props.search ?? props.matching);
+const isSearched = computed(() => (narrowing.value?.words ?? "").trim() !== "");
 const hasReader = computed(() => props.start !== undefined || slots.reader !== undefined);
 
 function isSelected(item: T): boolean {
@@ -71,7 +78,7 @@ function isSelected(item: T): boolean {
     <ListReaderLayout :narrow-shows="isReaderShown ? 'reader' : 'list'" :back="{ href: listHref, label: title }"
         data-list-page>
         <template #top>
-            <PageHeader :title="title" :count="items.length">
+            <PageHeader :title="title" :count="total ?? items.length">
                 <template #actions>
                     <template v-if="search">
                         <ListSearch :label="search.label" :words="search.words" @search="search.run" />
@@ -85,8 +92,8 @@ function isSelected(item: T): boolean {
         <template #list>
             <slot name="list" :items="items">
                 <template v-if="items.length === 0 && isSearched">
-                    <EmptyState :title="`Nothing matches &quot;${search?.words}&quot;.`" data-list-page-no-match>
-                        <Button size="small" @click="search?.run(null)">Clear search</Button>
+                    <EmptyState :title="`Nothing matches &quot;${narrowing?.words}&quot;.`" data-list-page-no-match>
+                        <Button size="small" @click="narrowing?.run(null)">Clear search</Button>
                     </EmptyState>
                 </template>
                 <template v-else-if="items.length === 0">
@@ -107,6 +114,11 @@ function isSelected(item: T): boolean {
                     </ul>
                     <template v-if="pager">
                         <ListPager :page="pager.page" :last-page="pager.lastPage" :parameter="pager.parameter" />
+                    </template>
+                    <template v-if="more">
+                        <div class="px-4 py-3">
+                            <Button size="small" data-list-page-more @click="more.run?.()">{{ more.label }}</Button>
+                        </div>
                     </template>
                 </template>
             </slot>

@@ -33,10 +33,10 @@ describe("the Documents page", () => {
             },
         });
 
-        expect(view.get("[data-library-row='doc-3']").text()).toContain("doc 3 · Design");
-        expect(view.get("[data-library-row='report-8']").text()).toContain("report 8 · Review");
-        expect(view.get("[data-library-row='doc-3']").text()).toContain("Global");
-        expect(view.get("[data-library-row='report-8']").text()).toContain("Shop");
+        expect(view.get("[data-list-page-row='doc-3']").text()).toContain("doc 3 · Design");
+        expect(view.get("[data-list-page-row='report-8']").text()).toContain("report 8 · Review");
+        expect(view.get("[data-list-page-row='doc-3']").text()).toContain("Global");
+        expect(view.get("[data-list-page-row='report-8']").text()).toContain("Shop");
         expect(view.find("[data-document-actions]").exists()).toBe(false);
         const href = view.get("[data-library] li:nth-child(2) a").attributes("href") ?? "";
         const address = new URL(href, "https://journal.example.com");
@@ -57,6 +57,6 @@ describe("the Documents page", () => {
             },
         });
 
-        expect(view.find("[data-show-more]").exists()).toBe(true);
+        expect(view.find("[data-list-page-more]").exists()).toBe(true);
     });
 });
