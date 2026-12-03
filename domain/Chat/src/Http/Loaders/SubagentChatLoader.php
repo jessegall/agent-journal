@@ -4,9 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Http\Loaders;
 
-use App\Actors\ActorReference;
 use App\Agents\Models\Agent;
-use App\Inboxes\Dtos\InboxMembers;
 use App\Inboxes\Models\Inbox;
 use App\Projects\Exceptions\ModelMissing;
 use App\Sessions\Contracts\AgentDirectory;
@@ -38,8 +36,6 @@ final readonly class SubagentChatLoader
             throw SubagentViewRefused::notSubagent($child->id);
         }
 
-        $members = new InboxMembers([ActorReference::forAgent($child->parent_agent_id), ActorReference::of($child)]);
-
-        return Inbox::findAddressedTo($members) ?? throw ModelMissing::for(Inbox::class, $child->id);
+        return $child->findInboxSharedWithParent() ?? throw ModelMissing::for(Inbox::class, $child->id);
     }
 }

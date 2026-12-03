@@ -6,6 +6,9 @@ namespace Tests\States;
 
 use App\Agents\Jobs\RunSession;
 use App\Agents\Models\AgentStop;
+use App\Messages\Commands\ReadUnreadMessages\ReadUnreadMessagesCommand;
+use App\Messages\Commands\SendMessage\SendMessageCommand;
+use App\Messages\Models\Message;
 use App\Sessions\Enums\SessionTurnStatus;
 use App\Sessions\Enums\TurnStatus;
 use App\Sessions\Events\SessionTurnPromptAccepted;
@@ -18,12 +21,14 @@ use Illuminate\Support\Facades\Bus;
 use Tests\Support\Assertions\StateAssert;
 use Tests\Support\CommitsHookRows;
 use Tests\Support\Entries\Attributes\TestsState;
+use Tests\Support\Seeding\SessionHook;
 use Tests\Support\Seeding\StateHandle;
 use Tests\TestCase;
 
 /**
  * The turn state keeps the work waiting for its session and runs one turn at a time: new work while a turn runs waits
- * for it, a failed turn puts its work back to try again, and work whose turns failed past the limit is parked.
+ * for it, a failed turn puts its work back to try again, and work whose turns failed past the limit is parked. A turn
+ * that exits with no work left records the agent's stop, and a subagent's closing words reach the inbox of its parent.
  */
 #[TestsState(TurnState::class)]
 final class TurnStateTest extends TestCase
@@ -111,9 +116,34 @@ final class TurnStateTest extends TestCase
         $this->assertSame([$turnId], AgentStop::query()->pluck('id')->all());
     }
 
-    private function ended(string $turnId): SessionTurnRecorded
+    public function test_a_subagents_closing_words_go_into_the_inbox_it_shares_with_its_parent_when_it_stops(): void
     {
-        return new SessionTurnRecorded($turnId, $this->journal->sessionCalled('Writer')->id, SessionTurnStatus::Exited);
+        $this->journal->installProfiles()->installInboxes()->agent('Lead')->subagent('Lead', 'Scribe', 'Count to five.');
+        $session = $this->journal->sessionCalled('Scribe');
+
+        // The brief the dispatch sent is the turn's work already.
+        $this->journal->stateOn('Scribe', $this->turnState('Scribe'), fn (StateHandle $turns) => $turns
+            ->event(
+                new SessionTurnPromptAccepted($this->lastRequestId(), $session->id),
+                fn (StateAssert $state) => $state->isLive(),
+            ));
+        $turnId = $this->lastRequestId();
+        // A brief left unread or unanswered refuses the stop, and a refused stop never ends the turn.
+        $this->journal->runAs('Scribe', new ReadUnreadMessagesCommand());
+        $inbox = $this->journal->agentCalled('Scribe')->findInboxSharedWithParent();
+        $this->journal->runAs('Scribe', new SendMessageCommand($inbox->id, '1, 2, 3, 4, 5', 1));
+
+        $this->journal->stateOn('Scribe', $this->turnState('Scribe'), fn (StateHandle $turns) => $turns
+            ->steps([SessionHook::stop($turnId, 'Counted to five.')], fn (StateAssert $state) => $state->isLive())
+            ->event($this->ended($turnId, 'Scribe'), fn (StateAssert $state) => $state->isLive()));
+
+        $bodies = Message::query()->inInbox($inbox->id)->inNumberOrder()->pluck('body')->all();
+        $this->assertSame(['Count to five.', '1, 2, 3, 4, 5', 'Counted to five.'], $bodies);
+    }
+
+    private function ended(string $turnId, string $agent = 'Writer'): SessionTurnRecorded
+    {
+        return new SessionTurnRecorded($turnId, $this->journal->sessionCalled($agent)->id, SessionTurnStatus::Exited);
     }
 
     private function work(string $originKey): TurnWorkArrived
@@ -133,11 +163,11 @@ final class TurnStateTest extends TestCase
         return Bus::dispatched(RunSession::class)->last()->request->id;
     }
 
-    private function turnState(): TurnState
+    private function turnState(string $agent = 'Writer'): TurnState
     {
         return $this->app->make(StateBuilder::class)->makeAs(
             TurnState::class,
-            new SessionStart($this->journal->sessionCalled('Writer')->target),
+            new SessionStart($this->journal->sessionCalled($agent)->target),
         );
     }
 }

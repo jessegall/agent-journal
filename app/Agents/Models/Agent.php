@@ -14,6 +14,8 @@ use App\Agents\Events\AgentWorkspaceLeft;
 use App\Agents\Events\AgentWorkspaceSelected;
 use App\Agents\Exceptions\AgentProjectChangeRefused;
 use App\Assignments\Contracts\Assignee;
+use App\Inboxes\Dtos\InboxMembers;
+use App\Inboxes\Models\Inbox;
 use App\Inboxes\Models\InboxMember;
 use App\Mcp\Concerns\BoundedReads;
 use App\Mcp\Concerns\Linkable;
@@ -417,6 +419,21 @@ final class Agent extends JournalModel implements
 
             return "{$agent->name} ({$id})";
         }, $ids);
+    }
+
+    /**
+     * The inbox a subagent shares with the agent that dispatched it, opened with the brief; none for an agent no other
+     * agent dispatched.
+     */
+    public function findInboxSharedWithParent(): Inbox|null
+    {
+        if (! $this->isSubagent()) {
+            return null;
+        }
+
+        $members = new InboxMembers([ActorReference::forAgent($this->parent_agent_id), ActorReference::of($this)]);
+
+        return Inbox::findAddressedTo($members);
     }
 
     /**

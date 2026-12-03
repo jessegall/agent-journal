@@ -13,8 +13,9 @@ use App\Bus\Contracts\AgentStackCommand;
 use App\States\Data\StackTarget;
 
 /**
- * A session's turn state records that its agent stopped after this turn with no work left: the stop is recorded once,
- * and the agent's parent is told.
+ * A session's turn state records that its agent stopped after this turn with no work left, with the words it closed
+ * the turn with: the stop is recorded once, a subagent's closing words go into the inbox it shares with its parent,
+ * and the parent is told.
  *
  * @extends Command<null>
  */
@@ -22,7 +23,7 @@ use App\States\Data\StackTarget;
 #[Authorize(AgentPolicy::class, AccessType::Edit)]
 final readonly class RecordAgentStoppedCommand extends Command implements AgentStackCommand
 {
-    public function __construct(public StackTarget $stack, public string $turnId) {}
+    public function __construct(public StackTarget $stack, public string $turnId, public string $closingWords) {}
 
     public function target(): StackTarget
     {

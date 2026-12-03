@@ -8,6 +8,7 @@ use App\Agents\Commands\AcceptTurnPrompt\AcceptTurnPromptCommand;
 use App\Agents\Commands\QueueTurn\QueueTurnCommand;
 use App\Agents\Commands\RecordAgentStopped\RecordAgentStoppedCommand;
 use App\Agents\Inputs\PromptSubmitted;
+use App\Agents\Inputs\StopRequested;
 use App\Sessions\Contracts\SessionFact;
 use App\Sessions\Data\TurnRequest;
 use App\Sessions\Enums\SessionTurnStatus;
@@ -56,6 +57,11 @@ final class TurnState extends AgentState implements BaseState, SubjectState, Uni
     private bool $isAttemptDelivered = false;
 
     /**
+     * The words the agent closed its latest stop with, recorded with its stop when the turn ends as one.
+     */
+    private string $closingWords = '';
+
+    /**
      * @var array<string, int>
      */
     private array $retries = [];
@@ -97,6 +103,18 @@ final class TurnState extends AgentState implements BaseState, SubjectState, Uni
         if ($this->attempt !== null) {
             yield new AcceptTurnPromptCommand($this->sessionId, $this->attempt->id, $input->prompt->text);
         }
+
+        yield Decision::delegate();
+    }
+
+    /**
+     * The agent asks to stop: the words it closed the turn with are kept, the latest stop's winning.
+     *
+     * @return Generator<int, Decision>
+     */
+    public function onStopRequested(StopRequested $input): Generator
+    {
+        $this->closingWords = $input->stop->closingWords;
 
         yield Decision::delegate();
     }
@@ -156,12 +174,14 @@ final class TurnState extends AgentState implements BaseState, SubjectState, Uni
         $this->attempt = null;
         $this->attemptTexts = [];
         $this->isAttemptDelivered = false;
+        $closingWords = $this->closingWords;
+        $this->closingWords = '';
         $queued = $this->claim();
 
         if ($queued !== null) {
             yield $queued;
         } elseif ($event->status === SessionTurnStatus::Exited) {
-            yield new RecordAgentStoppedCommand($stack, $event->turnId);
+            yield new RecordAgentStoppedCommand($stack, $event->turnId, $closingWords);
         }
     }
 
