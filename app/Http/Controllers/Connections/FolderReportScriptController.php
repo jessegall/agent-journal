@@ -27,7 +27,11 @@ final readonly class FolderReportScriptController
         }
 
         $text = $script->text($code);
-        $headers = ['Content-Type' => 'text/plain; charset=utf-8', 'Cache-Control' => 'no-store'];
+
+        $headers = [
+            'Content-Type' => 'text/plain; charset=utf-8',
+            'Cache-Control' => 'no-store',
+        ];
 
         return new Response($text, headers: $headers);
     }

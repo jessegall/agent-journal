@@ -312,6 +312,7 @@ return [
 
     'installation' => [
         'faults' => 'storage/installation/faults.json',
+        'update' => 'storage/installation/update.json',
         'service_logs' => 'storage/installation/service-logs',
     ],
 

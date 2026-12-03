@@ -19,9 +19,11 @@ use App\Http\AppContextFreshness;
 use App\Http\ContextLazy;
 use App\Http\Contracts\InstalledVersion;
 use App\Http\Data\InstallationData;
+use App\Http\Data\InstallationUpdateData;
 use App\Http\Data\ViewerData;
 use App\Http\Dtos\LiveListeners;
 use App\Http\Enums\ViewerType;
+use App\Http\InstallationUpdates;
 use App\Http\Navigation\Contracts\NavigationRecords;
 use App\Http\Navigation\Data\NavigationCountsData;
 use App\Http\Navigation\Data\NavigationData;
@@ -66,6 +68,11 @@ final class AppContextData extends Data
     public readonly Lazy|InstallationData $installation;
 
     public readonly Lazy|ViewerData $viewer;
+
+    /**
+     * The updater's last update, for the update bar on every page; left out on a journal no updater installs.
+     */
+    public InstallationUpdateData|Optional $update;
 
     /**
      * @var Lazy|list<DriverLookData>
@@ -141,6 +148,8 @@ final class AppContextData extends Data
         public readonly SharePolicy $sharing,
         #[Hidden, FromContainer(InstalledVersion::class)]
         public readonly InstalledVersion $version,
+        #[Hidden, FromContainer(InstallationUpdates::class)]
+        public readonly InstallationUpdates $updates,
         #[Hidden, FromContainer(DriverService::class)]
         public readonly DriverService $driverService,
         #[Hidden, FromContainer(AccountList::class)]
@@ -172,6 +181,7 @@ final class AppContextData extends Data
         );
 
         $this->viewer = ContextLazy::always(fn () => $this->resolveViewer());
+        $this->update = $this->updates->last()->getOrElse(Optional::create());
 
         $this->drivers = ContextLazy::once(
             fn () => $this->resolveDrivers(),

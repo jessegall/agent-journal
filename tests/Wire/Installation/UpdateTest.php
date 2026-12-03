@@ -78,6 +78,7 @@ final class UpdateTest extends TestCase
         $this->assertTrue($this->installation->docker->wasAsked('DOCKER_HOST=unix:///run/agent-docker/docker.sock agent-docker sh -s'));
         $this->assertTrue($this->installation->holdsFile('storage/installation/machine-id'));
         $this->assertTrue($this->installation->holdsFile('storage/installation/root.txt'));
+        $this->assertSame([$pushed, 'done'], [$this->installation->updateState()['commit'], $this->installation->updateState()['step']]);
     }
 
     public function test_a_round_writes_each_service_s_last_log_lines_for_the_services_page(): void
@@ -197,6 +198,10 @@ final class UpdateTest extends TestCase
         $this->assertNotSame(0, $update->getExitCode());
         $this->assertSame($pushed, $this->installation->failedCommit());
         $this->assertSame($installed, $this->installation->installedCommit());
+        $this->assertSame(
+            ['commit' => $pushed, 'step' => 'failed-installing', 'installedCommit' => $installed],
+            array_intersect_key($this->installation->updateState(), array_flip(['commit', 'step', 'installedCommit'])),
+        );
     }
 
     public function test_a_file_a_failed_install_left_goes_once_a_later_commit_no_longer_holds_it(): void

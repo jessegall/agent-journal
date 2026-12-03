@@ -25,6 +25,9 @@ main() {
     fetch_commit
     extract_files
     . scripts/lib/settings.sh
+    . scripts/lib/templates.sh
+    started_at=$(now)
+    write_update_state building
 
     profiles=$(compose_profiles)
     outcome=installed
@@ -124,11 +127,13 @@ has_updater_changed() {
 install() {
     prune_docker &&
         build_services &&
+        write_update_state installing &&
         run_migrations &&
         artisan run access:owner-ensure &&
         artisan run projects:local-provision &&
         roll_app &&
         write_project_exports &&
+        write_update_state restarting &&
         start_services &&
         record_bound_exports &&
         restart_changed_mounts &&
@@ -158,6 +163,22 @@ write_machine_mark() {
     mkdir -p "$folder"
     [ -s "$folder/machine-id" ] || od -An -tx1 -N16 /dev/urandom | tr -d ' \n' > "$folder/machine-id"
     printf '%s\n' "$root" > "$folder/root.txt"
+}
+
+# The update bar on every page reads this: the commit, its subject, the step it is at and since when; a failed one
+# names the step it failed in (failed-building, failed-installing, failed-restarting).
+write_update_state() {
+    local subject folder=storage/installation
+    subject=$(git --git-dir="$mirror" log -1 --format=%s "$newest" 2>/dev/null | sed 's/[\\"]/\\&/g') || subject=
+    mkdir -p "$folder"
+    fill_template .docker/updater/templates/update.json "commit=$newest" "subject=$subject" "step=$1" \
+        "startedAt=$started_at" "changedAt=$(now)" "installedCommit=${installed:-}" > "$folder/update.json.next" &&
+        mv "$folder/update.json.next" "$folder/update.json"
+}
+
+# The step the update was at, as the update bar last read it.
+read_update_step() {
+    sed -n 's/.*"step":"\([a-z]*\)".*/\1/p' storage/installation/update.json 2>/dev/null
 }
 
 # A reader never sees a half-written file: the command writes beside it, and the whole file then takes its place.
@@ -330,12 +351,14 @@ check_front_door() {
 record_installed() {
     echo "$newest" > .installed-commit
     rm -f .failed-commit
+    write_update_state done
     echo "$(now) installed $newest"
     ! has_updater_changed || replace_updater
 }
 
 record_failed() {
     echo "$newest" > .failed-commit
+    write_update_state "failed-$(read_update_step)"
     echo "$(now) $newest failed to install; the next commit is tried"
 }
 

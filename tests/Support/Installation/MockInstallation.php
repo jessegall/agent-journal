@@ -88,6 +88,16 @@ final readonly class MockInstallation
     }
 
     /**
+     * The updater's last update as it wrote it for the update bar.
+     *
+     * @return array<string, string>
+     */
+    public function updateState(): array
+    {
+        return File::json("{$this->root()}/storage/installation/update.json");
+    }
+
+    /**
      * Gives the installation's .env the setting, as an install or its owner would.
      */
     public function useSetting(string $name, string $value): void
