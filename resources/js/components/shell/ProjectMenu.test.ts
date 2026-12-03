@@ -32,11 +32,18 @@ describe("the project menu", () => {
 
         expect(view.get("button").text()).toContain("All projects");
         expect(view.findAll('[role="menuitemradio"]').map((item) => item.text())).toEqual([
-            "All projects",
+            "All projectsevery project and Global",
             "Journal",
             "Site · site-a",
             "Site · site-b",
         ]);
+    });
+
+    it("draws its choice as a pill under a Projects heading", () => {
+        const view = mount(ProjectMenu);
+
+        expect(view.find('[role="group"]').text()).toContain("Projects");
+        expect(view.find('[role="separator"]').exists()).toBe(true);
     });
 
     it("opens the same page under the project chosen", async () => {

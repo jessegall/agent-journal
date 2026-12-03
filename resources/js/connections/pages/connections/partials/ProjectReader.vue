@@ -54,7 +54,7 @@ function removeProject(): void {
                 {{
                     reader.allowsWorktrees
                         ? "Git worktrees: each agent may have its own."
-                        : `Git worktrees: not offered (${reader.worktreeDiagnostic ?? "not checked"}).`
+                        : `Git worktrees: not offered. ${reader.worktreeDiagnostic ?? "The folder is not checked yet."}`
                 }}
             </p>
         </template>

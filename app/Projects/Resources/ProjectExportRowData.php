@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Projects\Resources;
 
 use App\Projects\Dtos\ProjectExport;
+use App\Projects\Enums\ProjectFolderDiagnostic;
 use App\Projects\Enums\ProjectFolderStatus;
 use App\Projects\Models\ProjectFolder;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
@@ -31,12 +32,14 @@ final class ProjectExportRowData extends Resource
 
     public static function fromExport(ProjectExport $export, ProjectFolder|null $folder): self
     {
+        $diagnostic = ProjectFolderDiagnostic::sentenceFor($folder?->diagnostic);
+
         return new self(
             $export->id,
             $export->hostPath,
             $folder?->project_id,
             $folder?->status,
-            $folder?->diagnostic,
+            $diagnostic,
             true,
         );
     }

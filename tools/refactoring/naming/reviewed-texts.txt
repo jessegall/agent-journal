@@ -74,6 +74,7 @@ Choose a source:
 Choose a way to sign in to continue.
 Choose another way
 Choose one
+Choose the project you see
 Chosen: {{ describeRange(chosen) }}.
 Classifying a command does not allow it to run.
 Claude Code
@@ -534,6 +535,7 @@ classes
 cleared
 depth
 errors
+every project and Global
 executable parts
 exit %s: %s when %s
 fixed

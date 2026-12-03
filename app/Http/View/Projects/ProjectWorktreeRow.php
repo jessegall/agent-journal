@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\View\Projects;
 
+use App\Projects\Enums\ProjectFolderDiagnostic;
 use App\Projects\Enums\ProjectWorktreeStatus;
 use App\Projects\Models\ProjectWorktree;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
@@ -30,6 +31,8 @@ final class ProjectWorktreeRow extends Resource
 
     public static function of(ProjectWorktree $tree): self
     {
+        $diagnostic = ProjectFolderDiagnostic::sentenceFor($tree->diagnostic);
+
         return new self(
             $tree->id,
             $tree->agent->name,
@@ -37,7 +40,7 @@ final class ProjectWorktreeRow extends Resource
             $tree->base_commit,
             $tree->relative_path,
             $tree->status,
-            $tree->diagnostic,
+            $diagnostic,
         );
     }
 }

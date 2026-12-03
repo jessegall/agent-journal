@@ -11,6 +11,7 @@ use App\Http\View\Projects\ProjectAgentList;
 use App\Http\View\Projects\ProjectReader;
 use App\Http\View\Projects\ProjectWorktreeList;
 use App\Projects\Data\ProjectData;
+use App\Projects\Enums\ProjectFolderDiagnostic;
 use App\Projects\Models\ProjectFolder;
 use App\Projects\Models\ProjectWorktree;
 
@@ -44,7 +45,7 @@ final class ShownProjectResolver extends Resolver
             'hasReadyFolder' => $folder !== null,
             'isWritable' => $folder !== null && $folder->allows_direct_write,
             'allowsWorktrees' => $folder !== null && $folder->allows_worktrees,
-            'worktreeDiagnostic' => $folder?->worktree_diagnostic,
+            'worktreeDiagnostic' => ProjectFolderDiagnostic::sentenceFor($folder?->worktree_diagnostic),
             'worktrees' => ProjectWorktreeList::of(
                 ProjectWorktree::findPageOfProject($project->id, $this->request->worktreePage()),
             ),
