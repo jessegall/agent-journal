@@ -22,6 +22,9 @@ vi.mock("@inertiajs/vue3", () => ({
 }));
 
 
+/** The dialog draws in place, so the test reads what it shows. */
+const DIALOG_INLINE = { stubs: { teleport: true } };
+
 const shop = { id: "p-shop", key: "shop", label: "Shop" };
 const reader: ProjectReader = {
     project: shop,
@@ -136,6 +139,38 @@ describe("the Projects page", () => {
         expect(folders[2]?.text()).toContain("Connected");
     });
 
+    it("links a project by connecting a folder the machine lists, as Choose a folder offers it", async () => {
+        const view = mount(Projects, {
+            props: {
+                projects: [shop],
+                shown: reader,
+                exports: [
+                    { id: "notes", machinePath: "/srv/notes", projectId: null, status: null, diagnostic: null, isBound: true },
+                    { id: "shop", machinePath: "/srv/shop", projectId: "q", status: "ready", diagnostic: null, isBound: true },
+                ],
+            },
+            global: DIALOG_INLINE,
+        });
+
+        await view.get("[data-add-project]").trigger("click");
+        expect(view.get("[data-way-repository]").attributes("disabled")).toBeDefined();
+        await view.get("[data-way-folder]").trigger("click");
+        const listed = view.findAll("[data-listed-folders] button");
+        expect(listed.map((button) => button.text())).toEqual(["notes"]);
+        await listed[0]?.trigger("click");
+
+        expect(visits.visit).toHaveBeenLastCalledWith("/connections/projects/connect", expect.objectContaining({ method: "post" }));
+    });
+
+    it("says when no folder of this machine waits to be connected, pointing to its path", async () => {
+        const view = mount(Projects, { props: { projects: [shop], shown: reader, exports: [] }, global: DIALOG_INLINE });
+
+        await view.get("[data-add-project]").trigger("click");
+        await view.get("[data-way-folder]").trigger("click");
+
+        expect(view.find("[data-no-listed-folders]").exists()).toBe(true);
+    });
+
     it("shows a folder waiting for the updater and why the updater refused one, and asks for another folder", async () => {
         const view = mount(Projects, {
             props: {
@@ -144,12 +179,16 @@ describe("the Projects page", () => {
                 exports: [{ id: "books", machinePath: "/srv/books", projectId: null, status: null, diagnostic: null, isBound: false }],
                 exportRefusal: "books is no directory",
             },
+            global: DIALOG_INLINE,
         });
 
         const waiting = view.get("[data-exported-folder]");
-        expect(waiting.text()).toContain("Being added");
+        expect(waiting.text()).toContain("Waiting: folder requested");
         expect(waiting.find("[data-connect-folder]").exists()).toBe(false);
         expect(view.get("[data-export-refusal]").text()).toBe("books is no directory");
+        expect(view.find("[data-ask-folder]").exists()).toBe(false);
+        await view.get("[data-add-project]").trigger("click");
+        await view.get("[data-way-path]").trigger("click");
         await view.get("[data-ask-folder]").trigger("submit");
         expect(visits.visit).toHaveBeenCalledWith("/connections/projects/folders", expect.objectContaining({ method: "post" }));
     });

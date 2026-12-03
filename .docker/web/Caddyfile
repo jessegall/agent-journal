@@ -21,24 +21,3 @@
 		fail_duration 10s
 	}
 }
-
-# The integration callback port: only a browser returning from a provider (GET or HEAD under /integrations/callback)
-# reaches the callback listener; every other method and path ends here, and nothing of it is logged.
-:8001 {
-	@callback {
-		method GET HEAD
-		path /integrations/callback/*
-	}
-
-	handle @callback {
-		reverse_proxy {
-			dynamic a app 8001 {
-				refresh 1s
-			}
-		}
-	}
-
-	handle {
-		respond 404
-	}
-}

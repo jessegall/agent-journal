@@ -7,7 +7,8 @@ import ListRow from "@library/ListRow";
 import PageHeader from "@library/PageHeader";
 import { useListQuery } from "@library/useListQuery";
 import type { ProjectsPage } from "@library/CoreTypes";
-import ExportedFolders from "./partials/ExportedFolders.vue";
+import AddProjectDialog from "./partials/AddProjectDialog.vue";
+import ConnectedProjects from "./partials/ConnectedProjects.vue";
 import ProjectReader from "./partials/ProjectReader.vue";
 
 /**
@@ -33,7 +34,11 @@ setLayoutProps({ title: "Projects" });
     <template v-else>
         <ListReaderLayout :narrow-shows="shown ? 'reader' : 'list'" :back="{ href: '?', label: 'Projects' }">
             <template #top>
-                <PageHeader title="Projects" :count="projects.length" />
+                <PageHeader title="Projects" :count="projects.length">
+                    <template #actions>
+                        <AddProjectDialog :exports="exports" />
+                    </template>
+                </PageHeader>
             </template>
             <template #list>
                 <ul role="list" data-projects>
@@ -49,7 +54,7 @@ setLayoutProps({ title: "Projects" });
                         </li>
                     </template>
                 </ul>
-                <ExportedFolders :exports="exports" :refusal="exportRefusal ?? null" />
+                <ConnectedProjects :exports="exports" :refusal="exportRefusal ?? null" />
             </template>
             <template #reader>
                 <template v-if="shown">

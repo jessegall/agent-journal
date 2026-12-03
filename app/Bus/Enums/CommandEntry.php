@@ -17,5 +17,4 @@ enum CommandEntry: string
     case EngineCleanup = 'engine_maintenance';
     case AccountMaintenance = 'account_maintenance';
     case DriverWorker = 'driver_worker';
-    case IntegrationCallback = 'integration_callback';
 }

@@ -26,8 +26,8 @@ Add a skill
 Add account
 Add an account
 Add another
-Add folder
 Add it as a new account
+Add project
 Agent pages
 Agents
 Agents in this project
@@ -51,7 +51,6 @@ Audit
 Back
 Back to the accounts
 Before you share
-Being added
 Breadcrumb
 Build
 Cancel
@@ -68,6 +67,8 @@ Checked reader revision
 Checking the sign-in with {{ driverLabel(driver) }}…
 Checking your notifications again…
 Choices
+Choose a GitHub repo
+Choose a folder
 Choose a project
 Choose a source
 Choose a source:
@@ -75,6 +76,7 @@ Choose a way to sign in to continue.
 Choose another way
 Choose one
 Choose the project you see
+Choosing a GitHub repository comes back with the GitHub connection; for now, add a folder of this machine.
 Chosen: {{ describeRange(chosen) }}.
 Classifying a command does not allow it to run.
 Claude Code
@@ -137,6 +139,7 @@ Edit
 Effort for new starts
 Email
 End session
+Enter folder path
 Enter this code there when it asks.
 Errors {{ summary.errors }}
 Every agent works in this project.
@@ -155,8 +158,10 @@ First
 Fixed for you
 Fixed public address
 Folder
-Folder on this machine
+Folder ID
+Folder on the installation machine
 Folders on this machine
+Folders this machine lists
 Follow the system color scheme
 From line
 Full
@@ -171,6 +176,7 @@ Headers
 Hide it until it changes
 Hide pop-ups for now
 Home
+How to link a project
 How to sign in
 Idle
 Ignore
@@ -203,7 +209,7 @@ Listener port
 Load older
 Loading notifications…
 Loads it when its work calls for it.
-Lowercase letters, digits and dashes, such as my-app.
+Lowercase letters, digits and dashes, such as my-app. It names the project too.
 Make default
 Make it the default once it is ready
 Mandatory
@@ -232,6 +238,7 @@ No accounts yet
 No agent works in this project.
 No connected host runs agents in this place.
 No endpoint is serving this share.
+No folder of this machine waits to be connected. Enter a folder's path to add one.
 No gateway is configured yet.
 No linked record can be shared with it.
 No linked record is shared with it.
@@ -351,6 +358,7 @@ Remove stored output ({{ storedBytes }} bytes)
 Removed, branch kept
 Reply
 Request
+Request folder
 Request log
 Request: ${props.detail.request.operation}
 Requests
@@ -459,7 +467,7 @@ The driver a start chooses first; you can still choose another.
 The driver's own
 The effort new starts run on this account; the driver's own when none is chosen.
 The folder did not pass the write check, so {{ agent.name }} reads it without changing it.
-The full path, such as /home/me/projects/my-app. Agents can use it within a minute.
+The full path of one project folder, such as /home/me/projects/my app.
 The gateway provider can see the public address and everything a share shows.
 The kind of agent it is.
 The log could not be read
@@ -471,6 +479,7 @@ The project has no rule of its own yet.
 The rule in use
 The search could not be completed.
 The source holds Markdown marks (such as ** or a link) that the page shows as formatting.
+The updater checks this folder. Adding it restarts the agent daemon, so agents may be away for a moment. When the folder is ready, choose Connect.
 This cannot be shown here.
 This driver cannot run in a container.
 This item is unavailable
