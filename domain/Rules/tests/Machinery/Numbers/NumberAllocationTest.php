@@ -6,7 +6,6 @@ namespace Domain\Rules\Tests\Machinery\Numbers;
 
 use App\Access\Exceptions\StackLockTimedOut;
 use App\Bus\Contracts\CommandBus;
-use App\Bus\Exceptions\CommandRefused;
 use App\Bus\OutsideCommandAllowance;
 use App\Records\Exceptions\NumberLimitReached;
 use App\Records\Models\GlobalGroup;
@@ -21,6 +20,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Tests\Fixtures\Modules\Ledger\Commands\OpenLedger\OpenLedgerCommand;
 use Tests\Fixtures\Modules\Ledger\Commands\WriteEntry\WriteEntryCommand;
+use Tests\Fixtures\Modules\Ledger\Exceptions\EntryRefused;
 use Tests\Fixtures\Modules\Ledger\LedgerDomain;
 use Tests\Fixtures\Modules\Ledger\Models\Ledger;
 use Tests\Fixtures\Modules\Ledger\Models\LedgerEntry;
@@ -96,7 +96,7 @@ final class NumberAllocationTest extends TestCase
         try {
             $this->commands->run(new WriteEntryCommand($ledger, 'refused', isRefusedAfterSave: true));
             $this->fail('The write was not refused.');
-        } catch (CommandRefused) {
+        } catch (EntryRefused) {
             $this->assertSame(0, LedgerEntry::query()->count());
         }
 

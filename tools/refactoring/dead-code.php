@@ -3,11 +3,9 @@
 declare(strict_types=1);
 
 /*
- * Lists the classes of app and the domains that nothing reachable uses: it starts from what the framework or the
- * journal reaches on its own, follows every class each file names, and prints what it never reached, so a cluster of
- * classes that only name each other shows too. --delete removes the listed files.
- *
- *   php tools/refactoring/dead-code.php [--delete]
+ * Lists the classes of app and the domains nothing reachable uses, following every class each file names from what
+ * the framework or the journal reaches on its own; a test does not count. Commands are kept and listed apart when
+ * nothing dispatches them: each gets an MCP tool or is removed. --delete removes the dead classes, never a command.
  */
 
 require_once __DIR__.'/../../vendor/autoload.php';
@@ -16,11 +14,16 @@ require_once __DIR__.'/php-parse.php';
 use PhpParser\Node;
 use PhpParser\Node\Name;
 use PhpParser\Node\Stmt\ClassLike;
+use PhpParser\Node\Stmt\Namespace_;
+use PhpParser\Node\Stmt\Use_;
 use PhpParser\NodeFinder;
 
 // The folders whose classes the framework or the journal finds by convention, never by name.
 const ROOT_FOLDERS = '#/(Providers|Listeners|Console/Commands|Http/Controllers|Http/Middleware|Mcp/Tools|Mcp/Resources'
-    .'|Mcp/Servers|States|Policies|Jobs|Events|Models|Http/Loaders|Http/Pages)/#';
+    .'|Mcp/Servers|States|Policies|Jobs|Events|Models|Http/Loaders|Http/Pages|Skills/Shipped)/#';
+
+// A bus command and its handler: kept even when nothing dispatches it, and listed for a decision.
+const COMMAND_FILE = '#/Commands/[^/]+/[^/]+(Command|Handler)\.php$#';
 
 // The files outside app and the domains that start the application: what they name is reached.
 const ROOT_PATHS = [
@@ -61,25 +64,54 @@ foreach (codeFiles($root) as $file) {
     }
 }
 
+// A frontend type the Vue code names is used, though no PHP file names its class.
+$frontendWords = frontendWordsIn($root);
+
+foreach ($declared as $type => $file) {
+    if (isset($frontendWords[substr((string) strrchr('\\'.$type, '\\'), 1)]) && str_contains((string) file_get_contents($file), '#[TypeScript')) {
+        $reached[$type] = true;
+    }
+}
+
 foreach (rootFiles($root) as $file) {
     foreach (namesIn(parsedOnce($file, (string) file_get_contents($file)), $finder) as $type) {
         $reached[$type] = true;
     }
 }
 
-$reached = reachedFrom(array_keys($reached), $names, $declared);
+$roots = array_keys($reached);
+$commands = array_values(array_filter(
+    array_keys($declared),
+    fn (string $type) => preg_match(COMMAND_FILE, $declared[$type]) === 1,
+));
+$reachedWithoutCommands = reachedFrom($roots, $names, $declared);
+$reached = reachedFrom([...$roots, ...$commands], $names, $declared);
 $dead = array_values(array_filter(array_keys($declared), fn (string $type) => ! isset($reached[$type])));
+$undispatched = array_values(array_filter(
+    $commands,
+    fn (string $type) => str_ends_with($type, 'Command') && ! isset($reachedWithoutCommands[$type]),
+));
 sort($dead);
+sort($undispatched);
+
+echo "Commands nothing dispatches (each gets an MCP tool or is removed):\n";
+
+foreach ($undispatched as $type) {
+    echo '  ', substr($declared[$type], strlen($root) + 1), "\n";
+}
+
+echo "\nDead classes:\n";
 
 foreach ($dead as $type) {
-    echo substr($declared[$type], strlen($root) + 1), "\t", $type, "\n";
+    echo '  ', substr($declared[$type], strlen($root) + 1), "\n";
 
     if ($isDeleting) {
         unlink($declared[$type]);
     }
 }
 
-echo count($dead), $isDeleting ? " classes deleted\n" : " classes nothing reachable uses\n";
+echo "\n", count($undispatched), ' commands nothing dispatches, ', count($dead),
+$isDeleting ? " dead classes deleted\n" : " dead classes\n";
 
 /**
  * @return list<string>
@@ -87,6 +119,35 @@ echo count($dead), $isDeleting ? " classes deleted\n" : " classes nothing reacha
 function codeFiles(string $root): array
 {
     return phpFilesUnder(["{$root}/app", ...glob("{$root}/domain/*/src", GLOB_ONLYDIR) ?: []]);
+}
+
+/**
+ * Every word the hand-written Vue and TypeScript files hold, the generated types left out.
+ *
+ * @return array<string, true>
+ */
+function frontendWordsIn(string $root): array
+{
+    $words = [];
+    $folders = [
+        "{$root}/resources/js",
+        ...glob("{$root}/domain/*/resources/js", GLOB_ONLYDIR) ?: [],
+    ];
+
+    foreach ($folders as $folder) {
+        foreach (new RecursiveIteratorIterator(new RecursiveDirectoryIterator($folder, FilesystemIterator::SKIP_DOTS)) as $file) {
+            $isGenerated = str_contains($file->getPathname(), '/generated/');
+
+            if ($isGenerated || ! in_array($file->getExtension(), ['vue', 'ts'], true)) {
+                continue;
+            }
+
+            preg_match_all('/[A-Z]\w+/', (string) file_get_contents($file->getPathname()), $found);
+            $words += array_fill_keys($found[0], true);
+        }
+    }
+
+    return $words;
 }
 
 /**
@@ -137,7 +198,39 @@ function namesIn(array $statements, NodeFinder $finder): array
         $names[] = $resolved instanceof Name ? $resolved->toString() : $name->toString();
     }
 
+    array_push($names, ...docCommentNamesIn($statements, $finder));
+
     return array_values(array_unique($names));
+}
+
+/**
+ * The classes doc comments name, such as list<Word>, resolved through the file's imports or its own namespace.
+ *
+ * @param  array<Node>  $statements
+ * @return list<string>
+ */
+function docCommentNamesIn(array $statements, NodeFinder $finder): array
+{
+    $namespace = $finder->findFirstInstanceOf($statements, Namespace_::class)?->name?->toString() ?? '';
+    $imports = [];
+
+    foreach ($finder->findInstanceOf($statements, Use_::class) as $use) {
+        foreach ($use->uses as $item) {
+            $imports[$item->getAlias()->toString()] = $item->name->toString();
+        }
+    }
+
+    $names = [];
+
+    foreach ($finder->find($statements, fn (Node $node) => $node->getDocComment() !== null) as $node) {
+        preg_match_all('/(?<![\\\\\w$])[A-Z]\w*/', $node->getDocComment()->getText(), $words);
+
+        foreach ($words[0] as $word) {
+            $names[] = $imports[$word] ?? "{$namespace}\\{$word}";
+        }
+    }
+
+    return $names;
 }
 
 /**

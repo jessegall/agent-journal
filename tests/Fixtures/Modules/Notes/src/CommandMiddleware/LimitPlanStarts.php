@@ -6,7 +6,7 @@ namespace Tests\Fixtures\Modules\Notes\CommandMiddleware;
 
 use App\Bus\CommandCall;
 use App\Bus\Contracts\CommandMiddleware;
-use App\Bus\Exceptions\CommandRefused;
+use Tests\Fixtures\Modules\Notes\Exceptions\NoteRefused;
 use Closure;
 use Tests\Fixtures\Modules\Notes\Support\CommandStepLog;
 
@@ -21,6 +21,6 @@ final readonly class LimitPlanStarts implements CommandMiddleware
     {
         $this->steps->add('notes limits plan starts');
 
-        throw CommandRefused::because('This journal has started all the plans its quota allows today.');
+        throw NoteRefused::because('This journal has started all the plans its quota allows today.');
     }
 }

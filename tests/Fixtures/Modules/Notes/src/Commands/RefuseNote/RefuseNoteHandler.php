@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Fixtures\Modules\Notes\Commands\RefuseNote;
 
 use App\Bus\Contracts\CommandHandler;
-use App\Bus\Exceptions\CommandRefused;
+use Tests\Fixtures\Modules\Notes\Exceptions\NoteRefused;
 use Illuminate\Database\ConnectionInterface;
 
 final class RefuseNoteHandler implements CommandHandler
@@ -16,6 +16,6 @@ final class RefuseNoteHandler implements CommandHandler
     {
         $this->database->table('module_command_rows')->insert(['text' => $command->text]);
 
-        throw CommandRefused::because('Notes are closed for now.');
+        throw NoteRefused::because('Notes are closed for now.');
     }
 }

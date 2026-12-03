@@ -108,10 +108,6 @@ return [
     'reminders' => [
         'more' => '{count} more reminders did not fit this context; read your memories with memories_list.',
     ],
-    'mcp' => [
-        'instructions' => 'Use the journal MCP tools for all journal work, starting with overview_read. Every '
-            .'decision only the user makes stays theirs: ask with questions_ask',
-    ],
     'questions' => [
         'answered' => 'Your question {question} was answered: read the answer with questions_read',
     ],
@@ -168,12 +164,5 @@ return [
         'rewrite_refused' => 'This driver cannot run a rewritten command without asking first: run {line} instead',
         'own_subagents' => "Your driver's own subagents never run here (rule 36): start a helper or a worker through the journal instead",
         'delivered_skill' => 'Your skills are read-only, the journal writes them: ask for a change through the journal',
-        'outage' => 'The journal is unreachable: this helper cannot act until it is back',
-        'preparation_pending' => 'preparation-pending: the journal has not prepared this context yet, so tools wait '
-            .'until it has',
-        'outage_protected' => 'The journal is unreachable: saved accounts and saved outputs stay closed until it is '
-            .'back',
-        'call_refused' => 'The journal refused this call ({failure})',
-        'unknown_event' => 'The journal answers no such hook event',
     ],
 ];

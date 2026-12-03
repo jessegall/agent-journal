@@ -6,7 +6,7 @@ namespace Tests\Fixtures\Modules\Notes\CommandMiddleware;
 
 use App\Bus\CommandCall;
 use App\Bus\Contracts\CommandMiddleware;
-use App\Bus\Exceptions\CommandRefused;
+use Tests\Fixtures\Modules\Notes\Exceptions\NoteRefused;
 use Closure;
 
 /**
@@ -16,6 +16,6 @@ final readonly class RefusesAll implements CommandMiddleware
 {
     public function handle(CommandCall $call, Closure $next): mixed
     {
-        throw CommandRefused::because('Refused by the test middleware.');
+        throw NoteRefused::because('Refused by the test middleware.');
     }
 }

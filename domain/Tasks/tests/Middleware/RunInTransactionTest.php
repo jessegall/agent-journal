@@ -14,7 +14,6 @@ use App\Bus\Enums\TransactionIsolation;
 use App\Bus\EventUnit;
 use App\Bus\EventUnitLifecycle;
 use App\Bus\Exceptions\CausalDepthExceeded;
-use App\Bus\Exceptions\CommandRefused;
 use App\Bus\Exceptions\CommandTransactionMismatch;
 use App\Bus\Exceptions\EventUnitRefused;
 use App\Bus\Exceptions\ExplicitTransactionInCommand;
@@ -55,6 +54,7 @@ use Tests\Fixtures\Modules\Notes\Commands\RefuseNote\RefuseNoteCommand;
 use Tests\Fixtures\Modules\Notes\Commands\WriteNote\WriteNoteCommand;
 use Tests\Fixtures\Modules\Notes\Events\NoteAudited;
 use Tests\Fixtures\Modules\Notes\Exceptions\NoteQuotaReached;
+use Tests\Fixtures\Modules\Notes\Exceptions\NoteRefused;
 use Tests\Fixtures\Modules\Notes\Exceptions\NoteWorkFailed;
 use Tests\Fixtures\Modules\Notes\NotesDomain;
 use Tests\Support\Bus\KeptListenerFailures;
@@ -140,7 +140,7 @@ final class RunInTransactionTest extends TestCase
         try {
             $this->app->make(CommandBus::class)->run(new RefuseNoteCommand('gone'));
             $this->fail('The refusal did not reach the caller.');
-        } catch (CommandRefused) {
+        } catch (NoteRefused) {
             $this->assertSame(0, $this->rowCount());
         }
     }

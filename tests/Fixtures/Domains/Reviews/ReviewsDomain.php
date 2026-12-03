@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\Domains\Reviews;
 
-use App\Domains\Concerns\HasIncomingWork;
 use App\Domains\Concerns\HasStates;
 use App\States\Contracts\Work\IncomingWorkProvider;
 use App\Records\Contracts\StateProvider;
@@ -17,7 +16,6 @@ use Tests\Fixtures\Domains\Reviews\Work\ReviewInbox;
 
 final class ReviewsDomain extends Domain implements IncomingWorkProvider, SettingsProvider, StateProvider
 {
-    use HasIncomingWork;
     use HasStates;
 
     public function description(): string

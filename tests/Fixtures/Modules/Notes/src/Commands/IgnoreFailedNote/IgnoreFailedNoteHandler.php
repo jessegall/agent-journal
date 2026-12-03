@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Fixtures\Modules\Notes\Commands\IgnoreFailedNote;
 
 use App\Bus\Contracts\CommandHandler;
-use App\Bus\Exceptions\CommandRefused;
+use Tests\Fixtures\Modules\Notes\Exceptions\NoteRefused;
 use Generator;
 use Tests\Fixtures\Modules\Notes\Commands\RefuseNote\RefuseNoteCommand;
 
@@ -18,7 +18,7 @@ final class IgnoreFailedNoteHandler implements CommandHandler
     {
         try {
             return yield new RefuseNoteCommand($command->text);
-        } catch (CommandRefused) {
+        } catch (NoteRefused) {
             return 0;
         }
     }

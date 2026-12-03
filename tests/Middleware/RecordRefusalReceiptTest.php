@@ -8,7 +8,6 @@ use App\Access\Contracts\OperationRepository;
 use App\Access\Exceptions\OperationUnavailable;
 use App\Bus\CommandMiddleware\RecordRefusalReceipt;
 use App\Bus\Contracts\CommandBus;
-use App\Bus\Exceptions\CommandRefused;
 use App\Bus\Exceptions\EventUnitRefused;
 use App\Bus\RequestKey;
 use App\Shell\Enums\ReceiptStatus;
@@ -17,6 +16,7 @@ use Tests\Fixtures\Agents\TestStart;
 use Tests\Fixtures\Modules\Notes\Commands\IgnoreFailedNote\IgnoreFailedNoteCommand;
 use Tests\Fixtures\Modules\Notes\Commands\RefuseNote\RefuseNoteCommand;
 use Tests\Fixtures\Modules\Notes\Commands\WriteNote\WriteNoteCommand;
+use Tests\Fixtures\Modules\Notes\Exceptions\NoteRefused;
 use Tests\Support\Bus\RunsModuleCommands;
 use Tests\Support\Entries\Attributes\TestsMiddleware;
 use Tests\TestCase;
@@ -56,7 +56,7 @@ final class RecordRefusalReceiptTest extends TestCase
         try {
             $bus->run(new RefuseNoteCommand('refused'));
             $this->fail('The write was not refused.');
-        } catch (CommandRefused $refusal) {
+        } catch (NoteRefused $refusal) {
             $message = $refusal->getMessage();
         }
 

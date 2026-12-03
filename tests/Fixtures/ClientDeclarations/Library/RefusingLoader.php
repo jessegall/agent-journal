@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Tests\Fixtures\ClientDeclarations\Library;
 
 use App\Notifications\Exceptions\NotificationCursorInvalid;
-use App\Sessions\Exceptions\SessionRequestMissing;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use RuntimeException;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
@@ -19,7 +18,7 @@ final readonly class RefusingLoader
     public function __invoke(ShelfRowsInput $input): ShelfRowsData
     {
         throw match ($input->shelfId) {
-            'refused' => SessionRequestMissing::forRequest('request-1'),
+            'refused' => ShelfRefused::because('refused'),
             'no-row' => new ModelNotFoundException(),
             'no-page' => new NotFoundHttpException(),
             'bad-cursor' => NotificationCursorInvalid::create(),

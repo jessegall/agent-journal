@@ -6,7 +6,7 @@ namespace Tests\Fixtures\Modules\Notes\CommandMiddleware;
 
 use App\Bus\CommandCall;
 use App\Bus\Contracts\CommandMiddleware;
-use App\Bus\Exceptions\CommandRefused;
+use Tests\Fixtures\Modules\Notes\Exceptions\NoteRefused;
 use Closure;
 
 /**
@@ -19,6 +19,6 @@ final readonly class RefusesAfterRetirement implements CommandMiddleware
     {
         $next($call);
 
-        throw CommandRefused::because('Notes refuses this retirement after the fact.');
+        throw NoteRefused::because('Notes refuses this retirement after the fact.');
     }
 }

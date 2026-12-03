@@ -6,7 +6,6 @@ namespace Domain\Plans\Tests\Machinery\Bus;
 
 use App\Bus\CommandScope;
 use App\Bus\Contracts\CommandBus;
-use App\Bus\Exceptions\CommandRefused;
 use App\Bus\Exceptions\DomainDisabled;
 use App\Bus\MiddlewareDeclaration;
 use App\Domains\Contracts\DomainAvailability;
@@ -16,6 +15,7 @@ use Domain\Plans\PlansDomain;
 use Domain\Plans\Tests\TestCase;
 use Tests\Fixtures\Modules\Cards\Commands\ShuffleDeck\ShuffleDeckCommand;
 use Tests\Fixtures\Modules\Notes\CommandMiddleware\RefusesAll;
+use Tests\Fixtures\Modules\Notes\Exceptions\NoteRefused;
 use Tests\Fixtures\Modules\Notes\NotesDomain;
 use Tests\Support\Bus\RunsModuleCommands;
 use Tests\Support\DomainBoot;
@@ -93,7 +93,7 @@ final class DomainDisabledCommandsTest extends TestCase
         $this->installCommandModules(MiddlewareDeclaration::around(RefusesAll::class, CommandScope::all()));
         $this->journal->actAsUserId(TestIds::of(1));
 
-        $this->expectException(CommandRefused::class);
+        $this->expectException(NoteRefused::class);
 
         $this->app->make(CommandBus::class)->run(new ShuffleDeckCommand('red'));
     }

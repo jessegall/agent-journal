@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace Tests\Machinery\Bus;
 
 use App\Bus\Contracts\CommandBus;
-use App\Bus\Exceptions\CommandRefused;
 use Illuminate\Support\Facades\Log;
 use Tests\Fixtures\Modules\Notes\Commands\RefuseNote\RefuseNoteCommand;
 use Tests\Fixtures\Modules\Notes\Commands\WriteNote\WriteNoteCommand;
+use Tests\Fixtures\Modules\Notes\Exceptions\NoteRefused;
 use Tests\Support\Entries\Attributes\TestsMachinery;
 use Tests\Support\TestIds;
 
@@ -25,7 +25,7 @@ final class OctaneCommandBusTest extends CommandBusTestCase
         $this->journal->actAsUserId(TestIds::of(1));
         $first = $this->app->make(CommandBus::class);
 
-        $this->assertThrows(fn () => $first->run(new RefuseNoteCommand('first request fails')), CommandRefused::class);
+        $this->assertThrows(fn () => $first->run(new RefuseNoteCommand('first request fails')), NoteRefused::class);
 
         $this->app->forgetScopedInstances();
         $this->journal->actAsAgentIds(TestIds::of(9), TestIds::of(90));

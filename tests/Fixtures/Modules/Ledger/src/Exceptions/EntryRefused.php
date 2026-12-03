@@ -1,0 +1,19 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Fixtures\Modules\Ledger\Exceptions;
+
+use App\Bus\Contracts\CommandRefusal;
+use RuntimeException;
+
+/**
+ * A refusal the Ledger fixture module gives when it refuses an entry.
+ */
+final class EntryRefused extends RuntimeException implements CommandRefusal
+{
+    public static function because(string $reason): self
+    {
+        return new self($reason);
+    }
+}

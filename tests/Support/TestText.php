@@ -6,7 +6,6 @@ namespace Tests\Support;
 
 use App\Actors\Contracts\AgentTexts;
 use App\Agents\Data\AgentText;
-use App\Drivers\Hooks\OutageReply;
 use Illuminate\Container\Container;
 
 /**
@@ -46,10 +45,5 @@ final class TestText
     public static function renderer(): AgentTexts
     {
         return Container::getInstance()->make(AgentTexts::class);
-    }
-
-    public static function outages(): OutageReply
-    {
-        return Container::getInstance()->make(OutageReply::class);
     }
 }

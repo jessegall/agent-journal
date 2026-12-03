@@ -9,13 +9,13 @@ use App\Access\StackAdmission;
 use App\Bus\AdvisoryLock;
 use App\Bus\CommandMiddleware\AdmitStack;
 use App\Bus\Contracts\CommandBus;
-use App\Bus\Exceptions\CommandRefused;
 use App\Support\StackOperationDeadline;
 use Illuminate\Database\ConnectionInterface;
 use Illuminate\Database\DatabaseManager;
 use Tests\Fixtures\Modules\Notes\Commands\CopyNote\CopyNoteCommand;
 use Tests\Fixtures\Modules\Notes\Commands\RefuseNote\RefuseNoteCommand;
 use Tests\Fixtures\Modules\Notes\Commands\WriteNote\WriteNoteCommand;
+use Tests\Fixtures\Modules\Notes\Exceptions\NoteRefused;
 use Tests\Support\Bus\RunsModuleCommands;
 use Tests\Support\Entries\Attributes\TestsMiddleware;
 use Tests\Support\TestIds;
@@ -117,7 +117,7 @@ final class AdmitStackTest extends TestCase
 
         $this->assertThrows(
             fn () => $this->app->make(CommandBus::class)->run(new RefuseNoteCommand('refused')),
-            CommandRefused::class,
+            NoteRefused::class,
         );
 
         $this->assertTrue($this->canTake(2));

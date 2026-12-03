@@ -11,7 +11,6 @@ use App\Bus\CommandMiddleware\ValidateCommand;
 use App\Bus\Contracts\CommandBus;
 use App\Bus\Exceptions\CommandInputInvalid;
 use App\Bus\Exceptions\CommandNotRegistered;
-use App\Bus\Exceptions\CommandRefused;
 use App\Bus\RefusalMapper;
 use App\Bus\RequestKey;
 use App\States\Engine\Enums\RefusalCode;
@@ -20,6 +19,7 @@ use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Validator;
 use Tests\Fixtures\Modules\Notes\Commands\CopyLimitNote\CopyLimitNoteCommand;
 use Tests\Fixtures\Modules\Notes\Commands\LimitNote\LimitNoteCommand;
+use Tests\Fixtures\Modules\Notes\Exceptions\NoteRefused;
 use Tests\Support\Bus\RunsModuleCommands;
 use Tests\Support\ClearsStartRows;
 use Tests\Support\Entries\Attributes\TestsMiddleware;
@@ -128,7 +128,7 @@ final class ValidateCommandTest extends TestCase
 
     public function test_a_refusal_is_a_form_error_on_the_web_and_a_403_on_an_agent_route(): void
     {
-        Route::post('/bus-test/refuse', fn () => throw CommandRefused::because('Notes are closed for now.'))
+        Route::post('/bus-test/refuse', fn () => throw NoteRefused::because('Notes are closed for now.'))
             ->middleware('web');
 
         $this->from('/somewhere')
@@ -137,7 +137,7 @@ final class ValidateCommandTest extends TestCase
             ->assertSessionHasErrors(['command' => 'Notes are closed for now.']);
         $this->postJson('/bus-test/refuse')
             ->assertStatus(403)
-            ->assertExactJson(['code' => 'command-refused', 'message' => 'Notes are closed for now.', 'fields' => []]);
+            ->assertExactJson(['code' => 'note-refused', 'message' => 'Notes are closed for now.', 'fields' => []]);
     }
 
     public function test_the_message_names_each_wrong_field_once_per_line_and_never_its_value(): void

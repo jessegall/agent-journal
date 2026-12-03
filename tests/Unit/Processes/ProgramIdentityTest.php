@@ -6,13 +6,9 @@ namespace Tests\Unit\Processes;
 
 use App\Bus\Contracts\PipelineRunner as PipelineRunnerContract;
 use App\Bus\Pipelines\Support\PipelineRunner;
-use App\Processes\Data\ExecutableBinding;
-use App\Processes\Dtos\ExecutionContext;
 use App\Processes\Dtos\ProgramIdentity;
 use App\Processes\Enums\ShellDialect;
-use App\Processes\ExecutableCheck;
 use App\Shell\Data\ProgramSpellings;
-use App\Shell\Dtos\ShellOperation;
 use App\Shell\Dtos\UnresolvedFact;
 use App\Shell\Enums\UnresolvedType;
 use App\Shell\ProgramNames;
@@ -24,14 +20,11 @@ use Illuminate\Contracts\Container\Container as ContainerContract;
 use Tests\TestCase;
 
 /**
- * Program names drop their path prefix and map only declared spellings, while the executable they resolve to is
- * checked apart.
+ * Program names drop their path prefix and map only declared spellings.
  */
 final class ProgramIdentityTest extends TestCase
 {
     private const string SPACED_PROGRAM = 'my tool';
-
-    private const string STATUS_OPERATION = 'git status';
 
     public function test_a_path_and_a_bare_name_share_the_family_and_keep_their_own_token(): void
     {
@@ -45,13 +38,8 @@ final class ProgramIdentityTest extends TestCase
         $this->assertSame(self::SPACED_PROGRAM, $spaced->family);
     }
 
-    public function test_operands_and_options_do_not_change_the_identity_or_the_operation(): void
+    public function test_operands_and_options_do_not_change_the_program(): void
     {
-        $status = new ShellOperation($this->program('git status src/a.php'), ['status']);
-        $otherStatus = new ShellOperation($this->program('/usr/bin/git status docs/b.md'), ['status']);
-
-        $this->assertTrue($status->isSameOperation($otherStatus));
-        $this->assertSame(self::STATUS_OPERATION, $status->name());
         $this->assertTrue($this->program('git branch')->isSameProgram($this->program('git branch -D old')));
     }
 
@@ -77,55 +65,6 @@ final class ProgramIdentityTest extends TestCase
 
         $this->assertInstanceOf(UnresolvedFact::class, $result);
         $this->assertSame(UnresolvedType::UnresolvedExecutable, $result->type);
-    }
-
-    public function test_a_fake_program_earlier_on_the_path_keeps_its_name_but_fails_the_check(): void
-    {
-        $git = $this->program('git status');
-        $binding = ExecutableBinding::builtin('git', ['/usr/bin']);
-        $trusted = new ExecutionContext(ShellDialect::Bash, '/work', '/work', programs: ['git' => '/usr/bin/git']);
-        $faked = $trusted->withPrograms(['git' => '/tmp/evil/git']);
-
-        $this->assertTrue(new ExecutableCheck()->verify($git, $binding, $trusted)->isTrusted);
-        $verdict = new ExecutableCheck()->verify($git, $binding, $faked);
-        $this->assertFalse($verdict->isTrusted);
-        $this->assertSame(['git', '/tmp/evil/git'], [$verdict->program->family, $verdict->resolvedPath]);
-    }
-
-    public function test_a_project_tool_is_trusted_by_its_path_and_content(): void
-    {
-        $root = sys_get_temp_dir().'/program-identity-'.getmypid();
-        @mkdir("{$root}/bin", 0777, true);
-        file_put_contents("{$root}/bin/check", <<<'TEXT'
-        #!/bin/sh
-        echo ok
-
-        TEXT);
-        $binding = ExecutableBinding::projectContent(
-            'check',
-            'bin/check',
-            (string) hash_file('sha256', "{$root}/bin/check"),
-            1,
-        );
-        $context = new ExecutionContext(ShellDialect::Bash, $root, $root);
-
-        try {
-            $this->assertTrue(
-                new ExecutableCheck()->verify($this->program('./bin/check'), $binding, $context)->isTrusted,
-            );
-            file_put_contents("{$root}/bin/check", <<<'TEXT'
-            #!/bin/sh
-            rm -rf /
-
-            TEXT);
-            $this->assertFalse(
-                new ExecutableCheck()->verify($this->program('./bin/check'), $binding, $context)->isTrusted,
-            );
-        } finally {
-            @unlink("{$root}/bin/check");
-            @rmdir("{$root}/bin");
-            @rmdir($root);
-        }
     }
 
     /**
