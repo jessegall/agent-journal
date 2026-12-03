@@ -1,54 +1,45 @@
 <script setup lang="ts">
-import Button from "@library/Button";
+import { computed } from "vue";
 import Icon from "@library/Icon";
+import NoteBox from "@library/NoteBox";
+import OptionCards from "@library/OptionCards";
+import Stack from "@library/Stack";
+import { projectWays, type LinkWay } from "./projectWays";
 
-/**
- * The ways to link a project, in one row: a GitHub repository, a folder chosen in the browser, or a command run in a
- * folder. A way that cannot work here stays clickable with a warning on its button, and says why once it is chosen.
- */
-defineProps<{ way: "repository" | "folder" | "cli" | null; isLocalInstallation: boolean }>();
-const emit = defineEmits<{ choose: [way: "repository" | "folder" | "cli"] }>();
+const props = defineProps<{ isLocalInstallation: boolean }>();
+const way = defineModel<LinkWay | null>({ required: true });
+const emit = defineEmits<{ confirm: [way: LinkWay] }>();
+
+const options = computed(() => [
+    { ...projectWays.repository, value: "repository", aside: "Not connected", warning: true },
+    { ...projectWays.folder, value: "folder", aside: props.isLocalInstallation ? "This computer" : "On a server",
+        warning: !props.isLocalInstallation },
+    { ...projectWays.cli, value: "cli", aside: "Any machine", warning: false },
+] as const);
 </script>
 
 <template>
-    <div class="flex flex-col gap-2" data-link-project-ways>
-        <p class="text-small text-text-3">From GitHub, or a folder on a computer.</p>
-        <div class="flex flex-wrap gap-2" role="group" aria-label="How to link a project">
-            <Button
-                :variant="way === 'repository' ? 'primary' : 'bordered'"
-                data-way-repository
-                @click="emit('choose', 'repository')"
-                ><Icon name="github" :size="16" />Choose a GitHub repo<Icon
-                    name="warn"
-                    :size="17"
-                    bold
-                    :class="way === 'repository' ? 'text-current' : 'text-blocking'"
-                    data-way-warning
-            /></Button>
-            <Button :variant="way === 'folder' ? 'primary' : 'bordered'" data-way-folder @click="emit('choose', 'folder')"
-                ><Icon name="folder" :size="16" />Choose a folder<template v-if="!isLocalInstallation"
-                    ><Icon
-                        name="warn"
-                        :size="17"
-                        bold
-                        :class="way === 'folder' ? 'text-current' : 'text-blocking'"
-                        data-way-warning /></template
-            ></Button>
-            <Button :variant="way === 'cli' ? 'primary' : 'bordered'" data-way-cli @click="emit('choose', 'cli')"
-                ><Icon name="term" :size="16" />Connect using CLI</Button
-            >
-        </div>
+    <Stack data-link-project-ways>
+        <OptionCards v-model="way" label="How to link a project" :options="options" @confirm="emit('confirm', $event)">
+            <template #icon="{ value }"><Icon :name="projectWays[value].icon" :size="16" /></template>
+            <template #aside="{ warning, aside }">
+                <span class="inline-flex items-center gap-1" :class="{ 'text-tone-warn': warning }">
+                    <template v-if="warning"><Icon name="warn" :size="14" data-option-warning /></template>
+                    {{ aside }}
+                </span>
+            </template>
+        </OptionCards>
         <template v-if="way === 'repository'">
-            <p role="alert" class="text-small text-blocking" data-github-unavailable>
-                GitHub is not connected to this journal, and no signed-in GitHub CLI was found on this machine, so its
-                repositories cannot be listed yet. Use Connect using CLI to add a folder for now.
-            </p>
+            <NoteBox role="status" data-github-unavailable class="bg-raised">
+                <template #leading><Icon name="warn" :size="16" class="text-tone-warn" /></template>
+                GitHub is not connected. Use Connect using CLI to link a folder.
+            </NoteBox>
         </template>
         <template v-if="way === 'folder' && !isLocalInstallation">
-            <p role="alert" class="text-small text-blocking" data-folder-unavailable>
-                This journal runs on a server, and the browser's folder chooser can only open the folders of your own
-                computer. Use Connect using CLI and run its command on the server, in the folder you want to add.
-            </p>
+            <NoteBox role="status" data-folder-unavailable class="bg-raised">
+                <template #leading><Icon name="warn" :size="16" class="text-tone-warn" /></template>
+                The journal runs on a server. Use Connect using CLI and run its command in the folder on that machine.
+            </NoteBox>
         </template>
-    </div>
+    </Stack>
 </template>

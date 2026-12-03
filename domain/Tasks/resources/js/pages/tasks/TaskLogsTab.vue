@@ -1,4 +1,8 @@
 <script setup lang="ts">
+import HistoryEntry from "@library/HistoryEntry";
+import Stack from "@library/Stack";
+import MetaLine from "@library/MetaLine";
+import RetryNotice from "@library/RetryNotice";
 import InlineLoading from "@library/InlineLoading";
 import { dateTime } from "@library/format";
 import { computed, onMounted } from "vue";
@@ -35,7 +39,7 @@ function changeText(entry: TaskStreamEntryData): string {
 </script>
 
 <template>
-    <div class="flex flex-col gap-2">
+    <Stack>
         <p role="status" class="sr-only">
             {{ logs.waiting.length > 0 ? `${logs.waiting.length} new log entries` : "" }}
         </p>
@@ -50,14 +54,16 @@ function changeText(entry: TaskStreamEntryData): string {
                 <p class="text-body text-text-3">You can't read this task's logs.</p>
             </template>
             <template #failed>
-                <p role="alert" class="flex items-center gap-2 text-small text-text-2">
-                    <span>{{
+                <RetryNotice>
+                    {{
                         logs.entries.length > 0
                             ? "Showing the entries read before the connection was lost."
                             : "The logs could not be read."
-                    }}</span>
-                    <Button size="small" variant="bordered" @click="retry">Retry</Button>
-                </p>
+                    }}
+                    <template #action>
+                        <Button size="small" variant="bordered" @click="retry">Retry</Button>
+                    </template>
+                </RetryNotice>
             </template>
         </SwitchCase>
         <template v-if="logs.status === 'loading' && logs.entries.length === 0">
@@ -79,12 +85,12 @@ function changeText(entry: TaskStreamEntryData): string {
             </template>
             <ol class="flex flex-col gap-2" aria-label="Log entries">
                 <template v-for="entry in logs.entries" :key="entry.id">
-                    <li class="flex flex-col gap-0.5 border-l-2 border-border pl-2">
-                        <span class="flex flex-wrap gap-x-2 text-small text-text-3">
+                    <HistoryEntry>
+                        <MetaLine>
                             <time :datetime="entry.at">{{ dateTime(entry.at) }}</time>
                             <span>{{ entry.actorType }} {{ entry.actorId }}</span>
                             <span class="tabular-nums">{{ runText(entry) }}</span>
-                        </span>
+                        </MetaLine>
                         <template v-if="entry.type === 'change'">
                             <span class="text-small font-medium text-text-2">{{ changeText(entry) }}</span>
                         </template>
@@ -94,7 +100,7 @@ function changeText(entry: TaskStreamEntryData): string {
                                 v-text="entry.text"
                             />
                         </template>
-                    </li>
+                    </HistoryEntry>
                 </template>
             </ol>
         </template>
@@ -105,5 +111,5 @@ function changeText(entry: TaskStreamEntryData): string {
                 >
             </div>
         </template>
-    </div>
+    </Stack>
 </template>

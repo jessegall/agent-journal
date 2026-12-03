@@ -136,7 +136,7 @@ describe("the Projects page", () => {
 
         const folders = view.findAll("[data-exported-folder]");
         expect(folders.map((folder) => folder.find("[data-connect-folder]").exists())).toEqual([true, true, true, false]);
-        expect(folders[2]?.get("[data-connect-folder]").text()).toBe("Check again");
+        expect(folders[2]?.get("[data-connect-folder]").attributes("aria-label")).toBe("Check again");
         expect(folders[3]?.find("[data-reattach-folder]").exists()).toBe(true);
         expect(folders[1]?.text()).toContain("export_missing");
         expect(folders[2]?.text()).toContain("Connected");
@@ -170,10 +170,12 @@ describe("the Projects page", () => {
         });
 
         await view.get("[data-add-project]").trigger("click");
-        expect(view.get("[data-way-repository]").find("[data-way-warning]").exists()).toBe(true);
-        expect(view.get("[data-way-folder]").find("[data-way-warning]").exists()).toBe(true);
-        expect(view.get("[data-way-cli]").find("[data-way-warning]").exists()).toBe(false);
-        await view.get("[data-way-folder]").trigger("click");
+        expect(view.get("[data-option='repository']").find("[data-option-warning]").exists()).toBe(true);
+        expect(view.get("[data-option='folder']").find("[data-option-warning]").exists()).toBe(true);
+        expect(view.get("[data-option='cli']").find("[data-option-warning]").exists()).toBe(false);
+        expect(view.get("[data-continue-project]").attributes("disabled")).toBeDefined();
+        await view.get("[data-option='folder']").trigger("click");
+        expect(view.get("[data-continue-project]").attributes("disabled")).toBeUndefined();
 
         expect(view.find("[data-folder-unavailable]").exists()).toBe(true);
         expect(view.find("[data-folder-report-line]").exists()).toBe(false);
@@ -191,7 +193,7 @@ describe("the Projects page", () => {
             global: DIALOG_INLINE,
         });
 
-        expect(view.get("[data-exported-folder]").text()).toContain("Waiting: folder requested");
+        expect(view.get("[data-exported-folder]").text()).toContain("Waiting for the updater");
         expect(view.get("[data-export-refusal]").text()).toBe("books is no directory");
         await view.get("[data-add-project]").trigger("click");
         expect(view.get("[data-reported-path]").text()).toBe("/srv/my shop");

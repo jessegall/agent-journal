@@ -28,5 +28,5 @@ defineExpose({ open });
 </script>
 
 <template>
-    <input ref="element" type="file" :multiple="multiple" hidden v-bind="$attrs" @change="take" />
+    <input ref="element" type="file" :multiple="multiple" hidden v-bind="$attrs" @click.stop @change="take" />
 </template>

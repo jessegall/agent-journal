@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-import { mount } from "@vue/test-utils";
+import { flushPromises, mount } from "@vue/test-utils";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import Settings from "./Settings.vue";
 
@@ -7,6 +7,7 @@ const posts: { url: string; body: Record<string, unknown> }[] = [];
 
 vi.mock("@inertiajs/vue3", () => ({
     setLayoutProps: () => undefined,
+    usePage: () => ({ url: "/settings", props: {} }),
     Link: { props: ["href"], template: "<a :href='href'><slot /></a>" },
     router: {
         get: () => undefined,
@@ -14,7 +15,15 @@ vi.mock("@inertiajs/vue3", () => ({
         on: () => () => undefined,
     },
 }));
-vi.mock("@library/ConnectedProjects", () => ({ default: { template: "<div data-connected-projects />" } }));
+const { load, services, serviceLog } = vi.hoisted(() => ({
+    load: vi.fn(),
+    services: { key: "services" },
+    serviceLog: { key: "service-log" },
+}));
+vi.mock("@library/loaders", () => ({ load, settingsServices: services, settingsServiceLog: serviceLog }));
+
+const queue = { name: "queue", isRunning: false, state: "exited", detail: "Exited (255)" };
+
 
 const general = {
     owner: "core",
@@ -40,7 +49,22 @@ const general = {
 const tasks = { ...general, key: "domain_tasks", label: "Tasks", isSwitched: true, isOn: true, rows: [] };
 
 describe("the Settings page", () => {
-    beforeEach(() => (posts.length = 0));
+    beforeEach(() => {
+        posts.length = 0;
+        load.mockReset();
+        load.mockImplementation(async (loader, input) => {
+            if (loader === serviceLog) return { status: "ok", value: { text: "queue failed", lineLimit: 1000 } };
+            return {
+                status: "ok",
+                value: {
+                    group: input.group,
+                    isAvailable: true,
+                    observedAt: input.group === "engine" ? "2026-12-03T12:00:00Z" : null,
+                    rows: input.group === "engine" ? [queue] : [],
+                },
+            };
+        });
+    });
 
     it("lists the groups, Off only on a switched-off one, and reads the first", () => {
         const switchedOff = { ...tasks, key: "domain_plans", label: "Plans", isOn: false };
@@ -90,6 +114,25 @@ describe("the Settings page", () => {
             body: { owner: "core", group: "general", revision: 4, display_name: "Desk" },
         });
         expect(posts[1].url).toBe("/settings/reset");
+    });
+
+    it("marks a stopped service and opens only the log the owner chooses", async () => {
+        const view = mount(Settings, { props: { section: "services", groups: [general], isSetupRequired: false } });
+        await flushPromises();
+
+        expect(view.get('[data-setting-group="services"]').text()).toContain("1 down");
+        expect(view.get('[data-service-name="queue"]').text()).toContain("Exited (255)");
+        expect(load).not.toHaveBeenCalledWith(serviceLog, expect.anything());
+
+        await view.get('[data-service-name="queue"]').trigger("click");
+        await flushPromises();
+        expect(load).toHaveBeenCalledWith(serviceLog, { group: "engine", name: "queue" });
+        expect(view.get('[aria-label="Log for queue"] code').text()).toBe("queue failed");
+
+        await view.get('[role="tablist"]').findAll('[role="tab"]')[1].trigger("click");
+        expect(view.find('[aria-label="Log for queue"]').exists()).toBe(false);
+        expect(view.get('[role="tabpanel"]:not([style*="display: none"])').text()).toContain("No agent containers");
+        view.unmount();
     });
 
     it("shows setup while the settings tables are unavailable", () => {

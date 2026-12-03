@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import TitledSection from "@library/TitledSection";
 import Button from "@library/Button";
 import type { BundleListPartData, BundleRowData } from "@generated/types/processes";
 import { usePage } from "@inertiajs/vue3";
@@ -55,8 +56,7 @@ function approveBundle(bundle: BundleRowData): void {
 </script>
 
 <template>
-    <section class="flex flex-col gap-2" aria-label="Module bundles waiting">
-        <h2 class="text-heading">Module bundles waiting</h2>
+    <TitledSection title="Module bundles waiting" compact aria-label="Module bundles waiting">
         <template v-if="refusal !== ''">
             <p ref="alert" role="alert" tabindex="-1">{{ refusal }}</p>
         </template>
@@ -76,5 +76,5 @@ function approveBundle(bundle: BundleRowData): void {
                 </template>
             </ul>
         </template>
-    </section>
+    </TitledSection>
 </template>

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import Stack from "@library/Stack";
 import { ref } from "vue";
 import ShareButton from "@library/ShareButton";
 import Tabs from "@library/Tabs";
@@ -27,7 +28,7 @@ function choose(chosen: string): void {
 </script>
 
 <template>
-    <div class="flex flex-col" data-plan-detail>
+    <Stack data-plan-detail gap="none">
         <div class="flex justify-end px-5.5 pt-3"><ShareButton :reference="`plan ${view.card.number}`" /></div>
         <Tabs :model-value="tab" :tabs="TABS" label="Plan" class="px-5.5" @update:model-value="choose">
             <template #tasks>
@@ -37,5 +38,5 @@ function choose(chosen: string): void {
                 <template v-if="view.graph"><TaskGraph v-bind="view.graph" /></template>
             </template>
         </Tabs>
-    </div>
+    </Stack>
 </template>

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import SkeletonBar from "@library/SkeletonBar";
 import Button from "@library/Button";
 import Icon from "@library/Icon";
 import SidePanelHeader from "@library/SidePanelHeader";
@@ -93,14 +94,11 @@ onBeforeUnmount(() => clearInterval(rereading));
                     <div aria-label="Reading the log" role="status">
                         <template v-for="(width, line) in SKELETON_LINE_WIDTHS" :key="line">
                             <div class="flex h-[34px] items-center gap-2 border-b border-line pr-3 pl-2.5">
-                                <div class="h-2.5 w-3 animate-pulse rounded-[3px] bg-skel motion-reduce:animate-none" />
-                                <div
-                                    class="h-2.5 animate-pulse rounded-[3px] bg-skel motion-reduce:animate-none"
-                                    :style="{ width: `${width}px` }"
-                                />
+                                <SkeletonBar height="column" class="w-3" />
+                                <SkeletonBar height="column" :width="`${width}px`" />
                                 <div class="flex-1" />
-                                <div class="h-2.5 w-10 animate-pulse rounded-[3px] bg-skel motion-reduce:animate-none" />
-                                <div class="h-2.5 w-[46px] animate-pulse rounded-[3px] bg-skel motion-reduce:animate-none" />
+                                <SkeletonBar height="column" class="w-10" />
+                                <SkeletonBar height="column" class="w-[46px]" />
                             </div>
                         </template>
                     </div>

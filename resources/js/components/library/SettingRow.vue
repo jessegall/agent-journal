@@ -1,31 +1,48 @@
 <script setup lang="ts">
-import { useId } from "vue";
+import { computed, useId } from "vue";
 
 /**
  * One setting in a SettingGroup: a title with its hint on one side and its control from the slot on the other, or below
  * it in a block row. The slot receives titleId and hintId, so a control can name itself with them.
  */
-withDefaults(defineProps<{ title: string; hint?: string; block?: boolean }>(), {
+const props = withDefaults(defineProps<{ title: string; hint?: string; compact?: boolean; start?: boolean; width?: 'short' | 'medium' | 'long'; block?: boolean }>(), {
     hint: undefined,
     block: false,
 });
 
 const titleId = useId();
 const hintId = useId();
+
+/** A block row stacks its control below, a start row aligns to the top, any other row centres. */
+const layout = computed(() => {
+    if (props.block) {
+        return "flex flex-col items-stretch";
+    }
+
+    return props.start ? "flex items-start" : "flex items-center";
+});
+
+/** Where the control sits: the full width of a block row, beside the title in a compact one, else at the end. */
+const controlClass = computed(() => {
+    if (props.block) {
+        return "";
+    }
+
+    return props.compact ? "min-w-0 flex-1" : "flex shrink-0 items-center justify-end text-right";
+});
 </script>
 
 <template>
     <div
-        class="gap-4 border-b border-line px-3.5 py-3 last:border-b-0"
-        :class="block ? 'flex flex-col items-stretch' : 'flex items-center justify-between'"
+        :class="[compact ? 'gap-3' : 'gap-4 border-b border-line px-3.5 py-3 last:border-b-0', layout, { 'justify-between': !compact && !block }]"
     >
-        <div class="min-w-0">
-            <p :id="titleId" class="text-body text-text">{{ title }}</p>
+        <div :class="compact ? { short: 'w-12 shrink-0', medium: 'w-16 shrink-0', long: 'w-24 shrink-0' }[width ?? 'medium'] : 'min-w-0'">
+            <p :id="titleId" :class="compact ? 'text-small text-text-3' : 'text-body text-text'">{{ title }}</p>
             <template v-if="hint">
                 <p :id="hintId" class="text-small text-text-3">{{ hint }}</p>
             </template>
         </div>
-        <div :class="block ? '' : 'flex shrink-0 items-center justify-end text-right'">
+        <div :class="controlClass">
             <slot :title-id="titleId" :hint-id="hint ? hintId : undefined" />
         </div>
     </div>

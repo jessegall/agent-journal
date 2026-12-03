@@ -75,7 +75,7 @@ describe("Composer", () => {
 
     it("stops an attach click at the button without focusing the textarea", async () => {
         const composer = mountComposer();
-        const attach = composer.get<HTMLButtonElement>('button[aria-label^="Attaching files"]');
+        const attach = composer.get<HTMLButtonElement>('button[aria-label="Attach files"]');
         const onComposerClick = vi.fn();
         composer.element.addEventListener("click", onComposerClick);
 

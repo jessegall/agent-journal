@@ -2,12 +2,8 @@
 import type { IconName } from "@/components/library/Icon.vue";
 import Icon from "@/components/library/Icon.vue";
 
-/**
- * What a list shows when it holds nothing yet: a title, a line of text, and the slot for the action that starts it
- * (a bordered small button 12 px below). `fill` covers its parent, for an empty desk. An icon is optional.
- */
 defineProps<{
-    title: string;
+    density?: 'compact' | 'panel' | 'spacious'; title: string;
     text?: string;
     icon?: IconName;
     fill?: boolean;
@@ -16,8 +12,8 @@ defineProps<{
 
 <template>
     <div
-        class="flex flex-col items-center justify-center px-6 py-12 text-center text-empty text-text-3"
-        :class="fill && 'absolute inset-0'"
+        class="flex flex-col items-center justify-center text-center text-empty text-text-3"
+        :class="[{ 'absolute inset-0': fill }, { spacious: 'px-6 py-12', compact: 'px-2 py-1', panel: 'p-6' }[density ?? 'spacious']]"
     >
         <template v-if="icon">
             <Icon :name="icon" :size="20" class="mb-2" />

@@ -9,6 +9,7 @@ const props = reactive<Record<string, unknown>>({
 
 vi.mock("@inertiajs/vue3", () => ({
     usePage: () => ({ props, component: "Home" }),
+    usePoll: vi.fn(),
     router: { on: () => () => undefined },
     Head: defineComponent({
         props: { title: { type: String, required: true } },

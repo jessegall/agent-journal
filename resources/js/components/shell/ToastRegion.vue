@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import ToastSurface from "@library/ToastSurface";
 import TextLink from "@library/TextLink";
 import { router, usePage } from "@inertiajs/vue3";
 import { computed, nextTick, onBeforeUnmount, ref } from "vue";
@@ -106,34 +107,35 @@ function quiet(event: Event): void {
                 class="fixed right-4 bottom-4 z-(--z-toast) flex w-[min(360px,calc(100vw-32px))] flex-col gap-2"
             >
                 <template v-for="toast in shown" :key="toast.key">
-                    <div
-                        class="flex animate-[toast-in_var(--duration-pop)_var(--ease-journal)] items-center gap-2.5 rounded-menu border bg-raised px-3 py-[9px] text-small text-text-2 shadow-pop"
-                        :class="toast.type === 'failure' ? 'border-danger' : 'border-border-2'"
+                    <ToastSurface
+                        class="animate-[toast-in_var(--duration-pop)_var(--ease-journal)] motion-reduce:animate-none"
+                        :tone="toast.type === 'failure' ? 'failure' : 'normal'"
                         @mouseenter="toasts.hold(toast.key, 'hover')"
                         @mouseleave="toasts.release(toast.key, 'hover')"
                         @focusin="toasts.hold(toast.key, 'focus')"
-                        @focusout="toasts.release(toast.key, 'focus')"
-                    >
-                        <template v-if="toast.type === 'failure'">
+                        @focusout="toasts.release(toast.key, 'focus')">
+                        <template v-if="toast.type === 'failure'" #leading>
                             <Icon name="warn" :size="14" class="shrink-0 text-danger" />
                         </template>
                         <p class="m-0 line-clamp-3 min-w-0 flex-1 [overflow-wrap:anywhere]" :title="toast.title">
                             {{ toast.title }}
                         </p>
+                        <template #actions>
                         <template v-if="toast.href !== null">
                             <Button variant="bordered" size="sm" :href="toast.href">Open</Button>
                         </template>
                         <Button variant="bordered" size="sm" @click="dismiss(toast.key, $event)">Dismiss</Button>
-                    </div>
+                        </template>
+                    </ToastSurface>
                 </template>
                 <template v-if="summary.length > 0">
-                    <div
-                        class="flex items-center gap-2.5 rounded-menu border border-border-2 bg-raised px-3 py-[9px] text-small text-text-2 shadow-pop"
-                    >
+                    <ToastSurface>
                         <p class="m-0 min-w-0 flex-1">{{ summary.length }} more outcomes</p>
+                        <template #actions>
                         <Button variant="bordered" size="sm" @click="openBell">Show in notifications</Button>
                         <Button variant="bordered" size="sm" @click="dismissSummary">Dismiss</Button>
-                    </div>
+                        </template>
+                    </ToastSurface>
                 </template>
                 <TextLink variant="quiet" class="self-end" @click="quiet"> Hide pop-ups for now </TextLink>
             </section>

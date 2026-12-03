@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import TitledSection from "@library/TitledSection";
 import { computed, ref } from "vue";
 import Icon from "@library/Icon";
 import MenuItem from "@library/MenuItem";
@@ -66,12 +67,9 @@ function giveBack(given: GivenSkill): void {
 </script>
 
 <template>
-    <section class="space-y-2" data-profile-skills>
-        <div class="flex items-center justify-between gap-2">
-            <div class="flex items-baseline gap-2">
-                <h3 class="font-medium">Skills</h3>
-                <span class="text-small text-text-3">{{ summary }}</span>
-            </div>
+    <TitledSection title="Skills" :level="3" compact data-profile-skills>
+        <template #summary><span class="text-small text-text-3">{{ summary }}</span></template>
+        <template #actions>
             <MenuTrigger label="Add a skill">
                 <template v-if="skills.addable.length === 0">
                     <MenuItem disabled>Every skill is added</MenuItem>
@@ -80,7 +78,7 @@ function giveBack(given: GivenSkill): void {
                     <MenuItem :data-add-skill="row.key" @click="choose(row.key, 'access')">{{ addLabelOf(row) }}</MenuItem>
                 </template>
             </MenuTrigger>
-        </div>
+        </template>
 
         <template v-if="mandatoryWhileOff.length > 0">
             <p class="flex items-start gap-2 rounded-lg border border-line p-3 text-text-2" role="note">
@@ -120,5 +118,5 @@ function giveBack(given: GivenSkill): void {
                 />
             </template>
         </Teleport>
-    </section>
+    </TitledSection>
 </template>

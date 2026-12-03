@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import SkeletonLines from "@library/SkeletonLines";
 import Button from "@library/Button";
 import EmptyState from "@library/EmptyState";
 import Input from "@library/Input";
@@ -169,17 +170,12 @@ onBeforeUnmount(() => window.clearInterval(timer));
                     </Button>
                 </template>
                 <template v-if="isUnreadable">
-                    <div role="alert" class="p-8">
-                        <EmptyState title="The log could not be read" text="The journal did not answer. Requests are still recorded." />
-                        <div class="mt-2 flex justify-center"><Button variant="bordered" size="sm" @click="readAnew">Try again</Button></div>
-                    </div>
+                    <EmptyState role="alert" density="panel" title="The log could not be read" text="The journal did not answer. Requests are still recorded.">
+                        <Button variant="bordered" size="sm" @click="readAnew">Try again</Button>
+                    </EmptyState>
                 </template>
                 <template v-else-if="page === null">
-                    <div class="space-y-2 p-4" aria-busy="true">
-                        <template v-for="line in 8" :key="line">
-                            <div class="h-6 animate-pulse rounded bg-hover motion-reduce:animate-none" />
-                        </template>
-                    </div>
+                    <SkeletonLines :count="8" height="tall" />
                 </template>
                 <template v-else-if="rows.length === 0">
                     <div class="p-8">
@@ -187,10 +183,9 @@ onBeforeUnmount(() => window.clearInterval(timer));
                             <EmptyState
                                 title="No request matches these filters"
                                 :text="`The log holds ${count(page.total)} requests; none of them fit.`"
-                            />
-                            <div class="mt-2 flex justify-center">
+                            >
                                 <Button variant="bordered" size="sm" @click="clearFilters">Clear filters</Button>
-                            </div>
+                            </EmptyState>
                         </template>
                         <template v-else>
                             <EmptyState

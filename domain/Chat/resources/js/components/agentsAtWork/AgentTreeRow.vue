@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import TreeExpander from "@library/TreeExpander";
 import Button from "@library/Button";
 import Dot from "@library/Dot";
 import { load, chatSubagents } from "@library/loaders";
@@ -34,18 +35,8 @@ function toggle(): void {
             :style="{ paddingLeft: `${12 + depth * 16}px` }"
             :data-agent-row="child.id"
         >
-            <template v-if="child.childCount > 0">
-                <Button
-                    variant="bare"
-                    class="w-4 text-text-3"
-                    :aria-expanded="isOpen"
-                    :aria-label="`Children of ${child.name}`"
-                    @click="toggle"
-                >
-                    {{ isOpen ? "▾" : "▸" }}
-                </Button>
-            </template>
-            <template v-else><span class="w-4" /></template>
+            <TreeExpander :leaf="child.childCount === 0" :expanded="isOpen"
+                :label="`Children of ${child.name}`" @toggle="toggle" />
             <Button
                 variant="bare"
                 class="flex min-w-0 flex-1 items-center gap-2 text-left"

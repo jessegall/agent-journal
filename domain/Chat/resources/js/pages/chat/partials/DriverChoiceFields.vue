@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import SettingRow from "@library/SettingRow";
 import { Link } from "@inertiajs/vue3";
 import SegmentedControl from "@library/SegmentedControl";
 import Select from "@library/Select";
@@ -14,8 +15,7 @@ defineProps<{ picker: DriverChoiceState }>();
 
 <template>
     <div class="flex flex-col gap-2.5">
-        <div class="flex items-center gap-3">
-            <span class="w-24 text-small text-text-3">Driver</span>
+        <SettingRow compact width="long" title="Driver">
             <SegmentedControl
                 :model-value="picker.family.value ?? ''"
                 label="Driver"
@@ -23,16 +23,15 @@ defineProps<{ picker: DriverChoiceState }>();
                 data-driver
                 @update:model-value="(family: string) => (picker.family.value = family)"
             />
-        </div>
-        <div class="flex items-center gap-3">
-            <span class="w-24 text-small text-text-3">Account</span>
+        </SettingRow>
+        <SettingRow compact width="long" title="Account" v-slot="{ titleId }">
             <template v-if="picker.signedIn.value.length > 0">
                 <Select
                     :model-value="picker.accountId.value"
                     :options="picker.accountOptions.value"
-                    aria-label="Account"
+                    :aria-labelledby="titleId"
                     data-account
-                    class="flex-1"
+                    class="w-full"
                     @update:model-value="(id: string | null) => (picker.accountId.value = id)"
                 />
             </template>
@@ -42,17 +41,16 @@ defineProps<{ picker: DriverChoiceState }>();
                     <Link :href="accountsPage.url()" class="underline">Add one on Accounts</Link></span
                 >
             </template>
-        </div>
-        <div class="flex items-center gap-3">
-            <span class="w-24 text-small text-text-3">Model</span>
+        </SettingRow>
+        <SettingRow compact width="long" title="Model" v-slot="{ titleId }">
             <Select
                 :model-value="picker.model.value"
                 :options="picker.modelOptions.value"
-                aria-label="Model"
+                :aria-labelledby="titleId"
                 data-model
                 class="flex-1"
                 @update:model-value="(chosen: string | null) => (picker.model.value = chosen)"
             />
-        </div>
+        </SettingRow>
     </div>
 </template>

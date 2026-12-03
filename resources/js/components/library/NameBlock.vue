@@ -4,18 +4,19 @@
  * title is one line that ends in an ellipsis, and --text-3 when dim. The subline is one line of --text-small --text-3
  * and is left out when the slot is.
  */
-withDefaults(defineProps<{ dim?: boolean }>(), { dim: false });
+withDefaults(defineProps<{ dim?: boolean; tight?: boolean; mono?: boolean }>(), { dim: false });
 </script>
 
 <template>
-    <span class="flex min-w-0 flex-1 flex-col">
-        <span class="truncate" :class="dim ? 'text-text-3' : 'text-text'">
+    <span class="flex min-w-0 flex-1 flex-col" :class="{ 'leading-[1.25]': tight }">
+        <span class="min-w-0 truncate" :class="[dim ? 'text-text-3' : 'text-text', tight && 'text-body']">
             <slot name="title" />
         </span>
         <template v-if="$slots.subline">
-            <span class="truncate text-small text-text-3">
+            <span class="truncate text-text-3" :class="[tight ? 'text-badge' : 'text-small', mono && 'font-mono']">
                 <slot name="subline" />
             </span>
         </template>
+        <slot name="extra" />
     </span>
 </template>

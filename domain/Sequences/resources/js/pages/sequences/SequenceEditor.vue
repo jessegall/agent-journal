@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import GrabHandle from "@library/GrabHandle";
 import { router } from "@inertiajs/vue3";
 import { computed, nextTick, ref, useTemplateRef } from "vue";
 import Button from "@library/Button";
@@ -6,7 +7,6 @@ import DraftedBanner from "@library/DraftedBanner";
 import Field from "@library/Field";
 import FormErrors from "@library/FormErrors";
 import Icon from "@library/Icon";
-import IconButton from "@library/IconButton";
 import Select from "@library/Select";
 import { useProjectChoice } from "@library/useProjectChoice";
 import type { SequenceEditorPartData } from "@generated/types/sequences";
@@ -143,10 +143,10 @@ function save(): void {
                     class="flex gap-2 rounded-card border border-line p-2"
                     :class="dragging === step.id && 'bg-sel'"
                 >
-                    <IconButton
+                    <GrabHandle
                         icon="dots-vertical"
                         :label="`Drag step ${index + 1}`"
-                        class="cursor-grab self-start"
+                        class="self-start"
                         @pointerdown="startDrag($event, step.id)"
                     />
                     <div class="grid min-w-0 flex-1 grid-cols-1 gap-2 @2xl:grid-cols-3">

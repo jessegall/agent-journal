@@ -2,13 +2,26 @@
 import { router, useHttp, usePoll } from "@inertiajs/vue3";
 import { computed, ref, watch } from "vue";
 import Button from "@library/Button";
+import Card from "@library/Card";
+import CenteredState from "@library/CenteredState";
 import Dialog from "@library/Dialog";
+import DialogHeader from "@library/DialogHeader";
+import GroupLabel from "@library/GroupLabel";
+import Icon from "@library/Icon";
+import InlineLoading from "@library/InlineLoading";
+import NameBlock from "@library/NameBlock";
+import OutcomeMark from "@library/OutcomeMark";
+import OutcomeText from "@library/OutcomeText";
+import Stack from "@library/Stack";
+import StepBars from "@library/StepBars";
+import TextLink from "@library/TextLink";
 import { sendPageAction } from "@library/pageActions";
 import type { ProjectExportAttemptData, ProjectExportRowData } from "@library/CoreTypes";
 import { connect, folderAttempts } from "@generated/routes/connections/projects";
 import { cancel as cancelAttempt, confirm as confirmAttempt } from "@generated/routes/connections/projects/folder-attempts";
 import FolderReportLine from "./FolderReportLine.vue";
 import LinkProjectWays from "./LinkProjectWays.vue";
+import { projectWays, type LinkWay } from "./projectWays";
 
 /**
  * Add project, a dialog as on every list page: the ways in on one row. A folder is added by one command run in it,
@@ -22,10 +35,12 @@ const props = defineProps<{
 }>();
 
 type IssuedCommand = { attemptId: string; codeLine: string; expiresAt: string };
-type LinkWay = "repository" | "folder" | "cli";
+
 
 const isOpen = ref(false);
 const way = ref<LinkWay | null>(null);
+const chosen = ref<LinkWay | null>(null);
+const sawAttempt = ref(false);
 /** The issued command, kept in this tab's memory only: no page prop, history entry or store ever holds its code. */
 const issued = ref<IssuedCommand | null>(null);
 const notice = ref<string | null>(null);
@@ -33,21 +48,30 @@ const issuing = useHttp({ folderName: null as string | null });
 /** The folders the agent daemon holds that are no project yet, ready to connect. */
 const listed = computed(() => props.exports.filter((folder) => folder.isBound && folder.status === null));
 const isReported = computed(() => props.attempt?.status === "reported");
-const isWaiting = computed(
-    () => issued.value !== null && props.attempt?.id === issued.value.attemptId && !isReported.value,
-);
-const hasEnded = computed(() => issued.value !== null && props.attempt === null);
+const hasEnded = computed(() => issued.value !== null && sawAttempt.value && props.attempt === null);
+const isWaiting = computed(() => issued.value !== null && !isReported.value && !hasEnded.value);
+const cannotUseWay = computed(() => way.value === "repository" || (way.value === "folder" && !props.isLocalInstallation));
+/** The dialog's step: choosing a way, following it, then confirming the reported folder. */
+const step = computed(() => {
+    if (isReported.value) {
+        return 3;
+    }
+
+    return chosen.value !== null ? 2 : 1;
+});
 
 const { start: watchAttempt, stop: stopWatching } = usePoll(
     3000,
-    { only: ["exportAttempt", "exports"] },
+    { only: ["exportAttempt", "exports"], preserveErrors: true },
     { autoStart: false, background: "pause" },
 );
 
-watch(isWaiting, (waiting) => (waiting ? watchAttempt() : stopWatching()));
+watch(() => isOpen.value && isWaiting.value, (waiting) => (waiting ? watchAttempt() : stopWatching()));
+watch(() => props.attempt, (attempt) => {
+    if (attempt !== null && attempt.id === issued.value?.attemptId) sawAttempt.value = true;
+});
 
 function open(): void {
-    way.value = null;
     notice.value = null;
     isOpen.value = true;
 }
@@ -57,14 +81,15 @@ function close(): void {
     isOpen.value = false;
 }
 
-async function choose(chosen: LinkWay): Promise<void> {
-    way.value = chosen;
-    notice.value = null;
-    issued.value = null;
+function continueWith(chosenWay: LinkWay | null): void {
+    if (chosenWay === null || issuing.processing) return;
 
-    if (chosen === "cli") {
-        await issueCommand(null);
-    }
+    const available = chosenWay === "repository" || (chosenWay === "folder" && !props.isLocalInstallation)
+        ? "cli" : chosenWay;
+    chosen.value = available;
+    notice.value = null;
+
+    if (available === "cli") void issueCommand(null);
 }
 
 /** The browser's folder chooser, where the journal runs on this machine; it gives the folder's name alone. */
@@ -82,7 +107,6 @@ async function chooseFolder(): Promise<void> {
         const folder = await chooser.showDirectoryPicker({ mode: "read" });
         await issueCommand(folder.name);
     } catch (error) {
-        way.value = null;
         notice.value = chooserNotice(error);
     }
 }
@@ -101,12 +125,18 @@ async function issueCommand(folderName: string | null): Promise<void> {
         await issuing.post(folderAttempts().url, { onSuccess: takeCommand });
     } catch {
         notice.value = "The journal could not make a command: try again.";
+        chosen.value = null;
     }
 }
 
 function takeCommand(command: unknown): void {
+    sawAttempt.value = false;
     issued.value = command as IssuedCommand;
-    router.reload({ only: ["exportAttempt"] });
+    router.reload({
+        only: ["exportAttempt"],
+        preserveErrors: true,
+        onSuccess: () => (sawAttempt.value = true),
+    });
 }
 
 function confirmFolder(): void {
@@ -121,11 +151,17 @@ function chooseAgain(): void {
     }
 
     issued.value = null;
+    sawAttempt.value = false;
+    chosen.value = null;
     way.value = null;
+    notice.value = null;
 }
 
 function finish(): void {
     issued.value = null;
+    sawAttempt.value = false;
+    chosen.value = null;
+    way.value = null;
     close();
 }
 
@@ -138,65 +174,92 @@ function connectFolder(folder: ProjectExportRowData): void {
 <template>
     <Button variant="bordered" size="small" data-add-project @click="open">Add project</Button>
     <Dialog :open="isOpen" title="Add project" @close="close">
-        <div class="flex h-[26rem] flex-col gap-3 overflow-y-auto" data-add-project-dialog>
-            <LinkProjectWays :way="way" :is-local-installation="isLocalInstallation" @choose="choose" />
+        <template #header>
+            <DialogHeader title="Add project" @close="close">
+                <template #trailing><StepBars :count="3" :step="step" /></template>
+            </DialogHeader>
+        </template>
+        <Stack gap="wide" class="h-[26rem]" data-add-project-dialog>
+            <template v-if="chosen !== null">
+                <div class="flex items-center gap-2.5 rounded-field border border-line p-2.5">
+                    <Icon :name="projectWays[chosen].icon" :size="16" />
+                    <NameBlock tight><template #title>{{ projectWays[chosen].title }}</template></NameBlock>
+                    <TextLink @click="chooseAgain">Change</TextLink>
+                </div>
+            </template>
             <template v-if="notice !== null">
                 <p role="status" class="text-small text-text-3" data-add-project-notice>{{ notice }}</p>
             </template>
-            <template v-if="way === 'folder' && isLocalInstallation && issued === null">
-                <div class="flex flex-col gap-2" data-folder-chooser>
-                    <p class="text-small text-text">
-                        Choose the folder on this computer that agents should work in. The browser tells the journal
-                        only its name; a short command, run in that folder, then reports its full path for you to
-                        confirm.
-                    </p>
-                    <div>
-                        <Button variant="primary" data-open-folder-chooser @click="chooseFolder"
-                            >Open folder chooser</Button
-                        >
-                    </div>
-                </div>
-            </template>
             <template v-if="isReported && attempt !== null">
-                <div class="flex flex-col gap-2" data-confirm-folder>
-                    <p class="text-small text-text">The command reported this folder:</p>
-                    <code class="rounded-field bg-raised px-2 py-1.5 font-mono text-small break-all" data-reported-path>{{
-                        attempt.reportedPath
-                    }}</code>
+                <Stack data-confirm-folder>
+                    <Card tone="plain" radius="field">
+                        <NameBlock tight mono>
+                            <template #title>{{ attempt.folderName ?? "Reported folder" }}</template>
+                            <template #subline><span data-reported-path>{{ attempt.reportedPath }}</span></template>
+                        </NameBlock>
+                    </Card>
                     <p class="text-small text-text-3">
-                        Confirm it and the updater checks and adds it. That restarts the agent daemon, so agents may be
-                        away for a moment.
+                        Confirm the folder and the updater will add it. The agent daemon restarts, so agents may be
+                        unavailable for a moment.
                     </p>
-                    <div class="flex justify-end gap-2">
-                        <Button variant="ghost" data-choose-again @click="chooseAgain">Wrong folder? Choose again</Button>
-                        <Button variant="primary" data-confirm-folder-submit @click="confirmFolder">Confirm folder</Button>
-                    </div>
-                </div>
+                </Stack>
             </template>
             <template v-else-if="isWaiting && issued !== null">
-                <FolderReportLine
-                    :code-line="issued.codeLine"
-                    :expires-at="issued.expiresAt"
-                    :folder-name="attempt?.folderName ?? null"
-                    :is-local-installation="isLocalInstallation"
-                    @cancel="chooseAgain"
-                />
+                <FolderReportLine :key="issued.attemptId" :code-line="issued.codeLine" :expires-at="issued.expiresAt"
+                    :folder-name="attempt?.folderName ?? null" :is-local-installation="isLocalInstallation" />
             </template>
             <template v-else-if="hasEnded">
-                <p role="status" class="text-small text-text-3" data-attempt-ended>
-                    This command ended. Choose a way again for a new one.
-                </p>
+                <CenteredState role="status" data-attempt-ended>
+                    <OutcomeMark tone="quiet"><Icon name="clock" :size="18" /></OutcomeMark>
+                    <h3 class="font-semibold">This command ended</h3>
+                    <OutcomeText>Choose a way to make a new one-time command.</OutcomeText>
+                </CenteredState>
             </template>
-            <template v-else-if="listed.length > 0 && way === null">
-                <div class="flex flex-col gap-1.5" data-listed-folders>
-                    <p class="text-small text-text-3">Folders of this machine ready to connect:</p>
-                    <div class="flex flex-wrap gap-2">
-                        <template v-for="folder in listed" :key="folder.id">
-                            <Button size="small" variant="bordered" @click="connectFolder(folder)">{{ folder.id }}</Button>
-                        </template>
-                    </div>
-                </div>
+            <template v-else-if="issuing.processing">
+                <InlineLoading>Making the command…</InlineLoading>
             </template>
-        </div>
+            <template v-else-if="chosen === 'folder'">
+                <CenteredState data-folder-chooser>
+                    <OutcomeMark tone="quiet"><Icon name="folder" :size="18" /></OutcomeMark>
+                    <h3 class="font-semibold">Choose the folder agents should work in</h3>
+                    <OutcomeText>The browser tells the journal its name. Run the command in the folder to report its full path.</OutcomeText>
+                    <Button variant="primary" data-open-folder-chooser @click="chooseFolder">Open folder chooser</Button>
+                </CenteredState>
+            </template>
+            <template v-else>
+                <LinkProjectWays v-model="way" :is-local-installation="isLocalInstallation" @confirm="continueWith" />
+                <template v-if="listed.length">
+                    <Stack gap="tight" data-listed-folders>
+                        <GroupLabel>Ready to connect on this machine</GroupLabel>
+                        <div class="flex flex-wrap gap-2">
+                            <template v-for="folder in listed" :key="folder.id">
+                                <Button size="small" variant="bordered" @click="connectFolder(folder)">{{ folder.id }}</Button>
+                            </template>
+                        </div>
+                    </Stack>
+                </template>
+            </template>
+        </Stack>
+        <template #footer>
+            <template v-if="isReported">
+                <Button data-choose-again @click="chooseAgain">Wrong folder? Choose again</Button>
+                <Button variant="primary" data-confirm-folder-submit @click="confirmFolder">Confirm folder</Button>
+            </template>
+            <template v-else-if="isWaiting">
+                <Button data-cancel-command @click="chooseAgain">Cancel command</Button>
+            </template>
+            <template v-else-if="hasEnded">
+                <Button @click="close">Close</Button>
+                <Button variant="primary" data-choose-again @click="chooseAgain">Choose again</Button>
+            </template>
+            <template v-else>
+                <Button @click="close">Cancel</Button>
+                <template v-if="chosen === null">
+                    <Button variant="primary" :disabled="way === null" data-continue-project @click="continueWith(way)">
+                        {{ cannotUseWay ? "Use Connect using CLI" : "Continue" }}
+                    </Button>
+                </template>
+            </template>
+        </template>
     </Dialog>
 </template>

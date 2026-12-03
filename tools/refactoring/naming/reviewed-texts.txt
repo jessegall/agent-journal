@@ -1,8 +1,10 @@
 ${diagnostic.code}: ${diagnostic.message}
+${down} down
 ${gathered.length} new outcomes
 ${hit.title}, ${hit.locationLabel}
 ${node.line}: ${node.label}
 ${option.description} ${option.billingNote}
+, agents work in it
 01JPAGEREQUESTMESSAGE00000
 1 day
 1 hour
@@ -28,6 +30,7 @@ Add an account
 Add another
 Add it as a new account
 Add project
+Agent containers
 Agent pages
 Agents
 Agents in this project
@@ -35,6 +38,7 @@ Agents' worktrees
 All
 All caught up
 All projects
+All running
 All sources
 All states
 All {{ total }}
@@ -54,12 +58,15 @@ Before you share
 Breadcrumb
 Build
 Cancel
+Cancel command
 Cancel sign-in
 Cancel start
 Cancelling the sign-in…
 Cannot load it.
+Change
 Change the last answer
 Chats
+Check again
 Check and switch
 Check output restored to the disk
 Check status
@@ -72,10 +79,12 @@ Choose a folder
 Choose a project
 Choose a source
 Choose a source:
+Choose a way to make a new one-time command.
 Choose a way to sign in to continue.
+Choose again
 Choose another way
 Choose one
-Choose the folder on this computer that agents should work in. The browser tells the journal only its name; a short command, run in that folder, then reports its full path for you to confirm.
+Choose the folder agents should work in
 Choose the project you see
 Chosen: {{ describeRange(chosen) }}.
 Classifying a command does not allow it to run.
@@ -85,6 +94,7 @@ Clear the search
 Cleared
 Cleared old entries on {{ audit.lastPrunedAt }}: {{ audit.prunedAllowedReads }} allowed and {{ audit.prunedRefusedReads }} refused reads, and {{ audit.prunedLifecycleRows }} others.
 Close
+Close the log
 Code from the sign-in page
 Codex
 Coding where the way is clear.
@@ -102,8 +112,10 @@ Complex work
 Configure a gateway
 Confirm
 Confirm folder
-Confirm it and the updater checks and adds it. That restarts the agent daemon, so agents may be away for a moment.
+Confirm the folder and the updater will add it. The agent daemon restarts, so agents may be unavailable for a moment.
 Connect using CLI
+Connected
+Connecting…
 Continue
 Continues on its own
 Contract
@@ -114,6 +126,7 @@ Copy link
 Copy request
 Copy the code the page shows when you are done.
 Copy the command
+Copy the log
 Could not reach the journal for this sign-in. It keeps waiting.
 Couldn't load notifications
 Couldn't refresh notifications
@@ -123,6 +136,7 @@ Default
 Default for new starts
 Delete
 Detail
+Details
 Diagnostics
 Disable
 Disabled
@@ -143,6 +157,7 @@ Edit
 Effort for new starts
 Email
 End session
+Engine
 Enter this code there when it asks.
 Errors {{ summary.errors }}
 Every agent works in this project.
@@ -153,6 +168,7 @@ Exact operation
 Examples
 Exceptional work
 Exit codes not seen in a sample yet: {{ data.unsampledStatuses.join(", ") }}
+Exited (${exit})
 Expires before
 Failed
 Find
@@ -161,22 +177,22 @@ First
 Fixed for you
 Fixed public address
 Folder
-Folders of this machine ready to connect:
-Folders on this machine
+Folders linked from other computers will appear here.
 Follow the system color scheme
-From GitHub, or a folder on a computer.
+For older lines, run
 From line
 Full
 Full screen
 Gateway
 Gateway runtime
 General work
-GitHub is not connected to this journal, and no signed-in GitHub CLI was found on this machine, so its repositories cannot be listed yet. Use Connect using CLI to add a folder for now.
+GitHub is not connected. Use Connect using CLI to link a folder.
 Give folder
 Global
 Headers
 Hide it until it changes
 Hide pop-ups for now
+Hide this notice
 Home
 How to link a project
 How to sign in
@@ -201,18 +217,25 @@ Keyboard help
 Keyboard shortcuts
 KiB
 Last
+Later
 Leave blank to keep the stored one
 Left to spend
 Light
+Link a folder already on this computer.
 Link copied.
 Linked
+Linked folder on this computer
+Linked folders on this computer
+Linked from other computers
 Linked records
 Listener port
 Load older
 Loading notifications…
 Loads it when its work calls for it.
+Log lines
 Make default
 Make it the default once it is ready
+Making the command…
 Mandatory
 Mandatory: read before it starts. Access: loaded when its work calls for it. Any other skill it cannot load.
 Mark all read
@@ -221,7 +244,6 @@ Menus and lists
 Mermaid
 Method
 Model for new starts
-Models loaded
 Module bundles waiting
 More
 More agents
@@ -232,16 +254,19 @@ Network
 New compared with the rule in use: {{ revision.addedClasses.join(", ") || "none" }}
 New notifications
 Newest first. Secrets are masked and big bodies cut before they are kept.
+Newest lines
 Next
 Next step
 No access
 No accounts yet
+No agent containers
 No agent works in this project.
 No connected host runs agents in this place.
 No endpoint is serving this share.
 No gateway is configured yet.
 No linked record can be shared with it.
 No linked record is shared with it.
+No log lines available
 No matches
 No matches in {{ search.within.value.label }}
 No module bundle is waiting.
@@ -261,6 +286,7 @@ No skills yet
 No sources are available to search.
 No {{ open.severity === "error" ? "errors" : "warnings" }}. All shows the {{ total }} open.
 Not filled in yet: {{ revision.missingFields.join(", ") }}
+Not reporting
 Not run yet.
 Not shared yet
 Notable
@@ -276,6 +302,7 @@ On
 One piece of text, without spaces.
 Only a JSON answer is kept; this one was {{ entry.responseContentType ?? "empty" }}.
 Only one new {{ driverLabel(shownDriver) }} account signs in at a time. Resume this one, or cancel it and choose again.
+Only the most recent lines are available here.
 Only when you ask for it.
 Open
 Open ${item.label}
@@ -325,7 +352,6 @@ Projects
 Proposal by {{ proposal.author }}: {{ proposal.state }}, revision {{ proposal.currentRevision }}
 Provider host
 Public address
-Queries run
 Question {{ step + 1 }} of {{ questions.length }}
 Read
 Read before acting on who may use the journal.
@@ -333,20 +359,24 @@ Read before dispatching a subagent, working as one, or acting on news of one.
 Read before running shell commands or reading their output.
 Read before working with agent profiles.
 Read before working with skills.
+Read the updater’s log
 Reader proof
 Reader {{ reader.readerRevisionId }} for revision {{ reader.declarationRevision }}: {{ reader.proofs.length === 0 ? "not checked yet" : reader.proofs.join("; ") }}
 Readers
 Readers and proofs
 Reading problems
+Reading services
+Reading the log…
 Reading the questions
 Reading {{ group.label }}
 Reading, sorting and small chores.
 Reads it before it starts.
 Ready
+Ready to connect
+Ready to connect on this machine
 Reason
 Reason to retire it
 Reattach
-Received
 Reconnecting to the sign-in…
 Reconnecting…
 Record type
@@ -357,8 +387,10 @@ Remove
 Remove account
 Remove project
 Remove stored output ({{ storedBytes }} bytes)
+Removed
 Removed, branch kept
 Reply
+Reported {{ timeOfDayToTheSecond(lastObserved) }}
 Request
 Request log
 Request: ${props.detail.request.operation}
@@ -379,9 +411,11 @@ Rules
 Rules it works under
 Rules not available
 Run ${props.runId}
+Run a one-time command inside the folder.
 Run outcome
 Run {{ run.id }}
 Run {{ sample.runId }}: {{ sample.parts.join("; ") }}
+Running
 Runs
 Samples
 Save
@@ -402,6 +436,7 @@ Secrets
 Send
 Send again
 Send code
+Services
 Settings
 Settings are being set up
 Severity
@@ -441,6 +476,8 @@ Source text
 Sources
 Spent
 Start again
+Start from a repository on GitHub.
+Start it on the machine with
 Start refused
 Starting
 Starting the sign-in…
@@ -448,11 +485,13 @@ State
 Status
 Status unknown
 Status: {{ part.lifecycle }}, ended by {{ part.end }}
+Step {{ progress.step }} of 3
 Still to do: {{ data.steps.join("; ") }}
 Stopping
 Stops after {{ sample.byteCap }} bytes or {{ sample.secondsCap }} seconds
 Switch
 System
+Terminal
 Tests and checks
 That conversation belongs to another agent.
 That conversation is not one this agent can continue.
@@ -461,8 +500,9 @@ That conversation ran on another driver; start a new conversation instead.
 That conversation was for other work; start a new conversation instead.
 That item is no longer available.
 The address is not available.
+The agent daemon is not reporting
 The agent gets the problem, what happened and what was tried in its chat.
-The command reported this folder:
+The browser tells the journal its name. Run the command in the folder to report its full path.
 The desk
 The draft is ready. Drafted by {{ draft.agent }}.
 The driver a start chooses first; you can still choose another.
@@ -470,6 +510,7 @@ The driver's own
 The effort new starts run on this account; the driver's own when none is chosen.
 The folder did not pass the write check, so {{ agent.name }} reads it without changing it.
 The gateway provider can see the public address and everything a share shows.
+The journal runs on a server. Use Connect using CLI and run its command in the folder on that machine.
 The kind of agent it is.
 The log could not be read
 The model new starts run on this account; the driver's own when none is chosen.
@@ -480,12 +521,14 @@ The project has no rule of its own yet.
 The rule in use
 The search could not be completed.
 The source holds Markdown marks (such as ** or a link) that the page shows as formatting.
+The states and logs are from {{ timeOfDayToTheSecond(lastObserved) }}.
+The updater is not reporting
+The updater reports the engine. Agent containers are read from the agent daemon.
 This cannot be shown here.
-This command ended. Choose a way again for a new one.
+This command ended
 This driver cannot run in a container.
 This item is unavailable
 This journal
-This journal runs on a server, and the browser's folder chooser can only open the folders of your own computer. Use Connect using CLI and run its command on the server, in the folder you want to add.
 This profile is retired.
 This request carried no payload.
 This run was removed.
@@ -505,6 +548,7 @@ Type at least {{ MINIMUM_CHARACTERS }} characters to search.
 Undo
 Unknown
 Update share {{ liveShare.number }}
+Updating
 Usage
 Usage unavailable
 Use the dark color scheme
@@ -517,6 +561,7 @@ Version {{ version }}, lines {{ firstLine }}–{{ lastLine }}
 Waiting
 Waiting for sign-in
 Waiting for the command. It works once, until {{ expiryTime }}.
+Waiting for the updater
 Waiting for you to finish on the {{ label }} sign-in page…
 Warnings {{ summary.warnings }}
 What
@@ -546,6 +591,8 @@ characters
 classes
 cleared
 depth
+docker compose --profile updater up -d updater
+docker compose logs {{ service.name }}
 errors
 every project and Global
 executable parts
@@ -582,6 +629,7 @@ warnings
 {{ data.request.state }}: waiting because {{ data.request.pauseReason }}
 {{ failure }} Choose fewer lines, or comment on the lines instead of a quote.
 {{ guidedWay }} instead
+{{ index
 {{ list.total }} requests
 {{ name }}'s chat
 {{ newCount }} new {{ newCount === 1 ? "request" : "requests" }}

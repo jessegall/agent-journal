@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Link } from "@inertiajs/vue3";
+import PagerStep from "./internal/PagerStep.vue";
 
 /**
  * The pager under a paged list: the way to the first, previous, next and last page around the page it is on; a list of
@@ -30,25 +30,11 @@ const forward = [
     <template v-if="lastPage > 1">
         <nav class="flex items-center gap-3 px-4 py-3 text-small" aria-label="Pages" data-list-pager>
             <template v-for="step in steps" :key="step.label">
-                <template v-if="step.isOpen()">
-                    <Link :href="hrefOf(step.page())" preserve-scroll class="text-text-2 hover:text-text">{{
-                        step.label
-                    }}</Link>
-                </template>
-                <template v-else>
-                    <span class="text-text-3" aria-disabled="true">{{ step.label }}</span>
-                </template>
+                <PagerStep :href="step.isOpen() ? hrefOf(step.page()) : undefined">{{ step.label }}</PagerStep>
             </template>
             <span class="text-text-3" data-list-pager-position>Page {{ page }} of {{ lastPage }}</span>
             <template v-for="step in forward" :key="step.label">
-                <template v-if="step.isOpen()">
-                    <Link :href="hrefOf(step.page())" preserve-scroll class="text-text-2 hover:text-text">{{
-                        step.label
-                    }}</Link>
-                </template>
-                <template v-else>
-                    <span class="text-text-3" aria-disabled="true">{{ step.label }}</span>
-                </template>
+                <PagerStep :href="step.isOpen() ? hrefOf(step.page()) : undefined">{{ step.label }}</PagerStep>
             </template>
         </nav>
     </template>

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import ToolbarRegion from "@library/ToolbarRegion";
 import { setLayoutProps } from "@inertiajs/vue3";
 import { computed, onBeforeUnmount, ref, useTemplateRef } from "vue";
 import type { ChatWindowData } from "@generated/types/chat";
@@ -46,12 +47,7 @@ onBeforeUnmount(split.close);
 
 <template>
     <div class="flex h-full min-h-0 flex-col" data-chat-page>
-        <div
-            class="flex h-[38px] flex-none items-center gap-1 border-b border-border pr-3 text-body"
-            role="region"
-            aria-label="Chats"
-            data-chat-bar
-        >
+        <ToolbarRegion label="Chats" data-chat-bar>
             <div class="flex h-full min-w-0 flex-1 items-center overflow-hidden">
                 <ChosenAgent
                     :agents="chat.agents"
@@ -59,7 +55,7 @@ onBeforeUnmount(split.close);
                     :selected-agent-id="chat.selectedAgentId"
                 />
             </div>
-        </div>
+        </ToolbarRegion>
         <div ref="page" class="flex min-h-0 flex-1">
             <!-- The conversation keeps the design's reading width, 760 px, centred under the full-width tabs. -->
             <div

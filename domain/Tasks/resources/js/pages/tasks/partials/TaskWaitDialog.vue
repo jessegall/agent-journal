@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import Stack from "@library/Stack";
+import Field from "@library/Field";
 import Input from "@library/Input";
 import Textarea from "@library/Textarea";
 import { computed, nextTick, ref, useTemplateRef, watch } from "vue";
@@ -114,7 +116,7 @@ function checkTask(): void {
 
 <template>
     <Dialog :open="true" :title="title" @close="emit('close')">
-        <div class="flex flex-col gap-3">
+        <Stack gap="wide">
             <p class="text-body text-text-2">{{ effect }}</p>
             <template v-if="change === 'add'">
                 <form class="flex gap-2" role="search" @submit.prevent="find">
@@ -141,17 +143,16 @@ function checkTask(): void {
                 </fieldset>
             </template>
             <template v-if="change === 'skip'">
-                <label class="flex flex-col gap-1 text-small text-text-2">
-                    <span>Reason</span>
-                    <Textarea ref="reasonField" v-model="reason" :rows="3" required />
-                </label>
+                <Field label="Reason" v-slot="{ id, describedBy, invalid }">
+                    <Textarea :id="id" :aria-describedby="describedBy" :invalid="invalid" ref="reasonField" v-model="reason" :rows="3" required />
+                </Field>
             </template>
             <SendNotices
                 :refusal="refusal"
                 :is-unknown="status === 'unknown'"
                 unknown="the change may or may not have been made."
             />
-        </div>
+        </Stack>
         <template #footer>
             <Button @click="emit('close')">Cancel</Button>
             <template v-if="status === 'unknown'">

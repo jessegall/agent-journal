@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import Reader from "@library/Reader";
 import { router } from "@inertiajs/vue3";
 import { computed, ref, watch } from "vue";
 import Button from "@library/Button";
@@ -115,11 +116,7 @@ const effortOptions = computed(() => [
 </script>
 
 <template>
-    <article class="space-y-4 p-4" data-account-reader>
-        <header>
-            <h2 class="text-title font-semibold">{{ account.label }}</h2>
-            <p class="text-text-2">{{ summary }}</p>
-        </header>
+    <Reader compact :title="account.label" :abstract="summary" data-account-reader>
         <SettingGroup label="Account">
             <SettingRow title="Name" hint="Shown in the account list and the agent bar.">
                 <Input v-model="name" aria-label="Name" data-account-name @blur="saveName" @keydown.enter="saveName" />
@@ -200,5 +197,5 @@ const effortOptions = computed(() => [
                 </span>
             </SettingRow>
         </SettingGroup>
-    </article>
+    </Reader>
 </template>

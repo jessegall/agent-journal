@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import SkeletonLines from "@library/SkeletonLines";
 import IconButton from "@library/IconButton";
 import Button from "@library/Button";
 import EmptyState from "@library/EmptyState";
@@ -72,15 +73,11 @@ function openChat(): void {
             :tabs="TABS"
             label="Subagent"
             variant="filters"
-            class="min-h-0 flex-1 [&>[role=tablist]]:flex-none [&>[role=tabpanel]]:min-h-0 [&>[role=tabpanel]]:flex-1 [&>[role=tabpanel]]:overflow-y-auto"
+            fill
         >
             <template #chat>
                 <template v-if="conversation === null">
-                    <div class="space-y-2 p-4" aria-busy="true">
-                        <template v-for="line in 4" :key="line">
-                            <div class="h-5 animate-pulse rounded bg-hover motion-reduce:animate-none" />
-                        </template>
-                    </div>
+                    <SkeletonLines :count="4" />
                 </template>
                 <template v-else>
                     <SubagentChat :entries="conversation.entries" />

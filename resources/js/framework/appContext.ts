@@ -5,6 +5,7 @@ import type {
     DriverLookData,
     EligibleAccountsData,
     InstallationData,
+    InstallationUpdateData,
     NavigationCountsData,
     NavigationData,
     ViewerData,
@@ -17,6 +18,7 @@ import type {
  */
 export type AppContext = {
     installation: ComputedRef<InstallationData>;
+    update: ComputedRef<InstallationUpdateData | undefined>;
     viewer: ComputedRef<ViewerData>;
     drivers: ComputedRef<DriverLookData[]>;
     driverLook: (driver: string) => DriverLook;
@@ -39,6 +41,7 @@ export function useAppContext(): AppContext {
 
     return {
         installation: computed(() => page.props.installation),
+        update: computed(() => page.props.update),
         viewer: computed(() => page.props.viewer),
         drivers: computed(() => page.props.drivers),
         driverLook: (driver) => lookOf(page.props.drivers, driver),

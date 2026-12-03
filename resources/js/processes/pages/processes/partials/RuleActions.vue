@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import Stack from "@library/Stack";
 import Button from "@library/Button";
 import Textarea from "@library/Textarea";
 import { newRequestId } from "@library/requestId";
@@ -40,7 +41,7 @@ function restore(revision: number): void {
 </script>
 
 <template>
-    <form class="flex flex-col gap-2" aria-label="The rule in use" @submit.prevent="retire">
+    <Stack aria-label="The rule in use" @submit.prevent="retire" as="form">
         <label class="flex flex-col">
             <span>Reason to retire it</span>
             <Textarea v-model="reason" :rows="2" />
@@ -53,5 +54,5 @@ function restore(revision: number): void {
                 <Button variant="bordered" @click="restore(revision)"> Restore revision {{ revision }} </Button>
             </template>
         </div>
-    </form>
+    </Stack>
 </template>

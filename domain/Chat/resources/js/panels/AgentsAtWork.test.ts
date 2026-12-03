@@ -68,7 +68,7 @@ describe("AgentsAtWork", () => {
         await flushPromises();
         await panel.get('[data-agent-row="reader"] button').trigger("click");
         await flushPromises();
-        await panel.get('[role="tab"][data-value="tasks"], [role="tab"]:nth-child(3)').trigger("click");
+        await panel.findAll('[role="tab"]')[2].trigger("click");
         await flushPromises();
 
         expect(panel.get("[data-subagent-tasks]").text()).toContain("Read the code");

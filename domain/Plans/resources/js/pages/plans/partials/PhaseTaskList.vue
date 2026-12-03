@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import Stack from "@library/Stack";
+import RetryNotice from "@library/RetryNotice";
 import { Link } from "@inertiajs/vue3";
 import { nextTick, ref, useTemplateRef, watch } from "vue";
 import Button from "@library/Button";
@@ -42,7 +44,7 @@ watch(
 </script>
 
 <template>
-    <div class="flex flex-col gap-1">
+    <Stack gap="tight">
         <template v-if="pages.rows.length === 0 && pages.status === 'shown'">
             <p class="text-small text-text-3">This phase has no tasks yet.</p>
         </template>
@@ -67,10 +69,12 @@ watch(
             </template>
         </ol>
         <template v-if="pages.status === 'failed'">
-            <p role="alert" class="flex items-center gap-2 text-small text-text-2">
-                <span>These tasks could not be read.</span>
-                <Button size="small" variant="bordered" @click="emit('retry')">Retry</Button>
-            </p>
+            <RetryNotice>
+                These tasks could not be read.
+                <template #action>
+                    <Button size="small" variant="bordered" @click="emit('retry')">Retry</Button>
+                </template>
+            </RetryNotice>
         </template>
         <template v-else-if="pages.nextAfter !== undefined">
             <div>
@@ -79,5 +83,5 @@ watch(
                 >
             </div>
         </template>
-    </div>
+    </Stack>
 </template>

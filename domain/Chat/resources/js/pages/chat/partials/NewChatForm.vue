@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import SettingRow from "@library/SettingRow";
+import Field from "@library/Field";
 import { router } from "@inertiajs/vue3";
 import Button from "@library/Button";
 import Icon from "@library/Icon";
@@ -119,54 +121,48 @@ function startFromAnywhere(event: KeyboardEvent): void {
         <h1 id="new-chat-title" class="m-0 text-title font-medium text-text">New chat</h1>
         <div class="flex flex-col" @keydown="startFromAnywhere">
             <div class="divide-y divide-border">
-                <div class="flex items-center gap-3 py-2.5" data-new-chat-row="name">
-                    <label for="new-chat-name" class="w-16 flex-none text-small text-text-3">Name</label>
+                <Field inline id="new-chat-name" label="Name" v-slot="{ id }" class="py-2.5" data-new-chat-row="name">
                     <Input
-                        id="new-chat-name"
+                        :id="id"
                         v-model="title"
                         class="flex-1 border-transparent hover:border-border"
                         :maxlength="TITLE_MAXIMUM"
                         :placeholder="agentName"
                         :disabled="isStarting"
-                        aria-label="Name"
                         autofocus
                         data-new-chat-title
                         @keydown.enter.prevent="start"
                     />
-                </div>
-                <div class="flex items-center gap-3 py-2.5" data-new-chat-row="profile">
-                    <span class="w-16 flex-none text-small text-text-3">Profile</span>
+                </Field>
+                <SettingRow compact width="medium" title="Profile" v-slot="{ titleId }" class="py-2.5" data-new-chat-row="profile">
                     <Select
                         v-model="profileKey"
                         :options="profileOptions"
                         :disabled="isStarting"
-                        aria-label="Profile"
+                        :aria-labelledby="titleId"
                         data-new-chat-profile
                     />
-                </div>
-                <div class="flex items-start gap-3 py-2.5" data-new-chat-row="agent">
-                    <span class="w-16 flex-none pt-1.5 text-small text-text-3">Agent</span>
-                    <div class="min-w-0 flex-1">
-                        <template v-if="startAccounts.length === 0">
-                            <p role="status" class="text-small text-text-3" data-profile-setup>
-                                No driver is set up to start agents yet.
-                            </p>
-                        </template>
-                        <template v-else-if="choice.startable.value.length === 0">
-                            <div class="flex items-center gap-2.5" data-no-account>
-                                <Icon name="users" :size="14" />
-                                <b class="text-title font-medium text-text">No account is signed in</b>
-                                <span class="flex-1"></span>
-                                <Button variant="primary" :href="accountsPage.url()" data-add-account
-                                    >Add an account</Button
-                                >
-                            </div>
-                        </template>
-                        <template v-else>
-                            <AgentChoiceCard :choice="choice" :disabled="isStarting" @change-defaults="changeDefaults" />
-                        </template>
-                    </div>
-                </div>
+                </SettingRow>
+                <SettingRow compact start title="Agent" class="py-2.5" data-new-chat-row="agent">
+                    <template v-if="startAccounts.length === 0">
+                        <p role="status" class="text-small text-text-3" data-profile-setup>
+                            No driver is set up to start agents yet.
+                        </p>
+                    </template>
+                    <template v-else-if="choice.startable.value.length === 0">
+                        <div class="flex items-center gap-2.5" data-no-account>
+                            <Icon name="users" :size="14" />
+                            <b class="text-title font-medium text-text">No account is signed in</b>
+                            <span class="flex-1"></span>
+                            <Button variant="primary" :href="accountsPage.url()" data-add-account
+                                >Add an account</Button
+                            >
+                        </div>
+                    </template>
+                    <template v-else>
+                        <AgentChoiceCard :choice="choice" :disabled="isStarting" @change-defaults="changeDefaults" />
+                    </template>
+                </SettingRow>
             </div>
             <template v-if="refusal">
                 <p

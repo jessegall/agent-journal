@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import RetryNotice from "@library/RetryNotice";
 import { useRecordProps } from "@library/useRecordQuery";
 import { router } from "@inertiajs/vue3";
 import { computed, nextTick, ref, useTemplateRef } from "vue";
@@ -140,10 +141,12 @@ function sendFeedback(recipientId: string, from: number, to: number): void {
                         </template>
                     </CommentBar>
                     <template v-if="state === 'failed'">
-                        <p role="alert" class="flex items-center gap-2 text-small text-text-2">
+                        <RetryNotice>
                             The comment was not sent. Your text is kept.
-                            <Button size="sm" variant="bordered" @click="send(from, to, close)">Retry</Button>
-                        </p>
+                            <template #action>
+                                <Button size="sm" variant="bordered" @click="send(from, to, close)">Retry</Button>
+                            </template>
+                        </RetryNotice>
                     </template>
                 </div>
             </template>

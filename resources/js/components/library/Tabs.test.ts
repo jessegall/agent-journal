@@ -78,8 +78,10 @@ describe("Tabs", () => {
         await closable.trigger("keydown", { key: "Backspace" });
         await closable.trigger("auxclick", { button: 1 });
         expect(view.emitted("close")).toEqual([["logs"], ["logs"], ["logs"]]);
-        expect(closable.get("button").attributes("aria-label")).toBe("Close Logs");
-        expect(closable.get("button").attributes("tabindex")).toBe("-1");
+        const close = view.get('[aria-label="Close Logs"]');
+        expect(closable.element.parentElement?.contains(close.element)).toBe(true);
+        expect(closable.element.contains(close.element)).toBe(false);
+        expect(close.attributes("tabindex")).toBe("-1");
 
         await view.findAll('[role="tab"]')[0].trigger("keydown", { key: "Delete" });
         expect(view.emitted("close")).toHaveLength(3);

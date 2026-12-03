@@ -1,4 +1,7 @@
 <script setup lang="ts">
+import OutcomeMark from "@library/OutcomeMark";
+import OutcomeText from "@library/OutcomeText";
+import CenteredState from "@library/CenteredState";
 import { useAppContext } from "@library/appContext";
 import SwitchCase from "@library/SwitchCase";
 import type { SignInAttemptData, SignInMethodData } from "@generated/types/accounts";
@@ -23,72 +26,60 @@ defineProps<{
 
 <template>
     <ChosenSignIn :driver="driver" :method="method" />
-    <div class="flex flex-1 flex-col items-center justify-center gap-3 pb-3 text-center" role="status">
+    <CenteredState role="status">
         <SwitchCase :value="attempt.status">
             <template #checking>
                 <Spinner large class="text-brand" />
                 <h4 class="mt-1 font-semibold text-card text-text">
                     Checking the sign-in with {{ driverLabel(driver) }}…
                 </h4>
-                <p class="max-w-[340px] text-field leading-relaxed text-text-2">
+                <OutcomeText>
                     This usually takes a few seconds. You can close this window: the account appears in the list when it
                     is ready.
-                </p>
+                </OutcomeText>
             </template>
             <template #complete>
-                <span
-                    class="flex size-10 items-center justify-center rounded-full bg-brand-dim text-lg font-semibold text-brand-text"
-                    data-mark="done"
-                    >✓</span
-                >
+                <OutcomeMark tone="success" data-mark="done">✓</OutcomeMark>
                 <h4 class="mt-1 font-semibold text-card text-text">
                     {{ completedTitle(attempt) }}
                 </h4>
-                <p class="max-w-[340px] text-field leading-relaxed text-text-2">
+                <OutcomeText>
                     <b class="font-medium [overflow-wrap:anywhere] text-text">{{
                         accountName ?? driverLabel(driver)
                     }}</b>
                     is saved as a {{ driverLabel(driver) }} account.
-                </p>
+                </OutcomeText>
                 <template v-if="accountIdentity !== null && accountIdentity !== accountName">
                     <p class="text-small text-text-3">Signed in as {{ accountIdentity }}.</p>
                 </template>
             </template>
             <template #already_added>
-                <span
-                    class="flex size-10 items-center justify-center rounded-full bg-chip text-lg font-semibold text-text-3"
-                    data-mark="grey"
-                    >=</span
-                >
+                <OutcomeMark tone="quiet" data-mark="grey">=</OutcomeMark>
                 <h4 class="mt-1 font-semibold text-card text-text">
                     {{ endedMessage(attempt) }}
                 </h4>
-                <p class="max-w-[340px] text-field leading-relaxed text-text-2">
+                <OutcomeText>
                     <template v-if="accountName !== null">
                         It is
                         <b class="font-medium [overflow-wrap:anywhere] text-text">{{ accountName }}</b>
                         in the list.
                     </template>
                     To renew it, choose Sign in again on the account.
-                </p>
+                </OutcomeText>
             </template>
             <template #default>
-                <span
-                    class="flex size-10 items-center justify-center rounded-full bg-chip text-lg font-semibold text-text-3"
-                    data-mark="grey"
-                    >!</span
-                >
+                <OutcomeMark tone="quiet" data-mark="grey">!</OutcomeMark>
                 <h4 class="mt-1 font-semibold text-card text-text">
                     {{ endedMessage(attempt) }}
                 </h4>
-                <p class="max-w-[340px] text-field leading-relaxed text-text-2">
+                <OutcomeText>
                     {{
                         method.isSecret
                             ? `Nothing was saved. Start again with another ${method.title.toLowerCase()}, or choose another way to sign in.`
                             : "Nothing was saved. Start again for a new sign-in page, or choose another way to sign in."
                     }}
-                </p>
+                </OutcomeText>
             </template>
         </SwitchCase>
-    </div>
+    </CenteredState>
 </template>

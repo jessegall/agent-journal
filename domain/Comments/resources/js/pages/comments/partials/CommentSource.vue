@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import CodeBlock from "@library/CodeBlock";
+import Stack from "@library/Stack";
 import { computed } from "vue";
 import type { TextCommentLocation } from "@generated/types/comments";
 
@@ -58,15 +60,14 @@ const lines = computed<SourceLine[]>(() => {
 </script>
 
 <template>
-    <section class="flex flex-col gap-2">
+    <Stack as="section">
         <p class="text-small text-text-3">
             Version {{ location.anchor.versionLabel }}, lines {{ location.anchor.firstLine }}–{{
                 location.anchor.lastLine
             }}
         </p>
-        <pre
-            class="font-mono text-small overflow-x-auto"
-        ><template v-for="line in lines" :key="line.number"><span class="text-text-3 tabular-nums">{{ String(line.number).padStart(4, ' ') }}  </span><template v-for="(piece, at) in line.pieces" :key="at"><template v-if="piece.marked"><mark>{{ piece.text }}</mark></template><template v-else>{{ piece.text }}</template></template>
-</template></pre>
-    </section>
+        <CodeBlock
+           ><template v-for="line in lines" :key="line.number"><span class="text-text-3 tabular-nums">{{ String(line.number).padStart(4, ' ') }}  </span><template v-for="(piece, at) in line.pieces" :key="at"><template v-if="piece.marked"><mark>{{ piece.text }}</mark></template><template v-else>{{ piece.text }}</template></template>
+</template></CodeBlock>
+    </Stack>
 </template>

@@ -1,4 +1,7 @@
 <script setup lang="ts">
+import LogBodySection from "@library/LogBodySection";
+import FactItem from "@library/FactItem";
+import FactList from "@library/FactList";
 import Button from "@library/Button";
 import JsonView from "@library/JsonView";
 import MaskedMark from "@library/MaskedMark";
@@ -54,57 +57,42 @@ function copyWhole(): void {
         </header>
         <Tabs v-model="tab" :tabs="TABS" label="Request" variant="inline">
             <template #headers>
-                <dl class="m-3 divide-y divide-line rounded-lg border border-line font-mono text-badge">
+                <FactList headers class="m-3">
                     <template v-for="header in entry.requestHeaders" :key="header.name">
-                        <div class="flex flex-col gap-0.5 px-2.5 py-1.5 md:flex-row md:gap-3">
-                            <dt class="text-text-3 md:w-40 md:flex-none">{{ header.name }}</dt>
-                            <dd class="break-all">
-                                <template v-if="header.isMasked"><MaskedMark /></template>
-                                <template v-else>{{ header.value }}</template>
-                            </dd>
-                        </div>
+                        <FactItem :term="header.name" header>
+                            <template v-if="header.isMasked"><MaskedMark /></template>
+                            <template v-else>{{ header.value }}</template>
+                        </FactItem>
                     </template>
-                </dl>
+                </FactList>
             </template>
             <template #payload>
-                <div class="space-y-2 p-3">
-                    <template v-if="entry.requestBody === null">
-                        <p class="text-xs text-text-3">This request carried no payload.</p>
+                <LogBodySection :body="entry.requestBody" :cut="entry.isRequestBodyCut">
+                    <template #empty>This request carried no payload.</template>
+                    <template #note>Cut where the log's body limit ends.</template>
+                    <template #default="{ text }">
+                        <JsonView heading="Payload" :text="text" :masked-mark="entry.maskedMark" />
                     </template>
-                    <template v-else>
-                        <JsonView heading="Payload" :text="entry.requestBody" :masked-mark="entry.maskedMark" />
-                    </template>
-                    <template v-if="entry.isRequestBodyCut">
-                        <p role="note" class="text-badge text-warn">Cut where the log's body limit ends.</p>
-                    </template>
-                </div>
+                </LogBodySection>
             </template>
             <template #response>
-                <div class="space-y-2 p-3">
-                    <template v-if="entry.responseBody === null">
-                        <p class="text-xs text-text-3">
+                <LogBodySection :body="entry.responseBody" :cut="entry.isResponseBodyCut">
+                    <template #empty>
                             Only a JSON answer is kept; this one was {{ entry.responseContentType ?? "empty" }}.
-                        </p>
+                        </template>
+                    <template #note>Cut where the log's body limit ends.</template>
+                    <template #default="{ text }">
+                        <JsonView :heading="`Response · ${row.status}`" :text="text" :masked-mark="entry.maskedMark" />
                     </template>
-                    <template v-else>
-                        <JsonView :heading="`Response · ${row.status}`" :text="entry.responseBody" :masked-mark="entry.maskedMark" />
-                    </template>
-                    <template v-if="entry.isResponseBodyCut">
-                        <p role="note" class="text-badge text-warn">Cut where the log's body limit ends.</p>
-                    </template>
-                </div>
+                </LogBodySection>
             </template>
             <template #timing>
-                <dl class="grid grid-cols-[120px_minmax(0,1fr)] gap-x-2.5 gap-y-1.5 p-3 text-xs">
-                    <dt class="text-text-3">Received</dt>
-                    <dd class="font-mono">{{ timeOfDayToTheSecond(row.createdAt) }}</dd>
-                    <dt class="text-text-3">Duration</dt>
-                    <dd>{{ milliseconds(row.durationMs) }}</dd>
-                    <dt class="text-text-3">Queries run</dt>
-                    <dd>{{ entry.queriesRun }}</dd>
-                    <dt class="text-text-3">Models loaded</dt>
-                    <dd>{{ entry.modelsLoaded }}</dd>
-                </dl>
+                <FactList compact fixed-terms class="p-3">
+                    <FactItem term="Received"><span class="font-mono">{{ timeOfDayToTheSecond(row.createdAt) }}</span></FactItem>
+                    <FactItem term="Duration">{{ milliseconds(row.durationMs) }}</FactItem>
+                    <FactItem term="Queries run">{{ entry.queriesRun }}</FactItem>
+                    <FactItem term="Models loaded">{{ entry.modelsLoaded }}</FactItem>
+                </FactList>
                 <template v-if="slowBy > 0">
                     <p class="px-3 text-badge font-medium text-warn">Slow: {{ milliseconds(slowBy) }} over the slow mark</p>
                 </template>

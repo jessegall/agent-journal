@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import NativeDisclosure from "@library/NativeDisclosure";
 import type { FlowGraphData } from "@generated/types/scripts";
 import { VueFlow, type Edge, type Node } from "@vue-flow/core";
 import "@vue-flow/core/dist/style.css";
@@ -52,9 +53,9 @@ const edges = computed<Edge[]>(() =>
                 @node-click="(event) => chooseNode(event.node.id)"
             />
         </div>
-        <details>
-            <summary class="cursor-pointer text-sm text-muted-foreground">Mermaid</summary>
+        <NativeDisclosure>
+            <template #summary>Mermaid</template>
             <pre class="overflow-x-auto rounded bg-muted p-2 text-xs">{{ flowchart.mermaid }}</pre>
-        </details>
+        </NativeDisclosure>
     </section>
 </template>

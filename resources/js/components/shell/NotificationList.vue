@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import InlineLoading from "@library/InlineLoading";
+import RetryNotice from "@library/RetryNotice";
 import type { NotificationItem } from "@/generated/types/core";
 import type { NotificationPage } from "@/types/generated";
 import { nextTick, onMounted, ref } from "vue";
@@ -85,26 +87,28 @@ defineExpose({ focusHeading });
             Notifications
         </h2>
         <template v-if="state === 'refreshFailed'">
-            <p class="flex items-center gap-2 px-2 text-small text-text-2" role="alert">
+            <RetryNotice class="px-2">
                 Couldn't refresh notifications
-                <Button size="small" variant="bordered" @click="emit('retry')">Retry</Button>
-            </p>
+                <template #action>
+                    <Button size="small" variant="bordered" @click="emit('retry')">Retry</Button>
+                </template>
+            </RetryNotice>
         </template>
         <SwitchCase :value="state">
             <template #loading>
-                <p class="px-2 py-3 text-small text-text-3" role="status">Loading notifications…</p>
+                <InlineLoading class="px-2 py-3">Loading notifications…</InlineLoading>
             </template>
             <template #failed>
-                <div class="flex flex-col items-start gap-2 px-2 py-3">
-                    <p class="text-small text-text-2" role="alert">Couldn't load notifications</p>
-                    <Button size="small" variant="bordered" @click="emit('retry')">Retry</Button>
-                </div>
+                <RetryNotice role="alert" stacked class="px-2 py-3">
+                    Couldn't load notifications
+                    <template #action><Button size="small" variant="bordered" @click="emit('retry')">Retry</Button></template>
+                </RetryNotice>
             </template>
             <template #expired>
-                <div class="flex flex-col items-start gap-2 px-2 py-3">
-                    <p class="text-small text-text-2" role="status">Checking your notifications again…</p>
-                    <Button size="small" variant="bordered" @click="emit('retry')">Retry</Button>
-                </div>
+                <RetryNotice role="status" stacked class="px-2 py-3">
+                    Checking your notifications again…
+                    <template #action><Button size="small" variant="bordered" @click="emit('retry')">Retry</Button></template>
+                </RetryNotice>
             </template>
             <template #default>
                 <template v-if="hasNewItems">
@@ -140,10 +144,12 @@ defineExpose({ focusHeading });
                         </template>
                     </ul>
                     <template v-if="olderFailed">
-                        <p class="flex items-center gap-2 px-2 text-small text-text-2" role="alert">
+                        <RetryNotice class="px-2">
                             Couldn't refresh notifications
-                            <Button size="small" variant="bordered" @click="emit('loadOlder')">Retry</Button>
-                        </p>
+                            <template #action>
+                                <Button size="small" variant="bordered" @click="emit('loadOlder')">Retry</Button>
+                            </template>
+                        </RetryNotice>
                     </template>
                     <template v-else-if="hasOlder">
                         <Button size="small" variant="bordered" @click="emit('loadOlder')">Load older</Button>

@@ -3,6 +3,7 @@ import { setLayoutProps } from "@inertiajs/vue3";
 import Button from "@library/Button";
 import EmptyState from "@library/EmptyState";
 import PageHeader from "@library/PageHeader";
+import ScrollPage from "@library/ScrollPage";
 import { runs as runsRoute } from "@generated/routes/processes";
 import type { RunPage } from "@library/CoreTypes";
 import RunView from "./RunView.vue";
@@ -16,7 +17,7 @@ setLayoutProps({ title: `Run ${props.runId}` });
 </script>
 
 <template>
-    <div class="h-full overflow-y-auto" scroll-region>
+    <ScrollPage>
         <PageHeader :title="`Run ${runId}`" />
         <div class="px-4 pb-4">
             <template v-if="run"><RunView v-bind="run" /></template>
@@ -26,5 +27,5 @@ setLayoutProps({ title: `Run ${props.runId}` });
                 </EmptyState>
             </template>
         </div>
-    </div>
+    </ScrollPage>
 </template>

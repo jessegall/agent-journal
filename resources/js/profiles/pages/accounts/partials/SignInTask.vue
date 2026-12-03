@@ -1,9 +1,12 @@
 <script setup lang="ts">
+import LinkRow from "@library/LinkRow";
+import InlineLoading from "@library/InlineLoading";
+import OutcomeText from "@library/OutcomeText";
+import CenteredState from "@library/CenteredState";
 import LoadingState from "@library/LoadingState";
 import SwitchCase from "@library/SwitchCase";
 import type { SignInAttemptData, SignInMethodData } from "@generated/types/accounts";
 import Button from "@library/Button";
-import Spinner from "@library/Spinner";
 import Field from "@library/Field";
 import { computed, ref, useId, watch } from "vue";
 import ChosenSignIn from "./ChosenSignIn.vue";
@@ -103,17 +106,15 @@ const openLink =
 <template>
     <ChosenSignIn :driver="driver" :method="method" />
     <template v-if="endedText !== null">
-        <p class="flex flex-1 items-center justify-center pb-3 text-center text-field text-text-2" role="status">
-            {{ endedText }}
-        </p>
+        <CenteredState role="status"><OutcomeText>{{ endedText }}</OutcomeText></CenteredState>
     </template>
     <template v-else-if="actions.challengeRead.value === 'failed'">
-        <div class="flex flex-1 flex-col items-center justify-center gap-3 pb-3 text-center" role="alert">
+        <CenteredState role="alert">
             <p class="text-field text-text-2">
                 Could not reach the journal for this sign-in. It keeps waiting.
             </p>
             <Button size="small" @click="actions.retryChallenge()">Retry</Button>
-        </div>
+        </CenteredState>
     </template>
     <template v-else-if="isStarting">
         <LoadingState>Starting the sign-in…</LoadingState>
@@ -154,7 +155,7 @@ const openLink =
         >
             {{ actions.challenge.value.code }}
         </div>
-        <div class="flex h-10 items-center gap-2 rounded-field border border-border-2 bg-raised pr-1.5 pl-3">
+        <LinkRow>
             <span class="flex-1 text-field text-text-2"
                 >{{ host }} <span class="text-text-3">· device sign-in</span></span
             >
@@ -166,11 +167,9 @@ const openLink =
                 :class="openLink"
                 >Open ↗</a
             >
-        </div>
+        </LinkRow>
         <div class="flex-1" />
-        <p class="flex items-center gap-2 text-small text-text-2" role="status">
-            <Spinner />Waiting for you to finish on the {{ label }} sign-in page…
-        </p>
+        <InlineLoading>Waiting for you to finish on the {{ label }} sign-in page…</InlineLoading>
     </template>
     <template v-else-if="direction === 'paste-back'">
         <form :id="formId" class="flex flex-1 flex-col gap-4" @submit.prevent="send">
@@ -179,7 +178,7 @@ const openLink =
                 <li>Copy the code the page shows when you are done.</li>
                 <li>Paste it below and send it.</li>
             </ol>
-            <div class="flex h-10 items-center gap-2 rounded-field border border-border-2 bg-raised pr-1.5 pl-3">
+            <LinkRow>
                 <span class="flex-1 text-field text-text-2"
                     >{{ host }} <span class="text-text-3">· sign-in page</span></span
                 >
@@ -191,7 +190,7 @@ const openLink =
                     :class="openLink"
                     >Open ↗</a
                 >
-            </div>
+            </LinkRow>
             <SwitchCase :value="copied">
                 <template #refused>
                     <p class="text-small text-text-2" role="alert">

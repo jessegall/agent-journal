@@ -1,12 +1,20 @@
 <script setup lang="ts">
-/**
- * A record's facts as a definition list: a grid of the term column and the value column, gap 4 16, in --text-field.
- * Its parts are FactItem, one per fact; a value is text, a TextLink or an xs ChipButton.
- */
-</script>
+import { computed } from "vue";
 
+const props = defineProps<{ compact?: boolean; fixedTerms?: boolean; headers?: boolean }>();
+
+/** A list with headers is a bordered table; any other a grid of terms and values. */
+const listClass = computed(() => {
+    if (props.headers) {
+        return "divide-y divide-line rounded-lg border border-line font-mono text-badge";
+    }
+
+    const columns = props.fixedTerms ? "grid-cols-[120px_minmax(0,1fr)]" : "grid-cols-[auto_minmax(0,1fr)]";
+    const spacing = props.compact ? "gap-x-3 text-small" : "gap-x-4 text-field";
+
+    return ["grid gap-y-1", columns, spacing];
+});
+</script>
 <template>
-    <dl class="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-field">
-        <slot />
-    </dl>
+    <dl :class="listClass"><slot /></dl>
 </template>

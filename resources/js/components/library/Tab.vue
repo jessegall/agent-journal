@@ -2,6 +2,7 @@
 import { computed, inject } from "vue";
 import type { IconName } from "./Icon.vue";
 import Icon from "./Icon.vue";
+import TabCount from "./TabCount.vue";
 import IconButton from "./IconButton.vue";
 import { tabsKey } from "./tabs";
 
@@ -10,7 +11,10 @@ import { tabsKey } from "./tabs";
  * only tab stop. A closable tab shows a close button on hover, selection or focus, and closes on Delete, Backspace or a
  * middle click.
  */
+defineOptions({ inheritAttrs: false });
 const props = defineProps<{
+    id?: string;
+    strip?: boolean;
     value: string;
     label: string;
     icon?: IconName;
@@ -53,14 +57,22 @@ function middleClick(event: MouseEvent): void {
 
 <template>
     <div
-        :id="group?.tabId(value)"
+        class="group/tab inline-flex items-center"
+        :class="strip && [
+            'max-w-[220px] shrink-0 gap-1.5 border-r border-line px-2.5 text-small',
+            group?.active.value === value ? 'bg-bg text-text shadow-[inset_0_-2px_0_var(--brand)]' : 'text-text-2 hover:bg-hover',
+        ]"
+    >
+    <div
+        v-bind="$attrs"
+        :id="id ?? group?.tabId(value)"
         role="tab"
         :aria-selected="group?.active.value === value"
         :aria-controls="bare ? undefined : group?.panelId(value)"
         :tabindex="group?.active.value === value ? 0 : -1"
         :class="
             bare
-                ? undefined
+                ? (strip ? 'flex min-w-0 cursor-pointer items-center gap-1.5 whitespace-nowrap' : undefined)
                 : [
                       'group/tab inline-flex shrink cursor-pointer items-center gap-1.5 py-[7px] text-badge tracking-[0.03em] transition-colors duration-(--duration-hover) focus-visible:outline-2 focus-visible:-outline-offset-1 focus-visible:outline-focus',
                       { 'min-w-14': group?.hasLeastWidth.value },
@@ -77,14 +89,16 @@ function middleClick(event: MouseEvent): void {
             </template>
             <span class="min-w-0 truncate">{{ label }}</span>
             <template v-if="count !== undefined">
-                <span class="tabular-nums">{{ count }}</span>
+                <TabCount :count="count" />
             </template>
         </slot>
+    </div>
         <template v-if="closable">
             <span
-                class="opacity-0 group-focus-within/tab:opacity-100 group-hover/tab:opacity-100 group-aria-selected/tab:opacity-100"
+                :class="group?.active.value === value ? 'opacity-100' : 'opacity-0 group-focus-within/tab:opacity-100 group-hover/tab:opacity-100'"
                 @click.stop
             >
+                <slot name="close" :close="() => group?.close(value)">
                 <IconButton
                     icon="close"
                     :label="`Close ${label}`"
@@ -92,6 +106,7 @@ function middleClick(event: MouseEvent): void {
                     tabindex="-1"
                     @click="group?.close(value)"
                 />
+                </slot>
             </span>
         </template>
     </div>

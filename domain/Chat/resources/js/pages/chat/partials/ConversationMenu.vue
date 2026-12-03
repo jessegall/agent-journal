@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import MenuFooter from "@library/MenuFooter";
 import Button from "@library/Button";
 import IconButton from "@library/IconButton";
 import Kbd from "@library/Kbd";
@@ -290,7 +291,7 @@ function handTo(event: DragEvent, agent: AgentOptionData): void {
                     </Button>
                 </template>
             </ListBox>
-            <div class="border-t border-line px-3 py-2">
+            <MenuFooter class="px-3 py-2">
                 <Button
                     variant="bare"
                     type="button"
@@ -304,7 +305,7 @@ function handTo(event: DragEvent, agent: AgentOptionData): void {
                     >
                     <Kbd>⌥N</Kbd>
                 </Button>
-            </div>
+            </MenuFooter>
         </Popover>
     </div>
 </template>

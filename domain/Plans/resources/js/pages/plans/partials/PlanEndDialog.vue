@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import Stack from "@library/Stack";
+import Field from "@library/Field";
 import Textarea from "@library/Textarea";
 import { nextTick, ref, useTemplateRef } from "vue";
 import Button from "@library/Button";
@@ -67,7 +69,7 @@ async function send(): Promise<void> {
         :title="change === 'cancel' ? `Cancel plan ${number}` : `Finish plan ${number}`"
         @close="emit('close')"
     >
-        <div class="flex flex-col gap-3">
+        <Stack gap="wide">
             <p class="text-body text-text-2">
                 {{
                     change === "cancel"
@@ -75,16 +77,15 @@ async function send(): Promise<void> {
                         : `Plan ${number} will end as done; every task in it is finished or cancelled.`
                 }}
             </p>
-            <label class="flex flex-col gap-1 text-small text-text-2">
-                <span>{{ change === "cancel" ? "Reason" : "What the plan achieved" }}</span>
-                <Textarea ref="textField" v-model="text" :rows="3" />
-            </label>
+            <Field :label="change === 'cancel' ? 'Reason' : 'What the plan achieved'" v-slot="{ id, describedBy, invalid }">
+                <Textarea :id="id" :aria-describedby="describedBy" :invalid="invalid" ref="textField" v-model="text" :rows="3" />
+            </Field>
             <SendNotices
                 :refusal="refusal"
                 :is-unknown="status === 'unknown'"
                 unknown="the plan may or may not have changed."
             />
-        </div>
+        </Stack>
         <template #footer>
             <Button @click="emit('close')">Keep the plan as it is</Button>
             <template v-if="status === 'unknown'">
