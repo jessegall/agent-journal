@@ -13,7 +13,9 @@ use App\Profiles\Data\ProfileActivation;
 use App\Profiles\Data\ScriptDiff;
 use App\Profiles\Dtos\DraftExpectations;
 use App\Profiles\Dtos\ProfileDefinition;
+use App\Profiles\Dtos\ProfileSettingsAmendment;
 use App\Profiles\Enums\ProfileChangeType;
+use App\Profiles\Exceptions\ProfileDraftRefused;
 use App\Profiles\Exceptions\ProfilePolicyRefused;
 use App\Profiles\Models\Profile;
 use App\Profiles\Models\ProfileDraft;
@@ -46,6 +48,10 @@ final readonly class ApplyProfileProposalHandler implements CommandHandler
     public function handle(ApplyProfileProposalCommand $command): ProfileActivation
     {
         $proposal = $command->proposal;
+
+        if ($proposal->settings !== null) {
+            return $this->amend($proposal->settings, $command->dispatchedBy());
+        }
         $actor = $command->dispatchedBy();
         $expected = $command->drafts;
 
@@ -102,6 +108,26 @@ final readonly class ApplyProfileProposalHandler implements CommandHandler
         return new ProfileActivation($profiles, $digest);
     }
 
+    private function amend(ProfileSettingsAmendment $amendment, ActorReference $author): ProfileActivation
+    {
+        $profile = Profile::findLockedByKey($amendment->profile);
+        $revision = ProfileRevision::findCurrentOf($profile);
+        $active = $revision->snapshot($amendment->profile);
+        if ($profile->isRetired() || $active->revision !== $amendment->expectedRevision) {
+            throw ProfileDraftRefused::settingsChanged();
+        }
+
+        $definition = $amendment->definition($active);
+        $definition->authorization->assertGrantableIn($this->catalogue);
+        $source = $revision->script_source;
+        $compiled = $this->scripts->compileForProfile($source, $definition);
+        $change = $this->changeOf($definition);
+        $published = $this->publish($definition, $author, $change, new ScriptDiff($source, $source), $compiled);
+        $digest = hash('sha256', json_encode($amendment, JSON_THROW_ON_ERROR));
+
+        return new ProfileActivation([$published], $digest);
+    }
+
     /**
      * @param  list<string>  $keys
      * @return list<ScriptSource>
@@ -155,7 +181,9 @@ final readonly class ApplyProfileProposalHandler implements CommandHandler
             return ProfileChangeType::Added;
         }
 
-        if ($definition->differsFrom($this->profiles->snapshotFor($definition->key))) {
+        $profile = Profile::findByKey($definition->key);
+        if ($profile->label !== $definition->label || (string) $profile->description !== $definition->description
+            || $definition->differsFrom($this->profiles->snapshotFor($definition->key))) {
             return ProfileChangeType::Changed;
         }
 

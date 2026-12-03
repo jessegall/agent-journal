@@ -269,6 +269,12 @@ final class Message extends JournalModel implements AuthoredModel, ReadableModel
         return self::query()->whereKey($id)->firstOrFail();
     }
 
+    /** @param Builder<*> $inboxes */
+    public static function belongsToInboxes(string $id, Builder $inboxes): bool
+    {
+        return self::query()->whereKey($id)->whereIn('inbox_id', $inboxes)->exists();
+    }
+
     /**
      * Whether the sender already replied to the message of this number in the inbox.
      */

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Profiles;
 
+use App\Profiles\Data\ProfileDriverDefaults;
 use App\Profiles\Data\ProfileKey;
 use App\Profiles\Data\ProfileSnapshot;
 use App\Profiles\Models\ProfileRevision;
@@ -28,6 +29,7 @@ final readonly class ProfileSnapshotFactory
             'preferredTier' => $revisionResource->preferredTier,
             'start' => $revision->start_policy,
             'authorization' => $revision->authorization,
+            'driverDefaults' => $revision->driver_defaults ?? new ProfileDriverDefaults(),
         ]);
     }
 }

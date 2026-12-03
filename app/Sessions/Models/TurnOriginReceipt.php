@@ -11,7 +11,9 @@ use App\Sessions\Resources\TurnOriginReceiptResource;
 use App\Support\Eloquent\Concerns\InsertsAbsentRows;
 use App\Support\Eloquent\JournalModel;
 use Carbon\CarbonImmutable;
+use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
+use Illuminate\Database\Eloquent\Builder;
 
 /**
  * One origin a turn answers, such as a message or a notice, kept once per turn: the exact batch the turn was decided
@@ -53,5 +55,26 @@ final class TurnOriginReceipt extends JournalModel implements ReadableModel
     public function asResource(): TurnOriginReceiptResource
     {
         return TurnOriginReceiptResource::from($this);
+    }
+
+    /**
+     * @param list<string> $keys
+     * @return list<string>
+     */
+    public static function matchingKeys(SessionTurn $turn, array $keys): array
+    {
+        $found = self::query()->forOrigins($turn, $keys)->limit(count($keys))->pluck('origin_key')->all();
+
+        return array_values(array_map(strval(...), $found));
+    }
+
+    /**
+     * @param Builder<self> $query
+     * @param list<string> $keys
+     */
+    #[Scope]
+    protected function forOrigins(Builder $query, SessionTurn $turn, array $keys): void
+    {
+        $query->where('turn_id', $turn->id)->whereIn('origin_key', $keys);
     }
 }

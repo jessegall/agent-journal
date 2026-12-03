@@ -12,7 +12,7 @@ import { keyedPost } from "@shared/keyedPost";
 import { newRequestId } from "@shared/requestId";
 import { accountsPage, startAgent } from "@shared/sessionStarts";
 import { newChat } from "@generated/routes/chat";
-import { computed, ref } from "vue";
+import { computed, ref, watch } from "vue";
 import { useProjectChoices } from "../../../composables/useProjectChoices";
 import { useStartDriverChoice } from "../../../composables/useStartDriverChoice";
 import { keepNewChatDraft, takeNewChatDraft } from "../../../newChatChoice";
@@ -35,7 +35,16 @@ const TITLE_MAXIMUM = 120;
 
 const { viewer, startAccounts } = useAppContext();
 const viewerId = viewer.value.id ?? "guest";
-const choice = useStartDriverChoice(() => takeNewChatDraft(viewerId));
+const profileKey = ref<string | null>(props.selectedProfileKey);
+const choice = useStartDriverChoice(
+    () => takeNewChatDraft(viewerId),
+    (driver) => props.profiles.find((profile) => profile.key === profileKey.value)
+        ?.driverDefaults?.drivers.find((entry) => entry.driver === driver),
+);
+watch(profileKey, () => {
+    const account = choice.chosenAccount.value;
+    if (account !== undefined) choice.chooseAccount(account);
+});
 const title = ref("");
 const projects = useProjectChoices([], null);
 const readyProjects = computed(() => props.projectChoices.filter((project) => project.isReady));
@@ -43,8 +52,6 @@ const readyProjects = computed(() => props.projectChoices.filter((project) => pr
 if (props.selectedProjectId !== null && readyProjects.value.some((project) => project.id === props.selectedProjectId)) {
     projects.toggle(props.selectedProjectId, true);
 }
-// The page names the profile a chat starts on unless another is chosen.
-const profileKey = ref<string | null>(props.selectedProfileKey);
 const profileOptions = computed(() => props.profiles.map((profile) => ({ value: profile.key, label: profile.label })));
 const isStarting = ref(false);
 const refusal = ref<string | null>(null);

@@ -16,6 +16,8 @@ return [
     'SignInAttempt::complete',
     'SignInAttempt::end',
     'Profile::retire',
+    'ProfileDraft::edit',
+    'ProfileDraft::keepRevision',
     'ProfileRun::startOn',
     'ProfileRun::suspendOn',
     'ProfileRun::finish',

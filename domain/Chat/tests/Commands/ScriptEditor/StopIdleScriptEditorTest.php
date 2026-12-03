@@ -1,0 +1,44 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Chat\Tests\Commands\ScriptEditor;
+
+use App\Bus\Enums\CommandEntry;
+use App\Profiles\Commands\StopIdleScriptEditor\StopIdleScriptEditorCommand;
+use App\Profiles\Data\ProfileKey;
+use App\Profiles\Models\ScriptEditorBinding;
+use Domain\Chat\ChatDomain;
+use Domain\Chat\Commands\StartScriptEditorChat\StartScriptEditorChatCommand;
+use Tests\Support\CommitsHookRows;
+use Tests\Support\DomainBoot;
+use Tests\Support\Entries\Attributes\TestsCommand;
+use Tests\TestCase;
+
+#[TestsCommand(StopIdleScriptEditorCommand::class)]
+final class StopIdleScriptEditorTest extends TestCase
+{
+    use CommitsHookRows;
+
+    private const array TABLES = [];
+
+    protected static function bootedDomains(): array
+    {
+        return DomainBoot::withRequirements(ChatDomain::class);
+    }
+
+    public function test_a_stale_timer_does_not_stop_the_current_placement(): void
+    {
+        $this->journal->owner()->installProfiles()->account('Editor account')->signInAccount('Editor account');
+        $profile = ProfileKey::fromString('agent');
+        $id = $this->journal->asOwner(new StartScriptEditorChatCommand($profile));
+
+        $this->journal->runAsJournal(
+            CommandEntry::DriverWorker,
+            'idle script editor',
+            new StopIdleScriptEditorCommand($id, 0),
+        );
+
+        $this->assertNull(ScriptEditorBinding::lockById($id)->stopped_at);
+    }
+}

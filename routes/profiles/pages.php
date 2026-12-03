@@ -5,6 +5,8 @@ declare(strict_types=1);
 use App\Accounts\AccountOwnerCheck;
 use App\Http\Controllers\AccountsController;
 use App\Http\Controllers\CancelSignInController;
+use App\Http\Controllers\Pages\ApplyProfileSettingsController;
+use App\Http\Controllers\Pages\SaveProfileSettingsController;
 use App\Http\Controllers\ProfilesController;
 use App\Http\Controllers\RemoveAccountController;
 use App\Http\Controllers\RenameAccountController;
@@ -34,6 +36,12 @@ Route::middleware(['web', 'auth', 'journal.user'])->group(function (): void {
         ->name('accounts.profile')
         ->middleware('journal.check:'.AccountOwnerCheck::class)
         ->defaults(DeclaredPages::PAGE_MARK, true);
+    Route::post('accounts/profiles/{profile}/settings/save', SaveProfileSettingsController::class)
+        ->name('accounts.profile-stage')
+        ->middleware('journal.check:'.AccountOwnerCheck::class);
+    Route::post('accounts/profiles/{profile}/settings/apply', ApplyProfileSettingsController::class)
+        ->name('accounts.profile-apply')
+        ->middleware('journal.check:'.AccountOwnerCheck::class);
     Route::get('skills', SkillsController::class)
         ->name('accounts.skills')
         ->middleware('journal.check:'.AccountOwnerCheck::class)

@@ -44,6 +44,7 @@ type SendDraft = {
     inboxId: string;
     // The files attached in the composer, sent with the text; a send without any carries none.
     attachments?: File[];
+    editorSaveVersion?: number;
 };
 
 /**
@@ -59,6 +60,7 @@ function sentFieldsOf(draft: SendDraft): Record<string, FormDataConvertible> {
         expectedSessionId: draft.expectedSessionId,
         inboxId: draft.inboxId,
         ...(attachments.length > 0 ? { attachments } : {}),
+        ...(draft.editorSaveVersion === undefined ? {} : { editorSaveVersion: draft.editorSaveVersion }),
     };
 }
 

@@ -7,14 +7,15 @@ namespace App\Http\Pages\Resolvers;
 use App\Http\Pages\Resolver;
 use App\Profiles\Data\ProfileKey;
 use App\Profiles\Models\Profile;
+use App\Profiles\Resources\ProfileResource;
 use App\Sessions\Contracts\ProfileRepository;
-use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Support\Collection;
 
 /**
  * The current profiles the owner can start an agent on, by key: those whose base runs attached to its terminal, as
  * the main agent does; a subagent's runs without one.
  *
- * @extends Resolver<Collection<int, Profile>>
+ * @extends Resolver<Collection<int, ProfileResource>>
  */
 final class StartableProfilesResolver extends Resolver
 {
@@ -22,13 +23,16 @@ final class StartableProfilesResolver extends Resolver
 
     public function resolve(): Collection
     {
-        return Profile::findCurrent()
-            ->filter(fn (Profile $profile) => $this->isAttachable($profile))
-            ->values();
+        return Profile::findCurrent()->map($this->startable(...))->filter()->values();
     }
 
-    private function isAttachable(Profile $profile): bool
+    private function startable(Profile $profile): ProfileResource|null
     {
-        return $this->profiles->snapshotFor(ProfileKey::fromString($profile->key))->isAttachable();
+        $snapshot = $this->profiles->snapshotFor(ProfileKey::fromString($profile->key));
+        if (! $snapshot->isAttachable() || $snapshot->base->isScriptEditor()) {
+            return null;
+        }
+
+        return new ProfileResource($profile->key, $profile->label, $profile->description, $snapshot->driverDefaults);
     }
 }

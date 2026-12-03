@@ -6,10 +6,17 @@ namespace App\Http\Pages\ProfileScript;
 
 use App\Http\Pages\Attributes\Resolver;
 use App\Http\Pages\ListPage\Data\FormData;
-use App\Profiles\Data\ProfileScriptData;
 use App\Http\Pages\ProfileScript\Resolvers\ProfileScriptResolver;
+use App\Http\Pages\ProfileScript\Resolvers\ScriptEditorConversationResolver;
+use App\Http\Pages\ProfileScript\Resolvers\ScriptEditorPanelResolver;
 use App\Http\Pages\ProfileScript\Resolvers\ScriptProfileKeyResolver;
+use App\Http\Pages\ProfileScript\Resolvers\ScriptTestPanelResolver;
+use App\Profiles\Data\ProfileScriptData;
+use App\Scripts\Data\ScriptTestPanelData;
+use Inertia\OptionalProp;
 use Spatie\LaravelData\Data;
+use Spatie\LaravelData\Optional;
+use Spatie\TypeScriptTransformer\Attributes\LiteralTypeScriptType;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
@@ -20,7 +27,11 @@ final class ProfileScriptPage extends Data
 {
     public readonly FormData $checkForm;
 
+    public readonly FormData $editForm;
+
     public readonly FormData $saveForm;
+
+    public readonly FormData $testForm;
 
     public readonly string $cleanLabel;
 
@@ -31,10 +42,19 @@ final class ProfileScriptPage extends Data
         public readonly string $profile,
         #[Resolver(ProfileScriptResolver::class)]
         public readonly ProfileScriptData $script,
+        #[Resolver(ScriptTestPanelResolver::class)]
+        public readonly ScriptTestPanelData $tests,
+        #[Resolver(ScriptEditorPanelResolver::class)]
+        public readonly string|Optional $editorPanel,
+        #[Resolver(ScriptEditorConversationResolver::class)]
+        #[LiteralTypeScriptType('unknown')]
+        public readonly OptionalProp|Optional $editorConversation,
     ) {
         $profile = ['profile' => $this->profile];
         $this->checkForm = FormData::forAction('check', 'Check draft', route('scripts.check-draft', $profile, false));
-        $this->saveForm = FormData::forAction('save', 'Save revision', route('scripts.save-draft', $profile, false));
+        $this->editForm = FormData::forAction('edit', 'Edit draft', route('scripts.edit-draft', $profile, false));
+        $this->saveForm = FormData::forAction('save', 'Save revision', route('scripts.save-revision', $profile, false));
+        $this->testForm = FormData::forAction('test', 'Run test', route('scripts.test-draft', $profile, false));
         $this->cleanLabel = 'No problems found.';
         $this->problemsLabel = 'problems.';
     }

@@ -8,6 +8,7 @@ use App\Agents\Enums\ExecutionModeType;
 use App\Profiles\Data\ProfileBase;
 use App\Profiles\Data\ProfileKey;
 use App\Profiles\Dtos\ProfileConfiguration;
+use App\Profiles\Dtos\ProfileSettingsAmendment;
 use App\Profiles\Dtos\ProposedPolicyOverride;
 use App\Profiles\Dtos\ProposedProfileFields;
 use App\Profiles\Dtos\ProposedRefusedGrant;
@@ -42,6 +43,7 @@ final readonly class ProfileProposal
         public int $revision,
         public array $baseOverrides,
         public array $profiles,
+        public ProfileSettingsAmendment|null $settings = null,
     ) {}
 
     /**
@@ -51,6 +53,11 @@ final readonly class ProfileProposal
      *
      * @throws ProfileProposalRefused
      */
+    public static function amendSettings(ProfileSettingsAmendment $amendment): self
+    {
+        return new self(1, [], [], $amendment);
+    }
+
     public static function fromConfiguration(array $configuration): self
     {
         try {

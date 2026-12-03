@@ -122,7 +122,32 @@ final class ProfileBase extends Data
             self::agent(),
             self::writingSubagent(),
             self::readOnlySubagent(),
+            self::scriptEditor(),
         ];
+    }
+
+    public static function scriptEditor(): self
+    {
+        return new self(
+            'script-editor',
+            'Script editor',
+            'Edits and rehearses the working script of the profile you opened.',
+            ModelTier::General,
+            [AccessType::Read, AccessType::Edit, AccessType::Create, AccessType::Execute, AccessType::Test],
+            [],
+            ExecutionModeType::RequiredContainer,
+            true,
+            [],
+            OfflineReplyMode::Refuse,
+            false,
+            ExecutionBudgets::defaults(),
+            true,
+        );
+    }
+
+    public function isScriptEditor(): bool
+    {
+        return $this->is(self::scriptEditor());
     }
 
     /**
@@ -184,6 +209,10 @@ final class ProfileBase extends Data
      */
     public function defaultAccess(): AccessPolicy
     {
+        if ($this->isScriptEditor()) {
+            return AccessPolicy::forPaths([], ProcessGrants::none());
+        }
+
         $processes = $this->canChangeWorkspaceFiles() ? ProcessGrants::everything() : ProcessGrants::readingOnly();
 
         return AccessPolicy::forPaths($this->paths, $processes);

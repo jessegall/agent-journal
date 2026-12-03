@@ -1,0 +1,41 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Chat\Tests\Commands\ScriptEditor;
+
+use App\Actors\ActorReference;
+use App\Inboxes\Models\InboxMember;
+use App\Profiles\Data\ProfileKey;
+use App\Profiles\Models\ScriptEditorBinding;
+use Domain\Chat\ChatDomain;
+use Domain\Chat\Commands\StartScriptEditorChat\StartScriptEditorChatCommand;
+use Tests\Support\CommitsHookRows;
+use Tests\Support\DomainBoot;
+use Tests\Support\Entries\Attributes\TestsCommand;
+use Tests\TestCase;
+
+#[TestsCommand(StartScriptEditorChatCommand::class)]
+final class StartScriptEditorChatTest extends TestCase
+{
+    use CommitsHookRows;
+
+    private const array TABLES = [];
+
+    protected static function bootedDomains(): array
+    {
+        return DomainBoot::withRequirements(ChatDomain::class);
+    }
+
+    public function test_starting_an_existing_placement_keeps_its_inbox(): void
+    {
+        $this->journal->owner()->installProfiles()->account('Editor account')->signInAccount('Editor account');
+        $profile = ProfileKey::fromString('agent');
+        $first = $this->journal->asOwner(new StartScriptEditorChatCommand($profile));
+        $again = $this->journal->asOwner(new StartScriptEditorChatCommand($profile));
+
+        $this->assertSame($first, $again);
+        $binding = ScriptEditorBinding::lockById($first);
+        $this->assertTrue(InboxMember::isAttached($binding->inbox_id, ActorReference::forAgent($binding->agent_id)));
+    }
+}

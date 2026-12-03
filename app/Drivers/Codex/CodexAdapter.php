@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Drivers\Codex;
 
-use App\Agents\Contracts\HookInput;
 use App\Actors\Contracts\AgentTextRenderer;
+use App\Agents\Contracts\HookInput;
 use App\Agents\Inputs\Dtos\FileChanges;
 use App\Agents\Inputs\FileEditRequested;
 use App\Agents\Inputs\PromptSubmitted;
@@ -25,10 +25,10 @@ use App\Drivers\Hooks\Dtos\HookPayload;
 use App\Drivers\Hooks\Enums\HookEvent;
 use App\Drivers\Hooks\Enums\RewriteSupport;
 use App\Drivers\Hooks\Enums\ToolAllowance;
+use App\Drivers\Hooks\GuardedCall;
 use App\Drivers\Hooks\GuardedFiles;
 use App\Drivers\Hooks\JournalToolCall;
 use App\Drivers\Hooks\JournalTools;
-use App\Drivers\Hooks\GuardedCall;
 use App\Drivers\Inputs\Dtos\PromptDetails;
 use App\Drivers\Inputs\Dtos\SessionEndDetails;
 use App\Drivers\Inputs\Dtos\StopDetails;
@@ -138,6 +138,11 @@ final readonly class CodexAdapter implements DriverAdapter
             ],
             RewriteSupport::NeedsApproval,
         );
+    }
+
+    public function withFileGuard(GuardedFiles $files): self
+    {
+        return clone ($this, ['files' => $files]);
     }
 
     public function callFor(HookPayload $hookInput, HookIdentity $hook): DriverCall

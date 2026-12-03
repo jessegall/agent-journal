@@ -6,9 +6,13 @@ namespace App\Actors;
 
 use App\Actors\Contracts\ActorAttention as ActorAttentionContract;
 use App\Actors\Contracts\AgentTextRenderer;
+use App\Agents\Data\AgentText;
 use App\Agents\Jobs\RunSession;
 use App\Agents\Models\Agent;
 use App\Agents\Models\AgentSession;
+use App\Messages\Models\Message;
+use App\Profiles\Data\ProfileBase;
+use App\Profiles\Models\ScriptEditorBinding;
 use App\Sessions\Data\TurnRequest;
 use App\Sessions\Events\TurnWorkArrived;
 use Illuminate\Contracts\Bus\Dispatcher;
@@ -35,17 +39,38 @@ final readonly class ActorAttention implements ActorAttentionContract
             return AttentionOutcome::noRuntime();
         }
 
-        $prompt = $this->texts->render('core.messages.attention');
+        $prompt = $this->promptFor($session, $origin);
         $key = $origin->keyFor($actor);
 
         // A running session's turn state keeps the work until a turn answers it; an ended one is started again.
-        if ($session->isActive()) {
+        if ($session->isActive() && ! $session->isDeparting()) {
             $this->events->dispatch(new TurnWorkArrived($actor->id, $session->id, $key, $prompt));
         } else {
             $this->jobs->dispatch(new RunSession(TurnRequest::forSession($session, $prompt, [$key])));
         }
 
         return AttentionOutcome::accepted($origin->keyFor($actor), 0);
+    }
+
+    private function promptFor(AgentSession $session, AttentionOrigin $origin): string
+    {
+        if ($origin->type !== AttentionOrigin::MESSAGE || $session->profile_key !== ProfileBase::scriptEditor()->key) {
+            return $this->texts->render('core.messages.attention');
+        }
+
+        $binding = ScriptEditorBinding::currentForAgent($session->agent_id);
+        $message = Message::findWithId($origin->id);
+
+        if ($binding === null || ! $binding->belongsToInbox($message->inbox_id)) {
+            return $this->texts->render('core.messages.attention');
+        }
+
+        return $this->texts->render(AgentText::of('core.scripts.owner_request', [
+            'profile' => $binding->profile_key,
+            'inbox' => $message->inbox_id,
+            'number' => $message->number,
+            'body' => $message->body,
+        ]));
     }
 
     /**

@@ -7,6 +7,9 @@ namespace App\Profiles\Models;
 use App\Mcp\Concerns\BoundedReads;
 use App\Mcp\Concerns\Linkable;
 use App\Profiles\Data\ProfileKey;
+use App\Profiles\Data\ProfileSettingsData;
+use App\Profiles\Dtos\DraftReplacement;
+use App\Profiles\Events\ProfileDraftChanged;
 use App\Profiles\Exceptions\ProfileDraftRefused;
 use App\Profiles\Resources\ProfileDraftResource;
 use App\Records\Contracts\ReadableModel;
@@ -23,6 +26,11 @@ use Illuminate\Support\Str;
  * @property string $id
  * @property string $profile_key
  * @property int $revision
+ * @property int $working_version
+ * @property int $settings_version
+ * @property int|null $base_active_revision
+ * @property ProfileSettingsData|null $settings_draft
+ * @property ScriptSource|null $working_source
  * @property string|null $current_revision_id
  * @property CarbonImmutable|null $created_at
  * @property CarbonImmutable|null $updated_at
@@ -38,7 +46,14 @@ final class ProfileDraft extends JournalModel implements ReadableModel
 
     protected function casts(): array
     {
-        return ['revision' => 'integer'];
+        return [
+            'revision' => 'integer',
+            'working_version' => 'integer',
+            'settings_version' => 'integer',
+            'base_active_revision' => 'integer',
+            'settings_draft' => ProfileSettingsData::class,
+            'working_source' => ScriptSource::class,
+        ];
     }
 
     // ----------[ Constructors ]----------
@@ -57,6 +72,10 @@ final class ProfileDraft extends JournalModel implements ReadableModel
         $draft = new self();
         $draft->profile_key = $profile->key;
         $draft->revision = 0;
+        $draft->working_version = 0;
+        $draft->settings_version = 0;
+        $draft->base_active_revision = null;
+        $draft->settings_draft = null;
         // A draft never saved has no revision yet, so its source is read as none without a query.
         $draft->setRelation('currentRevision', null);
 
@@ -86,6 +105,77 @@ final class ProfileDraft extends JournalModel implements ReadableModel
         return self::findLockedOfProfiles($profiles);
     }
 
+    // ----------[ Mutations ]----------
+
+    public function stageSettings(ProfileSettingsData $settings, int $version, int $activeRevision): int
+    {
+        $this->assertSettingsVersion($version);
+        $this->settings_draft = $settings;
+        $this->base_active_revision = $activeRevision;
+        $this->settings_version++;
+        $this->saveAndAssert();
+
+        return $this->settings_version;
+    }
+
+    public function settingsAt(int $version, int $activeRevision): ProfileSettingsData
+    {
+        $this->assertSettingsVersion($version);
+        $settings = $this->settings_draft ?? throw ProfileDraftRefused::emptySettings();
+
+        if ($this->base_active_revision !== $activeRevision) {
+            throw ProfileDraftRefused::settingsChanged();
+        }
+
+        return $settings;
+    }
+
+    public function finishSettings(): int
+    {
+        $this->settings_draft = null;
+        $this->base_active_revision = null;
+        $this->settings_version++;
+        $this->saveAndAssert();
+
+        return $this->settings_version;
+    }
+
+    private function assertSettingsVersion(int $version): void
+    {
+        if ($this->settings_version !== $version) {
+            throw ProfileDraftRefused::settingsChanged();
+        }
+    }
+
+    public function edit(DraftReplacement $change): void
+    {
+        $source = $this->workingSource();
+        $change->assertMatches($source->text);
+        $text = substr_replace($source->text, $change->after, $change->start, strlen($change->before));
+        $this->working_source = new ScriptSource($text, $source->commands);
+        $this->working_version++;
+        $this->saveAndAssert();
+        $this->raise(new ProfileDraftChanged($this->profile_key, $this->working_version, $this->revision));
+    }
+
+    public function keepRevision(ProfileDraftRevision $revision): void
+    {
+        $source = $revision->script_source;
+        $working = $this->workingSource();
+
+        if ($source->toArray() !== $working->toArray()) {
+            $this->working_version++;
+        }
+
+        $this->revision = $revision->revision;
+        $this->current_revision_id = $revision->id;
+        $this->working_source = $source;
+        $this->saveAndAssert();
+        $this->setRelation('currentRevision', $revision);
+        $this->raise(new ProfileDraftChanged($this->profile_key, $this->working_version, $this->revision));
+
+    }
+
     // ----------[ Transformers ]----------
 
     /**
@@ -94,6 +184,11 @@ final class ProfileDraft extends JournalModel implements ReadableModel
     public function asResource(): ProfileDraftResource
     {
         return ProfileDraftResource::from($this);
+    }
+
+    public function workingSource(): ScriptSource
+    {
+        return $this->working_source ?? $this->sourceAt($this->revision);
     }
 
     public function sourceAt(int $expected): ScriptSource
@@ -120,6 +215,13 @@ final class ProfileDraft extends JournalModel implements ReadableModel
      *
      * @throws ProfileDraftRefused
      */
+    public function assertWorkingVersion(int $expected): void
+    {
+        if ($this->working_version !== $expected) {
+            throw ProfileDraftRefused::changedText();
+        }
+    }
+
     private function assertAtRevision(int $expected): void
     {
         if ($expected !== $this->revision) {
@@ -135,6 +237,11 @@ final class ProfileDraft extends JournalModel implements ReadableModel
     public static function findOfProfile(ProfileKey $profile): self|null
     {
         return self::query()->with('currentRevision')->ofProfile($profile)->first();
+    }
+
+    public static function lockFor(ProfileKey $profile): self
+    {
+        return self::createForProfiles([$profile->key])[$profile->key];
     }
 
     /**

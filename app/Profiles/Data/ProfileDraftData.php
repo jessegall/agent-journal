@@ -33,16 +33,23 @@ final class ProfileDraftData extends Data
         public readonly string|null $graphDigest,
         public readonly string $catalogueDigest,
         public readonly FlowGraphData|Optional $flowchart,
+        public readonly int $workingVersion = 0,
     ) {}
 
     /**
      * The draft at a revision with what one check of its source found; a source that compiles has a flowchart.
      */
-    public static function fromCheck(string $profile, int $revision, ScriptSource $source, ScriptCheck $check): self
-    {
+    public static function fromCheck(
+        string $profile,
+        int $revision,
+        ScriptSource $source,
+        ScriptCheck $check,
+        int $workingVersion = 0,
+    ): self {
         $fields = [
             'profile' => $profile,
             'revision' => $revision,
+            'workingVersion' => $workingVersion,
             'source' => $source->text,
             'commands' => $source->definitions(),
             'diagnostics' => $check->diagnostics,

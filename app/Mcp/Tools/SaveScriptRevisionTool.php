@@ -1,0 +1,37 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Mcp\Tools;
+
+use App\Bus\Attributes\Dispatches;
+use App\Bus\Contracts\Command;
+use App\Mcp\Support\ToolArguments;
+use App\Profiles\Commands\SaveScriptRevision\SaveScriptRevisionCommand;
+use Illuminate\Contracts\JsonSchema\JsonSchema;
+use Laravel\Mcp\Server\Attributes\Description;
+use Laravel\Mcp\Server\Attributes\Name;
+
+#[Name('script_save')]
+#[Dispatches(SaveScriptRevisionCommand::class)]
+#[Description('Save the checked working script as one numbered revision with the owner’s approval.')]
+final class SaveScriptRevisionTool extends ScriptTool
+{
+    protected function writeSchema(JsonSchema $schema): array
+    {
+        return [
+            'profile' => $schema->string()->required(),
+            'working_version' => $schema->integer()->min(0)->required(),
+            'saved_revision' => $schema->integer()->min(0)->required(),
+        ];
+    }
+
+    protected function command(ToolArguments $arguments): Command
+    {
+        return new SaveScriptRevisionCommand(
+            $arguments->profileKey('profile'),
+            $arguments->wholeNumber('working_version'),
+            $arguments->wholeNumber('saved_revision'),
+        );
+    }
+}

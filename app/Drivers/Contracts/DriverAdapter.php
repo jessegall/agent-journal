@@ -4,11 +4,12 @@ declare(strict_types=1);
 
 namespace App\Drivers\Contracts;
 
-use App\Drivers\Hooks\Enums\HookEvent;
 use App\Actors\Contracts\AgentTextRenderer;
 use App\Drivers\Hooks\DriverCapabilities;
 use App\Drivers\Hooks\DriverReply;
 use App\Drivers\Hooks\Dtos\HookPayload;
+use App\Drivers\Hooks\Enums\HookEvent;
+use App\Drivers\Hooks\GuardedFiles;
 use App\States\HookReply;
 use App\Support\Inputs\Data\DriverToolInput;
 use App\Support\Inputs\Dtos\HookIdentity;
@@ -71,6 +72,8 @@ interface DriverAdapter
      * Reads one native hook payload into a call the journal answers or lets through, refusing what it does not map.
      */
     public function callFor(HookPayload $hookInput, HookIdentity $hook): DriverCall;
+
+    public function withFileGuard(GuardedFiles $files): self;
 
     /**
      * The reply to the driver's shell hook, from the answer and the input the agent sent.

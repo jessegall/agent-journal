@@ -6,6 +6,7 @@ namespace App\Profiles\Dtos;
 
 use App\Profiles\Data\ProfileAuthorization;
 use App\Profiles\Data\ProfileBase;
+use App\Profiles\Data\ProfileDriverDefaults;
 use App\Profiles\Data\ProfileKey;
 use App\Profiles\Data\ProfileSnapshot;
 use App\Profiles\Data\ProfileStartPolicy;
@@ -38,6 +39,7 @@ final class ProfileDefinition extends Dto
         public readonly ProfileStartPolicy $start,
         public readonly ProfileAuthorization $authorization,
         public readonly string $description = '',
+        public readonly ProfileDriverDefaults $driverDefaults = new ProfileDriverDefaults(),
     ) {}
 
     /**

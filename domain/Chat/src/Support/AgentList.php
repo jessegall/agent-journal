@@ -11,6 +11,7 @@ use App\Agents\Models\AgentRestart;
 use App\Inboxes\Models\InboxMember;
 use App\Messages\Contracts\MessageParticipants;
 use App\Messages\Models\Message;
+use App\Profiles\Models\ScriptEditorBinding;
 use App\Projects\ConnectionsOwnerAccess;
 use App\Projects\Contracts\ProjectDirectory;
 use App\Sessions\Contracts\AgentDirectory;
@@ -183,6 +184,7 @@ final readonly class AgentList
             ->limit(count($pairIds));
 
         return $this->agents->visibleQuery()
+            ->whereNotIn('agents.id', ScriptEditorBinding::agentIds())
             ->leftJoinSub($members, 'members', 'members.actor_id', '=', 'agents.id')
             ->leftJoinSub($activity, 'activity', 'activity.inbox_id', '=', 'members.inbox_id')
             ->select(['agents.id', 'members.inbox_id', 'activity.last_active_at'])

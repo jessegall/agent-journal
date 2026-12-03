@@ -4,7 +4,7 @@ import { router } from "@inertiajs/vue3";
 import { computed, nextTick, onMounted, onUnmounted, ref, useTemplateRef, watch } from "vue";
 import type { ComponentPublicInstance } from "vue";
 import { arrivalAnnouncement } from "../../../composables/arrivalAnnouncement";
-import { useChatTimeline } from "../../../composables/useChatTimeline";
+import { chatTimelineFor, useChatTimeline } from "../../../composables/useChatTimeline";
 import { openedRecordOf, recordKey } from "../../../recordPanel";
 import { useChosenAgent, useOpenSessionDialog } from "../../../composables/useChosenAgent";
 import { useConversationIntents } from "../../../composables/useConversationIntents";
@@ -38,6 +38,8 @@ const props = defineProps<{
     chat: ChatData;
     loadMore: (token: string) => void;
     protectedProp: string;
+    editorWorkingVersion?: number;
+    editorPlacement?: string;
 }>();
 
 const { viewer } = useAppContext();
@@ -121,7 +123,7 @@ function closeSwitch(): void {
 /**
  * This view's own entries of the chat, merged by id in order, and paged back on request.
  */
-const timeline = useChatTimeline(conversation);
+const timeline = useChatTimeline(conversation, chatTimelineFor(() => props.editorPlacement));
 
 // A new chat shows its starting screen until the agent's first message arrives, also after the owner wrote first.
 const startsChat = computed(() => {
@@ -479,6 +481,7 @@ watch(isShown, readOnOpen);
                         :session-id="conversation.sessionId"
                         :inbox-id="conversation.inboxId"
                         :replying-to="replyingTo"
+                        :editor-working-version="editorWorkingVersion"
                         :conversation-prop="protectedProp"
                         @replied="replyingTo = null"
                         @cancel-reply="replyingTo = null"

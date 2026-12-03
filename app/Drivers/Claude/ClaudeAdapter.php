@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Drivers\Claude;
 
-use App\Agents\Contracts\HookInput;
 use App\Access\Dtos\Operation;
 use App\Actors\Contracts\AgentTextRenderer;
+use App\Agents\Contracts\HookInput;
 use App\Agents\Inputs\ContextCompacted;
 use App\Agents\Inputs\Dtos\FileChange;
 use App\Agents\Inputs\Dtos\FileChanges;
@@ -154,6 +154,11 @@ final readonly class ClaudeAdapter implements DriverAdapter
             ],
             RewriteSupport::WithoutApproval,
         );
+    }
+
+    public function withFileGuard(GuardedFiles $files): self
+    {
+        return clone ($this, ['files' => $files]);
     }
 
     public function callFor(HookPayload $hookInput, HookIdentity $hook): DriverCall

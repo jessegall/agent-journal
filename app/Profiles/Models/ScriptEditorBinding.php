@@ -1,0 +1,257 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Profiles\Models;
+
+use App\Actors\ActorReference;
+use App\Actors\AttentionOrigin;
+use App\Agents\Models\AgentSession;
+use App\Profiles\Data\ProfileKey;
+use App\Profiles\Exceptions\ProfileDraftRefused;
+use App\Sessions\Models\SessionTurn;
+use App\Sessions\Models\TurnOriginReceipt;
+use App\Support\Eloquent\JournalModel;
+use Carbon\CarbonImmutable;
+use Illuminate\Database\Eloquent\Attributes\Scope;
+use Illuminate\Database\Eloquent\Builder;
+
+/**
+ * @property string $id
+ * @property string $profile_key
+ * @property string $owner_id
+ * @property string $agent_id
+ * @property string $inbox_id
+ * @property int $generation
+ * @property CarbonImmutable $due_at
+ * @property CarbonImmutable|null $stopped_at
+ * @property CarbonImmutable|null $removed_at
+ * @property int|null $save_version
+ * @property string|null $save_message_id
+ */
+final class ScriptEditorBinding extends JournalModel
+{
+    private const int IDLE_MINUTES = 30;
+
+    private const int DUE_LIMIT = 40;
+
+    protected function casts(): array
+    {
+        return [
+            'generation' => 'integer',
+            'due_at' => 'immutable_datetime',
+            'stopped_at' => 'immutable_datetime',
+            'removed_at' => 'immutable_datetime',
+            'save_version' => 'integer',
+        ];
+    }
+
+    // ----------[ Constructors ]----------
+
+    public static function attach(
+        ProfileKey $profile,
+        ActorReference $owner,
+        string $agent,
+        string $inbox,
+        CarbonImmutable $now,
+    ): self {
+        $binding = new self();
+        $binding->profile_key = $profile->key;
+        $binding->owner_id = $owner->id;
+        $binding->agent_id = $agent;
+        $binding->inbox_id = $inbox;
+        $binding->generation = 0;
+        $binding->advanceDeadline($now);
+
+        return $binding;
+    }
+
+    // ----------[ Mutations ]----------
+
+    public function admitMessage(CarbonImmutable $now): void
+    {
+        $this->stopped_at = null;
+        $this->advanceDeadline($now);
+    }
+
+    public function allowSave(int $workingVersion, string $messageId): void
+    {
+        $this->save_version = $workingVersion;
+        $this->save_message_id = $messageId;
+        $this->saveAndAssert();
+    }
+
+    public function consumeSave(int $workingVersion): void
+    {
+        if ($this->save_message_id === null || $this->save_version !== $workingVersion) {
+            throw ProfileDraftRefused::savePermissionExpired();
+        }
+
+        $session = AgentSession::findLiveOf($this->agent_id);
+        $turn = $session === null ? null : SessionTurn::findLiveOf($session->id);
+        $actor = ActorReference::forAgent($this->agent_id);
+        $origin = AttentionOrigin::message($this->save_message_id)->keyFor($actor);
+
+        if ($turn === null || $turn->prompt_accepted_at === null || TurnOriginReceipt::matchingKeys($turn, [$origin]) === []) {
+            throw ProfileDraftRefused::savePermissionExpired();
+        }
+
+        $this->clearSave();
+        $this->saveAndAssert();
+    }
+
+    public function stop(CarbonImmutable $now): void
+    {
+        $this->stopped_at = $now;
+        $this->clearSave();
+        $this->saveAndAssert();
+    }
+
+    public function remove(CarbonImmutable $now): void
+    {
+        $this->removed_at = $now;
+        $this->stop($now);
+    }
+
+    private function clearSave(): void
+    {
+        $this->save_version = null;
+        $this->save_message_id = null;
+    }
+
+    private function advanceDeadline(CarbonImmutable $now): void
+    {
+        $this->generation++;
+        $this->due_at = $now->addMinutes(self::IDLE_MINUTES);
+        $this->saveAndAssert();
+    }
+
+    // ----------[ Predicates ]----------
+
+    public function isDue(int $generation, CarbonImmutable $now): bool
+    {
+        return $this->generation === $generation && $this->due_at <= $now
+            && $this->stopped_at === null && $this->removed_at === null;
+    }
+
+    // ----------[ Queries ]----------
+
+    public static function requireForAgent(ProfileKey $profile, ActorReference $actor): self
+    {
+        return self::query()->current()->forProfile($profile)->ofAgent($actor->id)->lockForUpdate()->firstOr(
+            ProfileDraftRefused::throwing()->scriptEditorNotBound(),
+        );
+    }
+
+    public static function currentFor(ProfileKey $profile, string $owner): self|null
+    {
+        return self::query()->current()->forProfile($profile)->ofOwner($owner)->first();
+    }
+
+    public static function currentForAgent(string $agent): self|null
+    {
+        return self::query()->current()->ofAgent($agent)->first();
+    }
+
+    public function belongsToInbox(string $inbox): bool
+    {
+        return $this->inbox_id === $inbox;
+    }
+
+    public static function lockCurrentFor(ProfileKey $profile, string $owner): self|null
+    {
+        return self::query()->current()->forProfile($profile)->ofOwner($owner)->lockForUpdate()->first();
+    }
+
+    public static function lockById(string $id): self
+    {
+        return self::query()->whereKey($id)->lockForUpdate()->firstOrFail();
+    }
+
+    public static function lockForInbox(string $inbox): self|null
+    {
+        return self::query()->ofInbox($inbox)->lockForUpdate()->first();
+    }
+
+    public static function isEditorInbox(string $inbox): bool
+    {
+        return self::query()->ofInbox($inbox)->exists();
+    }
+
+    public static function ownsCurrentInbox(string $placement, string $owner, string $inbox): bool
+    {
+        return self::query()->whereKey($placement)->current()->ofOwner($owner)->ofInbox($inbox)->exists();
+    }
+
+    /**
+     * @return list<self>
+     */
+    public static function dueBefore(CarbonImmutable $now): array
+    {
+        return self::query()->current()->running()->dueAt($now)
+            ->oldest('due_at')->limit(self::DUE_LIMIT)->get()->all();
+    }
+
+    /** @return Builder<self> */
+    public static function inboxIds(): Builder
+    {
+        return self::query()->select('inbox_id');
+    }
+
+    /** @return Builder<self> */
+    public static function agentIds(): Builder
+    {
+        return self::query()->select('agent_id');
+    }
+
+    // ----------[ Scopes ]----------
+
+    /** @param Builder<self> $query */
+    #[Scope]
+    protected function current(Builder $query): void
+    {
+        $query->whereNull('removed_at');
+    }
+
+    /** @param Builder<self> $query */
+    #[Scope]
+    protected function forProfile(Builder $query, ProfileKey $profile): void
+    {
+        $query->where('profile_key', $profile->key);
+    }
+
+    /** @param Builder<self> $query */
+    #[Scope]
+    protected function ofOwner(Builder $query, string $owner): void
+    {
+        $query->where('owner_id', $owner);
+    }
+
+    /** @param Builder<self> $query */
+    #[Scope]
+    protected function ofAgent(Builder $query, string $agent): void
+    {
+        $query->where('agent_id', $agent);
+    }
+
+    /** @param Builder<self> $query */
+    #[Scope]
+    protected function ofInbox(Builder $query, string $inbox): void
+    {
+        $query->where('inbox_id', $inbox);
+    }
+
+    /** @param Builder<self> $query */
+    #[Scope]
+    protected function running(Builder $query): void
+    {
+        $query->whereNull('stopped_at');
+    }
+
+    /** @param Builder<self> $query */
+    #[Scope]
+    protected function dueAt(Builder $query, CarbonImmutable $now): void
+    {
+        $query->where('due_at', '<=', $now);
+    }
+}

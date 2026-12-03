@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers;
 
+use App\Http\Contracts\LivePageProps;
+use App\Http\Enums\PageData;
 use App\Http\Pages\ProfileScript\ProfileScriptPage;
 use Inertia\Response;
 use Inertia\ResponseFactory;
@@ -15,12 +17,16 @@ final readonly class ProfileScriptController
 {
     public const string PAGE = 'scripts/Index';
 
-    public function __construct(private ResponseFactory $inertia) {}
+    public function __construct(private ResponseFactory $inertia, private LivePageProps $live) {}
 
     public function __invoke(): Response
     {
         $page = ProfileScriptPage::from();
 
-        return $this->inertia->render(self::PAGE, $page)->with('title', $page->title());
+        $props = $this->live->page($page, ['script', 'editorConversation']);
+
+        $props['tests'] = $this->live->readOn(PageData::ScriptTests, fn () => $page->tests);
+
+        return $this->inertia->render(self::PAGE, $props)->with('title', $page->title());
     }
 }

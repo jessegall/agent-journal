@@ -1,0 +1,48 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Profiles\Dtos;
+
+use App\Profiles\Exceptions\ProfileDraftRefused;
+use App\Scripts\Data\ScriptSource;
+use Spatie\LaravelData\Attributes\Validation\Max;
+use Spatie\LaravelData\Attributes\Validation\Min;
+use Spatie\LaravelData\Dto;
+
+final class DraftReplacement extends Dto
+{
+    public function __construct(
+        #[Min(0)]
+        public readonly int $version,
+        #[Min(0)]
+        public readonly int $start,
+        #[Max(ScriptSource::BYTE_LIMIT)]
+        public readonly string $before = '',
+        #[Max(ScriptSource::BYTE_LIMIT)]
+        public readonly string $after = '',
+    ) {}
+
+    public function assertMatches(string $source): void
+    {
+        $end = $this->start + strlen($this->before);
+
+        if ($this->start < 0 || $end > strlen($source)
+            || substr($source, $this->start, strlen($this->before)) !== $this->before
+            || ! mb_check_encoding($this->after, 'UTF-8')
+            || ! mb_check_encoding(substr($source, 0, $this->start), 'UTF-8')
+            || ! mb_check_encoding(substr($source, $end), 'UTF-8')) {
+            throw ProfileDraftRefused::changedText();
+        }
+    }
+
+    public function shiftedBy(int $bytes): self
+    {
+        return new self($this->version, $this->start + $bytes, $this->before, $this->after);
+    }
+
+    public function end(): int
+    {
+        return $this->start + strlen($this->before);
+    }
+}

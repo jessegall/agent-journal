@@ -53,25 +53,48 @@ final readonly class ScriptMomentExecution
         }
 
         $script = $this->compiledFor($sessionId);
+        $trigger = $this->eventTrigger($script, $event);
+        if ($trigger !== null) {
+            yield from $this->admittedDispatches($script, $trigger, $event);
+        }
+    }
+
+    public function eventTrigger(CompiledScript $script, Event $event): string|null
+    {
+        $class = ScriptCatalogue::nameOf($event::class);
         $trigger = 'EVENT '.$class;
 
         if (isset($script->handlers[$trigger])) {
-            yield from $this->commands($sessionId, $trigger, $event);
-
-            return;
+            return $trigger;
         }
 
         foreach ($this->catalogue->eventGroups() as $name => $group) {
             if ($this->reflectors->is($event, $group) && isset($script->handlers['EVENT '.$name])) {
-                yield from $this->commands($sessionId, 'EVENT '.$name, $event);
+                return 'EVENT '.$name;
+            }
+        }
 
-                return;
+        return null;
+    }
+
+    /** @return Generator<int, Command<mixed>> */
+    public function commands(string $sessionId, string $trigger, object $input): Generator
+    {
+        yield from $this->admittedDispatches($this->compiledFor($sessionId), $trigger, $input);
+    }
+
+    /** @return Generator<int, Command<mixed>> */
+    private function admittedDispatches(CompiledScript $script, string $trigger, object $input): Generator
+    {
+        foreach ($this->dispatches($script, $trigger, $input) as $command) {
+            if ($this->admission->admits($command::class)->isAllowed) {
+                yield $command;
             }
         }
     }
 
     /** @return Generator<int, Command<mixed>> */
-    public function commands(string $sessionId, string $trigger, object $input): Generator
+    public function dispatches(CompiledScript $script, string $trigger, object $input): Generator
     {
         $declared = $this->inputClass($trigger);
 
@@ -79,7 +102,6 @@ final readonly class ScriptMomentExecution
             return;
         }
 
-        $script = $this->compiledFor($sessionId);
         $handler = $script->handlers[$trigger] ?? null;
 
         if ($handler === null) {
@@ -97,11 +119,7 @@ final readonly class ScriptMomentExecution
             }
 
             if (isset($commands[$instruction->operand->command])) {
-                $command = $this->dispatch->command($instruction->operand, $input, $instruction->source);
-
-                if ($this->admission->admits($command::class)->isAllowed) {
-                    yield $command;
-                }
+                yield $this->dispatch->command($instruction->operand, $input, $instruction->source);
             }
 
             $next = $instruction->successors['passed'];

@@ -22,22 +22,30 @@ export class ChatRowsUnavailable extends Error {
     }
 }
 
-export const chatTimelineClient: ChatTimelineClient = {
-    rows: async (inboxId, beforeId) => {
-        const answer = await load(chatRows, { inboxId, beforeId });
+export function chatTimelineFor(editorPlacement: () => string | undefined): ChatTimelineClient {
+    async function rows(inboxId: string, beforeId: string | null): Promise<ChatRowsPageData> {
+        const placement = editorPlacement();
+        const answer = await load(chatRows, {
+            inboxId,
+            beforeId,
+            ...(placement === undefined ? {} : { editorPlacement: placement }),
+        });
 
         if (answer.status === "ok") {
             return answer.value;
         }
 
-        // A cursor the server no longer reads starts again from the newest page, which merges in by id.
         if (beforeId !== null) {
-            return chatTimelineClient.rows(inboxId, null);
+            return rows(inboxId, null);
         }
 
         throw ChatRowsUnavailable.unreadable();
-    },
-};
+    }
+
+    return { rows };
+}
+
+export const chatTimelineClient = chatTimelineFor(() => undefined);
 
 /** Whether a card's parts hold a time that has not ended, so what it shows still runs. */
 export function isRunning(node: DockNode | null): boolean {

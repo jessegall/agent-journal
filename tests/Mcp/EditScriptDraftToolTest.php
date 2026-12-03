@@ -1,0 +1,29 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Mcp;
+
+use App\Mcp\Tools\EditScriptDraftTool;
+use App\Profiles\Commands\EditScriptDraft\EditScriptDraftCommand;
+use App\Profiles\Data\ProfileDraftData;
+use App\Scripts\Data\ScriptSource;
+use App\Scripts\Dtos\ScriptCheck;
+use Tests\Support\Entries\Attributes\TestsMcpTool;
+use Tests\Support\Entries\McpToolEntryTestCase;
+use Tests\Support\Entries\ToolCall;
+use Tests\Support\Seeding\TestJournal;
+
+#[TestsMcpTool(EditScriptDraftTool::class)]
+final class EditScriptDraftToolTest extends McpToolEntryTestCase
+{
+    protected function arrange(TestJournal $journal): ToolCall
+    {
+        $start = $journal->owner()->installProfiles()->signedStart('Editor', 'script-editor');
+
+        return ToolCall::by($start)
+            ->arguments(['profile' => 'agent', 'request_key' => 'script-one', 'working_version' => 0, 'start' => 0, 'before' => '', 'after' => 'example'])
+            ->reply(EditScriptDraftCommand::class, ProfileDraftData::fromCheck('agent', 0, ScriptSource::none(), new ScriptCheck([], [], null, '', ''), 1))
+            ->expects(EditScriptDraftCommand::class);
+    }
+}

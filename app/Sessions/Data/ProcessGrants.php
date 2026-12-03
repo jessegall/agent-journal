@@ -62,6 +62,17 @@ final class ProcessGrants extends Data
         );
     }
 
+    public static function none(): self
+    {
+        return new self(
+            ShellClassSet::none(),
+            ShellClassSet::none(),
+            ShellClassSet::none(),
+            ShellPatternSet::of(),
+            ShellPatternSet::of(),
+        );
+    }
+
     /**
      * Whether a command that writes, edits or deletes files, or installs a package, may run: allowed and not refused.
      */

@@ -11,6 +11,7 @@ use App\Messages\Enums\ReaderAction;
 use App\Profiles\Concerns\PreventsRevisionUpdates;
 use App\Profiles\Data\ProfileAuthorization;
 use App\Profiles\Data\ProfileBase;
+use App\Profiles\Data\ProfileDriverDefaults;
 use App\Profiles\Data\ProfileKey;
 use App\Profiles\Data\ProfileSnapshot;
 use App\Profiles\Data\ProfileStartPolicy;
@@ -35,6 +36,9 @@ use Illuminate\Database\Eloquent\Casts\Attribute;
  * @property string $id
  * @property string $profile_id
  * @property int $revision
+ * @property ProfileDriverDefaults|null $driver_defaults
+ * @property string|null $label
+ * @property string|null $description
  * @property ProfileBase $base
  * @property string|null $instructions
  * @property ModelTier $preferred_tier
@@ -65,6 +69,7 @@ final class ProfileRevision extends JournalModel implements ReadableModel
     {
         return [
             'revision' => 'integer',
+            'driver_defaults' => ProfileDriverDefaults::class,
             'base' => ProfileBaseCast::class,
             'preferred_tier' => ModelTier::class,
             'start_policy' => ProfileStartPolicy::class,
@@ -92,6 +97,9 @@ final class ProfileRevision extends JournalModel implements ReadableModel
         $profileRevision->profile_id = $profile->id;
         $profileRevision->revision = self::resolveNextRevision($profile);
         $profileRevision->base = $definition->base;
+        $profileRevision->driver_defaults = $definition->driverDefaults;
+        $profileRevision->label = $definition->label;
+        $profileRevision->description = $definition->description;
         $profileRevision->instructions = $definition->instructions;
         $profileRevision->preferred_tier = $definition->preferredTier;
         $profileRevision->start_policy = $definition->start;

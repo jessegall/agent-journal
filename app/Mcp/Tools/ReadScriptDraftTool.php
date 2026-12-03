@@ -1,0 +1,31 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Mcp\Tools;
+
+use App\Bus\Attributes\Dispatches;
+use App\Bus\Contracts\Command;
+use App\Mcp\Support\ToolArguments;
+use App\Profiles\Commands\ReadScriptDraft\ReadScriptDraftCommand;
+use Illuminate\Contracts\JsonSchema\JsonSchema;
+use Laravel\Mcp\Server\Attributes\Description;
+use Laravel\Mcp\Server\Attributes\Name;
+
+#[Name('script_read')]
+#[Dispatches(ReadScriptDraftCommand::class)]
+#[Description('Read the working script and its version for the bound profile.')]
+final class ReadScriptDraftTool extends ScriptTool
+{
+    protected function writeSchema(JsonSchema $schema): array
+    {
+        return [
+            'profile' => $schema->string()->required(),
+        ];
+    }
+
+    protected function command(ToolArguments $arguments): Command
+    {
+        return new ReadScriptDraftCommand($arguments->profileKey('profile'));
+    }
+}

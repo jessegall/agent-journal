@@ -4,17 +4,58 @@ declare(strict_types=1);
 
 namespace App\Agents\Commands\AcceptTurnPrompt;
 
+use App\Actors\ActorReference;
+use App\Actors\AttentionOrigin;
+use App\Agents\Models\Agent;
+use App\Bus\Attributes\AtomicChildren;
 use App\Bus\Contracts\CommandHandler;
+use App\Messages\Commands\ReadMessage\ReadMessageCommand;
+use App\Messages\Models\Message;
+use App\Messages\ShownMessage;
+use App\Profiles\Models\ScriptEditorBinding;
 use App\Sessions\Models\SessionTurn;
+use App\Sessions\Models\TurnOriginReceipt;
+use Generator;
 
+#[AtomicChildren('A confirmed editor prompt acknowledges only the messages it carried.')]
 final readonly class AcceptTurnPromptHandler implements CommandHandler
 {
-    public function handle(AcceptTurnPromptCommand $command): void
+    private const int EDITOR_MESSAGE_LIMIT = 20;
+
+    /** @return Generator<int, ReadMessageCommand, ShownMessage, null> */
+    public function handle(AcceptTurnPromptCommand $command): Generator
     {
         $turn = SessionTurn::findOfRequest($command->turnId);
 
-        if ($turn !== null && $turn->session_id === $command->sessionId) {
-            $turn->acceptPrompt($command->prompt);
+        if ($turn === null || $turn->session_id !== $command->sessionId || $turn->prompt_accepted_at !== null) {
+            return null;
+        }
+
+        $turn->acceptPrompt($command->prompt);
+        $actor = $command->dispatchedBy();
+
+        if ($turn->prompt_accepted_at !== null && $actor->isAgent()) {
+            yield from $this->acknowledgeEditorMessages($turn, $actor);
+        }
+
+        return null;
+    }
+
+    /** @return Generator<int, ReadMessageCommand, ShownMessage, void> */
+    private function acknowledgeEditorMessages(SessionTurn $turn, ActorReference $actor): Generator
+    {
+        $binding = ScriptEditorBinding::currentForAgent($actor->id);
+        if ($binding === null) {
+            return;
+        }
+
+        $reader = Agent::findExisting($actor->id);
+        $messages = Message::findUnreadIn($binding->inbox_id, $reader, self::EDITOR_MESSAGE_LIMIT);
+        $origins = $messages->mapWithKeys(fn (Message $message) => [AttentionOrigin::message($message->id)->keyFor($actor) => $message->id]);
+        $accepted = TurnOriginReceipt::matchingKeys($turn, $origins->keys()->all());
+
+        foreach ($accepted as $key) {
+            yield new ReadMessageCommand($origins[$key]);
         }
     }
 }

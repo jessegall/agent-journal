@@ -1,0 +1,40 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Chat\Commands\RemoveScriptEditorChat;
+
+use App\Actors\ActorReference;
+use App\Agents\Commands\RetireAgent\RetireAgentCommand;
+use App\Bus\Attributes\AtomicChildren;
+use App\Bus\Contracts\CommandHandler;
+use App\Inboxes\Commands\LeaveInbox\LeaveInboxCommand;
+use App\Profiles\Exceptions\ProfileDraftRefused;
+use App\Profiles\Models\Profile;
+use App\Profiles\Models\ScriptEditorBinding;
+use App\Support\AssignmentResult;
+use App\Support\Time\Contracts\ServerClock;
+use Generator;
+
+#[AtomicChildren('The old editor stops and closes as one action.')]
+final readonly class RemoveScriptEditorChatHandler implements CommandHandler
+{
+    public function __construct(private ServerClock $clock) {}
+
+    /** @return Generator<int, RetireAgentCommand|LeaveInboxCommand, AssignmentResult|null, null> */
+    public function handle(RemoveScriptEditorChatCommand $command): Generator
+    {
+        Profile::findLockedByKey($command->profile);
+        $owner = $command->dispatchedBy();
+        $binding = ScriptEditorBinding::lockCurrentFor($command->profile, $owner->id);
+        if ($binding === null || $binding->id !== $command->placement) {
+            throw ProfileDraftRefused::scriptEditorNotBound();
+        }
+
+        yield new RetireAgentCommand($binding->agent_id);
+        yield new LeaveInboxCommand($binding->inbox_id, [$owner, ActorReference::forAgent($binding->agent_id)]);
+        $binding->remove($this->clock->now());
+
+        return null;
+    }
+}

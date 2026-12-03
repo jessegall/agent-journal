@@ -14,6 +14,7 @@ use App\Accounts\Events\ProfileRevisionRevoked;
 use App\Accounts\Events\SignInAttemptChanged;
 use App\Profiles\Data\ProfileKey;
 use App\Profiles\Enums\ProfileRunStatus;
+use App\Profiles\Events\ProfileDraftChanged;
 use App\Profiles\Events\ProfileRunFinished;
 use App\Profiles\Events\ProfileRunStarted;
 use App\Profiles\Events\ProfileRunSuspended;
@@ -24,6 +25,13 @@ use Tests\Architecture\Support\EventRole;
  * listed.
  */
 return [
+    ProfileDraftChanged::class => [
+        'role' => EventRole::RowFact,
+        'owner' => ['ProfileDraft::edit', 'ProfileDraft::keepRevision'],
+        'migrated' => true,
+        'producers' => [],
+        'sample' => fn () => new ProfileDraftChanged('agent', 1, 0),
+    ],
     AccountAdded::class => [
         'role' => EventRole::RowFact,
         'owner' => 'Account::create',

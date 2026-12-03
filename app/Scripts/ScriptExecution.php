@@ -40,17 +40,20 @@ final readonly class ScriptExecution implements ScriptExecutionContract
      */
     public function run(NamedCommand $command): StepOutcome
     {
-        $operation = new Operation('script', 'profile.command:'.$command->key, $command->effects, [
-            ResourceRequest::path('.'),
-        ], [], 1);
-
-        $decision = $this->access->decide($operation);
+        $decision = $this->access->decide(self::operationFor($command));
 
         if (! $decision->isAllowed) {
             return StepOutcome::failed("RUN {$command->key} is refused: {$this->texts->render($decision->reason)}");
         }
 
         return StepOutcome::pending($this->step);
+    }
+
+    public static function operationFor(NamedCommand $command): Operation
+    {
+        return new Operation('script', 'profile.command:'.$command->key, $command->effects, [
+            ResourceRequest::path('.'),
+        ], [], 1);
     }
 
     public function check(BooleanOperand $condition): StepOutcome

@@ -6,6 +6,7 @@ namespace App\Messages;
 
 use App\Actors\ActorReference;
 use App\Messages\Models\Message;
+use App\Profiles\Models\ScriptEditorBinding;
 use App\Search\Contracts\MessageSearch as MessageSearchContract;
 use App\Search\Dtos\AdmittedConstraints;
 use App\Search\Dtos\RefreshCandidates;
@@ -58,7 +59,8 @@ final readonly class MessageSearch implements MessageSearchContract
     {
         $actor = ActorReference::fromStored($reader->actor->actorType(), $reader->actor->actorId());
 
-        return $constraints->narrow(Message::query()->inInboxesOf($actor));
+        return $constraints->narrow(Message::query()->inInboxesOf($actor)
+            ->whereNotIn('inbox_id', ScriptEditorBinding::inboxIds()));
     }
 
     private static function hitOf(Message $message, ScoreTier $tier): SearchResult

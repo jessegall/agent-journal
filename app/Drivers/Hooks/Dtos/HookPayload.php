@@ -58,6 +58,8 @@ final class HookPayload extends Dto
         #[Max(1024)]
         public readonly string|Optional $cwd = new Optional(),
         public readonly string|Optional|null $lastAssistantMessage = new Optional(),
+        #[ExternalId('the driver')]
+        public readonly string|Optional|null $toolUseId = new Optional(),
     ) {}
 
     /**

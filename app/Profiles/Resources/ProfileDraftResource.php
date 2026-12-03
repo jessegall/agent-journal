@@ -20,6 +20,7 @@ final class ProfileDraftResource extends Resource
         public readonly string $id,
         public readonly string $profileKey,
         public readonly int $revision,
+        public readonly int $workingVersion,
         #[Ulid]
         public readonly string|null $currentRevisionId,
         public readonly CarbonImmutable|null $createdAt,

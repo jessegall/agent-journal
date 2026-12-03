@@ -22,6 +22,7 @@ const props = defineProps<{
     inboxId: string;
     replyingTo: ReplyTarget | null;
     conversationProp: string;
+    editorWorkingVersion?: number;
     // The agent whose turn Stop ends, while its status offers that; none while nothing works.
 }>();
 
@@ -34,6 +35,8 @@ const textarea = computed(() => field.value?.element ?? null);
 const hasText = computed(() => body.value.trim() !== "");
 // The files attached to the message being written, sent with it; they are not kept with the draft.
 const files = ref<File[]>([]);
+const maySaveRevision = ref(false);
+watch(() => props.editorWorkingVersion, () => (maySaveRevision.value = false));
 const picker = useTemplateRef<InstanceType<typeof FilePicker>>("picker");
 // The field names whom the message goes to, as the design's composer does: Message Ada, or the whole chat.
 const placeholder = computed(() => `Message ${props.addresseeName ?? "everyone in this chat"}`);
@@ -78,11 +81,13 @@ function submit(): void {
         expectedSessionId: props.sessionId,
         inboxId: props.inboxId,
         attachments: files.value,
+        editorSaveVersion: maySaveRevision.value ? props.editorWorkingVersion : undefined,
     };
     const replyingTo = props.replyingTo;
     const intent = replyingTo === null ? owner.beginSend(draft) : owner.beginReply(draft, replyingTo);
     body.value = drafts.read(props.draftKey);
     files.value = [];
+    maySaveRevision.value = false;
 
     if (replyingTo !== null) {
         emit("replied");
@@ -136,7 +141,11 @@ function focusTextarea(event: MouseEvent): void {
                 <IconButton icon="close" label="Stop replying" size="sm" @click="emit('cancelReply')" />
             </p>
         </template>
-        <Textarea
+        <label v-if="editorWorkingVersion !== undefined" class="flex items-center gap-2">
+        <input v-model="maySaveRevision" type="checkbox" />
+        Allow one revision save for working version {{ editorWorkingVersion }}
+    </label>
+    <Textarea
             ref="field"
             v-model="body"
             bare

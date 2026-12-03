@@ -21,7 +21,17 @@ final readonly class ProfileDraftReader
     {
         $draft = ProfileDraft::createForProfile($profile);
 
-        return $this->checked($profile->key, $draft->revision, $draft->sourceAt($draft->revision));
+        return $this->workingCopy($draft);
+    }
+
+    public function workingCopy(ProfileDraft $draft): ProfileDraftData
+    {
+        $row = $draft->asResource();
+        $source = $draft->workingSource();
+
+        return ProfileDraftData::fromCheck(
+            $row->profileKey, $row->revision, $source, $this->checks->check($source), $row->workingVersion,
+        );
     }
 
     /**

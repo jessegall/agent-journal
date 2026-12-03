@@ -19,7 +19,11 @@ final readonly class ChatRowsLoader
 
     public function __invoke(ChatRowsInput $input): ChatRowsPageData
     {
-        $this->chats->attached($input->inboxId);
+        if ($input->editorPlacement === null) {
+            $this->chats->attached($input->inboxId);
+        } else {
+            $this->chats->assertEditorAccess($input->inboxId, $input->editorPlacement);
+        }
 
         return $this->pages->entriesBefore($input->inboxId, $input->beforeId);
     }

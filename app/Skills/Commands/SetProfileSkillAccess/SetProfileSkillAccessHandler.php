@@ -21,7 +21,7 @@ final readonly class SetProfileSkillAccessHandler implements CommandHandler
     public function handle(SetProfileSkillAccessCommand $command): void
     {
         $key = SkillSwitches::switchable($this->skills, SkillKey::fromString($command->skill));
-        $profile = Profile::findByKey(ProfileKey::fromString($command->profile));
+        $profile = Profile::findLockedByKey(ProfileKey::fromString($command->profile));
         $actor = $this->actors->actor();
         $known = ProfileSkill::findOf($profile, $key);
 

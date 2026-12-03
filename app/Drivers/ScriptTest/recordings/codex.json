@@ -1,0 +1,122 @@
+{
+    "session start": {
+        "session_id": "session-redacted",
+        "transcript_path": "/redacted/transcript.jsonl",
+        "cwd": "/redacted",
+        "hook_event_name": "SessionStart",
+        "model": "gpt-6-luna",
+        "permission_mode": "bypassPermissions",
+        "source": "startup"
+    },
+    "prompt": {
+        "session_id": "session-redacted",
+        "turn_id": "turn-redacted",
+        "transcript_path": "/redacted/transcript.jsonl",
+        "cwd": "/redacted",
+        "hook_event_name": "UserPromptSubmit",
+        "model": "gpt-6-luna",
+        "permission_mode": "bypassPermissions",
+        "prompt": "Do these steps in order and nothing else: 1) run the shell command 'echo hello'; 2) change 'one' to 'two' in notes.txt with apply_patch; 3) add a file new.txt containing 'new' with apply_patch. Then reply 'done'."
+    },
+    "shell command": {
+        "session_id": "session-redacted",
+        "turn_id": "turn-redacted",
+        "transcript_path": "/redacted/transcript.jsonl",
+        "cwd": "/redacted",
+        "hook_event_name": "PreToolUse",
+        "model": "gpt-6-luna",
+        "permission_mode": "bypassPermissions",
+        "tool_name": "Bash",
+        "tool_input": {
+            "command": "echo hello"
+        },
+        "tool_use_id": "exec-redacted"
+    },
+    "patch updating a file": {
+        "session_id": "session-redacted",
+        "turn_id": "turn-redacted",
+        "transcript_path": "/redacted/transcript.jsonl",
+        "cwd": "/redacted",
+        "hook_event_name": "PreToolUse",
+        "model": "gpt-6-luna",
+        "permission_mode": "bypassPermissions",
+        "tool_name": "apply_patch",
+        "tool_input": {
+            "command": "*** Begin Patch\n*** Update File: notes.txt\n@@\n-one\n+two\n*** End Patch"
+        },
+        "tool_use_id": "exec-redacted"
+    },
+    "patch adding a file": {
+        "session_id": "session-redacted",
+        "turn_id": "turn-redacted",
+        "transcript_path": "/redacted/transcript.jsonl",
+        "cwd": "/redacted",
+        "hook_event_name": "PreToolUse",
+        "model": "gpt-6-luna",
+        "permission_mode": "bypassPermissions",
+        "tool_name": "apply_patch",
+        "tool_input": {
+            "command": "*** Begin Patch\n*** Add File: new.txt\n+new\n*** End Patch"
+        },
+        "tool_use_id": "exec-redacted"
+    },
+    "tool finished": {
+        "session_id": "session-redacted",
+        "turn_id": "turn-redacted",
+        "transcript_path": "/redacted/transcript.jsonl",
+        "cwd": "/redacted",
+        "hook_event_name": "PostToolUse",
+        "model": "gpt-6-luna",
+        "permission_mode": "bypassPermissions",
+        "tool_name": "Bash",
+        "tool_input": {
+            "command": "echo hello"
+        },
+        "tool_response": "hello\n",
+        "tool_use_id": "exec-redacted"
+    },
+    "stop": {
+        "session_id": "session-redacted",
+        "turn_id": "turn-redacted",
+        "transcript_path": "/redacted/transcript.jsonl",
+        "cwd": "/redacted",
+        "hook_event_name": "Stop",
+        "model": "gpt-6-luna",
+        "permission_mode": "bypassPermissions",
+        "stop_hook_active": false,
+        "last_assistant_message": "done"
+    },
+    "stop continuing": {
+        "session_id": "session-redacted",
+        "turn_id": "turn-redacted",
+        "transcript_path": "/redacted/transcript.jsonl",
+        "cwd": "/redacted",
+        "hook_event_name": "Stop",
+        "model": "gpt-6-luna",
+        "permission_mode": "bypassPermissions",
+        "stop_hook_active": true,
+        "last_assistant_message": "done"
+    },
+    "session end": {
+        "session_id": "session-redacted",
+        "transcript_path": "/redacted/transcript.jsonl",
+        "cwd": "/redacted",
+        "hook_event_name": "SessionEnd",
+        "reason": "other"
+    },
+    "pre-compaction": {
+        "session_id": "session-redacted",
+        "cwd": "/redacted",
+        "hook_event_name": "PreCompact",
+        "trigger": "auto"
+    },
+    "unknown tool": {
+        "session_id": "session-redacted",
+        "cwd": "/redacted",
+        "hook_event_name": "PreToolUse",
+        "tool_name": "web_search",
+        "tool_input": {
+            "query": "redacted"
+        }
+    }
+}
