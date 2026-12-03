@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Messages\Events;
 
+use App\Bus\Results\DefersUntilCommit;
+
 /**
  * A kept upload is carried by the message it was sent with.
  */

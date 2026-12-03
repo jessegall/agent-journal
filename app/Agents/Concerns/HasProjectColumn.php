@@ -13,6 +13,8 @@ use Illuminate\Support\Str;
 
 /**
  * A model whose rows name their project in a project_id column, empty for a Global row.
+ *
+ * @phpstan-require-implements \App\Projects\Contracts\ProjectOwned
  */
 trait HasProjectColumn
 {

@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\EventGroups\Orders\Events;
 
+use App\Bus\Results\DefersUntilCommit;
+
 /**
  * The second order line event without a shared group.
  */

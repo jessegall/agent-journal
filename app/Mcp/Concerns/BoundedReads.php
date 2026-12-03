@@ -14,6 +14,9 @@ use Illuminate\Database\Query\Builder as QueryBuilder;
 /**
  * Guards the reads of a model: newest first unless the read names an order, no lazy load, no query in an accessor
  * and no read of every row. A model without a creation time overrides defaultReadOrder().
+ *
+ * @phpstan-require-implements \App\Records\Contracts\ReadableModel
+ * @phpstan-require-implements \Illuminate\Contracts\Support\Arrayable<string, mixed>
  */
 trait BoundedReads
 {
