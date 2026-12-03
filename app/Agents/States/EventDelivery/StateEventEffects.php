@@ -126,15 +126,19 @@ final readonly class StateEventEffects
      */
     private function guardedRun(Command $replied, StateEventOrigin $origin, int $position): CommandOriginStatus
     {
-        $run = fn () => $this->bus->runGuarded($replied, fn () => $this->guard->check($origin));
-
         if ($origin->listenerResult->method->name === 'handleFact' && $this->commands->requiresRequestKey($replied::class)) {
             $key = "script-{$origin->dispatch->id}-{$position}";
 
-            return $this->requestKey->within($key, $run);
+            return $this->requestKey->within($key, fn () => $this->runGuarded($replied, $origin));
         }
 
-        return $run();
+        return $this->runGuarded($replied, $origin);
+    }
+
+    /** @param Command<mixed> $replied */
+    private function runGuarded(Command $replied, StateEventOrigin $origin): CommandOriginStatus
+    {
+        return $this->bus->runGuarded($replied, fn () => $this->guard->check($origin));
     }
 
     /**

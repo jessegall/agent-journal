@@ -13,7 +13,7 @@ use App\States\Contracts\Events\Event;
 use App\States\Inputs\Contracts\HookHandler;
 use App\Support\CommandRegistry;
 use App\Support\Reflection\DeclaredType;
-use App\Support\Reflection\Reflector;
+use App\Support\Reflection\Contracts\ReflectorFactory;
 
 final readonly class ScriptCatalogue
 {
@@ -24,15 +24,16 @@ final readonly class ScriptCatalogue
         private CommandRegistry $commands,
         private DomainRegistry $domains,
         private DomainAvailability $availability,
+        private ReflectorFactory $reflectors,
     ) {}
 
     /** @return array<string, class-string<Event>> */
     public function events(): array
     {
-        return array_filter($this->events->events, $this->eventIsEnabled(...));
+        return array_filter($this->events->events, $this->isEventEnabled(...));
     }
 
-    private function eventIsEnabled(string $event): bool
+    private function isEventEnabled(string $event): bool
     {
         $owner = $this->ownerOf($event);
 
@@ -50,7 +51,7 @@ final readonly class ScriptCatalogue
         $groups = [];
 
         foreach ($this->events() as $event) {
-            $type = Reflector::of($event);
+            $type = $this->reflectors->make($event);
 
             foreach ($type->interfaces() as $interface) {
                 $group = $interface->name();
@@ -106,11 +107,11 @@ final readonly class ScriptCatalogue
     {
         $hooks = [];
 
-        $handler = Reflector::of(HookHandler::class);
+        $handler = $this->reflectors->make(HookHandler::class);
 
         foreach ($handler->methods() as $method) {
             foreach ($method->firstParameterClass() as $class) {
-                if (Reflector::extendsType($class, HookInput::class)) {
+                if ($this->reflectors->is($class, HookInput::class)) {
                     $hooks[substr($method->name(), 2)] = $class;
                 }
             }
@@ -133,14 +134,14 @@ final readonly class ScriptCatalogue
     /** @param class-string $class @return list<string> */
     public function fieldsOf(string $class): array
     {
-        return array_keys(self::fieldTypes($class, self::FIELD_DEPTH_LIMIT));
+        return array_keys($this->fieldTypes($class, self::FIELD_DEPTH_LIMIT));
     }
 
     /**
      * @param  class-string  $class
      * @return array<string, DeclaredType>
      */
-    public static function fieldTypes(string $class, int $depth = self::FIELD_DEPTH_LIMIT): array
+    public function fieldTypes(string $class, int $depth = self::FIELD_DEPTH_LIMIT): array
     {
         $fields = [];
 
@@ -148,19 +149,19 @@ final readonly class ScriptCatalogue
             return $fields;
         }
 
-        $object = Reflector::of($class);
+        $object = $this->reflectors->make($class);
 
         foreach ($object->properties() as $property) {
             if (! $property->isPublic() || $property->isStatic() || ! $property->isReadOnly() || $property->hasHooks()) {
                 continue;
             }
 
-            foreach ($property->namedType() as $type) {
+            foreach ($property->type()->filter(fn (DeclaredType $type) => $type->isNamed()) as $type) {
                 $name = $property->name();
                 $fields[$name] = $type;
 
-                if ($type->namesClass() && ! $type->allowsNull && Reflector::exists($type->name())) {
-                    foreach (self::fieldTypes($type->className(), $depth - 1) as $path => $member) {
+                if ($type->namesClass() && ! $type->allowsNull && $this->reflectors->find($type->name())->isDefined()) {
+                    foreach ($this->fieldTypes($type->className(), $depth - 1) as $path => $member) {
                         $fields["{$name}.{$path}"] = $member;
                     }
                 }

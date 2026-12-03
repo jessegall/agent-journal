@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Actors\Contracts;
 
 use App\Messages\Exceptions\InboxUnavailable;
-use Closure;
 
 /**
  * An actor that names one inbox as its default, the one it is written to when nobody names another; the inbox itself
@@ -18,15 +17,18 @@ interface DefaultInboxHolder
      */
     public static function findHolder(string $id): static;
 
+    public static function findLockedHolder(string $id): static;
+
     /**
      * @throws InboxUnavailable while the actor names no default inbox
      */
     public function defaultInboxId(): string;
 
-    /**
-     * Opens and names a default inbox once under the actor's row lock.
-     *
-     * @param  Closure(): string  $open
-     */
-    public function giveDefaultInbox(Closure $open): void;
+    public function hasDefaultInbox(): bool;
+
+    /** Names the plain inbox on this locked actor row. */
+    public function nameDefaultInbox(string $inboxId): void;
+
+    /** Takes the saved inbox into this already loaded model. */
+    public function rememberDefaultInbox(string $inboxId): void;
 }

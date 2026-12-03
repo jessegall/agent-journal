@@ -12,6 +12,7 @@ use App\Projects\Events\ProjectRemovalRequested;
 use App\Sessions\Events\SessionProjectChanged;
 use App\Sessions\Events\SessionProjectReleased;
 use App\States\Attributes\StateType;
+use App\States\Attributes\StoredStateName;
 use App\States\Contracts\AcknowledgesContextLines;
 use App\States\Contracts\Work\FinishingState;
 use App\States\Contracts\Work\PassiveState;
@@ -44,7 +45,8 @@ final class ProjectState extends AgentState implements AcknowledgesContextLines,
 
     private int $assignmentRevision;
 
-    private bool $released = false;
+    #[StoredStateName('released')]
+    private bool $isReleased = false;
 
     public function __construct(ProjectStart $start)
     {
@@ -62,7 +64,7 @@ final class ProjectState extends AgentState implements AcknowledgesContextLines,
 
     public function isFinished(): bool
     {
-        return $this->released;
+        return $this->isReleased;
     }
 
     public function acknowledgeContextLine(string $receiptKey): void
@@ -113,7 +115,7 @@ final class ProjectState extends AgentState implements AcknowledgesContextLines,
     public function onSessionProjectReleased(SessionProjectReleased $event): void
     {
         if ($event->sessionId === $this->sessionId && $event->projectId === $this->projectId) {
-            $this->released = true;
+            $this->isReleased = true;
         }
     }
 

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\States\StateLoading;
 
 use App\States\AgentState;
+use App\States\Attributes\StoredStateName;
 use App\States\Exceptions\StateValuesRefused;
 use App\Support\Reflection\DeclaredType;
 use App\Support\Reflection\ReflectedProperty;
@@ -30,10 +31,21 @@ final class StateValues
         $values = [];
 
         foreach (self::dataProperties($state::class) as $property) {
-            $values[$property->name()] = self::saved($property->readFrom($state));
+            $values[self::storedNameOf($property)] = self::saved($property->readFrom($state));
         }
 
         return $values;
+    }
+
+    public static function storedNameOf(ReflectedProperty $property): string
+    {
+        $stored = $property->attributes(StoredStateName::class)->first();
+
+        if ($stored->isDefined()) {
+            return $stored->get()->name;
+        }
+
+        return $property->name();
     }
 
     /**

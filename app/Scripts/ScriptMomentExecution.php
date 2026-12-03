@@ -71,9 +71,7 @@ final readonly class ScriptMomentExecution
     /** @return Generator<int, Command<mixed>> */
     public function commands(string $sessionId, string $trigger, object $input): Generator
     {
-        $declared = str_starts_with($trigger, 'EVENT ')
-            ? ($this->catalogue->eventTriggers()[substr($trigger, 6)] ?? null)
-            : ($this->catalogue->hooks()[$trigger] ?? null);
+        $declared = $this->inputClass($trigger);
 
         if ($declared === null || ! $input instanceof $declared) {
             return;
@@ -107,4 +105,16 @@ final readonly class ScriptMomentExecution
             $next = $instruction->successors['passed'];
         }
     }
+    /** @return class-string|null */
+    private function inputClass(string $trigger): string|null
+    {
+        if (str_starts_with($trigger, 'EVENT ')) {
+            $name = substr($trigger, 6);
+
+            return $this->catalogue->eventTriggers()[$name] ?? null;
+        }
+
+        return $this->catalogue->hooks()[$trigger] ?? null;
+    }
+
 }

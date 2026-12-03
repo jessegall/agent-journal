@@ -82,7 +82,11 @@ final class StateEventScope
     public function capture(Event $event): StateEventDispatch
     {
         $audience = $this->audiences[0] ?? null;
-        $current = $audience !== null && $this->isCurrent($audience) ? new Some($audience) : None::create();
+        $current = None::create();
+
+        if ($audience !== null && $this->isCurrent($audience)) {
+            $current = new Some($audience);
+        }
 
         return new StateEventDispatch($event, $current, scriptAudience: $this->scriptAudience());
     }
