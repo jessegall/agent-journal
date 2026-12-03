@@ -23,6 +23,7 @@ final class SkillEntry extends Dto
         public readonly SkillCondition $condition,
         public readonly int|null $revision,
         public readonly RenderedSkill $rendered,
+        public readonly bool $isMandatory,
     ) {}
 
     /**

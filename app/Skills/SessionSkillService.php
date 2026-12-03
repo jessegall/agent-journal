@@ -6,6 +6,7 @@ namespace App\Skills;
 
 use App\Agents\Models\AgentSession;
 use App\Skills\Contracts\SkillRepository;
+use App\Skills\Dtos\SkillEntry;
 use App\Skills\Models\SkillGeneration;
 use App\Skills\Repositories\Support\SkillContextReader;
 use App\Support\Files\Contracts\Files;
@@ -41,7 +42,8 @@ final readonly class SessionSkillService
             return $folder;
         }
 
-        $session->handSkills($generation, $this->selectedKeys($session, $generation));
+        $keys = $this->selectedKeys($session, $generation);
+        $session->handSkills($generation, $keys, $this->mandatoryAmong($keys));
 
         foreach (SessionSkillFiles::of($session, $generation)->files as $path => $bytes) {
             $file = $folder->child($path);
@@ -75,5 +77,19 @@ final readonly class SessionSkillService
         );
 
         return array_values($selectedKeys);
+    }
+
+    /**
+     * The keys among these whose skills every agent handed them must read before its work.
+     *
+     * @param  list<string>  $keys
+     * @return list<string>
+     */
+    private function mandatoryAmong(array $keys): array
+    {
+        $mandatory = array_filter($this->skills->all(), fn (SkillEntry $skill) => $skill->isMandatory);
+        $mandatoryKeys = array_map(fn (SkillEntry $skill) => $skill->key->key, $mandatory);
+
+        return array_values(array_intersect($keys, $mandatoryKeys));
     }
 }

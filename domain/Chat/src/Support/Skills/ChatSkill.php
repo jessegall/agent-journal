@@ -5,14 +5,14 @@ declare(strict_types=1);
 namespace Domain\Chat\Support\Skills;
 
 use App\Skills\Conditions\Conditions;
-use App\Skills\Contracts\Skill;
+use App\Skills\Contracts\MandatorySkill;
 use App\Skills\Contracts\SkillCondition;
 use App\Skills\Dtos\SkillSections;
 
 /**
  * The Chat domain's skill, written in resources/skills/messages.md.
  */
-final class ChatSkill implements Skill
+final class ChatSkill implements MandatorySkill
 {
     public function key(): string
     {

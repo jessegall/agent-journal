@@ -5,14 +5,14 @@ declare(strict_types=1);
 namespace Domain\Plans\Support\Skills;
 
 use App\Skills\Conditions\Conditions;
-use App\Skills\Contracts\Skill;
+use App\Skills\Contracts\MandatorySkill;
 use App\Skills\Contracts\SkillCondition;
 use App\Skills\Dtos\SkillSections;
 
 /**
  * The Plans domain's skill: what a plan is and how its work is held.
  */
-final class PlanSkill implements Skill
+final class PlanSkill implements MandatorySkill
 {
     public function key(): string
     {

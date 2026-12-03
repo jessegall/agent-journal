@@ -5,14 +5,14 @@ declare(strict_types=1);
 namespace App\Skills\Shipped;
 
 use App\Skills\Conditions\Conditions;
-use App\Skills\Contracts\Skill;
+use App\Skills\Contracts\MandatorySkill;
 use App\Skills\Contracts\SkillCondition;
 use App\Skills\Dtos\SkillSections;
 
 /**
  * Core's inboxes skill for inboxes and subagents, written in resources/skills/core/inboxes.md.
  */
-final class InboxesSkill implements Skill
+final class InboxesSkill implements MandatorySkill
 {
     public function key(): string
     {

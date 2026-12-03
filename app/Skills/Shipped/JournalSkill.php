@@ -5,14 +5,14 @@ declare(strict_types=1);
 namespace App\Skills\Shipped;
 
 use App\Skills\Conditions\Conditions;
-use App\Skills\Contracts\Skill;
+use App\Skills\Contracts\MandatorySkill;
 use App\Skills\Contracts\SkillCondition;
 use App\Skills\Dtos\SkillSections;
 
 /**
  * Core's journal skill, written in resources/skills/core/journal.md.
  */
-final class JournalSkill implements Skill
+final class JournalSkill implements MandatorySkill
 {
     public function key(): string
     {

@@ -69,6 +69,7 @@ final class EventPayloads
                     'sessionId' => 'string',
                     'generationId' => 'string',
                     'keys' => 'array',
+                    'mandatoryKeys' => 'array',
                 ],
             ],
             AssignmentsChanged::class => [

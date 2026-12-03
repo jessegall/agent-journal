@@ -5,14 +5,14 @@ declare(strict_types=1);
 namespace Domain\Tasks\Support\Skills;
 
 use App\Skills\Conditions\Conditions;
-use App\Skills\Contracts\Skill;
+use App\Skills\Contracts\MandatorySkill;
 use App\Skills\Contracts\SkillCondition;
 use App\Skills\Dtos\SkillSections;
 
 /**
  * The Tasks domain's skill, written in resources/skills/tasks.md.
  */
-final class TasksSkill implements Skill
+final class TasksSkill implements MandatorySkill
 {
     public function key(): string
     {

@@ -248,7 +248,7 @@ return [
         'owner' => 'AgentSession::handSkills',
         'migrated' => true,
         'producers' => [],
-        'sample' => fn () => new SessionSkillsHanded('session', 'generation', ['journal']),
+        'sample' => fn () => new SessionSkillsHanded('session', 'generation', ['journal'], ['journal']),
     ],
     AgentSessionEnded::class => [
         'role' => EventRole::RowFact,

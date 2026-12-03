@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Machinery\Skills;
 
 use App\Agents\Models\AgentSession;
+use App\Sessions\Events\SessionSkillsHanded;
 use App\Skills\Dtos\SectionDraft;
 use App\Skills\Dtos\SkillDraft;
 use App\Skills\Models\SkillGeneration;
@@ -19,8 +20,8 @@ use Tests\TestCase;
 
 /**
  * A session is handed its skills once, at its first run: the newest ready generation's skills its profile selects,
- * recorded on the session and written into its folder, one SKILL.md per skill; with no generation the folder is empty,
- * and an ended session's folder is removed.
+ * recorded on the session and written into its folder, one SKILL.md per skill, the hand naming its mandatory ones;
+ * with no generation the folder is empty, and an ended session's folder is removed.
  */
 #[TestsMachinery(SessionSkillService::class)]
 final class SessionSkillServiceTest extends TestCase
@@ -64,6 +65,18 @@ final class SessionSkillServiceTest extends TestCase
             $generation?->entry(self::KEY)?->markdown,
             $this->app->make(Files::class)->read($folder->child(self::KEY.'/SKILL.md')),
         );
+    }
+
+    public function test_the_hand_names_which_of_its_skills_are_mandatory(): void
+    {
+        $this->journal->refreshSkills();
+        $session = $this->journal->sessionCalled('Writer');
+
+        $this->service()->hand($session);
+
+        $handed = array_values(array_filter($session->takeRaisedEvents(), fn (object $event) => $event instanceof SessionSkillsHanded));
+        $this->assertContains('journal', $handed[0]->mandatoryKeys);
+        $this->assertSame([], array_values(array_diff($handed[0]->mandatoryKeys, $handed[0]->keys)));
     }
 
     public function test_without_a_ready_generation_the_folder_is_made_and_nothing_is_handed(): void

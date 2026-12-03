@@ -187,16 +187,18 @@ final class AgentSession extends JournalModel implements ReadableModel
     // ----------[ Mutations ]----------
 
     /**
-     * Records the skills the session was handed at its first run, from the generation they were written from.
+     * Records the skills the session was handed at its first run, from the generation they were written from, and
+     * which of them its agent must read before its work.
      *
      * @param  list<string>  $keys
+     * @param  list<string>  $mandatoryKeys
      */
-    public function handSkills(SkillGeneration $generation, array $keys): void
+    public function handSkills(SkillGeneration $generation, array $keys, array $mandatoryKeys): void
     {
         $this->skill_generation_id = $generation->id;
         $this->skill_keys = $keys;
         $this->saveAndAssert();
-        $this->raise(new SessionSkillsHanded($this->id, $generation->id, $keys));
+        $this->raise(new SessionSkillsHanded($this->id, $generation->id, $keys, $mandatoryKeys));
     }
 
     /**

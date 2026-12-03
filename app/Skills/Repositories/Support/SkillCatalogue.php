@@ -6,6 +6,7 @@ namespace App\Skills\Repositories\Support;
 
 use App\Skills\CanonicalRenderer;
 use App\Skills\ConditionTree;
+use App\Skills\Contracts\MandatorySkill;
 use App\Skills\Contracts\Skill;
 use App\Skills\Contracts\SkillRepository;
 use App\Skills\Dtos\SkillEntry;
@@ -74,6 +75,7 @@ final readonly class SkillCatalogue implements SkillRepository
                         $condition,
                         null,
                         $rendered,
+                        $skill instanceof MandatorySkill,
                     );
                 } catch (SkillSourceInvalid|SkillConditionInvalid|SkillDeclarationInvalid $invalid) {
                     throw SkillDeclarationInvalid::inSkill($owner->name, $key->key, $invalid);
@@ -101,6 +103,7 @@ final readonly class SkillCatalogue implements SkillRepository
                 $storedSkill->condition(),
                 $storedSkill->revisionNumber(),
                 $storedRendered,
+                false,
             );
         }
 
