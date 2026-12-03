@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Plans\Support\Skills;
 
-use App\Profiles\Data\ProfileBase;
 use App\Skills\Conditions\Conditions;
 use App\Skills\Contracts\Skill;
 use App\Skills\Contracts\SkillCondition;
@@ -32,7 +31,7 @@ final class PlanSkill implements Skill
 
     public function condition(): SkillCondition
     {
-        return Conditions::any(Conditions::dispatchesWork(), Conditions::profileBases(ProfileBase::writingSubagent()));
+        return Conditions::everyone();
     }
 
     public function sections(): SkillSections

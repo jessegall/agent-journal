@@ -6,6 +6,7 @@ namespace Tests\Unit\Skills;
 
 use App\Skills\Contracts\Skill;
 use App\Skills\Shipped\AccessSkill;
+use App\Skills\Shipped\InboxesSkill;
 use App\Skills\Shipped\JournalSkill;
 use App\Skills\Shipped\ProfilesSkill;
 use App\Skills\Shipped\ShellSkill;
@@ -37,6 +38,8 @@ final class ShippedSkillFilesTest extends TestCase
         ];
 
         yield 'Skills' => [SkillsSkill::class, 'resources/skills/core/skills.md'];
+
+        yield 'Inboxes' => [InboxesSkill::class, 'resources/skills/core/inboxes.md'];
 
         yield 'Access' => [
             AccessSkill::class,

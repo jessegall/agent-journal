@@ -37,8 +37,8 @@ final class AgentTasksLoaderTest extends TestCase
     {
         $this->journal->installInboxes()->owner()->idleAgent('Reader')->idleAgent('Writer');
         $tasks = $this->journal->fixtures(TaskFixtures::class)->task('Read the code')->task('Write the docs');
-        $this->holds('Reader', $tasks->taskCalled('Read the code')->assignmentIdentity());
-        $this->holds('Writer', $tasks->taskCalled('Write the docs')->assignmentIdentity());
+        $this->assignTo('Reader', $tasks->taskCalled('Read the code')->assignmentIdentity());
+        $this->assignTo('Writer', $tasks->taskCalled('Write the docs')->assignmentIdentity());
         $this->journal->actAs('Owner');
 
         $rows = $this->read('Reader')->rows;
@@ -46,7 +46,7 @@ final class AgentTasksLoaderTest extends TestCase
         $this->assertSame(['Read the code'], array_map(fn (TaskRow $row) => $row->title, $rows));
     }
 
-    private function holds(string $agent, RecordIdentity $task): void
+    private function assignTo(string $agent, RecordIdentity $task): void
     {
         $holder = $this->journal->agentCalled($agent)->assigneeIdentity();
 

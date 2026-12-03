@@ -171,9 +171,9 @@ final class Message extends JournalModel implements AuthoredModel, ReadableModel
     // ----------[ Predicates ]----------
 
     /**
-     * Whether the message asks its readers for an answer: a notice of the journal itself is acted on, never answered.
+     * Whether the message expects a reply from its readers: a notice of the journal itself is acted on, never replied to.
      */
-    public function asksForAnswer(): bool
+    public function expectsReply(): bool
     {
         return ! $this->sender->isSameAs(ActorReference::system());
     }

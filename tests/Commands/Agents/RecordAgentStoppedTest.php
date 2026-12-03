@@ -52,7 +52,7 @@ final class RecordAgentStoppedTest extends TestCase
         $this->assertTrue($notices[0]->sender->isSameAs(ActorReference::system()));
     }
 
-    public function test_the_parent_reads_the_stop_notice_with_nothing_to_answer(): void
+    public function test_the_parent_reads_the_stop_notice_with_nothing_to_reply_to(): void
     {
         $this->journal->asOwner($this->stopOf($this->childId, 'turn-1'));
 
