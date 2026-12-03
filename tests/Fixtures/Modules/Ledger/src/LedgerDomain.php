@@ -8,7 +8,7 @@ use App\Access\Contracts\PolicyProvider;
 use App\Access\Data\PolicyDefinition;
 use App\Agents\Enums\AccessType;
 use App\Bus\Contracts\CommandProvider;
-use App\Support\Domain;
+use App\Domains\Domain;
 use App\Support\Exports;
 use Tests\Fixtures\Modules\Ledger\Commands\OpenLedger\OpenLedgerCommand;
 use Tests\Fixtures\Modules\Ledger\Commands\WriteEntry\WriteEntryCommand;

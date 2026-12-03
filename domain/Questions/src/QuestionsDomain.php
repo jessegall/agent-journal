@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Domain\Questions;
 
+use App\Domains\Concerns\HasStates;
+use App\Domains\Domain;
 use App\Mcp\Contracts\McpToolProvider;
 use App\Records\Contracts\StateProvider;
-use App\Support\Domain;
-use App\Support\Eloquent\Concerns\HasStates;
 use App\Support\Exports;
 use Domain\Questions\Commands\AnswerQuestion\AnswerQuestionCommand;
 use Domain\Questions\Contracts\QuestionSummaryReader;

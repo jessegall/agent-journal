@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\Domains\Reviews;
 
-use App\Support\Concerns\HasIncomingWork;
-use App\Support\Eloquent\Concerns\HasStates;
+use App\Domains\Concerns\HasIncomingWork;
+use App\Domains\Concerns\HasStates;
 use App\States\Contracts\Work\IncomingWorkProvider;
 use App\Records\Contracts\StateProvider;
 use App\Settings\Contracts\SettingsProvider;
-use App\Support\Domain;
+use App\Domains\Domain;
 use App\Support\Exports;
 use Tests\Fixtures\Domains\Reviews\Settings\ReviewSettings;
 use Tests\Fixtures\Domains\Reviews\States\ReviewState;

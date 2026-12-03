@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Records;
 
-use App\Support\DomainEntry;
+use App\Domains\DomainEntry;
 use App\Support\ProjectCode;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Str;

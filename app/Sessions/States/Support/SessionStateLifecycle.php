@@ -6,6 +6,7 @@ namespace App\Sessions\States\Support;
 
 use App\Agents\Models\AgentStackRow;
 use App\Domains\Contracts\DomainAvailability;
+use App\Domains\DomainRegistry;
 use App\Sessions\Events\SessionOpened;
 use App\States\AgentState;
 use App\States\Data\StackTarget;
@@ -16,7 +17,6 @@ use App\States\StartPayloads\SessionStart;
 use App\States\StateBuilder;
 use App\States\StateLoading\StateValues;
 use App\States\StateTypes;
-use App\Support\DomainRegistry;
 use App\Support\Storage\FrameRecord;
 use App\Support\Storage\FrameRecords;
 use App\Support\Time\Contracts\ServerClock;

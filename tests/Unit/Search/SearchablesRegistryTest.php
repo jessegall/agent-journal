@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Search;
 
+use App\Domains\DomainRegistry;
 use App\Search\Data\RefreshCandidates;
 use App\Search\Data\SearchBatch;
 use App\Search\Data\SearchQuery;
 use App\Search\Exceptions\SearchableInvalid;
 use App\Search\SearchablesRegistry;
-use App\Support\DomainRegistry;
 use App\Support\SearchSource;
 use PHPUnit\Framework\TestCase;
 use Tests\Fixtures\Domains\Searching\Tasks\TasksDomain;

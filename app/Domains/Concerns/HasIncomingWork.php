@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\Support\Concerns;
+namespace App\Domains\Concerns;
 
 use App\Domains\Bootstrappers\IncomingWorkBootstrapper;
 use App\Domains\Contracts\DomainBootstrapper;

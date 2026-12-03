@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Plans\Tests\Unit\Web;
 
+use App\Domains\DomainRegistry;
 use App\Support\ClientDeclarations;
-use App\Support\DomainRegistry;
 use App\Support\Types\TypeOwners;
 use Domain\Plans\Data\AssignedPlanListData;
 use Domain\Plans\Tests\TestCase;
@@ -17,7 +17,8 @@ final class PlansTypeOwnerTest extends TestCase
 {
     public function test_a_plans_type_is_owned_by_plans(): void
     {
-        $owners = TypeOwners::of($this->app->make(DomainRegistry::class), $this->app->make(ClientDeclarations::class));
+        $domainNames = $this->app->make(DomainRegistry::class)->namesByNamespace();
+        $owners = TypeOwners::of($domainNames, $this->app->make(ClientDeclarations::class));
 
         $this->assertSame('plans', $owners->ownerOf(AssignedPlanListData::class));
     }

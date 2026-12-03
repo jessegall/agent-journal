@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace App\Support\Exceptions;
+namespace App\Domains\Exceptions;
 
+use App\Domains\Domain;
 use App\Support\Bootstrap\Exceptions\DomainDeclarationError;
-use App\Support\Domain;
 
 final class NotADomain extends DomainDeclarationError
 {

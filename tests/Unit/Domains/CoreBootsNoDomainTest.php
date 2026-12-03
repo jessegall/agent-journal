@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Domains;
 
-use App\Support\DomainRegistry;
+use App\Domains\DomainRegistry;
 use Illuminate\Contracts\Events\Dispatcher;
 use Tests\TestCase;
 

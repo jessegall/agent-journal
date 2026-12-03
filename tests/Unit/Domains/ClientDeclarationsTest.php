@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Domains;
 
+use App\Domains\DomainEntry;
+use App\Domains\DomainRegistry;
 use App\Http\Navigation\Declarations\NavigationItem;
 use App\Http\Navigation\Declarations\SidebarGroup;
 use App\Http\Navigation\Exceptions\ClientKeyInvalid;
 use App\Http\Navigation\Exceptions\InvalidNavigationDeclaration;
 use App\Support\ClientDeclarations;
-use App\Support\DomainEntry;
-use App\Support\DomainRegistry;
 use PHPUnit\Framework\TestCase;
 use Tests\Fixtures\ClientDeclarations\Library\LibraryDomain;
 use Tests\Fixtures\ClientDeclarations\Library\ShelfItems;

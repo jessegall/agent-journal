@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Unit\Search;
 
 use App\Actors\ActorReference;
+use App\Domains\DomainRegistry;
 use App\Search\Data\DiscoveryPage;
 use App\Search\Data\ScopeResolution;
 use App\Search\Data\SearchReader;
@@ -13,7 +14,6 @@ use App\Search\Enums\SearchSurface;
 use App\Search\Exceptions\SearchableMissing;
 use App\Search\SearchablesRegistry;
 use App\Search\SearchSources;
-use App\Support\DomainRegistry;
 use Illuminate\Container\Container;
 use PHPUnit\Framework\TestCase;
 use Tests\Fixtures\Domains\Searching\Logs\LogsDomain;

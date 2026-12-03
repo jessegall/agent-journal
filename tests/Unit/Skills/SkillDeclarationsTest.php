@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Skills;
 
+use App\Domains\Domain;
+use App\Domains\DomainRegistry;
 use App\Skills\Contracts\Skill;
 use App\Skills\CoreSkills;
 use App\Skills\Data\SkillOwner;
-use App\Support\Domain;
-use App\Support\DomainRegistry;
 use App\Support\Exceptions\SkillDeclarationRefused;
 use Tests\Fixtures\Domains\FalseSkills\FalseSkillsDomain;
 use Tests\Fixtures\Domains\StraySkills\StraySkillsDomain;

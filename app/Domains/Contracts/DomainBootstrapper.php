@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domains\Contracts;
 
-use App\Support\DomainEntry;
+use App\Domains\DomainEntry;
 
 /**
  * One step a domain runs every time the application boots, such as loading its migrations or registering its

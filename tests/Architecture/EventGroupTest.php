@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace Tests\Architecture;
 
 use App\Bus\ListenerOwnership;
+use App\Domains\DomainRegistry;
 use App\States\Contracts\Events\Event;
 use App\Support\Bootstrap\CoreListenerFolders;
-use App\Support\DomainRegistry;
 use App\Support\ProjectCode;
 use App\Support\Reflection\CatalogueReflectorFactory;
 use App\Support\Reflector;
