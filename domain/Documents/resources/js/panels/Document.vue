@@ -1,15 +1,15 @@
 <script setup lang="ts">
 import { Link } from "@inertiajs/vue3";
 import { ref, watch } from "vue";
-import IconButton from "@library/IconButton";
-import RichText from "@library/RichText";
-import SidePanelHeader from "@library/SidePanelHeader";
-import { dateTime } from "@library/format";
-import { documentsDocumentPanel, load } from "@library/loaders";
-import { useSidePanels } from "@library/sidePanels";
+import IconButton from "@components/button/IconButton.vue";
+import RichText from "@components/Text/RichText.vue";
+import SidePanelHeader from "@components/reader/SidePanelHeader.vue";
+import { dateTime } from "@shared/format";
+import { documentsDocumentPanel, load } from "@shared/loaders";
+import { useSidePanels } from "@shared/sidePanels";
 import { document as documentRoute } from "@generated/routes/documents";
 import type { DocumentPanelData } from "@generated/types/documents";
-import { useCopy } from "@library/clipboard";
+import { useCopy } from "@shared/clipboard";
 
 const { copy: copyText } = useCopy();
 

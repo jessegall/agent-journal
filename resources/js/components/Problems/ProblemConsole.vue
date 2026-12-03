@@ -1,10 +1,10 @@
 <script setup lang="ts">
-import IconButton from "@library/IconButton";
-import InlineLoading from "@library/InlineLoading";
+import IconButton from "@components/button/IconButton.vue";
+import InlineLoading from "@components/feedback/InlineLoading.vue";
 import { Link } from "@inertiajs/vue3";
 import { computed, nextTick, useTemplateRef } from "vue";
-import Button from "@/components/library/Button.vue";
-import Dialog from "@/components/library/Dialog.vue";
+import Button from "@components/button/Button.vue";
+import Dialog from "@components/dialog/Dialog.vue";
 import type { ProblemRowData, ProblemSeverity } from "@/types/generated";
 import ProblemHelpPicker from "./ProblemHelpPicker.vue";
 import ProblemPill from "./ProblemPill.vue";

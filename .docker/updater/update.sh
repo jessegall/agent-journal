@@ -11,6 +11,9 @@ main() {
     export LC_ALL=C
     cd "$root"
 
+    if [ -f .docker/updater/php/find-chosen-folder.php ]; then
+        php .docker/updater/php/find-chosen-folder.php || true
+    fi
     bind_asked_exports
     write_machine_mark
     write_service_logs

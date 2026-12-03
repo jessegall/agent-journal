@@ -1,0 +1,27 @@
+import type { ShellData } from "@/types/generated";
+
+export const shell: ShellData = {
+    breadcrumbLabel: "Breadcrumb",
+    actionsLabel: "Shell actions",
+    projectsLabel: "Projects",
+    chooseProjectLabel: "Choose the project you see",
+    allProjects: "All projects",
+    allProjectsHint: "every project and Global",
+    searchLabel: "Search",
+    searchResultsLabel: "Search results",
+    sourcesLabel: "Sources",
+    allSourcesLabel: "All sources",
+    chooseSourceLabel: "Choose a source",
+    sourcePlaceholder: "Type a source's name",
+    searchHint: "Type at least two characters to search.",
+    commandsLabel: "Open commands",
+    keyboardHelpLabel: "Keyboard help",
+    showPageNames: "Show the page names",
+    hidePageNames: "Hide the page names",
+    schemeLabel: "Color scheme",
+    schemes: { system: "System", light: "Light", dark: "Dark" },
+    fullScreenLabel: "Full screen",
+    reconnecting: "Reconnecting…",
+    retry: "Retry",
+    signOut: { label: "Sign out", href: "/logout", icon: null, dialog: null, isDrafted: false, options: [], optionsLabel: null },
+};

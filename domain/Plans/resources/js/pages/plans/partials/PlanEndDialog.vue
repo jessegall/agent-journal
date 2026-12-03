@@ -1,17 +1,17 @@
 <script setup lang="ts">
-import Stack from "@library/Stack";
-import Field from "@library/Field";
-import Textarea from "@library/Textarea";
+import Stack from "@components/layout/Stack.vue";
+import Field from "@components/form/Field.vue";
+import Textarea from "@components/form/Textarea.vue";
 import { nextTick, ref, useTemplateRef } from "vue";
-import Button from "@library/Button";
-import { keyedPost } from "@library/keyedPost";
-import Dialog from "@library/Dialog";
-import SendNotices from "@library/SendNotices";
-import UnknownOutcomeActions from "@library/UnknownOutcomeActions";
-import { useRecordQuery } from "@library/useRecordQuery";
+import Button from "@components/button/Button.vue";
+import { keyedPost } from "@shared/keyedPost";
+import Dialog from "@components/dialog/Dialog.vue";
+import SendNotices from "@components/record/SendNotices.vue";
+import UnknownOutcomeActions from "./UnknownOutcomeActions.vue";
+import { useRecordQuery } from "@shared/useRecordQuery";
 import { cancelPlan as cancelRoute, finishPlan as finishRoute } from "@generated/routes/plans";
 import type { PlanStatus } from "@generated/types/plans";
-import { useHostProp } from "@library/hostProp";
+import { useHostProp } from "@shared/hostProp";
 
 /**
  * Cancels a plan with a reason or finishes it with a note, in a dialog that names it, posting the revision and state

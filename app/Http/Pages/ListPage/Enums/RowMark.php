@@ -12,6 +12,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[TypeScript]
 enum RowMark: string
 {
+    case Locked = 'locked';
+
     case Busy = 'busy';
     case Done = 'done';
     case Failed = 'failed';

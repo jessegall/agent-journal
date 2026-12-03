@@ -1,9 +1,9 @@
 <script setup lang="ts">
-import SettingRow from "@library/SettingRow";
+import SettingRow from "@components/display/SettingRow.vue";
 import { Link } from "@inertiajs/vue3";
-import SegmentedControl from "@library/SegmentedControl";
-import Select from "@library/Select";
-import { accountsPage } from "@library/sessionStarts";
+import SegmentedControl from "@components/tabs/SegmentedControl.vue";
+import Select from "@components/form/Select.vue";
+import { accountsPage } from "@shared/sessionStarts";
 import type { DriverChoiceState } from "../../../composables/useDriverChoice";
 
 /**

@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import { reactive } from "vue";
-import { declaredLooks } from "@library/testing/driverLooks";
+import { declaredLooks } from "@shared/testing/driverLooks";
 
 type Projection = (props: { layout?: unknown }) => unknown;
 
@@ -34,7 +34,7 @@ vi.mock("@inertiajs/vue3", () => ({
 vi.mock("@generated/routes/accounts", () => ({
     rename: (account: unknown) => ({ account }),
 }));
-vi.mock("@library/usePageChanges", () => ({ formSendingHooks: () => ({}) }));
+vi.mock("@shared/usePageChanges", () => ({ formSendingHooks: () => ({}) }));
 
 const { useAccountNaming } = await import("./accountNaming");
 

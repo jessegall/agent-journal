@@ -1,8 +1,8 @@
 <script setup lang="ts">
-import Button from "@library/Button";
-import Avatar from "@library/Avatar";
-import Dot from "@library/Dot";
-import Icon from "@library/Icon";
+import Button from "@components/button/Button.vue";
+import Avatar from "./Avatar.vue";
+import Dot from "@components/feedback/Dot.vue";
+import Icon from "@components/icon/Icon.vue";
 import { computed, ref } from "vue";
 import type { AgentLogLineData, AgentOptionData } from "@generated/types/chat";
 import AgentLogLines from "./AgentLogLines.vue";

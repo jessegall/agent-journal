@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 import { mount } from "@vue/test-utils";
 import { describe, expect, it, vi } from "vitest";
-import { listPageLayout } from "@library/listPageTesting";
+import { listPageLayout } from "@shared/listPageTesting";
 import Index from "./Index.vue";
 import Runs from "./Runs.vue";
 

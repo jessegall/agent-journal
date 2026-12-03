@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { timeOfDayToTheSecond } from "@library/format";
+import { timeOfDayToTheSecond } from "@shared/format";
 import type { ChatEntryData } from "@generated/types/chat";
 
 /**

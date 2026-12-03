@@ -1,21 +1,21 @@
 <script setup lang="ts">
-import { setLayoutProps } from "@inertiajs/vue3";
-import { computed, ref, useSlots, watch } from "vue";
-import Button from "@/components/library/Button.vue";
-import EmptyState from "@/components/library/EmptyState.vue";
-import HeaderActions from "@/components/library/HeaderActions.vue";
-import ListPager from "@/components/library/ListPager.vue";
-import ListPageRow from "@/components/library/ListPageRow.vue";
-import ListReaderLayout from "@/components/library/ListReaderLayout.vue";
-import ListSearch from "@/components/library/ListSearch.vue";
-import PageFilters from "@/components/library/PageFilters.vue";
-import PageHeader from "@/components/library/PageHeader.vue";
-import PageViews from "@/components/library/PageViews.vue";
-import ReaderStart from "@/components/library/ReaderStart.vue";
+import { computed, ref, useSlots } from "vue";
+import Button from "@components/button/Button.vue";
+import EmptyState from "@components/feedback/EmptyState.vue";
+import HeaderActions from "@components/reader/HeaderActions.vue";
+import GroupLabel from "@components/list/GroupLabel.vue";
+import ListPager from "@components/list/ListPager.vue";
+import ListPageRow from "@components/list/ListPageRow.vue";
+import ListReaderLayout from "@layouts/ListReaderLayout.vue";
+import ListSearch from "@components/list/ListSearch.vue";
+import PageFilters from "@components/list/PageFilters.vue";
+import PageHeader from "@components/reader/PageHeader.vue";
+import PageViews from "@components/list/PageViews.vue";
+import ReaderStart from "@components/reader/ReaderStart.vue";
 import { useListQuery } from "@/composables/useListQuery";
-import CreationDialog from "@/components/library/CreationDialog.vue";
+import CreationDialog from "@components/dialog/CreationDialog.vue";
 import type { CreationDialogHandle } from "@/components/creation/guidedCreation";
-import type { ListPageLayoutData, PageActionData } from "@/generated/types/core";
+import type { ListPageLayoutData, ListPageRowData, PageActionData } from "@/generated/types/core";
 import { pageComponent } from "./pageComponents";
 
 /**
@@ -26,18 +26,28 @@ import { pageComponent } from "./pageComponents";
 // The page's own attributes, such as its data marker, go on the list, not on the creation dialogs beside it.
 defineOptions({ inheritAttrs: false });
 
-const props = defineProps<{ layout: ListPageLayoutData; isReaderShown?: boolean }>();
+const props = defineProps<{ layout: ListPageLayoutData; isReaderShown?: boolean; readerWidth?: "settings" | "unrestricted" }>();
 const emit = defineEmits<{ dialog: [action: PageActionData] }>();
 
-defineSlots<{ reader?: () => unknown }>();
+defineSlots<{ reader?: () => unknown; row?: (props: { item: ListPageRowData; selected: boolean }) => unknown }>();
 
 const slots = useSlots();
 const { visit } = useListQuery();
 
-watch(() => props.layout.title, (title) => setLayoutProps({ title }), { immediate: true });
 
 // The parts of the layout the template draws, each by its own name.
 const listSearch = computed(() => props.layout.search);
+const rowGroups = computed(() => {
+    const groups = new Map<string | undefined, ListPageRowData[]>();
+
+    for (const row of props.layout.rows) {
+        const rows = groups.get(row.groupLabel) ?? [];
+        rows.push(row);
+        groups.set(row.groupLabel, rows);
+    }
+
+    return [...groups];
+});
 const pager = computed(() => props.layout.pager);
 const start = computed(() => props.layout.start);
 const primary = computed(() => props.layout.actions.primary);
@@ -93,7 +103,7 @@ function search(words: string | null): void {
     </template>
     <template v-else>
     <ListReaderLayout :narrow-shows="isReaderShown ? 'reader' : 'list'" :back="{ href: layout.listHref, label: layout.title }"
-        v-bind="$attrs" data-list-page>
+        :reader-width="readerWidth" v-bind="$attrs" data-list-page>
         <template #top>
             <PageHeader :title="layout.title" :count="layout.total">
                 <template #actions>
@@ -123,11 +133,20 @@ function search(words: string | null): void {
                 <template v-if="layout.note">
                     <p class="px-4 py-2 text-small text-text-3" data-list-page-note>{{ layout.note }}</p>
                 </template>
-                <ul role="list" data-list-page-items>
-                    <template v-for="row in layout.rows" :key="row.key">
-                        <li><component :is="rowComponent" :item="row" :selected="row.key === layout.selectedKey" /></li>
+                <template v-for="[label, rows] in rowGroups" :key="label">
+                    <template v-if="label">
+                        <GroupLabel class="px-3 pt-3 pb-1">{{ label }}</GroupLabel>
                     </template>
-                </ul>
+                    <ul role="list" data-list-page-items>
+                        <template v-for="row in rows" :key="row.key">
+                            <li>
+                                <slot name="row" :item="row" :selected="row.key === layout.selectedKey">
+                                    <component :is="rowComponent" :item="row" :selected="row.key === layout.selectedKey" />
+                                </slot>
+                            </li>
+                        </template>
+                    </ul>
+                </template>
                 <template v-if="pager.lastPage > 1">
                     <ListPager v-bind="pager" />
                 </template>

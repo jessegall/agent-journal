@@ -16,11 +16,11 @@ vi.mock("@inertiajs/vue3", () => ({
         },
     }),
 }));
-vi.mock("@library/keyedPost", () => ({
+vi.mock("@shared/keyedPost", () => ({
     keyedPost: (url: string, body: Record<string, unknown>, _key: string, outcome: Outcome) =>
         posts.push({ url, body, outcome }),
 }));
-vi.mock("@library/sessionStarts", () => ({
+vi.mock("@shared/sessionStarts", () => ({
     changeAgentModel: { url: (agent: string) => `/agents/${agent}/model` },
     changeAgentEffort: { url: (agent: string) => `/agents/${agent}/effort` },
 }));

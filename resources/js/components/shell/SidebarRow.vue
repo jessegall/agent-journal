@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { Link } from "@inertiajs/vue3";
 import { computed } from "vue";
-import Icon from "@/components/library/Icon.vue";
+import Icon from "@components/icon/Icon.vue";
 import type { NavigationItemData } from "@/types/generated";
 
 /**

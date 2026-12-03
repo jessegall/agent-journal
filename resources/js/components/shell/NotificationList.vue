@@ -1,16 +1,16 @@
 <script setup lang="ts">
-import InlineLoading from "@library/InlineLoading";
-import RetryNotice from "@library/RetryNotice";
+import InlineLoading from "@components/feedback/InlineLoading.vue";
+import RetryNotice from "@components/feedback/RetryNotice.vue";
 import type { NotificationItem } from "@/generated/types/core";
 import type { NotificationPage } from "@/types/generated";
 import { nextTick, onMounted, ref } from "vue";
-import Button from "@/components/library/Button.vue";
-import EmptyState from "@/components/library/EmptyState.vue";
-import SwitchCase from "@/components/library/SwitchCase.vue";
+import Button from "@components/button/Button.vue";
+import EmptyState from "@components/feedback/EmptyState.vue";
+import SwitchCase from "@components/tabs/SwitchCase.vue";
 import { MARK_ALL } from "@/composables/notificationStore";
 import type { NotificationLoadState } from "@/composables/notificationStore";
 import NotificationRow from "./NotificationRow.vue";
-import HintText from "@library/HintText";
+import HintText from "@components/Text/HintText.vue";
 
 /**
  * The signed-in actor's notifications, newest first across read and unread: each row's title as plain text, an

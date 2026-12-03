@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { usePage } from "@inertiajs/vue3";
-import Button from "@library/Button";
-import Dot from "@library/Dot";
-import { load, chatSubagents } from "@library/loaders";
+import Button from "@components/button/Button.vue";
+import Dot from "@components/feedback/Dot.vue";
+import { load, chatSubagents } from "@shared/loaders";
 import type { SubagentData, SubagentsData } from "@generated/types/chat";
 import { computed, ref, watch } from "vue";
 import { agentStates } from "../../../sessionLooks";

@@ -301,6 +301,8 @@ services:
         restart: unless-stopped
         environment:
             JOURNAL_ROOT: ${JOURNAL_ROOT:-}
+            JOURNAL_HOME: ${JOURNAL_HOME:-}
+            PROJECT_SEARCH_ROOTS: ${PROJECT_SEARCH_ROOTS:-}
             JOURNAL_BRANCH: ${JOURNAL_BRANCH:-version-6}
             JOURNAL_REPOSITORY: ${JOURNAL_REPOSITORY:-https://github.com/jessegall/agent-journal.git}
         working_dir: ${JOURNAL_ROOT:-/journal}

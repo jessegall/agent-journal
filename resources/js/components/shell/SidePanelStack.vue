@@ -3,7 +3,7 @@ import { router } from "@inertiajs/vue3";
 import { onBeforeUnmount, onMounted } from "vue";
 import { OVERLAY_LAYER_ID } from "@/composables/overlayLayer";
 import { useSidePanels } from "@/composables/sidePanels";
-import Scrim from "@/components/library/Scrim.vue";
+import Scrim from "@components/dialog/Scrim.vue";
 import SidePanelFrame from "./SidePanelFrame.vue";
 
 /**

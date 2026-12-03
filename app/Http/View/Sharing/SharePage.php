@@ -48,4 +48,8 @@ final class SharePage extends Data
         #[Resolver(ShareAuditResolver::class)]
         public readonly ShareAuditData|null $audit,
     ) {}
+    public function title(): string
+    {
+        return ($this->isProposal ? "Proposal " : "Share ").$this->number;
+    }
 }

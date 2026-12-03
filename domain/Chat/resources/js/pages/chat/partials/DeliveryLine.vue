@@ -1,8 +1,8 @@
 <script setup lang="ts">
-import DeliveryStrip from "@library/DeliveryStrip";
-import NotDeliveredMark from "@library/NotDeliveredMark";
-import Button from "@library/Button";
-import DeliveryTicks from "@library/DeliveryTicks";
+import DeliveryStrip from "./DeliveryStrip.vue";
+import NotDeliveredMark from "./NotDeliveredMark.vue";
+import Button from "@components/button/Button.vue";
+import DeliveryTicks from "./DeliveryTicks.vue";
 import { computed } from "vue";
 import type { MessageEntryData } from "@generated/types/chat";
 

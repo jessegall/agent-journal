@@ -5,7 +5,9 @@
  * types and routes.
  */
 export const domainAliases: Record<string, string> = {
-    '@library': 'resources/js/library',
+    '@components': 'resources/js/components',
+    '@layouts': 'resources/js/layouts',
+    '@shared': 'resources/js/shared',
     '@generated/types': 'resources/js/generated/types',
     '@generated/routes': 'resources/js/routes',
     '@domain/accounts': 'resources/js/profiles',

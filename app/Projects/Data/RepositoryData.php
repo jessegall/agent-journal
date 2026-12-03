@@ -17,5 +17,7 @@ final class RepositoryData extends Data
         public readonly string $id,
         public readonly string $fullName,
         public readonly bool $isPrivate,
+        public readonly string|null $description = null,
+        public readonly string|null $updatedAt = null,
     ) {}
 }

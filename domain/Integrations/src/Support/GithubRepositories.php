@@ -135,11 +135,17 @@ final readonly class GithubRepositories
     }
 
     /**
-     * @return array{id: string, fullName: string, isPrivate: bool}
+     * @return array{id: string, fullName: string, isPrivate: bool, description: ?string, updatedAt: ?string}
      */
     private function rowOf(GithubRepository $repository): array
     {
-        return ['id' => $repository->id, 'fullName' => $repository->fullName, 'isPrivate' => $repository->isPrivate];
+        return [
+            'id' => $repository->id,
+            'fullName' => $repository->fullName,
+            'isPrivate' => $repository->isPrivate,
+            'description' => $repository->description,
+            'updatedAt' => $repository->updatedAt,
+        ];
     }
 
     private function tokenOf(ActorReference $owner): string

@@ -1,7 +1,7 @@
 import { rename } from "@generated/routes/accounts";
-import type { ListPageLayoutData } from "@library/CoreTypes";
+import type { ListPageLayoutData } from "@shared/CoreTypes";
 import { useForm } from "@inertiajs/vue3";
-import { formSendingHooks } from "@library/usePageChanges";
+import { formSendingHooks } from "@shared/usePageChanges";
 import { computed, ref, watch } from "vue";
 
 /**

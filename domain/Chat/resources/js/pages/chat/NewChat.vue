@@ -1,6 +1,5 @@
 <script setup lang="ts">
-import ToolbarRegion from "@library/ToolbarRegion";
-import { setLayoutProps } from "@inertiajs/vue3";
+import ToolbarRegion from "./partials/ToolbarRegion.vue";
 import type { ChatWindowData, NewChatPage } from "@generated/types/chat";
 import { computed } from "vue";
 import ChosenAgent from "./ChosenAgent.vue";
@@ -16,7 +15,6 @@ const props = defineProps<{
 }>();
 const agentName = computed(() => `Agent ${props.chat.agents.length + 1}`);
 
-setLayoutProps({ title: "New chat" });
 </script>
 
 <template>

@@ -7,7 +7,7 @@ namespace Domain\Tasks\Http\View;
 use App\Http\Navigation\Enums\Icon;
 use App\Http\Pages\Attributes\Resolver;
 use App\Http\Pages\ListPage\Data\CreationFieldData;
-use App\Http\Pages\ListPage\Data\CreationFormData;
+use App\Http\Pages\ListPage\Data\FormData;
 use App\Http\Pages\ListPage\Data\ListPageRowData;
 use App\Http\Pages\ListPage\Data\PageActionData;
 use App\Http\Pages\ListPage\Data\PageActionSetData;
@@ -101,7 +101,7 @@ final class TasksPage extends ListPage
         $url = route('tasks.create-task', absolute: false);
         $noun = $this->canDraft ? 'task' : null;
 
-        $form = CreationFormData::forRecord(self::NEW_TASK, 'New task', $url, $fields, 'Create task', 'Task created');
+        $form = FormData::forRecord(self::NEW_TASK, 'New task', $url, $fields, 'Create task', 'Task created');
 
         return [$form->draftedAs($noun, 'Plan it with an agent')];
     }

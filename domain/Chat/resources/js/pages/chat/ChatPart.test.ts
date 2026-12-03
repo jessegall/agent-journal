@@ -3,7 +3,7 @@ import { enableAutoUnmount, flushPromises, mount } from "@vue/test-utils";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { defineComponent, h } from "vue";
 import type { PropType } from "vue";
-import { provideHostProp } from "@library/hostProp";
+import { provideHostProp } from "@shared/hostProp";
 import { CHAT_DOCK_HEADER } from "../../chatReload";
 import type { ChatData, ConversationData } from "@generated/types/chat";
 

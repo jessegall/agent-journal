@@ -1,8 +1,8 @@
 <script setup lang="ts">
-import TreeExpander from "@library/TreeExpander";
-import Button from "@library/Button";
-import Dot from "@library/Dot";
-import { load, chatSubagents } from "@library/loaders";
+import TreeExpander from "@components/list/TreeExpander.vue";
+import Button from "@components/button/Button.vue";
+import Dot from "@components/feedback/Dot.vue";
+import { load, chatSubagents } from "@shared/loaders";
 import type { SubagentData, SubagentsData } from "@generated/types/chat";
 import { ref } from "vue";
 import { agentStates } from "../../sessionLooks";

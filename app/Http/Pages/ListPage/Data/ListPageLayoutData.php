@@ -20,7 +20,7 @@ final class ListPageLayoutData extends Data
      * @param  list<ListPageRowData>  $rows
      * @param  list<PageLinkData>  $views
      * @param  list<PageLinkData>  $filters
-     * @param  list<CreationFormData>  $forms
+     * @param  list<FormData>  $forms
      */
     public function __construct(
         public readonly string $title,
@@ -41,7 +41,40 @@ final class ListPageLayoutData extends Data
         public readonly PageNoticeData $empty,
         public readonly PageNoticeData|Optional $start,
         public readonly PageComponentData|Optional $rowComponent,
-        #[DataCollectionOf(CreationFormData::class)]
+        #[DataCollectionOf(FormData::class)]
         public readonly array $forms,
     ) {}
+
+    /**
+     * @param  list<ListPageRowData>  $rows
+     */
+    public static function forRows(
+        string $title,
+        string $href,
+        array $rows,
+        PageNoticeData $empty,
+        PageActionSetData $actions,
+        string|null $selectedKey,
+        string|null $note = null,
+        PageNoticeData|Optional $start = new Optional(),
+    ): self {
+        return new self(
+            title: $title,
+            total: count($rows),
+            isBlank: false,
+            rows: $rows,
+            selectedKey: $selectedKey,
+            listHref: $href,
+            actions: $actions,
+            views: [],
+            filters: [],
+            search: Optional::create(),
+            pager: new ListPagePagerData(1, 1),
+            note: $note,
+            empty: $empty,
+            start: $start,
+            rowComponent: Optional::create(),
+            forms: [],
+        );
+    }
 }

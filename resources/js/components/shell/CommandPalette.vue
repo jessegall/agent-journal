@@ -1,15 +1,15 @@
 <script setup lang="ts">
 import { router } from "@inertiajs/vue3";
-import { panelContentOf } from "@/components/library/panelContents";
+import { panelContentOf } from "@components/display/panelContents";
 import { useSidePanels } from "@/composables/sidePanels";
 import { computed, nextTick, ref, useId, useTemplateRef, watch } from "vue";
-import Dialog from "@/components/library/Dialog.vue";
-import Icon from "@/components/library/Icon.vue";
-import type { IconName } from "@/components/library/Icon.vue";
-import ListBox from "@/components/library/ListBox.vue";
-import MenuGroup from "@/components/library/MenuGroup.vue";
-import MenuItem from "@/components/library/MenuItem.vue";
-import SearchField from "@/components/library/SearchField.vue";
+import Dialog from "@components/dialog/Dialog.vue";
+import Icon from "@components/icon/Icon.vue";
+import type { IconName } from "@components/icon/Icon.vue";
+import ListBox from "@components/list/ListBox.vue";
+import MenuGroup from "@components/menu/MenuGroup.vue";
+import MenuItem from "@components/menu/MenuItem.vue";
+import SearchField from "@components/form/SearchField.vue";
 import { useAppearance } from "@/composables/useAppearance";
 import { useShellOverlays } from "@/composables/useShellOverlays";
 import { useSidebar } from "@/composables/useSidebar";

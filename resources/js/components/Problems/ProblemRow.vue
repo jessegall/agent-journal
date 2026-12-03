@@ -1,10 +1,10 @@
 <script setup lang="ts">
 import { Link } from "@inertiajs/vue3";
 import { computed, ref } from "vue";
-import Button from "@/components/library/Button.vue";
-import Icon from "@/components/library/Icon.vue";
+import Button from "@components/button/Button.vue";
+import Icon from "@components/icon/Icon.vue";
 import type { ProblemAction, ProblemRowData, ProblemSection } from "@/types/generated";
-import { useCopy } from "@library/clipboard";
+import { useCopy } from "@shared/clipboard";
 
 const { copy: copyText } = useCopy();
 

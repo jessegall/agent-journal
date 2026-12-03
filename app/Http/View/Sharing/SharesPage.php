@@ -24,4 +24,8 @@ final class SharesPage extends Data
         #[Resolver(ShareListResolver::class)]
         public readonly ShareList $shares,
     ) {}
+    public function title(): string
+    {
+        return 'Shares';
+    }
 }

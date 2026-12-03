@@ -9,7 +9,9 @@ use App\Projects\Contracts\RepositoryAccounts;
 use App\Projects\Data\RepositoryAccountData;
 use App\Projects\Data\RepositoryPageData;
 use App\Projects\Data\RepositoryPageInput;
+use Domain\Integrations\Models\GithubImport;
 use Domain\Integrations\Models\IntegrationAccount;
+use Spatie\LaravelData\Optional;
 
 /**
  * The owner's connected GitHub account for the Add project dialog, with the Integrations page to connect or change it.
@@ -17,6 +19,11 @@ use Domain\Integrations\Models\IntegrationAccount;
 final readonly class GithubRepositoryAccounts implements RepositoryAccounts
 {
     public function __construct(private GithubRepositories $repositories) {}
+
+    public function reservedExports(ActorReference $owner, array $exports): array
+    {
+        return GithubImport::reservedExports($owner, $exports);
+    }
 
     public function github(ActorReference $owner): RepositoryAccountData
     {
@@ -32,7 +39,14 @@ final readonly class GithubRepositoryAccounts implements RepositoryAccounts
 
         $importAddress = route('integrations.github-imports', absolute: false);
 
-        return RepositoryAccountData::connectedAs($account->login, $connectHref, $importAddress);
+        $import = GithubImport::latestOf($owner);
+
+        return RepositoryAccountData::connectedAs(
+            $account->login,
+            $connectHref,
+            $importAddress,
+            $import?->forProjects() ?? Optional::create(),
+        );
     }
 
     public function githubRepositories(ActorReference $owner, RepositoryPageInput $input): RepositoryPageData

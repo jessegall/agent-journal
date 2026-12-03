@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { Deferred, router, useForm } from "@inertiajs/vue3";
-import AccountConnectChoices from "@library/AccountConnectChoices";
-import Button from "@library/Button";
-import SkeletonLines from "@library/SkeletonLines";
+import AccountConnectChoices from "@components/form/AccountConnectChoices.vue";
+import Button from "@components/button/Button.vue";
+import SkeletonLines from "@components/feedback/SkeletonLines.vue";
 import { githubDisconnect, githubHandovers, githubToken } from "@generated/routes/integrations";
 import type { IntegrationsPage } from "@generated/types/integrations";
 import RepositoryList from "./RepositoryList.vue";
@@ -54,7 +54,8 @@ function disconnect(): void {
                 Connect GitHub so the journal can list your repositories and clone them into projects. A fine-grained
                 token needs read access to Contents and Metadata.
             </p>
-            <AccountConnectChoices service="GitHub" :token-address="githubToken().url"
+            <AccountConnectChoices service="GitHub"
+                token-help-address="https://github.com/settings/personal-access-tokens/new" :token-address="githubToken().url"
                 :handover-address="githubHandovers().url" />
         </template>
     </article>

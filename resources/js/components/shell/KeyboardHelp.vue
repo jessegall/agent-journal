@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed } from "vue";
-import Dialog from "@/components/library/Dialog.vue";
-import Kbd from "@/components/library/Kbd.vue";
+import Dialog from "@components/dialog/Dialog.vue";
+import Kbd from "@components/Text/Kbd.vue";
 import { useShellOverlays } from "@/composables/useShellOverlays";
 import { problemsShortcut, shortcutGroups } from "./shortcuts";
 

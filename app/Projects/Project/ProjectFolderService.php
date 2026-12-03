@@ -18,6 +18,7 @@ use App\Projects\Exceptions\ProjectFolderRefused;
 use App\Projects\Jobs\PrepareProjectFolder;
 use App\Projects\Models\Project;
 use App\Projects\Models\ProjectFolder;
+use Closure;
 use Illuminate\Container\Attributes\Config;
 use Illuminate\Contracts\Bus\Dispatcher;
 use Illuminate\Support\Str;
@@ -96,9 +97,14 @@ final readonly class ProjectFolderService
      * origin given in the environment of the manager alone.
      *
      * @param  array<string, string>  $environment
+     * @param  Closure(string): bool  $observe
      */
-    public function cloneInto(string $source, string $operationId, array $environment): ProjectCloneReceiptData
-    {
+    public function cloneInto(
+        string $source,
+        string $operationId,
+        array $environment,
+        Closure $observe,
+    ): ProjectCloneReceiptData {
         $command = [self::MANAGER_FOLDER.'/clone.php', $operationId];
 
         $hosts = [AgentContainerService::JOURNAL_HOST => $this->journalAddress];
@@ -111,6 +117,7 @@ final readonly class ProjectFolderService
             ProjectCloneReceiptData::class,
             $environment,
             $hosts,
+            $observe,
         );
     }
 
@@ -163,6 +170,7 @@ final readonly class ProjectFolderService
      * @param  class-string<TReceipt>  $receipt
      * @param  array<string, string>  $environment
      * @param  array<string, string>  $hosts
+     * @param  Closure(string): bool|null  $observe
      * @return TReceipt
      *
      * @throws ProjectFolderReceiptMissing when the manager printed no receipt
@@ -175,6 +183,7 @@ final readonly class ProjectFolderService
         string $receipt,
         array $environment = [],
         array $hosts = [],
+        Closure|null $observe = null,
     ): Data {
         $this->buildManagerImage();
 
@@ -189,15 +198,37 @@ final readonly class ProjectFolderService
             mounts: [new Mount($source, $target, false)],
         ));
 
-        $this->docker->waitForExit($container->id, $this->seconds);
-        $output = $this->docker->outputOf($container->id);
-        $this->docker->removeContainer($container->id);
+        try {
+            if ($observe === null) {
+                $this->docker->waitForExit($container->id, $this->seconds);
+            } else {
+                $this->observeClone($container->id, $observe);
+            }
+
+            $output = $this->docker->outputOf($container->id);
+        } finally {
+            $this->docker->removeContainer($container->id);
+        }
 
         if (preg_match('/RECEIPT (\{.*\})/', $output, $line) !== 1) {
             throw ProjectFolderReceiptMissing::forOperation($operationId);
         }
 
         return $receipt::from($line[1]);
+    }
+
+    /** @param Closure(string): bool $observe */
+    private function observeClone(string $containerId, Closure $observe): void
+    {
+        $deadline = time() + $this->seconds;
+
+        while ($this->docker->isRunning($containerId) && time() < $deadline) {
+            if (! $observe($this->docker->recentLogsOf($containerId, 5))) {
+                return;
+            }
+
+            sleep(1);
+        }
     }
 
     private function reserve(string $export, string $label): ProjectFolder

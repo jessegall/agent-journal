@@ -27,6 +27,10 @@ final class ProjectsControllerProjectsGetTest extends GuardedRouteEntryTestCase
 
         $this->actingAs($journal->ownerUser())->get(route('connections.projects', ['shown' => $shop->id]))->assertInertia(
             fn (AssertableInertia $page) => $page->component(ProjectsController::PAGE)
+                ->where('layout.title', 'Projects')
+                ->where('layout.actions.primary.label', 'Add project')
+                ->where('layout.actions.primary.dialog', 'add-project')
+                ->where('layout.selectedKey', $shop->id)
                 ->where('shown.project.id', $shop->id)
                 ->where('shown.assigned.agents.0.name', 'Reader')
                 ->where('shown.assigned.agents.0.line', ProjectAgentRow::SCRATCH_LINE)

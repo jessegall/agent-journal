@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import Button from "@library/Button";
-import Dialog from "@library/Dialog";
+import Button from "@components/button/Button.vue";
+import Dialog from "@components/dialog/Dialog.vue";
 
 /**
  * Asks before the agent's session ends; only while the agent works it says that ending stops it. Cancel is focused

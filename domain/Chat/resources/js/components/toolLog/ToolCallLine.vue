@@ -1,15 +1,15 @@
 <script setup lang="ts">
-import Chip from "@library/Chip";
-import RowAction from "@library/RowAction";
-import SkeletonBar from "@library/SkeletonBar";
-import InlineLoading from "@library/InlineLoading";
-import Icon from "@library/Icon";
-import SwitchCase from "@library/SwitchCase";
-import { milliseconds, timeOfDayToTheSecond } from "@library/format";
-import { load, LoaderCancelled, webAgentToolCall } from "@library/loaders";
-import type { AgentToolCallDetailData, AgentToolCallRowData } from "@library/CoreTypes";
+import Chip from "@components/display/Chip.vue";
+import RowAction from "@components/button/RowAction.vue";
+import SkeletonBar from "@components/feedback/SkeletonBar.vue";
+import InlineLoading from "@components/feedback/InlineLoading.vue";
+import Icon from "@components/icon/Icon.vue";
+import SwitchCase from "@components/tabs/SwitchCase.vue";
+import { milliseconds, timeOfDayToTheSecond } from "@shared/format";
+import { load, LoaderCancelled, webAgentToolCall } from "@shared/loaders";
+import type { AgentToolCallDetailData, AgentToolCallRowData } from "@shared/CoreTypes";
 import { computed, ref } from "vue";
-import JsonView from "@library/JsonView";
+import JsonView from "@components/Text/JsonView.vue";
 
 /**
  * One line of the tool call log, 34 px high: the tool, a refusal's code, how long the call took and when. Opening it

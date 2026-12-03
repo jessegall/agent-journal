@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { DockCardEnvelope } from "@library/dockCards";
+import type { DockCardEnvelope } from "@shared/dockCards";
 import { openedRecordOf } from "./recordPanel";
 
 function card(id: string, finishedAt: string | null): DockCardEnvelope {

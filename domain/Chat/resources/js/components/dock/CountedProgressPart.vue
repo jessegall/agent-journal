@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import type { CountedProgressNode } from "@library/dockCards";
-import ProgressMeter from "@library/ProgressMeter";
+import type { CountedProgressNode } from "@shared/dockCards";
+import ProgressMeter from "@components/feedback/ProgressMeter.vue";
 
 /**
  * Done work against the known total, such as 3 of 8: the dock's adapter onto the kit's shared progress meter.

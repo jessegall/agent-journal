@@ -1,9 +1,9 @@
 <script setup lang="ts">
-import DeliveryStrip from "@library/DeliveryStrip";
+import DeliveryStrip from "./DeliveryStrip.vue";
 import type { ConversationIntent } from "../../../composables/useConversationIntents";
 import { UNKNOWN_OUTCOME_TEXT } from "../../../composables/useConversationIntents";
-import Button from "@library/Button";
-import Spinner from "@library/Spinner";
+import Button from "@components/button/Button.vue";
+import Spinner from "@components/feedback/Spinner.vue";
 
 /**
  * One of the user's own sends still settling: Sending while its request is out, Checking while the conversation is

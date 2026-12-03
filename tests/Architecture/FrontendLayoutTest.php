@@ -24,6 +24,7 @@ final class FrontendLayoutTest extends TestCase
         $this->assertSame(
             [
                 'resources/js/components/lonely/Lonely.vue is used by resources/js/pages/home/ alone: make it a partial of that page',
+                'resources/js/library/OldButton.ts belongs in a component type folder or in shared/',
                 'resources/js/loose/Stray.vue is outside layouts/, panels/, components/<component>/, pages/<page>/ and pages/<page>/partials/',
                 'resources/js/pages/home/Home.vue imports the partial resources/js/pages/away/partials/Secret.vue of another page',
             ],

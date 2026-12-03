@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import MetaLine from "@library/MetaLine";
+import MetaLine from "./MetaLine.vue";
 /**
  * The log line a search opened the Logs tab at, marked apart above the entries: its run and line, then its text.
  */

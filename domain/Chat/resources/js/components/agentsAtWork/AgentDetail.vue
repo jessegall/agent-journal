@@ -1,11 +1,11 @@
 <script setup lang="ts">
-import SkeletonLines from "@library/SkeletonLines";
-import IconButton from "@library/IconButton";
-import Button from "@library/Button";
-import EmptyState from "@library/EmptyState";
-import Tabs from "@library/Tabs";
-import { load, chatSubagentChat, webAgentToolCalls } from "@library/loaders";
-import type { AgentToolCallsData } from "@library/CoreTypes";
+import SkeletonLines from "@components/feedback/SkeletonLines.vue";
+import IconButton from "@components/button/IconButton.vue";
+import Button from "@components/button/Button.vue";
+import EmptyState from "@components/feedback/EmptyState.vue";
+import Tabs from "@components/tabs/Tabs.vue";
+import { load, chatSubagentChat, webAgentToolCalls } from "@shared/loaders";
+import type { AgentToolCallsData } from "@shared/CoreTypes";
 import type { ChatRowsPageData, SubagentData } from "@generated/types/chat";
 import { router } from "@inertiajs/vue3";
 import { startPair } from "@generated/routes/chat";

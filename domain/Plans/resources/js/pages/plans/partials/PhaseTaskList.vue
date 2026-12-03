@@ -1,12 +1,12 @@
 <script setup lang="ts">
-import Stack from "@library/Stack";
-import RetryNotice from "@library/RetryNotice";
+import Stack from "@components/layout/Stack.vue";
+import RetryNotice from "@components/feedback/RetryNotice.vue";
 import { Link } from "@inertiajs/vue3";
 import { nextTick, ref, useTemplateRef, watch } from "vue";
-import Button from "@library/Button";
-import StateBadge from "@library/StateBadge";
+import Button from "@components/button/Button.vue";
+import StateBadge from "@components/feedback/StateBadge.vue";
 import type { PhasePages } from "../../../usePhasePages";
-import HintText from "@library/HintText";
+import HintText from "@components/Text/HintText.vue";
 
 /**
  * A phase's tasks in order, a page at a time, each link opening its task on the task's own page; a waiting task also

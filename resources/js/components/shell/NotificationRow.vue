@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { NotificationItem } from "@/generated/types/core";
 import { Link } from "@inertiajs/vue3";
-import Button from "@/components/library/Button.vue";
+import Button from "@components/button/Button.vue";
 import { computed } from "vue";
 
 /**

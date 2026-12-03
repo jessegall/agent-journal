@@ -1,4 +1,4 @@
-import type { StateTone } from "@library/StateBadge";
+import type { StateTone } from "@components/feedback/StateBadge.vue";
 import type { RuleStatus } from "@generated/types/rules";
 
 /**

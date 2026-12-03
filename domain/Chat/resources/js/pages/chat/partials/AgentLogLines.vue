@@ -1,8 +1,8 @@
 <script setup lang="ts">
-import Button from "@library/Button";
+import Button from "@components/button/Button.vue";
 import { onMounted, onUnmounted, ref } from "vue";
 import type { AgentLogLineData } from "@generated/types/chat";
-import { timeOfDay } from "@library/format";
+import { timeOfDay } from "@shared/format";
 
 defineProps<{ lines: AgentLogLineData[]; failed: boolean }>();
 

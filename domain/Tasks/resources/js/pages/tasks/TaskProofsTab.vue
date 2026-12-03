@@ -1,14 +1,14 @@
 <script setup lang="ts">
-import HistoryEntry from "@library/HistoryEntry";
-import MetaLine from "@library/MetaLine";
-import RetryNotice from "@library/RetryNotice";
-import InlineLoading from "@library/InlineLoading";
-import { dateTime } from "@library/format";
+import HistoryEntry from "./partials/HistoryEntry.vue";
+import MetaLine from "./partials/MetaLine.vue";
+import RetryNotice from "@components/feedback/RetryNotice.vue";
+import InlineLoading from "@components/feedback/InlineLoading.vue";
+import { dateTime } from "@shared/format";
 import { onMounted, reactive, watch } from "vue";
-import Button from "@library/Button";
-import SwitchCase from "@library/SwitchCase";
+import Button from "@components/button/Button.vue";
+import SwitchCase from "@components/tabs/SwitchCase.vue";
 import type { TaskProofData, TaskProofsData } from "@generated/types/tasks";
-import { useRecordQuery } from "@library/useRecordQuery";
+import { useRecordQuery } from "@shared/useRecordQuery";
 
 /**
  * A task's Proofs tab: each check with what it checked, its outcome or that it waits for its result, its run, who

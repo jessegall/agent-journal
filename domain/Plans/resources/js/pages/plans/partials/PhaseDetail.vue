@@ -1,11 +1,11 @@
 <script setup lang="ts">
-import IconButton from "@library/IconButton";
-import CountedProgress from "@library/CountedProgress";
-import FactItem from "@library/FactItem";
-import FactList from "@library/FactList";
-import Reader from "@library/Reader";
-import TextLink from "@library/TextLink";
-import { dateTime } from "@library/format";
+import IconButton from "@components/button/IconButton.vue";
+import CountedProgress from "./CountedProgress.vue";
+import FactItem from "@components/list/FactItem.vue";
+import FactList from "@components/list/FactList.vue";
+import Reader from "@components/reader/Reader.vue";
+import TextLink from "@components/Text/TextLink.vue";
+import { dateTime } from "@shared/format";
 import { plan as planRoute } from "@generated/routes/plans";
 import type { PhaseReaderData } from "@generated/types/plans";
 import { currentPhaseRule, progressText } from "../../../planLooks";

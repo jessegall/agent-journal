@@ -35,6 +35,7 @@ use App\Http\Navigation\Declarations\Loader;
 use App\Http\Navigation\Declarations\NavigationItem;
 use App\Http\Navigation\Enums\Icon;
 use App\Http\Pages\AppContext\AppContextData;
+use App\Http\Pages\AppContext\ShellData;
 use App\Http\Pages\Data\DraftedRecordData;
 use App\Messages\Data\DraftQuestionsData;
 use App\Notifications\Data\ReadReceiptPartData;
@@ -63,6 +64,7 @@ final class WebPages implements LoaderProvider, NavigationProvider, TypeProvider
             AgentToolCallsInput::class,
             ReadReceiptPartData::class,
             AppContextData::class,
+            ShellData::class,
             DraftRepliesInput::class,
             DraftedRecordData::class,
             DraftQuestionsData::class,

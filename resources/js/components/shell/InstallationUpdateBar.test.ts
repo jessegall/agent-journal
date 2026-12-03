@@ -2,7 +2,7 @@
 import { mount } from "@vue/test-utils";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { reactive } from "vue";
-import type { InstallationUpdateData } from "@library/CoreTypes";
+import type { InstallationUpdateData } from "@shared/CoreTypes";
 import InstallationUpdateBar from "./InstallationUpdateBar.vue";
 
 const props = reactive<{ update?: InstallationUpdateData; viewer: { type: string } }>({

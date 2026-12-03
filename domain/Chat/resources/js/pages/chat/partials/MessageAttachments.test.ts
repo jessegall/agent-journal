@@ -1,9 +1,9 @@
 // @vitest-environment happy-dom
 import { mount } from "@vue/test-utils";
 import { describe, expect, it, vi } from "vitest";
-import type { UploadResource } from "@library/CoreTypes";
+import type { UploadResource } from "@shared/CoreTypes";
 
-vi.mock("@library/Icon", () => ({ default: { template: "<i />" } }));
+vi.mock("@components/icon/Icon.vue", () => ({ default: { template: "<i />" } }));
 
 const { default: MessageAttachments } = await import("./MessageAttachments.vue");
 

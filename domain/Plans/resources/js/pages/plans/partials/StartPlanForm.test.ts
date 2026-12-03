@@ -29,8 +29,8 @@ vi.mock("@inertiajs/vue3", () => ({
     },
     router: { reload: (options: { only: string[] }) => reloads.push(options) },
 }));
-vi.mock("@library/hostProp", () => ({ useHostProp: () => "plans" }));
-vi.mock("@library/usePageChanges", () => ({ formSendingHooks: () => ({}) }));
+vi.mock("@shared/hostProp", () => ({ useHostProp: () => "plans" }));
+vi.mock("@shared/usePageChanges", () => ({ formSendingHooks: () => ({}) }));
 vi.mock("@generated/routes/plans", () => ({
     start: ({ plan }: { plan: string }) => ({ url: `/plans/${plan}/start`, method: "post" }),
 }));

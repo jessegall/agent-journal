@@ -32,4 +32,8 @@ final class GatewaysPage extends Data
         #[Resolver(GatewayConfigureResolver::class)]
         public readonly GatewayConfigurePartData $configure,
     ) {}
+    public function title(): string
+    {
+        return 'Share gateways';
+    }
 }

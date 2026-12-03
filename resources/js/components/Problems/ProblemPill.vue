@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed } from "vue";
-import Button from "@/components/library/Button.vue";
-import Icon from "@/components/library/Icon.vue";
+import Button from "@components/button/Button.vue";
+import Icon from "@components/icon/Icon.vue";
 import type { ProblemSummaryData } from "@/types/generated";
 
 /**

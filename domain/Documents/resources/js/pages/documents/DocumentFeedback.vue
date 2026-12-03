@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { router } from "@inertiajs/vue3";
-import Icon from "@library/Icon";
-import Menu from "@library/Menu";
-import MenuItem from "@library/MenuItem";
+import Icon from "@components/icon/Icon.vue";
+import Menu from "@components/menu/Menu.vue";
+import MenuItem from "@components/menu/MenuItem.vue";
 import type { DocumentFeedbackPartData } from "@generated/types/documents";
 
 /**

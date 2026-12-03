@@ -2,7 +2,7 @@
 import { flushPromises, mount } from "@vue/test-utils";
 import { describe, expect, it, vi } from "vitest";
 import { reactive } from "vue";
-import type { SessionActivityStatus } from "@library/CoreTypes";
+import type { SessionActivityStatus } from "@shared/CoreTypes";
 import type { SubagentData } from "@generated/types/chat";
 
 const props = reactive({ chat: 0 });
@@ -35,7 +35,7 @@ function child(id: string, name: string, sessionStatus: SessionActivityStatus, l
     };
 }
 
-vi.mock("@library/loaders", () => ({
+vi.mock("@shared/loaders", () => ({
     load: async (loader: { key: string }, input: Record<string, unknown>) => {
         reads.push({ key: loader.key, input });
 

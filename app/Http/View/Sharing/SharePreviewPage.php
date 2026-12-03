@@ -21,4 +21,8 @@ final class SharePreviewPage extends Data
         #[Resolver(SharePreviewResolver::class)]
         public readonly SharePreviewData $preview,
     ) {}
+    public function title(): string
+    {
+        return "Share {$this->preview->rootTitle}";
+    }
 }

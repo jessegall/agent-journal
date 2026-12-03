@@ -1,7 +1,7 @@
 import type { SignInAttemptData, SignInMethod, SignInReceiptData } from "@generated/types/accounts";
 import { cancelSignIn, signInAgain, startSignIn, submitCode } from "@generated/routes/accounts";
 import { router, useForm, usePage } from "@inertiajs/vue3";
-import { formSendingHooks } from "@library/usePageChanges";
+import { formSendingHooks } from "@shared/usePageChanges";
 import type { Ref } from "vue";
 import { onBeforeUnmount, ref, watch } from "vue";
 import { isLiveStatus, readChallenge, readReceipt } from "./signIn";

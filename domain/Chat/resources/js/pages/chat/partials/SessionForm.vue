@@ -1,11 +1,11 @@
 <script setup lang="ts">
-import SettingRow from "@library/SettingRow";
-import Avatar from "@library/Avatar";
-import Button from "@library/Button";
-import Dialog from "@library/Dialog";
-import { keyedPost } from "@library/keyedPost";
-import { newRequestId } from "@library/requestId";
-import { switchAgent } from "@library/sessionStarts";
+import SettingRow from "@components/display/SettingRow.vue";
+import Avatar from "./Avatar.vue";
+import Button from "@components/button/Button.vue";
+import Dialog from "@components/dialog/Dialog.vue";
+import { keyedPost } from "@shared/keyedPost";
+import { newRequestId } from "@shared/requestId";
+import { switchAgent } from "@shared/sessionStarts";
 import { computed, ref, watch } from "vue";
 import type { AgentOptionData } from "@generated/types/chat";
 import { useDriverChoice, type DriverChoice } from "../../../composables/useDriverChoice";

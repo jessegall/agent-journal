@@ -1,13 +1,13 @@
 <script setup lang="ts">
-import TabCount from "@library/TabCount";
-import Button from "@library/Button";
-import DriverMark from "@library/DriverMark";
-import Tab from "@library/Tab";
-import Tabs from "@library/Tabs";
-import Icon from "@library/Icon";
-import IconButton from "@library/IconButton";
-import Toast from "@library/Toast";
-import { useAppContext } from "@library/appContext";
+import TabCount from "@components/tabs/TabCount.vue";
+import Button from "@components/button/Button.vue";
+import DriverMark from "@components/icon/DriverMark.vue";
+import Tab from "@components/tabs/Tab.vue";
+import Tabs from "@components/tabs/Tabs.vue";
+import Icon from "@components/icon/Icon.vue";
+import IconButton from "@components/button/IconButton.vue";
+import Toast from "@components/feedback/Toast.vue";
+import { useAppContext } from "@shared/appContext";
 import { computed, nextTick, onBeforeUnmount, onMounted, watch } from "vue";
 import type { AgentOptionData, AgentPageCursorData } from "@generated/types/chat";
 import { agentStateOf, driverOf } from "../../../sessionLooks";

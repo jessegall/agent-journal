@@ -1,10 +1,10 @@
 <script setup lang="ts">
 import { usePage } from "@inertiajs/vue3";
-import SkeletonLines from "@library/SkeletonLines";
-import Button from "@library/Button";
-import EmptyState from "@library/EmptyState";
-import SidePanelHeader from "@library/SidePanelHeader";
-import { load, LoaderCancelled, chatSubagents } from "@library/loaders";
+import SkeletonLines from "@components/feedback/SkeletonLines.vue";
+import Button from "@components/button/Button.vue";
+import EmptyState from "@components/feedback/EmptyState.vue";
+import SidePanelHeader from "@components/reader/SidePanelHeader.vue";
+import { load, LoaderCancelled, chatSubagents } from "@shared/loaders";
 import type { SubagentData, SubagentsData } from "@generated/types/chat";
 import { ref, watch } from "vue";
 import AgentDetail from "../components/agentsAtWork/AgentDetail.vue";

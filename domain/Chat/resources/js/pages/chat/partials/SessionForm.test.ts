@@ -4,7 +4,7 @@ import type { VueWrapper } from "@vue/test-utils";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { reactive } from "vue";
 import type { AgentOptionData, AgentStatusData } from "@generated/types/chat";
-import { declaredLooks } from "@library/testing/driverLooks";
+import { declaredLooks } from "@shared/testing/driverLooks";
 
 const posted: { url: string; body: Record<string, unknown> }[] = [];
 
@@ -50,10 +50,10 @@ vi.mock("@inertiajs/vue3", () => ({
         post: (url: string, body: Record<string, unknown>) => posted.push({ url, body }),
     },
 }));
-vi.mock("@library/Dialog", () => ({
+vi.mock("@components/dialog/Dialog.vue", () => ({
     default: { template: '<div><slot /><slot name="footer" /></div>' },
 }));
-vi.mock("@library/sessionStarts", () => ({
+vi.mock("@shared/sessionStarts", () => ({
     accountsPage: { url: () => "/accounts" },
     switchAgent: { url: (agent: string) => `/agents/${agent}/switch` },
 }));

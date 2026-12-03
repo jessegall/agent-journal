@@ -1,8 +1,8 @@
 <script setup lang="ts">
-import InlineLoading from "@library/InlineLoading";
-import LinkedListRow from "@library/LinkedListRow";
-import EmptyState from "@library/EmptyState";
-import { load, tasksAgentTasks } from "@library/loaders";
+import InlineLoading from "@components/feedback/InlineLoading.vue";
+import LinkedListRow from "@components/list/LinkedListRow.vue";
+import EmptyState from "@components/feedback/EmptyState.vue";
+import { load, tasksAgentTasks } from "@shared/loaders";
 import type { TaskListView } from "@generated/types/tasks";
 import { task as taskRoute } from "@generated/routes/tasks";
 import { ref, watch } from "vue";

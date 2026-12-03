@@ -13,7 +13,7 @@ use Tests\Support\UsesTemporaryFolder;
 use Tests\TestCase;
 
 /**
- * The browser import check: a domain's component may import its own files, @kit, its own generated types and routes
+ * The browser import check: a domain's component may import its own files, shared components, its own generated types and routes
  * and packages; another domain's component, the shell and an import whose path is not written out are refused. The
  * check also runs over every domain of the project with the tests, so a refused import fails before a push.
  */
@@ -49,7 +49,9 @@ final class DomainImportsTest extends TestCase
         File::put("{$this->root}/plans/js/Index.vue", <<<'VUE'
             <script setup lang="ts">
             import { ref } from 'vue';
-            import Button from '@library/Button';
+            import Button from '@components/button/Button.vue';
+            import ListPageLayout from '@layouts/ListPageLayout.vue';
+            import { useListQuery } from '@shared/useListQuery';
             import type { PlanListData } from '@generated/types/plans';
             import { list } from '@generated/routes/plans';
             import PlanCard from './PlanCard.vue';
@@ -66,6 +68,8 @@ final class DomainImportsTest extends TestCase
             import RulesView from '@domain/rules/RulesView.vue';
             import HomePanes from '@/components/home/HomePanes.vue';
             import Other from '../../rules/js/RulesView.vue';
+            import Legacy from '@library/Button';
+            import ShellPage from '@components/../pages/home/Index.vue';
             const name = 'x';
             const loaded = import(name);
             </script>
@@ -78,6 +82,8 @@ final class DomainImportsTest extends TestCase
         $this->assertStringContainsString(self::THE_SHELL, $process->getErrorOutput());
         $this->assertStringContainsString(self::RELATIVE_PATH, $process->getErrorOutput());
         $this->assertStringContainsString(self::UNPROVEN_IMPORT, $process->getErrorOutput());
+        $this->assertStringContainsString('the shared library alias was removed', $process->getErrorOutput());
+        $this->assertStringContainsString('a shared import leaves its folder', $process->getErrorOutput());
     }
 
     #[TimeLimit(10, 'It starts the node import check over every domain of the project.')]

@@ -1,4 +1,4 @@
-import type { DockCardEnvelope } from "@library/dockCards";
+import type { DockCardEnvelope } from "@shared/dockCards";
 import { isRunning } from "./composables/useChatTimeline";
 
 /** The key a record is known by across the chat's lines: its type and id. */

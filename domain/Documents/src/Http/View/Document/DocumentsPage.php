@@ -7,7 +7,7 @@ namespace Domain\Documents\Http\View\Document;
 use App\Http\Navigation\Enums\Icon;
 use App\Http\Pages\Attributes\Resolver;
 use App\Http\Pages\ListPage\Data\CreationFieldData;
-use App\Http\Pages\ListPage\Data\CreationFormData;
+use App\Http\Pages\ListPage\Data\FormData;
 use App\Http\Pages\ListPage\Data\ListPageRowData;
 use App\Http\Pages\ListPage\Data\PageActionData;
 use App\Http\Pages\ListPage\Data\PageActionSetData;
@@ -124,7 +124,7 @@ final class DocumentsPage extends ListPage
         $reportUrl = route('documents.create-report', absolute: false);
         $noun = $this->canDraft ? 'document' : null;
 
-        $document = CreationFormData::forRecord(
+        $document = FormData::forRecord(
             self::NEW_DOCUMENT,
             'New document',
             $documentUrl,
@@ -132,7 +132,7 @@ final class DocumentsPage extends ListPage
             'Create document',
             'Document filed',
         );
-        $report = CreationFormData::forRecord(self::NEW_REPORT, 'New report', $reportUrl, $fields, 'Create report', 'Report filed');
+        $report = FormData::forRecord(self::NEW_REPORT, 'New report', $reportUrl, $fields, 'Create report', 'Report filed');
 
         return [$document->draftedAs($noun, 'Write it with an agent')->allowingGlobal(), $report];
     }

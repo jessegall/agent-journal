@@ -3,18 +3,18 @@ import { flushPromises, mount } from "@vue/test-utils";
 import { describe, expect, it, vi } from "vitest";
 import { ref } from "vue";
 import type { ChatData } from "@generated/types/chat";
-import { holdsContract, RECORDED } from "@library/testing/pageRequests";
-import type { SentRequest } from "@library/testing/pageRequests";
+import { holdsContract, RECORDED } from "@shared/testing/pageRequests";
+import type { SentRequest } from "@shared/testing/pageRequests";
 
 const sent: SentRequest[] = vi.hoisted(() => []);
 const revealedProps = ref(new Set<string>());
 
-vi.mock("@inertiajs/vue3", async () => (await import("@library/testing/pageRequests")).recordingInertia(sent));
-vi.mock("@library/notifications", () => ({
+vi.mock("@inertiajs/vue3", async () => (await import("@shared/testing/pageRequests")).recordingInertia(sent));
+vi.mock("@shared/notifications", () => ({
     LEASE_MILLISECONDS: 30_000,
     useNotifications: () => ({}),
 }));
-vi.mock("@library/protectedView", () => ({
+vi.mock("@shared/protectedView", () => ({
     isRevealed: (prop: string) => revealedProps.value.has(prop),
     onPurge: () => () => undefined,
 }));

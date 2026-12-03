@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import type { UploadResource } from "@library/CoreTypes";
-import Icon from "@library/Icon";
+import type { UploadResource } from "@shared/CoreTypes";
+import Icon from "@components/icon/Icon.vue";
 
 /**
  * The files a message carries, each by its name and size.

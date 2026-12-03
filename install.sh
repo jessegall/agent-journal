@@ -68,6 +68,7 @@ fetch_branch() {
 write_settings() {
     cp .env.example .env
     set_setting JOURNAL_ROOT "$1"
+    set_setting JOURNAL_HOME "$HOME"
     set_setting JOURNAL_BRANCH "$2"
     set_setting JOURNAL_REPOSITORY "$3.git"
     set_setting COMPOSE_PROJECT_NAME agent-journal

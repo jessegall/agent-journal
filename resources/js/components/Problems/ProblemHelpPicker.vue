@@ -1,10 +1,10 @@
 <script setup lang="ts">
-import IconButton from "@library/IconButton";
+import IconButton from "@components/button/IconButton.vue";
 import { computed, ref, watch } from "vue";
-import Button from "@/components/library/Button.vue";
-import Dialog from "@/components/library/Dialog.vue";
-import Input from "@/components/library/Input.vue";
-import Textarea from "@/components/library/Textarea.vue";
+import Button from "@components/button/Button.vue";
+import Dialog from "@components/dialog/Dialog.vue";
+import Input from "@components/form/Input.vue";
+import Textarea from "@components/form/Textarea.vue";
 import type { ProblemHelpData, ProblemRowData } from "@/types/generated";
 import type { ProblemHelpChoice, ProblemPicker } from "./problemTypes";
 

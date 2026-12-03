@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import { ref, watch } from "vue";
-import ListEndLoader from "@library/ListEndLoader";
-import ListRow from "@library/ListRow";
-import ListSearch from "@library/ListSearch";
-import StateBadge from "@library/StateBadge";
+import ListEndLoader from "@components/list/ListEndLoader.vue";
+import ListRow from "@components/list/ListRow.vue";
+import ListSearch from "@components/list/ListSearch.vue";
+import StateBadge from "@components/feedback/StateBadge.vue";
 import type { IntegrationsPage } from "@generated/types/integrations";
 
 type RepositoryPageData = NonNullable<IntegrationsPage["repositories"]>;

@@ -13,12 +13,13 @@ enum GithubImportStatus: string
     case Cloning = 'cloning';
     case Cloned = 'cloned';
     case Failed = 'failed';
+    case Cancelled = 'cancelled';
 
     public function hasEnded(): bool
     {
         return match ($this) {
             self::Waiting, self::Cloning => false,
-            self::Cloned, self::Failed => true,
+            self::Cloned, self::Failed, self::Cancelled => true,
         };
     }
 }

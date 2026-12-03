@@ -14,7 +14,7 @@ final class IconShapesTest extends TestCase
 {
     public function test_every_icon_case_has_a_drawn_shape(): void
     {
-        $component = (string) file_get_contents(__DIR__.'/../../../resources/js/components/library/Icon.vue');
+        $component = (string) file_get_contents(__DIR__.'/../../../resources/js/components/icon/Icon.vue');
         preg_match_all("/^\s+'?([a-z-]+)'?:\s*'</m", $component, $shapes);
 
         $this->assertSame([], array_values(array_diff(

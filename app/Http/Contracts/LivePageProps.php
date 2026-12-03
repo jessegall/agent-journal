@@ -21,6 +21,8 @@ interface LivePageProps
      */
     public function value(Closure $read, Live|null $live = null): LiveProp|Closure;
 
+    public function readOn(PageData $data, Closure $read): LiveProp|Closure;
+
     public function version(PageData $data): LiveProp|Closure;
 
     /**

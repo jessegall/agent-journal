@@ -1,15 +1,15 @@
 <script setup lang="ts">
-import TextLink from "@library/TextLink";
+import TextLink from "@components/Text/TextLink.vue";
 import { router } from "@inertiajs/vue3";
 import { computed, onMounted, ref, watch } from "vue";
 import { undock as undockRoute } from "@generated/routes/chat";
 import type { DockPageData } from "@generated/types/chat";
-import { keepStoredJson, readStoredJson } from "@library/browserStorage";
-import type { DockCardEnvelope } from "@library/dockCards";
-import { isAnswerCurrent, protectedViewGeneration } from "@library/protectedView";
-import { newRequestId } from "@library/requestId";
-import Button from "@library/Button";
-import Icon from "@library/Icon";
+import { keepStoredJson, readStoredJson } from "@shared/browserStorage";
+import type { DockCardEnvelope } from "@shared/dockCards";
+import { isAnswerCurrent, protectedViewGeneration } from "@shared/protectedView";
+import { newRequestId } from "@shared/requestId";
+import Button from "@components/button/Button.vue";
+import Icon from "@components/icon/Icon.vue";
 import DockCard from "./DockCard.vue";
 import { provideDockFolds } from "../../../dock/dockFolds";
 

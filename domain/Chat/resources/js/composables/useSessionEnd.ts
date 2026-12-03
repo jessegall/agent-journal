@@ -1,7 +1,7 @@
 import { router } from "@inertiajs/vue3";
 import { ref } from "vue";
 import type { AgentOptionData } from "@generated/types/chat";
-import { stopAgent } from "@library/sessionStarts";
+import { stopAgent } from "@shared/sessionStarts";
 
 /**
  * Ends the agent's session after the user confirmed it: its current run stops, and the agent starts again only when

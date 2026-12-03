@@ -1,9 +1,9 @@
 <script setup lang="ts">
-import Stack from "@library/Stack";
+import Stack from "@components/layout/Stack.vue";
 import { ref } from "vue";
-import ShareButton from "@library/ShareButton";
-import Tabs from "@library/Tabs";
-import { useRecordQuery } from "@library/useRecordQuery";
+import ShareButton from "@components/sharing/ShareButton.vue";
+import Tabs from "@components/tabs/Tabs.vue";
+import { useRecordQuery } from "@shared/useRecordQuery";
 import TaskGraph from "@domain/tasks/exports/TaskGraph";
 import type { PlanReaderView } from "@generated/types/plans";
 import PlanReader from "./PlanReader.vue";

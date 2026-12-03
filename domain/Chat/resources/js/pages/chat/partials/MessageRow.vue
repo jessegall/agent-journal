@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { ChatEntryData, MessageEntryData } from "@generated/types/chat";
-import RichText from "@library/RichText";
+import RichText from "@components/Text/RichText.vue";
 import type { ReactionCount } from "../../../chatEntries";
 import { sendReaction } from "../../../reactions";
 import MessageActions from "./MessageActions.vue";

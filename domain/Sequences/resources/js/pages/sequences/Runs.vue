@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import ListPageLayout from "@library/ListPageLayout";
+import ListPageLayout from "@layouts/ListPageLayout.vue";
 import type { SequenceRunsPage } from "@generated/types/sequences";
 import RunReader from "./partials/RunReader.vue";
 

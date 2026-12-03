@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import ListPageLayout from "@library/ListPageLayout";
-import { provideHostProp } from "@library/hostProp";
-import { provideRecordQuery } from "@library/useRecordQuery";
+import ListPageLayout from "@layouts/ListPageLayout.vue";
+import { provideHostProp } from "@shared/hostProp";
+import { provideRecordQuery } from "@shared/useRecordQuery";
 import type { DocumentsPage } from "@generated/types/documents";
 import DocumentRecord from "./partials/DocumentRecord.vue";
 import ReportRecord from "./partials/ReportRecord.vue";

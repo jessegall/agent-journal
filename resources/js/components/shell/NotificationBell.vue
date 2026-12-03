@@ -1,9 +1,9 @@
 <script setup lang="ts">
-import TextLink from "@library/TextLink";
+import TextLink from "@components/Text/TextLink.vue";
 import { computed, nextTick, ref, watch } from "vue";
-import IconAction from "@/components/library/IconAction.vue";
-import Popover from "@/components/library/Popover.vue";
-import Sheet from "@/components/library/Sheet.vue";
+import IconAction from "@components/button/IconAction.vue";
+import Popover from "@components/menu/Popover.vue";
+import Sheet from "@components/dialog/Sheet.vue";
 import { useBellPanel } from "@/composables/useBellPanel";
 import { useNotifications } from "@/composables/useNotifications";
 import { useToasts } from "@/composables/useToasts";

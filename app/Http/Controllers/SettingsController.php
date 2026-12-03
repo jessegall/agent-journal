@@ -15,7 +15,7 @@ use Inertia\ResponseFactory;
  */
 final readonly class SettingsController
 {
-    public const string PAGE = 'settings/Settings';
+    public const string PAGE = 'settings/Index';
 
     public function __construct(private ResponseFactory $inertia, private LivePageProps $live) {}
 

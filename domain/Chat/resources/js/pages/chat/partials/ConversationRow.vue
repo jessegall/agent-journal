@@ -1,11 +1,11 @@
 <script setup lang="ts">
-import NameBlock from "@library/NameBlock";
-import Avatar from "@library/Avatar";
-import Chip from "@library/Chip";
-import Icon from "@library/Icon";
-import IconButton from "@library/IconButton";
-import ListRow from "@library/ListRow";
-import { timeAgo } from "@library/format";
+import NameBlock from "@components/Text/NameBlock.vue";
+import Avatar from "./Avatar.vue";
+import Chip from "@components/display/Chip.vue";
+import Icon from "@components/icon/Icon.vue";
+import IconButton from "@components/button/IconButton.vue";
+import ListRow from "@components/list/ListRow.vue";
+import { timeAgo } from "@shared/format";
 import { computed } from "vue";
 import type { AgentOptionData } from "@generated/types/chat";
 import { matchParts } from "../../../chatList";

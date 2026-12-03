@@ -14,7 +14,7 @@ use Inertia\ResponseFactory;
  */
 final readonly class HomeController
 {
-    public const string PAGE = 'web/Home';
+    public const string PAGE = 'home/Index';
 
     public function __construct(private ResponseFactory $inertia, private HomeDestination $destination) {}
 
@@ -23,7 +23,7 @@ final readonly class HomeController
         $address = $this->destination->address();
 
         if ($address === null) {
-            return $this->inertia->render(self::PAGE);
+            return $this->inertia->render(self::PAGE, ['title' => 'Home']);
         }
 
         return redirect($address);

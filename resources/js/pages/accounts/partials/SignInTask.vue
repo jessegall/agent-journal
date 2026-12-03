@@ -1,0 +1,227 @@
+<script setup lang="ts">
+import LinkRow from "./LinkRow.vue";
+import InlineLoading from "@components/feedback/InlineLoading.vue";
+import OutcomeText from "@components/feedback/OutcomeText.vue";
+import CenteredState from "@components/layout/CenteredState.vue";
+import LoadingState from "./LoadingState.vue";
+import SwitchCase from "@components/tabs/SwitchCase.vue";
+import type { SignInAttemptData, SignInMethodData } from "@generated/types/accounts";
+import Button from "@components/button/Button.vue";
+import Field from "@components/form/Field.vue";
+import { computed, ref, useId, watch } from "vue";
+import ChosenSignIn from "./ChosenSignIn.vue";
+import { useAppContext } from "@shared/appContext";
+import { codeDirection } from "../../../profiles/signIn";
+import type { SignInActions } from "../../../profiles/signInActions";
+import { useCopy } from "@shared/clipboard";
+
+const { copy: copyText } = useCopy();
+
+/**
+ * The wizard's second step, the chosen method's own task: the provider's sign-in page and its code, a code to enter
+ * there, or the token or key a secret method takes. Until the driver's login shows its page it shows that the sign-in
+ * is starting; the footer's button sends it.
+ */
+const props = defineProps<{
+    driver: string;
+    method: SignInMethodData;
+    attempt: SignInAttemptData | undefined;
+    actions: SignInActions;
+    formId: string;
+}>();
+
+const { driverLook, driverLabel } = useAppContext();
+const direction = computed(() => codeDirection(driverLook(props.driver)));
+const label = computed(() => driverLabel(props.driver));
+
+// An attempt that was completed, cancelled or expired stops its progress: nothing more happens to it.
+const endedWords: Record<string, string> = {
+    complete: "This sign-in is complete.",
+    cancelled: "This sign-in was cancelled.",
+    expired: "This sign-in expired. Start it again to continue.",
+};
+const endedText = computed(() => (props.attempt === undefined ? null : (endedWords[props.attempt.status] ?? null)));
+const isStarting = computed(
+    () =>
+        props.attempt === undefined ||
+        (props.method.isSecret ? props.attempt.status !== "waiting" : props.actions.challenge.value.address === null),
+);
+
+const host = computed(() => {
+    const address = props.actions.challenge.value.address;
+
+    return address === null ? "" : new URL(address).host;
+});
+
+const fieldId = useId();
+
+/**
+ * What the copy button last did: nothing yet (idle), copied, or refused by the browser, in which case the whole link
+ * is shown to select by hand. It goes back to idle when the attempt or its link changes.
+ */
+const copied = ref<"idle" | "copied" | "refused">("idle");
+
+watch(
+    () => [props.attempt?.id, props.actions.challenge.value.address],
+    () => (copied.value = "idle"),
+);
+
+async function copy(text: string | null): Promise<void> {
+    if (text === null) {
+        return;
+    }
+
+    copied.value = (await copyText(text)) === "copied" ? "copied" : "refused";
+}
+
+/**
+ * The most bytes an answer takes once its outer spaces are trimmed: a code 512, a key or token 4096. The whole paste
+ * is measured, never cut to fit, and one past the bound is refused here with nothing sent.
+ */
+const replyByteLimit = computed(() => (props.method.isSecret ? 4096 : 512));
+
+function send(): void {
+    if (props.attempt === undefined) {
+        return;
+    }
+
+    const bytes = new TextEncoder().encode(props.actions.answer.code.trim()).length;
+
+    if (bytes === 0 || bytes > replyByteLimit.value) {
+        props.actions.answer.setError(
+            "code",
+            `Paste the whole ${props.method.isSecret ? "key or token" : "code"}: it takes 1 to ${replyByteLimit.value} bytes.`,
+        );
+
+        return;
+    }
+
+    props.actions.send(props.attempt.id);
+}
+
+const openLink =
+    "inline-flex h-6 items-center rounded-button border border-border-2 px-[9px] text-small text-text-2 hover:bg-hover hover:text-text";
+</script>
+
+<template>
+    <ChosenSignIn :driver="driver" :method="method" />
+    <template v-if="endedText !== null">
+        <CenteredState role="status"><OutcomeText>{{ endedText }}</OutcomeText></CenteredState>
+    </template>
+    <template v-else-if="actions.challengeRead.value === 'failed'">
+        <CenteredState role="alert">
+            <p class="text-field text-text-2">
+                Could not reach the journal for this sign-in. It keeps waiting.
+            </p>
+            <Button size="small" @click="actions.retryChallenge()">Retry</Button>
+        </CenteredState>
+    </template>
+    <template v-else-if="isStarting">
+        <LoadingState>Starting the sign-in…</LoadingState>
+    </template>
+    <template v-else-if="method.isSecret">
+        <form :id="formId" class="flex flex-1 flex-col gap-4" @submit.prevent="send">
+            <template v-if="method.secretSource">
+                <p class="rounded-field bg-raised px-3.5 py-3 text-small leading-relaxed text-text-2">
+                    <b class="font-medium text-text">Where to get it.</b>
+                    {{ method.secretSource }}
+                </p>
+            </template>
+            <template v-if="actions.isAnswerLost.value">
+                <p class="text-small text-text-2" role="alert">Your last answer did not arrive. Paste it again.</p>
+            </template>
+            <Field
+                :id="`sign-in-secret-${fieldId}`"
+                v-model="actions.answer.code"
+                :label="method.title"
+                secret
+                hint="Kept in the account's own folder and never shown again."
+                :error="actions.answer.errors.code"
+            />
+            <div class="flex-1" />
+            <p class="text-meta leading-normal text-text-3">
+                {{ method.billingNote }}
+            </p>
+        </form>
+    </template>
+    <template v-else-if="direction === 'outgoing'">
+        <ol class="m-0 pl-[18px] text-field leading-[1.75] text-text-2">
+            <li>Open the {{ label }} sign-in page and sign in.</li>
+            <li>Enter this code there when it asks.</li>
+        </ol>
+        <div
+            class="h-[68px] rounded-field border border-dashed border-border-3 bg-code-bg text-center font-mono text-[26px] leading-[68px] tracking-[0.28em] text-text"
+            data-device-code
+        >
+            {{ actions.challenge.value.code }}
+        </div>
+        <LinkRow>
+            <span class="flex-1 text-field text-text-2"
+                >{{ host }} <span class="text-text-3">· device sign-in</span></span
+            >
+            <Button size="small" @click="copy(actions.challenge.value.code)">Copy code</Button>
+            <a
+                :href="actions.challenge.value.address ?? undefined"
+                target="_blank"
+                rel="noopener noreferrer"
+                :class="openLink"
+                >Open ↗</a
+            >
+        </LinkRow>
+        <div class="flex-1" />
+        <InlineLoading>Waiting for you to finish on the {{ label }} sign-in page…</InlineLoading>
+    </template>
+    <template v-else-if="direction === 'paste-back'">
+        <form :id="formId" class="flex flex-1 flex-col gap-4" @submit.prevent="send">
+            <ol class="m-0 pl-[18px] text-field leading-[1.75] text-text-2">
+                <li>Open the {{ label }} sign-in page and sign in.</li>
+                <li>Copy the code the page shows when you are done.</li>
+                <li>Paste it below and send it.</li>
+            </ol>
+            <LinkRow>
+                <span class="flex-1 text-field text-text-2"
+                    >{{ host }} <span class="text-text-3">· sign-in page</span></span
+                >
+                <Button size="small" @click="copy(actions.challenge.value.address)">Copy link</Button>
+                <a
+                    :href="actions.challenge.value.address ?? undefined"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    :class="openLink"
+                    >Open ↗</a
+                >
+            </LinkRow>
+            <SwitchCase :value="copied">
+                <template #refused>
+                    <p class="text-small text-text-2" role="alert">
+                        Copy failed. Select the link below and copy it yourself.
+                    </p>
+                    <Field
+                        :id="`sign-in-link-${fieldId}`"
+                        :model-value="actions.challenge.value.address ?? ''"
+                        :label="`Link to the ${label} sign-in page`"
+                        readonly
+                    />
+                </template>
+                <template #copied>
+                    <p class="text-small text-text-2" role="status">Link copied.</p>
+                </template>
+            </SwitchCase>
+            <template v-if="actions.isAnswerLost.value">
+                <p class="text-small text-text-2" role="alert">Your last code did not arrive. Paste it again.</p>
+            </template>
+            <Field
+                :id="`sign-in-code-${fieldId}`"
+                v-model="actions.answer.code"
+                label="Code from the sign-in page"
+                code
+                hint="One piece of text, without spaces."
+                :error="actions.answer.errors.code"
+            />
+            <div class="flex-1" />
+            <p class="text-meta leading-normal text-text-3">
+                You can close this window: the sign-in keeps waiting. Resume it from the Accounts header.
+            </p>
+        </form>
+    </template>
+</template>

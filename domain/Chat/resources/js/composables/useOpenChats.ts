@@ -1,6 +1,6 @@
 import { reactive, ref, watch } from "vue";
 import type { Ref } from "vue";
-import { keepStoredJson, readStoredJson } from "@library/browserStorage";
+import { keepStoredJson, readStoredJson } from "@shared/browserStorage";
 
 /**
  * The chats one user keeps open: the tabs in their order, and the same chats the most recently used first.

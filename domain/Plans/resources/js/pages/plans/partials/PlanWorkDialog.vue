@@ -1,20 +1,20 @@
 <script setup lang="ts">
-import FactItem from "@library/FactItem";
-import FactList from "@library/FactList";
-import Stack from "@library/Stack";
+import FactItem from "@components/list/FactItem.vue";
+import FactList from "@components/list/FactList.vue";
+import Stack from "@components/layout/Stack.vue";
 import { computed, ref } from "vue";
-import Button from "@library/Button";
-import { keyedPost } from "@library/keyedPost";
-import Dialog from "@library/Dialog";
-import SendNotices from "@library/SendNotices";
-import UnknownOutcomeActions from "@library/UnknownOutcomeActions";
-import OptionCards from "@library/OptionCards";
-import { useRecordQuery } from "@library/useRecordQuery";
+import Button from "@components/button/Button.vue";
+import { keyedPost } from "@shared/keyedPost";
+import Dialog from "@components/dialog/Dialog.vue";
+import SendNotices from "@components/record/SendNotices.vue";
+import UnknownOutcomeActions from "./UnknownOutcomeActions.vue";
+import OptionCards from "@components/form/OptionCards.vue";
+import { useRecordQuery } from "@shared/useRecordQuery";
 import { assignWork, reassignWork } from "@generated/routes/plans";
 import type { PlanWorkPreviewData } from "@generated/types/plans";
-import { useHostProp } from "@library/hostProp";
-import HintText from "@library/HintText";
-import ChoiceFieldset from "@library/ChoiceFieldset";
+import { useHostProp } from "@shared/hostProp";
+import HintText from "@components/Text/HintText.vue";
+import ChoiceFieldset from "@components/form/ChoiceFieldset.vue";
 
 /**
  * Assigns or reassigns a plan's work in a dialog: the dispatcher chooses an eligible worker, and the preview names the

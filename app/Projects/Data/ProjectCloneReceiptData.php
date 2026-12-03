@@ -12,9 +12,11 @@ use Spatie\LaravelData\Data;
  */
 final class ProjectCloneReceiptData extends Data
 {
+    /** @param list<string> $details */
     public function __construct(
         public readonly string $operationId,
         public readonly string|null $commit,
         public readonly string|null $diagnostic,
+        public readonly array $details = [],
     ) {}
 }

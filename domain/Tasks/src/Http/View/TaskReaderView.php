@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Http\View;
 
+use App\Http\Pages\ReaderPage\ReaderPage;
 use Domain\Tasks\Data\TaskReaderData;
 use Spatie\LaravelData\Data;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
@@ -15,9 +16,13 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[TypeScript]
 final class TaskReaderView extends Data
 {
+    public readonly ReaderPage $reader;
+
     public function __construct(
         public readonly TaskReaderData $task,
         public readonly string $tab,
         public readonly TaskBriefExcerpt|null $excerpt,
-    ) {}
+    ) {
+        $this->reader = ReaderPage::forRecord($this->task->title);
+    }
 }

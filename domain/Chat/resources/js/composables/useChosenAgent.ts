@@ -1,4 +1,4 @@
-import { forgetStored, keepStored, readStored } from "@library/browserStorage";
+import { forgetStored, keepStored, readStored } from "@shared/browserStorage";
 
 /**
  * The agent whose session controls one viewer chose in one chat, kept for this tab so switching chats and a reload

@@ -1,4 +1,5 @@
 // @vitest-environment happy-dom
+import { readerPage } from "@shared/listPageTesting";
 import { mount } from "@vue/test-utils";
 import { describe, expect, it, vi } from "vitest";
 import { reactive } from "vue";
@@ -11,7 +12,7 @@ vi.mock("@inertiajs/vue3", () => ({
     useForm: () => reactive({ errors: {}, processing: false, submit: vi.fn() }),
     Link: { template: "<a><slot /></a>" },
 }));
-vi.mock("@library/usePageChanges", () => ({ formSendingHooks: () => ({}) }));
+vi.mock("@shared/usePageChanges", () => ({ formSendingHooks: () => ({}) }));
 vi.mock("@generated/routes/plans", () => ({
     start: ({ plan }: { plan: string }) => ({ url: `/plans/${plan}/start`, method: "post" }),
     plan: { url: ({ plan }: { plan: string }) => `/plans/${plan}` },
@@ -47,7 +48,8 @@ describe("counted progress", () => {
             mount(PlanReader, {
                 props: {
                     reader: {
-                        card,
+                        reader: readerPage(card.title),
+                    card,
                         isInsideResults: true,
                         brief: "",
                         outline: { phases: [], phasesAfter: "0" },
@@ -69,6 +71,7 @@ describe("counted progress", () => {
         const reader = mount(PlanReader, {
             props: {
                 reader: {
+                    reader: readerPage(card.title),
                     card,
                     isInsideResults: true,
                     brief: "",

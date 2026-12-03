@@ -26,4 +26,8 @@ final class RunPage extends Data
         #[Resolver(RunWindowResolver::class)]
         public readonly RunWindowData|null $run,
     ) {}
+    public function title(): string
+    {
+        return "Run {$this->runId}";
+    }
 }

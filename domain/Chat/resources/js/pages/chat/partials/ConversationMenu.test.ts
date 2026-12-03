@@ -2,7 +2,7 @@
 import { flushPromises, mount } from "@vue/test-utils";
 import { describe, expect, it, vi } from "vitest";
 import type { AgentOptionData } from "@generated/types/chat";
-import { declaredLooks } from "@library/testing/driverLooks";
+import { declaredLooks } from "@shared/testing/driverLooks";
 import { chatAgent } from "../../../testing/chatAgent";
 
 const visited: string[] = [];
@@ -18,7 +18,7 @@ vi.mock("@inertiajs/vue3", () => ({
 const pageReads: unknown[] = [];
 const laterAgents: AgentOptionData[] = [];
 
-vi.mock("@library/loaders", () => ({
+vi.mock("@shared/loaders", () => ({
     chatAgentPage: { key: "agent-page" },
     LoaderCancelled: class extends Error {},
     load: (_loader: unknown, cursor: unknown) => {

@@ -109,7 +109,9 @@ final readonly class ClientManifest
     private function aliases(array $folders): array
     {
         $aliases = [
-            '@library' => 'resources/js/library',
+            '@components' => 'resources/js/components',
+            '@layouts' => 'resources/js/layouts',
+            '@shared' => 'resources/js/shared',
             '@generated/types' => 'resources/js/generated/types',
             '@generated/routes' => 'resources/js/routes',
         ];
@@ -128,7 +130,9 @@ final readonly class ClientManifest
     {
         $paths = [
             '@/*' => ['./resources/js/*'],
-            '@library/*' => ['./resources/js/library/*'],
+            '@components/*' => ['./resources/js/components/*'],
+            '@layouts/*' => ['./resources/js/layouts/*'],
+            '@shared/*' => ['./resources/js/shared/*'],
             '@generated/types/*' => ['./resources/js/generated/types/*'],
             '@generated/routes/*' => ['./resources/js/routes/*'],
         ];

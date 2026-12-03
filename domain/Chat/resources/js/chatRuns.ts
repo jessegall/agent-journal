@@ -1,5 +1,5 @@
 import type { AgentLogLineData } from "@generated/types/chat";
-import type { SessionActivityStatus } from "@library/CoreTypes";
+import type { SessionActivityStatus } from "@shared/CoreTypes";
 
 const labels = {
     start: { active: "Starting the agent", done: "Started the agent", failed: "The agent did not start" },

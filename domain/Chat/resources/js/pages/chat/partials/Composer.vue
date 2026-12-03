@@ -1,11 +1,11 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref, useTemplateRef, watch } from "vue";
-import Button from "@library/Button";
-import { onPurge } from "@library/protectedView";
-import Icon from "@library/Icon";
-import Textarea from "@library/Textarea";
-import FilePicker from "@library/FilePicker";
-import IconButton from "@library/IconButton";
+import Button from "@components/button/Button.vue";
+import { onPurge } from "@shared/protectedView";
+import Icon from "@components/icon/Icon.vue";
+import Textarea from "@components/form/Textarea.vue";
+import FilePicker from "./FilePicker.vue";
+import IconButton from "@components/button/IconButton.vue";
 import { useComposerHeight } from "../../../composables/useComposerHeight";
 import { useConversationIntents, type ReplyTarget } from "../../../composables/useConversationIntents";
 import { useMessageDrafts } from "../../../composables/useMessageDrafts";

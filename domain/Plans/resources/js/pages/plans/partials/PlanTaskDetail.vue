@@ -1,10 +1,10 @@
 <script setup lang="ts">
-import Stack from "@library/Stack";
-import IconButton from "@library/IconButton";
-import Button from "@library/Button";
-import FactItem from "@library/FactItem";
-import FactList from "@library/FactList";
-import Reader from "@library/Reader";
+import Stack from "@components/layout/Stack.vue";
+import IconButton from "@components/button/IconButton.vue";
+import Button from "@components/button/Button.vue";
+import FactItem from "@components/list/FactItem.vue";
+import FactList from "@components/list/FactList.vue";
+import Reader from "@components/reader/Reader.vue";
 import type { PlanTaskView } from "@generated/types/plans";
 
 /**

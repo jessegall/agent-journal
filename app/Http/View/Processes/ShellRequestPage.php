@@ -237,4 +237,8 @@ final class ShellRequestPage extends Data
 
         return $this->partsOf($permit->process_run_id);
     }
+    public function title(): string
+    {
+        return "Request {$this->requestId}";
+    }
 }

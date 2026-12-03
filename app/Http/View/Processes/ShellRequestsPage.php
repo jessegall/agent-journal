@@ -142,4 +142,8 @@ final class ShellRequestsPage extends Data
     {
         return ! array_any($activated, fn (ModuleRuleBundle $row) => $row->approves($bundle));
     }
+    public function title(): string
+    {
+        return 'Command review';
+    }
 }

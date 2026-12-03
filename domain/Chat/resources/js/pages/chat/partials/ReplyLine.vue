@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import Icon from "@library/Icon";
-import QuoteLine from "@library/QuoteLine";
+import Icon from "@components/icon/Icon.vue";
+import QuoteLine from "./QuoteLine.vue";
 import type { ChatEntryData } from "@generated/types/chat";
 
 /**

@@ -1,6 +1,6 @@
 import { computed, ref } from "vue";
 import type { ComputedRef } from "vue";
-import { useSidePanels } from "@library/sidePanels";
+import { useSidePanels } from "@shared/sidePanels";
 
 /**
  * A record shown beside the chat: its record type and key, as a side panel would show it.

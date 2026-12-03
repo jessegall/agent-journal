@@ -24,11 +24,13 @@ vi.mock("@inertiajs/vue3", () => ({
     },
 }));
 
+import { shell } from "./shellTesting";
+
 const { default: ProjectMenu } = await import("./ProjectMenu.vue");
 
 describe("the project menu", () => {
     it("offers All projects first, then each project, with the key beside a shared label", () => {
-        const view = mount(ProjectMenu);
+        const view = mount(ProjectMenu, { props: { shell } });
 
         expect(view.get("button").text()).toContain("All projects");
         expect(view.findAll('[role="menuitemradio"]').map((item) => item.text())).toEqual([
@@ -40,14 +42,14 @@ describe("the project menu", () => {
     });
 
     it("draws its choice as a pill under a Projects heading", () => {
-        const view = mount(ProjectMenu);
+        const view = mount(ProjectMenu, { props: { shell } });
 
         expect(view.find('[role="group"]').text()).toContain("Projects");
         expect(view.find('[role="separator"]').exists()).toBe(true);
     });
 
     it("opens the same page under the project chosen", async () => {
-        const view = mount(ProjectMenu);
+        const view = mount(ProjectMenu, { props: { shell } });
 
         await view.findAll('[role="menuitemradio"]')[2].trigger("click");
 
@@ -58,6 +60,6 @@ describe("the project menu", () => {
     it("is not drawn for a guest, to whom no projects are offered", () => {
         page.props.projects = undefined;
 
-        expect(mount(ProjectMenu).find("button").exists()).toBe(false);
+        expect(mount(ProjectMenu, { props: { shell } }).find("button").exists()).toBe(false);
     });
 });

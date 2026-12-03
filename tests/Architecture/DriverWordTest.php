@@ -94,7 +94,7 @@ final class DriverWordTest extends TestCase
         'app/Processes/Dtos/ProgramIdentity.php',
         'app/Shell/Data/ProgramSpellings.php',
         'app/Bus/Dtos/WrapperRule.php',
-        'resources/js/sharing/pages/sharing/GatewayConfigureForm.vue',
+        'resources/js/pages/sharing/partials/GatewayConfigureForm.vue',
     ];
 
     /**

@@ -1,15 +1,15 @@
 <script setup lang="ts">
-import InlineLoading from "@library/InlineLoading";
+import InlineLoading from "@components/feedback/InlineLoading.vue";
 import { computed, nextTick, ref, watch } from "vue";
-import Button from "@/components/library/Button.vue";
-import ChipButton from "@/components/library/ChipButton.vue";
-import Dialog from "@/components/library/Dialog.vue";
-import Textarea from "@/components/library/Textarea.vue";
+import Button from "@components/button/Button.vue";
+import ChipButton from "@components/button/ChipButton.vue";
+import Dialog from "@components/dialog/Dialog.vue";
+import Textarea from "@components/form/Textarea.vue";
 import type { DraftQuestionData } from "@/generated/types/core";
 import type { DraftedRecordData } from "@/types/generated";
 import { draftFrom, readQuestions } from "./draftRequests";
 import { useGuidedCreation } from "./guidedCreation";
-import HintText from "@library/HintText";
+import HintText from "@components/Text/HintText.vue";
 
 /**
  * The guided way to start a record: the draft producer's questions one at a time with suggested answers and free text,

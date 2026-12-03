@@ -1,23 +1,24 @@
 <script setup lang="ts">
 import { router } from "@inertiajs/vue3";
 import { computed, ref, useId, useTemplateRef, watch } from "vue";
-import Button from "@/components/library/Button.vue";
-import ListBox from "@/components/library/ListBox.vue";
-import MenuGroup from "@/components/library/MenuGroup.vue";
-import MenuItem from "@/components/library/MenuItem.vue";
-import Popover from "@/components/library/Popover.vue";
-import SearchField from "@/components/library/SearchField.vue";
+import Button from "@components/button/Button.vue";
+import ListBox from "@components/list/ListBox.vue";
+import MenuGroup from "@components/menu/MenuGroup.vue";
+import MenuItem from "@components/menu/MenuItem.vue";
+import Popover from "@components/menu/Popover.vue";
+import SearchField from "@components/form/SearchField.vue";
 import { useShellOverlays } from "@/composables/useShellOverlays";
-import type { PaletteHitData, PaletteSourceData } from "@/types/generated";
+import type { PaletteHitData, PaletteSourceData, ShellData } from "@/types/generated";
 import SearchPaletteResults from "./SearchPaletteResults.vue";
 import { MINIMUM_CHARACTERS, useSearchPalette } from "./useSearchPalette";
-import { isFocusLeaving } from "@/library/focus";
+import { isFocusLeaving } from "@shared/focus";
 
 /**
  * The topbar's search box: the words are typed into the box itself, and its results open in a panel below it with the
  * scope picker. Words are searched 200 ms after the last keystroke and a late answer is dropped; Up and Down move
  * through the results, Enter opens one, and Escape or leaving the box closes the panel.
  */
+const props = defineProps<{ shell: ShellData }>();
 const { isSearchOpen } = useShellOverlays();
 const search = useSearchPalette();
 const pickingScope = ref(false);
@@ -31,7 +32,7 @@ const results = useTemplateRef<InstanceType<typeof SearchPaletteResults>>("resul
 const unavailable = ref(false);
 
 const tooShort = computed(() => search.words.value.trim().length < MINIMUM_CHARACTERS);
-const scopeLabel = computed(() => (search.within.value === null ? "All sources" : search.within.value.display));
+const scopeLabel = computed(() => (search.within.value === null ? props.shell.allSourcesLabel : search.within.value.display));
 
 function open(): void {
     isSearchOpen.value = true;
@@ -133,8 +134,8 @@ watch(isSearchOpen, (isOpen) => {
             ref="field"
             v-model="search.words.value"
             inset
-            label="Search"
-            placeholder="Search"
+            :label="shell.searchLabel"
+            :placeholder="shell.searchLabel"
             :expanded="isSearchOpen"
             :controls="panelId"
             :active-descendant="results?.activeId ?? undefined"
@@ -145,13 +146,13 @@ watch(isSearchOpen, (isOpen) => {
         />
         <Popover
             v-model:open="isSearchOpen"
-            label="Search results"
+            :label="shell.searchResultsLabel"
             :anchor="field?.anchor ?? null"
             align="right"
             :width="512"
             keeps-focus
         >
-            <div :id="panelId" role="region" aria-label="Search results" class="flex max-h-[70dvh] flex-col p-1.5">
+            <div :id="panelId" role="region" :aria-label="shell.searchResultsLabel" class="flex max-h-[70dvh] flex-col p-1.5">
                 <div class="flex justify-end">
                     <Button
                         variant="bordered"
@@ -165,8 +166,8 @@ watch(isSearchOpen, (isOpen) => {
                 <template v-if="pickingScope">
                     <SearchField
                         v-model="scopeFilter"
-                        label="Choose a source"
-                        placeholder="Type a source's name"
+                        :label="shell.chooseSourceLabel"
+                        :placeholder="shell.sourcePlaceholder"
                         :controls="scopeListId"
                         :active-descendant="activeScope ?? undefined"
                         @move="pressScope($event === 1 ? 'ArrowDown' : 'ArrowUp')"
@@ -174,10 +175,10 @@ watch(isSearchOpen, (isOpen) => {
                         @close="pickingScope = false"
                     />
                     <div :id="scopeListId" class="max-h-48 overflow-y-auto">
-                        <ListBox ref="scopeList" v-model:active-id="activeScope" label="Sources" size="palette">
-                            <MenuGroup label="Sources">
+                        <ListBox ref="scopeList" v-model:active-id="activeScope" :label="shell.sourcesLabel" size="palette">
+                            <MenuGroup :label="shell.sourcesLabel">
                                 <MenuItem option :id="`${scopeListId}-all`" @click="chooseScope(null)"
-                                    >All sources</MenuItem
+                                    >{{ shell.allSourcesLabel }}</MenuItem
                                 >
                                 <template v-for="source in search.sources.value" :key="source.key">
                                     <MenuItem
@@ -193,7 +194,7 @@ watch(isSearchOpen, (isOpen) => {
                 </template>
                 <template v-if="tooShort">
                     <p role="status" class="px-3 py-2 text-small text-text-3">
-                        Type at least {{ MINIMUM_CHARACTERS }} characters to search.
+                        {{ shell.searchHint }}
                         <template v-for="hint in search.answer.value?.hints ?? []" :key="hint">
                             <span class="ml-1 text-text-2">{{ hint }}</span>
                         </template>

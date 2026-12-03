@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { onMounted, useTemplateRef } from "vue";
-import PanelContent from "@/components/library/PanelContent.vue";
+import PanelContent from "@components/reader/PanelContent.vue";
 import { useBesideHost } from "@/composables/sidePanels";
 import type { SidePanel } from "@/composables/sidePanels";
 import { provideSidePanel } from "./sidePanelContext";

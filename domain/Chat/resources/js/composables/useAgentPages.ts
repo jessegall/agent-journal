@@ -1,5 +1,5 @@
 import type { AgentOptionData, AgentPageCursorData } from "@generated/types/chat";
-import { chatAgentPage, load, LoaderCancelled } from "@library/loaders";
+import { chatAgentPage, load, LoaderCancelled } from "@shared/loaders";
 import { computed, ref } from "vue";
 
 /**

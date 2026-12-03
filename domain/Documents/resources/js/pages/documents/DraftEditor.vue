@@ -1,14 +1,14 @@
 <script setup lang="ts">
-import Input from "@library/Input";
-import Textarea from "@library/Textarea";
+import Input from "@components/form/Input.vue";
+import Textarea from "@components/form/Textarea.vue";
 import { router, useForm } from "@inertiajs/vue3";
 import { onBeforeUnmount, onMounted, ref, watch } from "vue";
 import type { DraftEditorPartData } from "@generated/types/documents";
-import { useRecordProps } from "@library/useRecordQuery";
-import Button from "@library/Button";
-import FormErrors from "@library/FormErrors";
-import { formSendingHooks } from "@library/usePageChanges";
-import { useCopy } from "@library/clipboard";
+import { useRecordProps } from "@shared/useRecordQuery";
+import Button from "@components/button/Button.vue";
+import FormErrors from "@components/form/FormErrors.vue";
+import { formSendingHooks } from "@shared/usePageChanges";
+import { useCopy } from "@shared/clipboard";
 
 const { copy: copyText } = useCopy();
 

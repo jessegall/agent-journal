@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\View\Skills;
 
+use App\Http\Pages\ReaderPage\ReaderPage;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Data;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
@@ -14,6 +15,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[TypeScript]
 final class SkillReader extends Data
 {
+    public readonly ReaderPage $reader;
+
     /**
      * @param  list<SkillProfileAccess>  $profiles
      */
@@ -23,5 +26,7 @@ final class SkillReader extends Data
         public readonly string $bodyHtml,
         #[DataCollectionOf(SkillProfileAccess::class)]
         public readonly array $profiles,
-    ) {}
+    ) {
+        $this->reader = ReaderPage::forRecord($this->skill->key, $this->skill->description);
+    }
 }

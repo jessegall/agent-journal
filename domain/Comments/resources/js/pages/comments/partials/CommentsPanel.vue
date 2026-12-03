@@ -1,16 +1,16 @@
 <script setup lang="ts">
-import TitledSection from "@library/TitledSection";
-import { useHostProp } from "@library/hostProp";
+import TitledSection from "@components/display/TitledSection.vue";
+import { useHostProp } from "@shared/hostProp";
 import { router } from "@inertiajs/vue3";
 import { ref, watch } from "vue";
 import type { CommentList, RecordCommentView, TextCommentView } from "@generated/types/comments";
 import type { RecordReadsData } from "@generated/types/comments";
-import Button from "@library/Button";
+import Button from "@components/button/Button.vue";
 import CommentComposer from "./CommentComposer.vue";
 import CommentItem from "./CommentItem.vue";
 import CommentLocation from "./CommentLocation.vue";
 import { clearCommentThread, type CommentThread } from "./commentThreads";
-import { onReconnected } from "@library/retainedPages";
+import { onReconnected } from "@shared/retainedPages";
 
 /**
  * A record's comments, oldest first, a page at a time, and the form that writes one; without the record's version the

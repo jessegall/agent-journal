@@ -8,6 +8,7 @@ use App\Drivers\AgentContainerService;
 use App\Projects\Contracts\ProjectCheckouts as ProjectCheckoutsContract;
 use App\Projects\Data\ProjectCloneReceiptData;
 use App\Projects\Exceptions\ProjectFolderRefused;
+use Closure;
 use SensitiveParameter;
 
 /**
@@ -23,6 +24,8 @@ final readonly class ProjectCheckouts implements ProjectCheckoutsContract
     }
 
     /**
+     * @param  Closure(string): bool  $observe
+     *
      * @throws ProjectFolderRefused when the daemon holds no folder of the export id
      */
     public function cloneInto(
@@ -32,11 +35,12 @@ final readonly class ProjectCheckouts implements ProjectCheckoutsContract
         #[SensitiveParameter]
         string $authorization,
         string $originUrl,
+        Closure $observe,
     ): ProjectCloneReceiptData {
         $export = $this->exports->find($exportId)->getOrThrow(ProjectFolderRefused::unknownExport($exportId));
         $cloneUrl = AgentContainerService::JOURNAL_URL.$journalPath;
         $environment = ['CLONE_URL' => $cloneUrl, 'CLONE_AUTHORIZATION' => $authorization, 'ORIGIN_URL' => $originUrl];
 
-        return $this->folders->cloneInto($export->daemonPath, $operationId, $environment);
+        return $this->folders->cloneInto($export->daemonPath, $operationId, $environment, $observe);
     }
 }

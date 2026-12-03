@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { GroupNode } from "@library/dockCards";
+import type { GroupNode } from "@shared/dockCards";
 import DockPart from "./DockPart.vue";
 
 /**

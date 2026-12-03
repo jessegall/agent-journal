@@ -4,16 +4,12 @@ declare(strict_types=1);
 
 namespace App\Http\Pages;
 
-use App\Http\Loaders\Settings\RequestLogEntryLoader;
-use App\Http\Loaders\Settings\RequestLogPageLoader;
-use App\Http\Loaders\Settings\ServiceLogLoader;
-use App\Http\Loaders\Settings\ServicesLoader;
 use App\Http\Navigation\Contracts\LoaderProvider;
 use App\Http\Navigation\Contracts\NavigationProvider;
 use App\Http\Navigation\Declarations\DomainClient;
-use App\Http\Navigation\Declarations\Loader;
 use App\Http\Navigation\Declarations\NavigationItem;
 use App\Http\Navigation\Enums\Icon;
+use App\Http\View\Settings\SettingsPage;
 use App\Http\Requests\Log\Data\RequestHeaderData;
 use App\Http\Requests\Log\Data\RequestLogEntryData;
 use App\Http\Requests\Log\Data\RequestLogEntryInput;
@@ -121,12 +117,7 @@ final class SettingsPages implements LoaderProvider, NavigationProvider, TypePro
      */
     public function loaders(): array
     {
-        return [
-            Loader::make('request-log', RequestLogPageLoader::class)->visibleWhen(SettingsOwnerCheck::class),
-            Loader::make('request-log-entry', RequestLogEntryLoader::class)->visibleWhen(SettingsOwnerCheck::class),
-            Loader::make('services', ServicesLoader::class)->visibleWhen(SettingsOwnerCheck::class),
-            Loader::make('service-log', ServiceLogLoader::class)->visibleWhen(SettingsOwnerCheck::class),
-        ];
+        return SettingsPage::loaders();
     }
 
     /**

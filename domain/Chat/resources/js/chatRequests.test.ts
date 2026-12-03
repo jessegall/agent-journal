@@ -2,16 +2,16 @@
 import { flushPromises, mount } from "@vue/test-utils";
 import { describe, it, vi } from "vitest";
 import type { ConversationData } from "@generated/types/chat";
-import { holdsContract, RECORDED } from "@library/testing/pageRequests";
-import type { SentRequest } from "@library/testing/pageRequests";
+import { holdsContract, RECORDED } from "@shared/testing/pageRequests";
+import type { SentRequest } from "@shared/testing/pageRequests";
 
 const sent: SentRequest[] = vi.hoisted(() => []);
 
-vi.mock("@inertiajs/vue3", async () => (await import("@library/testing/pageRequests")).recordingInertia(sent));
-vi.mock("@library/requestId", () => ({ newRequestId: () => "request-1" }));
+vi.mock("@inertiajs/vue3", async () => (await import("@shared/testing/pageRequests")).recordingInertia(sent));
+vi.mock("@shared/requestId", () => ({ newRequestId: () => "request-1" }));
 // The roster's search for users to add answers with one candidate who is not in the chat yet.
-vi.mock("@library/loaders", async (importOriginal) => ({
-    ...(await importOriginal<typeof import("@library/loaders")>()),
+vi.mock("@shared/loaders", async (importOriginal) => ({
+    ...(await importOriginal<typeof import("@shared/loaders")>()),
     load: async () => ({
         status: "ok",
         value: { candidates: [{ actor: `user:${RECORDED.candidate}`, label: "Cy", driver: null }] },

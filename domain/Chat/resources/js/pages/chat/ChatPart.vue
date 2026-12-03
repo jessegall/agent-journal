@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { useHostProp } from "@library/hostProp";
+import { useHostProp } from "@shared/hostProp";
 import { loadMoreOfDock } from "../../chatReload";
 import type { ChatData } from "@generated/types/chat";
 import { computed } from "vue";

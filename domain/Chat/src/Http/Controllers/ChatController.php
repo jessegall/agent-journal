@@ -51,7 +51,7 @@ final readonly class ChatController
 
     public function newChat(ConversationRequest $request): Response
     {
-        return $this->inertia->render(self::NEW_CHAT_PAGE, NewChatPage::from())->with('chat', $this->chat($request));
+        return $this->inertia->render(self::NEW_CHAT_PAGE, NewChatPage::from())->with('chat', $this->chat($request))->with('title', 'New chat');
     }
 
     public function conversation(ConversationRequest $request): Response
@@ -61,7 +61,7 @@ final readonly class ChatController
 
     private function render(string $page, ConversationRequest $request): Response
     {
-        return $this->inertia->render($page, ['chat' => $this->chat($request)]);
+        return $this->inertia->render($page, ['chat' => $this->chat($request), 'title' => 'Chat']);
     }
 
     /**

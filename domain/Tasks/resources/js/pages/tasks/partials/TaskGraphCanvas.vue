@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import Button from "@library/Button";
+import Button from "@components/button/Button.vue";
 import { computed, useId } from "vue";
 import type { TaskGraphEdge, TaskGraphNode } from "@generated/types/tasks";
 import { layoutOf, NODE_HEIGHT, NODE_WIDTH } from "../../../taskGraph";
