@@ -9,8 +9,10 @@ import Toggle from "@components/form/Toggle.vue";
 import { router } from "@inertiajs/vue3";
 import { agentDispatch } from "@generated/routes/chat";
 import { newRequestId } from "@shared/requestId";
-import type { AgentOptionData } from "@generated/types/chat";
+import Spinner from "@components/feedback/Spinner.vue";
+import type { AgentOptionData, AgentProjectsData } from "@generated/types/chat";
 import { computed, nextTick, ref, useTemplateRef, watch } from "vue";
+import AgentProjectsDialog from "./AgentProjectsDialog.vue";
 import AgentRunSettings from "./AgentRunSettings.vue";
 import StopConfirmation from "./StopConfirmation.vue";
 import { useChatSplit } from "../../../composables/useChatSplit";
@@ -36,6 +38,10 @@ const trigger = useTemplateRef<InstanceType<typeof Button>>("trigger");
 const anchor = computed<HTMLElement | null>(() => trigger.value?.$el ?? null);
 const controls = useTemplateRef<HTMLElement>("controls");
 const isOpen = ref(false);
+const isProjectsAsked = ref(false);
+const projects = ref<AgentProjectsData>();
+const projectRefusal = ref<string>();
+let projectRequest = 0;
 const driverLine = computed(() =>
     [props.agent.sessionDriverLabel, props.agent.sessionModel]
         .filter((part) => part !== null && part !== "")
@@ -47,7 +53,7 @@ const isWorking = computed(() => props.agent.status.actions.some((action) => act
 // The controls the arrows move between, in the order they show; a disabled End session is skipped.
 const MENU_CONTROLS =
     "button[data-agent-model], button[data-agent-effort], [data-dispatch-journal], [data-dispatch-native]:not([disabled]), " +
-    "[data-switch-driver], [data-end-session]:not([disabled])";
+    "[data-agent-projects-menu], [data-switch-driver], [data-end-session]:not([disabled])";
 
 // The owner switches one of the agent's dispatch rights; the chat reads the committed value back.
 function setDispatch(setting: "journal" | "native", isEnabled: boolean): void {
@@ -74,7 +80,7 @@ watch(isOpen, async (open) => {
         return;
     }
 
-    if (!isEndAsked.value && !isSwitchAsked) {
+    if (!isEndAsked.value && !isSwitchAsked && !isProjectsAsked.value) {
         anchor.value?.focus();
     }
 
@@ -98,6 +104,39 @@ function switchDriver(): void {
     isSwitchAsked = true;
     isOpen.value = false;
     emit("switchDriver");
+}
+
+function openProjects(reason?: string): void {
+    isProjectsAsked.value = true;
+    isOpen.value = false;
+    projects.value = undefined;
+    projectRefusal.value = reason;
+    const request = ++projectRequest;
+
+    router.reload({
+        only: ["agentProjects"],
+        data: { projectAgent: props.agent.id },
+        preserveErrors: true,
+        onSuccess: (page) => {
+            if (request === projectRequest) {
+                const choice = page.props.agentProjects as AgentProjectsData | null | undefined;
+                projects.value = choice ?? undefined;
+
+                if (choice == null) {
+                    projectRefusal.value = "Project choices are unavailable.";
+                }
+            }
+        },
+        onNetworkError: () => {
+            projectRefusal.value = "We could not load the projects.";
+        },
+    });
+}
+
+function closeProjects(): void {
+    projectRequest++;
+    isProjectsAsked.value = false;
+    anchor.value?.focus();
 }
 
 const isEndAsked = ref(false);
@@ -211,6 +250,21 @@ function endSession(): void {
                 </template>
                 <div class="px-1.5 py-1">
                     <Button
+                        v-if="agent.canEditProjects"
+                        variant="bare"
+                        type="button"
+                        class="flex w-full rounded-field px-1.5 py-1 text-left text-body hover:bg-hover focus-visible:bg-hover"
+                        aria-haspopup="dialog"
+                        data-agent-projects-menu
+                        @click="openProjects()"
+                    >
+                        Projects
+                        <span v-if="agent.pendingRestart?.includes('projects')" class="ml-auto" title="Restarting">
+                            <Spinner />
+                            <span class="sr-only">Restarting</span>
+                        </span>
+                    </Button>
+                    <Button
                         variant="bare"
                         type="button"
                         class="flex w-full flex-col items-start rounded-field px-1.5 py-1 text-left leading-[1.25] hover:bg-hover focus-visible:bg-hover"
@@ -237,6 +291,16 @@ function endSession(): void {
                 </div>
             </div>
         </Popover>
+        <AgentProjectsDialog
+            v-if="isProjectsAsked"
+            :key="projects?.revision ?? 'loading'"
+            :agent="agent"
+            :projects="projects"
+            :return-focus="anchor ?? undefined"
+            :refusal="projectRefusal"
+            @close="closeProjects"
+            @reopen="openProjects"
+        />
         <template v-if="isEndAsked">
             <StopConfirmation
                 :agent-name="agent.name"

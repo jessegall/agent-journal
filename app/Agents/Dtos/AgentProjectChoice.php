@@ -4,7 +4,10 @@ declare(strict_types=1);
 
 namespace App\Agents\Dtos;
 
+use App\Data\Casts\LowercaseCast;
 use App\Projects\Enums\WorkspaceMode;
+use Spatie\LaravelData\Attributes\Validation\Ulid;
+use Spatie\LaravelData\Attributes\WithCast;
 use Spatie\LaravelData\Dto;
 
 /**
@@ -13,6 +16,7 @@ use Spatie\LaravelData\Dto;
 final class AgentProjectChoice extends Dto
 {
     public function __construct(
+        #[Ulid, WithCast(LowercaseCast::class)]
         public readonly string $projectId,
         public readonly WorkspaceMode $mode,
     ) {}

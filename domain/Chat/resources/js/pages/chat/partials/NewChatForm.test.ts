@@ -110,13 +110,15 @@ function form() {
             agentName: "Agent 4",
             profiles: [{ key: "agent", label: "Main agent", description: "Talks with you." }],
             selectedProfileKey: "agent",
+            selectedProjectId: null,
+            projectChoices: [
+                { id: "project-one", label: "Library", isReady: true, allowsWorktrees: true },
+                { id: "project-two", label: "Manual", isReady: true, allowsWorktrees: true },
+                { id: "project-waiting", label: "Archive", isReady: false, allowsWorktrees: false },
+            ],
         },
     });
 }
-
-/** Opens the Project list and chooses the row at the index. */
-
-/** Chooses the project row at the index and how the agent works in its files, allowing writes in the project files. */
 
 describe("the New chat form", () => {
     beforeEach(() => {
@@ -159,8 +161,29 @@ describe("the New chat form", () => {
             model: "sonnet",
             effort: "medium",
             profileKey: "agent",
+            projects: [],
+            mainProjectId: null,
         });
         expect(posts[0].body).not.toHaveProperty("firstMessage");
+    });
+
+    it("selects several projects and sends the chosen starting folder", async () => {
+        const view = form();
+        await view.get('[role="switch"][aria-label="Library"]').trigger("click");
+        await view.get('[role="switch"][aria-label="Manual"]').trigger("click");
+        const rows = view.findAll("[data-project-choice]");
+        await rows[1].get("[data-starts-here]").trigger("click");
+        await rows[0].get('[data-segment="worktree"]').trigger("click");
+        await view.get("[data-new-chat-start]").trigger("click");
+
+        expect(view.find('[role="switch"][aria-label="Archive"]').exists()).toBe(false);
+        expect(posts[0].body).toMatchObject({
+            mainProjectId: "project-two",
+            projects: [
+                { projectId: "project-one", mode: "worktree" },
+                { projectId: "project-two", mode: "direct" },
+            ],
+        });
     });
 
     it("starts on another account with that account's own model and effort once it is chosen", async () => {

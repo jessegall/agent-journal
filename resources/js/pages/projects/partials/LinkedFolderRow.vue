@@ -12,7 +12,7 @@ import SwitchCase from "@components/tabs/SwitchCase.vue";
  * mark on its icon, named for a screen reader: a check once connected, a spinner while it connects or waits, an alert
  * when it failed. Its actions are in the reader the row opens.
  */
-const props = defineProps<{ folder: ProjectExportRowData; selected?: boolean }>();
+const props = defineProps<{ folder: ProjectExportRowData; label?: string; selected?: boolean }>();
 const emit = defineEmits<{ open: [projectId: string]; openFolder: [folderId: string] }>();
 
 const states: Record<NonNullable<ProjectExportRowData["status"]>, { label: string; mark: string }> = {
@@ -56,10 +56,10 @@ function openProject(): void {
                 </span>
             </ProjectIcon>
         </template>
-        <template #title>{{ folder.name }}</template>
+        <template #title>{{ label ?? folder.name }}</template>
         <template #subline>
             <template v-if="failure"><span class="text-danger" role="alert">{{ failure }}</span></template>
-            <template v-else><span class="font-mono">{{ folder.machinePath }}</span></template>
+            <template v-else><span class="font-mono [overflow-wrap:anywhere]">{{ folder.machinePath }}</span></template>
         </template>
     </ListRow>
 </template>

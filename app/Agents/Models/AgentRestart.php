@@ -160,6 +160,19 @@ final class AgentRestart extends JournalModel implements AuthoredModel, Readable
     }
 
     /**
+     * @param  list<string>  $agentIds
+     * @return array<string, self>
+     */
+    public static function findOpenOfAgents(array $agentIds): array
+    {
+        if ($agentIds === []) {
+            return [];
+        }
+
+        return self::query()->ofAgents($agentIds)->open()->limit(count($agentIds))->get()->keyBy('agent_id')->all();
+    }
+
+    /**
      * Whether the run of this turn was ended for a restart, so its end is an interruption, not a failure.
      */
     public static function isKilledTurn(string $turnId): bool
@@ -189,6 +202,16 @@ final class AgentRestart extends JournalModel implements AuthoredModel, Readable
     protected function ofAgent(Builder $query, string $agentId): void
     {
         $query->where('agent_id', $agentId);
+    }
+
+    /**
+     * @param  Builder<self>  $query
+     * @param  list<string>  $ids
+     */
+    #[Scope]
+    protected function ofAgents(Builder $query, array $ids): void
+    {
+        $query->whereIn('agent_id', $ids);
     }
 
     /**

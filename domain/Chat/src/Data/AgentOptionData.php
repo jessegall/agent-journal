@@ -6,6 +6,7 @@ namespace Domain\Chat\Data;
 
 use App\Agents\Enums\AgentAction;
 use App\Agents\Enums\AgentPresence;
+use App\Agents\Enums\RestartSetting;
 use App\Support\HomeAgent;
 use Carbon\CarbonImmutable;
 use Domain\Chat\Support\AgentChatSummary;
@@ -22,6 +23,7 @@ final class AgentOptionData extends Data
 {
     /**
      * @param  list<AgentAction>  $actions
+     * @param  list<RestartSetting>  $pendingRestart
      */
     public function __construct(
         #[Ulid]
@@ -54,13 +56,18 @@ final class AgentOptionData extends Data
         public readonly bool $canDispatch,
         public readonly bool $canDispatchNative,
         public readonly bool $canEditDispatch,
+        public readonly bool $canEditProjects,
+        public readonly array $pendingRestart,
     ) {}
 
+    /** @param list<RestartSetting> $pendingRestart */
     public static function fromAgentOption(
         HomeAgent $agent,
         AgentChatSummary $activity,
         string $scratchFolderDescription,
         bool $canEditDispatch,
+        bool $canEditProjects,
+        array $pendingRestart,
     ): self {
         return self::from([
             'id' => $agent->agentId,
@@ -84,6 +91,8 @@ final class AgentOptionData extends Data
             'canDispatch' => $agent->canDispatch,
             'canDispatchNative' => $agent->canDispatchNative,
             'canEditDispatch' => $canEditDispatch,
+            'canEditProjects' => $canEditProjects,
+            'pendingRestart' => $pendingRestart,
         ]);
     }
 }

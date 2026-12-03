@@ -1,0 +1,27 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Chat\Http\Controllers;
+
+use App\Bus\Attributes\Dispatches;
+use App\Bus\Contracts\CommandBus;
+use App\Http\Responses\PageActionResponses;
+use App\Projects\Commands\ChangeAgentProjects\ChangeAgentProjectsCommand;
+use Domain\Chat\Http\Requests\ChangeAgentProjectsRequest;
+use Illuminate\Http\RedirectResponse;
+
+final readonly class ChangeAgentProjectsController
+{
+    #[Dispatches(ChangeAgentProjectsCommand::class)]
+    public function __invoke(
+        ChangeAgentProjectsRequest $request,
+        string $agent,
+        CommandBus $commands,
+        PageActionResponses $responses,
+    ): RedirectResponse {
+        $commands->run($request->toData()->command($agent));
+
+        return $responses->back();
+    }
+}

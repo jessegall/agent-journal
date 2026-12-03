@@ -1,0 +1,24 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Projects\Commands\ChangeAgentProjects;
+
+use App\Agents\Dtos\AgentProjectSet;
+use App\Agents\Enums\AccessType;
+use App\Agents\Policies\AgentPolicy;
+use App\Bus\Attributes\Authorize;
+use App\Bus\Attributes\RetainedActorRequestKey;
+use App\Bus\Command;
+
+/** @extends Command<null> */
+#[Authorize(AgentPolicy::class, AccessType::Edit)]
+#[RetainedActorRequestKey]
+final readonly class ChangeAgentProjectsCommand extends Command
+{
+    public function __construct(
+        public string $agentId,
+        public int $readAtRevision,
+        public AgentProjectSet $projects,
+    ) {}
+}

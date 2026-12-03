@@ -43,7 +43,7 @@ function act(): void {
         return;
     }
 
-    const data = { exportId: props.folder.id, label: props.folder.id };
+    const data = { exportId: props.folder.id, label: props.folder.name };
     sendPageAction(connect(), data, { only: ["projects", "exports", "shown"] });
 }
 </script>

@@ -7,9 +7,11 @@ namespace Domain\Chat\Http\Controllers;
 use App\Http\Attributes\Live;
 use App\Http\Contracts\LivePageProps;
 use Closure;
+use Domain\Chat\Data\AgentProjectsData;
 use Domain\Chat\Data\ChatWindowData;
 use Domain\Chat\Http\Requests\ConversationRequest;
 use Domain\Chat\Http\View\NewChatPage;
+use Domain\Chat\Support\AgentProjectsReader;
 use Domain\Chat\Support\ChatDirectory;
 use Domain\Chat\Support\ChatReader;
 use Illuminate\Http\RedirectResponse;
@@ -33,6 +35,7 @@ final readonly class ChatController
         private ResponseFactory $inertia,
         private LivePageProps $live,
         private ChatReader $reader,
+        private AgentProjectsReader $agentProjects,
     ) {}
 
     public function home(
@@ -61,7 +64,21 @@ final readonly class ChatController
 
     private function render(string $page, ConversationRequest $request): Response
     {
-        return $this->inertia->render($page, ['chat' => $this->chat($request), 'title' => 'Chat']);
+        $chat = $this->chat($request);
+        $projects = $this->inertia->optional(fn () => $this->projectsOf($request));
+
+        return $this->inertia->render($page, ['chat' => $chat, 'title' => 'Chat', 'agentProjects' => $projects]);
+    }
+
+    private function projectsOf(ConversationRequest $request): AgentProjectsData|null
+    {
+        $agentId = $request->projectAgent();
+
+        if ($agentId === null) {
+            return null;
+        }
+
+        return $this->agentProjects->read($agentId);
     }
 
     /**

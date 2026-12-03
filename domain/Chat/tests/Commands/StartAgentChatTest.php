@@ -5,12 +5,15 @@ declare(strict_types=1);
 namespace Domain\Chat\Tests\Commands;
 
 use App\Actors\ActorReference;
+use App\Agents\Dtos\AgentProjectChoice;
 use App\Agents\Dtos\AgentStart;
 use App\Agents\Exceptions\StartRefused;
 use App\Agents\Models\Agent;
+use App\Agents\Models\AgentProject;
 use App\Inboxes\Models\Inbox;
 use App\Inboxes\Models\InboxMember;
 use App\Profiles\Data\ProfileBase;
+use App\Projects\Enums\WorkspaceMode;
 use Domain\Chat\Commands\StartAgentChat\StartAgentChatCommand;
 use Domain\Chat\Tests\TestCase;
 use Illuminate\Support\Str;
@@ -41,6 +44,29 @@ final class StartAgentChatTest extends TestCase
         $this->assertSame($inboxId, $again);
         $this->assertTrue(InboxMember::isAttached($inboxId, ActorReference::forAgent($agent->id)));
         $this->assertTrue(InboxMember::isAttached($inboxId, $this->journal->actorCalled('Owner')));
+    }
+
+    public function test_the_new_agent_starts_in_the_main_project_and_keeps_its_other_workspace(): void
+    {
+        $account = $this->journal->owner()->installProfiles()->createAccount('Work');
+        $this->journal->exportFolders(['manual' => '/srv/manual', 'library' => '/srv/library']);
+        $main = $this->journal->readyFolder('manual', 'Manual');
+        $other = $this->journal->readyFolder('library', 'Library');
+        $profile = ProfileBase::agent();
+
+        $projects = [
+            new AgentProjectChoice($other->project_id, WorkspaceMode::Worktree),
+            new AgentProjectChoice($main->project_id, WorkspaceMode::Direct),
+        ];
+        $start = new AgentStart('Writer', 'claude', $account->id, 'haiku', 'low', $profile->key, $projects, $main->project_id);
+        $command = new StartAgentChatCommand($start);
+
+        $this->journal->asOwner($command);
+
+        $agent = Agent::query()->where('name', 'Writer')->sole();
+        $rows = AgentProject::findOfAgent($agent->id);
+        $this->assertSame([$main->project_id, $other->project_id], array_column($rows, 'project_id'));
+        $this->assertSame([WorkspaceMode::Direct, WorkspaceMode::Worktree], array_column($rows, 'mode'));
     }
 
     public function test_a_refused_start_opens_no_chat(): void

@@ -6,6 +6,7 @@ namespace App\Agents\Dtos;
 
 use App\Bus\Support\Validation\ValidationOnRead;
 use App\Data\Casts\LowercaseCast;
+use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Attributes\Validation\Max;
 use Spatie\LaravelData\Attributes\Validation\Required;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
@@ -24,6 +25,7 @@ final class AgentStart extends Dto
      */
     public const int NAME_CHARACTER_LIMIT = 80;
 
+    /** @param list<AgentProjectChoice> $projects */
     public function __construct(
         #[Required, Max(self::NAME_CHARACTER_LIMIT)]
         public readonly string $name,
@@ -37,5 +39,14 @@ final class AgentStart extends Dto
         public readonly string $effort,
         #[Required, Max(100)]
         public readonly string $profileKey,
+        #[DataCollectionOf(AgentProjectChoice::class), Max(20)]
+        public readonly array $projects = [],
+        #[Ulid, WithCast(LowercaseCast::class)]
+        public readonly string|null $mainProjectId = null,
     ) {}
+
+    public function projectSet(): AgentProjectSet
+    {
+        return new AgentProjectSet($this->projects, $this->mainProjectId);
+    }
 }

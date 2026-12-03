@@ -6,8 +6,10 @@ namespace App\Agents;
 
 use App\Agents\Dtos\AgentProjectChoice;
 use App\Agents\Dtos\AgentProjectSet;
+use App\Agents\Exceptions\AgentProjectChangeRefused;
 use App\Agents\Models\Agent;
 use App\Agents\Models\AgentProject;
+use App\Agents\Models\AgentSession;
 use App\Projects\Enums\WorkspaceMode;
 use App\Projects\Exceptions\ProjectFolderRefused;
 use App\Projects\Models\ProjectFolder;
@@ -31,6 +33,13 @@ final readonly class AgentProjectAssignment
         return $this->change($agent, $projects);
     }
 
+    public function take(Agent $agent, string $projectId): bool
+    {
+        $projects = AgentProjectSet::ofAgent($agent->id)->without($projectId);
+
+        return $this->change($agent, $projects);
+    }
+
     /**
      * The agent leaves one project, as its removal asks; the projects it keeps are not checked again.
      */
@@ -43,14 +52,26 @@ final readonly class AgentProjectAssignment
     /**
      * @throws ProjectFolderRefused when a chosen folder is not ready or does not offer its mode
      */
-    private function change(Agent $agent, AgentProjectSet $projects): bool
+    public function change(Agent $agent, AgentProjectSet $projects): bool
     {
-        if (AgentProjectSet::ofAgent($agent->id)->equals($projects)) {
+        $session = AgentSession::findLatestOf($agent->id);
+
+        if ($session !== null && $session->host_machine_folder_id !== null) {
+            throw AgentProjectChangeRefused::terminalFolderIsFixed();
+        }
+
+        $before = AgentProjectSet::ofAgent($agent->id);
+
+        if ($before->equals($projects)) {
             return false;
         }
 
         foreach ($projects->projects as $choice) {
-            $this->assertUsable($choice);
+            $earlier = $this->choiceFor($before, $choice->projectId);
+
+            if ($earlier === null || $earlier->mode !== $choice->mode) {
+                $this->assertUsable($choice);
+            }
         }
 
         $this->place($agent, $projects);

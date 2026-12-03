@@ -74,14 +74,14 @@ function removeProject(): void {
             </template>
             <SettingGroup label="Agents in this project">
                 <template v-for="agent in assigned.agents" :key="agent.id">
-                    <template v-if="reader.hasReadyFolder">
-                        <ProjectWorkspacePicker :agent="agent" :project-id="project.id" :project-label="project.label" :is-writable="reader.isWritable"
-                            :allows-worktrees="reader.allowsWorktrees"
-                        />
-                    </template>
-                    <template v-else>
-                        <SettingRow :title="agent.name" :hint="agent.line" data-project-agent />
-                    </template>
+                    <ProjectWorkspacePicker
+                        :agent="agent"
+                        :project-id="project.id"
+                        :project-label="project.label"
+                        :is-ready="reader.hasReadyFolder"
+                        :is-writable="reader.isWritable"
+                        :allows-worktrees="reader.allowsWorktrees"
+                    />
                 </template>
             </SettingGroup>
             <ListPager :page="assigned.page" :last-page="assigned.lastPage" parameter="assignedPage" />
@@ -95,6 +95,7 @@ function removeProject(): void {
                     <template v-for="agent in others.agents" :key="agent.id">
                         <ProjectWorkspacePicker :agent="agent" :project-id="project.id" :project-label="project.label" :is-writable="reader.isWritable"
                             :allows-worktrees="reader.allowsWorktrees"
+                            :is-ready="reader.hasReadyFolder"
                         />
                     </template>
                 </SettingGroup>

@@ -51,7 +51,7 @@ const ownLayout = computed(() => shownFolderId.value === null
         data-projects @dialog="addProject?.open()">
         <template #row="{ item, selected }">
             <template v-if="exportedRows.has(item.key)">
-                <LinkedFolderRow :folder="exportedRows.get(item.key)!" :selected="selected"
+                <LinkedFolderRow :folder="exportedRows.get(item.key)!" :label="item.label" :selected="selected"
                     @open="openProject" @open-folder="shownFolderId = $event" />
             </template>
             <template v-else>

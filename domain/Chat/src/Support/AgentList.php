@@ -7,9 +7,11 @@ namespace Domain\Chat\Support;
 use App\Access\Contracts\JournalAdmission;
 use App\Actors\Contracts\CurrentActor;
 use App\Agents\Models\Agent;
+use App\Agents\Models\AgentRestart;
 use App\Inboxes\Models\InboxMember;
 use App\Messages\Contracts\MessageParticipants;
 use App\Messages\Models\Message;
+use App\Projects\ConnectionsOwnerAccess;
 use App\Projects\Contracts\ProjectDirectory;
 use App\Sessions\Contracts\AgentDirectory;
 use App\Support\HomeAgent;
@@ -48,6 +50,7 @@ final readonly class AgentList
         private QuestionSummaryReader $questions,
         private ProjectDirectory $projects,
         private JournalAdmission $admission,
+        private ConnectionsOwnerAccess $projectAccess,
     ) {}
 
     /**
@@ -136,8 +139,12 @@ final readonly class AgentList
         $waiting = $this->waitingIn($inboxIds);
         $scratchFolder = $this->projects->scratchFolderDescription();
         $isOwner = $this->admission->isOwner($this->actors->actor());
+        $restarts = AgentRestart::findOpenOfAgents(array_keys($byAgent));
+        $canEditProjects = $this->projectAccess->isGranted();
 
-        return array_map(function (HomeAgent $agent) use ($byAgent, $unread, $waiting, $scratchFolder, $isOwner): AgentOptionData {
+        return array_map(function (HomeAgent $agent) use (
+            $byAgent, $unread, $waiting, $scratchFolder, $isOwner, $restarts, $canEditProjects,
+        ): AgentOptionData {
             $row = $byAgent[$agent->agentId];
 
             $unreadCount = $row->inboxId === null ? 0 : $unread[$row->inboxId] ?? 0;
@@ -151,7 +158,10 @@ final readonly class AgentList
                 $waitsOnYou,
             );
 
-            return AgentOptionData::fromAgentOption($agent, $activity, $scratchFolder, $isOwner);
+            $settings = $restarts[$agent->agentId]->settings ?? null;
+            $pending = $settings === null ? [] : array_values($settings->all());
+
+            return AgentOptionData::fromAgentOption($agent, $activity, $scratchFolder, $isOwner, $canEditProjects, $pending);
         }, $agents);
     }
 

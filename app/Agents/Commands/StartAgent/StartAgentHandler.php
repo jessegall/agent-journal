@@ -8,6 +8,7 @@ use App\Bus\Contracts\CommandRefusal;
 use App\Accounts\Models\Account;
 use App\Actors\ActorReference;
 use App\Actors\Commands\ProvisionActorInbox\ProvisionActorInboxCommand;
+use App\Agents\AgentProjectAssignment;
 use App\Agents\Exceptions\StartRefused;
 use App\Agents\Models\Agent;
 use App\Agents\Models\AgentSession;
@@ -29,6 +30,7 @@ final readonly class StartAgentHandler implements CommandHandler
         private AgentSessions $sessions,
         private ProfileRepository $profiles,
         private AgentProfiles $agentProfiles,
+        private AgentProjectAssignment $projects,
     ) {}
 
     /**
@@ -53,7 +55,12 @@ final readonly class StartAgentHandler implements CommandHandler
             throw StartRefused::profileOnlyForSubagents($start->profileKey);
         }
 
+        $projects = $start->projectSet();
         $agent = $this->agentStartedBy($starter, $start->name, $profile->key->key);
+
+        if ($projects->projects !== []) {
+            $this->projects->change($agent, $projects);
+        }
 
         yield new ProvisionActorInboxCommand(ActorReference::of($agent), $agent->name);
         $this->sessions->start($agent, $driver->key(), $start->accountId, $start->model, $start->effort);
