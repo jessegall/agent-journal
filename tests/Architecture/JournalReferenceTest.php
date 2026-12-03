@@ -16,7 +16,7 @@ final class JournalReferenceTest extends TestCase
 {
     private const array FOLDERS = ['app', 'domain', 'tests', 'tools', 'scripts', '.docker', 'resources'];
 
-    private const array SOURCE_ENDINGS = ['.php', '.go', '.sh', '.ts', '.vue', '.js', '.py', '.css', 'Dockerfile', '.conf'];
+    private const array SOURCE_ENDINGS = ['.php', '.sh', '.ts', '.vue', '.js', '.py', '.css', 'Dockerfile', '.conf'];
 
     public function test_no_comment_points_at_a_journal_record(): void
     {

@@ -1,9 +1,0 @@
-#!/bin/sh
-# A program the mock go built: it records its name and arguments in $STAND_IN/program-calls.log and does nothing more.
-set -eu
-
-main() {
-    printf '%s %s\n' "$(basename "$0")" "$*" >> "$STAND_IN/program-calls.log"
-}
-
-main "$@"

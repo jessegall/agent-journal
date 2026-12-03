@@ -15,7 +15,7 @@ declare(strict_types=1);
  *       and makes that whole scan first when there is none.
  *   php tools/refactoring/name-faults.php rename report notify --type=class --namespace=App\\Pipes [--path=app] [--apply]
  *       lists every name holding the word with its new name, and with --apply renames each from the syntax tree of
- *       its language, PHP, Go, TypeScript and Vue, each loaded once (name-renames.php). Shell names are renamed by hand.
+ *       its language, PHP, TypeScript and Vue, each loaded once (name-renames.php). Shell names are renamed by hand.
  */
 
 require_once __DIR__.'/project-names.php';

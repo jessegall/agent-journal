@@ -10907,9 +10907,7 @@
         },
         "phase": 4,
         "batch": "Connections",
-        "consumers": [
-            "programs/runner/client/project_commands.go"
-        ],
+        "consumers": [],
         "ownership_checks": [],
         "detector_dependencies": []
     },
@@ -10947,9 +10945,7 @@
         },
         "phase": 4,
         "batch": "Connections",
-        "consumers": [
-            "programs/runner/client/project_commands.go"
-        ],
+        "consumers": [],
         "ownership_checks": [],
         "detector_dependencies": []
     },
@@ -12522,7 +12518,6 @@
         "phase": 4,
         "batch": "Connections",
         "consumers": [
-            "programs/runner/client/connections.go",
             "tools/refactoring/layout/baseline/routes-normal.json"
         ],
         "ownership_checks": [],

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 /**
  * Renames every name holding one word to hold another, narrowed to a type of name, a namespace or a folder, through the
- * syntax tree renamers: move.php, rename-member.php, rename-go.php and rename-frontend.cjs; shell names are renamed by
+ * syntax tree renamers: move.php, rename-member.php and rename-frontend.cjs; shell names are renamed by
  * hand. Without --apply it only prints the renames.
  */
 
@@ -18,19 +18,13 @@ function renameNames(array $arguments): int
     $options = renameOptions($arguments);
     $files = projectFiles($options['paths']);
     $phpFiles = array_values(array_filter($files, fn (string $file) => str_ends_with($file, '.php')));
-    $goFiles = array_values(array_filter($files, fn (string $file) => str_ends_with($file, '.go')));
     $chosen = array_filter(declaredNames($phpFiles), fn (DeclaredName $declared) => isChosen($declared, $options));
-    $goChosen = array_values(array_filter(goNames($goFiles), fn (DeclaredName $declared) => isChosen($declared, $options)));
     $frontendChosen = array_values(array_filter(
         frontendNames($options['paths']),
         fn (DeclaredName $declared) => in_array(preg_replace('/:\d+$/', '', $declared->place), $files, true) && isChosen($declared, $options),
     ));
     $typeLines = [];
     $memberLines = [];
-
-    foreach ($goChosen as $declared) {
-        echo "go {$declared->place} {$declared->name} ".replacedWord($declared->name, $options)."\n";
-    }
 
     foreach ($frontendChosen as $declared) {
         echo 'frontend '.frontendRenameLine($declared, $options)."\n";
@@ -51,38 +45,8 @@ function renameNames(array $arguments): int
 
     return max(
         applyRenames(array_values(array_unique($typeLines)), array_values(array_unique($memberLines))),
-        applyGoRenames($goChosen, $options),
         applyFrontendRenames($frontendChosen, $options),
     );
-}
-
-/**
- * Hands every Go rename to rename-go.php at once, which asks gopls for them all on one load of the module.
- *
- * @param  list<DeclaredName>  $names
- * @param  array{word: string, replacement: string, verb: bool}  $options
- */
-function applyGoRenames(array $names, array $options): int
-{
-    if ($names === []) {
-        return 0;
-    }
-
-    $module = 'programs/runner/';
-    $lines = [];
-
-    foreach ($names as $declared) {
-        [$file, $line] = explode(':', $declared->place);
-        $column = strpos((string) (file($file, FILE_IGNORE_NEW_LINES)[(int) $line - 1] ?? ''), $declared->name);
-        $lines[] = substr($file, strlen($module)).":{$line}:".((int) $column + 1).' '.replacedWord($declared->name, $options);
-    }
-
-    $list = (string) tempnam(sys_get_temp_dir(), 'go-renames');
-    file_put_contents($list, implode("\n", $lines)."\n");
-    passthru(escapeshellarg(PHP_BINARY).' '.escapeshellarg(__DIR__.'/rename-go.php').' --list='.escapeshellarg($list), $code);
-    unlink($list);
-
-    return $code;
 }
 
 /**

@@ -149,7 +149,7 @@ function verbsOf(array $names, bool $shouldIncludeActionClasses): array
     $verbs = [];
 
     foreach ($names as $declared) {
-        $isTest = preg_match('#Test\.php|_test\.go|tests/Support/#', $declared->place) === 1;
+        $isTest = preg_match('#Test\.php|tests/Support/#', $declared->place) === 1;
         $isCommand = $declared->role === 'action' && in_array($declared->declarationType, ['method', 'function'], true)
             && ! str_contains($declared->place, '.sh');
         $isActionClass = $shouldIncludeActionClasses && $declared->role === 'action' && $declared->declarationType === 'class';
