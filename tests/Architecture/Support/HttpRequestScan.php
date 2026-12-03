@@ -100,8 +100,7 @@ final readonly class HttpRequestScan implements FileScan
         Expr\MethodCall|Expr\StaticCall $call,
         array $clientProperties,
         array $clientMethods,
-    ): bool
-    {
+    ): bool {
         if (! self::isSend($call)) {
             return false;
         }
