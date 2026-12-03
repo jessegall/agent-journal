@@ -28,7 +28,11 @@ final readonly class SelectedStateMethod
     {
         $state = $this->frame->state;
 
-        return $state instanceof ScriptedMoments ? $state->handleHook($input) : $this->frame->reply($input);
+        if ($state instanceof ScriptedMoments) {
+            return $state->handleHook($input);
+        }
+
+        return $this->frame->reply($input);
     }
 
     public function replyEvent(Event $event): mixed

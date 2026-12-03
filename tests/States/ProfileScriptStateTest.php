@@ -31,7 +31,7 @@ final class ProfileScriptStateTest extends TestCase
     use CommitsHookRows;
 
     private const array TABLES = [
-        'agent_stacks', 'activity_entries', 'messages', 'message_reads', 'message_handlings', 'profile_revisions',
+        'agent_stacks', 'activity_entries', 'messages', 'message_reads', 'message_handlings', 'profile_revisions', 'profile_drafts', 'profile_draft_revisions',
     ];
 
     public function test_a_hook_and_a_fact_dispatch_commands_as_the_session_agent(): void

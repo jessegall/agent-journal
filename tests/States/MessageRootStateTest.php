@@ -24,7 +24,7 @@ final class MessageRootStateTest extends TestCase
 
     private const array TABLES = ['agent_stacks', 'messages', 'message_reads', 'message_handlings', 'inbox_members'];
 
-    public function test_a_message_is_read_then_answered_through_the_stack(): void
+    public function test_reading_a_granted_message_starts_reply_work(): void
     {
         $this->journal->owner()->agent('Planner')->sharedInbox('Owner', 'Planner');
         $inbox = $this->journal->sharedInboxOf('Owner', 'Planner');

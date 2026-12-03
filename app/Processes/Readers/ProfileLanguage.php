@@ -16,7 +16,7 @@ use App\Scripts\ScriptKeywordRegistry;
 use App\Scripts\ScriptObjectRegistry;
 use App\Sessions\Contracts\ProfileLanguage as ProfileLanguageContract;
 use App\Support\Reflection\ReflectedParameter;
-use App\Support\Reflection\Reflector;
+use App\Support\Reflection\Contracts\ReflectorFactory;
 
 /**
  * Reads the script language from the registered keywords and objects, so a new keyword or object reaches every
@@ -29,6 +29,7 @@ final readonly class ProfileLanguage implements ProfileLanguageContract
         private ScriptObjectRegistry $objects,
         private ScriptChecker $checker,
         private ScriptCatalogue $catalogue,
+        private ReflectorFactory $reflectors,
     ) {}
 
     public function language(): ProfileLanguageData
@@ -51,7 +52,7 @@ final readonly class ProfileLanguage implements ProfileLanguageContract
     /** @param class-string $command @return list<string> */
     private function argumentsOf(string $command): array
     {
-        $class = Reflector::of($command);
+        $class = $this->reflectors->make($command);
         $constructor = $class->constructor();
 
         if ($constructor->isEmpty()) {

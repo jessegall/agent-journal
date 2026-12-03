@@ -22,8 +22,10 @@ final readonly class ConvertPropertyValues implements Pipe
         $given = [];
 
         foreach (StateValues::dataProperties($arguments->type->stateClass) as $property) {
-            if (array_key_exists($property->name(), $arguments->values)) {
-                $given[$property->name()] = $arguments->castValue($property->name(), $property->type()->get());
+            $name = StateValues::storedNameOf($property);
+
+            if (array_key_exists($name, $arguments->values)) {
+                $given[$property->name()] = $arguments->castValue($name, $property->type()->get());
             }
         }
 

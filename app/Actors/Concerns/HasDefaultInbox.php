@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Actors\Concerns;
 
 use App\Messages\Exceptions\InboxUnavailable;
-use Closure;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
 
@@ -32,24 +31,28 @@ trait HasDefaultInbox
         return $this->default_inbox_id;
     }
 
-    /** Opens and names the default inbox while holding the actor row lock. */
-    public function giveDefaultInbox(Closure $open): void
+    public static function findLockedHolder(string $id): static
     {
-        $locked = static::query()->whereKey($this->getKey())->lockForUpdate()->firstOrFail();
-
-        if ($locked->default_inbox_id === null) {
-            $locked->nameDefaultInbox($open());
-        }
-
-        $this->default_inbox_id = $locked->default_inbox_id;
-        $this->syncOriginalAttribute('default_inbox_id');
+        return static::query()->lockForUpdate()->findOrFail($id);
     }
 
-    /** Sets the default inbox on this locked actor row. */
-    protected function nameDefaultInbox(string $inboxId): void
+    public function hasDefaultInbox(): bool
+    {
+        return $this->default_inbox_id !== null;
+    }
+
+    /** Names the plain inbox on this locked actor row. */
+    public function nameDefaultInbox(string $inboxId): void
     {
         $this->default_inbox_id = $inboxId;
         $this->save();
+    }
+
+    /** Takes the saved inbox into this already loaded model. */
+    public function rememberDefaultInbox(string $inboxId): void
+    {
+        $this->default_inbox_id = $inboxId;
+        $this->syncOriginalAttribute('default_inbox_id');
     }
 
     /**

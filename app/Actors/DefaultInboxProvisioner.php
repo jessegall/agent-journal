@@ -20,8 +20,15 @@ final readonly class DefaultInboxProvisioner implements DefaultInboxProvisionerC
 
     public function provision(Actor&DefaultInboxHolder $actor, string $label): void
     {
-        $actor->giveDefaultInbox(
-            fn (): string => $this->addresses->open(new InboxMembers([ActorReference::of($actor)]), $label)->id,
-        );
+        $reference = ActorReference::of($actor);
+        $locked = $actor::findLockedHolder($reference->id);
+
+        if (! $locked->hasDefaultInbox()) {
+            $members = new InboxMembers([$reference]);
+            $inbox = $this->addresses->open($members, $label);
+            $locked->nameDefaultInbox($inbox->id);
+        }
+
+        $actor->rememberDefaultInbox($locked->defaultInboxId());
     }
 }
