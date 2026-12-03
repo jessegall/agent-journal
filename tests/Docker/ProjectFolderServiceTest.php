@@ -88,6 +88,18 @@ final class ProjectFolderServiceTest extends DockerTestCase
     }
 
     #[Test]
+    public function a_probe_file_another_run_of_the_operation_left_does_not_read_as_unwritable(): void
+    {
+        $manager = $this->app->make(ProjectFolderService::class);
+        $manager->run(ProjectFolderOperationType::Prepare, $this->volume, 'folder-1', 'operation-1', 1);
+        $this->inExport('touch /export/.journal-write-probe-operation-1');
+
+        $again = $manager->run(ProjectFolderOperationType::Inspect, $this->volume, 'folder-1', 'operation-1', 1);
+
+        $this->assertSame([true, null], [$again->capabilities->allowsDirectWrite, $again->writeDiagnostic]);
+    }
+
+    #[Test]
     public function a_folder_marked_for_another_folder_is_refused(): void
     {
         $manager = $this->app->make(ProjectFolderService::class);

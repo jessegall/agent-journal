@@ -110,7 +110,8 @@ function worktreeRefusal(): string|null
  */
 function writeRefusal(string $operationId): string|null
 {
-    $probe = ROOT.'/.journal-write-probe-'.$operationId;
+    // A fresh name per run, so a retried or parallel probe of the same operation never meets another's file.
+    $probe = ROOT.'/.journal-write-probe-'.$operationId.'-'.bin2hex(random_bytes(8));
     $file = @fopen($probe, 'x');
 
     if ($file === false) {
