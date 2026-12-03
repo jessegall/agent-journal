@@ -6,7 +6,7 @@ import Textarea from "@library/Textarea";
 import { computed, nextTick, ref, useTemplateRef } from "vue";
 import Button from "@library/Button";
 import { keyedPost } from "@library/keyedPost";
-import { approveReview, requestChanges, requestReview, withdrawReview } from "@generated/routes/plans";
+import { approveReview, requestChanges, requestReview, cancelReview } from "@generated/routes/plans";
 import type { PlanReviewData, PlanStatus } from "@generated/types/plans";
 import PlanEndDialog from "./PlanEndDialog.vue";
 import PlanWorkDialog from "./PlanWorkDialog.vue";
@@ -151,7 +151,7 @@ function decidedText(decidedById: string, decidedByType: string, decidedAt: stri
                 >
             </template>
             <template v-if="review.canCancelReview">
-                <Button size="small" :pending="pending" @click="post(withdrawReview.url({ plan: number }), {})"
+                <Button size="small" :pending="pending" @click="post(cancelReview.url({ plan: number }), {})"
                     >Withdraw review</Button
                 >
             </template>

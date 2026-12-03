@@ -13,11 +13,8 @@ use App\Messages\Policies\MessagePolicy;
 use App\States\Data\StackTarget;
 
 /**
- * An agent asks to stop with these closing words. Words that open with [reply:INBOX_ID:MESSAGE_NUMBER] are its reply to
- * that message, unless it already replied through the tool; untagged, a subagent's go into the inbox it shares with
- * its parent and a root agent's go nowhere.
- *
- * The reply check and the search for an inbox shared with the parent read unlocked rows.
+ * A stopping agent's closing words go to the tagged message or to its shared inbox with its parent.
+ * The existing reply and the shared inbox are read without row locks.
  *
  * @extends Command<null>
  */

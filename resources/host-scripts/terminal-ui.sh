@@ -1,10 +1,10 @@
 #!/bin/sh
 
-journal_terminal_is_tty() {
+is_terminal() {
     [ -t 2 ] && [ "${TERM:-dumb}" != dumb ]
 }
 
-journal_terminal_columns() {
+read_terminal_columns() {
     columns=$(tput cols 2>/dev/null) || columns=
     case "$columns" in
         ''|*[!0-9]*) printf '80\n' ;;
@@ -12,9 +12,9 @@ journal_terminal_columns() {
     esac
 }
 
-journal_terminal_card() (
+draw_terminal_card() (
     tone=$1 title=$2 body=$3 address=${4:-}
-    columns=$(journal_terminal_columns)
+    columns=$(read_terminal_columns)
     width=62
     [ "$columns" -ge 66 ] || width=$((columns - 4))
 
@@ -26,7 +26,7 @@ journal_terminal_card() (
 
     top_left='+' top_right='+' bottom_left='+' bottom_right='+' edge='|' rule='-'
     accent= reset= bold=
-    if journal_terminal_is_tty; then
+    if is_terminal; then
         top_left='╭' top_right='╮' bottom_left='╰' bottom_right='╯' edge='│' rule='─'
         if [ -z "${NO_COLOR+x}" ]; then
             case "$tone" in
@@ -43,22 +43,22 @@ journal_terminal_card() (
     inner=$((width - 6))
     border=$(awk -v size="$((width - 2))" -v rule="$rule" 'BEGIN { for (i = 0; i < size; i++) printf "%s", rule }')
 
-    row() {
+    draw_card_row() {
         printf '%*s%s%s%s  %s%-*s%s  %s%s%s\n' \
             "$margin" '' "$accent" "$edge" "$reset" "$2" "$inner" "$1" "$reset" "$accent" "$edge" "$reset"
     }
 
     {
         printf '\n%*s%s%s%s%s%s\n' "$margin" '' "$accent" "$top_left" "$border" "$top_right" "$reset"
-        row '' ''
-        row "$title" "$bold"
-        row '' ''
-        printf '%s\n' "$body" | fold -s -w "$inner" | while IFS= read -r line; do row "$line" ''; done
+        draw_card_row '' ''
+        draw_card_row "$title" "$bold"
+        draw_card_row '' ''
+        printf '%s\n' "$body" | fold -s -w "$inner" | while IFS= read -r line; do draw_card_row "$line" ''; done
         if [ -n "$address" ] && [ "${#address}" -le "$inner" ]; then
-            row '' ''
-            row "$address" "$accent"
+            draw_card_row '' ''
+            draw_card_row "$address" "$accent"
         fi
-        row '' ''
+        draw_card_row '' ''
         printf '%*s%s%s%s%s%s\n' "$margin" '' "$accent" "$bottom_left" "$border" "$bottom_right" "$reset"
         if [ "${#address}" -gt "$inner" ]; then
             printf '\n%*s%s\n' "$margin" '' "$address"
@@ -67,10 +67,10 @@ journal_terminal_card() (
     } >&2
 )
 
-journal_terminal_spin() {
+spin_terminal() {
     trap 'exit 0' TERM INT HUP
     label=$1
-    columns=$(journal_terminal_columns)
+    columns=$(read_terminal_columns)
     margin=$(((columns - ${#label} - 2) / 2))
     [ "$margin" -ge 0 ] || margin=0
 
@@ -82,17 +82,17 @@ journal_terminal_spin() {
     done
 }
 
-journal_terminal_stop_spin() {
+stop_terminal_spinner() {
     kill "$1" 2>/dev/null || :
     wait "$1" 2>/dev/null || :
     printf '\r\033[K' >&2
 }
 
-journal_terminal_menu() (
-    journal_terminal_is_tty || return 1
+choose_terminal_option() (
+    is_terminal || return 1
     title=$1
     shift
-    journal_terminal_card info "$title" 'Choose an option, or press Q to quit.'
+    draw_terminal_card info "$title" 'Choose an option, or press Q to quit.'
     index=1
     for label do
         printf '  %d) %s\n' "$index" "$label" >&2

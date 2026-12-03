@@ -12,7 +12,7 @@ spinner=
 
 cleanup() {
     if [ -n "$spinner" ]; then
-        journal_terminal_stop_spin "$spinner"
+        stop_terminal_spinner "$spinner"
         spinner=
     fi
     if [ -n "$terminal_library" ]; then
@@ -68,18 +68,18 @@ wait_for_decision() {
 show_decision() {
     case "$1" in
         confirmed)
-            journal_terminal_card success 'Folder confirmed' 'You can follow the connection on the Projects page.'
+            draw_terminal_card success 'Folder confirmed' 'You can follow the connection on the Projects page.'
             ;;
         refused)
-            journal_terminal_card error 'Folder not connected' 'The confirmation was cancelled on the Projects page.'
+            draw_terminal_card error 'Folder not connected' 'The confirmation was cancelled on the Projects page.'
             return 1
             ;;
         expired)
-            journal_terminal_card error 'Confirmation expired' 'Open Projects to get a new line.' "$projects_address"
+            draw_terminal_card error 'Confirmation expired' 'Open Projects to get a new line.' "$projects_address"
             return 1
             ;;
         *)
-            journal_terminal_card error 'Connection interrupted' \
+            draw_terminal_card error 'Connection interrupted' \
                 'Open Projects to see the current status.' "$projects_address"
             return 1
             ;;
@@ -94,14 +94,14 @@ main() {
     use_terminal_library || return 1
 
     if ! report_folder; then
-        journal_terminal_card error 'Could not report this folder' 'Open Projects to get a new line.' "$projects_address"
+        draw_terminal_card error 'Could not report this folder' 'Open Projects to get a new line.' "$projects_address"
         return 1
     fi
 
-    journal_terminal_card info 'Folder reported' \
+    draw_terminal_card info 'Folder reported' \
         'Confirm this folder on the Projects page to connect it.' "$projects_address"
-    if journal_terminal_is_tty; then
-        journal_terminal_spin 'Waiting for confirmation' &
+    if is_terminal; then
+        spin_terminal 'Waiting for confirmation' &
         spinner=$!
     fi
 

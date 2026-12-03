@@ -16,8 +16,8 @@ use Tests\Support\Seeding\TestJournal;
 /**
  * The owner rejects a rule proposal with a reason.
  */
-#[TestsRoute('POST', 'processes.reject-proposal')]
-final class RefuseProposalPageControllerRejectProposalPostTest extends GuardedRouteEntryTestCase
+#[TestsRoute('POST', 'processes.refuse-proposal')]
+final class RefuseProposalPageControllerRefuseProposalPostTest extends GuardedRouteEntryTestCase
 {
     use RunsAcmeRequests;
 

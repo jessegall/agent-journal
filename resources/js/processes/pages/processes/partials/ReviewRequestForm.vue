@@ -5,7 +5,7 @@ import Button from "@library/Button";
 import type { ProposalData, RequestWindowData } from "@generated/types/processes";
 import type { RequestPayload } from "@inertiajs/core";
 import { computed, nextTick, ref, useTemplateRef } from "vue";
-import { approveProposal, approveSample as approveSampleRoute, rejectProposal } from "@generated/routes/processes";
+import { approveProposal, approveSample as approveSampleRoute, refuseProposal } from "@generated/routes/processes";
 import { useHostProp } from "@library/hostProp";
 import { keyedPost } from "@library/keyedPost";
 
@@ -86,7 +86,7 @@ function approve(): void {
 }
 
 function refuse(): void {
-    post(rejectProposal.url({ proposal: props.proposal.id }), {
+    post(refuseProposal.url({ proposal: props.proposal.id }), {
         reason: reason.value,
     });
 }

@@ -39,7 +39,7 @@ Route::middleware(['web', 'auth', 'journal.user'])->group(function (): void {
     Route::post('processes/proposals/{proposal}/approval', ApproveProposalPageController::class)
         ->name('processes.approve-proposal');
     Route::post('processes/proposals/{proposal}/rejection', RefuseProposalPageController::class)
-        ->name('processes.reject-proposal');
+        ->name('processes.refuse-proposal');
     Route::post('processes/rules/{rule}/retirement', RetireRulePageController::class)
         ->name('processes.retire-rule');
     Route::post('processes/rules/{rule}/restoration', RestoreRulePageController::class)

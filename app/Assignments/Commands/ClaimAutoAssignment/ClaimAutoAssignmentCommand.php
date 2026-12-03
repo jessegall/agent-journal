@@ -12,7 +12,7 @@ use App\Bus\Enums\CommandEntry;
 use App\Support\AutoAssignmentKey;
 
 /**
- * The holder's work count and the pool of eligible candidates are read without locking each row.
+ * The holder's work count and the eligible candidates are read without locking each row.
  *
  * @extends Command<AutoAssignmentOutcome>
  */

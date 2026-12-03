@@ -27,5 +27,5 @@ Route::middleware(['web', 'auth', 'journal.user'])
         Route::post('auto/disable', DisableAutoAssignmentController::class)->name('auto.disable');
         Route::get('auto/show', ShowAutoAssignmentController::class)->name('auto.show');
         Route::get('auto/list', ListAutoAssignmentsController::class)->name('auto.list');
-        Route::get('auto/pools', AutoAssignmentCandidatesController::class)->name('auto.pools');
+        Route::get('auto/pools', AutoAssignmentCandidatesController::class)->name('auto.candidates');
     });

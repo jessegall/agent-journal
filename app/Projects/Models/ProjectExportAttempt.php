@@ -86,8 +86,8 @@ final class ProjectExportAttempt extends JournalModel implements ReadableModel
      */
     public function recordPath(string $path, string|null $hostMachineName): void
     {
-        $codeDigest = $this->code_digest ?? throw ProjectFolderRefused::codeUnknown();
-        $this->report_status_digest = self::reportStatusDigest($codeDigest);
+        $this->assertCanReport();
+        $this->report_status_digest = self::reportStatusDigest($this->code_digest);
         $this->code_digest = null;
         $this->reported_path = $path;
         $this->host_machine_name = $hostMachineName;
@@ -170,6 +170,14 @@ final class ProjectExportAttempt extends JournalModel implements ReadableModel
 
     // ----------[ Asserts ]----------
 
+    /** @phpstan-assert string $this->code_digest */
+    private function assertCanReport(): void
+    {
+        if ($this->code_digest === null || ! $this->isLive() || $this->status !== ProjectExportAttemptStatus::Waiting) {
+            throw ProjectFolderRefused::codeUnknown();
+        }
+    }
+
     /**
      * @throws ProjectFolderRefused when the request ended or its script reported nothing yet
      */
@@ -249,13 +257,20 @@ final class ProjectExportAttempt extends JournalModel implements ReadableModel
         return $attempt !== null && $attempt->isLive();
     }
 
-    public static function folderReportStatus(string $codeDigest): FolderReportStatus
+    public static function resolveFolderReportStatus(string $codeDigest): FolderReportStatus
     {
         $attempt = self::query()->acrossActors()
-            ->where('report_status_digest', self::reportStatusDigest($codeDigest))
+            ->reportedWith(self::reportStatusDigest($codeDigest))
             ->first();
 
         return $attempt?->reportStatus() ?? FolderReportStatus::Unavailable;
+    }
+
+    /** @param Builder<self> $query */
+    #[Scope]
+    protected function reportedWith(Builder $query, string $digest): void
+    {
+        $query->where('report_status_digest', $digest);
     }
 
     private function reportStatus(): FolderReportStatus

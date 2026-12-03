@@ -10,14 +10,10 @@ use App\Records\Contracts\RecordProvider;
 use App\Records\Pages\Data\RecordCard;
 use App\Support\BoundedReadBuilder;
 use Domain\Documents\Models\Report;
-use Domain\Documents\Support\RecordChangeGuard;
 use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Database\Eloquent\Model;
 
-/**
- * Reports as linkable records: published to every signed-in actor, and changed by a user or the agent that
- * created them, the same authority as settling.
- */
+/** Published reports are readable link targets and can be linked from when first published. */
 #[Scoped]
 final readonly class ReportLinkRecords implements RecordProvider
 {
@@ -26,7 +22,7 @@ final readonly class ReportLinkRecords implements RecordProvider
      */
     use ProvidesModelRecords;
 
-    public function __construct(private RecordChangeGuard $changes, private CurrentActor $actors) {}
+    public function __construct(private CurrentActor $actors) {}
 
     public function referenceWord(): string
     {
@@ -58,6 +54,6 @@ final readonly class ReportLinkRecords implements RecordProvider
 
     protected function canChange(Model $record): bool
     {
-        return $this->changes->canChange($record);
+        return false;
     }
 }
