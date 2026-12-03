@@ -35,7 +35,7 @@ final class SequencesControllerEditGetTest extends GuardedRouteEntryTestCase
             ->assertInertia(fn (AssertableInertia $page) => $page->component(SequencesController::PAGE)
                 ->where('editor.method', 'PATCH')
                 ->where('editor.steps.0.title', 'Build')
-                ->where('chosen', null)
+                ->missing('chosen')
                 ->etc());
     }
 

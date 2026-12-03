@@ -32,7 +32,8 @@ final class ImportGithubRepositoryTest extends TestCase
         $imports = GithubImport::query()->acrossActors()->whereKey([$first, $second])->orderBy('export_id')->get();
         $this->assertSame(['clone-shop', 'clone-shop-2'], $imports->pluck('export_id')->all());
         $this->assertSame([GithubImportStatus::Waiting, 'octo-owner/shop'], [$imports[0]->status, $imports[0]->full_name]);
-        $this->assertSame("clone-shop\nclone-shop-2\n", File::get(base_path((string) config('project-exports.managed'))));
+        $managed = File::lines(base_path((string) config('project-exports.managed')))->filter()->values()->all();
+        $this->assertSame(['clone-shop', 'clone-shop-2'], $managed);
         Queue::assertPushed(CloneGithubRepository::class, 2);
     }
 

@@ -14,7 +14,7 @@ use Tests\Support\Entries\RouteCall;
 use Tests\Support\Seeding\TestJournal;
 
 #[TestsRoute('POST', 'integrations.github-imports')]
-final class GithubImportsPostTest extends GuardedRouteEntryTestCase
+final class ImportGithubRepositoryControllerGithubImportsPostTest extends GuardedRouteEntryTestCase
 {
     protected static function bootedDomains(): array
     {

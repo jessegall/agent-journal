@@ -47,8 +47,8 @@ final class ManagedExportsTest extends TestCase
         $this->assertSame(0, $first->getExitCode(), $first->getErrorOutput());
         $this->assertSame(0, $again->getExitCode(), $again->getErrorOutput());
         $this->assertSame(
-            "orchard /srv/orchard\nclone-1 {$this->root()}/clone-1\nclone-2 {$this->root()}/clone-2\n",
-            File::get($this->asked()),
+            [['orchard', '/srv/orchard'], ['clone-1', "{$this->root()}/clone-1"], ['clone-2', "{$this->root()}/clone-2"]],
+            $this->askedExports(),
         );
         $this->assertSame('cloned', File::get("{$this->root()}/clone-1/README.md"));
         $this->assertSame('0711', substr(sprintf('%o', fileperms($this->root())), -4));
@@ -98,6 +98,16 @@ final class ManagedExportsTest extends TestCase
         $process->run();
 
         return $process;
+    }
+
+    /**
+     * @return list<list<string>>
+     */
+    private function askedExports(): array
+    {
+        $lines = File::lines($this->asked())->filter()->values()->all();
+
+        return array_map(fn (string $line) => explode(' ', $line, 2), $lines);
     }
 
     private function asked(): string

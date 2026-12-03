@@ -32,6 +32,7 @@ use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 use Illuminate\Testing\PendingCommand;
 use Illuminate\Testing\TestResponse;
 use Illuminate\Translation\Translator;
@@ -127,6 +128,11 @@ abstract class TestCase extends BaseTestCase
             File::ensureDirectoryExists($folder, $place->folderMode());
             config([$place->rootSetting() => (string) realpath($folder)]);
         }
+
+        // The folders the journal asks the updater to make are listed in a file of the test's own, never the
+        // installation's, so no test makes the updater make or bind a folder.
+        $managed = 'storage/framework/testing/managed-'.Str::lower(Str::random(8)).'.list';
+        config(['project-exports.managed' => $managed]);
 
         $this->app->forgetInstance(Files::class);
         Storage::forgetDisk(OutputRecorder::DISK);

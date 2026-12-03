@@ -46,7 +46,7 @@ final class TraitInterfacesTest extends TestCase
             }
 
             $comment = (string) $type->getDocComment();
-            $missing = array_values(array_filter($interfaces, fn (string $interface) => ! self::requires(
+            $missing = array_values(array_filter($interfaces, fn (string $interface) => ! self::declaresRequirement(
                 $type,
                 $comment,
                 $interface,
@@ -65,7 +65,7 @@ final class TraitInterfacesTest extends TestCase
     }
 
     /** @param ReflectionClass<object> $trait */
-    private static function requires(ReflectionClass $trait, string $comment, string $interface): bool
+    private static function declaresRequirement(ReflectionClass $trait, string $comment, string $interface): bool
     {
         preg_match_all('/@phpstan-require-implements\s+([^\s<]+)/', $comment, $matches);
 

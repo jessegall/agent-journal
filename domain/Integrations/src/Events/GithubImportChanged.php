@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Events;
 
+use App\Bus\Results\DefersUntilCommit;
 use App\Http\Navigation\Contracts\ClientUpdate;
 use Domain\Integrations\Enums\GithubImportStatus;
 
@@ -12,5 +13,7 @@ use Domain\Integrations\Enums\GithubImportStatus;
  */
 final readonly class GithubImportChanged implements ClientUpdate, IntegrationEvent
 {
+    use DefersUntilCommit;
+
     public function __construct(public string $importId, public GithubImportStatus $status) {}
 }

@@ -89,7 +89,7 @@ final class HostMachineFolder extends JournalModel implements ReadableModel
      */
     public static function findLinked(): array
     {
-        return array_values(self::query()->linked()->latest()->limit(100)->get()->all());
+        return array_values(self::query()->linked()->newestFirst()->limit(100)->get()->all());
     }
 
     /**
@@ -97,7 +97,7 @@ final class HostMachineFolder extends JournalModel implements ReadableModel
      */
     public static function findLockedLinkedOfProject(string $projectId): self|null
     {
-        return self::query()->acrossActors()->linked()->where('project_id', $projectId)->lockForUpdate()->first();
+        return self::query()->acrossActors()->linked()->ofProject($projectId)->lockForUpdate()->first();
     }
 
     /**
@@ -105,7 +105,7 @@ final class HostMachineFolder extends JournalModel implements ReadableModel
      */
     public static function findLinkedOfProject(string $projectId): self|null
     {
-        return self::query()->acrossActors()->linked()->where('project_id', $projectId)->first();
+        return self::query()->acrossActors()->linked()->ofProject($projectId)->first();
     }
 
     public function asResource(): HostMachineFolderResource
@@ -122,6 +122,24 @@ final class HostMachineFolder extends JournalModel implements ReadableModel
     protected function linked(Builder $query): void
     {
         $query->whereNull('removed_at');
+    }
+
+    /**
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function ofProject(Builder $query, string $projectId): void
+    {
+        $query->where('project_id', $projectId);
+    }
+
+    /**
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function newestFirst(Builder $query): void
+    {
+        $query->latest();
     }
 
     /**

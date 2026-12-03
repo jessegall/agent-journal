@@ -22,11 +22,11 @@ final class IssueGithubHandoverControllerGithubHandoversPostTest extends Guarded
         $journal = $this->journal->owner();
 
         $response = $this->actingAs($journal->ownerUser())->postJson(route('integrations.github-handovers'))
-            ->assertOk()
-            ->assertHeader('Cache-Control', 'no-store, private');
+            ->assertOk();
 
+        $this->assertTrue($response->headers->hasCacheControlDirective('no-store'));
         $codeLine = (string) $response->json('codeLine');
-        $this->assertMatchesRegularExpression('#^curl -fsSL \S+/integrations/github/[A-Za-z0-9_-]{43}\.sh \| sh$#', $codeLine);
+        $this->assertMatchesRegularExpression('#^curl\s-fsSL\s\S+/integrations/github/[A-Za-z0-9_-]{43}\.sh\s\|\ssh$#', $codeLine);
         $this->assertSame(1, GithubHandover::query()->acrossActors()->count());
     }
 

@@ -6,8 +6,8 @@ namespace Domain\Documents\Models;
 
 use App\Support\Eloquent\JournalModel;
 use Domain\Documents\Resources\LibraryEntryResource;
+use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Database\Eloquent\Model;
 
 /**
  * One published document or report in the library, read from both tables at once so the library searches, filters and
@@ -35,21 +35,31 @@ final class LibraryEntry extends JournalModel
     {
         $union = Document::query()->libraryEntries();
 
-        return self::query()->fromSub($union, 'library_entries')->orderByDesc('created_at')->orderByDesc('id');
+        return self::query()->fromSub($union, 'library_entries')->newestFirst();
     }
 
     /**
-     * Narrows the library to the documents whose published revision holds the words and the reports whose text does; a
-     * report's id is never a document's, so the ids found among reports name only reports.
+     * The documents whose published revision holds the words and the reports whose text does; a report's id is never
+     * a document's, so the ids found among reports name only reports.
      *
-     * @param  Builder<covariant Model>  $entries
+     * @param  Builder<self>  $query
      */
-    public static function narrowToWords(Builder $entries, string $words): void
+    #[Scope]
+    protected function holdingWords(Builder $query, string $words): void
     {
         $revisionIds = DocumentRevision::query()->idsMatching($words);
         $reportIds = Report::query()->idsMatching($words);
 
-        $entries->where(fn (Builder $found) => $found->whereIn('revision_id', $revisionIds)->orWhereIn('id', $reportIds));
+        $query->where(fn (Builder $found) => $found->whereIn('revision_id', $revisionIds)->orWhereIn('id', $reportIds));
+    }
+
+    /**
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function newestFirst(Builder $query): void
+    {
+        $query->orderByDesc('created_at')->orderByDesc('id');
     }
 
     public function asResource(): LibraryEntryResource

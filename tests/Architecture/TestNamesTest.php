@@ -10,6 +10,7 @@ use Tests\Architecture\Support\TestNames;
 use Tests\Fixtures\TestNames\OrderedDispatchTest;
 use Tests\Fixtures\TestNames\PostMessageTest;
 use Tests\Fixtures\TestNames\WrongRouteTest;
+use Tests\Support\RefreshHookDatabase;
 use Tests\Support\TimeLimits\TimeLimit;
 
 /**
@@ -18,6 +19,8 @@ use Tests\Support\TimeLimits\TimeLimit;
 #[TimeLimit(seconds: 20, reason: 'It parses every test file of the project.')]
 final class TestNamesTest extends TestCase
 {
+    use RefreshHookDatabase;
+
     public function test_a_test_named_for_something_else_is_listed_and_a_well_named_one_passes(): void
     {
         $this->assertSame(
@@ -38,6 +41,7 @@ final class TestNamesTest extends TestCase
             $this->app->make(DriverAdapterRegistry::class),
         );
     }
+
     /**
      * @return list<string>
      */
