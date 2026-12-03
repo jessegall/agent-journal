@@ -54,7 +54,11 @@ final readonly class DockerClient
      */
     public function buildImage(DockerImage $image): array
     {
-        $query = ['t' => $image->name(), 'dockerfile' => basename($image->dockerfile())];
+        $query = [
+            't' => $image->name(),
+            'dockerfile' => basename($image->dockerfile()),
+        ];
+
         $context = $this->contextOf(dirname($image->dockerfile()));
 
         $response = $this->engine()
@@ -133,7 +137,10 @@ final readonly class DockerClient
      */
     public function containerLogs(string $containerId): string
     {
-        $query = ['stdout' => 1, 'stderr' => 1];
+        $query = [
+            'stdout' => 1,
+            'stderr' => 1,
+        ];
 
         return $this->engine()->get("/containers/{$containerId}/logs", $query)->throw()->body();
     }
