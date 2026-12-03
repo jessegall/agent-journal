@@ -11,10 +11,10 @@ vi.mock("@inertiajs/vue3", async (original) => ({
 }));
 
 describe("the Integrations page", () => {
-    it("offers a token field to connect GitHub while it is not connected", () => {
+    it("offers both ways to connect GitHub while it is not connected", () => {
         const view = mount(Index, { props: { github: undefined, repositories: undefined } });
 
-        expect(view.find("[data-secret-token-form] input[type='password']").exists()).toBe(true);
+        expect(view.findAll("[data-account-connect-choices] [data-option]")).toHaveLength(2);
         expect(view.find("[data-github-connected]").exists()).toBe(false);
     });
 
@@ -23,6 +23,6 @@ describe("the Integrations page", () => {
 
         expect(view.get("[data-github-connected]").text()).toContain("octo-owner");
         expect(view.find("[data-github-disconnect]").exists()).toBe(true);
-        expect(view.find("[data-secret-token-form]").exists()).toBe(false);
+        expect(view.find("[data-account-connect-choices]").exists()).toBe(false);
     });
 });

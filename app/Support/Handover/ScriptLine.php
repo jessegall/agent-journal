@@ -9,8 +9,8 @@ namespace App\Support\Handover;
  */
 final readonly class ScriptLine
 {
-    public static function for(string $scriptAddress): string
+    public static function for(string $address): string
     {
-        return "curl -fsSL {$scriptAddress} | sh";
+        return "curl -fsSL {$address} | sh";
     }
 }

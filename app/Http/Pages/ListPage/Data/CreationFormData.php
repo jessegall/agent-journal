@@ -51,9 +51,9 @@ final class CreationFormData extends Data
     /**
      * The same form, which an agent may also draft into when a noun is given, offered as its guided way.
      */
-    public function draftedAs(string|null $draftNoun, string $guidedWay): self
+    public function draftedAs(string|null $noun, string $guidedWay): self
     {
-        return clone ($this, ['draftNoun' => $draftNoun, 'guidedWay' => $guidedWay]);
+        return clone ($this, ['draftNoun' => $noun, 'guidedWay' => $guidedWay]);
     }
 
     /**

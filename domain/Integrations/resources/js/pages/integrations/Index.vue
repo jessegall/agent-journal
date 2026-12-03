@@ -3,10 +3,9 @@ import { Deferred, router, setLayoutProps, useForm } from "@inertiajs/vue3";
 import SkeletonLines from "@library/SkeletonLines";
 import Button from "@library/Button";
 import Card from "@library/Card";
-import SecretTokenForm from "@library/SecretTokenForm";
+import AccountConnectChoices from "@library/AccountConnectChoices";
 import PageHeader from "@library/PageHeader";
-import TextLink from "@library/TextLink";
-import { githubDisconnect, githubToken } from "@generated/routes/integrations";
+import { githubDisconnect, githubHandovers, githubToken } from "@generated/routes/integrations";
 import type { IntegrationsPage } from "@generated/types/integrations";
 import RepositoryList from "./partials/RepositoryList.vue";
 
@@ -56,16 +55,11 @@ function disconnect(): void {
                     </template>
                     <template v-else>
                         <p class="text-text-2">
-                            Connect GitHub so the journal can list your repositories and clone them into projects. Paste a
-                            token: a fine-grained one needs read access to Contents and Metadata, or run
-                            <code>gh auth token</code> on a computer where the GitHub CLI is signed in and paste what it
-                            prints.
+                            Connect GitHub so the journal can list your repositories and clone them into projects. A
+                            fine-grained token needs read access to Contents and Metadata.
                         </p>
-                        <SecretTokenForm :address="githubToken().url" label="GitHub token" send-label="Connect GitHub">
-                            <TextLink href="https://github.com/settings/tokens" target="_blank" rel="noreferrer">
-                                GitHub token settings
-                            </TextLink>
-                        </SecretTokenForm>
+                        <AccountConnectChoices service="GitHub" :token-address="githubToken().url"
+                            :handover-address="githubHandovers().url" :reload-only="['github']" />
                     </template>
                 </div>
             </Card>

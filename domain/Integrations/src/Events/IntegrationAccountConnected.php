@@ -4,10 +4,12 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Events;
 
+use Domain\Integrations\Contracts\IntegrationAccountEvent;
+
 /**
  * An owner connected an account, or replaced the credential of one already connected.
  */
-final readonly class IntegrationAccountConnected implements IntegrationEvent
+final readonly class IntegrationAccountConnected implements IntegrationAccountEvent
 {
     public function __construct(public string $accountId) {}
 }

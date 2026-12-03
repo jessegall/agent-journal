@@ -170,14 +170,19 @@ describe("the Projects page", () => {
     });
 
     it("opens GitHub on its own screen: the way to connect it, or the connected login", async () => {
-        const unconnected = { isConnected: false, connectHref: "/integrations", tokenAddress: "/integrations/github/token" };
+        const unconnected = {
+            isConnected: false,
+            connectHref: "/integrations",
+            tokenAddress: "/integrations/github/token",
+            handoverAddress: "/integrations/github/handovers",
+        };
         const view = mount(Projects, {
             props: { projects: [shop], shown: reader, machineFolders: [], exports: [], githubAccount: unconnected },
             global: DIALOG_INLINE,
         });
         await view.get("[data-add-project]").trigger("click");
         await view.get("[data-option='repository']").trigger("click");
-        expect(view.find("[data-github-way] [data-secret-token-form] input[type='password']").exists()).toBe(true);
+        expect(view.findAll("[data-github-way] [data-account-connect-choices] [data-option]")).toHaveLength(2);
 
         const connected = { isConnected: true, login: "octo-owner", connectHref: "/integrations" };
         const linked = mount(Projects, {

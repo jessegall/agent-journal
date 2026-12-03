@@ -4,9 +4,13 @@ declare(strict_types=1);
 
 use App\Accounts\AccountOwnerCheck;
 use App\Http\Navigation\DeclaredPages;
+use App\Support\Handover\OneTimeCode;
 use Domain\Integrations\Http\Controllers\ConnectGithubTokenController;
 use Domain\Integrations\Http\Controllers\DisconnectGithubController;
+use Domain\Integrations\Http\Controllers\GithubHandoverScriptController;
+use Domain\Integrations\Http\Controllers\HandOverGithubLoginController;
 use Domain\Integrations\Http\Controllers\IntegrationsController;
+use Domain\Integrations\Http\Controllers\IssueGithubHandoverController;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware(['web', 'auth', 'journal.user', 'journal.domain:Integrations'])->group(function (): void {
@@ -19,7 +23,22 @@ Route::middleware(['web', 'auth', 'journal.user', 'journal.domain:Integrations']
         ->name('integrations.github-token')
         ->middleware(['journal.check:'.AccountOwnerCheck::class, 'throttle:6,1']);
 
+    Route::post('integrations/github/handovers', IssueGithubHandoverController::class)
+        ->name('integrations.github-handovers')
+        ->middleware(['journal.check:'.AccountOwnerCheck::class, 'throttle:10,1']);
+
     Route::post('integrations/github/disconnect', DisconnectGithubController::class)
         ->name('integrations.github-disconnect')
         ->middleware('journal.check:'.AccountOwnerCheck::class);
 });
+
+// A GitHub handover's one line fetches its script by its one-time code, the only name it is served under.
+Route::get('integrations/github/{code}.sh', GithubHandoverScriptController::class)
+    ->where('code', OneTimeCode::PATTERN)
+    ->name('integrations.github-handover-script')
+    ->middleware(['journal.domain:Integrations', 'throttle:30,1']);
+
+// A handover's script hands the login over with its one-time code alone: no session, cookie or CSRF token.
+Route::post('integrations/github/handover', HandOverGithubLoginController::class)
+    ->name('integrations.github-handover')
+    ->middleware(['journal.domain:Integrations', 'throttle:20,1']);

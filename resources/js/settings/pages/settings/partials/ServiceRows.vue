@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import type { ServiceGroup, ServiceRowData } from "@generated/types/settings";
-import Dot from "@library/Dot";
 import ListRow from "@library/ListRow";
 import StateBadge from "@library/StateBadge";
 import { timeAgo } from "@library/format";
@@ -16,8 +15,8 @@ defineProps<{
 const emit = defineEmits<{ open: [row: ServiceRowData] }>();
 
 /** The columns beside the name: Status alone while a log is open, with Health, Since and Restarts otherwise. */
-const COLUMNS = "grid-cols-[16px_minmax(0,1fr)_112px]";
-const WIDE_COLUMNS = "lg:grid-cols-[16px_minmax(0,1fr)_112px_88px_96px_72px]";
+const COLUMNS = "grid-cols-[minmax(0,1fr)_112px]";
+const WIDE_COLUMNS = "lg:grid-cols-[minmax(0,1fr)_112px_88px_96px_72px]";
 
 /** How long ago the service last started, or a dash when it was never seen starting. */
 function since(row: ServiceRowData): string {
@@ -29,7 +28,6 @@ function since(row: ServiceRowData): string {
     <div>
         <div class="grid items-center gap-3 border-b border-line px-3 py-2 text-group text-text-3"
             :class="[COLUMNS, { [WIDE_COLUMNS]: !selected }]" aria-hidden="true">
-            <span />
             <span>{{ group === "engine" ? "Service" : "Container" }}</span>
             <span>Status</span>
             <template v-if="!selected">
@@ -44,16 +42,6 @@ function since(row: ServiceRowData): string {
                     <ListRow variant="grid" :selected="selected === row.name" :dim="!isReported"
                         :class="[COLUMNS, { [WIDE_COLUMNS]: !selected }]"
                         :data-service-name="row.name" @click="emit('open', row)">
-                        <template #lead>
-                            <span class="flex justify-center">
-                                <template v-if="!isReported">
-                                    <Dot tone="hollow" />
-                                </template>
-                                <template v-else-if="serviceState(row, isReported, isUpdating).tone === 'danger'">
-                                    <Dot state="failed" />
-                                </template>
-                            </span>
-                        </template>
                         <template #title><span class="font-mono">{{ row.name }}</span></template>
                         <template v-if="row.role" #subline>{{ row.role }}</template>
                         <template #trail>

@@ -10,7 +10,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * An owner's account of a repository service as the Add project dialog shows it: connected as a login, or not, the
- * page to connect it on, and the address a pasted token is sent to, while a domain connects such accounts.
+ * page to connect it on, and while none is connected, the address a pasted token is sent to and the address that
+ * makes the one line handing a command-line login over.
  */
 #[TypeScript]
 final class RepositoryAccountData extends Data
@@ -20,20 +21,27 @@ final class RepositoryAccountData extends Data
         public readonly string|Optional $login = new Optional(),
         public readonly string|Optional $connectHref = new Optional(),
         public readonly string|Optional $tokenAddress = new Optional(),
+        public readonly string|Optional $handoverAddress = new Optional(),
     ) {}
 
-    public static function connectedAs(string $login, string $connectHref): self
+    public static function connectedAs(string $login, string $href): self
     {
-        return new self(true, $login, $connectHref);
+        return new self(true, $login, $href);
     }
 
     /**
-     * No account is connected; where a domain connects such accounts, the page and the token address to connect one.
+     * No account is connected, and nothing here connects one.
      */
-    public static function unconnected(
-        string|Optional $connectHref = new Optional(),
-        string|Optional $tokenAddress = new Optional(),
-    ): self {
-        return new self(false, connectHref: $connectHref, tokenAddress: $tokenAddress);
+    public static function unconnected(): self
+    {
+        return new self(false);
+    }
+
+    /**
+     * No account is connected yet: the page that connects one, where a pasted token goes, and what makes a handover.
+     */
+    public static function connectable(string $href, string $tokenAddress, string $handoverAddress): self
+    {
+        return new self(false, connectHref: $href, tokenAddress: $tokenAddress, handoverAddress: $handoverAddress);
     }
 }

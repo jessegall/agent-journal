@@ -1,0 +1,19 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Integrations\Exceptions;
+
+use App\Bus\Contracts\CommandRefusal;
+use RuntimeException;
+
+/**
+ * A GitHub CLI handover that cannot go on: no live handover waits for its one-time code.
+ */
+final class GithubHandoverRefused extends RuntimeException implements CommandRefusal
+{
+    public static function codeUnknown(): self
+    {
+        return new self('This line is no longer valid: return to the journal and get a new line.');
+    }
+}

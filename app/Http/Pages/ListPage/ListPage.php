@@ -380,7 +380,7 @@ abstract class ListPage extends Data
     }
 
     /**
-     * The domain the page belongs to, by its namespace (Domain\Rules\... belongs to Rules); null for core.
+     * The domain the page belongs to, by the second part of its Domain namespace; null for core.
      */
     private function owner(): string|null
     {

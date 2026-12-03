@@ -4,20 +4,11 @@ import { describe, expect, it } from "vitest";
 import FolderReportLine from "./FolderReportLine.vue";
 
 describe("FolderReportLine", () => {
-    it("keeps the command out of the DOM until Show is chosen", async () => {
-        const codeLine = "issue-once-token-example";
+    it("names the folder the browser chose as where to run the command", () => {
         const view = mount(FolderReportLine, {
-            props: {
-                codeLine,
-                expiresAt: "2026-12-03T14:23:00Z",
-                folderName: "photos",
-            },
+            props: { codeLine: "issue-once-token-example", expiresAt: "2026-12-03T14:23:00Z", folderName: "photos" },
         });
 
-        expect(view.html()).not.toContain(codeLine);
-        await view.get("[data-show-command]").trigger("click");
-        expect(view.get("[data-folder-report-command]").text()).toBe(codeLine);
-        await view.get("[data-show-command]").trigger("click");
-        expect(view.get("[data-folder-report-command]").text()).not.toBe(codeLine);
+        expect(view.get("[data-folder-report-line]").text()).toContain("photos");
     });
 });

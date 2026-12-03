@@ -54,8 +54,8 @@ final class PageActionData extends Data
      *
      * @param  list<PageActionData>  $options
      */
-    public function withOptions(array $options, string $optionsLabel): self
+    public function withOptions(array $options, string $label): self
     {
-        return clone ($this, ['options' => $options, 'optionsLabel' => $optionsLabel]);
+        return clone ($this, ['options' => $options, 'optionsLabel' => $label]);
     }
 }

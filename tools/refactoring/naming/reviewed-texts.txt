@@ -112,6 +112,8 @@ Confirm the folder and the updater will add it. The agent daemon restarts, so ag
 Confirm the folder to link it from {{ attempt.hostMachineName }} as a project of its own.
 Connect GitHub
 Connect using CLI
+Connect with a ${props.service} token
+Connect with the ${props.service} CLI
 Connected
 Connecting
 Connecting GitHub is switched off on this journal. Link a folder with Connect using CLI.
@@ -188,7 +190,6 @@ Gateway runtime
 General work
 GitHub is connected as {{ account.login }}
 GitHub is not available
-GitHub token
 Give folder
 Global
 Headers
@@ -235,6 +236,7 @@ Log lines
 Make default
 Make it the default once it is ready
 Making the command…
+Making the line…
 Mandatory
 Mandatory: read before it starts. Access: loaded when its work calls for it. Any other skill it cannot load.
 Mark all read
@@ -321,6 +323,7 @@ Open ↗
 Operation
 Ordinary
 Other agents
+Other ways to connect
 Other ways to write it: {{ revision.spellings.join(", ") || "none" }}
 Outcome
 Outcome unknown: {{ unknown }}
@@ -333,7 +336,7 @@ Package install
 Page {{ page }} of {{ lastPage }}
 Pages
 Password
-Paste a GitHub token, or what gh auth token prints on a computer where the GitHub CLI is signed in.
+Paste a token you made on ${props.service}.
 Paste it below and send it.
 Path
 Path or route
@@ -415,7 +418,9 @@ Rules it works under
 Rules not available
 Run ${props.runId}
 Run a one-time command inside the folder.
+Run one line on a computer where the ${props.service} CLI is signed in.
 Run outcome
+Run this in a terminal on a computer where the {{ service }} CLI is signed in. It names the login and asks once before it connects.
 Run {{ run.id }}
 Run {{ sample.runId }}: {{ sample.parts.join("; ") }}
 Running

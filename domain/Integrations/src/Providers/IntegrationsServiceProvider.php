@@ -18,5 +18,6 @@ final class IntegrationsServiceProvider extends ServiceProvider
     public function boot(): void
     {
         $this->loadRoutesFrom(dirname(__DIR__, 2).'/routes/integrations.php');
+        $this->loadViewsFrom(dirname(__DIR__, 2).'/resources/views', 'integrations');
     }
 }

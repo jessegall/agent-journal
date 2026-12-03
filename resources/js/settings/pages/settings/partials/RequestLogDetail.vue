@@ -55,7 +55,7 @@ function copyWhole(): void {
                 <small class="font-mono text-badge text-text-3">route {{ row.routeName }}</small>
             </template>
         </header>
-        <Tabs v-model="tab" :tabs="TABS" label="Request" variant="inline">
+        <Tabs v-model="tab" :tabs="TABS" label="Request" variant="filters">
             <template #headers>
                 <FactList headers class="m-3">
                     <template v-for="header in entry.requestHeaders" :key="header.name">
