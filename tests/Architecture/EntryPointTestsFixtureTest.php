@@ -100,14 +100,14 @@ final class EntryPointTestsFixtureTest extends TestCase
     public function test_an_entry_two_test_classes_name_is_listed_with_both_files(): void
     {
         $results = new EntryTestResults([], [
-            new NamedEntry('tests/Routes/Settings/SavePostTest.php', 'SavePostTest', EntryType::Route, self::SAVE),
+            new NamedEntry('tests/Routes/Settings/SaveSettingsPageControllerSavePostTest.php', 'SavePostTest', EntryType::Route, self::SAVE),
             new NamedEntry('tests/Routes/Settings/OtherPostTest.php', 'OtherPostTest', EntryType::Route, self::SAVE),
             new NamedEntry('tests/Hooks/StopTest.php', 'StopTest', EntryType::Hook, 'claude-code Stop'),
             new NamedEntry('tests/Hooks/StopTest.php', 'StopTest', EntryType::Hook, 'claude-code SubagentStop'),
         ], []);
 
         $this->assertSame([
-            'The route method POST settings.save is named by more than one test class, in tests/Routes/Settings/SavePostTest.php, tests/Routes/Settings/OtherPostTest.php: keep one.',
+            'The route method POST settings.save is named by more than one test class, in tests/Routes/Settings/SaveSettingsPageControllerSavePostTest.php, tests/Routes/Settings/OtherPostTest.php: keep one.',
         ], $results->doubles());
     }
 }

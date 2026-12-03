@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Profiles\Events;
 
+use App\Bus\Results\DefersUntilCommit;
 use App\Profiles\Enums\ProfileRunStatus;
 use App\Sessions\Contracts\ProfileRunEvent;
 
@@ -12,6 +13,8 @@ use App\Sessions\Contracts\ProfileRunEvent;
  */
 final readonly class ProfileRunFinished implements ProfileEvent, ProfileRunEvent
 {
+    use DefersUntilCommit;
+
     public function __construct(
         public string $runId,
         public ProfileRunStatus $status,

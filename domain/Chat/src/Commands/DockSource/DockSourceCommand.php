@@ -6,7 +6,7 @@ namespace Domain\Chat\Commands\DockSource;
 
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
-use App\Bus\Attributes\RepeatableRead;
+use App\Bus\Attributes\ReadsOneSnapshot;
 use App\Bus\Attributes\RetainedActorRequestKey;
 use App\Bus\Command;
 use Domain\Chat\Data\DockResult;
@@ -17,9 +17,11 @@ use Domain\Chat\Policies\DockPlacementPolicy;
  * Docks one readable source in a conversation the actor takes part in, for both sides of it: the one named, or the
  * only one it has.
  *
+ * Source visibility and project ownership are read separately without locking the source.
+ *
  * @extends Command<DockResult>
  */
-#[RepeatableRead]
+#[ReadsOneSnapshot]
 #[RetainedActorRequestKey]
 #[Authorize(DockPlacementPolicy::class, AccessType::Edit)]
 final readonly class DockSourceCommand extends Command

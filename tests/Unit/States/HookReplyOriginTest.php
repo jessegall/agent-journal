@@ -58,7 +58,7 @@ final class HookReplyOriginTest extends TestCase
             yield $command;
         })());
         $wrapped = $this->reply((function () use ($fact, $command): Generator {
-            yield new AfterCommit($fact);
+            yield $fact->afterCommit();
 
             yield $command;
         })());

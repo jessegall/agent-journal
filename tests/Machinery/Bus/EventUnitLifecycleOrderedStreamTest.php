@@ -8,7 +8,6 @@ use App\Bus\Dtos\TransactionOptions;
 use App\Bus\Enums\TransactionIsolation;
 use App\Bus\EventUnitLifecycle;
 use App\Bus\ListenerRegistry;
-use App\Bus\Results\AfterCommit;
 use App\Bus\Results\ResultFrames;
 use Generator;
 use Illuminate\Database\ConnectionInterface;
@@ -140,7 +139,7 @@ final class EventUnitLifecycleOrderedStreamTest extends TestCase
     private function stream(string $label): void
     {
         $this->app->make(ResultFrames::class)->driveScoped(function () use ($label): Generator {
-            yield new AfterCommit(new StreamedRenameNoticed($label));
+            yield new StreamedRenameNoticed($label)->afterCommit();
         });
     }
 

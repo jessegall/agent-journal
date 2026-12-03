@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Processes\Events;
 
+use App\Bus\Results\DefersUntilCommit;
 use App\Processes\Contracts\PartRunEvent;
 
 /**
@@ -11,6 +12,8 @@ use App\Processes\Contracts\PartRunEvent;
  */
 final readonly class PartRunStarted implements PartRunEvent, ProcessEvent
 {
+    use DefersUntilCommit;
+
     public function __construct(
         public string $partId,
         public string $host,

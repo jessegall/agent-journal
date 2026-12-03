@@ -38,7 +38,9 @@ trait InsertsAbsentRows
         $this->syncOriginal();
 
         if ($this instanceof EventSource) {
-            Container::getInstance()->make(RowCapture::class)->persisted($this);
+            $capture = Container::getInstance()->make(RowCapture::class);
+            $capture->inserted($this);
+            $capture->persisted($this);
         }
 
         return true;

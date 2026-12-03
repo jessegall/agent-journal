@@ -12,6 +12,8 @@ use Illuminate\Database\Eloquent\Model;
  */
 interface RowCapture
 {
+    public function inserted(Model&EventSource $row): void;
+
     /**
      * Takes note of a row that was just saved, so its facts are raised.
      */

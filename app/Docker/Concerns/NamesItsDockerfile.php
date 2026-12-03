@@ -6,6 +6,8 @@ namespace App\Docker\Concerns;
 
 /**
  * An image's Dockerfile name and its build context, both read from the path its dockerfile() gives.
+ *
+ * @phpstan-require-implements \App\Docker\Contracts\DockerImage
  */
 trait NamesItsDockerfile
 {

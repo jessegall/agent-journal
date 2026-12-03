@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Processes\Events;
 
+use App\Bus\Results\DefersUntilCommit;
 use App\Processes\Enums\RunLogicalResult;
 
 /**
@@ -12,6 +13,8 @@ use App\Processes\Enums\RunLogicalResult;
  */
 final readonly class RunOutcomeRecorded implements ProcessEvent
 {
+    use DefersUntilCommit;
+
     public function __construct(
         public string $runId,
         public string $attemptId,

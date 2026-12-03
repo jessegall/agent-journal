@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Accounts\Events;
 
+use App\Bus\Results\DefersUntilCommit;
 use App\Profiles\Data\ProfileKey;
 
 /**
@@ -12,6 +13,8 @@ use App\Profiles\Data\ProfileKey;
  */
 final readonly class ProfileRevisionRevoked implements AccountEvent
 {
+    use DefersUntilCommit;
+
     public function __construct(
         public ProfileKey $key,
         public int $revision,

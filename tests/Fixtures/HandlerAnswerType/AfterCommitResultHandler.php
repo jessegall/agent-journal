@@ -15,6 +15,6 @@ final class AfterCommitResultHandler implements CommandHandler
      */
     public function handle(CardCommand $command): HandlerResult
     {
-        return HandlerResult::of(new AfterCommit(new CardDrawn()));
+        return HandlerResult::of(new CardDrawn()->afterCommit());
     }
 }

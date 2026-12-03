@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Sessions\Events;
 
+use App\Bus\Results\DefersUntilCommit;
 use App\States\Data\StackTarget;
 
 /**
@@ -11,6 +12,8 @@ use App\States\Data\StackTarget;
  */
 final readonly class SessionOpened implements SessionEvent
 {
+    use DefersUntilCommit;
+
     public function __construct(
         public string $agentId,
         public string $sessionId,

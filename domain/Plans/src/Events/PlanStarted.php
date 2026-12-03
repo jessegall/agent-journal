@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Plans\Events;
 
 use App\Actors\ActorReference;
+use App\Bus\Results\DefersUntilCommit;
 use App\Http\Navigation\Contracts\ClientUpdate;
 
 /**
@@ -13,6 +14,8 @@ use App\Http\Navigation\Contracts\ClientUpdate;
  */
 final readonly class PlanStarted implements ClientUpdate, PlanEvent
 {
+    use DefersUntilCommit;
+
     public function __construct(
         public string $planId,
         public ActorReference $startedBy,

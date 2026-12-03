@@ -6,16 +6,18 @@ namespace Domain\Sequences\Commands\StartSequence;
 
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
-use App\Bus\Attributes\RepeatableRead;
+use App\Bus\Attributes\ReadsOneSnapshot;
 use App\Bus\Command;
 use Domain\Sequences\Policies\SequenceRunPolicy;
 
 /**
  * Starts an existing sequence run for the agent of a session; the start and its state commit together.
  *
+ * The target session's liveness and the run's follower are read without locking the session row.
+ *
  * @extends Command<null>
  */
-#[RepeatableRead]
+#[ReadsOneSnapshot]
 #[Authorize(SequenceRunPolicy::class, AccessType::Create)]
 final readonly class StartSequenceCommand extends Command
 {

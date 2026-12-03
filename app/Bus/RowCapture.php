@@ -19,6 +19,11 @@ final readonly class RowCapture implements RowCaptureContract
 {
     public function __construct(private ActiveEventUnits $units, private OutsideCommandAllowance $outsideCommands) {}
 
+    public function inserted(Model&EventSource $row): void
+    {
+        $this->units->activeFor($row->getConnection())->forAll(fn (EventUnit $unit) => $unit->recordInsert($row));
+    }
+
     public function persisted(Model&EventSource $row): void
     {
         $this->units->activeFor($row->getConnection())->forAll(fn (EventUnit $unit) => $unit->openSlot($row));

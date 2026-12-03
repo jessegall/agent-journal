@@ -1,0 +1,54 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Chat\Tests\Routes;
+
+use App\Inboxes\Models\Inbox;
+use App\Profiles\Data\ProfileBase;
+use Domain\Chat\ChatDomain;
+use Domain\Chat\Http\Controllers\ChatController;
+use Inertia\Testing\AssertableInertia;
+use Tests\Support\DomainBoot;
+use Tests\Support\Entries\Attributes\TestsRoute;
+use Tests\Support\Entries\Caller;
+use Tests\Support\Entries\GuardedRouteEntryTestCase;
+use Tests\Support\Entries\RouteCall;
+use Tests\Support\Seeding\TestJournal;
+
+/**
+ * New chat is a page of its own: the chat bar's agents, the profiles a chat starts on with the main agent's chosen, and
+ * no conversation; reading it opens no chat.
+ */
+#[TestsRoute('GET', 'chat.new-chat')]
+final class ChatControllerNewChatGetTest extends GuardedRouteEntryTestCase
+{
+    public function test_the_page_shows_the_chat_bar_and_no_conversation(): void
+    {
+        $this->journal->owner()->installProfiles()->idleAgent('Agent 2', 'agent');
+
+        $this->actingAs($this->journal->ownerUser())->get(route('chat.new-chat'))->assertInertia(
+            fn (AssertableInertia $page) => $page->component(ChatController::NEW_CHAT_PAGE)
+                ->has('chat.agents', 1)
+                ->missing('chat.conversation')
+                ->where('selectedProfileKey', ProfileBase::agent()->key)
+                ->where('profiles.0.key', ProfileBase::agent()->key)
+                ->etc(),
+        );
+
+        $chats = Inbox::query()->unnamed()->count();
+        $this->assertSame(0, $chats);
+    }
+
+    protected static function bootedDomains(): array
+    {
+        return DomainBoot::withRequirements(ChatDomain::class);
+    }
+
+    protected function arrange(TestJournal $journal): RouteCall
+    {
+        $journal->owner();
+
+        return RouteCall::as(Caller::User);
+    }
+}

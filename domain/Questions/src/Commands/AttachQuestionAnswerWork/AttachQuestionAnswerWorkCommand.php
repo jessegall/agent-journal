@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Questions\Commands\AttachQuestionAnswerWork;
 
-use App\Bus\Attributes\RepeatableRead;
 use App\Bus\Command;
 
 /**
@@ -13,7 +12,6 @@ use App\Bus\Command;
  *
  * @extends Command<null>
  */
-#[RepeatableRead]
 final readonly class AttachQuestionAnswerWorkCommand extends Command
 {
     public function __construct(public string $questionId) {}

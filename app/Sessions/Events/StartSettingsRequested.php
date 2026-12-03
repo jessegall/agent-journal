@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Sessions\Events;
 
 use App\Bus\Contracts\Events\RepliedAtOnce;
+use App\Bus\Results\DefersUntilCommit;
 use App\Sessions\IsolatedHookSettings;
 
 /**
@@ -12,6 +13,8 @@ use App\Sessions\IsolatedHookSettings;
  */
 final readonly class StartSettingsRequested implements RepliedAtOnce, SessionEvent
 {
+    use DefersUntilCommit;
+
     public function __construct(
         public string $driver,
         public IsolatedHookSettings $settings,

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Sessions\Events;
 
+use App\Bus\Results\DefersUntilCommit;
 use App\Sessions\Contracts\AgentSessionEvent;
 
 /**
@@ -12,6 +13,8 @@ use App\Sessions\Contracts\AgentSessionEvent;
  */
 final readonly class SessionSkillsHanded implements AgentSessionEvent, SessionEvent
 {
+    use DefersUntilCommit;
+
     /**
      * @param  list<string>  $keys
      * @param  list<string>  $mandatoryKeys

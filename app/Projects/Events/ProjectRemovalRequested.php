@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Projects\Events;
 
 use App\Bus\Contracts\Events\RepliedAtOnce;
+use App\Bus\Results\DefersUntilCommit;
 use App\States\Data\StackTarget;
 use DateTimeImmutable;
 
@@ -14,6 +15,8 @@ use DateTimeImmutable;
  */
 final class ProjectRemovalRequested implements ConnectionEvent, RepliedAtOnce
 {
+    use DefersUntilCommit;
+
     public readonly DateTimeImmutable $occurredAt;
 
     /**

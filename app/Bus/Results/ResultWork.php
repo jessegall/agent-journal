@@ -120,6 +120,11 @@ final class ResultWork
         $this->commands[] = new QueuedCommand($origin, $child, $this->sequence++);
     }
 
+    public function enqueueAfterCommit(ResultOrigin $origin, ChildOperation $child): void
+    {
+        $this->unitFor($origin)->deferCommand($child);
+    }
+
     /**
      * Stages the fact in the active unit's ordered stream at once, under its producer's origin.
      */

@@ -6,6 +6,7 @@ namespace App\Problems\Resources;
 
 use App\Problems\Enums\ProblemStatus;
 use Carbon\CarbonImmutable;
+use Spatie\LaravelData\Attributes\MapInputName;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Resource;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
@@ -31,7 +32,7 @@ final class ProblemResource extends Resource
         public readonly string|null $recipientId,
         #[Ulid]
         public readonly string|null $inboxId,
-        #[Ulid]
+        #[Ulid, MapInputName('handoff_message')]
         public readonly string|null $messageId,
         public readonly int|null $handoffVersion,
         public readonly CarbonImmutable|null $createdAt,

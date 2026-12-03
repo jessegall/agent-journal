@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Notifications\Events;
 
+use App\Bus\Results\DefersUntilCommit;
 use App\Notifications\Contracts\NotificationsMarkAllEvent;
 
 /**
@@ -11,5 +12,7 @@ use App\Notifications\Contracts\NotificationsMarkAllEvent;
  */
 final readonly class NotificationsMarkAllStarted implements NotificationEvent, NotificationsMarkAllEvent
 {
+    use DefersUntilCommit;
+
     public function __construct(public string $scopeId, public int $through) {}
 }

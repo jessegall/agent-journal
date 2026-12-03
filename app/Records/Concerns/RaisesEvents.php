@@ -16,6 +16,8 @@ use Illuminate\Database\Eloquent\Model;
  * Keeps the facts a model's own transitions establish, for EventSource; a transition raises only after its save
  * returned true. A recording model writes only what the capture sees: a counter as an attribute and its save, one
  * delete at a time, and an insert that may meet its row through insertIfAbsent.
+ *
+ * @phpstan-require-implements \App\Support\Eloquent\Contracts\EventSource
  */
 trait RaisesEvents
 {
@@ -32,6 +34,7 @@ trait RaisesEvents
      */
     public static function bootRaisesEvents(): void
     {
+        static::created(self::captureInsertedRow(...));
         static::saved(self::capturePersistedRow(...));
         static::deleted(self::capturePersistedRow(...));
     }
@@ -87,5 +90,10 @@ trait RaisesEvents
     private static function capturePersistedRow(Model&EventSource $row): void
     {
         Container::getInstance()->make(RowCapture::class)->persisted($row);
+    }
+
+    private static function captureInsertedRow(Model&EventSource $row): void
+    {
+        Container::getInstance()->make(RowCapture::class)->inserted($row);
     }
 }

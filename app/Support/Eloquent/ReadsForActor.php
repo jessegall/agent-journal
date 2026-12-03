@@ -14,6 +14,8 @@ use Illuminate\Database\Eloquent\Model;
 /**
  * The read for whoever acts in this request, for a model whose owner scope gives each actor its own rows: the
  * visibility provider of the actor's type decides which rows that is.
+ *
+ * @phpstan-require-implements \Illuminate\Contracts\Routing\UrlRoutable
  */
 trait ReadsForActor
 {

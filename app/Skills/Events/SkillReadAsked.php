@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Skills\Events;
 
+use App\Bus\Results\DefersUntilCommit;
 use App\Skills\Contracts\SkillSessionEvent;
 
 /**
@@ -12,6 +13,8 @@ use App\Skills\Contracts\SkillSessionEvent;
  */
 final readonly class SkillReadAsked implements SkillEvent, SkillSessionEvent
 {
+    use DefersUntilCommit;
+
     /**
      * @param  list<string>  $skillKeys
      */

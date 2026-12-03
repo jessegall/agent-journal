@@ -20,6 +20,8 @@ use Domain\Documents\Models\Document;
  * For the share provider of one Documents record type: the root's card for a preview, the cards of a batch of
  * linked targets, read only among the published records of that type, and the parent's live comments a page at a
  * time; any other target is ineligible.
+ *
+ * @phpstan-require-implements \App\Records\Contracts\ShareRecordProvider
  */
 trait SharesPublishedRecords
 {

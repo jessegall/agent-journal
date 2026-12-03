@@ -8,8 +8,8 @@ use App\Bus\Attributes\Authorize;
 use App\Bus\Attributes\Commands\RequiresRequestKey;
 use App\Bus\Attributes\Effect;
 use App\Bus\Attributes\Entry;
+use App\Bus\Attributes\ReadsOneSnapshot;
 use App\Bus\Attributes\ReceiptPartition;
-use App\Bus\Attributes\RepeatableRead;
 use App\Bus\Attributes\RetainedActorRequestKey;
 use App\Bus\Concerns\Reflects;
 use App\Bus\Enums\CommandEntry;
@@ -72,9 +72,9 @@ final readonly class DeclaredCommand
         return new self($command, $owner, $handler, $authorize, $entry);
     }
 
-    public function isRepeatableReadNeeded(): bool
+    public function needsSnapshot(): bool
     {
-        return $this->reflect($this->command)->hasAttribute(RepeatableRead::class);
+        return $this->reflect($this->command)->hasAttribute(ReadsOneSnapshot::class);
     }
 
     public function effect(): CommandEffectType

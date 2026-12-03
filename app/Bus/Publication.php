@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Bus;
 
+use App\Bus\Contracts\ChildOperation;
 use App\Bus\Contracts\CommittedListenerFailures;
 use App\Bus\Contracts\Events\FactStaging;
 use App\Bus\Exceptions\CommittedFactListenerFailed;
@@ -65,6 +66,10 @@ final class Publication
                 foreach ($unit->stagedBatch() as $occurrence) {
                     $this->deliver($occurrence->event, $occurrence->staged);
                 }
+
+                foreach ($unit->takeDeferredCommands() as $child) {
+                    $this->runChild($child);
+                }
             }
         } finally {
             $this->isReleasing = false;
@@ -115,6 +120,15 @@ final class Publication
             $this->failures[] = $failure;
         } catch (Throwable $failure) {
             $this->failures[] = CommittedFactListenerFailed::for($event::class, $failure);
+        }
+    }
+
+    private function runChild(ChildOperation $child): void
+    {
+        try {
+            $child->execute();
+        } catch (Throwable $failure) {
+            report($failure);
         }
     }
 }

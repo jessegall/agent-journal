@@ -7,6 +7,7 @@ namespace App\Problems\Models;
 use App\Actors\ActorReference;
 use App\Mcp\Concerns\BoundedReads;
 use App\Mcp\Concerns\Linkable;
+use App\Messages\Models\Message;
 use App\Problems\Data\ProblemObservation;
 use App\Problems\Data\ProblemSubject;
 use App\Problems\Enums\ProblemSeverity;
@@ -17,6 +18,7 @@ use App\Problems\Events\ProblemChanged;
 use App\Problems\Exceptions\ProblemRefused;
 use App\Problems\Resources\ProblemResource;
 use App\Records\Contracts\ReadableModel;
+use App\Records\Models\Link;
 use App\Support\Eloquent\JournalModel;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
@@ -39,7 +41,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property string|null $recipient_type
  * @property string|null $recipient_id
  * @property string|null $inbox_id
- * @property string|null $message_id
+ * @property-read string|null $handoff_message
  * @property string|null $handoff_request_id
  * @property int|null $handoff_version
  * @property CarbonImmutable|null $created_at
@@ -132,15 +134,6 @@ final class Problem extends JournalModel implements ReadableModel
         $this->inbox_id = $inboxId;
         $this->handoff_version = $this->version;
         $this->handoff_request_id = $requestKey;
-        $this->saveChange(ProblemTransitionType::HandedOff);
-    }
-
-    /**
-     * The handoff's message went out in the conversation; the recipient's read of it shows from now on.
-     */
-    public function linkHandoffMessage(string $messageId): void
-    {
-        $this->message_id = $messageId;
         $this->saveChange(ProblemTransitionType::HandedOff);
     }
 
@@ -384,7 +377,26 @@ final class Problem extends JournalModel implements ReadableModel
     #[Scope]
     protected function withMessage(Builder $query, string $messageId): void
     {
-        $query->where('message_id', $messageId);
+        $query->where($this->handoffMessage(), '=', $messageId);
+    }
+
+    /** @param Builder<self> $query */
+    #[Scope]
+    protected function withHandoffMessage(Builder $query): void
+    {
+        $query->addSelect($this->qualifyColumn('*'))->selectSub($this->handoffMessage(), 'handoff_message');
+    }
+
+    /** @return Builder<Link> */
+    private function handoffMessage(): Builder
+    {
+        return Link::query()
+            ->fromSourceType(self::linkType())
+            ->toTargetType(Message::linkType())
+            ->whereColumn('source_id', $this->getQualifiedKeyName())
+            ->newestFirst()
+            ->limit(1)
+            ->select('target_id');
     }
 
     /**

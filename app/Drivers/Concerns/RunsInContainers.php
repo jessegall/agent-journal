@@ -14,7 +14,7 @@ use PhpOption\Option;
 /**
  * A driver whose turns the journal runs, each in a container of its image.
  *
- * @phpstan-require-implements AgentDriver
+ * @phpstan-require-implements \App\Drivers\Contracts\AgentDriver
  */
 trait RunsInContainers
 {

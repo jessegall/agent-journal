@@ -40,6 +40,7 @@ final class AskAboutProblemTest extends TestCase
     private const array TABLES = [
         'problems',
         'problem_changes',
+        'links',
         'messages',
         'inboxes',
         'inbox_members',
@@ -75,7 +76,8 @@ final class AskAboutProblemTest extends TestCase
         $this->assertStringContainsString($linked->observation->title, $messages[0]->body);
         $this->assertStringContainsString($note, $messages[0]->body);
         $this->assertStringNotContainsString('http', $messages[0]->body);
-        $this->assertSame([$this->agentId(), $messages[0]->id], [$linked->recipient_id, $linked->message_id]);
+        $this->assertSame($this->agentId(), $linked->recipient_id);
+        $this->journal->assertLinked($linked, $messages[0]);
         $this->assertStringContainsString((string) $linked->inbox_id, $url);
     }
 

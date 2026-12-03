@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Events;
 
+use App\Bus\Results\DefersUntilCommit;
 use Domain\Integrations\Enums\GithubHandoverStatus;
 
 /**
@@ -11,5 +12,7 @@ use Domain\Integrations\Enums\GithubHandoverStatus;
  */
 final readonly class GithubHandoverChanged implements IntegrationEvent
 {
+    use DefersUntilCommit;
+
     public function __construct(public string $handoverId, public GithubHandoverStatus $status) {}
 }

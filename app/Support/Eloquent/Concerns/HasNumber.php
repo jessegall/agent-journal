@@ -18,6 +18,7 @@ use Illuminate\Database\Eloquent\Model;
  *
  * @property string $number_group_id
  * @property int $number
+ * @phpstan-require-implements \App\Records\Contracts\Numbered
  */
 trait HasNumber
 {

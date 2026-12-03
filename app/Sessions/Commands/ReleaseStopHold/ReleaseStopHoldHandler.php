@@ -24,6 +24,6 @@ final readonly class ReleaseStopHoldHandler implements CommandHandler
         $session = AgentSession::findLiveOf($command->agentId)
             ?? throw StartRefused::notRunning(Agent::resolveNamesOf([$command->agentId])[0]);
 
-        yield new AfterCommit(new StopHoldReleased($command->agentId, $session->id, $command->holdId));
+        yield new StopHoldReleased($command->agentId, $session->id, $command->holdId)->afterCommit();
     }
 }

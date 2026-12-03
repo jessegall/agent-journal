@@ -12,6 +12,9 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 /**
  * An actor model's side of messages: it is named by its actor type and id, attached to inboxes through its
  * memberships, and receives in the forwarding inbox it is attached to, otherwise in its personal inbox.
+ *
+ * @phpstan-require-implements \App\Messages\Contracts\MessageParticipant
+ * @phpstan-require-implements \App\Messages\Contracts\MessageReceiver
  */
 trait TakesPartInMessages
 {

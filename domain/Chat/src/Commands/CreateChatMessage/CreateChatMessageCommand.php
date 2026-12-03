@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Commands\CreateChatMessage;
 
-use App\Bus\Attributes\RepeatableRead;
 use App\Bus\Command;
 use Domain\Chat\Enums\ChatMessageType;
 
@@ -13,7 +12,6 @@ use Domain\Chat\Enums\ChatMessageType;
  *
  * @extends Command<string>
  */
-#[RepeatableRead]
 final readonly class CreateChatMessageCommand extends Command
 {
     public function __construct(

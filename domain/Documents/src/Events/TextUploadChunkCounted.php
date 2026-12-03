@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Documents\Events;
 
+use App\Bus\Results\DefersUntilCommit;
 use Domain\Documents\Contracts\TextUploadEvent;
 
 /**
@@ -11,6 +12,8 @@ use Domain\Documents\Contracts\TextUploadEvent;
  */
 final readonly class TextUploadChunkCounted implements DocumentEvent, TextUploadEvent
 {
+    use DefersUntilCommit;
+
     public function __construct(
         public string $uploadId,
     ) {}

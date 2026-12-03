@@ -10,9 +10,9 @@
 
 - The handler returns a `Generator`: `yield new XCommand(...)` runs the child inside the parent's transaction, and `return yield new XCommand(...)` hands on the child's result. Type it `@return Generator<int, Child|Other, ChildResult, Result>`.
 - Mark the handler `#[AtomicChildren('<why the children belong to this action>')]`, so its children commit or roll back with it.
-- A child joins the parent's transaction only when both run at the same isolation: a `#[RepeatableRead]` child under a read committed parent, or the other way round, is refused. Give the child the parent's isolation, or keep that step out of the action.
+- A child uses its parent's transaction. A child marked `#[ReadsOneSnapshot]` requires the parent to open a snapshot. A child with no snapshot requirement can run in either isolation.
 - A command that only another action runs is child-only: it carries no `#[Authorize]` and no `#[Entry]`, and its doc comment says which action runs it ("only the move that numbered the output runs it"). `EndActorInboxParticipationCommand` and `ApproveProvenReaderCommand` are examples.
 - A command carries ids, value classes and `list<...>` of them, never a map and never an Eloquent model: pass `ActorReference`, `RecordIdentity` or a Dto, and let the child load and lock its own row.
 - A handler never injects another handler or calls one through the bus: the step is a yielded child. A service that ran several commands in a row becomes the handler that yields them.
-- A fact that must wait for the commit is yielded as `new AfterCommit($fact)`.
+- A fact that must wait for the commit defers itself: `yield new TaskRunClaimed(...)->afterCommit()`.
 - Every new child command has its own test under `tests/Commands`, and the composing command's test proves the whole action, its children's effects included.

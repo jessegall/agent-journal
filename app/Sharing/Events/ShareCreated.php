@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Sharing\Events;
 
+use App\Bus\Results\DefersUntilCommit;
 use App\Http\Navigation\Contracts\ClientUpdate;
 use App\Sharing\Support\ShareFact;
 
@@ -14,5 +15,7 @@ use App\Sharing\Support\ShareFact;
  */
 final readonly class ShareCreated implements ClientUpdate, ShareEvent
 {
+    use DefersUntilCommit;
+
     public function __construct(public ShareFact $share) {}
 }

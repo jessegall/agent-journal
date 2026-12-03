@@ -6,6 +6,7 @@ namespace Domain\Tasks\Events;
 
 use App\Actors\ActorReference;
 use App\Bus\Attributes\Listeners\TransactionListenerConsent;
+use App\Bus\Results\DefersUntilCommit;
 use Domain\Tasks\Contracts\TaskStateEvent;
 use Domain\Tasks\Enums\TaskStatus;
 
@@ -17,6 +18,8 @@ use Domain\Tasks\Enums\TaskStatus;
 #[TransactionListenerConsent]
 final readonly class TaskStarted implements TaskEvent, TaskStateEvent
 {
+    use DefersUntilCommit;
+
     public function __construct(
         public string $taskId,
         public ActorReference $actor,

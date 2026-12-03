@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Tasks\Events;
 
 use App\Actors\ActorReference;
+use App\Bus\Results\DefersUntilCommit;
 use Domain\Tasks\Contracts\TaskRunEvent;
 
 /**
@@ -13,6 +14,8 @@ use Domain\Tasks\Contracts\TaskRunEvent;
  */
 final readonly class TaskRunClaimed implements TaskEvent, TaskRunEvent
 {
+    use DefersUntilCommit;
+
     /**
      * @param  list<string>  $assignmentIds  the claim's own assignment and those it stands on
      */

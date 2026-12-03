@@ -6,7 +6,7 @@ namespace Domain\Tasks\Commands\ResumeTaskRun;
 
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
-use App\Bus\Attributes\RepeatableRead;
+use App\Bus\Attributes\ReadsOneSnapshot;
 use App\Bus\Attributes\RetainedActorRequestKey;
 use App\Bus\Command;
 use App\Bus\Contracts\RecordCommand;
@@ -17,9 +17,11 @@ use Domain\Tasks\Policies\TaskRunPolicy;
 /**
  * Takes up an unfinished run whose claim ended, such as after a seat change, keeping its number and its history.
  *
+ * The run claim reads unlocked inbox membership and the current claim's authorization.
+ *
  * @extends Command<int>
  */
-#[RepeatableRead]
+#[ReadsOneSnapshot]
 #[RetainedActorRequestKey]
 #[Authorize(TaskRunPolicy::class, AccessType::Create)]
 final readonly class ResumeTaskRunCommand extends Command implements RecordCommand

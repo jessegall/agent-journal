@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Sharing\Events;
 
+use App\Bus\Results\DefersUntilCommit;
 use App\Http\Navigation\Contracts\ClientUpdate;
 use App\Sharing\Contracts\ShareGatewayEvent;
 use DateTimeImmutable;
@@ -15,6 +16,8 @@ use DateTimeImmutable;
  */
 final readonly class ShareGatewayChanged implements ClientUpdate, ShareEvent, ShareGatewayEvent
 {
+    use DefersUntilCommit;
+
     public function __construct(
         public string $configurationId,
         public int $configurationVersion,

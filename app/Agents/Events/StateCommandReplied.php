@@ -7,6 +7,7 @@ namespace App\Agents\Events;
 use App\Access\Contracts\AuthoritySource;
 use App\Actors\ActorReference;
 use App\Bus\Contracts\Command;
+use App\Bus\Results\DefersUntilCommit;
 use App\States\Data\StackTarget;
 
 /**
@@ -15,6 +16,8 @@ use App\States\Data\StackTarget;
  */
 final readonly class StateCommandReplied implements HookEvent
 {
+    use DefersUntilCommit;
+
     /**
      * @param  Command<mixed>  $command
      */

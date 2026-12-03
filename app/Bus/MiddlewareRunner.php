@@ -169,13 +169,13 @@ final readonly class MiddlewareRunner
         $owner = $this->registry->ownerOf($name);
 
         $isExported = $this->registry->isExported($name);
-        $isRepeatableRead = $this->registry->isRepeatableReadNeeded($name);
+        $readsOneSnapshot = $this->registry->needsSnapshot($name);
 
         $call = CommandCall::of(
             $command,
             $owner,
             $isExported,
-            $isRepeatableRead,
+            $readsOneSnapshot,
             $this->actors->hasActor() ? $this->actors->actor() : null,
         );
 

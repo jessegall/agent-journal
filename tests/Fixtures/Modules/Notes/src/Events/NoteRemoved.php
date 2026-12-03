@@ -4,8 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\Modules\Notes\Events;
 
-use App\States\Contracts\Events\Event;
+use App\Bus\Results\DefersUntilCommit;
 use App\Records\Contracts\RecordDeleted;
+use App\States\Contracts\Events\Event;
 use Tests\Fixtures\Modules\Notes\Models\Note;
 
 /**
@@ -13,6 +14,8 @@ use Tests\Fixtures\Modules\Notes\Models\Note;
  */
 final readonly class NoteRemoved implements Event, RecordDeleted
 {
+    use DefersUntilCommit;
+
     public function __construct(public string $noteId) {}
 
     public function recordType(): string

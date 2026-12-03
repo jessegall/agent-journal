@@ -64,7 +64,7 @@ final readonly class RetireAgentHandler implements CommandHandler
         $released = $this->store->releaseAll($assignee);
 
         if ($released->hasChanges()) {
-            yield new AfterCommit(AssignmentsChanged::forChange($caller, AssignmentReason::Retired, $released));
+            yield AssignmentsChanged::forChange($caller, AssignmentReason::Retired, $released)->afterCommit();
         }
 
         return $released;

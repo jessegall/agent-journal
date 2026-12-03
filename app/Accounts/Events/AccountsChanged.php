@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Accounts\Events;
 
+use App\Bus\Results\DefersUntilCommit;
 use App\Http\Navigation\Contracts\ClientUpdate;
 
 /**
@@ -12,6 +13,8 @@ use App\Http\Navigation\Contracts\ClientUpdate;
  */
 final readonly class AccountsChanged implements AccountEvent, ClientUpdate
 {
+    use DefersUntilCommit;
+
     public function __construct(
         public string $driver,
         public string $accountId,

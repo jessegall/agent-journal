@@ -4,12 +4,16 @@ declare(strict_types=1);
 
 namespace App\Agents\Events;
 
+use App\Bus\Results\DefersUntilCommit;
+
 /**
  * The tool call an agent's activity line names changed: a new call started, the running one finished, or a new turn
  * cleared it. It is published after the hook commits and causes no page read.
  */
 final readonly class RunningToolChanged implements HookEvent
 {
+    use DefersUntilCommit;
+
     /**
      * @param  string  $changedAt  ISO 8601 in UTC, with microseconds, so the newest change can always be told apart
      */

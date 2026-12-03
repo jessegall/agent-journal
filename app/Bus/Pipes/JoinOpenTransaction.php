@@ -52,8 +52,7 @@ final readonly class JoinOpenTransaction implements Pipe
     }
 
     /**
-     * A command joins only a transaction of its own isolation that has its lock and statement limits; the answer is
-     * that isolation.
+     * A command needs its isolation and limits. A child without a snapshot requirement can use its parent's snapshot.
      */
     private function joinableIsolation(CommandTransactionRun $run): TransactionIsolation
     {
@@ -64,6 +63,12 @@ final readonly class JoinOpenTransaction implements Pipe
                 $run->name(),
                 'the open transaction has no lock and statement limits; open it through the bus or the stack transaction',
             );
+        }
+
+        if ($this->currentTransaction->isActive()
+            && $run->isolation === TransactionIsolation::ReadCommitted
+            && $open === TransactionIsolation::RepeatableRead->value) {
+            return TransactionIsolation::RepeatableRead;
         }
 
         if ($open !== $run->isolation->value) {

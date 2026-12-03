@@ -19,6 +19,6 @@ final readonly class AnnounceTaskStart implements TransactionResultListener
 {
     public function handle(TaskStarted $event): AfterCommit
     {
-        return new AfterCommit(new TaskStartCommitted($event->taskId));
+        return new TaskStartCommitted($event->taskId)->afterCommit();
     }
 }

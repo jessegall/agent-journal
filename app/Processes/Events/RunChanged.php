@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Processes\Events;
 
+use App\Bus\Results\DefersUntilCommit;
 use App\Http\Navigation\Contracts\AgentActivityUpdate;
 use App\Processes\Data\PartProjection;
 
@@ -13,6 +14,8 @@ use App\Processes\Data\PartProjection;
  */
 final readonly class RunChanged implements AgentActivityUpdate, ProcessEvent
 {
+    use DefersUntilCommit;
+
     /**
      * @param  list<PartProjection>  $parts
      */

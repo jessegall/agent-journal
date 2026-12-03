@@ -63,7 +63,7 @@ final readonly class ResumeTaskRunHandler extends TaskCommandHandler
 
         $this->stacks->activateForCaller($this->states->make(new TaskWorkStart($task)));
 
-        yield new AfterCommit(new TaskRunClaimed($task->id, $run->run_number, $actor, $claim->assignmentIds()));
+        yield new TaskRunClaimed($task->id, $run->run_number, $actor, $claim->assignmentIds())->afterCommit();
 
         return $run->run_number;
     }

@@ -10,20 +10,14 @@ use App\Records\Exceptions\UnknownLinkType;
 use App\Support\Data\RecordIdentity;
 
 /**
- * Links and unlinks records inside the running bus command: the source must be the actor's to change and each target
- * readable to them. It joins the command's transaction and never opens one.
+ * Links and unlinks records inside the running bus command: the source must be the actor's to change, or one the
+ * running action just made, and each target readable to them. It joins the command's transaction and never opens one.
  */
 interface RecordLinker
 {
     /**
-     * Links a record the caller just published, and may read, to a target they may read; a link that exists is left as
-     * it is. The publication itself admitted the source, so it needs no right to change it.
+     * Links the source to the target; a link that exists is left as it is.
      *
-     * @throws CommandTransactionMissing|UnknownLinkType|RecordUnavailable
-     */
-    public function linkPublished(RecordIdentity $source, RecordIdentity $target): void;
-
-    /**
      * @throws CommandTransactionMissing|UnknownLinkType|RecordUnavailable
      */
     public function link(RecordIdentity $source, RecordIdentity $target): void;

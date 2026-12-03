@@ -9,6 +9,8 @@ use PhpOption\Option;
 
 /**
  * A notification target whose page holds few of its targets, so each target's link is read on its own.
+ *
+ * @phpstan-require-implements \App\Notifications\Contracts\NotificationTargetQuery
  */
 trait LinksTargetsOneByOne
 {

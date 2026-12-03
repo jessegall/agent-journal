@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Messages\Commands\StoreUpload;
 
-use App\Bus\Attributes\RepeatableRead;
 use App\Bus\Command;
 use App\Messages\Dtos\IncomingFile;
 
@@ -14,7 +13,6 @@ use App\Messages\Dtos\IncomingFile;
  *
  * @extends Command<string>
  */
-#[RepeatableRead]
 final readonly class StoreUploadCommand extends Command
 {
     public function __construct(public IncomingFile $file) {}

@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Messages\Commands\PrepareRecipientReading;
 
 use App\Actors\ActorReference;
-use App\Bus\Attributes\RepeatableRead;
 use App\Bus\Command;
 
 /**
@@ -14,7 +13,6 @@ use App\Bus\Command;
  *
  * @extends Command<null>
  */
-#[RepeatableRead]
 final readonly class PrepareRecipientReadingCommand extends Command
 {
     public function __construct(

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\ExportedEvents\Api\Events;
 
+use App\Bus\Results\DefersUntilCommit;
 use App\States\Contracts\Events\Event;
 
 /**
@@ -11,5 +12,7 @@ use App\States\Contracts\Events\Event;
  */
 final readonly class DraftSaved implements Event
 {
+    use DefersUntilCommit;
+
     public function __construct(public string $draftId) {}
 }

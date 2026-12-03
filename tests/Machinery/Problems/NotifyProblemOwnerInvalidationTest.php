@@ -8,6 +8,7 @@ use App\Access\Contracts\JournalAdmission;
 use App\Actors\ActorReference;
 use App\Http\Events\PageChanged;
 use App\Messages\Events\MessageRead;
+use App\Messages\Models\Message;
 use App\Problems\Data\ProblemObservation;
 use App\Problems\Data\ProblemSubject;
 use App\Problems\Enums\ProblemReason;
@@ -19,6 +20,7 @@ use App\Problems\Events\ProblemPreferencesChanged;
 use App\Problems\Listeners\NotifyProblemHandoffRead;
 use App\Problems\Listeners\NotifyProblemOwner;
 use App\Problems\Models\Problem;
+use App\Records\Models\Link;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\Event;
 use Tests\Support\Entries\Attributes\TestsMachinery;
@@ -74,7 +76,7 @@ final class NotifyProblemOwnerInvalidationTest extends TestCase
             null,
         ));
         $problem->handOff($agent, '01JINBOX000000000000000001', 'ask-1');
-        $problem->linkHandoffMessage('01JMESSAGE0000000000000001');
+        Link::createForKey($problem, Message::linkType(), '01JMESSAGE0000000000000001');
         $read = $this->app->make(NotifyProblemHandoffRead::class);
 
         $read->handle(new MessageRead('01JMESSAGE0000000000000001', '01JINBOX000000000000000001', $this->owner));

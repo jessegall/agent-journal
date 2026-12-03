@@ -8,7 +8,7 @@ use App\Access\Commands\DisableUser\DisableUserCommand;
 use App\Bus\Attributes\Authorize;
 use App\Bus\Attributes\Commands\RequiresRequestKey;
 use App\Bus\Attributes\Entry;
-use App\Bus\Attributes\RepeatableRead;
+use App\Bus\Attributes\ReadsOneSnapshot;
 use App\Bus\RegisteredMiddleware;
 use App\Support\CommandRegistry;
 use App\Support\Reflection\Reflector;
@@ -69,7 +69,7 @@ final class CommandFolderTest extends TestCase
             $declaration = Reflector::of($class);
 
             foreach ([
-                RepeatableRead::class,
+                ReadsOneSnapshot::class,
                 Authorize::class,
                 Entry::class,
                 RequiresRequestKey::class,

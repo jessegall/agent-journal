@@ -1,0 +1,29 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Routes\Accounts;
+
+use App\Accounts\Commands\SignInAgain\SignInAgainCommand;
+use Illuminate\Support\Str;
+use Tests\Support\Entries\Attributes\TestsRoute;
+use Tests\Support\Entries\GuardedRouteEntryTestCase;
+use Tests\Support\Entries\RouteCall;
+use Tests\Support\Seeding\TestJournal;
+
+/**
+ * The owner signs a saved account in again.
+ */
+#[TestsRoute('POST', 'accounts.sign-in-again')]
+final class SignInAgainControllerSignInAgainPostTest extends GuardedRouteEntryTestCase
+{
+    protected function arrange(TestJournal $journal): RouteCall
+    {
+        $account = $journal->owner()->user('Member')->createAccount('Work');
+
+        return RouteCall::recorded('account-sign-in-again', ['01JPAGEREQUESTACCOUNT00000' => $account->id])
+            ->reply(SignInAgainCommand::class, strtolower((string) Str::ulid()))
+            ->expects(SignInAgainCommand::class, ['accountId' => $account->id])
+            ->hiddenFrom('Member');
+    }
+}

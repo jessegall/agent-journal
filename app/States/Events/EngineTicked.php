@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\States\Events;
 
+use App\Bus\Results\DefersUntilCommit;
 use App\States\Engine\Ticks\ElapsedTime;
 use Carbon\CarbonImmutable;
 
@@ -13,6 +14,8 @@ use Carbon\CarbonImmutable;
  */
 final readonly class EngineTicked implements EngineEvent
 {
+    use DefersUntilCommit;
+
     public function __construct(
         public CarbonImmutable $now,
         public ElapsedTime $sincePrevious,

@@ -90,8 +90,8 @@ final readonly class ResultFrames
     }
 
     /**
-     * Gives the open attempt one fact for after its commit, as an AfterCommit part, for a helper whose callers are no
-     * producers: it takes its place in the unit's ordered stream at once.
+     * Gives the open attempt one fact for after its commit, for a helper whose callers are no producers: it takes its
+     * place in the unit's ordered stream at once, as a yielded fact or an AfterCommit part does.
      */
     public function afterCommit(Event $fact): void
     {
@@ -103,6 +103,6 @@ final readonly class ResultFrames
             return;
         }
 
-        $this->driveScoped(static fn (): Generator => yield new AfterCommit($fact));
+        $this->driveScoped(static fn (): Generator => yield $fact->afterCommit());
     }
 }
