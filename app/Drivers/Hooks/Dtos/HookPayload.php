@@ -17,7 +17,6 @@ use PhpOption\Option;
 use Spatie\LaravelData\Attributes\MapInputName;
 use Spatie\LaravelData\Attributes\Validation\Max;
 use Spatie\LaravelData\Attributes\Validation\Rule;
-use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Dto;
 use Spatie\LaravelData\Mappers\SnakeCaseMapper;
 use Spatie\LaravelData\Optional;
@@ -46,7 +45,7 @@ final class HookPayload extends Dto
         public readonly array|string|Optional $toolResponse = new Optional(),
         public readonly bool|Optional $stopHookActive = new Optional(),
         public readonly string|Optional $reason = new Optional(),
-        #[Ulid]
+        #[ExternalId('the driver')]
         public readonly string|Optional $agentId = new Optional(),
         #[ExternalId('the driver')]
         public readonly string|Optional $promptId = new Optional(),

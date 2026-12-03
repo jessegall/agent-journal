@@ -1,0 +1,53 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Hooks;
+
+use App\Actors\Contracts\AgentTextRenderer;
+use App\Drivers\Claude\ClaudeAdapter;
+use App\Drivers\Hooks\Data\HookResponse;
+use App\Drivers\Hooks\DriverReplies;
+use App\Drivers\Hooks\Enums\HookEvent;
+use Tests\Support\CommitsHookRows;
+use Tests\Support\Entries\Attributes\TestsHook;
+use Tests\Support\ProgramFixture;
+use Tests\TestCase;
+
+/**
+ * Claude Code's own subagents stay refused, played from recorded payloads: the parent's call of its Agent tool and a
+ * child's own tool call are both answered with the journal's refusal before any state hears them.
+ */
+#[TestsHook(ClaudeAdapter::PROTOCOL, HookEvent::PreToolUse)]
+final class PreToolUseTest extends TestCase
+{
+    use CommitsHookRows;
+
+    private const array TABLES = ['agent_stacks', 'hook_calls'];
+
+    private const string ROUTE = 'hooks.answer';
+
+    public function test_the_parents_call_of_its_own_subagent_tool_is_refused(): void
+    {
+        $this->assertRefused('unknown tool');
+    }
+
+    public function test_a_tool_call_from_inside_a_native_subagent_is_refused(): void
+    {
+        $this->assertRefused('subagent tool call');
+    }
+
+    private function assertRefused(string $recording): void
+    {
+        $this->journal->owner()->agent('Lead');
+        $payload = ProgramFixture::load('ClaudeCode')->sentPayload($recording);
+        $target = route(self::ROUTE, ['driver' => ClaudeAdapter::PROTOCOL], false);
+
+        $response = $this->journal->agentCall('Lead', 'POST', $target, $payload);
+
+        $reason = $this->app->make(AgentTextRenderer::class)->render('core.drivers.own_subagents');
+        $refusal = HookResponse::from(DriverReplies::denyTool($reason, []));
+        $response->assertOk()->assertExactJson($refusal->toArray());
+        $this->assertDatabaseCount('hook_calls', 0);
+    }
+}
