@@ -1,0 +1,33 @@
+<!-- @dsCard height=288 -->
+<div class="cover">
+<!--
+  blocks: brand 240x176 (radius-card), raised 144x112 (radius-card), side 144x56 (radius-field), tone-work 56x56 (radius-control), tone-good 56x24 (radius-button)
+  arrangement: one tall brand slab with satellites to its right, like the dark composer and its quiet panels
+  pattern: hairline rows (line token) crossing the slabs, because the journal is lists of rows split by hairlines
+  steps and radii: 8, 12, 16 px gaps; radius-card 12, radius-field 8, radius-control 6, radius-button 7
+-->
+<svg class="art" viewBox="0 0 480 288" aria-hidden="true">
+  <rect class="brand c" x="24" y="40" width="240" height="176"/>
+  <rect class="raised c stroke" x="280" y="40" width="144" height="112"/>
+  <rect class="side f stroke" x="280" y="160" width="144" height="56"/>
+  <rect class="work k" x="432" y="40" width="48" height="56"/>
+  <rect class="good b" x="432" y="104" width="48" height="24"/>
+  <line class="rule" x1="296" y1="68" x2="408" y2="68"/>
+  <line class="rule" x1="296" y1="96" x2="408" y2="96"/>
+  <line class="rule" x1="296" y1="124" x2="408" y2="124"/>
+  <line class="rule onbrand" x1="48" y1="168" x2="240" y2="168"/>
+  <line class="rule onbrand" x1="48" y1="192" x2="200" y2="192"/>
+</svg>
+<div class="name"><div class="title">Journal</div><div class="tag">Small controls, hairlines and marks, for a quiet work tool.</div></div>
+</div>
+<style>
+.cover{position:relative;width:960px;height:288px;background:var(--bg);font-family:var(--font-sans);overflow:hidden}
+.art{position:absolute;left:480px;top:0;width:480px;height:288px}
+.brand{fill:var(--brand)}.raised{fill:var(--raised)}.side{fill:var(--side)}.work{fill:var(--tone-work)}.good{fill:var(--tone-good)}
+.stroke{stroke:var(--border-2);stroke-width:1}
+.c{rx:var(--radius-card)}.f{rx:var(--radius-field)}.k{rx:var(--radius-control)}.b{rx:var(--radius-button)}
+.rule{stroke:var(--line);stroke-width:1}.rule.onbrand{stroke:var(--on-brand);opacity:.25}
+.name{position:absolute;left:40px;bottom:40px;max-width:440px}
+.title{font-size:112px;line-height:.92;font-weight:600;color:var(--text);letter-spacing:-.03em}
+.tag{margin-top:16px;font-size:14px;color:var(--text-3)}
+</style>

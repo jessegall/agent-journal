@@ -1,0 +1,17 @@
+<!-- @dsCard group="Actions" height=230 -->
+<div class="ds-themes">
+<div class="ds-pane" data-theme="light"><div class="ds-pane-label">Light</div>
+<div class="ds-row"><button type="button" role="switch" aria-checked="true" class="jr-toggle" aria-label="On"><span></span></button><button type="button" role="switch" aria-checked="false" class="jr-toggle" aria-label="Off"><span></span></button><button type="button" role="switch" aria-checked="true" class="jr-toggle" aria-label="Disabled" disabled><span></span></button><div class="ds-note">on · off · disabled</div></div>
+<div class="jr-setting-group">
+  <div class="jr-setting"><div><p class="jr-setting-title">Start helpers on Haiku</p><p class="jr-setting-hint">Read-only helpers use the cheapest model.</p></div><button type="button" role="switch" aria-checked="true" class="jr-toggle" aria-label="Start helpers on Haiku"><span></span></button></div>
+  <div class="jr-setting"><div><p class="jr-setting-title">Merge workers myself</p></div><button type="button" role="switch" aria-checked="false" class="jr-toggle" aria-label="Merge workers myself"><span></span></button></div>
+</div>
+</div>
+<div class="ds-pane" data-theme="dark"><div class="ds-pane-label">Dark</div>
+<div class="ds-row"><button type="button" role="switch" aria-checked="true" class="jr-toggle" aria-label="On"><span></span></button><button type="button" role="switch" aria-checked="false" class="jr-toggle" aria-label="Off"><span></span></button><button type="button" role="switch" aria-checked="true" class="jr-toggle" aria-label="Disabled" disabled><span></span></button><div class="ds-note">on · off · disabled</div></div>
+<div class="jr-setting-group">
+  <div class="jr-setting"><div><p class="jr-setting-title">Start helpers on Haiku</p><p class="jr-setting-hint">Read-only helpers use the cheapest model.</p></div><button type="button" role="switch" aria-checked="true" class="jr-toggle" aria-label="Start helpers on Haiku"><span></span></button></div>
+  <div class="jr-setting"><div><p class="jr-setting-title">Merge workers myself</p></div><button type="button" role="switch" aria-checked="false" class="jr-toggle" aria-label="Merge workers myself"><span></span></button></div>
+</div>
+</div><script>document.querySelectorAll('.jr-toggle:not(:disabled)').forEach(b=>b.addEventListener('click',()=>b.setAttribute('aria-checked',b.getAttribute('aria-checked')!=='true')));</script>
+</div>

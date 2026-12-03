@@ -1,0 +1,181 @@
+/* The journal's library components as plain CSS, translated class by class from resources/js/components/library/*.vue. */
+
+.ds-themes { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 0; min-height: 100%; }
+.ds-pane { background: var(--bg); color: var(--text); font-family: var(--font-sans); font-size: var(--text-body); line-height: 1.45; padding: 16px; display: flex; flex-direction: column; gap: 12px; -webkit-font-smoothing: antialiased; font-variant-ligatures: none; min-width: 0; }
+.ds-pane-label { font-size: var(--text-group); font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--text-3); }
+.ds-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.ds-col { display: flex; flex-direction: column; gap: 8px; }
+.ds-note { font-size: var(--text-meta); color: var(--text-4); font-family: var(--font-mono); }
+.ds-box { border: 1px solid var(--line); border-radius: var(--radius-field); overflow: hidden; }
+.ds-pane *:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+:where(.ds-pane) :where(button) { font: inherit; background: none; border: 0; padding: 0; color: inherit; cursor: pointer; }
+.ds-pane svg { flex-shrink: 0; }
+
+/* Button.vue */
+.jr-button { position: relative; display: inline-flex; align-items: center; gap: 6px; border-radius: var(--radius-button); border: 1px solid transparent !important; white-space: nowrap; transition: background-color 120ms, color 120ms; }
+.ds-pane .jr-button { border-style: solid; }
+.jr-button.sm { height: 24px; padding: 0 9px !important; font-size: var(--text-small); }
+.jr-button.md { height: 28px; padding: 0 11px !important; font-size: var(--text-field); }
+.jr-button.lg { height: 36px; padding: 0 14px !important; font-size: var(--text-card); }
+.jr-button.ghost { border-color: transparent !important; color: var(--text-2); }
+.jr-button.ghost:hover { background: var(--hover); color: var(--text); }
+.jr-button.bordered { border-color: var(--border-2) !important; background: var(--bg); color: var(--text); }
+.jr-button.bordered:hover { background: var(--hover); }
+.jr-button.primary { border-color: var(--brand) !important; background: var(--brand); color: var(--on-brand); }
+.jr-button.primary:hover { filter: brightness(1.12); }
+.jr-button.quiet { border-color: var(--border-2) !important; color: var(--text-3); }
+.jr-button.danger { border-color: color-mix(in srgb, var(--danger) 55%, var(--border-2)) !important; color: var(--danger); }
+.jr-button.danger:hover { background: color-mix(in srgb, var(--danger) 12%, transparent); }
+.jr-button.word { height: 20px; padding: 0 4px !important; gap: 4px; font-size: var(--text-badge); color: var(--text-3); }
+.jr-button.word:hover { color: var(--text); }
+.jr-button.pressed { border-color: var(--border-3) !important; background: var(--sel); color: var(--text); }
+.jr-button:disabled, .jr-button[aria-disabled="true"] { opacity: .45; pointer-events: none; }
+.jr-button .jr-label-hidden { visibility: hidden; display: inline-flex; align-items: center; gap: 6px; }
+.jr-button .jr-spinner { position: absolute; inset: 0; margin: auto; }
+
+/* IconButton.vue */
+.jr-icon-button { position: relative; display: inline-flex; flex-shrink: 0; align-items: center; justify-content: center; border-radius: var(--radius-control); color: var(--text-3) !important; transition: background-color 120ms, color 120ms; }
+.jr-icon-button:hover { background: var(--hover) !important; color: var(--text) !important; }
+.jr-icon-button.md { width: 26px; height: 26px; }
+.jr-icon-button.sm { width: 20px; height: 20px; }
+.jr-icon-button.xs { width: 18px; height: 18px; }
+.jr-icon-button.pressed { background: var(--sel) !important; color: var(--text) !important; }
+.jr-icon-button:disabled { opacity: .4; pointer-events: none; }
+
+/* Tooltip.vue */
+.jr-tooltip { display: inline-block; border-radius: var(--radius-control); border: 1px solid var(--border-2); background: var(--raised); padding: 3px 8px; font-size: var(--text-small); white-space: nowrap; color: var(--text); box-shadow: var(--shadow-pop); }
+.jr-tip-anchor { position: relative; display: inline-flex; }
+.jr-tip-anchor > .jr-tooltip { position: absolute; bottom: calc(100% + 6px); left: 50%; transform: translateX(-50%); z-index: 2; }
+
+/* Chip.vue */
+.jr-chip { display: inline-flex; align-items: center; gap: 4px; border-radius: var(--radius-badge); border: 1px solid var(--border-2); padding: 0 6px; font-size: var(--text-badge); line-height: 17px; color: var(--text-2); }
+.jr-chip.faint { border-color: var(--line); color: var(--text-3); }
+.jr-chip.danger { border-color: color-mix(in srgb, var(--danger) 40%, transparent); background: color-mix(in srgb, var(--danger) 8%, transparent); color: var(--danger); }
+
+/* ListRow.vue + NameBlock.vue */
+.jr-list { display: flex; flex-direction: column; }
+.jr-row { width: 100%; border-bottom: 1px solid var(--line) !important; text-align: left; font-size: var(--text-field); display: flex; align-items: center; gap: 10px; padding: 7px 12px !important; }
+.jr-row.two { padding: 8px 12px !important; }
+.jr-row:hover { background: var(--hover) !important; }
+.jr-row.selected, .jr-row.selected:hover { background: var(--sel) !important; }
+.jr-name { display: flex; min-width: 0; flex: 1; flex-direction: column; }
+.jr-name-title { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text); }
+.jr-name-title.dim { color: var(--text-3); }
+.jr-name-sub { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--text-small); color: var(--text-3); }
+.jr-lead { display: inline-flex; color: var(--text-3); }
+.jr-trail { display: inline-flex; align-items: center; gap: 2px; }
+
+/* ToneLabel.vue: text-caption is not a theme size, so the label takes the size around it. */
+.jr-tone { width: fit-content; border-radius: var(--radius-control); padding: 0 6px; }
+.jr-tone.neutral, .jr-tone.note { background: var(--chip); color: var(--text-2); }
+.jr-tone.good { color: var(--tone-good); }
+.jr-tone.warn { color: var(--tone-warn); }
+.jr-tone.danger { color: var(--danger); }
+.jr-tone.muted { color: var(--text-4); }
+
+/* StateBadge.vue */
+.jr-state { display: inline-flex; align-items: center; gap: 6px; font-size: var(--text-small); }
+.jr-state.good { color: var(--tone-good); }
+.jr-state.warn { color: var(--tone-warn); }
+.jr-state.danger { color: var(--danger); }
+.jr-state.busy { color: var(--tone-work); }
+.jr-state.quiet, .jr-state.waiting { color: var(--text-4); }
+.jr-state.sequence { color: var(--tone-sequence); }
+.jr-state.paused { color: var(--tone-paused); }
+.jr-state.outlined { border-radius: var(--radius-badge); border: 1px solid currentColor; padding: 2px 6px; }
+.jr-dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+.jr-dot.hollow { width: 7px; height: 7px; border: 1.5px solid currentColor; background: transparent; box-sizing: border-box; }
+.jr-state.busy .jr-dot { animation: jr-pulse 2s cubic-bezier(.4,0,.6,1) infinite; }
+@keyframes jr-pulse { 50% { opacity: .5; } }
+
+/* Spinner.vue */
+.jr-spinner { display: inline-block; flex-shrink: 0; border-radius: 50%; width: 11px; height: 11px; border: 1.5px solid color-mix(in srgb, currentColor 30%, transparent); border-top-color: currentColor; animation: jr-spin .9s linear infinite; box-sizing: border-box; }
+.jr-spinner.large { width: 28px; height: 28px; border-width: 2.5px; }
+@keyframes jr-spin { to { transform: rotate(360deg); } }
+
+/* Toggle.vue */
+.jr-toggle { position: relative; height: 20px; width: 32px; flex-shrink: 0; border-radius: 10px !important; background: var(--border-3) !important; transition: background-color 120ms; }
+.jr-toggle[aria-checked="true"] { background: var(--brand) !important; }
+.jr-toggle > span { position: absolute; top: 3px; left: 3px; width: 14px; height: 14px; border-radius: 50%; background: var(--bg); transition: translate 120ms; }
+.jr-toggle[aria-checked="true"] > span { translate: 12px 0; background: var(--on-brand); }
+.jr-toggle:disabled { opacity: .45; }
+
+/* SettingGroup.vue (a plain Card) + SettingRow.vue */
+.jr-setting-group { border: 1px solid var(--line); border-radius: var(--radius-card); background: var(--bg); }
+.jr-setting { display: flex; align-items: center; justify-content: space-between; gap: 16px; border-bottom: 1px solid var(--line); padding: 12px 14px; }
+.jr-setting:last-child { border-bottom: 0; }
+.jr-setting-title { font-size: var(--text-body); color: var(--text); margin: 0; }
+.jr-setting-hint { font-size: var(--text-small); color: var(--text-3); margin: 0; }
+
+/* Menu.vue, MenuItem.vue, MenuSeparator.vue, GroupLabel.vue */
+.jr-menu-trigger { display: inline-flex; width: 28px; height: 28px; align-items: center; justify-content: center; border-radius: var(--radius-button); color: var(--text-3) !important; }
+.jr-menu-trigger:hover, .jr-menu-trigger[aria-expanded="true"] { background: var(--hover) !important; color: var(--text) !important; }
+.jr-menu { display: flex; min-width: 220px; max-width: 330px; flex-direction: column; border-radius: var(--radius-menu); border: 1px solid var(--border-2); background: var(--raised); padding: 6px; box-shadow: var(--shadow-pop); }
+.jr-menu-item { display: flex; width: 100%; align-items: center; gap: 9px; border-radius: var(--radius-control); padding: 6px 8px !important; text-align: left; font-size: var(--text-small); color: var(--text-2) !important; }
+.jr-menu-item:hover { background: var(--hover) !important; color: var(--text) !important; }
+.jr-menu-item.active { background: var(--sel) !important; color: var(--text) !important; box-shadow: inset 0 0 0 2px var(--focus); }
+.jr-menu-item.danger { color: var(--danger) !important; }
+.jr-menu-item:disabled { opacity: .45; }
+.jr-menu-item .jr-grow { display: flex; min-width: 0; flex: 1; flex-direction: column; }
+.jr-menu-sep { margin: 4px 2px; height: 1px; background: var(--line); }
+.jr-group-label { font-size: var(--text-group); font-weight: 600; letter-spacing: .06em; color: var(--text-3); text-transform: uppercase; }
+.jr-menu .jr-group-label { margin: 8px 8px 3px; }
+
+/* Dialog: DialogPanel, DialogHeader, DialogTitle, DialogDescription, DialogBody, DialogFooter, Scrim */
+.jr-scrim { position: relative; background: var(--scrim); padding: 24px 16px; display: flex; justify-content: center; border-radius: 6px; }
+.jr-dialog { display: flex; width: 100%; flex-direction: column; overflow: hidden; border-radius: var(--radius-card); border: 1px solid var(--border-2); background: var(--raised); box-shadow: var(--shadow-window); }
+.jr-dialog.sm { max-width: 460px; }
+.jr-dialog.md { max-width: 540px; }
+.jr-dialog.lg { max-width: 560px; }
+.jr-dialog-header { display: flex; height: 48px; flex-shrink: 0; align-items: center; gap: 10px; border-bottom: 1px solid var(--line); padding: 0 8px 0 16px; }
+.jr-dialog-title { margin: 0; min-width: 0; flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--text-body); font-weight: 600; color: var(--text); }
+.jr-dialog-desc { margin: 0; padding: 12px 16px 0; font-size: var(--text-small); color: var(--text-2); }
+.jr-dialog-body { padding: 14px 16px; }
+.jr-dialog-footer { display: flex; flex-shrink: 0; align-items: center; justify-content: flex-end; gap: 8px; border-top: 1px solid var(--line); padding: 10px 12px 10px 16px; }
+.jr-input { min-height: 30px; min-width: 0; width: 100%; box-sizing: border-box; border-radius: var(--radius-field); border: 1px solid var(--border-3); background: var(--bg); padding: 0 10px; font: inherit; font-size: var(--text-field); color: var(--text); }
+.jr-input::placeholder { color: var(--text-4); }
+.jr-field-label { font-size: var(--text-small); color: var(--text-2); }
+
+/* NoteBox.vue */
+.jr-note { display: flex; align-items: flex-start; gap: 8px; border-radius: var(--radius-field); border: 1px solid var(--line); padding: 12px; font-size: var(--text-small); color: var(--text-2); }
+.jr-note.danger { color: var(--danger); }
+
+/* PageHeader.vue */
+.jr-page-header { display: flex; height: 52px; flex: none; align-items: center; gap: 10px; border-bottom: 1px solid var(--line); padding: 0 16px; }
+.jr-page-header h1 { margin: 0; font-size: var(--text-title); font-weight: 600; color: var(--text); }
+.jr-page-count { font-size: var(--text-field); color: var(--text-3); font-variant-numeric: tabular-nums; }
+.jr-page-actions { margin-left: auto; display: flex; align-items: center; gap: 8px; }
+
+/* EmptyState.vue */
+.jr-empty { display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; font-size: var(--text-empty); color: var(--text-3); }
+.jr-empty.spacious { padding: 48px 24px; }
+.jr-empty.panel { padding: 24px; }
+.jr-empty.compact { padding: 4px 8px; }
+.jr-empty svg { margin-bottom: 8px; }
+.jr-empty-title { margin: 0; font-weight: 500; color: var(--text-2); }
+.jr-empty-text { margin: 4px 0 0; max-width: 42ch; }
+.jr-empty-action { margin-top: 12px; }
+
+/* TitledSection.vue */
+.jr-section { display: flex; flex-direction: column; gap: 12px; }
+.jr-section.compact { gap: 4px; }
+.jr-section-head { display: flex; align-items: flex-start; gap: 8px; }
+.jr-section-titles { display: flex; min-width: 0; flex: 1; align-items: baseline; gap: 8px; }
+.jr-section-titles h2 { margin: 0; min-width: 0; flex: 1; font-size: inherit; font-weight: 500; }
+.jr-section-summary { font-size: var(--text-small); color: var(--text-3); }
+
+/* ListReaderLayout.vue */
+.jr-lr { container-type: inline-size; display: flex; height: 100%; min-height: 260px; flex-direction: column; border: 1px solid var(--line); border-radius: var(--radius-field); overflow: hidden; }
+.jr-lr-body { display: flex; flex: 1; min-height: 0; }
+.jr-lr-list { flex-shrink: 0; width: min(460px, 50%); border-right: 1px solid var(--border); overflow-y: auto; }
+.jr-lr-reader { position: relative; min-width: 0; flex: 1; overflow-y: auto; }
+.jr-lr-reader-inner { margin: 0 auto; max-width: 760px; padding: 16px; display: flex; flex-direction: column; gap: 8px; }
+.jr-lr-reader-inner h2 { margin: 0; font-size: var(--text-reader); font-weight: 600; }
+.jr-meta { font-size: var(--text-small); color: var(--text-3); }
+@container (max-width: 560px) { .jr-lr-body { flex-direction: column; } .jr-lr-list { width: auto; max-height: 45%; border-right: 0; border-bottom: 1px solid var(--border); } }
+
+/* Icon.vue gallery */
+.jr-icon-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(88px, 1fr)); gap: 4px; }
+.jr-icon-cell { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 10px 4px 8px; border-radius: var(--radius-control); color: var(--text-2); }
+.jr-icon-cell:hover { background: var(--hover); color: var(--text); }
+.jr-icon-cell span { font-size: var(--text-meta); color: var(--text-3); font-family: var(--font-mono); }
