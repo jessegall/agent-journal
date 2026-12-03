@@ -16,7 +16,7 @@ use Tests\TestCase;
 
 /**
  * Claude Code's own subagents stay refused, played from recorded payloads: the parent's call of its Agent tool and a
- * child's own tool call are both answered with the journal's refusal before any state hears them.
+ * child's own tool call are both answered with the journal's refusal before any state listens.
  */
 #[TestsHook(ClaudeAdapter::PROTOCOL, HookEvent::PreToolUse)]
 final class PreToolUseTest extends TestCase
