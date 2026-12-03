@@ -4,24 +4,38 @@ declare(strict_types=1);
 
 namespace App\Projects\Support;
 
+use App\Projects\Models\ProjectExportAttempt;
+use App\Support\Files\Contracts\Files;
+use App\Support\Files\Dtos\FilePath;
+use App\Support\Files\Enums\Place;
 use Illuminate\Contracts\Routing\UrlGenerator;
 use Illuminate\Contracts\View\Factory;
 use SensitiveParameter;
 
 /**
- * The script a folder's one line fetches by its one-time code and runs: it checks it runs on the journal's machine,
- * then reports the folder it runs in with that code. Only the holder of the code can fetch it.
+ * The script reports its folder with a one-time code and waits for the owner's decision.
  */
 final readonly class FolderReportScript
 {
-    public function __construct(private Factory $views, private MachineMark $mark, private UrlGenerator $urls) {}
+    private const string TERMINAL_LIBRARY = 'resources/host-scripts/terminal-ui.sh';
+
+    public function __construct(
+        private Factory $views,
+        private MachineMark $mark,
+        private UrlGenerator $urls,
+        private Files $files,
+    ) {}
 
     public function text(#[SensitiveParameter] string $code): string
     {
         $values = [
-            'code' => $code,
+            'code' => escapeshellarg($code),
             'machineLine' => $this->mark->machineLine(),
-            'reportAddress' => $this->urls->route('connections.projects.folder-reports'),
+            'reportAddress' => escapeshellarg($this->urls->route('connections.projects.folder-reports')),
+            'statusAddress' => escapeshellarg($this->urls->route('connections.projects.folder-report-status')),
+            'projectsAddress' => escapeshellarg($this->urls->route('connections.projects')),
+            'confirmationSeconds' => ProjectExportAttempt::MINUTE_LIMIT * 60,
+            'terminalLibrary' => $this->files->read(FilePath::in(Place::Project, self::TERMINAL_LIBRARY)),
         ];
 
         return $this->views->make('generators.folder-report-script', $values)->render();
