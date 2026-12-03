@@ -32,10 +32,10 @@ final class ResumeAgentTest extends TestCase
 
         $resumed = AgentSession::findLiveOf($agent->id);
         $this->assertNotNull($resumed);
-        $this->assertNotSame($ended?->id, $resumed->id);
+        $this->assertNotSame($ended->id, $resumed->id);
         $this->assertSame($resumed->id, $request->sessionId);
         $this->assertSame(
-            [$ended?->driver_key, $ended?->account_id, $ended?->model, $ended?->effort],
+            [$ended->driver_key, $ended->account_id, $ended->model, $ended->effort],
             [$resumed->driver_key, $resumed->account_id, $resumed->model, $resumed->effort],
         );
     }
@@ -47,7 +47,7 @@ final class ResumeAgentTest extends TestCase
 
         $this->resume(TurnRequest::forSession($running ?? $this->fail('No session.'), 'Go on.', []));
 
-        $this->assertSame($running?->id, AgentSession::findLiveOf($agent->id)?->id);
+        $this->assertSame($running->id, AgentSession::findLiveOf($agent->id)?->id);
     }
 
     private function resume(TurnRequest $request): TurnRequest

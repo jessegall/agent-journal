@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Commands\Agents;
 
+use App\Drivers\Exceptions\TerminalStartRefused;
+use App\Drivers\Exceptions\TerminalDriverFixed;
 use App\Agents\Commands\SwitchAgent\SwitchAgentCommand;
 use App\Agents\Exceptions\StartRefused;
 use App\Agents\Models\AgentSession;
@@ -59,5 +61,22 @@ final class SwitchAgentTest extends TestCase
         $this->expectException(StartRefused::class);
 
         $this->journal->asOwner(new SwitchAgentCommand($session->agent_id, 'claude', $home->id, 'sonnet'));
+    }
+
+    public function test_a_terminal_chat_is_not_switched_by_the_journal(): void
+    {
+        $session = $this->journal->idleAgent('Chat')->startSession('Chat', 'Chat', 'terminal-claude')->sessionOf('Chat');
+        $account = $this->journal->createAccount('Home');
+        $this->expectException(TerminalDriverFixed::class);
+
+        $this->journal->asOwner(new SwitchAgentCommand($session->agent_id, 'claude', $account->id, 'sonnet'));
+    }
+
+    public function test_no_agent_is_switched_onto_a_terminal_driver(): void
+    {
+        $session = $this->journal->sessionOf('Main');
+        $this->expectException(TerminalStartRefused::class);
+
+        $this->journal->asOwner(new SwitchAgentCommand($session->agent_id, 'terminal-claude', $session->account_id, 'opus'));
     }
 }

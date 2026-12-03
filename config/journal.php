@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 use App\Drivers\Claude\ClaudeDriver;
 use App\Drivers\Codex\CodexDriver;
+use App\Drivers\Terminal\TerminalClaudeDriver;
+use App\Drivers\Terminal\TerminalCodexDriver;
 use App\Sessions\States\ProfileState;
 use App\States\RootState;
 use App\States\TurnState;
@@ -311,6 +313,21 @@ return [
     'drivers' => [
         ClaudeDriver::class,
         CodexDriver::class,
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
+    | Terminal drivers
+    |--------------------------------------------------------------------------
+    |
+    | The drivers whose chats the owner runs in a terminal on a host machine:
+    | each a class of app/Drivers/Terminal implementing TerminalDriver.
+    |
+    */
+
+    'terminal_drivers' => [
+        TerminalClaudeDriver::class,
+        TerminalCodexDriver::class,
     ],
 
     /*

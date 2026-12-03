@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Commands\Agents;
 
+use App\Drivers\Exceptions\TerminalStartRefused;
 use App\Agents\Commands\FailTurn\FailTurnCommand;
 use App\Agents\Commands\RunSession\RunSessionCommand;
 use App\Agents\Commands\StartTurn\StartTurnCommand;
@@ -47,6 +48,16 @@ final class RunSessionTest extends TestCase
         $this->journal->runAsJournal(CommandEntry::DriverWorker, 'session run', new RunSessionCommand($request->id));
 
         $this->assertSame(SessionTurnStatus::Failed, SessionTurn::findOfRequest($request->id)?->status);
+    }
+
+    public function test_the_journal_runs_no_turn_of_a_terminal_chat(): void
+    {
+        $session = $this->journal->owner()->installProfiles()->idleAgent('Chat')
+            ->startSession('Chat', 'Chat', 'terminal-claude')->sessionOf('Chat');
+        $request = $this->admitted($session->agent_id);
+        $this->expectException(TerminalStartRefused::class);
+
+        $this->journal->runAsJournal(CommandEntry::DriverWorker, 'session run', new RunSessionCommand($request->id));
     }
 
     private function admitted(string $agentId): TurnRequest

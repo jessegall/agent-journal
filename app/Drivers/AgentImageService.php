@@ -6,7 +6,7 @@ namespace App\Drivers;
 
 use App\Docker\Contracts\DockerImage;
 use App\Docker\Dtos\DockerfileImage;
-use App\Drivers\Contracts\AgentDriver;
+use App\Drivers\Contracts\ContainerDriver;
 use App\Support\Files\Contracts\Files;
 use App\Support\Files\Dtos\Depth;
 use App\Support\Files\Dtos\FilePath;
@@ -33,7 +33,7 @@ final readonly class AgentImageService
      * Writes the driver's build folder, the base's and the driver's own files and the combined Dockerfile, and returns
      * the image to build.
      */
-    public function prepare(AgentDriver $driver): DockerImage
+    public function prepare(ContainerDriver $driver): DockerImage
     {
         $folder = FilePath::in(Place::Temporary, "agent-images/{$driver->name()}");
         $this->files->deleteFolder($folder, Depth::one());
@@ -58,7 +58,7 @@ final readonly class AgentImageService
         }
     }
 
-    private function dockerfileOf(AgentDriver $driver): string
+    private function dockerfileOf(ContainerDriver $driver): string
     {
         $driverSteps = trim($this->files->codeFile($this->files->filePathOf($driver->dockerfile())));
         $base = $this->files->codeFile($this->files->filePathOf($this->base));

@@ -13,7 +13,7 @@ use App\Accounts\Enums\AccountStatus;
 use App\Accounts\Models\Account;
 use App\Accounts\Models\SignInAttempt;
 use App\Agents\Models\AgentSession;
-use App\Drivers\Contracts\AgentDriver;
+use App\Drivers\Contracts\ContainerDriver;
 use App\Drivers\DriverService;
 use App\Sessions\Enums\StartUnavailableReason;
 use App\Support\Files\Contracts\Files;
@@ -57,7 +57,7 @@ final readonly class AccountList
         return AccountListData::from([
             'rows' => $this->rowsOf(array_values($accounts)),
             'attempts' => SignInAttempt::findShown(),
-            'methods' => $this->drivers->all(),
+            'methods' => $this->drivers->containerDrivers(),
         ]);
     }
 
@@ -103,13 +103,13 @@ final readonly class AccountList
     {
         $accounts = Account::findListed();
 
-        return array_map(fn (AgentDriver $driver) => $this->eligibleAccountsFor($driver, $accounts), $this->drivers->all());
+        return array_map(fn (ContainerDriver $driver) => $this->eligibleAccountsFor($driver, $accounts), $this->drivers->containerDrivers());
     }
 
     /**
      * An account as a start offers it, with the model and effort agents of it start at.
      */
-    private function eligibleOf(Account $account, AgentDriver $driver): EligibleAccountData
+    private function eligibleOf(Account $account, ContainerDriver $driver): EligibleAccountData
     {
         $accountResource = $account->asResource();
 
@@ -151,7 +151,7 @@ final readonly class AccountList
 
     private function hasLogin(Account $account): bool
     {
-        $file = basename($this->drivers->get($account->driver)->credentialsFile());
+        $file = basename($this->drivers->containerDriver($account->driver)->credentialsFile());
 
         $in = FilePath::in(Place::Accounts, "{$account->id}/{$file}");
 
@@ -190,7 +190,7 @@ final readonly class AccountList
     /**
      * @param  list<Account>  $accounts
      */
-    private function eligibleAccountsFor(AgentDriver $driver, array $accounts): EligibleAccountsData
+    private function eligibleAccountsFor(ContainerDriver $driver, array $accounts): EligibleAccountsData
     {
         $own = array_values(array_filter($accounts, fn (Account $account) => $account->driver === $driver->key()));
 

@@ -5,6 +5,7 @@ is_terminal() {
 }
 
 read_terminal_columns() {
+    local columns
     columns=$(tput cols 2>/dev/null) || columns=
     case "$columns" in
         ''|*[!0-9]*) printf '80\n' ;;
@@ -68,6 +69,7 @@ draw_terminal_card() (
 )
 
 spin_terminal() {
+    local label columns margin frame
     trap 'exit 0' TERM INT HUP
     label=$1
     columns=$(read_terminal_columns)

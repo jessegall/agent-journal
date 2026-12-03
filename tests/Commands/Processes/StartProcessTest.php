@@ -75,6 +75,14 @@ final class StartProcessTest extends TestCase
         $this->journal->runAs('Builder', new StartProcessCommand('cat composer.json | wc -l'));
     }
 
+    public function test_a_terminal_chat_starts_nothing(): void
+    {
+        $this->journal->idleAgent('Chat')->startSession('Chat', 'Chat', 'terminal-claude');
+        $this->expectExceptionObject(StartProcessRefused::noContainer());
+
+        $this->journal->runAs('Chat', new StartProcessCommand('cat composer.json'));
+    }
+
     private function outputState(ProcessRun $run, int $number): AgentState
     {
         return $this->app->make(StateBuilder::class)->make(

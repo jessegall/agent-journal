@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Commands\Agents;
 
+use App\Drivers\Exceptions\TerminalDriverFixed;
 use App\Agents\Commands\ChangeAgentModel\ChangeAgentModelCommand;
 use App\Agents\Exceptions\SessionSettingRefused;
 use Illuminate\Support\Str;
@@ -52,5 +53,13 @@ final class ChangeAgentModelTest extends TestCase
         $this->expectException(SessionSettingRefused::class);
 
         $this->journal->asOwner(new ChangeAgentModelCommand($session->agent_id, Str::lower((string) Str::ulid()), 'opus'));
+    }
+
+    public function test_a_terminal_chat_keeps_the_model_chosen_in_its_terminal(): void
+    {
+        $session = $this->journal->idleAgent('Chat')->startSession('Chat', 'Chat', 'terminal-claude')->sessionOf('Chat');
+        $this->expectException(TerminalDriverFixed::class);
+
+        $this->journal->asOwner(new ChangeAgentModelCommand($session->agent_id, $session->id, 'opus'));
     }
 }

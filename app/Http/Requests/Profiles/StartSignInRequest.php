@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Requests\Profiles;
 
 use App\Accounts\Enums\SignInMethod;
-use App\Drivers\Contracts\AgentDriver;
+use App\Drivers\Contracts\ContainerDriver;
 use App\Drivers\Contracts\SignInProtocol;
 use App\Drivers\DriverService;
 use Closure;
@@ -31,7 +31,7 @@ final class StartSignInRequest extends FormRequest
             'driver' => [
                 'required',
                 'string',
-                Rule::in(array_map(fn (AgentDriver $driver) => $driver->key(), $drivers->all())),
+                Rule::in(array_map(fn (ContainerDriver $driver) => $driver->key(), $drivers->containerDrivers())),
             ],
             'method' => [
                 'required',

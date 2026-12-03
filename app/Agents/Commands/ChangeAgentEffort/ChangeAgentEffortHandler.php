@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Agents\Commands\ChangeAgentEffort;
 
+use App\Bus\Contracts\CommandRefusal;
 use App\Agents\Commands\RestartAgent\RestartAgentCommand;
 use App\Agents\Enums\RestartSetting;
 use App\Agents\Exceptions\SessionSettingRefused;
@@ -24,6 +25,7 @@ final readonly class ChangeAgentEffortHandler implements CommandHandler
      * @return Generator<int, RestartAgentCommand>
      *
      * @throws SessionSettingRefused
+     * @throws CommandRefusal when the session's driver and settings are chosen in its own terminal
      */
     public function handle(ChangeAgentEffortCommand $command): Generator
     {
@@ -34,6 +36,7 @@ final readonly class ChangeAgentEffortHandler implements CommandHandler
         }
 
         $driver = $this->drivers->get($session->driver_key);
+        $driver->assertChangeableByJournal();
 
         if (! in_array($command->effort, $driver->efforts(), true)) {
             throw SessionSettingRefused::notOffered('effort', $command->effort, $driver->label());

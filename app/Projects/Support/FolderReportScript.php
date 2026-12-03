@@ -17,7 +17,7 @@ use SensitiveParameter;
  */
 final readonly class FolderReportScript
 {
-    private const string TERMINAL_LIBRARY = 'resources/host-scripts/terminal-ui.sh';
+    private const string TERMINAL_LIBRARY = 'resources/host-scripts/lib/terminal-ui.sh';
 
     public function __construct(
         private Factory $views,

@@ -25,11 +25,13 @@ final class DriverImplementationsTest extends TestCase
     /**
      * The folders of the drivers whose classes no other code may name.
      */
-    private const array IMPLEMENTATIONS = ['app/Drivers/Claude', 'app/Drivers/Codex'];
+    private const array IMPLEMENTATIONS = ['app/Drivers/Claude', 'app/Drivers/Codex', 'app/Drivers/Terminal'];
 
     private const array SEARCHED = ['app', 'domain', 'routes', 'config', 'bootstrap', 'database'];
 
     private const string SAMPLE_NAMING = 'use App\Drivers\Claude\ClaudeDriver;';
+
+    private const string SAMPLE_TERMINAL = 'use App\Drivers\Terminal\TerminalCodexDriver;';
 
     private const string SAMPLE_ABSTRACT = 'use App\Drivers\Contracts\AgentDriver;';
 
@@ -56,8 +58,12 @@ final class DriverImplementationsTest extends TestCase
         $pattern = $this->implementationPattern();
 
         $this->assertSame(
-            [true, false],
-            [preg_match($pattern, self::SAMPLE_NAMING) === 1, preg_match($pattern, self::SAMPLE_ABSTRACT) === 1],
+            [true, true, false],
+            [
+                preg_match($pattern, self::SAMPLE_NAMING) === 1,
+                preg_match($pattern, self::SAMPLE_TERMINAL) === 1,
+                preg_match($pattern, self::SAMPLE_ABSTRACT) === 1,
+            ],
         );
     }
 
@@ -72,6 +78,6 @@ final class DriverImplementationsTest extends TestCase
             $names[] = $file->getBasename('.php');
         }
 
-        return '~App\\\\Drivers\\\\(Claude|Codex)\\\\|\\b('.implode('|', $names).')\\b~';
+        return '~App\\\\Drivers\\\\(Claude|Codex|Terminal)\\\\|\\b('.implode('|', $names).')\\b~';
     }
 }

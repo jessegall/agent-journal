@@ -7,7 +7,7 @@ namespace App\Drivers\Dtos;
 use Spatie\LaravelData\Dto;
 
 /**
- * How a turn's run ended: cleanly, with no failure, or failed with the last line its program printed, which says why.
+ * How a turn's run ended: cleanly, with no failure, or failed with the last line its driver printed, which says why.
  */
 final class RunExit extends Dto
 {

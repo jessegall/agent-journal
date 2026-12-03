@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Agents\Commands\StartAgent;
 
+use App\Bus\Contracts\CommandRefusal;
 use App\Accounts\Models\Account;
 use App\Actors\ActorReference;
 use App\Agents\Exceptions\StartRefused;
@@ -32,11 +33,13 @@ final readonly class StartAgentHandler implements CommandHandler
      * @return Generator<int, ProvisionActorInboxCommand, null, string>
      *
      * @throws StartRefused
+     * @throws CommandRefusal when the driver's agents start only in their own terminal
      */
     public function handle(StartAgentCommand $command): Generator
     {
         $start = $command->start;
         $driver = $this->drivers->get($start->driver);
+        $driver->assertStartableByJournal();
         $starter = $command->dispatchedBy();
         $this->assertAccountFits($starter, $start->accountId, $driver);
 

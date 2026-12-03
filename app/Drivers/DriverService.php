@@ -7,6 +7,8 @@ namespace App\Drivers;
 use App\Accounts\Enums\SignInMethod;
 use App\Accounts\Exceptions\SignInRefused;
 use App\Drivers\Contracts\AgentDriver;
+use App\Drivers\Contracts\ContainerDriver;
+use App\Drivers\Contracts\TerminalDriver;
 use App\Drivers\Contracts\SignInProtocol;
 use App\Drivers\Exceptions\DriverUnknown;
 use Illuminate\Container\Attributes\Config;
@@ -18,20 +20,59 @@ use Illuminate\Contracts\Container\Container;
 final readonly class DriverService
 {
     /**
-     * @param  list<class-string<AgentDriver>>  $drivers
+     * @param  list<class-string<ContainerDriver>>  $containerDrivers
+     * @param  list<class-string<TerminalDriver>>  $terminalDrivers
      */
     public function __construct(
         private Container $container,
         #[Config('journal.drivers')]
-        private array $drivers,
+        private array $containerDrivers,
+        #[Config('journal.terminal_drivers')]
+        private array $terminalDrivers,
     ) {}
 
     /**
+     * Every driver: those whose runs the journal starts in containers, then those whose sessions run in a terminal.
+     *
      * @return list<AgentDriver>
      */
     public function all(): array
     {
-        return array_map(fn (string $driver) => $this->container->make($driver), $this->drivers);
+        return [...$this->containerDrivers(), ...$this->terminalDrivers()];
+    }
+
+    /**
+     * The drivers whose runs are containers the journal starts: the ones accounts sign in to and images are built for.
+     *
+     * @return list<ContainerDriver>
+     */
+    public function containerDrivers(): array
+    {
+        return array_map(fn (string $driver) => $this->container->make($driver), $this->containerDrivers);
+    }
+
+    /**
+     * @return list<TerminalDriver>
+     */
+    public function terminalDrivers(): array
+    {
+        return array_map(fn (string $driver) => $this->container->make($driver), $this->terminalDrivers);
+    }
+
+    /**
+     * The container driver of the key: an account's or a container run's.
+     *
+     * @throws DriverUnknown when no container driver has the key
+     */
+    public function containerDriver(string $key): ContainerDriver
+    {
+        foreach ($this->containerDrivers() as $driver) {
+            if ($driver->key() === $key) {
+                return $driver;
+            }
+        }
+
+        throw DriverUnknown::forKey($key);
     }
 
     /**
@@ -56,7 +97,7 @@ final readonly class DriverService
      */
     public function signInProtocolOf(string $key, SignInMethod $method): SignInProtocol
     {
-        $driver = $this->get($key);
+        $driver = $this->containerDriver($key);
 
         foreach ($driver->signInProtocols() as $protocol) {
             if ($protocol->method() === $method) {

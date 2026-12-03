@@ -11,7 +11,7 @@ use App\Docker\Dtos\Container;
 use App\Docker\Dtos\ContainerInspection;
 use App\Docker\Dtos\ContainerStart;
 use App\Docker\Dtos\Mount;
-use App\Drivers\Contracts\AgentDriver;
+use App\Drivers\Contracts\ContainerDriver;
 use App\Drivers\Dtos\AgentRun;
 use App\Drivers\Dtos\RunExit;
 use App\Projects\Dtos\ProjectMounts;
@@ -67,7 +67,7 @@ final readonly class AgentContainerService
      *
      * @throws StartRefused when the container under the turn's name belongs to something else
      */
-    public function run(AgentDriver $driver, AgentSession $session, SessionTurn $turn): string
+    public function run(ContainerDriver $driver, AgentSession $session, SessionTurn $turn): string
     {
         return $this->containerOf($driver, $session, $turn)->id;
     }
@@ -129,7 +129,7 @@ final readonly class AgentContainerService
      * @param  list<ProjectMounts>  $projects  the project it starts in first
      */
     public function start(
-        AgentDriver $driver,
+        ContainerDriver $driver,
         AgentRun $run,
         string $turnId,
         string $name,
@@ -168,7 +168,7 @@ final readonly class AgentContainerService
      * The agent's home folder under its driver, a volume that outlives each run, so the next run continues its
      * conversation; a volume per driver is filled from that driver's own image, so a switched driver owns its home.
      */
-    private function homeOf(AgentDriver $driver, AgentRun $run): Mount
+    private function homeOf(ContainerDriver $driver, AgentRun $run): Mount
     {
         return new Mount("journal-agent-home-{$run->agent}-{$driver->key()}", self::HOME, false);
     }
@@ -199,7 +199,7 @@ final readonly class AgentContainerService
     /**
      * The account's login file, named as the driver names it, mounted read-only where the driver reads it.
      */
-    private function credentialsOf(AgentDriver $driver, AgentRun $run): Mount
+    private function credentialsOf(ContainerDriver $driver, AgentRun $run): Mount
     {
         $file = basename($driver->credentialsFile());
 
@@ -211,13 +211,13 @@ final readonly class AgentContainerService
      */
     private function accountOf(AgentRun $run): Mount
     {
-        return new Mount("{$this->accounts}/{$run->account}", AgentDriver::ACCOUNT_FOLDER, true);
+        return new Mount("{$this->accounts}/{$run->account}", ContainerDriver::ACCOUNT_FOLDER, true);
     }
 
     /**
      * The skills the session was handed, mounted read-only where the driver reads skills.
      */
-    private function skillsOf(AgentDriver $driver, AgentRun $run): Mount
+    private function skillsOf(ContainerDriver $driver, AgentRun $run): Mount
     {
         return new Mount("{$this->sessionSkills}/{$run->session}", $driver->skillsFolder(), true);
     }
@@ -227,7 +227,7 @@ final readonly class AgentContainerService
      *
      * @throws StartRefused when the container under the turn's name belongs to something else
      */
-    private function containerOf(AgentDriver $driver, AgentSession $session, SessionTurn $turn): Container
+    private function containerOf(ContainerDriver $driver, AgentSession $session, SessionTurn $turn): Container
     {
         $found = $this->docker->inspectNamed($turn->container_name);
 
@@ -243,7 +243,7 @@ final readonly class AgentContainerService
      */
     private function adopted(
         ContainerInspection $found,
-        AgentDriver $driver,
+        ContainerDriver $driver,
         AgentSession $session,
         SessionTurn $turn,
     ): Container {
@@ -272,7 +272,7 @@ final readonly class AgentContainerService
      */
     private function replaced(
         ContainerInspection $found,
-        AgentDriver $driver,
+        ContainerDriver $driver,
         AgentSession $session,
         SessionTurn $turn,
     ): Container {
@@ -291,7 +291,7 @@ final readonly class AgentContainerService
      * A new container for the turn: the first run of a session starts its conversation; every later run continues it
      * with a fresh token, so only the current run's hooks reach the journal.
      */
-    private function newRun(AgentDriver $driver, AgentSession $session, SessionTurn $turn): Container
+    private function newRun(ContainerDriver $driver, AgentSession $session, SessionTurn $turn): Container
     {
         $continues = $session->container_id !== null;
         $token = $this->tokens->newTokenFor($session);

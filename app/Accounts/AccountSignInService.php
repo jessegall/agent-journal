@@ -156,7 +156,7 @@ final readonly class AccountSignInService
 
     private function startLogin(SignInAttempt $attempt, ContainerSignIn $protocol): string
     {
-        $driver = $this->drivers->get($attempt->driver);
+        $driver = $this->drivers->containerDriver($attempt->driver);
         $config = $this->configFolder($attempt);
         $replies = $this->replyFolder($attempt);
         // Made exactly so even when an earlier version left it private, as the daemon passes through it to mount.
@@ -189,7 +189,7 @@ final readonly class AccountSignInService
      */
     private function finish(SignInAttempt $attempt, bool $isClean, string $output): void
     {
-        $driver = $this->drivers->get($attempt->driver);
+        $driver = $this->drivers->containerDriver($attempt->driver);
         $login = $this->configFolder($attempt)->child(basename($driver->credentialsFile()));
 
         if (! $isClean || ! $this->files->exists($login)) {
@@ -220,7 +220,7 @@ final readonly class AccountSignInService
             return $account;
         }
 
-        $label = $attempt->method->accountNameFor($this->drivers->get($attempt->driver)->label());
+        $label = $attempt->method->accountNameFor($this->drivers->containerDriver($attempt->driver)->label());
 
         return Account::create($attempt->driver, $label, $attempt->method);
     }

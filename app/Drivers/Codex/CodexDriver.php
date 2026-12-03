@@ -6,7 +6,7 @@ namespace App\Drivers\Codex;
 
 use App\Docker\Concerns\NamesItsDockerfile;
 use App\Drivers\Concerns\RunsInContainers;
-use App\Drivers\Contracts\AgentDriver;
+use App\Drivers\Contracts\ContainerDriver;
 use App\Drivers\Dtos\AgentRun;
 use App\Drivers\Enums\MarkTone;
 use App\Drivers\Enums\SignInCodeDirection;
@@ -16,7 +16,7 @@ use App\Drivers\Enums\SignInCodeDirection;
  * message with exec, with the chosen model and reasoning effort, resuming the agent's latest conversation; the
  * container is its sandbox.
  */
-final readonly class CodexDriver implements AgentDriver
+final readonly class CodexDriver implements ContainerDriver
 {
     use NamesItsDockerfile;
     use RunsInContainers;

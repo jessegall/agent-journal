@@ -6,7 +6,7 @@ namespace Tests\Docker\Fixtures;
 
 use App\Docker\Concerns\NamesItsDockerfile;
 use App\Drivers\Concerns\RunsInContainers;
-use App\Drivers\Contracts\AgentDriver;
+use App\Drivers\Contracts\ContainerDriver;
 use App\Drivers\Dtos\AgentRun;
 use App\Drivers\Enums\MarkTone;
 use App\Drivers\Enums\SignInCodeDirection;
@@ -16,7 +16,7 @@ use App\Drivers\Enums\SignInCodeDirection;
  * relays one hook to the journal, so a test can see the step, the run, the mount and the relay reached where they
  * should.
  */
-final readonly class TestDriver implements AgentDriver
+final readonly class TestDriver implements ContainerDriver
 {
     use NamesItsDockerfile;
     use RunsInContainers;

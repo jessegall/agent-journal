@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Commands\Agents;
 
+use App\Drivers\Exceptions\TerminalDriverFixed;
 use App\Agents\Commands\ChangeAgentEffort\ChangeAgentEffortCommand;
 use App\Agents\Exceptions\SessionSettingRefused;
 use Tests\Support\Entries\Attributes\TestsCommand;
@@ -41,5 +42,13 @@ final class ChangeAgentEffortTest extends TestCase
         $this->expectException(SessionSettingRefused::class);
 
         $this->journal->asOwner(new ChangeAgentEffortCommand($session->agent_id, $session->id, 'extreme'));
+    }
+
+    public function test_a_terminal_chat_keeps_the_effort_chosen_in_its_terminal(): void
+    {
+        $session = $this->journal->idleAgent('Chat')->startSession('Chat', 'Chat', 'terminal-claude')->sessionOf('Chat');
+        $this->expectException(TerminalDriverFixed::class);
+
+        $this->journal->asOwner(new ChangeAgentEffortCommand($session->agent_id, $session->id, 'high'));
     }
 }

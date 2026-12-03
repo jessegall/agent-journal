@@ -18,10 +18,10 @@ use Tests\Support\Seeding\TestJournal;
 #[TestsRoute('POST', 'accounts.start-sign-in')]
 final class StartSignInControllerStartSignInPostTest extends GuardedRouteEntryTestCase
 {
-    public function test_an_unknown_driver_or_a_method_its_driver_lacks_is_refused_and_nothing_is_sent(): void
+    public function test_an_unknown_or_terminal_driver_or_a_method_its_driver_lacks_is_refused_and_nothing_is_sent(): void
     {
         $this->journal->owner()->recordCommands();
-        $refused = [['gemini', 'oauth', 'driver'], ['codex', 'provider_token', 'method'], ['codex', 'password', 'method']];
+        $refused = [['gemini', 'oauth', 'driver'], ['terminal-claude', 'oauth', 'driver'], ['codex', 'provider_token', 'method'], ['codex', 'password', 'method']];
 
         foreach ($refused as [$driver, $method, $field]) {
             $this->journal->post('accounts.start-sign-in', payload: ['driver' => $driver, 'method' => $method])

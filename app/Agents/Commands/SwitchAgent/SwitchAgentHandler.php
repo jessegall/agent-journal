@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Agents\Commands\SwitchAgent;
 
+use App\Bus\Contracts\CommandRefusal;
 use App\Accounts\Models\Account;
 use App\Agents\AgentStopService;
 use App\Agents\Commands\ChangeAgentModel\ChangeAgentModelCommand;
@@ -33,11 +34,13 @@ final readonly class SwitchAgentHandler implements CommandHandler
      *
      * @throws SessionSettingRefused
      * @throws StartRefused
+     * @throws CommandRefusal when either driver runs its sessions in their own terminal
      */
     public function handle(SwitchAgentCommand $command): Generator
     {
         $agent = Agent::query()->findOrFail($command->agentId);
         $driver = $this->drivers->get($command->driver);
+        $driver->assertStartableByJournal();
         $account = Account::query()->findOrFail($command->accountId);
 
         if ($account->driver !== $driver->key()) {
@@ -49,6 +52,7 @@ final readonly class SwitchAgentHandler implements CommandHandler
         }
 
         $session = AgentSession::findLiveOf($agent->id);
+        $this->assertChangeable($session);
 
         if ($session !== null && $session->driver_key === $driver->key() && $session->account_id === $account->id) {
             yield new ChangeAgentModelCommand($agent->id, $session->id, $command->model);
@@ -63,5 +67,19 @@ final readonly class SwitchAgentHandler implements CommandHandler
         }
 
         $this->sessions->start($agent, $driver->key(), $account->id, $command->model, $effort);
+    }
+
+    /**
+     * The journal changes a live session only on a driver it runs; a terminal session's driver is chosen in its terminal.
+     *
+     * @throws CommandRefusal
+     */
+    private function assertChangeable(AgentSession|null $session): void
+    {
+        if ($session === null) {
+            return;
+        }
+
+        $this->drivers->get($session->driver_key)->assertChangeableByJournal();
     }
 }
