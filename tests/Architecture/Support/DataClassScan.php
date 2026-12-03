@@ -11,7 +11,8 @@ use Tests\Support\ScanCache\FileScan;
 
 /**
  * Every concrete class declared in a Data or a Values namespace, with its full name and the folder word it sits under,
- * so a test can ask whether it is a Spatie data class; a builder named for the Data it fills (*DataFields) is left out.
+ * so a test can ask whether it is a Spatie data class; a builder named for the Data it fills (*DataFields) and the
+ * Laravel Data support in a Data folder's Casts, Transformers, Validation, Normalizers or Mappers folder are left out.
  *
  * @implements FileScan<array{line: int, class: string, folder: string}>
  */
@@ -19,9 +20,11 @@ final readonly class DataClassScan implements FileScan
 {
     private const array FOLDERS = ['Data', 'Values'];
 
+    private const array SUPPORT_FOLDERS = ['Casts', 'Transformers', 'Validation', 'Normalizers', 'Mappers'];
+
     public function key(): string
     {
-        return 'data-classes-1';
+        return 'data-classes-2';
     }
 
     public function resultsIn(ParsedFile $file): array
@@ -32,7 +35,7 @@ final readonly class DataClassScan implements FileScan
             $parts = $namespace->name?->getParts() ?? [];
             $folder = array_values(array_intersect($parts, self::FOLDERS));
 
-            if ($folder === []) {
+            if ($folder === [] || self::isSupportFolder($parts)) {
                 continue;
             }
 
@@ -52,5 +55,18 @@ final readonly class DataClassScan implements FileScan
         }
 
         return $found;
+    }
+
+    /**
+     * Whether the namespace is a Data folder's support folder, such as App\\Data\\Casts.
+     *
+     * @param  list<string>  $parts
+     */
+    private static function isSupportFolder(array $parts): bool
+    {
+        $dataAt = array_search('Data', $parts, true);
+        $next = $dataAt === false ? null : ($parts[$dataAt + 1] ?? null);
+
+        return in_array($next, self::SUPPORT_FOLDERS, true);
     }
 }

@@ -7,14 +7,14 @@ namespace App\Http\View\Projects;
 use App\Agents\Models\Agent;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
-use Spatie\LaravelData\Resource;
+use Spatie\LaravelData\Data;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * One page of agents beside a project, with the page it is and how many there are.
  */
 #[TypeScript]
-final class ProjectAgentList extends Resource
+final class ProjectAgentList extends Data
 {
     /**
      * @param  list<ProjectAgentRow>  $agents

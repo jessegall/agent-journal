@@ -5,11 +5,9 @@ declare(strict_types=1);
 namespace Tests\Machinery\Web;
 
 use App\Http\Requests\DataFormRequest;
-use Domain\Sequences\Dtos\SequenceStep;
-use Domain\Sequences\Http\Requests\SaveSequenceRequest;
-use Domain\Sequences\SequencesDomain;
 use Illuminate\Validation\ValidationException;
-use Tests\Support\DomainBoot;
+use Tests\Fixtures\DataForms\ReleaseFormRequest;
+use Tests\Fixtures\DataForms\ReleaseStep;
 use Tests\Support\Entries\Attributes\TestsMachinery;
 use Tests\TestCase;
 
@@ -20,17 +18,12 @@ use Tests\TestCase;
 #[TestsMachinery(DataFormRequest::class)]
 final class DataFormRequestTest extends TestCase
 {
-    protected static function bootedDomains(): array
-    {
-        return DomainBoot::withRequirements(SequencesDomain::class);
-    }
-
     public function test_a_field_sent_as_null_takes_its_default_and_nested_values_are_read(): void
     {
         $edit = $this->checked(['name' => 'Release', 'version' => null, 'steps' => [$this->step()]])->toData();
 
         $this->assertSame(0, $edit->version);
-        $this->assertEquals([new SequenceStep('build', 'Build', 'held', 'green')], $edit->steps);
+        $this->assertEquals([new ReleaseStep('build', 'Build')], $edit->steps);
     }
 
     public function test_a_required_field_left_out_is_refused_as_missing_by_its_name(): void
@@ -46,9 +39,9 @@ final class DataFormRequestTest extends TestCase
     /**
      * @param  array<string, mixed>  $form
      */
-    private function checked(array $form): SaveSequenceRequest
+    private function checked(array $form): ReleaseFormRequest
     {
-        $request = SaveSequenceRequest::create('/sequences', 'POST', $form);
+        $request = ReleaseFormRequest::create('/releases', 'POST', $form);
         $request->setContainer($this->app)->setRedirector($this->app->make('redirect'));
         $request->validateResolved();
 
@@ -60,6 +53,6 @@ final class DataFormRequestTest extends TestCase
      */
     private function step(): array
     {
-        return ['id' => 'build', 'title' => 'Build', 'runs_when' => 'held', 'done_when' => 'green'];
+        return ['id' => 'build', 'title' => 'Build'];
     }
 }

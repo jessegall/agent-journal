@@ -12,4 +12,6 @@ use App\Agents\Events\AgentEvent;
 interface AgentProjectEvent extends AgentEvent
 {
     public string $agentId { get; }
+
+    public string $projectId { get; }
 }

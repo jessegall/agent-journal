@@ -3036,6 +3036,75 @@
                 "outputSchema": null,
                 "title": "Inbox History Tool"
             },
+            "messages_react": {
+                "inputSchema": {
+                    "additionalProperties": false,
+                    "properties": {
+                        "emoji": {
+                            "maxLength": 32,
+                            "type": "string"
+                        },
+                        "message_id": {
+                            "maxLength": 26,
+                            "type": "string"
+                        },
+                        "request_key": {
+                            "maxLength": 128,
+                            "type": "string"
+                        }
+                    },
+                    "required": [
+                        "message_id",
+                        "emoji",
+                        "request_key"
+                    ],
+                    "type": "object"
+                },
+                "name": "messages_react",
+                "outputSchema": null,
+                "title": "Message Reaction Tool"
+            },
+            "messages_read": {
+                "inputSchema": {
+                    "additionalProperties": false,
+                    "properties": {
+                        "message_id": {
+                            "maxLength": 26,
+                            "type": "string"
+                        },
+                        "request_key": {
+                            "maxLength": 128,
+                            "type": "string"
+                        }
+                    },
+                    "required": [
+                        "message_id",
+                        "request_key"
+                    ],
+                    "type": "object"
+                },
+                "name": "messages_read",
+                "outputSchema": null,
+                "title": "Message Read Tool"
+            },
+            "messages_read_unread": {
+                "inputSchema": {
+                    "additionalProperties": false,
+                    "properties": {
+                        "request_key": {
+                            "maxLength": 128,
+                            "type": "string"
+                        }
+                    },
+                    "required": [
+                        "request_key"
+                    ],
+                    "type": "object"
+                },
+                "name": "messages_read_unread",
+                "outputSchema": null,
+                "title": "Message Read Unread Tool"
+            },
             "messages_send": {
                 "inputSchema": {
                     "additionalProperties": false,
@@ -3246,6 +3315,82 @@
                 "name": "projects_list",
                 "outputSchema": null,
                 "title": "Projects List Tool"
+            },
+            "questions_ask": {
+                "inputSchema": {
+                    "additionalProperties": false,
+                    "properties": {
+                        "inbox_id": {
+                            "maxLength": 26,
+                            "type": "string"
+                        },
+                        "options": {
+                            "items": {
+                                "type": "string"
+                            },
+                            "type": "array"
+                        },
+                        "request_key": {
+                            "maxLength": 128,
+                            "type": "string"
+                        },
+                        "target_id": {
+                            "type": "string"
+                        },
+                        "target_type": {
+                            "enum": [
+                                "agent",
+                                "user"
+                            ],
+                            "type": "string"
+                        },
+                        "text": {
+                            "type": "string"
+                        },
+                        "type": {
+                            "enum": [
+                                "open",
+                                "choice"
+                            ],
+                            "type": "string"
+                        }
+                    },
+                    "required": [
+                        "inbox_id",
+                        "target_type",
+                        "target_id",
+                        "text",
+                        "type",
+                        "request_key"
+                    ],
+                    "type": "object"
+                },
+                "name": "questions_ask",
+                "outputSchema": null,
+                "title": "Question Ask Tool"
+            },
+            "questions_read": {
+                "inputSchema": {
+                    "additionalProperties": false,
+                    "properties": {
+                        "question_id": {
+                            "maxLength": 26,
+                            "type": "string"
+                        },
+                        "request_key": {
+                            "maxLength": 128,
+                            "type": "string"
+                        }
+                    },
+                    "required": [
+                        "question_id",
+                        "request_key"
+                    ],
+                    "type": "object"
+                },
+                "name": "questions_read",
+                "outputSchema": null,
+                "title": "Question Read Tool"
             },
             "reports_close": {
                 "inputSchema": {

@@ -29,7 +29,7 @@ final class CopySkillTest extends TestCase
 {
     use CommitsHookRows;
 
-    private const string ASSIGNED_LINE = '`plans_assigned` lists the plans you hold.';
+    private const string ASSIGNED_LINE = '`plans_assigned` lists the plans you hold; `plans_list` lists every plan you may read.';
 
     private const array TABLES = [
         'skill_generations',

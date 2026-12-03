@@ -5,7 +5,8 @@ declare(strict_types=1);
 namespace App\Messages\Enums;
 
 /**
- * What an admitted user may do with inboxes in one environment: open them, change who is in them, and be invited.
+ * What a user may do with inboxes: open them, change who is in them, and be invited. Only the owner changes who is in
+ * them.
  */
 enum InboxPermission: string
 {
@@ -14,10 +15,10 @@ enum InboxPermission: string
     case ReceiveInvitations = 'receive_invitations';
 
     /**
-     * The grant column that holds this permission.
+     * Whether an enabled account other than the owner's holds this permission.
      */
-    public function column(): string
+    public function isHeldByMembers(): bool
     {
-        return "can_{$this->value}";
+        return $this !== self::ManageMembers;
     }
 }

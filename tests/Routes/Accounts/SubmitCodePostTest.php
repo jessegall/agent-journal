@@ -21,12 +21,14 @@ final class SubmitCodePostTest extends GuardedRouteEntryTestCase
     {
         $this->journal->owner()->recordCommands();
 
+        $tooLong = str_repeat('secret code with spaces ', 200);
+
         $this->journal->post(
             'accounts.submit-code',
             ['attempt' => strtolower((string) Str::ulid())],
-            payload: ['code' => 'secret code with spaces'],
+            payload: ['code' => $tooLong],
         )
-            ->assertSessionHasErrors('submission_key')
+            ->assertSessionHasErrors('code')
             ->assertSessionMissing('_old_input.code');
         $this->journal->assertNothingDispatched();
     }
