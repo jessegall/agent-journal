@@ -7,8 +7,8 @@ namespace Tests\Machinery\Drivers;
 use App\Agents\Inputs\SkillLoaded;
 use App\Drivers\Claude\ClaudeAdapter;
 use App\Drivers\Hooks\Dtos\HookPayload;
-use App\Drivers\Hooks\JudgedCall;
-use App\Drivers\Hooks\UnjudgedCall;
+use App\Drivers\Hooks\GuardedCall;
+use App\Drivers\Hooks\UnguardedCall;
 use App\Skills\Enums\ReadEvidence;
 use App\Support\Inputs\Dtos\HookIdentity;
 use Tests\Support\Entries\Attributes\TestsMachinery;
@@ -29,14 +29,14 @@ final class ClaudeAdapterSkillLoadTest extends TestCase
     {
         $call = $this->adapter()->callFor($this->recorded('skill load'), $this->hook());
 
-        $this->assertInstanceOf(UnjudgedCall::class, $call);
+        $this->assertInstanceOf(UnguardedCall::class, $call);
     }
 
     public function test_a_skill_it_loaded_is_reported_as_read_whole(): void
     {
         $call = $this->adapter()->callFor($this->recorded('skill loaded'), $this->hook());
 
-        $this->assertInstanceOf(JudgedCall::class, $call);
+        $this->assertInstanceOf(GuardedCall::class, $call);
         $this->assertEquals(new SkillLoaded($this->hook(), 'journal-plans', ReadEvidence::ClaudeSkillTool), $call->input);
     }
 

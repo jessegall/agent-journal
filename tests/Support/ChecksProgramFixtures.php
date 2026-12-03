@@ -7,7 +7,7 @@ namespace Tests\Support;
 use App\Agents\Contracts\HookInput;
 use App\Drivers\Contracts\DriverCall;
 use App\Drivers\Hooks\Dtos\HookPayload;
-use App\Drivers\Hooks\JudgedCall;
+use App\Drivers\Hooks\GuardedCall;
 use App\Support\Inputs\Dtos\HookIdentity;
 
 /**
@@ -43,7 +43,7 @@ trait ChecksProgramFixtures
 
     protected function inputOf(DriverCall $call): HookInput
     {
-        $this->assertInstanceOf(JudgedCall::class, $call);
+        $this->assertInstanceOf(GuardedCall::class, $call);
 
         return $call->input;
     }
