@@ -180,6 +180,7 @@ export function completedTitle(attempt: SignInAttemptData): string {
         oauth: "Account reconnected",
         provider_token: "Token replaced",
         api_key: "Key replaced",
+        terminal: "Signed in on the host machine",
     }[attempt.method];
 }
 
