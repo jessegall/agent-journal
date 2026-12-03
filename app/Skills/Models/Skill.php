@@ -83,6 +83,7 @@ final class Skill extends JournalModel implements Numbered, ReadableModel
     {
         $this->current_revision_id = $revision->id;
         $this->saveAndAssert();
+        SkillRefreshRequest::forRevision($revision);
         $this->raise(new SkillsChanged($this->id, $revision->revision));
     }
 
@@ -97,7 +98,9 @@ final class Skill extends JournalModel implements Numbered, ReadableModel
 
         $this->retired_at = CarbonImmutable::now();
         $this->saveAndAssert();
-        $this->raise(new SkillsChanged($this->id, SkillRevision::findCurrentOf($this)->revision));
+        $revision = SkillRevision::findCurrentOf($this);
+        SkillRefreshRequest::forRetirement($revision);
+        $this->raise(new SkillsChanged($this->id, $revision->revision));
     }
 
     // ----------[ Predicates ]----------

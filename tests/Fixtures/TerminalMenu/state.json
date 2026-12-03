@@ -1,0 +1,8 @@
+{
+  "name": "Orchard",
+  "profiles": [
+    { "label": "Designer", "value": "designer" },
+    { "label": "Reviewer", "value": "reviewer" },
+    { "label": "Builder", "value": "builder" }
+  ]
+}

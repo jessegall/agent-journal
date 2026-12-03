@@ -95,7 +95,10 @@ final class SkillsServiceProvider extends ServiceProvider
 
         return new SkillTables(
             $schema,
-            ['skills', 'skill_revisions', 'skill_requests', 'skill_generations', 'disabled_skills', 'profile_skills'],
+            [
+                'skills', 'skill_revisions', 'skill_requests', 'skill_generations',
+                'skill_refresh_requests', 'disabled_skills', 'profile_skills',
+            ],
         );
     }
 }

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Skills\Commands\RefreshSkills;
 
+use App\Bus\AdvisoryLock;
 use App\Bus\Contracts\CommandHandler;
 use App\Skills\CanonicalRenderer;
 use App\Skills\ConditionTree;
@@ -14,9 +15,11 @@ use App\Skills\Enums\GenerationStatus;
 use App\Skills\Exceptions\SkillConflict;
 use App\Skills\Exceptions\SkillDeclarationInvalid;
 use App\Skills\Models\SkillGeneration;
+use App\Skills\Models\SkillRefreshRequest;
 use App\Skills\Repositories\Support\SkillCatalogue;
 use App\Skills\SkillRegistry;
 use App\Skills\StoredSkillSource;
+use Carbon\CarbonImmutable;
 use Illuminate\Contracts\Container\Container;
 
 final readonly class RefreshSkillsHandler implements CommandHandler
@@ -27,10 +30,17 @@ final readonly class RefreshSkillsHandler implements CommandHandler
         private CanonicalRenderer $renderer,
         private ConditionTree $conditions,
         private StoredSkillSource $stored,
+        private AdvisoryLock $lock,
     ) {}
 
     public function handle(RefreshSkillsCommand $command): RefreshResult
     {
+        return $this->lock->lock('skill-catalogue-publication', $this->refresh(...));
+    }
+
+    private function refresh(): RefreshResult
+    {
+        $requests = SkillRefreshRequest::pendingIds();
         $registrationDigest = $this->registry->digest();
 
         try {
@@ -59,6 +69,8 @@ final readonly class RefreshSkillsHandler implements CommandHandler
         $reused = $previous !== null && $previous->catalogue_digest === $catalogueDigest;
 
         $generation = $this->generation($reused, $previous, $registrationDigest, $catalogueDigest, $skillEntries);
+
+        SkillRefreshRequest::publish($requests, CarbonImmutable::now());
 
         return new RefreshResult($generation->id, $reused, null);
     }
