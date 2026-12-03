@@ -4,9 +4,6 @@ declare(strict_types=1);
 
 namespace App\Profiles\Dtos;
 
-use App\Profiles\Data\DelegationPolicy;
-use App\Profiles\Enums\InstancePolicy;
-use App\Profiles\Exceptions\ProfileProposalRefused;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Attributes\MapName;
 use Spatie\LaravelData\Dto;
@@ -38,20 +35,6 @@ final class ProposedProfileFields extends Dto
         #[DataCollectionOf(ProposedRefusedGrant::class)]
         public readonly array $refusedGrants = [],
         public readonly array $refusedCommands = [],
-        public readonly string $instances = 'reusable',
-        // The profiles this one may delegate a job to and its tree's limits; without it, it delegates nothing.
-        public readonly DelegationPolicy $delegation = new DelegationPolicy(),
     ) {}
 
-    /**
-     * How many subagents the profile may have; a value it does not know refuses the proposal.
-     *
-     * @throws ProfileProposalRefused
-     */
-    public function instancePolicy(string $key): InstancePolicy
-    {
-        $policy = InstancePolicy::tryFrom($this->instances);
-
-        return $policy ?? throw ProfileProposalRefused::unknownInstances($key, $this->instances);
-    }
 }

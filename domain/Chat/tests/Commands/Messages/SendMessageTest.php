@@ -5,9 +5,7 @@ declare(strict_types=1);
 namespace Domain\Chat\Tests\Commands\Messages;
 
 use App\Actors\ActorReference;
-use App\Agents\Commands\SubmitSubagentReport\SubmitSubagentReportCommand;
 use App\Agents\Enums\ActivityType;
-use App\Agents\Exceptions\SubagentMessageRefused;
 use App\Agents\Models\ActivityEntry;
 use App\Agents\Models\Agent;
 use App\Agents\Models\AgentSession;
@@ -15,12 +13,9 @@ use App\Bus\Exceptions\CommandInputInvalid;
 use App\Domains\DomainRegistry;
 use App\Inboxes\Models\InboxMember;
 use App\Messages\Commands\SendMessage\SendMessageCommand;
-use App\Messages\Events\DelegationMessageSent;
 use App\Messages\Events\MessageSent;
 use App\Messages\Exceptions\InboxUnavailable;
 use App\Messages\Models\Message;
-use App\Profiles\Data\DelegationPolicy;
-use App\Profiles\Data\ProfileBase;
 use App\Projects\Exceptions\CrossProjectEdge;
 use Carbon\CarbonImmutable;
 use Domain\Chat\Tests\Fixtures\ChatFixtures;
@@ -28,7 +23,6 @@ use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Str;
 use Tests\Fixtures\Communication\FailingMessageListener;
-use Tests\Fixtures\Profiles\TestProposals;
 use Tests\Support\CommitsHookRows;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\TestCase;
@@ -297,48 +291,6 @@ final class SendMessageTest extends TestCase
         $messageId = $this->journal->actAs('Owner')->run(new SendMessageCommand($chat->id, 'To both.'));
 
         $this->assertSame($chat->id, Message::query()->withoutGlobalScopes()->findOrFail($messageId)->inbox_id);
-    }
-
-    public function test_a_child_whose_delegated_work_ended_takes_no_more_messages(): void
-    {
-        $lead = TestProposals::profile('lead', ProfileBase::agent(), delegation: new DelegationPolicy(['read-only-helper']));
-
-        $this->journal->activatedProfile(TestProposals::of($lead))->installInboxes()->agent('Lead', 'lead')
-            ->delegatedJob('Lead', 'Reader', 'Read the code.');
-
-        $job = $this->journal->jobOf('Reader');
-        $this->journal->runAs('Reader', new SubmitSubagentReportCommand($job->id, 'Done.'));
-        $this->expectExceptionObject(SubagentMessageRefused::jobEnded($job->child_agent_id));
-
-        $this->journal->runAs('Lead', new SendMessageCommand($job->inbox_id, self::BUILD_NOTICE));
-    }
-
-    public function test_a_childs_message_into_its_open_jobs_pair_is_progress_on_the_job(): void
-    {
-        $lead = TestProposals::profile('lead', ProfileBase::agent(), delegation: new DelegationPolicy(['read-only-helper']));
-
-        $this->journal->activatedProfile(TestProposals::of($lead))->installInboxes()->agent('Lead', 'lead')
-            ->delegatedJob('Lead', 'Reader', 'Read the code.');
-
-        $job = $this->journal->jobOf('Reader');
-        Event::fake([MessageSent::class, DelegationMessageSent::class]);
-
-        $progressId = $this->journal->runAs('Reader', new SendMessageCommand($job->inbox_id, self::BUILD_NOTICE));
-        $progress = Message::findWithId($progressId);
-
-        $this->assertSame(
-            [$job->id, $job->brief_message_id],
-            [$progress->subagent_job_id, $progress->target_message_id],
-        );
-
-        $this->assertNull($this->journal->jobOf('Reader')->settled_at);
-
-        Event::assertDispatched(
-            DelegationMessageSent::class,
-            fn (DelegationMessageSent $sent) => $sent->jobId === $job->id,
-        );
-
-        Event::assertNotDispatched(MessageSent::class);
     }
 
     private function pairInboxId(): string

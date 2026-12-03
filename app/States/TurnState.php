@@ -5,11 +5,12 @@ declare(strict_types=1);
 namespace App\States;
 
 use App\Agents\Commands\AcceptTurnPrompt\AcceptTurnPromptCommand;
-use App\Agents\Commands\MarkSubagentOriginsDelivered\MarkSubagentOriginsDeliveredCommand;
 use App\Agents\Commands\QueueTurn\QueueTurnCommand;
+use App\Agents\Commands\RecordAgentStopped\RecordAgentStoppedCommand;
 use App\Agents\Inputs\PromptSubmitted;
 use App\Sessions\Contracts\SessionFact;
 use App\Sessions\Data\TurnRequest;
+use App\Sessions\Enums\SessionTurnStatus;
 use App\Sessions\Events\SessionTurnPromptAccepted;
 use App\Sessions\Events\SessionTurnRecorded;
 use App\Sessions\Events\TurnWorkArrived;
@@ -18,6 +19,7 @@ use App\States\Contracts\Events\Event;
 use App\States\Contracts\Work\BaseState;
 use App\States\Contracts\Work\SubjectState;
 use App\States\Contracts\Work\UniqueState;
+use App\States\Data\StackTarget;
 use App\States\Decisions\Decision;
 use App\States\References\SubjectReference;
 use App\States\StartPayloads\SessionStart;
@@ -123,27 +125,22 @@ final class TurnState extends AgentState implements BaseState, SubjectState, Uni
     }
 
     /**
-     * The claimed turn's prompt reached the driver, so its work counts as delivered whatever the turn's end, and each
-     * delegated job's work among it is marked delivered.
-     *
-     * @return Generator<int, MarkSubagentOriginsDeliveredCommand>
+     * The claimed turn's prompt reached the driver, so its work counts as delivered whatever the turn's end.
      */
-    public function onSessionTurnPromptAccepted(SessionTurnPromptAccepted $event): Generator
+    public function onSessionTurnPromptAccepted(SessionTurnPromptAccepted $event): void
     {
         if ($this->attempt === null || $event->turnId !== $this->attempt->id) {
             return;
         }
 
         $this->isAttemptDelivered = true;
-
-        yield new MarkSubagentOriginsDeliveredCommand($this->attempt->originKeys);
     }
 
     /**
      * The claimed turn ended: its work is answered when its prompt reached the driver, and put back or parked when it
-     * never did.
+     * never did. A turn that exits leaving no work waiting is the agent's stop, recorded once so its parent is told.
      *
-     * @return Generator<int, QueueTurnCommand>
+     * @return Generator<int, QueueTurnCommand|RecordAgentStoppedCommand>
      */
     public function onSessionTurnRecorded(SessionTurnRecorded $event): Generator
     {
@@ -155,6 +152,7 @@ final class TurnState extends AgentState implements BaseState, SubjectState, Uni
             $this->putBack();
         }
 
+        $stack = new StackTarget($this->attempt->agentId, $event->sessionId);
         $this->attempt = null;
         $this->attemptTexts = [];
         $this->isAttemptDelivered = false;
@@ -162,6 +160,8 @@ final class TurnState extends AgentState implements BaseState, SubjectState, Uni
 
         if ($queued !== null) {
             yield $queued;
+        } elseif ($event->status === SessionTurnStatus::Exited) {
+            yield new RecordAgentStoppedCommand($stack, $event->turnId);
         }
     }
 

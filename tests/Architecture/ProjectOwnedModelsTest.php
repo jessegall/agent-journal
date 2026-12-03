@@ -7,7 +7,6 @@ namespace Tests\Architecture;
 use App\Agents\Models\Agent;
 use App\Agents\Models\AgentProjectChange;
 use App\Agents\Models\AgentProjectGrant;
-use App\Agents\Models\SubagentJob;
 use App\Projects\Models\ProjectFolder;
 use App\Projects\Models\ProjectWorktree;
 use App\Support\Eloquent\Project\ProjectMembership;
@@ -43,7 +42,6 @@ final class ProjectOwnedModelsTest extends TestCase
         AgentProjectGrant::class => 'project_id names the project the grant opens to its agent, so grants are read by agent',
         ProjectFolder::class => 'project_id names the project the folder backs, read by its project and by the manager\'s jobs',
         ProjectWorktree::class => 'project_id names the project the worktree checks out, read by its agent and by the manager',
-        SubagentJob::class => 'project_id names the project the child works in, so a job is read by its id and its agents',
     ];
 
     /**

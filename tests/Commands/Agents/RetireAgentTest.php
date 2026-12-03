@@ -5,11 +5,8 @@ declare(strict_types=1);
 namespace Tests\Commands\Agents;
 
 use App\Agents\Commands\RetireAgent\RetireAgentCommand;
-use App\Agents\Enums\SubagentOutcomeType;
+use App\Agents\Models\Agent;
 use App\Agents\Models\AgentSession;
-use App\Profiles\Data\DelegationPolicy;
-use App\Profiles\Data\ProfileBase;
-use Tests\Fixtures\Profiles\TestProposals;
 use Tests\Support\CommitsHookRows;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\TestCase;
@@ -24,16 +21,14 @@ final class RetireAgentTest extends TestCase
 
     private const array TABLES = ['agent_stacks', 'shell_receipts'];
 
-    public function test_a_retired_parents_open_jobs_end_as_failed_and_their_children_stop(): void
+    public function test_a_retired_agent_keeps_no_running_session(): void
     {
-        $lead = TestProposals::profile('lead', ProfileBase::agent(), delegation: new DelegationPolicy(['read-only-helper']));
-        $this->journal->owner()->activatedProfile(TestProposals::of($lead))->installInboxes()->agent('Lead', 'lead')
-            ->delegatedJob('Lead', 'Reader', 'Read the code.');
-        $job = $this->journal->jobOf('Reader');
+        $this->journal->owner()->installInboxes()->agent('Writer');
+        $writer = $this->journal->agentCalled('Writer');
 
-        $this->journal->asOwner(new RetireAgentCommand($this->journal->agentCalled('Lead')->id));
+        $this->journal->asOwner(new RetireAgentCommand($writer->id));
 
-        $this->assertSame(SubagentOutcomeType::Failed, $this->journal->jobOf('Reader')->outcome);
-        $this->assertNull(AgentSession::findLiveOfJob($job->id));
+        $this->assertTrue(Agent::findWithId($writer->id)->get()->isRetired());
+        $this->assertNull(AgentSession::findLiveOf($writer->id));
     }
 }

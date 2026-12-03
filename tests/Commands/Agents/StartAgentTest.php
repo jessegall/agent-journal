@@ -5,11 +5,12 @@ declare(strict_types=1);
 namespace Tests\Commands\Agents;
 
 use App\Agents\Commands\StartAgent\StartAgentCommand;
+use App\Agents\Dtos\AgentStart;
 use App\Agents\Exceptions\StartRefused;
 use App\Agents\Models\Agent;
 use App\Profiles\Data\ProfileBase;
+use Tests\Support\CommitsHookRows;
 use Tests\Support\Entries\Attributes\TestsCommand;
-use Tests\Support\RefreshHookDatabase;
 use Tests\TestCase;
 
 /**
@@ -19,7 +20,9 @@ use Tests\TestCase;
 #[TestsCommand(StartAgentCommand::class)]
 final class StartAgentTest extends TestCase
 {
-    use RefreshHookDatabase;
+    use CommitsHookRows;
+
+    private const array TABLES = ['agent_stacks', 'shell_receipts', 'agent_stops'];
 
     public function test_an_agent_of_the_picked_profile_starts(): void
     {
@@ -41,6 +44,6 @@ final class StartAgentTest extends TestCase
 
     private function start(string $accountId, string $profileKey): StartAgentCommand
     {
-        return new StartAgentCommand('Writer', 'claude', $accountId, 'haiku', 'low', $profileKey);
+        return new StartAgentCommand(new AgentStart('Writer', 'claude', $accountId, 'haiku', 'low', $profileKey));
     }
 }

@@ -69,7 +69,6 @@ final class TestJournal
     use ArrangesSettings;
     use ArrangesShares;
     use ArrangesSkills;
-    use ArrangesSubagents;
     use AssertsLinks;
     use AssertsMessages;
     use AssertsReceipts;

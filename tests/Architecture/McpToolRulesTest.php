@@ -29,6 +29,7 @@ use PhpParser\Node\Name as ParsedName;
 use PhpParser\Node\Stmt\ClassMethod;
 use PhpParser\Node\Stmt\Return_;
 use PhpParser\NodeFinder;
+use Spatie\LaravelData\Contracts\BaseData;
 use Tests\Architecture\Support\ClassesDeclared;
 use Tests\Architecture\Support\DomainFiles;
 use Tests\Architecture\Support\NamesUsed;
@@ -186,6 +187,26 @@ final class McpToolRulesTest extends TestCase
         return $violations;
     }
 
+    /**
+     * An enum case, or a Spatie value made from the tool's arguments whole, such as AgentDispatch::from($arguments).
+     */
+    private function isEnumOrValueFromArguments(Expr\StaticCall $call): bool
+    {
+        if (! $call->class instanceof ParsedName) {
+            return false;
+        }
+
+        $type = Reflector::find($call->class->toString());
+        $isEnum = $type->filter(fn (Reflector $found) => $found->isEnum())->isDefined();
+        $isValue = $type->filter(fn (Reflector $found) => $found->isSubclassOf(BaseData::class))->isDefined();
+        $method = $call->name instanceof Node\Identifier ? $call->name->toString() : '';
+        $argument = $call->getArgs()[0]->value ?? null;
+        $isFromArguments = in_array($method, ['from', 'validateAndCreate'], true)
+            && $argument instanceof Expr\Variable && $argument->name === 'arguments';
+
+        return $isEnum || ($isValue && $isFromArguments);
+    }
+
     private function isUnrelatedCommandWork(Node $node): bool
     {
         return match (true) {
@@ -196,9 +217,7 @@ final class McpToolRulesTest extends TestCase
             $node instanceof Expr\StaticPropertyFetch => true,
             $node instanceof Expr\Assign => ! $node->var instanceof Expr\Variable || $node->var->name === 'this',
             $node instanceof Expr\PropertyFetch => true,
-            $node instanceof Expr\StaticCall => ! $node->class instanceof ParsedName
-                || ! Reflector::find($node->class->toString())->filter(fn (Reflector $type) => $type->isEnum())
-                    ->isDefined(),
+            $node instanceof Expr\StaticCall => ! $this->isEnumOrValueFromArguments($node),
             $node instanceof Expr\MethodCall => ! $node->var instanceof Expr\Variable
                 || ! in_array($node->var->name, ['arguments', 'this'], true),
             default => false,

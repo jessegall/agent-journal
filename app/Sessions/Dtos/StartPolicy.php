@@ -7,7 +7,6 @@ namespace App\Sessions\Dtos;
 use App\Access\Data\AccessPolicy;
 use App\Agents\Enums\ExecutionModeType;
 use App\Processes\Data\ExecutionBudgets;
-use App\Profiles\Data\DelegationPolicy;
 use App\Sessions\Data\ExecutionPolicy;
 use App\Sessions\Data\FrozenGrant;
 use App\Sessions\Data\FrozenWorkspace;
@@ -32,7 +31,6 @@ final class StartPolicy extends Dto
         public readonly string|null $profileKey,
         public readonly int|null $profileRevision,
         public readonly string|null $configurationDigest,
-        public readonly DelegationPolicy|null $delegation = null,
     ) {}
 
     /**
@@ -47,7 +45,6 @@ final class StartPolicy extends Dto
             null,
             null,
             null,
-            new DelegationPolicy(),
         );
     }
 
@@ -131,8 +128,7 @@ final class StartPolicy extends Dto
     }
 
     /**
-     * The fingerprint of the whole policy, so two starts under the same policy can be told from changed ones; a policy
-     * frozen before delegation existed keeps its six-value fingerprint, every newer one adds its delegation.
+     * The fingerprint of the whole policy, so two starts under the same policy can be told from changed ones.
      */
     public function digest(): string
     {
@@ -145,22 +141,8 @@ final class StartPolicy extends Dto
             $this->configurationDigest,
         ];
 
-        $fields = json_encode(
-            $this->delegation === null ? $values : [
-                ...$values,
-                $this->delegation,
-            ],
-            JSON_THROW_ON_ERROR,
-        );
+        $fields = json_encode($values, JSON_THROW_ON_ERROR);
 
         return hash('sha256', $fields);
-    }
-
-    /**
-     * What the start may delegate: nothing for a policy frozen before delegation existed.
-     */
-    public function delegationRights(): DelegationPolicy
-    {
-        return $this->delegation ?? new DelegationPolicy();
     }
 }

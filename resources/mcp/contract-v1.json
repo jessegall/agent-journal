@@ -2,20 +2,6 @@
     "contract_version": "1.0.0",
     "profiles": {
         "agent": {
-            "agents_list": {
-                "inputSchema": {
-                    "additionalProperties": false,
-                    "properties": {
-                        "continuation": {
-                            "type": "string"
-                        }
-                    },
-                    "type": "object"
-                },
-                "name": "agents_list",
-                "outputSchema": null,
-                "title": "List Subagents Tool"
-            },
             "agents_profiles": {
                 "inputSchema": {
                     "additionalProperties": false,
@@ -25,175 +11,6 @@
                 "name": "agents_profiles",
                 "outputSchema": null,
                 "title": "List Startable Profiles Tool"
-            },
-            "agents_report": {
-                "inputSchema": {
-                    "additionalProperties": false,
-                    "properties": {
-                        "body": {
-                            "type": "string"
-                        },
-                        "job_id": {
-                            "maxLength": 26,
-                            "type": "string"
-                        },
-                        "request_key": {
-                            "maxLength": 128,
-                            "type": "string"
-                        }
-                    },
-                    "required": [
-                        "job_id",
-                        "body",
-                        "request_key"
-                    ],
-                    "type": "object"
-                },
-                "name": "agents_report",
-                "outputSchema": null,
-                "title": "Submit Subagent Report Tool"
-            },
-            "agents_result": {
-                "inputSchema": {
-                    "additionalProperties": false,
-                    "properties": {
-                        "job_id": {
-                            "maxLength": 26,
-                            "type": "string"
-                        },
-                        "request_key": {
-                            "maxLength": 128,
-                            "type": "string"
-                        }
-                    },
-                    "required": [
-                        "job_id",
-                        "request_key"
-                    ],
-                    "type": "object"
-                },
-                "name": "agents_result",
-                "outputSchema": null,
-                "title": "Read Subagent Result Tool"
-            },
-            "agents_send": {
-                "inputSchema": {
-                    "additionalProperties": false,
-                    "properties": {
-                        "body": {
-                            "type": "string"
-                        },
-                        "job_id": {
-                            "type": "string"
-                        },
-                        "request_key": {
-                            "maxLength": 128,
-                            "type": "string"
-                        }
-                    },
-                    "required": [
-                        "job_id",
-                        "body",
-                        "request_key"
-                    ],
-                    "type": "object"
-                },
-                "name": "agents_send",
-                "outputSchema": null,
-                "title": "Send Subagent Message Tool"
-            },
-            "agents_start": {
-                "inputSchema": {
-                    "additionalProperties": false,
-                    "properties": {
-                        "brief": {
-                            "type": "string"
-                        },
-                        "effort": {
-                            "maxLength": 50,
-                            "type": "string"
-                        },
-                        "model": {
-                            "maxLength": 100,
-                            "type": "string"
-                        },
-                        "name": {
-                            "maxLength": 255,
-                            "type": "string"
-                        },
-                        "profile_key": {
-                            "maxLength": 100,
-                            "type": "string"
-                        },
-                        "request_key": {
-                            "maxLength": 128,
-                            "type": "string"
-                        },
-                        "reuse_child_id": {
-                            "type": "string"
-                        }
-                    },
-                    "required": [
-                        "profile_key",
-                        "name",
-                        "brief",
-                        "request_key"
-                    ],
-                    "type": "object"
-                },
-                "name": "agents_start",
-                "outputSchema": null,
-                "title": "Start Subagent Tool"
-            },
-            "agents_stop": {
-                "inputSchema": {
-                    "additionalProperties": false,
-                    "properties": {
-                        "job_id": {
-                            "maxLength": 26,
-                            "type": "string"
-                        },
-                        "request_key": {
-                            "maxLength": 128,
-                            "type": "string"
-                        }
-                    },
-                    "required": [
-                        "job_id",
-                        "request_key"
-                    ],
-                    "type": "object"
-                },
-                "name": "agents_stop",
-                "outputSchema": null,
-                "title": "Stop Subagent Tool"
-            },
-            "agents_wait": {
-                "inputSchema": {
-                    "additionalProperties": false,
-                    "properties": {
-                        "job_ids": {
-                            "items": {
-                                "type": "string"
-                            },
-                            "maxItems": 8,
-                            "minItems": 1,
-                            "type": "array"
-                        },
-                        "request_key": {
-                            "maxLength": 128,
-                            "type": "string"
-                        }
-                    },
-                    "required": [
-                        "job_ids",
-                        "request_key"
-                    ],
-                    "type": "object"
-                },
-                "name": "agents_wait",
-                "outputSchema": null,
-                "title": "Wait For Subagents Tool"
             },
             "assignees_list": {
                 "inputSchema": {
@@ -615,6 +432,57 @@
                 "name": "command_types_propose",
                 "outputSchema": null,
                 "title": "Shell Type Propose Tool"
+            },
+            "dispatch_subagent": {
+                "inputSchema": {
+                    "additionalProperties": false,
+                    "properties": {
+                        "account_id": {
+                            "type": "string"
+                        },
+                        "brief": {
+                            "type": "string"
+                        },
+                        "driver": {
+                            "maxLength": 64,
+                            "type": "string"
+                        },
+                        "effort": {
+                            "maxLength": 32,
+                            "type": "string"
+                        },
+                        "model": {
+                            "maxLength": 128,
+                            "type": "string"
+                        },
+                        "name": {
+                            "maxLength": 80,
+                            "type": "string"
+                        },
+                        "profile_key": {
+                            "maxLength": 100,
+                            "type": "string"
+                        },
+                        "request_key": {
+                            "maxLength": 128,
+                            "type": "string"
+                        }
+                    },
+                    "required": [
+                        "name",
+                        "profile_key",
+                        "driver",
+                        "account_id",
+                        "model",
+                        "effort",
+                        "brief",
+                        "request_key"
+                    ],
+                    "type": "object"
+                },
+                "name": "dispatch_subagent",
+                "outputSchema": null,
+                "title": "Dispatch Subagent Tool"
             },
             "dock_add": {
                 "inputSchema": {
@@ -3027,33 +2895,6 @@
             }
         },
         "read-only-helper": {
-            "agents_report": {
-                "inputSchema": {
-                    "additionalProperties": false,
-                    "properties": {
-                        "body": {
-                            "type": "string"
-                        },
-                        "job_id": {
-                            "maxLength": 26,
-                            "type": "string"
-                        },
-                        "request_key": {
-                            "maxLength": 128,
-                            "type": "string"
-                        }
-                    },
-                    "required": [
-                        "job_id",
-                        "body",
-                        "request_key"
-                    ],
-                    "type": "object"
-                },
-                "name": "agents_report",
-                "outputSchema": null,
-                "title": "Submit Subagent Report Tool"
-            },
             "attachments_read": {
                 "inputSchema": {
                     "additionalProperties": false,
@@ -3865,33 +3706,6 @@
             }
         },
         "writing-helper": {
-            "agents_report": {
-                "inputSchema": {
-                    "additionalProperties": false,
-                    "properties": {
-                        "body": {
-                            "type": "string"
-                        },
-                        "job_id": {
-                            "maxLength": 26,
-                            "type": "string"
-                        },
-                        "request_key": {
-                            "maxLength": 128,
-                            "type": "string"
-                        }
-                    },
-                    "required": [
-                        "job_id",
-                        "body",
-                        "request_key"
-                    ],
-                    "type": "object"
-                },
-                "name": "agents_report",
-                "outputSchema": null,
-                "title": "Submit Subagent Report Tool"
-            },
             "attachments_read": {
                 "inputSchema": {
                     "additionalProperties": false,

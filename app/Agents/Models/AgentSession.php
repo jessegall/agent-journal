@@ -10,7 +10,6 @@ use App\Mcp\Concerns\BoundedReads;
 use App\Mcp\Concerns\Linkable;
 use App\Profiles\StartProfilePin;
 use App\Records\Contracts\ReadableModel;
-use App\Sessions\Dtos\SubagentJobBinding;
 use App\Sessions\Enums\SessionStatus;
 use App\Sessions\Enums\TurnStatus;
 use App\Sessions\Events\AgentSessionEnded;
@@ -40,8 +39,6 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
  * @property string $agent_id
  * @property string $linked_type
  * @property string $linked_id
- * @property string|null $parent_session_id
- * @property string|null $subagent_job_id
  * @property string $driver_key
  * @property string $account_id
  * @property string $model
@@ -170,7 +167,6 @@ final class AgentSession extends JournalModel implements ReadableModel
         string $model,
         string $effort,
         StartProfilePin $pin,
-        SubagentJobBinding|null $jobBinding = null,
     ): self {
         $session = new self();
         $session->agent_id = $agent->id;
@@ -181,11 +177,6 @@ final class AgentSession extends JournalModel implements ReadableModel
         $session->profile_key = $pin->key;
         $session->profile_revision = $pin->revision;
         $session->status = SessionStatus::Active;
-
-        if ($jobBinding !== null) {
-            $session->subagent_job_id = $jobBinding->jobId;
-            $session->parent_session_id = $jobBinding->issuingSessionId;
-        }
 
         $session->saveAndAssert();
         $session->raise(new SessionOpened($agent->id, $session->id));
@@ -402,12 +393,11 @@ final class AgentSession extends JournalModel implements ReadableModel
     }
 
     /**
-     * Whether the session still runs and acts for this agent: it is one of the agent's own sessions, or a child the
-     * agent's session started.
+     * Whether the session still runs and is one of this agent's own.
      */
     public static function isRunningFor(string $sessionId, string $agentId): bool
     {
-        return self::query()->whereKey($sessionId)->running()->ofAgentOrItsSubagents($agentId)->exists();
+        return self::query()->whereKey($sessionId)->running()->ofAgents([$agentId])->exists();
     }
 
     /**
@@ -424,24 +414,6 @@ final class AgentSession extends JournalModel implements ReadableModel
     public static function findLiveOf(string $agentId): self|null
     {
         return self::query()->runningFor($agentId)->newestFirst()->first();
-    }
-
-    /**
-     * The child's session still running for the delegated job, or null when none runs for it.
-     */
-    public static function findLiveOfJob(string $jobId): self|null
-    {
-        return self::query()->ofJob($jobId)->running()->newestFirst()->first();
-    }
-
-    /**
-     * The ids of every session opened for the delegated job, oldest first.
-     *
-     * @return list<string>
-     */
-    public static function resolveIdsOfJob(string $jobId): array
-    {
-        return array_values(self::query()->ofJob($jobId)->oldestFirst()->pluck('id')->all());
     }
 
     /**
@@ -533,17 +505,6 @@ final class AgentSession extends JournalModel implements ReadableModel
     }
 
     // ----------[ Scopes ]----------
-
-    /**
-     * Sessions opened for this delegated job.
-     *
-     * @param  Builder<self>  $query
-     */
-    #[Scope]
-    protected function ofJob(Builder $query, string $jobId): void
-    {
-        $query->where('subagent_job_id', $jobId);
-    }
 
     /**
      * @param  Builder<self>  $query
@@ -667,20 +628,6 @@ final class AgentSession extends JournalModel implements ReadableModel
     }
 
     /**
-     * The agent's sessions and the sessions started under one of them.
-     *
-     * @param  Builder<self>  $query
-     */
-    #[Scope]
-    protected function ofAgentOrItsSubagents(Builder $query, string $agentId): void
-    {
-        $agentSessions = self::query()->select('id')->ofAgents([$agentId]);
-
-        $query->where(fn (Builder $session) => $session->where('agent_id', $agentId)
-            ->orWhereIn('parent_session_id', $agentSessions));
-    }
-
-    /**
      * The sessions started from that revision of the profile.
      *
      * @param  Builder<self>  $query
@@ -689,18 +636,6 @@ final class AgentSession extends JournalModel implements ReadableModel
     protected function fromProfileRevision(Builder $query, string $key, int $revision): void
     {
         $query->where('profile_key', $key)->where('profile_revision', $revision);
-    }
-
-    /**
-     * The sessions started under any of the sessions.
-     *
-     * @param  Builder<self>  $query
-     * @param  array<array-key, string>|Builder<covariant Model>|Closure  $ids
-     */
-    #[Scope]
-    protected function subagentsOfAny(Builder $query, array|Builder|Closure $ids): void
-    {
-        $query->whereIn('parent_session_id', $ids);
     }
 
     /**

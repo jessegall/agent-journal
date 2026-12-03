@@ -6,6 +6,7 @@ namespace App\Inboxes\Commands\OpenInbox;
 
 use App\Actors\ActorReference;
 use App\Bus\Attributes\ReceiptPartition;
+use App\Bus\Attributes\RepeatableRead;
 use App\Bus\Command;
 
 /**
@@ -14,6 +15,7 @@ use App\Bus\Command;
  *
  * @extends Command<string>
  */
+#[RepeatableRead]
 #[ReceiptPartition(['members'])]
 final readonly class OpenInboxCommand extends Command
 {

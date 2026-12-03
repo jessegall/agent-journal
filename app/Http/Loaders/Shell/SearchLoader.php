@@ -11,7 +11,7 @@ use App\Http\Palette\Data\SearchInput;
 use App\Mcp\Support\DeclaredSearch;
 use App\Records\Contracts\RecordRepository;
 use App\Search\Contracts\RecordSearch;
-use App\Search\Contracts\SearchSourceResolver as SearchSourceResolverContract;
+use App\Search\Contracts\SearchSourceDirectory as SearchSourceDirectoryContract;
 use App\Search\Data\EmittedHit;
 use App\Search\Dtos\DeclaredSearchable;
 use App\Search\Dtos\SearchOutput;
@@ -35,7 +35,7 @@ final readonly class SearchLoader
 
     public function __construct(
         private RecordSearch $coordinator,
-        private SearchSourceResolverContract $eligibility,
+        private SearchSourceDirectoryContract $eligibility,
         private RecordRepository $records,
         private CurrentActor $actors,
         private SearchOwnerService $owners,

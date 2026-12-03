@@ -63,7 +63,7 @@ final readonly class DataExitScan implements FileScan
 
     public function key(): string
     {
-        return 'data-exits-20';
+        return 'data-exits-21';
     }
 
     public function resultsIn(ParsedFile $file): array
@@ -219,6 +219,15 @@ final readonly class DataExitScan implements FileScan
 
         if ($handle !== null && str_ends_with($path, 'Handler.php')) {
             array_push($types, ...self::namesIn($handle->returnType));
+
+            // A handler that yields its children returns its receipt from the generator, such as return new Receipt().
+            foreach (new NodeFinder()->findInstanceOf([$handle], Node\Stmt\Return_::class) as $returned) {
+                $made = $returned->expr === null ? null : self::madeClassOf($returned->expr);
+
+                if ($made !== null) {
+                    $types[] = $made;
+                }
+            }
         }
 
         // A declaration is a file the journal reads and writes, so it and what it holds cross the edge.

@@ -12,8 +12,8 @@ use App\Sessions\Listeners\BroadcastRunningCommand;
 use Carbon\CarbonImmutable;
 use Illuminate\Broadcasting\PrivateChannel;
 use Illuminate\Support\Facades\Event;
+use Tests\Support\CommitsHookRows;
 use Tests\Support\Entries\Attributes\TestsMachinery;
-use Tests\Support\RefreshHookDatabase;
 use Tests\TestCase;
 
 /**
@@ -23,7 +23,12 @@ use Tests\TestCase;
 #[TestsMachinery(BroadcastRunningCommand::class)]
 final class BroadcastRunningCommandTest extends TestCase
 {
-    use RefreshHookDatabase;
+    use CommitsHookRows;
+
+    /**
+     * Inboxes open with repeatable read, so these tests commit and empty what they wrote.
+     */
+    private const array TABLES = ['agent_stacks', 'shell_receipts'];
 
     private const string CHANGED_AT = '2026-11-28T10:00:00.123456Z';
 

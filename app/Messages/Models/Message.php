@@ -10,11 +10,9 @@ use App\Inboxes\Models\Inbox;
 use App\Mcp\Concerns\BoundedReads;
 use App\Mcp\Concerns\Linkable;
 use App\Messages\Contracts\MessageParticipant;
-use App\Messages\Events\DelegationMessageSent;
 use App\Messages\Events\MessageDeliveryChanged;
 use App\Messages\Events\MessageHandlingAdvanced;
 use App\Messages\Events\MessageSent;
-use App\Messages\Events\MessageTaggedWithJob;
 use App\Records\Contracts\AuthoredModel;
 use App\Records\Contracts\ReadableModel;
 use App\Support\Eloquent\Accessor;
@@ -36,7 +34,6 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property string $body
  * @property int $number
  * @property string|null $target_message_id
- * @property string|null $subagent_job_id
  * @property int $handling_revision
  * @property CarbonImmutable|null $delivered_at
  * @property CarbonImmutable|null $delivery_failed_at
@@ -96,34 +93,6 @@ final class Message extends JournalModel implements AuthoredModel, ReadableModel
         $message->raise(
             new MessageSent($message->id, $inbox->id, $message->number, $target?->id, $from),
         );
-
-        return $message;
-    }
-
-    /**
-     * Sends a message of the delegated job into the pair's inbox, under the number taken from the locked inbox and
-     * tagged with the job, as a reply to the target; it asks no ordinary attention.
-     */
-    public static function createForJob(
-        Inbox $inbox,
-        int $number,
-        ActorReference $from,
-        string $body,
-        string $jobId,
-        self $target,
-    ): self {
-        $message = new self();
-        $message->inbox_id = $inbox->id;
-        $message->number = $number;
-        $message->sender_type = $from->type;
-        $message->sender_id = $from->id;
-        $message->driver_key = self::driverKeyOf($from);
-        $message->body = $body;
-        $message->target_message_id = $target->id;
-        $message->subagent_job_id = $jobId;
-        $message->saveAndAssert();
-
-        $message->raise(new DelegationMessageSent($message->id, $inbox->id, $jobId, $target->id, $from));
 
         return $message;
     }
@@ -199,16 +168,6 @@ final class Message extends JournalModel implements AuthoredModel, ReadableModel
         self::findLockedInIdOrder($messages);
     }
 
-    /**
-     * Names the delegated job this message opened, as its brief.
-     */
-    public function tagJob(string $jobId): void
-    {
-        $this->subagent_job_id = $jobId;
-        $this->saveAndAssert();
-        $this->raise(new MessageTaggedWithJob($this->id, $jobId));
-    }
-
     // ----------[ Accessors ]----------
 
     /**
@@ -266,29 +225,11 @@ final class Message extends JournalModel implements AuthoredModel, ReadableModel
     // ----------[ Queries ]----------
 
     /**
-     * The messages of the delegated job in the order they were sent, the brief first, at most the limit.
-     *
-     * @return list<self>
-     */
-    public static function findOfJob(string $jobId, int $limit): array
-    {
-        return array_values(self::query()->ofJob($jobId)->inNumberOrder()->limit($limit)->get()->all());
-    }
-
-    /**
      * The message of this id.
      */
     public static function findWithId(string $id): self
     {
         return self::query()->whereKey($id)->firstOrFail();
-    }
-
-    /**
-     * The words of the message of this id.
-     */
-    public static function resolveBody(string $id): string
-    {
-        return self::query()->whereKey($id)->firstOrFail()->body;
     }
 
     /**
@@ -397,34 +338,12 @@ final class Message extends JournalModel implements AuthoredModel, ReadableModel
     }
 
     /**
-     * Messages of the delegated job.
-     *
-     * @param  Builder<self>  $query
-     */
-    #[Scope]
-    protected function ofJob(Builder $query, string $jobId): void
-    {
-        $query->where('subagent_job_id', $jobId);
-    }
-
-    /**
      * @param  Builder<self>  $query
      */
     #[Scope]
     protected function inNumberOrder(Builder $query): void
     {
         $query->orderBy('number');
-    }
-
-    /**
-     * Messages of no delegated job, the ones ordinary reading and answering work on.
-     *
-     * @param  Builder<self>  $query
-     */
-    #[Scope]
-    protected function outsideJobs(Builder $query): void
-    {
-        $query->whereNull('subagent_job_id');
     }
 
     /**

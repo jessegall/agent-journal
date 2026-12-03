@@ -10,7 +10,6 @@ use App\Inboxes\Events\InboxLeft;
 use App\Inboxes\Events\InboxMessageNumberTaken;
 use App\Inboxes\Events\InboxNameBound;
 use App\Inboxes\Events\InboxOpened;
-use App\Messages\Events\DelegationMessageSent;
 use App\Messages\Events\MessageClaimed;
 use App\Messages\Events\MessageDeliveryChanged;
 use App\Messages\Events\MessageHandlingAdvanced;
@@ -19,7 +18,6 @@ use App\Messages\Events\MessageHandlingGranted;
 use App\Messages\Events\MessageRead;
 use App\Messages\Events\MessageReadAgain;
 use App\Messages\Events\MessageSent;
-use App\Messages\Events\MessageTaggedWithJob;
 use App\Messages\Events\NotificationsCancelled;
 use App\Messages\Events\NotificationsChanged;
 use App\Notifications\Events\NotificationReceiptHidden;
@@ -68,13 +66,6 @@ return [
             'inbox',
             ActorReference::ofClass(Agent::class, 'agent'),
         ),
-    ],
-    DelegationMessageSent::class => [
-        'role' => EventRole::RowFact,
-        'owner' => 'Message::createForJob',
-        'migrated' => true,
-        'producers' => [],
-        'sample' => fn () => new DelegationMessageSent('message', 'inbox', 'job', 'brief', ActorReference::ofClass(Agent::class, 'agent')),
     ],
     MessageSent::class => [
         'role' => EventRole::RowFact,
@@ -212,12 +203,5 @@ return [
         'migrated' => true,
         'producers' => [],
         'sample' => fn () => new InboxLeft('inbox', ActorReference::ofClass(Agent::class, 'agent')),
-    ],
-    MessageTaggedWithJob::class => [
-        'role' => EventRole::RowFact,
-        'owner' => 'Message::tagJob',
-        'migrated' => true,
-        'producers' => [],
-        'sample' => fn () => new MessageTaggedWithJob('message', 'job'),
     ],
 ];

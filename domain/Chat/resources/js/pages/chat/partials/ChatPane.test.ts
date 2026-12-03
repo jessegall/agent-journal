@@ -109,7 +109,6 @@ function chatWith(inboxId: string, runningCommand: RunningCommandData | null = n
             unreadCount: hasEntries ? 1 : 0,
             hasOlder: false,
             runningCommand,
-            sendRefusal: null,
             debugLines: [],
             dock: { cards: [], more: "end" },
             entries: hasEntries

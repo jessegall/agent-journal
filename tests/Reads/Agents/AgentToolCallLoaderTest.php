@@ -14,7 +14,7 @@ use Tests\Support\RefreshHookDatabase;
 use Tests\TestCase;
 
 /**
- * An opened line of an agent's tool call log gives the arguments the agent sent and the answer it got; a call is read
+ * An opened line of an agent's tool call log gives the arguments the agent sent and the reply it got; a call is read
  * only under the agent that made it.
  */
 #[TestsRead(AgentToolCallLoader::class)]
@@ -33,7 +33,7 @@ final class AgentToolCallLoaderTest extends TestCase
         ]));
 
         $this->assertSame('{}', $call->arguments);
-        $this->assertSame($response->json('result.content.0.text'), $call->answer);
+        $this->assertSame($response->json('result.content.0.text'), $call->reply);
     }
 
     public function test_a_call_is_not_read_under_another_agent(): void

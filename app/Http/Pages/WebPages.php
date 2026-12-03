@@ -6,17 +6,9 @@ namespace App\Http\Pages;
 
 use App\Agents\Data\AgentToolCallInput;
 use App\Agents\Data\AgentToolCallsInput;
-use App\Agents\Data\SubagentActivityData;
-use App\Agents\Data\SubagentBranchData;
-use App\Agents\Data\SubagentBranchInput;
-use App\Agents\Data\SubagentDetailData;
-use App\Agents\Data\SubagentJobInput;
-use App\Agents\Data\SubagentSummaryData;
-use App\Agents\Enums\SubagentStatus;
 use App\Agents\Resources\AgentToolCallDetailData;
 use App\Agents\Resources\AgentToolCallRowData;
 use App\Agents\Resources\AgentToolCallsData;
-use App\Agents\Resources\SubagentMessageData;
 use App\Http\Data\InstallationData;
 use App\Http\Data\LoaderReplyData;
 use App\Http\Data\LoginInput;
@@ -27,9 +19,6 @@ use App\Http\Enums\LoaderStatus;
 use App\Http\Enums\ViewerType;
 use App\Http\Loaders\Agents\AgentToolCallLoader;
 use App\Http\Loaders\Agents\AgentToolCallsLoader;
-use App\Http\Loaders\Agents\SubagentActivityLoader;
-use App\Http\Loaders\Agents\SubagentBranchLoader;
-use App\Http\Loaders\Agents\SubagentDetailLoader;
 use App\Http\Loaders\Drafts\DraftQuestionsLoader;
 use App\Http\Loaders\Drafts\DraftRecordLoader;
 use App\Http\Navigation\Contracts\LoaderProvider;
@@ -69,14 +58,6 @@ final class WebPages implements LoaderProvider, NavigationProvider, TypeProvider
             AgentToolCallRowData::class,
             AgentToolCallsData::class,
             AgentToolCallsInput::class,
-            SubagentActivityData::class,
-            SubagentBranchData::class,
-            SubagentBranchInput::class,
-            SubagentDetailData::class,
-            SubagentJobInput::class,
-            SubagentMessageData::class,
-            SubagentStatus::class,
-            SubagentSummaryData::class,
             ReadReceiptPartData::class,
             AppContextData::class,
             DraftRepliesInput::class,
@@ -106,9 +87,6 @@ final class WebPages implements LoaderProvider, NavigationProvider, TypeProvider
             Loader::make('draft-record', DraftRecordLoader::class),
             Loader::make('agent-tool-calls', AgentToolCallsLoader::class),
             Loader::make('agent-tool-call', AgentToolCallLoader::class),
-            Loader::make('subagent-branch', SubagentBranchLoader::class),
-            Loader::make('subagent-detail', SubagentDetailLoader::class),
-            Loader::make('subagent-activity', SubagentActivityLoader::class),
         ];
     }
 

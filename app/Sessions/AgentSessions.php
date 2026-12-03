@@ -16,7 +16,6 @@ use App\Profiles\Models\ProfileRevisionRetirement;
 use App\Profiles\StartProfilePin;
 use App\Sessions\Data\FrozenWorkspace;
 use App\Sessions\Dtos\StartPolicy;
-use App\Sessions\Dtos\SubagentJobBinding;
 use App\Sessions\Exceptions\AgentBusy;
 use App\Sessions\Exceptions\AgentNotAvailable;
 use App\Sessions\Models\SessionPolicy;
@@ -87,7 +86,6 @@ final readonly class AgentSessions
         string $accountId,
         string $model,
         string $effort,
-        SubagentJobBinding|null $jobBinding = null,
     ): AgentSession {
         $profile = Profile::findByKey(ProfileKey::fromString($agent->profile_key));
         $revision = ProfileRevision::findCurrentOf($profile);
@@ -101,7 +99,7 @@ final readonly class AgentSessions
 
         return $this->lockForStart(
             $agent,
-            fn (): AgentSession => $this->opened($agent, $driver, $accountId, $model, $effort, $pin, $policy, $jobBinding),
+            fn (): AgentSession => $this->opened($agent, $driver, $accountId, $model, $effort, $pin, $policy),
         );
     }
 
@@ -121,9 +119,8 @@ final readonly class AgentSessions
         string $effort,
         StartProfilePin $pin,
         StartPolicy $policy,
-        SubagentJobBinding|null $jobBinding,
     ): AgentSession {
-        $session = AgentSession::create($agent, $driver, $accountId, $model, $effort, $pin, $jobBinding);
+        $session = AgentSession::create($agent, $driver, $accountId, $model, $effort, $pin);
 
         $workspace = FrozenWorkspace::ofAgent($agent);
         $grants = AgentProjectGrant::resolveFrozenOfAgent($agent);

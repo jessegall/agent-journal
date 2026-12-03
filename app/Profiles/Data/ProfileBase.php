@@ -190,23 +190,6 @@ final class ProfileBase extends Data
     }
 
     /**
-     * The profiles its built-in profile may delegate jobs to, within doc 192's limits: a coordinator delegates to every
-     * subagent base, any other to none.
-     */
-    public function defaultDelegation(): DelegationPolicy
-    {
-        if (! $this->isCoordinator) {
-            return DelegationPolicy::from([]);
-        }
-
-        $subagents = array_filter(self::every(), fn (self $base) => ! $base->isCoordinator);
-
-        $keys = array_map(fn (self $base) => $base->key, $subagents);
-
-        return DelegationPolicy::from(['profiles' => array_values($keys)]);
-    }
-
-    /**
      * Whether a profile from this base may change workspace files at all; its overrides never pass this ceiling.
      */
     public function canChangeWorkspaceFiles(): bool

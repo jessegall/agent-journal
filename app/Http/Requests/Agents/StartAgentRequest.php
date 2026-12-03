@@ -4,78 +4,18 @@ declare(strict_types=1);
 
 namespace App\Http\Requests\Agents;
 
-use Illuminate\Foundation\Http\FormRequest;
+use App\Agents\Dtos\AgentStart;
+use App\Http\Requests\DataFormRequest;
 
 /**
- * The owner starts an agent: its name, its profile, the driver and account it runs on, and the model and effort.
+ * The owner starts an agent: its name, profile, driver, account, model and effort, checked against AgentStart's rules.
+ *
+ * @extends DataFormRequest<AgentStart>
  */
-final class StartAgentRequest extends FormRequest
+final class StartAgentRequest extends DataFormRequest
 {
-    /**
-     * @return array<string, list<string>>
-     */
-    public function rules(): array
+    protected function dataClass(): string
     {
-        return [
-            'name' => [
-                'required',
-                'string',
-                'max:80',
-            ],
-            'driver' => [
-                'required',
-                'string',
-                'max:64',
-            ],
-            'accountId' => [
-                'required',
-                'ulid',
-            ],
-            'model' => [
-                'required',
-                'string',
-                'max:128',
-            ],
-            'effort' => [
-                'required',
-                'string',
-                'max:32',
-            ],
-            'profileKey' => [
-                'required',
-                'string',
-                'max:100',
-            ],
-        ];
-    }
-
-    public function name(): string
-    {
-        return $this->string('name')->trim()->toString();
-    }
-
-    public function driver(): string
-    {
-        return $this->string('driver')->toString();
-    }
-
-    public function accountId(): string
-    {
-        return $this->string('accountId')->lower()->toString();
-    }
-
-    public function model(): string
-    {
-        return $this->string('model')->trim()->toString();
-    }
-
-    public function effort(): string
-    {
-        return $this->string('effort')->trim()->toString();
-    }
-
-    public function profileKey(): string
-    {
-        return $this->string('profileKey')->trim()->toString();
+        return AgentStart::class;
     }
 }

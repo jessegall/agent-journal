@@ -9,7 +9,6 @@ use App\Actors\ActorReference;
 use App\Actors\Contracts\ActorLabels;
 use App\Actors\Contracts\CurrentActor;
 use App\Agents\Contracts\AgentDrivers;
-use App\Agents\Contracts\SubagentReportService;
 use App\Agents\Models\Agent;
 use App\Agents\Models\AgentRunningTool;
 use App\Http\Data\RunningCommandData;
@@ -56,7 +55,6 @@ final readonly class ChatWindowReader
         private InboxEligibility $eligibility,
         private MessageParticipants $participants,
         private QuestionSummaryReader $questions,
-        private SubagentReportService $reports,
     ) {}
 
     public function pageFor(HomeAgent|null $agent, Inbox $inbox, string|null $dockToken): ConversationData
@@ -73,7 +71,6 @@ final readonly class ChatWindowReader
         $capabilities = $this->capabilitiesOf($viewer, count($members));
         $reader = $this->viewerModel();
         $page = $this->entriesOfPage($inbox->id, null, $reader);
-        $refusal = $this->reports->sendRefusalIn($inbox->id);
 
         return ConversationData::from([
             'inboxId' => $inbox->id,
@@ -93,7 +90,6 @@ final readonly class ChatWindowReader
             'entries' => $page->entries,
             'dock' => $this->dock->page($inbox, $dockToken),
             'runningCommand' => $this->runningCommand($agent),
-            'sendRefusal' => $refusal === null ? null : $refusal->getMessage(),
         ]);
     }
 

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\States;
 
 use App\Agents\Jobs\RunSession;
+use App\Agents\Models\AgentStop;
 use App\Sessions\Enums\SessionTurnStatus;
 use App\Sessions\Enums\TurnStatus;
 use App\Sessions\Events\SessionTurnPromptAccepted;
@@ -32,7 +33,7 @@ final class TurnStateTest extends TestCase
     /**
      * Facts reach a stack once its change commits, so these tests commit and empty what they wrote.
      */
-    private const array TABLES = ['agent_stacks', 'shell_receipts'];
+    private const array TABLES = ['agent_stacks', 'shell_receipts', 'agent_stops'];
 
     protected function setUp(): void
     {
@@ -92,6 +93,22 @@ final class TurnStateTest extends TestCase
             ->event($this->ended($this->lastRequestId()), fn (StateAssert $state) => $state->isLive()));
 
         Bus::assertDispatchedTimes(RunSession::class, 1);
+    }
+
+    public function test_a_turn_that_exits_with_no_work_left_records_the_agents_stop_once(): void
+    {
+        $this->journal->stateOn('Writer', $this->turnState(), fn (StateHandle $turns) => $turns
+            ->event($this->work('message:1'), fn (StateAssert $state) => $state->isLive())
+            ->event(
+                new SessionTurnPromptAccepted($this->lastRequestId(), $this->journal->sessionCalled('Writer')->id),
+                fn (StateAssert $state) => $state->isLive(),
+            ));
+        $turnId = $this->lastRequestId();
+
+        $this->journal->stateOn('Writer', $this->turnState(), fn (StateHandle $turns) => $turns
+            ->event($this->ended($turnId), fn (StateAssert $state) => $state->isLive()));
+
+        $this->assertSame([$turnId], AgentStop::query()->pluck('id')->all());
     }
 
     private function ended(string $turnId): SessionTurnRecorded

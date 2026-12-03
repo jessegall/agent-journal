@@ -10,15 +10,19 @@ use App\Mcp\Exceptions\ToolArgumentUnknown;
 use App\Profiles\Data\ProfileKey;
 use App\Support\RecordReference;
 use BackedEnum;
+use Illuminate\Contracts\Support\Arrayable;
 use Illuminate\Support\Str;
 use Laravel\Mcp\Request;
 use Spatie\LaravelData\Data;
 use Spatie\LaravelData\Exceptions\CannotCreateData;
 
 /**
- * The arguments of one tool call, holding only fields its tool declares, read through typed getters.
+ * The arguments of one tool call, holding only fields its tool declares, read through typed getters, or whole by a
+ * value class made from them.
+ *
+ * @implements Arrayable<string, mixed>
  */
-final readonly class ToolArguments
+final readonly class ToolArguments implements Arrayable
 {
     /**
      * The first-page arguments a continuation replaces; it carries their values itself.
@@ -102,6 +106,16 @@ final readonly class ToolArguments
         }
 
         return new self($declared);
+    }
+
+    /**
+     * The arguments as the call sent them, for a value class made from them whole.
+     *
+     * @return array<string, mixed>
+     */
+    public function toArray(): array
+    {
+        return $this->arguments;
     }
 
     /**

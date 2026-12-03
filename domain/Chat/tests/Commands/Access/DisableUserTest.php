@@ -9,9 +9,9 @@ use App\Actors\ActorReference;
 use App\Inboxes\Models\InboxMember;
 use Domain\Chat\ChatDomain;
 use Domain\Chat\Tests\Fixtures\ChatFixtures;
+use Tests\Support\CommitsHookRows;
 use Tests\Support\DomainBoot;
 use Tests\Support\Entries\Attributes\TestsCommand;
-use Tests\Support\RefreshHookDatabase;
 use Tests\TestCase;
 
 /**
@@ -20,7 +20,12 @@ use Tests\TestCase;
 #[TestsCommand(DisableUserCommand::class)]
 final class DisableUserTest extends TestCase
 {
-    use RefreshHookDatabase;
+    use CommitsHookRows;
+
+    /**
+     * Inboxes open with repeatable read, so these tests commit and empty what they wrote.
+     */
+    private const array TABLES = ['agent_stacks', 'shell_receipts'];
 
     protected static function bootedDomains(): array
     {

@@ -16,9 +16,7 @@ use App\Actors\Contracts\PersonalInboxProvisioner as PersonalInboxProvisionerCon
 use App\Actors\PersonalInboxProvisioner;
 use App\Agents\AgentNotices;
 use App\Agents\Contracts\AgentNotices as AgentNoticesContract;
-use App\Agents\Contracts\SubagentReportService as SubagentReportServiceContract;
 use App\Agents\Enums\AccessType;
-use App\Agents\SubagentReportService;
 use App\Assignments\AssigneeDefinition;
 use App\Assignments\Contracts\AssignmentDestinationQuery as AssignmentDestinationResolverContract;
 use App\Assignments\Contracts\AssignmentRegistration;
@@ -70,7 +68,6 @@ final class CommunicationServiceProvider extends ServiceProvider
     public function register(): void
     {
         $this->app->bind(AgentNoticesContract::class, AgentNotices::class);
-        $this->app->bind(SubagentReportServiceContract::class, SubagentReportService::class);
         $this->app->bind(NotificationDeliveryContract::class, NotificationDelivery::class);
         $this->app->scoped(MessageParticipants::class);
         $this->app->bind(MessageParticipantsContract::class, MessageParticipants::class);
@@ -107,6 +104,7 @@ final class CommunicationServiceProvider extends ServiceProvider
         $memberRoutes->open('communication.');
         $inboxMembers->allow(MessagePolicy::class);
         $systemEntries->allow('driver switch', MessagePolicy::class);
+        $systemEntries->allow('child stopped', MessagePolicy::class);
         $readGrant = ReadEntitlement::grant(MessagePolicy::class);
 
         $reads->declare('messages_read', $readGrant);

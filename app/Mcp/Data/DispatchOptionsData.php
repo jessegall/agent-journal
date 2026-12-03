@@ -1,0 +1,45 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Mcp\Data;
+
+use App\Agents\Models\AgentSession;
+use App\Profiles\Models\Profile;
+use App\Profiles\Resources\ProfileResource;
+use Spatie\LaravelData\Attributes\DataCollectionOf;
+use Spatie\LaravelData\Attributes\MapOutputName;
+use Spatie\LaravelData\Data;
+use Spatie\LaravelData\Mappers\SnakeCaseMapper;
+
+/**
+ * What an agent may dispatch a child with: every current profile, and the driver, account, model and effort of its
+ * own session, which a child may take as they are.
+ */
+#[MapOutputName(SnakeCaseMapper::class)]
+final class DispatchOptionsData extends Data
+{
+    /**
+     * @param  list<ProfileResource>  $profiles
+     */
+    public function __construct(
+        #[DataCollectionOf(ProfileResource::class)]
+        public readonly array $profiles,
+        public readonly string $driver,
+        public readonly string $accountId,
+        public readonly string $model,
+        public readonly string $effort,
+    ) {}
+
+    /**
+     * The options of the agent running this session.
+     */
+    public static function ofSession(string $sessionId): self
+    {
+        $session = AgentSession::findById($sessionId);
+        $current = Profile::findCurrent();
+        $profiles = array_values(ProfileResource::collect($current->all()));
+
+        return new self($profiles, $session->driver_key, $session->account_id, $session->model, $session->effort);
+    }
+}

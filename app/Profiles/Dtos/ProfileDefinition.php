@@ -9,7 +9,6 @@ use App\Profiles\Data\ProfileBase;
 use App\Profiles\Data\ProfileKey;
 use App\Profiles\Data\ProfileSnapshot;
 use App\Profiles\Data\ProfileStartPolicy;
-use App\Profiles\Enums\InstancePolicy;
 use App\Profiles\Enums\ModelTier;
 use App\Support\Reflection\Reflector;
 use Spatie\LaravelData\Dto;
@@ -38,7 +37,6 @@ final class ProfileDefinition extends Dto
         public readonly ModelTier $preferredTier,
         public readonly ProfileStartPolicy $start,
         public readonly ProfileAuthorization $authorization,
-        public readonly InstancePolicy $instances = InstancePolicy::Reusable,
         public readonly string $description = '',
     ) {}
 

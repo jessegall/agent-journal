@@ -178,7 +178,7 @@ exit($faults === [] || $isListing ? 0 : 1);
 
 /**
  * A value class sits in its namespace's Data, Dtos or Resources folder (page objects keep Http\\View), and an event,
- * Dto or Resource only one other subject uses lives there; a contract stays with the subject that asks for it.
+ * Dto only one other subject uses lives there; a Resource stays with its model and a contract with the subject that asks.
  *
  * @param  list<string>  $codeRoots
  * @param  array<string, string>  $texts
@@ -349,11 +349,7 @@ function valueFolderTarget(string $class, string $base): string|null
 function usingSubjectTarget(string $class, array $texts, string $root): string|null
 {
     $parts = explode('\\', $class);
-    $kindAt = array_key_first(array_filter($parts, fn (string $part) => in_array($part, [
-        'Events',
-        'Dtos',
-        'Resources',
-    ], true)));
+    $kindAt = array_key_first(array_filter($parts, fn (string $part) => in_array($part, ['Events', 'Dtos'], true)));
 
     if ($parts[0] !== 'App' || $kindAt === null || in_array($parts[1], NO_SUBJECTS, true) || isUsedInItsSubject($class, $texts, $root)) {
         return null;

@@ -21,6 +21,16 @@ final class StartRefused extends RuntimeException implements CodedRefusal, Comma
      */
     use ThrowsLater;
 
+    public static function accountNotOwn(string $accountId): self
+    {
+        return new self("An agent starts a child only on the account and driver its own session runs on, not on account {$accountId}.");
+    }
+
+    public static function agentCallerRequired(): self
+    {
+        return new self('Only an agent dispatches a subagent: it becomes the child of the agent that asks.');
+    }
+
     public static function profileOnlyForSubagents(string $profileKey): self
     {
         return new self("The profile {$profileKey} runs only as a subagent, so the owner cannot start it.");

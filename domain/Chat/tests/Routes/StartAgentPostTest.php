@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Chat\Tests\Routes;
 
 use App\Agents\Commands\StartAgent\StartAgentCommand;
+use App\Agents\Dtos\AgentStart;
 use Domain\Chat\ChatDomain;
 use Domain\Chat\Commands\StartChat\StartChatCommand;
 use Illuminate\Support\Str;
@@ -43,12 +44,7 @@ final class StartAgentPostTest extends GuardedRouteEntryTestCase
             ->reply(StartAgentCommand::class, $agentId)
             ->reply(StartChatCommand::class, strtolower((string) Str::ulid()))
             ->expects(StartAgentCommand::class, [
-                'name' => 'Writer',
-                'driver' => 'claude',
-                'accountId' => $account->id,
-                'model' => 'sonnet',
-                'effort' => 'medium',
-                'profileKey' => 'agent',
+                'start' => new AgentStart('Writer', 'claude', $account->id, 'sonnet', 'medium', 'agent'),
             ])
             ->expects(StartChatCommand::class);
     }

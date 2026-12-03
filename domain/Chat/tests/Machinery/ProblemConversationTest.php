@@ -13,8 +13,8 @@ use Domain\Chat\Support\ChatDirectory;
 use Domain\Chat\Support\ProblemConversation;
 use Domain\Chat\Tests\TestCase;
 use Illuminate\Support\Str;
+use Tests\Support\CommitsHookRows;
 use Tests\Support\Entries\Attributes\TestsMachinery;
-use Tests\Support\RefreshHookDatabase;
 
 /**
  * With Chat installed, a problem is handed over in the owner's ordinary pair chat with the agent: the pair is opened
@@ -24,7 +24,12 @@ use Tests\Support\RefreshHookDatabase;
 #[TestsMachinery(ProblemConversation::class)]
 final class ProblemConversationTest extends TestCase
 {
-    use RefreshHookDatabase;
+    use CommitsHookRows;
+
+    /**
+     * Inboxes open with repeatable read, so these tests commit and empty what they wrote.
+     */
+    private const array TABLES = ['agent_stacks', 'shell_receipts'];
 
     public function test_chat_binds_the_conversation(): void
     {

@@ -28,14 +28,7 @@ final readonly class StartAgentChatController
         CurrentActor $actors,
         Redirector $redirect,
     ): RedirectResponse {
-        $agentId = $commands->run(new StartAgentCommand(
-            $request->name(),
-            $request->driver(),
-            $request->accountId(),
-            $request->model(),
-            $request->effort(),
-            $request->profileKey(),
-        ));
+        $agentId = $commands->run(new StartAgentCommand($request->toData()));
 
         $inboxId = $commands->run(new StartChatCommand([$actors->actor(), ActorReference::forAgent($agentId)]));
 

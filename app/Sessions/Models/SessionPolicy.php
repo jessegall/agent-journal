@@ -9,7 +9,6 @@ use App\Agents\Enums\ProjectAccess;
 use App\Agents\Models\AgentSession;
 use App\Mcp\Concerns\BoundedReads;
 use App\Mcp\Concerns\Linkable;
-use App\Profiles\Data\DelegationPolicy;
 use App\Records\Contracts\ReadableModel;
 use App\Sessions\Data\ExecutionPolicy;
 use App\Sessions\Data\FrozenGrant;
@@ -36,7 +35,6 @@ use PhpOption\Option;
  * @property AccessPolicy $access_policy
  * @property StopConditions $stop_conditions
  * @property ExecutionPolicy $execution_policy
- * @property DelegationPolicy|null $delegation_policy
  * @property string $policy_digest
  * @property string|null $scratch_identity
  * @property int $workspace_generation
@@ -61,7 +59,6 @@ final class SessionPolicy extends JournalModel implements ReadableModel
             'access_policy' => AccessPolicy::class,
             'stop_conditions' => StopConditions::class,
             'execution_policy' => ExecutionPolicy::class,
-            'delegation_policy' => DelegationPolicy::class,
         ];
     }
 
@@ -94,7 +91,6 @@ final class SessionPolicy extends JournalModel implements ReadableModel
         $frozen->access_policy = $snapshot->access;
         $frozen->stop_conditions = $snapshot->stopConditions;
         $frozen->execution_policy = $snapshot->execution;
-        $frozen->delegation_policy = $snapshot->delegationRights();
         $frozen->policy_digest = $snapshot->digest();
         $frozen->save();
 
@@ -115,7 +111,6 @@ final class SessionPolicy extends JournalModel implements ReadableModel
             $this->profile_key,
             $this->profile_revision,
             $this->configuration_hash,
-            $this->delegation_policy,
         ));
     }
 

@@ -4,14 +4,13 @@ declare(strict_types=1);
 
 namespace App\Shell\Events;
 
-use App\Processes\Events\ProcessEvent;
 use App\Shell\Contracts\Events\ActiveRuleChange;
 use App\Shell\Models\ModuleRuleBundle;
 
 /**
  * A project owner activated a module's rule bundle at one digest; raised after the change is committed.
  */
-final readonly class BundleActivated implements ActiveRuleChange, ProcessEvent
+final readonly class BundleActivated implements ActiveRuleChange, ShellEvent
 {
     public function __construct(public string $projectId, public string $module, public string $digest) {}
 

@@ -10,7 +10,6 @@ use App\Access\Dtos\Operation;
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
 use App\Bus\Contracts\Command;
-use App\Profiles\Enums\InstancePolicy;
 use App\Profiles\Enums\ModelTier;
 use App\Sessions\Data\ProcessGrants;
 use Spatie\LaravelData\Data;
@@ -29,7 +28,6 @@ final class ProfileSnapshot extends Data
         public readonly ModelTier $preferredTier,
         public readonly ProfileStartPolicy $start,
         public readonly ProfileAuthorization $authorization,
-        public readonly InstancePolicy $instances = InstancePolicy::Reusable,
     ) {}
 
     /**

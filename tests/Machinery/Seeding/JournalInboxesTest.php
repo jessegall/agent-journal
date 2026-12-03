@@ -9,8 +9,8 @@ use App\Inboxes\Models\Inbox;
 use App\Inboxes\Models\InboxMember;
 use App\Notifications\Commands\MarkNotificationRead\MarkNotificationReadCommand;
 use PHPUnit\Framework\AssertionFailedError;
+use Tests\Support\CommitsHookRows;
 use Tests\Support\Entries\Attributes\TestsMachinery;
-use Tests\Support\RefreshHookDatabase;
 use Tests\Support\Seeding\Enums\FixtureRefusalType;
 use Tests\Support\Seeding\Exceptions\FixtureRefused;
 use Tests\Support\Seeding\TestJournal;
@@ -24,7 +24,12 @@ use Tests\TestCase;
 #[TestsMachinery(TestJournal::class)]
 final class JournalInboxesTest extends TestCase
 {
-    use RefreshHookDatabase;
+    use CommitsHookRows;
+
+    /**
+     * Inboxes open with repeatable read, so these tests commit and empty what they wrote.
+     */
+    private const array TABLES = ['agent_stacks', 'shell_receipts'];
 
     public function test_both_members_attach_and_either_order_finds_the_one_shared_inbox(): void
     {

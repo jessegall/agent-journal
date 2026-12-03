@@ -16,7 +16,6 @@ use App\Profiles\Data\ProfileSnapshot;
 use App\Profiles\Data\ProfileStartPolicy;
 use App\Profiles\Dtos\ProfileDefinition;
 use App\Profiles\Dtos\ProfileScript;
-use App\Profiles\Enums\InstancePolicy;
 use App\Profiles\Enums\ModelTier;
 use App\Profiles\Exceptions\ProfileMissing;
 use App\Profiles\ProfileSnapshotFactory;
@@ -40,7 +39,6 @@ use Illuminate\Database\Eloquent\Casts\Attribute;
  * @property ModelTier $preferred_tier
  * @property ProfileStartPolicy $start_policy
  * @property ProfileAuthorization $authorization
- * @property InstancePolicy $instances
  * @property ScriptSource $script_source
  * @property CompiledScript|null $compiled_script
  * @property ReaderAction|null $message_work
@@ -70,7 +68,6 @@ final class ProfileRevision extends JournalModel implements ReadableModel
             'preferred_tier' => ModelTier::class,
             'start_policy' => ProfileStartPolicy::class,
             'authorization' => ProfileAuthorization::class,
-            'instances' => InstancePolicy::class,
             'script_source' => ScriptSource::class,
             'compiled_script' => CompiledScript::class,
             'message_work' => ReaderAction::class,
@@ -98,7 +95,6 @@ final class ProfileRevision extends JournalModel implements ReadableModel
         $profileRevision->preferred_tier = $definition->preferredTier;
         $profileRevision->start_policy = $definition->start;
         $profileRevision->authorization = $definition->authorization;
-        $profileRevision->instances = $definition->instances;
         $profileRevision->script_source = $source;
         $profileRevision->compiled_script = $compiled;
         $profileRevision->author_type = $author->type;

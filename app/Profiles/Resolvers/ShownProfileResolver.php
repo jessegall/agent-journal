@@ -43,7 +43,6 @@ final class ShownProfileResolver extends Resolver
 
         $tier = $snapshot->preferredTier->label();
         $tierDescription = $snapshot->preferredTier->description();
-        $instances = $snapshot->instances->label();
         $rules = $this->rules->of($key);
 
         return new ProfileDetail(
@@ -55,7 +54,6 @@ final class ShownProfileResolver extends Resolver
             tier: $tier,
             tierDescription: $tierDescription,
             preferredDriver: $snapshot->start->preferredDriver,
-            instances: $instances,
             rules: $rules,
             script: $script->isEmpty() ? null : $script->text,
         );

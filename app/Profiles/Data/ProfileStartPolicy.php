@@ -33,7 +33,6 @@ final class ProfileStartPolicy extends Data
         'access',
         'stopConditions',
         'execution',
-        'delegation',
     ];
 
     /**
@@ -45,7 +44,6 @@ final class ProfileStartPolicy extends Data
         public readonly StopConditions $stopConditions,
         public readonly ExecutionPolicy $execution,
         public readonly ProfileProvenance $provenance,
-        public readonly DelegationPolicy $delegation = new DelegationPolicy(),
     ) {}
 
     /**
@@ -117,7 +115,6 @@ final class ProfileStartPolicy extends Data
             $profileKey,
             $revision,
             $this->configurationDigest(),
-            $this->delegation,
         );
     }
 }

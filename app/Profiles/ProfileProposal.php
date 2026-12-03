@@ -135,8 +135,6 @@ final readonly class ProfileProposal
             $fields->refusedGrants,
         );
 
-        $instances = $fields->instancePolicy($key);
-
         return new ProposedProfile(
             $profileKey,
             $label,
@@ -149,9 +147,7 @@ final readonly class ProfileProposal
             $stopConditions,
             $refusedGrants,
             $fields->refusedCommands,
-            $instances,
             $fields->description,
-            $fields->delegation,
         );
     }
 

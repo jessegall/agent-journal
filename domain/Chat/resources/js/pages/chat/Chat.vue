@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import AgentsAtWorkButton from "./partials/AgentsAtWorkButton.vue";
 import { setLayoutProps } from "@inertiajs/vue3";
 import { computed, onBeforeUnmount, ref, useTemplateRef } from "vue";
 import type { ChatWindowData } from "@generated/types/chat";
@@ -23,8 +22,6 @@ provideHostProp("chat");
 
 const split = useChatSplit();
 
-// The panel of the agents the chosen agent delegated work to: panels/AgentsAtWork.vue of this domain.
-const AGENTS_AT_WORK = "chat.agents-at-work";
 const page = useTemplateRef<HTMLElement>("page");
 const chatShare = ref(0.5);
 const share = computed({
@@ -52,12 +49,6 @@ onBeforeUnmount(split.close);
                     :selected-agent-id="chat.selectedAgentId"
                 />
             </div>
-            <template v-if="chat.selectedAgentId">
-                <AgentsAtWorkButton
-                    :agent-id="chat.selectedAgentId"
-                    @open="split.open({ recordType: AGENTS_AT_WORK, recordKey: chat.selectedAgentId, label: 'Agents at work' })"
-                />
-            </template>
         </div>
         <div ref="page" class="flex min-h-0 flex-1">
             <!-- The conversation keeps the design's reading width, 760 px, centred under the full-width tabs. -->

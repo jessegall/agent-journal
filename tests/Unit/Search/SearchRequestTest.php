@@ -17,7 +17,7 @@ use App\Search\Enums\SearchSurface;
 use App\Search\Exceptions\SearchRequestInvalid;
 use App\Search\Exceptions\SearchWordsInvalid;
 use App\Search\SearchablesRegistry;
-use App\Search\SearchSourceResolver;
+use App\Search\SearchSourceDirectory;
 use App\Support\SearchSource;
 use Closure;
 use Illuminate\Container\Container;
@@ -158,13 +158,13 @@ final class SearchRequestTest extends TestCase
         return $this->eligibility()->scopeOf($reader, $request);
     }
 
-    private function eligibility(): SearchSourceResolver
+    private function eligibility(): SearchSourceDirectory
     {
         $declarations = DomainRegistry::from([TasksDomain::class, LogsDomain::class])->searchableDeclarations();
         $plans = SearchSource::make('plan', 'Plans', OpenSearchAccess::class, $this->countingProvider());
         $declarations['Plans'] = [$plans];
 
-        return new SearchSourceResolver(
+        return new SearchSourceDirectory(
             SearchablesRegistry::publishing($declarations),
             new SwitchedOffDomains(),
             new NamedReadGrant(['tasks_read', 'logs_read']),

@@ -20,7 +20,6 @@ const detail: ProfileDetail = {
     tier: "Strongest",
     tierDescription: "Hard work.",
     preferredDriver: null,
-    instances: "reusable",
     rules: { isRead: true, groups: [{ label: "Project rules", rules: [{ number: 7, text: "Plain words" }] }] },
     script: null,
 };

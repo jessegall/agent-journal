@@ -4,14 +4,13 @@ declare(strict_types=1);
 
 namespace App\Shell\Events;
 
-use App\Processes\Events\ProcessEvent;
 use App\Shell\Contracts\Events\ActiveRuleChange;
 use App\Shell\Models\RuleRevision;
 
 /**
  * A project owner made an approved revision of a command rule the active one; raised after the change is committed.
  */
-final readonly class RuleActivated implements ActiveRuleChange, ProcessEvent
+final readonly class RuleActivated implements ActiveRuleChange, ShellEvent
 {
     public function __construct(
         public string $projectId,

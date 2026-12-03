@@ -26,7 +26,6 @@ final readonly class ProfileSnapshotFactory
             'preferredTier' => $revision->preferred_tier,
             'start' => $revision->start_policy,
             'authorization' => $revision->authorization,
-            'instances' => $revision->instances,
         ]);
     }
 }

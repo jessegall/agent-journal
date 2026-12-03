@@ -10,7 +10,7 @@ use App\Mcp\Contracts\ContinuationCodec as ContinuationCodecContract;
 use App\Mcp\Data\NextAction;
 use App\Mcp\Data\ToolResult;
 use App\Search\Contracts\RecordSearch;
-use App\Search\Contracts\SearchSourceResolver as SearchSourceResolverContract;
+use App\Search\Contracts\SearchSourceDirectory as SearchSourceDirectoryContract;
 use App\Search\Data\EmittedHit;
 use App\Search\Dtos\DeclaredSearchable;
 use App\Search\Dtos\ScopeResolution;
@@ -33,7 +33,7 @@ final readonly class DeclaredSearch
 
     public function __construct(
         private RecordSearch $coordinator,
-        private SearchSourceResolverContract $eligibility,
+        private SearchSourceDirectoryContract $eligibility,
         private ContinuationCodecContract $continuations,
         private AgentContext $agent,
         private SearchOwnerService $owners,

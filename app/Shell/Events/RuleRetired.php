@@ -4,14 +4,13 @@ declare(strict_types=1);
 
 namespace App\Shell\Events;
 
-use App\Processes\Events\ProcessEvent;
 use App\Shell\Contracts\Events\ActiveRuleChange;
 use App\Shell\Models\ClassificationRule;
 
 /**
  * A project owner retired a command rule: new admissions stop relying on it, processes already started run on.
  */
-final readonly class RuleRetired implements ActiveRuleChange, ProcessEvent
+final readonly class RuleRetired implements ActiveRuleChange, ShellEvent
 {
     public function __construct(
         public string $projectId,

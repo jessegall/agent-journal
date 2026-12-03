@@ -9,7 +9,7 @@ use App\Support\Registry;
 use Domain\Chat\Contracts\Docking\Dockable;
 use Domain\Chat\Contracts\Docking\DockableProvider;
 use Domain\Chat\Contracts\Docking\DockRegistry as DockRegistrationContract;
-use Domain\Chat\Contracts\Docking\FallbackDockResolver as FallbackDockResolverContract;
+use Domain\Chat\Contracts\Docking\FallbackDockFinder as FallbackDockFinderContract;
 use Domain\Chat\Dtos\DockDefinition;
 use Domain\Chat\Exceptions\DockDefinitionInvalid;
 use Illuminate\Container\Attributes\Singleton;
@@ -27,7 +27,7 @@ final class DockRegistry implements DockRegistrationContract
     private readonly Registry $owned;
 
     public function __construct(
-        private readonly FallbackDockResolverContract $fallbacks,
+        private readonly FallbackDockFinderContract $fallbacks,
         private readonly ReflectorFactory $reflectors,
     ) {
         $this->owned = Registry::replacing(DockDefinitionInvalid::unknown(...));

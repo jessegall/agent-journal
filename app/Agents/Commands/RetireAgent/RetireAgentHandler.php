@@ -7,13 +7,11 @@ namespace App\Agents\Commands\RetireAgent;
 use App\Access\Contracts\CurrentAuthorizer;
 use App\Actors\ActorReference;
 use App\Agents\AgentStopService;
-use App\Agents\Dtos\SubagentOutcome;
 use App\Agents\Enums\AccessType;
 use App\Agents\Exceptions\AgentRetirementRefused;
 use App\Agents\Models\Agent;
 use App\Agents\Models\AgentSession;
 use App\Agents\Policies\AgentPolicy;
-use App\Agents\SubagentDrainService;
 use App\Assignments\Contracts\AssignmentStorage;
 use App\Assignments\Enums\AssignmentReason;
 use App\Assignments\Events\AssignmentsChanged;
@@ -38,7 +36,6 @@ final readonly class RetireAgentHandler implements CommandHandler
         private AgentStopService $stops,
         private AssignmentStorage $store,
         private InboxParticipationEnding $inboxes,
-        private SubagentDrainService $drain,
     ) {}
 
     /**
@@ -56,7 +53,6 @@ final readonly class RetireAgentHandler implements CommandHandler
         }
 
         $target->retireAt(CarbonImmutable::now());
-        $this->drain->endOpenOfAgent($target->id, SubagentOutcome::failed('An agent of the job was retired.'));
         $this->endSessionsOf($target);
         // Under the lifecycle lock an enrollment of this agent either committed before and ends here, or is refused.
         $this->inboxes->endForRetirement(ActorReference::of($target));

@@ -24,13 +24,12 @@ final class ProfileDetail extends Data
         public readonly string|null $tier,
         public readonly string|null $tierDescription,
         public readonly string|null $preferredDriver,
-        public readonly string|null $instances,
         public readonly ProfileRuleGroups|null $rules,
         public readonly string|null $script,
     ) {}
 
     public static function retired(string $key, string $label, string $description): self
     {
-        return new self($key, $label, $description, true, null, null, null, null, null, null, null);
+        return new self($key, $label, $description, true, null, null, null, null, null, null);
     }
 }

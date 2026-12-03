@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Chat\Commands\StartChat;
 
 use App\Actors\ActorReference;
+use App\Bus\Attributes\RepeatableRead;
 use App\Bus\Command;
 
 /**
@@ -13,6 +14,7 @@ use App\Bus\Command;
  *
  * @extends Command<string>
  */
+#[RepeatableRead]
 final readonly class StartChatCommand extends Command
 {
     /**

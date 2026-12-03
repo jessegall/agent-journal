@@ -11,8 +11,8 @@ use Domain\Chat\Data\ChatInput;
 use Domain\Chat\Http\Loaders\ChatCandidatesLoader;
 use Domain\Chat\Tests\Fixtures\ChatFixtures;
 use Domain\Chat\Tests\TestCase;
+use Tests\Support\CommitsHookRows;
 use Tests\Support\Entries\Attributes\TestsRead;
-use Tests\Support\RefreshHookDatabase;
 
 /**
  * The users the manager of a chat may add: never one already in it and at most the limit, whatever the chat's size; a
@@ -21,7 +21,12 @@ use Tests\Support\RefreshHookDatabase;
 #[TestsRead(ChatCandidatesLoader::class)]
 final class ChatCandidatesLoaderTest extends TestCase
 {
-    use RefreshHookDatabase;
+    use CommitsHookRows;
+
+    /**
+     * Inboxes open with repeatable read, so these tests commit and empty what they wrote.
+     */
+    private const array TABLES = ['agent_stacks', 'shell_receipts'];
 
     public function test_the_manager_of_a_chat_reads_who_can_join_it(): void
     {

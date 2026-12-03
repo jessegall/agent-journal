@@ -6,6 +6,7 @@ namespace App\Problems\Commands\AskAboutProblem;
 
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
+use App\Bus\Attributes\RepeatableRead;
 use App\Bus\Attributes\RetainedActorRequestKey;
 use App\Bus\Command;
 use App\Problems\Dtos\ProblemHelpRecipient;
@@ -18,6 +19,7 @@ use App\Problems\Policies\ProblemPolicy;
  *
  * @extends Command<string>
  */
+#[RepeatableRead]
 #[RetainedActorRequestKey]
 #[Authorize(ProblemPolicy::class, AccessType::Edit)]
 final readonly class AskAboutProblemCommand extends Command

@@ -75,12 +75,6 @@ final readonly class PolicyQuery
                     ? PolicyOriginType::GlobalDefault
                     : PolicyOriginType::Profile,
                 ],
-                [
-                    'field' => 'delegation',
-                    'origin' => $profile->delegation->isDisabled()
-                    ? PolicyOriginType::GlobalDefault
-                    : PolicyOriginType::Profile,
-                ],
             ],
         ]);
 
@@ -90,7 +84,6 @@ final readonly class PolicyQuery
             $stopConditions,
             $execution,
             $provenance,
-            $profile->delegation,
         );
 
         $authorization = BuiltInAuthorizations::for($profile->base, $this->policies->grantable())
@@ -105,7 +98,6 @@ final readonly class PolicyQuery
             $profile->tier,
             $start,
             $authorization,
-            $profile->instances,
             $profile->description,
         );
     }

@@ -5,13 +5,13 @@ declare(strict_types=1);
 namespace Tests\Machinery\Seeding;
 
 use App\Actors\Contracts\CurrentActor;
-use App\Agents\Commands\StartAgent\StartAgentCommand;
 use App\Bus\Contracts\CommandBus;
 use App\Bus\Enums\CommandEntry;
 use App\Bus\Exceptions\CommandInputInvalid;
 use App\Bus\RequestKey;
 use App\Inboxes\Commands\InstallInboxes\InstallInboxesCommand;
 use App\Inboxes\Models\Inbox;
+use App\Messages\Commands\SendMessage\SendMessageCommand;
 use App\Settings\Commands\SetStringSetting\SetStringSettingCommand;
 use App\Settings\Dtos\SettingReference;
 use App\Settings\Setting\SettingRegistry;
@@ -52,7 +52,7 @@ final class JournalCommandsTest extends TestCase
 
         $this->journal->assertRefused(
             CommandInputInvalid::class,
-            fn () => $this->journal->run(new StartAgentCommand('   ', 'claude', 'account', 'haiku', 'low', 'agent')),
+            fn () => $this->journal->run(new SendMessageCommand('inbox', '   ')),
         );
         $this->journal->runUnkeyed(new SetStringSettingCommand(new SettingReference(SettingRegistry::CORE, 'display_name'), 'Renamed', 0));
 

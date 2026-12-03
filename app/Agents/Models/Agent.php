@@ -31,7 +31,6 @@ use App\Support\Assign\AssigneeIdentity;
 use App\Support\Concerns\OrdersByCreation;
 use App\Support\Concerns\OrdersById;
 use App\Support\Concerns\TakesPartInMessages;
-use App\Support\Eloquent\Accessor;
 use App\Support\Eloquent\Contracts\EventSource;
 use App\Support\Eloquent\JournalModel;
 use App\Support\Eloquent\Project\ProjectScope;
@@ -40,7 +39,6 @@ use Carbon\CarbonInterface;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Override;
@@ -56,9 +54,6 @@ use PhpOption\Some;
  * @property string|null $current_grant_id
  * @property int $workspace_revision
  * @property string|null $parent_agent_id
- * @property string|null $root_agent_id
- * @property int $depth
- * @property-read string $root_id
  * @property int $project_revision
  * @property CarbonImmutable|null $retired_at
  * @property string|null $current_session_id
@@ -105,7 +100,6 @@ final class Agent extends JournalModel implements
             'retired_at' => 'datetime',
             'project_revision' => 'integer',
             'workspace_revision' => 'integer',
-            'depth' => 'integer',
         ];
     }
 
@@ -122,14 +116,13 @@ final class Agent extends JournalModel implements
         $agent->profile_key = $profileKey;
         $agent->project_revision = 0;
         $agent->workspace_revision = 0;
-        $agent->depth = 0;
         $agent->saveAndAssert();
 
         return $agent;
     }
 
     /**
-     * A new agent delegated work by the parent: one level below it in the parent's tree, under the same root.
+     * A new agent the parent agent starts as its child.
      */
     public static function createForParent(self $parent, string $name, string $profileKey): self
     {
@@ -139,8 +132,6 @@ final class Agent extends JournalModel implements
         $agent->project_revision = 0;
         $agent->workspace_revision = 0;
         $agent->parent_agent_id = $parent->id;
-        $agent->root_agent_id = $parent->root_id;
-        $agent->depth = $parent->depth + 1;
         $agent->saveAndAssert();
 
         return $agent;
@@ -275,18 +266,6 @@ final class Agent extends JournalModel implements
     public function actorId(): string
     {
         return $this->id;
-    }
-
-    // ----------[ Accessors ]----------
-
-    /**
-     * The root of the agent's tree: the agent itself for one no agent delegated.
-     *
-     * @return Attribute<string, never>
-     */
-    protected function rootId(): Attribute
-    {
-        return Accessor::get(fn () => $this->root_agent_id ?? $this->id);
     }
 
     // ----------[ Relations ]----------

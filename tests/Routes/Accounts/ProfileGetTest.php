@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Tests\Routes\Accounts;
 
 use App\Http\Controllers\ProfilesController;
-use App\Profiles\Enums\InstancePolicy;
 use App\Skills\Commands\SetProfileSkillAccess\SetProfileSkillAccessCommand;
 use App\Skills\Enums\SkillAccess;
 use Inertia\Testing\AssertableInertia;
@@ -29,7 +28,6 @@ final class ProfileGetTest extends GuardedRouteEntryTestCase
             fn (AssertableInertia $page) => $page->component(ProfilesController::PAGE)
                 ->where('shown.key', 'agent')
                 ->where('shown.isRetired', false)
-                ->where('shown.instances', InstancePolicy::Reusable->label())
                 ->has('shown.tier')
                 ->has('shown.rules.groups')
                 ->where('skills.given.0.access', 'access')

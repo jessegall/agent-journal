@@ -41,9 +41,6 @@ const TIER_HELP = "A start runs the model of this tier, and any other model can 
                         >{{ profile.preferredDriver }}</SettingRow
                     >
                 </template>
-                <SettingRow title="How many run" hint="Whether one is reused or a new one starts for each job.">{{
-                    profile.instances
-                }}</SettingRow>
             </SettingGroup>
             <template v-if="skills">
                 <ProfileSkills :profile-key="profile.key" :profile-label="profile.label" :skills="skills" />

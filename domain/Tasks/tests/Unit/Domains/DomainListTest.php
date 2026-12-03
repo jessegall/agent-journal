@@ -56,7 +56,7 @@ final class DomainListTest extends TestCase
             $this->assertContains($folder, $paths);
         }
 
-        $this->assertContains(app_path('Agents/Listeners'), $paths);
+        $this->assertContains(app_path('Messages/Listeners'), $paths);
         $this->assertNotContains(app_path('Bus/Attributes/Listeners'), $paths);
     }
 

@@ -4,13 +4,12 @@ declare(strict_types=1);
 
 namespace App\Shell\Events;
 
-use App\Processes\Events\ProcessEvent;
 use App\Shell\Models\RuleProposal;
 
 /**
  * A project owner refused a proposal; its author is told the reason, and the proposal and its request stay readable.
  */
-final readonly class ProposedRuleRefused implements ProcessEvent
+final readonly class ProposedRuleRefused implements ShellEvent
 {
     public function __construct(
         public string $proposalId,

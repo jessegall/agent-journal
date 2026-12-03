@@ -122,9 +122,8 @@ return [
         'output_ended' => 'Output {number} has ended with the result {result}: read it with outputs_read to take the result in.',
     ],
     'subagents' => [
-        'report_owed' => 'You owe your parent a report on job {job}: send it before you stop.',
-        'outcome_ready' => 'Job {job} you delegated has ended: read its outcome with agents_result.',
-        'waiting' => 'You wait on jobs {jobs} you delegated: stay until they end; each outcome reaches you as it comes.',
+        'stopped' => 'Your subagent {agent} stopped in session {session}: read what it sent in the inbox you share, '
+            .'and send it a message there to give it more work.',
     ],
 
     'messages' => [
