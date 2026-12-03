@@ -112,6 +112,16 @@ final readonly class AgentContainerService
     }
 
     /**
+     * Kills the turn's container at once; a turn that started none has no run to end.
+     */
+    public function endRun(SessionTurn $turn): void
+    {
+        if ($turn->container_id !== null) {
+            $this->docker->killContainer($turn->container_id);
+        }
+    }
+
+    /**
      * Builds the driver's image when it changed, and starts the agent's container under the turn's name, labelled with the
      * turn and its session so the container is found by them again; it starts in the first project's folder, or in
      * scratch when the session has no project.

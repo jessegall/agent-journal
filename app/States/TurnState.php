@@ -8,6 +8,9 @@ use App\Agents\Commands\AcceptTurnPrompt\AcceptTurnPromptCommand;
 use App\Agents\Commands\QueueTurn\QueueTurnCommand;
 use App\Agents\Commands\RecordAgentStopped\RecordAgentStoppedCommand;
 use App\Agents\Commands\ShareClosingWords\ShareClosingWordsCommand;
+use App\Agents\Events\AgentRestartApplied;
+use App\Agents\Events\AgentRestartAsked;
+use App\Agents\Events\AgentRestartFailed;
 use App\Agents\Inputs\PromptSubmitted;
 use App\Agents\Inputs\StopRequested;
 use App\Sessions\Contracts\SessionFact;
@@ -24,14 +27,15 @@ use App\States\Contracts\Work\UniqueState;
 use App\States\Data\StackTarget;
 use App\States\Decisions\Decision;
 use App\States\References\SubjectReference;
+use App\States\StartPayloads\RestartStart;
 use App\States\StartPayloads\SessionStart;
 use Generator;
 use Illuminate\Support\Str;
 
 /**
- * The session's turns, for its whole life: it keeps every piece of work waiting for the agent by its origin until a
- * turn's prompt reached the driver, claims one turn at a time, and when a turn ends without its prompt handed in puts
- * its work back to try again, at most twice for each origin, then parks it so it holds up nothing else.
+ * The session's turns, for its whole life: it keeps waiting work by its origin until a turn's prompt reached the driver,
+ * claims one turn at a time, and puts back a turn's undelivered work at most twice, then parks it. While a restart of
+ * the session is open it claims no turn, and it starts the restart's state when a turn runs.
  */
 #[StateType('core.sessions.turn', schemaVersion: 1)]
 final class TurnState extends AgentState implements BaseState, SubjectState, UniqueState
@@ -71,6 +75,11 @@ final class TurnState extends AgentState implements BaseState, SubjectState, Uni
      * @var array<string, true>
      */
     private array $parked = [];
+
+    /**
+     * Whether a restart of the session is open, so work waits until it is applied or failed.
+     */
+    private bool $isHeldForRestart = false;
 
     private readonly string $agentId;
 
@@ -187,19 +196,74 @@ final class TurnState extends AgentState implements BaseState, SubjectState, Uni
 
         if ($queued !== null) {
             yield $queued;
-        } elseif ($event->status === SessionTurnStatus::Exited) {
+        } elseif ($event->status === SessionTurnStatus::Exited && ! $this->isHeldForRestart) {
             yield new RecordAgentStoppedCommand($stack, $event->turnId);
         }
     }
 
+    /**
+     * The session is asked to restart: new work waits, and a running turn is asked to stop by the restart's state.
+     *
+     * @return Generator<int, RestartState>
+     */
+    public function onAgentRestartAsked(AgentRestartAsked $event): Generator
+    {
+        if ($event->sessionId !== $this->sessionId) {
+            return;
+        }
+
+        $this->isHeldForRestart = true;
+
+        if ($event->turnId !== null) {
+            $target = new StackTarget($this->agentId, $this->sessionId);
+
+            yield new RestartState(new RestartStart($target, $event->restartId, $event->turnId, $event->killDueAt));
+        }
+    }
+
+    /**
+     * @return Generator<int, QueueTurnCommand>
+     */
+    public function onAgentRestartApplied(AgentRestartApplied $event): Generator
+    {
+        return $this->releaseFor($event->sessionId);
+    }
+
+    /**
+     * @return Generator<int, QueueTurnCommand>
+     */
+    public function onAgentRestartFailed(AgentRestartFailed $event): Generator
+    {
+        return $this->releaseFor($event->sessionId);
+    }
+
     // ----------[ Internals ]----------
+
+    /**
+     * The restart of this session ended: the work that waited is claimed.
+     *
+     * @return Generator<int, QueueTurnCommand>
+     */
+    private function releaseFor(string $sessionId): Generator
+    {
+        if ($sessionId !== $this->sessionId) {
+            return;
+        }
+
+        $this->isHeldForRestart = false;
+        $queued = $this->claim();
+
+        if ($queued !== null) {
+            yield $queued;
+        }
+    }
 
     /**
      * Claims one turn for all the waiting work when none runs, and answers the command that queues it.
      */
     private function claim(): QueueTurnCommand|null
     {
-        if ($this->attempt !== null || $this->pending === []) {
+        if ($this->attempt !== null || $this->pending === [] || $this->isHeldForRestart) {
             return null;
         }
 

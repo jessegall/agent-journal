@@ -118,4 +118,9 @@ interface AgentDriver extends DockerImage
      * Stops the session's run that still goes; a session with none is left as it is.
      */
     public function stop(AgentSession $session): void;
+
+    /**
+     * Ends the turn's run at once, without waiting for it to finish its step; a run already gone stays gone.
+     */
+    public function endRun(SessionTurn $turn): void;
 }

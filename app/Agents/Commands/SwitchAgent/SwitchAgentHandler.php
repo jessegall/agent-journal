@@ -6,14 +6,18 @@ namespace App\Agents\Commands\SwitchAgent;
 
 use App\Accounts\Models\Account;
 use App\Agents\AgentStopService;
+use App\Agents\Commands\ChangeAgentModel\ChangeAgentModelCommand;
 use App\Agents\Exceptions\SessionSettingRefused;
 use App\Agents\Exceptions\StartRefused;
 use App\Agents\Models\Agent;
 use App\Agents\Models\AgentSession;
+use App\Bus\Attributes\AtomicChildren;
 use App\Bus\Contracts\CommandHandler;
 use App\Drivers\DriverService;
 use App\Sessions\AgentSessions;
+use Generator;
 
+#[AtomicChildren('The switch and its model change commit together.')]
 final readonly class SwitchAgentHandler implements CommandHandler
 {
     public function __construct(
@@ -23,10 +27,14 @@ final readonly class SwitchAgentHandler implements CommandHandler
     ) {}
 
     /**
+     * The agent runs on the driver, account and model; on its own driver and account this is a change of model.
+     *
+     * @return Generator<int, ChangeAgentModelCommand>
+     *
      * @throws SessionSettingRefused
      * @throws StartRefused
      */
-    public function handle(SwitchAgentCommand $command): void
+    public function handle(SwitchAgentCommand $command): Generator
     {
         $agent = Agent::query()->findOrFail($command->agentId);
         $driver = $this->drivers->get($command->driver);
@@ -43,7 +51,7 @@ final readonly class SwitchAgentHandler implements CommandHandler
         $session = AgentSession::findLiveOf($agent->id);
 
         if ($session !== null && $session->driver_key === $driver->key() && $session->account_id === $account->id) {
-            $session->changeRunSettings($command->model, $session->effort);
+            yield new ChangeAgentModelCommand($agent->id, $session->id, $command->model);
 
             return;
         }

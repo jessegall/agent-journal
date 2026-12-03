@@ -63,6 +63,21 @@ final class DockerServiceTest extends DockerTestCase
     }
 
     #[Test]
+    public function it_kills_a_running_container_at_once_and_a_stopped_or_removed_one_stays_so(): void
+    {
+        $running = $this->start(self::IMAGE, self::COMMAND);
+        $removed = $this->start(self::IMAGE, self::COMMAND);
+        $this->docker()->removeContainer($removed->id);
+
+        $this->docker()->killContainer($running->id);
+        $this->docker()->killContainer($running->id);
+        $this->docker()->killContainer($removed->id);
+
+        $this->assertFalse($this->inspect($running)['State']['Running']);
+        $this->assertSame(404, $this->engine()->get("/containers/{$removed->id}/json")->status());
+    }
+
+    #[Test]
     public function a_stopped_container_gives_its_output_and_exit_code_and_a_running_one_gives_none(): void
     {
         $running = $this->start(self::IMAGE, self::COMMAND);

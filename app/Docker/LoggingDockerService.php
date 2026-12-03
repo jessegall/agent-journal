@@ -52,6 +52,11 @@ final readonly class LoggingDockerService implements DockerServiceContract
         $this->logged('stop container', $containerId, fn () => $this->docker->stopContainer($containerId));
     }
 
+    public function killContainer(string $containerId): void
+    {
+        $this->logged('kill container', $containerId, fn () => $this->docker->killContainer($containerId));
+    }
+
     public function outputOf(string $containerId): string
     {
         return $this->logged('read output', $containerId, fn () => $this->docker->outputOf($containerId));

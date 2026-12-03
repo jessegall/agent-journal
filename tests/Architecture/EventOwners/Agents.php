@@ -6,7 +6,12 @@ use App\Agents\Events\ActivityRecorded;
 use App\Agents\Events\AgentFocusCleared;
 use App\Agents\Events\AgentFocusMoved;
 use App\Agents\Events\AgentProjectsChanged;
+use App\Agents\Events\AgentRestartApplied;
+use App\Agents\Events\AgentRestartAsked;
+use App\Agents\Events\AgentRestartFailed;
+use App\Agents\Events\AgentRestartWidened;
 use App\Agents\Events\AgentRetired;
+use App\Agents\Events\AgentRunKillAsked;
 use App\Agents\Events\AgentRuntimeAdopted;
 use App\Agents\Events\AgentStartChoiceMade;
 use App\Agents\Events\AgentStopped;
@@ -35,6 +40,7 @@ use App\Sessions\Events\StopCheckOpened;
 use App\Sessions\Events\StopCheckSettled;
 use App\Sessions\Events\StopHoldReleased;
 use App\Sessions\Events\TurnWorkArrived;
+use Carbon\CarbonImmutable;
 use Tests\Architecture\Support\EventRole;
 
 /**
@@ -43,6 +49,41 @@ use Tests\Architecture\Support\EventRole;
  * EventProducerTest fails on any producer not listed here.
  */
 return [
+    AgentRestartAsked::class => [
+        'role' => EventRole::RowFact,
+        'owner' => 'AgentRestart::create',
+        'migrated' => true,
+        'producers' => [],
+        'sample' => fn () => new AgentRestartAsked('restart', 'agent', 'session', 'turn', CarbonImmutable::now()),
+    ],
+    AgentRestartWidened::class => [
+        'role' => EventRole::RowFact,
+        'owner' => 'AgentRestart::widen',
+        'migrated' => true,
+        'producers' => [],
+        'sample' => fn () => new AgentRestartWidened('restart', 'agent'),
+    ],
+    AgentRunKillAsked::class => [
+        'role' => EventRole::RowFact,
+        'owner' => 'AgentRestart::markKillAsked',
+        'migrated' => true,
+        'producers' => [],
+        'sample' => fn () => new AgentRunKillAsked('restart', 'agent', 'session'),
+    ],
+    AgentRestartApplied::class => [
+        'role' => EventRole::RowFact,
+        'owner' => 'AgentRestart::markApplied',
+        'migrated' => true,
+        'producers' => [],
+        'sample' => fn () => new AgentRestartApplied('restart', 'agent', 'session'),
+    ],
+    AgentRestartFailed::class => [
+        'role' => EventRole::RowFact,
+        'owner' => 'AgentRestart::fail',
+        'migrated' => true,
+        'producers' => [],
+        'sample' => fn () => new AgentRestartFailed('restart', 'agent', 'session'),
+    ],
     AgentProjectsChanged::class => [
         'role' => EventRole::RowFact,
         'owner' => 'Agent::placeIn',

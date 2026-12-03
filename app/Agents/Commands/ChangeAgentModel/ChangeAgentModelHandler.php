@@ -4,19 +4,28 @@ declare(strict_types=1);
 
 namespace App\Agents\Commands\ChangeAgentModel;
 
+use App\Agents\Commands\RestartAgent\RestartAgentCommand;
+use App\Agents\Enums\RestartSetting;
 use App\Agents\Exceptions\SessionSettingRefused;
 use App\Agents\Models\AgentSession;
+use App\Bus\Attributes\AtomicChildren;
 use App\Bus\Contracts\CommandHandler;
 use App\Drivers\DriverService;
+use Generator;
 
+#[AtomicChildren('The new model and the restart that takes it commit together.')]
 final readonly class ChangeAgentModelHandler implements CommandHandler
 {
     public function __construct(private DriverService $drivers) {}
 
     /**
+     * The session runs at the new model from its next turn on; a running turn is restarted to take it.
+     *
+     * @return Generator<int, RestartAgentCommand>
+     *
      * @throws SessionSettingRefused
      */
-    public function handle(ChangeAgentModelCommand $command): void
+    public function handle(ChangeAgentModelCommand $command): Generator
     {
         $session = AgentSession::findLiveOf($command->agentId);
 
@@ -30,6 +39,12 @@ final readonly class ChangeAgentModelHandler implements CommandHandler
             throw SessionSettingRefused::notOffered('model', $command->model, $driver->label());
         }
 
+        if ($session->model === $command->model) {
+            return;
+        }
+
         $session->changeRunSettings($command->model, $session->effort);
+
+        yield new RestartAgentCommand($session->agent_id, [RestartSetting::Model]);
     }
 }

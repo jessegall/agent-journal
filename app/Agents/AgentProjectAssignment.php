@@ -6,7 +6,6 @@ namespace App\Agents;
 
 use App\Agents\Dtos\AgentProjectChoice;
 use App\Agents\Dtos\AgentProjectSet;
-use App\Agents\Exceptions\AgentProjectChangeRefused;
 use App\Agents\Models\Agent;
 use App\Agents\Models\AgentProject;
 use App\Projects\Enums\WorkspaceMode;
@@ -23,7 +22,6 @@ final readonly class AgentProjectAssignment
     /**
      * The agent works in the project too, in this mode, beside the projects it has; answers whether anything changed.
      *
-     * @throws AgentProjectChangeRefused when a session of the agent runs
      * @throws ProjectFolderRefused when the folder is not ready or does not offer the mode
      */
     public function give(Agent $agent, string $projectId, WorkspaceMode $mode): bool
@@ -43,7 +41,6 @@ final readonly class AgentProjectAssignment
     }
 
     /**
-     * @throws AgentProjectChangeRefused when a session of the agent runs
      * @throws ProjectFolderRefused when a chosen folder is not ready or does not offer its mode
      */
     private function change(Agent $agent, AgentProjectSet $projects): bool
@@ -51,8 +48,6 @@ final readonly class AgentProjectAssignment
         if (AgentProjectSet::ofAgent($agent->id)->equals($projects)) {
             return false;
         }
-
-        $agent->assertEndedSession();
 
         foreach ($projects->projects as $choice) {
             $this->assertUsable($choice);

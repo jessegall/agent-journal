@@ -4,12 +4,14 @@ declare(strict_types=1);
 
 namespace Tests\Commands\Projects;
 
+use App\Agents\Enums\RestartSetting;
 use App\Agents\Events\AgentProjectsChanged;
-use App\Agents\Exceptions\AgentProjectChangeRefused;
 use App\Agents\Models\AgentProject;
+use App\Agents\Models\AgentRestart;
 use App\Projects\Commands\GiveProjectToAgent\GiveProjectToAgentCommand;
 use App\Projects\Enums\WorkspaceMode;
 use App\Projects\Exceptions\ProjectFolderRefused;
+use App\Sessions\Models\SessionProject;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\RefreshHookDatabase;
 use Tests\TestCase;
@@ -77,13 +79,16 @@ final class GiveProjectToAgentTest extends TestCase
         $this->journal->assertEventCount(AgentProjectsChanged::class, 0);
     }
 
-    public function test_an_agent_with_a_running_session_is_refused_a_new_folder(): void
+    public function test_a_running_agent_takes_the_new_folder_through_a_restart(): void
     {
         $writer = $this->journal->agentCalled('Writer');
 
-        $this->expectException(AgentProjectChangeRefused::class);
-
         $this->journal->asOwner(new GiveProjectToAgentCommand($this->projectId, $writer->id, WorkspaceMode::Direct));
+
+        $restart = AgentRestart::query()->sole();
+        $sessionProjects = SessionProject::findOfSession($restart->session_id);
+        $this->assertEquals([RestartSetting::Projects], $restart->settings->all());
+        $this->assertSame([$this->projectId], array_column($sessionProjects, 'project_id'));
     }
 
     public function test_a_worktree_on_a_folder_that_offers_none_is_refused(): void

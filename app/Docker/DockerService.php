@@ -61,6 +61,11 @@ final readonly class DockerService implements DockerServiceContract
         $this->client->stopContainer($containerId);
     }
 
+    public function killContainer(string $containerId): void
+    {
+        $this->client->killContainer($containerId);
+    }
+
     public function outputOf(string $containerId): string
     {
         return $this->client->containerLogs($containerId);

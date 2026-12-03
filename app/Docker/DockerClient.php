@@ -146,6 +146,20 @@ final readonly class DockerClient
     }
 
     /**
+     * Kills the container; one that is gone (404) or no longer running (409) has nothing left to kill.
+     */
+    public function killContainer(string $containerId): void
+    {
+        $response = $this->containers()->post("{$containerId}/kill");
+
+        if ($response->notFound() || $response->conflict()) {
+            return;
+        }
+
+        $response->throw();
+    }
+
+    /**
      * What the container printed so far, its output and its errors in the order they came.
      */
     public function containerLogs(string $containerId): string

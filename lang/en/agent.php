@@ -118,6 +118,11 @@ return [
     'projects' => [
         'arrived' => 'Your commands run in {folder}, the project you work in. Use absolute paths with your file tools.',
     ],
+    'restart' => [
+        'asked' => 'The owner changed your settings. Finish the step you are on and end your turn now: you are started again at once on the new settings, with this conversation.',
+        'refused' => 'Refused: you were asked to stop for a restart. End your turn now.',
+        'woken' => 'You were restarted on the new settings ({settings}). Carry on where you stopped.',
+    ],
     'processes' => [
         'output_ended' => 'Output {number} has ended with the result {result}: read it with outputs_read to take the result in.',
     ],

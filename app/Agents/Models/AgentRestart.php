@@ -1,0 +1,201 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Agents\Models;
+
+use App\Agents\Enums\RestartSetting;
+use App\Agents\Enums\RestartStage;
+use App\Agents\Events\AgentRestartApplied;
+use App\Agents\Events\AgentRestartAsked;
+use App\Agents\Events\AgentRestartFailed;
+use App\Agents\Events\AgentRestartWidened;
+use App\Agents\Events\AgentRunKillAsked;
+use App\Agents\Resources\AgentRestartResource;
+use App\Mcp\Concerns\BoundedReads;
+use App\Mcp\Concerns\Linkable;
+use App\Records\Contracts\ReadableModel;
+use App\Sessions\Models\SessionTurn;
+use App\Support\Eloquent\JournalModel;
+use Carbon\CarbonImmutable;
+use Illuminate\Database\Eloquent\Attributes\Scope;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Casts\AsEnumCollection;
+use Illuminate\Support\Collection;
+use Illuminate\Support\Str;
+
+/**
+ * One restart of an agent's running session. It waits for the running turn to stop, ends its run when it does not
+ * stop in time, and is applied once the turn ended; a further change while it waits joins it.
+ *
+ * @property string $id
+ * @property string $agent_id
+ * @property string $session_id
+ * @property string|null $turn_id
+ * @property Collection<int, RestartSetting> $settings
+ * @property RestartStage $stage
+ * @property CarbonImmutable $asked_at
+ * @property CarbonImmutable $kill_due_at
+ * @property CarbonImmutable|null $kill_asked_at
+ * @property CarbonImmutable|null $applied_at
+ * @property CarbonImmutable|null $settled_at
+ * @property string|null $failure
+ * @property CarbonImmutable|null $created_at
+ * @property CarbonImmutable|null $updated_at
+ *
+ * @mixin \Eloquent
+ */
+final class AgentRestart extends JournalModel implements ReadableModel
+{
+    use BoundedReads;
+    use Linkable;
+
+    public const int FAILURE_CHARACTER_LIMIT = 300;
+
+    /**
+     * The seconds a running turn is given to end by itself before its run is ended.
+     */
+    public const int KILL_SECOND_LIMIT = 30;
+
+    protected function casts(): array
+    {
+        return [
+            'settings' => AsEnumCollection::of(RestartSetting::class),
+            'stage' => RestartStage::class,
+            'asked_at' => 'immutable_datetime',
+            'kill_due_at' => 'immutable_datetime',
+            'kill_asked_at' => 'immutable_datetime',
+            'applied_at' => 'immutable_datetime',
+            'settled_at' => 'immutable_datetime',
+        ];
+    }
+
+    // ----------[ Constructors ]----------
+
+    /**
+     * The running session is asked to restart on the changed settings, while the turn runs or at once when none does.
+     */
+    public static function create(AgentSession $session, SessionTurn|null $turn, RestartSetting ...$settings): self
+    {
+        $restart = new self();
+        $restart->agent_id = $session->agent_id;
+        $restart->session_id = $session->id;
+        $restart->turn_id = $turn?->id;
+        $restart->settings = collect($settings)->unique()->values();
+        $restart->stage = RestartStage::Waiting;
+        $restart->asked_at = CarbonImmutable::now();
+        $restart->kill_due_at = $restart->asked_at->addSeconds(self::KILL_SECOND_LIMIT);
+        $restart->saveAndAssert();
+        $asked = new AgentRestartAsked(
+            $restart->id,
+            $restart->agent_id,
+            $restart->session_id,
+            $restart->turn_id,
+            $restart->kill_due_at,
+        );
+        $restart->raise($asked);
+
+        return $restart;
+    }
+
+    // ----------[ Mutations ]----------
+
+    /**
+     * A further change while the restart waits: it joins this restart.
+     */
+    public function widen(RestartSetting ...$settings): void
+    {
+        $this->settings = $this->settings->merge(array_values($settings))->unique()->values();
+        $this->saveAndAssert();
+        $this->raise(new AgentRestartWidened($this->id, $this->agent_id));
+    }
+
+    /**
+     * The running turn did not end in time, so its run is ended.
+     */
+    public function markKillAsked(): void
+    {
+        $this->stage = RestartStage::Stopping;
+        $this->kill_asked_at = CarbonImmutable::now();
+        $this->saveAndAssert();
+        $this->raise(new AgentRunKillAsked($this->id, $this->agent_id, $this->session_id));
+    }
+
+    /**
+     * The session works on the new settings from its next turn on.
+     */
+    public function markApplied(): void
+    {
+        $this->stage = RestartStage::Restarted;
+        $this->applied_at = CarbonImmutable::now();
+        $this->settled_at = $this->applied_at;
+        $this->saveAndAssert();
+        $this->raise(new AgentRestartApplied($this->id, $this->agent_id, $this->session_id));
+    }
+
+    /**
+     * The restart cannot be applied, and keeps the reason why.
+     */
+    public function fail(string $reason): void
+    {
+        $this->stage = RestartStage::Failed;
+        $this->failure = Str::limit($reason, self::FAILURE_CHARACTER_LIMIT);
+        $this->settled_at = CarbonImmutable::now();
+        $this->saveAndAssert();
+        $this->raise(new AgentRestartFailed($this->id, $this->agent_id, $this->session_id));
+    }
+
+    // ----------[ Queries ]----------
+
+    public static function findLocked(string $id): self
+    {
+        return self::query()->lockForUpdate()->findOrFail($id);
+    }
+
+    public static function findOpenOfAgent(string $agentId): self|null
+    {
+        return self::query()->ofAgent($agentId)->open()->lockForUpdate()->first();
+    }
+
+    /**
+     * Whether the run of this turn was ended for a restart, so its end is an interruption, not a failure.
+     */
+    public static function isKilledTurn(string $turnId): bool
+    {
+        return self::query()->killedIn($turnId)->exists();
+    }
+
+    public function asResource(): AgentRestartResource
+    {
+        return AgentRestartResource::from($this);
+    }
+
+    // ----------[ Scopes ]----------
+
+    /**
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function ofAgent(Builder $query, string $agentId): void
+    {
+        $query->where('agent_id', $agentId);
+    }
+
+    /**
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function open(Builder $query): void
+    {
+        $query->whereNull('settled_at');
+    }
+
+    /**
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function killedIn(Builder $query, string $turnId): void
+    {
+        $query->where('turn_id', $turnId)->whereNotNull('kill_asked_at');
+    }
+}

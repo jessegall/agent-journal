@@ -79,16 +79,38 @@ final class SessionProject extends JournalModel implements ReadableModel
     // ----------[ Mutations ]----------
 
     /**
-     * The session's container took the project, with its first admitted turn; a later turn finds it taken.
+     * The session's container took the project, with its first admitted turn or the first after a release; a later
+     * turn finds it taken.
      */
     public function admit(): void
     {
-        if ($this->admitted_at !== null) {
+        if ($this->admitted_at !== null && $this->released_at === null) {
             return;
         }
 
         $this->admitted_at = CarbonImmutable::now();
+        $this->released_at = null;
         $this->saveAndAssert();
+    }
+
+    /**
+     * The agent's projects changed while the session runs: it now works in the project this way.
+     */
+    public function changeTo(ProjectWorkspace $workspace, bool $isMain, string $agentId): void
+    {
+        $this->folder_id = $workspace->folderId;
+        $this->mode = $workspace->mode;
+        $this->is_main = $isMain;
+        $this->worktree = self::worktreeOf($workspace, $agentId);
+        $this->saveAndAssert();
+    }
+
+    /**
+     * The agent no longer works in the project, so the session's next run leaves it out.
+     */
+    public function leave(): void
+    {
+        $this->deleteOrFail();
     }
 
     /**
@@ -120,6 +142,20 @@ final class SessionProject extends JournalModel implements ReadableModel
     public function hasRecordedGitStart(): bool
     {
         return $this->start_commit !== null || $this->start_branch !== null;
+    }
+
+    // ----------[ Internals ]----------
+
+    /**
+     * The agent's own worktree folder in the project when it works in one there; none in the folder itself.
+     */
+    private static function worktreeOf(ProjectWorkspace $workspace, string $agentId): string|null
+    {
+        if ($workspace->mode !== WorkspaceMode::Worktree) {
+            return null;
+        }
+
+        return RelativeWorkspacePath::agentWorktree($workspace->projectId, $agentId)->path;
     }
 
     // ----------[ Queries ]----------
@@ -176,19 +212,5 @@ final class SessionProject extends JournalModel implements ReadableModel
     protected function holding(Builder $query, string $projectId): void
     {
         $query->where('project_id', $projectId)->whereNotNull('admitted_at')->whereNull('released_at');
-    }
-
-    // ----------[ Internals ]----------
-
-    /**
-     * The agent's own worktree folder in the project when it works in one there; none in the folder itself.
-     */
-    private static function worktreeOf(ProjectWorkspace $workspace, string $agentId): string|null
-    {
-        if ($workspace->mode !== WorkspaceMode::Worktree) {
-            return null;
-        }
-
-        return RelativeWorkspacePath::agentWorktree($workspace->projectId, $agentId)->path;
     }
 }

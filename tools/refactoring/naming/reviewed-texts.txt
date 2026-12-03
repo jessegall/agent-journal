@@ -136,7 +136,6 @@ Default
 Default for new starts
 Delete
 Detail
-Details
 Diagnostics
 Disable
 Disabled
@@ -190,6 +189,7 @@ GitHub is not connected. Use Connect using CLI to link a folder.
 Give folder
 Global
 Headers
+Health
 Hide it until it changes
 Hide pop-ups for now
 Hide this notice
@@ -400,6 +400,7 @@ Requests
 Reset to defaults
 Resize panes
 Response
+Restarts
 Restore revision {{ revision }}
 Resume
 Retire revision {{ data.activeRevision }}
@@ -468,6 +469,7 @@ Sign out
 Sign-in
 Signed in as {{ accountIdentity }}.
 Simplest work
+Since
 Since {{ clock.format(new Date(problem.since)) }}
 Skill · {{ skill.source }}
 Skills
@@ -595,6 +597,7 @@ cleared
 depth
 docker compose --profile updater up -d updater
 docker compose logs {{ service.name }}
+effort
 errors
 every project and Global
 executable parts
@@ -607,12 +610,14 @@ is saved as a {{ driverLabel(driver) }} account.
 label
 limit
 masked
+model
 ms
 no exit code checked yet: every exit counts as a failure
 no grant
 open its chat
 parts
 program
+projects
 purpose
 reader required
 revision

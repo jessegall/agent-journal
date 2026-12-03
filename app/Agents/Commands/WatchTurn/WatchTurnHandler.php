@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Agents\Commands\WatchTurn;
 
+use App\Agents\Models\AgentRestart;
 use App\Agents\Models\AgentSession;
 use App\Bus\Contracts\CommandHandler;
 use App\Drivers\DriverService;
@@ -11,7 +12,8 @@ use App\Sessions\Enums\SessionTurnStatus;
 use App\Sessions\Models\SessionTurn;
 
 /**
- * Settles this very turn when its container exits, never another: a later turn of the session is its own.
+ * Settles this very turn when its container exits, never another: a later turn of the session is its own. A run killed
+ * for a restart ends as stopped, not failed.
  */
 final readonly class WatchTurnHandler implements CommandHandler
 {
@@ -35,7 +37,7 @@ final readonly class WatchTurnHandler implements CommandHandler
         $turn->exit();
         $run = $exit->get();
 
-        if ($run->failure === null) {
+        if ($run->failure === null || AgentRestart::isKilledTurn($turn->id)) {
             AgentSession::endTurnOf($turn->session_id, true);
 
             return false;

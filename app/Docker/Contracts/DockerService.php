@@ -61,6 +61,11 @@ interface DockerService
     public function stopContainer(string $containerId): void;
 
     /**
+     * Kills the container of the id at once; one that is already stopped or gone stays so.
+     */
+    public function killContainer(string $containerId): void;
+
+    /**
      * What the container printed so far, its output and its errors in the order they came.
      */
     public function outputOf(string $containerId): string;

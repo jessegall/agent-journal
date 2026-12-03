@@ -12,7 +12,6 @@ use App\Agents\Dtos\AgentProjectSet;
 use App\Agents\Events\AgentProjectsChanged;
 use App\Agents\Events\AgentRetired;
 use App\Agents\Events\AgentRuntimeAdopted;
-use App\Agents\Exceptions\AgentProjectChangeRefused;
 use App\Agents\Resources\AgentResource;
 use App\Assignments\Contracts\Assignee;
 use App\Inboxes\Dtos\InboxMembers;
@@ -307,16 +306,6 @@ final class Agent extends JournalModel implements
         }
     }
 
-    /**
-     * @throws AgentProjectChangeRefused when a session of the agent still runs
-     */
-    public function assertEndedSession(): void
-    {
-        if (AgentSession::findLiveOf($this->id) !== null) {
-            throw AgentProjectChangeRefused::sessionRunning($this->name);
-        }
-    }
-
     // ----------[ Internals ]----------
 
     private function savePlacement(): void
@@ -327,6 +316,20 @@ final class Agent extends JournalModel implements
     }
 
     // ----------[ Queries ]----------
+
+    /**
+     * The workspaces the agent of this id starts its next run in, the main project's first.
+     *
+     * @return list<ProjectWorkspace>
+     *
+     * @throws ProjectFolderRefused naming the first project whose folder is not ready
+     */
+    public static function resolveDesiredWorkspacesOf(string $agentId): array
+    {
+        $agent = self::findExisting($agentId);
+
+        return $agent->desiredWorkspaces();
+    }
 
     /**
      * The agent of this id, locked until the transaction ends while its folder changes.

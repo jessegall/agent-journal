@@ -5,7 +5,11 @@ declare(strict_types=1);
 namespace Tests\States;
 
 use App\Actors\ActorReference;
+use App\Agents\Events\AgentRestartApplied;
+use App\Agents\Events\AgentRestartAsked;
+use App\Agents\Events\AgentRestartFailed;
 use App\Agents\Jobs\RunSession;
+use App\Agents\Models\AgentRestart;
 use App\Agents\Models\AgentStop;
 use App\Messages\Commands\ReadUnreadMessages\ReadUnreadMessagesCommand;
 use App\Messages\Commands\SendMessage\SendMessageCommand;
@@ -15,10 +19,14 @@ use App\Sessions\Enums\TurnStatus;
 use App\Sessions\Events\SessionTurnPromptAccepted;
 use App\Sessions\Events\SessionTurnRecorded;
 use App\Sessions\Events\TurnWorkArrived;
+use App\States\RestartState;
+use App\States\StartPayloads\RestartStart;
 use App\States\StartPayloads\SessionStart;
 use App\States\StateBuilder;
 use App\States\TurnState;
+use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\Bus;
+use Illuminate\Support\Str;
 use Tests\Support\Assertions\StateAssert;
 use Tests\Support\CommitsHookRows;
 use Tests\Support\Entries\Attributes\TestsState;
@@ -141,6 +149,74 @@ final class TurnStateTest extends TestCase
         $messages = Message::query()->inInbox($inbox->id)->inNumberOrder()->get();
         $this->assertSame(['Count to five.', '1, 2, 3, 4, 5', 'Counted to five.'], $messages->pluck('body')->all());
         $this->assertTrue($messages->last()->sender->isSameAs(ActorReference::of($this->journal->agentCalled('Scribe'))));
+    }
+
+    public function test_a_restart_asked_while_a_turn_runs_starts_the_restart_state(): void
+    {
+        $this->journal->stateOn('Writer', $this->turnState(), fn (StateHandle $turns) => $turns
+            ->event($this->work('message:1'), fn (StateAssert $state) => $state->isLive()));
+        $asked = $this->restartAsked($this->lastRequestId());
+
+        $this->journal->stateOn('Writer', $this->turnState(), fn (StateHandle $turns) => $turns
+            ->event($asked, fn (StateAssert $state) => $state->pushed($this->restartState($asked))));
+    }
+
+    public function test_work_waits_while_a_restart_is_open_and_runs_once_it_is_applied(): void
+    {
+        $this->journal->stateOn('Writer', $this->turnState(), fn (StateHandle $turns) => $turns
+            ->event($this->work('message:1'), fn (StateAssert $state) => $state->isLive()));
+        $turnId = $this->lastRequestId();
+        $asked = $this->restartAsked(null);
+
+        $this->journal->stateOn('Writer', $this->turnState(), fn (StateHandle $turns) => $turns
+            ->event($asked, fn (StateAssert $state) => $state->isLive())
+            ->event($this->work('message:2'), fn (StateAssert $state) => $state->isLive())
+            ->event($this->ended($turnId), fn (StateAssert $state) => $state->isLive()));
+        Bus::assertDispatchedTimes(RunSession::class, 1);
+
+        $this->journal->stateOn('Writer', $this->turnState(), fn (StateHandle $turns) => $turns
+            ->event($this->restartApplied($asked), fn (StateAssert $state) => $state->isLive()));
+
+        Bus::assertDispatchedTimes(RunSession::class, 2);
+        $this->assertSame(0, AgentStop::query()->count());
+    }
+
+    public function test_a_failed_restart_lets_the_waiting_work_run(): void
+    {
+        $asked = $this->restartAsked(null);
+        $session = $this->journal->sessionCalled('Writer');
+        $failed = new AgentRestartFailed($asked->restartId, $session->agent_id, $session->id);
+
+        $this->journal->stateOn('Writer', $this->turnState(), fn (StateHandle $turns) => $turns
+            ->event($asked, fn (StateAssert $state) => $state->isLive())
+            ->event($this->work('message:1'), fn (StateAssert $state) => $state->isLive()));
+        Bus::assertNotDispatched(RunSession::class);
+
+        $this->journal->stateOn('Writer', $this->turnState(), fn (StateHandle $turns) => $turns
+            ->event($failed, fn (StateAssert $state) => $state->isLive()));
+
+        Bus::assertDispatchedTimes(RunSession::class, 1);
+    }
+
+    private function restartAsked(string|null $turnId): AgentRestartAsked
+    {
+        $session = $this->journal->sessionCalled('Writer');
+        $restartId = Str::lower((string) Str::ulid());
+        $killDueAt = CarbonImmutable::now()->addSeconds(AgentRestart::KILL_SECOND_LIMIT);
+
+        return new AgentRestartAsked($restartId, $session->agent_id, $session->id, $turnId, $killDueAt);
+    }
+
+    private function restartApplied(AgentRestartAsked $asked): AgentRestartApplied
+    {
+        return new AgentRestartApplied($asked->restartId, $asked->agentId, $asked->sessionId);
+    }
+
+    private function restartState(AgentRestartAsked $asked): RestartState
+    {
+        $target = $this->journal->sessionCalled('Writer')->target;
+
+        return new RestartState(new RestartStart($target, $asked->restartId, (string) $asked->turnId, $asked->killDueAt));
     }
 
     private function ended(string $turnId, string $agent = 'Writer'): SessionTurnRecorded

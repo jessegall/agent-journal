@@ -37,4 +37,9 @@ trait RunsInContainers
     {
         $this->containers->stop($session);
     }
+
+    public function endRun(SessionTurn $turn): void
+    {
+        $this->containers->endRun($turn);
+    }
 }

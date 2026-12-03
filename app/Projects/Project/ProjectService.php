@@ -8,6 +8,7 @@ use App\Agents\Models\Agent;
 use App\Agents\Models\AgentSession;
 use App\Projects\Contracts\Work\StackTransaction;
 use App\Projects\Dtos\ProjectMounts;
+use App\Projects\Dtos\ProjectWorkspace;
 use App\Projects\Enums\WorkspaceMode;
 use App\Projects\Events\ProjectRemovalRequested;
 use App\Projects\Exceptions\ProjectFolderRefused;
@@ -107,9 +108,35 @@ final readonly class ProjectService
     public function admit(AgentSession $session): void
     {
         foreach (SessionProject::findOfSession($session->id) as $row) {
-            $row->admit();
+            $this->take($session, $row);
+        }
+    }
+
+    /**
+     * The session follows its agent's projects after they changed: a project it lacks is added, one it keeps takes its
+     * new mode, and one the agent left is taken off; a session that already took its projects takes the new ones too.
+     *
+     * @throws ProjectFolderRefused naming the first project whose folder is not ready
+     */
+    public function reconcile(AgentSession $session): void
+    {
+        $workspaces = Agent::resolveDesiredWorkspacesOf($session->agent_id);
+        $rows = array_column(SessionProject::findOfSession($session->id), null, 'project_id');
+        $hasTaken = SessionTurn::hasTurnsOf($session->id);
+
+        foreach ($workspaces as $index => $workspace) {
+            $row = $this->followedRow($session, $rows[$workspace->projectId] ?? null, $workspace, $index === 0);
+            unset($rows[$workspace->projectId]);
+
+            if ($hasTaken) {
+                $this->take($session, $row);
+            }
+        }
+
+        foreach ($rows as $row) {
             $state = $this->stateOf($session, $row);
-            $this->transaction->run(fn () => $this->stacks->pushForSession($session->target, $state));
+            $this->transaction->run(fn () => $this->stacks->releaseForSession($session->target, $state));
+            $row->leave();
         }
     }
 
@@ -179,6 +206,28 @@ final readonly class ProjectService
         $containerFolder = Project::resolveContainerFolderOf($row->project_id);
 
         return new ProjectMounts($row->project_id, $export, $containerFolder, $folder->allows_direct_write);
+    }
+
+    private function take(AgentSession $session, SessionProject $row): void
+    {
+        $row->admit();
+        $state = $this->stateOf($session, $row);
+        $this->transaction->run(fn () => $this->stacks->pushForSession($session->target, $state));
+    }
+
+    private function followedRow(
+        AgentSession $session,
+        SessionProject|null $row,
+        ProjectWorkspace $workspace,
+        bool $isMain,
+    ): SessionProject {
+        if ($row === null) {
+            return SessionProject::create($session, $workspace, $isMain);
+        }
+
+        $row->changeTo($workspace, $isMain, $session->agent_id);
+
+        return $row;
     }
 
     private function stateOf(AgentSession $session, SessionProject $row): ProjectState
