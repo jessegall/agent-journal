@@ -30,6 +30,7 @@ final readonly class FolderReportScript
     {
         $values = [
             'code' => escapeshellarg($code),
+            'origin' => escapeshellarg($this->origin()),
             'machineLine' => $this->mark->machineLine(),
             'reportAddress' => escapeshellarg($this->urls->route('connections.projects.folder-reports')),
             'statusAddress' => escapeshellarg($this->urls->route('connections.projects.folder-report-status')),
@@ -39,5 +40,13 @@ final readonly class FolderReportScript
         ];
 
         return $this->views->make('generators.folder-report-script', $values)->render();
+    }
+
+    /**
+     * The journal's address, which a linked folder keeps to find its journal again.
+     */
+    private function origin(): string
+    {
+        return rtrim($this->urls->to('/'), '/');
     }
 }

@@ -28,7 +28,7 @@ final class FolderReportStatusControllerProjectsFolderReportStatusGetTest extend
         $code = $codes->make();
         $digest = $codes->digestOf($code);
         $journal->owner()->asOwner(new IssueProjectExportAttemptCommand($digest, null));
-        $report = new RecordProjectExportPathCommand($digest, '/home/lee/shop', null);
+        $report = new RecordProjectExportPathCommand($digest, '/home/lee/shop', null, null);
         $journal->runAsJournal(CommandEntry::FolderReport, 'folder report', $report);
 
         return RouteCall::as(Caller::Public)->headers(['Authorization' => "Bearer {$code}"]);

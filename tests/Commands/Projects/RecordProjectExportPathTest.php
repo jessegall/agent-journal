@@ -43,10 +43,11 @@ final class RecordProjectExportPathTest extends TestCase
     {
         $attemptId = $this->journal->owner()->asOwner(new IssueProjectExportAttemptCommand('digest-1', null));
 
-        $this->recordPath('digest-1', 'lees-mac');
+        $this->recordPath('digest-1', 'lees-mac', 'key-digest-1');
 
         $attempt = ProjectExportAttempt::query()->acrossActors()->whereKey($attemptId)->sole();
-        $this->assertSame([self::PATH, 'lees-mac'], [$attempt->reported_path, $attempt->host_machine_name]);
+        $reported = [$attempt->reported_path, $attempt->host_machine_name, $attempt->folder_key_digest];
+        $this->assertSame([self::PATH, 'lees-mac', 'key-digest-1'], $reported);
     }
 
     public function test_a_spent_code_is_refused(): void
@@ -70,9 +71,9 @@ final class RecordProjectExportPathTest extends TestCase
         $this->recordPath('digest-1');
     }
 
-    private function recordPath(string $digest, string|null $hostMachineName = null): void
+    private function recordPath(string $digest, string|null $hostMachineName = null, string|null $keyDigest = null): void
     {
-        $report = new RecordProjectExportPathCommand($digest, self::PATH, $hostMachineName);
+        $report = new RecordProjectExportPathCommand($digest, self::PATH, $hostMachineName, $keyDigest);
         $this->journal->runAsJournal(CommandEntry::FolderReport, 'folder report', $report);
     }
 }

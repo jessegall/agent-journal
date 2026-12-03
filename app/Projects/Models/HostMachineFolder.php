@@ -26,6 +26,7 @@ use Illuminate\Database\Eloquent\Builder;
  * @property string $actor_id
  * @property string $host_machine_name
  * @property string $path
+ * @property string|null $key_digest
  * @property CarbonImmutable|null $removed_at
  * @property CarbonImmutable|null $created_at
  * @property CarbonImmutable|null $updated_at
@@ -57,6 +58,7 @@ final class HostMachineFolder extends JournalModel implements ReadableModel
         $folder->project_id = $project->id;
         $folder->host_machine_name = (string) $attempt->host_machine_name;
         $folder->path = (string) $attempt->reported_path;
+        $folder->key_digest = $attempt->folder_key_digest;
         $folder->saveAndAssert();
         $connected = new HostMachineFolderConnected($folder->id, $project->id, CarbonImmutable::now());
         $folder->raise($connected);
@@ -101,6 +103,14 @@ final class HostMachineFolder extends JournalModel implements ReadableModel
     }
 
     /**
+     * The linked folder whose folder key has the digest; none for an unknown key or a removed folder.
+     */
+    public static function findLinkedByKeyDigest(string $keyDigest): self|null
+    {
+        return self::query()->acrossActors()->linked()->withKeyDigest($keyDigest)->first();
+    }
+
+    /**
      * The project's folder linked from another computer; none for a project with no such folder, or a removed one.
      */
     public static function findLinkedOfProject(string $projectId): self|null
@@ -122,6 +132,15 @@ final class HostMachineFolder extends JournalModel implements ReadableModel
     protected function linked(Builder $query): void
     {
         $query->whereNull('removed_at');
+    }
+
+    /**
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function withKeyDigest(Builder $query, string $keyDigest): void
+    {
+        $query->where('key_digest', $keyDigest);
     }
 
     /**

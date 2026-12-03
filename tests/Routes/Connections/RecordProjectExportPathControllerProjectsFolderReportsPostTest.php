@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Routes\Connections;
 
+use App\Support\Handover\OneTimeCode;
 use App\Projects\Commands\RecordProjectExportPath\RecordProjectExportPathCommand;
 use Tests\Support\Entries\Attributes\TestsRoute;
 use Tests\Support\Entries\Caller;
@@ -18,11 +19,31 @@ use Tests\Support\Seeding\TestJournal;
 #[TestsRoute('POST', 'connections.projects.folder-reports')]
 final class RecordProjectExportPathControllerProjectsFolderReportsPostTest extends RouteEntryTestCase
 {
+    private const string FOLDER_KEY = '00112233445566778899aabbccddeeff00112233445566778899aabbccddeeff';
+
     protected function arrange(TestJournal $journal): RouteCall
     {
+        $keyDigest = $this->app->make(OneTimeCode::class)->digestOf(self::FOLDER_KEY);
+
         return RouteCall::as(Caller::Public)
             ->headers(['Authorization' => 'Bearer one-time-code'])
-            ->payload(['path' => '/home/lee/my shop', 'machine' => 'lees-mac'])
-            ->expects(RecordProjectExportPathCommand::class, ['path' => '/home/lee/my shop', 'hostMachineName' => 'lees-mac']);
+            ->payload(['path' => '/home/lee/my shop', 'machine' => 'lees-mac', 'folder_key' => self::FOLDER_KEY])
+            ->expects(RecordProjectExportPathCommand::class, [
+                'path' => '/home/lee/my shop',
+                'hostMachineName' => 'lees-mac',
+                'folderKeyDigest' => $keyDigest,
+            ]);
+    }
+
+    public function test_a_host_machines_report_without_a_folder_key_is_refused(): void
+    {
+        $this->journal->recordCommands();
+        $call = RouteCall::as(Caller::Public)
+            ->headers(['Authorization' => 'Bearer one-time-code'])
+            ->payload(['path' => '/home/lee/shop', 'machine' => 'lees-mac']);
+
+        $this->send($call, Caller::Public)->assertJsonValidationErrors('folder_key');
+
+        $this->journal->assertNothingDispatched();
     }
 }

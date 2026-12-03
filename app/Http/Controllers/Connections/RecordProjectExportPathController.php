@@ -17,6 +17,8 @@ use Illuminate\Http\Response;
  * Takes a folder's script's report: the bearer code finds its waiting request, run as the journal for exactly that
  * report, and the terminal is answered in plain words; an unknown, spent or expired code is refused alike.
  */
+use SensitiveParameter;
+
 final readonly class RecordProjectExportPathController
 {
     #[Dispatches(RecordProjectExportPathCommand::class)]
@@ -26,7 +28,8 @@ final readonly class RecordProjectExportPathController
         OneTimeCode $codes,
     ): Response {
         $digest = $codes->digestOf($request->code());
-        $report = new RecordProjectExportPathCommand($digest, $request->path(), $request->hostMachineName());
+        $keyDigest = $this->keyDigestOf($request->folderKey(), $codes);
+        $report = new RecordProjectExportPathCommand($digest, $request->path(), $request->hostMachineName(), $keyDigest);
 
         try {
             $dispatchers->runAsJournal(CommandEntry::FolderReport, 'folder report', $report);
@@ -35,6 +38,18 @@ final readonly class RecordProjectExportPathController
         }
 
         return $this->plainResponse("Folder reported. Confirm it on the Projects page.\n", 200);
+    }
+
+    /**
+     * The folder key is kept only as its keyed digest, as the line's code is.
+     */
+    private function keyDigestOf(#[SensitiveParameter] string|null $folderKey, OneTimeCode $codes): string|null
+    {
+        if ($folderKey === null) {
+            return null;
+        }
+
+        return $codes->digestOf($folderKey);
     }
 
     private function plainResponse(string $text, int $status): Response

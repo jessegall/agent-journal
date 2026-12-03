@@ -2,6 +2,9 @@
 
 declare(strict_types=1);
 
+use App\Http\Controllers\Terminal\TerminalBundleController;
+use App\Http\Controllers\Terminal\TerminalBundleVersionController;
+use App\Http\Middleware\Terminal\AuthenticateHostMachineFolder;
 use App\Http\Controllers\Connections\CancelProjectExportAttemptController;
 use App\Http\Controllers\Connections\ConfirmProjectExportAttemptController;
 use App\Http\Controllers\Connections\ConnectProjectFolderController;
@@ -64,3 +67,11 @@ Route::post('connections/projects/folder-reports', RecordProjectExportPathContro
 Route::get('connections/projects/folder-report-status', FolderReportStatusController::class)
     ->name('connections.projects.folder-report-status')
     ->middleware('throttle:60,1,folder-report-status');
+
+// A linked folder's stub asks which launcher bundle is served and downloads it, signed in with the folder's key.
+Route::middleware([AuthenticateHostMachineFolder::class, 'throttle:60,1,terminal-bundle'])->group(function (): void {
+    Route::get('terminal/bundle', TerminalBundleVersionController::class)->name('terminal.bundle');
+    Route::get('terminal/bundle/{digest}', TerminalBundleController::class)
+        ->where('digest', '[0-9a-f]{64}')
+        ->name('terminal.bundle-content');
+});

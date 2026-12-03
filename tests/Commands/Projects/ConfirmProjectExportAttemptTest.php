@@ -87,7 +87,7 @@ final class ConfirmProjectExportAttemptTest extends TestCase
     private function reported(string $path, string|null $hostMachineName = null): string
     {
         $attemptId = $this->journal->asOwner(new IssueProjectExportAttemptCommand('digest-1', null));
-        $report = new RecordProjectExportPathCommand('digest-1', $path, $hostMachineName);
+        $report = new RecordProjectExportPathCommand('digest-1', $path, $hostMachineName, null);
         $this->journal->runAsJournal(CommandEntry::FolderReport, 'folder report', $report);
 
         return $attemptId;

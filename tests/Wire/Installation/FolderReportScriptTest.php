@@ -60,6 +60,54 @@ final class FolderReportScriptTest extends TestCase
         $this->assertStringContainsString('cancelled', $terminal->getErrorOutput());
     }
 
+    public function test_a_folder_on_another_machine_keeps_the_key_it_made_once_confirmed(): void
+    {
+        $this->markAnotherMachine();
+
+        $terminal = $this->terminalAfter(
+            fn (string $attempt) => $this->journal->asOwner(new ConfirmProjectExportAttemptCommand($attempt)),
+        );
+
+        $link = $this->linkFolder();
+        $this->assertSame(0, $terminal->getExitCode(), $terminal->getErrorOutput());
+        $this->assertMatchesRegularExpression('/^[0-9a-f]{64}$/', File::get("{$link}/key"));
+        $this->assertFileDoesNotExist("{$link}/.key.pending");
+        $this->assertStringNotContainsString(File::get("{$link}/key"), File::get("{$this->folder}/requests.log"));
+    }
+
+    public function test_a_refused_folder_on_another_machine_drops_its_key(): void
+    {
+        $this->markAnotherMachine();
+
+        $this->terminalAfter(
+            fn (string $attempt) => $this->journal->asOwner(new CancelProjectExportAttemptCommand($attempt)),
+        );
+
+        $this->assertFileDoesNotExist("{$this->linkFolder()}/key");
+        $this->assertFileDoesNotExist("{$this->linkFolder()}/.key.pending");
+    }
+
+    /**
+     * The journal's machine mark names a root this test's machine lacks, so the script reports another machine.
+     */
+    private function markAnotherMachine(): void
+    {
+        $id = "storage/framework/testing/machine-{$this->name()}";
+        $root = "storage/framework/testing/root-{$this->name()}";
+        File::put(base_path($id), str_repeat('a', 32));
+        File::put(base_path($root), '/nowhere/installation');
+        config(['project-exports.machine_id' => $id, 'project-exports.installation_root' => $root]);
+        $this->beforeApplicationDestroyed(fn () => File::delete([base_path($id), base_path($root)]));
+    }
+
+    private function linkFolder(): string
+    {
+        $origin = rtrim(url('/'), '/');
+        $journal = "{$this->folder}/home/.agent-journal/journals/".hash('sha256', $origin);
+
+        return "{$journal}/folders/".hash('sha256', (string) realpath($this->folder));
+    }
+
     /** @param Closure(string): mixed $decide */
     private function terminalAfter(Closure $decide): Process
     {
@@ -73,6 +121,7 @@ final class FolderReportScriptTest extends TestCase
         $reported = $this->postJson(route('connections.projects.folder-reports'), [
             'path' => $this->folder,
             'machine' => 'folder-reporter',
+            'folder_key' => str_repeat('b', 64),
         ], $headers)->assertOk();
         $waiting = $this->get(route(self::STATUS), $headers)->assertOk();
         $decide($attempt);
@@ -83,7 +132,8 @@ final class FolderReportScriptTest extends TestCase
         File::put("{$this->folder}/folder-decision", (string) $decision->getContent());
 
         $docker = new MockDocker($this->folder);
-        $terminal = new Process(['sh'], $this->folder, $docker->environment(), (string) $script->getContent(), 5);
+        $environment = [...$docker->environment(), 'HOME' => "{$this->folder}/home"];
+        $terminal = new Process(['sh'], $this->folder, $environment, (string) $script->getContent(), 5);
         $terminal->run();
         $log = File::get("{$this->folder}/requests.log");
 

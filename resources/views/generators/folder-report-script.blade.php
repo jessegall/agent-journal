@@ -3,12 +3,14 @@ set +x
 set -u
 
 code={!! $code !!}
+origin={!! $origin !!}
 report_address={!! $reportAddress !!}
 status_address={!! $statusAddress !!}
 projects_address={!! $projectsAddress !!}
 confirmation_seconds={!! $confirmationSeconds !!}
 terminal_library=
 spinner=
+link_folder=
 
 cleanup() {
     if [ -n "$spinner" ]; then
@@ -39,9 +41,42 @@ report_folder() {
     path=$(pwd -P && printf .) || return 1
     path=${path%.}
     path=${path%?}
+    set --
+    if [ -n "$m" ]; then
+        stage_folder_key "$path" || return 1
+        # curl reads the key from its file, so no process listing shows it.
+        set -- --data-urlencode "folder_key@$link_folder/.key.pending"
+    fi
 
     request --fail --max-time 20 --request POST --header 'Accept: application/json' \
-        --data-urlencode "path=$path" --data-urlencode "machine=$m" "$report_address" >/dev/null
+        --data-urlencode "path=$path" --data-urlencode "machine=$m" "$@" "$report_address" >/dev/null
+}
+
+sha256_of() {
+    if command -v sha256sum >/dev/null 2>&1; then
+        printf '%s' "$1" | sha256sum | cut -c1-64
+    else
+        printf '%s' "$1" | shasum -a 256 | cut -c1-64
+    fi
+}
+
+# A folder on another machine gets a key made here, staged until the owner confirms; only its digest is kept there.
+stage_folder_key() {
+    journal_folder="$HOME/.agent-journal/journals/$(sha256_of "$origin")"
+    link_folder="$journal_folder/folders/$(sha256_of "$1")"
+    (umask 077 && mkdir -p "$link_folder" && printf '%s\n' "$origin" > "$journal_folder/origin") || return 1
+    (umask 077 && od -An -N32 -tx1 /dev/urandom | tr -d ' \n' > "$link_folder/.key.pending") || return 1
+    printf '{"path":"%s"}\n' "$(printf '%s' "$1" | sed 's/\\/\\\\/g; s/"/\\"/g')" > "$link_folder/folder.json"
+}
+
+# The confirmed folder keeps its key; a refused or expired one drops it.
+settle_folder_key() {
+    [ -n "$link_folder" ] || return 0
+    if [ "$1" = confirmed ]; then
+        mv "$link_folder/.key.pending" "$link_folder/key"
+    else
+        rm -f "$link_folder/.key.pending"
+    fi
 }
 
 wait_for_decision() {
@@ -107,6 +142,7 @@ main() {
 
     decision=$(wait_for_decision) || decision=interrupted
     cleanup
+    settle_folder_key "$decision"
     show_decision "$decision"
 }
 

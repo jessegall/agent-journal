@@ -33,6 +33,7 @@ use Illuminate\Database\Eloquent\Builder;
  * @property string|null $reported_path
  * @property string|null $export_id
  * @property string|null $host_machine_name
+ * @property string|null $folder_key_digest
  * @property CarbonImmutable $expires_at
  * @property CarbonImmutable $created_at
  * @property CarbonImmutable $updated_at
@@ -81,16 +82,17 @@ final class ProjectExportAttempt extends JournalModel implements ReadableModel
     // ----------[ Mutations ]----------
 
     /**
-     * The script reported the folder's real path, and the name of its computer when that is not the journal's: its
-     * code is spent, and the owner has a fresh while to confirm.
+     * The script reported the folder's real path, and the name of its computer and the digest of the folder key it
+     * made when that is not the journal's: its code is spent, and the owner has a fresh while to confirm.
      */
-    public function recordPath(string $path, string|null $hostMachineName): void
+    public function recordPath(string $path, string|null $hostMachineName, string|null $folderKeyDigest): void
     {
         $this->assertCanReport();
         $this->report_status_digest = self::reportStatusDigest($this->code_digest);
         $this->code_digest = null;
         $this->reported_path = $path;
         $this->host_machine_name = $hostMachineName;
+        $this->folder_key_digest = $folderKeyDigest;
         $this->status = ProjectExportAttemptStatus::Reported;
         $this->expires_at = CarbonImmutable::now()->addMinutes(self::MINUTE_LIMIT);
         $this->saveAndAssert();

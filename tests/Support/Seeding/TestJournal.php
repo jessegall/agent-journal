@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Support\Seeding;
 
+use App\Support\Handover\OneTimeCode;
 use App\Access\AccessSettings;
 use App\Access\Models\User;
 use App\Accounts\Enums\SignInMethod;
@@ -570,13 +571,16 @@ final class TestJournal
 
     /**
      * A folder on another computer linked as a project the way its folder line links it: the owner asks for a line,
-     * its script reports the path and the computer's name, and the owner confirms; the linked folder is given back.
+     * its script reports the path, the computer's name and the folder key it made, and the owner confirms; the linked
+     * folder is given back.
      */
-    public function linkedFolder(string $path, string $hostMachineName): HostMachineFolder
+    public function linkedFolder(string $path, string $hostMachineName, string $folderKey = ''): HostMachineFolder
     {
         $digest = hash('sha256', "{$hostMachineName}:{$path}");
         $attemptId = $this->asOwner(new IssueProjectExportAttemptCommand($digest, null));
-        $report = new RecordProjectExportPathCommand($digest, $path, $hostMachineName);
+        $key = $folderKey === '' ? bin2hex(random_bytes(32)) : $folderKey;
+        $keyDigest = $this->app->make(OneTimeCode::class)->digestOf($key);
+        $report = new RecordProjectExportPathCommand($digest, $path, $hostMachineName, $keyDigest);
         $this->runAsJournal(CommandEntry::FolderReport, 'folder report', $report);
         $this->asOwner(new ConfirmProjectExportAttemptCommand($attemptId));
 
