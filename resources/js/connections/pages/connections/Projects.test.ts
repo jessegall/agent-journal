@@ -168,7 +168,7 @@ describe("the Projects page", () => {
         expect(visits.visit).toHaveBeenLastCalledWith("/connections/projects/connect", expect.objectContaining({ method: "post" }));
     });
 
-    it("offers to connect GitHub while it is not connected, and names the login once it is", async () => {
+    it("opens GitHub on its own screen: the way to connect it, or the connected login", async () => {
         const unconnected = { isConnected: false, connectHref: "/integrations" };
         const view = mount(Projects, {
             props: { projects: [shop], shown: reader, machineFolders: [], exports: [], githubAccount: unconnected },
@@ -185,25 +185,25 @@ describe("the Projects page", () => {
         });
         await linked.get("[data-add-project]").trigger("click");
         expect(linked.get("[data-option='repository']").text()).toContain("octo-owner");
-        expect(linked.get("[data-option='repository']").find("[data-option-warning]").exists()).toBe(false);
+        await linked.get("[data-option='repository']").trigger("click");
+        expect(linked.get("[data-github-connected]").text()).toContain("octo-owner");
     });
 
-    it("warns on the ways that cannot work here and says why once one is chosen", async () => {
+    it("opens a way on its own screen, says why a folder cannot be chosen on a server, and goes back", async () => {
         const view = mount(Projects, {
             props: { projects: [shop], shown: reader, machineFolders: [], exports: [], githubAccount, isLocalInstallation: false },
             global: DIALOG_INLINE,
         });
 
         await view.get("[data-add-project]").trigger("click");
-        expect(view.get("[data-option='repository']").find("[data-option-warning]").exists()).toBe(true);
+        expect(view.get("[data-option='repository']").find("[data-option-warning]").exists()).toBe(false);
         expect(view.get("[data-option='folder']").find("[data-option-warning]").exists()).toBe(true);
-        expect(view.get("[data-option='cli']").find("[data-option-warning]").exists()).toBe(false);
-        expect(view.get("[data-continue-project]").attributes("disabled")).toBeDefined();
         await view.get("[data-option='folder']").trigger("click");
-        expect(view.get("[data-continue-project]").attributes("disabled")).toBeUndefined();
 
         expect(view.find("[data-folder-unavailable]").exists()).toBe(true);
-        expect(view.find("[data-folder-report-line]").exists()).toBe(false);
+        expect(view.find("[data-link-project-ways]").exists()).toBe(false);
+        await view.get("[data-way-back]").trigger("click");
+        expect(view.find("[data-link-project-ways]").exists()).toBe(true);
     });
 
     it("shows the folder a command reported for the owner to confirm, and why the updater refused one", async () => {

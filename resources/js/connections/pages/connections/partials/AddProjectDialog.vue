@@ -14,12 +14,12 @@ import OutcomeMark from "@library/OutcomeMark";
 import OutcomeText from "@library/OutcomeText";
 import Stack from "@library/Stack";
 import StepBars from "@library/StepBars";
-import TextLink from "@library/TextLink";
 import { sendPageAction } from "@library/pageActions";
 import type { ProjectExportAttemptData, ProjectExportRowData } from "@library/CoreTypes";
 import { connect, folderAttempts } from "@generated/routes/connections/projects";
 import { cancel as cancelAttempt, confirm as confirmAttempt } from "@generated/routes/connections/projects/folder-attempts";
 import FolderReportLine from "./FolderReportLine.vue";
+import GithubWay from "./GithubWay.vue";
 import LinkProjectWays from "./LinkProjectWays.vue";
 import type { RepositoryAccountData } from "@library/CoreTypes";
 import { projectWays, type LinkWay } from "./projectWays";
@@ -41,7 +41,6 @@ type IssuedCommand = { attemptId: string; codeLine: string; expiresAt: string };
 
 
 const isOpen = ref(false);
-const way = ref<LinkWay | null>(null);
 const chosen = ref<LinkWay | null>(null);
 const sawAttempt = ref(false);
 /** The issued command, kept in this tab's memory only: no page prop, history entry or store ever holds its code. */
@@ -53,7 +52,6 @@ const listed = computed(() => props.exports.filter((folder) => folder.isBound &&
 const isReported = computed(() => props.attempt?.status === "reported");
 const hasEnded = computed(() => issued.value !== null && sawAttempt.value && props.attempt === null);
 const isWaiting = computed(() => issued.value !== null && !isReported.value && !hasEnded.value);
-const cannotUseWay = computed(() => way.value === "repository" || (way.value === "folder" && !props.isLocalInstallation));
 /** The dialog's step: choosing a way, following it, then confirming the reported folder. */
 const step = computed(() => {
     if (isReported.value) {
@@ -87,12 +85,10 @@ function close(): void {
 function continueWith(chosenWay: LinkWay | null): void {
     if (chosenWay === null || issuing.processing) return;
 
-    const available = chosenWay === "repository" || (chosenWay === "folder" && !props.isLocalInstallation)
-        ? "cli" : chosenWay;
-    chosen.value = available;
+    chosen.value = chosenWay;
     notice.value = null;
 
-    if (available === "cli") void issueCommand(null);
+    if (chosenWay === "cli") void issueCommand(null);
 }
 
 /** The browser's folder chooser, where the journal runs on this machine; it gives the folder's name alone. */
@@ -166,7 +162,6 @@ function chooseAgain(): void {
     issued.value = null;
     sawAttempt.value = false;
     chosen.value = null;
-    way.value = null;
     notice.value = null;
 }
 
@@ -174,7 +169,6 @@ function finish(): void {
     issued.value = null;
     sawAttempt.value = false;
     chosen.value = null;
-    way.value = null;
     close();
 }
 
@@ -197,7 +191,6 @@ function connectFolder(folder: ProjectExportRowData): void {
                 <div class="flex items-center gap-2.5 rounded-field border border-line p-2.5">
                     <Icon :name="projectWays[chosen].icon" :size="16" />
                     <NameBlock tight><template #title>{{ projectWays[chosen].title }}</template></NameBlock>
-                    <TextLink @click="chooseAgain">Change</TextLink>
                 </div>
             </template>
             <template v-if="notice !== null">
@@ -240,6 +233,20 @@ function connectFolder(folder: ProjectExportRowData): void {
             <template v-else-if="issuing.processing">
                 <InlineLoading>Making the command…</InlineLoading>
             </template>
+            <template v-else-if="chosen === 'repository'">
+                <GithubWay :account="githubAccount" />
+            </template>
+            <template v-else-if="chosen === 'folder' && !isLocalInstallation">
+                <CenteredState data-folder-unavailable>
+                    <OutcomeMark tone="quiet"><Icon name="folder" :size="18" /></OutcomeMark>
+                    <h3 class="font-semibold">This journal runs on a server</h3>
+                    <OutcomeText>
+                        The browser cannot open a folder on a server. Run Connect using CLI's command in the folder on that
+                        machine instead.
+                    </OutcomeText>
+                    <Button variant="primary" data-use-cli @click="continueWith('cli')">Use Connect using CLI</Button>
+                </CenteredState>
+            </template>
             <template v-else-if="chosen === 'folder'">
                 <CenteredState data-folder-chooser>
                     <OutcomeMark tone="quiet"><Icon name="folder" :size="18" /></OutcomeMark>
@@ -249,8 +256,8 @@ function connectFolder(folder: ProjectExportRowData): void {
                 </CenteredState>
             </template>
             <template v-else>
-                <LinkProjectWays v-model="way" :is-local-installation="isLocalInstallation" :github-account="githubAccount"
-                    @confirm="continueWith" />
+                <LinkProjectWays :is-local-installation="isLocalInstallation" :github-account="githubAccount"
+                    @open="continueWith" />
                 <template v-if="listed.length">
                     <Stack gap="tight" data-listed-folders>
                         <GroupLabel>Ready to connect on this machine</GroupLabel>
@@ -276,12 +283,10 @@ function connectFolder(folder: ProjectExportRowData): void {
                 <Button variant="primary" data-choose-again @click="chooseAgain">Choose again</Button>
             </template>
             <template v-else>
-                <Button @click="close">Cancel</Button>
-                <template v-if="chosen === null">
-                    <Button variant="primary" :disabled="way === null" data-continue-project @click="continueWith(way)">
-                        {{ cannotUseWay ? "Use Connect using CLI" : "Continue" }}
-                    </Button>
+                <template v-if="chosen !== null">
+                    <Button data-way-back @click="chooseAgain">Back</Button>
                 </template>
+                <Button @click="close">Cancel</Button>
             </template>
         </template>
     </Dialog>

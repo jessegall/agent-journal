@@ -7,6 +7,8 @@ namespace Domain\Integrations\Tests\Routes;
 use Domain\Integrations\Http\Controllers\IntegrationsController;
 use Domain\Integrations\IntegrationsDomain;
 use Domain\Integrations\Tests\Fixtures\IntegrationFixtures;
+use Illuminate\Http\Client\Request;
+use Illuminate\Support\Facades\Http;
 use Inertia\Testing\AssertableInertia;
 use Tests\Support\DomainBoot;
 use Tests\Support\Entries\Attributes\TestsRoute;
@@ -34,6 +36,25 @@ final class ListGetTest extends GuardedRouteEntryTestCase
         $this->actingAs($journal->ownerUser())->get(route('integrations.list'))->assertInertia(
             fn (AssertableInertia $page) => $page->where('github.login', 'octo-owner')->has('github.source'),
         );
+    }
+
+    public function test_the_connected_account_lists_the_repositories_it_reads_after_the_page_shows(): void
+    {
+        $journal = $this->journal->owner();
+        $journal->fixtures(IntegrationFixtures::class)->githubAccount('Owner', 'octo-owner');
+        $listed = (string) file_get_contents(dirname(__DIR__).'/Fixtures/Github/repos.json');
+        Http::fake(['api.github.com/user/repos*' => Http::response($listed, 200, ['Content-Type' => 'application/json'])]);
+
+        $this->actingAs($journal->ownerUser())->get(route('integrations.list', ['q' => 'octo-owner/']))->assertInertia(
+            fn (AssertableInertia $page) => $page->missing('repositories')->loadDeferredProps(
+                fn (AssertableInertia $deferred) => $deferred
+                    ->has('repositories.repositories', 2)
+                    ->where('repositories.repositories.0.fullName', 'octo-owner/shop')
+                    ->where('repositories.repositories.0.isPrivate', true)
+                    ->where('repositories.hasNextPage', false),
+            ),
+        );
+        Http::assertSent(fn (Request $request) => $request->hasHeader('Authorization', 'Bearer '.IntegrationFixtures::TOKEN));
     }
 
     public function test_the_projects_page_names_the_connected_github_login_and_where_to_connect(): void

@@ -5,7 +5,6 @@ ${hit.title}, ${hit.locationLabel}
 ${node.line}: ${node.label}
 ${option.description} ${option.billingNote}
 , on any computer, and run this command.
-, or use Connect using CLI to link a folder.
 01JPAGEREQUESTMESSAGE00000
 1 day
 1 hour
@@ -62,7 +61,6 @@ Cancel sign-in
 Cancel start
 Cancelling the sign-in…
 Cannot load it.
-Change
 Change the last answer
 Chats
 Check and switch
@@ -84,6 +82,7 @@ Choose another way
 Choose one
 Choose the folder agents should work in
 Choose the project you see
+Choosing one of its repositories here comes next. Until then, link a folder with Connect using CLI.
 Chosen: {{ describeRange(chosen) }}.
 Classifying a command does not allow it to run.
 Claude Code
@@ -115,6 +114,7 @@ Connect GitHub
 Connect using CLI
 Connected
 Connecting
+Connecting GitHub is switched off on this journal. Link a folder with Connect using CLI.
 Containers appear while an agent takes a turn, an account signs in or a project folder is managed.
 Continue
 Continues on its own
@@ -186,8 +186,8 @@ Full screen
 Gateway
 Gateway runtime
 General work
-GitHub is connected as {{ githubAccount.login }}. Choosing one of its repositories here comes next; until then, use Connect using CLI to link a folder.
-GitHub is not connected.
+GitHub is connected as {{ account.login }}
+GitHub is not available
 Give folder
 Global
 Headers
@@ -332,6 +332,7 @@ Package install
 Page {{ page }} of {{ lastPage }}
 Pages
 Password
+Paste a GitHub token, or what gh auth token prints on a computer where the GitHub CLI is signed in.
 Paste it below and send it.
 Path
 Path or route
@@ -433,6 +434,7 @@ Search results
 Search {{ key }}
 Searching
 Secrets
+See its repositories
 Send
 Send again
 Send code
@@ -503,6 +505,7 @@ That item is no longer available.
 The address is not available.
 The agent daemon is not reporting
 The agent gets the problem, what happened and what was tried in its chat.
+The browser cannot open a folder on a server. Run Connect using CLI's command in the folder on that machine instead.
 The browser tells the journal its name. Run the command in the folder to report its full path.
 The desk
 The draft is ready. Drafted by {{ draft.agent }}.
@@ -512,7 +515,6 @@ The effort new starts run on this account; the driver's own when none is chosen.
 The folder did not pass the write check, so {{ agent.name }} reads it without changing it.
 The gateway provider can see the public address and everything a share shows.
 The journal did not answer. Requests are still recorded.
-The journal runs on a server. Use Connect using CLI and run its command in the folder on that machine.
 The journal's own project shows here once it is set up.
 The kind of agent it is.
 The log could not be read
@@ -532,6 +534,7 @@ This command ended
 This driver cannot run in a container.
 This item is unavailable
 This journal
+This journal runs on a server
 This profile is retired.
 This request carried no payload.
 This run was removed.
@@ -554,7 +557,7 @@ Update share {{ liveShare.number }}
 Updating
 Usage
 Usage unavailable
-Use Connect using CLI to link a folder.
+Use Connect using CLI
 Use the dark color scheme
 Use the light color scheme
 Use these lines

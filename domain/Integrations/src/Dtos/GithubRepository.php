@@ -1,0 +1,29 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Integrations\Dtos;
+
+use Spatie\LaravelData\Dto;
+
+/**
+ * One repository a GitHub account can read, as GitHub lists it: its numeric id, owner/name, whether it is private and
+ * its default branch.
+ */
+final class GithubRepository extends Dto
+{
+    public function __construct(
+        public readonly string $id,
+        public readonly string $fullName,
+        public readonly bool $isPrivate,
+        public readonly string $defaultBranch,
+    ) {}
+
+    /**
+     * Whether its owner/name holds the words, without regard to case; no words name every repository.
+     */
+    public function isNamedBy(string $words): bool
+    {
+        return $words === '' || str_contains(mb_strtolower($this->fullName), mb_strtolower($words));
+    }
+}

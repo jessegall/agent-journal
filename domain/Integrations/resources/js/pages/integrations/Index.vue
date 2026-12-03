@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { setLayoutProps, useForm } from "@inertiajs/vue3";
+import { Deferred, router, setLayoutProps, useForm } from "@inertiajs/vue3";
+import SkeletonLines from "@library/SkeletonLines";
 import Button from "@library/Button";
 import Card from "@library/Card";
 import Field from "@library/Field";
@@ -7,6 +8,7 @@ import PageHeader from "@library/PageHeader";
 import TextLink from "@library/TextLink";
 import { githubDisconnect, githubToken } from "@generated/routes/integrations";
 import type { IntegrationsPage } from "@generated/types/integrations";
+import RepositoryList from "./partials/RepositoryList.vue";
 
 /**
  * The owner's connected accounts: GitHub, connected with a pasted token, or the way to connect it. The token field is
@@ -21,6 +23,11 @@ const disconnectForm = useForm({});
 
 function connect(): void {
     tokenForm.submit(githubToken(), { preserveScroll: true, onFinish: () => tokenForm.reset("token") });
+}
+
+/** Reads the repositories again: another page of GitHub's list, or the first page narrowed to the words. */
+function readRepositories(page: number, words: string): void {
+    router.reload({ only: ["repositories"], data: { page, q: words || undefined } });
 }
 
 function disconnect(): void {
@@ -45,6 +52,12 @@ function disconnect(): void {
                         </p>
                         <Button variant="bordered" size="small" :pending="disconnectForm.processing" data-github-disconnect
                             @click="disconnect">Disconnect</Button>
+                        <Deferred data="repositories">
+                            <template #fallback><SkeletonLines :count="4" /></template>
+                            <template v-if="repositories">
+                                <RepositoryList :page="repositories" @read="readRepositories" />
+                            </template>
+                        </Deferred>
                     </template>
                     <template v-else>
                         <p class="text-text-2">

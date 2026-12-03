@@ -1,0 +1,25 @@
+// @vitest-environment happy-dom
+import { mount } from "@vue/test-utils";
+import { describe, expect, it } from "vitest";
+import RepositoryList from "./RepositoryList.vue";
+
+const page = {
+    repositories: [
+        { id: "9000", fullName: "octo-owner/shop", isPrivate: true },
+        { id: "9001", fullName: "octo-owner/notes", isPrivate: false },
+    ],
+    words: "",
+    page: 1,
+    hasNextPage: true,
+};
+
+describe("the repository list", () => {
+    it("lists each repository, marks the private ones and reads GitHub's next page on More", async () => {
+        const view = mount(RepositoryList, { props: { page } });
+
+        expect(view.get("[data-github-repository='octo-owner/shop']").text()).toContain("Private");
+        expect(view.get("[data-github-repository='octo-owner/notes']").text()).not.toContain("Private");
+        await view.get("[data-github-more]").trigger("click");
+        expect(view.emitted("read")).toEqual([[2, ""]]);
+    });
+});
