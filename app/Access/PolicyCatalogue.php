@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Access;
 
+use App\Access\Contracts\Policy;
 use App\Access\Contracts\PolicyCatalogue as PolicyCatalogueContract;
 use App\Access\Dtos\PolicyDefinition;
 use App\Access\Exceptions\GrantNotRegistered;
@@ -34,11 +35,19 @@ final class PolicyCatalogue implements PolicyCatalogueContract
      */
     private readonly Registry $recordPolicies;
 
+    /**
+     * Each policy by its name without the namespace, which a stored grant keeps, so moving a class keeps its grants.
+     *
+     * @var Registry<class-string<Policy>>
+     */
+    private readonly Registry $byName;
+
     public function __construct()
     {
         $this->byPolicy = Registry::replacing(GrantNotRegistered::forPolicy(...));
         $this->modelOwners = Registry::replacing(GrantNotRegistered::forModel(...));
         $this->recordPolicies = Registry::replacing(GrantNotRegistered::forModel(...));
+        $this->byName = Registry::replacing(GrantNotRegistered::forPolicy(...));
     }
 
     public function register(string $owner, PolicyDefinition $definition): void
@@ -56,6 +65,13 @@ final class PolicyCatalogue implements PolicyCatalogueContract
             throw PolicyDefinitionConflict::forPolicy($definition->policy, $registered->get()[0], $owner);
         }
 
+        $name = class_basename($definition->policy);
+        $sameName = $this->byName->find($name);
+
+        if ($sameName->isDefined()) {
+            throw PolicyDefinitionConflict::forName($name, $sameName->get(), $definition->policy);
+        }
+
         $recordPolicy = $this->recordPolicies->find($model);
 
         if ($definition->isRecord() && $recordPolicy->isDefined()) {
@@ -65,6 +81,7 @@ final class PolicyCatalogue implements PolicyCatalogueContract
         $this->modelOwners->put($model, $owner);
 
         $this->byPolicy->put($definition->policy, [$owner, $definition]);
+        $this->byName->put($name, $definition->policy);
 
         if ($definition->isRecord()) {
             $this->recordPolicies->put($model, $definition->policy);
@@ -83,6 +100,11 @@ final class PolicyCatalogue implements PolicyCatalogueContract
         if (! Container::getInstance()->make(DomainAvailability::class)->isEnabled($owner)) {
             throw GrantNotRegistered::for($policy, $access);
         }
+    }
+
+    public function policyNamed(string $name): string
+    {
+        return $this->byName->get($name);
     }
 
     public function definitionOf(string $policy): PolicyDefinition

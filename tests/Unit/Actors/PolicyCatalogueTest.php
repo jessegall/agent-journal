@@ -14,9 +14,11 @@ use App\Domains\Contracts\DomainAvailability;
 use App\Domains\Domain;
 use App\Domains\DomainEntry;
 use App\Domains\DomainRegistry;
+use App\Profiles\Data\PolicyGrant;
 use Tests\Fixtures\Modules\Notes\Models\Note;
 use Tests\Fixtures\Modules\Notes\NotesDomain;
 use Tests\Fixtures\Modules\Notes\Policies\NotePolicy;
+use Tests\Fixtures\Policies\Moved\NotePolicy as MovedNotePolicy;
 use Tests\Fixtures\Policies\OtherNotePolicy;
 use Tests\TestCase;
 
@@ -73,6 +75,25 @@ final class PolicyCatalogueTest extends TestCase
             'Cards',
             new PolicyDefinition(OtherNotePolicy::class, [AccessType::Read, AccessType::Create, AccessType::Edit, AccessType::Delete]),
         );
+    }
+
+    public function test_a_second_policy_of_the_same_name_is_refused_as_grants_are_kept_by_name(): void
+    {
+        $this->registerNotes();
+
+        $this->expectExceptionObject(PolicyDefinitionConflict::forName('NotePolicy', NotePolicy::class, MovedNotePolicy::class));
+
+        $this->app->make(PolicyCatalogue::class)->register('Notes', new PolicyDefinition(MovedNotePolicy::class, [AccessType::Read]));
+    }
+
+    public function test_a_grant_kept_under_a_class_path_that_moved_reads_as_the_policy_of_its_name(): void
+    {
+        $this->registerNotes();
+
+        $grant = PolicyGrant::from(['policy' => 'Old\\Place\\NotePolicy', 'access' => AccessType::Edit->value]);
+
+        $this->assertSame(NotePolicy::class, $grant->policy);
+        $this->assertSame('NotePolicy', $grant->toArray()['policy']);
     }
 
     public function test_an_access_the_policy_does_not_accept_is_not_grantable(): void
