@@ -4,10 +4,15 @@ declare(strict_types=1);
 
 namespace App\Drivers\Contracts;
 
+use App\Agents\Exceptions\StartRefused;
+use App\Agents\Models\AgentSession;
 use App\Docker\Contracts\DockerImage;
 use App\Drivers\Dtos\AgentRun;
+use App\Drivers\Dtos\RunExit;
 use App\Drivers\Enums\MarkTone;
 use App\Drivers\Enums\SignInCodeDirection;
+use App\Sessions\Models\SessionTurn;
+use PhpOption\Option;
 
 /**
  * What an agent runs as, its driver: its Dockerfile holds only the driver's own steps, which go into the base agent
@@ -93,4 +98,24 @@ interface AgentDriver extends DockerImage
      * Whether the driver's hooks report a skill it loaded whole, so its agent can be asked to read skills.
      */
     public function reportsSkillReads(): bool;
+
+    /**
+     * Starts the turn's run, once, and gives the run's id: a run an earlier try left for this very turn is taken over,
+     * never started twice.
+     *
+     * @throws StartRefused when what holds the turn's place belongs to something else
+     */
+    public function start(AgentSession $session, SessionTurn $turn): string;
+
+    /**
+     * How the turn's run ended; none while it still runs.
+     *
+     * @return Option<RunExit>
+     */
+    public function exitOf(SessionTurn $turn): Option;
+
+    /**
+     * Stops the session's run that still goes; a session with none is left as it is.
+     */
+    public function stop(AgentSession $session): void;
 }

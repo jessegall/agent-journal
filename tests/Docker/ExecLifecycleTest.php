@@ -29,7 +29,7 @@ final class ExecLifecycleTest extends DockerTestCase
     #[Test]
     public function a_second_exec_ends_one_group_and_its_sibling_keeps_running(): void
     {
-        $image = $this->app->make(AgentImageService::class)->prepare(new TestDriver());
+        $image = $this->app->make(AgentImageService::class)->prepare($this->app->make(TestDriver::class));
         $this->docker()->buildImage($image);
         $container = $this->docker()->startContainer(new ContainerStart(
             $image->name(),

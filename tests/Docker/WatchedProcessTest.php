@@ -91,7 +91,7 @@ final class WatchedProcessTest extends TestCase
     private function startedContainer(): string
     {
         $docker = $this->app->make(Docker::class);
-        $image = $this->app->make(AgentImageService::class)->prepare(new TestDriver());
+        $image = $this->app->make(AgentImageService::class)->prepare($this->app->make(TestDriver::class));
         $docker->buildImage($image);
         $this->containerId = $docker->startContainer(new ContainerStart(
             $image->name(),

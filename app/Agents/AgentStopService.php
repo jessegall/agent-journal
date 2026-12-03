@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Agents;
 
 use App\Agents\Models\AgentSession;
-use App\Docker\Contracts\DockerService as Docker;
+use App\Drivers\DriverService;
 use App\Projects\Project\ProjectService;
 use App\Sessions\AgentSessions;
 use App\Sessions\Models\SessionTurn;
@@ -18,23 +18,21 @@ use Carbon\CarbonImmutable;
 final readonly class AgentStopService
 {
     public function __construct(
-        private Docker $docker,
+        private DriverService $drivers,
         private AgentSessions $sessions,
         private SessionTokenService $tokens,
         private ProjectService $projects,
     ) {}
 
     /**
-     * Records the session's departure first, so no new turn is admitted, then stops its container and settles its live
+     * Records the session's departure first, so no new turn is admitted, then stops its run and settles its live
      * turn before the session ends.
      */
     public function stop(AgentSession $session): void
     {
         $session->requestDeparture(CarbonImmutable::now());
 
-        if ($session->container_id !== null) {
-            $this->docker->stopContainer($session->container_id);
-        }
+        $this->drivers->get($session->driver_key)->stop($session);
 
         $this->settleLiveTurnOf($session);
 

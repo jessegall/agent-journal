@@ -41,7 +41,7 @@ final readonly class TestBrowserSignIn implements ContainerSignIn
             self::ADDRESS,
             self::CODE,
             self::REPLY_FILE,
-            self::CONFIG_FOLDER.'/'.basename(new TestDriver()->credentialsFile()),
+            self::CONFIG_FOLDER.'/'.basename(TestDriver::CREDENTIALS_FILE),
         ];
     }
 

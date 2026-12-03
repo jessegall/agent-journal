@@ -4,16 +4,25 @@ declare(strict_types=1);
 
 namespace App\Drivers;
 
+use App\Agents\Exceptions\StartRefused;
+use App\Agents\Models\AgentSession;
 use App\Docker\Contracts\DockerService as Docker;
 use App\Docker\Dtos\Container;
+use App\Docker\Dtos\ContainerInspection;
 use App\Docker\Dtos\ContainerStart;
 use App\Docker\Dtos\Mount;
 use App\Drivers\Contracts\AgentDriver;
 use App\Drivers\Dtos\AgentRun;
+use App\Drivers\Dtos\RunExit;
 use App\Projects\Dtos\ProjectMounts;
+use App\Projects\Project\ProjectService;
 use App\Sessions\Data\ExecutionPolicy;
+use App\Sessions\Models\SessionTurn;
+use App\Sessions\SessionTokenService;
 use Illuminate\Container\Attributes\Config;
+use PhpOption\None;
 use PhpOption\Option;
+use PhpOption\Some;
 use SensitiveParameter;
 
 /**
@@ -42,6 +51,8 @@ final readonly class AgentContainerService
     public function __construct(
         private Docker $docker,
         private AgentImageService $images,
+        private SessionTokenService $tokens,
+        private ProjectService $projects,
         #[Config('journal.docker.journal_address')]
         private string $journalAddress,
         #[Config('journal.accounts.root')]
@@ -49,6 +60,56 @@ final readonly class AgentContainerService
         #[Config('journal.accounts.session_skills_root')]
         private string $sessionSkills,
     ) {}
+
+    /**
+     * Runs the turn in a container of the driver, once, and gives its id: a container of this turn an earlier try left
+     * is taken over instead of starting another, so a prompt is never sent twice; one of anything else is never touched.
+     *
+     * @throws StartRefused when the container under the turn's name belongs to something else
+     */
+    public function run(AgentDriver $driver, AgentSession $session, SessionTurn $turn): string
+    {
+        return $this->containerOf($driver, $session, $turn)->id;
+    }
+
+    /**
+     * How the turn's container ended: cleanly on exit code 0, else failed with the last line it printed; none while it
+     * runs or before it ran.
+     *
+     * @return Option<RunExit>
+     */
+    public function exitOf(SessionTurn $turn): Option
+    {
+        if ($turn->container_id === null) {
+            return None::create();
+        }
+
+        $exitCode = $this->docker->exitCodeOf($turn->container_id);
+
+        if ($exitCode === null) {
+            return None::create();
+        }
+
+        if ($exitCode === 0) {
+            return Some::create(RunExit::clean());
+        }
+
+        $output = $this->docker->outputOf($turn->container_id);
+
+        $failure = self::lastLineOf($output);
+
+        return Some::create(RunExit::failed($failure));
+    }
+
+    /**
+     * Stops the session's container, when it has one.
+     */
+    public function stop(AgentSession $session): void
+    {
+        if ($session->container_id !== null) {
+            $this->docker->stopContainer($session->container_id);
+        }
+    }
 
     /**
      * Builds the driver's image when it changed, and starts the agent's container under the turn's name, labelled with the
@@ -135,5 +196,110 @@ final readonly class AgentContainerService
     private function skillsOf(AgentDriver $driver, AgentRun $run): Mount
     {
         return new Mount("{$this->sessionSkills}/{$run->session}", $driver->skillsFolder(), true);
+    }
+
+    /**
+     * The turn's container: the one an earlier try left under its name, else a new one.
+     *
+     * @throws StartRefused when the container under the turn's name belongs to something else
+     */
+    private function containerOf(AgentDriver $driver, AgentSession $session, SessionTurn $turn): Container
+    {
+        $found = $this->docker->inspectNamed($turn->container_name);
+
+        if ($found === null) {
+            return $this->newRun($driver, $session, $turn);
+        }
+
+        return $this->adopted($found, $driver, $session, $turn);
+    }
+
+    /**
+     * @throws StartRefused when the container under the turn's name belongs to something else
+     */
+    private function adopted(
+        ContainerInspection $found,
+        AgentDriver $driver,
+        AgentSession $session,
+        SessionTurn $turn,
+    ): Container {
+        if (! $found->hasLabel(self::TURN_LABEL, $turn->id)) {
+            throw StartRefused::foreignContainer($turn->container_name);
+        }
+
+        if (! $found->isAsStarted()) {
+            return $this->replaced($found, $driver, $session, $turn);
+        }
+
+        if ($found->state->isCreatedOnly()) {
+            $this->docker->startCreated($found->id);
+        }
+
+        $containerName = $turn->asResource()->containerName;
+
+        return new Container($found->id, $containerName);
+    }
+
+    /**
+     * A container of this turn that is no longer what it was asked to be: one never started is removed and made
+     * again, so no prompt went out; one that ran is stopped and the turn refused, never adopted.
+     *
+     * @throws StartRefused when the changed container had started
+     */
+    private function replaced(
+        ContainerInspection $found,
+        AgentDriver $driver,
+        AgentSession $session,
+        SessionTurn $turn,
+    ): Container {
+        if (! $found->state->isCreatedOnly()) {
+            $this->docker->stopContainer($found->id);
+
+            throw StartRefused::changedContainer($turn->container_name);
+        }
+
+        $this->docker->removeContainer($found->id);
+
+        return $this->newRun($driver, $session, $turn);
+    }
+
+    /**
+     * A new container for the turn: the first run of a session starts its conversation; every later run continues it
+     * with a fresh token, so only the current run's hooks reach the journal.
+     */
+    private function newRun(AgentDriver $driver, AgentSession $session, SessionTurn $turn): Container
+    {
+        $continues = $session->container_id !== null;
+        $token = $this->tokens->newTokenFor($session);
+        $sessionResource = $session->asResource();
+        $turnResource = $turn->asResource();
+
+        $run = new AgentRun(
+            $sessionResource->model,
+            $sessionResource->effort,
+            $turnResource->prompt,
+            $sessionResource->accountId,
+            $sessionResource->agentId,
+            $continues,
+            $sessionResource->id,
+        );
+
+        $project = $this->projects->mountsOf($session);
+
+        return $this->start($driver, $run, $turn->id, $turn->container_name, $token, $project);
+    }
+
+    /**
+     * The last line the driver printed, the one that says why it stopped; a driver that printed nothing gets the exit.
+     */
+    private static function lastLineOf(string $output): string
+    {
+        $lines = array_values(array_filter(array_map(trim(...), explode("\n", $output)), fn (string $line) => $line !== ''));
+
+        if ($lines === []) {
+            return 'The agent stopped without saying why.';
+        }
+
+        return $lines[count($lines) - 1];
     }
 }

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Drivers\Claude;
 
 use App\Docker\Concerns\NamesItsDockerfile;
+use App\Drivers\Concerns\RunsInContainers;
 use App\Drivers\Contracts\AgentDriver;
 use App\Drivers\Dtos\AgentRun;
 use App\Drivers\Enums\MarkTone;
@@ -17,6 +18,7 @@ use App\Drivers\Enums\SignInCodeDirection;
 final readonly class ClaudeDriver implements AgentDriver
 {
     use NamesItsDockerfile;
+    use RunsInContainers;
 
     /**
      * The name of Claude Code's credentials file, in its folder and in an account's.

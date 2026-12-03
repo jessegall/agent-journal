@@ -79,7 +79,7 @@ final class AccountSignInServiceTest extends TestCase
 
         $this->assertSame(SignInStatus::Complete, $attempt->status);
         $this->accountId = $attempt->result_account_id;
-        $login = FilePath::in(Place::Accounts, "{$this->accountId}/".basename(new TestDriver()->credentialsFile()));
+        $login = FilePath::in(Place::Accounts, "{$this->accountId}/".basename($this->app->make(TestDriver::class)->credentialsFile()));
         $this->assertSame(self::LOGIN, $this->app->make(Files::class)->read($login));
     }
 

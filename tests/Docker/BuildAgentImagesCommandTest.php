@@ -22,7 +22,7 @@ final class BuildAgentImagesCommandTest extends DockerTestCase
 
         $this->artisan('agents:build-images')->assertSuccessful();
 
-        $image = $this->app->make(AgentImageService::class)->prepare(new TestDriver());
+        $image = $this->app->make(AgentImageService::class)->prepare($this->app->make(TestDriver::class));
         $this->assertSame(0, $this->exitCodeOf($this->start($image->name(), ['test', '-f', TestDriver::FILE])));
     }
 }

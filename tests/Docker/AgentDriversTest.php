@@ -33,20 +33,24 @@ final class AgentDriversTest extends DockerTestCase
     private const string SECOND_PROMPT = 'Which word did I ask you to remember? Answer with that word only.';
 
     /**
-     * @return array<string, array{AgentDriver, string, string}>
+     * @return array<string, array{class-string<AgentDriver>, string, string}>
      */
     public static function drivers(): array
     {
         return [
-            'claude' => [new ClaudeDriver(), 'haiku', 'test-claude'],
-            'codex' => [new CodexDriver(), 'gpt-6-luna', 'test-codex'],
+            'claude' => [ClaudeDriver::class, 'haiku', 'test-claude'],
+            'codex' => [CodexDriver::class, 'gpt-6-luna', 'test-codex'],
         ];
     }
 
     #[Test]
     #[DataProvider('drivers')]
-    public function the_driver_replies_a_message(AgentDriver $driver, string $model, string $account): void
+    /**
+     * @param  class-string<AgentDriver>  $driverClass
+     */
+    public function the_driver_replies_a_message(string $driverClass, string $model, string $account): void
     {
+        $driver = $this->app->make($driverClass);
         $login = config('journal.accounts.root')."/{$account}/".basename($driver->credentialsFile());
 
         if (! is_file($login)) {

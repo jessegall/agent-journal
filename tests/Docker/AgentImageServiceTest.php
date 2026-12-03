@@ -18,18 +18,18 @@ final class AgentImageServiceTest extends DockerTestCase
     #[Test]
     public function the_driver_steps_replace_the_marker_in_the_base_dockerfile(): void
     {
-        $image = $this->app->make(AgentImageService::class)->prepare(new TestDriver());
+        $image = $this->app->make(AgentImageService::class)->prepare($this->app->make(TestDriver::class));
 
         $dockerfile = file_get_contents($image->dockerfile());
 
-        $this->assertStringContainsString(trim(file_get_contents(new TestDriver()->dockerfile())), $dockerfile);
+        $this->assertStringContainsString(trim(file_get_contents($this->app->make(TestDriver::class)->dockerfile())), $dockerfile);
         $this->assertDoesNotMatchRegularExpression(AgentImageService::DRIVER_MARKER, $dockerfile);
     }
 
     #[Test]
     public function it_builds_an_image_that_holds_the_base_and_the_driver_steps(): void
     {
-        $image = $this->app->make(AgentImageService::class)->prepare(new TestDriver());
+        $image = $this->app->make(AgentImageService::class)->prepare($this->app->make(TestDriver::class));
 
         $this->docker()->buildImage($image);
 

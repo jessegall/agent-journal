@@ -58,7 +58,7 @@ final class ClaudeSignInTest extends DockerTestCase
             dirname(ContainerSignIn::REPLY_FILE),
             true,
         );
-        $image = $this->app->make(AgentImageService::class)->prepare(new ClaudeDriver());
+        $image = $this->app->make(AgentImageService::class)->prepare($this->app->make(ClaudeDriver::class));
         $this->docker()->buildImage($image);
         $container = $this->docker()->startContainer(new ContainerStart(
             $image->name(),

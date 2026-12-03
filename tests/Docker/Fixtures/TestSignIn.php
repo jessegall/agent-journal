@@ -25,6 +25,6 @@ final readonly class TestSignIn implements PastedSignIn
 
     public function loginFilesOf(string $secret): array
     {
-        return [basename(new TestDriver()->credentialsFile()) => $secret];
+        return [basename(TestDriver::CREDENTIALS_FILE) => $secret];
     }
 }

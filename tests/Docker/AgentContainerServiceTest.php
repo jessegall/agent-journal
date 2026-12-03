@@ -49,7 +49,7 @@ final class AgentContainerServiceTest extends DockerTestCase
         $this->account = 'test-'.Str::lower(Str::random(8));
         $this->app->make(AccountLoginService::class)->write($this->account, new TestSignIn(), self::LOGIN);
 
-        $driver = new TestDriver();
+        $driver = $this->app->make(TestDriver::class);
         $agentId = $this->newAgentId();
 
         $container = $this->app->make(AgentContainerService::class)->start(
