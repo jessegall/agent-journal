@@ -5,12 +5,15 @@ declare(strict_types=1);
 namespace App\Shell\Data;
 
 use App\Shell\Models\RuleRevision;
+use Spatie\LaravelData\Attributes\MapName;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Data;
+use Spatie\LaravelData\Mappers\SnakeCaseMapper;
 
 /**
  * What an approval answers: the rule now active, its approved revision and that revision's digest.
  */
+#[MapName(SnakeCaseMapper::class)]
 final class ApprovalReceipt extends Data
 {
     private function __construct(
@@ -19,18 +22,6 @@ final class ApprovalReceipt extends Data
         public readonly int $revision,
         public readonly string $digest,
     ) {}
-
-    /**
-     * @return array{rule_id: string, revision: int, digest: string}
-     */
-    public function toArray(): array
-    {
-        return [
-            'rule_id' => $this->ruleId,
-            'revision' => $this->revision,
-            'digest' => $this->digest,
-        ];
-    }
 
     public static function of(RuleRevision $approved): self
     {

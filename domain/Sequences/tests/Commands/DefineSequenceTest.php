@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Sequences\Tests\Commands;
 
 use Domain\Sequences\Commands\DefineSequence\DefineSequenceCommand;
+use Domain\Sequences\Data\SequenceStepData;
 use Domain\Sequences\Dtos\SequenceStep;
 use Domain\Sequences\Events\SequenceDefined;
 use Domain\Sequences\Models\Sequence;
@@ -36,7 +37,7 @@ final class DefineSequenceTest extends TestCase
 
         $this->assertSame(['Release', 1], [$sequence->name, $sequence->version]);
 
-        $this->assertEquals([self::step('tests')->toArray()], $sequence->steps->toArray());
+        $this->assertEquals([SequenceStepData::fromSequenceStep(self::step('tests'))->toArray()], $sequence->steps->toArray());
 
         Event::assertDispatched(
             SequenceDefined::class,

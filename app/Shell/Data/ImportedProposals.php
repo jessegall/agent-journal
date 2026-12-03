@@ -17,7 +17,7 @@ final class ImportedProposals extends Data
     public function __construct(public readonly array $receipts) {}
 
     /**
-     * @return list<array{proposal_id: string, revision: int, state: string, missing_fields: list<string>}>
+     * @return list<array<string, mixed>>
      */
     public function toArray(): array
     {

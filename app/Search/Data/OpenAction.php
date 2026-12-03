@@ -19,15 +19,4 @@ final class OpenAction extends Data
         public readonly string $tool,
         public readonly array $arguments,
     ) {}
-
-    /**
-     * @return array{tool: string, arguments: array<string, string|int>}
-     */
-    public function toArray(): array
-    {
-        return [
-            'tool' => $this->tool,
-            'arguments' => $this->arguments,
-        ];
-    }
 }

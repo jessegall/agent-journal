@@ -29,17 +29,4 @@ final class SequenceStep extends Dto
         #[Required, Max(SequenceEdit::TEXT_CHARACTER_LIMIT)]
         public readonly string $doneWhen,
     ) {}
-
-    /**
-     * @return array{id: string, title: string, runsWhen: string, doneWhen: string}
-     */
-    public function toArray(): array
-    {
-        return [
-            'id' => $this->id,
-            'title' => $this->title,
-            'runsWhen' => $this->runsWhen,
-            'doneWhen' => $this->doneWhen,
-        ];
-    }
 }
