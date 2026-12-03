@@ -35,7 +35,17 @@ final class RemoveProjectCheckout implements ShouldQueueAfterCommit
         }
 
         $receipt = $worktrees->removalReceipt($tree);
-        $command = new SettleWorktreeRemovalCommand($receipt);
+
+        if (! $receipt->replies($this->treeId, $this->operationId)) {
+            return;
+        }
+
+        $command = new SettleWorktreeRemovalCommand(
+            $receipt->treeId,
+            $receipt->operationId,
+            $receipt->isRemoved,
+            $receipt->diagnostic,
+        );
         $commands->runAsJournal(CommandEntry::DriverWorker, 'worktree removal', $command);
     }
 }

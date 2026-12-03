@@ -154,14 +154,14 @@ final class ProjectWorktree extends JournalModel implements ReadableModel
      * Takes the manager's answer to the removal: the checkout is gone with its branch kept, or it stays ready with the
      * diagnostic why it was kept; an answer to another operation changes nothing.
      */
-    public function settleRemoval(WorktreeReceiptData $receipt): void
+    public function settleRemoval(string $operationId, bool $isRemoved, string|null $diagnostic): void
     {
-        if ($this->status !== ProjectWorktreeStatus::Removing || ! $receipt->replies($this->id, $this->operation_id)) {
+        if ($this->status !== ProjectWorktreeStatus::Removing || $operationId !== $this->operation_id) {
             return;
         }
 
-        $this->status = $receipt->isRemoved ? ProjectWorktreeStatus::Removed : ProjectWorktreeStatus::Ready;
-        $this->diagnostic = $receipt->diagnostic;
+        $this->status = $isRemoved ? ProjectWorktreeStatus::Removed : ProjectWorktreeStatus::Ready;
+        $this->diagnostic = $diagnostic;
         $this->saveAndAssert();
         $this->raiseChanged();
     }

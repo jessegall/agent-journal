@@ -11,7 +11,7 @@ final readonly class SettleWorktreeRemovalHandler implements CommandHandler
 {
     public function handle(SettleWorktreeRemovalCommand $command): void
     {
-        $tree = ProjectWorktree::findLocked($command->receipt->treeId);
-        $tree->settleRemoval($command->receipt);
+        $tree = ProjectWorktree::findLocked($command->treeId);
+        $tree->settleRemoval($command->operationId, $command->isRemoved, $command->diagnostic);
     }
 }
