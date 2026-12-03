@@ -39,6 +39,24 @@ final class TernaryReturnFixerTest extends TestCase
 
                     PHP,
             ],
+            'a return that assigns through ??= keeps its ternary' => [
+                <<<'PHP'
+                    <?php
+                    function a(bool $b): int
+                    {
+                        return $this->cached ??= $b ? 1 : 2;
+                    }
+
+                    PHP,
+                <<<'PHP'
+                    <?php
+                    function a(bool $b): int
+                    {
+                        return $this->cached ??= $b ? 1 : 2;
+                    }
+
+                    PHP,
+            ],
             'a ternary return becomes an if and a return' => [
                 <<<'PHP'
                     <?php

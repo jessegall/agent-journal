@@ -23,6 +23,25 @@ final class TernaryReturnFixer implements FixerInterface
      */
     private const int MOST_REWRITES = 1000;
 
+    /**
+     * The assignment operators besides =, each a token of its own.
+     */
+    private const array COMPOUND_ASSIGNMENTS = [
+        T_COALESCE_EQUAL,
+        T_CONCAT_EQUAL,
+        T_PLUS_EQUAL,
+        T_MINUS_EQUAL,
+        T_MUL_EQUAL,
+        T_DIV_EQUAL,
+        T_MOD_EQUAL,
+        T_POW_EQUAL,
+        T_AND_EQUAL,
+        T_OR_EQUAL,
+        T_XOR_EQUAL,
+        T_SL_EQUAL,
+        T_SR_EQUAL,
+    ];
+
     public function getName(): string
     {
         return 'Journal/ternary_return';
@@ -76,9 +95,9 @@ final class TernaryReturnFixer implements FixerInterface
                 continue;
             }
 
-            // A return that assigns, such as return $this->cached = $a ? $b : $c, keeps its ternary: split into an if,
-            // the assignment would take the condition's value instead of the answer.
-            if ($this->topLevel($tokens, $return + 1, $end, '=') !== null) {
+            // A return that assigns, such as return $this->cached ??= $a ? $b : $c, keeps its ternary: split into an
+            // if, the assignment would take the condition's value instead of the answer.
+            if ($this->assignsAtTopLevel($tokens, $return + 1, $end)) {
                 continue;
             }
 
@@ -154,6 +173,28 @@ final class TernaryReturnFixer implements FixerInterface
     {
         for ($index = $start; $index < $end; $index++) {
             if ($tokens[$index]->isGivenKind([T_FUNCTION, T_FN, T_MATCH])) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /**
+     * Whether an assignment, = or a compound one such as ??= or .=, stands outside every bracket between the tokens.
+     */
+    private function assignsAtTopLevel(Tokens $tokens, int $from, int $to): bool
+    {
+        for ($index = $from; $index < $to; $index++) {
+            $block = Tokens::detectBlockType($tokens[$index]);
+
+            if ($block !== null && $block['isStart']) {
+                $index = $tokens->findBlockEnd($block['type'], $index);
+
+                continue;
+            }
+
+            if ($tokens[$index]->equals('=') || $tokens[$index]->isGivenKind(self::COMPOUND_ASSIGNMENTS)) {
                 return true;
             }
         }

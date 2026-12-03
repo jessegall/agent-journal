@@ -436,13 +436,21 @@ final class Reflector implements ReflectorContract
      */
     public function cases(): array
     {
-        $name = $this->name();
+        $this->cases ??= self::casesOfType($this->name());
 
-        if ($this->cases ??= enum_exists($name)) {
-            return self::enumCasesOf($name);
+        return $this->cases;
+    }
+
+    /**
+     * @return list<ReflectedEnumCase>
+     */
+    private static function casesOfType(string $name): array
+    {
+        if (! enum_exists($name)) {
+            return [];
         }
 
-        return [];
+        return self::enumCasesOf($name);
     }
 
     /**
