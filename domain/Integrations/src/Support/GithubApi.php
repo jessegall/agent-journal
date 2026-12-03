@@ -23,8 +23,6 @@ final readonly class GithubApi
 
     private const string REPOSITORIES_ADDRESS = 'https://api.github.com/user/repos';
 
-    private const int REPOSITORIES_PER_PAGE = 30;
-
     private const string API_VERSION = '2022-11-28';
 
     private const int TIMEOUT_SECONDS = 10;
@@ -47,10 +45,10 @@ final readonly class GithubApi
      *
      * @throws GithubTokenRefused
      */
-    public function repositoriesPage(#[SensitiveParameter] string $token, int $page): GithubRepositoryPage
+    public function repositoriesPage(#[SensitiveParameter] string $token, int $page, int $perPage): GithubRepositoryPage
     {
         $query = [
-            'per_page' => self::REPOSITORIES_PER_PAGE,
+            'per_page' => $perPage,
             'page' => $page,
             'sort' => 'updated',
             'affiliation' => 'owner,collaborator,organization_member',

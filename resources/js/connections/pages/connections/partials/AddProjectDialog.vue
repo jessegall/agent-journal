@@ -22,6 +22,7 @@ import FolderReportLine from "./FolderReportLine.vue";
 import GithubWay from "./GithubWay.vue";
 import LinkProjectWays from "./LinkProjectWays.vue";
 import type { RepositoryAccountData } from "@library/CoreTypes";
+import type { RepositoryData } from "@generated/types/connections";
 import { projectWays, type LinkWay } from "./projectWays";
 import HintText from "@library/HintText";
 
@@ -43,6 +44,8 @@ type IssuedCommand = { attemptId: string; codeLine: string; expiresAt: string };
 const isOpen = ref(false);
 const chosen = ref<LinkWay | null>(null);
 const sawAttempt = ref(false);
+/** The repository picked on the GitHub screen, which Add project clones into a new project. */
+const repository = ref<RepositoryData | null>(null);
 /** The issued command, kept in this tab's memory only: no page prop, history entry or store ever holds its code. */
 const issued = ref<IssuedCommand | null>(null);
 const notice = ref<string | null>(null);
@@ -234,7 +237,7 @@ function connectFolder(folder: ProjectExportRowData): void {
                 <InlineLoading>Making the command…</InlineLoading>
             </template>
             <template v-else-if="chosen === 'repository'">
-                <GithubWay :account="githubAccount" />
+                <GithubWay v-model="repository" :account="githubAccount" />
             </template>
             <template v-else-if="chosen === 'folder'">
                 <CenteredState data-folder-chooser>

@@ -3,7 +3,9 @@ import Button from "@library/Button";
 import ListRow from "@library/ListRow";
 import ListSearch from "@library/ListSearch";
 import StateBadge from "@library/StateBadge";
-import type { RepositoryPageData } from "@generated/types/integrations";
+import type { IntegrationsPage } from "@generated/types/integrations";
+
+type RepositoryPageData = NonNullable<IntegrationsPage["repositories"]>;
 
 /**
  * A page of the repositories the connected account can read, with a search over their names and More for GitHub's

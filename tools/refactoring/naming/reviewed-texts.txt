@@ -82,7 +82,6 @@ Choose another way
 Choose one
 Choose the folder agents should work in
 Choose the project you see
-Choosing one of its repositories here comes next. Until then, link a folder with Connect using CLI.
 Chosen: {{ describeRange(chosen) }}.
 Classifying a command does not allow it to run.
 Claude Code
@@ -115,6 +114,7 @@ Connect using CLI
 Connect with a ${props.service} token
 Connect with the ${props.service} CLI
 Connected
+Connected to GitHub as {{ account.login }}
 Connecting
 Connecting GitHub is switched off on this journal. Link a folder with Connect using CLI.
 Containers appear while an agent takes a turn, an account signs in or a project folder is managed.
@@ -190,7 +190,7 @@ Full screen
 Gateway
 Gateway runtime
 General work
-GitHub is connected as {{ account.login }}
+GitHub did not answer. Search again to retry.
 GitHub is not available
 Give folder
 Global
@@ -275,6 +275,7 @@ No matches in {{ search.within.value.label }}
 No module bundle is waiting.
 No output yet. Status {{ part.lifecycle }}, ended by {{ part.end }}.
 No projects
+No repository matches.
 No request matches these filters
 No requests recorded yet
 No rows yet
@@ -350,6 +351,7 @@ Pool too large
 Preferred driver
 Preview saved; it can be confirmed until
 Previous
+Private
 Privilege change
 Problems
 Process control
@@ -375,6 +377,7 @@ Reading problems
 Reading services
 Reading the log…
 Reading the questions
+Reading your repositories
 Reading {{ group.label }}
 Reading, sorting and small chores.
 Reads it before it starts.
@@ -439,10 +442,10 @@ Search again
 Search all
 Search commands, pages and records
 Search results
+Search your repositories
 Search {{ key }}
 Searching
 Secrets
-See its repositories
 Send
 Send again
 Send code
@@ -513,7 +516,6 @@ That item is no longer available.
 The address is not available.
 The agent daemon is not reporting
 The agent gets the problem, what happened and what was tried in its chat.
-The browser cannot open a folder on a server. Run Connect using CLI's command in the folder on that machine instead.
 The browser tells the journal its name. Run the command in the folder to report its full path.
 The desk
 The draft is ready. Drafted by {{ draft.agent }}.
@@ -542,7 +544,6 @@ This command ended
 This driver cannot run in a container.
 This item is unavailable
 This journal
-This journal runs on a server
 This profile is retired.
 This request carried no payload.
 This run was removed.
@@ -565,7 +566,6 @@ Update share {{ liveShare.number }}
 Updating
 Usage
 Usage unavailable
-Use Connect using CLI
 Use the dark color scheme
 Use the light color scheme
 Use these lines
@@ -600,6 +600,7 @@ You can close this window: the sign-in keeps waiting. Resume it from the Account
 Your comment
 Your last answer did not arrive. Paste it again.
 Your last code did not arrive. Paste it again.
+Your repositories
 a file the user names on the command line, wherever it lies
 a sharing gateway's program in the host's tool folders
 as {{ sample.approvedClasses.join(", ") }}

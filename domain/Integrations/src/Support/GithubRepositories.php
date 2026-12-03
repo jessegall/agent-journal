@@ -5,12 +5,14 @@ declare(strict_types=1);
 namespace Domain\Integrations\Support;
 
 use App\Actors\ActorReference;
-use Domain\Integrations\Data\RepositoryPageData;
+use App\Projects\Data\RepositoryPageData;
+use Domain\Integrations\Dtos\GithubRepository;
 use Domain\Integrations\Enums\IntegrationProvider;
 use Domain\Integrations\Exceptions\CredentialUnreadable;
 use Domain\Integrations\Exceptions\GithubTokenRefused;
 use Domain\Integrations\Exceptions\IntegrationNotConnected;
 use Domain\Integrations\Models\IntegrationAccount;
+use SensitiveParameter;
 
 /**
  * The repositories the owner's connected GitHub account can read, a page at a time, narrowed to those whose name holds
@@ -18,9 +20,27 @@ use Domain\Integrations\Models\IntegrationAccount;
  */
 final readonly class GithubRepositories
 {
+    /**
+     * The repositories one page of the list shows.
+     */
+    public const int PAGE_SIZE = 30;
+
+    /**
+     * How many repositories GitHub gives at most on one of its pages.
+     */
+    private const int GITHUB_PAGE_LIMIT = 100;
+
+    /**
+     * How many of GitHub's pages a search reads at most: the first thousand repositories.
+     */
+    private const int SEARCHED_PAGE_LIMIT = 10;
+
     public function __construct(private GithubApi $github, private IntegrationCredentialStore $credentials) {}
 
     /**
+     * A page of the repositories the owner's account reads; with words, those of its repositories whose names hold
+     * them, searched across GitHub's pages rather than within one.
+     *
      * @throws IntegrationNotConnected
      * @throws CredentialUnreadable
      * @throws GithubTokenRefused
@@ -29,8 +49,54 @@ final readonly class GithubRepositories
     {
         $account = IntegrationAccount::connectedGithubOf($owner);
         $token = $this->credentials->open($account->credential_ref, $owner, IntegrationProvider::Github);
-        $listed = $this->github->repositoriesPage($token, $page);
 
-        return RepositoryPageData::fromGithubPage($listed, $page, $words);
+        if (trim($words) === '') {
+            $listed = $this->github->repositoriesPage($token, $page, self::PAGE_SIZE);
+
+            return $this->pageOf($listed->repositories, $page, $words, $listed->hasNextPage);
+        }
+
+        return $this->searchedPage($token, $words);
+    }
+
+    /**
+     * The first page of the repositories whose names hold the words, read from GitHub's pages until enough match or
+     * the pages end.
+     */
+    private function searchedPage(#[SensitiveParameter] string $token, string $words): RepositoryPageData
+    {
+        $matching = [];
+
+        for ($githubPage = 1; $githubPage <= self::SEARCHED_PAGE_LIMIT; $githubPage++) {
+            $listed = $this->github->repositoriesPage($token, $githubPage, self::GITHUB_PAGE_LIMIT);
+            $named = array_filter($listed->repositories, fn (GithubRepository $one) => $one->isNamedBy($words));
+            $matching = [...$matching, ...array_values($named)];
+
+            if (! $listed->hasNextPage || count($matching) >= self::PAGE_SIZE) {
+                break;
+            }
+        }
+
+        $shown = array_slice($matching, 0, self::PAGE_SIZE);
+
+        return $this->pageOf($shown, 1, $words, false);
+    }
+
+    /**
+     * @param  list<GithubRepository>  $repositories
+     */
+    private function pageOf(array $repositories, int $page, string $words, bool $hasNextPage): RepositoryPageData
+    {
+        $rows = array_map($this->rowOf(...), $repositories);
+
+        return RepositoryPageData::from(['repositories' => $rows, 'words' => $words, 'page' => $page, 'hasNextPage' => $hasNextPage]);
+    }
+
+    /**
+     * @return array{id: string, fullName: string, isPrivate: bool}
+     */
+    private function rowOf(GithubRepository $repository): array
+    {
+        return ['id' => $repository->id, 'fullName' => $repository->fullName, 'isPrivate' => $repository->isPrivate];
     }
 }

@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import Button from "@library/Button";
 import CenteredState from "@library/CenteredState";
 import Icon from "@library/Icon";
 import OutcomeMark from "@library/OutcomeMark";
@@ -7,25 +6,23 @@ import OutcomeText from "@library/OutcomeText";
 import AccountConnectChoices from "@library/AccountConnectChoices";
 import Stack from "@library/Stack";
 import type { RepositoryAccountData } from "@library/CoreTypes";
+import type { RepositoryData } from "@generated/types/connections";
+import RepositoryPicker from "./RepositoryPicker.vue";
 
 /**
- * Choose a GitHub repo's screen: the connected login with what comes next, or the two ways to connect GitHub.
+ * Choose a GitHub repo's screen: the repositories of the connected account to pick one from, or the two ways to
+ * connect GitHub.
  */
 defineProps<{ account: RepositoryAccountData }>();
+const chosen = defineModel<RepositoryData | null>({ required: true });
 </script>
 
 <template>
     <template v-if="account.isConnected">
-        <CenteredState data-github-way>
-            <OutcomeMark tone="quiet"><Icon name="github" :size="18" /></OutcomeMark>
-            <h3 class="font-semibold" data-github-connected>GitHub is connected as {{ account.login }}</h3>
-            <OutcomeText>
-                Choosing one of its repositories here comes next. Until then, link a folder with Connect using CLI.
-            </OutcomeText>
-            <template v-if="account.connectHref">
-                <Button :href="account.connectHref" data-github-repositories-link>See its repositories</Button>
-            </template>
-        </CenteredState>
+        <Stack gap="tight" class="min-h-0 flex-1" data-github-way>
+            <p class="text-small text-text-3" data-github-connected>Connected to GitHub as {{ account.login }}</p>
+            <RepositoryPicker v-model="chosen" />
+        </Stack>
     </template>
     <template v-else-if="account.tokenAddress && account.handoverAddress">
         <Stack gap="wide" data-github-way>

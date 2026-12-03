@@ -7,6 +7,8 @@ namespace Domain\Integrations\Support;
 use App\Actors\ActorReference;
 use App\Projects\Contracts\RepositoryAccounts;
 use App\Projects\Data\RepositoryAccountData;
+use App\Projects\Data\RepositoryPageData;
+use App\Projects\Data\RepositoryPageInput;
 use Domain\Integrations\Models\IntegrationAccount;
 
 /**
@@ -14,6 +16,8 @@ use Domain\Integrations\Models\IntegrationAccount;
  */
 final readonly class GithubRepositoryAccounts implements RepositoryAccounts
 {
+    public function __construct(private GithubRepositories $repositories) {}
+
     public function github(ActorReference $owner): RepositoryAccountData
     {
         $account = IntegrationAccount::githubOf($owner);
@@ -27,5 +31,14 @@ final readonly class GithubRepositoryAccounts implements RepositoryAccounts
         }
 
         return RepositoryAccountData::connectedAs($account->login, $connectHref);
+    }
+
+    public function githubRepositories(ActorReference $owner, RepositoryPageInput $input): RepositoryPageData
+    {
+        if (IntegrationAccount::githubOf($owner) === null) {
+            return RepositoryPageData::none($input->page, $input->words);
+        }
+
+        return $this->repositories->page($owner, $input->page, $input->words);
     }
 }

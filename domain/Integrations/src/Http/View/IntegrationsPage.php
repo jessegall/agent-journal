@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Domain\Integrations\Http\View;
 
 use App\Actors\Contracts\CurrentActor;
+use App\Projects\Data\RepositoryPageData;
 use Domain\Integrations\Data\GithubConnectionData;
-use Domain\Integrations\Data\RepositoryPageData;
 use Domain\Integrations\Models\IntegrationAccount;
 use Domain\Integrations\Support\GithubRepositories;
 use Illuminate\Http\Request;
