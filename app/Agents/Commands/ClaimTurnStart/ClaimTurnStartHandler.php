@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\Agents\Commands\ClaimTurnLaunch;
+namespace App\Agents\Commands\ClaimTurnStart;
 
 use App\Accounts\Models\Account;
 use App\Agents\Exceptions\ProfileRefused;
@@ -13,11 +13,11 @@ use App\Profiles\Models\ProfileRevisionRetirement;
 use App\Sessions\Models\SessionTurn;
 use App\Skills\SessionSkillService;
 
-final readonly class ClaimTurnLaunchHandler implements CommandHandler
+final readonly class ClaimTurnStartHandler implements CommandHandler
 {
     public function __construct(private SessionSkillService $skills, private DriverService $drivers) {}
 
-    public function handle(ClaimTurnLaunchCommand $command): bool
+    public function handle(ClaimTurnStartCommand $command): bool
     {
         $turn = SessionTurn::findOfRequest($command->turnId);
 
@@ -41,7 +41,7 @@ final readonly class ClaimTurnLaunchHandler implements CommandHandler
 
         $this->skills->hand($session);
         $account = Account::query()->findOrFail($session->account_id);
-        $locked->claimLaunch($account->login_folder);
+        $locked->claimStart($account->login_folder);
 
         return true;
     }

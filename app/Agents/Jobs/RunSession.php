@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Agents\Jobs;
 
 use App\Agents\Commands\PrepareAgentTurn\PrepareAgentTurnCommand;
-use App\Agents\TurnLaunchService;
+use App\Agents\TurnStartService;
 use App\Bus\Contracts\JournalCommands;
 use App\Bus\Enums\CommandEntry;
 use App\Sessions\Data\TurnRequest;
@@ -34,7 +34,7 @@ final class RunSession implements ShouldQueueAfterCommit
 
     public function __construct(public readonly TurnRequest $request) {}
 
-    public function handle(JournalCommands $commands, Dispatcher $jobs, TurnLaunchService $launches): void
+    public function handle(JournalCommands $commands, Dispatcher $jobs, TurnStartService $turns): void
     {
         $request = $this->request;
         $admission = $commands->runAsJournal(
@@ -50,7 +50,7 @@ final class RunSession implements ShouldQueueAfterCommit
         }
 
         if ($admission === TurnAdmission::Admitted) {
-            $launches->launch($request->id);
+            $turns->startReserved($request->id);
         }
     }
 }

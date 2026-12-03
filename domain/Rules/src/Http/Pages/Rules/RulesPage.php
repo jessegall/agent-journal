@@ -12,7 +12,7 @@ use App\Http\Pages\ListPage\Data\PageNoticeData;
 use App\Http\Pages\ListPage\ListPage;
 use Domain\Rules\Data\RuleView;
 use Domain\Rules\Http\Pages\Rules\Resolvers\MissingRuleResolver;
-use Domain\Rules\Http\Pages\Rules\Resolvers\SelectedRuleResolver;
+use Domain\Rules\Http\Pages\Rules\Resolvers\RuleViewResolver;
 use Domain\Rules\Http\Requests\RulesRequest;
 use Domain\Rules\Models\Rule;
 use Domain\Rules\Repositories\RuleRepository;
@@ -33,7 +33,7 @@ final class RulesPage extends ListPage
     use MakesRowsOneByOne;
 
     public function __construct(
-        #[Resolver(SelectedRuleResolver::class)]
+        #[Resolver(RuleViewResolver::class)]
         public readonly RuleView|null $selected,
         #[Resolver(MissingRuleResolver::class)]
         public readonly PageNoticeData|null $missing,

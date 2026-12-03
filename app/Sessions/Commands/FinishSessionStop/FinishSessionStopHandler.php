@@ -33,7 +33,8 @@ final readonly class FinishSessionStopHandler implements CommandHandler
             return;
         }
 
-        SessionTurn::findLiveOf($session->id)?->exit();
+        $turn = SessionTurn::findLiveOf($session->id);
+        $turn?->exit();
         $this->projects->release($session);
         $this->sessions->end($session);
 

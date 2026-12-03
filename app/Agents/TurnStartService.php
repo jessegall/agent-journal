@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace App\Agents;
 
-use App\Agents\Commands\ClaimTurnLaunch\ClaimTurnLaunchCommand;
-use App\Agents\Commands\ConfirmTurnLaunch\ConfirmTurnLaunchCommand;
+use App\Agents\Commands\ClaimTurnStart\ClaimTurnStartCommand;
+use App\Agents\Commands\ConfirmTurnStart\ConfirmTurnStartCommand;
 use App\Agents\Commands\FailTurn\FailTurnCommand;
 use App\Agents\Exceptions\ProfileRefused;
 use App\Agents\Exceptions\StartRefused;
-use App\Agents\Jobs\LaunchReservedTurn;
+use App\Agents\Jobs\StartReservedTurn;
 use App\Agents\Jobs\WatchTurn;
 use App\Agents\Models\AgentSession;
 use App\Bus\Contracts\JournalCommands;
@@ -21,7 +21,7 @@ use App\Sessions\SessionDriverLock;
 use Illuminate\Contracts\Bus\Dispatcher;
 
 /** Starts and settles a turn using its reserved identity. */
-final readonly class TurnLaunchService
+final readonly class TurnStartService
 {
     public function __construct(
         private SessionDriverLock $locks,
@@ -30,7 +30,7 @@ final readonly class TurnLaunchService
         private Dispatcher $jobs,
     ) {}
 
-    public function launch(string $turnId): void
+    public function startReserved(string $turnId): void
     {
         $turn = SessionTurn::findOfRequest($turnId);
 
@@ -42,7 +42,7 @@ final readonly class TurnLaunchService
     public function queuePending(): void
     {
         foreach (SessionTurn::resolveReservedIds() as $turnId) {
-            $this->jobs->dispatch(new LaunchReservedTurn($turnId));
+            $this->jobs->dispatch(new StartReservedTurn($turnId));
         }
 
         foreach (SessionTurn::resolveUnwatchedIds() as $turnId) {
@@ -56,7 +56,7 @@ final readonly class TurnLaunchService
             $isClaimed = $this->commands->runAsJournal(
                 CommandEntry::DriverWorker,
                 'claim reserved turn',
-                new ClaimTurnLaunchCommand($turnId),
+                new ClaimTurnStartCommand($turnId),
             );
 
             if (! $isClaimed) {
@@ -75,7 +75,7 @@ final readonly class TurnLaunchService
         $this->commands->runAsJournal(
             CommandEntry::DriverWorker,
             'confirm reserved turn',
-            new ConfirmTurnLaunchCommand($turnId, $containerId),
+            new ConfirmTurnStartCommand($turnId, $containerId),
         );
     }
 }

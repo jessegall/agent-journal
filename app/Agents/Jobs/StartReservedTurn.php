@@ -4,19 +4,19 @@ declare(strict_types=1);
 
 namespace App\Agents\Jobs;
 
-use App\Agents\TurnLaunchService;
+use App\Agents\TurnStartService;
 use Illuminate\Contracts\Queue\ShouldQueueAfterCommit;
 use Illuminate\Foundation\Queue\Queueable;
 
 /** Starts a committed turn reservation. */
-final class LaunchReservedTurn implements ShouldQueueAfterCommit
+final class StartReservedTurn implements ShouldQueueAfterCommit
 {
     use Queueable;
 
     public function __construct(public readonly string $turnId) {}
 
-    public function handle(TurnLaunchService $launches): void
+    public function handle(TurnStartService $turns): void
     {
-        $launches->launch($this->turnId);
+        $turns->startReserved($this->turnId);
     }
 }

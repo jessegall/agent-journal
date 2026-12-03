@@ -50,9 +50,9 @@ final class SettingsPage extends Data
         public readonly string $section,
         #[Resolver(SettingsSetupResolver::class)]
         public readonly bool $isSetupRequired,
-        #[DataCollectionOf(SettingsGroupView::class), Resolver(SettingsGroupsResolver::class, lazy: true)]
+        #[DataCollectionOf(SettingsGroupView::class), Resolver(SettingsGroupsResolver::class, isLazy: true)]
         public readonly Lazy|array $groups,
-        #[Resolver(SettingsLayoutResolver::class, lazy: true)]
+        #[Resolver(SettingsLayoutResolver::class, isLazy: true)]
         public readonly Lazy|ListPageLayoutData $layout,
     ) {
         $this->unavailableLabel = 'Not shown';

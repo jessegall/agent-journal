@@ -6,7 +6,7 @@ namespace Tests\Commands\Agents;
 
 use App\Drivers\Exceptions\TerminalStartRefused;
 use App\Agents\Commands\FailTurn\FailTurnCommand;
-use App\Agents\Commands\ClaimTurnLaunch\ClaimTurnLaunchCommand;
+use App\Agents\Commands\ClaimTurnStart\ClaimTurnStartCommand;
 use App\Agents\Commands\StartTurn\StartTurnCommand;
 use App\Agents\Models\AgentSession;
 use App\Bus\Enums\CommandEntry;
@@ -23,8 +23,8 @@ use Tests\TestCase;
  * The queue worker runs an admitted turn; a session started from a profile revision that was retired takes no new
  * turn, and a turn past its reservation starts nothing.
  */
-#[TestsCommand(ClaimTurnLaunchCommand::class)]
-final class ClaimTurnLaunchTest extends TestCase
+#[TestsCommand(ClaimTurnStartCommand::class)]
+final class ClaimTurnStartTest extends TestCase
 {
     use RefreshHookDatabase;
 
@@ -34,7 +34,7 @@ final class ClaimTurnLaunchTest extends TestCase
         $request = $this->admitted($agent->id);
         $this->journal->asOwner(new RevokeProfilesCommand([ProfileKey::fromString('agent')]));
 
-        $claimed = $this->journal->asSystem(new ClaimTurnLaunchCommand($request->id));
+        $claimed = $this->journal->asSystem(new ClaimTurnStartCommand($request->id));
 
         $this->assertFalse($claimed);
         $this->assertNotSame(SessionTurnStatus::Running, SessionTurn::findOfRequest($request->id)?->status);
@@ -45,7 +45,7 @@ final class ClaimTurnLaunchTest extends TestCase
         $request = $this->admitted($this->journal->owner()->createAgent('Main')->id);
         $this->journal->runAsJournal(CommandEntry::DriverWorker, 'turn failure', new FailTurnCommand($request->id));
 
-        $this->assertFalse($this->journal->asSystem(new ClaimTurnLaunchCommand($request->id)));
+        $this->assertFalse($this->journal->asSystem(new ClaimTurnStartCommand($request->id)));
 
         $this->assertSame(SessionTurnStatus::Failed, SessionTurn::findOfRequest($request->id)?->status);
     }
@@ -57,7 +57,7 @@ final class ClaimTurnLaunchTest extends TestCase
         $request = $this->admitted($session->agent_id);
         $this->expectException(TerminalStartRefused::class);
 
-        $this->journal->asSystem(new ClaimTurnLaunchCommand($request->id));
+        $this->journal->asSystem(new ClaimTurnStartCommand($request->id));
     }
 
     private function admitted(string $agentId): TurnRequest

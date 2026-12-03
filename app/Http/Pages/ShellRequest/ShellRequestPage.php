@@ -19,7 +19,7 @@ final class ShellRequestPage extends Data
     public function __construct(
         #[Ulid, Resolver(ShellRequestIdResolver::class)]
         public readonly string $requestId,
-        #[Resolver(ShellRequestDetailResolver::class, lazy: true)]
+        #[Resolver(ShellRequestDetailResolver::class, isLazy: true)]
         public readonly Lazy|RequestWindowData $detail,
     ) {}
 

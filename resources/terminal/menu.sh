@@ -92,7 +92,7 @@ menu_read_key() {
 }
 
 menu_read_text() {
-    local byte=$1 code more=0 rest
+    local byte=$1 code more=0 rest LC_ALL
     code=$(LC_ALL=C printf '%d' "'$byte")
     case "$code" in
         19[2-9]|2[01][0-9]|22[0-3]) more=1 ;;

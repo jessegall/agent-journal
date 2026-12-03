@@ -57,11 +57,11 @@ final class PlansPage extends ListPage
         public readonly Request $request,
         #[Hidden, FromContainer(PlanCardResolver::class)]
         public readonly PlanCardResolver $cards,
-        #[Resolver(PlanReaderResolver::class, lazy: true)]
+        #[Resolver(PlanReaderResolver::class, isLazy: true)]
         public readonly Lazy|PlanReaderView|null $reader,
-        #[Resolver(PlanPhaseResolver::class, lazy: true)]
+        #[Resolver(PlanPhaseResolver::class, isLazy: true)]
         public readonly Lazy|PhaseReaderData|null $phase,
-        #[Resolver(PlanTaskResolver::class, lazy: true)]
+        #[Resolver(PlanTaskResolver::class, isLazy: true)]
         public readonly Lazy|PlanTaskView|null $planTask,
     ) {}
 

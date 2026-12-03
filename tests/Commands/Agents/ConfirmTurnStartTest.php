@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Commands\Agents;
 
-use App\Agents\Commands\ConfirmTurnLaunch\ConfirmTurnLaunchCommand;
+use App\Agents\Commands\ConfirmTurnStart\ConfirmTurnStartCommand;
 use App\Agents\Commands\StartTurn\StartTurnCommand;
 use App\Agents\Jobs\WatchTurn;
 use App\Sessions\Data\TurnRequest;
@@ -15,8 +15,8 @@ use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\RefreshHookDatabase;
 use Tests\TestCase;
 
-#[TestsCommand(ConfirmTurnLaunchCommand::class)]
-final class ConfirmTurnLaunchTest extends TestCase
+#[TestsCommand(ConfirmTurnStartCommand::class)]
+final class ConfirmTurnStartTest extends TestCase
 {
     use RefreshHookDatabase;
 
@@ -27,8 +27,8 @@ final class ConfirmTurnLaunchTest extends TestCase
         $request = TurnRequest::forSession($session, 'Go on.', []);
         $this->journal->asSystem(new StartTurnCommand($request));
 
-        $this->journal->asSystem(new ConfirmTurnLaunchCommand($request->id, 'verified-container'));
-        $this->journal->asSystem(new ConfirmTurnLaunchCommand($request->id, 'late-container'));
+        $this->journal->asSystem(new ConfirmTurnStartCommand($request->id, 'verified-container'));
+        $this->journal->asSystem(new ConfirmTurnStartCommand($request->id, 'late-container'));
 
         $turn = SessionTurn::findById($request->id);
         $this->assertSame(SessionTurnStatus::Running, $turn->status);

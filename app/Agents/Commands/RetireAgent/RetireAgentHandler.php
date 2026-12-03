@@ -95,8 +95,10 @@ final readonly class RetireAgentHandler implements CommandHandler
 
         // Each session leaves as a stopped one does: its departure first, its container and live turn, then its row.
         foreach ($sessions->filter(fn (AgentSession $session) => $session->isActive()) as $session) {
-            SessionSwitch::findFor($session)?->delete();
-            $this->stops->stop(AgentSession::findLockedForUpdate($session->id));
+            $switch = SessionSwitch::findFor($session);
+            $switch?->delete();
+            $locked = AgentSession::findLockedForUpdate($session->id);
+            $this->stops->stop($locked);
         }
     }
 }

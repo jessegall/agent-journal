@@ -78,7 +78,7 @@ final class TerminalMenuTest extends TestCase
 
         $menu = File::json(base_path('resources/terminal/menus/new-chat.json'));
         $title = $menu['panel']['title'];
-        $screen = $this->drive("\033", 'launch.sh', $title);
+        $screen = $this->drive("\033", 'open-chat.sh', $title);
 
         $this->assertStringContainsString($title, $screen);
         $this->assertStringContainsString("\033[?25h\033[?1049l", $screen);

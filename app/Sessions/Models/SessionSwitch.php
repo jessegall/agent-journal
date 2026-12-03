@@ -29,6 +29,9 @@ final class SessionSwitch extends JournalModel implements ReadableModel
 
     // ----------[ Mutations ]----------
 
+    /**
+     * Saves the requested successor for when this session stops.
+     */
     public static function remember(
         AgentSession $session,
         string $driver,

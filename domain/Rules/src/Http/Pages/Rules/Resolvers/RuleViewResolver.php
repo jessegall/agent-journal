@@ -12,7 +12,7 @@ use Illuminate\Container\Attributes\Scoped;
 
 /** @extends Resolver<RuleView|null> */
 #[Scoped]
-final class SelectedRuleResolver extends Resolver
+final class RuleViewResolver extends Resolver
 {
     public function __construct(private readonly RulesRequest $request, private readonly RuleRepository $rules) {}
 

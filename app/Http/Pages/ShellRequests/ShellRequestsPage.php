@@ -33,11 +33,11 @@ final class ShellRequestsPage extends Data
         public readonly RequestStatus|null $status,
         #[Resolver(ShellRequestSortResolver::class)]
         public readonly RequestSort $sort,
-        #[Resolver(ShellRequestListResolver::class, lazy: true)]
+        #[Resolver(ShellRequestListResolver::class, isLazy: true)]
         public readonly Lazy|RequestList $requests,
-        #[DataCollectionOf(ClassificationRuleRowData::class), Resolver(ShellRequestRulesResolver::class, lazy: true)]
+        #[DataCollectionOf(ClassificationRuleRowData::class), Resolver(ShellRequestRulesResolver::class, isLazy: true)]
         public readonly Lazy|array $rules,
-        #[Resolver(UnapprovedBundlesResolver::class, lazy: true)]
+        #[Resolver(UnapprovedBundlesResolver::class, isLazy: true)]
         public readonly Lazy|BundleListPartData $bundles,
     ) {}
 

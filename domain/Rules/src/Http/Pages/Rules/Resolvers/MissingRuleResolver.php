@@ -14,7 +14,7 @@ final class MissingRuleResolver extends Resolver
 {
     public function __construct(
         private readonly RulesRequest $request,
-        private readonly SelectedRuleResolver $selected,
+        private readonly RuleViewResolver $selected,
     ) {}
 
     public function resolve(): PageNoticeData|null

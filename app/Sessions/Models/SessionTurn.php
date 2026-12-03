@@ -103,7 +103,7 @@ final class SessionTurn extends JournalModel implements ReadableModel
     /**
      * Keeps the credential folder selected for this reservation's first start.
      */
-    public function claimLaunch(string $credentialFolder): void
+    public function claimStart(string $credentialFolder): void
     {
         if ($this->launch_claimed_at !== null) {
             return;

@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\Agents\Commands\ConfirmTurnLaunch;
+namespace App\Agents\Commands\ConfirmTurnStart;
 
 use App\Agents\Jobs\WatchTurn;
 use App\Agents\Models\AgentSession;
@@ -10,11 +10,11 @@ use App\Bus\Contracts\CommandHandler;
 use App\Sessions\Models\SessionTurn;
 use Illuminate\Contracts\Bus\Dispatcher;
 
-final readonly class ConfirmTurnLaunchHandler implements CommandHandler
+final readonly class ConfirmTurnStartHandler implements CommandHandler
 {
     public function __construct(private Dispatcher $jobs) {}
 
-    public function handle(ConfirmTurnLaunchCommand $command): void
+    public function handle(ConfirmTurnStartCommand $command): void
     {
         $reserved = SessionTurn::findOfRequest($command->turnId);
 
