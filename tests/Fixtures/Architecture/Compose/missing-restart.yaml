@@ -1,0 +1,9 @@
+services:
+    app:
+        image: journal-app
+        restart: unless-stopped
+    queue:
+        image: journal-app
+    vite:
+        image: journal-vite
+        restart: "no"
