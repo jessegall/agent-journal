@@ -9,6 +9,7 @@ use App\Bus\Support\Validation\ValidationOnRead;
 use App\Problems\Commands\AskAboutProblem\AskAboutProblemCommand;
 use Spatie\LaravelData\Attributes\Validation\Max;
 use Spatie\LaravelData\Attributes\Validation\Min;
+use Spatie\LaravelData\Attributes\Validation\Nullable;
 use Spatie\LaravelData\Attributes\Validation\Required;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Attributes\WithCast;
@@ -35,7 +36,7 @@ final class ProblemHandoff extends Dto
         public readonly string $actorId,
         #[Ulid, WithCast(LowercaseCast::class)]
         public readonly string|null $expectedSessionId = null,
-        #[Max(self::NOTE_CHARACTER_LIMIT)]
+        #[Nullable, Max(self::NOTE_CHARACTER_LIMIT)]
         public readonly string $note = '',
     ) {}
 

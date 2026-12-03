@@ -13,6 +13,7 @@ use Spatie\LaravelData\Attributes\MapInputName;
 use Spatie\LaravelData\Attributes\Validation\GreaterThanOrEqualTo;
 use Spatie\LaravelData\Attributes\Validation\Max;
 use Spatie\LaravelData\Attributes\Validation\Min;
+use Spatie\LaravelData\Attributes\Validation\Nullable;
 use Spatie\LaravelData\Attributes\Validation\Prohibited;
 use Spatie\LaravelData\Attributes\Validation\Prohibits;
 use Spatie\LaravelData\Attributes\Validation\Required;
@@ -35,7 +36,7 @@ final class TextRead extends Dto
         public readonly string $version,
         #[Max(200), Prohibits('first_line', 'last_line')]
         public readonly string|null $section = null,
-        #[Min(1)]
+        #[Nullable, Min(1)]
         public readonly int $firstLine = 1,
         #[Min(1), GreaterThanOrEqualTo('first_line')]
         public readonly int|null $lastLine = null,

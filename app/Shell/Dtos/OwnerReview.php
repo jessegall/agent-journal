@@ -9,6 +9,7 @@ use App\Shell\Data\ReaderApproval;
 use Spatie\LaravelData\Attributes\MapInputName;
 use Spatie\LaravelData\Attributes\Validation\Max;
 use Spatie\LaravelData\Attributes\Validation\Min;
+use Spatie\LaravelData\Attributes\Validation\Nullable;
 use Spatie\LaravelData\Attributes\Validation\RequiredWith;
 use Spatie\LaravelData\Dto;
 use Spatie\LaravelData\Mappers\SnakeCaseMapper;
@@ -22,19 +23,19 @@ use Spatie\LaravelData\Mappers\SnakeCaseMapper;
 final class OwnerReview extends Dto
 {
     public function __construct(
-        #[Min(0)]
+        #[Nullable, Min(0)]
         public readonly int $expectedRevision = 0,
-        #[Min(0)]
+        #[Nullable, Min(0)]
         public readonly int $expectedActiveRevision = 0,
         #[Max(64), RequiredWith('proof')]
         public readonly string|null $readerRevision = null,
         #[Max(64), RequiredWith('reader_revision')]
         public readonly string|null $proof = null,
-        #[Min(1)]
+        #[Nullable, Min(1)]
         public readonly int $fromRevision = 0,
-        #[Max(255)]
+        #[Nullable, Max(255)]
         public readonly string $requestId = '',
-        #[Max(2000)]
+        #[Nullable, Max(2000)]
         public readonly string $reason = '',
     ) {}
 

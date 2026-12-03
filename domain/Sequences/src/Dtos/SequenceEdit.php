@@ -8,6 +8,7 @@ use App\Bus\Support\Validation\ValidationOnRead;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Attributes\Validation\Max;
 use Spatie\LaravelData\Attributes\Validation\Min;
+use Spatie\LaravelData\Attributes\Validation\Nullable;
 use Spatie\LaravelData\Attributes\Validation\Present;
 use Spatie\LaravelData\Attributes\Validation\Required;
 use Spatie\LaravelData\Dto;
@@ -32,7 +33,7 @@ final class SequenceEdit extends Dto
         public readonly string $name,
         #[Present, DataCollectionOf(SequenceStep::class)]
         public readonly array $steps,
-        #[Min(1)]
+        #[Nullable, Min(1)]
         public readonly int $version = 0,
         #[Max(64)]
         public readonly string|null $project = null,

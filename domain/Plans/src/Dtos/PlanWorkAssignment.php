@@ -10,6 +10,7 @@ use App\Support\Assign\AssignmentReference;
 use Spatie\LaravelData\Attributes\MapInputName;
 use Spatie\LaravelData\Attributes\Validation\In;
 use Spatie\LaravelData\Attributes\Validation\Max;
+use Spatie\LaravelData\Attributes\Validation\Nullable;
 use Spatie\LaravelData\Attributes\Validation\Required;
 use Spatie\LaravelData\Dto;
 use Spatie\LaravelData\Mappers\SnakeCaseMapper;
@@ -27,11 +28,11 @@ final class PlanWorkAssignment extends Dto
         public readonly string $recipientType,
         #[Required, Max(64)]
         public readonly string $recipientId,
-        #[Max(64)]
+        #[Nullable, Max(64)]
         public readonly string $expectedReference = '',
-        #[In('agent', 'user')]
+        #[Nullable, In('agent', 'user')]
         public readonly string $expectedHolderType = '',
-        #[Max(64)]
+        #[Nullable, Max(64)]
         public readonly string $expectedHolderId = '',
     ) {}
 

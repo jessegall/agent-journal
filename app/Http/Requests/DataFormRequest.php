@@ -31,7 +31,17 @@ abstract class DataFormRequest extends FormRequest
      */
     final public function toData(): BaseData
     {
-        return $this->dataClass()::from($this->validated());
+        $sent = array_filter($this->validated(), $this->isSent(...));
+
+        return $this->dataClass()::from($sent);
+    }
+
+    /**
+     * Whether a field carries a value: a field sent as null is read as left out, so the value's default stands.
+     */
+    private function isSent(mixed $value): bool
+    {
+        return $value !== null;
     }
 
     /**

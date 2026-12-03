@@ -6,6 +6,7 @@ namespace Domain\Documents\Dtos;
 
 use App\Bus\Support\Validation\ValidationOnRead;
 use Spatie\LaravelData\Attributes\Validation\Min;
+use Spatie\LaravelData\Attributes\Validation\Nullable;
 use Spatie\LaravelData\Dto;
 
 /**
@@ -16,12 +17,17 @@ use Spatie\LaravelData\Dto;
 final class DraftEdit extends Dto
 {
     public function __construct(
+        #[Nullable]
         public readonly string $token = '',
-        #[Min(1)]
+        #[Nullable, Min(1)]
         public readonly int $version = 0,
+        #[Nullable]
         public readonly string $title = '',
+        #[Nullable]
         public readonly string $abstract = '',
+        #[Nullable]
         public readonly string $body = '',
+        #[Nullable]
         public readonly string $reason = '',
     ) {}
 

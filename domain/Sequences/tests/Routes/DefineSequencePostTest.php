@@ -52,6 +52,8 @@ final class DefineSequencePostTest extends GuardedRouteEntryTestCase
             ->headers([SelectProject::HEADER => TestProjects::local()->id])
             ->payload([
                 'name' => 'Release',
+                // The editor sends a new sequence's version as null.
+                'version' => null,
                 'steps' => [['id' => 'build', 'title' => 'Build', 'runs_when' => 'held', 'done_when' => 'green']],
             ])
             ->reply(DefineSequenceCommand::class, Str::ulid())
