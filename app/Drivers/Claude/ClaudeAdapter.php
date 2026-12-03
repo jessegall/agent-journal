@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Drivers\Claude;
 
+use App\Agents\Contracts\HookInput;
 use App\Access\Dtos\Operation;
 use App\Actors\Contracts\AgentTextRenderer;
 use App\Agents\Inputs\ContextCompacted;
@@ -34,9 +35,9 @@ use App\Drivers\Hooks\Enums\ToolOutcome;
 use App\Drivers\Hooks\GuardedFiles;
 use App\Drivers\Hooks\JournalToolCall;
 use App\Drivers\Hooks\JournalTools;
-use App\Drivers\Hooks\JudgedCall;
+use App\Drivers\Hooks\GuardedCall;
 use App\Drivers\Hooks\NotificationCall;
-use App\Drivers\Hooks\UnjudgedCall;
+use App\Drivers\Hooks\UnguardedCall;
 use App\Drivers\Inputs\Dtos\CompactionDetails;
 use App\Drivers\Inputs\Dtos\PromptDetails;
 use App\Drivers\Inputs\Dtos\SessionEndDetails;
@@ -103,9 +104,11 @@ final readonly class ClaudeAdapter implements DriverAdapter
         return ['mcp__journal__*'];
     }
 
-    public function hookCommand(): string
+    public function hookCommand(HookEvent $moment): string
     {
-        return 'journal-hook '.self::hookProtocol();
+        $protocol = self::hookProtocol();
+
+        return "journal-hook {$protocol} {$moment->value}";
     }
 
     /**
@@ -160,7 +163,7 @@ final readonly class ClaudeAdapter implements DriverAdapter
 
         return match ($event) {
             HookEvent::SessionStart => $this->startCall($hookInput, $hook),
-            HookEvent::UserPromptSubmit => new JudgedCall(
+            HookEvent::UserPromptSubmit => new GuardedCall(
                 new PromptSubmitted(
                     $hook,
                     new PromptDetails(
@@ -173,7 +176,7 @@ final readonly class ClaudeAdapter implements DriverAdapter
             ),
             HookEvent::PreToolUse => $this->toolCall($hookInput, $hook),
             HookEvent::PostToolUse => $this->finishedCall($hookInput, $hook),
-            HookEvent::Stop => new JudgedCall(
+            HookEvent::Stop => new GuardedCall(
                 new StopRequested($hook, new StopDetails(
                     $hook->hookId,
                     $hookInput->isAfterRefusedStop(),
@@ -182,7 +185,7 @@ final readonly class ClaudeAdapter implements DriverAdapter
                 fn (HookReply $reply, AgentTextRenderer $texts) => DriverReplies::stop($reply, $texts),
             ),
             HookEvent::StopFailure => new NotificationCall(),
-            HookEvent::SessionEnd => new JudgedCall(
+            HookEvent::SessionEnd => new GuardedCall(
                 new SessionEnded($hook, new SessionEndDetails($hookInput->endReason())),
                 fn (HookReply $reply, AgentTextRenderer $texts) => DriverReplies::observation(
                     HookEvent::SessionEnd,
@@ -212,7 +215,7 @@ final readonly class ClaudeAdapter implements DriverAdapter
 
         $input = $this->input($source, $hook, $hookInput);
 
-        return new JudgedCall(
+        return new GuardedCall(
             $input,
             fn (HookReply $reply, AgentTextRenderer $texts) => DriverReplies::observation(
                 HookEvent::SessionStart,
@@ -258,7 +261,7 @@ final readonly class ClaudeAdapter implements DriverAdapter
                 $hook,
                 FileAccess::Read,
                 $paths,
-                fn () => $this->judgedTool($hook, $tool->operation($hookInput->toolArguments()), $hookInput),
+                fn () => $this->guardedTool($hook, $tool->operation($hookInput->toolArguments()), $hookInput),
             );
         }
 
@@ -266,7 +269,9 @@ final readonly class ClaudeAdapter implements DriverAdapter
             $original = $hookInput->toolArguments();
             $command = $this->parser->parse($hookInput->argument('command'), ShellDialect::Bash);
 
-            return $this->files->guardShell($hook, $command, fn () => $this->judgedShellCall($hook, $command, $hookInput, $original));
+            $requested = new ShellCommandRequested($hook, $command, $hookInput->workFolder());
+
+            return $this->files->guardShell($hook, $command, fn () => $this->guardedCall($requested, $original));
         }
 
         if ($tool->changesFiles()) {
@@ -279,15 +284,15 @@ final readonly class ClaudeAdapter implements DriverAdapter
                 $hook,
                 FileAccess::Write,
                 [$path],
-                fn () => $this->judgedEditCall($edit, $original),
+                fn () => $this->guardedCall($edit, $original),
             );
         }
 
         if ($tool->hasOwnTaskList() || $tool->loadsSkill()) {
-            return new UnjudgedCall(DriverReplies::allowTool([], self::ALLOWANCE));
+            return new UnguardedCall(DriverReplies::allowTool([], self::ALLOWANCE));
         }
 
-        return $this->judgedTool($hook, $tool->operation($hookInput->toolArguments()), $hookInput);
+        return $this->guardedTool($hook, $tool->operation($hookInput->toolArguments()), $hookInput);
     }
 
     /**
@@ -305,7 +310,7 @@ final readonly class ClaudeAdapter implements DriverAdapter
 
         $loaded = new SkillLoaded($hook, $hookInput->argument('skill'), ReadEvidence::ClaudeSkillTool);
 
-        return new JudgedCall(
+        return new GuardedCall(
             $loaded,
             fn (HookReply $reply, AgentTextRenderer $texts) => DriverReplies::observation(
                 HookEvent::PostToolUse,
@@ -318,11 +323,11 @@ final readonly class ClaudeAdapter implements DriverAdapter
     /**
      * A tool call the walk judges by its declared operation; the ready bottom allows it only when the policy grants it.
      */
-    private function judgedTool(HookIdentity $hook, Operation $operation, HookPayload $hookInput): DriverCall
+    private function guardedTool(HookIdentity $hook, Operation $operation, HookPayload $hookInput): DriverCall
     {
         $original = $hookInput->toolArguments();
 
-        return new JudgedCall(
+        return new GuardedCall(
             new ToolRequested($hook, $operation),
             fn (HookReply $reply, AgentTextRenderer $texts) => $this->renderShell($reply, $original, $texts),
         );
@@ -340,18 +345,13 @@ final readonly class ClaudeAdapter implements DriverAdapter
         return new SessionStarted($hook, $hookInput->startDetails());
     }
 
-    private function judgedShellCall(HookIdentity $hook, ShellCommand $command, HookPayload $hookInput, DriverToolInput $original): JudgedCall
+    /**
+     * The tool call the journal guards, its reply drawn back as the driver's own shell or edit answer.
+     */
+    private function guardedCall(HookInput $requested, DriverToolInput $original): GuardedCall
     {
-        return new JudgedCall(
-            new ShellCommandRequested($hook, $command, $hookInput->workFolder()),
-            fn (HookReply $reply, AgentTextRenderer $texts) => $this->renderShell($reply, $original, $texts),
-        );
-    }
-
-    private function judgedEditCall(FileEditRequested $edit, DriverToolInput $original): JudgedCall
-    {
-        return new JudgedCall(
-            $edit,
+        return new GuardedCall(
+            $requested,
             fn (HookReply $reply, AgentTextRenderer $texts) => $this->renderShell($reply, $original, $texts),
         );
     }

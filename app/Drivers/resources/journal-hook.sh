@@ -1,50 +1,89 @@
 #!/bin/sh
-# Relays one hook of the agent's program to the journal and plays back its answer: what to print and the exit code.
-#   journal-hook <hook protocol>   (the hook's JSON on standard input; JOURNAL_URL and JOURNAL_TOKEN set)
+# Relays one hook of the agent's driver to the journal and plays back its reply: what to print and the exit code.
+#   journal-hook <hook protocol> <moment>   (the hook's JSON on standard input, JOURNAL_TOKEN in the environment)
 set -eu
 
-# Under the drivers' own hook limit of 600 seconds: a driver that times its hook out runs the tool unsupervised.
-RELAY_SECONDS=590
-
 main() {
-    local protocol payload refusal reply
+    local protocol moment failure limit origin folder status code
     protocol=$1
-    payload=$(cat)
-    refusal=$(choose_failure_code "$payload")
-    reply=$(relay_hook "$protocol" "$payload") || fail "the journal did not answer" "$refusal"
-    play_reply "$reply" "$refusal"
+    moment=$2
+    failure=$(choose_failure_code "$moment")
+    limit=$(choose_reply_limit "$moment")
+    command -v jq > /dev/null 2>&1 || fail "jq is missing, so the hook cannot be relayed" "$failure"
+    origin=$(read_origin) || fail "the journal's address is not set" "$failure"
+    folder=$(mktemp -d)
+    trap 'rm -rf "$folder"' EXIT
+    cat > "$folder/payload"
+    status=$(relay_hook "$origin" "$protocol" "$folder" "$limit") || explain_curl_exit "$?" "$failure"
+    check_status "$status" "$failure"
+    code=$(read_exit_code "$folder/reply") || fail "the journal's reply was unreadable" "$failure"
+    play_reply "$folder/reply" "$code"
 }
 
 # Drivers run a tool unless its hook ends 2; elsewhere 2 would block a stop, so other moments fail with 1.
 choose_failure_code() {
-    if printf '%s' "$1" | jq --exit-status '.hook_event_name == "PreToolUse"' > /dev/null 2>&1; then
-        printf '2\n'
-    else
-        printf '1\n'
-    fi
+    case "$1" in
+        PreToolUse) printf '2\n' ;;
+        *) printf '1\n' ;;
+    esac
+}
+
+# A tool waits on its hook, so it is given a minute; the rest stay under the drivers' own limit of 600 seconds.
+choose_reply_limit() {
+    case "$1" in
+        PreToolUse) printf '60\n' ;;
+        *) printf '590\n' ;;
+    esac
+}
+
+# The journal's address comes from a file the image or launcher writes, never from the agent's environment.
+read_origin() {
+    local file
+    file=${JOURNAL_ORIGIN_FILE:-/etc/journal/origin}
+    [ -s "$file" ] || return 1
+    head -n 1 "$file"
+}
+
+# The bearer reaches curl on its standard input, so no process listing shows it; -q skips every .curlrc.
+relay_hook() {
+    printf 'header = "Authorization: Bearer %s"\n' "${JOURNAL_TOKEN:-}" | curl -q --config - --silent \
+        --max-time "$4" --connect-timeout 10 --max-redirs 0 --header 'Content-Type: application/json' \
+        --data-binary "@$3/payload" --output "$3/reply" --write-out '%{http_code}' "$1/hooks/$2"
+}
+
+explain_curl_exit() {
+    case "$1" in
+        28) fail "the journal did not answer in time" "$2" ;;
+        *) fail "the journal could not be reached (curl exit $1)" "$2" ;;
+    esac
+}
+
+check_status() {
+    case "$1" in
+        200) ;;
+        401) fail "this session was closed, taken over, or its folder removed" "$2" ;;
+        *) fail "the journal refused the hook with status $1" "$2" ;;
+    esac
+}
+
+# The reply is one JSON object whose texts are strings and whose exit code is one a driver knows.
+read_exit_code() {
+    jq --slurp --exit-status \
+        'if length == 1 then .[0] else empty end
+            | select((.stdout | type) == "string" and (.stderr | type) == "string")
+            | .exitCode | select(. == 0 or . == 1 or . == 2)' \
+        "$1" 2> /dev/null
+}
+
+play_reply() {
+    jq --join-output '.stdout' "$1"
+    jq --join-output '.stderr' "$1" >&2
+    exit "$2"
 }
 
 fail() {
     printf 'journal-hook: %s.\n' "$1" >&2
     exit "$2"
-}
-
-relay_hook() {
-    printf '%s' "$2" | curl --silent --show-error --fail-with-body --max-time "$RELAY_SECONDS" \
-        --header "Authorization: Bearer ${JOURNAL_TOKEN}" \
-        --header "Content-Type: application/json" \
-        --data-binary @- \
-        "${JOURNAL_URL}/hooks/$1"
-}
-
-play_reply() {
-    local stdout stderr code
-    stdout=$(printf '%s' "$1" | jq --exit-status --join-output '.stdout') || fail "the journal's answer was unreadable" "$2"
-    stderr=$(printf '%s' "$1" | jq --exit-status --join-output '.stderr') || fail "the journal's answer was unreadable" "$2"
-    code=$(printf '%s' "$1" | jq --exit-status '.exitCode') || fail "the journal's answer was unreadable" "$2"
-    printf '%s' "$stdout"
-    printf '%s' "$stderr" >&2
-    exit "$code"
 }
 
 main "$@"

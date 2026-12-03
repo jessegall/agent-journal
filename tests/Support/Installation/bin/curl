@@ -10,12 +10,24 @@ project=$here/../../../..
 main() {
     printf '%s\n' "$*" >> "$STAND_IN/requests.log"
     case "$*" in
+        *"/hooks/"*) hook_reply "$@" ;;
         *"/connections/projects/folder-reports") cat "$STAND_IN/folder-report" ;;
         *"/connections/projects/folder-report-status") folder_report_status ;;
         *"http://127.0.0.1:"*) probe_port "$*" ;;
         *"/.docker/updater/update.sh -o "*) cp "$project/.docker/updater/update.sh" "$(read_option -o "$@")" ;;
         *"/archive/refs/heads/"*) tar -cz -C "$project" --transform 's,^,agent-journal-branch/,' .env.example scripts/lib ;;
     esac
+}
+
+# A hook relay's call: its standard input and payload are kept, then the scenario's curl exit, or its reply and status.
+hook_reply() {
+    local payload
+    cat > "$STAND_IN/hook-config"
+    payload=$(read_option --data-binary "$@")
+    cp "${payload#@}" "$STAND_IN/hook-payload"
+    [ ! -f "$STAND_IN/hook-curl-exit" ] || exit "$(cat "$STAND_IN/hook-curl-exit")"
+    cp "$STAND_IN/hook-reply" "$(read_option --output "$@")"
+    cat "$STAND_IN/hook-status"
 }
 
 folder_report_status() {

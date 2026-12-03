@@ -68,7 +68,7 @@ final readonly class TestDriver implements ContainerDriver
         return [
             'sh',
             '-c',
-            'printf "%s" "$1"; cat "$2"; cat "$3"/*/SKILL.md 2>/dev/null; printf "{}" | journal-hook test-driver',
+            'printf "%s" "$1"; cat "$2"; cat "$3"/*/SKILL.md 2>/dev/null; printf "{}" | journal-hook test-driver Stop',
             'test-driver',
             $run->prompt,
             $this->credentialsFile(),

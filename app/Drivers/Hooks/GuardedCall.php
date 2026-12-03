@@ -18,7 +18,7 @@ use Closure;
 /**
  * A native call the journal answers: the input for the walk, and how the driver's reply is rendered from the answer.
  */
-final readonly class JudgedCall implements DriverCall
+final readonly class GuardedCall implements DriverCall
 {
     /**
      * @param  Closure(HookReply, AgentTextRenderer): DriverReply  $render
@@ -29,7 +29,7 @@ final readonly class JudgedCall implements DriverCall
     ) {}
 
     /**
-     * A finished tool call the journal judges, answered as an observation.
+     * A finished tool call the journal guards, answered as an observation.
      */
     public static function forFinishedTool(HookIdentity $hook, HookPayload $hookInput): self
     {

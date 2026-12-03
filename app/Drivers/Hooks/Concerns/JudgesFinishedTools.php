@@ -6,7 +6,7 @@ namespace App\Drivers\Hooks\Concerns;
 
 use App\Drivers\Hooks\Dtos\HookPayload;
 use App\Drivers\Hooks\JournalToolCall;
-use App\Drivers\Hooks\JudgedCall;
+use App\Drivers\Hooks\GuardedCall;
 use App\Support\Inputs\Dtos\HookIdentity;
 
 /**
@@ -17,12 +17,12 @@ trait JudgesFinishedTools
 {
     abstract private function callsJournalTools(HookPayload $hookInput): bool;
 
-    private function finishedToolCall(HookPayload $hookInput, HookIdentity $hook): JournalToolCall|JudgedCall
+    private function finishedToolCall(HookPayload $hookInput, HookIdentity $hook): JournalToolCall|GuardedCall
     {
         if ($this->callsJournalTools($hookInput)) {
             return JournalToolCall::finished();
         }
 
-        return JudgedCall::forFinishedTool($hook, $hookInput);
+        return GuardedCall::forFinishedTool($hook, $hookInput);
     }
 }

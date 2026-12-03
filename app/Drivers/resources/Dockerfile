@@ -6,6 +6,8 @@ RUN apt-get update \
 RUN useradd --create-home --uid 10001 agent
 # A session in no project works in its own scratch folder, a volume the agent's user owns.
 RUN mkdir -p /projects/scratch && chown agent:agent /projects/scratch
+# The journal's address the hook relay trusts, read from a file the agent cannot redirect through its environment.
+RUN mkdir -p /etc/journal && printf 'http://journal:54700\n' > /etc/journal/origin
 # Every driver's hooks run this script, which relays them to the journal.
 COPY journal-hook.sh /usr/local/bin/journal-hook
 RUN chmod 0755 /usr/local/bin/journal-hook

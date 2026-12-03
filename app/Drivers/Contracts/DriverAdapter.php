@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Drivers\Contracts;
 
+use App\Drivers\Hooks\Enums\HookEvent;
 use App\Actors\Contracts\AgentTextRenderer;
 use App\Drivers\Hooks\DriverCapabilities;
 use App\Drivers\Hooks\DriverReply;
@@ -52,9 +53,9 @@ interface DriverAdapter
     public function journalToolRules(): array;
 
     /**
-     * The command the driver's isolated settings run for each native hook event.
+     * The command the driver's isolated settings run at the hook moment: the relay with its protocol and the moment.
      */
-    public function hookCommand(): string;
+    public function hookCommand(HookEvent $moment): string;
 
     /**
      * Whether a transcript file name is that of the native conversation.

@@ -8,10 +8,10 @@ use App\Drivers\Contracts\DriverCall;
 use Closure;
 
 /**
- * A native call for a tool that only reads, such as reading a file: the journal has no state that judges it, so the
+ * A native call for a tool that only reads, such as reading a file: no state of the journal guards it, so the
  * driver gets the neutral reply and its own permission handling decides.
  */
-final readonly class UnjudgedCall implements DriverCall
+final readonly class UnguardedCall implements DriverCall
 {
     public function __construct(private DriverReply $reply) {}
 

@@ -31,7 +31,7 @@ final readonly class GuardedFiles
     public function callUnlessRefused(HookIdentity $hook, FileAccess $access, array $paths, Closure $call): DriverCall
     {
         return $this->firstRefusal($hook, $access, $paths)
-            ->map(fn (AgentText $refusal): DriverCall => new UnjudgedCall(
+            ->map(fn (AgentText $refusal): DriverCall => new UnguardedCall(
                 DriverReplies::denyTool($this->texts->render($refusal), []),
             ))
             ->getOrCall($call);
@@ -53,7 +53,7 @@ final readonly class GuardedFiles
             $refusal = $this->firstRefusal($hook, $this->accessOf($part), $part->arguments);
 
             if ($refusal->isDefined()) {
-                return new UnjudgedCall(DriverReplies::denyTool($this->texts->render($refusal->get()), []));
+                return new UnguardedCall(DriverReplies::denyTool($this->texts->render($refusal->get()), []));
             }
         }
 

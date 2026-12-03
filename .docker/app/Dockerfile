@@ -33,9 +33,9 @@ FROM dunglas/frankenphp:1-php8.6 AS php
 
 RUN install-php-extensions pcntl pdo_pgsql intl zip bcmath opcache mbstring
 
-# git for the tests that build temporary repositories
+# git for the tests that build temporary repositories, jq for the tests of the scripts that read JSON
 RUN --mount=type=cache,target=/var/cache/apt,sharing=locked --mount=type=cache,target=/var/lib/apt/lists,sharing=locked \
-    rm -f /etc/apt/apt.conf.d/docker-clean && apt-get update && apt-get install -y --no-install-recommends git
+    rm -f /etc/apt/apt.conf.d/docker-clean && apt-get update && apt-get install -y --no-install-recommends git jq
 
 # phpredis from its development branch with its submodules: its PECL release does not build against PHP 8.6 yet
 RUN git clone --depth 1 --recurse-submodules --shallow-submodules https://github.com/phpredis/phpredis /tmp/phpredis \

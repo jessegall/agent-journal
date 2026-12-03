@@ -1,3 +1,0 @@
-#!/usr/bin/env sh
-# The MCP server a started program runs on stdio: it passes each frame to the journal as one signed call.
-exec php "$(dirname "$0")/../artisan" mcp:relay "$@"

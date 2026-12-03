@@ -207,8 +207,6 @@ reply_run() {
         *"--entrypoint readlink "*/workspace) echo /run/journal-selection/current ;;
         *"--entrypoint stat "*/home/journal/.account/projects) echo "10001:10001 700" ;;
         *"--entrypoint stat "*) echo "root:root 555" ;;
-        *"--entrypoint /opt/journal/bin/journal-hook "*) echo "the hook reply file is missing" >&2; exit 2 ;;
-        *"--entrypoint /opt/journal/bin/journal-mcp "*) cat "$replies/mcp-unreachable.json" ;;
         *"--entrypoint sh "*"command -v "* | *"--entrypoint sh "*"-name artisan"*) exit 1 ;;
     esac
 }

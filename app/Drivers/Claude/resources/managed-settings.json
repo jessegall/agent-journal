@@ -9,7 +9,7 @@
                 "hooks": [
                     {
                         "type": "command",
-                        "command": "journal-hook claude-code",
+                        "command": "journal-hook claude-code SessionStart",
                         "timeout": 600
                     }
                 ]
@@ -20,7 +20,7 @@
                 "hooks": [
                     {
                         "type": "command",
-                        "command": "journal-hook claude-code",
+                        "command": "journal-hook claude-code UserPromptSubmit",
                         "timeout": 600
                     }
                 ]
@@ -31,7 +31,7 @@
                 "hooks": [
                     {
                         "type": "command",
-                        "command": "journal-hook claude-code",
+                        "command": "journal-hook claude-code PreToolUse",
                         "timeout": 600
                     }
                 ]
@@ -42,7 +42,7 @@
                 "hooks": [
                     {
                         "type": "command",
-                        "command": "journal-hook claude-code",
+                        "command": "journal-hook claude-code PostToolUse",
                         "timeout": 600
                     }
                 ]
@@ -53,7 +53,7 @@
                 "hooks": [
                     {
                         "type": "command",
-                        "command": "journal-hook claude-code",
+                        "command": "journal-hook claude-code Stop",
                         "timeout": 600
                     }
                 ]
@@ -64,7 +64,7 @@
                 "hooks": [
                     {
                         "type": "command",
-                        "command": "journal-hook claude-code",
+                        "command": "journal-hook claude-code SessionEnd",
                         "timeout": 600
                     }
                 ]
