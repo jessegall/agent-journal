@@ -164,10 +164,10 @@ final readonly class DomainClient
             ->map(fn (DeclaredType $type) => $type->name())
             ->getOrElse('');
 
-        return new LoaderTypes(
-            $this->inputClassOf($declaration, $reader, $input),
-            $this->answerClassOf($declaration, $reader, $answer),
-        );
+        $inputClass = $this->inputClassOf($declaration, $reader, $input);
+        $answerClass = $this->answerClassOf($declaration, $reader, $answer);
+
+        return new LoaderTypes($inputClass, $answerClass);
     }
 
     /**
@@ -177,7 +177,9 @@ final readonly class DomainClient
      */
     private function inputClassOf(string $declaration, string $reader, string $class): string
     {
-        if (! is_a($class, Data::class, true) && ! is_a($class, Dto::class, true)) {
+        $reflection = Reflector::factory();
+
+        if (! $reflection->isSubclassOf($class, Data::class) && ! $reflection->isSubclassOf($class, Dto::class)) {
             throw ClientResolverInvalid::loaderShape($declaration, $reader);
         }
 
@@ -193,7 +195,9 @@ final readonly class DomainClient
      */
     private function answerClassOf(string $declaration, string $reader, string $class): string
     {
-        if (! is_a($class, Data::class, true) && ! is_a($class, Resource::class, true)) {
+        $reflection = Reflector::factory();
+
+        if (! $reflection->isSubclassOf($class, Data::class) && ! $reflection->isSubclassOf($class, Resource::class)) {
             throw ClientResolverInvalid::loaderShape($declaration, $reader);
         }
 
