@@ -294,6 +294,23 @@ final class UpdateTest extends TestCase
         $this->assertFalse($this->installation->holdsFile(self::EXPORT_REFUSAL));
     }
 
+    public function test_a_working_copy_binds_its_asked_folders_and_never_installs_a_commit(): void
+    {
+        $this->installation->update();
+        $checkedOut = $this->installation->installedCommit();
+        $this->installation->writeFile('.git/HEAD', "ref: refs/heads/version-6\n");
+        $this->installation->writeFile(self::ASKED_EXPORTS, "books /srv/journal-test/books\n");
+        $this->installation->push(['app/Models/Task.php' => '<?php']);
+
+        $update = $this->installation->update();
+
+        $this->assertSame(0, $update->getExitCode(), $update->getOutput().$update->getErrorOutput());
+        $this->assertTrue($this->installation->docker->wasAsked('source=/srv/journal-test/books'));
+        $this->assertTrue($this->installation->holdsFile(self::BOUND_EXPORTS));
+        $this->assertFalse($this->installation->holdsFile('app/Models/Task.php'));
+        $this->assertSame($checkedOut, $this->installation->installedCommit());
+    }
+
     public function test_a_refused_folder_keeps_the_binds_and_says_why(): void
     {
         $this->installation->update();
@@ -332,5 +349,18 @@ final class UpdateTest extends TestCase
 
         $this->assertTrue($this->installation->wasFetched($pushed));
         $this->assertSame($pushed, $this->installation->installedCommit());
+    }
+
+    public function test_a_round_of_the_loop_in_a_working_copy_runs_its_own_script_and_fetches_none(): void
+    {
+        $this->installation->update();
+        $checkedOut = $this->installation->installedCommit();
+        $this->installation->writeFile('.git/HEAD', "ref: refs/heads/version-6\n");
+        $pushed = $this->installation->push(['README.md' => 'second']);
+
+        $this->installation->runLoopOnce();
+
+        $this->assertFalse($this->installation->wasFetched($pushed));
+        $this->assertSame($checkedOut, $this->installation->installedCommit());
     }
 }

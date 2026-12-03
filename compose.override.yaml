@@ -134,3 +134,14 @@ services:
     # own namespace), so in development the agent daemon is the rootful one, privileged inside OrbStack's VM only.
     agent-docker:
         privileged: true
+    updater:
+        # A working copy runs its updater with the stack: it binds linked folders and writes service logs, and never
+        # writes a commit over the checkout (the loop and update.sh stop there in a git working copy).
+        profiles: !reset []
+        environment:
+            JOURNAL_ROOT: ${PWD}
+        working_dir: ${PWD}
+        volumes: !override
+            - .:${PWD}
+            - ${JOURNAL_DOCKER_SOCKET:-/var/run/docker.sock}:/var/run/docker.sock
+            - updater-mirror:/var/lib/journal-updater

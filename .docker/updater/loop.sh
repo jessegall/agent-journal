@@ -20,6 +20,10 @@ pause() {
 
 update_once() {
     local newest fetched
+    if is_working_copy; then
+        update_working_copy
+        return
+    fi
     newest=$(git ls-remote "$JOURNAL_REPOSITORY" "refs/heads/$JOURNAL_BRANCH" | cut -f1)
     fetched=${JOURNAL_UPDATER_STATE:-/tmp}/update.sh
     if [ -n "$newest" ] && curl -fsSL "$(update_script_url "$newest")" -o "$fetched"; then
@@ -27,6 +31,16 @@ update_once() {
     else
         echo "$(date -u +%FT%TZ) could not fetch update.sh of $JOURNAL_BRANCH ($newest)"
     fi
+}
+
+# A git working copy is someone's own checkout: never fetch a commit's script for it.
+is_working_copy() {
+    [ -e "$JOURNAL_ROOT/.git" ]
+}
+
+# The checkout's own update.sh binds its folders and writes its logs, and stops before installing anything.
+update_working_copy() {
+    sh "$JOURNAL_ROOT/.docker/updater/update.sh" || true
 }
 
 # The installed repair.sh, so a broken push cannot stop the repairing of what runs.

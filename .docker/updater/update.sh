@@ -5,8 +5,6 @@ set -eu
 
 main() {
     root=${JOURNAL_ROOT:?the updater names the installation folder}
-    branch=${JOURNAL_BRANCH:?the updater names the branch}
-    repository=${JOURNAL_REPOSITORY:?the updater names the repository}
     state=${JOURNAL_UPDATER_STATE:-/var/lib/journal-updater}
     running_loop=${JOURNAL_UPDATER_LOOP:-/usr/local/bin/journal-updater}
     mirror=$state/mirror.git
@@ -16,6 +14,10 @@ main() {
     bind_asked_exports
     write_machine_mark
     write_service_logs
+    if is_working_copy; then exit 0; fi
+
+    branch=${JOURNAL_BRANCH:?the updater names the branch}
+    repository=${JOURNAL_REPOSITORY:?the updater names the repository}
     newest=$(find_newest_commit)
     installed=$(read_record .installed-commit)
     failed=$(read_record .failed-commit)
@@ -36,6 +38,12 @@ main() {
     prune_docker
     prune_agent_daemon
     [ "$outcome" = installed ]
+}
+
+# A git working copy is someone's own checkout: its folders are bound and its logs written, but no commit is ever
+# written over its files.
+is_working_copy() {
+    [ -e .git ]
 }
 
 find_newest_commit() {
@@ -191,7 +199,8 @@ write_whole() {
 # A folder the owner asked for on the Projects page is bound between commits too: the export step runs again and the
 # agent daemon starts on the new binds; a refused list keeps the old binds and says why in project-exports.
 bind_asked_exports() {
-    [ -f .installed-commit ] && [ -f project-exports/asked.list ] || return 0
+    [ -f .installed-commit ] || is_working_copy || return 0
+    [ -f project-exports/asked.list ] || return 0
     ! cmp -s project-exports/asked.list project-exports/bound.list || return 0
     . scripts/lib/settings.sh
     if write_project_exports 2> project-exports/refusal.txt; then
