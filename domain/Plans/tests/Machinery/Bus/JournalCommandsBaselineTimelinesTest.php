@@ -178,7 +178,7 @@ final class JournalCommandsBaselineTimelinesTest extends TestCase
     }
 
     /**
-     * A permitted repeated start sends TaskStarted again; the stack already holds the task and no count moved.
+     * A permitted repeat publishes TaskStarted again and keeps the existing task frame without rewriting the stack.
      */
     public function test_a_repeated_start_sends_task_started_again(): void
     {
@@ -189,7 +189,7 @@ final class JournalCommandsBaselineTimelinesTest extends TestCase
         $this->start($task);
 
         $this->assertSame(
-            ['saved Task', 'commit', 'saved AgentStackRow', 'commit', 'TaskStarted'],
+            ['saved Task', 'commit', 'commit', 'TaskStarted'],
             $this->timeline,
         );
     }
@@ -225,7 +225,7 @@ final class JournalCommandsBaselineTimelinesTest extends TestCase
      */
     public function test_a_task_finish_saves_the_task_and_run_then_commits_and_publishes(): void
     {
-        $task = $this->taskInPhase();
+        $task = $this->taskInWorkingPlan();
         $this->start($task);
         $this->timeline = [];
 
