@@ -8,7 +8,9 @@ use App\Bus\Contracts\ChildOperation;
 use App\Bus\Contracts\Events\FactStaging;
 use App\Bus\Exceptions\EventUnitRefused;
 use App\States\Contracts\Events\Event;
+use App\Support\Data\RecordIdentity;
 use App\Support\Eloquent\Contracts\EventSource;
+use Illuminate\Database\Eloquent\Model;
 use Throwable;
 
 /**
@@ -57,6 +59,9 @@ final class EventUnit
     /** @var list<ChildOperation> */
     private array $deferredCommands = [];
 
+    /** @var array<string, true> */
+    private array $insertedRecords = [];
+
     /**
      * The chain of facts whose transaction listeners run now, which the facts they raise extend.
      *
@@ -84,6 +89,16 @@ final class EventUnit
         $row->takeRaisedEvents();
         $this->open = $row;
         $this->openDepth = count($this->levels);
+    }
+
+    public function recordInsert(Model $row): void
+    {
+        $this->insertedRecords[$row->getMorphClass().':'.$row->getKey()] = true;
+    }
+
+    public function inserted(RecordIdentity $record): bool
+    {
+        return isset($this->insertedRecords[$record->reference()]);
     }
 
     /**
@@ -306,5 +321,6 @@ final class EventUnit
         $this->held = [];
         $this->batch = [];
         $this->deferredCommands = [];
+        $this->insertedRecords = [];
     }
 }

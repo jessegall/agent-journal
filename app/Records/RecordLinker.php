@@ -5,10 +5,13 @@ declare(strict_types=1);
 namespace App\Records;
 
 use App\Bus\Contracts\CommandTransaction;
+use App\Bus\EventUnit;
 use App\Records\Contracts\RecordLinker as RecordLinkerContract;
 use App\Records\Contracts\RecordRepository;
 use App\Records\Models\Link;
+use App\Support\ActiveEventUnits;
 use App\Support\Data\RecordIdentity;
+use Illuminate\Database\ConnectionInterface;
 use Illuminate\Database\Eloquent\Model;
 
 final readonly class RecordLinker implements RecordLinkerContract
@@ -17,36 +20,42 @@ final readonly class RecordLinker implements RecordLinkerContract
         private RecordRepository $records,
         private CommandTransaction $transaction,
         private LinkRemoval $removal,
+        private ActiveEventUnits $units,
+        private ConnectionInterface $database,
     ) {}
-
-    public function linkPublished(RecordIdentity $source, RecordIdentity $target): void
-    {
-        $from = $this->records->requireReadable($source);
-        $this->transaction->assertRunning($from->getConnection());
-        Link::createForModels($from, $this->records->requireReadable($target));
-    }
 
     public function link(RecordIdentity $source, RecordIdentity $target): void
     {
-        [$from, $to] = $this->lockedPair($source, $target);
-        Link::createForModels($from, $to);
+        $from = $this->isMadeByThisAction($source)
+            ? $this->records->requireReadable($source)
+            : $this->records->requireWritable($source);
+        Link::createForModels(...$this->lockedPair($from, $target));
     }
 
     public function unlink(RecordIdentity $source, RecordIdentity $target): void
     {
-        [$from, $to] = $this->lockedPair($source, $target);
-        $this->removal->removeBetween($from, $to);
+        $this->removal->removeBetween(...$this->lockedPair($this->records->requireWritable($source), $target));
     }
 
     /**
-     * The source the actor may change and the target they may read, locked in alias and id order so two writers
-     * never wait on each other the other way round.
+     * Whether the action running now inserted the record, which it may link from whatever the actor may later change,
+     * as a published report it may never change.
+     */
+    private function isMadeByThisAction(RecordIdentity $record): bool
+    {
+        return $this->units->activeFor($this->database)
+            ->map(fn (EventUnit $unit): bool => $unit->inserted($record))
+            ->getOrElse(false);
+    }
+
+    /**
+     * The source and the target the actor may read, locked in alias and id order so two writers never wait on each
+     * other the other way round.
      *
      * @return array{Model, Model}
      */
-    private function lockedPair(RecordIdentity $source, RecordIdentity $target): array
+    private function lockedPair(Model $from, RecordIdentity $target): array
     {
-        $from = $this->records->requireWritable($source);
         $to = $this->records->requireReadable($target);
         $this->transaction->assertRunning($from->getConnection());
 

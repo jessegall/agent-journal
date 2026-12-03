@@ -32,6 +32,7 @@ trait RaisesEvents
      */
     public static function bootRaisesEvents(): void
     {
+        static::created(self::captureInsertedRow(...));
         static::saved(self::capturePersistedRow(...));
         static::deleted(self::capturePersistedRow(...));
     }
@@ -87,5 +88,10 @@ trait RaisesEvents
     private static function capturePersistedRow(Model&EventSource $row): void
     {
         Container::getInstance()->make(RowCapture::class)->persisted($row);
+    }
+
+    private static function captureInsertedRow(Model&EventSource $row): void
+    {
+        Container::getInstance()->make(RowCapture::class)->inserted($row);
     }
 }

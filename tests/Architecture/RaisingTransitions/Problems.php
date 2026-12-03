@@ -10,7 +10,6 @@ return [
     'Problem::create',
     'Problem::close',
     'Problem::handOff',
-    'Problem::linkHandoffMessage',
     'Problem::queueOwnerRepair',
     'Problem::queueAutomaticRepair',
     'Problem::releaseQueue',

@@ -9,10 +9,12 @@ use App\Bus\Contracts\CommandHandler;
 use App\Bus\Contracts\RequestKey;
 use App\Inboxes\Commands\OpenInbox\OpenInboxCommand;
 use App\Messages\Commands\SendMessage\SendMessageCommand;
-use App\Problems\Commands\LinkProblemHandoffMessage\LinkProblemHandoffMessageCommand;
+use App\Messages\Models\Message;
 use App\Problems\Contracts\ProblemConversation;
 use App\Problems\Models\Problem;
 use App\Problems\Problem\ProblemHelp;
+use App\Records\Commands\LinkRecords\LinkRecordsCommand;
+use App\Support\Data\RecordIdentity;
 use Generator;
 
 /**
@@ -30,7 +32,7 @@ final readonly class AskAboutProblemHandler implements CommandHandler
     ) {}
 
     /**
-     * @return Generator<int, OpenInboxCommand|SendMessageCommand|LinkProblemHandoffMessageCommand, mixed, string>
+     * @return Generator<int, OpenInboxCommand|SendMessageCommand|LinkRecordsCommand, mixed, string>
      */
     public function handle(AskAboutProblemCommand $command): Generator
     {
@@ -50,7 +52,10 @@ final readonly class AskAboutProblemHandler implements CommandHandler
         $text = $this->help->text($problem, $command->note);
         $messageId = yield new SendMessageCommand($inboxId, $text);
 
-        yield new LinkProblemHandoffMessageCommand($problem->id, $messageId);
+        yield new LinkRecordsCommand(
+            new RecordIdentity(Problem::linkType(), $problem->id),
+            new RecordIdentity(Message::linkType(), $messageId),
+        );
 
         return $this->conversation->authorizedUrl($inboxId);
     }

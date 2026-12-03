@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace Domain\Documents\Commands\CreateReport;
 
 use App\Bus\Attributes\AtomicChildren;
+use App\Records\Commands\LinkRecords\LinkRecordsCommand;
 use App\Sessions\Contracts\SessionProvenance;
 use App\Support\Data\RecordIdentity;
-use Domain\Documents\Commands\LinkPublishedRecord\LinkPublishedRecordCommand;
 use Domain\Documents\Commands\Support\DocumentCommandHandler;
 use Domain\Documents\Data\CreatedRecord;
 use Domain\Documents\Enums\UploadType;
@@ -29,7 +29,7 @@ final readonly class CreateReportHandler extends DocumentCommandHandler
     ) {}
 
     /**
-     * @return Generator<int, LinkPublishedRecordCommand, null, CreatedRecord>
+     * @return Generator<int, LinkRecordsCommand, null, CreatedRecord>
      */
     public function handle(CreateReportCommand $command): Generator
     {
@@ -50,7 +50,7 @@ final readonly class CreateReportHandler extends DocumentCommandHandler
         $source = new RecordIdentity($report->getMorphClass(), $report->id);
 
         foreach (RecordIdentity::distinctInOrder($command->relatedRecords) as $target) {
-            yield new LinkPublishedRecordCommand($source, $target);
+            yield new LinkRecordsCommand($source, $target);
         }
 
         return new CreatedRecord($report->id, $report->number, 'report');

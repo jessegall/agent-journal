@@ -151,7 +151,7 @@ final readonly class ProblemConsoleRead
         string $readKey,
         ActorReference $owner,
     ): ProblemConsoleData {
-        $found = $rows->offset($page->offset)->limit(ProblemPage::SIZE + 1)->get();
+        $found = $rows->withHandoffMessage()->offset($page->offset)->limit(ProblemPage::SIZE + 1)->get();
         $shown = $found->take(ProblemPage::SIZE)->values();
 
         return ProblemConsoleData::from([
@@ -175,7 +175,7 @@ final readonly class ProblemConsoleRead
     {
         $recipients = array_values($problems->map(fn (Problem $problem) => $problem->recipient())->filter()->all());
         $names = $this->labels->labelsFor($recipients);
-        $messages = $problems->pluck('message_id')->filter()->values()->all();
+        $messages = $problems->pluck('handoff_message')->filter()->values()->all();
 
         $read = $this->read($messages);
 
@@ -274,7 +274,7 @@ final readonly class ProblemConsoleRead
             'conversationUrl' => $this->conversationUrl($inbox),
             'hasHelp' => $isHelpAvailable && $problemResource->activeKey !== null,
             'isRecipientRead' => $recipient !== null && in_array(
-                "{$problemResource->messageId}|{$recipient->actorType()}|{$recipient->actorId()}",
+                "{$problem->handoff_message}|{$recipient->actorType()}|{$recipient->actorId()}",
                 $read,
                 true,
             ),

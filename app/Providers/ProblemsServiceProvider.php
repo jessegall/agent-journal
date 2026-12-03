@@ -8,17 +8,20 @@ use App\Access\Contracts\PolicyCatalogue;
 use App\Access\Dtos\PolicyDefinition;
 use App\Agents\Enums\AccessType;
 use App\Problems\Contracts\ProblemConversation;
+use App\Problems\Models\Problem;
 use App\Problems\Policies\ProblemPolicy;
 use App\Problems\Problem\ProblemScan;
 use App\Problems\ProblemChangePrune;
+use App\Problems\ProblemLinkRecords;
 use App\Problems\UnavailableConversation;
+use App\Records\Contracts\RecordProviderRegistration;
 use Carbon\CarbonImmutable;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Support\ServiceProvider;
 
 /**
  * Wires the Problems console: a refusing conversation until the conversation domain binds its own, the owner-only problem policy, the
- * scan every 15 seconds and the hourly prune of the replayable changes.
+ * problems as linkable records, the scan every 15 seconds and the hourly prune of the replayable changes.
  */
 final class ProblemsServiceProvider extends ServiceProvider
 {
@@ -27,13 +30,14 @@ final class ProblemsServiceProvider extends ServiceProvider
         $this->app->bindIf(ProblemConversation::class, UnavailableConversation::class);
     }
 
-    public function boot(PolicyCatalogue $policies): void
+    public function boot(PolicyCatalogue $policies, RecordProviderRegistration $records): void
     {
         $policies->register('Core', new PolicyDefinition(
             ProblemPolicy::class,
             [AccessType::Read, AccessType::Edit],
         ));
 
+        $records->register(Problem::linkType(), ProblemLinkRecords::class);
         $this->callAfterResolving(Schedule::class, $this->scheduleProblemWork(...));
     }
 

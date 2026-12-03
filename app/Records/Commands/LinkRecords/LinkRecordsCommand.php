@@ -11,7 +11,8 @@ use App\Records\Policies\RecordLinkPolicy;
 use App\Support\Data\RecordIdentity;
 
 /**
- * Links a record the actor may change to one they may read; linking again changes nothing.
+ * Links a record the actor may change, or one the same action just made, to one they may read; linking again changes
+ * nothing.
  *
  * @extends Command<null>
  */
