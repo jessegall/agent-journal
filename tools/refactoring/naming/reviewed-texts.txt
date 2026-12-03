@@ -349,6 +349,7 @@ Problems
 Process control
 Profile
 Profiles
+Project with no linked folder
 Projects
 Proposal by {{ proposal.author }}: {{ proposal.state }}, revision {{ proposal.currentRevision }}
 Provider host
