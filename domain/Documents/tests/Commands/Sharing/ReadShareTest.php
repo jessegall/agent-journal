@@ -37,7 +37,7 @@ use Throwable;
 /**
  * One public read of a shared document: an active share reads its record and a page of comments, and audits it; an
  * expired share or lapsed grant is refused and audited, a nested read is refused, and a read waits for a revoke. How
- * linked records read is proven on a test domain in LinkedShareReadsTest.
+ * linked records read is proven on a test domain in SharedPageLinkedShareReadsTest.
  */
 #[TestsCommand(ReadShareCommand::class)]
 #[TimeLimit(seconds: 10, reason: 'It commits real bus reads and empties fourteen tables around each test.')]

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 /*
  * Freezes the reviewed classification of every complete case in tests/Fixtures/Processes/ShellCorpus, which
- * ShellCorpusTest compares the classifier with; class-decisions.jsonl names every intended difference. Run it in the app
+ * TreeParserShellCorpusTest compares the classifier with; class-decisions.jsonl names every intended difference. Run it in the app
  * container only after a reviewed rule change; twice gives the same bytes.
  *
  *   docker compose -p agent-journal-6 exec -T -e APP_ENV=testing -e DB_DATABASE=journal_hooks_test app \
