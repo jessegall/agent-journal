@@ -50,7 +50,7 @@ final class PostCommentTest extends TestCase
         'inboxes',
         'inbox_members',
         'number_groups',
-        'command_receipts',
+        'shell_receipts',
     ];
 
     private const string FIRST_ABSTRACT = 'Comment 1.';

@@ -13,7 +13,7 @@ use Spatie\LaravelData\Dto;
 final class RuleBundle extends Dto
 {
     /**
-     * @param  list<CommandRule>  $rules
+     * @param  list<ShellRule>  $rules
      */
     public function __construct(
         public readonly string $module,
@@ -23,7 +23,7 @@ final class RuleBundle extends Dto
 
     public function digest(): string
     {
-        $rules = array_map(fn (CommandRule $rule) => $rule->toArray(), $this->rules);
+        $rules = array_map(fn (ShellRule $rule) => $rule->toArray(), $this->rules);
 
         return hash('sha256', json_encode($rules, JSON_THROW_ON_ERROR));
     }

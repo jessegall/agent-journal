@@ -6,7 +6,7 @@ namespace App\Support;
 
 use App\Bus\Contracts\CallerReceipts as CallerReceiptsContract;
 use App\Bus\Data\ReceiptAnswer;
-use App\Shell\Models\CommandReceipt;
+use App\Shell\Models\ShellReceipt;
 use App\Shell\ReceiptCallers;
 
 /**
@@ -19,7 +19,7 @@ final readonly class CallerReceipts implements CallerReceiptsContract
     public function answerFor(string $command, string $requestKey, string $target): array
     {
         $caller = $this->callers->forCommand($command, $this->callers->current()->actor);
-        $receipt = CommandReceipt::findReadFor($caller, $command, $requestKey);
+        $receipt = ShellReceipt::findReadFor($caller, $command, $requestKey);
 
         if ($receipt === null || ! $receipt->isForTarget($target)) {
             return [];

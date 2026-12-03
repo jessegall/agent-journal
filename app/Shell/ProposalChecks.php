@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Shell;
 
-use App\Shell\Data\CommandRule;
+use App\Shell\Data\ShellRule;
 use App\Shell\Enums\ScopeType;
 use App\Shell\Exceptions\RuleProposalRefused;
 
@@ -14,14 +14,14 @@ use App\Shell\Exceptions\RuleProposalRefused;
  */
 final readonly class ProposalChecks
 {
-    public function __construct(private CommandRuleRegistry $rules) {}
+    public function __construct(private ShellRuleRegistry $rules) {}
 
     /**
      * @param  bool  $isHeldForReader  whether the request the rule answers already holds the command for its reader
      *
      * @throws RuleProposalRefused
      */
-    public function check(CommandRule $rule, bool $isHeldForReader): void
+    public function check(ShellRule $rule, bool $isHeldForReader): void
     {
         if ($rule->scope->type !== ScopeType::Project) {
             throw RuleProposalRefused::outsideProject($rule->id);

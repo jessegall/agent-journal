@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Processes\Data;
 
-use App\Shell\Models\CommandRequest;
+use App\Shell\Models\ShellRequest;
 use Spatie\LaravelData\Data;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
@@ -24,7 +24,7 @@ final class RequestRowData extends Data
         public readonly string $href,
     ) {}
 
-    public static function fromRequest(CommandRequest $request, string $href): self
+    public static function fromRequest(ShellRequest $request, string $href): self
     {
         return new self(
             $request->id,

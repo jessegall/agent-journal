@@ -6,8 +6,8 @@ namespace App\Processes\Data;
 
 use App\Agents\Data\CommandPart;
 use App\Processes\Enums\ShellDialect;
-use App\Shell\Enums\CommandType;
 use App\Shell\Enums\ParseOutcome;
+use App\Shell\Enums\ShellType;
 use Spatie\LaravelData\Dto;
 
 /**
@@ -53,7 +53,7 @@ final class ShellCommand extends Dto
     public function needsStartProcess(): bool
     {
         return array_any($this->parts, fn (CommandPart $part) => $part->isTestOrBuild)
-            && ! array_any($this->parts, fn (CommandPart $part) => $part->type === CommandType::Unknown);
+            && ! array_any($this->parts, fn (CommandPart $part) => $part->type === ShellType::Unknown);
     }
 
     /**

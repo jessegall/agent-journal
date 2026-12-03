@@ -6,11 +6,11 @@ namespace Tests\Unit\Processes;
 
 use App\Agents\Models\Agent;
 use App\Sessions\Data\ProcessGrants;
-use App\Shell\Data\CommandClassSet;
-use App\Shell\Data\CommandPattern;
-use App\Shell\Data\CommandPatternSet;
-use App\Shell\Data\CommandPermissions;
-use App\Shell\Enums\CommandClass;
+use App\Shell\Data\ShellClassSet;
+use App\Shell\Data\ShellPattern;
+use App\Shell\Data\ShellPatternSet;
+use App\Shell\Data\ShellPermissions;
+use App\Shell\Enums\ShellClass;
 use Tests\TestCase;
 
 /**
@@ -26,13 +26,13 @@ final class ProfilePermissionsTest extends TestCase
             $grants->allowed,
             $grants->refused,
             $grants->ceiling,
-            CommandPatternSet::of(CommandPattern::exact('git', 'push')),
-            CommandPatternSet::of(CommandPattern::exact('git', 'push')),
+            ShellPatternSet::of(ShellPattern::exact('git', 'push')),
+            ShellPatternSet::of(ShellPattern::exact('git', 'push')),
         );
 
-        $permissions = CommandPermissions::granted('profile:test@1', $denying);
+        $permissions = ShellPermissions::granted('profile:test@1', $denying);
 
-        $this->assertFalse($permissions->admits(CommandClassSet::of(CommandClass::VersionControl), ['git', 'push']));
-        $this->assertTrue($permissions->admits(CommandClassSet::of(CommandClass::VersionControl), ['git', 'status']));
+        $this->assertFalse($permissions->admits(ShellClassSet::of(ShellClass::VersionControl), ['git', 'push']));
+        $this->assertTrue($permissions->admits(ShellClassSet::of(ShellClass::VersionControl), ['git', 'status']));
     }
 }

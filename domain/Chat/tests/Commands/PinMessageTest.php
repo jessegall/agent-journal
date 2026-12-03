@@ -32,7 +32,7 @@ final class PinMessageTest extends TestCase
         'inboxes',
         'inbox_members',
         'assignments',
-        'command_receipts',
+        'shell_receipts',
         'messages',
         'message_pins',
     ];

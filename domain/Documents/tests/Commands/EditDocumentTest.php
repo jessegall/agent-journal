@@ -35,7 +35,7 @@ final class EditDocumentTest extends TestCase
         'agent_sessions',
         'session_tokens',
         'agent_stacks',
-        'command_receipts',
+        'shell_receipts',
         'links',
         'documents',
         'document_revisions',

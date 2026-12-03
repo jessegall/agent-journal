@@ -20,7 +20,7 @@ use App\Support\Command;
 final readonly class ProposeRuleDeclarationCommand extends Command
 {
     public function __construct(
-        public string $commandRequestId,
+        public string $shellRequestId,
         public string $declarationFile,
     ) {}
 }

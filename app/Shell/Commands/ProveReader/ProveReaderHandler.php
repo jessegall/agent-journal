@@ -9,16 +9,16 @@ use App\Processes\Models\ReaderProof;
 use App\Processes\Models\ReaderRevision;
 use App\Processes\ReaderProofCheck;
 use App\Shell\ActiveRules;
-use App\Shell\Data\CommandRule;
 use App\Shell\Data\OwnerApproval;
 use App\Shell\Data\ReaderApproval;
+use App\Shell\Data\ShellRule;
 use App\Shell\Exceptions\ReaderProofFailed;
 use App\Shell\Exceptions\ReaderProposalRefused;
 use App\Shell\Exceptions\RequestTransitionRefused;
 use App\Shell\Models\ClassificationRule;
-use App\Shell\Models\CommandRequest;
 use App\Shell\Models\RuleProposal;
 use App\Shell\Models\RuleProposalRevision;
+use App\Shell\Models\ShellRequest;
 use App\Shell\RuleApprovals;
 
 /**
@@ -40,7 +40,7 @@ final readonly class ProveReaderHandler implements CommandHandler
      */
     public function handle(ProveReaderCommand $command): string
     {
-        $request = CommandRequest::findLockedForChange($command->commandRequestId);
+        $request = ShellRequest::findLockedForChange($command->shellRequestId);
 
         if (! $request->awaitsProof()) {
             throw ReaderProofFailed::notAwaiting($request->nextStep->command);
@@ -48,7 +48,7 @@ final readonly class ProveReaderHandler implements CommandHandler
 
         $reader = ReaderRevision::query()
             ->whereKey($command->readerRevisionId)
-            ->ofCommandRequest($request->id)
+            ->ofShellRequest($request->id)
             ->sole();
 
         $declaration = RuleProposalRevision::query()->answering($request, $reader->declaration_revision)->first();
@@ -71,11 +71,11 @@ final readonly class ProveReaderHandler implements CommandHandler
     /**
      * Whether the rule lets run exactly what a rule in force already does, so all it adds is how its output is read.
      */
-    private function isOnlyAddingAReader(CommandRule $rule): bool
+    private function isOnlyAddingAReader(ShellRule $rule): bool
     {
         return array_any(
             $this->rules->registry()->declaredRules(),
-            fn (CommandRule $inForce) => $inForce->operation() === $rule->operation()
+            fn (ShellRule $inForce) => $inForce->operation() === $rule->operation()
                 && $rule->admitsTheSameAs($inForce),
         );
     }
@@ -85,13 +85,13 @@ final readonly class ProveReaderHandler implements CommandHandler
      * how it reads its own output.
      */
     private function approveAtOnce(
-        CommandRequest $request,
+        ShellRequest $request,
         ReaderRevision $reader,
         ReaderProof $proof,
-        CommandRule $rule,
+        ShellRule $rule,
         ProveReaderCommand $command,
     ): void {
-        $proposal = RuleProposal::query()->ofCommandRequest($request->id)->lockForUpdate()->sole();
+        $proposal = RuleProposal::query()->ofShellRequest($request->id)->lockForUpdate()->sole();
         $proposal->loadMissing('project');
         $inForce = ClassificationRule::create($proposal->project, $rule)->active_revision;
 

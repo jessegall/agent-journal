@@ -25,7 +25,7 @@ final class CancelSubagentAssignmentTest extends TestCase
 {
     use CommitsHookRows;
 
-    private const array TABLES = ['agent_stacks', 'command_receipts'];
+    private const array TABLES = ['agent_stacks', 'shell_receipts'];
 
     public function test_the_assignment_closes_and_another_agent_cannot_cancel_it(): void
     {

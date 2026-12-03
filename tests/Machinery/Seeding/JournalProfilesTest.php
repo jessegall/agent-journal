@@ -30,7 +30,7 @@ final class JournalProfilesTest extends TestCase
      * The profile and settings commands commit for real, so these tables are emptied around each test.
      */
     protected const array TABLES = [
-        'profile_draft_revisions', 'profile_drafts', 'profile_revisions', 'profiles', 'settings_records', 'command_receipts',
+        'profile_draft_revisions', 'profile_drafts', 'profile_revisions', 'profiles', 'settings_records', 'shell_receipts',
     ];
 
     protected function setUp(): void

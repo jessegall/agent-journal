@@ -53,7 +53,7 @@ final class ApproveShareRequestTest extends SharingTestCase
     use CommitsHookRows;
 
     private const array TABLES = [
-        'command_receipts',
+        'shell_receipts',
         'share_audits',
         'share_members',
         'share_gateway_operations',

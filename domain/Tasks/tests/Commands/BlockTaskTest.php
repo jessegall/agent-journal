@@ -37,7 +37,7 @@ final class BlockTaskTest extends TestCase
         'agent_sessions',
         'agent_stacks',
         'assignments',
-        'command_receipts',
+        'shell_receipts',
         'number_groups',
         'inboxes',
         'inbox_members',

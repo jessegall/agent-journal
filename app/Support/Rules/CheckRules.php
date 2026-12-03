@@ -5,13 +5,13 @@ declare(strict_types=1);
 namespace App\Support\Rules;
 
 use App\Shell\Data\ArgumentGrammar;
-use App\Shell\Data\CommandClassSet;
-use App\Shell\Data\CommandRule;
 use App\Shell\Data\OptionGrammar;
 use App\Shell\Data\ProgramSpellings;
-use App\Shell\Enums\CommandClass;
-use App\Shell\Enums\CommandType;
+use App\Shell\Data\ShellClassSet;
+use App\Shell\Data\ShellRule;
 use App\Shell\Enums\OperandType;
+use App\Shell\Enums\ShellClass;
+use App\Shell\Enums\ShellType;
 use App\Shell\Enums\ToolType;
 
 /**
@@ -35,7 +35,7 @@ final readonly class CheckRules
     ];
 
     /**
-     * @return list<CommandRule>
+     * @return list<ShellRule>
      */
     public function all(): array
     {
@@ -44,8 +44,8 @@ final readonly class CheckRules
         $pathOperands = ArgumentGrammar::operands(OperandType::Path);
         $projectOption = OptionGrammar::valued(OperandType::Path, '-p', '--project');
 
-        $read = CommandClassSet::of(CommandClass::Verification, CommandClass::Read);
-        $fix = CommandClassSet::of(CommandClass::Verification, CommandClass::Read, CommandClass::Edit);
+        $read = ShellClassSet::of(ShellClass::Verification, ShellClass::Read);
+        $fix = ShellClassSet::of(ShellClass::Verification, ShellClass::Read, ShellClass::Edit);
         $php = ProgramSpellings::php();
         $phpstan = ProgramSpellings::from(['family' => 'phpstan', 'spellings' => ['phpstan.phar']]);
 
@@ -199,22 +199,22 @@ final readonly class CheckRules
         ProgramSpellings $program,
         array $subcommands,
         ArgumentGrammar $arguments,
-        CommandClassSet $classes,
-    ): CommandRule {
+        ShellClassSet $classes,
+    ): ShellRule {
         $tool = self::TOOLS[$id] ?? ToolType::Other;
 
-        $rule = CommandRule::forCheck(
+        $rule = ShellRule::forCheck(
             $id,
             $program,
             $subcommands,
             $arguments,
             $classes,
-            CommandType::Verification,
+            ShellType::Verification,
             $tool,
         );
 
         // A check that changes no file ends on its own, so its run may go on past the foreground deadline.
-        if ($classes->contains(CommandClass::Edit)) {
+        if ($classes->contains(ShellClass::Edit)) {
             return $rule;
         }
 

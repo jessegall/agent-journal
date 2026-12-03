@@ -25,7 +25,7 @@ final class SubagentStateTest extends TestCase
 {
     use CommitsHookRows;
 
-    private const array TABLES = ['agent_stacks', 'command_receipts'];
+    private const array TABLES = ['agent_stacks', 'shell_receipts'];
 
     private const string JOB = 'job-1';
 

@@ -44,7 +44,7 @@ final class AddPhaseTasksTest extends TestCase
         'tasks',
         'users',
         'number_groups',
-        'command_receipts',
+        'shell_receipts',
         'task_runs',
         'agents',
         'agent_sessions',

@@ -34,7 +34,7 @@ final class ReassignRecordTest extends TestCase
         'agents',
         'tasks',
         'assignments',
-        'command_receipts',
+        'shell_receipts',
     ];
 
     /**

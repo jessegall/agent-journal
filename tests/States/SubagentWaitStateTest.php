@@ -22,7 +22,7 @@ final class SubagentWaitStateTest extends TestCase
 {
     use CommitsHookRows;
 
-    private const array TABLES = ['agent_stacks', 'command_receipts'];
+    private const array TABLES = ['agent_stacks', 'shell_receipts'];
 
     public function test_the_wait_finishes_once_its_last_job_ended(): void
     {

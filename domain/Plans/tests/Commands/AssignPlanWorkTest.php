@@ -53,7 +53,7 @@ final class AssignPlanWorkTest extends TestCase
         'phase_tasks',
         'assignments',
         'number_groups',
-        'command_receipts',
+        'shell_receipts',
         'agent_sessions',
         'session_tokens',
     ];

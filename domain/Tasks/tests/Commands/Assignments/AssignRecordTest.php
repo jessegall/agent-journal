@@ -45,7 +45,7 @@ final class AssignRecordTest extends TestCase
         'inboxes',
         'inbox_members',
         'assignments',
-        'command_receipts',
+        'shell_receipts',
         'agent_sessions',
         'session_tokens',
         'number_groups',

@@ -47,7 +47,7 @@ final class ResumeTaskRunTest extends TestCase
         'inbox_members',
         'assignments',
         'claim_authorizations',
-        'command_receipts',
+        'shell_receipts',
         'number_groups',
     ];
 

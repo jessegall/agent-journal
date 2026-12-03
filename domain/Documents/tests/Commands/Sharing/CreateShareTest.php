@@ -31,12 +31,12 @@ use App\Sharing\Support\Share\ShareBudget;
 use App\Sharing\Support\Share\ShareDuration;
 use App\Sharing\Support\Share\ShareGrant;
 use App\Sharing\Support\Share\ShareLinkedCandidate;
-use App\Sharing\Support\ShareLinkReader;
 use App\Sharing\Support\Share\ShareRecordRegistry;
 use App\Sharing\Support\Share\ShareScopeFinder;
-use App\Sharing\Support\ShareSummary;
 use App\Sharing\Support\Share\ShareToken;
-use App\Shell\Models\CommandReceipt;
+use App\Sharing\Support\ShareLinkReader;
+use App\Sharing\Support\ShareSummary;
+use App\Shell\Models\ShellReceipt;
 use App\Skills\Exceptions\RequestKeyConflict;
 use App\Support\ActorReference;
 use App\Support\Reads\Contracts\ReadMeter;
@@ -84,7 +84,7 @@ final class CreateShareTest extends SharingTestCase
     private ShareGatewayConfiguration $configuration;
 
     private const array TABLES = [
-        'command_receipts',
+        'shell_receipts',
         'share_audits',
         'share_members',
         'share_gateway_operations',
@@ -196,7 +196,7 @@ final class CreateShareTest extends SharingTestCase
     {
         $summary = $this->create($this->preview([]));
         $token = (string) Share::query()->findOrFail($summary->shareId)->token_ciphertext;
-        $receipt = CommandReceipt::query()->sole();
+        $receipt = ShellReceipt::query()->sole();
 
         $this->assertStringNotContainsString($token, (string) json_encode($receipt->getAttributes()));
 
@@ -411,7 +411,7 @@ final class CreateShareTest extends SharingTestCase
 
         $this->assertStringNotContainsString(
             FakeShareGateway::PUBLIC_ORIGIN,
-            (string) json_encode($this->app->make(ConnectionInterface::class)->table('command_receipts')->get()->all()),
+            (string) json_encode($this->app->make(ConnectionInterface::class)->table('shell_receipts')->get()->all()),
         );
     }
 

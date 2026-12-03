@@ -46,7 +46,7 @@ final class CancelPlanTest extends TestCase
         'tasks',
         'assignments',
         'agents',
-        'command_receipts',
+        'shell_receipts',
     ];
 
     private User $owner;

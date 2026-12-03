@@ -43,7 +43,7 @@ final class OpenDocumentTest extends TestCase
         'documents',
         'number_groups',
         'agent_stacks',
-        'command_receipts',
+        'shell_receipts',
         'agents',
         'agent_sessions',
         'users',

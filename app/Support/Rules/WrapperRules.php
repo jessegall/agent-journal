@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace App\Support\Rules;
 
-use App\Shell\Data\CommandClassSet;
 use App\Shell\Data\OptionGrammar;
+use App\Shell\Data\ShellClassSet;
 use App\Shell\Data\WrapperRule;
-use App\Shell\Enums\CommandClass;
 use App\Shell\Enums\OperandType;
+use App\Shell\Enums\ShellClass;
 
 /**
  * Core's wrappers: programs whose child command is classified as its own command, each
@@ -21,7 +21,7 @@ final readonly class WrapperRules
      */
     public function byFamily(): array
     {
-        $processControlClasses = CommandClassSet::of(CommandClass::ProcessControl);
+        $processControlClasses = ShellClassSet::of(ShellClass::ProcessControl);
         $pFlag = OptionGrammar::flag('-p');
 
         $rules = [
@@ -31,11 +31,11 @@ final readonly class WrapperRules
                     OptionGrammar::flag('-i', '--ignore-environment'),
                     OptionGrammar::valued(OperandType::Name, '-u', '--unset'),
                 ],
-                CommandClassSet::none(),
+                ShellClassSet::none(),
                 takesAssignments: true,
             ),
-            new WrapperRule('command', [$pFlag], CommandClassSet::none()),
-            new WrapperRule('builtin', [], CommandClassSet::none()),
+            new WrapperRule('command', [$pFlag], ShellClassSet::none()),
+            new WrapperRule('builtin', [], ShellClassSet::none()),
             new WrapperRule(
                 'sudo',
                 [
@@ -45,7 +45,7 @@ final readonly class WrapperRules
                     OptionGrammar::flag('-n', '--non-interactive'),
                     OptionGrammar::flag('-H', '--set-home'),
                 ],
-                CommandClassSet::of(CommandClass::PrivilegeChange),
+                ShellClassSet::of(ShellClass::PrivilegeChange),
             ),
             new WrapperRule(
                 'nice',
@@ -64,7 +64,7 @@ final readonly class WrapperRules
                 leadingOperands: 1,
             ),
             new WrapperRule('exec', [], $processControlClasses),
-            new WrapperRule('time', [$pFlag], CommandClassSet::none()),
+            new WrapperRule('time', [$pFlag], ShellClassSet::none()),
             new WrapperRule('xargs', [
                 OptionGrammar::flag('-0', '--null'),
                 OptionGrammar::flag(
@@ -85,7 +85,7 @@ final readonly class WrapperRules
                 ),
                 OptionGrammar::valued(OperandType::Text, '-d', '--delimiter'),
                 OptionGrammar::valued(OperandType::Text, '-I'),
-            ], CommandClassSet::none()),
+            ], ShellClassSet::none()),
         ];
 
         return array_combine(array_map(fn (WrapperRule $rule) => $rule->family, $rules), $rules);

@@ -28,7 +28,7 @@ final class SubmitSubagentReportTest extends TestCase
 {
     use CommitsHookRows;
 
-    private const array TABLES = ['agent_stacks', 'command_receipts'];
+    private const array TABLES = ['agent_stacks', 'shell_receipts'];
 
     private const string REPORT = 'The code reads as described.';
 

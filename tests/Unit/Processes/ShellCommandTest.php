@@ -8,9 +8,9 @@ use App\Agents\Data\CommandPart;
 use App\Processes\Data\ShellCommand;
 use App\Processes\Enums\PartJoin;
 use App\Processes\Enums\ShellDialect;
-use App\Shell\Enums\CommandEffect;
-use App\Shell\Enums\CommandType;
 use App\Shell\Enums\ParseOutcome;
+use App\Shell\Enums\ShellEffect;
+use App\Shell\Enums\ShellType;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
@@ -25,17 +25,17 @@ final class ShellCommandTest extends TestCase
     public static function lines(): iterable
     {
         yield 'a line read whole whose parts only read' => [
-            self::line(ParseOutcome::Complete, CommandEffect::ReadsOnly, CommandEffect::ReadsOnly),
+            self::line(ParseOutcome::Complete, ShellEffect::ReadsOnly, ShellEffect::ReadsOnly),
             true,
         ];
 
         yield 'a line with one part that changes files' => [
-            self::line(ParseOutcome::Complete, CommandEffect::ReadsOnly, CommandEffect::ChangesFiles),
+            self::line(ParseOutcome::Complete, ShellEffect::ReadsOnly, ShellEffect::ChangesFiles),
             false,
         ];
 
         yield 'a line with a part whose effect is unknown' => [
-            self::line(ParseOutcome::Complete, CommandEffect::Unknown),
+            self::line(ParseOutcome::Complete, ShellEffect::Unknown),
             false,
         ];
 
@@ -49,10 +49,10 @@ final class ShellCommandTest extends TestCase
         $this->assertSame(! $readsOnly, $line->changesFiles());
     }
 
-    private static function line(ParseOutcome $outcome, CommandEffect ...$effects): ShellCommand
+    private static function line(ParseOutcome $outcome, ShellEffect ...$effects): ShellCommand
     {
         return new ShellCommand('the line', ShellDialect::Bash, $outcome, array_map(
-            fn (CommandEffect $effect) => new CommandPart('driver', [], $effect, CommandType::Ordinary, false, PartJoin::End),
+            fn (ShellEffect $effect) => new CommandPart('driver', [], $effect, ShellType::Ordinary, false, PartJoin::End),
             array_values($effects),
         ));
     }

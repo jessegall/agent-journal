@@ -1,0 +1,39 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Mcp;
+
+use App\Mcp\Tools\ShellRequestProveTool;
+use App\Shell\Commands\ProveReader\ProveReaderCommand;
+use Illuminate\Support\Str;
+use Tests\Support\Entries\Attributes\TestsMcpTool;
+use Tests\Support\Entries\McpToolEntryTestCase;
+use Tests\Support\Entries\ToolCall;
+use Tests\Support\Processes\HoldsShellRequests;
+use Tests\Support\Seeding\TestJournal;
+
+/**
+ * An agent proves a reader on its runs: the tool sends the one prove command and names the proof it made.
+ */
+#[TestsMcpTool(ShellRequestProveTool::class)]
+final class ShellRequestProveToolTest extends McpToolEntryTestCase
+{
+    use HoldsShellRequests;
+
+    protected function arrange(TestJournal $journal): ToolCall
+    {
+        $start = $journal->owner()->signedStart('Runner');
+        $request = $this->heldRequest($journal, $start);
+        $run = strtolower((string) Str::ulid());
+
+        return ToolCall::by($start)
+            ->arguments(['request' => $request, 'reader_revision' => 'reader-1', 'runs' => [$run], 'request_key' => 'prove-1'])
+            ->reply(ProveReaderCommand::class, Str::ulid())
+            ->expects(ProveReaderCommand::class, [
+                'shellRequestId' => $request,
+                'readerRevisionId' => 'reader-1',
+                'runIds' => [$run],
+            ]);
+    }
+}

@@ -8,9 +8,9 @@ use App\Mcp\Concerns\BoundedReads;
 use App\Mcp\Concerns\Linkable;
 use App\Processes\Exceptions\RevisionImmutable;
 use App\Records\Contracts\ReadableModel;
-use App\Shell\Data\CommandRule;
 use App\Shell\Data\ProposedRule;
 use App\Shell\Data\RuleExample;
+use App\Shell\Data\ShellRule;
 use App\Support\ActorReference;
 use App\Support\Eloquent\Accessor;
 use App\Support\Eloquent\JournalModel;
@@ -25,7 +25,7 @@ use Spatie\LaravelData\DataCollection;
  * @property string $id
  * @property string $rule_proposal_id
  * @property int $revision
- * @property CommandRule $payload
+ * @property ShellRule $payload
  * @property string $evidence
  * @property DataCollection<int, RuleExample> $examples
  * @property string $author_type
@@ -50,7 +50,7 @@ final class RuleProposalRevision extends JournalModel implements ReadableModel
     {
         return [
             'revision' => 'integer',
-            'payload' => CommandRule::class,
+            'payload' => ShellRule::class,
             'examples' => DataCollection::class.':'.RuleExample::class,
         ];
     }
@@ -120,9 +120,9 @@ final class RuleProposalRevision extends JournalModel implements ReadableModel
      * @param  Builder<self>  $query
      */
     #[Scope]
-    protected function answering(Builder $query, CommandRequest $request, int $revision): void
+    protected function answering(Builder $query, ShellRequest $request, int $revision): void
     {
-        $query->whereRelation('proposal', 'command_request_id', $request->id)->where('revision', $revision);
+        $query->whereRelation('proposal', 'shell_request_id', $request->id)->where('revision', $revision);
     }
 
     /**

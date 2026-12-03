@@ -31,17 +31,17 @@ use App\Projects\Contracts\CurrentProject;
 use App\Projects\SelectedProject;
 use App\Sessions\Contracts\SessionPolicyReader;
 use App\Shell\ActiveRules;
-use App\Shell\Commands\OpenCommandRequest\OpenCommandRequestCommand;
+use App\Shell\Commands\OpenShellRequest\OpenShellRequestCommand;
 use App\Shell\Data\Classification;
-use App\Shell\Data\CommandPermissions;
 use App\Shell\Data\PartClassification;
+use App\Shell\Data\ShellPermissions;
 use App\Shell\Enums\AdmissionRefusalCode;
 use App\Shell\Enums\OutputRequirement;
 use App\Shell\Enums\ParseOutcome;
 use App\Shell\Enums\RequestPauseReason;
-use App\Shell\Exceptions\CommandRuleConflict;
-use App\Shell\Models\CommandRequest;
+use App\Shell\Exceptions\ShellRuleConflict;
 use App\Shell\Models\RuleRevision;
+use App\Shell\Models\ShellRequest;
 use App\States\StackAccess;
 use App\Support\ActorReference;
 use App\Support\StackTransaction;
@@ -128,7 +128,7 @@ final readonly class ShellAdmission implements ShellAdmissionContract
             $refusal = $this->firstRefusal($tree, $classification, $admitting, $actor);
         } catch (ClassificationUnavailable $unavailable) {
             return $this->failed(AdmissionRefusalCode::ClassificationUnavailable, $tree, $unavailable);
-        } catch (CommandRuleConflict $conflict) {
+        } catch (ShellRuleConflict $conflict) {
             return $this->failed(AdmissionRefusalCode::RuleConflict, $tree, $conflict);
         }
 
@@ -301,7 +301,7 @@ final readonly class ShellAdmission implements ShellAdmissionContract
     }
 
     private function permissionRefusal(
-        CommandPermissions $permissions,
+        ShellPermissions $permissions,
         ShellTree $tree,
         Classification $classification,
         PartClassification $part,
@@ -336,8 +336,8 @@ final readonly class ShellAdmission implements ShellAdmissionContract
     ): AdmissionRefusal {
         $operation = $part->contracts === [] ? $part->program->family ?? 'unknown' : $part->contracts[0]->operation;
         $digest = hash('sha256', $operation);
-        $open = new OpenCommandRequestCommand($operation, $digest, $tree->source, $context->workingFolder, $reason);
-        $request = CommandRequest::query()->findOrFail($this->commands->run($open));
+        $open = new OpenShellRequestCommand($operation, $digest, $tree->source, $context->workingFolder, $reason);
+        $request = ShellRequest::query()->findOrFail($this->commands->run($open));
 
         return $refusal->heldIn($request->id, $request->nextStep->command);
     }
@@ -360,7 +360,7 @@ final readonly class ShellAdmission implements ShellAdmissionContract
 
             $bindingDigest = hash('sha256', $operation);
 
-            $this->commands->run(new OpenCommandRequestCommand(
+            $this->commands->run(new OpenShellRequestCommand(
                 $operation,
                 $bindingDigest,
                 $tree->source,
@@ -523,7 +523,7 @@ final readonly class ShellAdmission implements ShellAdmissionContract
     private function failed(
         AdmissionRefusalCode $code,
         ShellTree $tree,
-        ClassificationUnavailable|CommandRuleConflict $failure,
+        ClassificationUnavailable|ShellRuleConflict $failure,
     ): Admission {
         return Admission::refused($this->unreadable($code, $tree, $failure));
     }
@@ -531,7 +531,7 @@ final readonly class ShellAdmission implements ShellAdmissionContract
     private function unreadable(
         AdmissionRefusalCode $code,
         ShellTree $tree,
-        ClassificationUnavailable|CommandRuleConflict $failure,
+        ClassificationUnavailable|ShellRuleConflict $failure,
     ): AdmissionRefusal {
         return $this->refusal($code, $tree, $failure->reason, AgentText::of('core.shell.retry_when_readable'));
     }

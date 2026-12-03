@@ -22,7 +22,7 @@ final class JournalSubagentsTest extends TestCase
 {
     use CommitsHookRows;
 
-    private const array TABLES = ['agent_stacks', 'command_receipts'];
+    private const array TABLES = ['agent_stacks', 'shell_receipts'];
 
     public function test_a_delegated_jobs_child_runs_under_its_bound_session(): void
     {

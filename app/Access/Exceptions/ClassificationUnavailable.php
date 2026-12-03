@@ -9,7 +9,7 @@ use App\Agents\Data\AgentText;
 use App\Bus\Contracts\CommandRefusal;
 use App\Sharing\Concerns\RendersRefusal;
 use App\Sharing\Contracts\Refusals\CodedRefusal;
-use App\Shell\Exceptions\CommandRuleConflict;
+use App\Shell\Exceptions\ShellRuleConflict;
 use App\States\Engine\Enums\RefusalCode;
 use RuntimeException;
 use Throwable;
@@ -32,7 +32,7 @@ final class ClassificationUnavailable extends RuntimeException implements CodedR
         return new self(AgentText::of('core.shell.rules_unreadable'), $texts, $failure);
     }
 
-    public static function conflicting(CommandRuleConflict $conflict, AgentTexts $texts): self
+    public static function conflicting(ShellRuleConflict $conflict, AgentTexts $texts): self
     {
         return new self(
             AgentText::of('core.shell.rules_conflict', ['conflict' => $conflict->reason]),

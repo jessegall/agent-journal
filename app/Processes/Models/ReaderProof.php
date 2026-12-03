@@ -22,7 +22,7 @@ use Spatie\LaravelData\DataCollection;
 /**
  * @property string $id
  * @property string $project_id
- * @property string $command_request_id
+ * @property string $shell_request_id
  * @property string $reader_revision_id
  * @property string $rule_proposal_revision_id
  * @property DataCollection<int, ProvenBranch> $proven_branches
@@ -66,7 +66,7 @@ final class ReaderProof extends JournalModel implements ProjectOwned, ReadableMo
     ): self {
         $readerProof = new self();
         $readerProof->project_id = $reader->project_id;
-        $readerProof->command_request_id = $reader->command_request_id;
+        $readerProof->shell_request_id = $reader->shell_request_id;
         $readerProof->reader_revision_id = $reader->id;
         $readerProof->rule_proposal_revision_id = $declaration->id;
         $readerProof->proven_branches = ProvenBranch::collect($branches, DataCollection::class);

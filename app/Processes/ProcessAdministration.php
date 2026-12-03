@@ -6,7 +6,7 @@ namespace App\Processes;
 
 use App\Access\Contracts\CurrentAuthorizer;
 use App\Agents\Enums\AccessType;
-use App\Shell\Models\CommandRequest;
+use App\Shell\Models\ShellRequest;
 use App\Shell\Policies\ProcessAdministrationPolicy;
 
 /**
@@ -20,7 +20,7 @@ final readonly class ProcessAdministration
     {
         $granted = $this->authorizer->filterActions(
             ProcessAdministrationPolicy::class,
-            CommandRequest::class,
+            ShellRequest::class,
             [AccessType::Edit],
         );
 

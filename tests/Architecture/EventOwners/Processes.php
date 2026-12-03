@@ -105,7 +105,7 @@ return [
         'role' => EventRole::CommandFact,
         'migrated' => false,
         'producers' => [
-            'app/Shell/Commands/RetireCommandRule/RetireCommandRuleHandler.php',
+            'app/Shell/Commands/RetireShellRule/RetireShellRuleHandler.php',
         ],
     ],
     RunChanged::class => [

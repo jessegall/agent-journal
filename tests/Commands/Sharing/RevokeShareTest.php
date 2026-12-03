@@ -42,7 +42,7 @@ final class RevokeShareTest extends SharingTestCase
     private const string TRIGGER_REFUSAL = 'refused for the test';
 
     private const array TABLES = [
-        'command_receipts',
+        'shell_receipts',
         'share_audits',
         'share_members',
         'share_gateway_operations',

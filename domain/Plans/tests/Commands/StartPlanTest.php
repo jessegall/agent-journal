@@ -40,7 +40,7 @@ final class StartPlanTest extends TestCase
         'assignments',
         'users',
         'number_groups',
-        'command_receipts',
+        'shell_receipts',
     ];
 
     private PlanFixtures $plans;

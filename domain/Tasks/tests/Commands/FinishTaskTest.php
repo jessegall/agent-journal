@@ -50,7 +50,7 @@ final class FinishTaskTest extends TestCase
         'links',
         'users',
         'number_groups',
-        'command_receipts',
+        'shell_receipts',
         'inboxes',
         'inbox_members',
     ];

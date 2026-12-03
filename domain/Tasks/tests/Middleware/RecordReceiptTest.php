@@ -14,7 +14,7 @@ use App\Http\Middleware\Web\ReadIdempotencyKey;
 use App\Records\Models\AssignmentRecord;
 use App\Shell\Enums\ReceiptStatus;
 use App\Shell\Exceptions\RequestKeyExpired;
-use App\Shell\Models\CommandReceipt;
+use App\Shell\Models\ShellReceipt;
 use App\Skills\Exceptions\RequestKeyConflict;
 use App\Support\ActorReference;
 use App\Support\Assign\AssigneeIdentity;
@@ -142,7 +142,7 @@ final class RecordReceiptTest extends TestCase
         $this->travel(31)->days();
 
         $this->assertThrows(fn () => $this->retainAs(1, 11, 'old'), RequestKeyExpired::class);
-        $this->assertNull(CommandReceipt::query()->withoutGlobalScopes()->sole()->refuses_until);
+        $this->assertNull(ShellReceipt::query()->withoutGlobalScopes()->sole()->refuses_until);
     }
 
     public function test_a_call_without_a_key_is_refused(): void
@@ -177,7 +177,7 @@ final class RecordReceiptTest extends TestCase
 
         $this->assertSame($first, $repeat);
         $this->assertSame(1, $this->rowCount());
-        $receipt = CommandReceipt::query()->sole();
+        $receipt = ShellReceipt::query()->sole();
         $this->assertSame('user', $receipt->author_type);
         $this->assertNull($receipt->session_id);
         $this->assertSame(KeepNoteCommand::class, $receipt->command);
@@ -204,7 +204,7 @@ final class RecordReceiptTest extends TestCase
         );
 
         $this->assertSame(0, $this->rowCount());
-        $this->assertSame(0, CommandReceipt::query()->count());
+        $this->assertSame(0, ShellReceipt::query()->count());
     }
 
     public function test_a_key_past_its_retention_is_refused_and_not_run_again(): void
@@ -231,7 +231,7 @@ final class RecordReceiptTest extends TestCase
         $this->travel(32)->days();
         $this->prune();
 
-        $receipt = CommandReceipt::query()->sole();
+        $receipt = ShellReceipt::query()->sole();
         $this->assertSame(ReceiptStatus::Expired, $receipt->status);
         $this->assertNull($receipt->result);
         $this->assertThrows(fn () => $bus->run(new KeepNoteCommand('kept')), RequestKeyExpired::class);
@@ -239,7 +239,7 @@ final class RecordReceiptTest extends TestCase
         $this->travel(334)->days();
         $this->prune();
 
-        $this->assertSame(0, CommandReceipt::query()->count());
+        $this->assertSame(0, ShellReceipt::query()->count());
     }
 
     public function test_a_receipt_without_a_declared_retention_is_removed_after_thirty_days(): void
@@ -251,7 +251,7 @@ final class RecordReceiptTest extends TestCase
         $this->travel(31)->days();
         $this->prune();
 
-        $this->assertSame(0, CommandReceipt::query()->count());
+        $this->assertSame(0, ShellReceipt::query()->count());
     }
 
     public function test_the_same_key_of_a_user_and_an_agent_names_two_writes(): void
@@ -265,8 +265,8 @@ final class RecordReceiptTest extends TestCase
         $this->app->make(CommandBus::class)->run(new WriteNoteCommand('agent'));
 
         $this->assertSame(2, $this->rowCount());
-        $this->assertSame(1, CommandReceipt::query()->count());
-        $this->assertSame($start->session->id, CommandReceipt::query()->sole()->session_id);
+        $this->assertSame(1, ShellReceipt::query()->count());
+        $this->assertSame($start->session->id, ShellReceipt::query()->sole()->session_id);
     }
 
     public function test_the_idempotency_key_header_keys_the_request(): void
@@ -294,7 +294,7 @@ final class RecordReceiptTest extends TestCase
     }
 
     /**
-     * The setup the CommandReceipt cases share.
+     * The setup the ShellReceipt cases share.
      */
     public function test_a_normal_nested_call_has_no_receipt_of_its_own(): void
     {
@@ -304,7 +304,7 @@ final class RecordReceiptTest extends TestCase
 
         $this->assertSame(
             [CopyNoteCommand::class],
-            CommandReceipt::query()->withoutGlobalScopes()->pluck('command')->all(),
+            ShellReceipt::query()->withoutGlobalScopes()->pluck('command')->all(),
         );
     }
 
@@ -314,7 +314,7 @@ final class RecordReceiptTest extends TestCase
 
         $this->app->make(CommandBus::class)->run(new RoomNoteCommand($this->members(), 'Room'));
 
-        $receipt = CommandReceipt::query()->withoutGlobalScopes()->sole();
+        $receipt = ShellReceipt::query()->withoutGlobalScopes()->sole();
         $this->assertNotSame(self::KEY, $receipt->request_key);
         $this->assertSame(self::KEY, $this->app->make(RequestKey::class)->key());
     }
@@ -346,7 +346,7 @@ final class RecordReceiptTest extends TestCase
 
         $this->assertSame(
             2,
-            CommandReceipt::query()->withoutGlobalScopes()->where('command', RoomNoteCommand::class)->count(),
+            ShellReceipt::query()->withoutGlobalScopes()->where('command', RoomNoteCommand::class)->count(),
         );
     }
 
@@ -372,7 +372,7 @@ final class RecordReceiptTest extends TestCase
             $database = $this->app->make(ConnectionInterface::class);
 
             foreach ([
-                'command_receipts',
+                'shell_receipts',
                 'assignments',
                 'tasks',
                 'session_tokens',
@@ -395,7 +395,7 @@ final class RecordReceiptTest extends TestCase
             $database = $this->app->make(ConnectionInterface::class);
 
             foreach ([
-                'command_receipts',
+                'shell_receipts',
                 'module_command_rows',
             ] as $table) {
                 $database->table($table)->delete();

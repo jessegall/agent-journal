@@ -62,7 +62,7 @@ final class BaselineTimelinesTest extends TestCase
         'links',
         'assignments',
         'claim_authorizations',
-        'command_receipts',
+        'shell_receipts',
         'settings_records',
         'accounts',
     ];

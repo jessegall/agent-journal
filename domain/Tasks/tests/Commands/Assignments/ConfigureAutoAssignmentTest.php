@@ -47,7 +47,7 @@ final class ConfigureAutoAssignmentTest extends TestCase
         'session_tokens',
         'tasks',
         'auto_assignments',
-        'command_receipts',
+        'shell_receipts',
     ];
 
     protected function setUp(): void

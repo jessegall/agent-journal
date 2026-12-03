@@ -56,9 +56,6 @@ use App\Shell\Enums\AdmissionRefusalCode;
 use App\Shell\Enums\AnalysisLimit;
 use App\Shell\Enums\BindingType;
 use App\Shell\Enums\ClassificationStatus;
-use App\Shell\Enums\CommandClass;
-use App\Shell\Enums\CommandEffect;
-use App\Shell\Enums\CommandType;
 use App\Shell\Enums\EmptyPolicy;
 use App\Shell\Enums\EmptySelection;
 use App\Shell\Enums\EvidenceSource;
@@ -76,6 +73,9 @@ use App\Shell\Enums\RedirectType;
 use App\Shell\Enums\RequestPauseReason;
 use App\Shell\Enums\RequestStatus;
 use App\Shell\Enums\ScopeType;
+use App\Shell\Enums\ShellClass;
+use App\Shell\Enums\ShellEffect;
+use App\Shell\Enums\ShellType;
 use App\Shell\Enums\StepType;
 use App\Shell\Enums\StreamUse;
 use App\Shell\Enums\SummaryRule;
@@ -99,7 +99,7 @@ final class ProcessPages implements NavigationProvider, TypeProvider
     public function navigation(): array
     {
         return [
-            NavigationItem::link('command-requests', 'Command requests', 'processes.command-requests', Icon::Activity)
+            NavigationItem::link('shell-requests', 'Shell requests', 'processes.shell-requests', Icon::Activity)
                 ->offSidebar(),
             NavigationItem::link('runs', 'Process runs', 'processes.runs', Icon::Activity)->offSidebar(),
         ];
@@ -142,9 +142,9 @@ final class ProcessPages implements NavigationProvider, TypeProvider
             CaptureStatus::class,
             ClaimedOutcome::class,
             ClassificationStatus::class,
-            CommandClass::class,
-            CommandEffect::class,
-            CommandType::class,
+            ShellClass::class,
+            ShellEffect::class,
+            ShellType::class,
             EmptyPolicy::class,
             EmptySelection::class,
             EvidenceSource::class,

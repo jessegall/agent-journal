@@ -16,7 +16,7 @@ use App\Profiles\Models\PermissionRevocation;
 use App\Sessions\Contracts\ProfileRepository;
 use App\Sessions\Data\ProcessGrants;
 use App\Sessions\Exceptions\ProfileRetired;
-use App\Shell\Data\CommandPermissions;
+use App\Shell\Data\ShellPermissions;
 use App\Support\ActorReference;
 
 /**
@@ -31,13 +31,13 @@ final readonly class CommandPermissionQuery implements CommandPermissionResolver
         private ProfileRepository $profiles,
     ) {}
 
-    public function forCurrentSession(): CommandPermissions
+    public function forCurrentSession(): ShellPermissions
     {
         $authority = $this->actors->authority();
 
         if (! $authority instanceof StartProfileAuthority) {
             return PermissionRevocation::resolveNarrow(
-                CommandPermissions::granted($authority->description(), ProcessGrants::everything()),
+                ShellPermissions::granted($authority->description(), ProcessGrants::everything()),
             );
         }
 
@@ -47,7 +47,7 @@ final readonly class CommandPermissionQuery implements CommandPermissionResolver
     /**
      * @throws ActorNotAllowed
      */
-    public function forActor(ActorReference $actor): CommandPermissions
+    public function forActor(ActorReference $actor): ShellPermissions
     {
         if ($this->actors->hasActor() && $this->actors->actor()->isSameAs($actor)) {
             return $this->forCurrentSession();
@@ -73,10 +73,10 @@ final readonly class CommandPermissionQuery implements CommandPermissionResolver
         return $this->grantedBy($profile);
     }
 
-    private function grantedBy(ProfileSnapshot $profile): CommandPermissions
+    private function grantedBy(ProfileSnapshot $profile): ShellPermissions
     {
         $source = "profile:{$profile->key}@{$profile->revision}";
 
-        return PermissionRevocation::resolveNarrow(CommandPermissions::granted($source, $profile->processGrants()));
+        return PermissionRevocation::resolveNarrow(ShellPermissions::granted($source, $profile->processGrants()));
     }
 }

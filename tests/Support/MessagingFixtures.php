@@ -29,7 +29,7 @@ trait MessagingFixtures
         'inboxes',
         'inbox_members',
         'assignments',
-        'command_receipts',
+        'shell_receipts',
         'messages',
         'message_reads',
         'questions',

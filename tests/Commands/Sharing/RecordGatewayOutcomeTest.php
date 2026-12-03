@@ -49,7 +49,7 @@ final class RecordGatewayOutcomeTest extends SharingTestCase
     private Share $share;
 
     private const array TABLES = [
-        'command_receipts',
+        'shell_receipts',
         'share_audits',
         'share_members',
         'share_gateway_operations',

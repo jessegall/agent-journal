@@ -37,7 +37,7 @@ final class RemoveTaskWaitTest extends TestCase
         'agent_stacks',
         'assignments',
         'claim_authorizations',
-        'command_receipts',
+        'shell_receipts',
         'number_groups',
         'inboxes',
         'inbox_members',

@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Access\Data;
 
 use App\Access\Contracts\Events\FactOrigin;
-use App\Shell\Enums\CommandClass;
+use App\Shell\Enums\ShellClass;
 use Spatie\LaravelData\Dto;
 
 /**
@@ -14,7 +14,7 @@ use Spatie\LaravelData\Dto;
 final class ClassFact extends Dto
 {
     public function __construct(
-        public readonly CommandClass $class,
+        public readonly ShellClass $class,
         public readonly int $node,
         public readonly FactOrigin $origin,
         public readonly string $reason,

@@ -31,7 +31,7 @@ final class RequestPlanChangesTest extends TestCase
     private const array TABLES = [
         'plans',
         'plan_review_editions',
-        'command_receipts',
+        'shell_receipts',
         'number_groups',
     ];
 

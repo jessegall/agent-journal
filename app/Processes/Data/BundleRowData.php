@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Processes\Data;
 
-use App\Shell\Data\CommandRule;
 use App\Shell\Data\RuleBundle;
+use App\Shell\Data\ShellRule;
 use Spatie\LaravelData\Data;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
@@ -27,7 +27,7 @@ final class BundleRowData extends Data
 
     public static function fromBundle(RuleBundle $bundle): self
     {
-        $rules = array_map(fn (CommandRule $rule) => $rule->operation(), $bundle->rules);
+        $rules = array_map(fn (ShellRule $rule) => $rule->operation(), $bundle->rules);
 
         return new self($bundle->module, $bundle->version, $bundle->digest(), $rules);
     }

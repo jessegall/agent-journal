@@ -52,7 +52,7 @@ final class CommentOnDocumentTest extends TestCase
         'document_revisions',
         'comments',
         'number_groups',
-        'command_receipts',
+        'shell_receipts',
         'agents',
         'document_closes',
         'document_drafts',

@@ -19,17 +19,17 @@ final class RuleExample extends Data
     public function __construct(
         public readonly ExampleType $type,
         public readonly string $line,
-        public readonly CommandClassSet $classes,
+        public readonly ShellClassSet $classes,
     ) {}
 
-    public static function positive(string $line, CommandClassSet $classes): self
+    public static function positive(string $line, ShellClassSet $classes): self
     {
         return new self(ExampleType::Positive, $line, $classes);
     }
 
     public static function negative(string $line): self
     {
-        return new self(ExampleType::Negative, $line, CommandClassSet::none());
+        return new self(ExampleType::Negative, $line, ShellClassSet::none());
     }
 
     /**

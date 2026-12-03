@@ -8,8 +8,8 @@ use App\Access\Data\ClassFact;
 use App\Processes\Data\ShellTree;
 use App\Processes\Data\WaitDecision;
 use App\Processes\Data\Word;
-use App\Shell\Enums\CommandClass;
-use App\Shell\Enums\CommandType;
+use App\Shell\Enums\ShellClass;
+use App\Shell\Enums\ShellType;
 use App\Shell\Enums\WaitPolicy;
 use Spatie\LaravelData\Dto;
 
@@ -30,9 +30,9 @@ final class Classification extends Dto
         public readonly array $syntaxFacts,
     ) {}
 
-    public function requiredClasses(): CommandClassSet
+    public function requiredClasses(): ShellClassSet
     {
-        return CommandClassSet::of(...array_map(fn (ClassFact $fact) => $fact->class, $this->facts()));
+        return ShellClassSet::of(...array_map(fn (ClassFact $fact) => $fact->class, $this->facts()));
     }
 
     /**
@@ -56,7 +56,7 @@ final class Classification extends Dto
      *
      * @return list<ClassFact>
      */
-    public function factsFor(CommandClass $class): array
+    public function factsFor(ShellClass $class): array
     {
         return array_values(array_filter($this->facts(), fn (ClassFact $fact) => $fact->class === $class));
     }
@@ -117,7 +117,7 @@ final class Classification extends Dto
     {
         return array_any(
             $this->parts,
-            fn (PartClassification $part) => $part->purpose === CommandType::Verification,
+            fn (PartClassification $part) => $part->purpose === ShellType::Verification,
         );
     }
 
@@ -142,7 +142,7 @@ final class Classification extends Dto
     {
         return ! $this->isKnown() || array_any(
             $this->requiredClasses()->classes,
-            fn (CommandClass $class) => $class->isFileChange(),
+            fn (ShellClass $class) => $class->isFileChange(),
         );
     }
 
@@ -179,11 +179,11 @@ final class Classification extends Dto
     /**
      * The classes one part needs, its syntax included.
      */
-    public function classesOf(PartClassification $part): CommandClassSet
+    public function classesOf(PartClassification $part): ShellClassSet
     {
         $classes = array_map(fn (ClassFact $fact) => $fact->class, $this->factsOf($part));
 
-        return CommandClassSet::of(...$classes);
+        return ShellClassSet::of(...$classes);
     }
 
     /**

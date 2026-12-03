@@ -54,7 +54,7 @@ final class RequestPlanReviewTest extends TestCase
         'phase_tasks',
         'plan_review_editions',
         'tasks',
-        'command_receipts',
+        'shell_receipts',
         'number_groups',
         'agent_stacks',
     ];

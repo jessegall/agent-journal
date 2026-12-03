@@ -10,15 +10,15 @@ use App\Processes\Data\ProvenBranch;
 use App\Processes\Events\RuleActivated;
 use App\Processes\Models\ReaderProof;
 use App\Shell\Data\ApprovalReceipt;
-use App\Shell\Data\CommandRule;
 use App\Shell\Data\ExitBranch;
 use App\Shell\Data\OwnerApproval;
 use App\Shell\Data\ReaderApproval;
+use App\Shell\Data\ShellRule;
 use App\Shell\Exceptions\ApprovalRefused;
 use App\Shell\Exceptions\ClassificationRuleRefused;
-use App\Shell\Exceptions\CommandRuleConflict;
 use App\Shell\Exceptions\RequestTransitionRefused;
 use App\Shell\Exceptions\RuleProposalRefused;
+use App\Shell\Exceptions\ShellRuleConflict;
 use App\Shell\Models\ClassificationRule;
 use App\Shell\Models\RuleProposal;
 use App\Shell\Models\RuleProposalRevision;
@@ -33,7 +33,7 @@ use App\Support\ActorReference;
 final readonly class RuleApprovals
 {
     public function __construct(
-        private CommandRuleRegistry $rules,
+        private ShellRuleRegistry $rules,
         private ProjectRules $projectRules,
         private AnswerFrames $answers,
         private AgentTexts $texts,
@@ -55,7 +55,7 @@ final readonly class RuleApprovals
         $this->checkReaders($rule, $declaration, $approval->readers);
         $classification = ClassificationRule::create($proposal->project, $rule);
         $classification->assertExpectedRevision($approval->expectedActiveRevision);
-        $request = $proposal->commandRequest()->lockForUpdate()->first();
+        $request = $proposal->shellRequest()->lockForUpdate()->first();
 
         $approved = RuleRevision::create($declaration, $proposal->project, $approver, $approval->readers, []);
         $classification->activate($approved, $approval->expectedActiveRevision);
@@ -78,15 +78,15 @@ final readonly class RuleApprovals
      *
      * @throws ApprovalRefused
      */
-    private function checkConflicts(CommandRule $rule): void
+    private function checkConflicts(ShellRule $rule): void
     {
         $revisions = $this->projectRules->activeRevisions();
         $active = array_map(fn (RuleRevision $revision) => $revision->payload, $revisions);
-        $others = array_values(array_filter($active, fn (CommandRule $other) => ! $other->isSameRuleAs($rule)));
+        $others = array_values(array_filter($active, fn (ShellRule $other) => ! $other->isSameRuleAs($rule)));
 
         try {
             $this->rules->withRules(...[...$others, $rule]);
-        } catch (CommandRuleConflict $conflict) {
+        } catch (ShellRuleConflict $conflict) {
             throw ApprovalRefused::conflict($conflict, $this->texts);
         }
     }
@@ -96,7 +96,7 @@ final readonly class RuleApprovals
      *
      * @throws ApprovalRefused
      */
-    private function checkReaders(CommandRule $rule, RuleProposalRevision $declaration, array $readers): void
+    private function checkReaders(ShellRule $rule, RuleProposalRevision $declaration, array $readers): void
     {
         if (! $rule->hasContract()) {
             if ($readers !== []) {

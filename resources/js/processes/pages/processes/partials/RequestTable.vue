@@ -6,7 +6,7 @@ import Input from "@library/Input";
 import ListPager from "@library/ListPager";
 import Select from "@library/Select";
 import { useListQuery } from "@library/useListQuery";
-import type { CommandRequestsPage } from "@library/CoreTypes";
+import type { ShellRequestsPage } from "@library/CoreTypes";
 import type { RequestList, RequestSort } from "@generated/types/processes";
 
 /**
@@ -15,9 +15,9 @@ import type { RequestList, RequestSort } from "@generated/types/processes";
  */
 const props = defineProps<{
     list: RequestList;
-    search: CommandRequestsPage["search"];
-    status: CommandRequestsPage["status"];
-    sort: CommandRequestsPage["sort"];
+    search: ShellRequestsPage["search"];
+    status: ShellRequestsPage["status"];
+    sort: ShellRequestsPage["sort"];
 }>();
 const page = usePage<{ errors: Record<string, string> }>();
 const errors = computed(() => page.props.errors);
@@ -62,7 +62,7 @@ function sortBy(sort: RequestSort): void {
         </form>
         <template v-if="list.rows.length === 0">
             <p class="text-text-3">
-                {{ list.hasRequests ? "No requests match these filters." : "No command request is waiting." }}
+                {{ list.hasRequests ? "No requests match these filters." : "No shell request is waiting." }}
             </p>
         </template>
         <template v-else>

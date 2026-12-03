@@ -56,7 +56,7 @@ final class DockSourceTest extends TestCase
         'inboxes',
         'inbox_members',
         'assignments',
-        'command_receipts',
+        'shell_receipts',
         'links',
         'dock_placements',
         'number_groups',

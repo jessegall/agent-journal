@@ -45,7 +45,7 @@ final class EnableAutoAssignmentTest extends TestCase
         'session_tokens',
         'tasks',
         'auto_assignments',
-        'command_receipts',
+        'shell_receipts',
         'assignments',
         'number_groups',
         'inboxes',

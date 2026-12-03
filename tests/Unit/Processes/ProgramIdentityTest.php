@@ -10,8 +10,8 @@ use App\Processes\Data\ExecutionContext;
 use App\Processes\Data\ProgramIdentity;
 use App\Processes\Enums\ShellDialect;
 use App\Processes\ExecutableCheck;
-use App\Shell\Data\CommandOperation;
 use App\Shell\Data\ProgramSpellings;
+use App\Shell\Data\ShellOperation;
 use App\Shell\Data\UnresolvedFact;
 use App\Shell\Enums\UnresolvedType;
 use App\Shell\ProgramNames;
@@ -47,8 +47,8 @@ final class ProgramIdentityTest extends TestCase
 
     public function test_operands_and_options_do_not_change_the_identity_or_the_operation(): void
     {
-        $status = new CommandOperation($this->program('git status src/a.php'), ['status']);
-        $otherStatus = new CommandOperation($this->program('/usr/bin/git status docs/b.md'), ['status']);
+        $status = new ShellOperation($this->program('git status src/a.php'), ['status']);
+        $otherStatus = new ShellOperation($this->program('/usr/bin/git status docs/b.md'), ['status']);
 
         $this->assertTrue($status->isSameOperation($otherStatus));
         $this->assertSame(self::STATUS_OPERATION, $status->name());

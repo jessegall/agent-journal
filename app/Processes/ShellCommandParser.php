@@ -17,10 +17,10 @@ use App\Processes\Enums\PartJoin;
 use App\Processes\Enums\ShellDialect;
 use App\Shell\Data\Classification;
 use App\Shell\Data\PartClassification;
-use App\Shell\Enums\CommandEffect;
-use App\Shell\Enums\CommandType;
 use App\Shell\Enums\NodeType;
 use App\Shell\Enums\ParseOutcome;
+use App\Shell\Enums\ShellEffect;
+use App\Shell\Enums\ShellType;
 use App\Support\Syntax\TreeParser;
 
 /**
@@ -78,7 +78,7 @@ final readonly class ShellCommandParser implements ShellCommandParserContract
             $part->program === null ? '' : $part->program->original,
             array_slice($argv, 1),
             $this->effectOf($classification, $part),
-            $part->isKnown() ? $part->purpose : CommandType::Unknown,
+            $part->isKnown() ? $part->purpose : ShellType::Unknown,
             $part->isKnown() && $part->isTestOrBuild(),
             $this->joinAfter($tree, $tree->node($part->node)),
         );
@@ -110,10 +110,10 @@ final readonly class ShellCommandParser implements ShellCommandParserContract
      * An unknown part may do anything; a known one changes files when its own classes do, or when the syntax inside it
      * does, such as a redirect that writes.
      */
-    private function effectOf(Classification $classification, PartClassification $part): CommandEffect
+    private function effectOf(Classification $classification, PartClassification $part): ShellEffect
     {
         if (! $part->isKnown()) {
-            return CommandEffect::Unknown;
+            return ShellEffect::Unknown;
         }
 
         $facts = $classification->factsOf($part);
@@ -124,10 +124,10 @@ final readonly class ShellCommandParser implements ShellCommandParserContract
         );
 
         if ($changesFiles) {
-            return CommandEffect::ChangesFiles;
+            return ShellEffect::ChangesFiles;
         }
 
-        return CommandEffect::ReadsOnly;
+        return ShellEffect::ReadsOnly;
     }
 
     private function isLastChild(ShellNode $parent, ShellNode $node): bool

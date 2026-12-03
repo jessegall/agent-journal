@@ -32,7 +32,7 @@ final class AssignRecordForCleanupTest extends TestCase
 
     private const array TABLES = [
         'assignments',
-        'command_receipts',
+        'shell_receipts',
         'tasks',
         'agents',
     ];

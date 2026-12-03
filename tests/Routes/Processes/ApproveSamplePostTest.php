@@ -39,7 +39,7 @@ final class ApproveSamplePostTest extends GuardedRouteEntryTestCase
             ])
             ->reply(ApproveSampleCommand::class, strtolower((string) Str::ulid()))
             ->expects(ApproveSampleCommand::class, [
-                'commandRequestId' => $this->requestId,
+                'shellRequestId' => $this->requestId,
                 'expectedRevision' => 1,
                 'commandDigest' => $digest,
             ]);

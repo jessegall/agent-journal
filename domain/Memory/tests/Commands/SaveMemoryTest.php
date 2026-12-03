@@ -30,7 +30,7 @@ final class SaveMemoryTest extends TestCase
         'session_tokens',
         'memories',
         'number_groups',
-        'command_receipts',
+        'shell_receipts',
     ];
 
     private const string MEMORY_TEXT = 'Mine alone.';

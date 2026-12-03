@@ -13,24 +13,24 @@ use App\Bus\Contracts\CommandMiddlewareProvider;
 use App\Bus\Contracts\CommandProvider;
 use App\Bus\Contracts\CommandRuleProvider;
 use App\Bus\MiddlewareDeclaration;
-use App\Shell\Enums\CommandClass;
-use App\Shell\Data\ProgramSpellings;
-use App\Support\Eloquent\Concerns\HasAssignables;
-use App\Support\Eloquent\Concerns\HasLinkRecords;
-use App\Support\Eloquent\Concerns\HasStates;
 use App\Http\Navigation\Contracts\NavigationProvider;
 use App\Http\Navigation\Declarations\NavigationItem;
 use App\Http\Navigation\Enums\Icon;
 use App\Records\Contracts\LinkRecordProvider;
 use App\Records\Contracts\StateProvider;
+use App\Shell\Data\ArgumentGrammar;
+use App\Shell\Data\ProgramSpellings;
+use App\Shell\Data\ShellClassSet;
+use App\Shell\Data\ShellRule;
+use App\Shell\Enums\ShellClass;
 use App\Skills\Contracts\SkillConditionProvider;
 use App\Skills\Contracts\SkillProvider;
 use App\Skills\Data\SkillConditionDefinition;
 use App\Support\Domain;
+use App\Support\Eloquent\Concerns\HasAssignables;
+use App\Support\Eloquent\Concerns\HasLinkRecords;
+use App\Support\Eloquent\Concerns\HasStates;
 use App\Support\Exports;
-use App\Shell\Data\ArgumentGrammar;
-use App\Shell\Data\CommandClassSet;
-use App\Shell\Data\CommandRule;
 use Domain\Rules\RulesDomain;
 use Tests\Fixtures\Modules\Cards\CardsDomain;
 use Tests\Fixtures\Modules\Notes\Api\NoteValue;
@@ -214,17 +214,17 @@ final class NotesDomain extends Domain implements
     /**
      * The module's own command-line tool: notes-cli list only reads notes.
      *
-     * @return list<CommandRule>
+     * @return list<ShellRule>
      */
     public function commandRules(): array
     {
         return [
-            CommandRule::forProgram(
+            ShellRule::forProgram(
                 'notes.notes-cli.list',
                 new ProgramSpellings('notes-cli'),
                 ['list'],
                 ArgumentGrammar::options(['--all']),
-                CommandClassSet::of(CommandClass::Read),
+                ShellClassSet::of(ShellClass::Read),
             ),
         ];
     }

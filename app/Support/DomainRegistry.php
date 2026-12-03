@@ -13,8 +13,8 @@ use App\Settings\CoreSettings;
 use App\Settings\Declarations\ToggleGroup;
 use App\Settings\Exceptions\SettingDeclarationInvalid;
 use App\Settings\Setting\SettingRegistry;
-use App\Shell\CommandRuleRegistry;
-use App\Shell\Data\CommandRule;
+use App\Shell\Data\ShellRule;
+use App\Shell\ShellRuleRegistry;
 use App\Skills\Data\SkillConditionDefinition;
 use App\Skills\Data\SkillOwner;
 use App\Support\Bootstrap\Domain\DomainSwitches;
@@ -192,15 +192,15 @@ final readonly class DomainRegistry
     /**
      * Core's built-in command rules with every domain's own, which wait for review.
      *
-     * @param  list<CommandRule>  $coreRules
+     * @param  list<ShellRule>  $coreRules
      */
-    public function commandRules(array $coreRules): CommandRuleRegistry
+    public function commandRules(array $coreRules): ShellRuleRegistry
     {
         $domainRules = array_merge(
             ...array_map(fn (DomainEntry $entry) => $entry->commandRules(), $this->all()),
         );
 
-        return CommandRuleRegistry::from([...$coreRules, ...$domainRules]);
+        return ShellRuleRegistry::from([...$coreRules, ...$domainRules]);
     }
 
     /**

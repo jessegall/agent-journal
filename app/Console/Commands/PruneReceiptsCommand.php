@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Console\Commands;
 
-use App\Shell\Models\CommandReceipt;
+use App\Shell\Models\ShellReceipt;
 use App\Support\ReceiptExpiry;
 use Carbon\CarbonImmutable;
 use Illuminate\Console\Command;
@@ -23,7 +23,7 @@ final class PruneReceiptsCommand extends Command
     public function handle(ReceiptExpiry $receipts): int
     {
         $now = CarbonImmutable::now();
-        $pruned = CommandReceipt::query()->pastRefusalWindow($now)->delete();
+        $pruned = ShellReceipt::query()->pastRefusalWindow($now)->delete();
         $expired = $receipts->expirePastRetention($now);
 
         $this->info("Expired {$expired} and removed {$pruned} command receipts.");

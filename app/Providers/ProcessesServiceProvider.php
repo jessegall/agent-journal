@@ -32,10 +32,10 @@ use App\Processes\Watched\WatchedRunReport;
 use App\Projects\Contracts\ServedEnvironment as ServedEnvironmentContract;
 use App\Projects\ServedEnvironment;
 use App\Shell\ActiveRules;
-use App\Shell\CommandRuleRegistry;
 use App\Shell\Policies\ProcessAdministrationPolicy;
 use App\Shell\ProgramClassifiers;
 use App\Shell\ProjectRules;
+use App\Shell\ShellRuleRegistry;
 use App\Support\Classification\CommandClassifier;
 use App\Support\Concerns\LoadsCoreRoutes;
 use App\Support\Rules\ProgramClassifier;
@@ -78,8 +78,8 @@ final class ProcessesServiceProvider extends ServiceProvider
         $this->app->scoped(ProcessRunResolverContract::class, ProcessRunRepository::class);
 
         $this->app->when(CommandClassifier::class)
-            ->needs(CommandRuleRegistry::class)
-            ->give(fn (Application $app): CommandRuleRegistry => $app->make(ActiveRules::class)->registry());
+            ->needs(ShellRuleRegistry::class)
+            ->give(fn (Application $app): ShellRuleRegistry => $app->make(ActiveRules::class)->registry());
 
         $this->app->scoped(OutputRecorderContract::class, OutputRecorder::class);
 

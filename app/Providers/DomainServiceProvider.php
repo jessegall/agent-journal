@@ -15,7 +15,7 @@ use App\Search\SearchDiagnostics;
 use App\Settings\CoreSettings;
 use App\Settings\EmptySettingsDefinition;
 use App\Settings\Setting\SettingRegistry;
-use App\Shell\CommandRuleRegistry;
+use App\Shell\ShellRuleRegistry;
 use App\Skills\ConditionRegistry;
 use App\Skills\CoreSkills;
 use App\Skills\SkillRegistry;
@@ -67,7 +67,7 @@ class DomainServiceProvider extends ServiceProvider
         );
 
         $this->app->singleton(
-            CommandRuleRegistry::class,
+            ShellRuleRegistry::class,
             fn () => $registry->commandRules(new CoreRules()->all()),
         );
 

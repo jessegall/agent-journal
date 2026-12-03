@@ -52,7 +52,7 @@ final class CloseReportTest extends TestCase
         'agent_sessions',
         'session_tokens',
         'agent_stacks',
-        'command_receipts',
+        'shell_receipts',
         'links',
         'text_uploads',
         'text_upload_chunks',

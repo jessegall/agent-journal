@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Processes;
 
-use App\Shell\Data\CommandRule;
 use App\Shell\Data\RuleReference;
 use App\Shell\Data\RuleScope;
+use App\Shell\Data\ShellRule;
 use App\Support\Rules\CoreRules;
 use Tests\TestCase;
 
@@ -54,33 +54,33 @@ final class StoredRuleShapeTest extends TestCase
             ->replacing(new RuleReference($core->scope, $core->id, $core->revision));
         $stored = json_encode($core->toArray(), JSON_THROW_ON_ERROR);
         $storedList = json_encode([$core->toArray(), $replacing->toArray()], JSON_THROW_ON_ERROR);
-        $read = CommandRule::from(json_decode($stored, true, flags: JSON_THROW_ON_ERROR));
-        $readList = CommandRule::collect(json_decode($storedList, true, flags: JSON_THROW_ON_ERROR));
+        $read = ShellRule::from(json_decode($stored, true, flags: JSON_THROW_ON_ERROR));
+        $readList = ShellRule::collect(json_decode($storedList, true, flags: JSON_THROW_ON_ERROR));
 
         $this->assertSame($stored, json_encode($read->toArray(), JSON_THROW_ON_ERROR));
         $this->assertSame(self::RULE_DIGEST, $read->digest());
         $this->assertSame(
             $storedList,
-            json_encode(array_map(fn (CommandRule $rule) => $rule->toArray(), $readList), JSON_THROW_ON_ERROR),
+            json_encode(array_map(fn (ShellRule $rule) => $rule->toArray(), $readList), JSON_THROW_ON_ERROR),
         );
         $this->assertSame(
             [self::RULE_DIGEST, self::REPLACING_DIGEST],
-            array_map(fn (CommandRule $rule) => $rule->digest(), $readList),
+            array_map(fn (ShellRule $rule) => $rule->digest(), $readList),
         );
     }
 
-    private function checkRule(): CommandRule
+    private function checkRule(): ShellRule
     {
         $rules = array_filter(
             $this->app->make(CoreRules::class)->all(),
-            fn (CommandRule $rule): bool => $rule->id === self::CHECK_RULE,
+            fn (ShellRule $rule): bool => $rule->id === self::CHECK_RULE,
         );
 
         return array_values($rules)[0];
     }
 
-    private function readBack(CommandRule $rule): CommandRule
+    private function readBack(ShellRule $rule): ShellRule
     {
-        return CommandRule::from(json_decode(json_encode($rule->toArray(), JSON_THROW_ON_ERROR), true));
+        return ShellRule::from(json_decode(json_encode($rule->toArray(), JSON_THROW_ON_ERROR), true));
     }
 }

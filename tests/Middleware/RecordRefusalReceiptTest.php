@@ -33,7 +33,7 @@ final class RecordRefusalReceiptTest extends TestCase
     /**
      * The keyed writes commit their receipts and the signed start its rows, emptied around each test.
      */
-    private const array TABLES = ['command_receipts', 'session_tokens', 'agent_sessions', 'agents'];
+    private const array TABLES = ['shell_receipts', 'session_tokens', 'agent_sessions', 'agents'];
 
     private const string KEY = '01JD8X0G9M3QZ6V4K2RECEIPT1';
 

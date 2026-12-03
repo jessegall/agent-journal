@@ -19,7 +19,7 @@ final class ApprovalRefused extends RuntimeException implements CodedRefusal, Co
 {
     use RendersRefusal;
 
-    public static function conflict(CommandRuleConflict $cause, AgentTexts $texts): self
+    public static function conflict(ShellRuleConflict $cause, AgentTexts $texts): self
     {
         return new self(
             "The declaration conflicts with an active rule: {$texts->render($cause->reason)}",

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Bus\Contracts;
 
-use App\Shell\Data\CommandRule;
+use App\Shell\Data\ShellRule;
 
 /**
  * A domain or module that declares how its own programs behave. Its rules wait for review before they classify.
@@ -12,7 +12,7 @@ use App\Shell\Data\CommandRule;
 interface CommandRuleProvider
 {
     /**
-     * @return list<CommandRule>
+     * @return list<ShellRule>
      */
     public function commandRules(): array;
 }

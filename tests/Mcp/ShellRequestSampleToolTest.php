@@ -1,0 +1,37 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Mcp;
+
+use App\Mcp\Tools\ShellRequestSampleTool;
+use App\Shell\Commands\StartSample\StartSampleCommand;
+use Illuminate\Support\Str;
+use Tests\Support\Entries\Attributes\TestsMcpTool;
+use Tests\Support\Entries\McpToolEntryTestCase;
+use Tests\Support\Entries\ToolCall;
+use Tests\Support\Processes\HoldsShellRequests;
+use Tests\Support\Seeding\TestJournal;
+
+/**
+ * An agent starts the sample run a permit allows: the tool sends the one start command and names the run.
+ */
+#[TestsMcpTool(ShellRequestSampleTool::class)]
+final class ShellRequestSampleToolTest extends McpToolEntryTestCase
+{
+    use HoldsShellRequests;
+
+    protected function arrange(TestJournal $journal): ToolCall
+    {
+        $start = $journal->owner()->signedStart('Runner');
+        $request = $this->heldRequest($journal, $start);
+
+        return ToolCall::by($start)
+            ->arguments(['request' => $request, 'permit' => 'permit-1', 'request_key' => 'sample-1'])
+            ->reply(StartSampleCommand::class, Str::ulid())
+            ->expects(StartSampleCommand::class, [
+                'shellRequestId' => $request,
+                'permitId' => 'permit-1',
+            ]);
+    }
+}

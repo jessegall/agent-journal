@@ -31,7 +31,7 @@ final class SessionSkillServiceTest extends TestCase
     /**
      * The skill and refresh commands commit for real, so these tables are emptied around each test.
      */
-    protected const array TABLES = ['skill_generations', 'skill_requests', 'skill_revisions', 'skills', 'command_receipts'];
+    protected const array TABLES = ['skill_generations', 'skill_requests', 'skill_revisions', 'skills', 'shell_receipts'];
 
     private const string KEY = 'user-review-notes';
 

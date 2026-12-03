@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace App\Shell\Declarations;
 
-use App\Shell\Data\CommandRule;
 use App\Shell\Data\DeclaredProposal;
 use App\Shell\Data\ProposedRule;
 use App\Shell\Data\RuleExample;
+use App\Shell\Data\ShellRule;
 use Spatie\LaravelData\Attributes\MapName;
 use Spatie\LaravelData\Data;
 use Spatie\LaravelData\Mappers\SnakeCaseMapper;
@@ -32,7 +32,7 @@ final class RuleDeclaration extends Data
 
     public function toProposal(): DeclaredProposal
     {
-        $rule = CommandRule::from($this->rule);
+        $rule = ShellRule::from($this->rule);
         $collected = RuleExample::collect($this->examples);
         $examples = array_values($collected);
 

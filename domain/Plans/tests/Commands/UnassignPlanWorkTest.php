@@ -43,7 +43,7 @@ final class UnassignPlanWorkTest extends TestCase
         'phase_tasks',
         'assignments',
         'number_groups',
-        'command_receipts',
+        'shell_receipts',
     ];
 
     private AssigneeIdentity $builder;

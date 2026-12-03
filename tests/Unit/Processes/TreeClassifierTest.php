@@ -7,19 +7,19 @@ namespace Tests\Unit\Processes;
 use App\Bus\Contracts\PipelineRunner as PipelineRunnerContract;
 use App\Processes\Data\ExecutionContext;
 use App\Processes\Enums\ShellDialect;
-use App\Shell\CommandRuleRegistry;
 use App\Shell\Data\ArgumentGrammar;
 use App\Shell\Data\Classification;
-use App\Shell\Data\CommandClassSet;
-use App\Shell\Data\CommandRule;
 use App\Shell\Data\ProgramSpellings;
+use App\Shell\Data\ShellClassSet;
+use App\Shell\Data\ShellRule;
 use App\Shell\Data\UnresolvedFact;
-use App\Shell\Enums\CommandClass;
 use App\Shell\Enums\OperandType;
+use App\Shell\Enums\ShellClass;
 use App\Shell\Enums\UnresolvedType;
 use App\Shell\PackageScripts;
 use App\Shell\ProgramClassifiers;
 use App\Shell\ProgramNames;
+use App\Shell\ShellRuleRegistry;
 use App\Support\Classification\CommandClassifier;
 use App\Support\Classification\RedirectFacts;
 use App\Support\Pipelines\Support\PipelineRunner;
@@ -42,7 +42,7 @@ final class TreeClassifierTest extends TestCase
     {
         $classification = $this->classify('cat a');
 
-        $this->assertSame([CommandClass::Read], $classification->requiredClasses()->classes);
+        $this->assertSame([ShellClass::Read], $classification->requiredClasses()->classes);
         $this->assertTrue($classification->isKnown());
     }
 
@@ -51,21 +51,21 @@ final class TreeClassifierTest extends TestCase
         $classification = $this->classify('cat a > b');
         $cat = $classification->tree->executableParts()[0];
 
-        $this->assertSame([CommandClass::Read, CommandClass::Write], $classification->requiredClasses()->classes);
-        $this->assertSame($cat->id, $classification->factsFor(CommandClass::Write)[0]->node);
-        $this->assertSame([CommandClass::Write], $this->classify('> out.log')->requiredClasses()->classes);
-        $this->assertSame([CommandClass::Read], $this->classify('cat a > /dev/null 2>&1')->requiredClasses()->classes);
+        $this->assertSame([ShellClass::Read, ShellClass::Write], $classification->requiredClasses()->classes);
+        $this->assertSame($cat->id, $classification->factsFor(ShellClass::Write)[0]->node);
+        $this->assertSame([ShellClass::Write], $this->classify('> out.log')->requiredClasses()->classes);
+        $this->assertSame([ShellClass::Read], $this->classify('cat a > /dev/null 2>&1')->requiredClasses()->classes);
     }
 
     public function test_a_chain_and_a_substitution_need_every_childs_classes(): void
     {
         $this->assertSame(
-            [CommandClass::Read, CommandClass::Delete],
+            [ShellClass::Read, ShellClass::Delete],
             $this->classify('cat a && rm a')->requiredClasses()->classes,
         );
 
         $substituted = $this->classify('echo "$(rm a)"');
-        $this->assertTrue($substituted->requiredClasses()->contains(CommandClass::Delete));
+        $this->assertTrue($substituted->requiredClasses()->contains(ShellClass::Delete));
     }
 
     public function test_a_quoted_here_document_runs_nothing_and_an_unquoted_one_runs_its_substitution(): void
@@ -81,8 +81,8 @@ final class TreeClassifierTest extends TestCase
         EOF
         TEXT);
 
-        $this->assertFalse($quoted->requiredClasses()->contains(CommandClass::Delete));
-        $this->assertTrue($unquoted->requiredClasses()->contains(CommandClass::Delete));
+        $this->assertFalse($quoted->requiredClasses()->contains(ShellClass::Delete));
+        $this->assertTrue($unquoted->requiredClasses()->contains(ShellClass::Delete));
     }
 
     public function test_an_undeclared_program_is_unknown_and_names_itself(): void
@@ -97,7 +97,7 @@ final class TreeClassifierTest extends TestCase
 
     public function test_background_jobs_path_changes_shells_and_unreadable_lines(): void
     {
-        $this->assertTrue($this->classify('cat a &')->requiredClasses()->contains(CommandClass::ProcessControl));
+        $this->assertTrue($this->classify('cat a &')->requiredClasses()->contains(ShellClass::ProcessControl));
         $this->assertSame(UnresolvedType::UnresolvedExecutable, $this->firstUnresolved('PATH=/tmp cat a')->type);
         $this->assertTrue($this->classify('LANG=C cat a')->isKnown());
         $this->assertSame(UnresolvedType::InterpretedSource, $this->firstUnresolved(<<<'TEXT2'
@@ -112,26 +112,26 @@ final class TreeClassifierTest extends TestCase
         );
         $this->assertSame(UnresolvedType::DynamicWord, $this->firstUnresolved('cat a > $OUT')->type);
         $this->assertTrue(
-            $this->classify('cat a > /dev/tcp/example.com/80')->requiredClasses()->contains(CommandClass::Network),
+            $this->classify('cat a > /dev/tcp/example.com/80')->requiredClasses()->contains(ShellClass::Network),
         );
     }
 
     public function test_wrappers_expose_their_child_and_keep_their_own_classes(): void
     {
-        $this->assertSame([CommandClass::Read], $this->classify('env -- cat a')->requiredClasses()->classes);
+        $this->assertSame([ShellClass::Read], $this->classify('env -- cat a')->requiredClasses()->classes);
         $this->assertSame(
-            [CommandClass::Read, CommandClass::PrivilegeChange],
+            [ShellClass::Read, ShellClass::PrivilegeChange],
             $this->classify('sudo cat a')->requiredClasses()->classes,
         );
         $this->assertSame(
-            [CommandClass::Read, CommandClass::ProcessControl],
+            [ShellClass::Read, ShellClass::ProcessControl],
             $this->classify('timeout 10 cat a')->requiredClasses()->classes,
         );
         $this->assertSame(
-            [CommandClass::Read, CommandClass::Delete],
+            [ShellClass::Read, ShellClass::Delete],
             $this->classify('find . -exec rm -- {} +')->requiredClasses()->classes,
         );
-        $this->assertSame([CommandClass::Delete], $this->classify('xargs -0 rm --')->requiredClasses()->classes);
+        $this->assertSame([ShellClass::Delete], $this->classify('xargs -0 rm --')->requiredClasses()->classes);
         $this->assertSame(UnresolvedType::UnknownWrapperOption, $this->firstUnresolved('env --frobnicate cat a')->type);
         $this->assertSame(UnresolvedType::UnresolvedExecutable, $this->firstUnresolved('env PATH=/tmp cat a')->type);
         $this->assertSame(UnresolvedType::InterpretedSource, $this->firstUnresolved("xargs sh -c 'rm \$1'")->type);
@@ -142,7 +142,7 @@ final class TreeClassifierTest extends TestCase
     {
         $classification = $this->classify("sh -c 'cat a; rm a'");
 
-        $this->assertSame([CommandClass::Read, CommandClass::Delete], $classification->requiredClasses()->classes);
+        $this->assertSame([ShellClass::Read, ShellClass::Delete], $classification->requiredClasses()->classes);
         $this->assertTrue($classification->isKnown());
         $this->assertSame(UnresolvedType::UnknownProgram, $this->firstUnresolved("bash -c 'acme verify'")->type);
         $this->assertSame(UnresolvedType::DynamicWord, $this->firstUnresolved('bash -c "$SCRIPT"')->type);
@@ -161,27 +161,27 @@ final class TreeClassifierTest extends TestCase
         $container->instance(ContainerContract::class, $container);
         $parser = $container->make(TreeParser::class);
         $tree = $parser->parse($line, ShellDialect::Bash);
-        $rules = CommandRuleRegistry::from([
-            CommandRule::forProgram(
+        $rules = ShellRuleRegistry::from([
+            ShellRule::forProgram(
                 'core.cat',
                 new ProgramSpellings('cat'),
                 [],
                 ArgumentGrammar::operands(OperandType::Path)->repeating(),
-                CommandClassSet::of(CommandClass::Read),
+                ShellClassSet::of(ShellClass::Read),
             ),
-            CommandRule::forProgram(
+            ShellRule::forProgram(
                 'core.rm',
                 new ProgramSpellings('rm'),
                 [],
                 ArgumentGrammar::operands(OperandType::Path)->repeating()->endingOptionsAtDoubleDash(),
-                CommandClassSet::of(CommandClass::Delete),
+                ShellClassSet::of(ShellClass::Delete),
             ),
-            CommandRule::forProgram(
+            ShellRule::forProgram(
                 'core.echo',
                 new ProgramSpellings('echo'),
                 [],
                 ArgumentGrammar::operands(OperandType::Text)->repeating(),
-                CommandClassSet::none(),
+                ShellClassSet::none(),
             ),
         ]);
 

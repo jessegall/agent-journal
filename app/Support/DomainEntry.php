@@ -38,8 +38,8 @@ use App\Records\Data\ShareRecordDefinition;
 use App\Settings\Contracts\SettingsDefinition;
 use App\Settings\Contracts\SettingsProvider;
 use App\Settings\EmptySettingsDefinition;
-use App\Shell\Data\CommandRule;
 use App\Shell\Data\RuleScope;
+use App\Shell\Data\ShellRule;
 use App\Skills\Contracts\Skill;
 use App\Skills\Contracts\SkillConditionProvider;
 use App\Skills\Contracts\SkillProvider;
@@ -58,13 +58,13 @@ use App\Support\Exceptions\RequiredDomainTwice;
 use App\Support\Exceptions\SkillConditionRefused;
 use App\Support\Exceptions\SkillDeclarationRefused;
 use App\Support\Files\Contracts\Files;
+use App\Support\Reflection\Reflector;
 use Illuminate\Contracts\Container\Container;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Support\Str;
 use PhpOption\None;
 use PhpOption\Option;
 use PhpOption\Some;
-use App\Support\Reflection\Reflector;
 
 /**
  * One registered domain: its name, namespace and folder, read from its Domain class.
@@ -646,7 +646,7 @@ final readonly class DomainEntry
      * The command rules this domain declares for its own drivers, owned by it as a module so they wait for review;
      * none without CommandRuleProvider.
      *
-     * @return list<CommandRule>
+     * @return list<ShellRule>
      */
     public function commandRules(): array
     {
@@ -654,7 +654,7 @@ final readonly class DomainEntry
 
         return $this->provided(CommandRuleProvider::class)
             ->map(fn (CommandRuleProvider $domain) => array_map(
-                fn (CommandRule $rule) => $rule->ownedBy($scope, $rule->revision),
+                fn (ShellRule $rule) => $rule->ownedBy($scope, $rule->revision),
                 $domain->commandRules(),
             ))
             ->getOrElse([]);

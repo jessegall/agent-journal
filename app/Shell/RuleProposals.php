@@ -7,9 +7,9 @@ namespace App\Shell;
 use App\Projects\Models\Project;
 use App\Shell\Data\ProposedRule;
 use App\Shell\Exceptions\RuleProposalRefused;
-use App\Shell\Models\CommandRequest;
 use App\Shell\Models\RuleProposal;
 use App\Shell\Models\RuleProposalRevision;
+use App\Shell\Models\ShellRequest;
 use App\Support\ActorReference;
 
 /**
@@ -28,7 +28,7 @@ final readonly class RuleProposals
         ActorReference $author,
         string $requestId,
         ProposedRule $proposed,
-        CommandRequest|null $answers,
+        ShellRequest|null $answers,
     ): RuleProposal {
         $proposal = RuleProposal::create($project, $author, $requestId, $proposed, $answers);
 

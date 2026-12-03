@@ -35842,10 +35842,10 @@
     {
         "revision": "bdce732c50505d415f2bec306606553eb3acdbeb",
         "blob": "ed8a5661c769a39c3ceee9390413d970a599d71d",
-        "old_path": "app/Shell/Exceptions/CommandRuleConflict.php",
-        "old_class": "App\\Shell\\Exceptions\\CommandRuleConflict",
-        "final_path": "app/Shell/Exceptions/CommandRuleConflict.php",
-        "final_class": "App\\Shell\\Exceptions\\CommandRuleConflict",
+        "old_path": "app/Shell/Exceptions/ShellRuleConflict.php",
+        "old_class": "App\\Shell\\Exceptions\\ShellRuleConflict",
+        "final_path": "app/Shell/Exceptions/ShellRuleConflict.php",
+        "final_class": "App\\Shell\\Exceptions\\ShellRuleConflict",
         "status": "stay",
         "kind": "class",
         "generator": {
@@ -35861,10 +35861,10 @@
     {
         "revision": "bdce732c50505d415f2bec306606553eb3acdbeb",
         "blob": "a7b87e6d8c9a21b2093a13fe42592c68df7b3e47",
-        "old_path": "app/Shell/Exceptions/CommandRuleInvalid.php",
-        "old_class": "App\\Shell\\Exceptions\\CommandRuleInvalid",
-        "final_path": "app/Shell/Exceptions/CommandRuleInvalid.php",
-        "final_class": "App\\Shell\\Exceptions\\CommandRuleInvalid",
+        "old_path": "app/Shell/Exceptions/ShellRuleInvalid.php",
+        "old_class": "App\\Shell\\Exceptions\\ShellRuleInvalid",
+        "final_path": "app/Shell/Exceptions/ShellRuleInvalid.php",
+        "final_class": "App\\Shell\\Exceptions\\ShellRuleInvalid",
         "status": "stay",
         "kind": "class",
         "generator": {
@@ -75717,10 +75717,10 @@
     {
         "revision": "bdce732c50505d415f2bec306606553eb3acdbeb",
         "blob": "defe945ad408b1e02c844559dbf79845f4e4c168",
-        "old_path": "app/Shell/CommandRuleRegistry.php",
-        "old_class": "App\\Shell\\CommandRuleRegistry",
-        "final_path": "app/Shell/CommandRuleRegistry.php",
-        "final_class": "App\\Shell\\CommandRuleRegistry",
+        "old_path": "app/Shell/ShellRuleRegistry.php",
+        "old_class": "App\\Shell\\ShellRuleRegistry",
+        "final_path": "app/Shell/ShellRuleRegistry.php",
+        "final_class": "App\\Shell\\ShellRuleRegistry",
         "status": "stay",
         "kind": "class",
         "generator": {
@@ -96456,10 +96456,10 @@
     {
         "revision": "bdce732c50505d415f2bec306606553eb3acdbeb",
         "blob": "cdb5bccce1fc389af0539f2af7369c4fcad745ea",
-        "old_path": "app/Shell/Data/CommandClassSet.php",
-        "old_class": "App\\Shell\\Data\\CommandClassSet",
-        "final_path": "app/Shell/Data/CommandClassSet.php",
-        "final_class": "App\\Shell\\Data\\CommandClassSet",
+        "old_path": "app/Shell/Data/ShellClassSet.php",
+        "old_class": "App\\Shell\\Data\\ShellClassSet",
+        "final_path": "app/Shell/Data/ShellClassSet.php",
+        "final_class": "App\\Shell\\Data\\ShellClassSet",
         "status": "stay",
         "kind": "class",
         "generator": {
@@ -96551,10 +96551,10 @@
     {
         "revision": "bdce732c50505d415f2bec306606553eb3acdbeb",
         "blob": "daec7789449c89d5fe4e94273e3918f1b2666252",
-        "old_path": "app/Shell/Data/CommandOperation.php",
-        "old_class": "App\\Shell\\Data\\CommandOperation",
-        "final_path": "app/Shell/Data/CommandOperation.php",
-        "final_class": "App\\Shell\\Data\\CommandOperation",
+        "old_path": "app/Shell/Data/ShellOperation.php",
+        "old_class": "App\\Shell\\Data\\ShellOperation",
+        "final_path": "app/Shell/Data/ShellOperation.php",
+        "final_class": "App\\Shell\\Data\\ShellOperation",
         "status": "stay",
         "kind": "class",
         "generator": {
@@ -96589,10 +96589,10 @@
     {
         "revision": "bdce732c50505d415f2bec306606553eb3acdbeb",
         "blob": "d63e09a1fd104d592ca895df98a414b7e404f611",
-        "old_path": "app/Shell/Data/CommandPattern.php",
-        "old_class": "App\\Shell\\Data\\CommandPattern",
-        "final_path": "app/Shell/Data/CommandPattern.php",
-        "final_class": "App\\Shell\\Data\\CommandPattern",
+        "old_path": "app/Shell/Data/ShellPattern.php",
+        "old_class": "App\\Shell\\Data\\ShellPattern",
+        "final_path": "app/Shell/Data/ShellPattern.php",
+        "final_class": "App\\Shell\\Data\\ShellPattern",
         "status": "stay",
         "kind": "class",
         "generator": {
@@ -96608,10 +96608,10 @@
     {
         "revision": "bdce732c50505d415f2bec306606553eb3acdbeb",
         "blob": "3198c72e344bae44604ba5c0776011e7b57a015f",
-        "old_path": "app/Shell/Data/CommandPatternSet.php",
-        "old_class": "App\\Shell\\Data\\CommandPatternSet",
-        "final_path": "app/Shell/Data/CommandPatternSet.php",
-        "final_class": "App\\Shell\\Data\\CommandPatternSet",
+        "old_path": "app/Shell/Data/ShellPatternSet.php",
+        "old_class": "App\\Shell\\Data\\ShellPatternSet",
+        "final_path": "app/Shell/Data/ShellPatternSet.php",
+        "final_class": "App\\Shell\\Data\\ShellPatternSet",
         "status": "stay",
         "kind": "class",
         "generator": {
@@ -96627,10 +96627,10 @@
     {
         "revision": "bdce732c50505d415f2bec306606553eb3acdbeb",
         "blob": "ba39d59679a5a82795d7276612a6ed481fbc5949",
-        "old_path": "app/Shell/Data/CommandPermissions.php",
-        "old_class": "App\\Shell\\Data\\CommandPermissions",
-        "final_path": "app/Shell/Data/CommandPermissions.php",
-        "final_class": "App\\Shell\\Data\\CommandPermissions",
+        "old_path": "app/Shell/Data/ShellPermissions.php",
+        "old_class": "App\\Shell\\Data\\ShellPermissions",
+        "final_path": "app/Shell/Data/ShellPermissions.php",
+        "final_class": "App\\Shell\\Data\\ShellPermissions",
         "status": "stay",
         "kind": "class",
         "generator": {
@@ -96665,10 +96665,10 @@
     {
         "revision": "bdce732c50505d415f2bec306606553eb3acdbeb",
         "blob": "024251e35f3af726b3cba1eb0a963011256cf50f",
-        "old_path": "app/Shell/Data/CommandRule.php",
-        "old_class": "App\\Shell\\Data\\CommandRule",
-        "final_path": "app/Shell/Data/CommandRule.php",
-        "final_class": "App\\Shell\\Data\\CommandRule",
+        "old_path": "app/Shell/Data/ShellRule.php",
+        "old_class": "App\\Shell\\Data\\ShellRule",
+        "final_path": "app/Shell/Data/ShellRule.php",
+        "final_class": "App\\Shell\\Data\\ShellRule",
         "status": "stay",
         "kind": "class",
         "generator": {
