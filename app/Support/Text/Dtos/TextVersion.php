@@ -7,11 +7,11 @@ namespace App\Support\Text\Dtos;
 use App\Support\MarkdownText;
 use App\Support\Reads\Exceptions\TextVersionUnavailable;
 use App\Support\Text\Data\Section;
-use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Dto;
 
 /**
- * One immutable version of a record's text: its id and label, its LF-normalised text and its sections.
+ * One immutable version of a record's text: its version, such as a revision number, its label, its LF-normalised
+ * text and its sections.
  */
 final class TextVersion extends Dto
 {
@@ -19,36 +19,20 @@ final class TextVersion extends Dto
      * @param  list<Section>  $sections
      */
     private function __construct(
-        #[Ulid]
-        public readonly string $id,
+        public readonly string $version,
         public readonly string $label,
         public readonly string $text,
         public readonly array $sections,
     ) {}
 
     /**
-     * @param  array{id: string, label: string, text: string, sections: list<Section>}  $fields
-     */
-    public static function fromArray(array $fields): self
-    {
-        $normalisedText = str_replace(["\r\n", "\r"], "\n", $fields['text']);
-
-        return new self(
-            $fields['id'],
-            $fields['label'],
-            $normalisedText,
-            $fields['sections'],
-        );
-    }
-
-    /**
      * A version of a Markdown text, its sections read from the text itself.
      */
-    public static function ofMarkdown(string $id, string $label, string $text): self
+    public static function ofMarkdown(string $version, string $label, string $text): self
     {
         $markdown = MarkdownText::body($text);
 
-        return new self($id, $label, $markdown->text, $markdown->sections);
+        return new self($version, $label, $markdown->text, $markdown->sections);
     }
 
     /**

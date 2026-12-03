@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import IconButton from "@library/IconButton";
 import InlineLoading from "@library/InlineLoading";
 import { Link } from "@inertiajs/vue3";
 import { computed, nextTick, useTemplateRef } from "vue";
@@ -179,7 +180,7 @@ function ask(choice: ProblemHelpChoice, note: string): void {
                         <template v-if="open.previous || open.next">
                             <div class="flex gap-2">
                                 <template v-if="open.previous">
-                                    <Button size="sm" @click="readPage(open.previous)">Back</Button>
+                                    <IconButton icon="back" size="sm" label="The page before" @click="readPage(open.previous)" />
                                 </template>
                                 <template v-if="open.next">
                                     <Button size="sm" @click="readPage(open.next)">More</Button>

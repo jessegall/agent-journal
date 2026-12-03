@@ -8,6 +8,7 @@ use App\Sharing\Enums\ShareAuditActor;
 use App\Sharing\Enums\ShareAuditType;
 use App\Sharing\Support\ShareAuditEntry;
 use Carbon\CarbonImmutable;
+use Spatie\LaravelData\Attributes\Computed;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Data;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
@@ -19,6 +20,9 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[TypeScript]
 final class ShareAuditEntryData extends Data
 {
+    #[Computed]
+    public bool $isRead;
+
     public function __construct(
         #[Ulid]
         public readonly string $id,
@@ -26,18 +30,18 @@ final class ShareAuditEntryData extends Data
         public readonly CarbonImmutable $occurredAt,
         public readonly string|null $reasonCode,
         public readonly ShareAuditActor $actor,
-        public readonly bool $isRead,
-    ) {}
+    ) {
+        $this->isRead = $this->type->isRead();
+    }
 
     public static function fromEntry(ShareAuditEntry $entry): self
     {
-        return new self(
-            $entry->id,
-            $entry->type,
-            $entry->occurredAt,
-            $entry->reasonCode,
-            $entry->actor,
-            $entry->type->isRead(),
-        );
+        return self::from([
+            'id' => $entry->id,
+            'type' => $entry->type,
+            'occurredAt' => $entry->occurredAt,
+            'reasonCode' => $entry->reasonCode,
+            'actor' => $entry->actor,
+        ]);
     }
 }

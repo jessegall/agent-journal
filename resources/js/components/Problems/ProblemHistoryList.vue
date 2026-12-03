@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import IconButton from "@library/IconButton";
 import Button from "@/components/library/Button.vue";
 import type { ProblemAction, ProblemConsoleData, ProblemRowData } from "@/types/generated";
 import ProblemRow from "./ProblemRow.vue";
@@ -33,7 +34,7 @@ function readAt(cursor: string): void {
     </template>
     <div class="flex gap-2 pb-3">
         <template v-if="history.previous">
-            <Button size="sm" @click="readAt(history.previous)">Back</Button>
+            <IconButton icon="back" size="sm" label="The page before" @click="readAt(history.previous)" />
         </template>
         <template v-if="history.next">
             <Button size="sm" @click="readAt(history.next)">More</Button>

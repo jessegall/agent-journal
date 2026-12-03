@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import Button from "@library/Button";
+import IconButton from "@library/IconButton";
 import CountedProgress from "@library/CountedProgress";
 import FactItem from "@library/FactItem";
 import FactList from "@library/FactList";
@@ -51,7 +51,7 @@ const planUrl = planRoute.url(props.phase.planNumber);
         </p>
         <div class="mt-4"><PhaseTasks :number="phase.number" :tasks="phase.tasks" /></div>
         <template v-if="phase.totalTasks === 0">
-            <Button :href="planUrl" size="small" class="mt-3">Back to its plan</Button>
+            <IconButton icon="back" :href="planUrl" label="Back to its plan" class="mt-3" />
         </template>
     </Reader>
 </template>

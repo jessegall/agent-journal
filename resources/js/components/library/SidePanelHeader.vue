@@ -23,7 +23,7 @@ function close(): void {
 <template>
     <header class="flex items-center gap-2 border-b border-border px-3 py-2.5">
         <template v-if="panel?.backLabel">
-            <IconButton icon="arrow" size="sm" :label="`Back to ${panel.backLabel}`" class="rotate-180" @click="panel.back()" />
+            <IconButton icon="back" size="sm" :label="`Back to ${panel.backLabel}`" @click="panel.back()" />
         </template>
         <Icon :name="icon" size="sm" />
         <div class="min-w-0 flex-1" tabindex="-1">

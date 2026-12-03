@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import IconButton from "@library/IconButton";
 import { computed, ref, watch } from "vue";
 import Button from "@/components/library/Button.vue";
 import Dialog from "@/components/library/Dialog.vue";
@@ -86,7 +87,7 @@ function send(): void {
             <template v-if="page?.previous || page?.next">
                 <nav aria-label="Agent pages" class="flex gap-2">
                     <template v-if="page.previous">
-                        <Button size="sm" @click="emit('read', { query, cursor: page.previous })">Back</Button>
+                        <IconButton icon="back" size="sm" label="The page before" @click="emit('read', { query, cursor: page.previous })" />
                     </template>
                     <template v-if="page.next">
                         <Button size="sm" @click="emit('read', { query, cursor: page.next })">More agents</Button>

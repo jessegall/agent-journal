@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import IconButton from "@library/IconButton";
 import Button from "@library/Button";
 import FactItem from "@library/FactItem";
 import FactList from "@library/FactList";
@@ -15,7 +16,7 @@ defineProps<{ task: PlanTaskView }>();
 <template>
     <div class="flex flex-col" data-plan-task-detail>
         <div class="px-5.5 pt-3">
-            <Button :href="task.planUrl" size="small" variant="ghost">Back to plan {{ task.planNumber }}</Button>
+            <IconButton icon="back" :href="task.planUrl" :label="`Back to plan ${task.planNumber}`" />
         </div>
         <Reader :title="task.title" :abstract="task.brief">
             <template #actions><Button :href="task.taskUrl" size="small">Open task</Button></template>

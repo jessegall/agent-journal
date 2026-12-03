@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import IconButton from "@library/IconButton";
 import Button from "@library/Button";
 import EmptyState from "@library/EmptyState";
 import Tabs from "@library/Tabs";
@@ -60,7 +61,7 @@ function openChat(): void {
 <template>
     <div class="flex min-h-0 flex-1 flex-col" :data-agent-detail="child.id">
         <div class="flex flex-none items-center gap-2 border-b border-line px-3 py-2">
-            <Button variant="word" size="sm" @click="emit('back')">Back</Button>
+            <IconButton icon="back" size="sm" label="Back to the subagents" @click="emit('back')" />
             <b class="min-w-0 flex-1 truncate">{{ child.name }}</b>
             <span class="text-badge text-text-3">{{ child.status.label }}</span>
             <Button variant="bordered" size="sm" data-open-child-chat @click="openChat">Open</Button>
@@ -70,7 +71,7 @@ function openChat(): void {
             v-model="tab"
             :tabs="TABS"
             label="Subagent"
-            variant="inline"
+            variant="filters"
             class="min-h-0 flex-1 [&>[role=tablist]]:flex-none [&>[role=tabpanel]]:min-h-0 [&>[role=tabpanel]]:flex-1 [&>[role=tabpanel]]:overflow-y-auto"
         >
             <template #chat>

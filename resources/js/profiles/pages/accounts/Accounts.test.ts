@@ -88,6 +88,6 @@ describe("the Accounts page", () => {
         const view = mount(Accounts, { props: { chosen: null, back: "/?newChat=1", accounts: adding, reader: undefined } });
 
         expect(view.find("[data-add-account-part]").exists()).toBe(true);
-        expect(view.text()).toContain("Back");
+        expect(view.find('[aria-label="Back to the accounts"]').attributes("href")).toBe("/?newChat=1");
     });
 });

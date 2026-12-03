@@ -165,7 +165,7 @@ final readonly class SettingsCatalogue implements SettingsCatalogueContract
 
     private function identity(string $owner, string $key): SettingIdentityData
     {
-        return SettingIdentityData::from(['owner' => $owner, 'key' => $key, 'canonicalKey' => "{$owner}.{$key}"]);
+        return SettingIdentityData::of($owner, $key);
     }
 
     private function state(GroupDeclaration $group, string $owner, SettingsDocument $document): GroupAvailability

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Records\Data;
 
-use Spatie\LaravelData\Attributes\Validation\Ulid;
+use Spatie\LaravelData\Attributes\MapName;
 use Spatie\LaravelData\Data;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
@@ -15,8 +15,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 final class TextVersionSummary extends Data
 {
     public function __construct(
-        #[Ulid]
-        public readonly string $id,
+        #[MapName('id')]
+        public readonly string $version,
         public readonly string $label,
         public readonly int $lineCount,
     ) {}

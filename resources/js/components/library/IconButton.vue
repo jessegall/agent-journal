@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { Link } from "@inertiajs/vue3";
 import { computed } from "vue";
 import Icon from "./Icon.vue";
 import type { IconName } from "./Icon.vue";
@@ -15,7 +16,7 @@ const PlainSlot = (
 /**
  * An icon-only action: its required label is the aria-label and the tooltip's text, unless `tooltip` is off for an icon
  * that says it all, such as a close. md, sm and xs sizes, `dense` for the topbar's smaller icon, a badge slot, and
- * haspopup for a menu or dialog trigger.
+ * haspopup for a menu or dialog trigger. Given an href it is a link to that journal page.
  */
 const props = withDefaults(
     defineProps<{
@@ -28,6 +29,7 @@ const props = withDefaults(
         haspopup?: "menu" | "dialog";
         expanded?: boolean;
         tooltip?: boolean;
+        href?: string;
     }>(),
     {
         size: "md",
@@ -48,9 +50,11 @@ const iconSize = computed(() => (props.size === "xs" || props.dense ? "sm" : "md
 <template>
     <component :is="tooltip ? Tooltip : PlainSlot" :text="label">
         <template #default="{ describedBy }">
-            <button
+            <component
+                :is="href === undefined ? 'button' : Link"
                 v-bind="$attrs"
-                type="button"
+                :href="href"
+                :type="href === undefined ? 'button' : undefined"
                 :aria-label="label"
                 :aria-describedby="describedBy"
                 :aria-pressed="pressed"
@@ -65,7 +69,7 @@ const iconSize = computed(() => (props.size === "xs" || props.dense ? "sm" : "md
             >
                 <Icon :name="icon" :size="iconSize" />
                 <slot name="badge" />
-            </button>
+            </component>
         </template>
     </component>
 </template>

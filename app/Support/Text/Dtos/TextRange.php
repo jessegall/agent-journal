@@ -58,8 +58,8 @@ final class TextRange extends Dto
      */
     public function anchorIn(TextVersion $version): TextAnchor
     {
-        if ($version->id !== $this->version) {
-            throw InvalidTextRange::otherVersion($this->version, $version->id);
+        if ($version->version !== $this->version) {
+            throw InvalidTextRange::otherVersion($this->version, $version->version);
         }
 
         return match ($this->type) {

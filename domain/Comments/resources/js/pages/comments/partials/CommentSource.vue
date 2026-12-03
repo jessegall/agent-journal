@@ -22,7 +22,8 @@ const decoder = new TextDecoder();
  */
 const lines = computed<SourceLine[]>(() => {
     const anchor = props.location.anchor;
-    const isQuote = anchor.quote !== "";
+    const startOffset = anchor.startOffset;
+    const endOffset = anchor.endOffset;
     let windowByte = 0;
 
     return props.location.part.text.split("\n").map((line, index): SourceLine => {
@@ -37,12 +38,12 @@ const lines = computed<SourceLine[]>(() => {
         const lineStart = windowByte;
         windowByte += lineBytes.length + 1;
 
-        if (!isQuote) {
+        if (startOffset === null || endOffset === null) {
             return { number, pieces: [{ text: line, marked: true }] };
         }
 
-        const from = Math.min(Math.max(anchor.startOffset - lineStart, 0), lineBytes.length);
-        const to = Math.min(Math.max(anchor.endOffset - lineStart, 0), lineBytes.length);
+        const from = Math.min(Math.max(startOffset - lineStart, 0), lineBytes.length);
+        const to = Math.min(Math.max(endOffset - lineStart, 0), lineBytes.length);
 
         return {
             number,

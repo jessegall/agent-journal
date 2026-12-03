@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Documents\Data;
 
+use Spatie\LaravelData\Attributes\MapOutputName;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Data;
 
@@ -13,21 +14,10 @@ use Spatie\LaravelData\Data;
 final class DocumentReadCard extends Data
 {
     public function __construct(
+        #[MapOutputName('doc_id')]
         public readonly int $number,
-        #[Ulid]
+        #[Ulid, MapOutputName('document_id')]
         public readonly string $id,
         public readonly int $revision,
     ) {}
-
-    /**
-     * @return array{doc_id: int, document_id: string, revision: int}
-     */
-    public function toArray(): array
-    {
-        return [
-            'doc_id' => $this->number,
-            'document_id' => $this->id,
-            'revision' => $this->revision,
-        ];
-    }
 }

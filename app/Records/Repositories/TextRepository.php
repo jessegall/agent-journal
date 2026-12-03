@@ -30,7 +30,7 @@ final readonly class TextRepository implements TextResolverContract
         $text = $this->textVersion($target, $version);
 
         return TextVersionSummary::from([
-            'id' => $text->id,
+            'version' => $text->version,
             'label' => $text->label,
             'lineCount' => $text->lineCount(),
         ]);

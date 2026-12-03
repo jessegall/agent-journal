@@ -170,7 +170,9 @@ function openWizard() {
 }
 
 function button(view: ReturnType<typeof openWizard>, label: string) {
-    const found = view.findAll("button").find((candidate) => candidate.text().includes(label));
+    const found = view
+        .findAll("button")
+        .find((candidate) => candidate.text().includes(label) || candidate.attributes("aria-label") === label);
 
     if (found === undefined) {
         throw new Error(`No button ${label}`);
@@ -478,7 +480,7 @@ describe("AddAccountWizard", () => {
         view.unmount();
     });
 
-    it("offers only Back to Accounts for a duplicate with no account it may read", async () => {
+    it("offers only the way back to the accounts for a duplicate with no account it may read", async () => {
         const view = openWizard();
         await view.setProps({
             request: { kind: "resume", attemptId: "attempt-1" },
@@ -486,7 +488,7 @@ describe("AddAccountWizard", () => {
         });
         await flushPromises();
 
-        expect(button(view, "Back to Accounts").exists()).toBe(true);
+        expect(button(view, "Back to the accounts").exists()).toBe(true);
         expect(view.text()).not.toContain("Show the account");
         expect(view.text()).not.toContain("Choose another way");
 

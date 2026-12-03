@@ -64,12 +64,12 @@ final class CommentAnchor extends JournalModel implements ReadableModel
         $row->version_id = $anchor->versionId;
         $row->version_label = $anchor->versionLabel;
         $row->anchor_type = $anchor->type->value;
-        $row->section_number = $anchor->sectionNumber === 0 ? null : $anchor->sectionNumber;
+        $row->section_number = $anchor->sectionNumber;
         $row->first_line = $anchor->firstLine;
         $row->last_line = $anchor->lastLine;
-        $row->quote = $anchor->quote === '' ? null : $anchor->quote;
-        $row->start_offset = $anchor->quote === '' ? null : $anchor->startOffset;
-        $row->end_offset = $anchor->quote === '' ? null : $anchor->endOffset;
+        $row->quote = $anchor->quote;
+        $row->start_offset = $anchor->startOffset;
+        $row->end_offset = $anchor->endOffset;
 
         $row->save();
 
@@ -91,18 +91,17 @@ final class CommentAnchor extends JournalModel implements ReadableModel
     public function text(): TextAnchor
     {
         $type = $this->assertComplete();
-        $isQuote = $type === TextAnchorType::Quote;
 
         return TextAnchor::restored(
             $this->version_id,
             $this->version_label,
             $type,
-            $type === TextAnchorType::Section ? (int) $this->section_number : 0,
+            $this->section_number,
             $this->first_line,
             $this->last_line,
-            $isQuote ? (string) $this->quote : '',
-            $isQuote ? (int) $this->start_offset : 0,
-            $isQuote ? (int) $this->end_offset : 0,
+            $this->quote,
+            $this->start_offset,
+            $this->end_offset,
         );
     }
 

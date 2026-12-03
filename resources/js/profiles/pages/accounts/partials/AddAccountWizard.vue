@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import IconButton from "@library/IconButton";
 import LoadingState from "@library/LoadingState";
 import { useAppContext } from "@library/appContext";
 import type {
@@ -446,7 +447,7 @@ function cancelAndClose(): void {
                 <Button variant="primary" @click="resume">Resume</Button>
             </template>
             <template v-else-if="step === 2">
-                <Button :pending="cancellingForm.processing" @click="back">← Back</Button>
+                <IconButton icon="back" label="Back" :disabled="cancellingForm.processing" @click="back" />
                 <span class="flex-1" />
                 <template v-if="shownMethod?.isSecret">
                     <Button
@@ -494,7 +495,7 @@ function cancelAndClose(): void {
             </template>
             <template v-else-if="followed?.status === 'already_added'">
                 <span class="flex-1" />
-                <Button variant="primary" @click="close">Back to Accounts</Button>
+                <IconButton icon="back" label="Back to the accounts" @click="close" />
             </template>
             <template v-else-if="followed?.status === 'different_account' || followed?.status === 'unverified'">
                 <span class="flex-1" />

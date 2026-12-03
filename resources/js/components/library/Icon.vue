@@ -17,6 +17,7 @@ const shapes = {
     close: '<path d="M4 4l8 8M12 4l-8 8"/>',
     plus: '<path d="M8 3.5v9M3.5 8h9"/>',
     arrow: '<path d="M3.5 8h9M9 4.5L12.5 8 9 11.5"/>',
+    back: '<path d="M12.5 8h-9M7 4.5L3.5 8 7 11.5"/>',
     caret: '<path d="M5 6.5l3 3 3-3"/>',
     warn: '<path d="M8 2.6 14 13H2zM8 6.6v3.2M8 11.6v.1"/>',
     account: '<circle cx="8" cy="5.8" r="2.6"/><path d="M3 13.5c.5-2.6 2.5-4 5-4s4.5 1.4 5 4"/>',

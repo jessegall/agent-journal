@@ -62,7 +62,7 @@ function middleClick(event: MouseEvent): void {
             bare
                 ? undefined
                 : [
-                      'group/tab inline-flex shrink items-center gap-1.5 py-[7px] text-badge tracking-[0.03em] transition-colors duration-(--duration-hover) focus-visible:outline-2 focus-visible:-outline-offset-1 focus-visible:outline-focus',
+                      'group/tab inline-flex shrink cursor-pointer items-center gap-1.5 py-[7px] text-badge tracking-[0.03em] transition-colors duration-(--duration-hover) focus-visible:outline-2 focus-visible:-outline-offset-1 focus-visible:outline-focus',
                       { 'min-w-14': group?.hasLeastWidth.value },
                       look,
                   ]

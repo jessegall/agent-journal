@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import IconButton from "@library/IconButton";
 import { router, setLayoutProps } from "@inertiajs/vue3";
 import Button from "@library/Button";
 import DriverMark from "@library/DriverMark";
@@ -90,7 +91,7 @@ function open(row: AccountRowData): void {
                 <PageHeader title="Accounts" :count="accounts.total">
                     <template #actions>
                         <template v-if="back">
-                            <Button :href="back" size="small">Back</Button>
+                            <IconButton icon="back" :href="back" label="Back to the accounts" />
                         </template>
                         <Button variant="primary" size="small" data-add-account @click="adding">Add account</Button>
                     </template>

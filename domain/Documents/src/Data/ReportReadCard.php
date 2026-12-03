@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Documents\Data;
 
 use Domain\Documents\Enums\AttentionStatus;
+use Spatie\LaravelData\Attributes\MapOutputName;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Data;
 
@@ -14,21 +15,11 @@ use Spatie\LaravelData\Data;
 final class ReportReadCard extends Data
 {
     public function __construct(
+        #[MapOutputName('report_id')]
         public readonly int $number,
-        #[Ulid]
+        #[Ulid, MapOutputName('record_id')]
         public readonly string $id,
+        #[MapOutputName('state')]
         public readonly AttentionStatus $status,
     ) {}
-
-    /**
-     * @return array{report_id: int, record_id: string, state: string}
-     */
-    public function toArray(): array
-    {
-        return [
-            'report_id' => $this->number,
-            'record_id' => $this->id,
-            'state' => $this->status->value,
-        ];
-    }
 }

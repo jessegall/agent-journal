@@ -18,4 +18,9 @@ final class SettingIdentityData extends Data
         public readonly string $key,
         public readonly string $canonicalKey,
     ) {}
+
+    public static function of(string $owner, string $key): self
+    {
+        return self::from(['owner' => $owner, 'key' => $key, 'canonicalKey' => "{$owner}.{$key}"]);
+    }
 }
