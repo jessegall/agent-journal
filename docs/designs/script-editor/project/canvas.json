@@ -24,21 +24,23 @@
 "TestRun.dc.html":{"x":4080,"y":4160,"w":1280,"h":800,"title":"20 · Test: a run against the fake driver"},
 "ProfileEditor.dc.html":{"x":0,"y":6240,"w":1280,"h":800,"title":"23 · Profile: reading, with Edit profile","is_interactive":true},
 "ProfileEdit.dc.html":{"x":1360,"y":6240,"w":1280,"h":800,"title":"24 · Profile: editing, changes marked"},
-"ProfileSaved.dc.html":{"x":2720,"y":6240,"w":1280,"h":800,"title":"25 · Profile: saved as revision 6"},
-"ProfileConflict.dc.html":{"x":4080,"y":6240,"w":1280,"h":800,"title":"26 · Profile: someone saved meanwhile"},
-"ProfileInvalid.dc.html":{"x":0,"y":7280,"w":1280,"h":800,"title":"27 · Profile: a field refused"},
+"ProfileSaved.dc.html":{"x":2720,"y":6240,"w":1280,"h":800,"title":"25 · Profile: applied as revision 6"},
+"ProfileConflict.dc.html":{"x":4080,"y":6240,"w":1280,"h":800,"title":"26 · Profile: a newer revision became active"},
+"ProfileInvalid.dc.html":{"x":0,"y":7280,"w":1280,"h":800,"title":"27 · Profile: a removed model refused"},
 "ProfileBuiltIn.dc.html":{"x":1360,"y":7280,"w":1280,"h":800,"title":"28 · Profile: the built-in script-editor"},
-"ProfileEditDark.dc.html":{"x":2720,"y":7280,"w":1280,"h":800,"title":"29 · Profile: editing, dark"}
+"ProfileEditDark.dc.html":{"x":2720,"y":7280,"w":1280,"h":800,"title":"29 · Profile: editing, dark"},
+"SaveRefused.dc.html":{"x":2720,"y":5200,"w":1280,"h":800,"title":"30 · Save refused by the journal's check"},
+"ProfileStaged.dc.html":{"x":4080,"y":7280,"w":1280,"h":800,"title":"31 · Profile: a settings draft waiting"}
 },
-"order":["Main.dc.html","Errors.dc.html","CompleteTrigger.dc.html","CompleteMember.dc.html","CompleteKeyword.dc.html","Checking.dc.html","Saving.dc.html","Saved.dc.html","Conflict.dc.html","CheckFailed.dc.html","LanguageChanged.dc.html","Empty.dc.html","Loading.dc.html","ReadError.dc.html","DarkMain.dc.html","DarkErrors.dc.html","ChatChoose.dc.html","ChatWriting.dc.html","ChatHelper.dc.html","TestRun.dc.html","ChatLater.dc.html","DarkChat.dc.html","ProfileEditor.dc.html","ProfileEdit.dc.html","ProfileSaved.dc.html","ProfileConflict.dc.html","ProfileInvalid.dc.html","ProfileBuiltIn.dc.html","ProfileEditDark.dc.html"],
+"order":["Main.dc.html","Errors.dc.html","CompleteTrigger.dc.html","CompleteMember.dc.html","CompleteKeyword.dc.html","Checking.dc.html","Saving.dc.html","Saved.dc.html","Conflict.dc.html","CheckFailed.dc.html","LanguageChanged.dc.html","Empty.dc.html","Loading.dc.html","ReadError.dc.html","DarkMain.dc.html","DarkErrors.dc.html","ChatChoose.dc.html","ChatWriting.dc.html","ChatHelper.dc.html","TestRun.dc.html","ChatLater.dc.html","DarkChat.dc.html","ProfileEditor.dc.html","ProfileEdit.dc.html","ProfileSaved.dc.html","ProfileConflict.dc.html","ProfileInvalid.dc.html","ProfileBuiltIn.dc.html","ProfileEditDark.dc.html","SaveRefused.dc.html","ProfileStaged.dc.html"],
 "notes":{
 "t1":{"x":0,"y":-300,"text":"Editing, problems and completion","kind":"title1","maxW":5360},
 "t2":{"x":0,"y":800,"text":"Checking and saving","kind":"title1","maxW":5360},
 "t3":{"x":0,"y":1840,"text":"Recovery and empty","kind":"title1","maxW":5360},
 "t4":{"x":0,"y":2880,"text":"Loading, errors and dark","kind":"title1","maxW":5360},
 "t5":{"x":0,"y":3920,"text":"The script editor agent: chat and test","kind":"title1","maxW":5360},
-"t6":{"x":0,"y":4960,"text":"The chat later, and dark","kind":"title1","maxW":2640},
+"t6":{"x":0,"y":4960,"text":"The chat later, dark, and a refused save","kind":"title1","maxW":4000},
 "t7":{"x":0,"y":6000,"text":"Editing a profile on the Profiles page","kind":"title1","maxW":5360},
-"t8":{"x":0,"y":7040,"text":"Profile: refused, built in, dark","kind":"title1","maxW":4000}
+"t8":{"x":0,"y":7040,"text":"Profile: refused, built in, dark, draft waiting","kind":"title1","maxW":5360}
 },
 "designSystems":[]}

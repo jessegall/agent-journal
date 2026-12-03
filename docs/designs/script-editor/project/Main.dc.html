@@ -154,8 +154,9 @@ body{margin:0}
 <sc-if value="{{ isTestPanel }}" hint-placeholder-val="{{ false }}">
 <section aria-labelledby="test-title" style="flex: 1; min-height: 0; display: flex; flex-direction: column">
 <header style="flex: none; padding: 14px 16px 10px; display: flex; flex-direction: column; gap: 4px; border-bottom: 1px solid var(--line)">
-<div style="display: flex; align-items: center; gap: 8px"><h2 id="test-title" style="margin: 0; font-size: 13px; font-weight: 600; flex: 1">Test run 3</h2><span style="font-size: 12px; color: var(--tone-good)">5 passed</span><span style="font-size: 12px; color: var(--danger)">1 failed</span></div>
-<span style="font-size: 11.5px; color: var(--text-3)">Fake test driver · steered by Script editor agent · 14:05 · draft as it is now</span>
+<div style="display: flex; align-items: center; gap: 8px"><h2 id="test-title" style="margin: 0; font-size: 13px; font-weight: 600; flex: 1">Test run 3</h2><span style="font-size: 12px; color: var(--tone-good)">6 passed</span><span style="font-size: 12px; color: var(--danger)">1 failed</span>
+<label style="display: flex"><span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Run</span><select style="height: 26px; border: 1px solid var(--border-2); border-radius: 6px; background: var(--bg); color: var(--text); font: inherit; font-size: 11.5px; padding: 0 6px"><option>Run 3 · newest</option><option>Run 2</option><option>Run 1</option></select></label></div>
+<span style="font-size: 11.5px; color: var(--text-3)">Fake test driver, Claude Code moments · steered by Script editor agent · 14:05 · working copy version 18 · nothing ran outside the test</span>
 </header>
 <ol style="list-style: none; margin: 0; padding: 0; flex: 1; min-height: 0; overflow: auto">
 <sc-for list="{{ testRows }}" as="t" hint-placeholder-count="6">
@@ -163,8 +164,9 @@ body{margin:0}
 <span role="img" aria-label="{{ t.result }}" style="{{ t.markStyle }}">{{ t.mark }}</span>
 <div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px">
 <div style="display: flex; gap: 6px; align-items: baseline"><span style="font-family: 'Geist Mono', ui-monospace, monospace; font-size: 12px; font-weight: 600; color: var(--syn-trigger)">{{ t.moment }}</span><span style="font-size: 12px; color: var(--text-2)">{{ t.situation }}</span></div>
-<div style="font-size: 12px; color: var(--text)"><span style="color: var(--text-3)">Script answered </span>{{ t.answer }}</div>
-<div style="font-size: 12px; color: var(--text-3)">Expected {{ t.expected }}</div>
+<div style="font-size: 12px; color: var(--text)"><span style="color: var(--text-3)">Got </span>{{ t.answer }}</div>
+<div style="font-size: 12px; color: var(--text)"><span style="color: var(--text-3)">Expected </span>{{ t.expected }}</div>
+<sc-if value="{{ t.hasCaptured }}" hint-placeholder-val="{{ false }}"><div style="font-size: 11.5px; color: var(--text-3)">Captured, not run: {{ t.captured }}</div></sc-if>
 </div>
 <button type="button" style="height: 24px; padding: 0 8px; border: 1px solid var(--border-2); border-radius: 6px; background: var(--bg); color: var(--text); font: inherit; font-size: 11.5px; cursor: pointer; flex: none">Lines {{ t.lines }}</button>
 </li>
@@ -308,7 +310,7 @@ Saved as revision 5
 </div>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["light","dark"],"default":"light"},"scenario":{"editor":"enum","options":["clean","errors","complete-trigger","complete-member","complete-keyword","checking","saving","saved","conflict","check-failed","language","empty","loading","read-error","chat-choose","chat-writing","chat-helper","chat-later","test-run"],"default":"clean"},"$preview":{"width":1280,"height":800}}'>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["light","dark"],"default":"light"},"scenario":{"editor":"enum","options":["clean","errors","complete-trigger","complete-member","complete-keyword","checking","saving","saved","conflict","check-failed","language","empty","loading","read-error","chat-choose","chat-writing","chat-helper","chat-later","test-run","save-refused"],"default":"clean"},"$preview":{"width":1280,"height":800}}'>
 class Component extends DCLogic {
   palette(theme) {
     const light = { bg: '#ffffff', 'bg-2': '#fbfaf9', raised: '#f7f6f4', sel: '#e8e5e1', chip: '#edeae6', 'border-2': '#dcd8d3', line: '#e9e6e2', text: '#1c1a18', 'text-2': '#4a4540', 'text-3': '#625c56', 'text-4': '#6f6962', brand: '#262422', 'tone-good': '#2e8a4e', 'tone-warn': '#a4731a', danger: '#bf4f3d', 'danger-bg': '#fbeeeb', 'added-bg': '#eaf5ee','status-working': '#5d7fae', 'cur-line': '#f6f4f1', 'syn-kw': '#7a3fb0', 'syn-trigger': '#a35200', 'syn-object': '#1f6f8b', 'syn-command': '#255f99', 'syn-string': '#2e7d4f', 'syn-comment': '#6f6962' };
@@ -320,7 +322,7 @@ class Component extends DCLogic {
   source(scenario) {
     const good = ['# Before an agent stops, make sure its work is tested.', 'ON STOP', '  IF workspace.dirty', '    RUN tests', '    YIELD "Check the results before committing."', '  ELSE', '    CHECK workspace.clean', '  END', 'END'];
     const broken = good.slice(); broken[2] = '  IF workspace.dirtty'; broken[3] = '    RUN lint';
-    if (scenario === 'errors') { return broken; }
+    if (scenario === 'errors' || scenario === 'save-refused') { return broken; }
     if (scenario === 'checking') { const s = good.slice(); s[3] = '    RUN lint'; return s; }
     if (scenario === 'complete-trigger') { return ['# Before an agent stops, make sure its work is tested.', 'ON S']; }
     if (scenario === 'complete-member') { const s = good.slice(); s[2] = '  IF workspace.d'; return s; }
@@ -333,7 +335,7 @@ class Component extends DCLogic {
   problemsFor(scenario) {
     const member = { line: 3, col: 16, len: 6, code: 'unknown_member', message: 'Unknown member.', hint: 'workspace has available, dirty and clean.' };
     const command = { line: 4, col: 9, len: 4, code: 'unknown_command', message: 'Unknown command.', hint: 'This profile has the command tests.' };
-    if (scenario === 'errors') { return [member, command]; }
+    if (scenario === 'errors' || scenario === 'save-refused') { return [member, command]; }
     if (scenario === 'checking') { return [command]; }
     return [];
   }
@@ -402,7 +404,7 @@ class Component extends DCLogic {
     const s = this.props.scenario ?? 'clean';
     const isLoading = s === 'loading'; const isReadError = s === 'read-error'; const isEmpty = s === 'empty';
     const problems = this.problemsFor(s);
-    const hasErrors = s === 'errors';
+    const hasErrors = s === 'errors' || s === 'save-refused';
     const cursor = this.cursorFor(s);
     const source = this.source(s);
     const isTestPanel = s === 'test-run';
@@ -431,11 +433,12 @@ class Component extends DCLogic {
 
     const fl = this.flow(hasErrors || s === 'checking' || s === 'check-failed');
     const toneOf = { good: 'var(--tone-good)', bad: 'var(--danger)', warn: 'var(--tone-warn)', busy: 'var(--status-working)', muted: 'var(--text-3)' };
-    const status = { clean: ['good', 'No problems'], errors: ['bad', '2 problems'], 'complete-trigger': ['busy', 'Checking…'], 'complete-member': ['busy', 'Checking…'], 'complete-keyword': ['good', 'No problems'], checking: ['busy', 'Checking…'], saving: ['good', 'No problems'], saved: ['good', 'No problems'], conflict: ['good', 'No problems'], 'check-failed': ['warn', 'Not checked'], language: ['good', 'No problems'], empty: ['muted', 'Nothing to check'] }[s] || ['good', 'No problems'];
+    const status = { clean: ['good', 'No problems'], errors: ['bad', '2 problems'], 'save-refused': ['bad', '2 problems'], 'complete-trigger': ['busy', 'Checking…'], 'complete-member': ['busy', 'Checking…'], 'complete-keyword': ['good', 'No problems'], checking: ['busy', 'Checking…'], saving: ['good', 'No problems'], saved: ['good', 'No problems'], conflict: ['good', 'No problems'], 'check-failed': ['warn', 'Not checked'], language: ['good', 'No problems'], empty: ['muted', 'Nothing to check'] }[s] || ['good', 'No problems'];
 
     const check = {
       clean: ['good', 'No problems found', 'The script compiles. Save it to make it the profile’s script.', 'M3.5 8.5l3 3 6-7'],
-      errors: ['bad', '2 problems', 'Fix them to save. Click a problem to go to its line.', 'M8 4.75v3.75M8 10.75v.5'],
+      errors: ['bad', '2 problems', 'Your text is kept as it is. Saving checks again and refuses a script with problems. Click a problem to go to its line.', 'M8 4.75v3.75M8 10.75v.5'],
+      'save-refused': ['bad', '2 problems', 'Saving was refused for these. Click a problem to go to its line.', 'M8 4.75v3.75M8 10.75v.5'],
       checking: ['busy', 'Checking your last change', 'The problem below is from the check before it.', 'M8 3v2M8 11v2M3 8h2M11 8h2'],
       'check-failed': ['warn', 'The check did not answer', 'Your text is kept. It checks again when you type.', 'M8 4.75v3.75M8 10.75v.5'],
       empty: ['muted', 'Nothing to check yet', 'Write a handler or start from the example.', 'M4 8h8']
@@ -444,12 +447,13 @@ class Component extends DCLogic {
 
     const banner = {
       conflict: ['var(--tone-warn)', 'Revision 5 was saved while you edited', 'Your text is still here and was not saved. Open revision 5 to see what changed, then save yours on top of it.', 'Open revision 5', 'Save as revision 6'],
+      'save-refused': ['var(--danger)', 'Revision 5 was not saved', 'The journal checked the text when you saved and found 2 problems. Your text stays in the working copy; fix the marked lines and save again.', '', 'Show the first problem'],
       language: ['var(--status-working)', 'The script language changed', 'Hook moments, keywords or members changed since this page was read, so highlighting and completion may be out of date. Your text stays.', '', 'Reload the language']
     }[s];
 
-    const saveDisabled = hasErrors || isLoading || isEmpty || s === 'saving';
-    const saveHint = hasErrors ? 'Fix 2 problems to save' : (isEmpty ? 'Nothing to save yet' : (s === 'conflict' ? 'Revision 5 is newer' : ''));
-    const metaText = { saved: 'Revision 5 · saved just now by you', conflict: 'You started from revision 4 · revision 5 is newer', empty: 'No revision yet', 'read-error': 'Not read' }[s] || 'Revision 4 · saved 12 minutes ago · changed since';
+    const saveDisabled = isLoading || isEmpty || s === 'saving';
+    const saveHint = hasErrors ? 'The journal checks again when you save' : (isEmpty ? 'Nothing to save yet' : (s === 'conflict' ? 'Revision 5 is newer' : (s === 'save-refused' ? 'Not saved: 2 problems' : '')));
+    const metaText = { saved: 'Revision 5 · saved just now by you', conflict: 'You started from revision 4 · revision 5 is newer', empty: 'No revision yet', 'read-error': 'Not read' }[s] || 'Revision 4 saved · working copy changed, kept as you type';
 
     const skeleton = [62, 38, 54, 70, 46, 30, 58, 24].map((w) => ({ style: 'display: block; height: 12px; border-radius: 4px; background: var(--chip); animation: pulse 1.4s ease-in-out infinite; width: ' + w + '%' }));
 
@@ -498,14 +502,15 @@ class Component extends DCLogic {
   }
 
   testRows() {
-    const row = (moment, situation, answer, expected, lines, passed, isLast) => ({ moment, situation, answer, expected, lines, result: passed ? 'Passed' : 'Failed', mark: passed ? '✓' : '✕',
+    const row = (moment, situation, answer, expected, lines, passed, isLast, captured) => ({ moment, situation, answer, expected, lines, captured: captured || '', hasCaptured: !!captured, result: passed ? 'Passed' : 'Failed', mark: passed ? '✓' : '✕',
       markStyle: 'width: 18px; height: 18px; flex: none; display: inline-flex; align-items: center; justify-content: center; border-radius: 999px; font-size: 11px; font-weight: 700; margin-top: 1px; ' + (passed ? 'background: var(--added-bg); color: var(--tone-good)' : 'background: var(--danger-bg); color: var(--danger)'),
       rowStyle: 'display: flex; gap: 10px; align-items: flex-start; padding: 10px 16px; ' + (isLast ? '' : 'border-bottom: 1px solid var(--line); ') + (passed ? '' : 'background: var(--danger-bg)') });
     return [
       row('SessionStarted', 'a new session', 'nothing: no handler for this moment', 'nothing', '–', true, false),
       row('PromptSubmitted', '"fix the login bug"', 'nothing: no handler for this moment', 'nothing', '–', true, false),
-      row('ToolRequested', 'Bash: git commit', 'nothing: no handler for this moment', 'nothing', '–', true, false),
-      row('StopRequested', 'workspace dirty', 'ran tests, yielded "Check the results before committing."', 'tests run and the stop held', '3–5', true, false),
+      row('ToolRequested', 'Bash: git commit', 'allowed: no handler for this moment', 'allowed', '–', true, false),
+      row('StopRequested', 'workspace dirty', 'ran tests, yielded "Check the results before committing.", stop held', 'tests run and the stop held', '3–5', true, false, 'RUN tests'),
+      row('StopRequested', 'refused stop, second try, workspace dirty', 'ran tests again, stop held', 'the same answer, recorded apart', '3–5', true, false, 'RUN tests'),
       row('StopRequested', 'workspace clean', 'yielded "Nothing to commit; you may stop."', 'the stop allowed with a word', '6–7', true, false),
       row('StopRequested', 'workspace not read yet', 'yielded "Nothing to commit; you may stop."', 'the stop held until the workspace is read', '3, 7', false, true)
     ];
@@ -522,7 +527,7 @@ class Component extends DCLogic {
     }
     if (s === 'chat-helper' || s === 'chat-later') {
       const done = helper.concat([msg(false, 'Script editor agent', '14:03', 'Done. I ran the check on the new text: no problems.', 'Changed line 7 of the draft'),
-        msg(false, 'Script editor agent', '14:05', 'I tested it with the fake driver: a session start, a prompt, a commit and three stops. One fails: when the workspace is not read yet, the script lets the agent stop. Shall I add CHECK workspace.available first?', 'Test run 3: 5 passed, 1 failed')]);
+        msg(false, 'Script editor agent', '14:05', 'I tested it with the fake driver: a session start, a prompt, a commit and three stops. One fails: when the workspace is not read yet, the script lets the agent stop. Shall I add CHECK workspace.available first?', 'Test run 3: 6 passed, 1 failed')]);
       return { name: 'Script editor agent', subline: s === 'chat-later' ? 'Stopped at 14:34 · beside reviewer only' : 'Ready · beside reviewer only', chip: 'Only here', hint: s === 'chat-later' ? 'Write to start it again' : 'Ask the helper to change the script', messages: done };
     }
     return { name: '', subline: '', chip: '', hint: '', messages: [] };
