@@ -102,8 +102,8 @@ return [
         'phase_timing' => 'Plan {plan} phase {phase} still has {tasks}; tests and checks run at the end of the phase.',
     ],
     'skills' => [
-        'read' => 'Read these skills whole within {left} tool uses: {skills}.',
-        'read_now' => 'Your tool uses are spent: read {skills} now; changes wait until you do',
+        'read' => 'Before your work, load each of these skills whole with your skill tool, within {left} tool uses: {skills}.',
+        'read_now' => 'Your tool uses are spent: load {skills} with your skill tool now; changes wait until you do',
     ],
     'reminders' => [
         'more' => '{count} more reminders did not fit this context; read your memories with memories_list.',
