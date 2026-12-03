@@ -7,7 +7,7 @@ namespace Domain\Documents\Commands\ChangeDocumentDetails;
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
 use App\Bus\Command;
-use App\Support\Validation\OneLine;
+use App\Data\Validation\OneLine;
 use Domain\Documents\Data\DraftReference;
 use Domain\Documents\Dtos\DraftTarget;
 use Domain\Documents\Models\Document;

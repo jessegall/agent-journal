@@ -2,9 +2,8 @@
 
 declare(strict_types=1);
 
-namespace App\Support\Validation;
+namespace App\Data\Validation;
 
-use App\Support\Text\OneLineRule;
 use Attribute;
 use Spatie\LaravelData\Attributes\Validation\CustomValidationAttribute;
 use Spatie\LaravelData\Support\Validation\ValidationPath;

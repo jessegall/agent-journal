@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Agents\Models;
 
+use App\Agents\Casts\TrimmedCast;
 use App\Processes\Data\RunLimit;
 
 /**

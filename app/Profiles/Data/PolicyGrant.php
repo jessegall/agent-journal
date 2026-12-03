@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace App\Profiles\Data;
 
-use App\Access\Casts\PolicyNameCast;
 use App\Access\Contracts\Policy;
-use App\Access\Transformers\PolicyNameTransformer;
 use App\Agents\Enums\AccessType;
+use App\Profiles\Casts\PolicyNameCast;
+use App\Profiles\Transformers\PolicyNameTransformer;
 use Spatie\LaravelData\Attributes\MapName;
 use Spatie\LaravelData\Attributes\WithCast;
 use Spatie\LaravelData\Attributes\WithTransformer;

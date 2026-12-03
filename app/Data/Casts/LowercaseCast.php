@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\Agents\Casts;
+namespace App\Data\Casts;
 
 use Spatie\LaravelData\Casts\Cast;
 use Spatie\LaravelData\Casts\Uncastable;

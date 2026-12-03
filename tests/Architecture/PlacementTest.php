@@ -9,7 +9,7 @@ use Tests\Support\TimeLimits\TimeLimit;
 
 /**
  * A free class (Data, Support helpers, exceptions, repositories, queries) lives in the subject that uses it when one subject alone
- * does; tools/refactoring/placement.php --list prints the move lines for the mover.
+ * does, and a Laravel Data support class several subjects use lives in App\\Data\\<Kind>; placement.php --list prints the moves.
  */
 final class PlacementTest extends TestCase
 {
@@ -39,6 +39,15 @@ final class PlacementTest extends TestCase
 
         $this->assertStringContainsString($valueMove, $check->output());
         $this->assertStringContainsString($eventMove, $check->output());
+    }
+
+    public function test_a_laravel_data_support_class_several_subjects_use_moves_to_its_data_folder(): void
+    {
+        $check = ToolCheck::run([PHP_BINARY, 'tools/refactoring/placement.php', '--list', 'tests/Fixtures/Placement']);
+
+        $castMove = implode(' ', ['App\\Agents\\Casts\\TrimmedCast', 'App\\Data\\Casts\\TrimmedCast']);
+
+        $this->assertStringContainsString($castMove, $check->output());
     }
 
     public function test_related_loose_classes_in_a_domain_share_a_named_folder(): void

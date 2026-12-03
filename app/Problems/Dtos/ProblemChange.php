@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Problems\Dtos;
 
-use App\Agents\Casts\LowercaseCast;
 use App\Bus\Support\Validation\ValidationOnRead;
+use App\Data\Casts\LowercaseCast;
 use App\Problems\Commands\ChangeProblem\ChangeProblemCommand;
 use App\Problems\Enums\ProblemAction;
 use App\Problems\Enums\ProblemBulkAction;

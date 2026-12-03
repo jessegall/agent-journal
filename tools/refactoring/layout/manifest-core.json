@@ -6533,10 +6533,10 @@
     {
         "revision": "bdce732c50505d415f2bec306606553eb3acdbeb",
         "blob": "97acf116ed1c4a709d3d166a0ee7c8b1d88717e8",
-        "old_path": "app/Support/Casts/CallKeyCast.php",
-        "old_class": "App\\Support\\Casts\\CallKeyCast",
-        "final_path": "app/Support/Casts/CallKeyCast.php",
-        "final_class": "App\\Support\\Casts\\CallKeyCast",
+        "old_path": "app/Data/Casts/CallKeyCast.php",
+        "old_class": "App\\Data\\Casts\\CallKeyCast",
+        "final_path": "app/Data/Casts/CallKeyCast.php",
+        "final_class": "App\\Data\\Casts\\CallKeyCast",
         "status": "stay",
         "kind": "class",
         "generator": {
@@ -84229,10 +84229,10 @@
     {
         "revision": "bdce732c50505d415f2bec306606553eb3acdbeb",
         "blob": "ad046796fb49c339a60674ab2dabd24496b427d0",
-        "old_path": "app/Support/Text/OneLineRule.php",
-        "old_class": "App\\Support\\Text\\OneLineRule",
-        "final_path": "app/Support/Text/OneLineRule.php",
-        "final_class": "App\\Support\\Text\\OneLineRule",
+        "old_path": "app/Data/Validation/OneLineRule.php",
+        "old_class": "App\\Data\\Validation\\OneLineRule",
+        "final_path": "app/Data/Validation/OneLineRule.php",
+        "final_class": "App\\Data\\Validation\\OneLineRule",
         "status": "stay",
         "kind": "class",
         "generator": {
@@ -94299,10 +94299,10 @@
     {
         "revision": "bdce732c50505d415f2bec306606553eb3acdbeb",
         "blob": "4fc4f4e2c919c728360780c7195f8f57bdd075df",
-        "old_path": "app/Support/Transformers/CallKeyTransformer.php",
-        "old_class": "App\\Support\\Transformers\\CallKeyTransformer",
-        "final_path": "app/Support/Transformers/CallKeyTransformer.php",
-        "final_class": "App\\Support\\Transformers\\CallKeyTransformer",
+        "old_path": "app/Data/Transformers/CallKeyTransformer.php",
+        "old_class": "App\\Data\\Transformers\\CallKeyTransformer",
+        "final_path": "app/Data/Transformers/CallKeyTransformer.php",
+        "final_class": "App\\Data\\Transformers\\CallKeyTransformer",
         "status": "stay",
         "kind": "class",
         "generator": {

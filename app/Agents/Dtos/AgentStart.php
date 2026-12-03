@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Agents\Dtos;
 
-use App\Agents\Casts\LowercaseCast;
 use App\Bus\Support\Validation\ValidationOnRead;
+use App\Data\Casts\LowercaseCast;
 use Spatie\LaravelData\Attributes\Validation\Max;
 use Spatie\LaravelData\Attributes\Validation\Required;
 use Spatie\LaravelData\Attributes\Validation\Ulid;

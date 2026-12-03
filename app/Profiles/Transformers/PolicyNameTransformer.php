@@ -2,23 +2,22 @@
 
 declare(strict_types=1);
 
-namespace App\Support\Transformers;
+namespace App\Profiles\Transformers;
 
-use App\Support\CallKey;
 use Spatie\LaravelData\Support\DataProperty;
 use Spatie\LaravelData\Support\Transformation\TransformationContext;
 use Spatie\LaravelData\Transformers\Transformer;
 
 /**
- * Writes a request key as the text it travels as.
+ * Writes a policy as its name without the namespace, which survives the class moving to another folder.
  */
-final class CallKeyTransformer implements Transformer
+final class PolicyNameTransformer implements Transformer
 {
     /**
-     * @param  CallKey  $value
+     * @param  string  $value
      */
     public function transform(DataProperty $property, mixed $value, TransformationContext $context): string
     {
-        return $value->value;
+        return class_basename($value);
     }
 }

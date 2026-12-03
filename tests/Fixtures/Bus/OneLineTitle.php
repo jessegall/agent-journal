@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\Bus;
 
-use App\Support\Validation\OneLine;
+use App\Data\Validation\OneLine;
 use Spatie\LaravelData\Data;
 
 /**

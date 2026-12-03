@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\Support\Casts;
+namespace App\Data\Casts;
 
 use App\Support\CallKey;
 use App\Support\Exceptions\CallKeyInvalid;

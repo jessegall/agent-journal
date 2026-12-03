@@ -171,10 +171,104 @@ foreach (array_keys($declared) as $class) {
 }
 
 array_push($faults, ...misfiledTypes($codeRoots, $texts, $root, $isListing));
+array_push($faults, ...misplacedDataSupport($codeRoots, $texts, $root, $isListing));
 
 sort($faults);
 echo implode("\n", $faults), $faults === [] ? '' : "\n";
 exit($faults === [] || $isListing ? 0 : 1);
+
+/**
+ * A Laravel Data support class (a cast, transformer, normalizer, name mapper or validation attribute) that several
+ * subjects use lives in App\\Data\\<Kind>; one in App\\Data that a single subject uses moves into that subject.
+ *
+ * @param  list<string>  $codeRoots
+ * @param  array<string, string>  $texts
+ * @return list<string>
+ */
+function misplacedDataSupport(array $codeRoots, array $texts, string $root, bool $isListing): array
+{
+    $faults = [];
+
+    foreach (typesIn($codeRoots) as $class => $type) {
+        $kind = dataSupportKind($type);
+        $parts = explode('\\', $class);
+
+        if ($kind === null || $parts[0] !== 'App') {
+            continue;
+        }
+
+        $subjects = [
+            ...usingSubjects($class, $texts, $root),
+            ...usingDomains($class, $root),
+        ];
+        $isShared = count(array_unique($subjects)) > 1;
+        $isInData = $parts[1] === 'Data';
+        $name = end($parts);
+        $target = match (true) {
+            $isShared && ! $isInData => "App\\Data\\{$kind}\\{$name}",
+            ! $isShared && $isInData && count($subjects) === 1 && ! str_contains($subjects[0], '\\') => "App\\{$subjects[0]}\\{$kind}\\{$name}",
+            default => null,
+        };
+
+        if ($target !== null) {
+            $faults[] = $isListing ? "{$class} {$target} # Laravel Data support" : "{$class} is Laravel Data support: move it to {$target}";
+        }
+    }
+
+    return $faults;
+}
+
+/**
+ * The App\\Data folder a Laravel Data support class belongs in, read from what it implements or extends; none for any
+ * other class.
+ *
+ * @param  array{base: string, implements: list<string>}  $type
+ */
+function dataSupportKind(array $type): string|null
+{
+    $kinds = [
+        'Spatie\\LaravelData\\Casts\\Cast' => 'Casts',
+        'Spatie\\LaravelData\\Transformers\\Transformer' => 'Transformers',
+        'Spatie\\LaravelData\\Normalizers\\Normalizer' => 'Normalizers',
+        'Spatie\\LaravelData\\Mappers\\NameMapper' => 'Mappers',
+    ];
+
+    foreach ($type['implements'] as $interface) {
+        if (array_key_exists($interface, $kinds)) {
+            return $kinds[$interface];
+        }
+    }
+
+    if (str_starts_with($type['base'], 'Spatie\\LaravelData\\Attributes\\Validation\\')) {
+        return 'Validation';
+    }
+
+    return null;
+}
+
+/**
+ * The domains whose source names the class, each as Domain\\<Name>.
+ *
+ * @return list<string>
+ */
+function usingDomains(string $class, string $root): array
+{
+    $parts = explode('\\', $class);
+    $word = '/\\b'.preg_quote(end($parts), '/').'\\b/';
+    $domains = [];
+
+    foreach (glob("{$root}/domain/*/src", GLOB_ONLYDIR) ?: [] as $source) {
+        foreach (new RecursiveIteratorIterator(new RecursiveDirectoryIterator($source)) as $file) {
+            if ($file->getExtension() === 'php' && preg_match($word, (string) file_get_contents($file->getPathname())) === 1) {
+                $domains[] = 'Domain\\'.basename(dirname($source));
+
+                break;
+            }
+        }
+    }
+
+    return $domains;
+}
 
 /**
  * A value class sits in its namespace's Data, Dtos or Resources folder (page objects keep Http\\View), and an event,

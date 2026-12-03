@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\Access\Casts;
+namespace App\Profiles\Casts;
 
 use App\Access\Contracts\PolicyCatalogue;
 use Illuminate\Container\Container;

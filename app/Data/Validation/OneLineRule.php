@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\Support\Text;
+namespace App\Data\Validation;
 
 use Closure;
 use Illuminate\Contracts\Validation\ValidationRule;
