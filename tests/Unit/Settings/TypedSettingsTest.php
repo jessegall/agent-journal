@@ -5,13 +5,13 @@ declare(strict_types=1);
 namespace Tests\Unit\Settings;
 
 use App\Settings\ChoiceOptions;
-use App\Settings\Dtos\Choice;
-use App\Settings\Dtos\Decimal;
 use App\Settings\Declarations\BooleanSetting;
 use App\Settings\Declarations\ChoiceSetting;
 use App\Settings\Declarations\DecimalSetting;
 use App\Settings\Declarations\EnumSetting;
 use App\Settings\Declarations\IntegerSetting;
+use App\Settings\Dtos\Choice;
+use App\Settings\Dtos\Decimal;
 use App\Settings\Enums\SettingType;
 use App\Settings\Exceptions\SettingDeclarationInvalid;
 use Closure;

@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Search;
 
-use App\Search\Dtos\HitIdentity;
 use App\Search\Data\RecordLocation;
+use App\Search\Dtos\HitIdentity;
 use App\Search\Dtos\SearchResult;
 use App\Search\Dtos\SourceHit;
 use App\Search\Enums\ScoreTier;

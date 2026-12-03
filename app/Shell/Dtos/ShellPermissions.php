@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace App\Shell\Dtos;
 
 use App\Sessions\Data\ProcessGrants;
-use Spatie\LaravelData\Dto;
 use App\Shell\Data\ShellClassSet;
 use App\Shell\Data\ShellPatternSet;
+use Spatie\LaravelData\Dto;
 
 /**
  * What one actor may run: allowed and refused classes, allowed and refused exact

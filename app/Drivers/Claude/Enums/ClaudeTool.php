@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Drivers\Claude\Enums;
 
-use App\Access\Dtos\Operation;
 use App\Access\Data\ResourceRequest;
+use App\Access\Dtos\Operation;
 use App\Agents\Enums\AccessType;
 use App\Drivers\Exceptions\UnsupportedHook;
 use App\Profiles\Enums\ResourceType;

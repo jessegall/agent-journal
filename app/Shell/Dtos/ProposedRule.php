@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Shell\Dtos;
 
-use Spatie\LaravelData\Dto;
 use App\Shell\Data\RuleExample;
 use App\Shell\Data\ShellRule;
+use Spatie\LaravelData\Dto;
 
 /**
  * What one proposal revision submits for review: the validated rule, the evidence for its behaviour and its examples.

@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace App\Http\Controllers;
 
 use App\Processes\Readers\ProfileDraftReader;
-use App\Profiles\Dtos\CheckProfileScriptPayload;
 use App\Profiles\Data\ProfileDraftData;
 use App\Profiles\Data\ProfileKey;
+use App\Profiles\Dtos\CheckProfileScriptPayload;
 use App\Profiles\Models\ProfileDraft;
 
 /**

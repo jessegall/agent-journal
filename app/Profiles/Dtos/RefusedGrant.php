@@ -6,8 +6,8 @@ namespace App\Profiles\Dtos;
 
 use App\Access\Contracts\Policy;
 use App\Agents\Enums\AccessType;
-use Spatie\LaravelData\Dto;
 use App\Profiles\Data\PolicyGrant;
+use Spatie\LaravelData\Dto;
 
 /**
  * One grant a profile withholds from what its base would grant: a policy and an access. A profile only narrows its

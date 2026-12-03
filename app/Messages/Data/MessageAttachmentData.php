@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Messages\Data;
 
 use App\Messages\Enums\MessagePartType;
-use App\Messages\Dtos\MessagePartData;
 
 /**
  * An attachment part of a message, by the uploaded file's id, its digest and its label, as it is stored on a delivery

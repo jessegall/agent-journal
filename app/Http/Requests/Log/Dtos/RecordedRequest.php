@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Http\Requests\Log\Dtos;
 
-use App\Http\Requests\Log\Data\RequestHeaderData;
 use App\Actors\ActorReference;
+use App\Http\Requests\Log\Data\RequestHeaderData;
 use App\Http\Requests\Log\RequestMask;
 use App\Shell\Attributes\DecodesAnyJson;
 use App\Support\Reads\Dtos\ReadCounts;

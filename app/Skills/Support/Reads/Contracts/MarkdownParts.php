@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Skills\Support\Reads\Contracts;
 
-use App\Skills\Dtos\SkillOwner;
 use App\Skills\Data\SkillSection;
+use App\Skills\Dtos\SkillOwner;
 use App\Skills\Exceptions\SkillSourceInvalid;
 use App\Skills\Support\Reads\Data\MarkdownPart;
 

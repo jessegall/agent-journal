@@ -6,9 +6,9 @@ namespace App\Search;
 
 use App\Records\Contracts\RecordRepository;
 use App\Search\Contracts\RecordSearch as RecordSearchContract;
+use App\Search\Data\EmittedHit;
 use App\Search\Dtos\BufferedHit;
 use App\Search\Dtos\DeclaredSearchable;
-use App\Search\Data\EmittedHit;
 use App\Search\Dtos\SearchAnswer;
 use App\Search\Dtos\SearchBatch;
 use App\Search\Dtos\SearchOwner;

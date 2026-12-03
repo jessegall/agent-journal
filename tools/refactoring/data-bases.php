@@ -17,12 +17,19 @@ require_once __DIR__.'/../../vendor/autoload.php';
 use Tests\Architecture\Support\DataExits;
 
 // The kind folder of each base inside a subject.
-const FOLDERS = ['Data' => 'Data', 'Dto' => 'Dtos', 'Resource' => 'Resources'];
+const FOLDERS = [
+    'Data' => 'Data',
+    'Dto' => 'Dtos',
+    'Resource' => 'Resources',
+];
 
 $root = dirname(__DIR__, 2);
 $isApplying = in_array('--apply', $argv, true);
 $isListingMoves = in_array('--moves', $argv, true);
-$folders = ["{$root}/app", ...glob("{$root}/domain/*/src", GLOB_ONLYDIR) ?: []];
+$folders = [
+    "{$root}/app",
+    ...glob("{$root}/domain/*/src", GLOB_ONLYDIR) ?: [],
+];
 $faults = DataExits::misbasedIn($folders);
 
 $moves = [];
@@ -129,9 +136,11 @@ function fileOf(string $class, string $root): string
 {
     $parts = explode('\\', $class);
 
-    return $parts[0] === 'App'
-        ? "{$root}/app/".implode('/', array_slice($parts, 1)).'.php'
-        : "{$root}/domain/{$parts[1]}/src/".implode('/', array_slice($parts, 2)).'.php';
+    if ($parts[0] === 'App') {
+        return "{$root}/app/".implode('/', array_slice($parts, 1)).'.php';
+    }
+
+    return "{$root}/domain/{$parts[1]}/src/".implode('/', array_slice($parts, 2)).'.php';
 }
 
 /**

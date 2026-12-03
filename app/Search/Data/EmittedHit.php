@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace App\Search\Data;
 
-use App\Search\Enums\ScoreTier;
-use App\Support\RecordIdentity;
-use Spatie\LaravelData\Data;
 use App\Search\Dtos\DeclaredSearchable;
 use App\Search\Dtos\HitIdentity;
 use App\Search\Dtos\SearchResult;
+use App\Search\Enums\ScoreTier;
+use App\Support\RecordIdentity;
+use Spatie\LaravelData\Data;
 
 /**
  * One hit as the search shows it: the source's key and label, the title and excerpt, the record, the tier and the

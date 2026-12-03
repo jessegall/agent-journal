@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace App\Profiles\Dtos;
 
+use App\Profiles\Data\DelegationPolicy;
 use App\Profiles\Enums\InstancePolicy;
 use App\Profiles\Exceptions\ProfileProposalRefused;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Attributes\MapName;
 use Spatie\LaravelData\Dto;
 use Spatie\LaravelData\Mappers\SnakeCaseMapper;
-use App\Profiles\Data\DelegationPolicy;
 
 /**
  * The fields of one proposed profile as the proposal writes them, besides its policy override; a label left out is

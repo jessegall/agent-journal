@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Machinery\Processes;
 
-use App\Access\Dtos\Operation;
 use App\Access\Data\ResourceRequest;
+use App\Access\Dtos\Operation;
 use App\Agents\Enums\AccessType;
 use App\Bus\Contracts\CommandClassifier;
 use App\Domains\DomainRegistry;

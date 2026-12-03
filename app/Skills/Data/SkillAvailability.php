@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace App\Skills\Data;
 
+use App\Skills\Dtos\SkillKey;
 use App\Skills\Enums\SkillAccess;
 use App\Skills\Shipped\JournalSkill;
 use Spatie\LaravelData\Data;
-use App\Skills\Dtos\SkillKey;
 
 /**
  * Which skills a session may be given and must read: the skills switched off for the whole journal, and what the

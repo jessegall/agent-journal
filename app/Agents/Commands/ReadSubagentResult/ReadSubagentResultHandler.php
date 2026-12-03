@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace App\Agents\Commands\ReadSubagentResult;
 
-use App\Agents\Resources\SubagentResultData;
 use App\Agents\Enums\SubagentOriginType;
 use App\Agents\Exceptions\SubagentMessageRefused;
 use App\Agents\Models\SubagentJob;
 use App\Agents\Models\SubagentOrigin;
+use App\Agents\Resources\SubagentResultData;
 use App\Bus\Contracts\CommandHandler;
 use Carbon\CarbonImmutable;
 

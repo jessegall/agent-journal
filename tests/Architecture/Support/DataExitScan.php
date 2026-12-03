@@ -22,7 +22,7 @@ use Tests\Support\ScanCache\FileScan;
  * values hold, and the classes the file sends out of the server: to a client, storage, a queue or JSON. A value that
  * only comes in, from a request or an API answer, does not count.
  *
- * @implements FileScan<array{type: string, base: string|null, isModelView: bool, isTyped: bool, holds: list<string>, returns: array<string, list<string>>, sends: list<string>}>
+ * @implements FileScan<array{type: string, base: string|null, isModelView: bool, isTyped: bool, holds: list<string>, parent: string|null, returns: array<string, list<string>>, sends: list<string>}>
  */
 final readonly class DataExitScan implements FileScan
 {
@@ -62,7 +62,7 @@ final readonly class DataExitScan implements FileScan
 
     public function key(): string
     {
-        return 'data-exits-11';
+        return 'data-exits-12';
     }
 
     public function resultsIn(ParsedFile $file): array
@@ -81,6 +81,7 @@ final readonly class DataExitScan implements FileScan
                 'isModelView' => self::isMadeFromModel($class),
                 'isTyped' => self::hasAttribute($class->attrGroups, 'TypeScript'),
                 'holds' => self::heldTypesOf($class),
+                'parent' => $class->extends?->toString(),
                 'returns' => self::returnTypesOf($class),
                 'sends' => self::sentTypesOf($class, $file->path),
             ];
@@ -133,6 +134,11 @@ final readonly class DataExitScan implements FileScan
             foreach ($finder->findInstanceOf([$casts], ClassConstFetch::class) as $fetch) {
                 array_push($types, ...self::namesIn($fetch->class));
             }
+        }
+
+        // A custom Eloquent cast keeps in a column what it builds and turns into output.
+        if (array_any($class->implements, fn (Name $name) => $name->getLast() === 'CastsAttributes')) {
+            array_push($types, ...self::builtIn($class), ...self::namesIn($class->getMethod('get')?->returnType));
         }
 
         $handle = $class->getMethod('handle');

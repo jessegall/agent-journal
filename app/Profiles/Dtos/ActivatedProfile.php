@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Profiles\Dtos;
 
+use App\Profiles\Data\ProfileKey;
 use App\Profiles\Enums\ProfileChangeType;
 use Spatie\LaravelData\Dto;
-use App\Profiles\Data\ProfileKey;
 
 /**
  * A profile an activation reached, with the revision number it appended and how it differs from the revision that was

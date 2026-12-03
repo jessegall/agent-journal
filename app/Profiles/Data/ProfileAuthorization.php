@@ -13,6 +13,7 @@ use App\Agents\Data\AgentText;
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
 use App\Bus\Contracts\Command;
+use App\Profiles\Dtos\RefusedGrant;
 use App\Profiles\Enums\AccessRuleType;
 use App\Profiles\Enums\AuthorizationType;
 use App\Profiles\Exceptions\GrantNotRefused;
@@ -21,7 +22,6 @@ use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Attributes\MapName;
 use Spatie\LaravelData\Data;
 use Spatie\LaravelData\Mappers\SnakeCaseMapper;
-use App\Profiles\Dtos\RefusedGrant;
 
 /**
  * A profile's authorization: its strategy, the policy accesses it grants and the commands it denies outright. A pair

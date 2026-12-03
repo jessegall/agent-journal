@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Processes;
 
 use App\Bus\Answers\AnswerFrames;
-use App\Processes\Dtos\ApprovedPair;
 use App\Processes\Data\OutputProblem;
+use App\Processes\Dtos\ApprovedPair;
 use App\Processes\Events\EvidenceFoundInvalid;
 use App\Processes\Models\OutputAssessment;
 use App\Processes\Models\PartRun;

@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace App\Search\Dtos;
 
+use App\Search\Data\EmittedHit;
 use App\Search\Enums\ScopeAnswer;
 use App\Search\Enums\SearchStatus;
 use Spatie\LaravelData\Dto;
-use App\Search\Data\EmittedHit;
 
 /**
  * What one search call answers: its status, the hits in one order, a direct open for a complete reference, the sources

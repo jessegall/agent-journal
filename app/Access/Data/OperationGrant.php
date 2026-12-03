@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace App\Access\Data;
 
+use App\Access\Dtos\Operation;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Attributes\MapName;
 use Spatie\LaravelData\Data;
 use Spatie\LaravelData\Mappers\SnakeCaseMapper;
-use App\Access\Dtos\Operation;
 
 /**
  * A grant of one exact host operation, limited to the operands it lists; with none listed, wherever the policy's

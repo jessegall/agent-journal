@@ -7,12 +7,12 @@ namespace App\Drivers\Support\Storage;
 use App\Drivers\Concerns\ChecksStoredVersion;
 use App\Support\Storage\WalkStep;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
-use Spatie\LaravelData\Dto;
+use Spatie\LaravelData\Data;
 
 /**
  * Every step of one walk, in order, as it is kept with the hook call.
  */
-final class RecordedSteps extends Dto
+final class RecordedSteps extends Data
 {
     use ChecksStoredVersion;
 

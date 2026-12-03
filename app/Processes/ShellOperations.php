@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Processes;
 
+use App\Access\Data\ResourceRequest;
 use App\Access\Dtos\ClassFact;
 use App\Access\Dtos\Operation;
-use App\Access\Data\ResourceRequest;
 use App\Access\Dtos\ShellNode;
 use App\Agents\Enums\AccessType;
 use App\Http\Dtos\Redirect;

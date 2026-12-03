@@ -4,15 +4,15 @@ declare(strict_types=1);
 
 namespace App\Profiles\Dtos;
 
-use App\Profiles\Enums\InstancePolicy;
-use App\Profiles\Enums\ModelTier;
-use App\Support\Reflection\Reflector;
-use Spatie\LaravelData\Dto;
 use App\Profiles\Data\ProfileAuthorization;
 use App\Profiles\Data\ProfileBase;
 use App\Profiles\Data\ProfileKey;
 use App\Profiles\Data\ProfileSnapshot;
 use App\Profiles\Data\ProfileStartPolicy;
+use App\Profiles\Enums\InstancePolicy;
+use App\Profiles\Enums\ModelTier;
+use App\Support\Reflection\Reflector;
+use Spatie\LaravelData\Dto;
 
 /**
  * What an owner activates for one profile: its stable key, label and the content of its next revision, its start

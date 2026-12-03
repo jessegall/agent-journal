@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Profiles\Dtos;
 
+use App\Profiles\Data\ProfileKey;
 use App\Profiles\Exceptions\ProfileDraftRefused;
 use Spatie\LaravelData\Dto;
-use App\Profiles\Data\ProfileKey;
 
 final class DraftExpectations extends Dto
 {

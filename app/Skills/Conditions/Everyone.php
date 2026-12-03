@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Skills\Conditions;
 
 use App\Skills\Contracts\SkillCondition;
-use App\Skills\Dtos\ConditionResult;
 use App\Skills\Data\SkillContext;
+use App\Skills\Dtos\ConditionResult;
 
 /**
  * Every context within the authorized scope matches.

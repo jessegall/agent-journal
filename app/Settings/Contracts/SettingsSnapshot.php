@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Settings\Contracts;
 
-use App\Settings\Dtos\Decimal;
 use App\Settings\Declarations\BooleanSetting;
 use App\Settings\Declarations\ChoiceSetting;
 use App\Settings\Declarations\DecimalSetting;
@@ -13,6 +12,7 @@ use App\Settings\Declarations\IntegerSetting;
 use App\Settings\Declarations\StringSetting;
 use App\Settings\Declarations\ToggleGroup;
 use App\Settings\DisabledSettingsGroup;
+use App\Settings\Dtos\Decimal;
 use App\Settings\Exceptions\GroupSnapshotRequired;
 use App\Settings\Exceptions\SettingStorageInvalid;
 use App\Settings\Exceptions\SettingUnavailable;

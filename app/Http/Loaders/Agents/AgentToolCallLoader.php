@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace App\Http\Loaders\Agents;
 
 use App\Actors\ActorReference;
-use App\Agents\Resources\AgentToolCallDetailData;
 use App\Agents\Data\AgentToolCallInput;
 use App\Agents\Models\Agent;
 use App\Agents\Models\AgentToolCall;
+use App\Agents\Resources\AgentToolCallDetailData;
 use App\Projects\Exceptions\ModelMissing;
 
 /**

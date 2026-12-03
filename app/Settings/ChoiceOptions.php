@@ -6,8 +6,6 @@ namespace App\Settings;
 
 use App\Settings\Contracts\CatalogueConstraints;
 use App\Settings\Contracts\CatalogueValue;
-use App\Settings\Dtos\Choice;
-use App\Settings\Dtos\Decimal;
 use App\Settings\Data\IntegerChoiceConstraintsData;
 use App\Settings\Data\IntegerChoiceOptionData;
 use App\Settings\Data\IntegerChoiceValueData;
@@ -15,6 +13,8 @@ use App\Settings\Data\StringChoiceConstraintsData;
 use App\Settings\Data\StringChoiceOptionData;
 use App\Settings\Data\StringChoiceValueData;
 use App\Settings\Declarations\IntegerSetting;
+use App\Settings\Dtos\Choice;
+use App\Settings\Dtos\Decimal;
 use App\Settings\Exceptions\SettingDeclarationInvalid;
 use BackedEnum;
 

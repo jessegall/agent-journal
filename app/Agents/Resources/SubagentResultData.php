@@ -8,8 +8,8 @@ use App\Agents\Enums\SubagentOutcomeType;
 use App\Agents\Models\SubagentJob;
 use App\Messages\Models\Message;
 use Spatie\LaravelData\Attributes\MapName;
-use Spatie\LaravelData\Resource;
 use Spatie\LaravelData\Mappers\SnakeCaseMapper;
+use Spatie\LaravelData\Resource;
 
 /**
  * A delegated job's result as its parent reads it: pending while the job is open, then how it ended with the report's

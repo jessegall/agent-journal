@@ -6,8 +6,8 @@ namespace App\Agents\Resources;
 
 use App\Agents\Models\SubagentJob;
 use Spatie\LaravelData\Attributes\MapName;
-use Spatie\LaravelData\Resource;
 use Spatie\LaravelData\Mappers\SnakeCaseMapper;
+use Spatie\LaravelData\Resource;
 
 /**
  * What a parent holds once its delegated job is admitted: the job, the child, the pair's inbox and the brief, kept even

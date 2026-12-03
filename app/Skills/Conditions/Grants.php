@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace App\Skills\Conditions;
 
 use App\Skills\Contracts\SkillCondition;
+use App\Skills\Data\SkillContext;
 use App\Skills\Dtos\AccessRequirement;
 use App\Skills\Dtos\ConditionResult;
-use App\Skills\Data\SkillContext;
 
 /**
  * Matches an actor whose own profile grants every listed grant, asked for that actor, never for the caller.

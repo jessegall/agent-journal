@@ -7,8 +7,8 @@ namespace App\Sharing\Resolvers;
 use App\Http\Pages\Resolver;
 use App\Http\Requests\Sharing\ShareRequest;
 use App\Http\View\Sharing\ShareDetailsView;
-use App\Sharing\Resources\ShareMemberData;
 use App\Sharing\Models\ShareMember;
+use App\Sharing\Resources\ShareMemberData;
 
 /**
  * The share's details while the page is at its share tab; none at another tab.

@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Rules\Contracts;
 
+use Domain\Rules\Data\RuleList;
 use Domain\Rules\Dtos\RuleDetails;
 use Domain\Rules\Dtos\RuleFilters;
-use Domain\Rules\Data\RuleList;
 use Domain\Rules\Exceptions\RuleMissing;
 
 /**

@@ -6,8 +6,8 @@ namespace App\Skills\Conditions;
 
 use App\Profiles\Data\ProfileBase;
 use App\Skills\Contracts\SkillCondition;
-use App\Skills\Dtos\ConditionResult;
 use App\Skills\Data\SkillContext;
+use App\Skills\Dtos\ConditionResult;
 
 /**
  * Matches a session whose start profile is built on one of these built-in profiles; a profile-free session never

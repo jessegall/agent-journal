@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Settings\Setting;
 
 use App\Settings\Contracts\OptionSetting;
-use App\Settings\Dtos\SettingReference;
 use App\Settings\Data\SettingsChange;
+use App\Settings\Dtos\SettingReference;
 use App\Settings\Enums\SettingType;
 use App\Settings\Exceptions\SettingsAccessRefused;
 use App\Settings\Exceptions\SettingUnavailable;

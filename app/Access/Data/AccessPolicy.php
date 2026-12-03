@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Access\Data;
 
+use App\Access\Dtos\AccessDecision;
+use App\Access\Dtos\Operation;
 use App\Agents\Data\AgentText;
 use App\Profiles\Data\HostAccess;
 use App\Profiles\Enums\AccessRuleType;
@@ -13,8 +15,6 @@ use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Attributes\MapName;
 use Spatie\LaravelData\Data;
 use Spatie\LaravelData\Mappers\SnakeCaseMapper;
-use App\Access\Dtos\AccessDecision;
-use App\Access\Dtos\Operation;
 
 /**
  * What one profile may do on the host: root paths and destinations with the accesses each permits, process ceilings,

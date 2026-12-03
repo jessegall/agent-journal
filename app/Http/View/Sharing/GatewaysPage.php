@@ -6,10 +6,10 @@ namespace App\Http\View\Sharing;
 
 use App\Http\Pages\Attributes\Resolver;
 use App\Sharing\Data\GatewayConfigurePartData;
-use App\Sharing\Resources\GatewayRevisionData;
 use App\Sharing\Resolvers\GatewayConfigureResolver;
 use App\Sharing\Resolvers\GatewayRevisionsResolver;
 use App\Sharing\Resolvers\SharingRunningResolver;
+use App\Sharing\Resources\GatewayRevisionData;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Data;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;

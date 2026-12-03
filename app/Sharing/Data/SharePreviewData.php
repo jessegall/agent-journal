@@ -5,12 +5,12 @@ declare(strict_types=1);
 namespace App\Sharing\Data;
 
 use App\Http\Creation\Buildable;
+use App\Sharing\Resources\RootShareData;
+use App\Sharing\Resources\SavedSharePreviewData;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Data;
 use Spatie\LaravelData\Optional;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
-use App\Sharing\Resources\RootShareData;
-use App\Sharing\Resources\SavedSharePreviewData;
 
 /**
  * The owner's preview page of sharing one root, named as users name it: its latest published title, the linked

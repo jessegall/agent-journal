@@ -4,19 +4,19 @@ declare(strict_types=1);
 
 namespace App\Sessions\Dtos;
 
-use App\Sessions\Data\FrozenGrant;
 use App\Access\Data\AccessPolicy;
 use App\Agents\Enums\ExecutionModeType;
 use App\Processes\Data\ExecutionBudgets;
 use App\Profiles\Data\DelegationPolicy;
+use App\Sessions\Data\ExecutionPolicy;
+use App\Sessions\Data\FrozenGrant;
+use App\Sessions\Data\FrozenWorkspace;
+use App\Sessions\Data\ProcessGrants;
+use App\Sessions\Data\StopConditions;
 use App\Sessions\WorkspaceIdentity;
 use PhpOption\Option;
 use PhpOption\Some;
 use Spatie\LaravelData\Dto;
-use App\Sessions\Data\ExecutionPolicy;
-use App\Sessions\Data\FrozenWorkspace;
-use App\Sessions\Data\ProcessGrants;
-use App\Sessions\Data\StopConditions;
 
 /**
  * The policy a start runs under, frozen with the session it starts: what the agent may reach, when it may stop, how

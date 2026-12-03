@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Http\Requests\Processes;
 
-use App\Shell\Dtos\OwnerApproval;
 use App\Shell\Data\ReaderApproval;
+use App\Shell\Dtos\OwnerApproval;
 use Illuminate\Foundation\Http\FormRequest;
 
 /**

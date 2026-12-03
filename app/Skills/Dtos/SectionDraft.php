@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Skills\Dtos;
 
-use Spatie\LaravelData\Dto;
 use App\Skills\Data\SkillSection;
+use Spatie\LaravelData\Dto;
 
 /**
  * One section of a stored skill as a user writes it: a key, a heading and literal Markdown.

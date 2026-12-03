@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Problems\Dtos;
 
+use App\Problems\Data\ProblemObservation;
 use App\Problems\Enums\ProblemCheckType;
 use Spatie\LaravelData\Dto;
-use App\Problems\Data\ProblemObservation;
 
 /**
  * One check of a subject: present with its observation, absent with why it cleared, or unavailable.

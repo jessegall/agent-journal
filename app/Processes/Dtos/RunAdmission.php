@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace App\Processes\Dtos;
 
+use App\Processes\Data\ExecutionPlan;
 use App\Processes\Enums\RunMode;
 use App\Processes\Enums\RunRequestIntent;
 use App\Processes\Enums\ShellDialect;
 use Spatie\LaravelData\Dto;
-use App\Processes\Data\ExecutionPlan;
 
 /**
  * What a run is admitted with: its key, mode, project, the line's digest and dialect, the rule and policy revisions it

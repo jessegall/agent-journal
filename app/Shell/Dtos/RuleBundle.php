@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Shell\Dtos;
 
-use Spatie\LaravelData\Dto;
 use App\Shell\Data\ShellRule;
+use Spatie\LaravelData\Dto;
 
 /**
  * The rules one installed module declares at one version: they wait for the owner's review as one bundle, and a changed

@@ -5,11 +5,11 @@ declare(strict_types=1);
 namespace App\Processes\Declarations;
 
 use App\Processes\Data\ExecutableBinding;
-use App\Shell\Dtos\ExitBranch;
 use App\Shell\Data\ExitPolicy;
 use App\Shell\Data\OutputContract;
 use App\Shell\Data\ProgressPolicy;
 use App\Shell\Data\ReaderReference;
+use App\Shell\Dtos\ExitBranch;
 use App\Shell\Enums\ToolType;
 use Spatie\LaravelData\Attributes\MapName;
 use Spatie\LaravelData\Data;

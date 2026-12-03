@@ -6,8 +6,8 @@ namespace Tests\Routes\Settings;
 
 use App\Settings\Commands\ResetSetting\ResetSettingCommand;
 use App\Settings\Commands\SetStringSetting\SetStringSettingCommand;
-use App\Settings\Dtos\SettingReference;
 use App\Settings\Data\SettingsChange;
+use App\Settings\Dtos\SettingReference;
 use App\Settings\Enums\SettingsOutcome;
 use Tests\Support\Entries\Attributes\TestsRoute;
 use Tests\Support\Entries\GuardedRouteEntryTestCase;

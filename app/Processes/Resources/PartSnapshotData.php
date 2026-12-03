@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace App\Processes\Resources;
 
+use App\Processes\Data\OutputProblem;
+use App\Processes\Dtos\PartActivity;
 use App\Processes\Models\OutputAssessment;
 use App\Processes\Models\PartRun;
 use App\Processes\Models\ReaderPosition;
 use Spatie\LaravelData\Resource;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
-use App\Processes\Data\OutputProblem;
-use App\Processes\Dtos\PartActivity;
 
 /**
  * One part of a run as a snapshot shows it: the four observations kept apart (lifecycle with its own end, capture,

@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace App\Processes;
 
-use App\Processes\Dtos\OutputFrame;
 use App\Processes\Data\OutputRecord;
-use App\Processes\Dtos\PartEnd;
 use App\Processes\Data\ReaderCheckpoint;
+use App\Processes\Dtos\OutputFrame;
+use App\Processes\Dtos\PartEnd;
 use App\Processes\Dtos\ReaderResult;
 use App\Processes\Dtos\ReadProgress;
 use App\Processes\Enums\ClaimedOutcome;

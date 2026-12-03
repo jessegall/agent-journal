@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace App\Shell\Resources;
 
+use App\Shell\Dtos\ProposedRule;
 use App\Shell\Enums\ProposalStatus;
 use App\Shell\Models\RuleProposal;
 use Spatie\LaravelData\Resource;
-use App\Shell\Dtos\ProposedRule;
 
 /**
  * What a proposal command answers: the proposal and its current revision, its state, and the fields a draft still

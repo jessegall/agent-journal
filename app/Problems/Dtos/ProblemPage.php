@@ -5,11 +5,11 @@ declare(strict_types=1);
 namespace App\Problems\Dtos;
 
 use App\Actors\ActorReference;
+use App\Problems\Data\ProblemCursorData;
 use JsonException;
 use Spatie\LaravelData\Dto;
 use Spatie\LaravelData\Exceptions\CannotCreateData;
 use TypeError;
-use App\Problems\Data\ProblemCursorData;
 
 /**
  * Where a page of one console list starts, as an opaque cursor bound to its list, its filter and its viewer: a

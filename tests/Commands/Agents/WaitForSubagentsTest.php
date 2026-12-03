@@ -6,10 +6,10 @@ namespace Tests\Commands\Agents;
 
 use App\Agents\Commands\StopSubagent\StopSubagentCommand;
 use App\Agents\Commands\WaitForSubagents\WaitForSubagentsCommand;
-use App\Agents\Resources\SubagentResultData;
 use App\Agents\Data\SubagentResultsData;
 use App\Agents\Enums\SubagentOutcomeType;
 use App\Agents\Exceptions\SubagentMessageRefused;
+use App\Agents\Resources\SubagentResultData;
 use App\Profiles\Data\DelegationPolicy;
 use App\Profiles\Data\ProfileBase;
 use App\States\StartPayloads\SubagentWaitStart;

@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Data;
 
+use Domain\Tasks\Dtos\TaskLogLine;
+use Domain\Tasks\Dtos\TaskTransition;
 use Domain\Tasks\Enums\TaskStatus;
 use Domain\Tasks\Enums\TaskStreamEntryType;
 use Spatie\LaravelData\Data;
 use Spatie\LaravelData\Optional;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
-use Domain\Tasks\Dtos\TaskLogLine;
-use Domain\Tasks\Dtos\TaskTransition;
 
 /**
  * One entry of a task's Logs: a change of its state or a line its worker logged, with its time, who made it, and its

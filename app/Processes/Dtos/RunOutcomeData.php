@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace App\Processes\Dtos;
 
 use App\Http\Creation\Buildable;
-use Spatie\LaravelData\Dto;
-use Spatie\LaravelData\Optional;
 use App\Processes\Data\RunOutcomeDataFields;
 use App\Processes\Data\RunOutcomeSummaryData;
+use Spatie\LaravelData\Dto;
+use Spatie\LaravelData\Optional;
 
 /**
  * The outcome of a run as its page reads it: its safe summary while the reader may see it, nothing once that ended.

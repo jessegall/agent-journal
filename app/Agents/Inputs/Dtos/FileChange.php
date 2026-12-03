@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Agents\Inputs\Dtos;
 
-use App\Access\Dtos\Operation;
 use App\Access\Data\ResourceRequest;
+use App\Access\Dtos\Operation;
 use App\Support\Files\Enums\FileOperation;
 use Spatie\LaravelData\Dto;
 

@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace App\Processes\Data;
 
+use App\Processes\Resources\PartSnapshotData;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Data;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
-use App\Processes\Resources\PartSnapshotData;
 
 /**
  * The whole current state of one run with the number of the last live update it includes; a client that missed an

@@ -7,8 +7,8 @@ namespace App\Settings\Commands\SetIntegerSetting;
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
 use App\Bus\Command;
-use App\Settings\Dtos\SettingReference;
 use App\Settings\Data\SettingsChange;
+use App\Settings\Dtos\SettingReference;
 use App\Settings\Policies\SettingPolicy;
 
 /**

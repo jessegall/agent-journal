@@ -5,11 +5,11 @@ declare(strict_types=1);
 namespace App\Scripts\Dtos;
 
 use App\Profiles\Enums\DiagnosticCode;
-use App\Scripts\Exceptions\ScriptSyntaxError;
-use Spatie\LaravelData\Dto;
 use App\Scripts\Data\BooleanOperand;
 use App\Scripts\Data\ScriptRange;
 use App\Scripts\Data\TextOperand;
+use App\Scripts\Exceptions\ScriptSyntaxError;
+use Spatie\LaravelData\Dto;
 
 final class ParsedStatement extends Dto
 {

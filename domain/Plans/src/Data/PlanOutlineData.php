@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Domain\Plans\Data;
 
+use Domain\Plans\Resources\PhaseHeadingData;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Data;
 use Spatie\LaravelData\Optional;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
-use Domain\Plans\Resources\PhaseHeadingData;
 
 /**
  * A page of a plan's phase headings in the plan's order, the cursor of the next page while more follow, and the page

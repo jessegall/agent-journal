@@ -6,8 +6,8 @@ namespace App\Skills\Conditions;
 
 use App\Profiles\Data\ProfileKey;
 use App\Skills\Contracts\SkillCondition;
-use App\Skills\Dtos\ConditionResult;
 use App\Skills\Data\SkillContext;
+use App\Skills\Dtos\ConditionResult;
 
 /**
  * Matches a session started with one of these profiles, by stable key; a profile-free session never matches.

@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace App\Profiles;
 
 use App\Agents\Enums\ExecutionModeType;
-use App\Profiles\Dtos\PolicyOverrideData;
 use App\Profiles\Data\ProfileBase;
-use App\Profiles\Dtos\ProfileConfiguration;
 use App\Profiles\Data\ProfileKey;
+use App\Profiles\Dtos\PolicyOverrideData;
+use App\Profiles\Dtos\ProfileConfiguration;
 use App\Profiles\Dtos\ProposedProfileData;
 use App\Profiles\Dtos\ProposedStopCondition;
 use App\Profiles\Dtos\RefusedGrantData;

@@ -6,8 +6,8 @@ namespace App\Shell;
 
 use App\Processes\Dtos\Word;
 use App\Shell\Attributes\OutsideThePlaces;
-use App\Shell\Dtos\Images\PackageFile;
 use App\Shell\Data\ScriptBinding;
+use App\Shell\Dtos\Images\PackageFile;
 use App\Shell\Dtos\ScriptBody;
 use App\Support\Files\Enums\PlaceExemption;
 use JsonException;

@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Documents\Data;
 
-use Spatie\LaravelData\Data;
 use Domain\Documents\Dtos\DraftTarget;
+use Spatie\LaravelData\Data;
 
 /**
  * An open draft as its editor holds it: the document, an opaque token, the version to edit and the base revision.

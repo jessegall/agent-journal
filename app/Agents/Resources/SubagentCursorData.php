@@ -5,11 +5,11 @@ declare(strict_types=1);
 namespace App\Agents\Resources;
 
 use App\Actors\ActorReference;
+use App\Agents\Dtos\SubagentPosition;
 use App\Agents\Models\Agent;
 use App\Agents\Models\SubagentJob;
 use Carbon\CarbonImmutable;
 use Spatie\LaravelData\Resource;
-use App\Agents\Dtos\SubagentPosition;
 
 /**
  * What a branch cursor carries, sealed by the journal: the viewer, root and parent it was made for, and the job the

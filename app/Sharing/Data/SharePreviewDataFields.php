@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace App\Sharing\Data;
 
 use App\Http\Creation\Exceptions\MissingFields;
-use Spatie\LaravelData\Optional;
 use App\Sharing\Resources\RootShareData;
 use App\Sharing\Resources\SavedSharePreviewData;
+use Spatie\LaravelData\Optional;
 
 final class SharePreviewDataFields
 {

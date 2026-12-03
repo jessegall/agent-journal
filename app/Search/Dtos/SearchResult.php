@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace App\Search\Dtos;
 
+use App\Search\Data\RecordLocation;
 use App\Search\Enums\ScoreTier;
 use App\Search\Exceptions\SearchValueInvalid;
 use App\Support\RecordIdentity;
 use Spatie\LaravelData\Dto;
-use App\Search\Data\RecordLocation;
 
 /**
  * One match a source returns: a short plain title, the matching text around the words, the record it belongs to,

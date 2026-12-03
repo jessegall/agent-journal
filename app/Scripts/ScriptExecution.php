@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Scripts;
 
 use App\Access\Data\AccessPolicy;
-use App\Access\Dtos\Operation;
 use App\Access\Data\ResourceRequest;
+use App\Access\Dtos\Operation;
 use App\Actors\Contracts\AgentTexts;
 use App\Scripts\Contracts\ScriptExecution as ScriptExecutionContract;
 use App\Scripts\Data\BooleanOperand;

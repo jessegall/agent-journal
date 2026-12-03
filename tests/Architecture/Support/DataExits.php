@@ -73,6 +73,14 @@ final readonly class DataExits
             }
         }
 
+        // A parent and its subclasses cross together: a list of the parent holds the subclasses' values.
+        foreach ($values as $type => $shape) {
+            if ($shape['parent'] !== null && isset($values[$shape['parent']])) {
+                $holds[$type][] = $shape['parent'];
+                $holds[$shape['parent']][] = $type;
+            }
+        }
+
         $reached = self::reachedFrom(self::resolvedCalls($crossing, $returns), $holds);
         $bases = [];
 

@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Reads\Agents;
 
-use App\Agents\Resources\AgentToolCallRowData;
 use App\Agents\Data\SubagentJobInput;
+use App\Agents\Resources\AgentToolCallRowData;
 use App\Http\Loaders\Agents\SubagentActivityLoader;
 use App\Profiles\Data\DelegationPolicy;
 use App\Profiles\Data\ProfileBase;

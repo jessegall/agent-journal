@@ -193,7 +193,7 @@ final readonly class WatchedProcessService
     /**
      * The exec as Docker reports it once its output ended; it may show the exec running for a moment after that.
      */
-    private function endOf(string $execId): ExecStateData
+    private function endOf(string $execId): ExecState
     {
         $state = $this->docker->execState($execId);
 

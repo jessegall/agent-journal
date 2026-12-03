@@ -7,11 +7,11 @@ namespace App\Scripts;
 use App\Processes\Readers\Dtos\RegisteredKeyword;
 use App\Profiles\Enums\DiagnosticCode;
 use App\Scripts\Contracts\ScriptChecks as ScriptChecksContract;
+use App\Scripts\Data\ScriptRange;
+use App\Scripts\Data\ScriptSource;
 use App\Scripts\Dtos\ObjectDefinition;
 use App\Scripts\Dtos\ScriptCheck;
 use App\Scripts\Dtos\ScriptLine;
-use App\Scripts\Data\ScriptRange;
-use App\Scripts\Data\ScriptSource;
 use App\Scripts\Exceptions\ScriptSyntaxError;
 
 final readonly class ScriptChecks implements ScriptChecksContract

@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Processes\Data;
 
-use App\Shell\Dtos\RuleBundle;
 use App\Shell\Data\ShellRule;
+use App\Shell\Dtos\RuleBundle;
 use Spatie\LaravelData\Data;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 

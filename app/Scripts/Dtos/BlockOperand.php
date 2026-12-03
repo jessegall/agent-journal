@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Scripts\Dtos;
 
-use Spatie\LaravelData\Dto;
 use App\Scripts\Data\BooleanOperand;
+use Spatie\LaravelData\Dto;
 
 final class BlockOperand extends Dto
 {

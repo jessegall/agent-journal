@@ -6,14 +6,14 @@ namespace App\Scripts;
 
 use App\Profiles\Enums\DiagnosticCode;
 use App\Profiles\Enums\KeywordCategory;
-use App\Scripts\Dtos\BlockOperand;
 use App\Scripts\Data\BooleanOperand;
+use App\Scripts\Data\TextOperand;
+use App\Scripts\Dtos\BlockOperand;
 use App\Scripts\Dtos\CommandOperand;
 use App\Scripts\Dtos\ParsedHandler;
 use App\Scripts\Dtos\ParsedStatement;
 use App\Scripts\Dtos\ScriptKeywordDefinition;
 use App\Scripts\Dtos\ScriptLine;
-use App\Scripts\Data\TextOperand;
 use App\Scripts\Exceptions\ScriptSyntaxError;
 use App\Shell\Enums\SyntaxForm;
 

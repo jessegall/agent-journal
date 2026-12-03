@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace App\Problems\Sources;
 
+use App\Problems\Data\ProblemObservation;
+use App\Problems\Data\ProblemSubject;
 use App\Problems\Dtos\InstallationFailure;
 use App\Problems\Dtos\InstallationService;
 use App\Problems\Dtos\ProblemCheck;
-use App\Problems\Data\ProblemObservation;
-use App\Problems\Data\ProblemSubject;
 use App\Problems\Enums\InstallationFaultCode;
 use App\Problems\Enums\ProblemReason;
 use App\Problems\Enums\ProblemSeverity;

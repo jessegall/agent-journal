@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace App\Shell\Dtos;
 
-use App\Support\ProjectCode;
-use Spatie\LaravelData\Dto;
 use App\Shell\Data\ExitPolicy;
 use App\Shell\Data\OutputContract;
 use App\Shell\Data\ReaderDefinition;
+use App\Support\ProjectCode;
+use Spatie\LaravelData\Dto;
 
 /**
  * A reader Core ships for one tool, bound to the version its samples came from: the core rule it approves, where that

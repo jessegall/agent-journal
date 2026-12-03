@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace Domain\Tasks\Support;
 
 use Domain\Tasks\Contracts\TaskActivityRepository;
-use Domain\Tasks\Dtos\TaskLogLine;
 use Domain\Tasks\Data\TaskStreamEntryData;
 use Domain\Tasks\Data\TaskStreamPageData;
+use Domain\Tasks\Dtos\TaskLogLine;
 use Domain\Tasks\Dtos\TaskTransition;
 use Spatie\LaravelData\Optional;
 

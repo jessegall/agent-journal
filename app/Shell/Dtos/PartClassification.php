@@ -6,15 +6,15 @@ namespace App\Shell\Dtos;
 
 use App\Access\Dtos\ClassFact;
 use App\Access\Dtos\ShellNode;
-use App\Processes\Dtos\ProgramIdentity;
 use App\Processes\Data\ShellTree;
 use App\Processes\Declarations\VerificationContract;
+use App\Processes\Dtos\ProgramIdentity;
+use App\Shell\Data\PartSummaryData;
+use App\Shell\Data\ShellClassSet;
 use App\Shell\Enums\OutputRequirement;
 use App\Shell\Enums\ShellType;
 use App\Shell\Enums\WaitPolicy;
 use Spatie\LaravelData\Dto;
-use App\Shell\Data\PartSummaryData;
-use App\Shell\Data\ShellClassSet;
 
 /**
  * What one executable part of a tree may do: its class facts, what could not be placed, and its workflow purpose.

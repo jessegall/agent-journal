@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Http\Models;
 
-use App\Http\Requests\Log\Dtos\RecordedRequest;
 use App\Http\Requests\Log\Data\RequestHeaderData;
+use App\Http\Requests\Log\Dtos\RecordedRequest;
 use App\Http\Requests\Log\Dtos\RequestLogFilter;
 use App\Mcp\Concerns\BoundedReads;
 use App\Mcp\Concerns\Linkable;

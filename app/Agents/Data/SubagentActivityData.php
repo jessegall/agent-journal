@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace App\Agents\Data;
 
+use App\Agents\Resources\AgentToolCallRowData;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Data;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
-use App\Agents\Resources\AgentToolCallRowData;
 
 /**
  * The tool calls a delegated job's child made while the job ran, newest first and at most a log's worth.

@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace App\Search\Contracts;
 
 use App\Actors\ActorReference;
-use App\Search\Dtos\AdmittedConstraints;
 use App\Search\Data\OpenAction;
 use App\Search\Data\RecordLocation;
+use App\Search\Dtos\AdmittedConstraints;
 use App\Search\Dtos\SearchReader;
 use App\Support\Reads\Data\ReadRequest;
 

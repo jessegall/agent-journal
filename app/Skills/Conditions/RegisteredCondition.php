@@ -6,8 +6,8 @@ namespace App\Skills\Conditions;
 
 use App\Skills\Contracts\SkillCondition;
 use App\Skills\Contracts\SkillConditionEvaluator;
-use App\Skills\Dtos\ConditionResult;
 use App\Skills\Data\SkillContext;
+use App\Skills\Dtos\ConditionResult;
 use App\Support\Reads\ReadOnlyStretch;
 use Illuminate\Contracts\Debug\ExceptionHandler;
 use Spatie\LaravelData\Data;

@@ -5,11 +5,11 @@ declare(strict_types=1);
 namespace App\Profiles\Dtos;
 
 use App\Profiles\BaseOverride;
+use App\Profiles\Data\ProfileBase;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Attributes\MapName;
 use Spatie\LaravelData\Dto;
 use Spatie\LaravelData\Mappers\SnakeCaseMapper;
-use App\Profiles\Data\ProfileBase;
 
 /**
  * The top of a proposed profile configuration as it is written: its revision, the overrides per built-in base and the

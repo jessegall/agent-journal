@@ -8,12 +8,12 @@ use App\Access\Dtos\ClassFact;
 use App\Processes\Data\ShellTree;
 use App\Processes\Dtos\WaitDecision;
 use App\Processes\Dtos\Word;
+use App\Shell\Data\ClassificationSummaryData;
+use App\Shell\Data\ShellClassSet;
 use App\Shell\Enums\ShellClass;
 use App\Shell\Enums\ShellType;
 use App\Shell\Enums\WaitPolicy;
 use Spatie\LaravelData\Dto;
-use App\Shell\Data\ClassificationSummaryData;
-use App\Shell\Data\ShellClassSet;
 
 /**
  * The classification of one shell tree: every executable part with its facts, and the

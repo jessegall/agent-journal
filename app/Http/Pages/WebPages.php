@@ -4,19 +4,19 @@ declare(strict_types=1);
 
 namespace App\Http\Pages;
 
-use App\Agents\Resources\AgentToolCallDetailData;
 use App\Agents\Data\AgentToolCallInput;
-use App\Agents\Resources\AgentToolCallRowData;
-use App\Agents\Resources\AgentToolCallsData;
 use App\Agents\Data\AgentToolCallsInput;
 use App\Agents\Data\SubagentActivityData;
 use App\Agents\Data\SubagentBranchData;
 use App\Agents\Data\SubagentBranchInput;
 use App\Agents\Data\SubagentDetailData;
 use App\Agents\Data\SubagentJobInput;
-use App\Agents\Resources\SubagentMessageData;
 use App\Agents\Data\SubagentSummaryData;
 use App\Agents\Enums\SubagentStatus;
+use App\Agents\Resources\AgentToolCallDetailData;
+use App\Agents\Resources\AgentToolCallRowData;
+use App\Agents\Resources\AgentToolCallsData;
+use App\Agents\Resources\SubagentMessageData;
 use App\Http\Data\InstallationData;
 use App\Http\Data\LoaderReplyData;
 use App\Http\Data\LoginInput;

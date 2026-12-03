@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Http\Requests\Log\Dtos;
 
-use Spatie\LaravelData\Dto;
 use App\Http\Requests\Log\Data\RequestLogPageInput;
+use Spatie\LaravelData\Dto;
 
 /**
  * What a read of the request log keeps: a status class (2 for 2xx and so on), a method, a text in the path or route

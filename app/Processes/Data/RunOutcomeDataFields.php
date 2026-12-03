@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Processes\Data;
 
 use App\Http\Creation\Exceptions\MissingFields;
-use Spatie\LaravelData\Optional;
 use App\Processes\Dtos\RunOutcomeData;
+use Spatie\LaravelData\Optional;
 
 final class RunOutcomeDataFields
 {

@@ -5,11 +5,11 @@ declare(strict_types=1);
 namespace App\Shell\Commands\ReviseRuleProposal;
 
 use App\Bus\Contracts\CommandHandler;
-use App\Shell\Resources\ProposalReceipt;
 use App\Shell\Exceptions\RequestTransitionRefused;
 use App\Shell\Exceptions\RuleProposalRefused;
 use App\Shell\Models\RuleProposal;
 use App\Shell\ProposalChecks;
+use App\Shell\Resources\ProposalReceipt;
 use App\Shell\RuleProposals;
 
 /**

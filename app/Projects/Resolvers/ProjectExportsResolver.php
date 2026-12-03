@@ -6,9 +6,9 @@ namespace App\Projects\Resolvers;
 
 use App\Http\Pages\Resolver;
 use App\Projects\Dtos\ProjectExport;
-use App\Projects\Resources\ProjectExportRowData;
 use App\Projects\Models\ProjectFolder;
 use App\Projects\Project\ProjectExportCatalogue;
+use App\Projects\Resources\ProjectExportRowData;
 
 /**
  * Every folder the installation exports, with the project each belongs to once connected; the page is the owner's

@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Profiles\Data;
 
-use Spatie\LaravelData\Data;
 use App\Profiles\Dtos\ActivatedProfile;
+use Spatie\LaravelData\Data;
 
 /**
  * What one activation appended: each profile it reached, in the order it was given, and the hash of the configuration

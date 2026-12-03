@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace Tests\Unit\Settings;
 
 use App\Settings\Contracts\Setting;
+use App\Settings\Declarations\ChoiceSetting;
 use App\Settings\Dtos\Choice;
 use App\Settings\Dtos\Decimal;
-use App\Settings\Declarations\ChoiceSetting;
 use App\Settings\Exceptions\SettingStorageInvalid;
 use App\Settings\Exceptions\SettingValueInvalid;
 use App\Settings\Setting\SettingCodec;

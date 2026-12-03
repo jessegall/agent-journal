@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Tests\Commands\Problems;
 
 use App\Problems\Commands\ReconcileProblem\ReconcileProblemCommand;
-use App\Problems\Dtos\InstallationProblemSnapshot;
 use App\Problems\Data\ProblemSubject;
+use App\Problems\Dtos\InstallationProblemSnapshot;
 use App\Problems\Enums\ProblemStatus;
 use App\Problems\Enums\ProblemType;
 use App\Problems\Models\Problem;

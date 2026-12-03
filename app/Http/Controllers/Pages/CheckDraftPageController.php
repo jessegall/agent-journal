@@ -6,8 +6,8 @@ namespace App\Http\Controllers\Pages;
 
 use App\Http\Responses\PageActionAnswers;
 use App\Processes\Readers\ProfileDraftReader;
-use App\Profiles\Dtos\CheckProfileScriptPayload;
 use App\Profiles\Data\ProfileKey;
+use App\Profiles\Dtos\CheckProfileScriptPayload;
 use App\Profiles\Models\ProfileDraft;
 use Illuminate\Http\RedirectResponse;
 

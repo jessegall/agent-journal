@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace App\Support\Text\Dtos;
 
 use App\Records\Enums\TextAnchorType;
+use App\Support\Text\Data\TextAnchor;
 use App\Support\Text\Exceptions\AnchorMismatch;
 use App\Support\Text\Exceptions\InvalidTextRange;
 use Spatie\LaravelData\Dto;
-use App\Support\Text\Data\TextAnchor;
 
 /**
  * Where a caller asks to point in a version of a text: a section, a span of lines, or an exact quote. It is checked

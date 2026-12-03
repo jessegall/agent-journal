@@ -6,9 +6,9 @@ namespace App\Shell;
 
 use App\Access\Exceptions\ClassificationUnavailable;
 use App\Actors\Contracts\AgentTexts;
-use App\Shell\Dtos\RuleBundle;
 use App\Shell\Data\RuleReference;
 use App\Shell\Data\ShellRule;
+use App\Shell\Dtos\RuleBundle;
 use App\Shell\Exceptions\ShellRuleConflict;
 use App\Shell\Models\ModuleRuleBundle;
 use App\Shell\Models\RuleRevision;

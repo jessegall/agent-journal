@@ -6,10 +6,10 @@ namespace Domain\Tasks\Dtos;
 
 use App\Projects\Dtos\ProjectOwner;
 use App\Support\Assign\AssignmentHolder;
+use Domain\Tasks\Data\TaskExecution;
 use Domain\Tasks\Enums\TaskStatus;
 use PhpOption\Option;
 use Spatie\LaravelData\Dto;
-use Domain\Tasks\Data\TaskExecution;
 
 /**
  * One task as a task list shows it: the task and its display number, its state, who holds it with the assignment

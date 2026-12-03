@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Processes;
 
+use App\Processes\Data\ReaderCheckpoint;
+use App\Processes\DeclarativeReader;
 use App\Processes\Dtos\OutputFrame;
 use App\Processes\Dtos\PartEnd;
-use App\Processes\Data\ReaderCheckpoint;
 use App\Processes\Dtos\ReaderResult;
-use App\Processes\DeclarativeReader;
 use App\Processes\Enums\ClaimedOutcome;
 use App\Processes\Enums\OutputStream;
 use App\Processes\Enums\ProblemCode;

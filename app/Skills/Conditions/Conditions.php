@@ -10,8 +10,8 @@ use App\Drivers\Data\DriverKey;
 use App\Profiles\Data\ProfileBase;
 use App\Profiles\Data\ProfileKey;
 use App\Skills\Contracts\SkillCondition;
-use App\Skills\Dtos\AccessRequirement;
 use App\Skills\Data\ProviderKey;
+use App\Skills\Dtos\AccessRequirement;
 use Spatie\LaravelData\Data;
 
 /**

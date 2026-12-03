@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace App\Shell\Declarations;
 
-use App\Shell\Dtos\DeclaredProposal;
-use App\Shell\Dtos\ProposedRule;
 use App\Shell\Data\RuleExample;
 use App\Shell\Data\ShellRule;
+use App\Shell\Dtos\DeclaredProposal;
+use App\Shell\Dtos\ProposedRule;
 use Spatie\LaravelData\Attributes\MapName;
 use Spatie\LaravelData\Dto;
 use Spatie\LaravelData\Mappers\SnakeCaseMapper;

@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace Domain\Plans\Data;
 
+use Domain\Plans\Dtos\PlanFilters;
 use Domain\Plans\Enums\PlanStateGroup;
 use Spatie\LaravelData\Attributes\MapName;
 use Spatie\LaravelData\Attributes\Validation\Regex;
 use Spatie\LaravelData\Data;
 use Spatie\LaravelData\Optional;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
-use Domain\Plans\Dtos\PlanFilters;
 
 /**
  * The accepted filters of the plans page as the browser keeps them in the query string: search words, page and the

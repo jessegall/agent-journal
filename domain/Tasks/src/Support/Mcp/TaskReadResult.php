@@ -14,10 +14,10 @@ use App\Support\Assign\AssignmentData;
 use App\Support\Assign\AssignmentHolder;
 use App\Support\Reads\Data\ReadRequest;
 use Domain\Tasks\Contracts\TaskRepository;
-use Domain\Tasks\Dtos\TaskBriefLocation;
 use Domain\Tasks\Data\TaskDetails;
 use Domain\Tasks\Data\TaskExecutionData;
 use Domain\Tasks\Data\TaskText;
+use Domain\Tasks\Dtos\TaskBriefLocation;
 use Domain\Tasks\Exceptions\TaskLocationUnavailable;
 
 /**

@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Processes;
 
 use App\Processes\Data\ReaderCheckpoint;
-use App\Processes\Dtos\ReplayedOutput;
 use App\Processes\Declarations\VerificationContract;
+use App\Processes\Dtos\ReplayedOutput;
 use App\Processes\Models\PartRun;
 use App\Processes\Models\ReaderRevision;
 

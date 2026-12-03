@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Hooks;
 
-use App\Access\Dtos\Operation;
 use App\Access\Data\ResourceRequest;
+use App\Access\Dtos\Operation;
 use App\Agents\Dtos\ShownShellLine;
 use App\Agents\Dtos\ToolLine;
 use App\Agents\Enums\AccessType;

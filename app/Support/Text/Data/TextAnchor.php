@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace App\Support\Text\Data;
 
 use App\Records\Enums\TextAnchorType;
+use App\Support\Text\Dtos\TextVersion;
 use App\Support\Text\Section;
 use Spatie\LaravelData\Data;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
-use App\Support\Text\Dtos\TextVersion;
 
 /**
  * A checked, saved place in one version of a text, every field its type needs present: a section with its lines, a

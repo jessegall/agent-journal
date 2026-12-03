@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace App\Scripts;
 
 use App\Scripts\Data\CompiledScript;
-use App\Scripts\Dtos\ParsedHandler;
 use App\Scripts\Data\ScriptHandler;
 use App\Scripts\Data\ScriptSource;
+use App\Scripts\Dtos\ParsedHandler;
 
 final readonly class ScriptCompiler
 {

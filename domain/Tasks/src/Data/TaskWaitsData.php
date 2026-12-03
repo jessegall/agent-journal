@@ -5,11 +5,11 @@ declare(strict_types=1);
 namespace Domain\Tasks\Data;
 
 use App\Support\ActorNames;
+use Domain\Tasks\Dtos\TaskWaitLink;
+use Domain\Tasks\Dtos\TaskWaits;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Data;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
-use Domain\Tasks\Dtos\TaskWaitLink;
-use Domain\Tasks\Dtos\TaskWaits;
 
 /**
  * A task's direct waits as its reader shows them: the tasks it waits for and the tasks it holds up.

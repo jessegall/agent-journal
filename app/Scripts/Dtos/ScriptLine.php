@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace App\Scripts\Dtos;
 
 use App\Profiles\Enums\DiagnosticCode;
+use App\Scripts\Data\ScriptRange;
 use App\Scripts\Exceptions\ScriptSyntaxError;
 use Spatie\LaravelData\Dto;
-use App\Scripts\Data\ScriptRange;
 
 final class ScriptLine extends Dto
 {

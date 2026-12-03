@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Scripts\Contracts;
 
 use App\Scripts\CompileContext;
-use App\Scripts\Dtos\FlowShape;
 use App\Scripts\Data\Instruction;
+use App\Scripts\Dtos\FlowShape;
 use App\Scripts\Dtos\ParsedStatement;
 use App\Scripts\Dtos\RunContext;
 use App\States\Engine\Dtos\StepOutcome;

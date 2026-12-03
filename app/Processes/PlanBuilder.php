@@ -5,11 +5,11 @@ declare(strict_types=1);
 namespace App\Processes;
 
 use App\Access\Dtos\ShellNode;
-use App\Processes\Dtos\HereDocument;
 use App\Processes\Data\PlanRedirect;
 use App\Processes\Data\PlanStep;
 use App\Processes\Data\PlanWord;
 use App\Processes\Data\ShellTree;
+use App\Processes\Dtos\HereDocument;
 use App\Processes\Dtos\Word;
 use App\Processes\Enums\ShellDialect;
 use App\Processes\Exceptions\ExecutionPlanRefused;

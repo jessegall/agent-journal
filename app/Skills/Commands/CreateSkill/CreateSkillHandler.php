@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace App\Skills\Commands\CreateSkill;
 
 use App\Bus\Contracts\CommandHandler;
+use App\Skills\Data\SkillRevisionResult;
 use App\Skills\Dtos\SkillKey;
 use App\Skills\Dtos\SkillOwner;
-use App\Skills\Data\SkillRevisionResult;
 use App\Skills\Exceptions\SkillDeclarationInvalid;
 use App\Skills\Exceptions\SkillKeyTaken;
 use App\Skills\Models\Skill;

@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace App\Skills;
 
 use App\Skills\Contracts\Skill;
+use App\Skills\Data\SkillSection;
 use App\Skills\Dtos\RenderedSkill;
 use App\Skills\Dtos\SkillKey;
 use App\Skills\Dtos\SkillOwner;
-use App\Skills\Data\SkillSection;
 use App\Skills\Exceptions\SkillDeclarationInvalid;
 use Symfony\Component\Yaml\Yaml;
 

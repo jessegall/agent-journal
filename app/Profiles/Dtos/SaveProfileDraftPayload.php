@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Profiles\Dtos;
 
+use App\Profiles\Data\ProfileKey;
 use App\Scripts\Data\ScriptSource;
 use App\Support\CallKey;
 use App\Support\Casts\CallKeyCast;
@@ -13,7 +14,6 @@ use Spatie\LaravelData\Attributes\Validation\Max;
 use Spatie\LaravelData\Attributes\WithCast;
 use Spatie\LaravelData\Attributes\WithTransformer;
 use Spatie\LaravelData\Dto;
-use App\Profiles\Data\ProfileKey;
 
 final class SaveProfileDraftPayload extends Dto
 {

@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Processes;
 
-use App\Processes\Dtos\OutputFrame;
 use App\Processes\Data\ReaderCheckpoint;
 use App\Processes\DeclarativeReader;
+use App\Processes\Dtos\OutputFrame;
 use App\Processes\Enums\OutputStream;
 use App\Shell\Dtos\ProofSample;
 use App\Shell\Dtos\ShippedReader;

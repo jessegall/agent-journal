@@ -5,13 +5,13 @@ declare(strict_types=1);
 namespace App\Shell\Commands\RestoreShellRule;
 
 use App\Bus\Contracts\CommandHandler;
-use App\Shell\Resources\ProposalReceipt;
 use App\Shell\Dtos\ProposedRule;
 use App\Shell\Exceptions\ClassificationRuleRefused;
 use App\Shell\Exceptions\RuleProposalRefused;
 use App\Shell\Models\ClassificationRule;
 use App\Shell\Models\RuleProposalRevision;
 use App\Shell\Models\RuleRevision;
+use App\Shell\Resources\ProposalReceipt;
 use App\Shell\RuleProposals;
 
 /**

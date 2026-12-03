@@ -16,16 +16,16 @@ use App\Agents\Inputs\StopRequested;
 use App\Agents\Inputs\ToolFinished;
 use App\Drivers\Hooks\Enums\ContextStartType;
 use App\Drivers\Hooks\Enums\ToolOutcome;
+use App\Drivers\Inputs\Data\SessionStartDetails;
 use App\Drivers\Inputs\Dtos\CompactionDetails;
 use App\Drivers\Inputs\Dtos\PromptDetails;
-use App\Drivers\Inputs\Data\SessionStartDetails;
 use App\Drivers\Inputs\Dtos\StopDetails;
 use App\Processes\Enums\ShellDialect;
 use App\States\Data\StackTarget;
 use App\Support\Files\Enums\FileOperation;
 use App\Support\Inputs\Data\DriverToolInput;
-use App\Support\Inputs\Dtos\HookIdentity;
 use App\Support\Inputs\Data\ToolResult;
+use App\Support\Inputs\Dtos\HookIdentity;
 use Closure;
 use Tests\Fixtures\Hooks\ListedCommandParser;
 

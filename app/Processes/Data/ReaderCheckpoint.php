@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace App\Processes\Data;
 
+use App\Processes\Dtos\ReadProgress;
 use App\Processes\Enums\OutputStream;
 use App\Records\Enums\RecordRole;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Attributes\MapName;
 use Spatie\LaravelData\Data;
 use Spatie\LaravelData\Mappers\SnakeCaseMapper;
-use App\Processes\Dtos\ReadProgress;
 
 /**
  * Where a reader stands in a part's output: per stream the next offset it expects and the unfinished line it holds,

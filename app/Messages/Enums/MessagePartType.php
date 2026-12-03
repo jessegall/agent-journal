@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Messages\Enums;
 
 use App\Messages\Data\MessageAttachmentData;
-use App\Messages\Dtos\MessagePartData;
+use App\Messages\Data\MessagePartData;
 use App\Messages\Data\MessageTextData;
 
 /**

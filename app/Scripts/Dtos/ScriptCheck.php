@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace App\Scripts\Dtos;
 
-use App\Scripts\Data\ScriptRange;
 use App\Profiles\Data\ScriptDiagnostic;
-use Spatie\LaravelData\Dto;
 use App\Scripts\Data\CompiledScript;
+use App\Scripts\Data\ScriptRange;
+use Spatie\LaravelData\Dto;
 
 final class ScriptCheck extends Dto
 {

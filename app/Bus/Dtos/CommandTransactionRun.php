@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace App\Bus\Dtos;
 
 use App\Bus\CommandCall;
+use App\Bus\Data\CommandOutcome;
 use App\Bus\Enums\TransactionIsolation;
 use Closure;
 use Spatie\LaravelData\Dto;
-use App\Bus\Data\CommandOutcome;
 
 /**
  * One command on its way through the command transaction pipeline: the call, the command itself to run at the end,

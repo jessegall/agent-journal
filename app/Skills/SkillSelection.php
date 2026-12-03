@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Skills;
 
+use App\Skills\Data\SkillContext;
 use App\Skills\Dtos\ExcludedSkill;
 use App\Skills\Dtos\SelectedSkills;
-use App\Skills\Data\SkillContext;
 use App\Skills\Dtos\SkillEntry;
 
 /**

@@ -6,10 +6,10 @@ namespace App\Projects\Dtos;
 
 use App\Actors\ActorReference;
 use App\Projects\Contracts\ProjectDirectory;
-use Illuminate\Http\Request;
-use Spatie\LaravelData\Dto;
 use App\Projects\Data\LocationCursorData;
 use App\Projects\Data\ProjectLocationPageData;
+use Illuminate\Http\Request;
+use Spatie\LaravelData\Dto;
 
 /**
  * What a reload of the start locations asks: a search over project, environment and machine, and where the page

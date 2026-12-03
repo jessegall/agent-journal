@@ -6,11 +6,11 @@ namespace App\Shell\Commands\ProposeShellRule;
 
 use App\Bus\Contracts\CommandHandler;
 use App\Processes\ProcessAdministration;
-use App\Shell\Resources\ProposalReceipt;
 use App\Shell\Exceptions\RequestTransitionRefused;
 use App\Shell\Exceptions\RuleProposalRefused;
 use App\Shell\Models\ShellRequest;
 use App\Shell\ProposalChecks;
+use App\Shell\Resources\ProposalReceipt;
 use App\Shell\RuleProposals;
 
 /**

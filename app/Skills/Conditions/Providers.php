@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace App\Skills\Conditions;
 
 use App\Skills\Contracts\SkillCondition;
-use App\Skills\Dtos\ConditionResult;
 use App\Skills\Data\ProviderKey;
 use App\Skills\Data\SkillContext;
+use App\Skills\Dtos\ConditionResult;
 
 /**
  * Matches a session whose driver runs on one of these providers; a driver with no registered provider is

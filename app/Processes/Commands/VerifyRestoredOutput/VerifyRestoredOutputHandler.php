@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Processes\Commands\VerifyRestoredOutput;
 
 use App\Bus\Contracts\CommandHandler;
-use App\Processes\Dtos\PartCapture;
 use App\Processes\Data\RestoredCaptures;
+use App\Processes\Dtos\PartCapture;
 use App\Processes\ManifestCheck;
 use App\Processes\Models\ProcessRun;
 

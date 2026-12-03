@@ -6,10 +6,10 @@ namespace Tests\Machinery\Problems;
 
 use App\Access\Contracts\JournalAdmission;
 use App\Actors\ActorReference;
-use App\Problems\Dtos\ProblemCursor;
-use App\Problems\Dtos\ProblemHistoryView;
 use App\Problems\Data\ProblemObservation;
 use App\Problems\Data\ProblemSubject;
+use App\Problems\Dtos\ProblemCursor;
+use App\Problems\Dtos\ProblemHistoryView;
 use App\Problems\Dtos\ProblemTransition;
 use App\Problems\Dtos\ProblemView;
 use App\Problems\Enums\ProblemReason;

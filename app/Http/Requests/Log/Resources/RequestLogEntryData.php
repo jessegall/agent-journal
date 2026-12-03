@@ -5,11 +5,11 @@ declare(strict_types=1);
 namespace App\Http\Requests\Log\Resources;
 
 use App\Http\Models\RequestLogEntry;
+use App\Http\Requests\Log\Data\RequestHeaderData;
+use App\Http\Requests\Log\Data\RequestLogRowData;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Resource;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
-use App\Http\Requests\Log\Data\RequestHeaderData;
-use App\Http\Requests\Log\Data\RequestLogRowData;
 
 /**
  * One request of the log opened whole: its row, the headers and payload it came with, the answer it got and what it

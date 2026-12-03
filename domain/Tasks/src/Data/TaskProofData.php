@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Data;
 
+use Domain\Tasks\Dtos\TaskProof;
 use Spatie\LaravelData\Data;
 use Spatie\LaravelData\Optional;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
-use Domain\Tasks\Dtos\TaskProof;
 
 /**
  * One proof of a task as its Proofs tab lists it: the check, its run and producer, the process run it was bound to,

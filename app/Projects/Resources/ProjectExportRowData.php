@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace App\Projects\Resources;
 
+use App\Projects\Dtos\ProjectExport;
 use App\Projects\Enums\ProjectFolderStatus;
 use App\Projects\Models\ProjectFolder;
 use Spatie\LaravelData\Resource;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
-use App\Projects\Dtos\ProjectExport;
 
 /**
  * One folder the installation exports, as the owner sees it on the Projects page: its machine path, and once it is
