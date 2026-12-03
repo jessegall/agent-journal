@@ -6,11 +6,11 @@ namespace App\Messages\Commands\SendMessage;
 
 use App\Actors\ActorReference;
 use App\Agents\Models\Agent;
-use App\Bus\Attributes\AtomicChildren;
 use App\Bus\Contracts\CommandHandler;
+use App\Bus\Results\AfterCommit;
 use App\Inboxes\Models\Inbox;
 use App\Inboxes\Models\InboxMember;
-use App\Messages\Commands\PrepareRecipientReading\PrepareRecipientReadingCommand;
+use App\Messages\Commands\RequestMessageAttention\RequestMessageAttentionCommand;
 use App\Messages\Contracts\MessageSender;
 use App\Messages\Exceptions\InboxUnavailable;
 use App\Messages\Message\MessageParticipants;
@@ -21,10 +21,8 @@ use Generator;
 
 /**
  * Sends the message as the actor in hand, who must be attached to the inbox unless it is the journal itself; a target
- * must be a message of the same inbox, and an agent writes only to its own project's agents' personal inboxes. Every
- * other agent attached to the inbox is readied to read it in the same transaction.
+ * must be a message of the same inbox. Waiting readers receive the fact before they are asked for attention.
  */
-#[AtomicChildren('Reading work belongs to the message transaction.')]
 final readonly class SendMessageHandler implements CommandHandler
 {
     public function __construct(
@@ -33,10 +31,10 @@ final readonly class SendMessageHandler implements CommandHandler
     ) {}
 
     /**
-     * @return Generator<int, PrepareRecipientReadingCommand, null, string>
+     * @return Generator<int, AfterCommit, null, string>
      *
      * @throws InboxUnavailable
-     * @throws CrossProjectEdge when an agent writes to the personal inbox of an agent of another project
+     * @throws CrossProjectEdge when an agent writes to the default inbox of an agent of another project
      */
     public function handle(SendMessageCommand $command): Generator
     {
@@ -55,7 +53,7 @@ final readonly class SendMessageHandler implements CommandHandler
 
         foreach (InboxMember::resolveAttachedTo([$inbox->id], Agent::class) as $agent) {
             if (! $sender->isSameAs($agent)) {
-                yield new PrepareRecipientReadingCommand($agent, $inbox->id, $messageId);
+                yield new RequestMessageAttentionCommand($agent, $messageId)->afterCommit();
             }
         }
 
@@ -73,28 +71,29 @@ final readonly class SendMessageHandler implements CommandHandler
         $inbox = Inbox::findLockedById($inboxId);
 
         if (! $isJournal) {
-            $this->assertSameProjectAsOwner($this->participants->sender($actor), $inbox);
+            $this->assertSameProjectAsHolder($this->participants->sender($actor), $inbox);
         }
 
         return $inbox;
     }
 
     /**
-     * An agent writes only to the personal inbox of an agent of its own project; a user or a shared inbox is not
+     * An agent writes only to the default inbox of an agent of its own project; a user or a shared inbox is not
      * checked.
      *
      * @throws CrossProjectEdge
      */
-    private function assertSameProjectAsOwner(MessageSender $sender, Inbox $inbox): void
+    private function assertSameProjectAsHolder(MessageSender $sender, Inbox $inbox): void
     {
-        $owner = $inbox->personal_actor->filter(fn (ActorReference $actor) => $actor->isAgent());
-
-        if (! $sender instanceof Agent || $owner->isEmpty()) {
+        if (! $sender instanceof Agent) {
             return;
         }
 
-        $ownerAgent = Agent::query()->findOrFail($owner->get()->id);
-        $this->edges->assertJoinable($ownerAgent, $sender);
+        $holder = Agent::query()->holdingDefaultInbox($inbox->id)->first();
+
+        if ($holder !== null) {
+            $this->edges->assertJoinable($holder, $sender);
+        }
     }
 
     private function target(SendMessageCommand $command, Inbox $inbox): Message|null

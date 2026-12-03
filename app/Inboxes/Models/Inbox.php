@@ -19,18 +19,14 @@ use App\Messages\Exceptions\InboxUnavailable;
 use App\Records\Contracts\ReadableModel;
 use App\Support\Assign\AssigneeIdentity;
 use App\Support\Concerns\OrdersById;
-use App\Support\Eloquent\Accessor;
 use App\Support\Eloquent\JournalModel;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Relations\HasMany;
-use PhpOption\None;
 use PhpOption\Option;
-use PhpOption\Some;
 
 /**
  * @property string $id
@@ -40,7 +36,6 @@ use PhpOption\Some;
  * @property int $last_message_number
  * @property CarbonImmutable|null $created_at
  * @property CarbonImmutable|null $updated_at
- * @property-read Option<ActorReference> $personal_actor
  * @property-read Collection<int, InboxMember> $members
  * @property-read int|null $members_count
  *
@@ -56,11 +51,6 @@ final class Inbox extends JournalModel implements Assignee, LabelledInbox, Reada
     public const string ASSIGNEE_TYPE = 'inbox';
 
     public const string MAIN = 'main';
-
-    /**
-     * The start of the name that binds an actor's own inbox to that actor.
-     */
-    private const string PERSONAL_NAME_PREFIX = 'personal:';
 
     /**
      * @return array<string, string>
@@ -133,34 +123,7 @@ final class Inbox extends JournalModel implements Assignee, LabelledInbox, Reada
         return InboxResource::from($this);
     }
 
-    // ----------[ Accessors ]----------
-
-    /**
-     * The actor this inbox is the personal inbox of; none for a shared or any other inbox.
-     *
-     * @return Attribute<Option<ActorReference>, never>
-     */
-    protected function personalActor(): Attribute
-    {
-        return Accessor::get(function (): Option {
-            /**
-             * @var Option<ActorReference> $actor
-             */
-            $actor = $this->actor();
-
-            return $actor;
-        });
-    }
-
     // ----------[ Queries ]----------
-
-    /**
-     * The operational name that binds an actor's own inbox to that actor.
-     */
-    public static function resolvePersonalName(ActorReference $actor): string
-    {
-        return self::PERSONAL_NAME_PREFIX.$actor->text();
-    }
 
     /**
      * @return Option<self>
@@ -170,18 +133,6 @@ final class Inbox extends JournalModel implements Assignee, LabelledInbox, Reada
         $inbox = self::query()->withName($name)->first();
 
         return Option::fromValue($inbox);
-    }
-
-    /**
-     * The actor's personal inbox, which every admitted actor has.
-     *
-     * @throws InboxUnavailable
-     */
-    public static function findPersonalOf(ActorReference $actor): self
-    {
-        return self::query()->withName(self::resolvePersonalName($actor))->firstOr(
-            InboxUnavailable::throwing()->forActor($actor->id),
-        );
     }
 
     /**
@@ -202,6 +153,11 @@ final class Inbox extends JournalModel implements Assignee, LabelledInbox, Reada
             ->oldestFirst()
             ->lockForUpdate()
             ->first();
+    }
+
+    public static function findById(string $id): self
+    {
+        return self::query()->whereKey($id)->firstOr(InboxUnavailable::throwing()->forId($id));
     }
 
     /**
@@ -307,17 +263,5 @@ final class Inbox extends JournalModel implements Assignee, LabelledInbox, Reada
     protected function withName(Builder $query, string $name): void
     {
         $query->where('name', $name);
-    }
-
-    /**
-     * @return None|Some<ActorReference>
-     */
-    private function actor(): None|Some
-    {
-        if ($this->name === null || ! str_starts_with($this->name, self::PERSONAL_NAME_PREFIX)) {
-            return None::create();
-        }
-
-        return new Some(ActorReference::fromText(substr($this->name, strlen(self::PERSONAL_NAME_PREFIX))));
     }
 }

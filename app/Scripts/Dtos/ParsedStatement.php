@@ -6,6 +6,7 @@ namespace App\Scripts\Dtos;
 
 use App\Profiles\Enums\DiagnosticCode;
 use App\Scripts\Data\BooleanOperand;
+use App\Scripts\Data\DispatchOperand;
 use App\Scripts\Data\ScriptRange;
 use App\Scripts\Data\TextOperand;
 use App\Scripts\Exceptions\ScriptSyntaxError;
@@ -17,7 +18,7 @@ final class ParsedStatement extends Dto
         public readonly ScriptKeywordDefinition $keyword,
         public readonly ScriptRange $source,
         public readonly ScriptRange $operandSource,
-        public readonly CommandOperand|BooleanOperand|TextOperand|BlockOperand $operand,
+        public readonly CommandOperand|BooleanOperand|TextOperand|BlockOperand|DispatchOperand $operand,
     ) {}
 
     public function commandKey(): string

@@ -18,6 +18,9 @@ final class ProfileLanguageData extends Data
     /**
      * @param  list<ScriptKeywordData>  $keywords
      * @param  list<ScriptObjectData>  $objects
+     * @param  array<string, list<string>>  $events
+     * @param  array<string, list<string>>  $hooks
+     * @param  array<string, list<string>>  $commands
      */
     public function __construct(
         #[DataCollectionOf(ScriptKeywordData::class)]
@@ -25,5 +28,8 @@ final class ProfileLanguageData extends Data
         #[DataCollectionOf(ScriptObjectData::class)]
         public readonly array $objects,
         public readonly string $catalogueDigest,
+        public readonly array $events = [],
+        public readonly array $hooks = [],
+        public readonly array $commands = [],
     ) {}
 }

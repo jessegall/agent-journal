@@ -8,7 +8,6 @@ use App\Bus\Attributes\AtomicChildren;
 use App\Inboxes\Models\InboxMember;
 use App\Messages\Exceptions\InboxUnavailable;
 use App\Support\Time\Contracts\ServerClock;
-use Domain\Questions\Commands\AttachQuestionAnswerWork\AttachQuestionAnswerWorkCommand;
 use Domain\Questions\Commands\RecordQuestionAnswerNotice\RecordQuestionAnswerNoticeCommand;
 use Domain\Questions\Commands\Support\QuestionCommandHandler;
 use Domain\Questions\Exceptions\QuestionRefused;
@@ -25,7 +24,7 @@ final readonly class AnswerQuestionHandler extends QuestionCommandHandler
     public function __construct(private ServerClock $clock) {}
 
     /**
-     * @return Generator<int, RecordQuestionAnswerNoticeCommand|AttachQuestionAnswerWorkCommand, null, null>
+     * @return Generator<int, RecordQuestionAnswerNoticeCommand, null, null>
      *
      * @throws InboxUnavailable
      * @throws QuestionRefused
@@ -42,9 +41,6 @@ final readonly class AnswerQuestionHandler extends QuestionCommandHandler
         $question->answer($answeredBy, trim($command->answer), $this->clock->now());
 
         yield new RecordQuestionAnswerNoticeCommand($question->id);
-
-        yield new AttachQuestionAnswerWorkCommand($question->id);
-
         return null;
     }
 }

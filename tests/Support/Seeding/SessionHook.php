@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Support\Seeding;
 
 use App\Agents\Contracts\HookInput;
+use App\Agents\Inputs\AgentNarrated;
 use App\Agents\Inputs\ContextCompacted;
 use App\Agents\Inputs\Dtos\FileChange;
 use App\Agents\Inputs\Dtos\FileChanges;
@@ -119,6 +120,11 @@ final readonly class SessionHook
             "skill-{$skillKey}",
             fn (HookIdentity $identity) => new SkillLoaded($identity, $skillKey, ReadEvidence::ClaudeSkillTool),
         );
+    }
+
+    public static function narrated(string $text): self
+    {
+        return new self($text, 'narration', fn (HookIdentity $identity) => new AgentNarrated($identity, $text));
     }
 
     /**

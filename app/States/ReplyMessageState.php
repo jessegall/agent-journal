@@ -13,6 +13,7 @@ use App\Agents\Inputs\ToolFinished;
 use App\Inboxes\Events\InboxLeft;
 use App\Messages\Events\MessageSent;
 use App\Messages\Models\Message;
+use App\Messages\Models\MessageHandling;
 use App\States\Attributes\StateType;
 use App\States\Concerns\ToolBudgetDecisions;
 use App\States\Contracts\Work\DurableState;
@@ -27,6 +28,7 @@ use App\States\Decisions\Decision;
 use App\States\References\SubjectReference;
 use App\States\StartPayloads\ReplyMessageStart;
 use App\Support\Data\RecordIdentity;
+use Carbon\CarbonImmutable;
 use Generator;
 
 /**
@@ -82,6 +84,17 @@ final class ReplyMessageState extends AgentState implements DurableState, Finish
     public function instruction(): AgentText
     {
         return $this->mustActNow() ? $this->actNowText() : $this->replyText();
+    }
+
+    // ----------[ Lifecycle ]----------
+
+    public function onEnter(): void
+    {
+        $grant = MessageHandling::findLockedOfReader($this->messageId, ActorReference::forAgent($this->agentId));
+
+        if ($grant !== null && $grant->delivered_at === null) {
+            $grant->markDelivered(CarbonImmutable::now());
+        }
     }
 
     // ----------[ Hooks ]----------

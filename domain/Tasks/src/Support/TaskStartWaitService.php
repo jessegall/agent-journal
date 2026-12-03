@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Domain\Tasks\Support;
 
 use App\Actors\ActorReference;
-use Domain\Tasks\Commands\AttachTaskStartWait\AttachTaskStartWaitCommand;
 use Domain\Tasks\Contracts\TaskWaitRepository;
 use Domain\Tasks\Dtos\TaskWaitLink;
 use Domain\Tasks\Enums\TaskStartWaitEnd;
@@ -24,24 +23,21 @@ final readonly class TaskStartWaitService
     /**
      * Keeps the wait of an agent whose start was refused, once that start rolled back: the task is read again under
      * the lock, and a wait is kept only while it is still unstarted and still waits; it replaces the agent's older one.
-     * Gives back the step that puts the kept wait on the agent's stacks, or none when no wait was kept.
      */
-    public function remember(string $taskId, ActorReference $agent): AttachTaskStartWaitCommand|null
+    public function remember(string $taskId, ActorReference $agent): void
     {
         $task = $this->lock->lockForStart(Task::findForId($taskId));
         $unmet = $this->unmetOf($task);
 
         if (! $this->isWaitingToStart($task) || $unmet === []) {
-            return null;
+            return;
         }
 
         foreach (TaskStartWait::query()->openFor($task->id)->lockForUpdate()->get() as $older) {
             $older->endWith(TaskStartWaitEnd::Superseded);
         }
 
-        $wait = TaskStartWait::create($task, $agent, $unmet);
-
-        return new AttachTaskStartWaitCommand($wait->id, $task->id, $task->number, $agent, $unmet);
+        TaskStartWait::create($task, $agent, $unmet);
     }
 
     /**

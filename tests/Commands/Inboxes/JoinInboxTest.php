@@ -6,7 +6,6 @@ namespace Tests\Commands\Inboxes;
 
 use App\Inboxes\Commands\JoinInbox\JoinInboxCommand;
 use App\Inboxes\Commands\OpenInbox\OpenInboxCommand;
-use App\Inboxes\Models\Inbox;
 use App\Inboxes\Models\InboxMember;
 use Tests\Support\CommitsHookRows;
 use Tests\Support\Entries\Attributes\TestsCommand;
@@ -63,11 +62,11 @@ final class JoinInboxTest extends TestCase
     public function test_an_actors_own_inbox_stays_bound_to_it_after_a_join(): void
     {
         $owner = $this->journal->actorCalled('Owner');
-        $own = Inbox::findPersonalOf($owner)->id;
+        $own = $this->journal->inboxes()->defaultOf($owner)->id;
 
         $this->journal->run(new JoinInboxCommand($own, $this->journal->actorCalled('Planner')));
 
-        $this->assertSame($own, Inbox::findPersonalOf($owner)->id);
+        $this->assertSame($own, $this->journal->inboxes()->defaultOf($owner)->id);
     }
 
     /**

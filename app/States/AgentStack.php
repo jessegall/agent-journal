@@ -79,7 +79,7 @@ final readonly class AgentStack implements HookDecider
         $highest = null;
 
         foreach ($selected as $handler) {
-            $returned = $handler->frame->reply($input);
+            $returned = $handler->replyHook($input);
 
             $replied = HookReplyOrigin::replying(
                 $returned,

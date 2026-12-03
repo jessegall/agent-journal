@@ -15,11 +15,12 @@ enum SyntaxForm: string
     case Expression = 'expression';
     case Text = 'text';
     case Block = 'block';
+    case Dispatch = 'dispatch';
 
     public function isStatement(): bool
     {
         return match ($this) {
-            self::CommandKey, self::Expression, self::Text, self::Block => true,
+            self::CommandKey, self::Expression, self::Text, self::Block, self::Dispatch => true,
             self::Handler, self::ElseBlock, self::EndBlock, self::Trigger, self::Negation => false,
         };
     }
@@ -29,7 +30,7 @@ enum SyntaxForm: string
         return match ($this) {
             self::ElseBlock, self::EndBlock => true,
             self::Handler, self::Trigger, self::Negation, self::CommandKey, self::Expression, self::Text,
-            self::Block => false,
+            self::Block, self::Dispatch => false,
         };
     }
 }

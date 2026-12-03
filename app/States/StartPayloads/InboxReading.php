@@ -11,5 +11,5 @@ use App\States\Contracts\StartPayload;
  */
 final readonly class InboxReading implements StartPayload
 {
-    public function __construct(public string $inboxId, public string $agentId) {}
+    public function __construct(public string $inboxId, public string $agentId, public bool $isRecovering = false) {}
 }

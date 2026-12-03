@@ -115,6 +115,7 @@ final class SessionProject extends JournalModel implements ReadableModel
      */
     public function leave(): void
     {
+        $this->release();
         $this->deleteOrFail();
     }
 

@@ -9,7 +9,7 @@
         "file read": "onToolRequested",
         "tool finished": "onToolFinished",
         "stop": "onStopRequested",
-        "stop failure": "reported",
+        "stop failure": "onStopFailed",
         "session end": "onSessionEnded",
         "pre-compaction": "unsupported",
         "subagent stop": "unsupported",

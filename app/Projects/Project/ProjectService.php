@@ -6,7 +6,6 @@ namespace App\Projects\Project;
 
 use App\Agents\Models\Agent;
 use App\Agents\Models\AgentSession;
-use App\Projects\Contracts\Work\StackTransaction;
 use App\Projects\Dtos\ProjectMounts;
 use App\Projects\Dtos\ProjectWorkspace;
 use App\Projects\Enums\WorkspaceMode;
@@ -18,10 +17,6 @@ use App\Projects\Models\Project;
 use App\Projects\Models\ProjectFolder;
 use App\Sessions\Models\SessionProject;
 use App\Sessions\Models\SessionTurn;
-use App\States\AgentStacks;
-use App\States\ProjectState;
-use App\States\StartPayloads\ProjectStart;
-use App\States\StateBuilder;
 use Illuminate\Contracts\Events\Dispatcher;
 
 /**
@@ -33,9 +28,6 @@ final readonly class ProjectService
 {
     public function __construct(
         private ProjectExportCatalogue $exports,
-        private AgentStacks $stacks,
-        private StackTransaction $transaction,
-        private StateBuilder $states,
         private Dispatcher $events,
         private ProjectWorktreeService $worktrees,
         private ProjectFolderService $folders,
@@ -108,7 +100,7 @@ final readonly class ProjectService
     public function admit(AgentSession $session): void
     {
         foreach (SessionProject::findOfSession($session->id) as $row) {
-            $this->take($session, $row);
+            $row->admit();
         }
     }
 
@@ -129,13 +121,11 @@ final readonly class ProjectService
             unset($rows[$workspace->projectId]);
 
             if ($hasTaken) {
-                $this->take($session, $row);
+                $row->admit();
             }
         }
 
         foreach ($rows as $row) {
-            $state = $this->stateOf($session, $row);
-            $this->transaction->run(fn () => $this->stacks->releaseForSession($session->target, $state));
             $row->leave();
         }
     }
@@ -152,8 +142,6 @@ final readonly class ProjectService
 
         foreach (SessionProject::findOfSession($session->id) as $row) {
             $row->release();
-            $state = $this->stateOf($session, $row);
-            $this->transaction->run(fn () => $this->stacks->releaseForSession($session->target, $state));
         }
     }
 
@@ -208,13 +196,6 @@ final readonly class ProjectService
         return new ProjectMounts($row->project_id, $export, $containerFolder, $folder->allows_direct_write);
     }
 
-    private function take(AgentSession $session, SessionProject $row): void
-    {
-        $row->admit();
-        $state = $this->stateOf($session, $row);
-        $this->transaction->run(fn () => $this->stacks->pushForSession($session->target, $state));
-    }
-
     private function followedRow(
         AgentSession $session,
         SessionProject|null $row,
@@ -228,14 +209,5 @@ final readonly class ProjectService
         $row->changeTo($workspace, $isMain, $session->agent_id);
 
         return $row;
-    }
-
-    private function stateOf(AgentSession $session, SessionProject $row): ProjectState
-    {
-        $folder = Project::resolveContainerFolderOf($row->project_id);
-        $assignmentRevision = Agent::findExisting($session->agent_id)->project_revision;
-        $start = new ProjectStart($session->target, $row->project_id, $folder, $assignmentRevision);
-
-        return $this->states->makeAs(ProjectState::class, $start);
     }
 }

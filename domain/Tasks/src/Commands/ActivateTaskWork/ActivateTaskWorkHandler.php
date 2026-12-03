@@ -4,11 +4,10 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Commands\ActivateTaskWork;
 
-use App\States\Contracts\StateBuilder;
-use App\States\Contracts\Work\AgentStacks;
+use App\States\CallerStackTargets;
 use Domain\Tasks\Commands\Support\TaskCommandHandler;
-use Domain\Tasks\Repositories\Support\TaskFinder;
-use Domain\Tasks\Support\States\StartPayloads\TaskWorkStart;
+use Domain\Tasks\Events\TaskWorkAccepted;
+use Illuminate\Contracts\Events\Dispatcher;
 
 /**
  * The task's working frame becomes the caller's active work; a user has no stack and changes none.
@@ -16,13 +15,14 @@ use Domain\Tasks\Support\States\StartPayloads\TaskWorkStart;
 final readonly class ActivateTaskWorkHandler extends TaskCommandHandler
 {
     public function __construct(
-        private TaskFinder $tasks,
-        private AgentStacks $stacks,
-        private StateBuilder $states,
+        private CallerStackTargets $targets,
+        private Dispatcher $events,
     ) {}
 
     public function handle(ActivateTaskWorkCommand $command): void
     {
-        $this->stacks->activateForCaller($this->states->make(new TaskWorkStart($this->tasks->get($command->taskId))));
+        foreach ($this->targets->ofCaller() as $target) {
+            $this->events->dispatch(new TaskWorkAccepted($target, $command->taskId));
+        }
     }
 }

@@ -16,8 +16,9 @@ use App\Processes\Contracts\StopEvidence;
 use App\Processes\Contracts\StopPreparer;
 use App\Processes\Dtos\StopPreparation;
 use App\Processes\Dtos\StopPreparationRequest;
+use App\Scripts\ScriptMomentExecution;
+use App\Scripts\States\ProfileScriptState;
 use App\Sessions\Commands\CertifyStopCheck\CertifyStopCheckCommand;
-use App\Sessions\Commands\HoldStop\HoldStopCommand;
 use App\Sessions\Commands\OpenStopCheck\OpenStopCheckCommand;
 use App\Sessions\Contracts\SessionFact;
 use App\Sessions\Contracts\SessionPolicyReader;
@@ -39,6 +40,8 @@ use App\States\Decisions\MessageLine;
 use App\States\Dtos\WorkReference;
 use App\States\References\SubjectReference;
 use App\States\StartPayloads\SessionStart;
+use App\States\StartPayloads\StopHoldStart;
+use App\States\StopHoldState;
 use App\Support\Inputs\Dtos\HookIdentity;
 use Generator;
 
@@ -72,6 +75,7 @@ final class ProfileState extends AgentState implements BaseState, SubjectState, 
         private readonly SessionPolicyReader $policies,
         private readonly StopEvidence $evidence,
         private readonly StopPreparer $preparer,
+        private readonly ScriptMomentExecution $scripts,
     ) {
         $this->agentId = $start->target->agentId;
         $this->sessionId = $start->target->sessionId;
@@ -86,6 +90,18 @@ final class ProfileState extends AgentState implements BaseState, SubjectState, 
     public function listensTo(Event $event): bool
     {
         return ! $event instanceof SessionFact || $event->sessionId === $this->sessionId;
+    }
+
+    /** @return Generator<int, AgentState> */
+    public function initialChildren(): Generator
+    {
+        $compiled = $this->scripts->compiledFor($this->sessionId);
+
+        if (array_diff(array_keys($compiled->handlers), ['STOP']) !== []) {
+            yield new ProfileScriptState(
+                new SessionStart(new StackTarget($this->agentId, $this->sessionId)), $this->scripts,
+            );
+        }
     }
 
     // ----------[ Hooks ]----------
@@ -104,7 +120,7 @@ final class ProfileState extends AgentState implements BaseState, SubjectState, 
      * A delegate lets the agent stop, a message line lets it stop with that line, a deny refuses the stop; the stop's
      * attempt is opened, held or certified by the commands it answers with.
      *
-     * @return Generator<int, Decision|MessageLine|Command<mixed>|Event>
+     * @return Generator<int, Decision|MessageLine|StopHoldState|Command<mixed>|Event>
      */
     public function onStopRequested(StopRequested $input): Generator
     {
@@ -135,6 +151,7 @@ final class ProfileState extends AgentState implements BaseState, SubjectState, 
     }
 
     // ----------[ Events ]----------
+
 
     /**
      * The revision this session started from was retired: from now on it uses no more tools.
@@ -218,7 +235,7 @@ final class ProfileState extends AgentState implements BaseState, SubjectState, 
      * The answers of the stop's final checks: its attempt is opened on its first call, and a retried stop reads what
      * the checks found.
      *
-     * @return list<Decision|MessageLine|Command<mixed>|Event>
+     * @return list<Decision|MessageLine|StopHoldState|Command<mixed>|Event>
      */
     private function finalChecks(HookIdentity $stop, StartPolicy $policy): array
     {
@@ -236,7 +253,7 @@ final class ProfileState extends AgentState implements BaseState, SubjectState, 
     /**
      * The answers to what the checks of the stop's opened attempt found so far.
      *
-     * @return list<Decision|MessageLine|Command<mixed>|Event>
+     * @return list<Decision|MessageLine|StopHoldState|Command<mixed>|Event>
      */
     private function checkedReplies(StopCheck $attempt, HookIdentity $stop): array
     {
@@ -270,7 +287,7 @@ final class ProfileState extends AgentState implements BaseState, SubjectState, 
     /**
      * Refuses a failed stop, or holds the work once this failure is the last of a run of unchanged failures.
      *
-     * @return list<Decision|MessageLine|Command<mixed>>
+     * @return list<Decision|MessageLine|StopHoldState|Command<mixed>>
      */
     private function refuseOrHold(StopCheck $attempt, string $failureSummary): array
     {
@@ -286,7 +303,7 @@ final class ProfileState extends AgentState implements BaseState, SubjectState, 
 
         return [
             new MessageLine(AgentText::of('core.stop.held', ['conditions' => $failureSummary])),
-            new HoldStopCommand($this->agentId, $this->sessionId, $attempt->id),
+            new StopHoldState(new StopHoldStart(new StackTarget($this->agentId, $this->sessionId), $attempt->id)),
         ];
     }
 }

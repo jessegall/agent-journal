@@ -30,6 +30,14 @@ final readonly class StateEvents
         $this->byEvent = $byEvent;
     }
 
+    /** @param list<StateEventDeclaration> $declarations */
+    public function with(array $declarations): self
+    {
+        $before = array_map(array_values(...), $this->byEvent);
+
+        return new self([...array_merge([], ...array_values($before)), ...$declarations]);
+    }
+
     public function contains(Event $event, StateMethod $method): bool
     {
         $declaration = $this->byEvent[$event::class][$method->stateClass] ?? null;

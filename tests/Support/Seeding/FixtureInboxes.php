@@ -5,7 +5,8 @@ declare(strict_types=1);
 namespace Tests\Support\Seeding;
 
 use App\Actors\ActorReference;
-use App\Actors\PersonalInboxProvisioner;
+use App\Actors\Contracts\DefaultInboxProvisioner;
+use App\Actors\DefaultInboxes;
 use App\Bus\Contracts\JournalCommands;
 use App\Bus\Enums\CommandEntry;
 use App\Inboxes\Commands\OpenInbox\OpenInboxCommand;
@@ -14,9 +15,10 @@ use App\Messages\Contracts\MessageSender;
 use App\Messages\Enums\MessagePurpose;
 use App\Messages\Models\Message;
 use Illuminate\Contracts\Foundation\Application;
+use Illuminate\Database\ConnectionInterface;
 
 /**
- * The inboxes a test arranges, stored as the journal stores them: an actor's personal inbox, an inbox two actors
+ * The inboxes a test arranges, stored as the journal stores them: an actor's default inbox, an inbox two actors
  * share and a message under an inbox's next number.
  */
 final readonly class FixtureInboxes
@@ -28,23 +30,24 @@ final readonly class FixtureInboxes
     /**
      * The actor's own inbox, made and joined the first time it is asked for.
      */
-    public function personal(ActorReference $actor): Inbox
+    public function defaultOf(ActorReference $actor): Inbox
     {
-        return Inbox::findNamed(Inbox::resolvePersonalName($actor))->getOrCall(function () use ($actor): Inbox {
-            $this->app->make(PersonalInboxProvisioner::class)->provision($actor, 'Own');
+        $holder = $this->app->make(DefaultInboxes::class)->holderOf($actor);
 
-            return Inbox::findPersonalOf($actor);
-        });
+        $this->app->make(ConnectionInterface::class)->transaction(fn () => $this->app
+            ->make(DefaultInboxProvisioner::class)->provision($holder, 'Own'));
+
+        return Inbox::findById($holder->defaultInboxId());
     }
 
     /**
-     * The inbox the two actors share, both attached, opened through Core's one open command, with the personal inbox
+     * The inbox the two actors share, both attached, opened through Core's one open command, with the default inbox
      * of each made too.
      */
     public function shared(ActorReference $first, ActorReference $second): Inbox
     {
-        $this->personal($first);
-        $this->personal($second);
+        $this->defaultOf($first);
+        $this->defaultOf($second);
         $inboxId = $this->app->make(JournalCommands::class)->runAsJournal(
             CommandEntry::Application,
             self::TRUSTED_ENTRY,

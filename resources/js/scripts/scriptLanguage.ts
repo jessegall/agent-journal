@@ -11,6 +11,9 @@ export type ScriptVocabulary = {
     keywords: string[];
     members: Record<string, string[]>;
     commands: string[];
+    events?: Record<string, string[]>;
+    hooks?: Record<string, string[]>;
+    dispatches?: Record<string, string[]>;
 };
 
 export type ScriptDiagnosticRange = {
@@ -69,6 +72,65 @@ export function scriptHighlighting(vocabulary: ScriptVocabulary): StreamLanguage
  */
 export function scriptCompletion(vocabulary: ScriptVocabulary) {
     return (context: CompletionContext): CompletionResult | null => {
+        const line = context.state.doc.lineAt(context.pos);
+        const before = line.text.slice(0, context.pos - line.from).trimStart();
+        const matchEvent = /^ON\s+EVENT\s+([\w.]*)$/.exec(before);
+
+        if (matchEvent !== null) {
+            return {
+                from: context.pos - matchEvent[1].length,
+                options: Object.keys(vocabulary.events ?? {}).map((label) => ({ label, type: "type" })),
+            };
+        }
+
+        const matchHook = /^ON\s+(\w*)$/.exec(before);
+
+        if (matchHook !== null) {
+            return {
+                from: context.pos - matchHook[1].length,
+                options: ["EVENT", "STOP", ...Object.keys(vocabulary.hooks ?? {})].map((label) => ({
+                    label,
+                    type: "keyword",
+                })),
+            };
+        }
+
+        const dispatch = /^DISPATCH\s+([\w.]*)$/.exec(before);
+
+        if (dispatch !== null) {
+            return {
+                from: context.pos - dispatch[1].length,
+                options: Object.keys(vocabulary.dispatches ?? {}).map((label) => ({ label, type: "function" })),
+            };
+        }
+
+        const argument = /^DISPATCH\s+([\w.]+)\((?:.*?,\s*)?([A-Za-z_]\w*|)$/.exec(before);
+
+        if (argument !== null) {
+            return {
+                from: context.pos - argument[2].length,
+                options: (vocabulary.dispatches?.[argument[1]] ?? []).map((name) => ({
+                    label: name,
+                    apply: name + ": ",
+                    type: "property",
+                })),
+            };
+        }
+
+        const field = /\b(event|hook)\.([\w.]*)$/.exec(before);
+
+        if (field !== null) {
+            const source = context.state.doc.sliceString(0, line.from);
+            const handlers = Array.from(source.matchAll(/^\s*ON\s+(?:(EVENT)\s+)?([\w.]+)\s*$/gm));
+            const handler = handlers.at(-1);
+            const properties = handler?.[1] === "EVENT" ? vocabulary.events : vocabulary.hooks;
+
+            return {
+                from: context.pos - field[2].length,
+                options: (properties?.[handler?.[2] ?? ""] ?? []).map((label) => ({ label, type: "property" })),
+            };
+        }
+
         const member = context.matchBefore(/[A-Za-z_][A-Za-z0-9_]*\.[A-Za-z0-9_]*/);
 
         if (member !== null) {
@@ -87,8 +149,6 @@ export function scriptCompletion(vocabulary: ScriptVocabulary) {
             return null;
         }
 
-        const line = context.state.doc.lineAt(context.pos);
-        const before = line.text.slice(0, context.pos - line.from).trimStart();
         const afterRun = /^RUN\s+\S*$/.test(before);
         const options = afterRun
             ? vocabulary.commands.map((name) => ({ label: name, type: "function" }))

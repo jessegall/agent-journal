@@ -6,6 +6,8 @@ namespace Tests\Architecture\Support\EntryPoints;
 
 use App\Drivers\Contracts\DriverAdapterRegistry as DriverAdapterRegistryContract;
 use App\Drivers\Hooks\Enums\HookEvent;
+use App\Drivers\Hooks\Enums\JournalHook;
+use App\Http\Controllers\Hooks\NarrationController;
 
 /**
  * Every moment a driver's hooks reach the journal: each native event of each hook protocol that a HookEvent case
@@ -21,6 +23,7 @@ final readonly class HookEntries
     public function entries(): array
     {
         $known = array_filter($this->nativeEvents(), fn (array $event) => HookEvent::tryFrom($event[1]) !== null);
+        $known[] = [NarrationController::PROTOCOL, JournalHook::AgentNarrated->value];
 
         return array_values(array_map(
             fn (array $event) => new EntryPoint(

@@ -9,8 +9,11 @@ use App\Agents\Inputs\ContextCompacted;
 use App\Agents\Inputs\PromptSubmitted;
 use App\Agents\Inputs\SessionStarted;
 use App\Projects\Events\ProjectRemovalRequested;
+use App\Sessions\Events\SessionProjectChanged;
+use App\Sessions\Events\SessionProjectReleased;
 use App\States\Attributes\StateType;
 use App\States\Contracts\AcknowledgesContextLines;
+use App\States\Contracts\Work\FinishingState;
 use App\States\Contracts\Work\PassiveState;
 use App\States\Contracts\Work\SubjectState;
 use App\States\Contracts\Work\UniqueState;
@@ -25,7 +28,7 @@ use App\States\StartPayloads\ProjectStart;
  * context line until a reply held it, and refuses every request to remove the project while the session holds it. It never wakes the agent and leaves it resting.
  */
 #[StateType('core.projects.project', schemaVersion: 1)]
-final class ProjectState extends AgentState implements AcknowledgesContextLines, PassiveState, SubjectState, UniqueState
+final class ProjectState extends AgentState implements AcknowledgesContextLines, FinishingState, PassiveState, SubjectState, UniqueState
 {
     private const string RECEIPT_KEY = 'core.projects.arrived';
 
@@ -37,9 +40,11 @@ final class ProjectState extends AgentState implements AcknowledgesContextLines,
 
     private readonly string $projectId;
 
-    private readonly string $folder;
+    private string $folder;
 
-    private readonly int $assignmentRevision;
+    private int $assignmentRevision;
+
+    private bool $released = false;
 
     public function __construct(ProjectStart $start)
     {
@@ -53,6 +58,11 @@ final class ProjectState extends AgentState implements AcknowledgesContextLines,
     public function subject(): SubjectReference
     {
         return new SubjectReference($this->projectId, 0);
+    }
+
+    public function isFinished(): bool
+    {
+        return $this->released;
     }
 
     public function acknowledgeContextLine(string $receiptKey): void
@@ -89,6 +99,22 @@ final class ProjectState extends AgentState implements AcknowledgesContextLines,
     public function onProjectRemovalRequested(ProjectRemovalRequested $event): void
     {
         $this->reply($event->projectId === $this->projectId, $event);
+    }
+
+    public function onSessionProjectChanged(SessionProjectChanged $event): void
+    {
+        if ($event->sessionId === $this->sessionId && $event->projectId === $this->projectId) {
+            $start = ProjectRootState::startFor($this->target(), $this->projectId);
+            $this->folder = $start->folder;
+            $this->assignmentRevision = $start->assignmentRevision;
+        }
+    }
+
+    public function onSessionProjectReleased(SessionProjectReleased $event): void
+    {
+        if ($event->sessionId === $this->sessionId && $event->projectId === $this->projectId) {
+            $this->released = true;
+        }
     }
 
     // ----------[ Internals ]----------

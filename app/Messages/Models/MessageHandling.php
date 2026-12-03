@@ -159,6 +159,13 @@ final class MessageHandling extends JournalModel implements ReadableModel
         $query->where('reader_type', $reader->type)->where('reader_id', $reader->id);
     }
 
+    /** @param Builder<self> $query */
+    #[Scope]
+    protected function messageIds(Builder $query): void
+    {
+        $query->select('message_id');
+    }
+
     /**
      * The exclusive claims.
      *

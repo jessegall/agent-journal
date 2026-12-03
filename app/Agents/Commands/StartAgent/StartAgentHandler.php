@@ -7,6 +7,7 @@ namespace App\Agents\Commands\StartAgent;
 use App\Bus\Contracts\CommandRefusal;
 use App\Accounts\Models\Account;
 use App\Actors\ActorReference;
+use App\Actors\Commands\ProvisionActorInbox\ProvisionActorInboxCommand;
 use App\Agents\Exceptions\StartRefused;
 use App\Agents\Models\Agent;
 use App\Agents\Models\AgentSession;
@@ -14,13 +15,12 @@ use App\Bus\Attributes\AtomicChildren;
 use App\Bus\Contracts\CommandHandler;
 use App\Drivers\Contracts\AgentDriver;
 use App\Drivers\DriverService;
-use App\Inboxes\Commands\ProvisionActorInbox\ProvisionActorInboxCommand;
 use App\Profiles\Data\ProfileKey;
 use App\Sessions\AgentSessions;
 use App\Sessions\Contracts\ProfileRepository;
 use Generator;
 
-#[AtomicChildren('A started agent has its personal inbox.')]
+#[AtomicChildren('A started agent has its default inbox.')]
 final readonly class StartAgentHandler implements CommandHandler
 {
     public function __construct(

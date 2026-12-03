@@ -99,9 +99,9 @@ final class TestJournalInboxesTest extends TestCase
     {
         $owner = $this->journal->owner()->actorCalled('Owner');
 
-        $inbox = $this->journal->inboxes()->personal($owner);
+        $inbox = $this->journal->inboxes()->defaultOf($owner);
 
-        $this->assertSame($inbox->id, $this->journal->inboxes()->personal($owner)->id);
+        $this->assertSame($inbox->id, $this->journal->inboxes()->defaultOf($owner)->id);
         $this->assertTrue(InboxMember::isAttached($inbox->id, $owner));
     }
 

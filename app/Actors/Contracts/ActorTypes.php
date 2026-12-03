@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Actors\Contracts;
 
+use PhpOption\Option;
+
 /**
  * The kinds of actors their owners registered, read by their stored types; no list of them is kept anywhere else.
  */
@@ -22,4 +24,11 @@ interface ActorTypes
      * @return list<string>
      */
     public function requestTypes(): array;
+
+    /**
+     * The class registered for the type; none for a type nobody registered.
+     *
+     * @return Option<class-string<StoredActor>>
+     */
+    public function classOf(string $type): Option;
 }

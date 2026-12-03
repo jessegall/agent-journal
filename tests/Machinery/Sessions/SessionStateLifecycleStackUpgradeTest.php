@@ -53,7 +53,12 @@ final class SessionStateLifecycleStackUpgradeTest extends TestCase
         $upgraded = $lifecycle->rooted(new FrameRecords($withoutRoot), $session->target);
 
         $this->assertSame(
-            ['core.root', 'memory.memories', 'rules.rules', 'core.profile', 'core.sessions.turn'],
+            [
+                'core.root',
+                'memory.memories',
+                'rules.rules',
+                ...array_map(fn (FrameRecord $record) => $record->typeKey, $withoutRoot),
+            ],
             array_map(fn (FrameRecord $record) => $record->typeKey, $upgraded->all()),
         );
         $this->assertSame($withoutRoot[0]->id, $upgraded->all()[3]->id);

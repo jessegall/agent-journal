@@ -22,6 +22,7 @@ use App\Http\Navigation\Enums\Icon;
 use App\Mcp\Contracts\McpToolProvider;
 use App\Mcp\Resources\JournalResource;
 use App\Mcp\Tools\JournalTool;
+use App\Records\Contracts\BaseStateProvider;
 use App\Records\Contracts\LinkRecordProvider;
 use App\Records\Contracts\ShareRecordContributor;
 use App\Records\Contracts\StateProvider;
@@ -106,9 +107,11 @@ use Domain\Documents\Support\Report\ReportReferenceRecognizer;
 use Domain\Documents\Support\Report\ReportSearchAccess;
 use Domain\Documents\Support\Report\ReportSearchProvider;
 use Domain\Documents\Support\ReportShareProvider;
+use Domain\Documents\Support\States\DocumentRootState;
 use Domain\Documents\Support\States\EditDocumentState;
 
 final class DocumentsDomain extends Domain implements
+    BaseStateProvider,
     DraftProducerProvider,
     LinkRecordProvider,
     LoaderProvider,
@@ -241,9 +244,14 @@ final class DocumentsDomain extends Domain implements
         ];
     }
 
+    public function baseStates(): array
+    {
+        return [DocumentRootState::class];
+    }
+
     public function states(): array
     {
-        return [EditDocumentState::class];
+        return [DocumentRootState::class, EditDocumentState::class];
     }
 
     public function policies(): array

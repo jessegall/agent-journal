@@ -10,10 +10,13 @@ use App\Agents\Models\AgentStackRow;
 use App\States\AgentStack;
 use App\States\Contracts\Events\Event;
 use App\States\Contracts\StateTypes;
+use App\States\Contracts\Work\BaseState;
 use App\States\Data\StackTarget;
 use App\States\Declarations\StateMethods;
+use App\States\RootState;
 use App\States\StackRestorer;
 use App\States\StateLoading\RegisteredStateType;
+use App\States\StateTypes as StateTypeKeys;
 use PhpOption\None;
 use PhpOption\Option;
 
@@ -44,7 +47,11 @@ final readonly class StateEventStacks
             return [];
         }
 
-        return AgentStackRow::targetsHolding($typeKeys);
+        if (array_any($listening, fn (RegisteredStateType $type) => is_a($type->stateClass, BaseState::class, true))) {
+            $typeKeys[] = StateTypeKeys::keyOf(RootState::class);
+        }
+
+        return AgentStackRow::targetsHolding(array_values(array_unique($typeKeys)));
     }
 
     /**

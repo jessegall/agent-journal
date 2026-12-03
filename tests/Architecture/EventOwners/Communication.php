@@ -17,6 +17,7 @@ use App\Messages\Events\MessageHandlingDelivered;
 use App\Messages\Events\MessageHandlingGranted;
 use App\Messages\Events\MessageRead;
 use App\Messages\Events\MessageReadAgain;
+use App\Messages\Events\MessageReadWorkFound;
 use App\Messages\Events\MessageSent;
 use App\Messages\Events\NotificationsCancelled;
 use App\Messages\Events\NotificationsChanged;
@@ -29,6 +30,7 @@ use App\Notifications\Events\NotificationsMarkAllAdvanced;
 use App\Notifications\Events\NotificationsMarkAllFinished;
 use App\Notifications\Events\NotificationsMarkAllStarted;
 use App\Sessions\Events\UserPresenceConfirmed;
+use App\States\Data\StackTarget;
 use Tests\Architecture\Support\EventRole;
 
 /**
@@ -37,6 +39,12 @@ use Tests\Architecture\Support\EventRole;
  * EventProducerTest fails on any producer not listed here.
  */
 return [
+    MessageReadWorkFound::class => [
+        'role' => EventRole::CommandFact,
+        'migrated' => false,
+        'producers' => ['app/States/MessageRootState.php'],
+        'sample' => fn () => new MessageReadWorkFound(new StackTarget('agent', 'session'), 'inbox', 'message'),
+    ],
     MessageDeliveryChanged::class => [
         'role' => EventRole::RowFact,
         'owner' => ['Message::markDelivered', 'Message::failDelivery', 'Message::retryDelivery'],

@@ -19,6 +19,7 @@ use App\Http\Navigation\Contracts\NavigationProvider;
 use App\Http\Navigation\Declarations\NavigationItem;
 use App\Http\Navigation\Enums\Icon;
 use App\Mcp\Contracts\McpToolProvider;
+use App\Records\Contracts\BaseStateProvider;
 use App\Records\Contracts\LinkRecordProvider;
 use App\Records\Contracts\ShareRecordContributor;
 use App\Records\Contracts\StateProvider;
@@ -69,12 +70,14 @@ use Domain\Plans\Support\PlanDraftProducer;
 use Domain\Plans\Support\PlanRecords;
 use Domain\Plans\Support\PlanShareProvider;
 use Domain\Plans\Support\Skills\PlanSkill;
+use Domain\Plans\Support\States\PlanRootState;
 use Domain\Plans\Support\States\ReviewPlanState;
 use Domain\Plans\Support\States\WorkOnPlanState;
 use Domain\Tasks\Support\TaskType;
 use Domain\Tasks\TasksDomain;
 
 final class PlansDomain extends Domain implements
+    BaseStateProvider,
     AssignableContributor,
     AutoAssignmentProvider,
     DraftProducerProvider,
@@ -212,9 +215,15 @@ final class PlansDomain extends Domain implements
         ];
     }
 
+    public function baseStates(): array
+    {
+        return [PlanRootState::class];
+    }
+
     public function states(): array
     {
         return [
+            PlanRootState::class,
             WorkOnPlanState::class,
             ReviewPlanState::class,
         ];

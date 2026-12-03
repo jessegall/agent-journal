@@ -9,7 +9,6 @@ use App\Actors\Contracts\AgentTextRenderer as AgentTextRendererContract;
 use App\Agents\Commands\RecordAgentStopped\RecordAgentStoppedCommand;
 use App\Agents\Data\AgentText;
 use App\Agents\Models\AgentSession;
-use App\Inboxes\Models\Inbox;
 use App\Messages\Commands\ReadUnreadMessages\ReadUnreadMessagesCommand;
 use App\Messages\Models\Message;
 use App\Messages\Models\MessageHandling;
@@ -95,7 +94,7 @@ final class RecordAgentStoppedTest extends TestCase
     private function parentNotices(): array
     {
         $parent = ActorReference::of($this->journal->agentCalled('Lead'));
-        $inbox = Inbox::findPersonalOf($parent);
+        $inbox = $this->journal->inboxes()->defaultOf($parent);
 
         return array_values(Message::query()->inInbox($inbox->id)->inNumberOrder()->get()->all());
     }

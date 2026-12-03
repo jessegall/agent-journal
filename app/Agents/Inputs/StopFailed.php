@@ -1,0 +1,68 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Agents\Inputs;
+
+use App\Agents\Contracts\HookInput;
+use App\Agents\Contracts\RunningTools;
+use App\Bus\Contracts\Command;
+use App\Drivers\Hooks\Enums\ReplyType;
+use App\States\AgentState;
+use App\States\Contracts\Events\Event;
+use App\States\Data\StackTarget;
+use App\States\Decisions\Contracts\ReplyPart;
+use App\States\Decisions\Decision;
+use App\States\Inputs\Contracts\HookHandler;
+use App\Support\Inputs\Dtos\HookIdentity;
+use Generator;
+use PhpOption\None;
+use PhpOption\Option;
+
+/**
+ * The driver stopped after reporting a failure.
+ */
+final readonly class StopFailed implements HookInput
+{
+    public function __construct(
+        public HookIdentity $hook,
+        public string $error,
+    ) {}
+
+    public function identity(): HookIdentity
+    {
+        return $this->hook;
+    }
+
+    public function methodName(): string
+    {
+        return 'onStopFailed';
+    }
+
+    public function accepts(ReplyType $type): bool
+    {
+        return $type->fitsEveryHook();
+    }
+
+    /**
+     * @return ReplyPart|Command<mixed>|Event|AgentState|Generator<int, ReplyPart|Command<mixed>|Event|AgentState>
+     */
+    public function replyBy(HookHandler $state): ReplyPart|Command|Event|AgentState|Generator
+    {
+        return $state->onStopFailed($this);
+    }
+
+    public function leavesAgentIdle(ReplyType $type): bool
+    {
+        return false;
+    }
+
+    public function contextStart(): Option
+    {
+        return None::create();
+    }
+
+    public function recordTool(RunningTools $tools, StackTarget $target, Decision $decision): void
+    {
+    }
+}

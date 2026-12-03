@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Access\Models;
 
+use App\Actors\Concerns\HasDefaultInbox;
+use App\Actors\Contracts\DefaultInboxHolder;
 use App\Actors\Contracts\RecipientActor;
 use App\Assignments\Contracts\Assignee;
 use App\Inboxes\Models\InboxMember;
@@ -44,6 +46,7 @@ use Override;
  * @property string|null $two_factor_recovery_codes
  * @property CarbonImmutable|null $two_factor_confirmed_at
  * @property CarbonImmutable|null $disabled_at
+ * @property string|null $default_inbox_id
  * @property string|null $remember_token
  * @property CarbonImmutable|null $created_at
  * @property CarbonImmutable|null $updated_at
@@ -62,6 +65,7 @@ use Override;
 #[Hidden(['password', 'two_factor_secret', 'two_factor_recovery_codes', 'remember_token'])]
 class User extends Authenticatable implements
     Assignee,
+    DefaultInboxHolder,
     MessageReceiver,
     MessageSender,
     MustVerifyEmail,
@@ -70,6 +74,7 @@ class User extends Authenticatable implements
     RecipientActor
 {
     use BoundedReads;
+    use HasDefaultInbox;
 
     /**
      * @use HasFactory<UserFactory>
@@ -207,7 +212,6 @@ class User extends Authenticatable implements
         if (is_string($id)) {
             return $id;
         }
-
         return null;
     }
 

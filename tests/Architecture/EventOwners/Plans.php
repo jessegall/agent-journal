@@ -18,6 +18,7 @@ use Domain\Plans\Events\PlanReviewEditionChangesRequested;
 use Domain\Plans\Events\PlanReviewEditionOutdated;
 use Domain\Plans\Events\PlanReviewRequested;
 use Domain\Plans\Events\PlanStarted;
+use Domain\Plans\Events\PlanWorkAccepted;
 use Tests\Architecture\Support\EventRole;
 
 /**
@@ -26,6 +27,13 @@ use Tests\Architecture\Support\EventRole;
  * EventProducerTest fails on any producer not listed here.
  */
 return [
+    PlanWorkAccepted::class => [
+        'role' => EventRole::Request,
+        'migrated' => false,
+        'producers' => [
+            'domain/Plans/src/Commands/ActivatePlanWork/ActivatePlanWorkHandler.php',
+        ],
+    ],
     PlanCancelled::class => [
         'role' => EventRole::RowFact,
         'owner' => 'Plan::cancel',

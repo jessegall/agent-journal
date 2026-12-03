@@ -13,7 +13,7 @@ use SensitiveParameter;
 
 /**
  * The installation makes its owner account from the configured email and password, or sets the configured password
- * on the owner it has, and gives the owner its personal inbox when it has none; run as the journal.
+ * on the owner it has, and gives the owner its default inbox when it has none; run as the journal.
  *
  * The inbox provision reads existing memberships when the owner's inbox has no address yet.
  *

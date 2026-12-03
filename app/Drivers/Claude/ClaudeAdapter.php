@@ -16,6 +16,7 @@ use App\Agents\Inputs\SessionEnded;
 use App\Agents\Inputs\SessionStarted;
 use App\Agents\Inputs\ShellCommandRequested;
 use App\Agents\Inputs\SkillLoaded;
+use App\Agents\Inputs\StopFailed;
 use App\Agents\Inputs\StopRequested;
 use App\Agents\Inputs\ToolRequested;
 use App\Drivers\Claude\Enums\ClaudeTool;
@@ -32,11 +33,10 @@ use App\Drivers\Hooks\Enums\HookEvent;
 use App\Drivers\Hooks\Enums\RewriteSupport;
 use App\Drivers\Hooks\Enums\ToolAllowance;
 use App\Drivers\Hooks\Enums\ToolOutcome;
+use App\Drivers\Hooks\GuardedCall;
 use App\Drivers\Hooks\GuardedFiles;
 use App\Drivers\Hooks\JournalToolCall;
 use App\Drivers\Hooks\JournalTools;
-use App\Drivers\Hooks\GuardedCall;
-use App\Drivers\Hooks\NotificationCall;
 use App\Drivers\Hooks\UnguardedCall;
 use App\Drivers\Inputs\Dtos\CompactionDetails;
 use App\Drivers\Inputs\Dtos\PromptDetails;
@@ -147,6 +147,7 @@ final readonly class ClaudeAdapter implements DriverAdapter
                 'onFileEditRequested',
                 'onToolRequested',
                 'onStopRequested',
+                'onStopFailed',
                 'onToolFinished',
                 'onSkillLoaded',
                 'onSessionEnded',
@@ -184,7 +185,10 @@ final readonly class ClaudeAdapter implements DriverAdapter
                 )),
                 fn (HookReply $reply, AgentTextRenderer $texts) => DriverReplies::stop($reply, $texts),
             ),
-            HookEvent::StopFailure => new NotificationCall(),
+            HookEvent::StopFailure => new GuardedCall(
+                new StopFailed($hook, $hookInput->errorText()),
+                DriverReply::emptyObject(...),
+            ),
             HookEvent::SessionEnd => new GuardedCall(
                 new SessionEnded($hook, new SessionEndDetails($hookInput->endReason())),
                 fn (HookReply $reply, AgentTextRenderer $texts) => DriverReplies::observation(
