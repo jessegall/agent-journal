@@ -13,4 +13,19 @@ enum MountType: string
     case Bind = 'bind';
     case Volume = 'volume';
     case Tmpfs = 'tmpfs';
+
+    /**
+     * The source of a mount of this type as Docker reports it: a volume by its name, a bind by its path, and none
+     * for a tmpfs, which has no source.
+     *
+     * @param  array<string, mixed>  $reported
+     */
+    public function sourceIn(array $reported): string
+    {
+        return match ($this) {
+            self::Volume => (string) ($reported['Name'] ?? ''),
+            self::Bind => (string) ($reported['Source'] ?? ''),
+            self::Tmpfs => '',
+        };
+    }
 }

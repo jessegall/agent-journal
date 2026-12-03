@@ -210,7 +210,9 @@ final class Files implements FilesContract
     public function makeFolder(FilePath $folder, Permissions $permissions): void
     {
         $real = $this->confinement->resolvedForWrite($folder);
-        $this->writer->makeFolderWithMode($real, $permissions->folderMode(), $folder->label());
+        $mode = $permissions->folderMode();
+        $parentMode = $permissions->parentFolderMode();
+        $this->writer->makeFolderWithMode($real, $mode, $parentMode, $folder->label());
     }
 
     public function changeOwner(FilePath $path, int $userId): void
@@ -339,7 +341,7 @@ final class Files implements FilesContract
     private function writablePath(FilePath $file): string
     {
         $real = $this->confinement->resolvedForWrite($file);
-        $this->writer->makeFolder(dirname($real), $file->place->folderMode(), $file->label());
+        $this->writer->makeFolderAbove($real, $file->place->folderMode(), $file->label());
 
         return $real;
     }

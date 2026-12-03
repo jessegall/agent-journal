@@ -107,11 +107,17 @@ final readonly class FileWriter
     }
 
     /**
-     * Makes a folder and every missing folder above it with the mode, and gives the folder itself exactly that mode
-     * even when it was there already.
+     * Makes the folder with its mode, exactly that even when it was there already, and each missing folder above it
+     * with the parents' mode.
      */
-    public function makeFolderWithMode(#[SensitiveParameter] string $real, int $mode, string $label): void
-    {
+    public function makeFolderWithMode(
+        #[SensitiveParameter]
+        string $real,
+        int $mode,
+        int $parentMode,
+        string $label,
+    ): void {
+        $this->makeFolderAbove($real, $parentMode, $label);
         $this->makeFolder($real, $mode, $label);
 
         if (! @chmod($real, $mode)) {
@@ -127,6 +133,14 @@ final readonly class FileWriter
         if (! @chown($real, $userId)) {
             throw FileUnwritable::at($label);
         }
+    }
+
+    /**
+     * Makes the folder a path sits in, and every missing folder above it, with the mode.
+     */
+    public function makeFolderAbove(#[SensitiveParameter] string $real, int $mode, string $label): void
+    {
+        $this->makeFolder(dirname($real), $mode, $label);
     }
 
     /**

@@ -40,7 +40,7 @@ final class Mount extends Dto
      */
     public function isReportedAs(array $reported): bool
     {
-        $source = $this->type === MountType::Volume ? ($reported['Name'] ?? '') : ($reported['Source'] ?? '');
+        $source = $this->type->sourceIn($reported);
 
         return ($reported['Type'] ?? '') === $this->type->value
             && ($reported['Destination'] ?? '') === $this->target

@@ -35,6 +35,18 @@ enum Permissions: string
         };
     }
 
+    /**
+     * The mode of each missing folder made above a folder of these permissions: a private folder's parents can be
+     * passed through, as Docker must to mount it, but not listed.
+     */
+    public function parentFolderMode(): int
+    {
+        return match ($this) {
+            self::Shared => 0o755,
+            self::OwnerOnly => 0o711,
+        };
+    }
+
     public function mode(): int
     {
         return match ($this) {

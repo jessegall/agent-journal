@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Docker\Dtos;
 
 use App\Data\Validation\ExternalId;
+use App\Docker\Support\ContainerDescriptor;
 use Spatie\LaravelData\Attributes\MapInputName;
 use Spatie\LaravelData\Dto;
 
@@ -23,10 +24,21 @@ final class ContainerInspection extends Dto
         #[MapInputName('State')]
         public readonly ContainerState $state,
         #[MapInputName('Config')]
-        public readonly ContainerConfig $config,
+        public readonly ReportedConfig $config,
         #[MapInputName('Mounts')]
         public readonly array $mounts = [],
     ) {}
+
+    /**
+     * Whether the container is still what it was asked to be when it was made: the digest it carries matches what
+     * Docker reports of it now.
+     */
+    public function isAsStarted(): bool
+    {
+        $digest = $this->config->labels[ContainerDescriptor::LABEL] ?? null;
+
+        return $digest !== null && ContainerDescriptor::ofInspection($this)->isDescribedBy($digest);
+    }
 
     /**
      * Whether the container carries the label with this value.

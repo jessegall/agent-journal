@@ -63,16 +63,20 @@ final readonly class RunSessionHandler implements CommandHandler
             return $this->runs->run($session, $turn);
         }
 
-        return $this->adopted($found, $turn);
+        return $this->adopted($found, $session, $turn);
     }
 
     /**
      * @throws StartRefused when the container under the turn's name belongs to something else
      */
-    private function adopted(ContainerInspection $found, SessionTurn $turn): Container
+    private function adopted(ContainerInspection $found, AgentSession $session, SessionTurn $turn): Container
     {
         if (! $found->hasLabel(AgentContainerService::TURN_LABEL, $turn->id)) {
             throw StartRefused::foreignContainer($turn->container_name);
+        }
+
+        if (! $found->isAsStarted()) {
+            return $this->replaced($found, $session, $turn);
         }
 
         if ($found->state->isCreatedOnly()) {
@@ -80,5 +84,24 @@ final readonly class RunSessionHandler implements CommandHandler
         }
 
         return new Container($found->id, $turn->container_name);
+    }
+
+    /**
+     * A container of this turn that is no longer what it was asked to be: one never started is removed and made
+     * again, so no prompt went out; one that ran is stopped and the turn refused, never adopted.
+     *
+     * @throws StartRefused when the changed container had started
+     */
+    private function replaced(ContainerInspection $found, AgentSession $session, SessionTurn $turn): Container
+    {
+        if (! $found->state->isCreatedOnly()) {
+            $this->docker->stopContainer($found->id);
+
+            throw StartRefused::changedContainer($turn->container_name);
+        }
+
+        $this->docker->removeContainer($found->id);
+
+        return $this->runs->run($session, $turn);
     }
 }

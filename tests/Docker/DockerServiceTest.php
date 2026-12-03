@@ -94,6 +94,21 @@ final class DockerServiceTest extends DockerTestCase
     }
 
     #[Test]
+    public function a_started_container_reads_as_started_and_one_with_another_description_does_not(): void
+    {
+        $container = $this->start(self::IMAGE, self::COMMAND);
+        $name = 'journal-docker-test-other-'.Str::lower(Str::random(8));
+        $body = ['Image' => self::IMAGE, 'Cmd' => self::COMMAND, 'Labels' => ['journal.start' => str_repeat('0', 64)]];
+        $id = $this->engine()->post("/containers/create?name={$name}", $body)->throw()->json('Id');
+
+        $asStarted = $this->docker()->inspectNamed($container->name)?->isAsStarted();
+        $changed = $this->docker()->inspectNamed($name)?->isAsStarted();
+        $this->docker()->removeContainer($id);
+
+        $this->assertSame([true, false], [$asStarted, $changed]);
+    }
+
+    #[Test]
     public function a_container_made_but_never_started_reads_as_made_with_its_labels_and_starts_once_asked(): void
     {
         $name = 'journal-docker-test-made-'.Str::lower(Str::random(8));

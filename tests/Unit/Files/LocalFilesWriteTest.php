@@ -107,6 +107,16 @@ final class LocalFilesWriteTest extends TestCase
         $this->assertSame(0o755, fileperms("{$this->project}/public/build") & 0o777);
     }
 
+    public function test_a_private_folder_is_its_owner_s_and_the_folders_made_above_it_can_be_passed_through(): void
+    {
+        $folder = FilePath::in(Place::SharingSecrets, 'sign-ins/attempt-1/config');
+        $this->files()->makeFolder($folder, Permissions::OwnerOnly);
+
+        $this->assertSame(0o700, fileperms("{$this->secrets}/sign-ins/attempt-1/config") & 0o777);
+        $this->assertSame(0o711, fileperms("{$this->secrets}/sign-ins/attempt-1") & 0o777);
+        $this->assertSame(0o711, fileperms("{$this->secrets}/sign-ins") & 0o777);
+    }
+
     public function test_a_write_into_a_closed_folder_is_refused_and_nothing_is_made(): void
     {
         $this->assertThrows(fn () => $this->files()->write($this->path('vendor/x.php'), 'x'), FolderClosed::class);

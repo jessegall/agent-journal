@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Docker\Dtos;
 
+use App\Docker\Support\ContainerDescriptor;
 use Spatie\LaravelData\Dto;
 
 /**
@@ -30,6 +31,29 @@ final class ContainerStart extends Dto
         public readonly array $labels = [],
         public readonly string|null $workingFolder = null,
     ) {}
+
+    /**
+     * The same start, its labels carrying the digest of what it asks for, so a later look at the container shows
+     * whether it is still that.
+     */
+    public function described(): self
+    {
+        $labels = [
+            ...$this->labels,
+            ContainerDescriptor::LABEL => ContainerDescriptor::ofStart($this)->digest(),
+        ];
+
+        return new self(
+            $this->image,
+            $this->name,
+            $this->command,
+            $this->environment,
+            $this->hosts,
+            $this->mounts,
+            $labels,
+            $this->workingFolder,
+        );
+    }
 
     /**
      * Each environment variable as NAME=value.
