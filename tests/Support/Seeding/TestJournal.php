@@ -25,7 +25,6 @@ use App\Inboxes\Dtos\InboxMembers;
 use App\Inboxes\Models\Inbox;
 use App\Inboxes\Models\InboxMember;
 use App\Messages\Models\Message;
-use App\Profiles\Commands\InstallBuiltInProfiles\InstallBuiltInProfilesCommand;
 use App\Profiles\Models\Profile;
 use App\Projects\Commands\ConfirmProjectExportAttempt\ConfirmProjectExportAttemptCommand;
 use App\Projects\Commands\IssueProjectExportAttempt\IssueProjectExportAttemptCommand;
@@ -366,6 +365,8 @@ final class TestJournal
     ): self {
         $name = trim($name);
         $this->assertNameFree($name);
+        // An agent always has its profile, as an installation always holds the built-in ones.
+        $this->installProfiles();
         $agent = Agent::create($name, $profile, $this->recordProjectOf($project));
         $this->inboxes->defaultOf(ActorReference::of($agent));
         $this->agents[$name] = $agent;
@@ -397,7 +398,7 @@ final class TestJournal
         }
 
         $model = $this->agentCalled($agent);
-        $this->installBuiltInProfiles();
+        $this->installProfiles();
         $account = $this->testAccountOf($driver);
         $started = $this->requests->during(static fn () => null, function () use ($model, $driver, $account) {
             $session = $this->app->make(AgentSessions::class)->start($model, $driver, $account->id, 'haiku', 'low');
@@ -415,14 +416,6 @@ final class TestJournal
      * Installs the built-in profiles every start pins, as the installation's seeding does, the first time a start needs
      * them.
      */
-    private function installBuiltInProfiles(): void
-    {
-        if (! $this->hasBuiltInProfiles) {
-            $this->runAsJournal(CommandEntry::HostControl, 'built-in profiles', new InstallBuiltInProfilesCommand());
-            $this->hasBuiltInProfiles = true;
-        }
-    }
-
     /**
      * An account of the driver under the label, as the owner adds one on the Accounts page.
      */

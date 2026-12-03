@@ -4,6 +4,10 @@ declare(strict_types=1);
 
 namespace App\Problems\Repositories\Support;
 
+use App\Sessions\Contracts\ProfileRepository;
+use App\Profiles\Data\ProfileKey;
+use App\Profiles\Data\ProfileSnapshot;
+use App\Profiles\Data\ProfileAuthorization;
 use App\Actors\Contracts\CurrentActor;
 use App\Agents\AgentInspection;
 use App\Agents\Enums\AgentAction;
@@ -37,6 +41,7 @@ final readonly class AgentDirectory implements AgentDirectoryContract
         private CurrentActor $actors,
         private AgentInspection $inspection,
         private DriverService $drivers,
+        private ProfileRepository $profiles,
     ) {}
 
     public function visible(): array
@@ -78,12 +83,16 @@ final readonly class AgentDirectory implements AgentDirectoryContract
     {
         $sessions = AgentSession::query()->ofAgents($agents->modelKeys())->running()->get()->keyBy('agent_id');
         $nextStarts = $this->nextStartsOf($agents);
+        $read = [];
+        $options = [];
 
-        $options = $agents->map(
-            fn (Agent $agent) => $this->optionOf($agent, $sessions->get($agent->id), $nextStarts[$agent->id] ?? null),
-        );
+        foreach ($agents as $agent) {
+            $session = $sessions->get($agent->id);
+            $profile = $this->profileOf($agent, $session, $read);
+            $options[] = $this->optionOf($agent, $session, $nextStarts[$agent->id] ?? null, $profile);
+        }
 
-        return array_values($options->all());
+        return $options;
     }
 
     /**
@@ -118,12 +127,18 @@ final readonly class AgentDirectory implements AgentDirectoryContract
     /**
      * @param  array{string, string|null}|null  $nextStart  the model and effort the agent's next start runs on
      */
-    private function optionOf(Agent $agent, AgentSession|null $session, array|null $nextStart): HomeAgent
-    {
+    private function optionOf(
+        Agent $agent,
+        AgentSession|null $session,
+        array|null $nextStart,
+        ProfileAuthorization $profile,
+    ): HomeAgent {
         $isLive = $session !== null;
         $presence = AgentPresence::of($agent->isRetired(), $isLive);
         $offered = AgentAction::offeredFor($agent->isRetired(), $isLive);
         $activity = $session?->turn_status->activity() ?? SessionActivityStatus::Stopped;
+        $canDispatch = $agent->canDispatch($profile);
+        $canDispatchNative = $agent->canDispatchNative($profile);
 
         $actions = array_map(
             fn (AgentAction $action) => StatusAction::of(StatusActionType::from($action->value)),
@@ -161,7 +176,35 @@ final readonly class AgentDirectory implements AgentDirectoryContract
             sessionDriverLabel: $sessionDriverLabel,
             sessionModel: $session->model ?? $nextStart[0] ?? null,
             sessionEffort: $session->effort ?? $nextStart[1] ?? null,
+            canDispatch: $canDispatch,
+            canDispatchNative: $canDispatchNative,
         );
+    }
+
+    /**
+     * The profile the agent's rights are weighed against: its live session's pin, or the profile it would start on;
+     * each pin is read once for the whole list.
+     *
+     * @param  array<string, ProfileAuthorization>  $read
+     */
+    private function profileOf(Agent $agent, AgentSession|null $session, array &$read): ProfileAuthorization
+    {
+        $key = ProfileKey::fromString($session->profile_key ?? $agent->profile_key);
+        $revision = $session?->profile_revision;
+        $readKey = "{$key}@{$revision}";
+
+        $read[$readKey] ??= $this->snapshotOf($key, $revision)->authorization;
+
+        return $read[$readKey];
+    }
+
+    private function snapshotOf(ProfileKey $key, int|null $revision): ProfileSnapshot
+    {
+        if ($revision === null) {
+            return $this->profiles->snapshotFor($key);
+        }
+
+        return $this->profiles->admittedPin($key, $revision);
     }
 
     private function sessionDriverLabel(AgentSession|null $session): string|null

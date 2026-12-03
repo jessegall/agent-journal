@@ -50,12 +50,17 @@ final class AgentOptionData extends Data
         // Whether a question of it waits for the viewer's answer.
         public readonly bool $waitsOnYou,
         public readonly string $scratchFolderDescription,
+        // Whether the agent may dispatch journal subagents and its driver's own, and whether the viewer may set both.
+        public readonly bool $canDispatch,
+        public readonly bool $canDispatchNative,
+        public readonly bool $canEditDispatch,
     ) {}
 
     public static function fromAgentOption(
         HomeAgent $agent,
         AgentChatSummary $activity,
         string $scratchFolderDescription,
+        bool $canEditDispatch,
     ): self {
         return self::from([
             'id' => $agent->agentId,
@@ -76,6 +81,9 @@ final class AgentOptionData extends Data
             'lastActiveAt' => $activity->lastActiveAt,
             'waitsOnYou' => $activity->waitsOnYou,
             'scratchFolderDescription' => $scratchFolderDescription,
+            'canDispatch' => $agent->canDispatch,
+            'canDispatchNative' => $agent->canDispatchNative,
+            'canEditDispatch' => $canEditDispatch,
         ]);
     }
 }

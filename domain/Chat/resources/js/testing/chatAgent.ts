@@ -39,6 +39,9 @@ export function chatAgent(id: string, name: string, fields: Partial<AgentOptionD
         lastActiveAt: null,
         waitsOnYou: false,
         scratchFolderDescription: "An empty folder of its own, in its container.",
+        canDispatch: true,
+        canDispatchNative: false,
+        canEditDispatch: false,
         status: retired ? chatAgentStatus("retired", "Retired") : chatAgentStatus("idle", "Idle"),
         ...fields,
     };

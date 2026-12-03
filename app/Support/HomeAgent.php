@@ -31,5 +31,7 @@ final readonly class HomeAgent
         public string|null $sessionDriverLabel = null,
         public string|null $sessionModel = null,
         public string|null $sessionEffort = null,
+        public bool $canDispatch = false,
+        public bool $canDispatchNative = false,
     ) {}
 }

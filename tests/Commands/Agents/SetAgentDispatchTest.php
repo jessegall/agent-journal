@@ -95,9 +95,7 @@ final class SetAgentDispatchTest extends TestCase
         $model = Agent::findWithId($this->journal->agentCalled($agent)->id)->get();
         $profile = $this->profileOf($model);
 
-        $native = $model->canDispatch($profile) && ($model->native_dispatch_override ?? $profile->canDispatchNativeSubagents);
-
-        return [$model->canDispatch($profile), $native];
+        return [$model->canDispatch($profile), $model->canDispatchNative($profile)];
     }
 
     private function profileOf(Agent $agent): ProfileAuthorization

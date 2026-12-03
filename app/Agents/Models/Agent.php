@@ -224,6 +224,14 @@ final class Agent extends JournalModel implements
     // ----------[ Predicates ]----------
 
     /**
+     * Whether the agent may start its driver's own subagents: only while it may dispatch journal subagents.
+     */
+    public function canDispatchNative(ProfileAuthorization $profile): bool
+    {
+        return $this->canDispatch($profile) && ($this->native_dispatch_override ?? $profile->canDispatchNativeSubagents);
+    }
+
+    /**
      * Whether its dispatch is set off, by the owner or by its profile: such an agent starts no other agent. With
      * neither set, its grants alone decide, as before the settings.
      */
