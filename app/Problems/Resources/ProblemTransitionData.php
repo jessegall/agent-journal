@@ -2,19 +2,19 @@
 
 declare(strict_types=1);
 
-namespace App\Problems\Data;
+namespace App\Problems\Resources;
 
 use App\Problems\Enums\ProblemTransitionType;
 use App\Problems\Models\ProblemChange;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
-use Spatie\LaravelData\Data;
+use Spatie\LaravelData\Resource;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * One numbered change the browser replays: what happened and the safe label the pill shows.
  */
 #[TypeScript]
-final class ProblemTransitionData extends Data
+final class ProblemTransitionData extends Resource
 {
     public function __construct(
         public readonly int $sequence,
