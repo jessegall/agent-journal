@@ -10,9 +10,8 @@ use Spatie\LaravelData\Optional;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
- * Everything a list page's layout draws: its title and count, its rows and the one chosen, its actions, views,
- * filters, search, pager and note, what it shows while empty and in its reader while nothing is chosen,
- * the page's own row component, when it has one, and the creation forms its actions open.
+ * Everything a list page's layout draws: title, count, whether it holds nothing at all, rows and the one chosen,
+ * actions, views, filters, search, pager, note, empty state, reader start, own row component and creation forms.
  */
 #[TypeScript]
 final class ListPageLayoutData extends Data
@@ -26,6 +25,7 @@ final class ListPageLayoutData extends Data
     public function __construct(
         public readonly string $title,
         public readonly int $total,
+        public readonly bool $isBlank,
         #[DataCollectionOf(ListPageRowData::class)]
         public readonly array $rows,
         public readonly string|null $selectedKey,

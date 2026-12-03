@@ -12,7 +12,8 @@ import type { PageActionData, PageActionSetData } from "@/generated/types/core";
  * options behind a caret when it has any, then the menu behind a vertical ellipsis in the corner. An action visits its
  * address, or is handed on to open the dialog it names.
  */
-defineProps<{ actions: PageActionSetData }>();
+// An empty state's or reader start's one action takes the light call-to-action look.
+defineProps<{ actions: PageActionSetData; isCallToAction?: boolean }>();
 const emit = defineEmits<{ dialog: [action: PageActionData] }>();
 
 function run(action: PageActionData): void {
@@ -38,6 +39,7 @@ function runPrimary(action: PageActionData): void {
             :icon="actions.primary.icon ?? undefined"
             :hint="actions.primary.options[0]!.label"
             :menu-label="actions.primary.optionsLabel ?? actions.primary.label"
+            :is-call-to-action="isCallToAction"
             data-page-primary-options
             @create="runPrimary(actions.primary)"
         >
@@ -47,7 +49,8 @@ function runPrimary(action: PageActionData): void {
         </SplitButton>
     </template>
     <template v-else-if="actions.primary">
-        <Button size="small" variant="bordered" :href="actions.primary.href ?? undefined" data-page-primary
+        <Button size="small" :variant="isCallToAction ? 'primary' : 'bordered'" :href="actions.primary.href ?? undefined"
+            data-page-primary
             @click="run(actions.primary)">
             <template v-if="actions.primary.icon"><Icon :name="actions.primary.icon" :size="12" /></template>{{ actions.primary.label }}
         </Button>

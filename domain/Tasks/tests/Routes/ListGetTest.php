@@ -40,6 +40,18 @@ final class ListGetTest extends GuardedRouteEntryTestCase
         );
     }
 
+    public function test_a_list_with_no_task_at_all_is_blank_but_a_filtered_empty_one_is_not(): void
+    {
+        $journal = $this->journal->owner()->installProfiles();
+
+        $this->actingAs($journal->ownerUser())->get(route('tasks.list'))->assertInertia(
+            fn (AssertableInertia $page) => $page->where('layout.isBlank', true)->etc(),
+        );
+        $this->actingAs($journal->ownerUser())->get(route('tasks.list', ['filter' => 'done']))->assertInertia(
+            fn (AssertableInertia $page) => $page->where('layout.isBlank', false)->etc(),
+        );
+    }
+
     public function test_done_tasks_are_left_out_of_the_open_ones(): void
     {
         $journal = $this->journal->owner()->installProfiles();

@@ -38,6 +38,7 @@ use App\Support\Concerns\TakesPartInMessages;
 use App\Support\Eloquent\Contracts\EventSource;
 use App\Support\Eloquent\JournalModel;
 use App\Support\Eloquent\Project\ProjectScope;
+use App\Support\Reads\Dtos\RelationRead;
 use Carbon\CarbonImmutable;
 use Carbon\CarbonInterface;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
@@ -95,6 +96,11 @@ final class Agent extends JournalModel implements
      * The most agents a removed project moves out at once.
      */
     private const int PROJECT_AGENT_LIMIT = 500;
+
+    /**
+     * The most projects of one agent a project's list of agents reads with it.
+     */
+    private const int PROJECT_ROW_LIMIT = 50;
 
     /**
      * The most children of one agent a read lists.
@@ -487,7 +493,10 @@ final class Agent extends JournalModel implements
      */
     public static function findListedInProject(string $projectId, int $page): LengthAwarePaginator
     {
-        return self::listedPage(self::query()->inSelection(ProjectSelection::of($projectId))->with('projectRows'), $page);
+        $projects = RelationRead::complete(max: self::PROJECT_ROW_LIMIT)->constraint();
+        $query = self::query()->inSelection(ProjectSelection::of($projectId))->with(['projectRows' => $projects]);
+
+        return self::listedPage($query, $page);
     }
 
     /**

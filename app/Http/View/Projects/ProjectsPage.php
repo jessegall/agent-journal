@@ -8,6 +8,8 @@ use App\Http\Pages\Attributes\Resolver;
 use App\Projects\Data\ProjectData;
 use App\Projects\Data\ProjectExportAttemptData;
 use App\Projects\Data\ProjectExportRowData;
+use App\Projects\Data\RepositoryAccountData;
+use App\Projects\Resolvers\GithubAccountResolver;
 use App\Projects\Resolvers\HostMachineFoldersResolver;
 use App\Projects\Resolvers\InstallationIsLocalResolver;
 use App\Projects\Resolvers\ListedProjectsResolver;
@@ -47,6 +49,8 @@ final class ProjectsPage extends Data
         public readonly ProjectExportAttemptData|null $exportAttempt,
         #[Resolver(InstallationIsLocalResolver::class)]
         public readonly bool $isLocalInstallation,
+        #[Resolver(GithubAccountResolver::class)]
+        public readonly RepositoryAccountData $githubAccount,
         #[DataCollectionOf(HostMachineFolderResource::class), Resolver(HostMachineFoldersResolver::class)]
         public readonly array $machineFolders,
     ) {}

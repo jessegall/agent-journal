@@ -66,6 +66,19 @@ describe("ListPageLayout", () => {
         view.unmount();
     });
 
+    it("draws only the centered empty state, with its one primary action, while the list holds nothing at all", () => {
+        const primary = { label: "Add profile", icon: null, href: "/profiles/new", dialog: null, options: [], isDrafted: false, optionsLabel: null };
+        const actions = { primary, secondary: [], menu: [], menuLabel: "More actions" };
+        const filters = [{ label: "Mine", href: "/profiles?filter=mine", isCurrent: true }];
+        const view = mount(ListPage, { props: { layout: listPageLayout({ ...notices, actions, filters, isBlank: true }) } });
+
+        expect(view.find("[data-list-page-blank] [data-list-page-empty]").exists()).toBe(true);
+        expect(view.findAll("[data-page-primary]")).toHaveLength(1);
+        expect(view.get("[data-page-primary]").classes()).toContain("bg-brand");
+        expect(view.find("[data-page-filters]").exists()).toBe(false);
+        expect(view.find("[data-reader-start]").exists()).toBe(false);
+    });
+
     it("draws the empty state, and offers to clear a search that matches nothing", async () => {
         const empty = mount(ListPage, { props: { layout: listPageLayout({ ...notices }) } });
         expect(empty.get("[data-list-page-empty]").text()).toContain("No profiles");

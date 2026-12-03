@@ -66,6 +66,15 @@ final class ProjectsGetTest extends GuardedRouteEntryTestCase
         );
     }
 
+    public function test_without_the_integrations_domain_github_is_not_connected_and_offers_nowhere_to_connect(): void
+    {
+        $journal = $this->journal->owner();
+
+        $this->actingAs($journal->ownerUser())->get(route('connections.projects'))->assertInertia(
+            fn (AssertableInertia $page) => $page->where('githubAccount.isConnected', false)->missing('githubAccount.connectHref')->etc(),
+        );
+    }
+
     protected function arrange(TestJournal $journal): RouteCall
     {
         $journal->owner()->installProfiles()->user('Member')->project('Docs')->project('Shop')->idleAgent('Reader', project: 'Shop');

@@ -77,6 +77,16 @@ function search(words: string | null): void {
 </script>
 
 <template>
+    <template v-if="layout.isBlank">
+        <div class="relative h-full" v-bind="$attrs" data-list-page data-list-page-blank>
+            <EmptyState v-bind="layout.empty" fill data-list-page-empty>
+                <template v-if="primary">
+                    <HeaderActions :actions="primaryOnly" is-call-to-action @dialog="openDialog" />
+                </template>
+            </EmptyState>
+        </div>
+    </template>
+    <template v-else>
     <ListReaderLayout :narrow-shows="isReaderShown ? 'reader' : 'list'" :back="{ href: layout.listHref, label: layout.title }"
         v-bind="$attrs" data-list-page>
         <template #top>
@@ -100,7 +110,7 @@ function search(words: string | null): void {
             <template v-else-if="layout.rows.length === 0">
                 <EmptyState v-bind="layout.empty" data-list-page-empty>
                     <template v-if="primary">
-                        <HeaderActions :actions="primaryOnly" @dialog="openDialog" />
+                        <HeaderActions :actions="primaryOnly" is-call-to-action @dialog="openDialog" />
                     </template>
                 </EmptyState>
             </template>
@@ -123,13 +133,14 @@ function search(words: string | null): void {
                 <template v-if="start">
                     <ReaderStart v-bind="start">
                         <template v-if="primary">
-                            <HeaderActions :actions="primaryOnly" @dialog="openDialog" />
+                            <HeaderActions :actions="primaryOnly" is-call-to-action @dialog="openDialog" />
                         </template>
                     </ReaderStart>
                 </template>
             </slot>
         </template>
     </ListReaderLayout>
+    </template>
     <template v-for="form in layout.forms" :key="form.name">
         <CreationDialog :ref="(dialog) => (forms[form.name] = dialog as CreationDialogHandle | null)" :form="form" />
     </template>

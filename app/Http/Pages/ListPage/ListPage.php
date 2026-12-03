@@ -198,6 +198,7 @@ abstract class ListPage extends Data
         return new ListPageLayoutData(
             title: $this->title(),
             total: $total,
+            isBlank: $total === 0 && $this->isUnnarrowed(),
             rows: $rows,
             selectedKey: $this->selectedKey(),
             listHref: $this->listHref(),
@@ -268,6 +269,16 @@ abstract class ListPage extends Data
     protected function searchWords(): string
     {
         return trim($this->request()->string(self::SEARCH_PARAMETER)->toString());
+    }
+
+    /**
+     * Whether the list shows everything it holds: no words searched for and no filter chosen.
+     */
+    private function isUnnarrowed(): bool
+    {
+        $chosen = $this->request()->string(self::FILTER_PARAMETER)->toString();
+
+        return $this->searchWords() === '' && $chosen === '';
     }
 
     /**

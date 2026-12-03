@@ -1,0 +1,15 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Integrations\Dtos;
+
+use Spatie\LaravelData\Dto;
+
+/**
+ * Who a GitHub token belongs to, as GitHub answers it: the account's numeric id and its login.
+ */
+final class GithubIdentity extends Dto
+{
+    public function __construct(public readonly string $remoteId, public readonly string $login) {}
+}

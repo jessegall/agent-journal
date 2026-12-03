@@ -4,6 +4,7 @@ declare(strict_types=1);
 use Domain\Chat\ChatDomain;
 use Domain\Comments\CommentsDomain;
 use Domain\Documents\DocumentsDomain;
+use Domain\Integrations\IntegrationsDomain;
 use Domain\Memory\MemoryDomain;
 use Domain\Plans\PlansDomain;
 use Domain\Questions\QuestionsDomain;
@@ -23,4 +24,5 @@ return [
     SequencesDomain::class,
     QuestionsDomain::class,
     RemindersDomain::class,
+    IntegrationsDomain::class,
 ];

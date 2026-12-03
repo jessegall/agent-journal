@@ -5,6 +5,7 @@ ${hit.title}, ${hit.locationLabel}
 ${node.line}: ${node.label}
 ${option.description} ${option.billingNote}
 , on any computer, and run this command.
+, or use Connect using CLI to link a folder.
 01JPAGEREQUESTMESSAGE00000
 1 day
 1 hour
@@ -110,6 +111,7 @@ Confirm
 Confirm folder
 Confirm the folder and the updater will add it. The agent daemon restarts, so agents may be unavailable for a moment.
 Confirm the folder to link it from {{ attempt.hostMachineName }} as a project of its own.
+Connect GitHub
 Connect using CLI
 Connected
 Connecting
@@ -184,7 +186,8 @@ Full screen
 Gateway
 Gateway runtime
 General work
-GitHub is not connected. Use Connect using CLI to link a folder.
+GitHub is connected as {{ githubAccount.login }}. Choosing one of its repositories here comes next; until then, use Connect using CLI to link a folder.
+GitHub is not connected.
 Give folder
 Global
 Headers
@@ -551,6 +554,7 @@ Update share {{ liveShare.number }}
 Updating
 Usage
 Usage unavailable
+Use Connect using CLI to link a folder.
 Use the dark color scheme
 Use the light color scheme
 Use these lines

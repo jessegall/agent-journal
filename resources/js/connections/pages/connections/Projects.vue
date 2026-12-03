@@ -22,6 +22,7 @@ const props = defineProps<{
     exportRefusal?: ProjectsPage["exportRefusal"];
     exportAttempt?: ProjectsPage["exportAttempt"];
     isLocalInstallation?: ProjectsPage["isLocalInstallation"];
+    githubAccount: ProjectsPage["githubAccount"];
     machineFolders: NonNullable<ProjectsPage["machineFolders"]>;
 }>();
 const { visit } = useListQuery();
@@ -54,6 +55,7 @@ setLayoutProps({ title: "Projects" });
                             :exports="exports"
                             :attempt="exportAttempt ?? null"
                             :is-local-installation="isLocalInstallation ?? false"
+                            :github-account="githubAccount"
                         />
                     </template>
                 </PageHeader>

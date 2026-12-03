@@ -13,6 +13,7 @@ enum Place: string
     case Accounts = 'accounts';
     case SessionSkills = 'session-skills';
     case SharingSecrets = 'sharing-secrets';
+    case IntegrationCredentials = 'integration-credentials';
     case SharingTunnels = 'sharing-tunnels';
     case Temporary = 'temporary';
     case ProcessOutput = 'process-output';
@@ -31,7 +32,7 @@ enum Place: string
     public function isPrivate(): bool
     {
         return match ($this) {
-            self::Accounts, self::SharingSecrets, self::SharingTunnels => true,
+            self::Accounts, self::SharingSecrets, self::SharingTunnels, self::IntegrationCredentials => true,
             self::Project, self::Temporary, self::ProcessOutput, self::SessionSkills, self::Uploads => false,
         };
     }
@@ -57,8 +58,8 @@ enum Place: string
                 'node_modules',
                 'storage/app/private',
             ],
-            self::Accounts, self::SharingSecrets, self::SharingTunnels, self::Temporary, self::ProcessOutput,
-            self::SessionSkills, self::Uploads => [],
+            self::Accounts, self::SharingSecrets, self::SharingTunnels, self::IntegrationCredentials, self::Temporary,
+            self::ProcessOutput, self::SessionSkills, self::Uploads => [],
         };
     }
 
@@ -71,6 +72,7 @@ enum Place: string
             self::Accounts => 'journal.accounts.root',
             self::SessionSkills => 'journal.accounts.session_skills_root',
             self::SharingSecrets => 'journal.sharing.secrets_dir',
+            self::IntegrationCredentials => 'journal.integrations.credentials_dir',
             self::SharingTunnels => 'journal.sharing.tunnels_dir',
             self::ProcessOutput => 'filesystems.disks.process-output.root',
             self::Project, self::Temporary, self::Uploads => "journal.files.places.{$this->value}",

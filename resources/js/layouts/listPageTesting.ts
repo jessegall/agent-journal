@@ -5,6 +5,7 @@ export function listPageLayout(given: Partial<ListPageLayoutData> = {}): ListPag
     return {
         title: "Rows",
         total: given.rows?.length ?? 0,
+        isBlank: false,
         rows: [],
         selectedKey: null,
         listHref: "/rows",

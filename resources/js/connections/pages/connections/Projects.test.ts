@@ -58,9 +58,11 @@ const reader: ProjectReader = {
     },
 };
 
+const githubAccount = { isConnected: false };
+
 describe("the Projects page", () => {
     it("reads the project shown with the agents in it", () => {
-        const view = mount(Projects, { props: { projects: [shop], shown: reader, machineFolders: [], exports: [] } });
+        const view = mount(Projects, { props: { projects: [shop], shown: reader, machineFolders: [], exports: [], githubAccount } });
 
         expect(view.get("[data-project-reader]").text()).toContain("Agents in this project");
         expect(view.get("[data-project-agent]").text()).toContain("Reader");
@@ -68,7 +70,7 @@ describe("the Projects page", () => {
     });
 
     it("offers each other agent the folder once the project's folder is verified", () => {
-        const view = mount(Projects, { props: { projects: [shop], shown: { ...reader, hasReadyFolder: true }, machineFolders: [], exports: [] } });
+        const view = mount(Projects, { props: { projects: [shop], shown: { ...reader, hasReadyFolder: true }, machineFolders: [], exports: [], githubAccount } });
 
         expect(view.get("[data-project-others]").text()).toContain("Writer");
         expect(view.findAll("[data-give-folder]")).toHaveLength(2);
@@ -76,9 +78,9 @@ describe("the Projects page", () => {
     });
 
     it("says why Git worktrees are not offered, and offers them with their note once they are", () => {
-        const plain = mount(Projects, { props: { projects: [shop], shown: { ...reader, hasReadyFolder: true }, machineFolders: [], exports: [] } });
+        const plain = mount(Projects, { props: { projects: [shop], shown: { ...reader, hasReadyFolder: true }, machineFolders: [], exports: [], githubAccount } });
         const git = mount(Projects, {
-            props: { projects: [shop], shown: { ...reader, hasReadyFolder: true, allowsWorktrees: true }, machineFolders: [], exports: [] },
+            props: { projects: [shop], shown: { ...reader, hasReadyFolder: true, allowsWorktrees: true }, machineFolders: [], exports: [], githubAccount },
         });
 
         expect(plain.get("[data-worktree-availability]").text()).toContain("not_a_plain_git_checkout");
@@ -88,7 +90,7 @@ describe("the Projects page", () => {
     });
 
     it("lists the agents' worktrees, removing a kept one and showing a removed one's branch", () => {
-        const view = mount(Projects, { props: { projects: [shop], shown: reader, machineFolders: [], exports: [] } });
+        const view = mount(Projects, { props: { projects: [shop], shown: reader, machineFolders: [], exports: [], githubAccount } });
 
         const trees = view.findAll("[data-project-worktree]");
         expect(trees).toHaveLength(2);
@@ -98,16 +100,16 @@ describe("the Projects page", () => {
 
     it("shows a refused change, such as agents still working in the project", () => {
         pageState.props.errors = { command: "End the project work and try again. Agents working in it: Agent 4" };
-        const view = mount(Projects, { props: { projects: [shop], shown: reader, machineFolders: [], exports: [] } });
+        const view = mount(Projects, { props: { projects: [shop], shown: reader, machineFolders: [], exports: [], githubAccount } });
         pageState.props.errors = {};
 
         expect(view.get("[data-project-reader]").text()).toContain("Agents working in it: Agent 4");
     });
 
     it("says an agent reads a folder that did not pass the write check", () => {
-        const readOnly = mount(Projects, { props: { projects: [shop], shown: { ...reader, hasReadyFolder: true }, machineFolders: [], exports: [] } });
+        const readOnly = mount(Projects, { props: { projects: [shop], shown: { ...reader, hasReadyFolder: true }, machineFolders: [], exports: [], githubAccount } });
         const writable = mount(Projects, {
-            props: { projects: [shop], shown: { ...reader, hasReadyFolder: true, isWritable: true }, machineFolders: [], exports: [] },
+            props: { projects: [shop], shown: { ...reader, hasReadyFolder: true, isWritable: true }, machineFolders: [], exports: [], githubAccount },
         });
 
         expect(readOnly.find("[data-read-only-note]").exists()).toBe(true);
@@ -115,7 +117,7 @@ describe("the Projects page", () => {
     });
 
     it("shows that there is no project yet", () => {
-        const view = mount(Projects, { props: { projects: [], shown: undefined, machineFolders: [], exports: [] } });
+        const view = mount(Projects, { props: { projects: [], shown: undefined, machineFolders: [], exports: [], githubAccount } });
 
         expect(view.text()).toContain("No projects");
     });
@@ -125,7 +127,7 @@ describe("the Projects page", () => {
             props: {
                 projects: [shop],
                 shown: reader,
-                machineFolders: [], exports: [
+                githubAccount, machineFolders: [], exports: [
                     { id: "orchard", machinePath: "/srv/orchard", projectId: null, status: null, diagnostic: null, isBound: true },
                     { id: "books", machinePath: "/srv/my books", projectId: "p", status: "failed", diagnostic: "export_missing", isBound: true },
                     { id: "shop", machinePath: "/srv/shop", projectId: "p-shop", status: "ready", diagnostic: null, isBound: true },
@@ -150,7 +152,7 @@ describe("the Projects page", () => {
             props: {
                 projects: [shop],
                 shown: reader,
-                machineFolders: [], exports: [
+                githubAccount, machineFolders: [], exports: [
                     { id: "notes", machinePath: "/srv/notes", projectId: null, status: null, diagnostic: null, isBound: true },
                     { id: "shop", machinePath: "/srv/shop", projectId: "q", status: "ready", diagnostic: null, isBound: true },
                 ],
@@ -166,9 +168,29 @@ describe("the Projects page", () => {
         expect(visits.visit).toHaveBeenLastCalledWith("/connections/projects/connect", expect.objectContaining({ method: "post" }));
     });
 
+    it("offers to connect GitHub while it is not connected, and names the login once it is", async () => {
+        const unconnected = { isConnected: false, connectHref: "/integrations" };
+        const view = mount(Projects, {
+            props: { projects: [shop], shown: reader, machineFolders: [], exports: [], githubAccount: unconnected },
+            global: DIALOG_INLINE,
+        });
+        await view.get("[data-add-project]").trigger("click");
+        await view.get("[data-option='repository']").trigger("click");
+        expect(view.get("[data-github-connect]").attributes("href")).toBe("/integrations");
+
+        const connected = { isConnected: true, login: "octo-owner", connectHref: "/integrations" };
+        const linked = mount(Projects, {
+            props: { projects: [shop], shown: reader, machineFolders: [], exports: [], githubAccount: connected },
+            global: DIALOG_INLINE,
+        });
+        await linked.get("[data-add-project]").trigger("click");
+        expect(linked.get("[data-option='repository']").text()).toContain("octo-owner");
+        expect(linked.get("[data-option='repository']").find("[data-option-warning]").exists()).toBe(false);
+    });
+
     it("warns on the ways that cannot work here and says why once one is chosen", async () => {
         const view = mount(Projects, {
-            props: { projects: [shop], shown: reader, machineFolders: [], exports: [], isLocalInstallation: false },
+            props: { projects: [shop], shown: reader, machineFolders: [], exports: [], githubAccount, isLocalInstallation: false },
             global: DIALOG_INLINE,
         });
 
@@ -189,7 +211,7 @@ describe("the Projects page", () => {
             props: {
                 projects: [shop],
                 shown: reader,
-                machineFolders: [], exports: [{ id: "books", machinePath: "/srv/books", projectId: null, status: null, diagnostic: null, isBound: false }],
+                githubAccount, machineFolders: [], exports: [{ id: "books", machinePath: "/srv/books", projectId: null, status: null, diagnostic: null, isBound: false }],
                 exportRefusal: "books is no directory",
                 exportAttempt: { id: "a-1", status: "reported", folderName: null, hostMachineName: null, reportedPath: "/srv/my shop", expiresAt: "2026-12-03T12:00:00Z" },
             },
@@ -210,7 +232,7 @@ describe("the Projects page", () => {
             props: {
                 projects: [shop],
                 shown: reader,
-                machineFolders: [], exports: [],
+                machineFolders: [], exports: [], githubAccount,
                 exportAttempt: { id: "a-1", status: "reported", folderName: null, hostMachineName: null, reportedPath: "/srv/my shop", expiresAt: "2026-12-03T12:00:00Z" },
             },
             global: DIALOG_INLINE,

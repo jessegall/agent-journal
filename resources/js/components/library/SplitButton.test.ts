@@ -49,6 +49,13 @@ describe("SplitButton", () => {
         );
     });
 
+    it("takes the light call-to-action look on both halves when asked", () => {
+        const [main, chevron] = splitButton({ isCallToAction: true }).findAll("button");
+
+        expect(main.classes()).toContain("bg-brand");
+        expect(chevron.classes()).toContain("bg-brand");
+    });
+
     it("names the chevron by its menu label, with aria-haspopup menu", () => {
         const chevron = splitButton().findAll("button")[1];
 

@@ -21,6 +21,7 @@ import { connect, folderAttempts } from "@generated/routes/connections/projects"
 import { cancel as cancelAttempt, confirm as confirmAttempt } from "@generated/routes/connections/projects/folder-attempts";
 import FolderReportLine from "./FolderReportLine.vue";
 import LinkProjectWays from "./LinkProjectWays.vue";
+import type { RepositoryAccountData } from "@library/CoreTypes";
 import { projectWays, type LinkWay } from "./projectWays";
 import HintText from "@library/HintText";
 
@@ -33,6 +34,7 @@ const props = defineProps<{
     exports: ProjectExportRowData[];
     attempt: ProjectExportAttemptData | null;
     isLocalInstallation: boolean;
+    githubAccount: RepositoryAccountData;
 }>();
 
 type IssuedCommand = { attemptId: string; codeLine: string; expiresAt: string };
@@ -247,7 +249,8 @@ function connectFolder(folder: ProjectExportRowData): void {
                 </CenteredState>
             </template>
             <template v-else>
-                <LinkProjectWays v-model="way" :is-local-installation="isLocalInstallation" @confirm="continueWith" />
+                <LinkProjectWays v-model="way" :is-local-installation="isLocalInstallation" :github-account="githubAccount"
+                    @confirm="continueWith" />
                 <template v-if="listed.length">
                     <Stack gap="tight" data-listed-folders>
                         <GroupLabel>Ready to connect on this machine</GroupLabel>

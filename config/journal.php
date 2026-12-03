@@ -571,6 +571,22 @@ return [
         'page_max' => 100,
     ],
 
+    'integrations' => [
+        /*
+        |--------------------------------------------------------------------------
+        | Credentials Dir
+        |--------------------------------------------------------------------------
+        |
+        | Where the sealed credentials of connected accounts such as GitHub live:
+        | a private folder beside the driver accounts on the accounts volume,
+        | never mounted into an agent, each file encrypted with a key kept off
+        | the volume and out of the database.
+        |
+        */
+
+        'credentials_dir' => env('INTEGRATION_CREDENTIALS_DIR', env('ACCOUNTS_ROOT', '/srv/journal/accounts').'/.integrations'),
+    ],
+
     'sharing' => [
         /*
         |--------------------------------------------------------------------------
