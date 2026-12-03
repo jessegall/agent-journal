@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Agents\Models;
 
 use App\Agents\Events\AgentStopped;
+use App\Agents\Resources\AgentStopResource;
 use App\Mcp\Concerns\BoundedReads;
 use App\Mcp\Concerns\Linkable;
 use App\Records\Contracts\ReadableModel;
@@ -49,5 +50,15 @@ final class AgentStop extends JournalModel implements ReadableModel
         if ($stop->insertIfAbsent()) {
             $stop->raise(new AgentStopped($stop->agent_id, $stop->parent_agent_id, $stop->session_id, $stop->id));
         }
+    }
+
+    // ----------[ Transformers ]----------
+
+    /**
+     * The row as its one Resource, the value it is sent out as.
+     */
+    public function asResource(): AgentStopResource
+    {
+        return AgentStopResource::from($this);
     }
 }

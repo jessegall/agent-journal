@@ -27,6 +27,6 @@ final readonly class RequestShareController
         $root = $records->identify($reference);
         $status = $commands->run(new RequestShareCommand($root->type, $root->id, $call->requestKey->value));
 
-        return ShareProposalStatusData::fromStatus($status);
+        return ShareProposalStatusData::from($status);
     }
 }

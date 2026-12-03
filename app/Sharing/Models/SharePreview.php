@@ -10,6 +10,7 @@ use App\Records\Contracts\ReadableModel;
 use App\Sharing\Concerns\BelongsToOneRoot;
 use App\Sharing\Events\SharePreviewConsumed;
 use App\Sharing\Exceptions\SharePreviewRefused;
+use App\Sharing\Resources\SharePreviewResource;
 use App\Sharing\Support\Share\Data\ShareSelectedTarget;
 use App\Sharing\Support\Share\ShareCandidates;
 use App\Support\Concerns\OrdersById;
@@ -113,6 +114,16 @@ final class SharePreview extends JournalModel implements ReadableModel
         $this->raise(new SharePreviewConsumed($this->id));
 
         return $selection;
+    }
+
+    // ----------[ Transformers ]----------
+
+    /**
+     * The row as its one Resource, the value it is sent out as.
+     */
+    public function asResource(): SharePreviewResource
+    {
+        return SharePreviewResource::from($this);
     }
 
     // ----------[ Accessors ]----------

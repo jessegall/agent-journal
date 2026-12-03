@@ -7,7 +7,7 @@ namespace App\Processes\Resolvers;
 use App\Http\Pages\Resolver;
 use App\Processes\Models\PartRun;
 use App\Processes\Models\ProcessRun;
-use App\Processes\Resources\RunRowData;
+use App\Processes\Data\RunRowData;
 use Illuminate\Support\Collection;
 
 /**

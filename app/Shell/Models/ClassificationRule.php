@@ -17,6 +17,7 @@ use App\Shell\Events\ClassificationRuleActivated;
 use App\Shell\Events\ClassificationRuleRestored;
 use App\Shell\Events\ClassificationRuleRetired;
 use App\Shell\Exceptions\ClassificationRuleRefused;
+use App\Shell\Resources\ClassificationRuleResource;
 use App\Shell\Support\Casts\RuleScopeCast;
 use App\Support\Eloquent\JournalModel;
 use App\Support\Eloquent\Project\ProjectMembership;
@@ -128,6 +129,16 @@ final class ClassificationRule extends JournalModel implements ProjectOwned, Rea
         $this->assertOwnRevision($earlier);
         $this->point($earlier, "Revision {$earlier->revision} restored.");
         $this->raise(new ClassificationRuleRestored($this->id));
+    }
+
+    // ----------[ Transformers ]----------
+
+    /**
+     * The row as its one Resource, the value it is sent out as.
+     */
+    public function asResource(): ClassificationRuleResource
+    {
+        return ClassificationRuleResource::from($this);
     }
 
     // ----------[ Relations ]----------

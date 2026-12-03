@@ -10,6 +10,7 @@ use App\Mcp\Concerns\Linkable;
 use App\Records\Contracts\ReadableModel;
 use App\Sharing\Enums\ShareAuditActor;
 use App\Sharing\Enums\ShareAuditType;
+use App\Sharing\Resources\ShareAuditResource;
 use App\Sharing\Support\ShareAuditEntry;
 use App\Support\BoundedReadBuilder;
 use App\Support\Concerns\OrdersById;
@@ -81,6 +82,16 @@ final class ShareAudit extends JournalModel implements ReadableModel
         $audit->save();
 
         return $audit;
+    }
+
+    // ----------[ Transformers ]----------
+
+    /**
+     * The row as its one Resource, the value it is sent out as.
+     */
+    public function asResource(): ShareAuditResource
+    {
+        return ShareAuditResource::from($this);
     }
 
     // ----------[ Accessors ]----------

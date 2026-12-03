@@ -12,6 +12,7 @@ use App\Messages\Contracts\MessageReceiver;
 use App\Messages\Contracts\MessageSender;
 use App\Messages\Events\MessageRead;
 use App\Messages\Events\MessageReadAgain;
+use App\Messages\Resources\MessageReadEntryResource;
 use App\Records\Contracts\ReadableModel;
 use App\Support\Eloquent\JournalModel;
 use Carbon\CarbonImmutable;
@@ -88,6 +89,16 @@ final class MessageReadEntry extends JournalModel implements ReadableModel
         $this->last_read_at = $at;
         $this->saveAndAssert();
         $this->raise(new MessageReadAgain($this->message_id, $this->reader_id));
+    }
+
+    // ----------[ Transformers ]----------
+
+    /**
+     * The row as its one Resource, the value it is sent out as.
+     */
+    public function asResource(): MessageReadEntryResource
+    {
+        return MessageReadEntryResource::from($this);
     }
 
     // ----------[ Relations ]----------

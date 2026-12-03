@@ -240,10 +240,12 @@ final readonly class DockPageReader
 
     private static function listed(DockPlacement $placement, EncodedCard|null $card): DockedSourceData
     {
+        $placementResource = $placement->asResource();
+
         return DockedSourceData::from([
-            'placementId' => $placement->id,
-            'type' => $placement->dockable_type,
-            'sourceId' => $placement->dockable_id,
+            'placementId' => $placementResource->id,
+            'type' => $placementResource->dockableType,
+            'sourceId' => $placementResource->dockableId,
             'title' => $card === null ? '' : $card->accessibleName,
             'status' => $card === null ? DockedStatus::Unavailable : DockedStatus::Shown,
         ]);

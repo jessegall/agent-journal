@@ -15,6 +15,7 @@ use App\Skills\Exceptions\SkillOwnerRequired;
 use App\Skills\Exceptions\SkillRetired;
 use App\Skills\Exceptions\SkillRevisionConflict;
 use App\Skills\Repositories\Support\SkillContextReader;
+use App\Skills\Resources\SkillResource;
 use App\Support\Eloquent\Accessor;
 use App\Support\Eloquent\Concerns\HasNumber;
 use App\Support\Eloquent\JournalModel;
@@ -104,6 +105,16 @@ final class Skill extends JournalModel implements Numbered, ReadableModel
     public function isRetired(): bool
     {
         return $this->retired_at !== null;
+    }
+
+    // ----------[ Transformers ]----------
+
+    /**
+     * The row as its one Resource, the value it is sent out as.
+     */
+    public function asResource(): SkillResource
+    {
+        return SkillResource::from($this);
     }
 
     // ----------[ Accessors ]----------

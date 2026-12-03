@@ -12,6 +12,7 @@ use App\Records\Contracts\ReadableModel;
 use App\Support\Eloquent\Concerns\InsertsAbsentRows;
 use App\Support\Eloquent\JournalModel;
 use Carbon\CarbonImmutable;
+use Domain\Plans\Resources\PhaseCheckResource;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
 
@@ -64,6 +65,16 @@ final class PhaseCheck extends JournalModel implements ReadableModel
         $check->insertIfAbsent();
 
         return self::findOfReceipt($phase, $receipt->receiptId);
+    }
+
+    // ----------[ Transformers ]----------
+
+    /**
+     * The row as its one Resource, the value it is sent out as.
+     */
+    public function asResource(): PhaseCheckResource
+    {
+        return PhaseCheckResource::from($this);
     }
 
     // ----------[ Queries ]----------

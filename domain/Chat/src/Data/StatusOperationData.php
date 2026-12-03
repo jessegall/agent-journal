@@ -12,7 +12,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 /**
  * The operation an agent's status follows: its id, what it is, its stage and the version a recovery names.
  *
- * @method static static from(array<string, mixed> $operation)
+ * @method static static from(StatusFollowedOperation|array<string, mixed> $operation)
  */
 #[TypeScript]
 final class StatusOperationData extends Data
@@ -24,14 +24,4 @@ final class StatusOperationData extends Data
         public readonly string $stage,
         public readonly int $version,
     ) {}
-
-    public static function fromStatusOperation(StatusFollowedOperation $operation): self
-    {
-        return self::from([
-            'id' => $operation->id,
-            'type' => $operation->type,
-            'stage' => $operation->stage,
-            'version' => $operation->version,
-        ]);
-    }
 }

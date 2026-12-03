@@ -73,15 +73,13 @@ final class SequenceRunListResolver extends Resolver
             $followers,
         );
 
-        $rows = array_map(SequenceRunRow::fromRun(...), $page->runs);
-
-        return new SequenceRunList(
-            $runFollowers,
-            $follower->text(),
-            $rows,
-            $page->total,
-            $page->page->number,
-            $page->lastPage(),
-        );
+        return SequenceRunList::from([
+            'followers' => $runFollowers,
+            'follower' => $follower->text(),
+            'runs' => $page->runs,
+            'total' => $page->total,
+            'page' => $page->page->number,
+            'lastPage' => $page->lastPage(),
+        ]);
     }
 }

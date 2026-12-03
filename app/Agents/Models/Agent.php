@@ -12,6 +12,7 @@ use App\Agents\Events\AgentRetired;
 use App\Agents\Events\AgentRuntimeAdopted;
 use App\Agents\Events\AgentWorkspaceLeft;
 use App\Agents\Exceptions\AgentProjectChangeRefused;
+use App\Agents\Resources\AgentResource;
 use App\Assignments\Contracts\Assignee;
 use App\Inboxes\Dtos\InboxMembers;
 use App\Inboxes\Models\Inbox;
@@ -245,6 +246,14 @@ final class Agent extends JournalModel implements
     }
 
     // ----------[ Transformers ]----------
+
+    /**
+     * The row as its one Resource, the value it is sent out as.
+     */
+    public function asResource(): AgentResource
+    {
+        return AgentResource::from($this);
+    }
 
     public function assigneeIdentity(): AssigneeIdentity
     {

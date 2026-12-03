@@ -12,8 +12,8 @@ import { useConversationIntents, type ReplyTarget } from "../../../composables/u
 import { useMessageDrafts } from "../../../composables/useMessageDrafts";
 
 /**
- * Writes and sends the user's message to the chosen agent, keeping a draft per chat across chats and reloads, and sends it
- * only to the session the user saw.
+ * Writes and sends the user's message to the chosen agent, keeping a draft per chat across chats and reloads, with the
+ * files attached to it, and sends it only to the session the user saw.
  */
 const props = defineProps<{
     draftKey: string;
@@ -33,6 +33,9 @@ const body = ref("");
 const field = ref<InstanceType<typeof Textarea> | null>(null);
 const textarea = computed(() => field.value?.element ?? null);
 const hasText = computed(() => body.value.trim() !== "");
+// The files attached to the message being written, sent with it; they are not kept with the draft.
+const files = ref<File[]>([]);
+const picker = ref<HTMLInputElement | null>(null);
 // The field names whom the message goes to, as the design's composer does: Message Ada, or the whole chat.
 const placeholder = computed(() => `Message ${props.addresseeName ?? "everyone in this chat"}`);
 useComposerHeight(textarea, body);
@@ -75,16 +78,32 @@ function submit(): void {
         agent: props.agent,
         expectedSessionId: props.sessionId,
         inboxId: props.inboxId,
+        attachments: files.value,
     };
     const replyingTo = props.replyingTo;
     const intent = replyingTo === null ? owner.beginSend(draft) : owner.beginReply(draft, replyingTo);
     body.value = drafts.read(props.draftKey);
+    files.value = [];
 
     if (replyingTo !== null) {
         emit("replied");
     }
 
     owner.submit(intent, props.conversationProp);
+}
+
+function pickFiles(): void {
+    picker.value?.click();
+}
+
+function addPicked(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    files.value = [...files.value, ...Array.from(input.files ?? [])];
+    input.value = "";
+}
+
+function removeFile(index: number): void {
+    files.value = files.value.filter((_, position) => position !== index);
 }
 
 function sendOnEnter(event: KeyboardEvent): void {
@@ -122,8 +141,22 @@ function sendOnEnter(event: KeyboardEvent): void {
             class="block w-full border-0 p-0.5 transition-[height] duration-160"
             @keydown.enter="sendOnEnter"
         />
+        <template v-if="files.length > 0">
+            <ul aria-label="Attached files" class="mt-2 flex flex-wrap gap-1.5" data-attached-files>
+                <li
+                    v-for="(file, index) in files"
+                    :key="`${file.name}-${index}`"
+                    class="flex items-center gap-1 rounded-md border border-border-3 py-0.5 pr-0.5 pl-2 text-small text-text-3"
+                >
+                    <Icon name="attach" :size="12" />
+                    <span class="max-w-48 truncate">{{ file.name }}</span>
+                    <IconButton icon="close" :label="`Remove ${file.name}`" size="sm" @click="removeFile(index)" />
+                </li>
+            </ul>
+        </template>
         <div class="mt-2 flex items-center gap-1.5">
-            <IconButton icon="attach" label="Attaching files is not available yet" size="sm" disabled />
+            <IconButton icon="attach" label="Attach files" size="sm" data-attach-files @click="pickFiles" />
+            <input ref="picker" type="file" multiple hidden data-attach-picker @change="addPicked" />
             <span class="flex-1"></span>
             <Menu label="Message options">
                 <MenuItem disabled>Dump files</MenuItem>

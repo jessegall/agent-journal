@@ -14,6 +14,7 @@ use Carbon\CarbonImmutable;
 use Domain\Tasks\Enums\TaskStatus;
 use Domain\Tasks\Enums\TaskWaitChange;
 use Domain\Tasks\Events\TaskWaitChanged;
+use Domain\Tasks\Resources\TaskWaitResource;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
@@ -124,6 +125,16 @@ final class TaskWait extends JournalModel implements ReadableModel
     public function isSatisfiedBy(TaskStatus|null $prerequisiteState): bool
     {
         return $this->isSkipped() || $prerequisiteState === TaskStatus::Finished;
+    }
+
+    // ----------[ Transformers ]----------
+
+    /**
+     * The row as its one Resource, the value it is sent out as.
+     */
+    public function asResource(): TaskWaitResource
+    {
+        return TaskWaitResource::from($this);
     }
 
     // ----------[ Queries ]----------

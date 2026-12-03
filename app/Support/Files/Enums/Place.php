@@ -16,6 +16,7 @@ enum Place: string
     case SharingTunnels = 'sharing-tunnels';
     case Temporary = 'temporary';
     case ProcessOutput = 'process-output';
+    case Uploads = 'uploads';
 
     /**
      * The places a path given from outside, such as a command's --file, may lie in.
@@ -31,7 +32,7 @@ enum Place: string
     {
         return match ($this) {
             self::Accounts, self::SharingSecrets, self::SharingTunnels => true,
-            self::Project, self::Temporary, self::ProcessOutput, self::SessionSkills => false,
+            self::Project, self::Temporary, self::ProcessOutput, self::SessionSkills, self::Uploads => false,
         };
     }
 
@@ -57,7 +58,7 @@ enum Place: string
                 'storage/app/private',
             ],
             self::Accounts, self::SharingSecrets, self::SharingTunnels, self::Temporary, self::ProcessOutput,
-            self::SessionSkills => [],
+            self::SessionSkills, self::Uploads => [],
         };
     }
 
@@ -72,7 +73,7 @@ enum Place: string
             self::SharingSecrets => 'journal.sharing.secrets_dir',
             self::SharingTunnels => 'journal.sharing.tunnels_dir',
             self::ProcessOutput => 'filesystems.disks.process-output.root',
-            self::Project, self::Temporary => "journal.files.places.{$this->value}",
+            self::Project, self::Temporary, self::Uploads => "journal.files.places.{$this->value}",
         };
     }
 }

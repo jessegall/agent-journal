@@ -12,6 +12,7 @@ use App\Skills\Data\GenerationReport;
 use App\Skills\Enums\GenerationStatus;
 use App\Skills\Events\SkillGenerationRetired;
 use App\Skills\Exceptions\SkillGenerationImmutable;
+use App\Skills\Resources\SkillGenerationResource;
 use App\Support\Concerns\OrdersById;
 use App\Support\Eloquent\Accessor;
 use App\Support\Eloquent\JournalModel;
@@ -105,6 +106,16 @@ final class SkillGeneration extends JournalModel implements ReadableModel
         }
 
         return null;
+    }
+
+    // ----------[ Transformers ]----------
+
+    /**
+     * The row as its one Resource, the value it is sent out as.
+     */
+    public function asResource(): SkillGenerationResource
+    {
+        return SkillGenerationResource::from($this);
     }
 
     // ----------[ Accessors ]----------

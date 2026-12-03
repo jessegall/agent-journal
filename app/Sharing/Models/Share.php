@@ -26,6 +26,7 @@ use App\Sharing\Exceptions\ShareEndInvalid;
 use App\Sharing\Exceptions\ShareGatewayUnavailable;
 use App\Sharing\Exceptions\ShareProposalUnavailable;
 use App\Sharing\Exceptions\ShareRetryRefused;
+use App\Sharing\Resources\ShareResource;
 use App\Sharing\Support\Share\ShareGrant;
 use App\Sharing\Support\Share\ShareToken;
 use App\Sharing\Support\ShareFact;
@@ -300,6 +301,14 @@ final class Share extends JournalModel implements Numbered, ProjectOwned, Readab
     }
 
     // ----------[ Transformers ]----------
+
+    /**
+     * The row as its one Resource, the value it is sent out as.
+     */
+    public function asResource(): ShareResource
+    {
+        return ShareResource::from($this);
+    }
 
     /**
      * The newest endpoint still running for the share's gateway configuration; none for a proposal.

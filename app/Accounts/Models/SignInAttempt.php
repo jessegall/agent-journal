@@ -9,6 +9,7 @@ use App\Accounts\Enums\SignInStatus;
 use App\Accounts\Enums\SignInType;
 use App\Accounts\Events\SignInAttemptChanged;
 use App\Accounts\Exceptions\SignInRefused;
+use App\Accounts\Resources\SignInAttemptResource;
 use App\Mcp\Concerns\BoundedReads;
 use App\Mcp\Concerns\Linkable;
 use App\Records\Contracts\ReadableModel;
@@ -149,6 +150,16 @@ final class SignInAttempt extends JournalModel implements EventSource, ReadableM
     public function hasExpired(CarbonImmutable $now): bool
     {
         return $this->expires_at->lessThanOrEqualTo($now);
+    }
+
+    // ----------[ Transformers ]----------
+
+    /**
+     * The row as its one Resource, the value it is sent out as.
+     */
+    public function asResource(): SignInAttemptResource
+    {
+        return SignInAttemptResource::from($this);
     }
 
     // ----------[ Accessors ]----------

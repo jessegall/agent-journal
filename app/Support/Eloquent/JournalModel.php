@@ -7,13 +7,19 @@ namespace App\Support\Eloquent;
 use App\Records\Concerns\RaisesEvents;
 use App\Support\Eloquent\Contracts\EventSource;
 use Illuminate\Database\Eloquent\Model;
+use Spatie\LaravelData\Resource;
 
 /**
- * The base of every model of the journal: a row keyed by a ULID that raises the facts its own transitions establish
- * and saves only when the write happens.
+ * The base of every model of the journal: a row keyed by a ULID that raises the facts its own transitions establish,
+ * saves only when the write happens and goes out only as its one Resource.
  */
 abstract class JournalModel extends Model implements EventSource
 {
     use HasUlidKey;
     use RaisesEvents;
+
+    /**
+     * The row as its one Resource, made from itself: the only way its fields leave the server.
+     */
+    abstract public function asResource(): Resource;
 }

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Inboxes\Models;
 
 use App\Inboxes\Exceptions\InboxAddressTaken;
+use App\Inboxes\Resources\InboxMemberSetResource;
 use App\Mcp\Concerns\BoundedReads;
 use App\Mcp\Concerns\Linkable;
 use App\Records\Contracts\ReadableModel;
@@ -62,6 +63,16 @@ final class InboxMemberSet extends JournalModel implements ReadableModel
         if ($address !== null) {
             $address->deleteAndAssert();
         }
+    }
+
+    // ----------[ Transformers ]----------
+
+    /**
+     * The row as its one Resource, the value it is sent out as.
+     */
+    public function asResource(): InboxMemberSetResource
+    {
+        return InboxMemberSetResource::from($this);
     }
 
     // ----------[ Asserts ]----------

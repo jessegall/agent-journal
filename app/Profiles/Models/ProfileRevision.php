@@ -19,6 +19,7 @@ use App\Profiles\Dtos\ProfileScript;
 use App\Profiles\Enums\ModelTier;
 use App\Profiles\Exceptions\ProfileMissing;
 use App\Profiles\ProfileSnapshotFactory;
+use App\Profiles\Resources\ProfileRevisionResource;
 use App\Profiles\Support\Casts\ProfileBaseCast;
 use App\Records\Contracts\ReadableModel;
 use App\Scripts\Data\CompiledScript;
@@ -105,6 +106,14 @@ final class ProfileRevision extends JournalModel implements ReadableModel
     }
 
     // ----------[ Transformers ]----------
+
+    /**
+     * The row as its one Resource, the value it is sent out as.
+     */
+    public function asResource(): ProfileRevisionResource
+    {
+        return ProfileRevisionResource::from($this);
+    }
 
     public function snapshot(ProfileKey $key): ProfileSnapshot
     {

@@ -20,6 +20,7 @@ use Domain\Documents\Exceptions\DocumentMissing;
 use Domain\Documents\Exceptions\RecordImmutable;
 use Domain\Documents\Models\Concerns\MeasuresBody;
 use Domain\Documents\Models\Concerns\SearchesText;
+use Domain\Documents\Resources\DocumentRevisionResource;
 use Domain\Documents\Support\RecordViewFactory;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
@@ -111,6 +112,16 @@ final class DocumentRevision extends JournalModel implements Numbered, ReadableM
         }
 
         return $this->document()->sole();
+    }
+
+    // ----------[ Transformers ]----------
+
+    /**
+     * The row as its one Resource, the value it is sent out as.
+     */
+    public function asResource(): DocumentRevisionResource
+    {
+        return DocumentRevisionResource::from($this);
     }
 
     // ----------[ Accessors ]----------

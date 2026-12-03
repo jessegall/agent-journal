@@ -13,6 +13,7 @@ use App\Processes\Enums\InterpretationStatus;
 use App\Processes\Enums\ProblemCode;
 use App\Processes\Enums\ResultOutcome;
 use App\Processes\Exceptions\RevisionImmutable;
+use App\Processes\Resources\OutputAssessmentResource;
 use App\Projects\Contracts\ProjectOwned;
 use App\Records\Contracts\ReadableModel;
 use App\Shell\Models\RuleRevision;
@@ -106,6 +107,16 @@ final class OutputAssessment extends JournalModel implements ProjectOwned, Reada
     public function isValid(): bool
     {
         return $this->interpretation === InterpretationStatus::Valid && $this->problems->items() === [];
+    }
+
+    // ----------[ Transformers ]----------
+
+    /**
+     * The row as its one Resource, the value it is sent out as.
+     */
+    public function asResource(): OutputAssessmentResource
+    {
+        return OutputAssessmentResource::from($this);
     }
 
     // ----------[ Asserts ]----------

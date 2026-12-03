@@ -7,6 +7,7 @@ namespace App\Agents\Models;
 use App\Actors\ActorReference;
 use App\Agents\Dtos\RecordedToolCall;
 use App\Agents\Events\AgentToolCallDropped;
+use App\Agents\Resources\AgentToolCallResource;
 use App\Mcp\Concerns\BoundedReads;
 use App\Mcp\Concerns\Linkable;
 use App\Records\Contracts\ReadableModel;
@@ -98,6 +99,16 @@ final class AgentToolCall extends JournalModel implements ReadableModel
     public function isRefused(): bool
     {
         return $this->outcome !== self::OUTCOME_SUCCEEDED;
+    }
+
+    // ----------[ Transformers ]----------
+
+    /**
+     * The row as its one Resource, the value it is sent out as.
+     */
+    public function asResource(): AgentToolCallResource
+    {
+        return AgentToolCallResource::from($this);
     }
 
     // ----------[ Queries ]----------

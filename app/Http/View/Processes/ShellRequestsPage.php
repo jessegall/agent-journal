@@ -8,8 +8,8 @@ use App\Http\Requests\Processes\ShellRequestsRequest;
 use App\Processes\Data\BundleListPartData;
 use App\Processes\Data\BundleRowData;
 use App\Processes\Enums\RequestSort;
-use App\Processes\Resources\ClassificationRuleRowData;
-use App\Processes\Resources\RequestRowData;
+use App\Processes\Data\ClassificationRuleRowData;
+use App\Processes\Data\RequestRowData;
 use App\Shell\Dtos\RuleBundle;
 use App\Shell\Enums\RequestStatus;
 use App\Shell\Models\ClassificationRule;
@@ -21,7 +21,7 @@ use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Attributes\FromContainer;
 use Spatie\LaravelData\Attributes\Hidden;
 use Spatie\LaravelData\Lazy;
-use Spatie\LaravelData\Resource;
+use Spatie\LaravelData\Data;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
@@ -29,7 +29,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  * rule bundles still waiting for approval.
  */
 #[TypeScript]
-final class ShellRequestsPage extends Resource
+final class ShellRequestsPage extends Data
 {
     private const int PAGE_SIZE = 25;
 
@@ -126,7 +126,7 @@ final class ShellRequestsPage extends Resource
             fn (RuleBundle $bundle) => $this->isUnapproved($bundle, $activated),
         );
 
-        return BundleListPartData::from(['bundles' => array_values(array_map(BundleRowData::fromBundle(...), $waiting))]);
+        return BundleListPartData::from(['bundles' => array_values($waiting)]);
     }
 
     private static function rowOf(ShellRequest $request): RequestRowData

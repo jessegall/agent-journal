@@ -19,11 +19,6 @@ final class StoredSubject extends Data
         public readonly int $runNumber,
     ) {}
 
-    public static function fromSubjectReference(SubjectReference $subject): self
-    {
-        return new self($subject->id, $subject->runNumber);
-    }
-
     public function toReference(): SubjectReference
     {
         return new SubjectReference($this->id, $this->runNumber);

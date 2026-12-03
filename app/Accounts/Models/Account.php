@@ -10,6 +10,7 @@ use App\Accounts\Events\AccountRemoved;
 use App\Accounts\Events\AccountRenamed;
 use App\Accounts\Events\AccountSignedIn;
 use App\Accounts\Events\AccountStartDefaultsChanged;
+use App\Accounts\Resources\AccountResource;
 use App\Mcp\Concerns\BoundedReads;
 use App\Mcp\Concerns\Linkable;
 use App\Records\Contracts\ReadableModel;
@@ -114,6 +115,16 @@ final class Account extends JournalModel implements EventSource, ReadableModel
     {
         $this->delete();
         $this->raise(new AccountRemoved($this->id, $this->driver));
+    }
+
+    // ----------[ Transformers ]----------
+
+    /**
+     * The row as its one Resource, the value it is sent out as.
+     */
+    public function asResource(): AccountResource
+    {
+        return AccountResource::from($this);
     }
 
     // ----------[ Queries ]----------

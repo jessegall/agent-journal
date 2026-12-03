@@ -21,9 +21,4 @@ final class TaskRunnerData extends Data
         public readonly string $actorId,
         public readonly string|null $actorLabel,
     ) {}
-
-    public static function fromExecution(TaskExecution $execution): self
-    {
-        return new self($execution->actorType, $execution->actorId, $execution->actorLabel);
-    }
 }

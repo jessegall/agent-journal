@@ -8,6 +8,7 @@ use App\Mcp\Concerns\BoundedReads;
 use App\Mcp\Concerns\Linkable;
 use App\Processes\Dtos\CapturedChunk;
 use App\Processes\Enums\OutputStream;
+use App\Processes\Resources\OutputChunkResource;
 use App\Records\Contracts\ReadableModel;
 use App\Support\Eloquent\JournalModel;
 use Carbon\CarbonImmutable;
@@ -72,6 +73,16 @@ final class OutputChunk extends JournalModel implements ReadableModel
         $outputChunk->save();
 
         return $outputChunk;
+    }
+
+    // ----------[ Transformers ]----------
+
+    /**
+     * The row as its one Resource, the value it is sent out as.
+     */
+    public function asResource(): OutputChunkResource
+    {
+        return OutputChunkResource::from($this);
     }
 
     // ----------[ Queries ]----------

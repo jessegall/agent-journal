@@ -34,7 +34,7 @@ final readonly class DockController
         ResponseFactory $inertia,
         Redirector $redirect,
     ): DockReplyData|RedirectResponse {
-        $reply = DockReplyData::fromDockResult(
+        $reply = DockReplyData::from(
             $commands->run(new DockSourceCommand($input->inboxId, $input->type, $input->id, $input->presentation)),
         );
 

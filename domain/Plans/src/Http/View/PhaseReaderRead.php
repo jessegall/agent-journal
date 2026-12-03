@@ -53,6 +53,8 @@ final readonly class PhaseReaderRead
      */
     private static function checkReceiptOf(Phase $phase): PhaseCheckData|Optional
     {
+        $phaseResource = $phase->asResource();
+
         $check = PhaseCheck::query()->ofPhase($phase)->newestRecordedFirst()->first();
 
         if ($check === null) {
@@ -63,8 +65,8 @@ final readonly class PhaseReaderRead
             'operation' => $check->operation,
             'outcome' => $check->outcome,
             'recordedAt' => $check->recorded_at,
-            'isAfterLastChange' => $phase->updated_at === null
-                || $check->recorded_at->greaterThanOrEqualTo($phase->updated_at),
+            'isAfterLastChange' => $phaseResource->updatedAt === null
+                || $check->recorded_at->greaterThanOrEqualTo($phaseResource->updatedAt),
         ]);
     }
 }

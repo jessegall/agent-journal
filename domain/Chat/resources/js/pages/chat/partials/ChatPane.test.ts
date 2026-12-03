@@ -132,6 +132,7 @@ function chatWith(inboxId: string, runningCommand: RunningCommandData | null = n
                               delivery: "sent",
                               deliveryFailure: null,
                               driverKey: null,
+                              attachments: [],
                           },
                       },
                   ]

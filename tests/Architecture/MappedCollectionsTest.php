@@ -1,0 +1,30 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Architecture;
+
+use Tests\Architecture\Support\DomainFiles;
+use Tests\Architecture\Support\MappedCollections;
+use Tests\Support\TimeLimits\TimeLimit;
+
+/**
+ * A Data, Dto or Resource is handed the raw items of a #[DataCollectionOf] property and hydrates them itself, through
+ * the item's magic fromX() where a field is derived; a list mapped item by item before it is built is listed.
+ */
+#[TimeLimit(seconds: 20, reason: 'It parses every PHP file of the project.')]
+final class MappedCollectionsTest extends TestCase
+{
+    public function test_a_list_mapped_by_hand_into_a_collection_is_listed_and_raw_items_pass(): void
+    {
+        $this->assertSame(
+            ['tests/Fixtures/MappedCollections/Shelf.php:31', 'tests/Fixtures/MappedCollections/Shelf.php:39'],
+            MappedCollections::in([base_path('tests/Fixtures/MappedCollections')]),
+        );
+    }
+
+    public function test_no_value_of_the_project_is_handed_a_collection_mapped_by_hand(): void
+    {
+        $this->assertNoResults(MappedCollections::in([app_path(), ...DomainFiles::domainCode()]));
+    }
+}

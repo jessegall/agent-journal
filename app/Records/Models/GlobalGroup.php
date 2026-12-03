@@ -8,6 +8,7 @@ use App\Mcp\Concerns\BoundedReads;
 use App\Mcp\Concerns\Linkable;
 use App\Records\Contracts\ReadableModel;
 use App\Records\Exceptions\GlobalGroupMissing;
+use App\Records\Resources\GlobalGroupResource;
 use App\Support\Eloquent\Concerns\InsertsAbsentRows;
 use App\Support\Eloquent\JournalModel;
 use Carbon\CarbonImmutable;
@@ -43,6 +44,16 @@ final class GlobalGroup extends JournalModel implements ReadableModel
         $group->insertIfAbsent();
 
         return self::findJournal();
+    }
+
+    // ----------[ Transformers ]----------
+
+    /**
+     * The row as its one Resource, the value it is sent out as.
+     */
+    public function asResource(): GlobalGroupResource
+    {
+        return GlobalGroupResource::from($this);
     }
 
     // ----------[ Queries ]----------

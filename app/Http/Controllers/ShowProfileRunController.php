@@ -6,7 +6,7 @@ namespace App\Http\Controllers;
 
 use App\Profiles\Dtos\ShowProfileRunPayload;
 use App\Profiles\Models\ProfileRun;
-use App\Profiles\Resources\ProfileRunData;
+use App\Profiles\Data\ProfileRunData;
 
 /**
  * Answers one of the caller's own profile runs with its recorded steps; another actor's run is not found.
@@ -17,6 +17,6 @@ final readonly class ShowProfileRunController
     {
         $profileRun = ProfileRun::query()->withResults()->findOrFail(strtolower($call->id));
 
-        return ProfileRunData::fromRun($profileRun);
+        return ProfileRunData::from($profileRun);
     }
 }

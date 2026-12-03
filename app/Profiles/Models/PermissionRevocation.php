@@ -8,6 +8,7 @@ use App\Actors\ActorReference;
 use App\Mcp\Concerns\BoundedReads;
 use App\Mcp\Concerns\Linkable;
 use App\Profiles\Data\RevokedPatternData;
+use App\Profiles\Resources\PermissionRevocationResource;
 use App\Records\Contracts\ReadableModel;
 use App\Shell\Data\ShellClassSet;
 use App\Shell\Data\ShellPattern;
@@ -84,6 +85,16 @@ final class PermissionRevocation extends JournalModel implements ReadableModel
         $permissionRevocation->save();
 
         return $permissionRevocation;
+    }
+
+    // ----------[ Transformers ]----------
+
+    /**
+     * The row as its one Resource, the value it is sent out as.
+     */
+    public function asResource(): PermissionRevocationResource
+    {
+        return PermissionRevocationResource::from($this);
     }
 
     // ----------[ Queries ]----------

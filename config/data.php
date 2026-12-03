@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Data\Normalizers\PublicPropertiesNormalizer;
 use Illuminate\Contracts\Support\Arrayable;
 use Spatie\LaravelData\Casts\DateTimeInterfaceCast;
 use Spatie\LaravelData\Casts\EnumCast;
@@ -94,6 +95,7 @@ return [
         // Spatie\LaravelData\Normalizers\FormRequestNormalizer::class,
         ArrayableNormalizer::class,
         ObjectNormalizer::class,
+        PublicPropertiesNormalizer::class,
         ArrayNormalizer::class,
         JsonNormalizer::class,
     ],

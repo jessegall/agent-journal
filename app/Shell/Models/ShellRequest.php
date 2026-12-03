@@ -22,6 +22,7 @@ use App\Shell\Enums\ProposalStatus;
 use App\Shell\Enums\RequestPauseReason;
 use App\Shell\Enums\RequestStatus;
 use App\Shell\Exceptions\RequestTransitionRefused;
+use App\Shell\Resources\ShellRequestResource;
 use App\Support\Eloquent\Accessor;
 use App\Support\Eloquent\HasActorColumns;
 use App\Support\Eloquent\JournalModel;
@@ -93,6 +94,16 @@ final class ShellRequest extends JournalModel implements ProjectOwned, ReadableM
         $shellRequest->save();
 
         return $shellRequest;
+    }
+
+    // ----------[ Transformers ]----------
+
+    /**
+     * The row as its one Resource, the value it is sent out as.
+     */
+    public function asResource(): ShellRequestResource
+    {
+        return ShellRequestResource::from($this);
     }
 
     // ----------[ Accessors ]----------

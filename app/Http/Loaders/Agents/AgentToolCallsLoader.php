@@ -8,7 +8,7 @@ use App\Actors\ActorReference;
 use App\Agents\Data\AgentToolCallsInput;
 use App\Agents\Models\Agent;
 use App\Agents\Models\AgentToolCall;
-use App\Agents\Resources\AgentToolCallsData;
+use App\Agents\Data\AgentToolCallsData;
 use App\Projects\Exceptions\ModelMissing;
 
 /**

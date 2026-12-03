@@ -52,6 +52,9 @@ final readonly class RunOutcomeSummaries
 
     private function summary(ProcessRun $run, RunOutcome $outcome): RunOutcomeSummaryData
     {
+        $runResource = $run->asResource();
+        $outcomeResource = $outcome->asResource();
+
         $label = $outcome->result->summaryFor($run->plan);
         $attemptReference = substr($outcome->attempt_id, -8);
 
@@ -61,9 +64,9 @@ final readonly class RunOutcomeSummaries
         return new RunOutcomeSummaryData(
             $run->id,
             $label,
-            $run->project_id,
+            $runResource->projectId,
             $attemptReference,
-            $outcome->result->value,
+            $outcomeResource->result->value,
             $completedAt,
             $canOpenFullRun,
         );

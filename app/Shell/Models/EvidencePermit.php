@@ -17,6 +17,7 @@ use App\Shell\Dtos\PermittedLine;
 use App\Shell\Events\EvidencePermitConsumed;
 use App\Shell\Events\EvidencePermitExpired;
 use App\Shell\Exceptions\EvidencePermitRefused;
+use App\Shell\Resources\EvidencePermitResource;
 use App\Support\Eloquent\JournalModel;
 use App\Support\Eloquent\Project\ProjectMembership;
 use Carbon\CarbonImmutable;
@@ -134,6 +135,16 @@ final class EvidencePermit extends JournalModel implements ProjectOwned, Readabl
     public function wasStartedBy(string $requestId): bool
     {
         return $this->consumed_at !== null && $this->request_id === $requestId;
+    }
+
+    // ----------[ Transformers ]----------
+
+    /**
+     * The row as its one Resource, the value it is sent out as.
+     */
+    public function asResource(): EvidencePermitResource
+    {
+        return EvidencePermitResource::from($this);
     }
 
     // ----------[ Asserts ]----------

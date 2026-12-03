@@ -26,6 +26,7 @@ use Domain\Rules\Events\RuleRemoved;
 use Domain\Rules\Exceptions\RuleMissing;
 use Domain\Rules\Exceptions\RuleNotProposed;
 use Domain\Rules\Exceptions\RuleSelfApproval;
+use Domain\Rules\Resources\RuleResource;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
 
@@ -150,6 +151,14 @@ final class Rule extends JournalModel implements Numbered, ProjectOwned, Readabl
     }
 
     // ----------[ Transformers ]----------
+
+    /**
+     * The row as its one Resource, the value it is sent out as.
+     */
+    public function asResource(): RuleResource
+    {
+        return RuleResource::from($this);
+    }
 
     /**
      * The rule as a read shows it, with the number of the rule it replaces, if any.

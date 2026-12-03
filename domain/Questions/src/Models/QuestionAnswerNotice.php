@@ -14,6 +14,7 @@ use Carbon\CarbonImmutable;
 use Domain\Questions\Events\QuestionAnswerNoticeDelivered;
 use Domain\Questions\Events\QuestionAnswerNoticeWritten;
 use Domain\Questions\Events\QuestionAnswerRead;
+use Domain\Questions\Resources\QuestionAnswerNoticeResource;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
@@ -94,6 +95,16 @@ final class QuestionAnswerNotice extends JournalModel implements ReadableModel
         $this->read_at = $at;
         $this->saveAndAssert();
         $this->raise(new QuestionAnswerRead($this->id, $this->question_id));
+    }
+
+    // ----------[ Transformers ]----------
+
+    /**
+     * The row as its one Resource, the value it is sent out as.
+     */
+    public function asResource(): QuestionAnswerNoticeResource
+    {
+        return QuestionAnswerNoticeResource::from($this);
     }
 
     // ----------[ Accessors ]----------

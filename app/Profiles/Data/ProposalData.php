@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Profiles\Data;
 
-use App\Profiles\Resources\Pages\DeclarationData;
+use App\Profiles\Data\Pages\DeclarationData;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Data;

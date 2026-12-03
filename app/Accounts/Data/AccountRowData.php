@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Accounts\Data;
 
 use App\Accounts\Enums\AccountStatus;
-use App\Accounts\Resources\AccountStartData;
+use App\Accounts\Data\AccountStartData;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Data;

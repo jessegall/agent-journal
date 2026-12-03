@@ -93,7 +93,7 @@ abstract class TestCase extends BaseTestCase
         $this->withoutVite();
         $this->app->make(Translator::class)->addNamespace('tests', base_path('tests/Fixtures/AgentTexts/lang'));
         $this->beforeApplicationDestroyed(fn () => $this->closeConnections());
-        $this->keepProcessOutputApart();
+        $this->keepPlacesApart();
     }
 
     /**
@@ -111,15 +111,19 @@ abstract class TestCase extends BaseTestCase
     }
 
     /**
-     * Points the process-output place at a folder of this worker's own, so a run one parallel worker cleans up or
-     * fills never changes what another worker's admission reads.
+     * Points the process-output and uploads places at folders of this worker's own, so a run one parallel worker
+     * cleans up or fills never changes what another worker's admission reads, and no test writes the machine's uploads.
      */
-    private function keepProcessOutputApart(): void
+    private function keepPlacesApart(): void
     {
         $token = getenv('TEST_TOKEN') ?: 'alone';
-        $folder = sys_get_temp_dir()."/journal-process-output-{$token}";
-        File::ensureDirectoryExists($folder, Place::ProcessOutput->folderMode());
-        config([Place::ProcessOutput->rootSetting() => (string) realpath($folder)]);
+
+        foreach ([Place::ProcessOutput, Place::Uploads] as $place) {
+            $folder = sys_get_temp_dir()."/journal-{$place->value}-{$token}";
+            File::ensureDirectoryExists($folder, $place->folderMode());
+            config([$place->rootSetting() => (string) realpath($folder)]);
+        }
+
         $this->app->forgetInstance(Files::class);
         Storage::forgetDisk(OutputRecorder::DISK);
     }

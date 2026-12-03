@@ -22,6 +22,7 @@ use Domain\Sequences\Events\SequenceStarted;
 use Domain\Sequences\Events\SequenceStepEnded;
 use Domain\Sequences\Events\SequenceStepReached;
 use Domain\Sequences\Exceptions\SequenceRunMissing;
+use Domain\Sequences\Resources\SequenceRunResource;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -151,6 +152,16 @@ final class SequenceRun extends JournalModel implements AuthoredModel, Numbered,
         $this->status = SequenceRunStatus::Cancelled;
         $this->saveAndAssert();
         $this->raise(new SequenceEnded($this->id, $this->owningActor(), $this->status));
+    }
+
+    // ----------[ Transformers ]----------
+
+    /**
+     * The row as its one Resource, the value it is sent out as.
+     */
+    public function asResource(): SequenceRunResource
+    {
+        return SequenceRunResource::from($this);
     }
 
     // ----------[ Queries ]----------

@@ -1,0 +1,31 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Profiles\Resources;
+
+use App\Scripts\Enums\StepStatus;
+use Carbon\CarbonImmutable;
+use Spatie\LaravelData\Attributes\Validation\Ulid;
+use Spatie\LaravelData\Resource;
+use Spatie\TypeScriptTransformer\Attributes\TypeScript;
+
+/**
+ * A profile step result as it is sent out: the one value the model gives through asResource().
+ */
+#[TypeScript]
+final class ProfileStepResultResource extends Resource
+{
+    public function __construct(
+        #[Ulid]
+        public readonly string $id,
+        #[Ulid]
+        public readonly string $profileRunId,
+        public readonly string $stepReference,
+        public readonly StepStatus $status,
+        public readonly string|null $port,
+        public readonly string|null $evidence,
+        public readonly CarbonImmutable|null $createdAt,
+        public readonly CarbonImmutable|null $updatedAt,
+    ) {}
+}

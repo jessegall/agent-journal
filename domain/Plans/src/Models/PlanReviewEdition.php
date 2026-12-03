@@ -15,6 +15,7 @@ use Domain\Plans\Events\PlanReviewEditionApproved;
 use Domain\Plans\Events\PlanReviewEditionCancelled;
 use Domain\Plans\Events\PlanReviewEditionChangesRequested;
 use Domain\Plans\Events\PlanReviewEditionOutdated;
+use Domain\Plans\Resources\PlanReviewEditionResource;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
 
@@ -116,6 +117,16 @@ final class PlanReviewEdition extends JournalModel implements ReadableModel
         $this->is_historical = true;
         $this->saveAndAssert();
         $this->raise(new PlanReviewEditionOutdated($this->plan_id, $this->id));
+    }
+
+    // ----------[ Transformers ]----------
+
+    /**
+     * The row as its one Resource, the value it is sent out as.
+     */
+    public function asResource(): PlanReviewEditionResource
+    {
+        return PlanReviewEditionResource::from($this);
     }
 
     // ----------[ Internals ]----------

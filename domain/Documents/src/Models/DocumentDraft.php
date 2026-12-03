@@ -17,6 +17,7 @@ use Domain\Documents\Data\DraftReference;
 use Domain\Documents\Data\DraftView;
 use Domain\Documents\Events\DocumentDraftSaved;
 use Domain\Documents\Events\DocumentOpened;
+use Domain\Documents\Resources\DocumentDraftResource;
 use Domain\Documents\Support\DraftText;
 use Domain\Documents\Support\RecordViewFactory;
 use Illuminate\Database\Eloquent\Attributes\Scope;
@@ -120,6 +121,14 @@ final class DocumentDraft extends JournalModel implements ReadableModel
 
     // ----------[ Transformers ]----------
 
+    /**
+     * The row as its one Resource, the value it is sent out as.
+     */
+    public function asResource(): DocumentDraftResource
+    {
+        return DocumentDraftResource::from($this);
+    }
+
     public function view(Document $document): DraftView
     {
         return RecordViewFactory::draftView($this, $document);
@@ -127,11 +136,13 @@ final class DocumentDraft extends JournalModel implements ReadableModel
 
     public function reference(Document $document): DraftReference
     {
+        $documentResource = $document->asResource();
+
         $outline = MarkdownText::workingBody($this->body)->outline();
 
         return new DraftReference(
-            $document->id,
-            $document->number,
+            $documentResource->id,
+            $documentResource->number,
             $this->token,
             $this->version,
             $this->base_revision_number,

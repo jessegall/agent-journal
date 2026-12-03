@@ -34,12 +34,14 @@ final class TurnRequest extends Data
      */
     public static function forSession(AgentSession $session, string $prompt, array $originKeys): self
     {
+        $sessionResource = $session->asResource();
+
         $requestId = strtolower((string) Str::ulid());
 
         return new self(
             $requestId,
-            $session->agent_id,
-            $session->id,
+            $sessionResource->agentId,
+            $sessionResource->id,
             1,
             null,
             $prompt,

@@ -1,0 +1,27 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Data\Normalizers;
+
+use Spatie\LaravelData\Normalizers\Normalizer;
+use UnitEnum;
+
+/**
+ * A plain object hands a value class its public properties by name, so a Dto or a domain object is hydrated by Spatie
+ * like an array, with no factory copying its fields.
+ */
+final class PublicPropertiesNormalizer implements Normalizer
+{
+    /**
+     * @return array<string, mixed>|null
+     */
+    public function normalize(mixed $value): ?array
+    {
+        if (! is_object($value) || $value instanceof UnitEnum) {
+            return null;
+        }
+
+        return get_object_vars($value);
+    }
+}

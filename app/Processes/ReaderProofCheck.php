@@ -141,13 +141,15 @@ final readonly class ReaderProofCheck
 
     private function branchOf(VerificationContract $contract, PartRun $part): ProvenBranch
     {
+        $partResource = $part->asResource();
+
         $outcome = $contract->exits->outcomeOf($part->end_code);
 
         return new ProvenBranch(
-            $part->end_code,
+            $partResource->endCode,
             $outcome,
-            $part->process_run_id,
-            $part->id,
+            $partResource->processRunId,
+            $partResource->id,
             $part->manifestDigests(),
         );
     }

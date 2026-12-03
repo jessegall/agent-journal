@@ -15,6 +15,7 @@ use Carbon\CarbonImmutable;
 use Domain\Reminders\Enums\ReminderStatus;
 use Domain\Reminders\Events\ReminderFinished;
 use Domain\Reminders\Exceptions\ReminderEnded;
+use Domain\Reminders\Resources\ReminderResource;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
 
@@ -84,6 +85,16 @@ final class Reminder extends JournalModel implements ReadableModel
         $this->status = ReminderStatus::Done;
         $this->saveAndAssert();
         $this->raise(new ReminderFinished($this->id));
+    }
+
+    // ----------[ Transformers ]----------
+
+    /**
+     * The row as its one Resource, the value it is sent out as.
+     */
+    public function asResource(): ReminderResource
+    {
+        return ReminderResource::from($this);
     }
 
     // ----------[ Asserts ]----------

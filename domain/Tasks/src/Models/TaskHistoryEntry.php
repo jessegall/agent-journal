@@ -16,6 +16,7 @@ use Carbon\CarbonImmutable;
 use Domain\Tasks\Dtos\TaskTransition;
 use Domain\Tasks\Enums\TaskStatus;
 use Domain\Tasks\Models\Concerns\TaskSequence;
+use Domain\Tasks\Resources\TaskHistoryEntryResource;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Collection;
@@ -91,6 +92,14 @@ final class TaskHistoryEntry extends JournalModel implements ReadableModel
     }
 
     // ----------[ Transformers ]----------
+
+    /**
+     * The row as its one Resource, the value it is sent out as.
+     */
+    public function asResource(): TaskHistoryEntryResource
+    {
+        return TaskHistoryEntryResource::from($this);
+    }
 
     /**
      * The entries of one task in their order; the table has no updated_at.

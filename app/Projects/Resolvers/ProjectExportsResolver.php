@@ -8,7 +8,7 @@ use App\Http\Pages\Resolver;
 use App\Projects\Dtos\ProjectExport;
 use App\Projects\Models\ProjectFolder;
 use App\Projects\Project\ProjectExportCatalogue;
-use App\Projects\Resources\ProjectExportRowData;
+use App\Projects\Data\ProjectExportRowData;
 
 /**
  * Every folder the agent daemon holds, with the project each belongs to once connected, then those the owner asked for

@@ -8,6 +8,7 @@ use App\Mcp\Concerns\BoundedReads;
 use App\Mcp\Concerns\Linkable;
 use App\Records\Contracts\ReadableModel;
 use App\Records\Events\SettingsRevised;
+use App\Records\Resources\SettingsRecordResource;
 use App\Records\Support\Casts\SettingsDocumentCast;
 use App\Support\Eloquent\JournalModel;
 use App\Support\Storage\SettingsDocument;
@@ -71,6 +72,16 @@ final class SettingsRecord extends JournalModel implements ReadableModel
         $this->revision++;
         $this->saveAndAssert();
         $this->raise(new SettingsRevised($this->id));
+    }
+
+    // ----------[ Transformers ]----------
+
+    /**
+     * The row as its one Resource, the value it is sent out as.
+     */
+    public function asResource(): SettingsRecordResource
+    {
+        return SettingsRecordResource::from($this);
     }
 
     // ----------[ Queries ]----------

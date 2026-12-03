@@ -53,15 +53,17 @@ final readonly class TaskGraphQuery implements TaskGraphResolverContract
 
     private function nodeOf(Task $task): TaskGraphNode
     {
+        $taskResource = $task->asResource();
+
         $canEdit = $this->rules->canChange($task);
 
         return TaskGraphNode::from(
             [
-                'id' => $task->id,
-                'number' => $task->number,
-                'title' => $task->title,
-                'status' => $task->status,
-                'address' => "/tasks/{$task->number}",
+                'id' => $taskResource->id,
+                'number' => $taskResource->number,
+                'title' => $taskResource->title,
+                'status' => $taskResource->status,
+                'address' => "/tasks/{$taskResource->number}",
                 'canEditWaits' => $canEdit,
                 'reason' => $this->reason($canEdit, $task),
             ],

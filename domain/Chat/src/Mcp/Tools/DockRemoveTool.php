@@ -54,6 +54,6 @@ final class DockRemoveTool extends JournalWriteTool
      */
     protected function present(mixed $commandReply): ToolResult
     {
-        return ToolResult::succeeded(DockReplyData::fromDockResult($commandReply));
+        return ToolResult::succeeded(DockReplyData::from($commandReply));
     }
 }

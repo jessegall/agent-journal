@@ -6,6 +6,7 @@ namespace App\Profiles\Models;
 
 use App\Mcp\Concerns\BoundedReads;
 use App\Mcp\Concerns\Linkable;
+use App\Profiles\Resources\ProfileStepResultResource;
 use App\Records\Contracts\ReadableModel;
 use App\Scripts\Enums\StepStatus;
 use App\States\Engine\Dtos\StepOutcome;
@@ -57,6 +58,16 @@ final class ProfileStepResult extends JournalModel implements ReadableModel
         $result->save();
 
         return $result;
+    }
+
+    // ----------[ Transformers ]----------
+
+    /**
+     * The row as its one Resource, the value it is sent out as.
+     */
+    public function asResource(): ProfileStepResultResource
+    {
+        return ProfileStepResultResource::from($this);
     }
 
     // ----------[ Accessors ]----------

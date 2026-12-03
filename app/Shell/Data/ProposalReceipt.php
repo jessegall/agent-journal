@@ -33,6 +33,13 @@ final class ProposalReceipt extends Data
 
     public static function of(RuleProposal $proposal, ProposedRule $proposed): self
     {
-        return new self($proposal->id, $proposal->current_revision, $proposal->status, $proposed->missingFields());
+        $proposalResource = $proposal->asResource();
+
+        return new self(
+            $proposalResource->id,
+            $proposalResource->currentRevision,
+            $proposalResource->status,
+            $proposed->missingFields(),
+        );
     }
 }

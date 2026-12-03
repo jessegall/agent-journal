@@ -12,6 +12,7 @@ use App\Sharing\Enums\GatewayOutcome;
 use App\Sharing\Events\ShareGatewayOperationClaimed;
 use App\Sharing\Events\ShareGatewayOperationFinished;
 use App\Sharing\Exceptions\GatewayLeaseRefused;
+use App\Sharing\Resources\ShareGatewayOperationResource;
 use App\Sharing\Support\Gateways\GatewayConfiguration;
 use App\Sharing\Support\Gateways\GatewayOperation;
 use App\Support\Concerns\InsertsRowSets;
@@ -165,6 +166,16 @@ final class ShareGatewayOperation extends JournalModel implements ReadableModel
     public function hasOutcome(): bool
     {
         return $this->outcome_code !== null;
+    }
+
+    // ----------[ Transformers ]----------
+
+    /**
+     * The row as its one Resource, the value it is sent out as.
+     */
+    public function asResource(): ShareGatewayOperationResource
+    {
+        return ShareGatewayOperationResource::from($this);
     }
 
     // ----------[ Internals ]----------

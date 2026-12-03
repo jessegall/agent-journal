@@ -6,7 +6,7 @@ namespace App\Projects\Resolvers;
 
 use App\Http\Pages\Resolver;
 use App\Projects\Models\ProjectExportAttempt;
-use App\Projects\Resources\ProjectExportAttemptData;
+use App\Projects\Data\ProjectExportAttemptData;
 
 /**
  * The owner's open request to add a folder by its script, or none.
@@ -23,6 +23,6 @@ final class ProjectExportAttemptResolver extends Resolver
             return null;
         }
 
-        return ProjectExportAttemptData::fromAttempt($attempt);
+        return ProjectExportAttemptData::from($attempt);
     }
 }

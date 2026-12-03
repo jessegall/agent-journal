@@ -10,7 +10,7 @@ use App\Skills\Data\SkillStatus;
 use App\Skills\Dtos\SessionSkillStatus;
 use App\Skills\Exceptions\SkillSessionHidden;
 use App\Skills\Repositories\Support\SessionSkillStatusReader;
-use App\Skills\Resources\HandedSkillsReport;
+use App\Skills\Data\HandedSkillsReport;
 use App\Skills\SkillAuthoringService;
 use Illuminate\Console\Command;
 

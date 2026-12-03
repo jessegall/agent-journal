@@ -80,6 +80,6 @@ final class StoredFrame extends Data
             return null;
         }
 
-        return StoredSubject::fromSubjectReference($subject);
+        return StoredSubject::from($subject);
     }
 }

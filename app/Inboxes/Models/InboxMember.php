@@ -9,6 +9,7 @@ use App\Actors\Contracts\StoredActor;
 use App\Inboxes\Dtos\InboxMembers;
 use App\Inboxes\Events\InboxJoined;
 use App\Inboxes\Events\InboxLeft;
+use App\Inboxes\Resources\InboxMemberResource;
 use App\Mcp\Concerns\BoundedReads;
 use App\Mcp\Concerns\Linkable;
 use App\Messages\Contracts\MessageParticipant;
@@ -86,6 +87,16 @@ final class InboxMember extends JournalModel implements ReadableModel
         $this->left_at = $at;
         $this->save();
         $this->raise(new InboxLeft($this->inbox_id, ActorReference::fromStored($this->actor_type, $this->actor_id)));
+    }
+
+    // ----------[ Transformers ]----------
+
+    /**
+     * The row as its one Resource, the value it is sent out as.
+     */
+    public function asResource(): InboxMemberResource
+    {
+        return InboxMemberResource::from($this);
     }
 
     // ----------[ Queries ]----------

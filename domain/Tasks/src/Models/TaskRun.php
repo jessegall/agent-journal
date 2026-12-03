@@ -19,6 +19,7 @@ use Domain\Tasks\Enums\TaskRunStatus;
 use Domain\Tasks\Events\TaskRunEnded;
 use Domain\Tasks\Exceptions\TaskRunFinished;
 use Domain\Tasks\Exceptions\TaskRunMissing;
+use Domain\Tasks\Resources\TaskRunResource;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
@@ -108,6 +109,14 @@ final class TaskRun extends JournalModel implements Assignable, ReadableModel
     }
 
     // ----------[ Transformers ]----------
+
+    /**
+     * The row as its one Resource, the value it is sent out as.
+     */
+    public function asResource(): TaskRunResource
+    {
+        return TaskRunResource::from($this);
+    }
 
     public function assignmentIdentity(): RecordIdentity
     {

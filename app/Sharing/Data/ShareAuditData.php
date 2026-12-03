@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Sharing\Data;
 
-use App\Sharing\Support\ShareAuditPage;
 use Carbon\CarbonImmutable;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Attributes\MapName;
@@ -30,18 +29,4 @@ final class ShareAuditData extends Data
         public readonly int $prunedLifecycleRows,
         public readonly CarbonImmutable|null $lastPrunedAt,
     ) {}
-
-    public static function fromPage(ShareAuditPage $page): self
-    {
-        $auditEntries = array_map(ShareAuditEntryData::fromEntry(...), $page->auditEntries);
-
-        return new self(
-            $auditEntries,
-            $page->nextAfter,
-            $page->prunedAllowedReads,
-            $page->prunedRefusedReads,
-            $page->prunedLifecycleRows,
-            $page->lastPrunedAt,
-        );
-    }
 }

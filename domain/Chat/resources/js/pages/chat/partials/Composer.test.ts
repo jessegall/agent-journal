@@ -7,13 +7,16 @@ const purgers: Array<() => void> = [];
 
 const begun: string[] = [];
 
+const sentFiles: File[][] = [];
+
 vi.mock("../../../composables/useConversationIntents", async () => {
     const { useMessageDrafts: drafts } = await import("../../../composables/useMessageDrafts");
 
     return {
         useConversationIntents: () => ({
-            beginSend: (draft: { draftKey: string; text: string }) => {
+            beginSend: (draft: { draftKey: string; text: string; attachments?: File[] }) => {
                 begun.push(draft.text);
+                sentFiles.push(draft.attachments ?? []);
                 drafts().clearSent(draft.draftKey, draft.text);
 
                 return { key: "intent-1" };
@@ -90,6 +93,23 @@ describe("Composer", () => {
         await composer.get('button[aria-label="Stop replying"]').trigger("click");
 
         expect(composer.emitted("cancelReply")).toHaveLength(1);
+    });
+
+    it("sends the files picked with the message and clears them once sent", async () => {
+        const composer = mountComposer();
+        const picker = composer.get("[data-attach-picker]");
+        const file = new File(["hello"], "notes.txt", { type: "text/plain" });
+        Object.defineProperty(picker.element, "files", { value: [file], configurable: true });
+
+        await picker.trigger("change");
+
+        expect(composer.get("[data-attached-files]").text()).toContain("notes.txt");
+
+        await composer.find("textarea").setValue("See the notes");
+        await composer.find("textarea").trigger("keydown.enter");
+
+        expect(sentFiles.at(-1)).toEqual([file]);
+        expect(composer.find("[data-attached-files]").exists()).toBe(false);
     });
 
     it("offers no Stop while the agent does not work", () => {

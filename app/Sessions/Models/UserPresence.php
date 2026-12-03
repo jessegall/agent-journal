@@ -9,6 +9,7 @@ use App\Mcp\Concerns\BoundedReads;
 use App\Mcp\Concerns\Linkable;
 use App\Records\Contracts\ReadableModel;
 use App\Sessions\Events\UserPresenceConfirmed;
+use App\Sessions\Resources\UserPresenceResource;
 use App\Support\Eloquent\JournalModel;
 use Carbon\CarbonImmutable;
 use Closure;
@@ -66,6 +67,16 @@ final class UserPresence extends JournalModel implements ReadableModel
         $this->last_heartbeat_at = $time;
         $this->saveAndAssert();
         $this->raise(new UserPresenceConfirmed($this->id));
+    }
+
+    // ----------[ Transformers ]----------
+
+    /**
+     * The row as its one Resource, the value it is sent out as.
+     */
+    public function asResource(): UserPresenceResource
+    {
+        return UserPresenceResource::from($this);
     }
 
     // ----------[ Queries ]----------

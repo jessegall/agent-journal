@@ -59,7 +59,7 @@ final readonly class HookController
                 $reason = $this->texts->render('core.drivers.own_subagents');
                 $refusal = DriverReplies::denyTool($reason, []);
 
-                return new JsonResponse(HookResponse::fromDriverReply($refusal));
+                return new JsonResponse(HookResponse::from($refusal));
             }
 
             $call = $adapter->callFor($hookInput, $access->hookIdentity());
@@ -77,7 +77,7 @@ final readonly class HookController
             return $this->failure($unavailable->getMessage(), Response::HTTP_SERVICE_UNAVAILABLE);
         }
 
-        return new JsonResponse(HookResponse::fromDriverReply($reply));
+        return new JsonResponse(HookResponse::from($reply));
     }
 
     private function failure(string $message, int $status): JsonResponse

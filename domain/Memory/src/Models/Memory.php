@@ -16,6 +16,7 @@ use App\Support\Eloquent\JournalModel;
 use Carbon\CarbonImmutable;
 use Domain\Memory\Events\MemoryRevised;
 use Domain\Memory\Events\MemorySaved;
+use Domain\Memory\Resources\MemoryResource;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
 
@@ -91,6 +92,16 @@ final class Memory extends JournalModel implements Numbered, ReadableModel
     public function isAtRevision(int $expectedRevision): bool
     {
         return $this->revision === $expectedRevision;
+    }
+
+    // ----------[ Transformers ]----------
+
+    /**
+     * The row as its one Resource, the value it is sent out as.
+     */
+    public function asResource(): MemoryResource
+    {
+        return MemoryResource::from($this);
     }
 
     // ----------[ Queries ]----------

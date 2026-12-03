@@ -17,7 +17,7 @@ use App\Http\Requests\Log\Data\RequestLogEntryInput;
 use App\Http\Requests\Log\Data\RequestLogPageData;
 use App\Http\Requests\Log\Data\RequestLogPageInput;
 use App\Http\Requests\Log\Data\RequestLogRowData;
-use App\Http\Requests\Log\Resources\RequestLogEntryData;
+use App\Http\Requests\Log\Data\RequestLogEntryData;
 use App\Records\Contracts\TypeProvider;
 use App\Settings\Data\BooleanValueData;
 use App\Settings\Data\DecimalConstraintsData;

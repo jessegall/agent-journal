@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Accounts\Data;
 
-use App\Accounts\Resources\SignInAttemptData;
+use App\Accounts\Data\SignInAttemptData;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Data;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;

@@ -11,6 +11,7 @@ use App\Records\Contracts\ReadableModel;
 use App\Skills\Enums\ReadEvidence;
 use App\Skills\Events\SkillRead;
 use App\Skills\Events\SkillReadForgotten;
+use App\Skills\Resources\SkillReadEntryResource;
 use App\Support\Concerns\OrdersById;
 use App\Support\Eloquent\JournalModel;
 use Carbon\CarbonImmutable;
@@ -84,6 +85,16 @@ final class SkillReadEntry extends JournalModel implements ReadableModel
     {
         $this->delete();
         $this->raise(new SkillReadForgotten($this->session_id, $this->skill_key));
+    }
+
+    // ----------[ Transformers ]----------
+
+    /**
+     * The row as its one Resource, the value it is sent out as.
+     */
+    public function asResource(): SkillReadEntryResource
+    {
+        return SkillReadEntryResource::from($this);
     }
 
     // ----------[ Queries ]----------

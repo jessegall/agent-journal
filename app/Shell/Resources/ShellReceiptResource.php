@@ -1,0 +1,38 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Shell\Resources;
+
+use App\Shell\Enums\ReceiptStatus;
+use Carbon\CarbonImmutable;
+use Spatie\LaravelData\Attributes\Validation\Ulid;
+use Spatie\LaravelData\Resource;
+use Spatie\TypeScriptTransformer\Attributes\TypeScript;
+
+/**
+ * A shell receipt as it is sent out: the one value the model gives through asResource().
+ */
+#[TypeScript]
+final class ShellReceiptResource extends Resource
+{
+    public function __construct(
+        #[Ulid]
+        public readonly string $id,
+        public readonly string $authorType,
+        #[Ulid]
+        public readonly string $authorId,
+        public readonly int $contractMajor,
+        public readonly string $requestKey,
+        public readonly string $command,
+        public readonly string $fingerprint,
+        public readonly ReceiptStatus $status,
+        public readonly string|null $refusalCode,
+        public readonly string|null $refusalMessage,
+        public readonly CarbonImmutable $answersUntil,
+        public readonly CarbonImmutable|null $refusesUntil,
+        public readonly CarbonImmutable|null $createdAt,
+        public readonly CarbonImmutable|null $updatedAt,
+        public readonly string|null $target,
+    ) {}
+}

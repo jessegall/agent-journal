@@ -25,6 +25,8 @@ final class ApprovalReceipt extends Data
 
     public static function of(RuleRevision $approved): self
     {
-        return new self($approved->rule_id, $approved->revision, $approved->digest);
+        $approvedResource = $approved->asResource();
+
+        return new self($approvedResource->ruleId, $approvedResource->revision, $approved->digest);
     }
 }

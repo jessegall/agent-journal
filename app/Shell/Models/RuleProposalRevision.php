@@ -12,6 +12,7 @@ use App\Records\Contracts\ReadableModel;
 use App\Shell\Data\RuleExample;
 use App\Shell\Data\ShellRule;
 use App\Shell\Dtos\ProposedRule;
+use App\Shell\Resources\RuleProposalRevisionResource;
 use App\Support\Eloquent\Accessor;
 use App\Support\Eloquent\JournalModel;
 use Carbon\CarbonImmutable;
@@ -78,6 +79,16 @@ final class RuleProposalRevision extends JournalModel implements ReadableModel
         $ruleProposalRevision->save();
 
         return $ruleProposalRevision;
+    }
+
+    // ----------[ Transformers ]----------
+
+    /**
+     * The row as its one Resource, the value it is sent out as.
+     */
+    public function asResource(): RuleProposalRevisionResource
+    {
+        return RuleProposalRevisionResource::from($this);
     }
 
     // ----------[ Accessors ]----------

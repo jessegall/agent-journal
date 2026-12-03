@@ -65,11 +65,13 @@ final readonly class PlanReviewView
      */
     private function workOf(Plan $plan, bool $canEdit): PlanWorkPreviewData
     {
+        $planResource = $plan->asResource();
+
         $phaseCount = $plan->phases()->count();
         $progress = $plan->progress;
 
         return PlanWorkPreviewData::from([
-            'canAssign' => $canEdit && ! $plan->status->hasEnded(),
+            'canAssign' => $canEdit && ! $planResource->status->hasEnded(),
             'phaseCount' => $phaseCount,
             'taskCount' => $progress->total,
             'movingTasks' => $progress->unfinished(),

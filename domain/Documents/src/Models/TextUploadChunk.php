@@ -10,6 +10,7 @@ use App\Records\Contracts\ReadableModel;
 use App\Support\Eloquent\Accessor;
 use App\Support\Eloquent\JournalModel;
 use Carbon\CarbonImmutable;
+use Domain\Documents\Resources\TextUploadChunkResource;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
@@ -41,6 +42,16 @@ final class TextUploadChunk extends JournalModel implements ReadableModel
         $textUploadChunk->position = $position;
         $textUploadChunk->encoded_text = base64_encode($text);
         $textUploadChunk->save();
+    }
+
+    // ----------[ Transformers ]----------
+
+    /**
+     * The row as its one Resource, the value it is sent out as.
+     */
+    public function asResource(): TextUploadChunkResource
+    {
+        return TextUploadChunkResource::from($this);
     }
 
     // ----------[ Accessors ]----------

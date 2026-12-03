@@ -7,6 +7,7 @@ namespace App\Agents\Models;
 use App\Actors\ActorReference;
 use App\Actors\AttentionOrigin;
 use App\Agents\Events\PendingAgentMessageDelivered;
+use App\Agents\Resources\PendingAgentMessageResource;
 use App\Mcp\Concerns\BoundedReads;
 use App\Mcp\Concerns\Linkable;
 use App\Records\Contracts\ReadableModel;
@@ -97,6 +98,16 @@ final class PendingAgentMessage extends JournalModel implements ReadableModel
     {
         $this->deleteAndAssert();
         $this->raise(new PendingAgentMessageDelivered($this->id, $this->actor_id));
+    }
+
+    // ----------[ Transformers ]----------
+
+    /**
+     * The row as its one Resource, the value it is sent out as.
+     */
+    public function asResource(): PendingAgentMessageResource
+    {
+        return PendingAgentMessageResource::from($this);
     }
 
     // ----------[ Accessors ]----------

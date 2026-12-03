@@ -11,6 +11,7 @@ use App\Projects\Data\WorktreeReceiptData;
 use App\Projects\Enums\ProjectWorktreeStatus;
 use App\Projects\Events\ProjectWorktreeChanged;
 use App\Projects\Exceptions\ProjectFolderRefused;
+use App\Projects\Resources\ProjectWorktreeResource;
 use App\Records\Contracts\ReadableModel;
 use App\Support\Eloquent\Concerns\InsertsAbsentRows;
 use App\Support\Eloquent\JournalModel;
@@ -184,6 +185,16 @@ final class ProjectWorktree extends JournalModel implements ReadableModel
     {
         return in_array($this->status, [ProjectWorktreeStatus::Failed, ProjectWorktreeStatus::Removed], true)
             || $this->folder_generation !== $folder->generation;
+    }
+
+    // ----------[ Transformers ]----------
+
+    /**
+     * The row as its one Resource, the value it is sent out as.
+     */
+    public function asResource(): ProjectWorktreeResource
+    {
+        return ProjectWorktreeResource::from($this);
     }
 
     // ----------[ Relations ]----------

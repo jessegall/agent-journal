@@ -8,6 +8,7 @@ use App\Mcp\Concerns\BoundedReads;
 use App\Mcp\Concerns\Linkable;
 use App\Notifications\Dtos\NotificationTarget;
 use App\Notifications\Enums\NotificationSourceType;
+use App\Notifications\Resources\NotificationOccurrenceResource;
 use App\Records\Contracts\ReadableModel;
 use App\Support\Eloquent\Concerns\InsertsAbsentRows;
 use App\Support\Eloquent\JournalModel;
@@ -72,6 +73,16 @@ final class NotificationOccurrence extends JournalModel implements ReadableModel
     public function isNew(): bool
     {
         return $this->wasRecentlyCreated;
+    }
+
+    // ----------[ Transformers ]----------
+
+    /**
+     * The row as its one Resource, the value it is sent out as.
+     */
+    public function asResource(): NotificationOccurrenceResource
+    {
+        return NotificationOccurrenceResource::from($this);
     }
 
     // ----------[ Scopes ]----------

@@ -18,7 +18,7 @@ use App\Profiles\Enums\FlowNodeType;
 use App\Profiles\Enums\KeywordCategory;
 use App\Profiles\Enums\ProfileRunStatus;
 use App\Profiles\Enums\ScriptEffect;
-use App\Profiles\Resources\ProfileRunData;
+use App\Profiles\Data\ProfileRunData;
 use App\Records\Contracts\TypeProvider;
 use App\Scripts\Enums\StepStatus;
 use App\Shell\Enums\SyntaxForm;

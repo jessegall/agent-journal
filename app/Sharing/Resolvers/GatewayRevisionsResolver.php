@@ -6,7 +6,7 @@ namespace App\Sharing\Resolvers;
 
 use App\Http\Pages\Resolver;
 use App\Sharing\Models\ShareGatewayConfiguration;
-use App\Sharing\Resources\GatewayRevisionData;
+use App\Sharing\Data\GatewayRevisionData;
 use App\Sharing\Support\ShareGatewayRegistry;
 
 /**

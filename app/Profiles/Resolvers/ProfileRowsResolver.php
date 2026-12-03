@@ -22,6 +22,6 @@ final class ProfileRowsResolver extends Resolver
      */
     public function resolve(): array
     {
-        return array_map(ProfileRow::fromProfile(...), Profile::findListed(self::ROWS));
+        return array_map(ProfileRow::from(...), Profile::findListed(self::ROWS));
     }
 }

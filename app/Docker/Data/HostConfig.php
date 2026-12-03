@@ -32,8 +32,6 @@ final class HostConfig extends Data
      */
     public static function fromStart(ContainerStart $start): self
     {
-        $mounts = array_map(MountConfig::fromMount(...), $start->mounts);
-
-        return new self(true, $start->hostEntries(), $mounts);
+        return self::from(['hasInit' => true, 'extraHosts' => $start->hostEntries(), 'mounts' => $start->mounts]);
     }
 }

@@ -12,6 +12,7 @@ use App\Processes\Enums\PositionPurpose;
 use App\Processes\Events\ReaderPositionAdvanced;
 use App\Processes\Events\ReaderPositionFailed;
 use App\Processes\Events\ReaderPositionRewound;
+use App\Processes\Resources\ReaderPositionResource;
 use App\Records\Contracts\ReadableModel;
 use App\Support\Eloquent\JournalModel;
 use Carbon\CarbonImmutable;
@@ -86,6 +87,16 @@ final class ReaderPosition extends JournalModel implements ReadableModel
     public function hasFailed(): bool
     {
         return $this->interpretation === InterpretationStatus::ReaderFailed;
+    }
+
+    // ----------[ Transformers ]----------
+
+    /**
+     * The row as its one Resource, the value it is sent out as.
+     */
+    public function asResource(): ReaderPositionResource
+    {
+        return ReaderPositionResource::from($this);
     }
 
     // ----------[ Internals ]----------

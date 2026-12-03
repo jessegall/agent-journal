@@ -107,6 +107,6 @@ final class TaskReaderData extends Data
             return null;
         }
 
-        return TaskRunnerData::fromExecution($execution);
+        return TaskRunnerData::from($execution);
     }
 }

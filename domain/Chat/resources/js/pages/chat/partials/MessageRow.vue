@@ -4,6 +4,7 @@ import RichText from "@library/RichText";
 import type { ReactionCount } from "../../../chatEntries";
 import { sendReaction } from "../../../reactions";
 import MessageActions from "./MessageActions.vue";
+import MessageAttachments from "./MessageAttachments.vue";
 import MessageHead from "./MessageHead.vue";
 import MessageReactions from "./MessageReactions.vue";
 import ReplyLine from "./ReplyLine.vue";
@@ -11,7 +12,7 @@ import DeliveryLine from "./DeliveryLine.vue";
 
 /**
  * One message of a chat as a bubble, the viewer's own on the right and others' on the left, with React, Reply, the message
- * it answers, its reactions and, under the viewer's own, how far it got to the agent.
+ * it answers, the files it carries, its reactions and, under the viewer's own, how far it got to the agent.
  */
 const props = defineProps<{
     message: MessageEntryData;
@@ -89,6 +90,9 @@ function react(emoji: string): void {
         </template>
         <template v-else>
             <RichText class="text-body" :html="message.bodyHtml" />
+        </template>
+        <template v-if="message.attachments.length > 0">
+            <MessageAttachments :attachments="message.attachments" />
         </template>
         <MessageReactions
             :reactions="reactions"

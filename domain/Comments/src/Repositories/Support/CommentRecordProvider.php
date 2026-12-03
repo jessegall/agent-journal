@@ -98,13 +98,15 @@ final readonly class CommentRecordProvider implements RecordProvider
 
     private static function cardOf(Comment $comment, RecordCard $target): RecordCard
     {
+        $commentResource = $comment->asResource();
+
         return RecordCard::from([
             'type' => Comment::linkType(),
-            'id' => $comment->id,
+            'id' => $commentResource->id,
             'number' => '',
             'label' => "comment on {$target->label}",
-            'title' => "{$comment->author_type} {$comment->author_id} · {$comment->place_label}",
-            'abstract' => Str::limit($comment->body, self::EXCERPT_CHARACTERS),
+            'title' => "{$commentResource->authorType} {$commentResource->authorId} · {$comment->place_label}",
+            'abstract' => Str::limit($commentResource->body, self::EXCERPT_CHARACTERS),
             'route' => $target->route,
         ]);
     }

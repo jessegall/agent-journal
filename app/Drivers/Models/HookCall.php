@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Drivers\Models;
 
 use App\Drivers\Events\HookCallRecorded;
+use App\Drivers\Hooks\Resources\HookCallResource;
 use App\Drivers\Support\Storage\Data\RecordedReply;
 use App\Drivers\Support\Storage\Data\RecordedSteps;
 use App\Drivers\Support\Storage\RecordedReplyCast;
@@ -75,6 +76,16 @@ final class HookCall extends JournalModel implements ReadableModel
     public function isSameCallAs(HookIdentity $hook): bool
     {
         return $this->event_id === $hook->hookId && hash_equals($this->input_digest, $hook->inputDigest);
+    }
+
+    // ----------[ Transformers ]----------
+
+    /**
+     * The row as its one Resource, the value it is sent out as.
+     */
+    public function asResource(): HookCallResource
+    {
+        return HookCallResource::from($this);
     }
 
     // ----------[ Queries ]----------

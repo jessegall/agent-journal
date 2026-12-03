@@ -15,6 +15,7 @@ use App\Problems\Enums\ProblemTransitionType;
 use App\Problems\Enums\ProblemType;
 use App\Problems\Events\ProblemChanged;
 use App\Problems\Exceptions\ProblemRefused;
+use App\Problems\Resources\ProblemResource;
 use App\Records\Contracts\ReadableModel;
 use App\Support\Eloquent\JournalModel;
 use Carbon\CarbonImmutable;
@@ -151,6 +152,14 @@ final class Problem extends JournalModel implements ReadableModel
     }
 
     // ----------[ Transformers ]----------
+
+    /**
+     * The row as its one Resource, the value it is sent out as.
+     */
+    public function asResource(): ProblemResource
+    {
+        return ProblemResource::from($this);
+    }
 
     /**
      * The agent the problem was handed to; none before a handoff.

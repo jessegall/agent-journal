@@ -8,7 +8,7 @@ use Spatie\LaravelData\Data;
 use Tests\Fixtures\DataExits\Models\Order;
 
 /**
- * Stands for a model and goes to the frontend, so it is a Resource.
+ * What its model's asResource() gives, and it goes to the frontend, so it is a Resource.
  */
 final class OrderRow extends Data
 {

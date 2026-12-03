@@ -7,7 +7,7 @@ namespace Domain\Sequences\Http\View;
 use Domain\Sequences\Enums\SequenceRunStatus;
 use Domain\Sequences\Models\SequenceRun;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
-use Spatie\LaravelData\Resource;
+use Spatie\LaravelData\Data;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
@@ -15,7 +15,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  * the step a running run is on.
  */
 #[TypeScript]
-final class SequenceRunRow extends Resource
+final class SequenceRunRow extends Data
 {
     /**
      * @param  list<string>  $steps
@@ -30,8 +30,11 @@ final class SequenceRunRow extends Resource
         public readonly array $steps,
     ) {}
 
-    public static function fromRun(SequenceRun $run): self
+    /**
+     * The run as its Resource gives it, with its steps in order.
+     */
+    public static function fromSequenceRun(SequenceRun $run): self
     {
-        return new self($run->id, $run->number, $run->name, $run->status, $run->current_step, $run->steps);
+        return self::from([...$run->asResource()->toArray(), 'steps' => $run->steps]);
     }
 }

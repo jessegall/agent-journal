@@ -7,6 +7,7 @@ namespace App\Notifications\Models;
 use App\Mcp\Concerns\BoundedReads;
 use App\Mcp\Concerns\Linkable;
 use App\Notifications\Enums\NotificationMutationType;
+use App\Notifications\Resources\NotificationChangeResource;
 use App\Records\Contracts\ReadableModel;
 use App\Support\Concerns\OrdersByCreation;
 use App\Support\Eloquent\JournalModel;
@@ -75,6 +76,16 @@ final class NotificationChange extends JournalModel implements ReadableModel
         $change->save();
 
         return $change;
+    }
+
+    // ----------[ Transformers ]----------
+
+    /**
+     * The row as its one Resource, the value it is sent out as.
+     */
+    public function asResource(): NotificationChangeResource
+    {
+        return NotificationChangeResource::from($this);
     }
 
     // ----------[ Queries ]----------

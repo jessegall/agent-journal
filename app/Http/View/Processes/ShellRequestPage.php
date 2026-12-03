@@ -10,10 +10,10 @@ use App\Processes\Data\ReaderProofData;
 use App\Processes\Models\PartRun;
 use App\Processes\Models\ReaderProof;
 use App\Processes\Models\ReaderRevision;
-use App\Processes\Resources\RequestRowData;
-use App\Processes\Resources\SampleData;
+use App\Processes\Data\RequestRowData;
+use App\Processes\Data\SampleData;
 use App\Profiles\Data\ProposalData;
-use App\Profiles\Resources\Pages\DeclarationData;
+use App\Profiles\Data\Pages\DeclarationData;
 use App\Shell\Data\ShellClassSet;
 use App\Shell\Data\ShellRule;
 use App\Shell\Models\ClassificationRule;
@@ -23,7 +23,7 @@ use App\Shell\Models\RuleProposalRevision;
 use App\Shell\Models\ShellRequest;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Lazy;
-use Spatie\LaravelData\Resource;
+use Spatie\LaravelData\Data;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
@@ -33,7 +33,7 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
  * not found.
  */
 #[TypeScript]
-final class ShellRequestPage extends Resource
+final class ShellRequestPage extends Data
 {
     private const int PROPOSALS = 20;
 
@@ -125,6 +125,8 @@ final class ShellRequestPage extends Resource
 
     private function proposalOf(RuleProposal $proposal, ClassificationRule|null $active): ProposalData
     {
+        $proposalResource = $proposal->asResource();
+
         $classes = $active === null ? ShellClassSet::none() : $active->activeRevision->payload->classes;
         $revisions = $proposal->revisions()->newestRevisionFirst()->limit(self::REVISIONS)->get();
 
@@ -133,10 +135,10 @@ final class ShellRequestPage extends Resource
         );
 
         return ProposalData::from([
-            'id' => $proposal->id,
-            'state' => $proposal->status->value,
-            'currentRevision' => $proposal->current_revision,
-            'author' => "{$proposal->author_type}:{$proposal->author_id}",
+            'id' => $proposalResource->id,
+            'state' => $proposalResource->status->value,
+            'currentRevision' => $proposalResource->currentRevision,
+            'author' => "{$proposalResource->authorType}:{$proposalResource->authorId}",
             'revisions' => array_values($declarations->all()),
         ]);
     }
@@ -189,10 +191,16 @@ final class ShellRequestPage extends Resource
 
     private static function readerProofOf(ReaderRevision $reader): ReaderProofData
     {
+        $readerResource = $reader->asResource();
+
         $proofs = ReaderProof::query()->ofReaderRevision($reader->id)->limit(self::PROOFS)->get();
         $proofLines = $proofs->map(fn (ReaderProof $proof) => self::proofLineOf($proof));
 
-        return new ReaderProofData($reader->id, $reader->declaration_revision, array_values($proofLines->all()));
+        return new ReaderProofData(
+            $readerResource->id,
+            $readerResource->declarationRevision,
+            array_values($proofLines->all()),
+        );
     }
 
     private static function proofLineOf(ReaderProof $proof): string

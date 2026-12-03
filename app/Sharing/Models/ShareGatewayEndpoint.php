@@ -11,6 +11,7 @@ use App\Sharing\Enums\GatewayEndpointStatus;
 use App\Sharing\Events\ShareGatewayEndpointFoundHealthy;
 use App\Sharing\Events\ShareGatewayEndpointMoved;
 use App\Sharing\Exceptions\GatewayLeaseRefused;
+use App\Sharing\Resources\ShareGatewayEndpointResource;
 use App\Sharing\Support\Gateways\GatewayEndpoint;
 use App\Support\Concerns\OrdersById;
 use App\Support\Eloquent\Accessor;
@@ -122,6 +123,16 @@ final class ShareGatewayEndpoint extends JournalModel implements ReadableModel
     public function isVersion(int $version): bool
     {
         return $this->endpoint_version === $version;
+    }
+
+    // ----------[ Transformers ]----------
+
+    /**
+     * The row as its one Resource, the value it is sent out as.
+     */
+    public function asResource(): ShareGatewayEndpointResource
+    {
+        return ShareGatewayEndpointResource::from($this);
     }
 
     // ----------[ Answers ]----------

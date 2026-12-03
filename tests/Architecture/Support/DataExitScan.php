@@ -23,7 +23,7 @@ use Tests\Support\ScanCache\FileScan;
  * values hold, and the classes the file sends out of the server: to a client, storage, a queue or JSON. A value that
  * only comes in, from a request or an API answer, does not count.
  *
- * @implements FileScan<array{type: string, base: string|null, isModelView: bool, isTyped: bool, holds: list<string>, parent: string|null, returns: array<string, list<string>>, sends: list<string>, stores: list<string>}>
+ * @implements FileScan<array{type: string, base: string|null, isTyped: bool, holds: list<string>, parent: string|null, returns: array<string, list<string>>, sends: list<string>, stores: list<string>}>
  */
 final readonly class DataExitScan implements FileScan
 {
@@ -63,7 +63,7 @@ final readonly class DataExitScan implements FileScan
 
     public function key(): string
     {
-        return 'data-exits-21';
+        return 'data-exits-22';
     }
 
     public function resultsIn(ParsedFile $file): array
@@ -79,7 +79,6 @@ final readonly class DataExitScan implements FileScan
             $results[] = [
                 'type' => $class->namespacedName->toString(),
                 'base' => self::SPATIE_BASES[$class->extends?->toString() ?? ''] ?? null,
-                'isModelView' => self::isMadeFromModel($class),
                 'isTyped' => self::hasAttribute($class->attrGroups, 'TypeScript'),
                 'holds' => self::heldTypesOf($class),
                 'parent' => $class->extends?->toString(),
@@ -104,7 +103,6 @@ final readonly class DataExitScan implements FileScan
             $results[] = [
                 'type' => $interface->namespacedName->toString(),
                 'base' => null,
-                'isModelView' => false,
                 'isTyped' => false,
                 'holds' => [],
                 'parent' => null,
@@ -566,26 +564,6 @@ final readonly class DataExitScan implements FileScan
         }
 
         return $types;
-    }
-
-    /**
-     * Whether the class stands for a model: one of its static factories, such as fromTask(Task $task), takes a model.
-     */
-    private static function isMadeFromModel(Class_ $class): bool
-    {
-        foreach ($class->getMethods() as $method) {
-            if (! $method->isStatic()) {
-                continue;
-            }
-
-            foreach ($method->params as $parameter) {
-                if (array_any(self::namesIn($parameter->type), fn (string $type) => str_contains($type, '\\Models\\'))) {
-                    return true;
-                }
-            }
-        }
-
-        return false;
     }
 
     /**

@@ -9,6 +9,7 @@ use App\Mcp\Concerns\BoundedReads;
 use App\Mcp\Concerns\Linkable;
 use App\Records\Contracts\ReadableModel;
 use App\Records\Enums\ClaimBasis;
+use App\Records\Resources\ClaimAuthorizationResource;
 use App\Support\Assign\AssigneeIdentity;
 use App\Support\Assign\AssignmentReference;
 use App\Support\Eloquent\JournalModel;
@@ -75,6 +76,14 @@ final class ClaimAuthorization extends JournalModel implements ReadableModel
     }
 
     // ----------[ Transformers ]----------
+
+    /**
+     * The row as its one Resource, the value it is sent out as.
+     */
+    public function asResource(): ClaimAuthorizationResource
+    {
+        return ClaimAuthorizationResource::from($this);
+    }
 
     /**
      * The ids of the assignments the claim stands on.

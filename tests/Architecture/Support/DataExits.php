@@ -7,9 +7,9 @@ namespace Tests\Architecture\Support;
 use Tests\Support\ScanCache\ScanCache;
 
 /**
- * Which base each Spatie value class needs by where its values go: a Resource stands for a model and only goes out,
- * a Data goes out otherwise or is stored and read back, and a Dto never leaves the server. Following what crossing
- * values hold, a value inside one crosses with it.
+ * Which base each Spatie value class needs by where its values go: a Resource is what a model's asResource() gives
+ * and only goes out, a Data goes out otherwise or is stored and read back, and a Dto never leaves the server.
+ * Following what crossing values hold, a value inside one crosses with it.
  */
 final readonly class DataExits
 {
@@ -85,19 +85,39 @@ final readonly class DataExits
 
         $reached = self::reachedFrom(self::resolvedCalls($crossing, $returns), $holds);
         $kept = self::reachedFrom(self::resolvedCalls($stored, $returns), $holds);
+        $modelResources = self::modelResourcesOf($returns);
         $bases = [];
 
         foreach ($values as $type => $shape) {
             $needed = match (true) {
                 ! isset($reached[$type]) => 'Dto',
                 // A Resource only goes out; a value that is stored and read back stays Data.
-                $shape['isModelView'] && ! isset($kept[$type]) => 'Resource',
+                isset($modelResources[$type]) && ! isset($kept[$type]) => 'Resource',
                 default => 'Data',
             };
             $bases[$type] = ['base' => (string) $shape['base'], 'needed' => $needed];
         }
 
         return $bases;
+    }
+
+    /**
+     * The classes a model's asResource() gives: each stands for its model.
+     *
+     * @param  array<string, array<string, list<string>>>  $returns
+     * @return array<string, true>
+     */
+    private static function modelResourcesOf(array $returns): array
+    {
+        $resources = [];
+
+        foreach ($returns as $methods) {
+            foreach ($methods['asResource'] ?? [] as $resource) {
+                $resources[$resource] = true;
+            }
+        }
+
+        return $resources;
     }
 
     /**

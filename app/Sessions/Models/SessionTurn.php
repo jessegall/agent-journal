@@ -13,6 +13,7 @@ use App\Sessions\Data\TurnRequest;
 use App\Sessions\Enums\SessionTurnStatus;
 use App\Sessions\Events\SessionTurnPromptAccepted;
 use App\Sessions\Events\SessionTurnRecorded;
+use App\Sessions\Resources\SessionTurnResource;
 use App\Support\Eloquent\Concerns\InsertsAbsentRows;
 use App\Support\Eloquent\JournalModel;
 use Carbon\CarbonImmutable;
@@ -144,6 +145,16 @@ final class SessionTurn extends JournalModel implements ReadableModel
     private static function digestOf(string $prompt): string
     {
         return hash('sha256', trim($prompt));
+    }
+
+    // ----------[ Transformers ]----------
+
+    /**
+     * The row as its one Resource, the value it is sent out as.
+     */
+    public function asResource(): SessionTurnResource
+    {
+        return SessionTurnResource::from($this);
     }
 
     // ----------[ Asserts ]----------

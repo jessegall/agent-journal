@@ -29,6 +29,8 @@ services:
             - .:/app
             # In development the output stays in the checkout, where every service already reads it.
             - ./storage/app/process-output:/app/storage/app/process-output
+            # In development the uploaded files stay in the checkout too.
+            - ./storage/app/uploads:/app/storage/app/uploads
             - /app/node_modules
 
     vite:
@@ -84,6 +86,7 @@ services:
         volumes:
             - .:/app
             - ./storage/app/process-output:/app/storage/app/process-output
+            - ./storage/app/uploads:/app/storage/app/uploads
             - /app/node_modules
 
     scheduler:

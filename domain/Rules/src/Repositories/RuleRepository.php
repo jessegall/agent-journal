@@ -108,7 +108,15 @@ final readonly class RuleRepository implements RuleResolverContract
 
     private static function viewOf(Rule $rule): RuleView
     {
-        return new RuleView($rule->id, $rule->number, $rule->text, $rule->status, $rule->canBeReviewed());
+        $ruleResource = $rule->asResource();
+
+        return new RuleView(
+            $ruleResource->id,
+            $ruleResource->number,
+            $ruleResource->text,
+            $ruleResource->status,
+            $rule->canBeReviewed(),
+        );
     }
 
     private function replaced(Rule $rule): Rule|null

@@ -8,6 +8,7 @@ use App\Actors\ActorReference;
 use App\Mcp\Concerns\BoundedReads;
 use App\Mcp\Concerns\Linkable;
 use App\Records\Contracts\ReadableModel;
+use App\Skills\Resources\SkillRequestResource;
 use App\Support\Eloquent\HasActorColumns;
 use App\Support\Eloquent\JournalModel;
 use Carbon\CarbonImmutable;
@@ -67,6 +68,16 @@ final class SkillRequest extends JournalModel implements ReadableModel
     public function hasInputDigest(string $digest): bool
     {
         return hash_equals($this->input_digest, $digest);
+    }
+
+    // ----------[ Transformers ]----------
+
+    /**
+     * The row as its one Resource, the value it is sent out as.
+     */
+    public function asResource(): SkillRequestResource
+    {
+        return SkillRequestResource::from($this);
     }
 
     // ----------[ Queries ]----------

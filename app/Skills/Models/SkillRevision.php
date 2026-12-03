@@ -15,6 +15,7 @@ use App\Skills\Data\SkillSection;
 use App\Skills\Dtos\SectionDraft;
 use App\Skills\Dtos\SkillDraft;
 use App\Skills\Exceptions\SkillRevisionImmutable;
+use App\Skills\Resources\SkillRevisionResource;
 use App\Support\Eloquent\Accessor;
 use App\Support\Eloquent\JournalModel;
 use Carbon\CarbonImmutable;
@@ -106,6 +107,14 @@ final class SkillRevision extends JournalModel implements ReadableModel
     }
 
     // ----------[ Transformers ]----------
+
+    /**
+     * The row as its one Resource, the value it is sent out as.
+     */
+    public function asResource(): SkillRevisionResource
+    {
+        return SkillRevisionResource::from($this);
+    }
 
     /**
      * The revision's condition, read through the condition tree as it stands today.

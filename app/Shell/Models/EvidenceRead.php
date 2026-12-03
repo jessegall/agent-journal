@@ -12,6 +12,7 @@ use App\Processes\Models\ProcessRun;
 use App\Projects\Contracts\ProjectOwned;
 use App\Records\Contracts\ReadableModel;
 use App\Shell\Enums\EvidenceSource;
+use App\Shell\Resources\EvidenceReadResource;
 use App\Support\Concerns\InsertsRowSets;
 use App\Support\Eloquent\JournalModel;
 use App\Support\Eloquent\Project\ProjectMembership;
@@ -85,6 +86,16 @@ final class EvidenceRead extends JournalModel implements ProjectOwned, ReadableM
         $run->noteReadBy($reader, $shownRevision);
 
         return $inserted;
+    }
+
+    // ----------[ Transformers ]----------
+
+    /**
+     * The row as its one Resource, the value it is sent out as.
+     */
+    public function asResource(): EvidenceReadResource
+    {
+        return EvidenceReadResource::from($this);
     }
 
     // ----------[ Queries ]----------

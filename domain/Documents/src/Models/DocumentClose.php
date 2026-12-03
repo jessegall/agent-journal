@@ -16,6 +16,7 @@ use Domain\Documents\Data\CloseResult;
 use Domain\Documents\Enums\CloseCause;
 use Domain\Documents\Events\DocumentClosed;
 use Domain\Documents\Exceptions\RecordImmutable;
+use Domain\Documents\Resources\DocumentCloseResource;
 use Domain\Documents\Support\RecordViewFactory;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
@@ -92,6 +93,16 @@ final class DocumentClose extends JournalModel implements ReadableModel
         $close->raise(new DocumentClosed($document->id, $document->number, $resultNumber, $draft->id));
 
         return $close;
+    }
+
+    // ----------[ Transformers ]----------
+
+    /**
+     * The row as its one Resource, the value it is sent out as.
+     */
+    public function asResource(): DocumentCloseResource
+    {
+        return DocumentCloseResource::from($this);
     }
 
     // ----------[ Accessors ]----------

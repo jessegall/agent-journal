@@ -10,6 +10,7 @@ use App\Records\Contracts\ReadableModel;
 use App\Sharing\Events\ShareGatewayChanged;
 use App\Sharing\Events\ShareGatewayMadeDefault;
 use App\Sharing\Exceptions\ShareGatewayUnavailable;
+use App\Sharing\Resources\ShareGatewayConfigurationResource;
 use App\Sharing\Support\Gateways\Data\GatewaySettings;
 use App\Sharing\Support\Gateways\GatewayConfiguration;
 use App\Sharing\Support\SourceAddressRule;
@@ -106,6 +107,14 @@ final class ShareGatewayConfiguration extends JournalModel implements ReadableMo
     }
 
     // ----------[ Transformers ]----------
+
+    /**
+     * The row as its one Resource, the value it is sent out as.
+     */
+    public function asResource(): ShareGatewayConfigurationResource
+    {
+        return ShareGatewayConfigurationResource::from($this);
+    }
 
     /**
      * Whether the newest running endpoint of this revision answers; null while none runs.

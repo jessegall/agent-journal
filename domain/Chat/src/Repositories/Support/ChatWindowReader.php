@@ -59,6 +59,8 @@ final readonly class ChatWindowReader
 
     public function pageFor(HomeAgent|null $agent, Inbox $inbox, string|null $dockToken): ConversationData
     {
+        $inboxResource = $inbox->asResource();
+
         $viewer = $this->actors->actor();
 
         $members = [
@@ -73,8 +75,8 @@ final readonly class ChatWindowReader
         $page = $this->entriesOfPage($inbox->id, null, $reader);
 
         return ConversationData::from([
-            'inboxId' => $inbox->id,
-            'label' => $inbox->label,
+            'inboxId' => $inboxResource->id,
+            'label' => $inboxResource->label,
             'agentId' => $agent?->agentId,
             'sessionId' => $agent?->sessionId,
             'viewer' => $viewer->text(),
@@ -85,7 +87,7 @@ final readonly class ChatWindowReader
             ]), $members),
             'canManageParticipants' => $capabilities->canAdd || $capabilities->canRemove,
             'capabilities' => $capabilities,
-            'unreadCount' => Message::query()->inInbox($inbox->id)->unreadBy($reader)->count(),
+            'unreadCount' => Message::query()->inInbox($inboxResource->id)->unreadBy($reader)->count(),
             'hasOlder' => $page->hasOlder,
             'entries' => $page->entries,
             'dock' => $this->dock->page($inbox, $dockToken),
@@ -99,7 +101,18 @@ final readonly class ChatWindowReader
     private function runningCommandOf(HomeAgent $agent): RunningCommandData|null
     {
         return AgentRunningTool::findShownOf($agent->agentId)
-            ->map(fn (AgentRunningTool $tool) => RunningCommandData::from($tool))
+            ->map(function (AgentRunningTool $tool) {
+                $toolResource = $tool->asResource();
+
+                $resource = $tool->asResource();
+
+                return RunningCommandData::from([
+                    'agentId' => $toolResource->agentId,
+                    'line' => $resource->line,
+                    'isRunning' => $resource->isRunning,
+                    'changedAt' => $tool->changed_at_text,
+                ]);
+            })
             ->getOrElse(null);
     }
 
@@ -145,7 +158,7 @@ final readonly class ChatWindowReader
 
         $summaries = $chats->map(fn (Inbox $inbox) => ChatSummaryData::from([
             'inboxId' => $inbox->id,
-            'label' => $inbox->label,
+            'label' => $inbox->asResource()->label,
             'unread' => $unread[$inbox->id] ?? 0,
         ]));
 
@@ -172,7 +185,9 @@ final readonly class ChatWindowReader
         $readIds = $this->readIdsAmong($rows, $reader);
         $readByOthers = $this->readByOthersAmong($rows, $reader);
         $questions = $this->questionsAmong($rows);
-        $rows->load(['source' => fn (MorphTo $source) => $source->morphWith([Message::class => ['target']])]);
+        $rows->load([
+            'source' => fn (MorphTo $source) => $source->morphWith([Message::class => ['target', 'uploads']]),
+        ]);
 
         $entries = $rows->map(function (
             ChatMessage $row,
@@ -238,6 +253,7 @@ final readonly class ChatWindowReader
             'delivery' => DeliveryStatus::of($message, in_array($message->id, $byOthers, true)),
             'deliveryFailure' => $message->delivery_failure,
             'driverKey' => $message->driver_key,
+            'attachments' => $message->uploads,
         ])];
     }
 

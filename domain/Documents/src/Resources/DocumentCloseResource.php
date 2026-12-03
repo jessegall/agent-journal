@@ -1,0 +1,39 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Documents\Resources;
+
+use Carbon\CarbonImmutable;
+use Domain\Documents\Enums\CloseCause;
+use Spatie\LaravelData\Attributes\Validation\Ulid;
+use Spatie\LaravelData\Resource;
+use Spatie\TypeScriptTransformer\Attributes\TypeScript;
+
+/**
+ * A document close as it is sent out: the one value the model gives through asResource().
+ */
+#[TypeScript]
+final class DocumentCloseResource extends Resource
+{
+    public function __construct(
+        #[Ulid]
+        public readonly string $id,
+        #[Ulid]
+        public readonly string $documentId,
+        public readonly int $baseRevisionNumber,
+        public readonly int $resultRevisionNumber,
+        public readonly string $authorType,
+        #[Ulid]
+        public readonly string $authorId,
+        public readonly CloseCause $cause,
+        public readonly string|null $closerType,
+        #[Ulid]
+        public readonly string|null $closerId,
+        public readonly string|null $reason,
+        public readonly bool $published,
+        public readonly CarbonImmutable $closedAt,
+        public readonly CarbonImmutable|null $createdAt,
+        public readonly CarbonImmutable|null $updatedAt,
+    ) {}
+}

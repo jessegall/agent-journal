@@ -251,32 +251,34 @@ final readonly class ProblemConsoleRead
      */
     private function rowOf(Problem $problem, ActorNames $names, array $read, bool $isHelpAvailable): ProblemRowData
     {
+        $problemResource = $problem->asResource();
+
         $observation = $problem->observation;
         $recipient = $problem->recipient();
         $inbox = $problem->inbox_id;
 
         return ProblemRowData::from([
-            'id' => $problem->id,
-            'version' => $problem->version,
+            'id' => $problemResource->id,
+            'version' => $problemResource->version,
             'severity' => $observation->severity,
-            'status' => $problem->status,
+            'status' => $problemResource->status,
             'source' => $observation->source,
-            'since' => $problem->since->utc()->toIso8601ZuluString(),
+            'since' => $problemResource->since->utc()->toIso8601ZuluString(),
             'title' => $observation->title,
             'reason' => $observation->reason,
             'advice' => $observation->advice,
             'command' => $observation->command,
-            'closedAt' => $problem->closed_at?->utc()->toIso8601ZuluString(),
-            'closedReason' => $problem->closed_reason,
+            'closedAt' => $problemResource->closedAt?->utc()->toIso8601ZuluString(),
+            'closedReason' => $problemResource->closedReason,
             'recipient' => $this->recipient($recipient, $names),
             'conversationUrl' => $this->conversationUrl($inbox),
-            'hasHelp' => $isHelpAvailable && $problem->active_key !== null,
+            'hasHelp' => $isHelpAvailable && $problemResource->activeKey !== null,
             'isRecipientRead' => $recipient !== null && in_array(
-                "{$problem->message_id}|{$recipient->actorType()}|{$recipient->actorId()}",
+                "{$problemResource->messageId}|{$recipient->actorType()}|{$recipient->actorId()}",
                 $read,
                 true,
             ),
-            'repairResult' => $problem->status === ProblemStatus::Fixed ? $problem->closed_reason : null,
+            'repairResult' => $problemResource->status === ProblemStatus::Fixed ? $problemResource->closedReason : null,
         ]);
     }
 

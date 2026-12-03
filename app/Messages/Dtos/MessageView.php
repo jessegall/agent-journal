@@ -27,18 +27,4 @@ final class MessageView extends Dto
         public readonly string|null $targetMessageId,
         public readonly string $sentAt,
     ) {}
-
-    public static function fromShownMessage(ShownMessage $message): self
-    {
-        return new self(
-            $message->id,
-            $message->inboxId,
-            $message->senderType,
-            $message->senderId,
-            $message->body,
-            $message->number,
-            $message->targetMessageId,
-            $message->sentAt,
-        );
-    }
 }

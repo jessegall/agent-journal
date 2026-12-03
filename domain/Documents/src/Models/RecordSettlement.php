@@ -13,6 +13,7 @@ use App\Support\Eloquent\JournalModel;
 use Carbon\CarbonImmutable;
 use Domain\Documents\Data\SettlementCard;
 use Domain\Documents\Exceptions\RecordImmutable;
+use Domain\Documents\Resources\RecordSettlementResource;
 use Domain\Documents\Support\RecordViewFactory;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
@@ -71,6 +72,16 @@ final class RecordSettlement extends JournalModel implements ReadableModel
         $recordSettlement->save();
 
         return $recordSettlement;
+    }
+
+    // ----------[ Transformers ]----------
+
+    /**
+     * The row as its one Resource, the value it is sent out as.
+     */
+    public function asResource(): RecordSettlementResource
+    {
+        return RecordSettlementResource::from($this);
     }
 
     // ----------[ Accessors ]----------

@@ -8,7 +8,7 @@ use App\Projects\Enums\ProjectFolderDiagnostic;
 use App\Projects\Enums\ProjectWorktreeStatus;
 use App\Projects\Models\ProjectWorktree;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
-use Spatie\LaravelData\Resource;
+use Spatie\LaravelData\Data;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
@@ -16,7 +16,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  * project, where it stands and why it was kept.
  */
 #[TypeScript]
-final class ProjectWorktreeRow extends Resource
+final class ProjectWorktreeRow extends Data
 {
     public function __construct(
         #[Ulid]
@@ -29,17 +29,19 @@ final class ProjectWorktreeRow extends Resource
         public readonly string|null $diagnostic,
     ) {}
 
-    public static function of(ProjectWorktree $tree): self
+    public static function fromProjectWorktree(ProjectWorktree $tree): self
     {
+        $treeResource = $tree->asResource();
+
         $diagnostic = ProjectFolderDiagnostic::sentenceFor($tree->diagnostic);
 
         return new self(
-            $tree->id,
+            $treeResource->id,
             $tree->agent->name,
-            $tree->branch,
-            $tree->base_commit,
-            $tree->relative_path,
-            $tree->status,
+            $treeResource->branch,
+            $treeResource->baseCommit,
+            $treeResource->relativePath,
+            $treeResource->status,
             $diagnostic,
         );
     }

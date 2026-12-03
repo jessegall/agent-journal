@@ -6,6 +6,7 @@ namespace App\Agents\Models;
 
 use App\Actors\PresenceWindow;
 use App\Agents\Events\SessionDepartureRequested;
+use App\Agents\Resources\AgentSessionResource;
 use App\Mcp\Concerns\BoundedReads;
 use App\Mcp\Concerns\Linkable;
 use App\Profiles\StartProfilePin;
@@ -326,6 +327,14 @@ final class AgentSession extends JournalModel implements ReadableModel
     }
 
     // ----------[ Transformers ]----------
+
+    /**
+     * The row as its one Resource, the value it is sent out as.
+     */
+    public function asResource(): AgentSessionResource
+    {
+        return AgentSessionResource::from($this);
+    }
 
     /**
      * The skill keys the profile requires that the start handed to the session, in the profile's order.
