@@ -8,19 +8,21 @@ use PhpParser\Node;
 use PhpParser\Node\Attribute;
 use PhpParser\Node\Expr\ClassConstFetch;
 use PhpParser\Node\Expr\FuncCall;
+use PhpParser\Node\Expr\MethodCall;
 use PhpParser\Node\Expr\New_;
 use PhpParser\Node\Expr\StaticCall;
 use PhpParser\Node\Name;
 use PhpParser\Node\Stmt\Class_;
+use PhpParser\Node\Stmt\ClassMethod;
 use PhpParser\NodeFinder;
 use Tests\Support\ScanCache\FileScan;
 
 /**
  * For each class a file declares: whether it is a Spatie Data class, whether it goes to the frontend, the classes its
- * values hold, and the classes the file sends across the process's edge: out to a client, storage, a queue or JSON,
- * or in from a request, an API answer or a stored value.
+ * values hold, and the classes the file sends out of the server: to a client, storage, a queue or JSON. A value that
+ * only comes in, from a request or an API answer, does not count.
  *
- * @implements FileScan<array{type: string, base: string|null, isModelView: bool, isTyped: bool, holds: list<string>, sends: list<string>}>
+ * @implements FileScan<array{type: string, base: string|null, isModelView: bool, isTyped: bool, holds: list<string>, returns: array<string, list<string>>, sends: list<string>}>
  */
 final readonly class DataExitScan implements FileScan
 {
@@ -34,19 +36,33 @@ final readonly class DataExitScan implements FileScan
     ];
 
     /**
-     * The folders whose classes hand values across the edge: what a method there returns leaves, and what it takes
-     * came in.
+     * The folders whose classes hand values out of the server: what a public method there returns leaves.
      */
     private const string EXIT_FOLDER = '#/(Mcp|Controllers|Loaders|Http/Responses|Drivers/Hooks)/#';
 
     /**
      * The folders whose classes are queued, broadcast or kept: what their constructors take leaves with them.
      */
+    /**
+     * The methods that turn a value into output.
+     */
+    /**
+     * The mark of a call whose answer another class's method declares, read as "@call:Class::method".
+     */
+    public const string CALL_MARK = '@call:';
+
+    private const array OUTPUT_METHODS = ['toArray', 'toJson', 'jsonSerialize', 'toResponse', 'transform', 'all'];
+
+    /**
+     * The calls that hand their arguments out as a result or a response.
+     */
+    private const array OUTPUT_CALLS = ['succeeded', 'json', 'structured', 'response'];
+
     private const string CARRIER_FOLDER = '#/(Events|Jobs)/|/States/.*State\.php$#';
 
     public function key(): string
     {
-        return 'data-exits-7';
+        return 'data-exits-10';
     }
 
     public function resultsIn(ParsedFile $file): array
@@ -65,6 +81,7 @@ final readonly class DataExitScan implements FileScan
                 'isModelView' => self::isMadeFromModel($class),
                 'isTyped' => self::hasAttribute($class->attrGroups, 'TypeScript'),
                 'holds' => self::heldTypesOf($class),
+                'returns' => self::returnTypesOf($class),
                 'sends' => self::sentTypesOf($class, $file->path),
             ];
         }
@@ -135,17 +152,10 @@ final readonly class DataExitScan implements FileScan
                 }
 
                 array_push($types, ...self::namesIn($method->returnType));
-
-                // A controller's parameters are filled from the request.
-                if (str_contains($path, '/Controllers/')) {
-                    foreach ($method->params as $parameter) {
-                        array_push($types, ...self::namesIn($parameter->type));
-                    }
-                }
             }
         }
 
-        array_push($types, ...self::hydratedIn($class));
+        array_push($types, ...self::serializedIn($class), ...self::namedForBuildingIn($class));
 
         foreach ($finder->findInstanceOf($class->stmts, FuncCall::class) as $call) {
             if ($call->name instanceof Name && $call->name->getLast() === 'json_encode') {
@@ -157,30 +167,194 @@ final readonly class DataExitScan implements FileScan
     }
 
     /**
-     * The classes hydrated from a value that came from outside: from() or collect() given anything but an array
-     * literal, such as a request, an API answer or a stored row, and the validating and request factories.
+     * The classes whose values the class turns into output: toArray(), toJson() or the like called on a value of a known
+     * class (a parameter, a property, or a variable made with new or a static call), or such a value handed to a tool
+     * result or a JSON response.
      *
      * @return list<string>
      */
-    private static function hydratedIn(Class_ $class): array
+    private static function serializedIn(Class_ $class): array
     {
+        $finder = new NodeFinder();
+        $properties = self::propertyTypesOf($class);
+        $returns = [];
         $types = [];
 
-        foreach (new NodeFinder()->findInstanceOf($class->stmts, StaticCall::class) as $call) {
-            if (! $call->class instanceof Name || ! $call->name instanceof Node\Identifier || $call->isFirstClassCallable()) {
-                continue;
+        foreach ($class->getMethods() as $method) {
+            $returns[$method->name->toString()] = self::namesIn($method->returnType);
+        }
+
+        foreach ($class->getMethods() as $method) {
+            $known = self::variableTypesIn($method, $properties, $returns);
+
+            foreach ($finder->findInstanceOf([$method], MethodCall::class) as $call) {
+                if ($call->name instanceof Node\Identifier && in_array($call->name->toString(), self::OUTPUT_METHODS, true)) {
+                    array_push($types, ...self::typesOf($call->var, $known, $properties, $returns));
+                }
             }
 
-            $method = $call->name->toString();
-            $first = $call->getArgs()[0]->value ?? null;
-            $isOutside = in_array($method, ['from', 'collect'], true) && $first !== null && ! $first instanceof Node\Expr\Array_;
+            foreach ($finder->find([$method], fn (Node $node) => ($node instanceof MethodCall || $node instanceof StaticCall)
+                && $node->name instanceof Node\Identifier && in_array($node->name->toString(), self::OUTPUT_CALLS, true)) as $call) {
+                if (! $call instanceof MethodCall && ! $call instanceof StaticCall) {
+                    continue;
+                }
 
-            if ($isOutside || in_array($method, ['validateAndCreate', 'validate', 'fromRequest'], true)) {
-                $types[] = $call->class->toString();
+                foreach ($call->getArgs() as $argument) {
+                    array_push($types, ...self::typesOf($argument->value, $known, $properties, $returns));
+                }
             }
         }
 
         return $types;
+    }
+
+    /**
+     * The class each method of the class returns, by method name.
+     *
+     * @return array<string, list<string>>
+     */
+    private static function returnTypesOf(Class_ $class): array
+    {
+        $returns = [];
+
+        foreach ($class->getMethods() as $method) {
+            $returns[$method->name->toString()] = self::namesIn($method->returnType);
+        }
+
+        return $returns;
+    }
+
+    /**
+     * The value classes named with ::class as an argument of the class's own method, such as a receipt class a service
+     * builds and keeps.
+     *
+     * @return list<string>
+     */
+    private static function namedForBuildingIn(Class_ $class): array
+    {
+        $types = [];
+
+        foreach (new NodeFinder()->findInstanceOf($class->stmts, MethodCall::class) as $call) {
+            if (! self::isRootedAtThis($call->var) || $call->isFirstClassCallable()) {
+                continue;
+            }
+
+            foreach ($call->getArgs() as $argument) {
+                $value = $argument->value;
+
+                if ($value instanceof ClassConstFetch && $value->class instanceof Name
+                    && $value->name instanceof Node\Identifier && $value->name->toString() === 'class') {
+                    $types[] = $value->class->toString();
+                }
+            }
+        }
+
+        return $types;
+    }
+
+    /**
+     * The class of each property the class declares, by property name.
+     *
+     * @return array<string, list<string>>
+     */
+    private static function propertyTypesOf(Class_ $class): array
+    {
+        $types = [];
+
+        foreach ($class->getProperties() as $property) {
+            foreach ($property->props as $item) {
+                $types[$item->name->toString()] = self::namesIn($property->type);
+            }
+        }
+
+        $constructor = $class->getMethod('__construct');
+
+        foreach ($constructor === null ? [] : $constructor->params as $parameter) {
+            if ($parameter->flags !== 0 && $parameter->var instanceof Node\Expr\Variable && is_string($parameter->var->name)) {
+                $types[$parameter->var->name] = self::namesIn($parameter->type);
+            }
+        }
+
+        return $types;
+    }
+
+    /**
+     * The class of each variable the method types: its parameters, and variables made with new, a static call or a
+     * call on a value of a known class.
+     *
+     * @param  array<string, list<string>>  $properties
+     * @param  array<string, list<string>>  $returns
+     * @return array<string, list<string>>
+     */
+    private static function variableTypesIn(ClassMethod $method, array $properties, array $returns): array
+    {
+        $types = [];
+
+        foreach ($method->params as $parameter) {
+            if ($parameter->var instanceof Node\Expr\Variable && is_string($parameter->var->name)) {
+                $types[$parameter->var->name] = self::namesIn($parameter->type);
+            }
+        }
+
+        foreach (new NodeFinder()->findInstanceOf([$method], Node\Expr\Assign::class) as $assign) {
+            if ($assign->var instanceof Node\Expr\Variable && is_string($assign->var->name)) {
+                $made = self::madeClassOf($assign->expr);
+                $called = $assign->expr instanceof MethodCall ? self::typesOf($assign->expr, $types, $properties, $returns) : [];
+                $types[$assign->var->name] = $made === null ? ($called ?: ($types[$assign->var->name] ?? [])) : [$made];
+            }
+        }
+
+        return $types;
+    }
+
+    /**
+     * The classes an expression's value is known to be.
+     *
+     * @param  array<string, list<string>>  $variables
+     * @param  array<string, list<string>>  $properties
+     * @param  array<string, list<string>>  $returns  the class's own methods' return types
+     * @return list<string>
+     */
+    private static function typesOf(Node\Expr $value, array $variables, array $properties, array $returns): array
+    {
+        $made = self::madeClassOf($value);
+
+        return match (true) {
+            $made !== null => [$made],
+            $value instanceof Node\Expr\Variable && is_string($value->name) => $variables[$value->name] ?? [],
+            $value instanceof Node\Expr\PropertyFetch && $value->name instanceof Node\Identifier => $properties[$value->name->toString()] ?? [],
+            $value instanceof MethodCall && self::isThis($value->var) && $value->name instanceof Node\Identifier => $returns[$value->name->toString()] ?? [],
+            $value instanceof MethodCall && $value->name instanceof Node\Identifier => array_map(
+                fn (string $receiver) => self::CALL_MARK.$receiver.'::'.$value->name->toString(),
+                self::typesOf($value->var, $variables, $properties, $returns),
+            ),
+            default => [],
+        };
+    }
+
+    private static function isRootedAtThis(Node\Expr $value): bool
+    {
+        while ($value instanceof Node\Expr\PropertyFetch) {
+            $value = $value->var;
+        }
+
+        return self::isThis($value);
+    }
+
+    private static function isThis(Node\Expr $value): bool
+    {
+        return $value instanceof Node\Expr\Variable && $value->name === 'this';
+    }
+
+    /**
+     * The class a new or a static call on a named class makes, such as new Receipt() or Receipt::from([...]).
+     */
+    private static function madeClassOf(Node\Expr $value): string|null
+    {
+        $isMade = ($value instanceof New_ || $value instanceof StaticCall) && $value->class instanceof Name
+            && ! in_array(strtolower($value->class->toString()), ['self', 'static', 'parent'], true);
+
+        return $isMade ? $value->class->toString() : null;
     }
 
     /**

@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 /*
  * Lists every Spatie value class whose base does not match where its values go (a Resource stands for a model and
- * crosses the process edge, a Data crosses it otherwise, a Dto never does), as DataExitsTest judges them. --apply
- * switches each class's base and its import.
+ * crosses the process edge, a Data crosses it otherwise, a Dto never does), and each Dto named as Data, as
+ * DataExitsTest judges them. --apply switches each class's base and its import, and renames the Dtos with the mover.
  *
  *   php tools/refactoring/data-bases.php [--apply]
  */
@@ -18,6 +18,7 @@ $root = dirname(__DIR__, 2);
 $isApplying = in_array('--apply', $argv, true);
 $folders = ["{$root}/app", ...glob("{$root}/domain/*/src", GLOB_ONLYDIR) ?: []];
 $faults = DataExits::misbasedIn($folders);
+$renames = [];
 
 foreach ($faults as $fault) {
     echo $fault, "\n";
@@ -25,11 +26,25 @@ foreach ($faults as $fault) {
     if ($isApplying) {
         [$class, $change] = explode(': ', $fault);
         [$from, $to] = explode(' -> ', $change);
+
+        if ($from === 'named Data') {
+            $renames[] = "{$class} {$to} # a Dto is never named Data";
+
+            continue;
+        }
+
         switchBase(fileOf($class, $root), $from, $to);
     }
 }
 
-echo count($faults), $isApplying ? " classes switched\n" : " classes to switch\n";
+// The renames go through the mover once the bases are switched, so every reference follows.
+if ($renames !== []) {
+    $list = tempnam(sys_get_temp_dir(), 'data-renames');
+    file_put_contents($list, implode("\n", $renames)."\n");
+    passthru(PHP_BINARY.' '.escapeshellarg(__DIR__.'/move.php').' --list='.escapeshellarg($list));
+}
+
+echo count($faults), $isApplying ? " classes switched or renamed\n" : " classes to switch or rename\n";
 
 function fileOf(string $class, string $root): string
 {

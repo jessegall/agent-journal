@@ -14,7 +14,8 @@ use Tests\Support\ScanCache\ScanCache;
 final readonly class DataExits
 {
     /**
-     * Each value class whose base is not the one it needs, as "class: base -> needed", sorted by class.
+     * Each value class whose base is not the one it needs, as "class: base -> needed", and each Dto named as Data, as
+     * "class: named Data -> new name", sorted by class.
      *
      * @param  list<string>  $folders
      * @return list<string>
@@ -24,10 +25,12 @@ final readonly class DataExits
         $holds = [];
         $crossing = [];
         $values = [];
+        $returns = [];
 
         foreach (ScanCache::findingsInFolders(new DataExitScan(), $folders) as $shapes) {
             foreach ($shapes as $shape) {
                 array_push($crossing, ...$shape['sends']);
+                $returns[$shape['type']] = $shape['returns'];
 
                 // Only a value carries what it holds across the edge; a service's fields stay behind.
                 if ($shape['base'] !== null || $shape['isTyped']) {
@@ -44,7 +47,7 @@ final readonly class DataExits
             }
         }
 
-        $reached = self::reachedFrom($crossing, $holds);
+        $reached = self::reachedFrom(self::resolvedCalls($crossing, $returns), $holds);
         $faults = [];
 
         foreach ($values as $type => $shape) {
@@ -57,11 +60,41 @@ final readonly class DataExits
             if ($needed !== $shape['base']) {
                 $faults[] = "{$type}: {$shape['base']} -> {$needed}";
             }
+
+            // A Dto is a plain value inside the code, never named as Data.
+            if ($needed === 'Dto' && str_ends_with($type, 'Data')) {
+                $faults[] = "{$type}: named Data -> ".substr($type, 0, -4);
+            }
         }
 
         sort($faults);
 
         return $faults;
+    }
+
+    /**
+     * The crossing classes with each call mark replaced by what that method returns.
+     *
+     * @param  list<string>  $crossing
+     * @param  array<string, array<string, list<string>>>  $returns
+     * @return list<string>
+     */
+    private static function resolvedCalls(array $crossing, array $returns): array
+    {
+        $resolved = [];
+
+        foreach ($crossing as $type) {
+            if (! str_starts_with($type, DataExitScan::CALL_MARK)) {
+                $resolved[] = $type;
+
+                continue;
+            }
+
+            [$class, $method] = explode('::', substr($type, strlen(DataExitScan::CALL_MARK)));
+            array_push($resolved, ...($returns[$class][$method] ?? []));
+        }
+
+        return $resolved;
     }
 
     /**
