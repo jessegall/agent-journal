@@ -40,15 +40,16 @@ final class ChatControllerHomeGetTest extends GuardedRouteEntryTestCase
     {
         $this->journal->owner()->installProfiles()->idleAgent('Agent 2', 'agent');
 
+        $inboxes = Inbox::query()->count();
         $this->actingAs($this->journal->ownerUser())->get(route('chat.home'))->assertInertia(
             fn (AssertableInertia $page) => $page->component(ChatController::PAGE)
                 ->missing('chat.conversation')
                 ->missing('chat.selectedInboxId')
+                ->where('chat.chats', [])
                 ->etc(),
         );
 
-        $chats = Inbox::query()->unnamed()->count();
-        $this->assertSame(0, $chats);
+        $this->assertSame($inboxes, Inbox::query()->count());
     }
 
     public function test_the_home_offers_the_account_wizard_while_no_account_is_signed_in(): void

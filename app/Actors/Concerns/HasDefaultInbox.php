@@ -65,4 +65,15 @@ trait HasDefaultInbox
     {
         $query->where('default_inbox_id', $inboxId);
     }
+
+    /**
+     * The inbox ids named by actors on this query.
+     *
+     * @param  Builder<static>  $query
+     */
+    #[Scope]
+    protected function defaultInboxIds(Builder $query): void
+    {
+        $query->whereNotNull('default_inbox_id')->select('default_inbox_id');
+    }
 }
