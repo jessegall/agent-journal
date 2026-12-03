@@ -35,7 +35,7 @@ use App\Providers\Concerns\LoadsCoreRoutes;
 use App\Scripts\NoStopPreparation;
 use App\Sessions\Contracts\StartTransaction;
 use App\Sessions\Models\StopCheck;
-use App\Sessions\States\Support\SessionStateLifecycle;
+use App\Sessions\States\Support\SessionBaseStates;
 use App\Skills\Contracts\Work\StackTransactionRunner;
 use App\States\ActorStackSessionProvider;
 use App\States\AgentFocusStore;
@@ -104,7 +104,7 @@ final class HooksServiceProvider extends ServiceProvider
         $this->app->singleton(StateTypes::class);
         $this->app->singleton(StateMethods::class);
 
-        $this->app->when(SessionStateLifecycle::class)
+        $this->app->when(SessionBaseStates::class)
             ->needs('$baseStates')
             ->give(self::baseStatesOf($this->app->make(Repository::class)->array('journal.sessions.base_states')));
 

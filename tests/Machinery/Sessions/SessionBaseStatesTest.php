@@ -6,7 +6,7 @@ namespace Tests\Machinery\Sessions;
 
 use App\Agents\Models\AgentStackRow;
 use App\Domains\DomainRegistry;
-use App\Sessions\States\Support\SessionStateLifecycle;
+use App\Sessions\States\Support\SessionBaseStates;
 use App\Support\Storage\FrameRecord;
 use App\Support\Storage\FrameRecords;
 use Tests\Support\Entries\Attributes\TestsMachinery;
@@ -17,8 +17,8 @@ use Tests\TestCase;
  * A stack stored before the root was its bottom gains the root under it and the base states its enabled domains
  * contribute right above, every frame it had kept as it was; a stack that has them all is given back as it is.
  */
-#[TestsMachinery(SessionStateLifecycle::class)]
-final class SessionStateLifecycleStackUpgradeTest extends TestCase
+#[TestsMachinery(SessionBaseStates::class)]
+final class SessionBaseStatesTest extends TestCase
 {
     use RefreshHookDatabase;
 
@@ -49,8 +49,8 @@ final class SessionStateLifecycleStackUpgradeTest extends TestCase
             $withoutRoot[0]->values,
         );
 
-        $lifecycle = $this->app->make(SessionStateLifecycle::class);
-        $upgraded = $lifecycle->rooted(new FrameRecords($withoutRoot), $session->target);
+        $baseStates = $this->app->make(SessionBaseStates::class);
+        $upgraded = $baseStates->rooted(new FrameRecords($withoutRoot), $session->target);
 
         $this->assertSame(
             [
@@ -63,6 +63,6 @@ final class SessionStateLifecycleStackUpgradeTest extends TestCase
         );
         $this->assertSame($withoutRoot[0]->id, $upgraded->all()[3]->id);
         $this->assertFalse($upgraded->all()[3]->isBottom);
-        $this->assertSame($upgraded, $lifecycle->rooted($upgraded, $session->target));
+        $this->assertSame($upgraded, $baseStates->rooted($upgraded, $session->target));
     }
 }
