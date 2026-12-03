@@ -7,6 +7,7 @@ namespace Domain\Integrations\Support;
 use Domain\Integrations\Dtos\GithubIdentity;
 use Domain\Integrations\Dtos\GithubRepository;
 use Domain\Integrations\Dtos\GithubRepositoryPage;
+use Domain\Integrations\Enums\GitBodyEncoding;
 use Domain\Integrations\Enums\GitRead;
 use Domain\Integrations\Exceptions\GithubTokenRefused;
 use Illuminate\Http\Client\ConnectionException;
@@ -98,11 +99,16 @@ final readonly class GithubApi
     /**
      * The pack the clone asks for with the body, streamed from GitHub's Git with the token.
      */
-    public function gitPack(#[SensitiveParameter] string $token, string $fullName, string $body): Response
-    {
+    public function gitPack(
+        #[SensitiveParameter]
+        string $token,
+        string $fullName,
+        string $body,
+        GitBodyEncoding $encoding,
+    ): Response {
         $address = self::GIT_ADDRESS.$fullName.'.git/'.GitRead::Pack->path();
 
-        return $this->sendPackRead($token, $address, $body);
+        return $this->sendPackRead($token, $address, $body, $encoding);
     }
 
     private function sendAdvertisementRead(#[SensitiveParameter] string $token, string $address): Response
@@ -110,11 +116,17 @@ final readonly class GithubApi
         return $this->gitRequest($token, GitRead::Advertisement)->get($address, ['service' => 'git-upload-pack']);
     }
 
-    private function sendPackRead(#[SensitiveParameter] string $token, string $address, string $body): Response
-    {
+    private function sendPackRead(
+        #[SensitiveParameter]
+        string $token,
+        string $address,
+        string $body,
+        GitBodyEncoding $encoding,
+    ): Response {
         $contentType = GitRead::Pack->contentType();
+        $request = $this->gitRequest($token, GitRead::Pack)->withHeaders($encoding->headers());
 
-        return $this->gitRequest($token, GitRead::Pack)->withBody($body, $contentType)->post($address);
+        return $request->withBody($body, $contentType)->post($address);
     }
 
     private function gitRequest(#[SensitiveParameter] string $token, GitRead $read): PendingRequest

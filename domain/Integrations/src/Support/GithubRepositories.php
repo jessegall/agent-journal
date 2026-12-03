@@ -7,6 +7,7 @@ namespace Domain\Integrations\Support;
 use App\Actors\ActorReference;
 use App\Projects\Data\RepositoryPageData;
 use Domain\Integrations\Dtos\GithubRepository;
+use Domain\Integrations\Enums\GitBodyEncoding;
 use Domain\Integrations\Enums\GitRead;
 use Domain\Integrations\Enums\IntegrationProvider;
 use Domain\Integrations\Exceptions\CredentialUnreadable;
@@ -85,13 +86,18 @@ final readonly class GithubRepositories
      * @throws IntegrationNotConnected
      * @throws CredentialUnreadable
      */
-    public function gitRead(ActorReference $owner, string $fullName, GitRead $read, string $body): Response
-    {
+    public function gitRead(
+        ActorReference $owner,
+        string $fullName,
+        GitRead $read,
+        string $body,
+        GitBodyEncoding $encoding,
+    ): Response {
         $token = $this->tokenOf($owner);
 
         return match ($read) {
             GitRead::Advertisement => $this->github->gitAdvertisement($token, $fullName),
-            GitRead::Pack => $this->github->gitPack($token, $fullName, $body),
+            GitRead::Pack => $this->github->gitPack($token, $fullName, $body, $encoding),
         };
     }
 

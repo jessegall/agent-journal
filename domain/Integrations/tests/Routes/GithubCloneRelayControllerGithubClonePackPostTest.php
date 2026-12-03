@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Integrations\Tests\Routes;
 
 use App\Support\Files\Enums\Place;
+use Domain\Integrations\Enums\GitBodyEncoding;
 use Domain\Integrations\IntegrationsDomain;
 use Domain\Integrations\Models\GithubImport;
 use Domain\Integrations\Tests\Fixtures\IntegrationFixtures;
@@ -48,6 +49,26 @@ final class GithubCloneRelayControllerGithubClonePackPostTest extends RouteEntry
             && $request->hasHeader('Authorization', 'Basic '.base64_encode('x-access-token:'.IntegrationFixtures::TOKEN)));
     }
 
+    public function test_a_gzipped_request_reaches_github_marked_as_gzipped(): void
+    {
+        $import = $this->cloningImport();
+        Http::fake(['github.com/*' => Http::response('PACK-bytes', 200)]);
+
+        $this->sendPack($import->id, self::CREDENTIAL, GitBodyEncoding::Gzip->value)->assertOk();
+
+        Http::assertSent(fn (Request $request) => $request->hasHeader('Content-Encoding', GitBodyEncoding::Gzip->value));
+    }
+
+    public function test_a_body_in_another_encoding_is_refused(): void
+    {
+        $import = $this->cloningImport();
+        Http::fake();
+
+        $this->sendPack($import->id, self::CREDENTIAL, 'br')->assertStatus(415);
+
+        Http::assertNothingSent();
+    }
+
     public function test_another_credential_reads_nothing(): void
     {
         $import = $this->cloningImport();
@@ -81,9 +102,13 @@ final class GithubCloneRelayControllerGithubClonePackPostTest extends RouteEntry
         return $integrations->githubImport('Owner', 'octo-owner/shop', self::CREDENTIAL);
     }
 
-    private function sendPack(string $importId, string $credential): TestResponse
+    private function sendPack(string $importId, string $credential, string $encoding = ''): TestResponse
     {
-        $server = ['HTTP_AUTHORIZATION' => "Bearer {$credential}", 'CONTENT_TYPE' => 'application/x-git-upload-pack-request'];
+        $server = [
+            'HTTP_AUTHORIZATION' => "Bearer {$credential}",
+            'CONTENT_TYPE' => 'application/x-git-upload-pack-request',
+            'HTTP_CONTENT_ENCODING' => $encoding,
+        ];
 
         return $this->call('POST', $this->address($importId), server: $server, content: '0032want');
     }

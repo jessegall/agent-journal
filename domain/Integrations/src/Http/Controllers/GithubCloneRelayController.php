@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Http\Controllers;
 
+use Domain\Integrations\Enums\GitBodyEncoding;
 use Domain\Integrations\Enums\GitRead;
 use Domain\Integrations\Models\GithubImport;
 use Domain\Integrations\Support\GithubRepositories;
@@ -36,7 +37,7 @@ final readonly class GithubCloneRelayController
             return new Response('', 403);
         }
 
-        return $this->relay($request, $import, GitRead::Advertisement);
+        return $this->relay($request, $import, GitRead::Advertisement, GitBodyEncoding::Plain);
     }
 
     public function pack(Request $request, string $import): Response|StreamedResponse
@@ -45,11 +46,21 @@ final readonly class GithubCloneRelayController
             return new Response('', 413);
         }
 
-        return $this->relay($request, $import, GitRead::Pack);
+        $encoding = GitBodyEncoding::tryFrom($request->header('Content-Encoding', ''));
+
+        if ($encoding === null) {
+            return new Response('', 415);
+        }
+
+        return $this->relay($request, $import, GitRead::Pack, $encoding);
     }
 
-    private function relay(Request $request, string $importId, GitRead $read): Response|StreamedResponse
-    {
+    private function relay(
+        Request $request,
+        string $importId,
+        GitRead $read,
+        GitBodyEncoding $encoding,
+    ): Response|StreamedResponse {
         $digest = hash('sha256', (string) $request->bearerToken());
         $import = GithubImport::findCloningByDigest($digest);
 
@@ -58,7 +69,7 @@ final readonly class GithubCloneRelayController
         }
 
         $body = $request->getContent();
-        $upstream = $this->repositories->gitRead($import->owningActor(), $import->full_name, $read, $body);
+        $upstream = $this->repositories->gitRead($import->owningActor(), $import->full_name, $read, $body, $encoding);
 
         if (! $upstream->successful()) {
             return new Response('', 502);
