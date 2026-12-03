@@ -144,7 +144,7 @@ function confirmFolder(): void {
     if (props.attempt !== null) {
         notice.value = null;
         sendPageAction(confirmAttempt(props.attempt.id), {}, {
-            only: ["exports", "exportAttempt"],
+            only: ["exports", "exportAttempt", "projects", "machineFolders"],
             onSuccess: finish,
             onError: showRefusal,
         });
@@ -206,18 +206,27 @@ function connectFolder(folder: ProjectExportRowData): void {
                     <Card tone="plain" radius="field">
                         <NameBlock tight mono>
                             <template #title>{{ attempt.folderName ?? "Reported folder" }}</template>
-                            <template #subline><span data-reported-path>{{ attempt.reportedPath }}</span></template>
+                            <template #subline>
+                                <span data-reported-path>
+                                    <template v-if="attempt.hostMachineName">{{ attempt.hostMachineName }} · </template>{{ attempt.reportedPath }}
+                                </span>
+                            </template>
                         </NameBlock>
                     </Card>
-                    <HintText>
-                        Confirm the folder and the updater will add it. The agent daemon restarts, so agents may be
-                        unavailable for a moment.
-                    </HintText>
+                    <template v-if="attempt.hostMachineName">
+                        <HintText>Confirm the folder to link it from {{ attempt.hostMachineName }} as a project of its own.</HintText>
+                    </template>
+                    <template v-else>
+                        <HintText>
+                            Confirm the folder and the updater will add it. The agent daemon restarts, so agents may be
+                            unavailable for a moment.
+                        </HintText>
+                    </template>
                 </Stack>
             </template>
             <template v-else-if="isWaiting && issued !== null">
                 <FolderReportLine :key="issued.attemptId" :code-line="issued.codeLine" :expires-at="issued.expiresAt"
-                    :folder-name="attempt?.folderName ?? null" :is-local-installation="isLocalInstallation" />
+                    :folder-name="attempt?.folderName ?? null" />
             </template>
             <template v-else-if="hasEnded">
                 <CenteredState role="status" data-attempt-ended>

@@ -5,8 +5,15 @@ import Button from "@library/Button";
 import Icon from "@library/Icon";
 import IconButton from "@library/IconButton";
 import ListRow from "@library/ListRow";
-import StateBadge, { type StateTone } from "@library/StateBadge";
+import Spinner from "@library/Spinner";
+import ProjectIcon from "./ProjectIcon.vue";
+import SwitchCase from "@library/SwitchCase";
 
+/**
+ * A folder linked on this computer as the list shows it: its name, then its path, or why it failed. Its state is the
+ * mark on its icon, named for a screen reader: a check once connected, a spinner while it connects or waits, an alert
+ * when it failed.
+ */
 const props = defineProps<{ folder: ProjectExportRowData; selected?: boolean }>();
 const emit = defineEmits<{
     connect: [folder: ProjectExportRowData];
@@ -14,21 +21,20 @@ const emit = defineEmits<{
     open: [projectId: string];
 }>();
 
-const statuses: Record<NonNullable<ProjectExportRowData["status"]>, { label: string; tone: StateTone }> = {
-    preparing: { label: "Connecting…", tone: "busy" },
-    ready: { label: "Connected", tone: "good" },
-    failed: { label: "Failed", tone: "danger" },
-    removed: { label: "Removed", tone: "quiet" },
+const states: Record<NonNullable<ProjectExportRowData["status"]>, { label: string; mark: string }> = {
+    preparing: { label: "Connecting", mark: "busy" },
+    ready: { label: "Connected", mark: "done" },
+    failed: { label: "Failed", mark: "failed" },
+    removed: { label: "Removed", mark: "none" },
 };
 
 const name = computed(() => props.folder.machinePath.split(/[\\/]/).filter(Boolean).at(-1) ?? props.folder.id);
 const state = computed(() => {
-    if (!props.folder.isBound) return { label: "Waiting for the updater", tone: "waiting" } as const;
+    if (!props.folder.isBound) return { label: "Waiting for the updater", mark: "busy" };
 
-    return props.folder.status === null
-        ? { label: "Ready to connect", tone: "quiet" } as const
-        : statuses[props.folder.status];
+    return props.folder.status === null ? { label: "Ready to connect", mark: "none" } : states[props.folder.status];
 });
+const failure = computed(() => (props.folder.status === "failed" ? props.folder.diagnostic : null));
 
 /** A folder that belongs to a project opens that project in the reader, as a project row does. */
 function openProject(): void {
@@ -38,44 +44,42 @@ function openProject(): void {
 
 <template>
     <ListRow static :opens="folder.projectId !== null" :selected="selected" variant="two" data-exported-folder
-        class="gap-2.5 px-1.5" @click="openProject">
+        @click="openProject">
         <template #lead>
-            <span class="relative grid size-8 shrink-0 place-items-center rounded-field border border-line bg-chip text-text-2">
-                <Icon name="folder-link" :size="16" />
-                <template v-if="folder.status === 'ready'">
-                    <span class="absolute -right-0.5 -bottom-0.5 rounded-full bg-bg p-px text-tone-good">
-                        <Icon name="tick" :size="11" />
-                    </span>
-                </template>
-            </span>
+            <ProjectIcon name="folder-link">
+                <span class="absolute -right-0.5 -bottom-0.5 rounded-full bg-bg p-px" role="img" :aria-label="state.label"
+                    :title="state.label" data-exported-folder-status>
+                    <SwitchCase :value="state.mark">
+                        <template #done><Icon name="tick" :size="11" class="text-tone-good" /></template>
+                        <template #failed><Icon name="alert" :size="11" class="text-danger" /></template>
+                        <template #busy><Spinner /></template>
+                    </SwitchCase>
+                </span>
+            </ProjectIcon>
         </template>
         <template #title>{{ name }}</template>
         <template #subline>
-            Linked folder on this computer<template v-if="folder.status === 'ready'">, agents work in it</template>
-        </template>
-        <template #extra>
-            <span class="font-mono text-badge text-text-3 [overflow-wrap:anywhere]">{{ folder.machinePath }}</span>
-            <template v-if="folder.status === 'failed' && folder.diagnostic">
-                <small class="text-badge text-danger" role="alert">{{ folder.diagnostic }}</small>
-            </template>
+            <template v-if="failure"><span class="text-danger" role="alert">{{ failure }}</span></template>
+            <template v-else><span class="font-mono">{{ folder.machinePath }}</span></template>
         </template>
         <template #trail>
-            <span class="flex max-w-[48%] shrink-0 flex-wrap items-center justify-end gap-1.5 text-right">
-                <StateBadge v-bind="state" data-exported-folder-status />
-                <template v-if="folder.status === 'ready'">
+            <SwitchCase :value="folder.status ?? (folder.isBound ? 'unconnected' : 'waiting')">
+                <template #ready>
                     <IconButton icon="refresh" label="Check again" data-connect-folder @click.stop="emit('connect', folder)" />
                 </template>
-                <template v-else-if="folder.status === 'removed' && folder.projectId">
-                    <Button size="small" variant="bordered" data-reattach-folder @click.stop="emit('reattach', folder.projectId)">
-                        Reattach
-                    </Button>
+                <template #removed>
+                    <template v-if="folder.projectId">
+                        <Button size="small" variant="bordered" data-reattach-folder
+                            @click.stop="emit('reattach', folder.projectId)">Reattach</Button>
+                    </template>
                 </template>
-                <template v-else-if="folder.isBound && (folder.status === null || folder.status === 'failed')">
-                    <Button size="small" variant="bordered" data-connect-folder @click.stop="emit('connect', folder)">
-                        {{ folder.status === "failed" ? "Retry" : "Connect" }}
-                    </Button>
+                <template #failed>
+                    <Button size="small" variant="bordered" data-connect-folder @click.stop="emit('connect', folder)">Retry</Button>
                 </template>
-            </span>
+                <template #unconnected>
+                    <Button size="small" variant="bordered" data-connect-folder @click.stop="emit('connect', folder)">Connect</Button>
+                </template>
+            </SwitchCase>
         </template>
     </ListRow>
 </template>

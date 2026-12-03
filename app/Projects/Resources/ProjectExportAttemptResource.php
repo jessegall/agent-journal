@@ -25,6 +25,7 @@ final class ProjectExportAttemptResource extends Resource
         public readonly ProjectExportAttemptStatus $status,
         public readonly string|null $folderName,
         public readonly string|null $reportedPath,
+        public readonly string|null $hostMachineName,
         public readonly CarbonImmutable $expiresAt,
         public readonly CarbonImmutable $createdAt,
         public readonly CarbonImmutable $updatedAt,

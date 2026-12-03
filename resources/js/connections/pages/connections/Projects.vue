@@ -20,6 +20,7 @@ defineProps<{
     exportRefusal?: ProjectsPage["exportRefusal"];
     exportAttempt?: ProjectsPage["exportAttempt"];
     isLocalInstallation?: ProjectsPage["isLocalInstallation"];
+    machineFolders: NonNullable<ProjectsPage["machineFolders"]>;
 }>();
 const { visit } = useListQuery();
 
@@ -51,7 +52,7 @@ setLayoutProps({ title: "Projects" });
             </template>
             <template #list>
                 <ConnectedProjects :exports="exports" :refusal="exportRefusal ?? null" :projects="projects"
-                    :shown-id="shown?.project.id ?? null" @open="openProject" />
+                    :machine-folders="machineFolders" :shown-id="shown?.project.id ?? null" @open="openProject" />
             </template>
             <template #reader>
                 <template v-if="shown">

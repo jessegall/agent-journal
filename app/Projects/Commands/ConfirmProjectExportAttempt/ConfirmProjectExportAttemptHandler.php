@@ -8,6 +8,8 @@ use App\Bus\Attributes\AtomicChildren;
 use App\Bus\Contracts\CommandHandler;
 use App\Projects\Commands\AskProjectExport\AskProjectExportCommand;
 use App\Projects\Exceptions\ProjectFolderRefused;
+use App\Projects\Models\HostMachineFolder;
+use App\Projects\Models\Project;
 use App\Projects\Models\ProjectExportAttempt;
 use App\Projects\Project\ProjectExportCatalogue;
 use Generator;
@@ -27,6 +29,12 @@ final readonly class ConfirmProjectExportAttemptHandler implements CommandHandle
         $attempt = ProjectExportAttempt::findLockedOfActor($command->attemptId)
             ?? throw ProjectFolderRefused::attemptEnded();
 
+        if ($attempt->isFromHostMachine()) {
+            $this->linkFromHostMachine($attempt);
+
+            return null;
+        }
+
         $path = (string) $attempt->reported_path;
         $exportId = $this->exports->freeIdFor($path);
 
@@ -35,5 +43,19 @@ final readonly class ConfirmProjectExportAttemptHandler implements CommandHandle
         $attempt->confirm($exportId);
 
         return null;
+    }
+
+    /**
+     * A folder on another computer becomes a project of its own, linked to that computer and path; nothing is added to
+     * the journal's machine.
+     *
+     * @throws ProjectFolderRefused when nothing was reported, or the request ended
+     */
+    private function linkFromHostMachine(ProjectExportAttempt $attempt): void
+    {
+        $attempt->confirmLink();
+        $path = (string) $attempt->reported_path;
+        $project = Project::create("host-machine-folder:{$attempt->id}", basename($path));
+        HostMachineFolder::create($attempt, $project);
     }
 }

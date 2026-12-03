@@ -21,6 +21,6 @@ final readonly class RecordProjectExportPathHandler implements CommandHandler
             throw ProjectFolderRefused::codeUnknown();
         }
 
-        $attempt->recordPath($command->path);
+        $attempt->recordPath($command->path, $command->hostMachineName);
     }
 }

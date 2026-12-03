@@ -11,7 +11,6 @@ describe("FolderReportLine", () => {
                 codeLine,
                 expiresAt: "2026-12-03T14:23:00Z",
                 folderName: "photos",
-                isLocalInstallation: true,
             },
         });
 

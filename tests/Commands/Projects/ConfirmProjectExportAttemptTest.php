@@ -11,6 +11,8 @@ use App\Projects\Commands\RecordProjectExportPath\RecordProjectExportPathCommand
 use App\Projects\Dtos\ProjectExport;
 use App\Projects\Enums\ProjectExportAttemptStatus;
 use App\Projects\Exceptions\ProjectFolderRefused;
+use App\Projects\Models\HostMachineFolder;
+use App\Projects\Models\Project;
 use App\Projects\Models\ProjectExportAttempt;
 use App\Projects\Project\ProjectExportCatalogue;
 use Tests\Support\Entries\Attributes\TestsCommand;
@@ -51,6 +53,19 @@ final class ConfirmProjectExportAttemptTest extends TestCase
         );
     }
 
+    public function test_a_folder_on_another_computer_becomes_a_project_linked_to_that_computer(): void
+    {
+        $attemptId = $this->reported('/Users/lee/tunler', 'lees-mac');
+
+        $this->journal->asOwner(new ConfirmProjectExportAttemptCommand($attemptId));
+
+        $folder = HostMachineFolder::query()->acrossActors()->sole();
+        $this->assertSame(['lees-mac', '/Users/lee/tunler'], [$folder->host_machine_name, $folder->path]);
+        $this->assertSame('tunler', Project::query()->findOrFail($folder->project_id)->label);
+        $waiting = $this->app->make(ProjectExportCatalogue::class)->waiting();
+        $this->assertNotContains('/Users/lee/tunler', array_column($waiting, 'hostPath'));
+    }
+
     public function test_a_request_that_reported_nothing_is_refused(): void
     {
         $attemptId = $this->journal->asOwner(new IssueProjectExportAttemptCommand('digest-1', null));
@@ -69,10 +84,10 @@ final class ConfirmProjectExportAttemptTest extends TestCase
         $this->journal->asOwner(new ConfirmProjectExportAttemptCommand($attemptId));
     }
 
-    private function reported(string $path): string
+    private function reported(string $path, string|null $hostMachineName = null): string
     {
         $attemptId = $this->journal->asOwner(new IssueProjectExportAttemptCommand('digest-1', null));
-        $report = new RecordProjectExportPathCommand('digest-1', $path);
+        $report = new RecordProjectExportPathCommand('digest-1', $path, $hostMachineName);
         $this->journal->runAsJournal(CommandEntry::FolderReport, 'folder report', $report);
 
         return $attemptId;

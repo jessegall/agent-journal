@@ -20,5 +20,6 @@ final readonly class RecordProjectExportPathCommand extends Command
     public function __construct(
         public string $codeDigest,
         public string $path,
+        public string|null $hostMachineName,
     ) {}
 }

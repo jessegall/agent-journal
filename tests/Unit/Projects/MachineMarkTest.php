@@ -11,8 +11,8 @@ use App\Support\Files\Enums\Place;
 use Tests\TestCase;
 
 /**
- * A folder's command first checks the updater's mark on the journal's machine: unmarked, the check passes; marked,
- * it compares the id in the installation folder with the journal's.
+ * A folder's command first reads the updater's mark on the journal's machine: unmarked, it names no other computer;
+ * marked, it compares the id in the installation folder with the journal's and names the computer when they differ.
  */
 final class MachineMarkTest extends TestCase
 {
@@ -39,28 +39,29 @@ final class MachineMarkTest extends TestCase
         }
     }
 
-    public function test_an_unmarked_journal_passes_every_computer(): void
+    public function test_an_unmarked_journal_names_no_other_computer(): void
     {
-        $this->assertSame(':;', $this->mark()->checkLine());
+        $this->assertSame(':;', $this->mark()->machineLine());
     }
 
-    public function test_a_marked_journal_checks_the_id_in_its_installation_folder(): void
+    public function test_a_marked_journal_names_another_computer_by_the_id_in_its_installation_folder(): void
     {
         $this->files->write(FilePath::in(Place::Project, self::ID_FILE), self::MACHINE_ID."\n");
         $this->files->write(FilePath::in(Place::Project, self::ROOT_FILE), "/srv/journal\n");
 
-        $guard = $this->mark()->checkLine();
+        $line = $this->mark()->machineLine();
 
-        $this->assertStringContainsString('/srv/journal/'.self::ID_FILE, $guard);
-        $this->assertStringContainsString(self::MACHINE_ID, $guard);
+        $this->assertStringContainsString('/srv/journal/'.self::ID_FILE, $line);
+        $this->assertStringContainsString(self::MACHINE_ID, $line);
+        $this->assertStringContainsString('m=$(hostname', $line);
     }
 
-    public function test_a_root_a_shell_line_cannot_hold_plainly_passes_every_computer(): void
+    public function test_a_root_a_shell_line_cannot_hold_plainly_names_no_other_computer(): void
     {
         $this->files->write(FilePath::in(Place::Project, self::ID_FILE), self::MACHINE_ID."\n");
         $this->files->write(FilePath::in(Place::Project, self::ROOT_FILE), "/srv/my journal\n");
 
-        $this->assertSame(':;', $this->mark()->checkLine());
+        $this->assertSame(':;', $this->mark()->machineLine());
     }
 
     private function mark(): MachineMark

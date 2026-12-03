@@ -26,7 +26,7 @@ final readonly class RecordProjectExportPathController
         FolderReportCode $codes,
     ): Response {
         $digest = $codes->digestOf($request->code());
-        $report = new RecordProjectExportPathCommand($digest, $request->path());
+        $report = new RecordProjectExportPathCommand($digest, $request->path(), $request->hostMachineName());
 
         try {
             $dispatchers->runAsJournal(CommandEntry::FolderReport, 'folder report', $report);

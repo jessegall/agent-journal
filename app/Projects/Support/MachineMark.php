@@ -11,8 +11,8 @@ use Illuminate\Container\Attributes\Config;
 
 /**
  * The mark the updater leaves on the journal's machine: a random id in the installation folder, and that folder's
- * path on the machine. A folder's command checks it first, so run on another computer it refuses instead of
- * reporting a path the journal's machine does not have.
+ * path on the machine. A folder's command reads it first, so run on another computer it reports that computer's name
+ * with the folder, which is then linked as a folder on that computer.
  */
 final readonly class MachineMark
 {
@@ -30,10 +30,10 @@ final readonly class MachineMark
     ) {}
 
     /**
-     * The shell step the command runs first: it stops on another computer, and passes where the journal was never
-     * marked, such as a development checkout no updater runs in.
+     * The shell step the command runs first: on another computer it puts that computer's name in m, and where the
+     * journal was never marked, such as a development checkout no updater runs in, it leaves m empty.
      */
-    public function checkLine(): string
+    public function machineLine(): string
     {
         $idFile = FilePath::in(Place::Project, $this->machineId);
         $rootFile = FilePath::in(Place::Project, $this->installationRoot);
@@ -45,11 +45,10 @@ final readonly class MachineMark
         }
 
         return sprintf(
-            '[ "$(cat %s/%s 2>/dev/null)" = %s ] || { echo "%s" >&2; exit 1; };',
+            '[ "$(cat %s/%s 2>/dev/null)" = %s ] || m=$(hostname -s 2>/dev/null || hostname);',
             $root->get(),
             $this->machineId,
             $id->get(),
-            'This is another computer: run the command on the machine the journal runs on.',
         );
     }
 

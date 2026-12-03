@@ -1,0 +1,19 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Projects\Events;
+
+use DateTimeImmutable;
+
+/**
+ * A folder on another computer was linked to the journal as a project.
+ */
+final readonly class HostMachineFolderConnected implements ConnectionEvent
+{
+    public function __construct(
+        public string $folderId,
+        public string $projectId,
+        public DateTimeImmutable $occurredAt,
+    ) {}
+}

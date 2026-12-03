@@ -20,7 +20,7 @@ final readonly class FolderReportScript
     {
         $values = [
             'code' => $code,
-            'machineGuard' => $this->mark->checkLine(),
+            'machineLine' => $this->mark->machineLine(),
             'reportAddress' => $this->urls->route('connections.projects.folder-reports'),
         ];
 

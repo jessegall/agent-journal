@@ -12,7 +12,8 @@ use Tests\Support\Entries\RouteEntryTestCase;
 use Tests\Support\Seeding\TestJournal;
 
 /**
- * A folder's command reports the folder's real path with its one-time code as a bearer, with no session.
+ * A folder's command reports the folder's real path, and its computer's name when that is not the journal's, with its
+ * one-time code as a bearer, with no session.
  */
 #[TestsRoute('POST', 'connections.projects.folder-reports')]
 final class ProjectsFolderReportsPostTest extends RouteEntryTestCase
@@ -21,7 +22,7 @@ final class ProjectsFolderReportsPostTest extends RouteEntryTestCase
     {
         return RouteCall::as(Caller::Public)
             ->headers(['Authorization' => 'Bearer one-time-code'])
-            ->payload(['path' => '/home/lee/my shop'])
-            ->expects(RecordProjectExportPathCommand::class, ['path' => '/home/lee/my shop']);
+            ->payload(['path' => '/home/lee/my shop', 'machine' => 'lees-mac'])
+            ->expects(RecordProjectExportPathCommand::class, ['path' => '/home/lee/my shop', 'hostMachineName' => 'lees-mac']);
     }
 }

@@ -24,6 +24,7 @@ final class RecordProjectExportPathRequest extends FormRequest
                 'max:1000',
                 'regex:/^\/(?!.*(?:^|\/)\.\.?(?:\/|$))[^\x00-\x1f\x7f]*$/',
             ],
+            'machine' => ['nullable', 'string', 'max:120', 'regex:/^[^\x00-\x1f\x7f]*$/'],
         ];
     }
 
@@ -35,5 +36,15 @@ final class RecordProjectExportPathRequest extends FormRequest
     public function path(): string
     {
         return $this->string('path')->value();
+    }
+
+    /**
+     * The name of the computer the folder is on, when it is not the journal's own.
+     */
+    public function hostMachineName(): string|null
+    {
+        $name = $this->string('machine')->trim()->value();
+
+        return $name === '' ? null : $name;
     }
 }

@@ -1,11 +1,12 @@
 #!/bin/sh
-# Reports the folder it runs in to the journal at {!! $reportAddress !!}, once, with the one-time code this script
-# was served for; the owner then confirms the folder on the Projects page.
+# Reports the folder it runs in, and its computer's name when that is not the journal's, to the journal at
+# {!! $reportAddress !!}, once, with the script's one-time code; the owner then confirms it on the Projects page.
 set -u
-{!! $machineGuard !!}
+m=''
+{!! $machineLine !!}
 p=$(pwd -P && printf .) || exit 1
 p=${p%.}
 p=${p%?}
 curl --silent --show-error --fail-with-body --max-time 20 --request POST --header "Accept: application/json" \
     --header "Authorization: Bearer {!! $code !!}" \
-    --data-urlencode "path=$p" "{!! $reportAddress !!}"
+    --data-urlencode "path=$p" --data-urlencode "machine=$m" "{!! $reportAddress !!}"

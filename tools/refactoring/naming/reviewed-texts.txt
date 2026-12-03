@@ -4,7 +4,7 @@ ${gathered.length} new outcomes
 ${hit.title}, ${hit.locationLabel}
 ${node.line}: ${node.label}
 ${option.description} ${option.billingNote}
-, agents work in it
+, on any computer, and run this command.
 01JPAGEREQUESTMESSAGE00000
 1 day
 1 hour
@@ -113,9 +113,11 @@ Configure a gateway
 Confirm
 Confirm folder
 Confirm the folder and the updater will add it. The agent daemon restarts, so agents may be unavailable for a moment.
+Confirm the folder to link it from {{ attempt.hostMachineName }} as a project of its own.
+Connect
 Connect using CLI
 Connected
-Connecting…
+Connecting
 Continue
 Continues on its own
 Contract
@@ -176,7 +178,6 @@ First
 Fixed for you
 Fixed public address
 Folder
-Folders linked from other computers will appear here.
 Follow the system color scheme
 For older lines, run
 From line
@@ -217,16 +218,12 @@ Keyboard help
 Keyboard shortcuts
 KiB
 Last
-Later
 Leave blank to keep the stored one
 Left to spend
 Light
 Link a folder already on this computer.
 Link copied.
 Linked
-Linked folder on this computer
-Linked folders on this computer
-Linked from other computers
 Linked records
 Listener port
 Load older
@@ -263,6 +260,7 @@ No agent containers
 No agent works in this project.
 No connected host runs agents in this place.
 No endpoint is serving this share.
+No folder
 No gateway is configured yet.
 No linked record can be shared with it.
 No linked record is shared with it.
@@ -308,7 +306,7 @@ Only when you ask for it.
 Open
 Open ${item.label}
 Open a terminal in
-Open a terminal {{ where }} in the folder you want to add, and run this command.
+Open a terminal in the folder you want to add, on any computer, and run this command.
 Open commands
 Open folder chooser
 Open full run
@@ -349,7 +347,6 @@ Problems
 Process control
 Profile
 Profiles
-Project with no linked folder
 Projects
 Proposal by {{ proposal.author }}: {{ proposal.state }}, revision {{ proposal.currentRevision }}
 Provider host
@@ -647,7 +644,6 @@ warnings
 {{ run.operations.join(", ") }} · {{ run.mode === "evidence" ? "evidence only" : "normal" }} · started {{ run.startedAt }}
 {{ runtime.isHealthy ? "Running" : "Not answering: no sign of life in the last 45 seconds" }}. Version {{ runtime.endpointVersion }}, last seen {{ runtime.lastHealthAt ?? "never" }}.
 {{ summary.length }} more outcomes
-{{ where }} and run this command.
 {{ window.value }}% used
 · device sign-in
 · sign-in page

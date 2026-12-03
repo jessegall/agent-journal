@@ -13,14 +13,12 @@ const props = defineProps<{
     codeLine: string;
     expiresAt: string;
     folderName: string | null;
-    isLocalInstallation: boolean;
 }>();
 
 const isShown = ref(false);
 const copyNotice = ref<string | null>(null);
 const shownLine = computed(() => (isShown.value ? props.codeLine : "••••••••••••••••••••••••"));
 const expiryTime = computed(() => new Date(props.expiresAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }));
-const where = computed(() => (props.isLocalInstallation ? "on this computer" : "on the server"));
 
 async function copyLine(): Promise<void> {
     try {
@@ -36,9 +34,9 @@ async function copyLine(): Promise<void> {
     <Stack gap="wide" data-folder-report-line>
         <p class="text-small text-text">
             <template v-if="folderName !== null">
-                Open a terminal in <b>{{ folderName }}</b> {{ where }} and run this command.
+                Open a terminal in <b>{{ folderName }}</b>, on any computer, and run this command.
             </template>
-            <template v-else>Open a terminal {{ where }} in the folder you want to add, and run this command.</template>
+            <template v-else>Open a terminal in the folder you want to add, on any computer, and run this command.</template>
         </p>
         <TerminalBlock language="sh">
             <template #actions>

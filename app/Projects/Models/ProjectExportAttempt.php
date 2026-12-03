@@ -30,6 +30,7 @@ use Illuminate\Database\Eloquent\Builder;
  * @property string|null $folder_name
  * @property string|null $reported_path
  * @property string|null $export_id
+ * @property string|null $host_machine_name
  * @property CarbonImmutable $expires_at
  * @property CarbonImmutable $created_at
  * @property CarbonImmutable $updated_at
@@ -78,12 +79,14 @@ final class ProjectExportAttempt extends JournalModel implements ReadableModel
     // ----------[ Mutations ]----------
 
     /**
-     * The script reported the folder's real path: its code is spent, and the owner has a fresh while to confirm.
+     * The script reported the folder's real path, and the name of its computer when that is not the journal's: its
+     * code is spent, and the owner has a fresh while to confirm.
      */
-    public function recordPath(string $path): void
+    public function recordPath(string $path, string|null $hostMachineName): void
     {
         $this->code_digest = null;
         $this->reported_path = $path;
+        $this->host_machine_name = $hostMachineName;
         $this->status = ProjectExportAttemptStatus::Reported;
         $this->expires_at = CarbonImmutable::now()->addMinutes(self::MINUTE_LIMIT);
         $this->saveAndAssert();
@@ -99,6 +102,19 @@ final class ProjectExportAttempt extends JournalModel implements ReadableModel
     {
         $this->assertReported();
         $this->export_id = $exportId;
+        $this->status = ProjectExportAttemptStatus::Confirmed;
+        $this->saveAndAssert();
+        $this->raise(new ProjectExportAttemptChanged($this->id, $this->status));
+    }
+
+    /**
+     * The owner confirmed a folder on another computer, which is linked as its own project.
+     *
+     * @throws ProjectFolderRefused when nothing was reported, or the request ended
+     */
+    public function confirmLink(): void
+    {
+        $this->assertReported();
         $this->status = ProjectExportAttemptStatus::Confirmed;
         $this->saveAndAssert();
         $this->raise(new ProjectExportAttemptChanged($this->id, $this->status));
@@ -121,6 +137,14 @@ final class ProjectExportAttempt extends JournalModel implements ReadableModel
     }
 
     // ----------[ Predicates ]----------
+
+    /**
+     * Whether the folder was reported from another computer than the journal's.
+     */
+    public function isFromHostMachine(): bool
+    {
+        return $this->host_machine_name !== null;
+    }
 
     /**
      * Whether the request still waits for its script or its confirmation and has not run out of time.

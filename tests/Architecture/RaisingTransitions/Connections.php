@@ -10,6 +10,8 @@ return [
     'ProjectExportAttempt::create',
     'ProjectExportAttempt::recordPath',
     'ProjectExportAttempt::confirm',
+    'ProjectExportAttempt::confirmLink',
+    'HostMachineFolder::create',
     'ProjectExportAttempt::cancel',
     'Project::create',
     'ProjectFolder::verify',

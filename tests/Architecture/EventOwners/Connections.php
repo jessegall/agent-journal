@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use App\Projects\Enums\ProjectExportAttemptStatus;
 use App\Projects\Enums\ProjectWorktreeStatus;
+use App\Projects\Events\HostMachineFolderConnected;
 use App\Projects\Events\ProjectCreated;
 use App\Projects\Events\ProjectExportAttemptChanged;
 use App\Projects\Events\ProjectFolderFailed;
@@ -12,6 +13,7 @@ use App\Projects\Events\ProjectFolderPrepared;
 use App\Projects\Events\ProjectFolderRemoved;
 use App\Projects\Events\ProjectRemovalRequested;
 use App\Projects\Events\ProjectWorktreeChanged;
+use Carbon\CarbonImmutable;
 use Tests\Architecture\Support\EventRole;
 
 /**
@@ -20,12 +22,20 @@ use Tests\Architecture\Support\EventRole;
  * EventProducerTest fails on any producer not listed here.
  */
 return [
+    HostMachineFolderConnected::class => [
+        'role' => EventRole::RowFact,
+        'owner' => 'HostMachineFolder::create',
+        'migrated' => true,
+        'producers' => [],
+        'sample' => fn () => new HostMachineFolderConnected('folder', 'project', CarbonImmutable::now()),
+    ],
     ProjectExportAttemptChanged::class => [
         'role' => EventRole::RowFact,
         'owner' => [
             'ProjectExportAttempt::create',
             'ProjectExportAttempt::recordPath',
             'ProjectExportAttempt::confirm',
+            'ProjectExportAttempt::confirmLink',
             'ProjectExportAttempt::cancel',
         ],
         'migrated' => true,
