@@ -30,6 +30,7 @@ use App\States\StartPayloads\InboxReading;
 use App\States\StartPayloads\ReplyMessageStart;
 use App\Support\Data\RecordIdentity;
 use Carbon\CarbonImmutable;
+use Generator;
 
 /**
  * An agent attached to an inbox with messages there it has not read. It keeps the unread messages and its tool uses;
@@ -139,28 +140,49 @@ final class ReadMessageState extends AgentState implements DurableState, Finishi
         }
     }
 
-    /** Reads the next page and starts reply work when the reader holds the grant. */
-    public function onMessageRead(MessageRead $event): ReplyMessageState|null
+    /**
+     * Reads the next page and starts reply work when the reader holds the grant.
+     *
+     * @return Generator<int, ReplyMessageState>
+     */
+    public function onMessageRead(MessageRead $event): Generator
     {
         if ($event->inboxId !== $this->inboxId || ! $this->isOwnAgent($event->reader)) {
-            return null;
+            return;
         }
 
         $this->readUnreadPage();
         $this->toolUses = 0;
 
-        return $this->replyFor($event->messageId);
+        yield from $this->replyWorkFor($event->messageId);
     }
 
-    public function onMessageReadWorkFound(MessageReadWorkFound $event): ReplyMessageState|null
+    /**
+     * @return Generator<int, ReplyMessageState>
+     */
+    public function onMessageReadWorkFound(MessageReadWorkFound $event): Generator
     {
         if ($event->inboxId !== $this->inboxId || $event->target->agentId !== $this->agentId) {
-            return null;
+            return;
         }
 
         $this->isRecovering = false;
 
-        return $this->replyFor($event->messageId);
+        yield from $this->replyWorkFor($event->messageId);
+    }
+
+    /**
+     * The reply work of the message, when the reader holds the grant to reply.
+     *
+     * @return Generator<int, ReplyMessageState>
+     */
+    private function replyWorkFor(string $messageId): Generator
+    {
+        $reply = $this->replyFor($messageId);
+
+        if ($reply !== null) {
+            yield $reply;
+        }
     }
 
     /**

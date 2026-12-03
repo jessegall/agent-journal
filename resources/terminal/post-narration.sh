@@ -10,7 +10,7 @@ main() {
     [ -n "$excerpts" ] || return 0
     IFS= read -r origin < "$JOURNAL_ORIGIN_FILE"
     folder=$(mktemp -d)
-    trap 'rm -rf "$folder"' EXIT
+    trap 'rm -rf "${folder:-}"' EXIT
 
     while IFS= read -r payload; do
         printf '%s' "$payload" > "$folder/payload"

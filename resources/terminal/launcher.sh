@@ -75,6 +75,8 @@ run_program() {
     JOURNAL_ORIGIN_FILE="$JOURNAL_ORIGIN_FOLDER/origin"
     shift 3
     export CLAUDE_CONFIG_DIR JOURNAL_TOKEN JOURNAL_ORIGIN_FILE
+    # The watcher follows the transcript for as long as this process, which becomes the program, lives.
+    sh "$JOURNAL_BUNDLE/watch-transcript.sh" "$CLAUDE_CONFIG_DIR" "$$" > /dev/null 2>&1 &
     exec "$program" --setting-sources user --strict-mcp-config --mcp-config "$CLAUDE_CONFIG_DIR/journal-mcp.json" "$@"
 }
 
