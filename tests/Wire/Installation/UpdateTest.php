@@ -294,6 +294,21 @@ final class UpdateTest extends TestCase
         $this->assertFalse($this->installation->holdsFile(self::EXPORT_REFUSAL));
     }
 
+    public function test_a_folder_the_journal_manages_is_made_and_bound_between_commits(): void
+    {
+        $this->installation->update();
+        $this->installation->docker->forgetCalls();
+        $this->installation->writeFile('project-exports/managed.list', "clone-1\n");
+
+        $update = $this->installation->update();
+
+        $this->assertSame(0, $update->getExitCode(), $update->getOutput().$update->getErrorOutput());
+        $this->assertFalse($this->installation->holdsFile(self::EXPORT_REFUSAL));
+        $this->assertTrue($this->installation->holdsFile('project-checkouts/clone-1'));
+        $this->assertTrue($this->installation->docker->wasAsked(self::DAEMON_START));
+        $this->assertTrue($this->installation->holdsFile(self::BOUND_EXPORTS));
+    }
+
     public function test_a_working_copy_binds_its_asked_folders_and_never_installs_a_commit(): void
     {
         $this->installation->update();

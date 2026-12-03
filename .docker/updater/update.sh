@@ -145,6 +145,7 @@ install() {
         artisan run access:owner-ensure &&
         artisan run projects:local-provision &&
         roll_app &&
+        create_managed_exports &&
         write_project_exports &&
         write_update_state restarting &&
         start_services &&
@@ -205,6 +206,7 @@ write_whole() {
 # agent daemon starts on the new binds; a refused list keeps the old binds and says why in project-exports.
 bind_asked_exports() {
     has_journal || return 0
+    create_managed_exports 2> project-exports/refusal.txt || return 0
     [ -f project-exports/asked.list ] || return 0
     ! cmp -s project-exports/asked.list project-exports/bound.list || return 0
     . scripts/lib/settings.sh
@@ -218,6 +220,11 @@ record_bound_exports() {
     [ -f project-exports/asked.list ] || return 0
     cp project-exports/asked.list project-exports/bound.list
     rm -f project-exports/refusal.txt
+}
+
+# A folder the journal manages itself, such as a repository's clone, is made before the asked folders are bound.
+create_managed_exports() {
+    sh .docker/updater/create-managed-exports.sh
 }
 
 # The exported project folders bind into the agent daemon through their own override, which start_services applies.
