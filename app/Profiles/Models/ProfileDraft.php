@@ -8,6 +8,7 @@ use App\Mcp\Concerns\BoundedReads;
 use App\Mcp\Concerns\Linkable;
 use App\Profiles\Data\ProfileKey;
 use App\Profiles\Exceptions\ProfileDraftRefused;
+use App\Profiles\Resources\ProfileDraftResource;
 use App\Records\Contracts\ReadableModel;
 use App\Scripts\Data\ScriptSource;
 use App\Support\Eloquent\Concerns\InsertsAbsentRows;
@@ -86,6 +87,14 @@ final class ProfileDraft extends JournalModel implements ReadableModel
     }
 
     // ----------[ Transformers ]----------
+
+    /**
+     * The row as its one Resource, the value it is sent out as.
+     */
+    public function asResource(): ProfileDraftResource
+    {
+        return ProfileDraftResource::from($this);
+    }
 
     public function sourceAt(int $expected): ScriptSource
     {

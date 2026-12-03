@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Search\Stored\Data;
 
-use App\Search\Dtos\SearchOutput;
 use App\Search\Enums\SearchStatus;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
+use Spatie\LaravelData\Attributes\MapInputName;
 use Spatie\LaravelData\Data;
 
 /**
@@ -22,18 +22,7 @@ final class StoredSearchPage extends Data
         public readonly SearchStatus $status,
         #[DataCollectionOf(StoredSearchHit::class)]
         public readonly array $hits,
+        #[MapInputName('narrowerScopes')]
         public readonly array $narrower,
     ) {}
-
-    /**
-     * The page an answer showed, kept so a retained position replays the same hits.
-     */
-    public static function fromOutput(SearchOutput $output): self
-    {
-        return self::from([
-            'status' => $output->status,
-            'hits' => $output->hits,
-            'narrower' => $output->narrowerScopes,
-        ]);
-    }
 }

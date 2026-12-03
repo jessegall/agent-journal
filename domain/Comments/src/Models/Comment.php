@@ -17,6 +17,7 @@ use App\Support\Eloquent\JournalModel;
 use Carbon\CarbonImmutable;
 use Domain\Comments\Events\CommentPosted;
 use Domain\Comments\Exceptions\CommentImmutable;
+use Domain\Comments\Resources\CommentResource;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
@@ -81,6 +82,14 @@ final class Comment extends JournalModel implements ReadableModel, Shareable
     }
 
     // ----------[ Transformers ]----------
+
+    /**
+     * The row as its one Resource, the value it is sent out as.
+     */
+    public function asResource(): CommentResource
+    {
+        return CommentResource::from($this);
+    }
 
     public function shareIdentity(): RecordIdentity
     {

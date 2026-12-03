@@ -17,6 +17,7 @@ use App\Support\Eloquent\Project\ProjectOrGlobalMembership;
 use Carbon\CarbonImmutable;
 use Domain\Chat\Dtos\DockDefinition;
 use Domain\Chat\Events\DockChanged;
+use Domain\Chat\Resources\DockPlacementResource;
 use Domain\Chat\Support\Cards\DockIdentity;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
@@ -106,6 +107,16 @@ final class DockPlacement extends JournalModel implements ProjectOwned, Readable
         }
 
         return DockDefinition::DEFAULT_PRESENTATION;
+    }
+
+    // ----------[ Transformers ]----------
+
+    /**
+     * The row as its one Resource, the value it is sent out as.
+     */
+    public function asResource(): DockPlacementResource
+    {
+        return DockPlacementResource::from($this);
     }
 
     // ----------[ Accessors ]----------

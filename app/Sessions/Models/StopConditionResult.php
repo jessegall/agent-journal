@@ -9,6 +9,7 @@ use App\Mcp\Concerns\Linkable;
 use App\Records\Contracts\ReadableModel;
 use App\Sessions\Dtos\StopConditionResultLine;
 use App\Sessions\Enums\StopConditionResultType;
+use App\Sessions\Resources\StopConditionResultResource;
 use App\Support\Concerns\InsertsRowSets;
 use App\Support\Eloquent\JournalModel;
 use Carbon\CarbonImmutable;
@@ -63,6 +64,16 @@ final class StopConditionResult extends JournalModel implements ReadableModel
     public function attempt(): BelongsTo
     {
         return $this->belongsTo(StopCheck::class, 'stop_check_id');
+    }
+
+    // ----------[ Transformers ]----------
+
+    /**
+     * The row as its one Resource, the value it is sent out as.
+     */
+    public function asResource(): StopConditionResultResource
+    {
+        return StopConditionResultResource::from($this);
     }
 
     // ----------[ Queries ]----------

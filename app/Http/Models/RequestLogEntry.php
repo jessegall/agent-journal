@@ -7,6 +7,7 @@ namespace App\Http\Models;
 use App\Http\Requests\Log\Data\RequestHeaderData;
 use App\Http\Requests\Log\Dtos\RecordedRequest;
 use App\Http\Requests\Log\Dtos\RequestLogFilter;
+use App\Http\Resources\RequestLogEntryResource;
 use App\Mcp\Concerns\BoundedReads;
 use App\Mcp\Concerns\Linkable;
 use App\Records\Contracts\ReadableModel;
@@ -90,6 +91,16 @@ final class RequestLogEntry extends JournalModel implements ReadableModel
         $entry->saveAndAssert();
 
         return $entry;
+    }
+
+    // ----------[ Transformers ]----------
+
+    /**
+     * The row as its one Resource, the value it is sent out as.
+     */
+    public function asResource(): RequestLogEntryResource
+    {
+        return RequestLogEntryResource::from($this);
     }
 
     // ----------[ Queries ]----------

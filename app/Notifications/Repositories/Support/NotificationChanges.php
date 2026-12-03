@@ -86,10 +86,12 @@ final readonly class NotificationChanges
 
     private function reset(NotificationScope $scope): NotificationChangePage
     {
+        $scopeResource = $scope->asResource();
+
         return NotificationChangePage::from([
             'isReset' => true,
-            'version' => (string) $scope->mutation_version,
-            'unread' => $scope->unread_count,
+            'version' => (string) $scopeResource->mutationVersion,
+            'unread' => $scopeResource->unreadCount,
             'nextCursor' => null,
             'cursor' => self::cursorAt($scope),
             'changes' => [],

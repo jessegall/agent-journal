@@ -7,6 +7,7 @@ namespace App\Sessions\Models;
 use App\Mcp\Concerns\BoundedReads;
 use App\Mcp\Concerns\Linkable;
 use App\Records\Contracts\ReadableModel;
+use App\Sessions\Resources\TurnOriginReceiptResource;
 use App\Support\Eloquent\Concerns\InsertsAbsentRows;
 use App\Support\Eloquent\JournalModel;
 use Carbon\CarbonImmutable;
@@ -42,5 +43,15 @@ final class TurnOriginReceipt extends JournalModel implements ReadableModel
         $receipt->turn_id = $turn->id;
         $receipt->origin_key = $originKey;
         $receipt->insertIfAbsent();
+    }
+
+    // ----------[ Transformers ]----------
+
+    /**
+     * The row as its one Resource, the value it is sent out as.
+     */
+    public function asResource(): TurnOriginReceiptResource
+    {
+        return TurnOriginReceiptResource::from($this);
     }
 }

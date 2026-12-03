@@ -17,9 +17,4 @@ final class HookResponse extends Data
         public readonly string $stderr,
         public readonly int $exitCode,
     ) {}
-
-    public static function fromDriverReply(DriverReply $reply): self
-    {
-        return new self($reply->stdout, $reply->stderr, $reply->exitCode);
-    }
 }

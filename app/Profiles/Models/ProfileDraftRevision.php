@@ -8,6 +8,7 @@ use App\Actors\ActorReference;
 use App\Mcp\Concerns\BoundedReads;
 use App\Mcp\Concerns\Linkable;
 use App\Profiles\Concerns\PreventsRevisionUpdates;
+use App\Profiles\Resources\ProfileDraftRevisionResource;
 use App\Records\Contracts\ReadableModel;
 use App\Scripts\Data\ScriptSource;
 use App\Support\Eloquent\JournalModel;
@@ -53,5 +54,15 @@ final class ProfileDraftRevision extends JournalModel implements ReadableModel
         $profileDraftRevision->save();
 
         return $profileDraftRevision;
+    }
+
+    // ----------[ Transformers ]----------
+
+    /**
+     * The row as its one Resource, the value it is sent out as.
+     */
+    public function asResource(): ProfileDraftRevisionResource
+    {
+        return ProfileDraftRevisionResource::from($this);
     }
 }

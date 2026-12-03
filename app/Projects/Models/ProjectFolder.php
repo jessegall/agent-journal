@@ -14,6 +14,7 @@ use App\Projects\Events\ProjectFolderPreparationStarted;
 use App\Projects\Events\ProjectFolderPrepared;
 use App\Projects\Events\ProjectFolderRemoved;
 use App\Projects\Exceptions\ProjectFolderRefused;
+use App\Projects\Resources\ProjectFolderResource;
 use App\Records\Contracts\ReadableModel;
 use App\Support\Eloquent\Concerns\InsertsAbsentRows;
 use App\Support\Eloquent\JournalModel;
@@ -206,6 +207,16 @@ final class ProjectFolder extends JournalModel implements ReadableModel
         return $this->status === ProjectFolderStatus::Preparing
             && $this->generation === $generation
             && $this->operation_id === $operation;
+    }
+
+    // ----------[ Transformers ]----------
+
+    /**
+     * The row as its one Resource, the value it is sent out as.
+     */
+    public function asResource(): ProjectFolderResource
+    {
+        return ProjectFolderResource::from($this);
     }
 
     // ----------[ Asserts ]----------

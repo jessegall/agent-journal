@@ -7,10 +7,8 @@ namespace App\Settings;
 use App\Settings\Contracts\CatalogueConstraints;
 use App\Settings\Contracts\CatalogueValue;
 use App\Settings\Data\IntegerChoiceConstraintsData;
-use App\Settings\Data\IntegerChoiceOptionData;
 use App\Settings\Data\IntegerChoiceValueData;
 use App\Settings\Data\StringChoiceConstraintsData;
-use App\Settings\Data\StringChoiceOptionData;
 use App\Settings\Data\StringChoiceValueData;
 use App\Settings\Declarations\IntegerSetting;
 use App\Settings\Dtos\Choice;
@@ -110,15 +108,10 @@ final readonly class ChoiceOptions
      */
     public static function constraintsData(array $options): CatalogueConstraints
     {
-        $shown = array_map(fn (Choice $option) => [
-            'value' => $option->optionKey,
-            'label' => $option->label,
-        ], $options);
-
         if (is_int($options[0]->optionKey)) {
-            return IntegerChoiceConstraintsData::from(['options' => IntegerChoiceOptionData::collect($shown)]);
+            return IntegerChoiceConstraintsData::from(['options' => $options]);
         }
 
-        return StringChoiceConstraintsData::from(['options' => StringChoiceOptionData::collect($shown)]);
+        return StringChoiceConstraintsData::from(['options' => $options]);
     }
 }

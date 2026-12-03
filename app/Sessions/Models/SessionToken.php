@@ -11,6 +11,7 @@ use App\Records\Contracts\ReadableModel;
 use App\Sessions\Events\SessionTokenIssued;
 use App\Sessions\Events\SessionTokenRevoked;
 use App\Sessions\Events\SessionTokenRotated;
+use App\Sessions\Resources\SessionTokenResource;
 use App\Support\Eloquent\JournalModel;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -80,6 +81,16 @@ final class SessionToken extends JournalModel implements ReadableModel
     public function isRevoked(): bool
     {
         return $this->revoked_at !== null;
+    }
+
+    // ----------[ Transformers ]----------
+
+    /**
+     * The row as its one Resource, the value it is sent out as.
+     */
+    public function asResource(): SessionTokenResource
+    {
+        return SessionTokenResource::from($this);
     }
 
     // ----------[ Relations ]----------

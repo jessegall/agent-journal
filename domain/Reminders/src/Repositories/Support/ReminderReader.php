@@ -53,6 +53,13 @@ final readonly class ReminderReader
 
     private static function card(Reminder $reminder): ReminderCard
     {
-        return new ReminderCard($reminder->id, $reminder->title, $reminder->due_at, $reminder->status);
+        $reminderResource = $reminder->asResource();
+
+        return new ReminderCard(
+            $reminderResource->id,
+            $reminderResource->title,
+            $reminderResource->dueAt,
+            $reminderResource->status,
+        );
     }
 }

@@ -48,6 +48,7 @@ use Domain\Tasks\Exceptions\TaskChangedSinceRead;
 use Domain\Tasks\Exceptions\TaskMissing;
 use Domain\Tasks\Exceptions\TaskRestartRefused;
 use Domain\Tasks\Policies\TaskRunPolicy;
+use Domain\Tasks\Resources\TaskResource;
 use Domain\Tasks\Support\TaskDetailsFactory;
 use Illuminate\Contracts\Database\Query\Builder as QueryBuilder;
 use Illuminate\Database\Eloquent\Attributes\Scope;
@@ -245,6 +246,14 @@ final class Task extends JournalModel implements
     }
 
     // ----------[ Transformers ]----------
+
+    /**
+     * The row as its one Resource, the value it is sent out as.
+     */
+    public function asResource(): TaskResource
+    {
+        return TaskResource::from($this);
+    }
 
     /**
      * Who works on the task's latest run, with the runner's label when the caller may see it, and the agent whose focus

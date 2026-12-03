@@ -32,14 +32,7 @@ final readonly class ProjectDirectory implements ProjectDirectoryContract
 
     public function listed(): array
     {
-        return array_map(
-            fn (Project $project) => ProjectData::from([
-                'id' => $project->id,
-                'key' => $project->key,
-                'label' => $project->label,
-            ]),
-            Project::findListed(),
-        );
+        return array_map(fn (Project $project) => ProjectData::from($project->asResource()), Project::findListed());
     }
 
     public function scratchFolderDescription(): string

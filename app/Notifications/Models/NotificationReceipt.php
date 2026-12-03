@@ -9,6 +9,7 @@ use App\Mcp\Concerns\Linkable;
 use App\Notifications\Events\NotificationReceiptHidden;
 use App\Notifications\Events\NotificationReceiptRead;
 use App\Notifications\Events\NotificationReceiptRevealed;
+use App\Notifications\Resources\NotificationReceiptResource;
 use App\Records\Contracts\ReadableModel;
 use App\Support\Eloquent\JournalModel;
 use Carbon\CarbonImmutable;
@@ -137,6 +138,16 @@ final class NotificationReceipt extends JournalModel implements ReadableModel
     public function isCounted(): bool
     {
         return $this->read_at === null && $this->hidden_at === null;
+    }
+
+    // ----------[ Transformers ]----------
+
+    /**
+     * The row as its one Resource, the value it is sent out as.
+     */
+    public function asResource(): NotificationReceiptResource
+    {
+        return NotificationReceiptResource::from($this);
     }
 
     // ----------[ Relations ]----------

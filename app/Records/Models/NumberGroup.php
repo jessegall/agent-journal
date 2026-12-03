@@ -10,6 +10,7 @@ use App\Records\Contracts\ReadableModel;
 use App\Records\Events\NumberGroupRetired;
 use App\Records\Events\NumberTaken;
 use App\Records\Exceptions\NumberLimitReached;
+use App\Records\Resources\NumberGroupResource;
 use App\Support\Eloquent\JournalModel;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
@@ -91,6 +92,16 @@ final class NumberGroup extends JournalModel implements ReadableModel
         $this->retired_at = CarbonImmutable::now();
         $this->saveAndAssert();
         $this->raise(new NumberGroupRetired($this->id));
+    }
+
+    // ----------[ Transformers ]----------
+
+    /**
+     * The row as its one Resource, the value it is sent out as.
+     */
+    public function asResource(): NumberGroupResource
+    {
+        return NumberGroupResource::from($this);
     }
 
     // ----------[ Asserts ]----------

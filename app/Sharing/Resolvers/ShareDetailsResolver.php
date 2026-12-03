@@ -8,7 +8,6 @@ use App\Http\Pages\Resolver;
 use App\Http\Requests\Sharing\ShareRequest;
 use App\Http\View\Sharing\ShareDetailsView;
 use App\Sharing\Models\ShareMember;
-use App\Sharing\Resources\ShareMemberData;
 
 /**
  * The share's details while the page is at its share tab; none at another tab.
@@ -27,16 +26,12 @@ final class ShareDetailsResolver extends Resolver
 
         $share = $this->share->resolve();
 
-        $gateway = $share->gatewayKey();
-        $expires = $share->expires_at;
-        $members = array_map(ShareMemberData::fromMember(...), ShareMember::findCurrentOf($share));
-
-        return new ShareDetailsView(
-            $share->status->value,
-            $share->root_type,
-            $gateway,
-            $expires,
-            $members,
-        );
+        return ShareDetailsView::from([
+            'state' => $share->status,
+            'recordType' => $share->root_type,
+            'gateway' => $share->gatewayKey(),
+            'expires' => $share->expires_at,
+            'members' => ShareMember::findCurrentOf($share),
+        ]);
     }
 }

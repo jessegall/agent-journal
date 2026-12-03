@@ -28,6 +28,6 @@ final class ShareAuditResolver extends Resolver
             return null;
         }
 
-        return ShareAuditData::fromPage($this->audits->page($this->share->resolve(), $this->request->auditAfter()));
+        return ShareAuditData::from($this->audits->page($this->share->resolve(), $this->request->auditAfter()));
     }
 }

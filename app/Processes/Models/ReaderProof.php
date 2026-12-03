@@ -9,6 +9,7 @@ use App\Mcp\Concerns\BoundedReads;
 use App\Mcp\Concerns\Linkable;
 use App\Processes\Data\ProvenBranch;
 use App\Processes\Exceptions\RevisionImmutable;
+use App\Processes\Resources\ReaderProofResource;
 use App\Projects\Contracts\ProjectOwned;
 use App\Records\Contracts\ReadableModel;
 use App\Shell\Models\RuleProposalRevision;
@@ -75,6 +76,16 @@ final class ReaderProof extends JournalModel implements ProjectOwned, ReadableMo
         $readerProof->save();
 
         return $readerProof;
+    }
+
+    // ----------[ Transformers ]----------
+
+    /**
+     * The row as its one Resource, the value it is sent out as.
+     */
+    public function asResource(): ReaderProofResource
+    {
+        return ReaderProofResource::from($this);
     }
 
     // ----------[ Asserts ]----------

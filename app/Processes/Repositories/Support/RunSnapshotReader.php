@@ -11,7 +11,7 @@ use App\Processes\Models\OutputAssessment;
 use App\Processes\Models\PartRun;
 use App\Processes\Models\ProcessRun;
 use App\Processes\Models\ReaderPosition;
-use App\Processes\Resources\PartSnapshotData;
+use App\Processes\Data\PartSnapshotData;
 use Illuminate\Database\Eloquent\Builder;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 

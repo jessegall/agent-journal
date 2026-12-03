@@ -4,18 +4,24 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Data;
 
+use App\Messages\Resources\UploadResource;
 use Domain\Chat\Enums\DeliveryStatus;
+use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Data;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * A message as its chat entry shows it: its number in the inbox, its body, the message it answers, whether the viewer
- * read it, how far it got to the other members with why its delivery failed, and the driver its agent wrote it on.
+ * read it, how far it got to the other members with why its delivery failed, the driver its agent wrote it on, and
+ * the files it carries.
  */
 #[TypeScript]
 final class MessageEntryData extends Data
 {
+    /**
+     * @param  list<UploadResource>  $attachments
+     */
     public function __construct(
         #[Ulid]
         public readonly string $id,
@@ -31,5 +37,7 @@ final class MessageEntryData extends Data
         public readonly string|null $deliveryFailure,
         // The driver the writing agent ran on when it wrote; none for a user, or for a message from before it was kept.
         public readonly string|null $driverKey,
+        #[DataCollectionOf(UploadResource::class)]
+        public readonly array $attachments = [],
     ) {}
 }

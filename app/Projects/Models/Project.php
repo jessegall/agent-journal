@@ -8,6 +8,7 @@ use App\Mcp\Concerns\BoundedReads;
 use App\Mcp\Concerns\Linkable;
 use App\Projects\Events\ProjectCreated;
 use App\Projects\Exceptions\ModelMissing;
+use App\Projects\Resources\ProjectResource;
 use App\Records\Contracts\ReadableModel;
 use App\Support\Eloquent\Accessor;
 use App\Support\Eloquent\JournalModel;
@@ -80,6 +81,16 @@ final class Project extends JournalModel implements ReadableModel
     public function isLocal(): bool
     {
         return $this->key === self::localKey();
+    }
+
+    // ----------[ Transformers ]----------
+
+    /**
+     * The row as its one Resource, the value it is sent out as.
+     */
+    public function asResource(): ProjectResource
+    {
+        return ProjectResource::from($this);
     }
 
     // ----------[ Accessors ]----------

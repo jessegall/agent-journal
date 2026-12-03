@@ -9,6 +9,7 @@ use App\Mcp\Concerns\Linkable;
 use App\Processes\Enums\RunLogicalResult;
 use App\Processes\Enums\RunResultSource;
 use App\Processes\Events\RunOutcomeRecorded;
+use App\Processes\Resources\RunOutcomeResource;
 use App\Records\Contracts\ReadableModel;
 use App\Support\Eloquent\JournalModel;
 use Carbon\CarbonImmutable;
@@ -98,6 +99,16 @@ final class RunOutcome extends JournalModel implements ReadableModel
     public function isResult(RunLogicalResult $result): bool
     {
         return $this->result === $result;
+    }
+
+    // ----------[ Transformers ]----------
+
+    /**
+     * The row as its one Resource, the value it is sent out as.
+     */
+    public function asResource(): RunOutcomeResource
+    {
+        return RunOutcomeResource::from($this);
     }
 
     // ----------[ Queries ]----------

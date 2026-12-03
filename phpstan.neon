@@ -43,6 +43,8 @@ parameters:
         - tests/Fixtures/InlineArguments/*
         - tests/Fixtures/SupportHelpers/*
         - tests/Fixtures/NestedClosures/*
+        # The model Resource fixture holds a model without asResource() on purpose; ModelResourcesTest reads its syntax.
+        - tests/Fixtures/ModelResources/Models/Bulb.php
         - tests/Fixtures/DataExits/*
         # The affected tests' fixture is a small code tree read only for its syntax; AffectedTestsTest reads it.
         - tests/Fixtures/AffectedTests/*

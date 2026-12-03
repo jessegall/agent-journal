@@ -24,6 +24,7 @@ use Domain\Plans\Events\PhaseProgressRecorded;
 use Domain\Plans\Events\PhaseRevisionAdvanced;
 use Domain\Plans\Exceptions\PhaseMissing;
 use Domain\Plans\Exceptions\PhaseRevisionChanged;
+use Domain\Plans\Resources\PhaseResource;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
@@ -130,6 +131,14 @@ final class Phase extends JournalModel implements Assignable, Numbered, ProjectO
     }
 
     // ----------[ Transformers ]----------
+
+    /**
+     * The row as its one Resource, the value it is sent out as.
+     */
+    public function asResource(): PhaseResource
+    {
+        return PhaseResource::from($this);
+    }
 
     /**
      * @return list<string>

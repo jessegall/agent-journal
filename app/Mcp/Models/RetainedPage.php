@@ -8,6 +8,7 @@ use App\Actors\Contracts\ActorVisibility;
 use App\Agents\AgentContext;
 use App\Mcp\Concerns\BoundedReads;
 use App\Mcp\Concerns\Linkable;
+use App\Mcp\Resources\RetainedPageResource;
 use App\Records\Contracts\ReadableModel;
 use App\Support\Eloquent\AgentSessionScope;
 use App\Support\Eloquent\JournalModel;
@@ -77,6 +78,14 @@ final class RetainedPage extends JournalModel implements ReadableModel
     }
 
     // ----------[ Transformers ]----------
+
+    /**
+     * The row as its one Resource, the value it is sent out as.
+     */
+    public function asResource(): RetainedPageResource
+    {
+        return RetainedPageResource::from($this);
+    }
 
     /**
      * Pages past their expiry, of every session, for the daily prune.

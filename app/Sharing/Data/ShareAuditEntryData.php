@@ -33,15 +33,4 @@ final class ShareAuditEntryData extends Data
     ) {
         $this->isRead = $this->type->isRead();
     }
-
-    public static function fromEntry(ShareAuditEntry $entry): self
-    {
-        return self::from([
-            'id' => $entry->id,
-            'type' => $entry->type,
-            'occurredAt' => $entry->occurredAt,
-            'reasonCode' => $entry->reasonCode,
-            'actor' => $entry->actor,
-        ]);
-    }
 }

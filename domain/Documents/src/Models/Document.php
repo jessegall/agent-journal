@@ -36,6 +36,7 @@ use Domain\Documents\Exceptions\DocumentMissing;
 use Domain\Documents\Models\Concerns\CreatedWithAttention;
 use Domain\Documents\Models\Concerns\Settles;
 use Domain\Documents\Models\Concerns\SharedWithComments;
+use Domain\Documents\Resources\DocumentResource;
 use Domain\Documents\Support\RecordViewFactory;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
@@ -157,6 +158,14 @@ final class Document extends JournalModel implements
     }
 
     // ----------[ Transformers ]----------
+
+    /**
+     * The row as its one Resource, the value it is sent out as.
+     */
+    public function asResource(): DocumentResource
+    {
+        return DocumentResource::from($this);
+    }
 
     /**
      * How the document's drafts ended, newest first.

@@ -6,6 +6,7 @@ namespace App\Agents\Models;
 
 use App\Agents\Events\AgentFocusCleared;
 use App\Agents\Events\AgentFocusMoved;
+use App\Agents\Resources\AgentFocusResource;
 use App\Mcp\Concerns\BoundedReads;
 use App\Mcp\Concerns\Linkable;
 use App\Records\Contracts\ReadableModel;
@@ -101,6 +102,16 @@ final class AgentFocus extends JournalModel implements ReadableModel
     public function holds(RecordIdentity $record): bool
     {
         return $this->focused_type === $record->type && $this->focused_id === $record->id;
+    }
+
+    // ----------[ Transformers ]----------
+
+    /**
+     * The row as its one Resource, the value it is sent out as.
+     */
+    public function asResource(): AgentFocusResource
+    {
+        return AgentFocusResource::from($this);
     }
 
     // ----------[ Accessors ]----------

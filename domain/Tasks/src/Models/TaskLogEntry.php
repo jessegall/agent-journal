@@ -16,6 +16,7 @@ use Carbon\CarbonImmutable;
 use Domain\Tasks\Dtos\TaskLogLine;
 use Domain\Tasks\Events\TaskLogged;
 use Domain\Tasks\Models\Concerns\TaskSequence;
+use Domain\Tasks\Resources\TaskLogEntryResource;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
@@ -79,6 +80,14 @@ final class TaskLogEntry extends JournalModel implements ReadableModel
     }
 
     // ----------[ Transformers ]----------
+
+    /**
+     * The row as its one Resource, the value it is sent out as.
+     */
+    public function asResource(): TaskLogEntryResource
+    {
+        return TaskLogEntryResource::from($this);
+    }
 
     /**
      * The lines of one task in their order; the table has no updated_at.

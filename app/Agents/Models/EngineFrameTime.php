@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Agents\Models;
 
+use App\Agents\Resources\EngineFrameTimeResource;
 use App\Mcp\Concerns\BoundedReads;
 use App\Mcp\Concerns\Linkable;
 use App\Records\Contracts\ReadableModel;
@@ -35,6 +36,16 @@ final class EngineFrameTime extends JournalModel implements ReadableModel
         return [
             'settled_at' => 'immutable_datetime',
         ];
+    }
+
+    // ----------[ Transformers ]----------
+
+    /**
+     * The row as its one Resource, the value it is sent out as.
+     */
+    public function asResource(): EngineFrameTimeResource
+    {
+        return EngineFrameTimeResource::from($this);
     }
 
     // ----------[ Queries ]----------

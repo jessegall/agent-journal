@@ -7,6 +7,7 @@ namespace App\Processes\Models;
 use App\Mcp\Concerns\BoundedReads;
 use App\Mcp\Concerns\Linkable;
 use App\Processes\Data\ProcessEventFacts;
+use App\Processes\Resources\ProcessEventResource;
 use App\Records\Contracts\ReadableModel;
 use App\Support\Eloquent\JournalModel;
 use Carbon\CarbonImmutable;
@@ -59,6 +60,16 @@ final class ProcessEvent extends JournalModel implements ReadableModel
         $next = self::resolveNextSequence($run);
 
         return self::createAt($run, $next, ProcessEventFacts::conflict($sequence, $facts));
+    }
+
+    // ----------[ Transformers ]----------
+
+    /**
+     * The row as its one Resource, the value it is sent out as.
+     */
+    public function asResource(): ProcessEventResource
+    {
+        return ProcessEventResource::from($this);
     }
 
     // ----------[ Internals ]----------

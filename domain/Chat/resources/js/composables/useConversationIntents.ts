@@ -42,7 +42,25 @@ type SendDraft = {
     agent: string | null;
     expectedSessionId: string | null;
     inboxId: string;
+    // The files attached in the composer, sent with the text; a send without any carries none.
+    attachments?: File[];
 };
+
+/**
+ * What a send posts: the text, whom and where it goes to, and its attached files only when there are any, so a send
+ * without files posts the same fields it always did.
+ */
+function sentFieldsOf(draft: SendDraft): Record<string, FormDataConvertible> {
+    const attachments = draft.attachments ?? [];
+
+    return {
+        body: draft.text,
+        agent: draft.agent,
+        expectedSessionId: draft.expectedSessionId,
+        inboxId: draft.inboxId,
+        ...(attachments.length > 0 ? { attachments } : {}),
+    };
+}
 
 /**
  * What a reply names of the message it answers: its id, its number in the inbox and its text.
@@ -107,12 +125,7 @@ function createOwner(draftKey: string) {
      * Starts a send of the draft: its key, its recovery entry, the cleared draft and a Sending row, at once.
      */
     function beginSend(draft: SendDraft): ConversationIntent {
-        return begin("send", draft.text, null, {
-            body: draft.text,
-            agent: draft.agent,
-            expectedSessionId: draft.expectedSessionId,
-            inboxId: draft.inboxId,
-        });
+        return begin("send", draft.text, null, sentFieldsOf(draft));
     }
 
     /**
@@ -120,10 +133,7 @@ function createOwner(draftKey: string) {
      */
     function beginReply(draft: SendDraft, original: ReplyTarget): ConversationIntent {
         return begin("reply", draft.text, original.id, {
-            body: draft.text,
-            agent: draft.agent,
-            expectedSessionId: draft.expectedSessionId,
-            inboxId: draft.inboxId,
+            ...sentFieldsOf(draft),
             targetMessageNumber: original.number,
         });
     }

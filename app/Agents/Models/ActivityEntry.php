@@ -7,6 +7,7 @@ namespace App\Agents\Models;
 use App\Actors\ActorReference;
 use App\Agents\Enums\ActivityLevel;
 use App\Agents\Enums\ActivityType;
+use App\Agents\Resources\ActivityEntryResource;
 use App\Mcp\Concerns\BoundedReads;
 use App\Mcp\Concerns\Linkable;
 use App\Projects\Contracts\ProjectOwned;
@@ -113,6 +114,16 @@ final class ActivityEntry extends JournalModel implements ProjectOwned, Readable
         $entry->save();
 
         return $entry;
+    }
+
+    // ----------[ Transformers ]----------
+
+    /**
+     * The row as its one Resource, the value it is sent out as.
+     */
+    public function asResource(): ActivityEntryResource
+    {
+        return ActivityEntryResource::from($this);
     }
 
     // ----------[ Internals ]----------

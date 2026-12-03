@@ -1,0 +1,32 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Agents\Resources;
+
+use Carbon\CarbonImmutable;
+use Spatie\LaravelData\Attributes\Validation\Ulid;
+use Spatie\LaravelData\Resource;
+use Spatie\TypeScriptTransformer\Attributes\TypeScript;
+
+/**
+ * An agent tool call as it is sent out: the one value the model gives through asResource().
+ */
+#[TypeScript]
+final class AgentToolCallResource extends Resource
+{
+    public function __construct(
+        #[Ulid]
+        public readonly string $id,
+        public readonly string $actorType,
+        #[Ulid]
+        public readonly string $actorId,
+        public readonly string $tool,
+        public readonly string $arguments,
+        public readonly string $answer,
+        public readonly string $outcome,
+        public readonly int $milliseconds,
+        public readonly CarbonImmutable $createdAt,
+        public readonly CarbonImmutable $updatedAt,
+    ) {}
+}

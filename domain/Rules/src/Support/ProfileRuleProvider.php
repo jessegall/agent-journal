@@ -23,7 +23,11 @@ final readonly class ProfileRuleProvider implements ProfileRules
 
     public function of(ProfileKey $profile): ProfileRuleGroups
     {
-        $rules = array_map(fn (Rule $rule) => new ProfileRule($rule->number, $rule->text), $this->rules->all());
+        $rules = array_map(function (Rule $rule) {
+            $resource = $rule->asResource();
+
+            return new ProfileRule($resource->number, $resource->text);
+        }, $this->rules->all());
 
         return ProfileRuleGroups::read([new ProfileRuleGroup(self::GROUP_LABEL, $rules)]);
     }

@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Sharing\Resolvers;
 
 use App\Http\Pages\Resolver;
-use App\Sharing\Resources\ShareRuntimeData;
+use App\Sharing\Data\ShareRuntimeData;
 
 /**
  * How the share's tunnel runs.

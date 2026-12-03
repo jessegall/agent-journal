@@ -14,6 +14,7 @@ use Carbon\CarbonImmutable;
 use Domain\Documents\Dtos\RetainedDraftView;
 use Domain\Documents\Events\DraftKept;
 use Domain\Documents\Exceptions\RecordImmutable;
+use Domain\Documents\Resources\RetainedDraftResource;
 use Domain\Documents\Support\DraftText;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
@@ -71,6 +72,16 @@ final class RetainedDraft extends JournalModel implements ReadableModel
         $kept->raise(new DraftKept($draft->id, $kept->document_id, $kept->id));
 
         return $kept;
+    }
+
+    // ----------[ Transformers ]----------
+
+    /**
+     * The row as its one Resource, the value it is sent out as.
+     */
+    public function asResource(): RetainedDraftResource
+    {
+        return RetainedDraftResource::from($this);
     }
 
     // ----------[ Accessors ]----------

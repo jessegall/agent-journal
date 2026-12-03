@@ -9,6 +9,7 @@ use App\Mcp\Concerns\BoundedReads;
 use App\Mcp\Concerns\Linkable;
 use App\Profiles\Data\ProfileKey;
 use App\Profiles\Exceptions\ProfileMissing;
+use App\Profiles\Resources\ProfileResource;
 use App\Records\Contracts\ReadableModel;
 use App\Support\Eloquent\JournalModel;
 use Carbon\CarbonImmutable;
@@ -75,6 +76,16 @@ final class Profile extends JournalModel implements ReadableModel
     public function isRetired(): bool
     {
         return $this->retired_at !== null;
+    }
+
+    // ----------[ Transformers ]----------
+
+    /**
+     * The row as its one Resource, the value it is sent out as.
+     */
+    public function asResource(): ProfileResource
+    {
+        return ProfileResource::from($this);
     }
 
     // ----------[ Queries ]----------

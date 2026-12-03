@@ -11,6 +11,7 @@ use App\Projects\Contracts\ProjectOwned;
 use App\Projects\Models\Project;
 use App\Records\Contracts\ReadableModel;
 use App\Shell\Dtos\RuleBundle;
+use App\Shell\Resources\ModuleRuleBundleResource;
 use App\Support\Eloquent\Concerns\InsertsAbsentRows;
 use App\Support\Eloquent\JournalModel;
 use App\Support\Eloquent\Project\ProjectMembership;
@@ -73,6 +74,16 @@ final class ModuleRuleBundle extends JournalModel implements ProjectOwned, Reada
         return $this->module === $bundle->module
             && $this->version === $bundle->version
             && $this->digest === $bundle->digest();
+    }
+
+    // ----------[ Transformers ]----------
+
+    /**
+     * The row as its one Resource, the value it is sent out as.
+     */
+    public function asResource(): ModuleRuleBundleResource
+    {
+        return ModuleRuleBundleResource::from($this);
     }
 
     // ----------[ Queries ]----------

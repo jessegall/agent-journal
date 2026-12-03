@@ -19,9 +19,4 @@ final class ShareProposalStatusData extends Data
         public readonly int $number,
         public readonly ShareStatus $status,
     ) {}
-
-    public static function fromStatus(ShareProposalStatus $status): self
-    {
-        return new self($status->number, $status->status);
-    }
 }

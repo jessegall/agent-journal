@@ -11,6 +11,7 @@ use App\Profiles\Enums\ProfileRunStatus;
 use App\Profiles\Events\ProfileRunFinished;
 use App\Profiles\Events\ProfileRunStarted;
 use App\Profiles\Events\ProfileRunSuspended;
+use App\Profiles\Resources\ProfileRunResource;
 use App\Records\Contracts\ReadableModel;
 use App\States\Dtos\WorkReference;
 use App\States\Engine\Dtos\StepOutcome;
@@ -172,6 +173,14 @@ final class ProfileRun extends JournalModel implements ReadableModel
     }
 
     // ----------[ Transformers ]----------
+
+    /**
+     * The row as its one Resource, the value it is sent out as.
+     */
+    public function asResource(): ProfileRunResource
+    {
+        return ProfileRunResource::from($this);
+    }
 
     /**
      * The actor's last run on this work that ended before this one began.

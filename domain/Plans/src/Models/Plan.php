@@ -48,6 +48,7 @@ use Domain\Plans\Events\PlanStarted;
 use Domain\Plans\Exceptions\PlanReviewRefused;
 use Domain\Plans\Exceptions\PlanUnderReview;
 use Domain\Plans\Exceptions\StartRefused;
+use Domain\Plans\Resources\PlanResource;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\UseFactory;
 use Illuminate\Database\Eloquent\Builder;
@@ -309,6 +310,14 @@ final class Plan extends JournalModel implements Assignable, Numbered, ProjectOw
     }
 
     // ----------[ Transformers ]----------
+
+    /**
+     * The row as its one Resource, the value it is sent out as.
+     */
+    public function asResource(): PlanResource
+    {
+        return PlanResource::from($this);
+    }
 
     /**
      * Every task of the plan, phase by phase, in order.

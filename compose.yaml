@@ -46,6 +46,9 @@ services:
             - accounts-data:/srv/journal/accounts
             # One folder per session with the skills it was handed (journal.accounts.session_skills_root).
             - session-skills-data:/srv/journal/session-skills
+            # Every file a user attached in the chat, one private volume the web app and the workers share
+            # (journal.files.places.uploads).
+            - uploads-data:/app/storage/app/uploads
         depends_on:
             postgres:
                 condition: service_healthy
@@ -108,6 +111,7 @@ services:
             - agent-docker-socket:/run/agent-docker
             - accounts-data:/srv/journal/accounts
             - session-skills-data:/srv/journal/session-skills
+            - uploads-data:/app/storage/app/uploads
         # A worker listens on no port; the image's web server check does not apply.
         healthcheck:
             disable: true
@@ -292,6 +296,7 @@ volumes:
     accounts-data:
     session-skills-data:
     process-output-data:
+    uploads-data:
     # The agent daemon's socket folder, in memory and owned by the daemon's rootless user (1000): a plain named volume
     # starts root-owned, where the rootless daemon cannot make its socket. Its clients join group 1000 to reach it.
     agent-docker-socket:

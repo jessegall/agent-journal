@@ -9,7 +9,7 @@ use App\Sharing\Data\GatewayConfigurePartData;
 use App\Sharing\Resolvers\GatewayConfigureResolver;
 use App\Sharing\Resolvers\GatewayRevisionsResolver;
 use App\Sharing\Resolvers\SharingRunningResolver;
-use App\Sharing\Resources\GatewayRevisionData;
+use App\Sharing\Data\GatewayRevisionData;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Data;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;

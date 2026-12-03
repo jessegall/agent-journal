@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Tests\Routes;
 
-use App\Messages\Commands\SendMessage\SendMessageCommand;
 use Domain\Chat\ChatDomain;
+use Domain\Chat\Commands\PostChatMessage\PostChatMessageCommand;
 use Illuminate\Support\Str;
 use Tests\Support\DomainBoot;
 use Tests\Support\Entries\Attributes\TestsRoute;
@@ -14,7 +14,7 @@ use Tests\Support\Entries\RouteCall;
 use Tests\Support\Seeding\TestJournal;
 
 /**
- * The owner sends a message into one of their chats.
+ * The owner sends a message into one of their chats, with the files attached to it.
  */
 #[TestsRoute('POST', 'chat.send')]
 final class SendPostTest extends GuardedRouteEntryTestCase
@@ -29,7 +29,7 @@ final class SendPostTest extends GuardedRouteEntryTestCase
         $inbox = $journal->owner()->inboxCalled('Owner');
 
         return RouteCall::recorded('chat-send', ['01JPAGEREQUESTINBOX0000000' => $inbox->id])
-            ->reply(SendMessageCommand::class, strtolower((string) Str::ulid()))
-            ->expects(SendMessageCommand::class, ['inboxId' => $inbox->id, 'body' => 'Hello']);
+            ->reply(PostChatMessageCommand::class, strtolower((string) Str::ulid()))
+            ->expects(PostChatMessageCommand::class, ['inboxId' => $inbox->id, 'body' => 'Hello', 'files' => []]);
     }
 }

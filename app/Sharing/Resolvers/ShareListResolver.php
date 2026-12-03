@@ -9,7 +9,7 @@ use App\Http\Requests\Sharing\ShareListRequest;
 use App\Http\View\Sharing\ShareList;
 use App\Sharing\Models\Share;
 use App\Sharing\Models\ShareGatewayConfiguration;
-use App\Sharing\Resources\ShareRowData;
+use App\Sharing\Data\ShareRowData;
 
 /**
  * The owner's shares and proposals the Shares page's filters find, newest first, a page at a time, with their

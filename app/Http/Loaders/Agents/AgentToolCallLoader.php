@@ -8,7 +8,7 @@ use App\Actors\ActorReference;
 use App\Agents\Data\AgentToolCallInput;
 use App\Agents\Models\Agent;
 use App\Agents\Models\AgentToolCall;
-use App\Agents\Resources\AgentToolCallDetailData;
+use App\Agents\Data\AgentToolCallDetailData;
 use App\Projects\Exceptions\ModelMissing;
 
 /**
@@ -25,8 +25,6 @@ final readonly class AgentToolCallLoader
         $orThrow = AgentToolCall::findOf($agent, $input->callId)
             ->getOrThrow(ModelMissing::for(AgentToolCall::class, $input->callId));
 
-        return AgentToolCallDetailData::fromAgentToolCall(
-            $orThrow,
-        );
+        return AgentToolCallDetailData::from($orThrow);
     }
 }

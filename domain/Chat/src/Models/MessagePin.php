@@ -11,6 +11,7 @@ use App\Records\Contracts\ReadableModel;
 use App\Support\Eloquent\BelongsToOneActor;
 use App\Support\Eloquent\JournalModel;
 use Carbon\CarbonImmutable;
+use Domain\Chat\Resources\MessagePinResource;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
 
@@ -69,6 +70,16 @@ final class MessagePin extends JournalModel implements ReadableModel
         $pin->save();
 
         return $pin;
+    }
+
+    // ----------[ Transformers ]----------
+
+    /**
+     * The row as its one Resource, the value it is sent out as.
+     */
+    public function asResource(): MessagePinResource
+    {
+        return MessagePinResource::from($this);
     }
 
     // ----------[ Queries ]----------

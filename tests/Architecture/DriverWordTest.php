@@ -31,7 +31,7 @@ final class DriverWordTest extends TestCase
         'app/Bus/Contracts/CommandRuleProvider.php',
         'app/Processes/Contracts/ProgramClassifier.php',
         'app/Sharing/Contracts/ShareGateway.php',
-        'app/Profiles/Resources/Pages/DeclarationData.php',
+        'app/Profiles/Data/Pages/DeclarationData.php',
         'app/Processes/Data/ExplainedNodeData.php',
         'app/Shell/Data/PartSummaryData.php',
         'app/Shell/Declarations/RuleDeclarations.php',

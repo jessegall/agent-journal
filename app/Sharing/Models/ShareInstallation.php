@@ -9,6 +9,7 @@ use App\Mcp\Concerns\Linkable;
 use App\Records\Contracts\ReadableModel;
 use App\Sharing\Events\ShareInstallationHeld;
 use App\Sharing\Exceptions\GatewayRunStale;
+use App\Sharing\Resources\ShareInstallationResource;
 use App\Support\Eloquent\JournalModel;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
@@ -89,6 +90,16 @@ final class ShareInstallation extends JournalModel implements ReadableModel
     public function isCurrentRun(string $runId): bool
     {
         return $this->run_id === $runId;
+    }
+
+    // ----------[ Transformers ]----------
+
+    /**
+     * The row as its one Resource, the value it is sent out as.
+     */
+    public function asResource(): ShareInstallationResource
+    {
+        return ShareInstallationResource::from($this);
     }
 
     // ----------[ Asserts ]----------

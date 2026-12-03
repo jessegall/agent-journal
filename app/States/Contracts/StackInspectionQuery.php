@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\States\Contracts;
 
 use App\States\Data\StackTarget;
-use App\States\Inspection\Resources\StackInspection;
+use App\States\Inspection\Data\StackInspection;
 
 /**
  * What other Core areas use of the Hooks area's StackInspectionQuery.

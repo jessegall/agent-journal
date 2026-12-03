@@ -1,0 +1,246 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Architecture\Support;
+
+use PhpParser\Node;
+use PhpParser\Node\Arg;
+use PhpParser\Node\Expr;
+use PhpParser\Node\Expr\Array_;
+use PhpParser\Node\Expr\ArrowFunction;
+use PhpParser\Node\Expr\Assign;
+use PhpParser\Node\Expr\Closure;
+use PhpParser\Node\Expr\FuncCall;
+use PhpParser\Node\Expr\MethodCall;
+use PhpParser\Node\Expr\New_;
+use PhpParser\Node\Expr\StaticCall;
+use PhpParser\Node\Expr\Variable;
+use PhpParser\Node\FunctionLike;
+use PhpParser\Node\Identifier;
+use PhpParser\Node\Name;
+use PhpParser\Node\Scalar\String_;
+use PhpParser\Node\Stmt\ClassLike;
+use PhpParser\Node\Stmt\Return_;
+use PhpParser\NodeFinder;
+use Tests\Support\ScanCache\FileScan;
+
+/**
+ * Each value built with a list it mapped item by item through a factory that needs only the item, as
+ * Class|property|path:line, the property named, or #n for the nth constructor argument; which of those properties
+ * hold a #[DataCollectionOf] is asked of the running code afterwards.
+ *
+ * @implements FileScan<string>
+ */
+final readonly class MappedCollectionScan implements FileScan
+{
+    private const array UNWRAPPERS = ['all', 'values', 'toArray'];
+
+    public function key(): string
+    {
+        return 'mapped-collection-1';
+    }
+
+    public function resultsIn(ParsedFile $file): array
+    {
+        $finder = new NodeFinder();
+        $findings = [];
+        $path = str_replace(base_path().DIRECTORY_SEPARATOR, '', $file->path);
+
+        foreach ($finder->findInstanceOf($file->statements, ClassLike::class) as $declared) {
+            $own = $declared->namespacedName?->toString() ?? '';
+
+            /** @var list<FunctionLike> $functions */
+            $functions = $finder->find($declared->stmts, fn (Node $node) => $node instanceof Node\Stmt\ClassMethod);
+
+            foreach ($functions as $function) {
+                foreach (self::slotsBuiltIn($function, $own) as [$class, $slot, $value]) {
+                    $given = self::followed($value, $function);
+
+                    if (self::isMappedByItem($given)) {
+                        $findings[] = "{$class}|{$slot}|{$path}:{$given->getStartLine()}";
+                    }
+                }
+            }
+        }
+
+        return array_values(array_unique($findings));
+    }
+
+    /**
+     * Each value handed to a property of a value built in the function: the keys of an X::from([...]) and the
+     * arguments of a new X(...).
+     *
+     * @return list<array{string, string, Expr}>
+     */
+    private static function slotsBuiltIn(FunctionLike $function, string $own): array
+    {
+        $slots = [];
+
+        foreach (new NodeFinder()->find($function->getStmts() ?? [], self::isBuild(...)) as $build) {
+            /** @var New_|StaticCall $build */
+            $class = self::classOf($build, $own);
+            $slots = [...$slots, ...self::slotsOf($build, $class)];
+        }
+
+        return $slots;
+    }
+
+    /**
+     * @return list<array{string, string, Expr}>
+     */
+    private static function slotsOf(New_|StaticCall $build, string $class): array
+    {
+        $arguments = $build->getArgs();
+
+        if ($build instanceof StaticCall) {
+            $items = $arguments[0]->value instanceof Array_ ? $arguments[0]->value->items : [];
+            $slots = [];
+
+            foreach ($items as $item) {
+                if ($item->key instanceof String_) {
+                    $slots[] = [$class, $item->key->value, $item->value];
+                }
+            }
+
+            return $slots;
+        }
+
+        return array_values(array_map(
+            fn (Arg $argument, int $index) => [$class, $argument->name?->toString() ?? '#'.$index, $argument->value],
+            $arguments,
+            array_keys($arguments),
+        ));
+    }
+
+    /**
+     * A variable stands for the value it was given in the same function, when it was given one once.
+     */
+    private static function followed(Expr $value, FunctionLike $function): Expr
+    {
+        if (! $value instanceof Variable || ! is_string($value->name)) {
+            return $value;
+        }
+
+        $name = $value->name;
+        $assignments = new NodeFinder()->find(
+            $function->getStmts() ?? [],
+            fn (Node $node) => $node instanceof Assign && $node->var instanceof Variable && $node->var->name === $name,
+        );
+
+        return count($assignments) === 1 ? $assignments[0]->expr : $value;
+    }
+
+    /**
+     * array_map(Y::from(...), $items), $items->map(fn ($item) => Y::fromX($item)) or Y::collect($items), perhaps
+     * wrapped in array_values() or followed by ->all(), ->values() or ->toArray().
+     */
+    private static function isMappedByItem(Expr $value): bool
+    {
+        $value = self::unwrapped($value);
+
+        if ($value instanceof StaticCall && self::isNamed($value, 'collect') && ! $value->isFirstClassCallable()) {
+            return $value->class instanceof Name && count($value->getArgs()) === 1;
+        }
+
+        if ($value instanceof FuncCall && $value->name instanceof Name && $value->name->toString() === 'array_map') {
+            return ! $value->isFirstClassCallable() && self::isItemFactory($value->getArgs()[0]->value);
+        }
+
+        if ($value instanceof MethodCall && self::isNamed($value, 'map') && ! $value->isFirstClassCallable()) {
+            return count($value->getArgs()) === 1 && self::isItemFactory($value->getArgs()[0]->value);
+        }
+
+        return false;
+    }
+
+    private static function unwrapped(Expr $value): Expr
+    {
+        while (true) {
+            $isArrayValues = $value instanceof FuncCall && $value->name instanceof Name
+                && $value->name->toString() === 'array_values' && ! $value->isFirstClassCallable();
+            $isUnwrapper = $value instanceof MethodCall && $value->name instanceof Identifier
+                && in_array($value->name->toString(), self::UNWRAPPERS, true);
+
+            if (! $isArrayValues && ! $isUnwrapper) {
+                return $value;
+            }
+
+            $value = $isArrayValues ? $value->getArgs()[0]->value : $value->var;
+        }
+    }
+
+    /**
+     * Y::fromX(...), or a closure that hands only its own parameters to a static factory.
+     */
+    private static function isItemFactory(Expr $callback): bool
+    {
+        if ($callback instanceof StaticCall) {
+            return $callback->isFirstClassCallable() && $callback->class instanceof Name && self::isFactory($callback);
+        }
+
+        if (! $callback instanceof ArrowFunction && ! $callback instanceof Closure) {
+            return false;
+        }
+
+        if ($callback instanceof Closure && $callback->uses !== []) {
+            return false;
+        }
+
+        $body = self::bodyOf($callback);
+        $parameters = array_map(fn (Node\Param $parameter) => $parameter->var->name, $callback->params);
+
+        if (! $body instanceof StaticCall || ! $body->class instanceof Name || ! self::isFactory($body)) {
+            return false;
+        }
+
+        $handed = array_map(
+            fn (Arg $argument) => $argument->value instanceof Variable ? $argument->value->name : null,
+            $body->getArgs(),
+        );
+
+        return $handed !== [] && array_diff($handed, $parameters) === [];
+    }
+
+    private static function bodyOf(ArrowFunction|Closure $callback): ?Expr
+    {
+        if ($callback instanceof ArrowFunction) {
+            return $callback->expr;
+        }
+
+        $statements = $callback->stmts;
+
+        return count($statements) === 1 && $statements[0] instanceof Return_ ? $statements[0]->expr : null;
+    }
+
+    private static function isFactory(StaticCall $call): bool
+    {
+        return $call->name instanceof Identifier && str_starts_with($call->name->toString(), 'from');
+    }
+
+    private static function isNamed(StaticCall|MethodCall $call, string $name): bool
+    {
+        return $call->name instanceof Identifier && $call->name->toString() === $name;
+    }
+
+    private static function isBuild(Node $node): bool
+    {
+        if ($node instanceof New_) {
+            return $node->class instanceof Name;
+        }
+
+        $isFrom = $node instanceof StaticCall && self::isNamed($node, 'from') && $node->class instanceof Name;
+
+        return $isFrom && ! $node->isFirstClassCallable() && count($node->getArgs()) === 1;
+    }
+
+    /**
+     * The class built, self and static read as the class the call is written in.
+     */
+    private static function classOf(New_|StaticCall $build, string $own): string
+    {
+        $name = $build->class instanceof Name ? $build->class->toString() : '';
+
+        return in_array($name, ['self', 'static'], true) ? $own : $name;
+    }
+}

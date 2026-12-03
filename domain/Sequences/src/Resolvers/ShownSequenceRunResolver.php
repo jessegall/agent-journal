@@ -22,7 +22,7 @@ final class ShownSequenceRunResolver extends Resolver
         $run = $this->asked->resolve();
 
         if ($run instanceof SequenceRun) {
-            return SequenceRunRow::fromRun($run);
+            return SequenceRunRow::from($run);
         }
 
         return null;

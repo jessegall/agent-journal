@@ -21,6 +21,7 @@ use Domain\Documents\Exceptions\UploadChunkConflict;
 use Domain\Documents\Exceptions\UploadExpired;
 use Domain\Documents\Exceptions\UploadIncomplete;
 use Domain\Documents\Exceptions\UploadInvalid;
+use Domain\Documents\Resources\TextUploadResource;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
 
@@ -148,6 +149,16 @@ final class TextUpload extends JournalModel implements ProjectOwned, ReadableMod
         $this->raise(new TextUploadConsumed($this->id));
 
         return $body;
+    }
+
+    // ----------[ Transformers ]----------
+
+    /**
+     * The row as its one Resource, the value it is sent out as.
+     */
+    public function asResource(): TextUploadResource
+    {
+        return TextUploadResource::from($this);
     }
 
     // ----------[ Answers ]----------

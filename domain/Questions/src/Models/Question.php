@@ -20,6 +20,7 @@ use Domain\Questions\Enums\QuestionType;
 use Domain\Questions\Events\QuestionAnswered;
 use Domain\Questions\Events\QuestionAsked;
 use Domain\Questions\Exceptions\QuestionRefused;
+use Domain\Questions\Resources\QuestionResource;
 use Domain\Questions\Support\ShownQuestion;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
@@ -126,6 +127,14 @@ final class Question extends JournalModel implements AuthoredModel, ProjectOwned
     }
 
     // ----------[ Transformers ]----------
+
+    /**
+     * The row as its one Resource, the value it is sent out as.
+     */
+    public function asResource(): QuestionResource
+    {
+        return QuestionResource::from($this);
+    }
 
     public function author(): ActorReference
     {

@@ -1,0 +1,69 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Architecture\Support;
+
+use ReflectionClass;
+use ReflectionParameter;
+use Spatie\LaravelData\Attributes\DataCollectionOf;
+use Spatie\LaravelData\Contracts\BaseData;
+use Tests\Support\ScanCache\ScanCache;
+
+/**
+ * A value class hydrates the items of a #[DataCollectionOf] property itself; a list mapped item by item into one is
+ * listed.
+ */
+final class MappedCollections
+{
+    /**
+     * Each place under these folders a value is handed a list mapped item by item into a #[DataCollectionOf]
+     * property, as path:line.
+     *
+     * @param  list<string>  $folders
+     * @return list<string>
+     */
+    public static function in(array $folders): array
+    {
+        $findings = ScanCache::findings(new MappedCollectionScan(), DomainFiles::in($folders));
+        $places = array_values(array_map(self::placeOf(...), array_filter($findings, self::fillsCollection(...))));
+        $places = array_values(array_unique($places));
+        sort($places);
+
+        return $places;
+    }
+
+    private static function fillsCollection(string $finding): bool
+    {
+        [$class, $slot] = explode('|', $finding, 3);
+
+        if (! class_exists($class) || ! is_subclass_of($class, BaseData::class)) {
+            return false;
+        }
+
+        $parameter = self::parameterOf(new ReflectionClass($class), $slot);
+
+        return $parameter instanceof ReflectionParameter && $parameter->getAttributes(DataCollectionOf::class) !== [];
+    }
+
+    /**
+     * The constructor parameter a slot fills: by its name, or #n for the nth.
+     */
+    private static function parameterOf(ReflectionClass $class, string $slot): ?ReflectionParameter
+    {
+        $parameters = $class->getConstructor()?->getParameters() ?? [];
+
+        if (str_starts_with($slot, '#')) {
+            return $parameters[(int) substr($slot, 1)] ?? null;
+        }
+
+        $named = array_filter($parameters, fn (ReflectionParameter $parameter) => $parameter->getName() === $slot);
+
+        return array_values($named)[0] ?? null;
+    }
+
+    private static function placeOf(string $finding): string
+    {
+        return explode('|', $finding, 3)[2];
+    }
+}

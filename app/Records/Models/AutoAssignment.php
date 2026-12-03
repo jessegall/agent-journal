@@ -11,6 +11,7 @@ use App\Mcp\Concerns\BoundedReads;
 use App\Mcp\Concerns\Linkable;
 use App\Records\Contracts\ReadableModel;
 use App\Records\Events\AutoAssignmentConfigured;
+use App\Records\Resources\AutoAssignmentResource;
 use App\Support\AutoAssignmentFact;
 use App\Support\AutoAssignmentInput;
 use App\Support\AutoAssignmentKey;
@@ -125,6 +126,14 @@ final class AutoAssignment extends JournalModel implements ReadableModel
     }
 
     // ----------[ Transformers ]----------
+
+    /**
+     * The row as its one Resource, the value it is sent out as.
+     */
+    public function asResource(): AutoAssignmentResource
+    {
+        return AutoAssignmentResource::from($this);
+    }
 
     /**
      * @throws CannotCreateData

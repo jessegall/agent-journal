@@ -12,6 +12,7 @@ use App\Records\Contracts\ReadableModel;
 use App\Skills\Dtos\SkillKey;
 use App\Skills\Enums\SkillAccess;
 use App\Skills\Events\ProfileSkillAccessChanged;
+use App\Skills\Resources\ProfileSkillResource;
 use App\Support\Eloquent\HasActorColumns;
 use App\Support\Eloquent\JournalModel;
 use Carbon\CarbonImmutable;
@@ -87,6 +88,16 @@ final class ProfileSkill extends JournalModel implements ReadableModel
         $this->actor_id = $actor->id;
         $this->saveAndAssert();
         $this->raise(new ProfileSkillAccessChanged($this->profile_id, $this->skill_key, $access));
+    }
+
+    // ----------[ Transformers ]----------
+
+    /**
+     * The row as its one Resource, the value it is sent out as.
+     */
+    public function asResource(): ProfileSkillResource
+    {
+        return ProfileSkillResource::from($this);
     }
 
     // ----------[ Queries ]----------

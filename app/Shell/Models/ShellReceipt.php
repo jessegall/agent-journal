@@ -18,6 +18,7 @@ use App\Shell\Exceptions\RequestKeyExpired;
 use App\Shell\ReceiptCaller;
 use App\Shell\ReceiptCallers;
 use App\Shell\Receipts\Data\ReceiptResultData;
+use App\Shell\Resources\ShellReceiptResource;
 use App\States\Engine\Enums\RefusalCode;
 use App\Support\Eloquent\Accessor;
 use App\Support\Eloquent\JournalModel;
@@ -178,6 +179,14 @@ final class ShellReceipt extends JournalModel implements ReadableModel
     }
 
     // ----------[ Transformers ]----------
+
+    /**
+     * The row as its one Resource, the value it is sent out as.
+     */
+    public function asResource(): ShellReceiptResource
+    {
+        return ShellReceiptResource::from($this);
+    }
 
     /**
      * The answer the write got the first time: its result again, or its refusal thrown again.

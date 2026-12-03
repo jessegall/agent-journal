@@ -1,0 +1,36 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Sessions\Resources;
+
+use App\Sessions\Enums\StopConditionResultType;
+use Carbon\CarbonImmutable;
+use Spatie\LaravelData\Attributes\Validation\Ulid;
+use Spatie\LaravelData\Resource;
+use Spatie\TypeScriptTransformer\Attributes\TypeScript;
+
+/**
+ * A stop condition result as it is sent out: the one value the model gives through asResource().
+ */
+#[TypeScript]
+final class StopConditionResultResource extends Resource
+{
+    public function __construct(
+        #[Ulid]
+        public readonly string $id,
+        #[Ulid]
+        public readonly string $stopCheckId,
+        public readonly string $conditionKey,
+        public readonly StopConditionResultType $status,
+        public readonly CarbonImmutable $startedAt,
+        public readonly CarbonImmutable|null $endedAt,
+        public readonly int|null $exitCode,
+        public readonly string|null $signal,
+        public readonly string $summary,
+        public readonly string|null $output,
+        public readonly bool $truncated,
+        public readonly CarbonImmutable|null $createdAt,
+        public readonly CarbonImmutable|null $updatedAt,
+    ) {}
+}

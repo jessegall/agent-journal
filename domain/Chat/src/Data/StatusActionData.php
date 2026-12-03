@@ -12,7 +12,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 /**
  * One action an agent's status offers now: its type, which the page maps to a route or dialog, and its button's words.
  *
- * @method static static from(array<string, mixed> $action)
+ * @method static static from(StatusAction|array<string, mixed> $action)
  */
 #[TypeScript]
 final class StatusActionData extends Data
@@ -21,9 +21,4 @@ final class StatusActionData extends Data
         public readonly StatusActionType $type,
         public readonly string $label,
     ) {}
-
-    public static function fromStatusAction(StatusAction $action): self
-    {
-        return self::from(['type' => $action->type, 'label' => $action->label]);
-    }
 }

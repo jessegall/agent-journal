@@ -38,6 +38,7 @@ use Domain\Documents\Models\Concerns\MeasuresBody;
 use Domain\Documents\Models\Concerns\SearchesText;
 use Domain\Documents\Models\Concerns\Settles;
 use Domain\Documents\Models\Concerns\SharedWithComments;
+use Domain\Documents\Resources\ReportResource;
 use Domain\Documents\Support\RecordViewFactory;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
@@ -125,6 +126,16 @@ final class Report extends JournalModel implements
         $report->raise(new ReportFiled($report->id, $report->number, ActorReference::of($author)));
 
         return $report;
+    }
+
+    // ----------[ Transformers ]----------
+
+    /**
+     * The row as its one Resource, the value it is sent out as.
+     */
+    public function asResource(): ReportResource
+    {
+        return ReportResource::from($this);
     }
 
     // ----------[ Accessors ]----------

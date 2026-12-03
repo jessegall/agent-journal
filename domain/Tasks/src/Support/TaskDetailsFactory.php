@@ -23,12 +23,14 @@ final readonly class TaskDetailsFactory
      */
     public static function details(Task $task, Option $holder, TaskExecution|null $execution): TaskDetails
     {
+        $taskResource = $task->asResource();
+
         return TaskDetails::from([
-            'id' => $task->id,
-            'number' => $task->number,
-            'title' => $task->title,
-            'status' => $task->status,
-            'revision' => $task->revision,
+            'id' => $taskResource->id,
+            'number' => $taskResource->number,
+            'title' => $taskResource->title,
+            'status' => $taskResource->status,
+            'revision' => $taskResource->revision,
             'holder' => $holder,
             'execution' => $execution,
         ]);

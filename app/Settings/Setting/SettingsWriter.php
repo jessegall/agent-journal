@@ -197,7 +197,9 @@ final readonly class SettingsWriter
 
     private function unchanged(SettingsRecord $record): SettingsChange
     {
-        return new SettingsChange($record->owner, $record->revision, SettingsOutcome::Unchanged);
+        $recordResource = $record->asResource();
+
+        return new SettingsChange($recordResource->owner, $recordResource->revision, SettingsOutcome::Unchanged);
     }
 
     /**
@@ -209,10 +211,12 @@ final readonly class SettingsWriter
         SettingTarget $target,
         string $key,
     ): SettingsChange {
+        $recordResource = $record->asResource();
+
         $record->revise($document);
         $this->resolver->forget($record->owner);
         $this->replies->afterCommit(new SettingsChanged($record->owner, $target, $key, $record->revision));
 
-        return new SettingsChange($record->owner, $record->revision, SettingsOutcome::Changed);
+        return new SettingsChange($recordResource->owner, $recordResource->revision, SettingsOutcome::Changed);
     }
 }

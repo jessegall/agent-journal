@@ -71,7 +71,7 @@ final class FilePathTest extends TestCase
         $this->assertSame(0o700, Place::SharingSecrets->folderMode());
         $this->assertSame(0o755, Place::Temporary->folderMode());
         $this->assertSame(
-            [Place::Project, Place::SessionSkills, Place::Temporary, Place::ProcessOutput],
+            [Place::Project, Place::SessionSkills, Place::Temporary, Place::ProcessOutput, Place::Uploads],
             Place::notPrivate(),
         );
     }

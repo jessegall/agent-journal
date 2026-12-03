@@ -8,6 +8,7 @@ use App\Accounts\Events\ProfileRevisionRevoked;
 use App\Mcp\Concerns\BoundedReads;
 use App\Mcp\Concerns\Linkable;
 use App\Profiles\Data\ProfileKey;
+use App\Profiles\Resources\ProfileRevisionRetirementResource;
 use App\Records\Contracts\ReadableModel;
 use App\Support\Eloquent\Concerns\InsertsAbsentRows;
 use App\Support\Eloquent\JournalModel;
@@ -62,6 +63,16 @@ final class ProfileRevisionRetirement extends JournalModel implements ReadableMo
         if ($retirement->insertIfAbsent()) {
             $retirement->raise(new ProfileRevisionRevoked($key, $revision->revision, $revision->id));
         }
+    }
+
+    // ----------[ Transformers ]----------
+
+    /**
+     * The row as its one Resource, the value it is sent out as.
+     */
+    public function asResource(): ProfileRevisionRetirementResource
+    {
+        return ProfileRevisionRetirementResource::from($this);
     }
 
     // ----------[ Queries ]----------

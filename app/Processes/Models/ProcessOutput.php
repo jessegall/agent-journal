@@ -8,6 +8,7 @@ use App\Mcp\Concerns\BoundedReads;
 use App\Mcp\Concerns\Linkable;
 use App\Processes\Events\ProcessOutputMoved;
 use App\Processes\Events\ProcessOutputNumbered;
+use App\Processes\Resources\ProcessOutputResource;
 use App\Projects\Contracts\ProjectOwned;
 use App\Records\Contracts\ReadableModel;
 use App\Support\Eloquent\JournalModel;
@@ -96,6 +97,16 @@ final class ProcessOutput extends JournalModel implements ProjectOwned, Readable
     public function hasMovedOn(): bool
     {
         return $this->moved_on_at !== null;
+    }
+
+    // ----------[ Transformers ]----------
+
+    /**
+     * The row as its one Resource, the value it is sent out as.
+     */
+    public function asResource(): ProcessOutputResource
+    {
+        return ProcessOutputResource::from($this);
     }
 
     // ----------[ Queries ]----------

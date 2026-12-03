@@ -1,0 +1,78 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Commands\Messages;
+
+use App\Messages\Commands\AttachUploads\AttachUploadsCommand;
+use App\Messages\Commands\StoreUpload\StoreUploadCommand;
+use App\Messages\Dtos\IncomingFile;
+use App\Messages\Exceptions\UploadUnavailable;
+use App\Messages\Models\Upload;
+use App\Support\Files\Dtos\FilePath;
+use App\Support\Files\Enums\Place;
+use App\Support\Files\Files;
+use Tests\Support\CommitsHookRows;
+use Tests\Support\Entries\Attributes\TestsCommand;
+use Tests\TestCase;
+
+/**
+ * A message carries the sender's uploads no message carries yet; another actor's upload, or one already sent, is
+ * refused and nothing moves.
+ */
+#[TestsCommand(AttachUploadsCommand::class)]
+final class AttachUploadsTest extends TestCase
+{
+    use CommitsHookRows;
+
+    protected const array TABLES = ['messages', 'uploads'];
+
+    public function test_the_message_carries_the_senders_unsent_uploads(): void
+    {
+        $this->journal->owner()->agent('Planner')->sharedInbox('Owner', 'Planner');
+        $chat = $this->journal->sharedInboxOf('Owner', 'Planner');
+        $uploadId = $this->journal->actAs('Owner')->run(new StoreUploadCommand($this->incomingFile()));
+        $message = $this->journal->postMessage('Owner', $chat, 'See the notes.');
+
+        $this->journal->actAs('Owner')->run(new AttachUploadsCommand($message->id, [$uploadId]));
+
+        $this->assertSame($message->id, Upload::query()->findOrFail($uploadId)->message_id);
+        $this->assertSame([$uploadId], $message->refresh()->uploads->modelKeys());
+    }
+
+    public function test_another_actors_upload_and_one_already_sent_are_refused(): void
+    {
+        $this->journal->owner()->agent('Planner')->sharedInbox('Owner', 'Planner');
+        $chat = $this->journal->sharedInboxOf('Owner', 'Planner');
+        $uploadId = $this->journal->actAs('Owner')->run(new StoreUploadCommand($this->incomingFile()));
+        $first = $this->journal->postMessage('Owner', $chat, 'First.');
+        $second = $this->journal->postMessage('Owner', $chat, 'Second.');
+
+        $this->assertThrows(
+            fn () => $this->journal->runAs('Planner', new AttachUploadsCommand($first->id, [$uploadId])),
+            UploadUnavailable::class,
+        );
+
+        $this->journal->actAs('Owner')->run(new AttachUploadsCommand($first->id, [$uploadId]));
+
+        $this->assertThrows(
+            fn () => $this->journal->actAs('Owner')->run(new AttachUploadsCommand($second->id, [$uploadId])),
+            UploadUnavailable::class,
+        );
+        $this->assertSame($first->id, Upload::query()->acrossActors()->findOrFail($uploadId)->message_id);
+    }
+
+    private function incomingFile(): IncomingFile
+    {
+        $files = $this->app->make(Files::class);
+        $temporary = FilePath::in(Place::Temporary, 'journal-upload-'.bin2hex(random_bytes(6)));
+        $files->write($temporary, 'notes');
+
+        return IncomingFile::from([
+            'temporaryPath' => $files->realPath($temporary),
+            'name' => 'notes.txt',
+            'mimeType' => 'text/plain',
+            'size' => 5,
+        ]);
+    }
+}

@@ -54,13 +54,15 @@ final class SequenceEditorResolver extends Resolver
 
     private function stepsEditor(Sequence $sequence): SequenceEditorPartData
     {
+        $sequenceResource = $sequence->asResource();
+
         return SequenceEditorPartData::from([
-            'name' => $sequence->name,
+            'name' => $sequenceResource->name,
             'steps' => $sequence->stepList(),
-            'saveAddress' => route('sequences.change-sequence', ['sequence' => $sequence->id], false),
+            'saveAddress' => route('sequences.change-sequence', ['sequence' => $sequenceResource->id], false),
             'method' => 'PATCH',
-            'cancelAddress' => route('sequences.sequence', ['sequence' => $sequence->id], false),
-            'version' => (string) $sequence->version,
+            'cancelAddress' => route('sequences.sequence', ['sequence' => $sequenceResource->id], false),
+            'version' => (string) $sequenceResource->version,
         ]);
     }
 }

@@ -16,6 +16,7 @@ use Carbon\CarbonImmutable;
 use Domain\Tasks\Enums\TaskStartWaitEnd;
 use Domain\Tasks\Events\StartWaitRecorded;
 use Domain\Tasks\Events\StartWaitReviewed;
+use Domain\Tasks\Resources\TaskStartWaitResource;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
 
@@ -106,6 +107,16 @@ final class TaskStartWait extends JournalModel implements ReadableModel
     public function isEnded(): bool
     {
         return $this->ended_at !== null;
+    }
+
+    // ----------[ Transformers ]----------
+
+    /**
+     * The row as its one Resource, the value it is sent out as.
+     */
+    public function asResource(): TaskStartWaitResource
+    {
+        return TaskStartWaitResource::from($this);
     }
 
     // ----------[ Queries ]----------

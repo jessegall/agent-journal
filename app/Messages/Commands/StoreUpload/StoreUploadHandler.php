@@ -1,0 +1,34 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Messages\Commands\StoreUpload;
+
+use App\Bus\Contracts\CommandHandler;
+use App\Messages\Models\Upload;
+use App\Support\Files\Dtos\FilePath;
+use App\Support\Files\Enums\Place;
+use App\Support\Files\Files;
+use Illuminate\Support\Str;
+
+/**
+ * Moves the sent file from the temporary folder into the uploads place under a name of its own, and records it as the
+ * actor's upload.
+ */
+final readonly class StoreUploadHandler implements CommandHandler
+{
+    public function __construct(private Files $files) {}
+
+    public function handle(StoreUploadCommand $command): string
+    {
+        $file = $command->file;
+        $storedPath = strtolower((string) Str::ulid());
+
+        $this->files->move(
+            $this->files->pathIn(Place::Temporary, $file->temporaryPath),
+            FilePath::in(Place::Uploads, $storedPath),
+        );
+
+        return Upload::create($command->dispatchedBy(), $file->name, $file->mimeType, $file->size, $storedPath)->id;
+    }
+}

@@ -17,6 +17,7 @@ use Domain\Sequences\Dtos\SequenceStep;
 use Domain\Sequences\Events\SequenceChanged;
 use Domain\Sequences\Events\SequenceDefined;
 use Domain\Sequences\Exceptions\SequenceMissing;
+use Domain\Sequences\Resources\SequenceResource;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
@@ -109,6 +110,14 @@ final class Sequence extends JournalModel implements ProjectOwned, ReadableModel
     }
 
     // ----------[ Transformers ]----------
+
+    /**
+     * The row as its one Resource, the value it is sent out as.
+     */
+    public function asResource(): SequenceResource
+    {
+        return SequenceResource::from($this);
+    }
 
     /**
      * @return list<SequenceStepData>

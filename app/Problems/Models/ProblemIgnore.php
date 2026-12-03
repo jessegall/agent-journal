@@ -8,6 +8,7 @@ use App\Actors\ActorReference;
 use App\Mcp\Concerns\BoundedReads;
 use App\Mcp\Concerns\Linkable;
 use App\Problems\Events\ProblemPreferencesChanged;
+use App\Problems\Resources\ProblemIgnoreResource;
 use App\Records\Contracts\ReadableModel;
 use App\Support\Eloquent\HasActorColumns;
 use App\Support\Eloquent\JournalModel;
@@ -76,6 +77,16 @@ final class ProblemIgnore extends JournalModel implements ReadableModel
         $owner = $this->actor();
         $this->deleteAndAssert();
         $this->raise(new ProblemPreferencesChanged($owner));
+    }
+
+    // ----------[ Transformers ]----------
+
+    /**
+     * The row as its one Resource, the value it is sent out as.
+     */
+    public function asResource(): ProblemIgnoreResource
+    {
+        return ProblemIgnoreResource::from($this);
     }
 
     // ----------[ Scopes ]----------

@@ -13,6 +13,7 @@ use App\Support\Eloquent\JournalModel;
 use App\Support\Exceptions\IncompleteTextAnchor;
 use App\Support\Text\Data\TextAnchor;
 use Domain\Comments\Exceptions\CommentAnchorCorrupt;
+use Domain\Comments\Resources\CommentAnchorResource;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 /**
@@ -77,6 +78,14 @@ final class CommentAnchor extends JournalModel implements ReadableModel
     }
 
     // ----------[ Transformers ]----------
+
+    /**
+     * The row as its one Resource, the value it is sent out as.
+     */
+    public function asResource(): CommentAnchorResource
+    {
+        return CommentAnchorResource::from($this);
+    }
 
     public function defaultReadOrder(): ReadOrder
     {

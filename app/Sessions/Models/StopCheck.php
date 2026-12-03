@@ -17,6 +17,7 @@ use App\Sessions\Enums\StopCheckStatus;
 use App\Sessions\Events\StopCheckCertified;
 use App\Sessions\Events\StopCheckOpened;
 use App\Sessions\Events\StopCheckSettled;
+use App\Sessions\Resources\StopCheckResource;
 use App\Support\Concerns\OrdersById;
 use App\Support\Eloquent\Accessor;
 use App\Support\Eloquent\AgentSessionScope;
@@ -138,6 +139,16 @@ final class StopCheck extends JournalModel implements ReadableModel
     public function isCertified(): bool
     {
         return $this->certified_at !== null;
+    }
+
+    // ----------[ Transformers ]----------
+
+    /**
+     * The row as its one Resource, the value it is sent out as.
+     */
+    public function asResource(): StopCheckResource
+    {
+        return StopCheckResource::from($this);
     }
 
     // ----------[ Answers ]----------

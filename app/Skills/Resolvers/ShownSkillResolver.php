@@ -42,11 +42,13 @@ final class ShownSkillResolver extends Resolver
         $accesses = ProfileSkill::resolveAccessesTo($key);
 
         $profiles = array_map(
-            fn (Profile $profile) => new SkillProfileAccess(
-                $profile->key,
-                $profile->label,
-                $accesses[$profile->id] ?? SkillAccess::Access,
-            ),
+            function (Profile $profile) use ($accesses) {
+                $resource = $profile->asResource();
+
+                $access = $accesses[$profile->id] ?? SkillAccess::Access;
+
+                return new SkillProfileAccess($resource->key, $resource->label, $access);
+            },
             Profile::findListed(SkillRows::PROFILES),
         );
 

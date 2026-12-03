@@ -12,6 +12,7 @@ use App\Inboxes\Events\InboxForwardingStarted;
 use App\Inboxes\Events\InboxMessageNumberTaken;
 use App\Inboxes\Events\InboxNameBound;
 use App\Inboxes\Events\InboxOpened;
+use App\Inboxes\Resources\InboxResource;
 use App\Mcp\Concerns\BoundedReads;
 use App\Mcp\Concerns\Linkable;
 use App\Messages\Exceptions\InboxUnavailable;
@@ -120,6 +121,16 @@ final class Inbox extends JournalModel implements Assignee, LabelledInbox, Reada
         $this->raise(new InboxMessageNumberTaken($this->id));
 
         return $this->last_message_number;
+    }
+
+    // ----------[ Transformers ]----------
+
+    /**
+     * The row as its one Resource, the value it is sent out as.
+     */
+    public function asResource(): InboxResource
+    {
+        return InboxResource::from($this);
     }
 
     // ----------[ Accessors ]----------

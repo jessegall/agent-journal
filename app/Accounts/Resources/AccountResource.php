@@ -1,0 +1,32 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Accounts\Resources;
+
+use App\Accounts\Enums\SignInMethod;
+use Carbon\CarbonImmutable;
+use Spatie\LaravelData\Attributes\Validation\Ulid;
+use Spatie\LaravelData\Resource;
+use Spatie\TypeScriptTransformer\Attributes\TypeScript;
+
+/**
+ * An account as it is sent out: the one value the model gives through asResource().
+ */
+#[TypeScript]
+final class AccountResource extends Resource
+{
+    public function __construct(
+        #[Ulid]
+        public readonly string $id,
+        public readonly string $driver,
+        public readonly string $label,
+        public readonly int $nameRevision,
+        public readonly SignInMethod $signInMethod,
+        public readonly string|null $startModel,
+        public readonly string|null $startEffort,
+        public readonly bool $isStartDefault,
+        public readonly CarbonImmutable $createdAt,
+        public readonly CarbonImmutable $updatedAt,
+    ) {}
+}

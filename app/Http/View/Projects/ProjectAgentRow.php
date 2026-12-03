@@ -7,7 +7,7 @@ namespace App\Http\View\Projects;
 use App\Agents\Models\Agent;
 use App\Projects\Enums\WorkspaceMode;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
-use Spatie\LaravelData\Resource;
+use Spatie\LaravelData\Data;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
@@ -15,7 +15,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  * the mode it works in there.
  */
 #[TypeScript]
-final class ProjectAgentRow extends Resource
+final class ProjectAgentRow extends Data
 {
     /**
      * The line beside an agent with no folder: it works in its own scratch folder.
@@ -37,10 +37,12 @@ final class ProjectAgentRow extends Resource
      */
     public static function inProject(Agent $agent): self
     {
+        $agentResource = $agent->asResource();
+
         $mode = $agent->workspace_mode;
         $line = $mode?->workLine() ?? self::SCRATCH_LINE;
 
-        return new self($agent->id, $agent->name, $line, true, $mode);
+        return new self($agentResource->id, $agentResource->name, $line, true, $mode);
     }
 
     /**
@@ -48,8 +50,10 @@ final class ProjectAgentRow extends Resource
      */
     public static function outsideProject(Agent $agent): self
     {
+        $agentResource = $agent->asResource();
+
         $line = $agent->project_id === null ? self::SCRATCH_LINE : 'Works in another project';
 
-        return new self($agent->id, $agent->name, $line, false, null);
+        return new self($agentResource->id, $agentResource->name, $line, false, null);
     }
 }

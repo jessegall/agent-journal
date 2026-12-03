@@ -17,6 +17,7 @@ use App\Support\Eloquent\JournalModel;
 use Carbon\CarbonImmutable;
 use Domain\Chat\Enums\ChatMessageType;
 use Domain\Chat\Events\ChatMessageChanged;
+use Domain\Chat\Resources\ChatMessageResource;
 use Domain\Questions\Dtos\QuestionNotificationKeys;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
@@ -112,6 +113,16 @@ final class ChatMessage extends JournalModel implements ReadableModel
         $this->touch();
 
         $this->raise(new ChatMessageChanged($this->inbox_id, $this->id));
+    }
+
+    // ----------[ Transformers ]----------
+
+    /**
+     * The row as its one Resource, the value it is sent out as.
+     */
+    public function asResource(): ChatMessageResource
+    {
+        return ChatMessageResource::from($this);
     }
 
     // ----------[ Accessors ]----------

@@ -6,6 +6,7 @@ namespace App\Agents\Models;
 
 use App\Agents\Dtos\ChosenAccount;
 use App\Agents\Events\AgentStartChoiceMade;
+use App\Agents\Resources\AgentStartChoiceResource;
 use App\Mcp\Concerns\BoundedReads;
 use App\Mcp\Concerns\Linkable;
 use App\Records\Contracts\ReadableModel;
@@ -70,6 +71,16 @@ final class AgentStartChoice extends JournalModel implements ReadableModel
         $this->account_revision = $account?->reviewedSignIn;
         $this->saveAndAssert();
         $this->raise(new AgentStartChoiceMade($this->agent_id));
+    }
+
+    // ----------[ Transformers ]----------
+
+    /**
+     * The row as its one Resource, the value it is sent out as.
+     */
+    public function asResource(): AgentStartChoiceResource
+    {
+        return AgentStartChoiceResource::from($this);
     }
 
     // ----------[ Relations ]----------

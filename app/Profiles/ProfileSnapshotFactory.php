@@ -18,12 +18,14 @@ final readonly class ProfileSnapshotFactory
      */
     public static function of(ProfileRevision $revision, ProfileKey $key): ProfileSnapshot
     {
+        $revisionResource = $revision->asResource();
+
         return ProfileSnapshot::from([
             'key' => $key,
-            'revision' => $revision->revision,
+            'revision' => $revisionResource->revision,
             'base' => $revision->base,
-            'instructions' => $revision->instructions,
-            'preferredTier' => $revision->preferred_tier,
+            'instructions' => $revisionResource->instructions,
+            'preferredTier' => $revisionResource->preferredTier,
             'start' => $revision->start_policy,
             'authorization' => $revision->authorization,
         ]);

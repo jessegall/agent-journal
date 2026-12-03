@@ -10,6 +10,7 @@ use App\Mcp\Concerns\Linkable;
 use App\Messages\Events\MessageClaimed;
 use App\Messages\Events\MessageHandlingDelivered;
 use App\Messages\Events\MessageHandlingGranted;
+use App\Messages\Resources\MessageHandlingResource;
 use App\Records\Contracts\ReadableModel;
 use App\Support\Eloquent\JournalModel;
 use Carbon\CarbonImmutable;
@@ -92,6 +93,16 @@ final class MessageHandling extends JournalModel implements ReadableModel
         $this->delivered_at = $at;
         $this->saveAndAssert();
         $this->raise(new MessageHandlingDelivered($this->message_id, $this->reader_id));
+    }
+
+    // ----------[ Transformers ]----------
+
+    /**
+     * The row as its one Resource, the value it is sent out as.
+     */
+    public function asResource(): MessageHandlingResource
+    {
+        return MessageHandlingResource::from($this);
     }
 
     // ----------[ Queries ]----------

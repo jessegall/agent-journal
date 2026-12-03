@@ -37,7 +37,7 @@ final class DefineSequenceTest extends TestCase
 
         $this->assertSame(['Release', 1], [$sequence->name, $sequence->version]);
 
-        $this->assertEquals([SequenceStepData::fromSequenceStep(self::step('tests'))->toArray()], $sequence->steps->toArray());
+        $this->assertEquals([SequenceStepData::from(self::step('tests'))->toArray()], $sequence->steps->toArray());
 
         Event::assertDispatched(
             SequenceDefined::class,

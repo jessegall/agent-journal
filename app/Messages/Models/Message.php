@@ -13,6 +13,7 @@ use App\Messages\Contracts\MessageParticipant;
 use App\Messages\Events\MessageDeliveryChanged;
 use App\Messages\Events\MessageHandlingAdvanced;
 use App\Messages\Events\MessageSent;
+use App\Messages\Resources\MessageResource;
 use App\Records\Contracts\AuthoredModel;
 use App\Records\Contracts\ReadableModel;
 use App\Support\Eloquent\Accessor;
@@ -178,6 +179,16 @@ final class Message extends JournalModel implements AuthoredModel, ReadableModel
         return ! $this->sender->isSameAs(ActorReference::system());
     }
 
+    // ----------[ Transformers ]----------
+
+    /**
+     * The row as its one Resource, the value it is sent out as.
+     */
+    public function asResource(): MessageResource
+    {
+        return MessageResource::from($this);
+    }
+
     // ----------[ Accessors ]----------
 
     /**
@@ -230,6 +241,16 @@ final class Message extends JournalModel implements AuthoredModel, ReadableModel
     public function reads(): HasMany
     {
         return $this->hasMany(MessageReadEntry::class);
+    }
+
+    /**
+     * The files the message carries, whoever uploaded them, in the order they were kept.
+     *
+     * @return HasMany<Upload, $this>
+     */
+    public function uploads(): HasMany
+    {
+        return $this->hasMany(Upload::class)->acrossActors()->oldest('created_at');
     }
 
     // ----------[ Queries ]----------

@@ -18,16 +18,18 @@ final readonly class CommentDetailsFactory
      */
     public static function details(Comment $comment, string $authorLabel): CommentDetails
     {
+        $commentResource = $comment->asResource();
+
         $createdAt = $comment->created_at;
         $bodyHtml = MarkdownText::safeHtmlOf($comment->body);
 
         return new CommentDetails(
-            $comment->id,
-            $comment->author_type,
-            $comment->author_id,
+            $commentResource->id,
+            $commentResource->authorType,
+            $commentResource->authorId,
             $authorLabel,
             $createdAt,
-            $comment->body,
+            $commentResource->body,
             $bodyHtml,
         );
     }

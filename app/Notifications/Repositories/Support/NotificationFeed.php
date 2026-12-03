@@ -50,6 +50,8 @@ final readonly class NotificationFeed
 
     private function pageOf(NotificationScope $scope, string|null $cursor): NotificationPage
     {
+        $scopeResource = $scope->asResource();
+
         $before = $this->before($cursor, $scope);
         $examined = NotificationReceipt::findVisibleInScope($scope->id, $before, NotificationPage::SIZE + 1);
         $receipts = array_slice($examined, 0, NotificationPage::SIZE);
@@ -58,8 +60,8 @@ final readonly class NotificationFeed
 
         return NotificationPage::from([
             'through' => $receipts === [] ? null : (string) $receipts[0]->sequence,
-            'version' => (string) $scope->mutation_version,
-            'unread' => $scope->unread_count,
+            'version' => (string) $scopeResource->mutationVersion,
+            'unread' => $scopeResource->unreadCount,
             'nextCursor' => $this->nextCursor($hasOlder, $scope, $last),
             'changesCursor' => NotificationChanges::cursorAt($scope),
             'items' => array_values($this->itemsOf($receipts)),
@@ -75,6 +77,8 @@ final readonly class NotificationFeed
      */
     private function itemOf(NotificationReceipt $receipt, array $links): Option
     {
+        $receiptResource = $receipt->asResource();
+
         $occurrence = $receipt->occurrence;
         $resolver = $this->targets->resolverFor($occurrence->target_key);
         $link = Option::fromArraysValue($links[$occurrence->target_key] ?? [], $occurrence->target_id);
@@ -84,9 +88,9 @@ final readonly class NotificationFeed
         }
 
         $notificationItem = NotificationItem::from([
-            'id' => $receipt->id,
-            'sequence' => $receipt->sequence,
-            'readAt' => $receipt->read_at,
+            'id' => $receiptResource->id,
+            'sequence' => $receiptResource->sequence,
+            'readAt' => $receiptResource->readAt,
             'title' => $link->map(fn (NotificationLink $found) => $found->title)
                 ->getOrElse(NotificationItem::UNAVAILABLE_TITLE),
             'target' => $link->map(fn (NotificationLink $found) => new NotificationDestination(

@@ -13,8 +13,8 @@ use App\Sharing\Data\SharePreviewData;
 use App\Sharing\Models\Share;
 use App\Sharing\Models\ShareMember;
 use App\Sharing\Models\SharePreview;
-use App\Sharing\Resources\RootShareData;
-use App\Sharing\Resources\SavedSharePreviewData;
+use App\Sharing\Data\RootShareData;
+use App\Sharing\Data\SavedSharePreviewData;
 use App\Sharing\Support\Share\ShareBudget;
 use App\Sharing\Support\Share\ShareLinkedCandidate;
 use App\Sharing\Support\Share\ShareScopeFinder;
@@ -55,7 +55,7 @@ final class SharePreviewResolver extends Resolver
             ->candidates($candidateData)
             ->savedPreview(SavedSharePreviewData::optionalOrMissing($saved->getOrElse(null)))
             ->liveShare(RootShareData::optionalOrMissing($live->getOrElse(null)))
-            ->openProposals(array_map(RootShareData::fromShare(...), Share::findOpenProposalsFor($root)))
+            ->openProposals(array_map(RootShareData::from(...), Share::findOpenProposalsFor($root)))
             ->finish();
     }
 }

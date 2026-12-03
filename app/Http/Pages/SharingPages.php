@@ -25,12 +25,12 @@ use App\Sharing\Enums\GatewayOutcome;
 use App\Sharing\Enums\ShareAuditActor;
 use App\Sharing\Enums\ShareAuditType;
 use App\Sharing\Enums\ShareStatus;
-use App\Sharing\Resources\GatewayRevisionData;
-use App\Sharing\Resources\RootShareData;
-use App\Sharing\Resources\SavedSharePreviewData;
-use App\Sharing\Resources\ShareMemberData;
-use App\Sharing\Resources\ShareRowData;
-use App\Sharing\Resources\ShareRuntimeData;
+use App\Sharing\Data\GatewayRevisionData;
+use App\Sharing\Data\RootShareData;
+use App\Sharing\Data\SavedSharePreviewData;
+use App\Sharing\Data\ShareMemberData;
+use App\Sharing\Data\ShareRowData;
+use App\Sharing\Data\ShareRuntimeData;
 use App\Sharing\Support\SharingOwnerCheck;
 
 /**

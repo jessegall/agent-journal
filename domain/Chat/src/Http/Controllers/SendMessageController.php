@@ -6,21 +6,26 @@ namespace Domain\Chat\Http\Controllers;
 
 use App\Bus\Attributes\Dispatches;
 use App\Bus\Contracts\CommandBus;
-use App\Messages\Commands\SendMessage\SendMessageCommand;
+use Domain\Chat\Commands\PostChatMessage\PostChatMessageCommand;
 use Domain\Chat\Data\MessageInput;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Routing\Redirector;
 
 /**
- * Sends the composer's message into the chat the window showed, as a reply when it names the message it answers; an
- * agent of the chat with a session runs on it.
+ * Sends the composer's message into the chat the window showed, with the files attached to it, as a reply when it
+ * names the message it answers; an agent of the chat with a session runs on it.
  */
 final readonly class SendMessageController
 {
-    #[Dispatches(SendMessageCommand::class)]
+    #[Dispatches(PostChatMessageCommand::class)]
     public function __invoke(MessageInput $input, CommandBus $commands, Redirector $redirect): RedirectResponse
     {
-        $commands->run(new SendMessageCommand($input->inboxId, $input->body, $input->targetMessageNumber));
+        $commands->run(new PostChatMessageCommand(
+            $input->inboxId,
+            $input->body,
+            $input->targetMessageNumber,
+            $input->incomingFiles(),
+        ));
 
         return $redirect->back(303);
     }

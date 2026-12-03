@@ -27,7 +27,7 @@ final class StoredFrames extends Data
 
     public static function fromFrameRecords(FrameRecords $records): self
     {
-        return new self(self::CURRENT_VERSION, array_map(StoredFrame::fromFrameRecord(...), $records->all()));
+        return self::from(['version' => self::CURRENT_VERSION, 'frames' => $records->all()]);
     }
 
     public function toRecords(): FrameRecords

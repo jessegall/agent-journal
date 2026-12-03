@@ -1,0 +1,54 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Projects\Data;
+
+use App\Projects\Dtos\ProjectExport;
+use App\Projects\Enums\ProjectFolderDiagnostic;
+use App\Projects\Enums\ProjectFolderStatus;
+use App\Projects\Models\ProjectFolder;
+use Spatie\LaravelData\Attributes\Validation\Ulid;
+use Spatie\LaravelData\Data;
+use Spatie\TypeScriptTransformer\Attributes\TypeScript;
+
+/**
+ * One folder of the machine, as the owner sees it on the Projects page: its machine path, whether the agent daemon
+ * holds it yet, and once it is connected, the project it belongs to and how its preparation stands.
+ */
+#[TypeScript]
+final class ProjectExportRowData extends Data
+{
+    public function __construct(
+        #[Ulid]
+        public readonly string $id,
+        public readonly string $machinePath,
+        #[Ulid]
+        public readonly string|null $projectId,
+        public readonly ProjectFolderStatus|null $status,
+        public readonly string|null $diagnostic,
+        public readonly bool $isBound,
+    ) {}
+
+    public static function fromExport(ProjectExport $export, ProjectFolder|null $folder): self
+    {
+        $diagnostic = ProjectFolderDiagnostic::sentenceFor($folder?->diagnostic);
+
+        return new self(
+            $export->id,
+            $export->hostPath,
+            $folder?->project_id,
+            $folder?->status,
+            $diagnostic,
+            true,
+        );
+    }
+
+    /**
+     * A folder the owner asked for, which the updater has not bound into the agent daemon yet.
+     */
+    public static function fromWaiting(ProjectExport $export): self
+    {
+        return new self($export->id, $export->hostPath, null, null, null, false);
+    }
+}

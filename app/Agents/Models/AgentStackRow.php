@@ -12,6 +12,7 @@ use App\Agents\Events\AgentStackHeldForInvestigation;
 use App\Agents\Events\AgentStackStarted;
 use App\Agents\Exceptions\StackAlreadyClosed;
 use App\Agents\Exceptions\StackMissing;
+use App\Agents\Resources\AgentStackRowResource;
 use App\Agents\Storage\Data\StoredFrames;
 use App\Agents\Storage\FrameRecordsCast;
 use App\Mcp\Concerns\BoundedReads;
@@ -151,6 +152,16 @@ final class AgentStackRow extends JournalModel implements ReadableModel
     public function isActive(): bool
     {
         return $this->status === StackStatus::Active;
+    }
+
+    // ----------[ Transformers ]----------
+
+    /**
+     * The row as its one Resource, the value it is sent out as.
+     */
+    public function asResource(): AgentStackRowResource
+    {
+        return AgentStackRowResource::from($this);
     }
 
     // ----------[ Accessors ]----------

@@ -15,7 +15,7 @@ use App\Skills\Exceptions\SkillContextUnavailable;
 use App\Skills\Exceptions\SkillSessionHidden;
 use App\Skills\Models\SkillGeneration;
 use App\Skills\Models\SkillReadEntry;
-use App\Skills\Resources\HandedSkillsReport;
+use App\Skills\Data\HandedSkillsReport;
 use App\Skills\SkillSelection;
 use App\States\Contracts\StackInspectionQuery;
 use App\States\ReadSkillState;

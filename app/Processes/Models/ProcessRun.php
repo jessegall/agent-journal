@@ -33,6 +33,7 @@ use App\Processes\Events\ProcessRunUpdateCounted;
 use App\Processes\Events\ProcessRunWatched;
 use App\Processes\Exceptions\RetryRefused;
 use App\Processes\Exceptions\RunNotWatched;
+use App\Processes\Resources\ProcessRunResource;
 use App\Projects\Contracts\ProjectOwned;
 use App\Records\Contracts\AuthoredModel;
 use App\Records\Contracts\ReadableModel;
@@ -537,6 +538,14 @@ final class ProcessRun extends JournalModel implements AuthoredModel, ProjectOwn
     }
 
     // ----------[ Transformers ]----------
+
+    /**
+     * The row as its one Resource, the value it is sent out as.
+     */
+    public function asResource(): ProcessRunResource
+    {
+        return ProcessRunResource::from($this);
+    }
 
     /**
      * Who receives of the attempt's result: the responsible actor and the user a request on its behalf entitled. A

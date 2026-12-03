@@ -20,9 +20,4 @@ final class DockReplyData extends Data
         #[Ulid]
         public readonly string|null $placementId,
     ) {}
-
-    public static function fromDockResult(DockResult $result): self
-    {
-        return self::from(['outcome' => $result->outcome, 'placementId' => $result->placementId]);
-    }
 }

@@ -17,7 +17,7 @@ use App\Sharing\Resolvers\ShareRecordTypeResolver;
 use App\Sharing\Resolvers\ShareRuntimeResolver;
 use App\Sharing\Resolvers\ShareStatusResolver;
 use App\Sharing\Resolvers\ShareTabResolver;
-use App\Sharing\Resources\ShareRuntimeData;
+use App\Sharing\Data\ShareRuntimeData;
 use Spatie\LaravelData\Data;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 

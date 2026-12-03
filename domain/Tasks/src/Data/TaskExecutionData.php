@@ -24,17 +24,6 @@ final class TaskExecutionData extends Data
         public readonly TaskStatus $status,
     ) {}
 
-    public static function fromExecution(TaskExecution $execution): self
-    {
-        return new self(
-            $execution->actorType,
-            $execution->actorId,
-            $execution->actorLabel,
-            $execution->runNumber,
-            $execution->status,
-        );
-    }
-
     /**
      * The run as one line of text.
      */
@@ -55,6 +44,6 @@ final class TaskExecutionData extends Data
             return null;
         }
 
-        return self::fromExecution($execution)->toArray();
+        return self::from($execution)->toArray();
     }
 }

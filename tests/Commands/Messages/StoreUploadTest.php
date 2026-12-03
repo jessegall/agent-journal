@@ -1,0 +1,56 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Commands\Messages;
+
+use App\Actors\ActorReference;
+use App\Messages\Commands\StoreUpload\StoreUploadCommand;
+use App\Messages\Dtos\IncomingFile;
+use App\Messages\Models\Upload;
+use App\Support\Files\Dtos\FilePath;
+use App\Support\Files\Enums\Place;
+use App\Support\Files\Files;
+use Tests\Support\CommitsHookRows;
+use Tests\Support\Entries\Attributes\TestsCommand;
+use Tests\TestCase;
+
+/**
+ * A file a request brought moves from the temporary folder into the uploads place and becomes its sender's upload,
+ * which no message carries yet.
+ */
+#[TestsCommand(StoreUploadCommand::class)]
+final class StoreUploadTest extends TestCase
+{
+    use CommitsHookRows;
+
+    protected const array TABLES = ['uploads'];
+
+    private const string BYTES = 'hello';
+
+    public function test_the_sent_file_is_kept_in_the_uploads_place_as_the_senders_upload(): void
+    {
+        $this->journal->owner();
+        $files = $this->app->make(Files::class);
+        $temporary = FilePath::in(Place::Temporary, 'journal-upload-'.bin2hex(random_bytes(6)));
+        $files->write($temporary, self::BYTES);
+        $incoming = IncomingFile::from([
+            'temporaryPath' => $files->realPath($temporary),
+            'name' => 'notes.txt',
+            'mimeType' => 'text/plain',
+            'size' => strlen(self::BYTES),
+        ]);
+
+        $uploadId = $this->journal->actAs('Owner')->run(new StoreUploadCommand($incoming));
+
+        $upload = Upload::query()->findOrFail($uploadId);
+        $this->assertSame(
+            ['notes.txt', 'text/plain', strlen(self::BYTES)],
+            [$upload->name, $upload->mime_type, $upload->size],
+        );
+        $this->assertNull($upload->message_id);
+        $this->assertTrue(ActorReference::of($this->journal->ownerUser())->isSameAs($upload->owningActor()));
+        $this->assertSame(self::BYTES, $files->read(FilePath::in(Place::Uploads, $upload->stored_path)));
+        $this->assertFalse($files->exists($temporary));
+    }
+}

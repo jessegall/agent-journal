@@ -8,6 +8,7 @@ use App\Mcp\Concerns\BoundedReads;
 use App\Mcp\Concerns\Linkable;
 use App\Problems\Dtos\ProblemTransition;
 use App\Problems\Enums\ProblemTransitionType;
+use App\Problems\Resources\ProblemChangeResource;
 use App\Records\Contracts\ReadableModel;
 use App\Support\Eloquent\JournalModel;
 use Carbon\CarbonImmutable;
@@ -60,6 +61,16 @@ final class ProblemChange extends JournalModel implements ReadableModel
         $change->save();
 
         return $change;
+    }
+
+    // ----------[ Transformers ]----------
+
+    /**
+     * The row as its one Resource, the value it is sent out as.
+     */
+    public function asResource(): ProblemChangeResource
+    {
+        return ProblemChangeResource::from($this);
     }
 
     // ----------[ Queries ]----------

@@ -798,7 +798,7 @@ final readonly class RecordSearch implements RecordSearchContract
 
     private static function pageOf(SearchOutput $output): string
     {
-        return StoredSearchPage::fromOutput($output)->toJson();
+        return StoredSearchPage::from($output)->toJson();
     }
 
     private static function scopeOf(SearchProgress $progress): SearchScope

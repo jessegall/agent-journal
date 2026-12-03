@@ -14,6 +14,7 @@ use App\Sessions\Data\FrozenWorkspace;
 use App\Sessions\Data\StopConditions;
 use App\Sessions\Dtos\StartPolicy;
 use App\Sessions\Exceptions\SessionPolicyFrozen;
+use App\Sessions\Resources\SessionPolicyResource;
 use App\Support\Eloquent\Accessor;
 use App\Support\Eloquent\JournalModel;
 use Carbon\CarbonImmutable;
@@ -91,6 +92,16 @@ final class SessionPolicy extends JournalModel implements ReadableModel
         $frozen->save();
 
         return $frozen;
+    }
+
+    // ----------[ Transformers ]----------
+
+    /**
+     * The row as its one Resource, the value it is sent out as.
+     */
+    public function asResource(): SessionPolicyResource
+    {
+        return SessionPolicyResource::from($this);
     }
 
     // ----------[ Accessors ]----------

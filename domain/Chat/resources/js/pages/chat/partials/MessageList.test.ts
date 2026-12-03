@@ -66,6 +66,7 @@ function message(
             delivery: options.delivery ?? "sent",
             deliveryFailure: options.deliveryFailure ?? null,
             driverKey: options.driverKey ?? null,
+            attachments: [],
         },
     } as ChatEntryData;
 }

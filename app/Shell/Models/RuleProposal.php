@@ -19,6 +19,7 @@ use App\Shell\Events\RuleProposalApproved;
 use App\Shell\Events\RuleProposalCancelled;
 use App\Shell\Events\RuleProposalRefusedByOwner;
 use App\Shell\Exceptions\RuleProposalRefused;
+use App\Shell\Resources\RuleProposalResource;
 use App\Shell\Support\Casts\RuleScopeCast;
 use App\Support\Eloquent\JournalModel;
 use App\Support\Eloquent\Project\ProjectMembership;
@@ -176,6 +177,16 @@ final class RuleProposal extends JournalModel implements ProjectOwned, ReadableM
     public function isAuthoredBy(ActorReference $actor): bool
     {
         return $this->author_type === $actor->type && $this->author_id === $actor->id;
+    }
+
+    // ----------[ Transformers ]----------
+
+    /**
+     * The row as its one Resource, the value it is sent out as.
+     */
+    public function asResource(): RuleProposalResource
+    {
+        return RuleProposalResource::from($this);
     }
 
     // ----------[ Relations ]----------

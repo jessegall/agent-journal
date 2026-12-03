@@ -268,6 +268,7 @@ return [
         'places' => [
             'project' => base_path(),
             'temporary' => sys_get_temp_dir(),
+            'uploads' => storage_path('app/uploads'),
         ],
 
         /*

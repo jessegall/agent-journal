@@ -10,6 +10,7 @@ use App\Processes\Dtos\PublishedResult;
 use App\Processes\Dtos\VerifiedOutput;
 use App\Processes\Enums\ResultOutcome;
 use App\Processes\Events\ResultReceiptSuperseded;
+use App\Processes\Resources\ResultReceiptResource;
 use App\Projects\Contracts\ProjectOwned;
 use App\Records\Contracts\ReadableModel;
 use App\Support\Eloquent\JournalModel;
@@ -102,6 +103,14 @@ final class ResultReceipt extends JournalModel implements ProjectOwned, Readable
     }
 
     // ----------[ Transformers ]----------
+
+    /**
+     * The row as its one Resource, the value it is sent out as.
+     */
+    public function asResource(): ResultReceiptResource
+    {
+        return ResultReceiptResource::from($this);
+    }
 
     /**
      * This receipt as another domain reads it.

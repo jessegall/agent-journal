@@ -11,6 +11,7 @@ use App\Records\Contracts\ReadableModel;
 use App\Support\Eloquent\JournalModel;
 use Carbon\CarbonImmutable;
 use Domain\Tasks\Enums\TaskWaitChange;
+use Domain\Tasks\Resources\TaskWaitHistoryResource;
 use Illuminate\Database\Eloquent\Attributes\Table;
 
 /**
@@ -69,5 +70,15 @@ final class TaskWaitHistory extends JournalModel implements ReadableModel
         $taskWaitHistory->save();
 
         return $taskWaitHistory;
+    }
+
+    // ----------[ Transformers ]----------
+
+    /**
+     * The row as its one Resource, the value it is sent out as.
+     */
+    public function asResource(): TaskWaitHistoryResource
+    {
+        return TaskWaitHistoryResource::from($this);
     }
 }

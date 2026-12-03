@@ -12,6 +12,7 @@ use App\Messages\Events\NotificationsChanged;
 use App\Notifications\Events\NotificationsMarkAllAdvanced;
 use App\Notifications\Events\NotificationsMarkAllFinished;
 use App\Notifications\Events\NotificationsMarkAllStarted;
+use App\Notifications\Resources\NotificationScopeResource;
 use App\Records\Contracts\ReadableModel;
 use App\Support\Eloquent\JournalModel;
 use Carbon\CarbonImmutable;
@@ -150,6 +151,16 @@ final class NotificationScope extends JournalModel implements ReadableModel
         $this->mutation_version++;
         $this->saveAndAssert();
         $this->raise(new NotificationsChanged($this->id));
+    }
+
+    // ----------[ Transformers ]----------
+
+    /**
+     * The row as its one Resource, the value it is sent out as.
+     */
+    public function asResource(): NotificationScopeResource
+    {
+        return NotificationScopeResource::from($this);
     }
 
     // ----------[ Internals ]----------

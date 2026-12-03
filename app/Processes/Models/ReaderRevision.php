@@ -8,6 +8,7 @@ use App\Actors\ActorReference;
 use App\Mcp\Concerns\BoundedReads;
 use App\Mcp\Concerns\Linkable;
 use App\Processes\Exceptions\RevisionImmutable;
+use App\Processes\Resources\ReaderRevisionResource;
 use App\Projects\Contracts\ProjectOwned;
 use App\Records\Contracts\ReadableModel;
 use App\Shell\Data\ReaderDefinition;
@@ -91,6 +92,16 @@ final class ReaderRevision extends JournalModel implements ProjectOwned, Readabl
     public function isProven(): bool
     {
         return $this->proofs()->exists();
+    }
+
+    // ----------[ Transformers ]----------
+
+    /**
+     * The row as its one Resource, the value it is sent out as.
+     */
+    public function asResource(): ReaderRevisionResource
+    {
+        return ReaderRevisionResource::from($this);
     }
 
     // ----------[ Relations ]----------

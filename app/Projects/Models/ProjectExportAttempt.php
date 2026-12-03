@@ -8,6 +8,7 @@ use App\Actors\ActorReference;
 use App\Projects\Enums\ProjectExportAttemptStatus;
 use App\Projects\Events\ProjectExportAttemptChanged;
 use App\Projects\Exceptions\ProjectFolderRefused;
+use App\Projects\Resources\ProjectExportAttemptResource;
 use App\Support\Eloquent\BelongsToOneActor;
 use App\Support\Eloquent\JournalModel;
 use Carbon\CarbonImmutable;
@@ -102,6 +103,16 @@ final class ProjectExportAttempt extends JournalModel
     public function isLive(): bool
     {
         return $this->status->isOpen() && $this->expires_at->isFuture();
+    }
+
+    // ----------[ Transformers ]----------
+
+    /**
+     * The row as its one Resource, the value it is sent out as.
+     */
+    public function asResource(): ProjectExportAttemptResource
+    {
+        return ProjectExportAttemptResource::from($this);
     }
 
     // ----------[ Asserts ]----------

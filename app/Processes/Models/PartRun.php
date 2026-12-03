@@ -23,6 +23,7 @@ use App\Processes\Events\PartRunSpawnFailed;
 use App\Processes\Events\PartRunStarted;
 use App\Processes\Events\PartRunStopped;
 use App\Processes\Exceptions\PartTransitionRefused;
+use App\Processes\Resources\PartRunResource;
 use App\Records\Contracts\ReadableModel;
 use App\Shell\Enums\EvidenceSource;
 use App\Support\Eloquent\Accessor;
@@ -283,6 +284,16 @@ final class PartRun extends JournalModel implements ReadableModel
     public function shownRanges(): array
     {
         return array_map(fn (OutputStream $stream) => $this->shownRangeOf($stream), $this->recordedStreams());
+    }
+
+    // ----------[ Transformers ]----------
+
+    /**
+     * The row as its one Resource, the value it is sent out as.
+     */
+    public function asResource(): PartRunResource
+    {
+        return PartRunResource::from($this);
     }
 
     // ----------[ Accessors ]----------

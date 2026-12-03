@@ -17,6 +17,7 @@ use App\Shell\Data\RuleScope;
 use App\Shell\Data\ScriptBinding;
 use App\Shell\Data\ShellRule;
 use App\Shell\Exceptions\RuleRevisionInvalid;
+use App\Shell\Resources\RuleRevisionResource;
 use App\Shell\Support\Casts\RuleScopeCast;
 use App\Support\Eloquent\JournalModel;
 use App\Support\Eloquent\Project\ProjectMembership;
@@ -129,6 +130,16 @@ final class RuleRevision extends JournalModel implements ProjectOwned, ReadableM
         return $this->project_id === $rule->project_id
             && $this->scope->isSameOwner($rule->scope)
             && $this->rule_id === $rule->rule_id;
+    }
+
+    // ----------[ Transformers ]----------
+
+    /**
+     * The row as its one Resource, the value it is sent out as.
+     */
+    public function asResource(): RuleRevisionResource
+    {
+        return RuleRevisionResource::from($this);
     }
 
     // ----------[ Asserts ]----------

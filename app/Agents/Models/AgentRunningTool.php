@@ -6,6 +6,7 @@ namespace App\Agents\Models;
 
 use App\Agents\Dtos\ToolLine;
 use App\Agents\Events\RunningToolChanged;
+use App\Agents\Resources\AgentRunningToolResource;
 use App\Mcp\Concerns\BoundedReads;
 use App\Mcp\Concerns\Linkable;
 use App\Records\Contracts\ReadableModel;
@@ -107,6 +108,16 @@ final class AgentRunningTool extends JournalModel implements ReadableModel
         $this->changed_at = CarbonImmutable::now();
         $this->saveAndAssert();
         $this->raise(new RunningToolChanged($this->agent_id, $line, $isRunning, $this->changed_at_text));
+    }
+
+    // ----------[ Transformers ]----------
+
+    /**
+     * The row as its one Resource, the value it is sent out as.
+     */
+    public function asResource(): AgentRunningToolResource
+    {
+        return AgentRunningToolResource::from($this);
     }
 
     // ----------[ Accessors ]----------

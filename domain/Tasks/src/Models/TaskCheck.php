@@ -16,6 +16,7 @@ use App\Support\Eloquent\JournalModel;
 use Carbon\CarbonImmutable;
 use Domain\Tasks\Dtos\TaskProof;
 use Domain\Tasks\Events\TaskCheckRecorded;
+use Domain\Tasks\Resources\TaskCheckResource;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
@@ -108,6 +109,14 @@ final class TaskCheck extends JournalModel implements ReadableModel
     }
 
     // ----------[ Transformers ]----------
+
+    /**
+     * The row as its one Resource, the value it is sent out as.
+     */
+    public function asResource(): TaskCheckResource
+    {
+        return TaskCheckResource::from($this);
+    }
 
     /**
      * A task's checks in the order they were asked for; the table has no updated_at.

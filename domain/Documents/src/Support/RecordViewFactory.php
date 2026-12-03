@@ -31,19 +31,21 @@ final readonly class RecordViewFactory
      */
     public static function documentView(Document $document): DocumentView
     {
+        $documentResource = $document->asResource();
+
         $revision = DocumentRevision::findCurrentOf($document);
 
         return new DocumentView(
-            $document->id,
-            (string) $document->number,
+            $documentResource->id,
+            (string) $documentResource->number,
             $revision->title,
             $revision->abstract,
             $revision->body,
             (string) $revision->number,
-            $document->creator_type,
-            $document->creator_id,
-            $document->attention,
-            $document->created_at,
+            $documentResource->creatorType,
+            $documentResource->creatorId,
+            $documentResource->attention,
+            $documentResource->createdAt,
         );
     }
 
@@ -52,16 +54,19 @@ final readonly class RecordViewFactory
      */
     public static function revisionView(DocumentRevision $revision, Document $document): RevisionView
     {
+        $revisionResource = $revision->asResource();
+        $documentResource = $document->asResource();
+
         return RevisionView::from([
-            'documentNumber' => (string) $document->number,
-            'number' => (string) $revision->number,
-            'title' => $revision->title,
-            'abstract' => $revision->abstract,
-            'body' => $revision->body,
-            'authorType' => $revision->author_type,
-            'authorId' => $revision->author_id,
-            'closedAt' => $revision->closed_at,
-            'isHistorical' => DocumentRevision::findCurrentOf($document)->number !== $revision->number,
+            'documentNumber' => (string) $documentResource->number,
+            'number' => (string) $revisionResource->number,
+            'title' => $revisionResource->title,
+            'abstract' => $revisionResource->abstract,
+            'body' => $revisionResource->body,
+            'authorType' => $revisionResource->authorType,
+            'authorId' => $revisionResource->authorId,
+            'closedAt' => $revisionResource->closedAt,
+            'isHistorical' => DocumentRevision::findCurrentOf($document)->number !== $revisionResource->number,
         ]);
     }
 
@@ -70,12 +75,16 @@ final readonly class RecordViewFactory
      */
     public static function settlementCard(RecordSettlement $settlement): SettlementCard
     {
+        $settlementResource = $settlement->asResource();
+
         return SettlementCard::from([
-            'actorType' => $settlement->actor_type,
-            'actorId' => $settlement->actor_id,
-            'reason' => $settlement->reason,
-            'revision' => $settlement->revision_number === null ? null : (string) $settlement->revision_number,
-            'settledAt' => $settlement->settled_at,
+            'actorType' => $settlementResource->actorType,
+            'actorId' => $settlementResource->actorId,
+            'reason' => $settlementResource->reason,
+            'revision' => $settlementResource->revisionNumber === null
+                ? null
+                : (string) $settlementResource->revisionNumber,
+            'settledAt' => $settlementResource->settledAt,
         ]);
     }
 
@@ -84,14 +93,16 @@ final readonly class RecordViewFactory
      */
     public static function closeCard(DocumentClose $close): CloseCard
     {
+        $closeResource = $close->asResource();
+
         return CloseCard::from([
-            'cause' => $close->cause->value,
-            'closerId' => $close->closer_id,
-            'reason' => $close->reason,
-            'baseRevision' => (string) $close->base_revision_number,
-            'resultRevision' => (string) $close->result_revision_number,
-            'isPublished' => $close->published,
-            'closedAt' => $close->closed_at,
+            'cause' => $closeResource->cause->value,
+            'closerId' => $closeResource->closerId,
+            'reason' => $closeResource->reason,
+            'baseRevision' => (string) $closeResource->baseRevisionNumber,
+            'resultRevision' => (string) $closeResource->resultRevisionNumber,
+            'isPublished' => $closeResource->published,
+            'closedAt' => $closeResource->closedAt,
         ]);
     }
 
@@ -100,14 +111,16 @@ final readonly class RecordViewFactory
      */
     public static function documentCard(Document $document): PublicationCard
     {
+        $documentResource = $document->asResource();
+
         $revision = DocumentRevision::findCurrentOf($document);
 
         return PublicationCard::from([
-            'id' => $document->id,
-            'number' => (string) $document->number,
+            'id' => $documentResource->id,
+            'number' => (string) $documentResource->number,
             'title' => $revision->title,
             'abstract' => $revision->abstract,
-            'attention' => $document->attention,
+            'attention' => $documentResource->attention,
             'ownerKey' => $document->projectOwner()->key(),
         ]);
     }
@@ -117,12 +130,14 @@ final readonly class RecordViewFactory
      */
     public static function reportCard(Report $report): PublicationCard
     {
+        $reportResource = $report->asResource();
+
         return PublicationCard::from([
-            'id' => $report->id,
-            'number' => (string) $report->number,
-            'title' => $report->title,
-            'abstract' => $report->abstract,
-            'attention' => $report->attention,
+            'id' => $reportResource->id,
+            'number' => (string) $reportResource->number,
+            'title' => $reportResource->title,
+            'abstract' => $reportResource->abstract,
+            'attention' => $reportResource->attention,
             'ownerKey' => $report->projectOwner()->key(),
         ]);
     }
@@ -132,15 +147,18 @@ final readonly class RecordViewFactory
      */
     public static function draftView(DocumentDraft $draft, Document $document): DraftView
     {
+        $draftResource = $draft->asResource();
+        $documentResource = $document->asResource();
+
         return DraftView::from([
-            'documentNumber' => (string) $document->number,
+            'documentNumber' => (string) $documentResource->number,
             'token' => $draft->token,
-            'version' => $draft->version,
-            'baseRevisionNumber' => (string) $draft->base_revision_number,
-            'title' => $draft->title,
-            'abstract' => $draft->abstract,
-            'body' => $draft->body,
-            'savedAt' => $draft->updated_at,
+            'version' => $draftResource->version,
+            'baseRevisionNumber' => (string) $draftResource->baseRevisionNumber,
+            'title' => $draftResource->title,
+            'abstract' => $draftResource->abstract,
+            'body' => $draftResource->body,
+            'savedAt' => $draftResource->updatedAt,
         ]);
     }
 
@@ -149,12 +167,14 @@ final readonly class RecordViewFactory
      */
     public static function revisionCard(DocumentRevision $revision): RevisionCard
     {
+        $revisionResource = $revision->asResource();
+
         return RevisionCard::from([
-            'number' => (string) $revision->number,
-            'title' => $revision->title,
-            'authorType' => $revision->author_type,
-            'authorId' => $revision->author_id,
-            'closedAt' => $revision->closed_at,
+            'number' => (string) $revisionResource->number,
+            'title' => $revisionResource->title,
+            'authorType' => $revisionResource->authorType,
+            'authorId' => $revisionResource->authorId,
+            'closedAt' => $revisionResource->closedAt,
         ]);
     }
 
@@ -163,14 +183,16 @@ final readonly class RecordViewFactory
      */
     public static function documentSuggestion(Document $document): DockSuggestion
     {
+        $documentResource = $document->asResource();
+
         $revision = DocumentRevision::findCurrentOf($document);
 
         return new DockSuggestion(
             'doc',
-            (string) $document->number,
+            (string) $documentResource->number,
             $revision->title,
             $revision->abstract,
-            "/documents/docs/{$document->number}",
+            "/documents/docs/{$documentResource->number}",
         );
     }
 
@@ -179,12 +201,14 @@ final readonly class RecordViewFactory
      */
     public static function reportSuggestion(Report $report): DockSuggestion
     {
+        $reportResource = $report->asResource();
+
         return new DockSuggestion(
             'report',
-            (string) $report->number,
-            $report->title,
-            $report->abstract,
-            "/documents/reports/{$report->number}",
+            (string) $reportResource->number,
+            $reportResource->title,
+            $reportResource->abstract,
+            "/documents/reports/{$reportResource->number}",
         );
     }
 
@@ -193,16 +217,18 @@ final readonly class RecordViewFactory
      */
     public static function reportView(Report $report): ReportView
     {
+        $reportResource = $report->asResource();
+
         return new ReportView(
-            $report->id,
-            (string) $report->number,
-            $report->title,
-            $report->abstract,
-            $report->body,
-            $report->creator_type,
-            $report->creator_id,
-            $report->attention,
-            $report->filed_at,
+            $reportResource->id,
+            (string) $reportResource->number,
+            $reportResource->title,
+            $reportResource->abstract,
+            $reportResource->body,
+            $reportResource->creatorType,
+            $reportResource->creatorId,
+            $reportResource->attention,
+            $reportResource->filedAt,
         );
     }
 }

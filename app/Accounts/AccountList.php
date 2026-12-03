@@ -99,19 +99,21 @@ final readonly class AccountList
      */
     private function eligibleOf(Account $account, AgentDriver $driver): EligibleAccountData
     {
+        $accountResource = $account->asResource();
+
         $reason = $this->hasLogin($account) ? null : StartUnavailableReason::NeedsSignIn;
 
         return EligibleAccountData::from([
-            'id' => $account->id,
-            'label' => $account->label,
+            'id' => $accountResource->id,
+            'label' => $accountResource->label,
             'unavailableReason' => $reason,
             'unavailableSentence' => $reason?->sentence(),
             'expiresAt' => null,
-            'signInRevision' => $account->name_revision,
-            'isDefault' => $account->is_start_default,
-            'isStartDefault' => $account->is_start_default,
-            'startModel' => $account->start_model ?? $driver->models()[0],
-            'startEffort' => $account->start_effort ?? $driver->defaultEffort(),
+            'signInRevision' => $accountResource->nameRevision,
+            'isDefault' => $accountResource->isStartDefault,
+            'isStartDefault' => $accountResource->isStartDefault,
+            'startModel' => $accountResource->startModel ?? $driver->models()[0],
+            'startEffort' => $accountResource->startEffort ?? $driver->defaultEffort(),
         ]);
     }
 
@@ -142,7 +144,9 @@ final readonly class AccountList
 
     private function methodOf(Account $account): SignInMethodData
     {
-        return SignInMethodData::from($this->drivers->signInProtocolOf($account->driver, $account->sign_in_method));
+        $protocol = $this->drivers->signInProtocolOf($account->driver, $account->sign_in_method);
+
+        return SignInMethodData::from($protocol);
     }
 
     private function hasLogin(Account $account): bool
@@ -172,23 +176,25 @@ final readonly class AccountList
      */
     private function rowOf(Account $account, array $running, array $recent): AccountRowData
     {
+        $accountResource = $account->asResource();
+
         return AccountRowData::from([
-            'id' => $account->id,
-            'driver' => $account->driver,
-            'label' => $account->label,
-            'nameRevision' => $account->name_revision,
+            'id' => $accountResource->id,
+            'driver' => $accountResource->driver,
+            'label' => $accountResource->label,
+            'nameRevision' => $accountResource->nameRevision,
             'signIn' => $this->methodOf($account),
             'status' => $this->hasLogin($account) ? AccountStatus::Authenticated : AccountStatus::Unauthenticated,
             'identity' => null,
             'workspace' => null,
-            'isActive' => $account->is_start_default,
-            'isStartDefault' => $account->is_start_default,
-            'startModel' => $account->start_model,
-            'startEffort' => $account->start_effort,
-            'runningCount' => $running[$account->id] ?? 0,
+            'isActive' => $accountResource->isStartDefault,
+            'isStartDefault' => $accountResource->isStartDefault,
+            'startModel' => $accountResource->startModel,
+            'startEffort' => $accountResource->startEffort,
+            'runningCount' => $running[$accountResource->id] ?? 0,
             'checkedAt' => null,
             'expiresAt' => null,
-            'recentStarts' => $recent[$account->id] ?? [],
+            'recentStarts' => $recent[$accountResource->id] ?? [],
             'usage' => Optional::create(),
         ]);
     }

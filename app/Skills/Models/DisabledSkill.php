@@ -11,6 +11,7 @@ use App\Records\Contracts\ReadableModel;
 use App\Skills\Dtos\SkillKey;
 use App\Skills\Events\SkillDisabled;
 use App\Skills\Events\SkillEnabled;
+use App\Skills\Resources\DisabledSkillResource;
 use App\Support\Eloquent\HasActorColumns;
 use App\Support\Eloquent\JournalModel;
 use Carbon\CarbonImmutable;
@@ -70,6 +71,16 @@ final class DisabledSkill extends JournalModel implements ReadableModel
     {
         $this->delete();
         $this->raise(new SkillEnabled($this->skill_key));
+    }
+
+    // ----------[ Transformers ]----------
+
+    /**
+     * The row as its one Resource, the value it is sent out as.
+     */
+    public function asResource(): DisabledSkillResource
+    {
+        return DisabledSkillResource::from($this);
     }
 
     // ----------[ Queries ]----------

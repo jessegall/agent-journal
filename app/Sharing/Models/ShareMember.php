@@ -8,6 +8,7 @@ use App\Mcp\Concerns\BoundedReads;
 use App\Mcp\Concerns\Linkable;
 use App\Records\Contracts\ReadableModel;
 use App\Records\Models\Link;
+use App\Sharing\Resources\ShareMemberResource;
 use App\Sharing\Support\Share\ConsumedPreview;
 use App\Support\Concerns\InsertsRowSets;
 use App\Support\Concerns\OrdersById;
@@ -79,6 +80,16 @@ final class ShareMember extends JournalModel implements ReadableModel
         }
 
         return self::insertRows($members);
+    }
+
+    // ----------[ Transformers ]----------
+
+    /**
+     * The row as its one Resource, the value it is sent out as.
+     */
+    public function asResource(): ShareMemberResource
+    {
+        return ShareMemberResource::from($this);
     }
 
     // ----------[ Accessors ]----------

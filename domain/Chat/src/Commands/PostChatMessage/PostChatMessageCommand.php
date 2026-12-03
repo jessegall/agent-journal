@@ -1,0 +1,37 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Chat\Commands\PostChatMessage;
+
+use App\Agents\Enums\AccessType;
+use App\Bus\Attributes\Authorize;
+use App\Bus\Attributes\RepeatableRead;
+use App\Bus\Attributes\RetainedActorRequestKey;
+use App\Bus\Command;
+use App\Messages\Dtos\IncomingFile;
+use App\Messages\Policies\MessagePolicy;
+use Spatie\LaravelData\Attributes\Validation\Required;
+
+/**
+ * Posts the composer's message into a chat with the files attached to it, as a reply when it names the message it
+ * answers; the answer is the new message's id.
+ *
+ * @extends Command<string>
+ */
+#[RepeatableRead]
+#[RetainedActorRequestKey]
+#[Authorize(MessagePolicy::class, AccessType::Create)]
+final readonly class PostChatMessageCommand extends Command
+{
+    /**
+     * @param  list<IncomingFile>  $files
+     */
+    public function __construct(
+        public string $inboxId,
+        #[Required]
+        public string $body,
+        public int|null $targetMessageNumber = null,
+        public array $files = [],
+    ) {}
+}

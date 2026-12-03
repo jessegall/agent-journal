@@ -9,7 +9,7 @@ use Domain\Plans\Data\PhaseTaskPageData;
 use Domain\Plans\Data\PlanOutlineData;
 use Domain\Plans\Models\Phase;
 use Domain\Plans\Models\PhaseTask;
-use Domain\Plans\Resources\PhaseHeadingData;
+use Domain\Plans\Data\PhaseHeadingData;
 use Domain\Tasks\Contracts\TaskVisibility;
 use Domain\Tasks\Contracts\TaskWaitRepository;
 use Domain\Tasks\Dtos\TaskSummary;
@@ -61,14 +61,16 @@ final readonly class PlanOutline
      */
     public function tasksOf(Phase $phase, int $afterPosition, int $revision): PhaseTaskPageData
     {
+        $phaseResource = $phase->asResource();
+
         $isRevisionChanged = $revision !== 0 && $revision !== $phase->revision;
         $after = $isRevisionChanged ? 0 : $afterPosition;
         $page = PhaseTask::resolvePageOf($phase->id, $after, self::TASKS_PER_PAGE + 1);
         $shown = array_slice($page, 0, self::TASKS_PER_PAGE, true);
 
         return PhaseTaskPageData::from([
-            'phase' => (string) $phase->number,
-            'revision' => $phase->revision,
+            'phase' => (string) $phaseResource->number,
+            'revision' => $phaseResource->revision,
             'isRevisionChanged' => $isRevisionChanged,
             'after' => (string) $after,
             'rows' => $this->rowsOf(array_values($shown)),
