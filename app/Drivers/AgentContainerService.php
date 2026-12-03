@@ -28,7 +28,7 @@ final readonly class AgentContainerService
      */
     public const string JOURNAL_HOST = 'journal';
 
-    public const string JOURNAL_URL = 'http://'.self::JOURNAL_HOST.':8000';
+    public const string JOURNAL_URL = 'http://'.self::JOURNAL_HOST.':54700';
 
     public const string TURN_LABEL = 'journal.turn';
 

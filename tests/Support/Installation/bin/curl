@@ -1,6 +1,7 @@
 #!/bin/sh
 # A mock for curl in tests: every address answers with an empty page and the call is recorded in
-# $STAND_IN/requests.log; the update script and a branch archive are the project's own.
+# $STAND_IN/requests.log; the update script and a branch archive are the project's own, and a port of this machine is
+# free (curl's exit 7) unless $STAND_IN/taken-ports lists it.
 set -eu
 here=$(dirname "$0")
 project=$here/../../../..
@@ -9,9 +10,17 @@ project=$here/../../../..
 main() {
     printf '%s\n' "$*" >> "$STAND_IN/requests.log"
     case "$*" in
+        *"http://127.0.0.1:"*) probe_port "$*" ;;
         *"/.docker/updater/update.sh -o "*) cp "$project/.docker/updater/update.sh" "$(read_option -o "$@")" ;;
         *"/archive/refs/heads/"*) tar -cz -C "$project" --transform 's,^,agent-journal-branch/,' .env.example scripts/lib ;;
     esac
+}
+
+# Nothing listens on a free port, so curl cannot connect; a taken one answers.
+probe_port() {
+    local port
+    port=$(printf '%s' "$1" | sed -n 's/.*http:\/\/127\.0\.0\.1:\([0-9]*\).*/\1/p')
+    grep -qx "$port" "$STAND_IN/taken-ports" 2>/dev/null || exit 7
 }
 
 main "$@"

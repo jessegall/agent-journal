@@ -15,13 +15,14 @@ final readonly class FolderReportLine
     /**
      * The line, with the sentinel that keeps a folder name's trailing newlines, so the journal can refuse them.
      */
-    private const string TEMPLATE = "sh -c 'p=\$(pwd -P && printf .) || exit 1; p=\${p%%.}; p=\${p%%?}; curl --silent"
+    private const string TEMPLATE = "sh -c '%s p=\$(pwd -P && printf .) || exit 1;"
+        .' p=${p%%.}; p=${p%%?}; curl --silent'
         .' --show-error --fail-with-body --max-time 20 --request POST --header "Accept: application/json"'
         .' --header "Authorization: Bearer %s"'
         .' --data-urlencode "path=$p" "%s"\'';
 
-    public static function for(#[SensitiveParameter] string $code, string $reportAddress): string
+    public static function for(string $machineGuard, #[SensitiveParameter] string $code, string $reportAddress): string
     {
-        return sprintf(self::TEMPLATE, $code, $reportAddress);
+        return sprintf(self::TEMPLATE, $machineGuard, $code, $reportAddress);
     }
 }

@@ -25,6 +25,11 @@ return [
     // Why the updater last refused the asked list; absent while it binds every folder.
     'refusal' => 'project-exports/refusal.txt',
 
+    // The updater's mark on the journal's machine, a random id, and the installation folder's path there: a folder's
+    // command checks the mark so it never reports a folder of another computer.
+    'machine_id' => 'storage/installation/machine-id',
+    'installation_root' => 'storage/installation/root.txt',
+
     // Where the agent daemon sees each export: this folder, then the export's id.
     'daemon_root' => '/srv/journal/project-exports',
 

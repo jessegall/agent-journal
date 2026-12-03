@@ -104,13 +104,8 @@ function switchGroup(group: SettingsGroupView, isOn: boolean): void {
                             >
                                 <template #title>{{ group.label }}</template>
                                 <template v-if="!group.isSwitched" #subline>{{ detailOf(group) }}</template>
-                                <template #trail>
-                                    <template v-if="group.isSwitched">
-                                        <StateBadge
-                                            :label="group.isOn ? 'On' : 'Off'"
-                                            :tone="group.isOn ? 'good' : 'quiet'"
-                                        />
-                                    </template>
+                                <template v-if="group.isSwitched && !group.isOn" #trail>
+                                    <StateBadge label="Off" tone="quiet" />
                                 </template>
                             </ListRow>
                         </li>
@@ -129,7 +124,6 @@ function switchGroup(group: SettingsGroupView, isOn: boolean): void {
                         >
                             <template #title>Request log</template>
                             <template #subline>The newest requests the journal served</template>
-                            <template #trail><StateBadge label="Recording" tone="good" /></template>
                         </ListRow>
                     </li>
                 </ul>

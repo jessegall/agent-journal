@@ -66,6 +66,16 @@ final readonly class DockerService implements DockerServiceContract
         return $this->client->containerLogs($containerId);
     }
 
+    public function containers(): array
+    {
+        return $this->client->listContainers();
+    }
+
+    public function recentLogsOf(string $containerId, int $lineLimit): string
+    {
+        return $this->client->recentLogs($containerId, $lineLimit);
+    }
+
     public function waitForExit(string $containerId, int $seconds): int
     {
         return $this->client->waitForContainer($containerId, $seconds);

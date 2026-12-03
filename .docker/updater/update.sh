@@ -1,5 +1,5 @@
 #!/bin/sh
-# Brings an installation up to the newest commit of its branch; the updater's loop runs it every minute.
+# Brings an installation up to the newest commit of its branch; the updater's loop runs it every ten seconds.
 # It reads JOURNAL_ROOT, JOURNAL_BRANCH and JOURNAL_REPOSITORY, which the updater service passes on.
 set -eu
 
@@ -14,6 +14,8 @@ main() {
     cd "$root"
 
     bind_asked_exports
+    write_machine_mark
+    write_service_states
     newest=$(find_newest_commit)
     installed=$(read_record .installed-commit)
     failed=$(read_record .failed-commit)
@@ -136,6 +138,38 @@ install() {
         check_front_door
 }
 
+# The app runs in a container and sees no Docker of the machine, so each round the updater writes what the Services
+# page shows: every service the installation must run, each one's state, and its last thousand log lines.
+write_service_states() {
+    local folder=storage/installation/services profiles service
+    [ -f .installed-commit ] || return 0
+    . scripts/lib/settings.sh
+    profiles="$(compose_profiles) --profile updater"
+    mkdir -p "$folder/logs"
+    write_whole "$folder/expected.txt" docker compose $profiles config --services
+    write_whole "$folder/states.json" docker compose $profiles ps --all --format json
+    for service in $(cat "$folder/expected.txt"); do
+        write_whole "$folder/logs/$service.log" docker compose $profiles logs --no-color --tail 1000 "$service"
+    done
+    date -u +%FT%TZ > "$folder/written-at.txt"
+}
+
+# A folder's command checks this mark first, so run on another computer it refuses: a random id made once, and the
+# installation folder's path on this machine.
+write_machine_mark() {
+    local folder=storage/installation
+    mkdir -p "$folder"
+    [ -s "$folder/machine-id" ] || od -An -tx1 -N16 /dev/urandom | tr -d ' \n' > "$folder/machine-id"
+    printf '%s\n' "$root" > "$folder/root.txt"
+}
+
+# A reader never sees a half-written file: the command writes beside it, and the whole file then takes its place.
+write_whole() {
+    local target=$1
+    shift
+    "$@" > "$target.next" && mv "$target.next" "$target"
+}
+
 # A folder the owner asked for on the Projects page is bound between commits too: the export step runs again and the
 # agent daemon starts on the new binds; a refused list keeps the old binds and says why in project-exports.
 bind_asked_exports() {
@@ -227,8 +261,38 @@ wait_healthy() {
     done
 }
 
+# A front door port another program of the machine took moves to the next free one, on an installation opened on
+# localhost (no address is localhost too); a server keeps its port, which its own proxy points at.
 start_services() {
-    docker compose $profiles up -d --wait --wait-timeout 240
+    local tries=0
+    until start_compose; do
+        tries=$((tries + 1))
+        [ "$tries" -lt 100 ] && is_front_door_taken || return 1
+        move_front_door
+    done
+}
+
+start_compose() {
+    docker compose $profiles up -d --wait --wait-timeout 240 2> "$state/start-errors" && return 0
+    cat "$state/start-errors" >&2
+    return 1
+}
+
+is_front_door_taken() {
+    grep -qE "port is already allocated|address already in use" "$state/start-errors" || return 1
+    case "$(read_setting APP_URL)" in
+        "" | http://localhost:* | http://127.0.0.1:*) return 0 ;;
+    esac
+    return 1
+}
+
+move_front_door() {
+    local port
+    port=$(read_setting APP_PORT)
+    port=$((${port:-54700} + 1))
+    set_setting APP_PORT "$port"
+    set_setting APP_URL "http://localhost:$port"
+    echo "$(now) another program holds the front door's port: the journal moves to http://localhost:$port"
 }
 
 # A service reads a mounted file only when it starts, and compose sees no change in it.
@@ -254,7 +318,7 @@ activate_profiles() {
 
 # The journal must answer through its front door, and a page asked for over HTTPS must link its assets over HTTPS.
 check_front_door() {
-    local front=http://web:8000 tries=0
+    local front=http://web:54700 tries=0
     until curl -fsS -o /dev/null "$front/up"; do
         tries=$((tries + 1))
         [ "$tries" -lt 30 ] || { echo "the journal does not answer at $front/up"; return 1; }

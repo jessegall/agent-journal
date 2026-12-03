@@ -51,6 +51,16 @@ final readonly class LoggingDockerService implements DockerServiceContract
         return $this->logged('read output', $containerId, fn () => $this->docker->outputOf($containerId));
     }
 
+    public function containers(): array
+    {
+        return $this->logged('list containers', 'daemon', fn () => $this->docker->containers());
+    }
+
+    public function recentLogsOf(string $containerId, int $lineLimit): string
+    {
+        return $this->logged('read logs', $containerId, fn () => $this->docker->recentLogsOf($containerId, $lineLimit));
+    }
+
     public function waitForExit(string $containerId, int $seconds): int
     {
         return $this->logged('wait for exit', $containerId, fn () => $this->docker->waitForExit($containerId, $seconds));

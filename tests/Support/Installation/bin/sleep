@@ -1,10 +1,10 @@
 #!/bin/sh
-# A mock for sleep in tests: the updater loop's minute wait ends the loop, so it runs one round, and any shorter
+# A mock for sleep in tests: the updater loop's ten-second wait ends the loop, so it runs one round, and any shorter
 # pause, such as a retry's, passes at once; no test waits.
 set -eu
 
 main() {
-    [ "$1" != 60 ] || kill -TERM "$PPID"
+    [ "$1" != 10 ] || kill -TERM "$PPID"
 }
 
 main "$@"

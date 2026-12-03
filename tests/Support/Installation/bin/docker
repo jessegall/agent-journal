@@ -228,6 +228,7 @@ reply_compose() {
         *recordings:play*) reply_play "$@" ;;
         *"exec -T accounts "*) cat "$STAND_IN/held-account/$(read_last "$@")" ;;
         *"ps --status running --quiet"*) echo "container-$(read_last "$@")" ;;
+        *"config --services"*) cat "$replies/compose-services.txt" ;;
         *"config --format json"*) fill_template "$replies/compose-config.json" "root=$JOURNAL_ROOT" ;;
         *"config --images"*) echo "journal-$(read_last "$@")" ;;
         *" build "* | "build "*) count_service_builds "$@" ;;
@@ -237,11 +238,21 @@ reply_compose() {
         *"--scale app=2"*) start_new_app ;;
         *"--scale app=1"*) keep_newest_app ;;
         *"--profile updater up -d --build updater"*) install_as_updater ;;
-        *"up -d --wait"*) start_first_app ;;
+        *"up -d --wait"*) refuse_taken_port && start_first_app ;;
         *"getent hosts host.docker.internal"*) cat "$replies/daemon-hosts.txt" ;;
         *agents:host-enroll*) fill_template "$replies/host-enrolled.txt" host=01mockhost secret=mock-secret ;;
         *"artisan tinker"*) reply_host_known ;;
     esac
+}
+
+# Docker refuses to start the front door on a port another program holds, with its own words.
+refuse_taken_port() {
+    local port
+    port=$(sed -n 's/^APP_PORT=//p' .env 2>/dev/null | tail -n 1)
+    port=${port:-54700}
+    grep -qx "$port" "$STAND_IN/taken-ports" 2>/dev/null || return 0
+    fill_template "$replies/port-taken.txt" "port=$port" >&2
+    exit 1
 }
 
 # The updater's first round in the folder compose runs in: the commit counts as installed, or as failed when

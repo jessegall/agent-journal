@@ -6,6 +6,7 @@ namespace App\Docker\Contracts;
 
 use App\Docker\Dtos\Container;
 use App\Docker\Dtos\ContainerStart;
+use App\Docker\Dtos\ContainerSummary;
 use App\Docker\Dtos\ExecStart;
 use App\Docker\Dtos\ExecState;
 use App\Docker\Exceptions\ExecStreamFailed;
@@ -30,6 +31,18 @@ interface DockerService
      * The container under the name, running or not, if Docker holds one.
      */
     public function findNamed(string $name): Container|null;
+
+    /**
+     * Every container the daemon holds, running or not.
+     *
+     * @return list<ContainerSummary>
+     */
+    public function containers(): array;
+
+    /**
+     * The container's last lines of output, at most the number given.
+     */
+    public function recentLogsOf(string $containerId, int $lineLimit): string;
 
     /**
      * Whether the container of the id still runs.

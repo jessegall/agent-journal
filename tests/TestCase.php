@@ -68,6 +68,8 @@ abstract class TestCase extends BaseTestCase
         'project-exports.list' => 'storage/framework/testing/no-bound-exports.list',
         'project-exports.asked' => 'storage/framework/testing/no-asked-exports.list',
         'project-exports.refusal' => 'storage/framework/testing/no-export-refusal.txt',
+        'project-exports.machine_id' => 'storage/framework/testing/no-machine-id',
+        'project-exports.installation_root' => 'storage/framework/testing/no-installation-root.txt',
     ];
 
     /**

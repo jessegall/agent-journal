@@ -39,14 +39,17 @@ export type LiveHandlers = {
  * Opens the connection for a user and listens on their private channel.
  */
 export function connectUser(userId: string, handlers: LiveHandlers): UserConnection {
+    const isSecure = window.location.protocol === "https:";
+    const port = Number(window.location.port) || (isSecure ? 443 : 80);
     const echo = new Echo({
         broadcaster: "reverb",
         Pusher,
         key: import.meta.env.VITE_REVERB_APP_KEY,
-        wsHost: import.meta.env.VITE_REVERB_HOST,
-        wsPort: Number(import.meta.env.VITE_REVERB_PORT),
-        wssPort: Number(import.meta.env.VITE_REVERB_PORT),
-        forceTLS: import.meta.env.VITE_REVERB_SCHEME === "https",
+        // The front door carries the websocket on the page's own address, so no other port is ever published.
+        wsHost: window.location.hostname,
+        wsPort: port,
+        wssPort: port,
+        forceTLS: isSecure,
         enabledTransports: ["ws", "wss"],
         authorizer: (channel: { name: string }) => ({
             authorize: (socketId: string, callback: AuthorizerCallback) => {

@@ -19,7 +19,7 @@ services:
                 "artisan",
                 "octane:frankenphp",
                 "--host=0.0.0.0",
-                "--port=8000",
+                "--port=54706",
                 "--caddyfile=.docker/app/Caddyfile",
             ]
         environment:
@@ -68,10 +68,8 @@ services:
                 "artisan",
                 "reverb:start",
                 "--host=0.0.0.0",
-                "--port=8080",
+                "--port=54705",
             ]
-        ports:
-            - "127.0.0.1:${FORWARD_REVERB_PORT:-54704}:8080"
         volumes:
             - .:/app
             - /app/node_modules

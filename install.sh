@@ -19,6 +19,7 @@ main() {
     write_settings "$folder" "$branch" "$repository" "$email" "$password"
     take_given_settings
     choose_agent_network
+    choose_front_door_port
     start_updater
     wait_for_install
     print_sign_in "$(read_setting APP_URL)" "$email" "$password"
@@ -83,7 +84,7 @@ write_settings() {
 # A server names its own address, daemon and proxy settings the same way in the environment of the install.
 take_given_settings() {
     local name value
-    for name in APP_URL APP_ENV APP_DEBUG REVERB_ALLOWED_ORIGINS VITE_REVERB_HOST VITE_REVERB_PORT VITE_REVERB_SCHEME \
+    for name in APP_URL APP_ENV APP_DEBUG REVERB_ALLOWED_ORIGINS \
         AGENT_DAEMON_IMAGE AGENT_DAEMON_RUNTIME AGENT_DAEMON_DATA AGENT_DAEMON_SOCKET_GROUP AGENT_DAEMON_APPARMOR \
         JOURNAL_DOCKER_SUBNET JOURNAL_DOCKER_JOURNAL_ADDRESS; do
         value=$(printenv "$name" || true)
@@ -103,6 +104,26 @@ choose_agent_network() {
     done
     set_setting JOURNAL_DOCKER_SUBNET "172.30.$third.0/24"
     set_setting JOURNAL_DOCKER_JOURNAL_ADDRESS "172.30.$third.10"
+}
+
+# The front door is the installation's one published port, the pages and the live updates alike: the first free port
+# from 54700 up, unless the environment names the address, which follows it.
+choose_front_door_port() {
+    local port=54700
+    [ -z "$(printenv APP_URL || true)" ] || return 0
+    while is_port_taken "$port"; do
+        [ "$port" -lt 54799 ] || fail "No free port from 54700 to 54799: name one with APP_PORT=<port>."
+        port=$((port + 1))
+    done
+    set_setting APP_PORT "$port"
+    set_setting APP_URL "http://localhost:$port"
+}
+
+# curl's exit 7 is a refused connection: nothing listens there.
+is_port_taken() {
+    local status=0
+    curl --silent --max-time 2 --output /dev/null "http://127.0.0.1:$1" || status=$?
+    [ "$status" -ne 7 ]
 }
 
 read_network_ranges() {

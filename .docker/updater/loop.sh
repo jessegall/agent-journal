@@ -1,6 +1,6 @@
 #!/bin/sh
-# The updater's loop: every minute it fetches update.sh of the branch's newest commit and runs it, then repairs what
-# stopped or failed (repair.sh). A failed fetch or run is logged and tried again a minute later.
+# The updater's loop: every ten seconds it fetches update.sh of the branch's newest commit and runs it, then repairs
+# what stopped or failed (repair.sh). A failed fetch or run is logged and tried again ten seconds later.
 set -u
 
 main() {
@@ -12,9 +12,9 @@ main() {
     done
 }
 
-# Waiting in the background lets a stop end the loop at once instead of after the minute.
+# Waiting in the background lets a stop end the loop at once instead of after the pause.
 pause() {
-    sleep 60 &
+    sleep 10 &
     wait $!
 }
 

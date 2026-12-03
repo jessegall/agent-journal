@@ -42,16 +42,18 @@ const tasks = { ...general, key: "domain_tasks", label: "Tasks", isSwitched: tru
 describe("the Settings page", () => {
     beforeEach(() => (posts.length = 0));
 
-    it("lists the groups, On or Off for a switched one, and reads the first", () => {
+    it("lists the groups, Off only on a switched-off one, and reads the first", () => {
+        const switchedOff = { ...tasks, key: "domain_plans", label: "Plans", isOn: false };
         const view = mount(Settings, {
             props: {
                 section: "",
-                groups: [general, tasks],
+                groups: [general, tasks, switchedOff],
                 isSetupRequired: false,
             },
         });
 
-        expect(view.get("[data-setting-group='domain_tasks']").text()).toContain("On");
+        expect(view.get("[data-setting-group='domain_tasks']").text()).not.toContain("On");
+        expect(view.get("[data-setting-group='domain_plans']").text()).toContain("Off");
         expect(view.find("[data-setting-reader='general']").exists()).toBe(true);
     });
 

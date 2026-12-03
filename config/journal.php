@@ -145,7 +145,7 @@ return [
         | The journal's address on the installation's private network, where the contained agent host enrolls; a start
         | token may travel to it without HTTPS, as to this machine.
         */
-        'private_journal_url' => (string) env('AGENTS_JOURNAL_URL', 'http://app:8000'),
+        'private_journal_url' => (string) env('AGENTS_JOURNAL_URL', 'http://app:54706'),
     ],
 
     'engine' => [

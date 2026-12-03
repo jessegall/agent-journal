@@ -21,6 +21,9 @@ use App\Support\Files\Exceptions\PlaceUnavailable;
 use App\Support\ProjectCode;
 use Closure;
 use JsonException;
+use PhpOption\None;
+use PhpOption\Option;
+use PhpOption\Some;
 
 /**
  * The files of the places on this machine's disk. Each read holds this worker's read flag, so a read started inside
@@ -60,6 +63,15 @@ final class Files implements FilesContract
     public function read(FilePath $file): string
     {
         return $this->whileReading($file, fn () => $this->readFresh($file));
+    }
+
+    public function readWhenPresent(FilePath $file): Option
+    {
+        if (! $this->exists($file)) {
+            return None::create();
+        }
+
+        return Some::create(trim($this->read($file)));
     }
 
     public function readNamed(string $path): string

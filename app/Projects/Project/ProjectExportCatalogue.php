@@ -76,13 +76,7 @@ final readonly class ProjectExportCatalogue
      */
     public function refusal(): Option
     {
-        $refusal = FilePath::in(Place::Project, $this->refusal);
-
-        if (! $this->files->exists($refusal)) {
-            return None::create();
-        }
-
-        return Some::create(trim($this->files->read($refusal)));
+        return $this->files->readWhenPresent(FilePath::in(Place::Project, $this->refusal));
     }
 
     /**

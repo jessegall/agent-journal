@@ -45,6 +45,14 @@ final readonly class MockDocker
     }
 
     /**
+     * Makes another program of the machine hold these ports, so neither curl nor Docker finds them free.
+     */
+    public function holdPorts(int ...$ports): void
+    {
+        File::put("{$this->folder}/taken-ports", implode("\n", $ports)."\n");
+    }
+
+    /**
      * Makes Docker hold these volumes, which a later removal takes away.
      */
     public function holdVolumes(string ...$volumes): void

@@ -76,6 +76,47 @@ final class UpdateTest extends TestCase
         $this->assertTrue($this->installation->docker->wasAsked('artisan', 'projects:local-provision'));
         $this->assertTrue($this->installation->docker->wasAsked('artisan', 'agents:build-images'));
         $this->assertTrue($this->installation->docker->wasAsked('DOCKER_HOST=unix:///run/agent-docker/docker.sock agent-docker sh -s'));
+        $this->assertTrue($this->installation->holdsFile('storage/installation/machine-id'));
+        $this->assertTrue($this->installation->holdsFile('storage/installation/root.txt'));
+    }
+
+    public function test_a_round_writes_each_service_and_its_logs_for_the_services_page(): void
+    {
+        $this->installation->push(['README.md' => 'first']);
+        $this->installation->update();
+
+        $this->installation->update();
+
+        $this->assertTrue($this->installation->holdsFile('storage/installation/services/expected.txt'));
+        $this->assertTrue($this->installation->holdsFile('storage/installation/services/states.json'));
+        $this->assertTrue($this->installation->docker->wasAsked('logs --no-color --tail 1000'));
+    }
+
+    public function test_an_install_whose_front_door_port_another_program_holds_moves_to_the_next_free_one(): void
+    {
+        $this->installation->useSetting('APP_URL', 'http://localhost:54700');
+        $this->installation->docker->holdPorts(54700, 54701);
+        $this->installation->push(['README.md' => 'first']);
+
+        $update = $this->installation->update();
+
+        $this->assertTrue($update->isSuccessful(), $update->getErrorOutput());
+        $this->assertSame(
+            ['54702', 'http://localhost:54702'],
+            [$this->installation->setting('APP_PORT'), $this->installation->setting('APP_URL')],
+        );
+    }
+
+    public function test_a_server_keeps_its_front_door_port_when_another_program_holds_it(): void
+    {
+        $this->installation->useSetting('APP_URL', 'https://journal.example.test');
+        $this->installation->docker->holdPorts(54700);
+        $this->installation->push(['README.md' => 'first']);
+
+        $update = $this->installation->update();
+
+        $this->assertFalse($update->isSuccessful());
+        $this->assertSame('', $this->installation->setting('APP_PORT'));
     }
 
     public function test_a_push_whose_images_come_out_the_same_leaves_the_running_app_and_saves_no_image(): void

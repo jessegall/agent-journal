@@ -3,6 +3,9 @@ x-journal-environment: &journal-environment
     # The most worker threads FrankenPHP grows to under load: about one per two active actors. The threads started at
     # boot (two per processor) are the floor and are never removed.
     OCTANE_MAX_THREADS: ${OCTANE_MAX_THREADS:-32}
+    # Every port the journal listens on is in its own range from 54700: the web server 54700, Reverb 54705 and the
+    # app 54706, set here over any older .env.
+    REVERB_PORT: "54705"
     # Where agents run (doc 61): local on this machine, or contained in the agent daemon's containers.
 
 services:
@@ -21,14 +24,11 @@ services:
             target: app
             args:
                 VITE_REVERB_APP_KEY: ${VITE_REVERB_APP_KEY:-}
-                VITE_REVERB_HOST: ${VITE_REVERB_HOST:-}
-                VITE_REVERB_PORT: ${VITE_REVERB_PORT:-}
-                VITE_REVERB_SCHEME: ${VITE_REVERB_SCHEME:-}
         environment: *journal-environment
         # Healthy once the journal itself answers, not only its web server: an install switches to a new app container
         # only then.
         healthcheck:
-            test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:8000/up"]
+            test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:54706/up"]
             interval: 3s
             timeout: 5s
             retries: 3
@@ -61,7 +61,7 @@ services:
             context: .
             dockerfile: .docker/web/Dockerfile
         ports:
-            - "127.0.0.1:${APP_PORT:-54700}:8000"
+            - "127.0.0.1:${APP_PORT:-54700}:54700"
         # The agent daemon's network, at the fixed address agents' containers reach the journal at: the front door holds
         # it, since one-off and rolled app containers would ask for the same address while the app holds it.
         networks:
@@ -71,7 +71,7 @@ services:
         depends_on:
             - app
 
-    # The websocket server; the app and the queue worker publish to it at reverb:8080 (REVERB_HOST, REVERB_PORT).
+    # The websocket server; the app and the queue worker publish to it at reverb:54705 (REVERB_HOST, REVERB_PORT).
     reverb:
         restart: unless-stopped
         env_file:
@@ -80,9 +80,9 @@ services:
         environment: *journal-environment
         image: ${COMPOSE_PROJECT_NAME}-app
         pull_policy: never
-        command: ["php", "artisan", "reverb:start", "--host=0.0.0.0", "--port=8080"]
+        command: ["php", "artisan", "reverb:start", "--host=0.0.0.0", "--port=54705"]
         healthcheck:
-            test: ["CMD", "php", "-r", 'exit(@fsockopen("127.0.0.1", 8080) ? 0 : 1);']
+            test: ["CMD", "php", "-r", 'exit(@fsockopen("127.0.0.1", 54705) ? 0 : 1);']
             interval: 5s
             timeout: 5s
             retries: 10

@@ -88,6 +88,14 @@ final readonly class MockInstallation
     }
 
     /**
+     * Gives the installation's .env the setting, as an install or its owner would.
+     */
+    public function useSetting(string $name, string $value): void
+    {
+        File::append("{$this->root()}/.env", "{$name}={$value}\n");
+    }
+
+    /**
      * Whether the installation folder holds the file, a path relative to it.
      */
     public function holdsFile(string $path): bool

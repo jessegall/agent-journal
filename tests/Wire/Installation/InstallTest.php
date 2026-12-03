@@ -103,6 +103,19 @@ final class InstallTest extends TestCase
         $this->assertSame('172.30.210.10', $this->setting('JOURNAL_DOCKER_JOURNAL_ADDRESS'));
     }
 
+    public function test_the_front_door_takes_the_first_free_port_and_the_address_follows_it(): void
+    {
+        $this->docker->holdPorts(54700, 54701);
+
+        $install = $this->install(['APP_URL' => '']);
+
+        $this->assertTrue($install->isSuccessful(), $install->getErrorOutput());
+        $this->assertSame(
+            ['54702', 'http://localhost:54702'],
+            [$this->setting('APP_PORT'), $this->setting('APP_URL')],
+        );
+    }
+
     public function test_a_failed_install_ends_in_failure(): void
     {
         File::put("{$this->scratch}/mock/updater-fails", '');

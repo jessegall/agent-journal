@@ -11,6 +11,7 @@ use App\Support\Files\Dtos\FolderEntries;
 use App\Support\Files\Enums\Permissions;
 use App\Support\Files\Enums\Place;
 use Closure;
+use PhpOption\Option;
 
 /**
  * The one way code reads the files of its places: inside the place, never through a link out or a closed folder,
@@ -39,6 +40,13 @@ interface Files
      * The whole text of the file.
      */
     public function read(FilePath $file): string;
+
+    /**
+     * The whole text of the file, trimmed, when the file is there.
+     *
+     * @return Option<string>
+     */
+    public function readWhenPresent(FilePath $file): Option;
 
     /**
      * A file the user names on the command line: read through its place when an open place holds it, refused with

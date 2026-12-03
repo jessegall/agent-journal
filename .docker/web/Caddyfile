@@ -11,9 +11,13 @@
 	}
 }
 
-:8000 {
+:54700 {
+	# The live updates' websocket rides on the same port as the pages, so an installation publishes one port.
+	@websocket path /app/* /apps/*
+	reverse_proxy @websocket reverb:54705
+
 	reverse_proxy {
-		dynamic a app 8000 {
+		dynamic a app 54706 {
 			refresh 1s
 		}
 		lb_try_duration 30s

@@ -11,6 +11,7 @@ use App\Docker\Data\ExecStartConfig;
 use App\Docker\Dtos\BuildStep;
 use App\Docker\Dtos\ContainerInspection;
 use App\Docker\Dtos\ContainerStart;
+use App\Docker\Dtos\ContainerSummary;
 use App\Docker\Dtos\ExecStart;
 use App\Docker\Dtos\ExecState;
 use App\Support\Files\Contracts\Files;
@@ -151,6 +152,32 @@ final readonly class DockerClient
         $query = [
             'stdout' => 1,
             'stderr' => 1,
+        ];
+
+        return $this->containers()->get("{$containerId}/logs", $query)->throw()->body();
+    }
+
+    /**
+     * Every container the daemon holds, running or not.
+     *
+     * @return list<ContainerSummary>
+     */
+    public function listContainers(): array
+    {
+        $listed = $this->containers()->get('json', ['all' => 1])->throw()->json();
+
+        return array_values(array_map(ContainerSummary::from(...), $listed));
+    }
+
+    /**
+     * The container's last lines of output and errors, at most the number given.
+     */
+    public function recentLogs(string $containerId, int $lineLimit): string
+    {
+        $query = [
+            'stdout' => 1,
+            'stderr' => 1,
+            'tail' => $lineLimit,
         ];
 
         return $this->containers()->get("{$containerId}/logs", $query)->throw()->body();

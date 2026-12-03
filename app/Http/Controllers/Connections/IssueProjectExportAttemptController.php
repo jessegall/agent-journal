@@ -11,6 +11,7 @@ use App\Projects\Commands\IssueProjectExportAttempt\IssueProjectExportAttemptCom
 use App\Projects\Models\ProjectExportAttempt;
 use App\Projects\Support\FolderReportCode;
 use App\Projects\Support\FolderReportLine;
+use App\Projects\Support\MachineMark;
 use Carbon\CarbonImmutable;
 use Illuminate\Contracts\Routing\UrlGenerator;
 use Illuminate\Http\JsonResponse;
@@ -26,6 +27,7 @@ final readonly class IssueProjectExportAttemptController
         IssueProjectExportAttemptRequest $request,
         CommandBus $commands,
         FolderReportCode $codes,
+        MachineMark $mark,
         UrlGenerator $urls,
     ): JsonResponse {
         $code = $codes->make();
@@ -33,7 +35,7 @@ final readonly class IssueProjectExportAttemptController
         $attemptId = $commands->run(new IssueProjectExportAttemptCommand($digest, $request->folderName()));
         $reportAddress = $urls->route('connections.projects.folder-reports');
         $expiresAt = CarbonImmutable::now()->addMinutes(ProjectExportAttempt::MINUTE_LIMIT)->toIso8601String();
-        $codeLine = FolderReportLine::for($code, $reportAddress);
+        $codeLine = FolderReportLine::for($mark->guard(), $code, $reportAddress);
 
         return new JsonResponse(
             ['attemptId' => $attemptId, 'codeLine' => $codeLine, 'expiresAt' => $expiresAt],

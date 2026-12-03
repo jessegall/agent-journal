@@ -92,12 +92,8 @@ FROM node-modules AS frontend
 
 COPY --from=frontend-sources /frontend/ ./
 
-# The websocket address the browser connects to is built into the frontend: a server passes its public one, and the
-# image never sees the .env it comes from.
+# The websocket's public key is built into the frontend; the image never sees the .env it comes from.
 ARG VITE_REVERB_APP_KEY=""
-ARG VITE_REVERB_HOST=""
-ARG VITE_REVERB_PORT=""
-ARG VITE_REVERB_SCHEME=""
 RUN WAYFINDER_GENERATED=1 npm run build:frontend
 
 # Local development on the Mac: the console with Node and the npm packages, for the Vite dev server and the frontend
@@ -110,9 +106,9 @@ RUN ln -s /usr/local/lib/node_modules/npm/bin/npm-cli.js /usr/local/bin/npm \
     && ln -s /usr/local/lib/node_modules/npm/bin/npx-cli.js /usr/local/bin/npx
 COPY --from=node-modules /app/node_modules ./node_modules
 
-EXPOSE 8000
+EXPOSE 54706
 
-CMD ["php", "artisan", "octane:frankenphp", "--host=0.0.0.0", "--port=8000", "--caddyfile=.docker/app/Caddyfile"]
+CMD ["php", "artisan", "octane:frankenphp", "--host=0.0.0.0", "--port=54706", "--caddyfile=.docker/app/Caddyfile"]
 
 # The served application: the console and the built frontend, with no Node.
 FROM console AS app
@@ -125,9 +121,9 @@ COPY --from=frontend /app/public/build-sharing ./public/build-sharing
 RUN mkdir -p storage/app/integrations storage/integration-secrets storage/app/process-output \
     && chmod 0700 storage/integration-secrets storage/app/process-output
 
-EXPOSE 8000
+EXPOSE 54706
 
-CMD ["php", "artisan", "octane:frankenphp", "--host=0.0.0.0", "--port=8000", "--caddyfile=.docker/app/Caddyfile"]
+CMD ["php", "artisan", "octane:frankenphp", "--host=0.0.0.0", "--port=54706", "--caddyfile=.docker/app/Caddyfile"]
 
 # The share service: the same application, with its pinned gateway programs, run by the sharing supervisor as its first
 # process. It publishes no port; a gateway reaches the share-only listener on loopback.
