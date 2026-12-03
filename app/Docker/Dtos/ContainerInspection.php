@@ -22,7 +22,17 @@ final class ContainerInspection extends Dto
         public readonly string $id,
         #[MapInputName('State')]
         public readonly ContainerState $state,
+        #[MapInputName('Config')]
+        public readonly ContainerConfig $config,
         #[MapInputName('Mounts')]
         public readonly array $mounts = [],
     ) {}
+
+    /**
+     * Whether the container carries the label with this value.
+     */
+    public function hasLabel(string $key, string $value): bool
+    {
+        return ($this->config->labels[$key] ?? null) === $value;
+    }
 }

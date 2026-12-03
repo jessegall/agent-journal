@@ -89,8 +89,28 @@ final class DockerServiceTest extends DockerTestCase
     {
         $container = $this->start(self::IMAGE, self::COMMAND);
 
-        $this->assertSame($container->id, $this->docker()->findNamed($container->name)?->id);
-        $this->assertNull($this->docker()->findNamed('journal-docker-test-missing'));
+        $this->assertSame($container->id, $this->docker()->inspectNamed($container->name)?->id);
+        $this->assertNull($this->docker()->inspectNamed('journal-docker-test-missing'));
+    }
+
+    #[Test]
+    public function a_container_made_but_never_started_reads_as_made_with_its_labels_and_starts_once_asked(): void
+    {
+        $name = 'journal-docker-test-made-'.Str::lower(Str::random(8));
+        $body = ['Image' => self::IMAGE, 'Cmd' => self::COMMAND, 'Labels' => ['journal.turn' => 'turn-1']];
+        $id = $this->engine()->post("/containers/create?name={$name}", $body)->throw()->json('Id');
+
+        $made = $this->docker()->inspectNamed($name);
+        $this->docker()->startCreated($id);
+        $started = $this->docker()->inspectNamed($name);
+        $this->docker()->removeContainer($id);
+
+        $this->assertSame([true, true, false], [
+            $made?->state->isCreatedOnly(),
+            $made?->hasLabel('journal.turn', 'turn-1'),
+            $made?->hasLabel('journal.turn', 'turn-2'),
+        ]);
+        $this->assertFalse($started?->state->isCreatedOnly());
     }
 
     #[Test]

@@ -38,3 +38,6 @@ same part: resources/js/processes/pages/processes/Run.vue + resources/js/process
 same part: resources/js/processes/pages/processes/Run.vue + resources/js/scripts/pages/scripts/ProfileScript.vue: div.h-full.overflow-y-auto
 same part: resources/js/processes/pages/processes/ShellRequest.vue + resources/js/scripts/pages/scripts/ProfileScript.vue: div.h-full.overflow-y-auto
 same part: resources/js/profiles/pages/accounts/partials/AccountReader.vue + resources/js/profiles/pages/accounts/partials/ProfileReader.vue: article.p-4.space-y-4
+same part with an optional piece: resources/js/components/Problems/ProblemConsole.vue + resources/js/connections/pages/connections/partials/FolderReportLine.vue: div.flex.gap-2.items-center
+same part: resources/js/connections/pages/connections/partials/AddProjectDialog.vue + resources/js/connections/pages/connections/partials/FolderReportLine.vue: div.flex.flex-col.gap-2
+same part: resources/js/connections/pages/connections/partials/AddProjectDialog.vue + resources/js/connections/pages/connections/partials/LinkProjectWays.vue: div.flex.flex-col.gap-1.5

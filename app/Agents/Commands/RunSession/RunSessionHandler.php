@@ -6,10 +6,14 @@ namespace App\Agents\Commands\RunSession;
 
 use App\Agents\AgentRunService;
 use App\Agents\Exceptions\ProfileRefused;
+use App\Agents\Exceptions\StartRefused;
 use App\Agents\Jobs\WatchTurn;
 use App\Agents\Models\AgentSession;
 use App\Bus\Contracts\CommandHandler;
 use App\Docker\Contracts\DockerService as Docker;
+use App\Docker\Dtos\Container;
+use App\Docker\Dtos\ContainerInspection;
+use App\Drivers\AgentContainerService;
 use App\Profiles\Models\ProfileRevisionRetirement;
 use App\Projects\Exceptions\ModelMissing;
 use App\Sessions\Enums\SessionTurnStatus;
@@ -17,8 +21,9 @@ use App\Sessions\Models\SessionTurn;
 use Illuminate\Contracts\Bus\Dispatcher;
 
 /**
- * Starts the reserved turn's container once: a container already under the turn's name, left by an earlier try, is
- * taken as the attempt instead of starting another, so a prompt is never sent twice.
+ * Starts the reserved turn's container once: a container of this turn already under its name, left by an earlier try,
+ * is taken as the attempt instead of starting another (started now when it was only made), so a prompt is never sent
+ * twice; a container of anything else under that name is never adopted, started or removed.
  */
 final readonly class RunSessionHandler implements CommandHandler
 {
@@ -39,9 +44,41 @@ final readonly class RunSessionHandler implements CommandHandler
             throw ProfileRefused::retiredRevision();
         }
 
-        $container = $this->docker->findNamed($turn->container_name) ?? $this->runs->run($session, $turn);
+        $container = $this->containerOf($session, $turn);
         $turn->run($container->id);
         $session->runIn($container->id);
         $this->jobs->dispatch(new WatchTurn($turn->id));
+    }
+
+    /**
+     * The turn's container: the one an earlier try left under its name, else a new one.
+     *
+     * @throws StartRefused when the container under the turn's name belongs to something else
+     */
+    private function containerOf(AgentSession $session, SessionTurn $turn): Container
+    {
+        $found = $this->docker->inspectNamed($turn->container_name);
+
+        if ($found === null) {
+            return $this->runs->run($session, $turn);
+        }
+
+        return $this->adopted($found, $turn);
+    }
+
+    /**
+     * @throws StartRefused when the container under the turn's name belongs to something else
+     */
+    private function adopted(ContainerInspection $found, SessionTurn $turn): Container
+    {
+        if (! $found->hasLabel(AgentContainerService::TURN_LABEL, $turn->id)) {
+            throw StartRefused::foreignContainer($turn->container_name);
+        }
+
+        if ($found->state->isCreatedOnly()) {
+            $this->docker->startCreated($found->id);
+        }
+
+        return new Container($found->id, $turn->container_name);
     }
 }

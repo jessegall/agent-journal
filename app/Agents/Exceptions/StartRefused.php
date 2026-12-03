@@ -26,6 +26,13 @@ final class StartRefused extends RuntimeException implements CodedRefusal, Comma
         return new self("An agent starts a child only on the account and driver its own session runs on, not on account {$accountId}.");
     }
 
+    public static function foreignContainer(string $name): self
+    {
+        $message = "Another container holds the name {$name} that this turn reserved: it is left as it is, remove it, then retry.";
+
+        return new self($message);
+    }
+
     public static function agentCallerRequired(): self
     {
         return new self('Only an agent dispatches a subagent: it becomes the child of the agent that asks.');

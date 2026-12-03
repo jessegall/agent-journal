@@ -7,6 +7,7 @@ namespace App\Docker;
 use App\Docker\Contracts\DockerImage;
 use App\Docker\Contracts\DockerService as DockerServiceContract;
 use App\Docker\Dtos\Container;
+use App\Docker\Dtos\ContainerInspection;
 use App\Docker\Dtos\ContainerStart;
 use App\Docker\Dtos\ExecStart;
 use App\Docker\Dtos\ExecState;
@@ -31,9 +32,14 @@ final readonly class LoggingDockerService implements DockerServiceContract
         return $this->logged('start container', $start->name, fn () => $this->docker->startContainer($start));
     }
 
-    public function findNamed(string $name): Container|null
+    public function inspectNamed(string $name): ContainerInspection|null
     {
-        return $this->logged('find container', $name, fn () => $this->docker->findNamed($name));
+        return $this->logged('find container', $name, fn () => $this->docker->inspectNamed($name));
+    }
+
+    public function startCreated(string $containerId): void
+    {
+        $this->logged('start created container', $containerId, fn () => $this->docker->startCreated($containerId));
     }
 
     public function isRunning(string $containerId): bool

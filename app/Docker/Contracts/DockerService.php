@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Docker\Contracts;
 
 use App\Docker\Dtos\Container;
+use App\Docker\Dtos\ContainerInspection;
 use App\Docker\Dtos\ContainerStart;
 use App\Docker\Dtos\ContainerSummary;
 use App\Docker\Dtos\ExecStart;
@@ -28,9 +29,14 @@ interface DockerService
     public function startContainer(ContainerStart $start): Container;
 
     /**
-     * The container under the name, running or not, if Docker holds one.
+     * The container under the name as Docker reports it, running or not, if Docker holds one.
      */
-    public function findNamed(string $name): Container|null;
+    public function inspectNamed(string $name): ContainerInspection|null;
+
+    /**
+     * Starts a container that was made but never started.
+     */
+    public function startCreated(string $containerId): void;
 
     /**
      * Every container the daemon holds, running or not.

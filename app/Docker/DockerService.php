@@ -7,6 +7,7 @@ namespace App\Docker;
 use App\Docker\Contracts\DockerImage;
 use App\Docker\Contracts\DockerService as DockerServiceContract;
 use App\Docker\Dtos\Container;
+use App\Docker\Dtos\ContainerInspection;
 use App\Docker\Dtos\ContainerStart;
 use App\Docker\Dtos\ExecStart;
 use App\Docker\Dtos\ExecState;
@@ -40,15 +41,14 @@ final readonly class DockerService implements DockerServiceContract
         return $container;
     }
 
-    public function findNamed(string $name): Container|null
+    public function inspectNamed(string $name): ContainerInspection|null
     {
-        $found = $this->client->findContainer($name);
+        return $this->client->findContainer($name);
+    }
 
-        if ($found === null) {
-            return null;
-        }
-
-        return new Container($found->id, $name);
+    public function startCreated(string $containerId): void
+    {
+        $this->client->startContainer($containerId);
     }
 
     public function isRunning(string $containerId): bool
