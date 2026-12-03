@@ -7,6 +7,7 @@ namespace Tests\Architecture\Support;
 use PhpParser\Node;
 use PhpParser\Node\Expr\ArrowFunction;
 use PhpParser\Node\Expr\Assign;
+use PhpParser\Node\Expr\BinaryOp;
 use PhpParser\Node\Expr\BinaryOp\BooleanAnd;
 use PhpParser\Node\Expr\BinaryOp\BooleanOr;
 use PhpParser\Node\Expr\BinaryOp\LogicalAnd;
@@ -55,7 +56,11 @@ final readonly class NestedClosureScan implements FileScan
             }
         }
 
-        foreach ($finder->find($file->statements, self::isCondition(...)) as $condition) {
+        foreach ($finder->findInstanceOf($file->statements, BinaryOp::class) as $condition) {
+            if (! self::isCondition($condition)) {
+                continue;
+            }
+
             foreach ([$condition->left, $condition->right] as $side) {
                 $side = $side instanceof BooleanNot ? $side->expr : $side;
 
