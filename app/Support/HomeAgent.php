@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Support;
 
-use App\Agents\Data\AgentProjectAccessData;
 use App\Agents\Data\AgentWorkspaceData;
 use App\Agents\Enums\AgentAction;
 use App\Agents\Enums\AgentPresence;
@@ -18,7 +17,6 @@ final readonly class HomeAgent
 {
     /**
      * @param  list<AgentAction>  $actions
-     * @param  list<AgentProjectAccessData>  $projectAccess
      */
     public function __construct(
         public string $agentId,
@@ -35,6 +33,5 @@ final readonly class HomeAgent
         public string|null $sessionModel = null,
         public string|null $sessionEffort = null,
         public AgentWorkspaceData|null $workspace = null,
-        public array $projectAccess = [],
     ) {}
 }

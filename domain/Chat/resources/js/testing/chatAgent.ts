@@ -40,7 +40,6 @@ export function chatAgent(id: string, name: string, fields: Partial<AgentOptionD
         waitsOnYou: false,
         workspace: null,
         scratchFolderDescription: null,
-        projectAccess: [],
         status: retired ? chatAgentStatus("retired", "Retired") : chatAgentStatus("idle", "Idle"),
         ...fields,
     };

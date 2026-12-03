@@ -4,13 +4,10 @@ declare(strict_types=1);
 
 namespace Tests\Commands\Projects;
 
-use App\Agents\Enums\ProjectAccess;
-use App\Agents\Enums\ProjectAccessSetting;
-use App\Agents\Models\AgentProjectGrant;
-use App\Projects\Commands\ChooseProjectWorkspace\ChooseProjectWorkspaceCommand;
-use App\Projects\Commands\EditProjectGrant\EditProjectGrantCommand;
+use App\Projects\Commands\GiveProjectToAgent\GiveProjectToAgentCommand;
 use App\Projects\Commands\RemoveProject\RemoveProjectCommand;
 use App\Projects\Enums\ProjectFolderStatus;
+use App\Projects\Enums\WorkspaceMode;
 use App\Projects\Exceptions\ProjectInUse;
 use App\Projects\Models\Project;
 use App\Projects\Models\ProjectFolder;
@@ -46,12 +43,11 @@ final class RemoveProjectTest extends TestCase
         $this->folder = $this->journal->readyFolder('orchard', 'Orchard');
     }
 
-    public function test_a_removed_project_keeps_its_record_and_ends_every_grant(): void
+    public function test_a_removed_project_keeps_its_record_and_moves_its_agents_to_scratch(): void
     {
         $reader = $this->journal->agentCalled('Reader');
         $projectId = $this->folder->project_id;
-        $this->journal->asOwner(new EditProjectGrantCommand($projectId, $reader->id, ProjectAccessSetting::ReadOnly));
-        $this->journal->asOwner(new ChooseProjectWorkspaceCommand($reader->id, $projectId, 'request-1'));
+        $this->journal->asOwner(new GiveProjectToAgentCommand($projectId, $reader->id, WorkspaceMode::Direct));
         $operation = $this->folder->refresh()->operation_id;
 
         $this->journal->asOwner(new RemoveProjectCommand($projectId));
@@ -59,7 +55,7 @@ final class RemoveProjectTest extends TestCase
 
         $this->assertSame(ProjectFolderStatus::Removed, $this->folder->refresh()->status);
         $this->assertNull($reader->refresh()->project_id);
-        $this->assertSame([], AgentProjectGrant::findOfProject($projectId));
+        $this->assertNull($reader->workspace_mode);
         $this->assertTrue(Project::query()->whereKey($projectId)->exists());
     }
 
@@ -70,7 +66,6 @@ final class RemoveProjectTest extends TestCase
             new StackTarget($writer->id, $this->journal->sessionOf('Writer')->id),
             $this->folder->project_id,
             '/projects/orchard',
-            ProjectAccess::ReadOnly,
             0,
         )));
 

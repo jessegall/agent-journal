@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Projects;
 
 use App\Agents\Models\Agent;
-use App\Agents\Models\AgentProjectGrant;
 use App\Projects\Dtos\CataloguePage;
 use App\Projects\Models\Project;
 
@@ -15,24 +14,17 @@ use App\Projects\Models\Project;
  */
 final readonly class ProjectCatalogue
 {
-    private const string NO_GRANT = 'off';
-
     public function pageFor(string $agentId, string|null $afterId, int $limit): CataloguePage
     {
         $projects = Project::findCataloguePage($afterId, $limit + 1);
         $page = array_slice($projects, 0, $limit);
         $agent = Agent::query()->findOrFail($agentId);
-        $projectIds = array_map(fn (Project $project) => $project->id, $page);
-        $grants = AgentProjectGrant::findOfAgentIn($agent->id, $projectIds);
 
         $listed = array_map(fn (Project $project) => [
             'id' => $project->id,
             'label' => $project->label,
-            'access' => array_key_exists($project->id, $grants)
-                ? $grants[$project->id]->access->value
-                : self::NO_GRANT,
             'current' => $agent->project_id === $project->id,
-            'folder' => array_key_exists($project->id, $grants) ? $project->container_folder : null,
+            'folder' => $agent->project_id === $project->id ? $project->container_folder : null,
         ], $page);
 
         $lastShown = array_last($page);

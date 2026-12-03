@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 use App\Projects\Enums\ProjectWorktreeStatus;
 use App\Projects\Events\EnvironmentOpened;
-use App\Projects\Events\ProjectAccessChangeRequested;
-use App\Projects\Events\ProjectChangeRequested;
 use App\Projects\Events\ProjectCreated;
 use App\Projects\Events\ProjectFolderFailed;
 use App\Projects\Events\ProjectFolderPreparationStarted;
@@ -42,23 +40,11 @@ return [
         'producers' => [],
         'sample' => fn () => new ProjectFolderPrepared('project', new DateTimeImmutable('2026-01-01')),
     ],
-    ProjectChangeRequested::class => [
-        'role' => EventRole::Request,
-        'migrated' => false,
-        'producers' => [
-            'app/Projects/Project/ProjectService.php',
-        ],
-    ],
     ProjectRemovalRequested::class => [
         'role' => EventRole::Request,
         'migrated' => false,
         'producers' => [
-        ],
-    ],
-    ProjectAccessChangeRequested::class => [
-        'role' => EventRole::Request,
-        'migrated' => false,
-        'producers' => [
+            'app/Projects/Project/ProjectService.php',
         ],
     ],
     ProjectFolderRemoved::class => [

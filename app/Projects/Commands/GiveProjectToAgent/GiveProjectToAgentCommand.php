@@ -1,0 +1,27 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Projects\Commands\GiveProjectToAgent;
+
+use App\Agents\Enums\AccessType;
+use App\Bus\Attributes\Authorize;
+use App\Bus\Command;
+use App\Projects\Enums\WorkspaceMode;
+use App\Projects\Policies\ConnectionsPolicy;
+
+/**
+ * The owner gives an agent a project's verified folder to work in, directly or in its own worktree, from its next
+ * start; giving the same project and mode again changes nothing.
+ *
+ * @extends Command<null>
+ */
+#[Authorize(ConnectionsPolicy::class, AccessType::Edit)]
+final readonly class GiveProjectToAgentCommand extends Command
+{
+    public function __construct(
+        public string $projectId,
+        public string $agentId,
+        public WorkspaceMode $mode,
+    ) {}
+}

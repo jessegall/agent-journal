@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Projects\Commands\RemoveProject;
 
+use App\Agents\Models\Agent;
 use App\Bus\Contracts\CommandHandler;
 use App\Projects\Events\ProjectRemovalRequested;
 use App\Projects\Exceptions\ProjectFolderRefused;
@@ -25,7 +26,10 @@ final readonly class RemoveProjectHandler implements CommandHandler
             throw ProjectFolderRefused::worktreesRetained($command->projectId);
         }
 
-        $this->projects->endGrantsOf($command->projectId);
+        foreach (Agent::findWorkingIn($command->projectId) as $agent) {
+            $agent->leaveWorkspace();
+        }
+
         $folder->remove();
     }
 }

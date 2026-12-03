@@ -37,11 +37,11 @@ function removeProject(): void {
     <article class="space-y-4 p-4" data-project-reader>
         <div class="flex items-center justify-between gap-2">
             <h2 class="text-title font-semibold">{{ project.label }}</h2>
-            <template v-if="reader.isGrantable">
+            <template v-if="reader.hasReadyFolder">
                 <span data-remove-project>
                     <ConfirmAction
                         label="Remove project"
-                        :question="`Remove ${project.label}? Its folder and history stay; agents lose their access.`"
+                        :question="`Remove ${project.label}? Its folder and history stay; its agents work in scratch.`"
                         confirm-label="Remove"
                         @confirm="removeProject"
                     />
@@ -49,7 +49,7 @@ function removeProject(): void {
             </template>
         </div>
         <FormErrors :errors="page.props.errors" />
-        <template v-if="reader.isGrantable">
+        <template v-if="reader.hasReadyFolder">
             <p class="text-small text-text-3" data-worktree-availability>
                 {{
                     reader.allowsWorktrees
@@ -65,7 +65,7 @@ function removeProject(): void {
             </template>
             <SettingGroup label="Agents in this project">
                 <template v-for="agent in assigned.agents" :key="agent.id">
-                    <template v-if="reader.isGrantable">
+                    <template v-if="reader.hasReadyFolder">
                         <ProjectWorkspacePicker :agent="agent" :project-id="project.id" :project-label="project.label" :is-writable="reader.isWritable"
                             :allows-worktrees="reader.allowsWorktrees"
                         />
@@ -77,7 +77,7 @@ function removeProject(): void {
             </SettingGroup>
             <ListPager :page="assigned.page" :last-page="assigned.lastPage" parameter="assignedPage" />
         </section>
-        <template v-if="reader.isGrantable">
+        <template v-if="reader.hasReadyFolder">
             <section data-project-others>
                 <h3 class="mb-2 font-medium">Other agents</h3>
                 <template v-if="others.agents.length === 0">

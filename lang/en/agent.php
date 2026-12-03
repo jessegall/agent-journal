@@ -116,7 +116,7 @@ return [
         'start_process_only' => 'This line contains a test or build. Nothing ran. Start each test or build separately with start_process.',
     ],
     'projects' => [
-        'arrived' => 'Your commands run in {folder}, the project you work in. Your access is {access}. Use absolute paths with your file tools.',
+        'arrived' => 'Your commands run in {folder}, the project you work in. Use absolute paths with your file tools.',
     ],
     'processes' => [
         'output_ended' => 'Output {number} has ended with the result {result}: read it with outputs_read to take the result in.',

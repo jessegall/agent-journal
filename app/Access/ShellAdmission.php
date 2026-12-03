@@ -32,6 +32,7 @@ use App\Processes\RunnerCapability;
 use App\Projects\Contracts\CurrentProject;
 use App\Projects\SelectedProject;
 use App\Sessions\Contracts\SessionPolicyReader;
+use App\Sessions\Data\ExecutionPolicy;
 use App\Shell\ActiveRules;
 use App\Shell\Commands\OpenShellRequest\OpenShellRequestCommand;
 use App\Shell\Dtos\Classification;
@@ -103,8 +104,7 @@ final readonly class ShellAdmission implements ShellAdmissionContract
                 );
             }
 
-            $scratch = $this->sessionPolicies->policyFor($sessionId)->execution->folderOf(null);
-            $admitting = $context->inScratch($scratch);
+            $admitting = $context->inScratch(ExecutionPolicy::SCRATCH_FOLDER);
         }
 
         $actor = $this->actors->actor();

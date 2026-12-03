@@ -5,13 +5,11 @@ declare(strict_types=1);
 namespace App\Sessions\Data;
 
 use App\Agents\Enums\ExecutionModeType;
-use App\Agents\Enums\ProjectAccess;
 use App\Processes\Data\ExecutionBudgets;
 use App\Sessions\Exceptions\ExecutionPolicyInvalid;
 use PhpOption\None;
 use PhpOption\Option;
 use PhpOption\Some;
-use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Attributes\MapName;
 use Spatie\LaravelData\Data;
 use Spatie\LaravelData\Mappers\SnakeCaseMapper;
@@ -25,7 +23,7 @@ use Spatie\LaravelData\Mappers\SnakeCaseMapper;
 final class ExecutionPolicy extends Data
 {
     /**
-     * The folder a session works in when none of its grants holds the project.
+     * The folder a session works in when it has no project folder.
      */
     public const string SCRATCH_FOLDER = '/projects/scratch';
 
@@ -33,7 +31,6 @@ final class ExecutionPolicy extends Data
      * A container always names its verified image.
      *
      * @param  list<string>  $networkCapabilities
-     * @param  list<FrozenGrant>  $grants
      *
      * @throws ExecutionPolicyInvalid
      */
@@ -45,8 +42,6 @@ final class ExecutionPolicy extends Data
         public readonly bool $isAttachable = false,
         public readonly FrozenWorkspace|null $workspace = null,
         public readonly string|null $workspaceIdentity = null,
-        #[DataCollectionOf(FrozenGrant::class)]
-        public readonly array $grants = [],
     ) {
         if ($mode === ExecutionModeType::RequiredContainer && $imageReference === null) {
             throw ExecutionPolicyInvalid::imageMissing();
@@ -88,53 +83,5 @@ final class ExecutionPolicy extends Data
     public function inWorkspace(FrozenWorkspace|null $workspace, string $identity): self
     {
         return clone ($this, ['workspace' => $workspace, 'workspaceIdentity' => $identity]);
-    }
-
-    /**
-     * The project folder /workspace points at when the start begins: its current project's, when the start may reach
-     * it, and the scratch folder otherwise.
-     */
-    public function selectedFolder(): string
-    {
-        return $this->folderOf($this->workspace?->projectId);
-    }
-
-    /**
-     * The folder a project is mounted at in this start's container: its own when the start may reach it, and the
-     * scratch folder for no project or one the start did not mount.
-     */
-    public function folderOf(string|null $projectId): string
-    {
-        foreach ($this->grants as $grant) {
-            if ($grant->workspace->projectId === $projectId) {
-                return $grant->containerFolder();
-            }
-        }
-
-        return self::SCRATCH_FOLDER;
-    }
-
-    /**
-     * The access the start froze for the project: its grant's, or read only for a project it holds no grant in.
-     */
-    public function accessOf(string $projectId): ProjectAccess
-    {
-        foreach ($this->grants as $grant) {
-            if ($grant->workspace->projectId === $projectId) {
-                return $grant->access;
-            }
-        }
-
-        return ProjectAccess::ReadOnly;
-    }
-
-    /**
-     * The same policy with every project the start may reach.
-     *
-     * @param  list<FrozenGrant>  $grants
-     */
-    public function withGrants(array $grants): self
-    {
-        return clone ($this, ['grants' => $grants]);
     }
 }

@@ -6,19 +6,12 @@ use App\Agents\Events\ActivityRecorded;
 use App\Agents\Events\AgentFocusCleared;
 use App\Agents\Events\AgentFocusMoved;
 use App\Agents\Events\AgentProjectAssigned;
-use App\Agents\Events\AgentProjectChangeApplied;
-use App\Agents\Events\AgentProjectChangeCancelled;
-use App\Agents\Events\AgentProjectChangeFailed;
-use App\Agents\Events\AgentProjectChangeReplaced;
-use App\Agents\Events\AgentProjectChangeRequested;
-use App\Agents\Events\AgentProjectGrantRevoked;
 use App\Agents\Events\AgentRetired;
 use App\Agents\Events\AgentRuntimeAdopted;
 use App\Agents\Events\AgentStartChoiceMade;
 use App\Agents\Events\AgentStopped;
 use App\Agents\Events\AgentToolCallDropped;
 use App\Agents\Events\AgentWorkspaceLeft;
-use App\Agents\Events\AgentWorkspaceSelected;
 use App\Agents\Events\PendingAgentMessageDelivered;
 use App\Agents\Events\SessionDepartureRequested;
 use App\Sessions\Enums\SessionTurnStatus;
@@ -52,17 +45,10 @@ use Tests\Architecture\Support\EventRole;
 return [
     AgentProjectAssigned::class => [
         'role' => EventRole::RowFact,
-        'owner' => 'Agent::assignWorkspace',
+        'owner' => 'Agent::workInFolder',
         'migrated' => true,
         'producers' => [],
         'sample' => fn () => new AgentProjectAssigned('agent', 'project', 'global', '/projects/books'),
-    ],
-    AgentWorkspaceSelected::class => [
-        'role' => EventRole::RowFact,
-        'owner' => 'Agent::workIn',
-        'migrated' => true,
-        'producers' => [],
-        'sample' => fn () => new AgentWorkspaceSelected('agent', 'project', 'grant'),
     ],
     AgentWorkspaceLeft::class => [
         'role' => EventRole::RowFact,
@@ -70,48 +56,6 @@ return [
         'migrated' => true,
         'producers' => [],
         'sample' => fn () => new AgentWorkspaceLeft('agent', 'project'),
-    ],
-    AgentProjectGrantRevoked::class => [
-        'role' => EventRole::RowFact,
-        'owner' => 'AgentProjectGrant::revoke',
-        'migrated' => true,
-        'producers' => [],
-        'sample' => fn () => new AgentProjectGrantRevoked('grant', 'agent', 'project'),
-    ],
-    AgentProjectChangeApplied::class => [
-        'role' => EventRole::RowFact,
-        'owner' => 'AgentProjectChange::apply',
-        'migrated' => true,
-        'producers' => [],
-        'sample' => fn () => new AgentProjectChangeApplied('change', 'agent'),
-    ],
-    AgentProjectChangeCancelled::class => [
-        'role' => EventRole::RowFact,
-        'owner' => 'AgentProjectChange::cancel',
-        'migrated' => true,
-        'producers' => [],
-        'sample' => fn () => new AgentProjectChangeCancelled('change', 'agent'),
-    ],
-    AgentProjectChangeFailed::class => [
-        'role' => EventRole::RowFact,
-        'owner' => 'AgentProjectChange::fail',
-        'migrated' => true,
-        'producers' => [],
-        'sample' => fn () => new AgentProjectChangeFailed('change', 'agent', 'reason'),
-    ],
-    AgentProjectChangeReplaced::class => [
-        'role' => EventRole::RowFact,
-        'owner' => 'AgentProjectChange::replace',
-        'migrated' => true,
-        'producers' => [],
-        'sample' => fn () => new AgentProjectChangeReplaced('change', 'agent'),
-    ],
-    AgentProjectChangeRequested::class => [
-        'role' => EventRole::RowFact,
-        'owner' => 'AgentProjectChange::create',
-        'migrated' => true,
-        'producers' => [],
-        'sample' => fn () => new AgentProjectChangeRequested('change', 'agent'),
     ],
     ActivityRecorded::class => [
         'role' => EventRole::Projection,

@@ -41,7 +41,6 @@ final readonly class AgentStopService
         // The container is confirmed gone, so the session no longer holds its project; the stack still runs to take it.
         $this->projects->release($session);
         $this->sessions->end($session);
-        $this->projects->applyAfterDeparture($session);
 
         // A session that never ran was never given a token, so it has none to revoke.
         if ($session->loadMissing('sessionToken')->sessionToken !== null) {

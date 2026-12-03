@@ -14,7 +14,6 @@ use App\Bus\OutsideCommandAllowance;
 use App\Domains\Domain;
 use App\Domains\DomainRegistry;
 use App\Processes\OutputRecorder;
-use App\Projects\Dtos\ProjectWorkspace;
 use App\Projects\Models\Project;
 use App\Support\Files\Contracts\Files;
 use App\Support\Files\Enums\Place;
@@ -315,14 +314,6 @@ abstract class TestCase extends BaseTestCase
     protected function localProject(): Project
     {
         return TestProjects::local();
-    }
-
-    /**
-     * The local project's default environment worked directly, as an agent a test makes works in.
-     */
-    protected function localWorkspace(): ProjectWorkspace
-    {
-        return TestProjects::localWorkspace();
     }
 
     protected function skipUnlessFortifyHas(string $feature, string|null $message = null): void

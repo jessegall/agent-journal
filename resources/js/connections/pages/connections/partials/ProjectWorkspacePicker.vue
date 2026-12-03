@@ -1,18 +1,15 @@
 <script setup lang="ts">
-import { computed, ref } from "vue";
 import Button from "@library/Button";
 import SegmentedControl from "@library/SegmentedControl";
 import SettingRow from "@library/SettingRow";
 import { sendPageAction } from "@library/pageActions";
-import { newRequestId } from "@library/requestId";
-import type { ProjectAccessSetting, ProjectAgentRow, WorkspaceMode } from "@library/CoreTypes";
-import { edit } from "@generated/routes/connections/projects/grants";
+import type { ProjectAgentRow, WorkspaceMode } from "@library/CoreTypes";
 import { choose } from "@generated/routes/connections/projects/agents";
-import { cancel } from "@generated/routes/connections/projects/changes";
 
 /**
- * One agent beside a project: its access there (Off, Read only, and Writes on a folder that passed the write check,
- * asked once first), Work here for an agent granted it, and Cancel change for a move that still waits.
+ * One agent beside a project: Give folder for an agent that works elsewhere, and for one that works here the choice
+ * of working in the folder itself or in its own worktree, where the folder offers worktrees. A running session
+ * refuses the change until it ends.
  */
 const props = defineProps<{
     agent: ProjectAgentRow;
@@ -27,106 +24,44 @@ const MODES: readonly { value: WorkspaceMode; label: string }[] = [
     { value: "worktree", label: "Own worktree" },
 ];
 
-const READ_CHOICES: readonly { value: ProjectAccessSetting; label: string }[] = [
-    { value: "off", label: "Off" },
-    { value: "read_only", label: "Read only" },
-];
-
-const choices = computed(() =>
-    props.isWritable ? [...READ_CHOICES, { value: "writable" as const, label: "Writes" }] : READ_CHOICES,
-);
-
-const askingWrites = ref(false);
-
-function setAccess(access: ProjectAccessSetting): void {
-    if (access === "writable") {
-        askingWrites.value = true;
-
-        return;
-    }
-
-    send(access, props.agent.mode);
-}
-
-function allowWrites(): void {
-    askingWrites.value = false;
-    send("writable", props.agent.mode);
-}
-
-function setMode(mode: WorkspaceMode): void {
-    send(props.agent.access, mode);
-}
-
-function send(access: ProjectAccessSetting, mode: WorkspaceMode): void {
-    sendPageAction(edit({ project: props.projectId, agent: props.agent.id }), { access, mode }, { only: ["shown"] });
-}
-
-function moveHere(): void {
-    sendPageAction(
-        choose({ project: props.projectId, agent: props.agent.id }),
-        { requestId: newRequestId() },
-        { only: ["shown"] },
-    );
-}
-
-function cancelChange(change: string): void {
-    sendPageAction(cancel({ agent: props.agent.id, change }), {}, { only: ["shown"] });
+function giveFolder(mode: WorkspaceMode): void {
+    sendPageAction(choose({ project: props.projectId, agent: props.agent.id }), { mode }, { only: ["shown"] });
 }
 </script>
 
 <template>
     <SettingRow :title="agent.name" :hint="agent.line" data-project-agent>
-        <!-- The controls, the worktree note and the writes warning stack in one column that wraps within the row. -->
+        <!-- The controls and the notes stack in one column that wraps within the row. -->
         <div class="flex max-w-md flex-col items-end gap-1">
             <div class="flex items-center gap-2">
-                <template v-if="agent.waitingChangeId">
-                    <Button size="small" variant="bordered" data-cancel-change @click="cancelChange(agent.waitingChangeId)"
-                        >Cancel change</Button
+                <template v-if="!agent.worksHere">
+                    <Button size="small" variant="bordered" data-give-folder @click="giveFolder('direct')"
+                        >Give folder</Button
                     >
                 </template>
-                <template v-if="agent.canMoveHere">
-                    <Button size="small" variant="bordered" data-move-here @click="moveHere">Work here</Button>
-                </template>
-                <SegmentedControl
-                    :model-value="agent.access"
-                    :label="`${agent.name}: ${projectLabel}`"
-                    :items="choices"
-                    :data-project-grant="agent.id"
-                    @update:model-value="setAccess"
-                />
-                <template v-if="allowsWorktrees && agent.access !== 'off'">
+                <template v-if="agent.worksHere && allowsWorktrees">
                     <SegmentedControl
-                        :model-value="agent.mode"
+                        :model-value="agent.mode ?? undefined"
                         :label="`${agent.name}: where in ${projectLabel}`"
                         :items="MODES"
                         :data-project-mode="agent.id"
-                        @update:model-value="setMode"
+                        @update:model-value="giveFolder"
                     />
                 </template>
             </div>
-            <template v-if="agent.mode === 'worktree' && agent.access !== 'off'">
+            <template v-if="agent.worksHere && agent.mode === 'worktree'">
                 <p class="text-small text-text-3" data-worktree-note>
                     {{
-                        agent.access === "writable"
+                        isWritable
                             ? "Its worktree shares the repository: it can change branches and Git settings for all of it."
                             : "Its worktree shares the repository's history and settings, read only."
                     }}
                 </p>
             </template>
-            <template v-if="askingWrites">
-                <div
-                    role="alertdialog"
-                    aria-label="Allow writes"
-                    class="flex flex-wrap items-center justify-end gap-2"
-                    data-writes-warning
-                    @keydown.escape.prevent="askingWrites = false"
-                >
-                    <span class="text-small text-text-2"
-                        >{{ agent.name }} can then change the live folder, its Git hooks, branches and Git settings.</span
-                    >
-                    <Button variant="bordered" size="small" @click="askingWrites = false">Cancel</Button>
-                    <Button variant="danger" size="small" data-allow-writes @click="allowWrites">Allow writes</Button>
-                </div>
+            <template v-if="agent.worksHere && !isWritable">
+                <p class="text-small text-text-3" data-read-only-note>
+                    The folder did not pass the write check, so {{ agent.name }} reads it without changing it.
+                </p>
             </template>
         </div>
     </SettingRow>

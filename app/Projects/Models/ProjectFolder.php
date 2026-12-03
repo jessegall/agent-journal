@@ -14,6 +14,7 @@ use App\Projects\Events\ProjectFolderFailed;
 use App\Projects\Events\ProjectFolderPreparationStarted;
 use App\Projects\Events\ProjectFolderPrepared;
 use App\Projects\Events\ProjectFolderRemoved;
+use App\Projects\Exceptions\ProjectFolderRefused;
 use App\Records\Contracts\ReadableModel;
 use App\Support\Eloquent\Concerns\InsertsAbsentRows;
 use App\Support\Eloquent\JournalModel;
@@ -193,19 +194,37 @@ final class ProjectFolder extends JournalModel implements ReadableModel
 
     // ----------[ Predicates ]----------
 
-    /**
-     * Whether the folder waits on this very preparation: the current generation's operation, still preparing.
-     */
     public function isRemoved(): bool
     {
         return $this->status === ProjectFolderStatus::Removed;
     }
 
+    /**
+     * Whether the folder waits on this very preparation: the current generation's operation, still preparing.
+     */
     public function awaits(string $operation, int $generation): bool
     {
         return $this->status === ProjectFolderStatus::Preparing
             && $this->generation === $generation
             && $this->operation_id === $operation;
+    }
+
+    // ----------[ Asserts ]----------
+
+    /**
+     * An agent works only in a verified folder, and in its own worktree only where the check found worktrees work.
+     *
+     * @throws ProjectFolderRefused when the folder is not ready or does not offer the mode
+     */
+    public function assertUsableIn(WorkspaceMode $mode): void
+    {
+        if ($this->status !== ProjectFolderStatus::Ready) {
+            throw ProjectFolderRefused::notReady($this->project_id);
+        }
+
+        if ($mode === WorkspaceMode::Worktree && ! $this->allows_worktrees) {
+            throw ProjectFolderRefused::worktreesNotOffered((string) $this->worktree_diagnostic);
+        }
     }
 
     // ----------[ Queries ]----------
@@ -243,6 +262,14 @@ final class ProjectFolder extends JournalModel implements ReadableModel
     public static function findLockedOfProject(string $projectId): self
     {
         return self::query()->ofProject($projectId)->lockForUpdate()->sole();
+    }
+
+    /**
+     * The project's folder, locked while an agent is given it, whatever its state; none for a project without one.
+     */
+    public static function findLockedDestination(string $projectId): self|null
+    {
+        return self::query()->ofProject($projectId)->lockForUpdate()->first();
     }
 
     /**

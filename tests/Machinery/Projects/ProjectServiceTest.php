@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Tests\Machinery\Projects;
 
-use App\Agents\Enums\ProjectAccess;
 use App\Projects\Events\ProjectRemovalRequested;
 use App\Projects\Exceptions\ProjectInUse;
 use App\Projects\Project\ProjectService;
@@ -53,7 +52,6 @@ final class ProjectServiceTest extends TestCase
             new StackTarget($writer->id, $this->journal->sessionOf('Writer')->id),
             self::PROJECT,
             '/projects/orchard',
-            ProjectAccess::ReadOnly,
             0,
         )));
 

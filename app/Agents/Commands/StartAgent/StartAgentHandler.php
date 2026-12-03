@@ -7,8 +7,6 @@ namespace App\Agents\Commands\StartAgent;
 use App\Accounts\Models\Account;
 use App\Actors\ActorReference;
 use App\Actors\Contracts\PersonalInboxProvisioner;
-use App\Agents\AgentCreation;
-use App\Agents\Dtos\NoProject;
 use App\Agents\Exceptions\StartRefused;
 use App\Agents\Models\Agent;
 use App\Agents\Models\AgentSession;
@@ -88,6 +86,6 @@ final readonly class StartAgentHandler implements CommandHandler
             return Agent::createForParent($parent, $name, $profileKey);
         }
 
-        return AgentCreation::create($name, $profileKey, new NoProject());
+        return Agent::create($name, $profileKey);
     }
 }

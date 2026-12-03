@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Tests\States;
 
-use App\Agents\Enums\ProjectAccess;
 use App\Projects\Events\ProjectRemovalRequested;
 use App\States\AgentState;
 use App\States\Data\StackTarget;
@@ -18,7 +17,7 @@ use Tests\Support\Seeding\StateHandle;
 use Tests\TestCase;
 
 /**
- * The project state on the real engine: it notifies the agent its folder and access at its next prompt until a saved
+ * The project state on the real engine: it notifies the agent its folder at its next prompt until a saved
  * reply held the line, refuses a removal of its own project, lets another project's pass, and leaves the agent resting.
  */
 #[TestsState(ProjectState::class)]
@@ -77,7 +76,6 @@ final class ProjectStateTest extends TestCase
             new StackTarget($writer->id, $this->journal->sessionOf('Writer')->id),
             self::PROJECT,
             self::FOLDER,
-            ProjectAccess::ReadOnly,
             3,
         ));
     }

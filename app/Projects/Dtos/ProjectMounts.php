@@ -4,14 +4,13 @@ declare(strict_types=1);
 
 namespace App\Projects\Dtos;
 
-use App\Agents\Enums\ProjectAccess;
 use App\Docker\Dtos\Mount;
 use Spatie\LaravelData\Dto;
 
 /**
  * The mounts an agent's container gets for a project: the export at /projects/<folder> with its .journal masked, or the
- * agent's linked worktree there and at its machine path with the repository's .git, so Git's links hold; all with the
- * grant's access.
+ * agent's linked worktree there and at its machine path with the repository's .git, so Git's links hold; all writable only when the
+ * folder passed the write check.
  */
 final class ProjectMounts extends Dto
 {
@@ -21,7 +20,7 @@ final class ProjectMounts extends Dto
         public readonly string $projectId,
         private readonly ProjectExport $export,
         private readonly string $containerFolder,
-        public readonly ProjectAccess $access,
+        public readonly bool $isWritable,
         private readonly string|null $checkoutPath = null,
     ) {}
 
@@ -46,7 +45,7 @@ final class ProjectMounts extends Dto
      */
     public function mounts(): array
     {
-        $isReadOnly = ! $this->access->permitsWrites();
+        $isReadOnly = ! $this->isWritable;
 
         if ($this->checkoutPath === null) {
             return [

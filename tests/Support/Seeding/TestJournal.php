@@ -10,7 +10,6 @@ use App\Access\Models\User;
 use App\Accounts\Enums\SignInMethod;
 use App\Accounts\Models\Account;
 use App\Actors\ActorReference;
-use App\Agents\AgentCreation;
 use App\Agents\Commands\DispatchSubagent\DispatchSubagentCommand;
 use App\Agents\Commands\RecordHeartbeat\RecordHeartbeatCommand;
 use App\Agents\Dtos\AgentDispatch;
@@ -32,7 +31,6 @@ use App\Profiles\Models\Profile;
 use App\Projects\Contracts\AgentProjectService as AgentProjects;
 use App\Projects\CurrentProject;
 use App\Projects\Dtos\ProjectSelection;
-use App\Projects\Dtos\ProjectWorkspace;
 use App\Projects\Models\Environment;
 use App\Projects\Models\Project;
 use App\Projects\Models\ProjectFolder;
@@ -371,7 +369,7 @@ final class TestJournal
     ): self {
         $name = trim($name);
         $this->assertNameFree($name);
-        $agent = AgentCreation::create($name, $profile, $this->workspaceIn($project));
+        $agent = Agent::create($name, $profile, $this->recordProjectOf($project));
         $this->inboxes->personal(ActorReference::of($agent));
         $this->agents[$name] = $agent;
         $this->startNames[$name] = [];
@@ -1013,23 +1011,14 @@ final class TestJournal
     }
 
     /**
-     * The workspace an agent of the named project, or of the local one, works in: its first environment, or a default
-     * one made for a project that has none yet.
+     * The project an agent's records belong to: the named one, the local one by default, or none.
      */
-    private function workspaceIn(string|NoProject|null $project): ProjectWorkspace|NoProject
+    private function recordProjectOf(string|NoProject|null $project): Project|null
     {
         if ($project instanceof NoProject) {
-            return $project;
+            return null;
         }
 
-        if ($project === null) {
-            return TestProjects::localWorkspace();
-        }
-
-        $home = $this->projectCalled($project);
-        $environment = Environment::query()->inProject($home->id)->oldest('id')->first()
-            ?? Environment::createForDefault($home);
-
-        return $environment->installation_workspace;
+        return $project === null ? TestProjects::local() : $this->projectCalled($project);
     }
 }

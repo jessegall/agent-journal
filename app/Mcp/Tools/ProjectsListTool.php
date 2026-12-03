@@ -21,8 +21,8 @@ use Laravel\Mcp\Server\Attributes\Name;
 use Laravel\Mcp\Server\Tools\Annotations\IsReadOnly;
 
 /**
- * projects_list: every project of the installation's owner in id order, with the calling agent's access to each and
- * which one it works in now; an agent with no project on lists them all the same.
+ * projects_list: every project of the installation's owner in id order, with the one the calling agent works in now
+ * and its folder; an agent with no project on lists them all the same.
  */
 #[IsReadOnly]
 #[Name('projects_list')]
@@ -31,7 +31,7 @@ use Laravel\Mcp\Server\Tools\Annotations\IsReadOnly;
     DiscoveryProfile::ReadOnlySubagent,
     DiscoveryProfile::WritingSubagent,
 )]
-#[Description('Every project of the owner, in id order, with your access to each (off, read_only or writable), whether you work in it now and the folder it is in for you, and the revision project_switch takes: give after_id and limit (1 to 100, 20 unless given), or the continuation a result gave.')]
+#[Description('Every project of the owner, in id order, with whether you work in it now and, for that one, the folder it is in for you: give after_id and limit (1 to 100, 20 unless given), or the continuation a result gave.')]
 final class ProjectsListTool extends JournalReadTool
 {
     private const int DEFAULT_LIMIT = 20;

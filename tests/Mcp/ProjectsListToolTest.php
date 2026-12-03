@@ -13,8 +13,7 @@ use Tests\Support\Seeding\TestJournal;
 use Tests\Support\TestProjects;
 
 /**
- * Every project of the owner is listed for an agent, with its access to each and the one it works in, even when
- * every project is off for it.
+ * Every project of the owner is listed for an agent, with the one it works in, even when it works in none.
  */
 #[TestsMcpTool(ProjectsListTool::class)]
 final class ProjectsListToolTest extends McpToolEntryTestCase
@@ -24,7 +23,7 @@ final class ProjectsListToolTest extends McpToolEntryTestCase
         return ToolCall::by($journal->owner()->signedStart('Planner'));
     }
 
-    public function test_an_agent_with_every_project_off_still_lists_them_all(): void
+    public function test_an_agent_in_scratch_still_lists_every_project(): void
     {
         TestProjects::local();
         $start = $this->journal->owner()->signedStart('Loose', project: new NoProject());
@@ -33,7 +32,7 @@ final class ProjectsListToolTest extends McpToolEntryTestCase
         $listed = json_decode((string) $response->json('result.content.0.text'), true, flags: JSON_THROW_ON_ERROR);
 
         $this->assertNotSame([], $listed['projects']);
-        $this->assertSame(['off'], array_values(array_unique(array_column($listed['projects'], 'access'))));
+        $this->assertSame([null], array_values(array_unique(array_column($listed['projects'], 'folder'))));
         $this->assertSame([false], array_values(array_unique(array_column($listed['projects'], 'current'))));
     }
 }

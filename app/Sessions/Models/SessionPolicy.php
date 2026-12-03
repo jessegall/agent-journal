@@ -5,13 +5,11 @@ declare(strict_types=1);
 namespace App\Sessions\Models;
 
 use App\Access\Data\AccessPolicy;
-use App\Agents\Enums\ProjectAccess;
 use App\Agents\Models\AgentSession;
 use App\Mcp\Concerns\BoundedReads;
 use App\Mcp\Concerns\Linkable;
 use App\Records\Contracts\ReadableModel;
 use App\Sessions\Data\ExecutionPolicy;
-use App\Sessions\Data\FrozenGrant;
 use App\Sessions\Data\FrozenWorkspace;
 use App\Sessions\Data\StopConditions;
 use App\Sessions\Dtos\StartPolicy;
@@ -73,16 +71,14 @@ final class SessionPolicy extends JournalModel implements ReadableModel
      * Stores the start's policy and its workspace snapshot.
      *
      * @param  Option<FrozenWorkspace>  $workspace
-     * @param  list<FrozenGrant>  $grants  every project the start may reach
      */
     public static function create(
         AgentSession $session,
         Option $workspace,
         StartPolicy $policy,
         int $projectRevision = 0,
-        array $grants = [],
     ): self {
-        $snapshot = $policy->freezeWorkspace($workspace, $projectRevision, $grants);
+        $snapshot = $policy->freezeWorkspace($workspace, $projectRevision);
         $frozen = new self();
         $frozen->session_id = $session->id;
         $frozen->profile_key = $snapshot->profileKey;
@@ -150,20 +146,6 @@ final class SessionPolicy extends JournalModel implements ReadableModel
         }
 
         return $policy->execution_policy->currentWorkspace();
-    }
-
-    /**
-     * The access to the project the session's start froze; read only for a session without a frozen policy.
-     */
-    public static function resolveAccessOf(string $sessionId, string $projectId): ProjectAccess
-    {
-        $policy = self::query()->ofSession($sessionId)->first();
-
-        if ($policy === null) {
-            return ProjectAccess::ReadOnly;
-        }
-
-        return $policy->execution_policy->accessOf($projectId);
     }
 
     /**

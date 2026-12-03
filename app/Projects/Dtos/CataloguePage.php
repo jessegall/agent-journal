@@ -12,7 +12,7 @@ use Spatie\LaravelData\Dto;
 final class CataloguePage extends Dto
 {
     /**
-     * @param  list<array{id: string, label: string, access: string, current: bool, folder: string|null}>  $projects
+     * @param  list<array{id: string, label: string, current: bool, folder: string|null}>  $projects
      */
     public function __construct(
         public readonly array $projects,

@@ -11,4 +11,15 @@ enum WorkspaceMode: string
 {
     case Direct = 'direct';
     case Worktree = 'worktree';
+
+    /**
+     * The line beside an agent that works in a project in this mode.
+     */
+    public function workLine(): string
+    {
+        return match ($this) {
+            self::Direct => 'Works in the folder',
+            self::Worktree => 'Works in its own worktree',
+        };
+    }
 }

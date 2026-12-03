@@ -13,7 +13,6 @@ ${option.description} ${option.billingNote}
 5xx
 7 days
 = range.from && line
-A new one per job
 A note for it (optional)
 A sample run: it shows what the command does and gives no result.
 A share of a {{ recordType }}.
@@ -39,7 +38,6 @@ All sources
 All states
 All {{ total }}
 Allow one sample run of this exact line
-Allow writes
 Always on
 An agent asks a few questions, then drafts it.
 Any
@@ -55,7 +53,6 @@ Before you share
 Breadcrumb
 Build
 Cancel
-Cancel change
 Cancel sign-in
 Cancel start
 Cancelling the sign-in…
@@ -163,12 +160,12 @@ Full screen
 Gateway
 Gateway runtime
 General work
+Give folder
 Global
 Headers
 Hide it until it changes
 Hide pop-ups for now
 Home
-How many run
 How to sign in
 Idle
 Ignore
@@ -263,7 +260,6 @@ Offline: start the sharing service.
 Older entries
 Older requests
 On
-One at a time
 One piece of text, without spaces.
 Only a JSON answer is kept; this one was {{ entry.responseContentType ?? "empty" }}.
 Only one new {{ driverLabel(shownDriver) }} account signs in at a time. Resume this one, or cancel it and choose again.
@@ -317,10 +313,10 @@ Queries run
 Question {{ step + 1 }} of {{ questions.length }}
 Read
 Read before acting on who may use the journal.
+Read before dispatching a subagent, working as one, or acting on news of one.
 Read before running shell commands or reading their output.
 Read before working with agent profiles.
 Read before working with skills.
-Read only
 Reader proof
 Reader {{ reader.readerRevisionId }} for revision {{ reader.declarationRevision }}: {{ reader.proofs.length === 0 ? "not checked yet" : reader.proofs.join("; ") }}
 Readers
@@ -360,7 +356,6 @@ Resume
 Retire revision {{ data.activeRevision }}
 Retired
 Retry
-Reusable
 Reveal address
 Review this proposal
 Revision {{ revision.revision }}: {{ revision.operation }} ({{ revision.owner }})
@@ -457,6 +452,7 @@ The draft is ready. Drafted by {{ draft.agent }}.
 The driver a start chooses first; you can still choose another.
 The driver's own
 The effort new starts run on this account; the driver's own when none is chosen.
+The folder did not pass the write check, so {{ agent.name }} reads it without changing it.
 The gateway provider can see the public address and everything a share shows.
 The kind of agent it is.
 The log could not be read
@@ -510,15 +506,12 @@ What to do
 When
 Where the request stands
 Where to get it.
-Whether one is reused or a new one starts for each job.
 Who
 Who helps
 Why
-Work here
 Work it does
 Working
 Write
-Writes
 You can approve once the request is ready for review; a check first needs a checked reader.
 You can change it later from the list.
 You can close this window: the sign-in keeps waiting. Resume it from the Accounts header.
@@ -563,7 +556,6 @@ to
 tools
 unresolved
 warnings
-{{ agent.name }} can then change the live folder, its Git hooks, branches and Git settings.
 {{ completed }} of {{ total }}
 {{ data.request.state }}: waiting because {{ data.request.pauseReason }}
 {{ failure }} Choose fewer lines, or comment on the lines instead of a quote.

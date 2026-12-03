@@ -9,7 +9,6 @@ use App\Mcp\Concerns\Linkable;
 use App\Projects\Events\ProjectCreated;
 use App\Projects\Exceptions\ModelMissing;
 use App\Records\Contracts\ReadableModel;
-use App\Sessions\Data\FrozenGrant;
 use App\Support\Eloquent\Accessor;
 use App\Support\Eloquent\JournalModel;
 use Carbon\CarbonImmutable;
@@ -35,6 +34,11 @@ final class Project extends JournalModel implements ReadableModel
 {
     use BoundedReads;
     use Linkable;
+
+    /**
+     * The folder every project is mounted under in an agent's container.
+     */
+    private const string PROJECTS_FOLDER = '/projects';
 
     /**
      * The folder names under /projects no project takes: where a start with no project works.
@@ -87,10 +91,15 @@ final class Project extends JournalModel implements ReadableModel
      */
     protected function containerFolder(): Attribute
     {
-        return Accessor::get(fn () => FrozenGrant::mountedAt($this->folder_name));
+        return Accessor::get(fn () => self::mountedAt($this->folder_name));
     }
 
     // ----------[ Internals ]----------
+
+    private static function mountedAt(string $folderName): string
+    {
+        return self::PROJECTS_FOLDER.'/'.$folderName;
+    }
 
     /**
      * The label in plain letters, with the end of the id when the scratch folder or another project holds that name;

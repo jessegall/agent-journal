@@ -5,8 +5,6 @@ declare(strict_types=1);
 namespace Tests\Architecture;
 
 use App\Agents\Models\Agent;
-use App\Agents\Models\AgentProjectChange;
-use App\Agents\Models\AgentProjectGrant;
 use App\Projects\Models\ProjectFolder;
 use App\Projects\Models\ProjectWorktree;
 use App\Support\Eloquent\Project\ProjectMembership;
@@ -38,8 +36,6 @@ final class ProjectOwnedModelsTest extends TestCase
      */
     private const array UNSCOPED = [
         Agent::class => 'agent lists choose their agents with inSelection, and a call finds its own agent by id',
-        AgentProjectChange::class => 'project_id names the project the owner edits, so the change is read by agent',
-        AgentProjectGrant::class => 'project_id names the project the grant opens to its agent, so grants are read by agent',
         ProjectFolder::class => 'project_id names the project the folder backs, read by its project and by the manager\'s jobs',
         ProjectWorktree::class => 'project_id names the project the worktree checks out, read by its agent and by the manager',
     ];

@@ -11,7 +11,6 @@ use App\Agents\Events\AgentProjectAssigned;
 use App\Agents\Events\AgentRetired;
 use App\Agents\Events\AgentRuntimeAdopted;
 use App\Agents\Events\AgentWorkspaceLeft;
-use App\Agents\Events\AgentWorkspaceSelected;
 use App\Agents\Exceptions\AgentProjectChangeRefused;
 use App\Assignments\Contracts\Assignee;
 use App\Inboxes\Dtos\InboxMembers;
@@ -26,8 +25,11 @@ use App\Projects\Contracts\ProjectOwned;
 use App\Projects\Dtos\ProjectOwner;
 use App\Projects\Dtos\ProjectSelection;
 use App\Projects\Dtos\ProjectWorkspace;
+use App\Projects\Enums\WorkspaceMode;
 use App\Projects\Exceptions\ModelMissing;
+use App\Projects\Exceptions\ProjectFolderRefused;
 use App\Projects\Models\Project;
+use App\Projects\Models\ProjectFolder;
 use App\Records\Contracts\ReadableModel;
 use App\Support\Assign\AssigneeIdentity;
 use App\Support\Concerns\OrdersByCreation;
@@ -54,7 +56,7 @@ use PhpOption\Some;
  * @property string $name
  * @property string|null $project_id
  * @property string $profile_key
- * @property string|null $current_grant_id
+ * @property WorkspaceMode|null $workspace_mode
  * @property int $workspace_revision
  * @property string|null $parent_agent_id
  * @property-read int $children_count
@@ -109,20 +111,22 @@ final class Agent extends JournalModel implements
             'retired_at' => 'datetime',
             'project_revision' => 'integer',
             'workspace_revision' => 'integer',
+            'workspace_mode' => WorkspaceMode::class,
         ];
     }
 
     // ----------[ Constructors ]----------
 
     /**
-     * A new agent with no project yet, the profile it uses by default and where it runs; AgentCreation grants its
-     * workspace.
+     * A new agent on the profile it uses by default, working in scratch until it is given a folder; its records belong
+     * to the project given, as the local project's do, or to none.
      */
-    public static function create(string $name, string $profileKey): self
+    public static function create(string $name, string $profileKey, Project|null $recordProject = null): self
     {
         $agent = new self();
         $agent->name = $name;
         $agent->profile_key = $profileKey;
+        $agent->project_id = $recordProject?->id;
         $agent->project_revision = 0;
         $agent->workspace_revision = 0;
         $agent->saveAndAssert();
@@ -149,29 +153,31 @@ final class Agent extends JournalModel implements
     // ----------[ Mutations ]----------
 
     /**
-     * Moves the agent to work under the grant of another project and advances the project revision.
+     * Works in the folder's project, in the mode given, from its next start; the same project and mode again changes
+     * nothing, even while a session runs.
+     *
+     * @throws AgentProjectChangeRefused when a session of the agent still runs
+     * @throws ProjectFolderRefused when the folder is not ready or does not offer the mode
      */
-    public function assignWorkspace(AgentProjectGrant $grant): void
+    public function workInFolder(ProjectFolder $folder, WorkspaceMode $mode): void
     {
-        $earlier = $this->projectOwner();
-        $this->project_id = $grant->project_id;
-        $this->current_grant_id = $grant->id;
-        $this->project_revision++;
-        $this->saveAndAssert();
+        if ($this->worksIn($folder->project_id, $mode)) {
+            return;
+        }
 
-        $earlierOwnerKey = $earlier->key();
-        $containerFolder = Project::resolveContainerFolderOf($grant->project_id);
+        $this->assertEndedSession();
+        $folder->assertUsableIn($mode);
+        $earlierOwnerKey = $this->projectOwner()->key();
+        $this->project_id = $folder->project_id;
+        $this->workspace_mode = $mode;
+        $this->savePlacement();
 
-        $this->raise(new AgentProjectAssigned(
-            $this->id,
-            $grant->project_id,
-            $earlierOwnerKey,
-            $containerFolder,
-        ));
+        $containerFolder = Project::resolveContainerFolderOf($folder->project_id);
+        $this->raise(new AgentProjectAssigned($this->id, $folder->project_id, $earlierOwnerKey, $containerFolder));
     }
 
     /**
-     * Leaves the project the agent works in, as its removal asks: the agent starts with no project from now on.
+     * Leaves the project the agent works in, as its removal asks: the agent starts in scratch from now on.
      */
     public function leaveWorkspace(): void
     {
@@ -182,22 +188,9 @@ final class Agent extends JournalModel implements
         }
 
         $this->project_id = null;
-        $this->current_grant_id = null;
-        $this->workspace_revision++;
-        $this->saveAndAssert();
+        $this->workspace_mode = null;
+        $this->savePlacement();
         $this->raise(new AgentWorkspaceLeft($this->id, $projectId));
-    }
-
-    /**
-     * Works in the grant's project from now on, in the workspace the grant names.
-     */
-    public function workIn(AgentProjectGrant $grant): void
-    {
-        $this->project_id = $grant->project_id;
-        $this->current_grant_id = $grant->id;
-        $this->workspace_revision++;
-        $this->saveAndAssert();
-        $this->raise(new AgentWorkspaceSelected($this->id, $grant->project_id, $grant->id));
     }
 
     /**
@@ -234,6 +227,14 @@ final class Agent extends JournalModel implements
     }
 
     /**
+     * Whether the agent works in this project in this mode already.
+     */
+    public function worksIn(string $projectId, WorkspaceMode $mode): bool
+    {
+        return $this->project_id === $projectId && $this->workspace_mode === $mode;
+    }
+
+    /**
      * Whether another agent dispatched this one, as its parent.
      *
      * @phpstan-assert-if-true !null $this->parent_agent_id
@@ -251,28 +252,23 @@ final class Agent extends JournalModel implements
     }
 
     /**
-     * The workspace the agent uses on its next start, if it has a project.
+     * The workspace the agent uses on its next start: its project's ready folder in its mode, or none for scratch.
      *
      * @return Option<ProjectWorkspace>
      */
     public function currentWorkspace(): Option
     {
-        if ($this->current_grant_id === null) {
+        if ($this->project_id === null || $this->workspace_mode === null) {
             return None::create();
         }
 
-        return Some::create(AgentProjectGrant::resolveWorkspaceOf($this->current_grant_id));
-    }
+        $folder = ProjectFolder::findReadyOfProject($this->project_id);
 
-    /**
-     * The workspace the agent uses on its next start, read from the workspaces of grants already read, by grant id.
-     *
-     * @param  array<string, ProjectWorkspace>  $workspaces
-     * @return Option<ProjectWorkspace>
-     */
-    public function currentWorkspaceAmong(array $workspaces): Option
-    {
-        return Option::fromArraysValue($workspaces, $this->current_grant_id);
+        if ($folder === null) {
+            return None::create();
+        }
+
+        return Some::create($folder->resolveWorkspace($this->workspace_mode));
     }
 
     // ----------[ Answers ]----------
@@ -309,14 +305,34 @@ final class Agent extends JournalModel implements
 
     // ----------[ Asserts ]----------
 
-    public function assertRevisionSeen(int $revision): void
+    /**
+     * @throws AgentProjectChangeRefused when a session of the agent still runs
+     */
+    private function assertEndedSession(): void
     {
-        if ($this->project_revision !== $revision) {
-            throw AgentProjectChangeRefused::changedSinceSeen($this->name);
+        if (AgentSession::findLiveOf($this->id) !== null) {
+            throw AgentProjectChangeRefused::sessionRunning($this->name);
         }
     }
 
+    // ----------[ Internals ]----------
+
+    private function savePlacement(): void
+    {
+        $this->project_revision++;
+        $this->workspace_revision++;
+        $this->saveAndAssert();
+    }
+
     // ----------[ Queries ]----------
+
+    /**
+     * The agent of this id, locked until the transaction ends while its folder changes.
+     */
+    public static function findLockedForPlacement(string $id): self
+    {
+        return self::query()->lockForUpdate()->findOrFail($id);
+    }
 
     /**
      * The project the agent of this id works in now, or none.

@@ -8,7 +8,6 @@ use App\Access\Data\AccessPolicy;
 use App\Agents\Enums\ExecutionModeType;
 use App\Processes\Data\ExecutionBudgets;
 use App\Sessions\Data\ExecutionPolicy;
-use App\Sessions\Data\FrozenGrant;
 use App\Sessions\Data\FrozenWorkspace;
 use App\Sessions\Data\ProcessGrants;
 use App\Sessions\Data\StopConditions;
@@ -109,12 +108,11 @@ final class StartPolicy extends Dto
 
     /**
      * @param  Option<FrozenWorkspace>  $workspace
-     * @param  list<FrozenGrant>  $grants
      */
-    public function freezeWorkspace(Option $workspace, int $projectRevision, array $grants = []): self
+    public function freezeWorkspace(Option $workspace, int $projectRevision): self
     {
         $identity = WorkspaceIdentity::of($workspace, $projectRevision);
-        $execution = $this->execution->inWorkspace($workspace->getOrElse(null), $identity)->withGrants($grants);
+        $execution = $this->execution->inWorkspace($workspace->getOrElse(null), $identity);
 
         return clone ($this, ['execution' => $execution]);
     }

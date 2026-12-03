@@ -24,19 +24,19 @@ const shop = { id: "p-shop", key: "shop", label: "Shop" };
 const reader: ProjectReader = {
     project: shop,
     assigned: {
-        agents: [{ id: "a-reader", name: "Reader", line: "Read only", access: "read_only", waitingChangeId: null, canMoveHere: false, mode: "direct" }],
+        agents: [{ id: "a-reader", name: "Reader", line: "Works in its own worktree", worksHere: true, mode: "worktree" }],
         page: 1,
         lastPage: 1,
     },
     others: {
         agents: [
-            { id: "a-writer", name: "Writer", line: "Read only", access: "read_only", waitingChangeId: null, canMoveHere: true, mode: "worktree" },
-            { id: "a-mover", name: "Mover", line: "Shop becomes read only once its session ends", access: "read_only", waitingChangeId: "c-1", canMoveHere: false, mode: "direct" },
+            { id: "a-writer", name: "Writer", line: "Works in scratch", worksHere: false, mode: null },
+            { id: "a-mover", name: "Mover", line: "Works in another project", worksHere: false, mode: null },
         ],
         page: 1,
         lastPage: 1,
     },
-    isGrantable: false,
+    hasReadyFolder: false,
     isWritable: false,
     allowsWorktrees: false,
     worktreeDiagnostic: "not_a_plain_git_checkout",
@@ -56,28 +56,26 @@ describe("the Projects page", () => {
 
         expect(view.get("[data-project-reader]").text()).toContain("Agents in this project");
         expect(view.get("[data-project-agent]").text()).toContain("Reader");
-        expect(view.get("[data-project-agent]").text()).toContain("Read only");
+        expect(view.get("[data-project-agent]").text()).toContain("Works in its own worktree");
     });
 
-    it("lets the owner set each agent's access once the project's folder is verified", () => {
-        const view = mount(Projects, { props: { projects: [shop], shown: { ...reader, isGrantable: true }, exports: [] } });
+    it("offers each other agent the folder once the project's folder is verified", () => {
+        const view = mount(Projects, { props: { projects: [shop], shown: { ...reader, hasReadyFolder: true }, exports: [] } });
 
         expect(view.get("[data-project-others]").text()).toContain("Writer");
-        expect(view.find("[data-project-grant='a-writer']").exists()).toBe(true);
-        expect(view.find("[data-project-grant='a-reader']").exists()).toBe(true);
-        expect(view.findAll("[data-move-here]")).toHaveLength(1);
-        expect(view.findAll("[data-cancel-change]")).toHaveLength(1);
+        expect(view.findAll("[data-give-folder]")).toHaveLength(2);
         expect(view.find("[data-remove-project]").exists()).toBe(true);
     });
 
     it("says why Git worktrees are not offered, and offers them with their note once they are", () => {
-        const plain = mount(Projects, { props: { projects: [shop], shown: { ...reader, isGrantable: true }, exports: [] } });
+        const plain = mount(Projects, { props: { projects: [shop], shown: { ...reader, hasReadyFolder: true }, exports: [] } });
         const git = mount(Projects, {
-            props: { projects: [shop], shown: { ...reader, isGrantable: true, allowsWorktrees: true }, exports: [] },
+            props: { projects: [shop], shown: { ...reader, hasReadyFolder: true, allowsWorktrees: true }, exports: [] },
         });
 
         expect(plain.get("[data-worktree-availability]").text()).toContain("not_a_plain_git_checkout");
-        expect(git.find("[data-project-mode='a-writer']").exists()).toBe(true);
+        expect(plain.find("[data-project-mode='a-reader']").exists()).toBe(false);
+        expect(git.find("[data-project-mode='a-reader']").exists()).toBe(true);
         expect(git.get("[data-worktree-note]").text()).toContain("shares the repository");
     });
 
@@ -98,14 +96,14 @@ describe("the Projects page", () => {
         expect(view.get("[data-project-reader]").text()).toContain("Agents working in it: Agent 4");
     });
 
-    it("asks once before an agent may write to a folder that passed the write check", async () => {
-        const view = mount(Projects, {
-            props: { projects: [shop], shown: { ...reader, isGrantable: true, isWritable: true }, exports: [] },
+    it("says an agent reads a folder that did not pass the write check", () => {
+        const readOnly = mount(Projects, { props: { projects: [shop], shown: { ...reader, hasReadyFolder: true }, exports: [] } });
+        const writable = mount(Projects, {
+            props: { projects: [shop], shown: { ...reader, hasReadyFolder: true, isWritable: true }, exports: [] },
         });
 
-        await view.get("[data-project-grant='a-writer']").findAll("button").at(-1)?.trigger("click");
-
-        expect(view.find("[data-writes-warning]").exists()).toBe(true);
+        expect(readOnly.find("[data-read-only-note]").exists()).toBe(true);
+        expect(writable.find("[data-read-only-note]").exists()).toBe(false);
     });
 
     it("shows that there is no project yet", () => {

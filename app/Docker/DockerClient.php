@@ -129,9 +129,18 @@ final readonly class DockerClient
         return ContainerInspection::from($response->throw()->json());
     }
 
+    /**
+     * Stops the container; one that is gone already is as stopped as it gets.
+     */
     public function stopContainer(string $containerId): void
     {
-        $this->containers()->post("{$containerId}/stop")->throw();
+        $response = $this->containers()->post("{$containerId}/stop");
+
+        if ($response->notFound()) {
+            return;
+        }
+
+        $response->throw();
     }
 
     /**

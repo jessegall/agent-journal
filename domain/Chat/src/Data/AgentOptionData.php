@@ -4,13 +4,11 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Data;
 
-use App\Agents\Data\AgentProjectAccessData;
 use App\Agents\Data\AgentWorkspaceData;
 use App\Agents\Enums\AgentAction;
 use App\Agents\Enums\AgentPresence;
 use App\Support\HomeAgent;
 use Domain\Chat\Support\AgentChatSummary;
-use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Data;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
@@ -23,7 +21,6 @@ final class AgentOptionData extends Data
 {
     /**
      * @param  list<AgentAction>  $actions
-     * @param  list<AgentProjectAccessData>  $projectAccess
      */
     public function __construct(
         public readonly string $id,
@@ -50,9 +47,6 @@ final class AgentOptionData extends Data
         public readonly bool $waitsOnYou,
         public readonly AgentWorkspaceData|null $workspace = null,
         public readonly string|null $scratchFolderDescription = null,
-        // The agent's project revision the owner's access edits are checked against.
-        #[DataCollectionOf(AgentProjectAccessData::class)]
-        public readonly array $projectAccess = [],
     ) {}
 
     public static function fromAgentOption(
@@ -79,7 +73,6 @@ final class AgentOptionData extends Data
             'lastActiveAt' => $activity->lastActiveAt?->toIso8601String(),
             'waitsOnYou' => $activity->waitsOnYou,
             'workspace' => $agent->workspace,
-            'projectAccess' => $agent->projectAccess,
             'scratchFolderDescription' => $agent->workspace === null ? $scratchFolderDescription : null,
         ]);
     }

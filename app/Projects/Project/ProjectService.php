@@ -4,20 +4,15 @@ declare(strict_types=1);
 
 namespace App\Projects\Project;
 
-use App\Agents\Dtos\ProjectAccessEdit;
-use App\Agents\Enums\ProjectAccess;
 use App\Agents\Models\Agent;
-use App\Agents\Models\AgentProjectChange;
-use App\Agents\Models\AgentProjectGrant;
 use App\Agents\Models\AgentSession;
 use App\Projects\Contracts\Work\StackTransaction;
 use App\Projects\Dtos\ProjectExport;
 use App\Projects\Dtos\ProjectMounts;
 use App\Projects\Enums\WorkspaceMode;
-use App\Projects\Events\ProjectChangeRequested;
+use App\Projects\Events\ProjectRemovalRequested;
 use App\Projects\Exceptions\ProjectFolderRefused;
 use App\Projects\Exceptions\ProjectInUse;
-use App\Projects\Exceptions\ProjectLocationRefused;
 use App\Projects\Exceptions\ProjectOccupancyUncertain;
 use App\Projects\Models\Project;
 use App\Projects\Models\ProjectFolder;
@@ -34,9 +29,9 @@ use PhpOption\Option;
 use PhpOption\Some;
 
 /**
- * The projects sessions work in: the project a start froze is mounted read-only from its verified export, its state
- * goes on the session's stack with the first admitted turn and comes off only once the session's container is
- * confirmed gone, and every session that holds a project is asked before the project changes.
+ * The projects sessions work in: the project a start froze is mounted from its verified export, writable when the folder
+ * passed the write check; its state goes on the session's stack with the first admitted turn and comes off only once
+ * the session's container is confirmed gone, and every session that holds a project is asked before it is removed.
  */
 final readonly class ProjectService
 {
@@ -110,87 +105,13 @@ final readonly class ProjectService
     }
 
     /**
-     * Moves the agent to work in a project it holds a grant in: at once without a running session, otherwise as a
-     * change that waits for the session to leave and replaces an earlier waiting one; a known request is a replay.
-     *
-     * @throws ProjectLocationRefused when the agent holds no grant in the project
-     */
-    public function choose(string $agentId, string $projectId, string $requestId): void
-    {
-        $agent = Agent::findExisting($agentId);
-
-        $grant = AgentProjectGrant::findOneOfAgentIn($agent->id, $projectId)
-            ?? throw ProjectLocationRefused::inaccessible();
-
-        if ($agent->current_grant_id === $grant->id || AgentProjectChange::hasRequest($requestId)) {
-            return;
-        }
-
-        $session = AgentSession::findLiveOf($agent->id);
-
-        if ($session === null) {
-            $agent->assignWorkspace($grant);
-
-            return;
-        }
-
-        $earlier = AgentProjectChange::findOpenOf($agent->id);
-
-        if ($earlier !== null) {
-            $earlier->replace();
-        }
-
-        $edit = ProjectAccessEdit::grant($grant->workspace, $grant->access);
-        AgentProjectChange::create($agent, $requestId, $edit, $session);
-    }
-
-    /**
-     * Applies the changes that waited for the session once it has left: each still matching the agent's grant moves
-     * the agent there, and one whose grant changed meanwhile fails and leaves the agent where it is.
-     */
-    public function applyAfterDeparture(AgentSession $session): void
-    {
-        foreach (AgentProjectChange::findWaitingFor($session->id) as $change) {
-            $grant = AgentProjectGrant::findOneOfAgentIn($change->agent_id, $change->project_id);
-
-            if ($grant === null || ! $change->edit->matches($grant)) {
-                $change->fail('grant_changed');
-
-                continue;
-            }
-
-            Agent::findWithId($change->agent_id)->forAll(fn (Agent $agent) => $agent->assignWorkspace($grant));
-            $change->apply();
-        }
-    }
-
-    /**
-     * Ends every grant of a removed project: an agent that works in it leaves it first, and each change still waiting
-     * on it is cancelled, so nothing queued can give the project back.
-     */
-    public function endGrantsOf(string $projectId): void
-    {
-        foreach (Agent::findWorkingIn($projectId) as $agent) {
-            $agent->leaveWorkspace();
-        }
-
-        foreach (AgentProjectChange::findOpenInProject($projectId) as $change) {
-            $change->cancel();
-        }
-
-        foreach (AgentProjectGrant::findOfProject($projectId) as $grant) {
-            $grant->revoke();
-        }
-    }
-
-    /**
      * Asks every session that holds the project before it changes: each holder's project state answers while the
      * question is dispatched, one that works in it refuses, and a holder that did not answer refuses too.
      *
      * @throws ProjectOccupancyUncertain when a holding session did not answer
      * @throws ProjectInUse when an agent still works in the project
      */
-    public function ask(ProjectChangeRequested $request): void
+    public function ask(ProjectRemovalRequested $request): void
     {
         $expected = $this->holderSessionIds($request->projectId);
         $this->events->dispatch($request);
@@ -226,16 +147,15 @@ final readonly class ProjectService
     private function folderMountsOf(AgentSession $session): Option
     {
         return SessionPolicy::resolveWorkspaceOf($session->id)
-            ->flatMap(fn (FrozenWorkspace $workspace) => $this->mountsIn($session, $workspace));
+            ->flatMap($this->mountsIn(...));
     }
 
     /**
-     * The project's mounts as the session's start froze its access: writable only while the folder passed the write
-     * check, so a frozen writable grant on a folder that lost it runs read only.
+     * The project's mounts from its verified export, writable only while the folder passed the write check.
      *
      * @return Option<ProjectMounts>
      */
-    private function mountsIn(AgentSession $session, FrozenWorkspace $workspace): Option
+    private function mountsIn(FrozenWorkspace $workspace): Option
     {
         $folder = ProjectFolder::findReadyOfProject($workspace->projectId);
 
@@ -243,20 +163,16 @@ final readonly class ProjectService
             return None::create();
         }
 
-        $frozen = SessionPolicy::resolveAccessOf($session->id, $workspace->projectId);
-        $isWritable = $frozen->permitsWrites() && $folder->allows_direct_write;
-        $access = $isWritable ? ProjectAccess::Writable : ProjectAccess::ReadOnly;
-
         return $this->exports->find($folder->export_id)->map(
-            fn (ProjectExport $export) => $this->exportMounts($workspace, $export, $access),
+            fn (ProjectExport $export) => $this->exportMounts($workspace, $export, $folder->allows_direct_write),
         );
     }
 
-    private function exportMounts(FrozenWorkspace $workspace, ProjectExport $export, ProjectAccess $access): ProjectMounts
+    private function exportMounts(FrozenWorkspace $workspace, ProjectExport $export, bool $isWritable): ProjectMounts
     {
         $containerFolder = Project::resolveContainerFolderOf($workspace->projectId);
 
-        return new ProjectMounts($workspace->projectId, $export, $containerFolder, $access);
+        return new ProjectMounts($workspace->projectId, $export, $containerFolder, $isWritable);
     }
 
     private function stateOf(AgentSession $session, ProjectMounts $mounts): ProjectState
@@ -268,7 +184,6 @@ final readonly class ProjectService
             $session->target,
             $mounts->projectId,
             $folder,
-            $mounts->access,
             $assignmentRevision,
         );
 

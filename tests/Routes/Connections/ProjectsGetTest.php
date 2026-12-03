@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Routes\Connections;
 
-use App\Agents\Enums\ProjectAccess;
 use App\Http\Controllers\Connections\ProjectsController;
+use App\Http\View\Projects\ProjectAgentRow;
 use Inertia\Testing\AssertableInertia;
 use Tests\Support\Entries\Attributes\TestsRoute;
 use Tests\Support\Entries\Caller;
@@ -26,7 +26,7 @@ final class ProjectsGetTest extends GuardedRouteEntryTestCase
             fn (AssertableInertia $page) => $page->component(ProjectsController::PAGE)
                 ->where('shown.project.id', $shop->id)
                 ->where('shown.assigned.agents.0.name', 'Reader')
-                ->where('shown.assigned.agents.0.line', ProjectAccess::Writable->label())
+                ->where('shown.assigned.agents.0.line', ProjectAgentRow::SCRATCH_LINE)
                 ->etc(),
         );
     }

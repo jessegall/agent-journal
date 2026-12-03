@@ -7,7 +7,6 @@ namespace Tests\Support;
 use App\Actors\Contracts\Actor;
 use App\Projects\Contracts\ProjectOwned;
 use App\Projects\Dtos\ProjectOwner;
-use App\Projects\Dtos\ProjectWorkspace;
 use App\Projects\Models\Environment;
 use App\Projects\Models\Project;
 
@@ -26,14 +25,6 @@ final class TestProjects
         }
 
         return $project;
-    }
-
-    /**
-     * The local project's default environment worked directly, as an agent a test makes works in.
-     */
-    public static function localWorkspace(): ProjectWorkspace
-    {
-        return Environment::findDefaultOf(self::local()->id)->installation_workspace;
     }
 
     /**

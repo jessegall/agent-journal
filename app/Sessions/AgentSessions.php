@@ -6,7 +6,6 @@ namespace App\Sessions;
 
 use App\Agents\Exceptions\StartRefused;
 use App\Agents\Models\Agent;
-use App\Agents\Models\AgentProjectGrant;
 use App\Agents\Models\AgentSession;
 use App\Bus\AdvisoryLock;
 use App\Profiles\Data\ProfileKey;
@@ -123,15 +122,7 @@ final readonly class AgentSessions
         $session = AgentSession::create($agent, $driver, $accountId, $model, $effort, $pin);
 
         $workspace = FrozenWorkspace::ofAgent($agent);
-        $grants = AgentProjectGrant::resolveFrozenOfAgent($agent);
-
-        SessionPolicy::create(
-            $session,
-            $workspace,
-            $policy,
-            $agent->project_revision,
-            $grants,
-        );
+        SessionPolicy::create($session, $workspace, $policy, $agent->project_revision);
 
         $agent->adoptRuntime($session);
 

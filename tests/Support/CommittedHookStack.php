@@ -10,11 +10,9 @@ use App\Actors\Contracts\CurrentActorSetter;
 use App\Actors\PersonalInboxProvisioner;
 use App\Agents\AgentContext;
 use App\Agents\AgentStateMachine;
-use App\Agents\Enums\ProjectAccess;
 use App\Agents\Inputs\ShellCommandRequested;
 use App\Agents\Inputs\StopRequested;
 use App\Agents\Models\Agent;
-use App\Agents\Models\AgentProjectGrant;
 use App\Agents\Models\AgentSession;
 use App\Agents\Models\AgentStackRow;
 use App\Agents\SignedCall;
@@ -85,15 +83,13 @@ trait CommittedHookStack
      */
     private function startedTarget(): StackTarget
     {
-        $workspace = TestProjects::localWorkspace();
         $agent = Agent::query()->find(TestIds::of(1)) ?? new Agent()->forceFill([
             'name' => 'Hook agent',
             'profile_key' => 'agent',
-            'project_id' => $workspace->projectId,
+            'project_id' => TestProjects::local()->id,
         ]);
         $agent->id = TestIds::of(1);
         $agent->save();
-        $agent->workIn(AgentProjectGrant::create($agent, $workspace, ProjectAccess::Writable));
 
         $actor = ActorReference::of($agent);
 

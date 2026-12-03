@@ -28,7 +28,6 @@ function agentWith(facts: Partial<AgentOptionData> = {}): AgentOptionData {
         hasTerminal: false,
         waitsOnYou: false,
         workspace: null,
-        projectAccess: [],
         unreadCount: 0,
         lastActiveAt: null,
         status: { sessionState: "working", label: "Working", actions: [] },

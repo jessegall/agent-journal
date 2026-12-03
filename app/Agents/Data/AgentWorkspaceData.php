@@ -25,7 +25,5 @@ final class AgentWorkspaceData extends Data
         public readonly string $machine,
         public readonly WorkspaceMode $mode,
         public readonly string|null $branch,
-        // How many projects the agent holds a grant to, the current one among them.
-        public readonly int $grantCount,
     ) {}
 }
