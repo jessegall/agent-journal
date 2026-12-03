@@ -7,9 +7,6 @@ namespace App\Sessions\Data;
 use App\Agents\Enums\ExecutionModeType;
 use App\Processes\Data\ExecutionBudgets;
 use App\Sessions\Exceptions\ExecutionPolicyInvalid;
-use PhpOption\None;
-use PhpOption\Option;
-use PhpOption\Some;
 use Spatie\LaravelData\Attributes\MapName;
 use Spatie\LaravelData\Data;
 use Spatie\LaravelData\Mappers\SnakeCaseMapper;
@@ -40,8 +37,6 @@ final class ExecutionPolicy extends Data
         public readonly ExecutionBudgets $budgets,
         public readonly array $networkCapabilities,
         public readonly bool $isAttachable = false,
-        public readonly FrozenWorkspace|null $workspace = null,
-        public readonly string|null $workspaceIdentity = null,
     ) {
         if ($mode === ExecutionModeType::RequiredContainer && $imageReference === null) {
             throw ExecutionPolicyInvalid::imageMissing();
@@ -57,31 +52,11 @@ final class ExecutionPolicy extends Data
     }
 
     /**
-     * @return Option<FrozenWorkspace>
-     */
-    public function currentWorkspace(): Option
-    {
-        if ($this->workspace === null) {
-            return None::create();
-        }
-
-        return new Some($this->workspace);
-    }
-
-    /**
      * The same policy for a start of a driver with or without a screen: a container is attachable only for a driver
      * that runs in a terminal of its own, whatever its profile allows; a driver without one runs a turn at a time.
      */
     public function forDriverScreen(bool $hasScreen): self
     {
         return clone ($this, ['isAttachable' => $this->isAttachable && $hasScreen]);
-    }
-
-    /**
-     * The same policy frozen in the agent's workspace, as one start runs it.
-     */
-    public function inWorkspace(FrozenWorkspace|null $workspace, string $identity): self
-    {
-        return clone ($this, ['workspace' => $workspace, 'workspaceIdentity' => $identity]);
     }
 }

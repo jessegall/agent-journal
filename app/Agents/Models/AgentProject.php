@@ -6,7 +6,10 @@ namespace App\Agents\Models;
 
 use App\Agents\Dtos\AgentProjectChoice;
 use App\Agents\Resources\AgentProjectResource;
+use App\Mcp\Concerns\BoundedReads;
+use App\Mcp\Concerns\Linkable;
 use App\Projects\Enums\WorkspaceMode;
+use App\Records\Contracts\ReadableModel;
 use App\Support\Eloquent\JournalModel;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
@@ -24,8 +27,11 @@ use Illuminate\Database\Eloquent\Builder;
  *
  * @mixin \Eloquent
  */
-final class AgentProject extends JournalModel
+final class AgentProject extends JournalModel implements ReadableModel
 {
+    use BoundedReads;
+    use Linkable;
+
     public const ?string UPDATED_AT = null;
 
     protected function casts(): array
@@ -42,7 +48,7 @@ final class AgentProject extends JournalModel
     /**
      * The agent works in the project, in the choice's mode.
      */
-    public static function place(string $agentId, AgentProjectChoice $choice, bool $isMain): self
+    public static function create(string $agentId, AgentProjectChoice $choice, bool $isMain): self
     {
         $row = new self();
         $row->agent_id = $agentId;
@@ -86,14 +92,6 @@ final class AgentProject extends JournalModel
         return array_values(self::query()->ofAgent($agentId)->mainFirst()->get()->all());
     }
 
-    /**
-     * The project the agent starts in, when it works in any.
-     */
-    public static function findMainOf(string $agentId): self|null
-    {
-        return self::query()->ofAgent($agentId)->main()->first();
-    }
-
     public function asResource(): AgentProjectResource
     {
         return AgentProjectResource::from($this);
@@ -108,15 +106,6 @@ final class AgentProject extends JournalModel
     protected function ofAgent(Builder $query, string $agentId): void
     {
         $query->where('agent_id', $agentId);
-    }
-
-    /**
-     * @param  Builder<self>  $query
-     */
-    #[Scope]
-    protected function main(Builder $query): void
-    {
-        $query->where('is_main', true);
     }
 
     /**

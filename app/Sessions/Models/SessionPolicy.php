@@ -10,7 +10,6 @@ use App\Mcp\Concerns\BoundedReads;
 use App\Mcp\Concerns\Linkable;
 use App\Records\Contracts\ReadableModel;
 use App\Sessions\Data\ExecutionPolicy;
-use App\Sessions\Data\FrozenWorkspace;
 use App\Sessions\Data\StopConditions;
 use App\Sessions\Dtos\StartPolicy;
 use App\Sessions\Exceptions\SessionPolicyFrozen;
@@ -22,8 +21,6 @@ use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
-use PhpOption\None;
-use PhpOption\Option;
 
 /**
  * @property string $id
@@ -36,7 +33,6 @@ use PhpOption\Option;
  * @property ExecutionPolicy $execution_policy
  * @property string $policy_digest
  * @property string|null $scratch_identity
- * @property int $workspace_generation
  * @property CarbonImmutable|null $created_at
  * @property CarbonImmutable|null $updated_at
  * @property-read mixed $policy
@@ -69,17 +65,10 @@ final class SessionPolicy extends JournalModel implements ReadableModel
     // ----------[ Constructors ]----------
 
     /**
-     * Stores the start's policy and its workspace snapshot.
-     *
-     * @param  Option<FrozenWorkspace>  $workspace
+     * Stores the start's policy beside the session.
      */
-    public static function create(
-        AgentSession $session,
-        Option $workspace,
-        StartPolicy $policy,
-        int $projectRevision = 0,
-    ): self {
-        $snapshot = $policy->freezeWorkspace($workspace, $projectRevision);
+    public static function create(AgentSession $session, StartPolicy $snapshot): self
+    {
         $frozen = new self();
         $frozen->session_id = $session->id;
         $frozen->profile_key = $snapshot->profileKey;
@@ -143,57 +132,6 @@ final class SessionPolicy extends JournalModel implements ReadableModel
         return self::query()->ofSession($sessionId)->exists();
     }
 
-    /**
-     * The workspace the session's start froze, if it froze one.
-     *
-     * @return Option<FrozenWorkspace>
-     */
-    public static function resolveWorkspaceOf(string $sessionId): Option
-    {
-        $policy = self::query()->ofSession($sessionId)->first();
-
-        if ($policy === null) {
-            return None::create();
-        }
-
-        return $policy->execution_policy->currentWorkspace();
-    }
-
-    /**
-     * The workspace generation the session's start froze; 0 for a session without a frozen policy.
-     */
-    public static function resolveWorkspaceGenerationOf(string $sessionId): int
-    {
-        return (int) self::query()->ofSession($sessionId)->value('workspace_generation');
-    }
-
-    /**
-     * The ids of the sessions whose start froze a workspace in the project, among the given sessions.
-     *
-     * @param  list<string>  $ids
-     * @return list<string>
-     */
-    public static function resolveSessionIdsInProject(array $ids, string $projectId): array
-    {
-        $policies = self::query()->ofSessions($ids)->get()->all();
-
-        $inProject = array_filter($policies, static fn (self $policy) => self::isInProject($policy, $projectId));
-
-        return array_values(array_map(fn (self $policy) => $policy->session_id, $inProject));
-    }
-
-    /**
-     * The policies of the sessions.
-     *
-     * @param  Builder<self>  $query
-     * @param  list<array-key>  $ids
-     */
-    #[Scope]
-    protected function ofSessions(Builder $query, array $ids): void
-    {
-        $query->whereIn('session_id', $ids);
-    }
-
     // ----------[ Scopes ]----------
 
     /**
@@ -205,12 +143,5 @@ final class SessionPolicy extends JournalModel implements ReadableModel
     protected function ofSession(Builder $query, string $sessionId): void
     {
         $query->where('session_id', $sessionId);
-    }
-
-    private static function isInProject(self $policy, string $projectId): bool
-    {
-        return $policy->execution_policy->currentWorkspace()
-            ->map(fn (FrozenWorkspace $workspace) => $workspace->projectId === $projectId)
-            ->getOrElse(false);
     }
 }

@@ -8,15 +8,20 @@ use App\Agents\Exceptions\StartRefused;
 use App\Profiles\Commands\RevokeProfiles\RevokeProfilesCommand;
 use App\Profiles\Data\ProfileKey;
 use App\Profiles\Models\ProfileRevision;
+use App\Projects\Commands\GiveProjectToAgent\GiveProjectToAgentCommand;
+use App\Projects\Enums\WorkspaceMode;
+use App\Projects\Exceptions\ProjectFolderRefused;
 use App\Sessions\AgentSessions;
 use App\Sessions\Contracts\SessionPolicyReader;
+use App\Sessions\Models\SessionProject;
 use Tests\Support\Entries\Attributes\TestsMachinery;
 use Tests\Support\RefreshHookDatabase;
 use Tests\TestCase;
 
 /**
  * A session starts pinned to its profile's current revision with that revision's policy frozen before its stack opens,
- * so the stack reads the same profile a restart reads; a retired revision starts no session.
+ * so the stack reads the same profile a restart reads; it opens in every project its agent works in, the main one
+ * first, and a retired revision or a project folder that is not ready starts no session.
  */
 #[TestsMachinery(AgentSessions::class)]
 final class AgentSessionsTest extends TestCase
@@ -31,6 +36,36 @@ final class AgentSessionsTest extends TestCase
         $policy = $this->app->make(SessionPolicyReader::class)->policyFor($session->id);
 
         $this->assertSame(['agent', $current], [$policy->profileKey, $policy->profileRevision]);
+    }
+
+    public function test_a_session_opens_in_every_project_its_agent_works_in_the_main_one_first(): void
+    {
+        $this->journal->owner()->exportFolders(['orchard' => '/srv/orchard', 'books' => '/srv/books'])->idleAgent('Main');
+        $orchard = $this->journal->readyFolder('orchard', 'Orchard')->project_id;
+        $books = $this->journal->readyFolder('books', 'Books')->project_id;
+        $agentId = $this->journal->agentCalled('Main')->id;
+        $this->journal->asOwner(new GiveProjectToAgentCommand($orchard, $agentId, WorkspaceMode::Direct));
+        $this->journal->asOwner(new GiveProjectToAgentCommand($books, $agentId, WorkspaceMode::Worktree));
+
+        $this->journal->openSession('Main', 'First');
+
+        $rows = SessionProject::findOfSession($this->journal->sessionOf('Main')->id);
+        $this->assertSame(
+            [[$orchard, WorkspaceMode::Direct, true, false], [$books, WorkspaceMode::Worktree, false, true]],
+            array_map(fn (SessionProject $row) => [$row->project_id, $row->mode, $row->is_main, $row->worktree !== null], $rows),
+        );
+    }
+
+    public function test_an_agent_whose_project_folder_is_not_ready_starts_no_session(): void
+    {
+        $this->journal->owner()->exportFolders(['orchard' => '/srv/orchard'])->idleAgent('Main');
+        $folder = $this->journal->readyFolder('orchard', 'Orchard');
+        $agentId = $this->journal->agentCalled('Main')->id;
+        $this->journal->asOwner(new GiveProjectToAgentCommand($folder->project_id, $agentId, WorkspaceMode::Direct));
+        $folder->remove();
+        $this->expectException(ProjectFolderRefused::class);
+
+        $this->journal->openSession('Main', 'First');
     }
 
     public function test_a_retired_revision_starts_no_session(): void

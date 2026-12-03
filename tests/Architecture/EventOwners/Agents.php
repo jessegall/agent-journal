@@ -182,7 +182,7 @@ return [
     ],
     SessionGitStartRecorded::class => [
         'role' => EventRole::RowFact,
-        'owner' => 'AgentSession::recordGitStart',
+        'owner' => 'SessionProject::recordGitStart',
         'migrated' => true,
         'producers' => [],
         'sample' => fn () => new SessionGitStartRecorded('session', 'commit', 'refs/heads/main'),

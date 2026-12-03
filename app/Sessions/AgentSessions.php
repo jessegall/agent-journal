@@ -13,11 +13,11 @@ use App\Profiles\Models\Profile;
 use App\Profiles\Models\ProfileRevision;
 use App\Profiles\Models\ProfileRevisionRetirement;
 use App\Profiles\StartProfilePin;
-use App\Sessions\Data\FrozenWorkspace;
 use App\Sessions\Dtos\StartPolicy;
 use App\Sessions\Exceptions\AgentBusy;
 use App\Sessions\Exceptions\AgentNotAvailable;
 use App\Sessions\Models\SessionPolicy;
+use App\Sessions\Models\SessionProject;
 use App\Support\Lifecycle\AgentLocks;
 use Carbon\CarbonImmutable;
 use Closure;
@@ -108,7 +108,7 @@ final readonly class AgentSessions
     }
 
     /**
-     * Opens the session, freezes its workspace and policy beside it, and makes it the agent's current one.
+     * Opens the session with its policy and the projects it works in, and makes it the agent's current one.
      */
     private function opened(
         Agent $agent,
@@ -120,9 +120,11 @@ final readonly class AgentSessions
         StartPolicy $policy,
     ): AgentSession {
         $session = AgentSession::create($agent, $driver, $accountId, $model, $effort, $pin);
+        SessionPolicy::create($session, $policy);
 
-        $workspace = FrozenWorkspace::ofAgent($agent);
-        SessionPolicy::create($session, $workspace, $policy, $agent->project_revision);
+        foreach ($agent->desiredWorkspaces() as $index => $workspace) {
+            SessionProject::create($session, $workspace, $index === 0);
+        }
 
         $agent->adoptRuntime($session);
 

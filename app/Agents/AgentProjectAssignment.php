@@ -109,7 +109,7 @@ final readonly class AgentProjectAssignment
             $row = $kept[$choice->projectId] ?? null;
 
             if ($row === null) {
-                AgentProject::place($agent->id, $choice, $isMain);
+                AgentProject::create($agent->id, $choice, $isMain);
             } else {
                 $row->keep($choice, $isMain);
             }

@@ -48,19 +48,23 @@ final class ProjectMounts extends Dto
     public function mounts(): array
     {
         $isReadOnly = ! $this->isWritable;
+        $journalMask = Mount::mask($this->workingFolder().'/'.self::JOURNAL_FOLDER);
 
         if ($this->checkoutPath === null) {
             return [
                 new Mount($this->export->daemonPath, $this->workingFolder(), $isReadOnly),
-                Mount::mask($this->workingFolder().'/'.self::JOURNAL_FOLDER),
+                $journalMask,
             ];
         }
 
         $checkout = "{$this->export->daemonPath}/{$this->checkoutPath}";
+        $hostCheckout = "{$this->export->hostPath}/{$this->checkoutPath}";
 
         return [
             new Mount($checkout, $this->workingFolder(), $isReadOnly),
-            new Mount($checkout, "{$this->export->hostPath}/{$this->checkoutPath}", $isReadOnly),
+            $journalMask,
+            new Mount($checkout, $hostCheckout, $isReadOnly),
+            Mount::mask($hostCheckout.'/'.self::JOURNAL_FOLDER),
             new Mount("{$this->export->daemonPath}/.git", "{$this->export->hostPath}/.git", $isReadOnly),
         ];
     }

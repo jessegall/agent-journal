@@ -41,7 +41,7 @@ final class ProjectMountsTest extends TestCase
         $this->assertTrue(new Mount('home', '/home/agent', false)->isReportedAs(['Type' => 'volume', 'Name' => 'home', 'Destination' => '/home/agent', 'RW' => true]));
     }
 
-    public function test_a_linked_worktree_is_mounted_at_its_folder_and_machine_path_with_the_repository_git(): void
+    public function test_a_linked_worktree_is_mounted_at_its_folder_and_machine_path_with_the_journal_folder_masked_and_the_repository_git(): void
     {
         $export = new ProjectExport('orchard', '/srv/orchard', '/srv/journal/project-exports/orchard');
         $checkout = '.journal/worktrees/environment-1/agent-1';
@@ -52,7 +52,9 @@ final class ProjectMountsTest extends TestCase
         $this->assertEquals(
             [
                 new Mount("/srv/journal/project-exports/orchard/{$checkout}", '/projects/orchard', false),
+                new Mount('', '/projects/orchard/.journal', true, MountType::Tmpfs),
                 new Mount("/srv/journal/project-exports/orchard/{$checkout}", "/srv/orchard/{$checkout}", false),
+                new Mount('', "/srv/orchard/{$checkout}/.journal", true, MountType::Tmpfs),
                 new Mount('/srv/journal/project-exports/orchard/.git', '/srv/orchard/.git', false),
             ],
             $mounts->mounts(),

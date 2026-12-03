@@ -322,7 +322,28 @@ final class ProjectFolder extends JournalModel implements ReadableModel
         return self::query()->ofProject($projectId)->ready()->first();
     }
 
+    /**
+     * The ready folders of these projects, by project id; a project with none ready is missing from the answer.
+     *
+     * @param  list<string>  $ids
+     * @return array<string, self>
+     */
+    public static function findReadyOfProjects(array $ids): array
+    {
+        return self::query()->ofProjects($ids)->ready()->limit(count($ids))->get()->keyBy('project_id')->all();
+    }
+
     // ----------[ Scopes ]----------
+
+    /**
+     * @param  Builder<self>  $query
+     * @param  list<string>  $ids
+     */
+    #[Scope]
+    protected function ofProjects(Builder $query, array $ids): void
+    {
+        $query->whereIn('project_id', $ids);
+    }
 
     /**
      * @param  Builder<self>  $query

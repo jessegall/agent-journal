@@ -22,13 +22,13 @@ use App\Mcp\Concerns\BoundedReads;
 use App\Mcp\Concerns\Linkable;
 use App\Messages\Contracts\MessageReceiver;
 use App\Messages\Contracts\MessageSender;
-use App\Projects\Contracts\AgentPlacement;
 use App\Projects\Contracts\ProjectOwned;
 use App\Projects\Dtos\ProjectOwner;
 use App\Projects\Dtos\ProjectSelection;
 use App\Projects\Dtos\ProjectWorkspace;
 use App\Projects\Enums\WorkspaceMode;
 use App\Projects\Exceptions\ModelMissing;
+use App\Projects\Exceptions\ProjectFolderRefused;
 use App\Projects\Models\Project;
 use App\Projects\Models\ProjectFolder;
 use App\Records\Contracts\ReadableModel;
@@ -75,7 +75,6 @@ use PhpOption\Some;
  * @mixin \Eloquent
  */
 final class Agent extends JournalModel implements
-    AgentPlacement,
     Assignee,
     EventSource,
     MessageReceiver,
@@ -224,25 +223,21 @@ final class Agent extends JournalModel implements
     }
 
     /**
-     * The workspace the agent uses on its next start: its project's ready folder in its mode, or none for scratch.
+     * The workspaces the agent's next session works in, the main project's first: every project it was given, each
+     * checked ready in its mode in one read; one that is not ready refuses the start by its name. None is scratch.
      *
-     * @return Option<ProjectWorkspace>
+     * @return list<ProjectWorkspace>
+     *
+     * @throws ProjectFolderRefused naming the first project whose folder is not ready
      */
-    public function currentWorkspace(): Option
+    public function desiredWorkspaces(): array
     {
-        $main = AgentProject::findMainOf($this->id);
+        $rows = AgentProject::findOfAgent($this->id);
+        $projectIds = array_map(fn (AgentProject $row) => $row->project_id, $rows);
+        $folders = ProjectFolder::findReadyOfProjects($projectIds);
+        self::assertFoldersReady($projectIds, $folders);
 
-        if ($main === null) {
-            return None::create();
-        }
-
-        $folder = ProjectFolder::findReadyOfProject($main->project_id);
-
-        if ($folder === null) {
-            return None::create();
-        }
-
-        return Some::create($folder->resolveWorkspace($main->mode));
+        return array_map(fn (AgentProject $row) => $folders[$row->project_id]->resolveWorkspace($row->mode), $rows);
     }
 
     /**
@@ -296,6 +291,21 @@ final class Agent extends JournalModel implements
     }
 
     // ----------[ Asserts ]----------
+
+    /**
+     * @param  list<string>  $projectIds
+     * @param  array<string, ProjectFolder>  $folders
+     *
+     * @throws ProjectFolderRefused naming the first project whose folder is not ready
+     */
+    private static function assertFoldersReady(array $projectIds, array $folders): void
+    {
+        foreach ($projectIds as $projectId) {
+            if (! isset($folders[$projectId])) {
+                throw ProjectFolderRefused::notReady($projectId);
+            }
+        }
+    }
 
     /**
      * @throws AgentProjectChangeRefused when a session of the agent still runs

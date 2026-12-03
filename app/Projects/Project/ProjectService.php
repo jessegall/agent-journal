@@ -7,7 +7,6 @@ namespace App\Projects\Project;
 use App\Agents\Models\Agent;
 use App\Agents\Models\AgentSession;
 use App\Projects\Contracts\Work\StackTransaction;
-use App\Projects\Dtos\ProjectExport;
 use App\Projects\Dtos\ProjectMounts;
 use App\Projects\Enums\WorkspaceMode;
 use App\Projects\Events\ProjectRemovalRequested;
@@ -16,22 +15,18 @@ use App\Projects\Exceptions\ProjectInUse;
 use App\Projects\Exceptions\ProjectOccupancyUncertain;
 use App\Projects\Models\Project;
 use App\Projects\Models\ProjectFolder;
-use App\Sessions\Data\FrozenWorkspace;
-use App\Sessions\Models\SessionPolicy;
+use App\Sessions\Models\SessionProject;
 use App\Sessions\Models\SessionTurn;
 use App\States\AgentStacks;
 use App\States\ProjectState;
 use App\States\StartPayloads\ProjectStart;
 use App\States\StateBuilder;
 use Illuminate\Contracts\Events\Dispatcher;
-use PhpOption\None;
-use PhpOption\Option;
-use PhpOption\Some;
 
 /**
- * The projects sessions work in: the project a start froze is mounted from its verified export, writable when the folder
- * passed the write check; its state goes on the session's stack with the first admitted turn and comes off only once
- * the session's container is confirmed gone, and every session that holds a project is asked before it is removed.
+ * The projects sessions work in: each project a session opened with is mounted from its verified export, writable when
+ * its folder passed the write check; its state goes on the session's stack with the first admitted turn and comes off
+ * only once the container is confirmed gone, and every session that holds a project is asked before it is removed.
  */
 final readonly class ProjectService
 {
@@ -46,90 +41,91 @@ final readonly class ProjectService
     ) {}
 
     /**
-     * The mounts a start of the session's container gets: the project its start froze, from its verified export, either the
-     * folder itself or the agent's linked worktree of it, made by the manager when it is not ready yet; none for a
-     * session without a project, or whose project has no ready exported folder.
+     * The mounts a start of the session's container gets, the project it starts in first: every project the session
+     * works in, from its verified export, the folder itself or the agent's worktree of it (made by the manager when it
+     * is not ready yet); none for a session in scratch.
      *
-     * @return Option<ProjectMounts>
+     * @return list<ProjectMounts>
      *
-     * @throws ProjectFolderRefused when the agent's worktree cannot be made
+     * @throws ProjectFolderRefused naming a project whose folder is not ready, or whose worktree cannot be made
      */
-    public function mountsOf(AgentSession $session): Option
+    public function mountsOf(AgentSession $session): array
     {
-        $workspace = SessionPolicy::resolveWorkspaceOf($session->id);
-        $mounts = $this->folderMountsOf($session);
+        $rows = SessionProject::findOfSession($session->id);
 
-        foreach ($workspace as $frozen) {
-            if ($frozen->mode !== WorkspaceMode::Worktree) {
-                $this->recordGitStartOf($session, $frozen, '');
-
-                return $mounts;
-            }
-
-            foreach ($mounts as $folderMounts) {
-                $folder = ProjectFolder::findReadyOfProject($frozen->projectId)
-                    ?? throw ProjectFolderRefused::notReady($frozen->projectId);
-
-                // The start is recorded from the folder first, so the checkout is made at that commit even when
-                // the folder moved on since.
-                $this->recordGitStartOf($session, $frozen, '');
-                $startCommit = $session->start_commit ?? throw ProjectFolderRefused::noStartCommit($frozen->projectId);
-                $tree = $this->worktrees->checkoutFor($folder, $session->agent_id, $startCommit);
-                $tree->assertReady();
-
-                return new Some($folderMounts->inCheckout($tree->relative_path));
-            }
-        }
-
-        return $mounts;
+        return array_map(fn (SessionProject $row) => $this->mountsOfRow($session, $row), $rows);
     }
 
     /**
-     * Records, at the session's first run in a project, the Git commit and branch of its folder or its checkout; an
-     * unreadable repository refuses the start, and a session that recorded its start keeps it.
+     * @throws ProjectFolderRefused when the folder is not ready, its repository cannot be read or its worktree made
+     */
+    private function mountsOfRow(AgentSession $session, SessionProject $row): ProjectMounts
+    {
+        $folder = ProjectFolder::findReadyOfProject($row->project_id)
+            ?? throw ProjectFolderRefused::notReady($row->project_id);
+
+        // The start is recorded from the folder first, so a checkout is made at that commit even when the folder moved
+        // on since.
+        $this->recordGitStartOf($row, $folder);
+        $mounts = $this->folderMountsOf($row, $folder);
+
+        if ($row->mode !== WorkspaceMode::Worktree) {
+            return $mounts;
+        }
+
+        $startCommit = $row->start_commit ?? throw ProjectFolderRefused::noStartCommit($row->project_id);
+        $tree = $this->worktrees->checkoutFor($folder, $session->agent_id, $startCommit);
+        $tree->assertReady();
+
+        return $mounts->inCheckout($tree->relative_path);
+    }
+
+    /**
+     * Records, at the session's first run in the project, the Git commit and branch of its folder; an unreadable
+     * repository refuses the start, and a project whose start is recorded keeps it.
      *
      * @throws ProjectFolderRefused when the repository cannot be read
      */
-    private function recordGitStartOf(AgentSession $session, FrozenWorkspace $frozen, string $relativePath): void
+    private function recordGitStartOf(SessionProject $row, ProjectFolder $folder): void
     {
-        $folder = ProjectFolder::findReadyOfProject($frozen->projectId);
-
-        if ($session->hasRecordedGitStart() || $folder === null) {
+        if ($row->hasRecordedGitStart()) {
             return;
         }
 
-        $observed = $this->folders->observeGit($folder, $relativePath);
+        $observed = $this->folders->observeGit($folder, '');
 
         if ($observed->diagnostic !== null) {
             throw ProjectFolderRefused::gitUnreadable($observed->diagnostic);
         }
 
-        $session->recordGitStart($observed);
+        $row->recordGitStart($observed);
     }
 
     /**
-     * Puts the project's state on the session's stack with its first admitted turn; a later turn finds it there.
+     * Puts each project's state on the session's stack with its first admitted turn; a later turn finds them there.
      */
     public function admit(AgentSession $session): void
     {
-        foreach ($this->folderMountsOf($session) as $mounts) {
-            $state = $this->stateOf($session, $mounts);
+        foreach (SessionProject::findOfSession($session->id) as $row) {
+            $row->admit();
+            $state = $this->stateOf($session, $row);
             $this->transaction->run(fn () => $this->stacks->pushForSession($session->target, $state));
         }
     }
 
     /**
-     * Takes the project's state off a session whose container is confirmed gone, while the session still runs.
+     * Takes each project's state off a session whose container is confirmed gone, while the session still runs.
      */
     public function release(AgentSession $session): void
     {
-        // A session that never had a turn admitted never took its project.
+        // A session that never had a turn admitted never took its projects.
         if (! SessionTurn::hasTurnsOf($session->id)) {
             return;
         }
 
-        foreach ($this->folderMountsOf($session) as $mounts) {
-            $state = $this->stateOf($session, $mounts);
+        foreach (SessionProject::findOfSession($session->id) as $row) {
+            $row->release();
+            $state = $this->stateOf($session, $row);
             $this->transaction->run(fn () => $this->stacks->releaseForSession($session->target, $state));
         }
     }
@@ -166,56 +162,30 @@ final readonly class ProjectService
      */
     public function holderSessionIds(string $projectId): array
     {
-        return SessionPolicy::resolveSessionIdsInProject(SessionTurn::resolveAdmittedLiveSessionIds(), $projectId);
-    }
+        $holders = SessionProject::resolveHolderSessionIds($projectId);
 
-    /**
-     * The mounts of the folder the session's start froze, without its worktree: what the project state names.
-     *
-     * @return Option<ProjectMounts>
-     */
-    private function folderMountsOf(AgentSession $session): Option
-    {
-        return SessionPolicy::resolveWorkspaceOf($session->id)
-            ->flatMap($this->mountsIn(...));
+        return array_values(array_intersect(SessionTurn::resolveAdmittedLiveSessionIds(), $holders));
     }
 
     /**
      * The project's mounts from its verified export, writable only while the folder passed the write check.
      *
-     * @return Option<ProjectMounts>
+     * @throws ProjectFolderRefused when the installation no longer exports the folder
      */
-    private function mountsIn(FrozenWorkspace $workspace): Option
+    private function folderMountsOf(SessionProject $row, ProjectFolder $folder): ProjectMounts
     {
-        $folder = ProjectFolder::findReadyOfProject($workspace->projectId);
+        $missing = ProjectFolderRefused::unknownExport($folder->export_id);
+        $export = $this->exports->find($folder->export_id)->getOrThrow($missing);
+        $containerFolder = Project::resolveContainerFolderOf($row->project_id);
 
-        if ($folder === null) {
-            return None::create();
-        }
-
-        return $this->exports->find($folder->export_id)->map(
-            fn (ProjectExport $export) => $this->exportMounts($workspace, $export, $folder->allows_direct_write),
-        );
+        return new ProjectMounts($row->project_id, $export, $containerFolder, $folder->allows_direct_write);
     }
 
-    private function exportMounts(FrozenWorkspace $workspace, ProjectExport $export, bool $isWritable): ProjectMounts
+    private function stateOf(AgentSession $session, SessionProject $row): ProjectState
     {
-        $containerFolder = Project::resolveContainerFolderOf($workspace->projectId);
-
-        return new ProjectMounts($workspace->projectId, $export, $containerFolder, $isWritable);
-    }
-
-    private function stateOf(AgentSession $session, ProjectMounts $mounts): ProjectState
-    {
-        $folder = $mounts->workingFolder();
-        $assignmentRevision = SessionPolicy::resolveWorkspaceGenerationOf($session->id);
-
-        $start = new ProjectStart(
-            $session->target,
-            $mounts->projectId,
-            $folder,
-            $assignmentRevision,
-        );
+        $folder = Project::resolveContainerFolderOf($row->project_id);
+        $assignmentRevision = Agent::findExisting($session->agent_id)->project_revision;
+        $start = new ProjectStart($session->target, $row->project_id, $folder, $assignmentRevision);
 
         return $this->states->makeAs(ProjectState::class, $start);
     }

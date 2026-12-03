@@ -113,9 +113,10 @@ final readonly class AgentContainerService
 
     /**
      * Builds the driver's image when it changed, and starts the agent's container under the turn's name, labelled with the
-     * turn and its session so the container is found by them again; a session in a project starts in its folder.
+     * turn and its session so the container is found by them again; it starts in the first project's folder, or in
+     * scratch when the session has no project.
      *
-     * @param  Option<ProjectMounts>  $project
+     * @param  list<ProjectMounts>  $projects  the project it starts in first
      */
     public function start(
         AgentDriver $driver,
@@ -124,7 +125,7 @@ final readonly class AgentContainerService
         string $name,
         #[SensitiveParameter]
         string $journalToken,
-        Option $project,
+        array $projects,
     ): Container {
         $image = $this->images->prepare($driver);
         $this->docker->buildImage($image);
@@ -136,12 +137,10 @@ final readonly class AgentContainerService
             $this->credentialsOf($driver, $run),
             $this->accountOf($run),
             $this->skillsOf($driver, $run),
-            ...$project->map(fn (ProjectMounts $mounts) => $mounts->mounts())->getOrElse([$this->scratchOf($run)]),
+            ...$this->workspaceMountsOf($projects, $run),
         ];
 
-        $workingFolder = $project
-            ->map(fn (ProjectMounts $mounts) => $mounts->workingFolder())
-            ->getOrElse(ExecutionPolicy::SCRATCH_FOLDER);
+        $workingFolder = ($projects[0] ?? null)?->workingFolder() ?? ExecutionPolicy::SCRATCH_FOLDER;
 
         return $this->docker->startContainer(new ContainerStart(
             $image->name(),
@@ -162,6 +161,21 @@ final readonly class AgentContainerService
     private function homeOf(AgentDriver $driver, AgentRun $run): Mount
     {
         return new Mount("journal-agent-home-{$run->agent}-{$driver->key()}", self::HOME, false);
+    }
+
+    /**
+     * Every project's mounts, or the session's scratch folder when it has no project.
+     *
+     * @param  list<ProjectMounts>  $projects
+     * @return list<Mount>
+     */
+    private function workspaceMountsOf(array $projects, AgentRun $run): array
+    {
+        if ($projects === []) {
+            return [$this->scratchOf($run)];
+        }
+
+        return array_merge(...array_map(fn (ProjectMounts $project) => $project->mounts(), $projects));
     }
 
     /**
@@ -284,9 +298,9 @@ final readonly class AgentContainerService
             $sessionResource->id,
         );
 
-        $project = $this->projects->mountsOf($session);
+        $projects = $this->projects->mountsOf($session);
 
-        return $this->start($driver, $run, $turn->id, $turn->container_name, $token, $project);
+        return $this->start($driver, $run, $turn->id, $turn->container_name, $token, $projects);
     }
 
     /**

@@ -8,12 +8,8 @@ use App\Access\Data\AccessPolicy;
 use App\Agents\Enums\ExecutionModeType;
 use App\Processes\Data\ExecutionBudgets;
 use App\Sessions\Data\ExecutionPolicy;
-use App\Sessions\Data\FrozenWorkspace;
 use App\Sessions\Data\ProcessGrants;
 use App\Sessions\Data\StopConditions;
-use App\Sessions\WorkspaceIdentity;
-use PhpOption\Option;
-use PhpOption\Some;
 use Spatie\LaravelData\Dto;
 
 /**
@@ -96,25 +92,6 @@ final class StartPolicy extends Dto
         return clone ($this, [
             'execution' => self::executionAt(ExecutionModeType::ProtectedHost, null, $this->execution->budgets),
         ]);
-    }
-
-    /**
-     * The same policy frozen in the agent's workspace, as one start of it runs.
-     */
-    public function inWorkspace(FrozenWorkspace $workspace): self
-    {
-        return $this->freezeWorkspace(Some::create($workspace), 0);
-    }
-
-    /**
-     * @param  Option<FrozenWorkspace>  $workspace
-     */
-    public function freezeWorkspace(Option $workspace, int $projectRevision): self
-    {
-        $identity = WorkspaceIdentity::of($workspace, $projectRevision);
-        $execution = $this->execution->inWorkspace($workspace->getOrElse(null), $identity);
-
-        return clone ($this, ['execution' => $execution]);
     }
 
     /**
