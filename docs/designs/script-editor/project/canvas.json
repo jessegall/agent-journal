@@ -16,20 +16,20 @@
 "ReadError.dc.html":{"x":1360,"y":3120,"w":1280,"h":800,"title":"14 · The page could not be read"},
 "DarkMain.dc.html":{"x":2720,"y":3120,"w":1280,"h":800,"title":"15 · Dark, no problems"},
 "DarkErrors.dc.html":{"x":4080,"y":3120,"w":1280,"h":800,"title":"16 · Dark, problems marked"},
-"ChatChoose.dc.html":{"x":0,"y":4160,"w":1280,"h":800,"title":"17 · Chat: a new helper chat or an attached one"},
-"ChatWriting.dc.html":{"x":1360,"y":4160,"w":1280,"h":800,"title":"18 · The helper writes into the editor"},
-"ChatHelper.dc.html":{"x":2720,"y":4160,"w":1280,"h":800,"title":"19 · The helper is done"},
-"ChatAttached.dc.html":{"x":4080,"y":4160,"w":1280,"h":800,"title":"20 · An attached chat goes on here"},
-"ChatLater.dc.html":{"x":0,"y":5200,"w":1280,"h":800,"title":"21 · Later: the helper chat stopped"},
-"DarkChat.dc.html":{"x":1360,"y":5200,"w":1280,"h":800,"title":"22 · Dark, the helper writing"}
+"ChatChoose.dc.html":{"x":0,"y":4160,"w":1280,"h":800,"title":"17 · Chat: starting the script editor agent"},
+"ChatWriting.dc.html":{"x":1360,"y":4160,"w":1280,"h":800,"title":"18 · The agent writes into the editor"},
+"ChatHelper.dc.html":{"x":2720,"y":4160,"w":1280,"h":800,"title":"19 · The agent is done and tested"},
+"ChatLater.dc.html":{"x":0,"y":5200,"w":1280,"h":800,"title":"21 · Later: the chat stopped"},
+"DarkChat.dc.html":{"x":1360,"y":5200,"w":1280,"h":800,"title":"22 · Dark, the agent writing"},
+"TestRun.dc.html":{"x":4080,"y":4160,"w":1280,"h":800,"title":"20 · Test: a run against the fake driver"}
 },
-"order":["Main.dc.html","Errors.dc.html","CompleteTrigger.dc.html","CompleteMember.dc.html","CompleteKeyword.dc.html","Checking.dc.html","Saving.dc.html","Saved.dc.html","Conflict.dc.html","CheckFailed.dc.html","LanguageChanged.dc.html","Empty.dc.html","Loading.dc.html","ReadError.dc.html","DarkMain.dc.html","DarkErrors.dc.html","ChatChoose.dc.html","ChatWriting.dc.html","ChatHelper.dc.html","ChatAttached.dc.html","ChatLater.dc.html","DarkChat.dc.html"],
+"order":["Main.dc.html","Errors.dc.html","CompleteTrigger.dc.html","CompleteMember.dc.html","CompleteKeyword.dc.html","Checking.dc.html","Saving.dc.html","Saved.dc.html","Conflict.dc.html","CheckFailed.dc.html","LanguageChanged.dc.html","Empty.dc.html","Loading.dc.html","ReadError.dc.html","DarkMain.dc.html","DarkErrors.dc.html","ChatChoose.dc.html","ChatWriting.dc.html","ChatHelper.dc.html","TestRun.dc.html","ChatLater.dc.html","DarkChat.dc.html"],
 "notes":{
 "t1":{"x":0,"y":-300,"text":"Editing, problems and completion","kind":"title1","maxW":5360},
 "t2":{"x":0,"y":800,"text":"Checking and saving","kind":"title1","maxW":5360},
 "t3":{"x":0,"y":1840,"text":"Recovery and empty","kind":"title1","maxW":5360},
 "t4":{"x":0,"y":2880,"text":"Loading, errors and dark","kind":"title1","maxW":5360},
-"t5":{"x":0,"y":3920,"text":"The side panel as a chat","kind":"title1","maxW":5360},
-"t6":{"x":0,"y":4960,"text":"A helper chat later, and dark","kind":"title1","maxW":2640}
+"t5":{"x":0,"y":3920,"text":"The script editor agent: chat and test","kind":"title1","maxW":5360},
+"t6":{"x":0,"y":4960,"text":"The chat later, and dark","kind":"title1","maxW":2640}
 },
 "designSystems":[]}

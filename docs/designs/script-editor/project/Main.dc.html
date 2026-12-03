@@ -79,7 +79,7 @@ body{margin:0}
 <sc-if value="{{ hasWriteStrip }}" hint-placeholder-val="{{ false }}">
 <div role="status" style="flex: none; display: flex; align-items: center; gap: 8px; padding: 6px 12px; border-bottom: 1px solid var(--line); background: var(--added-bg); font-size: 12px; color: var(--text)">
 <svg aria-hidden="true" width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="var(--tone-good)" stroke-width="1.5" stroke-linecap="round"><path d="M3 13l2.5-.5L13 5l-2-2-7.5 7.5z"></path></svg>
-<span style="flex: 1">Script helper changed line 7. You can undo it like your own typing.</span>
+<span style="flex: 1">Script editor agent changed line 7. You can undo it like your own typing.</span>
 <button type="button" style="height: 24px; padding: 0 8px; border: 1px solid var(--border-2); border-radius: 6px; background: var(--bg); color: var(--text); font: inherit; font-size: 11.5px; cursor: pointer">Undo</button>
 </div>
 </sc-if>
@@ -147,26 +147,56 @@ body{margin:0}
 
 <div role="tablist" aria-label="Side panel" style="flex: none; display: flex; gap: 18px; padding: 0 16px; border-bottom: 1px solid var(--line); background: var(--bg)">
 <button type="button" role="tab" aria-selected="{{ isCheckPanel }}" style="{{ checkTabStyle }}">Check<sc-if value="{{ hasCheckCount }}" hint-placeholder-val="{{ false }}"><span style="font-size: 11px; padding: 0 5px; border-radius: 999px; background: var(--danger-bg); color: var(--danger)">2</span></sc-if></button>
-<button type="button" role="tab" aria-selected="{{ isChatPanel }}" style="{{ chatTabStyle }}">Chat<sc-if value="{{ chatWorking }}" hint-placeholder-val="{{ false }}"><span role="img" aria-label="The helper is working" style="width: 6px; height: 6px; border-radius: 999px; background: var(--status-working)"></span></sc-if></button>
+<button type="button" role="tab" aria-selected="{{ isTestPanel }}" style="{{ testTabStyle }}">Test<sc-if value="{{ hasTestFail }}" hint-placeholder-val="{{ false }}"><span style="font-size: 11px; padding: 0 5px; border-radius: 999px; background: var(--danger-bg); color: var(--danger)">1</span></sc-if></button>
+<button type="button" role="tab" aria-selected="{{ isChatPanel }}" style="{{ chatTabStyle }}">Chat<sc-if value="{{ chatWorking }}" hint-placeholder-val="{{ false }}"><span role="img" aria-label="The agent is working" style="width: 6px; height: 6px; border-radius: 999px; background: var(--status-working)"></span></sc-if></button>
 </div>
+
+<sc-if value="{{ isTestPanel }}" hint-placeholder-val="{{ false }}">
+<section aria-labelledby="test-title" style="flex: 1; min-height: 0; display: flex; flex-direction: column">
+<header style="flex: none; padding: 14px 16px 10px; display: flex; flex-direction: column; gap: 4px; border-bottom: 1px solid var(--line)">
+<div style="display: flex; align-items: center; gap: 8px"><h2 id="test-title" style="margin: 0; font-size: 13px; font-weight: 600; flex: 1">Test run 3</h2><span style="font-size: 12px; color: var(--tone-good)">5 passed</span><span style="font-size: 12px; color: var(--danger)">1 failed</span></div>
+<span style="font-size: 11.5px; color: var(--text-3)">Fake test driver · steered by Script editor agent · 14:05 · draft as it is now</span>
+</header>
+<ol style="list-style: none; margin: 0; padding: 0; flex: 1; min-height: 0; overflow: auto">
+<sc-for list="{{ testRows }}" as="t" hint-placeholder-count="6">
+<li style="{{ t.rowStyle }}">
+<span role="img" aria-label="{{ t.result }}" style="{{ t.markStyle }}">{{ t.mark }}</span>
+<div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px">
+<div style="display: flex; gap: 6px; align-items: baseline"><span style="font-family: 'Geist Mono', ui-monospace, monospace; font-size: 12px; font-weight: 600; color: var(--syn-trigger)">{{ t.moment }}</span><span style="font-size: 12px; color: var(--text-2)">{{ t.situation }}</span></div>
+<div style="font-size: 12px; color: var(--text)"><span style="color: var(--text-3)">Script answered </span>{{ t.answer }}</div>
+<div style="font-size: 12px; color: var(--text-3)">Expected {{ t.expected }}</div>
+</div>
+<button type="button" style="height: 24px; padding: 0 8px; border: 1px solid var(--border-2); border-radius: 6px; background: var(--bg); color: var(--text); font: inherit; font-size: 11.5px; cursor: pointer; flex: none">Lines {{ t.lines }}</button>
+</li>
+</sc-for>
+</ol>
+<footer style="flex: none; padding: 10px 16px; border-top: 1px solid var(--line); display: flex; gap: 8px; align-items: center; font-size: 11.5px; color: var(--text-3)">
+<span style="flex: 1">The agent steers the driver from the chat. Each moment has the shape a real driver sends.</span>
+<button type="button" style="height: 28px; padding: 0 10px; border: 1px solid var(--border-2); border-radius: 7px; background: var(--bg); color: var(--text); font: inherit; font-size: 12px; cursor: pointer">Run again</button>
+</footer>
+</section>
+</sc-if>
 
 <sc-if value="{{ isChatPanel }}" hint-placeholder-val="{{ false }}">
 <div style="flex: 1; min-height: 0; display: flex; flex-direction: column">
 
 <sc-if value="{{ isChatChoose }}" hint-placeholder-val="{{ false }}">
 <form style="padding: 16px; display: flex; flex-direction: column; gap: 10px">
-<h2 style="margin: 0; font-size: 13px; font-weight: 600">Write this script with an agent</h2>
-<p style="margin: 0 0 4px; font-size: 12px; color: var(--text-3)">The agent reads the draft and writes into the editor for you. Nothing is saved as a revision until you save.</p>
-<label style="display: flex; gap: 10px; align-items: flex-start; padding: 12px; border: 1px solid var(--brand); border-radius: 8px; background: var(--bg); cursor: pointer">
-<input type="radio" name="way" checked="checked" style="margin: 2px 0 0; accent-color: var(--brand)">
-<span style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 12.5px; font-weight: 600">New helper chat</span><span style="font-size: 12px; color: var(--text-2)">A chat just for this script. It shows only here, never in the chat tabs or on the chat page.</span></span>
-</label>
-<label style="display: flex; gap: 10px; align-items: flex-start; padding: 12px; border: 1px solid var(--border-2); border-radius: 8px; background: var(--bg); cursor: pointer">
-<input type="radio" name="way" style="margin: 2px 0 0; accent-color: var(--brand)">
-<span style="display: flex; flex-direction: column; gap: 6px; flex: 1"><span style="font-size: 12.5px; font-weight: 600">Attach a chat</span><span style="font-size: 12px; color: var(--text-2)">An existing chat shows here as itself and goes on. While attached, its agent may write this script.</span>
-<select aria-label="Chat to attach" disabled="disabled" style="height: 30px; border: 1px solid var(--border-2); border-radius: 7px; background: var(--bg-2); color: var(--text-3); font: inherit; font-size: 12px; padding: 0 8px"><option>Agent 21 · Reviewer tuning</option></select></span>
-</label>
-<div style="display: flex; justify-content: flex-end; margin-top: 4px"><button type="button" style="height: 32px; padding: 0 14px; border: 1px solid var(--brand); border-radius: 7px; background: var(--brand); color: var(--bg); font: inherit; font-size: 12.5px; font-weight: 500; cursor: pointer">Start helper chat</button></div>
+<h2 style="margin: 0; font-size: 13px; font-weight: 600">Write this script with the script editor agent</h2>
+<p style="margin: 0 0 4px; font-size: 12px; color: var(--text-3)">A chat of its own, just for this script. It shows only here, never in the chat tabs or on the chat page.</p>
+<div style="padding: 12px; border: 1px solid var(--border-2); border-radius: 8px; background: var(--bg); display: flex; flex-direction: column; gap: 8px">
+<span style="display: flex; align-items: center; gap: 8px"><span style="font-size: 12.5px; font-weight: 600; flex: 1">Script editor agent</span><span style="font-family: 'Geist Mono', ui-monospace, monospace; font-size: 11px; padding: 2px 6px; border-radius: 4px; background: var(--chip); color: var(--text-2)">script-editor</span></span>
+<span style="font-size: 12px; color: var(--text-2)">Knows the script language: its keywords, hook moments, events, objects and the commands of this profile.</span>
+<ul role="list" style="list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--text)">
+<li style="display: flex; gap: 8px"><span aria-hidden="true" style="color: var(--tone-good)">✓</span>Reads this draft</li>
+<li style="display: flex; gap: 8px"><span aria-hidden="true" style="color: var(--tone-good)">✓</span>Writes into this draft, as changes you can undo</li>
+<li style="display: flex; gap: 8px"><span aria-hidden="true" style="color: var(--tone-good)">✓</span>Runs the check on its changes before it answers</li>
+<li style="display: flex; gap: 8px"><span aria-hidden="true" style="color: var(--tone-good)">✓</span>Tests the script against the fake test driver, shown under Test</li>
+<li style="display: flex; gap: 8px"><span aria-hidden="true" style="color: var(--tone-good)">✓</span>Saves a revision when you ask it to</li>
+<li style="display: flex; gap: 8px; color: var(--text-3)"><span aria-hidden="true">–</span>Has no other tools: no shell, files, other profiles or chats</li>
+</ul>
+</div>
+<div style="display: flex; justify-content: flex-end; margin-top: 4px"><button type="button" style="height: 32px; padding: 0 14px; border: 1px solid var(--brand); border-radius: 7px; background: var(--brand); color: var(--bg); font: inherit; font-size: 12.5px; font-weight: 500; cursor: pointer">Start the chat</button></div>
 </form>
 </sc-if>
 
@@ -278,7 +308,7 @@ Saved as revision 5
 </div>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["light","dark"],"default":"light"},"scenario":{"editor":"enum","options":["clean","errors","complete-trigger","complete-member","complete-keyword","checking","saving","saved","conflict","check-failed","language","empty","loading","read-error","chat-choose","chat-writing","chat-helper","chat-attached","chat-later"],"default":"clean"},"$preview":{"width":1280,"height":800}}'>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["light","dark"],"default":"light"},"scenario":{"editor":"enum","options":["clean","errors","complete-trigger","complete-member","complete-keyword","checking","saving","saved","conflict","check-failed","language","empty","loading","read-error","chat-choose","chat-writing","chat-helper","chat-later","test-run"],"default":"clean"},"$preview":{"width":1280,"height":800}}'>
 class Component extends DCLogic {
   palette(theme) {
     const light = { bg: '#ffffff', 'bg-2': '#fbfaf9', raised: '#f7f6f4', sel: '#e8e5e1', chip: '#edeae6', 'border-2': '#dcd8d3', line: '#e9e6e2', text: '#1c1a18', 'text-2': '#4a4540', 'text-3': '#625c56', 'text-4': '#6f6962', brand: '#262422', 'tone-good': '#2e8a4e', 'tone-warn': '#a4731a', danger: '#bf4f3d', 'danger-bg': '#fbeeeb', 'added-bg': '#eaf5ee','status-working': '#5d7fae', 'cur-line': '#f6f4f1', 'syn-kw': '#7a3fb0', 'syn-trigger': '#a35200', 'syn-object': '#1f6f8b', 'syn-command': '#255f99', 'syn-string': '#2e7d4f', 'syn-comment': '#6f6962' };
@@ -296,7 +326,7 @@ class Component extends DCLogic {
     if (scenario === 'complete-member') { const s = good.slice(); s[2] = '  IF workspace.d'; return s; }
     if (scenario === 'complete-keyword') { const s = good.slice(0, 5); s.push('    '); return s.concat(['  END', 'END']); }
     if (scenario === 'empty') { return ['']; }
-    if (scenario === 'chat-writing' || scenario === 'chat-helper' || scenario === 'chat-later') { const s = good.slice(); s[6] = '    YIELD "Nothing to commit; you may stop."'; return s; }
+    if (scenario === 'chat-writing' || scenario === 'chat-helper' || scenario === 'chat-later' || scenario === 'test-run') { const s = good.slice(); s[6] = '    YIELD "Nothing to commit; you may stop."'; return s; }
     return good;
   }
 
@@ -375,6 +405,7 @@ class Component extends DCLogic {
     const hasErrors = s === 'errors';
     const cursor = this.cursorFor(s);
     const source = this.source(s);
+    const isTestPanel = s === 'test-run';
     const isChatPanel = s.indexOf('chat-') === 0;
     const writtenLines = s === 'chat-writing' ? [7] : [];
     const chat = this.chatFor(s);
@@ -453,8 +484,10 @@ class Component extends DCLogic {
       flowCaption: hasErrors || s === 'checking' || s === 'check-failed' ? 'From the last check that compiled. It changes once the script compiles again.' : 'Drawn from the compiled script. Click a step to go to its line.',
       flowBoxStyle: fl.box, flowNodes: fl.nodes, flowLines: fl.lines, flowLabels: fl.labels,
       hasToast: s === 'saved',
-      isChatPanel, isCheckPanel: !isChatPanel,
-      checkTabStyle: tabStyle(!isChatPanel), chatTabStyle: tabStyle(isChatPanel),
+      isChatPanel, isTestPanel, isCheckPanel: !isChatPanel && !isTestPanel,
+      checkTabStyle: tabStyle(!isChatPanel && !isTestPanel), chatTabStyle: tabStyle(isChatPanel), testTabStyle: tabStyle(isTestPanel),
+      hasTestFail: isTestPanel || s === 'chat-helper',
+      testRows: this.testRows(),
       hasCheckCount: hasErrors, chatWorking: s === 'chat-writing',
       isChatChoose: s === 'chat-choose', hasChat: isChatPanel && s !== 'chat-choose', isChatLater: s === 'chat-later',
       hasWriteStrip: s === 'chat-writing',
@@ -464,22 +497,33 @@ class Component extends DCLogic {
     };
   }
 
+  testRows() {
+    const row = (moment, situation, answer, expected, lines, passed, isLast) => ({ moment, situation, answer, expected, lines, result: passed ? 'Passed' : 'Failed', mark: passed ? '✓' : '✕',
+      markStyle: 'width: 18px; height: 18px; flex: none; display: inline-flex; align-items: center; justify-content: center; border-radius: 999px; font-size: 11px; font-weight: 700; margin-top: 1px; ' + (passed ? 'background: var(--added-bg); color: var(--tone-good)' : 'background: var(--danger-bg); color: var(--danger)'),
+      rowStyle: 'display: flex; gap: 10px; align-items: flex-start; padding: 10px 16px; ' + (isLast ? '' : 'border-bottom: 1px solid var(--line); ') + (passed ? '' : 'background: var(--danger-bg)') });
+    return [
+      row('SessionStarted', 'a new session', 'nothing: no handler for this moment', 'nothing', '–', true, false),
+      row('PromptSubmitted', '"fix the login bug"', 'nothing: no handler for this moment', 'nothing', '–', true, false),
+      row('ToolRequested', 'Bash: git commit', 'nothing: no handler for this moment', 'nothing', '–', true, false),
+      row('StopRequested', 'workspace dirty', 'ran tests, yielded "Check the results before committing."', 'tests run and the stop held', '3–5', true, false),
+      row('StopRequested', 'workspace clean', 'yielded "Nothing to commit; you may stop."', 'the stop allowed with a word', '6–7', true, false),
+      row('StopRequested', 'workspace not read yet', 'yielded "Nothing to commit; you may stop."', 'the stop held until the workspace is read', '3, 7', false, true)
+    ];
+  }
+
   chatFor(s) {
     const msg = (isOwner, who, time, text, editText) => ({ who, time, text, hasEdit: editText !== '', editText,
       rowStyle: 'display: flex; flex-direction: column; gap: 4px; ' + (isOwner ? 'align-items: flex-end' : 'align-items: stretch'),
       bubbleStyle: 'font-size: 12.5px; line-height: 1.45; ' + (isOwner ? 'max-width: 85%; padding: 8px 10px; border-radius: 10px; background: var(--sel); color: var(--text)' : 'color: var(--text)') });
     const ask = msg(true, 'You', '14:02', 'When the workspace is clean, tell the agent it may stop instead of checking again.', '');
-    const helper = [ask, msg(false, 'Script helper', '14:02', 'I read the draft. I will replace the CHECK on line 7 with a YIELD that says the agent may stop.', '')];
+    const helper = [ask, msg(false, 'Script editor agent', '14:02', 'I read the draft. I will replace the CHECK on line 7 with a YIELD that says the agent may stop.', '')];
     if (s === 'chat-writing') {
-      return { name: 'Script helper', subline: 'Writing the draft of reviewer', chip: 'Only here', hint: 'Ask the helper to change the script', messages: helper };
+      return { name: 'Script editor agent', subline: 'Writing the draft of reviewer', chip: 'Only here', hint: 'Ask the helper to change the script', messages: helper };
     }
     if (s === 'chat-helper' || s === 'chat-later') {
-      const done = helper.concat([msg(false, 'Script helper', '14:03', 'Done. The check finds no problems. Save when you are happy with it.', 'Changed line 7 of the draft')]);
-      return { name: 'Script helper', subline: s === 'chat-later' ? 'Stopped at 14:34 · beside reviewer only' : 'Ready · beside reviewer only', chip: 'Only here', hint: s === 'chat-later' ? 'Write to start it again' : 'Ask the helper to change the script', messages: done };
-    }
-    if (s === 'chat-attached') {
-      return { name: 'Agent 21', subline: 'Reviewer tuning · may write this script while attached', chip: 'Attached', hint: 'Message Agent 21',
-        messages: [msg(false, 'Agent 21', '11:40', 'The reviewer profile now runs the tests before it may stop. A script can hold it there.', ''), msg(true, 'You', '14:10', 'Write that into the script: run tests when the workspace is dirty.', ''), msg(false, 'Agent 21', '14:11', 'Written into the draft of reviewer, lines 3 to 5.', 'Changed lines 3 to 5 of the draft')] };
+      const done = helper.concat([msg(false, 'Script editor agent', '14:03', 'Done. I ran the check on the new text: no problems.', 'Changed line 7 of the draft'),
+        msg(false, 'Script editor agent', '14:05', 'I tested it with the fake driver: a session start, a prompt, a commit and three stops. One fails: when the workspace is not read yet, the script lets the agent stop. Shall I add CHECK workspace.available first?', 'Test run 3: 5 passed, 1 failed')]);
+      return { name: 'Script editor agent', subline: s === 'chat-later' ? 'Stopped at 14:34 · beside reviewer only' : 'Ready · beside reviewer only', chip: 'Only here', hint: s === 'chat-later' ? 'Write to start it again' : 'Ask the helper to change the script', messages: done };
     }
     return { name: '', subline: '', chip: '', hint: '', messages: [] };
   }
