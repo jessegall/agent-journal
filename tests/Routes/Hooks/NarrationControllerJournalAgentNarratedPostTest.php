@@ -9,7 +9,7 @@ use Tests\Support\RefreshHookDatabase;
 use Tests\TestCase;
 
 #[TestsRoute('POST', 'hooks.journal.agent-narrated')]
-final class NarrationControllerNarrationPostTest extends TestCase
+final class NarrationControllerJournalAgentNarratedPostTest extends TestCase
 {
     use RefreshHookDatabase;
 

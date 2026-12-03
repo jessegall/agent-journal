@@ -77,8 +77,10 @@ final readonly class ScriptParser
             $statements = $this->body($cursor, 0);
             $this->end($cursor, $line);
 
+            $definition = ScriptKeywordDefinition::trigger($line->operand, ScriptTrigger::class);
+
             return new ParsedHandler(
-                ScriptKeywordDefinition::trigger($line->operand, ScriptTrigger::class),
+                $definition,
                 $line->source,
                 $statements,
                 $typed,

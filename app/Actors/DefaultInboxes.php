@@ -8,6 +8,7 @@ use App\Actors\Contracts\Actor;
 use App\Actors\Contracts\ActorTypes;
 use App\Actors\Contracts\DefaultInboxHolder;
 use App\Messages\Exceptions\InboxUnavailable;
+use App\Support\Reflection\Reflector;
 
 /**
  * Asks the actor a reference names for its default inbox: only an actor knows which inbox is its default.
@@ -33,7 +34,7 @@ final readonly class DefaultInboxes
     {
         $class = $this->types->classOf($actor->actorType())->getOrThrow(InboxUnavailable::forActor($actor->id));
 
-        if (! is_a($class, DefaultInboxHolder::class, true)) {
+        if (! Reflector::extendsType($class, DefaultInboxHolder::class)) {
             throw InboxUnavailable::forActor($actor->id);
         }
 

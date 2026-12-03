@@ -218,7 +218,7 @@ final class DockSourceTest extends TestCase
         $this->journal->keyed(
             fn () => $this->journal->runAsStart(
                 $this->agent,
-                new DockSourceCommand(null, Note::linkType(), $agentsNote->id),
+                new DockSourceCommand($this->chatInboxId, Note::linkType(), $agentsNote->id),
             ),
         );
 
@@ -242,7 +242,7 @@ final class DockSourceTest extends TestCase
 
         $this->journal->keyed(fn () => $this->journal->runAsStart(
             $this->agent,
-            new UndockSourceCommand(null, $placement->id, Note::linkType(), $agentsNote->id),
+            new UndockSourceCommand($this->chatInboxId, $placement->id, Note::linkType(), $agentsNote->id),
         ));
 
         $dockPlacement = DockPlacement::query()->count();

@@ -8,6 +8,7 @@ use App\States\Contracts\Events\Event;
 use App\States\Data\StackTarget;
 use App\States\Exceptions\StackTargetRefused;
 use Illuminate\Support\Str;
+use PhpOption\None;
 use PhpOption\Option;
 
 /**
@@ -17,8 +18,12 @@ final readonly class StateEventDispatch
 {
     public string $id;
 
+    /** @var Option<StateEventAudience> */
+    public Option $scriptAudience;
+
     /**
      * @param  Option<StateEventAudience>  $audience
+     * @param  Option<StateEventAudience>|null  $scriptAudience
      * @param  list<StackTarget>  $listening  the stacks the fact reaches because one of their states listens for it
      */
     public function __construct(
@@ -26,8 +31,10 @@ final readonly class StateEventDispatch
         public Option $audience,
         public bool $isAfterCommit = false,
         public array $listening = [],
+        Option|null $scriptAudience = null,
     ) {
         $this->id = (string) Str::ulid();
+        $this->scriptAudience = $scriptAudience ?? None::create();
     }
 
     public function scheduledAfterCommit(): self
@@ -70,6 +77,12 @@ final readonly class StateEventDispatch
         return $this->audience
             ->filter(fn (StateEventAudience $audience) => $audience->allowsTarget($target))
             ->isDefined();
+    }
+
+    /** @return Option<StateEventAudience> */
+    public function scriptAudienceFor(StackTarget $target): Option
+    {
+        return $this->scriptAudience->filter(fn (StateEventAudience $audience) => $audience->allowsTarget($target));
     }
 
     public function assertTargetGranted(StackTarget $target): void
