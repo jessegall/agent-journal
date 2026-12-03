@@ -22,7 +22,16 @@ const { load, services, serviceLog } = vi.hoisted(() => ({
 }));
 vi.mock("@library/loaders", () => ({ load, settingsServices: services, settingsServiceLog: serviceLog }));
 
-const queue = { name: "queue", isRunning: false, state: "exited", detail: "Exited (255)" };
+const queue = {
+    name: "queue",
+    isRunning: false,
+    state: "exited",
+    detail: "Exited (255)",
+    role: "Job worker",
+    health: "",
+    startedAt: "2026-12-03T10:00:00Z",
+    restarts: 4,
+};
 
 
 const general = {
@@ -122,6 +131,9 @@ describe("the Settings page", () => {
 
         expect(view.get('[data-setting-group="services"]').text()).toContain("1 down");
         expect(view.get('[data-service-name="queue"]').text()).toContain("Exited (255)");
+        expect(view.get('[data-service-name="queue"]').text()).toContain("Job worker");
+        expect(view.get('[data-service-restarts]').text()).toBe("4");
+        expect(view.get('[data-service-restarts]').classes()).toContain("text-tone-warn");
         expect(load).not.toHaveBeenCalledWith(serviceLog, expect.anything());
 
         await view.get('[data-service-name="queue"]').trigger("click");

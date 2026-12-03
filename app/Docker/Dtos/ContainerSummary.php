@@ -29,7 +29,22 @@ final class ContainerSummary extends Dto
         public readonly string $state,
         #[MapInputName('Status')]
         public readonly string $status,
+        #[MapInputName('Created')]
+        public readonly int $created,
+        /**
+         * @var array<string, string>
+         */
+        #[MapInputName('Labels')]
+        public readonly array $labels,
     ) {}
+
+    /**
+     * When Docker made the container, as an ISO 8601 time.
+     */
+    public function createdAt(): string
+    {
+        return gmdate('Y-m-d\\TH:i:s\\Z', $this->created);
+    }
 
     /**
      * The container's name without Docker's leading slash.

@@ -75,7 +75,7 @@ watch(() => props.requestedService, (name) => {
     chooseGroup("engine");
     const row = props.engineRows.find((candidate) => candidate.name === name);
     if (row !== undefined) void open(row);
-    else if (name === UPDATER_SERVICE) void open({ name, state: "unknown", isRunning: false, detail: null });
+    else if (name === UPDATER_SERVICE) void open({ name, state: "unknown", isRunning: false, detail: null, role: null, health: "", startedAt: null, restarts: 0 });
 }, { immediate: true });
 </script>
 

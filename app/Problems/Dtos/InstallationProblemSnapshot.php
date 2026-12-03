@@ -175,11 +175,17 @@ final class InstallationProblemSnapshot extends Dto
             throw InvalidInstallationSnapshot::because('a service row has no safe name or type');
         }
 
-        return match ($row['state'] ?? null) {
-            'healthy' => new InstallationService($name, $type, null),
-            'failing' => new InstallationService($name, $type, self::failureOf($name, $row)),
+        $failure = match ($row['state'] ?? null) {
+            'healthy' => null,
+            'failing' => self::failureOf($name, $row),
             default => throw InvalidInstallationSnapshot::because("{$name} has an unknown state"),
         };
+        $role = is_string($row['role'] ?? null) ? $row['role'] : null;
+        $health = is_string($row['health'] ?? null) ? $row['health'] : '';
+        $startedAt = is_string($row['startedAt'] ?? null) ? $row['startedAt'] : null;
+        $restarts = is_int($row['restarts'] ?? null) ? $row['restarts'] : 0;
+
+        return new InstallationService($name, $type, $failure, $role, $health, $startedAt, $restarts);
     }
 
     /**

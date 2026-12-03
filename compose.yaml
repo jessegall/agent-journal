@@ -10,6 +10,8 @@ x-journal-environment: &journal-environment
 
 services:
     app:
+        labels:
+            journal.role: Web app
         restart: unless-stopped
         # A server has no source folder mounted over the image (compose.override.yaml is the Mac's), so the
         # journal's settings come from .env as the environment; the sign-in runner never gets them.
@@ -58,6 +60,8 @@ services:
     # The journal's front door (.docker/web/Caddyfile): it holds the published port and passes requests to the app
     # containers, so an install can start the new app beside the old one and stop the old one with no request lost.
     web:
+        labels:
+            journal.role: Front door
         restart: unless-stopped
         image: ${COMPOSE_PROJECT_NAME}-web
         build:
@@ -76,6 +80,8 @@ services:
 
     # The websocket server; the app and the queue worker publish to it at reverb:54705 (REVERB_HOST, REVERB_PORT).
     reverb:
+        labels:
+            journal.role: Live updates
         restart: unless-stopped
         env_file:
             - path: .env
@@ -95,6 +101,8 @@ services:
 
     # Runs queued jobs, broadcasts among them, with the same code, environment and queue connection as the app.
     queue:
+        labels:
+            journal.role: Job worker
         restart: unless-stopped
         env_file:
             - path: .env
@@ -123,6 +131,8 @@ services:
 
     # Runs the scheduled commands, such as the minute account reconciliation, with the queue's code and environment.
     scheduler:
+        labels:
+            journal.role: Scheduler
         restart: unless-stopped
         env_file:
             - path: .env
@@ -147,6 +157,8 @@ services:
 
     # Runs the engine: one pass a second while it owns the engine's advisory lock, on its own pinned database session.
     ticker:
+        labels:
+            journal.role: Ticker
         restart: unless-stopped
         env_file:
             - path: .env
@@ -173,6 +185,8 @@ services:
     # port; Tunler or ngrok forward to the listener on loopback. Its configuration and credential store live on a private
     # volume; no home folder or personal gateway settings are mounted.
     share:
+        labels:
+            journal.role: Sharing gateway
         restart: unless-stopped
         env_file:
             - path: .env
@@ -196,6 +210,8 @@ services:
                 condition: service_healthy
 
     postgres:
+        labels:
+            journal.role: Database
         restart: unless-stopped
         image: postgres:18-alpine
         # The journal's data lives on SSD-backed volumes, so a random page read costs nearly what a sequential one does;
@@ -216,6 +232,8 @@ services:
             retries: 10
 
     redis:
+        labels:
+            journal.role: Cache and queues
         restart: unless-stopped
         image: redis:8-alpine
         volumes:
@@ -227,6 +245,8 @@ services:
             retries: 10
 
     agent-docker:
+        labels:
+            journal.role: Agent daemon
         profiles: [contained]
         restart: unless-stopped
         image: ${AGENT_DAEMON_IMAGE:-docker:28-dind-rootless}
@@ -272,6 +292,8 @@ services:
             retries: 30
 
     updater:
+        labels:
+            journal.role: Updater
         profiles: [updater]
         build:
             context: .

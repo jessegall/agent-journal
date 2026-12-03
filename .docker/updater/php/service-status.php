@@ -15,16 +15,19 @@ const HEALTHS = ['', 'starting', 'healthy', 'unhealthy'];
 /**
  * @return list<array<string, mixed>>
  */
-function readServices(string $configured, string $containers, string $state, int $maximum): array
+function readServices(string $configured, string $containers, string $inspected, string $state, int $maximum): array
 {
     $types = configuredTypes($configured);
+    $roles = configuredRoles($configured);
     $found = listedContainers($containers, $types);
+    $runs = inspectedRuns($inspected);
     $now = new DateTimeImmutable('now', new DateTimeZone('UTC'));
     ksort($types);
     $rows = [];
 
     foreach ($types as $name => $type) {
-        $rows[] = rowOf($name, $type, $found[$name] ?? null, $state, $maximum, $now);
+        $observed = observedOf($roles[$name] ?? null, $found[$name] ?? null, $runs[$name] ?? null);
+        $rows[] = [...rowOf($name, $type, $found[$name] ?? null, $state, $maximum, $now), ...$observed];
     }
 
     return $rows;
@@ -53,6 +56,63 @@ function configuredTypes(string $path): array
     }
 
     return $types;
+}
+
+/**
+ * Each service's role, from its journal.role label.
+ *
+ * @return array<string, string>
+ */
+function configuredRoles(string $path): array
+{
+    $document = jsonOf((string) file_get_contents($path));
+    $roles = [];
+
+    foreach ($document['services'] ?? [] as $name => $service) {
+        $role = $service['labels']['journal.role'] ?? null;
+
+        if (is_string($role)) {
+            $roles[$name] = $role;
+        }
+    }
+
+    return $roles;
+}
+
+/**
+ * How often Docker restarted each service's container and when it last started, from lines of the service, the count
+ * and the start time; a missing file or line leaves the service without them.
+ *
+ * @return array<string, array{restarts: int, startedAt: string}>
+ */
+function inspectedRuns(string $path): array
+{
+    $runs = [];
+
+    foreach (is_file($path) ? (file($path, FILE_IGNORE_NEW_LINES) ?: []) : [] as $line) {
+        if (preg_match('/^(\S+) (\d+) (\S+)$/', trim($line), $parts) === 1) {
+            $runs[$parts[1]] = ['restarts' => (int) $parts[2], 'startedAt' => $parts[3]];
+        }
+    }
+
+    return $runs;
+}
+
+/**
+ * What the Services page shows of a service beside its state: its role, its health, when it started and its restarts.
+ *
+ * @param  array{Service: string, State: string, Health: string, ExitCode: int}|null  $container
+ * @param  array{restarts: int, startedAt: string}|null  $run
+ * @return array<string, mixed>
+ */
+function observedOf(string|null $role, array|null $container, array|null $run): array
+{
+    return [
+        'role' => $role,
+        'health' => $container['Health'] ?? '',
+        'startedAt' => $run['startedAt'] ?? null,
+        'restarts' => $run['restarts'] ?? 0,
+    ];
 }
 
 /**

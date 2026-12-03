@@ -34,6 +34,8 @@ services:
             - /app/node_modules
 
     vite:
+        labels:
+            journal.role: Frontend dev server
         restart: unless-stopped
         build:
             context: .

@@ -6,6 +6,7 @@ namespace App\Http\Loaders\Settings;
 
 use App\Docker\Contracts\DockerService;
 use App\Docker\Dtos\ContainerSummary;
+use App\Drivers\AgentContainerService;
 use App\Http\InstallationFaults;
 use App\Http\Requests\Services\Data\ServiceRowData;
 use App\Http\Requests\Services\Data\ServicesInput;
@@ -23,6 +24,8 @@ use Illuminate\Http\Client\RequestException;
  */
 final readonly class ServicesLoader
 {
+    private const string TURN_PURPOSE = 'Agent turn';
+
     public function __construct(private InstallationFaults $faults, private DockerService $docker) {}
 
     public function __invoke(ServicesInput $input): ServicesPageData
@@ -51,6 +54,10 @@ final readonly class ServicesLoader
             'isRunning' => $service->failure === null && ! $isStep,
             'state' => $state,
             'detail' => null,
+            'role' => $service->role,
+            'health' => $service->health,
+            'startedAt' => $service->startedAt,
+            'restarts' => $service->restarts,
         ]);
     }
 
@@ -91,6 +98,18 @@ final readonly class ServicesLoader
             'isRunning' => $container->state === 'running',
             'state' => $container->state,
             'detail' => $container->status,
+            'role' => $this->purposeOf($container),
+            'health' => '',
+            'startedAt' => $container->createdAt(),
+            'restarts' => 0,
         ]);
+    }
+
+    /**
+     * What the journal runs an agent container for: a turn's container carries its turn label; any other says nothing.
+     */
+    private function purposeOf(ContainerSummary $container): string|null
+    {
+        return isset($container->labels[AgentContainerService::TURN_LABEL]) ? self::TURN_PURPOSE : null;
     }
 }

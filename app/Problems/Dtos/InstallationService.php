@@ -16,6 +16,10 @@ final class InstallationService extends Dto
         public readonly string $name,
         public readonly InstallationServiceType $type,
         public readonly InstallationFailure|null $failure,
+        public readonly string|null $role,
+        public readonly string $health,
+        public readonly string|null $startedAt,
+        public readonly int $restarts,
     ) {}
 
     /**

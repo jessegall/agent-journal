@@ -52,9 +52,19 @@ final class RepairTest extends TestCase
         $this->assertMatchesRegularExpression('/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ$/', $snapshot['observedAt']);
         $this->assertSame(
             [
-                ['name' => 'agent-images', 'type' => 'step', 'state' => 'healthy'],
-                ['name' => 'drivers', 'type' => 'service', 'state' => 'healthy'],
-                ['name' => self::WEB, 'type' => 'service', 'state' => 'healthy'],
+                [
+                    'name' => 'agent-images', 'type' => 'step', 'state' => 'healthy',
+                    'role' => null, 'health' => '', 'startedAt' => null, 'restarts' => 0,
+                ],
+                [
+                    'name' => 'drivers', 'type' => 'service', 'state' => 'healthy',
+                    'role' => null, 'health' => '', 'startedAt' => null, 'restarts' => 0,
+                ],
+                [
+                    'name' => self::WEB, 'type' => 'service', 'state' => 'healthy',
+                    'role' => 'Front door', 'health' => 'healthy', 'startedAt' => '2026-12-03T11:52:16.549257395Z',
+                    'restarts' => 0,
+                ],
             ],
             $snapshot['services'],
         );
@@ -209,7 +219,8 @@ final class RepairTest extends TestCase
     {
         $row = $this->installation->faults()[$service];
         $this->assertMatchesRegularExpression('/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ$/', $row['since']);
-        unset($row['name'], $row['type'], $row['since']);
+        // What the Services page shows beside a failure is proven by the healthy scenario; these compare the failure.
+        unset($row['name'], $row['type'], $row['since'], $row['role'], $row['health'], $row['startedAt'], $row['restarts']);
 
         return $row;
     }

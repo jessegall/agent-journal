@@ -98,6 +98,7 @@ build_digest() {
 reply_inspect() {
     case "$*" in
         *'{{.Image}}'*) echo "sha256:$(build_digest journal-app "$(cat "$STAND_IN/running-app-build" 2>/dev/null || echo 0)")" ;;
+        *com.docker.compose.service*) cat "$STAND_IN/inspected.txt" 2>/dev/null || cat "$replies/inspected.txt" ;;
         *) echo healthy ;;
     esac
 }

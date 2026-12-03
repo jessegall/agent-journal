@@ -22,13 +22,16 @@ main() {
 # The configuration and the container list are two checked probes; a failed or malformed one ends the pass.
 find_faults() {
     run_probe "$1" &&
-        php .docker/updater/php/service-faults.php "$1/configured.json" "$1/containers.json" "$1" "$(repair_tries)"
+        php .docker/updater/php/service-faults.php "$1/configured.json" "$1/containers.json" "$1/inspected.txt" "$1" "$(repair_tries)"
 }
 
 # The complete compose configuration and container list, each written whole by its own checked command.
+# The compose configuration, the container list, and each container's service, restarts and last start.
 run_probe() {
+    local fields='{{index .Config.Labels "com.docker.compose.service"}} {{.RestartCount}} {{.State.StartedAt}}'
     docker compose $(compose_profiles) config --format json > "$1/configured.json" || return
     docker compose $(compose_profiles) ps --all --format json > "$1/containers.json" || return
+    docker compose $(compose_profiles) ps --all -q | xargs docker inspect --format "$fields" > "$1/inspected.txt" || return
 }
 
 # A service that came back by itself starts with a clean count.
@@ -90,7 +93,7 @@ start_again() {
 # previous snapshot in place.
 write_unrepaired() {
     run_probe "$1" || return
-    php .docker/updater/php/write-faults.php "$1/configured.json" "$1/containers.json" "$1" "$(repair_tries)"
+    php .docker/updater/php/write-faults.php "$1/configured.json" "$1/containers.json" "$1/inspected.txt" "$1" "$(repair_tries)"
 }
 
 main "$@"
