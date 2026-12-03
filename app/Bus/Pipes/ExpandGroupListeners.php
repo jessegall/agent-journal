@@ -7,7 +7,7 @@ namespace App\Bus\Pipes;
 use App\Bus\Contracts\Pipe;
 use App\Bus\ListenerDeclarations;
 use App\Bus\ListenerOwnership;
-use App\Support\Reflector;
+use App\Support\Reflection\Reflector;
 
 /**
  * Wires a listener typed on a group of events, a base class or an interface, to every event of that group, so a new

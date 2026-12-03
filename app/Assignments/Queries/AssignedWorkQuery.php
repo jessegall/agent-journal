@@ -6,7 +6,7 @@ namespace App\Assignments\Queries;
 
 use App\Assignments\Contracts\AssignedWorkQuery as AssignedWorkResolverContract;
 use App\Assignments\Contracts\AssignmentProviders;
-use App\Support\AssigneeIdentity;
+use App\Support\Assign\AssigneeIdentity;
 
 /**
  * Counts an actor's unfinished records of a type through the work provider its owner registered. A provider's failure

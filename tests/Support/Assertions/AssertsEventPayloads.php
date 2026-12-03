@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace Tests\Support\Assertions;
 
 use App\Bus\Contracts\Events\AnsweredAtOnce;
-use App\Support\DeclaredType;
-use App\Support\ReflectedMethod;
-use App\Support\Reflector;
+use App\Support\Reflection\DeclaredType;
+use App\Support\Reflection\ReflectedMethod;
+use App\Support\Reflection\Reflector;
 use Closure;
 use Illuminate\Contracts\Container\Container;
 use Illuminate\Database\Eloquent\Model;

@@ -7,7 +7,7 @@ namespace Domain\Plans\Tests\Machinery;
 use App\Access\Models\User;
 use App\Support\ActorReference;
 use Domain\Plans\Models\Plan;
-use Domain\Plans\Support\PlanGraphEditor;
+use Domain\Plans\Support\Plan\PlanGraphEditor;
 use Domain\Plans\Tests\Fixtures\PlanFixtures;
 use Domain\Plans\Tests\Fixtures\TestPhase;
 use Domain\Plans\Tests\Fixtures\TestPlan;

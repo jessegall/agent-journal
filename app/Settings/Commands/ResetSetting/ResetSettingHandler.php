@@ -6,8 +6,8 @@ namespace App\Settings\Commands\ResetSetting;
 
 use App\Bus\Contracts\CommandHandler;
 use App\Settings\Data\SettingsChange;
-use App\Settings\SettingsWriter;
-use App\Settings\SettingTargets;
+use App\Settings\Setting\SettingsWriter;
+use App\Settings\Setting\SettingTargets;
 
 /**
  * Removes a setting's override after checking who asks and what it names, without reading the stored value.

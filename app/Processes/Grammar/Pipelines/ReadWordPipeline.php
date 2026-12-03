@@ -8,7 +8,7 @@ use App\Bus\Contracts\PipelineDefinition;
 use App\Processes\Grammar\Pipes\ParseWordSubstitutions;
 use App\Processes\Grammar\Pipes\PlaceWord;
 use App\Processes\Grammar\Pipes\RefuseArrayAssignment;
-use App\Processes\Grammar\UnparsedWord;
+use App\Processes\Grammar\Unparsed\UnparsedWord;
 use App\Support\Pipelines\Support\Step;
 
 /**

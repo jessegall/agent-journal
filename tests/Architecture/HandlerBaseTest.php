@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Architecture;
 
 use App\Bus\Contracts\CommandHandler;
-use App\Support\Reflector;
+use App\Support\Reflection\Reflector;
 use Illuminate\Support\Str;
 use Symfony\Component\Finder\Finder;
 

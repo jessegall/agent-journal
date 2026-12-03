@@ -6,7 +6,7 @@ namespace Domain\Plans\Http\Controllers;
 
 use App\Bus\Attributes\Dispatches;
 use Domain\Plans\Http\Requests\PlanGraphRequest;
-use Domain\Plans\Support\PlanGraphEditor;
+use Domain\Plans\Support\Plan\PlanGraphEditor;
 use Domain\Tasks\Commands\ApplyTaskWaits\ApplyTaskWaitsCommand;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Routing\Redirector;

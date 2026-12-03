@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Domain\Chat\Support\Docking;
 
 use App\Records\Pages\Data\RecordCard;
-use Domain\Chat\Contracts\Docking\CardContext;
-use Domain\Chat\Contracts\Docking\Dockable;
+use Domain\Chat\Contracts\Docking\Dockable\CardContext;
+use Domain\Chat\Contracts\Docking\Dockable\Dockable;
 use Domain\Chat\Data\DockDefinition;
 use Domain\Chat\Support\Cards\DockCard;
 use Domain\Chat\Support\Cards\DockDestination;

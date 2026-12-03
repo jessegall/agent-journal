@@ -12,7 +12,7 @@ use App\Bus\Contracts\CommandBus;
 use App\Bus\RequestKey;
 use App\Projects\Exceptions\CrossProjectEdge;
 use App\Records\Models\AssignmentRecord;
-use App\Support\AssigneeIdentity;
+use App\Support\Assign\AssigneeIdentity;
 use Domain\Tasks\Models\Task;
 use Domain\Tasks\TasksDomain;
 use Illuminate\Support\Str;

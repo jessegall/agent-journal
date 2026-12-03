@@ -6,6 +6,7 @@ namespace App\Processes\Grammar;
 
 use App\Processes\Grammar\Exceptions\NoSubstitutionFound;
 use App\Processes\Grammar\Lines\ShellSource;
+use App\Processes\Grammar\Unparsed\UnparsedSubstitutions;
 
 /**
  * The segments of a word still to search for substitutions, in reading order, and the substitution found last, which

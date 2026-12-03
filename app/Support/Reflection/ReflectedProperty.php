@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Support\Reflection;
 
-use App\Support\DeclaredType;
+use App\Support\Reflection\DeclaredType;
 use App\Support\Reflection\Concerns\ReadsDeclaredAttributes;
-use App\Support\Reflector;
+use App\Support\Reflection\Reflector;
 use Closure;
 use PhpOption\None;
 use PhpOption\Option;

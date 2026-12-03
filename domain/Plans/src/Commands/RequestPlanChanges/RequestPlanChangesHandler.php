@@ -7,7 +7,7 @@ namespace Domain\Plans\Commands\RequestPlanChanges;
 use Domain\Plans\Commands\Support\PlanCommandHandler;
 use Domain\Plans\Enums\PlanReviewStatus;
 use Domain\Plans\Exceptions\PlanReviewRefused;
-use Domain\Plans\Support\PlanReviewChecks;
+use Domain\Plans\Support\Plan\PlanReviewChecks;
 
 final readonly class RequestPlanChangesHandler extends PlanCommandHandler
 {

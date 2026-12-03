@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Processes\Grammar;
 
+use App\Processes\Grammar\Unparsed\UnparsedList;
+
 /**
  * A list part-way through: its reading, and whether a ; may follow the item read last.
  */

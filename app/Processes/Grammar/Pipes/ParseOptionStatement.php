@@ -6,8 +6,8 @@ namespace App\Processes\Grammar\Pipes;
 
 use App\Processes\Grammar\NodeRead;
 use App\Processes\Grammar\Pipelines\ReadSimpleCommandPipeline;
-use App\Processes\Grammar\UnparsedCommand;
-use App\Processes\Grammar\UnparsedOptionStatement;
+use App\Processes\Grammar\Unparsed\UnparsedCommand;
+use App\Processes\Grammar\Unparsed\UnparsedOptionStatement;
 use App\Processes\Support\PipelineAdapter;
 
 /**

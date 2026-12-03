@@ -10,7 +10,7 @@ use App\Bus\RequestKey;
 use App\Processes\Contracts\RunClaims;
 use App\Records\Models\AssignmentRecord;
 use App\Support\ActorReference;
-use App\Support\AssigneeIdentity;
+use App\Support\Assign\AssigneeIdentity;
 use Domain\Tasks\Commands\BlockTask\BlockTaskCommand;
 use Domain\Tasks\Commands\ResumeTaskRun\ResumeTaskRunCommand;
 use Domain\Tasks\Commands\StartTask\StartTaskCommand;

@@ -10,7 +10,7 @@ use App\Projects\Exceptions\CrossProjectEdge;
 use Domain\Plans\Commands\AddPhaseTasks\AddPhaseTasksCommand;
 use Domain\Plans\Data\PlanProgress;
 use Domain\Plans\Exceptions\TaskAlreadyInAPhase;
-use Domain\Plans\Support\PlanStructureEditor;
+use Domain\Plans\Support\Plan\PlanStructureEditor;
 use Domain\Plans\Tests\Fixtures\PlanFixtures;
 use Domain\Plans\Tests\Fixtures\TestPhase;
 use Domain\Plans\Tests\Fixtures\TestPlan;

@@ -10,7 +10,7 @@ use Domain\Plans\Commands\CreatePlan\CreatePlanCommand;
 use Domain\Plans\Enums\PlanStatus;
 use Domain\Plans\Enums\PlanType;
 use Domain\Plans\Models\Plan;
-use Domain\Plans\Support\PlanStructureEditor;
+use Domain\Plans\Support\Plan\PlanStructureEditor;
 use Domain\Plans\Tests\TestCase;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Support\Entries\Attributes\TestsCommand;

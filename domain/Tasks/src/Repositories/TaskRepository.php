@@ -12,7 +12,7 @@ use App\Assignments\Contracts\AssignmentTransaction;
 use App\Shell\Enums\ReadView;
 use App\States\Contracts\Work\CurrentState;
 use App\States\Frames\Frame;
-use App\Support\AssigneeIdentity;
+use App\Support\Assign\AssigneeIdentity;
 use Domain\Tasks\Contracts\TaskRepository as TaskResolverContract;
 use Domain\Tasks\Contracts\TaskVisibility;
 use Domain\Tasks\Data\TaskDetails;

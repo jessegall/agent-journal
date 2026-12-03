@@ -6,7 +6,7 @@ namespace Tests\Architecture;
 
 use App\Sharing\Concerns\RendersRefusal;
 use App\Sharing\Contracts\Refusals\CodedRefusal;
-use App\Support\Reflector;
+use App\Support\Reflection\Reflector;
 use Tests\Architecture\Support\DomainFiles;
 use Tests\Fixtures\Architecture\Refusals\UncodedRefusal;
 

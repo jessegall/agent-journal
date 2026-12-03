@@ -10,7 +10,7 @@ use App\Assignments\Contracts\AssignedWorkProvider;
 use App\Assignments\Enums\AssignmentPurpose;
 use App\Assignments\Exceptions\AssignmentProviderInvalid;
 use App\Assignments\Exceptions\AssignmentTypeUnavailable;
-use App\Support\AssigneeIdentity;
+use App\Support\Assign\AssigneeIdentity;
 use App\Support\Bootstrappers\AssignablesBootstrapper;
 use App\Support\Domain;
 use App\Support\DomainEntry;

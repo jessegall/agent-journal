@@ -19,7 +19,7 @@ use Domain\Plans\Http\Requests\PlansRequest;
 use Domain\Plans\Http\Requests\PlanTaskRequest;
 use Domain\Plans\Models\Plan;
 use Domain\Plans\Repositories\PlanRepository as PlanCardResolver;
-use Domain\Plans\Support\PlanGraphEditor;
+use Domain\Plans\Support\Plan\PlanGraphEditor;
 use Domain\Plans\Support\PlanOutline;
 use Domain\Plans\Support\PlanReviewView;
 use Domain\Tasks\Contracts\TaskGraphQuery;

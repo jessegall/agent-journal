@@ -14,7 +14,7 @@ use App\Projects\Events\ProjectAccessChangeRequested;
 use App\Projects\Exceptions\ModelMissing;
 use App\Projects\Exceptions\ProjectFolderRefused;
 use App\Projects\Models\ProjectFolder;
-use App\Projects\ProjectService;
+use App\Projects\Project\ProjectService;
 
 /**
  * Sets the agent's access to the project once every holder let the change pass: off revokes its grant, read only

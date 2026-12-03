@@ -15,9 +15,9 @@ use App\Sharing\Data\SharePreviewData;
 use App\Sharing\Models\Share;
 use App\Sharing\Models\ShareMember;
 use App\Sharing\Models\SharePreview;
-use App\Sharing\Support\ShareBudget;
-use App\Sharing\Support\ShareLinkedCandidate;
-use App\Sharing\Support\ShareScopeFinder;
+use App\Sharing\Support\Share\ShareBudget;
+use App\Sharing\Support\Share\ShareLinkedCandidate;
+use App\Sharing\Support\Share\ShareScopeFinder;
 use App\Support\Reads\Contracts\ReadMeter;
 
 /**

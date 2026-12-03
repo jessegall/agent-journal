@@ -6,7 +6,7 @@ namespace Tests\Unit\Mcp;
 
 use App\Mcp\Support\McpCatalogue;
 use App\Support\DomainRegistry;
-use App\Support\Reflector;
+use App\Support\Reflection\Reflector;
 use Tests\TestCase;
 
 /**

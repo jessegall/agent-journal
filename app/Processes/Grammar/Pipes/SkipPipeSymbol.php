@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Processes\Grammar\Pipes;
 
 use App\Bus\Contracts\Pipe;
-use App\Processes\Grammar\PipedCommands;
+use App\Processes\Grammar\Unparsed\PipedCommands;
 use App\Shell\Enums\TokenType;
 
 /**

@@ -19,7 +19,7 @@ use App\Bus\CommandEntrance;
 use App\Bus\Contracts\CommandBus;
 use App\Bus\Enums\CommandEntry;
 use App\Records\Models\AssignmentRecord;
-use App\States\Engine\EngineAccess;
+use App\States\Engine\Engine\EngineAccess;
 use App\States\Engine\Exceptions\EngineAccessRefused;
 use App\Support\ActorReference;
 use App\Support\AutoAssignmentFact;

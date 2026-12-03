@@ -15,7 +15,7 @@ use App\Records\Events\LinkRemoved;
 use App\Support\Concerns\OrdersById;
 use App\Support\Eloquent\Contracts\EventSource;
 use App\Support\Eloquent\HasUlidKey;
-use App\Support\Eloquent\ProjectOrGlobalMembership;
+use App\Support\Eloquent\Project\ProjectOrGlobalMembership;
 use App\Support\Eloquent\RaisesEvents;
 use App\Support\RecordIdentity;
 use Carbon\CarbonImmutable;

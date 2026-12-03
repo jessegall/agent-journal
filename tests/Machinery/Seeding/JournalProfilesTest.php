@@ -10,7 +10,7 @@ use App\Records\Models\SettingsRecord;
 use App\Scripts\Data\ScriptSource;
 use App\Settings\CoreSettings;
 use App\Settings\Exceptions\SettingsDocumentInvalid;
-use App\Settings\SettingRegistry;
+use App\Settings\Setting\SettingRegistry;
 use Tests\Fixtures\Profiles\TestProposals;
 use Tests\Support\CommitsHookRows;
 use Tests\Support\Entries\Attributes\TestsMachinery;

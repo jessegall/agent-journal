@@ -6,7 +6,7 @@ namespace App\Messages\Commands\ClaimMessage;
 
 use App\Bus\Contracts\CommandHandler;
 use App\Messages\Enums\ReaderAction;
-use App\Messages\MessageWork;
+use App\Messages\Message\MessageWork;
 
 /**
  * Admits the dispatching actor's exclusive claim on the message; a reader never claims for someone else.

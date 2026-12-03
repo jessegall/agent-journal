@@ -8,7 +8,7 @@ use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
 use App\Bus\Attributes\RepeatableRead;
 use App\Bus\Attributes\RetainedActorRequestKey;
-use App\Support\AssigneeIdentity;
+use App\Support\Assign\AssigneeIdentity;
 use App\Support\AssignmentResult;
 use App\Support\Command;
 use App\Support\RecordIdentity;

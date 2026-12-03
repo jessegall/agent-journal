@@ -10,7 +10,7 @@ use App\Support\DomainEntry;
 use App\Support\DomainRegistry;
 use App\Support\ProjectCode;
 use App\Support\Reflection\Contracts\ReflectorFactory;
-use App\Support\Reflector;
+use App\Support\Reflection\Reflector;
 use Illuminate\Support\Str;
 use PhpOption\Option;
 

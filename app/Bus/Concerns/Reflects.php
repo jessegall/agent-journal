@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Bus\Concerns;
 
 use App\Support\Reflection\Exceptions\ClassMissing;
-use App\Support\Reflector;
+use App\Support\Reflection\Reflector;
 
 /**
  * Reflects the class that uses it, or the class or object it is given, through the process's one Reflector of that

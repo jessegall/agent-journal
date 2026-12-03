@@ -16,7 +16,7 @@ use App\Records\Models\AssignmentRecord;
 use App\Shell\Enums\ReceiptStatus;
 use App\Skills\Exceptions\RequestKeyConflict;
 use App\Support\ActorReference;
-use App\Support\AssigneeIdentity;
+use App\Support\Assign\AssigneeIdentity;
 use App\Support\RecordIdentity;
 use Carbon\CarbonImmutable;
 use Domain\Tasks\Models\Task;

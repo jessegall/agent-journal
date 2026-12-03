@@ -24,7 +24,7 @@ use App\States\Contracts\Work\ActorStackSessionProvider;
 use App\States\Contracts\Work\ActorStackSessions;
 use App\Support\ActorNames;
 use App\Support\ActorReference;
-use App\Support\Reflector;
+use App\Support\Reflection\Reflector;
 use App\Support\Registry;
 use Closure;
 use Illuminate\Container\Container;

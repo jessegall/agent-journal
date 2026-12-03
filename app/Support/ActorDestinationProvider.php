@@ -10,6 +10,7 @@ use App\Assignments\Contracts\AssignmentProviders;
 use App\Inboxes\Models\Inbox;
 use App\Records\Contracts\DestinationProvider;
 use App\Records\Contracts\Destinations;
+use App\Support\Assign\AssigneeIdentity;
 
 /**
  * An actor's destinations: the forwarding inbox it is attached to when there is one, otherwise the actor itself with

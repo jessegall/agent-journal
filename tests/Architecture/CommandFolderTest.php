@@ -11,7 +11,7 @@ use App\Bus\Attributes\Entry;
 use App\Bus\Attributes\RepeatableRead;
 use App\Bus\RegisteredMiddleware;
 use App\Support\CommandRegistry;
-use App\Support\Reflector;
+use App\Support\Reflection\Reflector;
 use Tests\Architecture\Support\DomainFiles;
 use Tests\Architecture\Support\TypesDeclared;
 use Tests\Support\InstallsCommandModules;

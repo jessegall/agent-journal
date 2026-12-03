@@ -8,7 +8,7 @@ use App\Access\Contracts\CurrentAuthorizer;
 use App\Agents\Enums\AccessType;
 use App\Assignments\AssignmentGroup;
 use App\Assignments\Contracts\AssigneeRepository;
-use App\Support\AssigneeName;
+use App\Support\Assign\AssigneeName;
 use App\Support\IdListPage;
 use Domain\Plans\Data\PlanReviewData;
 use Domain\Plans\Data\PlanReviewReceiptData;

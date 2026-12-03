@@ -8,7 +8,7 @@ use App\Bus\ConsoleOwner;
 use App\Bus\Contracts\CommandBus;
 use App\Sharing\Commands\CreateShare\CreateShareCommand;
 use App\Sharing\Models\SharePreview;
-use App\Sharing\Support\ShareDuration;
+use App\Sharing\Support\Share\ShareDuration;
 use Illuminate\Console\Command;
 
 /**

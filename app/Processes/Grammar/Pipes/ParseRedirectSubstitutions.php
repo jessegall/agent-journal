@@ -8,7 +8,7 @@ use App\Http\Data\Redirect;
 use App\Processes\Grammar\Pipelines\ReadSubstitutionsPipeline;
 use App\Processes\Grammar\RedirectParts;
 use App\Processes\Grammar\SubstitutionsRead;
-use App\Processes\Grammar\UnparsedSubstitutions;
+use App\Processes\Grammar\Unparsed\UnparsedSubstitutions;
 use App\Processes\Support\PipelineAdapter;
 
 /**

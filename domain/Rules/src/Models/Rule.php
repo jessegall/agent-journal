@@ -15,7 +15,7 @@ use App\Support\ActorReference;
 use App\Support\Concerns\OrdersById;
 use App\Support\Eloquent\Concerns\HasNumber;
 use App\Support\Eloquent\JournalModel;
-use App\Support\Eloquent\ProjectOrGlobalMembership;
+use App\Support\Eloquent\Project\ProjectOrGlobalMembership;
 use App\Support\TextSearch;
 use Carbon\CarbonImmutable;
 use Domain\Rules\Data\RuleDetails;

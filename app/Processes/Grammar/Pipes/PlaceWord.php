@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Processes\Grammar\Pipes;
 
 use App\Bus\Contracts\Pipe;
-use App\Processes\Grammar\UnparsedWord;
+use App\Processes\Grammar\Unparsed\UnparsedWord;
 use App\Shell\Enums\NodeType;
 use App\Shell\Enums\WordPlace;
 

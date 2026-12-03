@@ -9,7 +9,7 @@ use App\Bus\CommandCall;
 use App\Bus\CommandMiddleware\RunInTransaction;
 use App\Bus\CommandStops;
 use App\Processes\Contracts\StopTime as StopTimeContract;
-use App\Support\Reflector;
+use App\Support\Reflection\Reflector;
 use App\Support\StackOperationDeadline;
 use App\Support\Time\MonotonicClock;
 use App\Support\Time\StopTime;

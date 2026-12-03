@@ -19,7 +19,7 @@ use Domain\Plans\Enums\PlanStatus;
 use Domain\Plans\Exceptions\PlanUnderReview;
 use Domain\Plans\Models\Plan;
 use Domain\Plans\Models\PlanReviewEdition;
-use Domain\Plans\Support\PlanStructureEditor;
+use Domain\Plans\Support\Plan\PlanStructureEditor;
 use Domain\Plans\Support\States\StartPayloads\PlanReviewStart;
 use Domain\Plans\Tests\Fixtures\PlanFixtures;
 use Domain\Plans\Tests\Fixtures\TestPhase;

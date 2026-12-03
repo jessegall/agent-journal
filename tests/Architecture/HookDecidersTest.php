@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Architecture;
 
 use App\Drivers\Hooks\Contracts\HookDecider;
-use App\Support\Reflector;
+use App\Support\Reflection\Reflector;
 use Tests\Architecture\Support\HookAnswerScan;
 use Tests\Support\ScanCache\ScanCache;
 use Tests\Support\TimeLimits\TimeLimit;

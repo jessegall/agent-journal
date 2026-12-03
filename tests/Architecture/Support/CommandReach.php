@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace Tests\Architecture\Support;
 
 use App\Support\CommandRegistry;
-use App\Support\DeclaredType;
-use App\Support\ReflectedMethod;
-use App\Support\Reflector;
+use App\Support\Reflection\DeclaredType;
+use App\Support\Reflection\ReflectedMethod;
+use App\Support\Reflection\Reflector;
 use Closure;
 use Illuminate\Container\Container;
 use Tests\Support\CodeReferenceScan;

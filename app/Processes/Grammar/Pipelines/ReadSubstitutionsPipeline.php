@@ -11,7 +11,7 @@ use App\Processes\Grammar\Pipes\ParseFoundSubstitution;
 use App\Processes\Grammar\Pipes\QueueWordSegments;
 use App\Processes\Grammar\SubstitutionQueue;
 use App\Processes\Grammar\SubstitutionsRead;
-use App\Processes\Grammar\UnparsedSubstitutions;
+use App\Processes\Grammar\Unparsed\UnparsedSubstitutions;
 use App\Support\Pipelines\Support\Step;
 
 /**

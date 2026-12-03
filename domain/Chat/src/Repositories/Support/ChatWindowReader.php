@@ -35,7 +35,7 @@ use Domain\Chat\Enums\ChatMessageType;
 use Domain\Chat\Enums\DeliveryStatus;
 use Domain\Chat\Models\ChatMessage;
 use Domain\Chat\Support\Cards\DockIdentity;
-use Domain\Chat\Support\DockPageReader;
+use Domain\Chat\Support\Docking\DockPageReader;
 use Domain\Questions\Contracts\QuestionSummaryReader;
 use Domain\Questions\Support\ShownQuestion;
 use Illuminate\Database\Eloquent\Collection as ModelCollection;

@@ -17,7 +17,7 @@ use App\Shell\Exceptions\RequestKeyExpired;
 use App\Shell\Models\CommandReceipt;
 use App\Skills\Exceptions\RequestKeyConflict;
 use App\Support\ActorReference;
-use App\Support\AssigneeIdentity;
+use App\Support\Assign\AssigneeIdentity;
 use Domain\Tasks\Models\Task;
 use Domain\Tasks\TasksDomain;
 use Illuminate\Contracts\Console\Kernel;

@@ -12,7 +12,7 @@ use App\Processes\Grammar\Pipes\AttachWordToSimpleCommand;
 use App\Processes\Grammar\Pipes\CloseSimpleCommandNode;
 use App\Processes\Grammar\Pipes\OpenSimpleCommandNode;
 use App\Processes\Grammar\SimpleCommandDraft;
-use App\Processes\Grammar\UnparsedCommand;
+use App\Processes\Grammar\Unparsed\UnparsedCommand;
 use App\Support\Pipelines\Support\Step;
 use App\Support\Syntax\TokenCursor;
 

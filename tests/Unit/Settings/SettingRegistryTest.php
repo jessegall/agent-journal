@@ -10,7 +10,7 @@ use App\Settings\Declarations\StringSetting;
 use App\Settings\Declarations\ToggleGroup;
 use App\Settings\Exceptions\SettingDeclarationInvalid;
 use App\Settings\Exceptions\SettingHandleUnknown;
-use App\Settings\SettingRegistry;
+use App\Settings\Setting\SettingRegistry;
 use Tests\Fixtures\Domains\Library\LibrarySettings;
 use Tests\Fixtures\Settings\SettingsList;
 use Tests\TestCase;

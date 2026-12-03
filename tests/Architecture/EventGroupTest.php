@@ -10,7 +10,7 @@ use App\Support\Bootstrap\CoreListenerFolders;
 use App\Support\DomainRegistry;
 use App\Support\ProjectCode;
 use App\Support\Reflection\CatalogueReflectorFactory;
-use App\Support\Reflector;
+use App\Support\Reflection\Reflector;
 use Illuminate\Contracts\Events\Dispatcher;
 use Tests\Architecture\Support\DomainFiles;
 use Tests\Architecture\Support\EventGroups;

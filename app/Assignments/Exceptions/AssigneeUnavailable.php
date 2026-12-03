@@ -8,7 +8,7 @@ use App\Bus\Contracts\CommandRefusal;
 use App\Sharing\Concerns\RendersRefusal;
 use App\Sharing\Contracts\Refusals\CodedRefusal;
 use App\States\Engine\Enums\RefusalCode;
-use App\Support\AssigneeIdentity;
+use App\Support\Assign\AssigneeIdentity;
 use App\Support\Exceptions\Concerns\ThrowsLater;
 use RuntimeException;
 use Throwable;

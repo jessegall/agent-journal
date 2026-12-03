@@ -22,6 +22,8 @@ use Carbon\CarbonImmutable;
 use PhpOption\Some;
 use Psr\Log\LoggerInterface;
 use Throwable;
+use App\States\Engine\Engine\EngineAccess;
+use App\States\Engine\Engine\EngineSettings;
 
 /**
  * Ticks the selected frames of one pass while its budget lasts: each frame is told the time since its last settled tick

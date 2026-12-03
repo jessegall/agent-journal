@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Support\Bus;
 
 use App\Bus\Contracts\Command;
-use App\Support\Reflector;
+use App\Support\Reflection\Reflector;
 
 /**
  * A command the test recorder took in place of its handler: the command as it reached the end, the middleware it passed,

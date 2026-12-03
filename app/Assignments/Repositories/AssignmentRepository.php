@@ -12,7 +12,7 @@ use App\Assignments\Contracts\SharedHolders;
 use App\Assignments\Exceptions\AssignmentTypeUnavailable;
 use App\Records\Models\AssignmentRecord;
 use App\Records\RecordIds;
-use App\Support\AssigneeIdentity;
+use App\Support\Assign\AssigneeIdentity;
 use App\Support\Exceptions\InvalidAssignmentPage;
 use App\Support\IdListPage;
 use App\Support\RecordIdentity;

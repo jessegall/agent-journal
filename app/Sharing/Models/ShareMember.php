@@ -8,7 +8,7 @@ use App\Mcp\Concerns\BoundedReads;
 use App\Mcp\Concerns\Linkable;
 use App\Records\Contracts\ReadableModel;
 use App\Records\Models\Link;
-use App\Sharing\Support\ConsumedPreview;
+use App\Sharing\Support\Share\ConsumedPreview;
 use App\Support\Concerns\InsertsRowSets;
 use App\Support\Concerns\OrdersById;
 use App\Support\Eloquent\Accessor;

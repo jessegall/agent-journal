@@ -15,9 +15,9 @@ use App\Settings\Contracts\SettingsRepository as SettingsResolverContract;
 use App\Settings\Policies\SettingPolicy;
 use App\Settings\Repositories\SettingsRepository;
 use App\Settings\Resolvers\CurrentSettingsResolver;
-use App\Settings\SettingCodec;
-use App\Settings\SettingCommands;
-use App\Settings\SettingsCatalogue;
+use App\Settings\Setting\SettingCodec;
+use App\Settings\Setting\SettingCommands;
+use App\Settings\Setting\SettingsCatalogue;
 use Illuminate\Container\Container;
 use Illuminate\Support\ServiceProvider;
 

@@ -6,6 +6,8 @@ namespace Domain\Chat\Contracts\Docking;
 
 use Domain\Chat\Data\DockDefinition;
 use Domain\Chat\Exceptions\DockDefinitionInvalid;
+use Domain\Chat\Contracts\Docking\Dockable\Dockable;
+use Domain\Chat\Contracts\Docking\Dockable\DockableProvider;
 
 /**
  * Where the chat registers the cards of its own sources, once per type, at boot. Every record type with no registration

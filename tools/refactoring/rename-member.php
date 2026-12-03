@@ -21,7 +21,7 @@ require dirname(__DIR__, 2).'/vendor/autoload.php';
 require_once __DIR__.'/php-parse.php';
 require_once __DIR__.'/promoted-parameters.php';
 
-use App\Support\Reflector;
+use App\Support\Reflection\Reflector;
 use PhpParser\Comment\Doc;
 use PhpParser\Node;
 use PhpParser\NodeFinder;

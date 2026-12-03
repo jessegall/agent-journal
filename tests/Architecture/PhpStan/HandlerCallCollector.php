@@ -11,7 +11,7 @@ use App\Bus\Contracts\JournalCommands;
 use App\Bus\EntryDispatcher;
 use App\Bus\EventUnit;
 use App\Bus\Publication;
-use App\Support\Reflector;
+use App\Support\Reflection\Reflector;
 use PhpParser\Node;
 use PhpParser\Node\Expr;
 use PhpParser\Node\Identifier;

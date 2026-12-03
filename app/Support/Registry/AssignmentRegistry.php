@@ -24,7 +24,7 @@ use App\Assignments\Exceptions\AssignmentTypeInternal;
 use App\Assignments\Exceptions\AssignmentTypeUnavailable;
 use App\Records\LinkTypeRegistry;
 use App\Support\RecordIdentity;
-use App\Support\Reflector;
+use App\Support\Reflection\Reflector;
 use App\Support\Registry;
 use App\Support\Registry\Exceptions\AssignmentTypeRepeated;
 use App\Support\Registry\Exceptions\AutoAssignmentDeclarationRefused;

@@ -7,7 +7,7 @@ namespace Tests\Machinery\Projects;
 use App\Agents\Enums\ProjectAccess;
 use App\Projects\Events\ProjectRemovalRequested;
 use App\Projects\Exceptions\ProjectInUse;
-use App\Projects\ProjectService;
+use App\Projects\Project\ProjectService;
 use App\States\Data\StackTarget;
 use App\States\ProjectState;
 use App\States\StartPayloads\ProjectStart;

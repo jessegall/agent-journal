@@ -6,7 +6,7 @@ namespace Tests\Architecture\Support;
 
 use App\States\Contracts\Events\Event;
 use App\Support\DomainEntry;
-use App\Support\Reflector;
+use App\Support\Reflection\Reflector;
 
 /**
  * Judges name uses against the domain each file belongs to, the domains it declares it requires and what each owner

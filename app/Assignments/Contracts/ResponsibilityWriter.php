@@ -6,9 +6,9 @@ namespace App\Assignments\Contracts;
 
 use App\Assignments\Exceptions\AssignmentConflict;
 use App\Assignments\Exceptions\AssignmentTypeUnavailable;
-use App\Support\AssigneeIdentity;
-use App\Support\Assignment;
-use App\Support\AssignmentReference;
+use App\Support\Assign\AssigneeIdentity;
+use App\Support\Assign\Assignment;
+use App\Support\Assign\AssignmentReference;
 use App\Support\RecordIdentity;
 
 /**

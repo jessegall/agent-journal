@@ -13,7 +13,7 @@ use App\Mcp\Enums\DiscoveryProfile;
 use App\Mcp\Support\Continuation;
 use App\Mcp\Support\Continuations;
 use App\Mcp\Support\ToolArguments;
-use App\Support\AssigneeName;
+use App\Support\Assign\AssigneeName;
 use App\Support\IdListPage;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Server\Attributes\Description;

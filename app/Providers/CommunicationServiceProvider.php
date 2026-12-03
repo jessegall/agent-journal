@@ -35,7 +35,7 @@ use App\Inboxes\Repositories\InboxRepository;
 use App\Inboxes\SharedHolders;
 use App\Messages\Contracts\MessageParticipants as MessageParticipantsContract;
 use App\Messages\Contracts\MessageReaderPolicy as MessageReaderPolicyContract;
-use App\Messages\MessageParticipants;
+use App\Messages\Message\MessageParticipants;
 use App\Messages\MessageReaderPolicy;
 use App\Messages\Models\Message;
 use App\Messages\Policies\MessageAdministrationPolicy;

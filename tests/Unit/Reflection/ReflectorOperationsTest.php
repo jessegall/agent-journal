@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Unit\Reflection;
 
 use App\Support\Reflection\ReflectedEnumCase;
-use App\Support\Reflector;
+use App\Support\Reflection\Reflector;
 use ArrayObject;
 use PHPUnit\Framework\TestCase;
 use Tests\Fixtures\Reflection\Attributes\CaseMarker;

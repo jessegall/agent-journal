@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Sharing\Data;
 
 use App\Sharing\Models\SharePreview;
-use App\Sharing\Support\ShareSelectedTarget;
+use App\Sharing\Support\Share\ShareSelectedTarget;
 use App\Support\Data\OptionalOrMissing;
 use Spatie\LaravelData\Data;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;

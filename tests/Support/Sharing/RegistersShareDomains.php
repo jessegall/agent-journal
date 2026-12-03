@@ -6,7 +6,7 @@ namespace Tests\Support\Sharing;
 
 use App\Sharing\Contracts\ShareGatewayProvider;
 use App\Sharing\Support\ShareGatewayRegistry;
-use App\Sharing\Support\ShareRecordRegistry;
+use App\Sharing\Support\Share\ShareRecordRegistry;
 use App\Support\Domain;
 use App\Support\DomainEntry;
 

@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Plans\Data;
 
 use App\Projects\Data\ProjectOwner;
-use App\Support\AssignmentHolder;
+use App\Support\Assign\AssignmentHolder;
 use Domain\Plans\Enums\PlanStatus;
 use Domain\Plans\Enums\PlanType;
 use PhpOption\Option;

@@ -7,7 +7,7 @@ namespace Tests\Support\Bus;
 use App\Bus\CommittedListenerFailures as ProductionListenerFailures;
 use App\Bus\Contracts\CommittedListenerFailures;
 use App\Bus\Exceptions\CommittedFactListenerFailed;
-use App\Support\Reflector;
+use App\Support\Reflection\Reflector;
 use Closure;
 use Illuminate\Contracts\Container\Container;
 use PHPUnit\Framework\Assert;

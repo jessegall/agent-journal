@@ -14,6 +14,7 @@ use App\Support\Bootstrappers\MigrationsBootstrapper;
 use App\Support\Bootstrappers\MorphAliasesBootstrapper;
 use App\Support\Bootstrappers\ScriptDefinitionsBootstrapper;
 use App\Support\Contracts\Domains\DomainBootstrapper;
+use App\Support\Reflection\Reflector;
 
 /**
  * One domain of the application: what it owns, the domains it may use, and the steps its boot runs. Every domain loads

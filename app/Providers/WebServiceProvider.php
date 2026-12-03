@@ -42,7 +42,7 @@ use App\Support\Files\Data\FilePath;
 use App\Support\Files\Enums\Place;
 use App\Support\InstalledVersion;
 use App\Support\MenuBuilder;
-use App\Support\NavigationReader;
+use App\Support\Navigation\NavigationReader;
 use App\Support\OwnerAutoAssignmentAccess;
 use App\Support\PageChangeBroadcastLog;
 use App\Support\PageComponents;

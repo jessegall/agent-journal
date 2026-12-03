@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Support\EntryPoints;
 
-use App\Support\Reflector;
+use App\Support\Reflection\Reflector;
 
 /**
  * What the entries read from the code and the entries the tests name disagree on: a test away from where its entry's

@@ -6,7 +6,7 @@ namespace Tests\Architecture;
 
 use App\Support\Eloquent\HasUlidKey;
 use App\Support\Eloquent\JournalModel;
-use App\Support\Reflector;
+use App\Support\Reflection\Reflector;
 use Tests\Architecture\Support\ProjectModels;
 use Tests\Fixtures\JournalModels\Models\LooseRecord;
 use Tests\TestCase;

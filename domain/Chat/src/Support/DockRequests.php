@@ -14,7 +14,7 @@ use App\Projects\Data\ProjectOwner;
 use App\Sessions\Contracts\AgentDirectory;
 use App\States\Exceptions\StackTargetRefused;
 use App\Support\ActorReference;
-use Domain\Chat\Contracts\Docking\DockableProvider;
+use Domain\Chat\Contracts\Docking\Dockable\DockableProvider;
 use Domain\Chat\Contracts\Docking\DockRegistry;
 use Domain\Chat\Data\DockDefinition;
 use Domain\Chat\Exceptions\ChatUnavailable;

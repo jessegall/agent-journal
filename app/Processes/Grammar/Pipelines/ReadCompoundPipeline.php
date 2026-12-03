@@ -12,7 +12,7 @@ use App\Processes\Grammar\Pipes\CloseCompoundNode;
 use App\Processes\Grammar\Pipes\OpenCompoundNode;
 use App\Processes\Grammar\Pipes\ParseCompoundList;
 use App\Processes\Grammar\Pipes\SkipCompoundClosingToken;
-use App\Processes\Grammar\UnparsedCompound;
+use App\Processes\Grammar\Unparsed\UnparsedCompound;
 use App\Support\Pipelines\Support\Step;
 
 /**

@@ -13,7 +13,7 @@ use App\Projects\Contracts\Work\StackTransaction;
 use App\Sessions\Contracts\StartTransaction;
 use App\Skills\Contracts\Work\StackTransactionRunner;
 use App\States\AgentState;
-use App\Support\Reflector;
+use App\Support\Reflection\Reflector;
 use App\Support\StackTransaction as StackTransactionOwner;
 use Illuminate\Contracts\Container\Container;
 use Tests\Support\CodeReferenceScan;

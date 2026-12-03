@@ -9,7 +9,7 @@ use App\Assignments\Contracts\SharedHolders as SharedHoldersContract;
 use App\Inboxes\Models\Inbox;
 use App\Inboxes\Models\InboxMember;
 use App\Support\ActorReference;
-use App\Support\AssigneeIdentity;
+use App\Support\Assign\AssigneeIdentity;
 
 /**
  * An actor shares the work of every inbox it is attached to.

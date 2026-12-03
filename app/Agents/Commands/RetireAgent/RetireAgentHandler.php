@@ -20,7 +20,7 @@ use App\Bus\Answers\AfterCommit;
 use App\Bus\Contracts\CommandHandler;
 use App\Inboxes\Contracts\InboxParticipationEnding;
 use App\Support\ActorReference;
-use App\Support\AssigneeIdentity;
+use App\Support\Assign\AssigneeIdentity;
 use App\Support\AssignmentResult;
 use App\Support\Lifecycle\AgentLocks;
 use Carbon\CarbonImmutable;

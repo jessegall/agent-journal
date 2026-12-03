@@ -8,7 +8,7 @@ use App\Bus\Contracts\CommandMiddleware as CommandMiddlewareContract;
 use App\Http\Pages\Resolver;
 use App\States\AgentState;
 use App\Support\Command;
-use App\Support\Reflector;
+use App\Support\Reflection\Reflector;
 use Illuminate\Console\Command as ArtisanCommand;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\ServiceProvider;

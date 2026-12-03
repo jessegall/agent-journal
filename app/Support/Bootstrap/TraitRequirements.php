@@ -6,7 +6,7 @@ namespace App\Support\Bootstrap;
 
 use App\Support\Bootstrap\Attributes\Rules\RequiresInterface;
 use App\Support\Bootstrap\Exceptions\TraitInterfaceMissing;
-use App\Support\Reflector;
+use App\Support\Reflection\Reflector;
 
 /**
  * Checks that a class implements what each of its traits asks for with #[RequiresInterface], once per class: the

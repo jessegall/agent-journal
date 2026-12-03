@@ -15,7 +15,7 @@ use App\Access\Contracts\StartProfileAdmission as StartProfileAdmissionContract;
 use App\Access\Data\PolicyDefinition;
 use App\Access\Data\ReadEntitlement;
 use App\Access\ReadAdmission;
-use App\Access\SystemEntryPolicies;
+use App\Access\System\SystemEntryPolicies;
 use App\Accounts\Models\Account;
 use App\Accounts\Policies\AccountPolicy;
 use App\Actors\Contracts\CurrentActor;

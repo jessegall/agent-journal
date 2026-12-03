@@ -13,7 +13,7 @@ use App\States\Engine\Ticks\TickContext;
 use App\States\StateCatalog\StateTypeRegistry;
 use App\States\StateLoading\RegisteredStateType;
 use App\Support\Reflection\ReflectedProperty;
-use App\Support\Reflector;
+use App\Support\Reflection\Reflector;
 use Carbon\CarbonImmutable;
 use PHPUnit\Framework\TestCase;
 use Tests\Fixtures\Hooks\Ticks\ScriptedOccurrenceGuard;

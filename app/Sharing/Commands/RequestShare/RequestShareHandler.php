@@ -13,7 +13,7 @@ use App\Sharing\Models\ShareAudit;
 use App\Sharing\Models\ShareInstallation;
 use App\Sharing\Support\ShareProposal;
 use App\Sharing\Support\ShareProposalStatus;
-use App\Sharing\Support\ShareRecordRegistry;
+use App\Sharing\Support\Share\ShareRecordRegistry;
 use App\Support\RecordIdentity;
 use Carbon\CarbonImmutable;
 

@@ -13,7 +13,7 @@ use App\Assignments\Contracts\AssignedWorkQuery;
 use App\Assignments\Contracts\AssignmentProviders;
 use App\Assignments\Contracts\AutoAssignmentWriter;
 use App\Bus\Contracts\CommandHandler;
-use App\Support\AssigneeIdentity;
+use App\Support\Assign\AssigneeIdentity;
 use App\Support\AssignmentResult;
 use App\Support\AutoAssignmentFact;
 use App\Support\RecordIdentity;

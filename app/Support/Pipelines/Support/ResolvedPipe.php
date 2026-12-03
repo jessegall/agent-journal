@@ -5,11 +5,11 @@ declare(strict_types=1);
 namespace App\Support\Pipelines\Support;
 
 use App\Bus\Contracts\Pipe;
-use App\Support\DeclaredType;
+use App\Support\Reflection\DeclaredType;
 use App\Support\Pipelines\Exceptions\NotAPipelineStep;
 use App\Support\Pipelines\Exceptions\StepOutOfOrder;
 use App\Support\Reflection\Exceptions\ClassMissing;
-use App\Support\Reflector;
+use App\Support\Reflection\Reflector;
 use Closure;
 
 /**

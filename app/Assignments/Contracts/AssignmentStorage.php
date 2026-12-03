@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Assignments\Contracts;
 
-use App\Support\AssigneeIdentity;
-use App\Support\Assignment;
+use App\Support\Assign\AssigneeIdentity;
+use App\Support\Assign\Assignment;
 use App\Support\AssignmentResult;
 use App\Support\RecordIdentity;
 use Closure;

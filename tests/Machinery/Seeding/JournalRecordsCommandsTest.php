@@ -15,7 +15,7 @@ use App\Settings\Commands\SetStringSetting\SetStringSettingCommand;
 use App\Settings\Data\SettingReference;
 use App\Settings\Data\SettingsChange;
 use App\Settings\Enums\SettingsOutcome;
-use App\Settings\SettingRegistry;
+use App\Settings\Setting\SettingRegistry;
 use Illuminate\Support\Str;
 use PHPUnit\Framework\AssertionFailedError;
 use Tests\Support\Bus\Exceptions\RecordedReplyRefused;

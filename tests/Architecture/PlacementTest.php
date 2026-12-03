@@ -29,4 +29,36 @@ final class PlacementTest extends TestCase
 
         $this->assertStringContainsString($moveLine, $check->output());
     }
+
+    public function test_related_loose_classes_in_a_domain_share_a_named_folder(): void
+    {
+        $moves = ToolCheck::run([
+            PHP_BINARY, 'tools/refactoring/placement.php', '--groups', '--list', 'tests/Fixtures/Placement',
+        ]);
+
+        $this->assertSame(
+            array_map(
+                fn (string $class) => "Domain\\Library\\Support\\{$class} "
+                    ."Domain\\Library\\Support\\Reflection\\{$class} # related loose classes",
+                ['ReflectedProperty', 'ReflectionCatalogue', 'Reflector', 'ReflectorNegation'],
+            ),
+            explode("\n", trim($moves->output())),
+        );
+    }
+
+    public function test_two_words_with_a_plural_sibling_produce_moves_for_every_class(): void
+    {
+        $moves = ToolCheck::run([
+            PHP_BINARY, 'tools/refactoring/placement.php', '--nested', '--list', 'tests/Fixtures/Placement',
+        ]);
+
+        $this->assertSame(
+            array_map(
+                fn (string $class) => "App\\Agents\\StateEvents\\{$class} App\\Agents\\States\\Events\\{$class}"
+                    .' # nest app/Agents/StateEvents in app/Agents/States/Events',
+                ['StateEventOrigin', 'Support\\StateEventPayload'],
+            ),
+            explode("\n", trim($moves->output())),
+        );
+    }
 }

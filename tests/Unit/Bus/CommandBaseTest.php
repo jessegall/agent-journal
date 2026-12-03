@@ -10,7 +10,7 @@ use App\Support\Command;
 use App\Support\Exceptions\CommandDispatcherMissing;
 use App\Support\PlainValue;
 use App\Support\Reflection\ReflectedProperty;
-use App\Support\Reflector;
+use App\Support\Reflection\Reflector;
 use PHPUnit\Framework\TestCase;
 use Tests\Fixtures\Bus\Proof\BoundItem;
 

@@ -7,7 +7,7 @@ namespace Tests\Architecture;
 use App\Bus\Contracts\CommandHandler;
 use App\Bus\Contracts\Events\Listener;
 use App\States\Contracts\Events\Event;
-use App\Support\Reflector;
+use App\Support\Reflection\Reflector;
 use PhpOption\None;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Architecture\Support\DomainFiles;

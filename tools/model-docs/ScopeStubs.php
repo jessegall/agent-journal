@@ -4,14 +4,14 @@ declare(strict_types=1);
 
 namespace Tools\ModelDocs;
 
-use App\Support\DeclaredType;
+use App\Support\Reflection\DeclaredType;
 use App\Support\Files\Contracts\Files;
 use App\Support\Files\Data\Depth;
 use App\Support\Files\Data\FilePath;
 use App\Support\Files\Enums\Place;
-use App\Support\ReflectedMethod;
-use App\Support\ReflectedParameter;
-use App\Support\Reflector;
+use App\Support\Reflection\ReflectedMethod;
+use App\Support\Reflection\ReflectedParameter;
+use App\Support\Reflection\Reflector;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;

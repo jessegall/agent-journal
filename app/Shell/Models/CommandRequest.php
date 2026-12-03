@@ -25,7 +25,7 @@ use App\Support\ActorReference;
 use App\Support\Eloquent\Accessor;
 use App\Support\Eloquent\HasActorColumns;
 use App\Support\Eloquent\JournalModel;
-use App\Support\Eloquent\ProjectMembership;
+use App\Support\Eloquent\Project\ProjectMembership;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;

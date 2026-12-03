@@ -10,7 +10,7 @@ use App\Access\Contracts\PolicyCatalogue;
 use App\Access\Contracts\ReadGrant as ReadGrantContract;
 use App\Access\Data\PolicyDefinition;
 use App\Access\Repositories\Support\AgentAuthority;
-use App\Access\SystemEntryPolicies;
+use App\Access\System\SystemEntryPolicies;
 use App\Actors\ActiveActorCounterRegistry;
 use App\Actors\ActorAttention;
 use App\Actors\Contracts\ActorAttention as ActorAttentionContract;

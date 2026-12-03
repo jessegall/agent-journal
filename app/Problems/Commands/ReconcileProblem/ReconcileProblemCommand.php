@@ -7,7 +7,7 @@ namespace App\Problems\Commands\ReconcileProblem;
 use App\Bus\Attributes\Entry;
 use App\Bus\Enums\CommandEntry;
 use App\Problems\Data\ProblemSubject;
-use App\Problems\ProblemScanContext;
+use App\Problems\Problem\ProblemScanContext;
 use App\Support\Command;
 
 /**

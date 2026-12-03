@@ -6,7 +6,7 @@ namespace Tests\Unit\Records;
 
 use App\Records\Exceptions\RecordProviderInvalid;
 use App\Records\RecordSummaries;
-use App\Support\Reflector;
+use App\Support\Reflection\Reflector;
 use Illuminate\Container\Container;
 use PHPUnit\Framework\TestCase;
 use Tests\Fixtures\Modules\Notes\NoteRecords;

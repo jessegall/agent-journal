@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Support;
 
-use App\Support\AssignmentHolder;
+use App\Support\Assign\AssignmentHolder;
 use Domain\Tasks\Data\TaskDetails;
 use Domain\Tasks\Data\TaskExecution;
 use Domain\Tasks\Data\TaskText;

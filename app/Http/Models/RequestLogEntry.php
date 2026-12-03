@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Http\Models;
 
-use App\Http\RequestLog\Data\RecordedRequest;
-use App\Http\RequestLog\Data\RequestHeaderData;
-use App\Http\RequestLog\Data\RequestLogFilter;
+use App\Http\Requests\Log\Data\RecordedRequest;
+use App\Http\Requests\Log\Data\RequestHeaderData;
+use App\Http\Requests\Log\Data\RequestLogFilter;
 use App\Mcp\Concerns\BoundedReads;
 use App\Mcp\Concerns\Linkable;
 use App\Records\Contracts\ReadableModel;

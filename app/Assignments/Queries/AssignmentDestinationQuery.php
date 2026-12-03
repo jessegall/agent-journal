@@ -7,7 +7,7 @@ namespace App\Assignments\Queries;
 use App\Assignments\Contracts\Assignee;
 use App\Assignments\Contracts\AssignmentDestinationQuery as AssignmentDestinationResolverContract;
 use App\Assignments\DestinationRegistry;
-use App\Support\AssigneeIdentity;
+use App\Support\Assign\AssigneeIdentity;
 
 /**
  * The assignee side of a recipient's destinations.

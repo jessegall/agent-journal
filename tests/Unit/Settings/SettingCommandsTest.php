@@ -23,7 +23,7 @@ use App\Settings\Declarations\IntegerSetting;
 use App\Settings\Exceptions\SettingHandleUnknown;
 use App\Settings\Exceptions\SettingReferenceInvalid;
 use App\Settings\Exceptions\SettingValueInvalid;
-use App\Settings\SettingCommands;
+use App\Settings\Setting\SettingCommands;
 use App\Support\DomainRegistry;
 use App\Support\Reflection\CatalogueReflectorFactory;
 use Tests\Fixtures\Domains\Reviews\Enums\ReviewLevel;

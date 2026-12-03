@@ -16,7 +16,7 @@ use App\Bus\Enums\CommandEntry;
 use App\Bus\Exceptions\CommandNotRegistered;
 use App\Bus\RequestKey;
 use App\Records\Models\AssignmentRecord;
-use App\States\Engine\EngineAccess;
+use App\States\Engine\Engine\EngineAccess;
 use App\States\Engine\Exceptions\EngineAccessRefused;
 use Domain\Tasks\Models\Task;
 use Domain\Tasks\TasksDomain;

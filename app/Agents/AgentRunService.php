@@ -9,7 +9,7 @@ use App\Docker\Data\Container;
 use App\Drivers\AgentContainerService;
 use App\Drivers\Data\AgentRun;
 use App\Drivers\DriverService;
-use App\Projects\ProjectService;
+use App\Projects\Project\ProjectService;
 use App\Sessions\Models\SessionTurn;
 use App\Sessions\SessionTokens;
 use App\Skills\SessionSkillService;

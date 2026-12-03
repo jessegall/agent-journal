@@ -8,7 +8,7 @@ use App\Bus\Contracts\PipelineDefinition;
 use App\Processes\Grammar\NodeRead;
 use App\Processes\Grammar\Pipes\CheckCommandStart;
 use App\Processes\Grammar\Syntax\Queries\CommandReaderQuery;
-use App\Processes\Grammar\UnparsedCommand;
+use App\Processes\Grammar\Unparsed\UnparsedCommand;
 use App\Support\Pipelines\Support\Step;
 
 /**

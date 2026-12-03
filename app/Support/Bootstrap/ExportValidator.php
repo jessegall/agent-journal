@@ -8,7 +8,7 @@ use App\Bus\Contracts\Command;
 use App\States\Contracts\Events\Event;
 use App\Support\Bootstrap\Exceptions\InvalidExports;
 use App\Support\Exports as DeclaredExports;
-use App\Support\Reflector;
+use App\Support\Reflection\Reflector;
 use Illuminate\Database\Eloquent\Model;
 use Throwable;
 
@@ -58,7 +58,7 @@ final class ExportValidator
         'App\Mcp\Tools\Concerns\ReadsAssignmentArguments',
         'App\Sharing\Concerns\RendersRefusal',
         'App\Support\Command',
-        'App\Support\Reflector',
+        'App\Support\Reflection\Reflector',
     ];
 
     /**

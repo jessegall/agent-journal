@@ -7,7 +7,7 @@ namespace Tests\Unit\Reflection;
 use App\Support\Reflection\CatalogueReflectorFactory;
 use App\Support\Reflection\Contracts\ReflectorFactory;
 use App\Support\Reflection\Exceptions\QuestionNotNegatable;
-use App\Support\Reflector;
+use App\Support\Reflection\Reflector;
 use PHPUnit\Framework\TestCase;
 use Tests\Fixtures\Reflection\Labelled;
 use Tests\Fixtures\Reflection\MarkedParcel;

@@ -19,7 +19,7 @@ use App\Shell\Exceptions\ClassificationRuleRefused;
 use App\Shell\Support\Casts\RuleScopeCast;
 use App\Support\Eloquent\JournalModel;
 use App\Support\Eloquent\NamedByRuleScope;
-use App\Support\Eloquent\ProjectMembership;
+use App\Support\Eloquent\Project\ProjectMembership;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;

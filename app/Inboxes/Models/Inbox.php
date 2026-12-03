@@ -16,7 +16,7 @@ use App\Mcp\Concerns\Linkable;
 use App\Messages\Exceptions\InboxUnavailable;
 use App\Records\Contracts\ReadableModel;
 use App\Support\ActorReference;
-use App\Support\AssigneeIdentity;
+use App\Support\Assign\AssigneeIdentity;
 use App\Support\Concerns\OrdersById;
 use App\Support\Eloquent\Accessor;
 use App\Support\Eloquent\JournalModel;

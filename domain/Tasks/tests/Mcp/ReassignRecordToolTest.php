@@ -9,7 +9,7 @@ use App\Assignments\Commands\ReassignRecord\ReassignRecordCommand;
 use App\Assignments\Enums\AssignmentOutcomeType;
 use App\Mcp\Tools\ReassignRecordTool;
 use App\Support\ActorReference;
-use App\Support\AssigneeIdentity;
+use App\Support\Assign\AssigneeIdentity;
 use App\Support\AssignmentResult;
 use App\Support\RecordIdentity;
 use Domain\Tasks\TasksDomain;

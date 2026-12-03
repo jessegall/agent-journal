@@ -13,7 +13,7 @@ use App\Support\Files\Enums\Place;
 use App\Support\Files\Exceptions\FileReadReentered;
 use App\Support\Files\Exceptions\PlaceUnavailable;
 use App\Support\Files\Files;
-use App\Support\Reflector;
+use App\Support\Reflection\Reflector;
 use Illuminate\Filesystem\Filesystem;
 use Tests\TestCase;
 

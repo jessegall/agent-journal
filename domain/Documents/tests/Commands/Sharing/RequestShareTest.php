@@ -18,7 +18,7 @@ use App\Sharing\Models\Share;
 use App\Sharing\Models\ShareAudit;
 use App\Sharing\Models\ShareGatewayConfiguration;
 use App\Sharing\Models\ShareGatewayOperation;
-use App\Sharing\Support\ShareDuration;
+use App\Sharing\Support\Share\ShareDuration;
 use App\Sharing\Support\ShareProposal;
 use App\Sharing\Support\ShareProposalReader;
 use App\Sharing\Support\ShareProposalStatus;

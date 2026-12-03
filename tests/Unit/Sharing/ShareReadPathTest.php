@@ -6,11 +6,11 @@ namespace Tests\Unit\Sharing;
 
 use App\Sharing\Exceptions\ShareReadRefused;
 use App\Sharing\Exceptions\UnknownShareRelation;
-use App\Sharing\Support\ShareCursor;
-use App\Sharing\Support\ShareCursors;
-use App\Sharing\Support\SharePlace;
-use App\Sharing\Support\ShareReadPath;
-use App\Sharing\Support\ShareRecordRegistry;
+use App\Sharing\Support\Share\ShareCursor;
+use App\Sharing\Support\Share\ShareCursors;
+use App\Sharing\Support\Share\SharePlace;
+use App\Sharing\Support\Share\ShareReadPath;
+use App\Sharing\Support\Share\ShareRecordRegistry;
 use App\Support\RecordIdentity;
 use Tests\Commands\Sharing\SharingTestCase;
 use Tests\Fixtures\Domains\Pamphlets\PamphletsDomain;

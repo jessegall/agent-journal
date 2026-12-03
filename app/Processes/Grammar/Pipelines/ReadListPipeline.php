@@ -12,7 +12,7 @@ use App\Processes\Grammar\Pipes\CollectListItems;
 use App\Processes\Grammar\Pipes\CompleteList;
 use App\Processes\Grammar\Pipes\ParseListItem;
 use App\Processes\Grammar\Pipes\SkipListSeparator;
-use App\Processes\Grammar\UnparsedList;
+use App\Processes\Grammar\Unparsed\UnparsedList;
 use App\Support\Pipelines\Support\Step;
 
 /**

@@ -8,7 +8,7 @@ use App\Http\Requests\Concerns\ReadsIdempotencyKey;
 use App\Http\Requests\Sharing\Concerns\ReadsConfirmedPreview;
 use App\Http\Requests\Sharing\Concerns\ReadsShareId;
 use App\Sharing\Commands\ApproveShareRequest\ApproveShareRequestCommand;
-use App\Sharing\Support\ShareDuration;
+use App\Sharing\Support\Share\ShareDuration;
 use Illuminate\Foundation\Http\FormRequest;
 
 /**

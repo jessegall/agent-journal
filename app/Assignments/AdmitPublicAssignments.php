@@ -13,7 +13,7 @@ use App\Assignments\Contracts\AssignmentDestinationQuery;
 use App\Assignments\Contracts\AssignmentProviders;
 use App\Assignments\Policies\AssignmentRecipientPolicy;
 use App\Projects\Contracts\ProjectEdges;
-use App\Support\AssigneeIdentity;
+use App\Support\Assign\AssigneeIdentity;
 use App\Support\RecordIdentity;
 
 /**

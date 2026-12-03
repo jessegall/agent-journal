@@ -7,12 +7,15 @@ declare(strict_types=1);
  * meet: a class used by one subject alone belongs in that subject. --list prints move.php lines. --folders lists the
  * top folders that own no model: one most subjects use is a helper for Support, one only one subject uses joins it.
  *
- *   php tools/refactoring/placement.php [--list|--folders] [<root>]
+ *   php tools/refactoring/placement.php [--list] [--folders|--groups|--nested] [<root>]
  */
 
 require_once __DIR__.'/../../vendor/autoload.php';
 require_once __DIR__.'/php-parse.php';
+require_once __DIR__.'/name-word-splitting.php';
 
+use Illuminate\Support\Str;
+use PhpParser\Node\Name;
 use PhpParser\Node\Stmt\Class_;
 use PhpParser\Node\Stmt\Enum_;
 use PhpParser\Node\Stmt\Interface_;
@@ -41,16 +44,60 @@ const NO_SUBJECTS = [
 // A folder with more loose classes than this is grouped.
 const GROUP_FOLDER_MINIMUM = 8;
 
+// These folders already group classes by their architectural role.
+const ROLE_FOLDERS = [
+    'Attributes',
+    'CommandMiddleware',
+    'Commands',
+    'Concerns',
+    'Contracts',
+    'Controllers',
+    'Data',
+    'Enums',
+    'Events',
+    'Exceptions',
+    'Jobs',
+    'Listeners',
+    'Middleware',
+    'Models',
+    'Pipes',
+    'Policies',
+    'Queries',
+    'Repositories',
+    'Requests',
+    'Resolvers',
+    'States',
+    'Tools',
+];
+
 // A folder this many subjects use serves them all.
 const HELPER_USER_MINIMUM = 4;
 
 $isListing = in_array('--list', $argv, true);
 $isListingFolders = in_array('--folders', $argv, true);
 $isListingGroups = in_array('--groups', $argv, true);
+$isListingNested = in_array('--nested', $argv, true);
 $root = array_values(array_filter(array_slice($argv, 1), fn (string $argument) => ! str_starts_with($argument, '--')))[0]
     ?? dirname(__DIR__, 2);
 
+$codeRoots = ["{$root}/app", ...(glob("{$root}/domain/*/src", GLOB_ONLYDIR) ?: [])];
 $finder = new NodeFinder();
+
+if ($isListingGroups || $isListingNested) {
+    $lines = [];
+
+    foreach ($codeRoots as $codeRoot) {
+        foreach (foldersIn($codeRoot) as $folder) {
+            $found = $isListingGroups ? groupsIn($folder, $isListing, $root) : nestingIn($folder, $isListing, $root);
+            array_push($lines, ...$found);
+        }
+    }
+
+    sort($lines);
+    echo implode("\n", $lines), $lines === [] ? '' : "\n";
+    exit(0);
+}
+
 $declared = [];
 $users = [];
 $texts = [];
@@ -80,32 +127,18 @@ foreach (new RecursiveIteratorIterator(new RecursiveDirectoryIterator("{$root}/a
     }
 }
 
-if ($isListingGroups) {
-    $lines = [];
-
-    foreach ([
-        "{$root}/app",
-        ...(glob("{$root}/domain/*/src") ?: []),
-    ] as $codeRoot) {
-        foreach (new RecursiveIteratorIterator(new RecursiveDirectoryIterator($codeRoot, FilesystemIterator::SKIP_DOTS), RecursiveIteratorIterator::SELF_FIRST) as $folder) {
-            if ($folder->isDir()) {
-                array_push($lines, ...groupsIn($folder->getPathname(), $texts, $isListing, $root));
-            }
-        }
-
-        array_push($lines, ...groupsIn($codeRoot, $texts, $isListing, $root));
-    }
-
-    echo implode("\n", $lines), $lines === [] ? '' : "\n";
-    exit(0);
-}
-
 if ($isListingFolders) {
     echo implode("\n", folderFindings(array_keys($declared), $users, $root)), "\n";
     exit(0);
 }
 
 $faults = [];
+
+foreach ($codeRoots as $codeRoot) {
+    foreach (foldersIn($codeRoot) as $folder) {
+        array_push($faults, ...nestingIn($folder, $isListing, $root));
+    }
+}
 
 foreach (array_keys($declared) as $class) {
     $parts = explode('\\', $class);
@@ -202,54 +235,101 @@ function folderFindings(array $classes, array $users, string $root): array
     return $findings;
 }
 
-/**
- * The groups of loose classes in a folder that use each other: every group of three or more, named by the first word
- * of its centre, the class the others use most; with $isListing, the move lines into that nested folder.
- *
- * @param  array<string, string>  $texts
- * @return list<string>
- */
-function groupsIn(string $folder, array $texts, bool $isListing, string $root): array
+/** @return iterable<string> */
+function foldersIn(string $root): iterable
 {
-    $loose = array_values(array_filter(glob("{$folder}/*.php") ?: [], fn (string $file) => isset($texts[$file])));
+    yield $root;
 
-    $kindFolders = [
-        'Contracts',
-        'Data',
-        'Enums',
-        'Events',
-        'Exceptions',
-        'Models',
-        'Listeners',
-        'Commands',
-        'Policies',
-        'Jobs',
-        'States',
-        'Repositories',
-        'Queries',
-        'Resolvers',
-        'Attributes',
-        'Concerns',
-        'Controllers',
-        'Requests',
-        'Middleware',
-        'Pipes',
-        'Tools',
-    ];
+    $folders = new RecursiveIteratorIterator(
+        new RecursiveDirectoryIterator($root, FilesystemIterator::SKIP_DOTS),
+        RecursiveIteratorIterator::SELF_FIRST,
+    );
 
-    if (count($loose) <= GROUP_FOLDER_MINIMUM || in_array(basename($folder), $kindFolders, true)) {
+    foreach ($folders as $folder) {
+        if ($folder->isDir()) {
+            yield $folder->getPathname();
+        }
+    }
+}
+
+/** @return list<string> */
+function nestingIn(string $folder, bool $isListing, string $root): array
+{
+    $name = basename($folder);
+    $words = wordsOf($name);
+
+    if (count($words) !== 2 || in_array($name, ROLE_FOLDERS, true)) {
         return [];
     }
 
-    $names = array_map(fn (string $file) => basename($file, '.php'), $loose);
+    [$subject, $role] = array_map(ucfirst(...), $words);
+    $parent = dirname($folder).'/'.Str::pluralStudly($subject);
+
+    if (! is_dir($parent)) {
+        return [];
+    }
+
+    $relative = substr($folder, strlen($root) + 1);
+    $target = substr($parent, strlen($root) + 1).'/'.$role;
+
+    if (! $isListing) {
+        return ["{$relative} belongs in {$target}"];
+    }
+
+    return nestedClassMoves($folder, $relative, $target);
+}
+
+/** @return list<string> */
+function nestedClassMoves(string $folder, string $relative, string $target): array
+{
+    $oldNamespace = namespaceOf($relative);
+    $newNamespace = namespaceOf($target);
+    $lines = [];
+
+    foreach (foldersIn($folder) as $child) {
+        foreach (glob("{$child}/*.php") ?: [] as $file) {
+            $suffix = str_replace('/', '\\', substr($file, strlen($folder), -4));
+            $lines[] = "{$oldNamespace}{$suffix} {$newNamespace}{$suffix} # nest {$relative} in {$target}";
+        }
+    }
+
+    return $lines;
+}
+
+/** @return list<string> */
+function groupsIn(string $folder, bool $isListing, string $root): array
+{
+    $loose = glob("{$folder}/*.php") ?: [];
+
+    if (count($loose) <= GROUP_FOLDER_MINIMUM || in_array(basename($folder), ROLE_FOLDERS, true)) {
+        return [];
+    }
+
+    $relative = substr($folder, strlen($root) + 1);
+    $namespace = namespaceOf($relative);
+    $shortNames = array_map(fn (string $file) => basename($file, '.php'), $loose);
+    $names = array_map(fn (string $name) => "{$namespace}\\{$name}", $shortNames);
+    $families = array_combine($names, array_map(fn (string $name) => substr(wordsOf($name)[0], 0, 3), $shortNames));
     $parents = array_combine($names, $names);
     $usedBy = array_fill_keys($names, 0);
+    $neighbours = [];
+    $finder = new NodeFinder();
 
     foreach ($loose as $index => $file) {
-        foreach ($names as $other) {
-            if ($other !== $names[$index] && preg_match('/\\b'.preg_quote($other, '/').'\\b/', $texts[$file]) === 1) {
-                $usedBy[$other]++;
-                $parents[rootOf($parents, $names[$index])] = rootOf($parents, $other);
+        $class = $names[$index];
+        $references = classReferences($finder, $file);
+
+        foreach (array_keys(array_intersect_key($references, $parents)) as $other) {
+            if ($other === $class) {
+                continue;
+            }
+
+            $usedBy[$other]++;
+            $neighbours[$class][$other] = true;
+            $neighbours[$other][$class] = true;
+
+            if ($families[$class] === $families[$other]) {
+                $parents[rootOf($parents, $class)] = rootOf($parents, $other);
             }
         }
     }
@@ -260,27 +340,145 @@ function groupsIn(string $folder, array $texts, bool $isListing, string $root): 
         $groups[rootOf($parents, $name)][] = $name;
     }
 
+    $groups = includeRelatedClasses($groups, $parents, $neighbours);
+
     $lines = [];
 
     foreach ($groups as $members) {
-        // A group that is most of the folder is the folder itself: nothing to nest.
-        if (count($members) < 3 || count($members) > count($names) / 2) {
+        if (count($members) < 3 || count($members) > count($names) / 2 || ! isCohesive($members, $neighbours)) {
             continue;
         }
 
-        usort($members, fn (string $one, string $two) => $usedBy[$two] <=> $usedBy[$one]);
-        preg_match('/^[A-Z][a-z]+/', $members[0], $word);
-        $relative = substr($folder, strlen($root) + 1);
-        $namespace = namespaceOf($relative);
+        $groupFamily = $families[$members[0]];
+        usort($members, fn (string $one, string $two) => [
+            $families[$two] === $groupFamily,
+            $usedBy[$two],
+            $one,
+        ] <=> [
+            $families[$one] === $groupFamily,
+            $usedBy[$one],
+            $two,
+        ]);
+        $shortNames = array_map(fn (string $class) => substr($class, strlen($namespace) + 1), $members);
+        $group = groupFolder($folder, $shortNames);
 
-        foreach ($members as $member) {
+        foreach ($shortNames as $member) {
+            if ($isListing && $group === '') {
+                continue;
+            }
+
+            $label = $group === '' ? 'name?' : $group;
             $lines[] = $isListing
-                ? "{$namespace}\\{$member} {$namespace}\\{$word[0]}\\{$member} # a group of loose classes that use each other"
-                : "{$relative}: {$word[0]}/ <- {$member}";
+                ? "{$namespace}\\{$member} {$namespace}\\{$label}\\{$member} # related loose classes"
+                : "{$relative}: {$label}/ <- {$member}";
         }
     }
 
     return $lines;
+}
+
+/** @return array<string, true> */
+function classReferences(NodeFinder $finder, string $file): array
+{
+    $references = [];
+    $tree = parsedOnce($file, (string) file_get_contents($file));
+
+    foreach ($finder->findInstanceOf($tree, Name::class) as $name) {
+        $resolved = $name->getAttribute('resolvedName');
+
+        if ($resolved instanceof Name) {
+            $references[$resolved->toString()] = true;
+        }
+    }
+
+    return $references;
+}
+
+/**
+ * @param  array<string, list<string>>  $groups
+ * @param  array<string, string>  $parents
+ * @param  array<string, array<string, true>>  $neighbours
+ * @return array<string, list<string>>
+ */
+function includeRelatedClasses(array $groups, array $parents, array $neighbours): array
+{
+    $expanded = $groups;
+
+    foreach ($groups as $root => $members) {
+        if (count($members) !== 1 || ! isset($neighbours[$root])) {
+            continue;
+        }
+
+        $votes = array_count_values(array_map(
+            fn (string $neighbour) => rootOf($parents, $neighbour),
+            array_keys($neighbours[$root]),
+        ));
+        arsort($votes);
+        $preferred = array_key_first($votes);
+
+        if ($votes[$preferred] < 2 || $votes[$preferred] <= count($neighbours[$root]) / 2) {
+            continue;
+        }
+
+        $expanded[$preferred][] = $root;
+        unset($expanded[$root]);
+    }
+
+    return $expanded;
+}
+
+/**
+ * @param  list<string>  $members
+ * @param  array<string, array<string, true>>  $neighbours
+ */
+function isCohesive(array $members, array $neighbours): bool
+{
+    $inside = 0;
+    $outside = 0;
+    $membership = array_fill_keys($members, true);
+
+    foreach ($members as $member) {
+        $edges = $neighbours[$member] ?? [];
+        $inside += count(array_intersect_key($edges, $membership));
+        $outside += count(array_diff_key($edges, $membership));
+    }
+
+    return $inside / 2 > $outside;
+}
+
+/** @param list<string> $members */
+function groupFolder(string $folder, array $members): string
+{
+    $words = array_map(fn (string $name) => wordsOf($name)[0], $members);
+    $centre = $words[0];
+    $family = substr($centre, 0, 3);
+    $shared = array_filter($words, fn (string $word) => str_starts_with($word, $family));
+
+    if (count($shared) < 2) {
+        return '';
+    }
+
+    $prefix = $centre;
+
+    foreach ($shared as $word) {
+        while (! str_starts_with($word, $prefix)) {
+            $prefix = substr($prefix, 0, -1);
+        }
+    }
+
+    foreach (glob("{$folder}/*", GLOB_ONLYDIR) ?: [] as $child) {
+        if (str_starts_with(strtolower(basename($child)), $prefix)) {
+            return basename($child);
+        }
+    }
+
+    foreach ($shared as $word) {
+        if ($word === $prefix || str_ends_with($word, 'ion')) {
+            return ucfirst($word);
+        }
+    }
+
+    return ucfirst($prefix);
 }
 
 /**

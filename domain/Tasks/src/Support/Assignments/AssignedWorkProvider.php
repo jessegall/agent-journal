@@ -6,7 +6,7 @@ namespace Domain\Tasks\Support\Assignments;
 
 use App\Assignments\Contracts\AssignedWorkProvider as AssignedWorkProviderContract;
 use App\Assignments\Contracts\AssignmentQuery;
-use App\Support\AssigneeIdentity;
+use App\Support\Assign\AssigneeIdentity;
 use Domain\Tasks\Models\Task;
 use Domain\Tasks\Support\TaskType;
 use Illuminate\Container\Attributes\Scoped;

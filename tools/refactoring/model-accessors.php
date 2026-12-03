@@ -14,7 +14,7 @@ declare(strict_types=1);
  *       the Accessors section, and PHPStan to find the callers that still call them.
  */
 
-use App\Support\Reflector;
+use App\Support\Reflection\Reflector;
 use Illuminate\Database\Eloquent\Model;
 use PhpParser\Node;
 use PhpParser\Node\Stmt\Class_;

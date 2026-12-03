@@ -8,8 +8,8 @@ use App\States\Contracts\StartPayload;
 use App\States\Contracts\StateBuilder as StateBuilderContract;
 use App\States\Exceptions\StartPayloadRefused;
 use App\States\StateLoading\RegisteredStateType;
-use App\Support\ReflectedParameter;
-use App\Support\Reflector;
+use App\Support\Reflection\ReflectedParameter;
+use App\Support\Reflection\Reflector;
 use Illuminate\Container\Container;
 use PhpOption\Option;
 

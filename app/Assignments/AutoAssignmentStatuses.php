@@ -13,7 +13,7 @@ use App\Assignments\Exceptions\AssignmentCandidatesTooLarge;
 use App\Assignments\Exceptions\AssignmentCandidatesUnavailable;
 use App\Assignments\Exceptions\AssignmentTypeUnavailable;
 use App\Records\Models\AutoAssignment;
-use App\Support\AssigneeIdentity;
+use App\Support\Assign\AssigneeIdentity;
 use App\Support\AutoAssignmentFact;
 use App\Support\Bootstrap\Contracts\Domains\DomainAvailability;
 use PhpOption\None;

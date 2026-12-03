@@ -9,7 +9,7 @@ use App\Assignments\Contracts\AssignmentRepository;
 use App\Projects\Contracts\Work\EnvironmentTasks as EnvironmentTasksContract;
 use App\Projects\Data\EnvironmentTask;
 use App\Projects\Data\EnvironmentTaskList;
-use App\Support\AssigneeIdentity;
+use App\Support\Assign\AssigneeIdentity;
 use Domain\Tasks\Models\Task;
 
 /**

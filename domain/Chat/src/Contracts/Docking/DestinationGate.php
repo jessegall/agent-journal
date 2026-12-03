@@ -6,6 +6,7 @@ namespace Domain\Chat\Contracts\Docking;
 
 use App\Actors\Contracts\Actor;
 use Domain\Chat\Support\Cards\DockDestination;
+use Domain\Chat\Contracts\Docking\Dockable\CardContext;
 
 /**
  * Says whether a viewer may open a declared page with these arguments, so a card offers only the pages it may.

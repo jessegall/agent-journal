@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Sharing\Data;
 
-use App\Sharing\Support\ShareLinkedCandidate;
+use App\Sharing\Support\Share\ShareLinkedCandidate;
 use Spatie\LaravelData\Data;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 

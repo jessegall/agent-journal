@@ -64,6 +64,7 @@ use Illuminate\Support\Str;
 use PhpOption\None;
 use PhpOption\Option;
 use PhpOption\Some;
+use App\Support\Reflection\Reflector;
 
 /**
  * One registered domain: its name, namespace and folder, read from its Domain class.

@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace Tests\Support\Sharing;
 
 use App\Sharing\Models\ShareGatewayConfiguration;
-use App\Sharing\Support\ConsumedPreview;
-use App\Sharing\Support\ShareCandidates;
-use App\Sharing\Support\ShareLinkedCandidate;
-use App\Sharing\Support\ShareSelectedTarget;
+use App\Sharing\Support\Share\ConsumedPreview;
+use App\Sharing\Support\Share\ShareCandidates;
+use App\Sharing\Support\Share\ShareLinkedCandidate;
+use App\Sharing\Support\Share\ShareSelectedTarget;
 use App\Support\RecordIdentity;
 use App\Support\ShareRecordCard;
 

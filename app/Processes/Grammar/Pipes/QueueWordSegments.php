@@ -6,7 +6,7 @@ namespace App\Processes\Grammar\Pipes;
 
 use App\Bus\Contracts\Pipe;
 use App\Processes\Grammar\SubstitutionQueue;
-use App\Processes\Grammar\UnparsedSubstitutions;
+use App\Processes\Grammar\Unparsed\UnparsedSubstitutions;
 
 /**
  * Queues the segments of a word to search for substitutions.

@@ -7,7 +7,7 @@ namespace Tests\Architecture;
 use App\Access\Contracts\OwnerPolicy;
 use App\Http\Middleware\Agents\AuthenticateAgent;
 use App\Support\CommandRegistry;
-use App\Support\Reflector;
+use App\Support\Reflection\Reflector;
 use Illuminate\Routing\Route;
 use Illuminate\Routing\Router;
 use Tests\Support\Entries\DeclaredCommands;

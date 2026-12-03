@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Documents\Http\Controllers;
 
 use Domain\Documents\Http\Requests\RecordPageRequest;
-use Domain\Documents\Http\View\DocumentsPage;
+use Domain\Documents\Http\View\Document\DocumentsPage;
 use Domain\Documents\Http\View\RevisionPage;
 use Inertia\Response;
 use Inertia\ResponseFactory;

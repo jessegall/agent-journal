@@ -12,7 +12,7 @@ use App\Shell\Enums\ReadView;
 use App\States\Contracts\Work\CurrentState;
 use App\States\Frames\Frame;
 use App\States\References\SubjectReference;
-use App\Support\AssigneeIdentity;
+use App\Support\Assign\AssigneeIdentity;
 use App\Support\NumberedPage;
 use Domain\Plans\Contracts\PlanRepository as PlanResolverContract;
 use Domain\Plans\Data\AssignedPlanFilters;

@@ -7,7 +7,7 @@ namespace Domain\Plans\Support;
 use App\Actors\Contracts\CurrentActor;
 use App\Assignments\Contracts\AssignmentRepository;
 use App\States\Contracts\Work\ActorStackSessions;
-use App\Support\AssigneeIdentity;
+use App\Support\Assign\AssigneeIdentity;
 use App\Support\IdListPage;
 use App\Support\Time\Contracts\VerificationTiming;
 use App\Support\Time\Data\TimingVerdict;

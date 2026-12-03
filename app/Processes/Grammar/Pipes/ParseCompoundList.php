@@ -7,7 +7,7 @@ namespace App\Processes\Grammar\Pipes;
 use App\Processes\Grammar\CompoundParts;
 use App\Processes\Grammar\ListRead;
 use App\Processes\Grammar\Pipelines\ReadListPipeline;
-use App\Processes\Grammar\UnparsedList;
+use App\Processes\Grammar\Unparsed\UnparsedList;
 use App\Processes\Support\PipelineAdapter;
 
 /**

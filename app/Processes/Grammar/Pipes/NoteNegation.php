@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Processes\Grammar\Pipes;
 
 use App\Bus\Contracts\Pipe;
-use App\Processes\Grammar\UnparsedNode;
-use App\Processes\Grammar\UnparsedPipedCommands;
+use App\Processes\Grammar\Unparsed\UnparsedNode;
+use App\Processes\Grammar\Unparsed\UnparsedPipedCommands;
 use App\Shell\Enums\TokenType;
 
 /**

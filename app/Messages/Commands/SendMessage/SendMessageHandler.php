@@ -13,7 +13,7 @@ use App\Inboxes\Models\Inbox;
 use App\Inboxes\Models\InboxMember;
 use App\Messages\Contracts\MessageSender;
 use App\Messages\Exceptions\InboxUnavailable;
-use App\Messages\MessageParticipants;
+use App\Messages\Message\MessageParticipants;
 use App\Messages\Models\Message;
 use App\Projects\Contracts\ProjectEdges;
 use App\Projects\Exceptions\CrossProjectEdge;

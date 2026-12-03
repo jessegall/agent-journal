@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Fixtures\Domains\Errands;
 
 use App\Assignments\Contracts\AssignedWorkProvider;
-use App\Support\AssigneeIdentity;
+use App\Support\Assign\AssigneeIdentity;
 
 /**
  * Counts no errand held by anyone.

@@ -6,7 +6,7 @@ namespace Tests\Machinery\Web;
 
 use App\Support\ClientDeclarations;
 use App\Support\Declarations\RegisteredNavigation;
-use App\Support\NavigationReader;
+use App\Support\Navigation\NavigationReader;
 use Illuminate\Routing\Router;
 use Tests\Support\Entries\Attributes\TestsMachinery;
 use Tests\TestCase;

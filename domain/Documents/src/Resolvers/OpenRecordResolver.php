@@ -6,8 +6,8 @@ namespace Domain\Documents\Resolvers;
 
 use App\Http\Pages\Resolver;
 use Domain\Documents\Http\Requests\RecordPageRequest;
-use Domain\Documents\Http\View\DocumentRecordRead;
-use Domain\Documents\Http\View\DocumentRecordView;
+use Domain\Documents\Http\View\Document\DocumentRecordRead;
+use Domain\Documents\Http\View\Document\DocumentRecordView;
 use Domain\Documents\Http\View\ReportRecordRead;
 use Domain\Documents\Http\View\ReportRecordView;
 

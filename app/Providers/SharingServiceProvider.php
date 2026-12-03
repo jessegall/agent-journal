@@ -18,7 +18,7 @@ use App\Sharing\Support\Gateways\NgrokGateway;
 use App\Sharing\Support\Gateways\TunlerGateway;
 use App\Sharing\Support\OwnerSharePolicy;
 use App\Sharing\Support\ShareGatewayRegistry;
-use App\Sharing\Support\ShareRecordRegistry;
+use App\Sharing\Support\Share\ShareRecordRegistry;
 use App\Support\Concerns\LoadsCoreRoutes;
 use App\Support\DomainRegistry;
 use App\Support\ProjectCode;

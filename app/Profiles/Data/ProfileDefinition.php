@@ -6,7 +6,7 @@ namespace App\Profiles\Data;
 
 use App\Profiles\Enums\InstancePolicy;
 use App\Profiles\Enums\ModelTier;
-use App\Support\Reflector;
+use App\Support\Reflection\Reflector;
 use Spatie\LaravelData\Dto;
 
 /**

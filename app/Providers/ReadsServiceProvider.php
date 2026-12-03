@@ -13,7 +13,7 @@ use App\Support\Reads\ReadLog;
 use App\Support\Reads\ReadMeter;
 use App\Support\Reads\ReadSettings;
 use App\Support\Reads\SelfMeasuredCommands;
-use App\Support\Reflector;
+use App\Support\Reflection\Reflector;
 use Illuminate\Console\Events\CommandFinished;
 use Illuminate\Console\Events\CommandStarting;
 use Illuminate\Container\Container;

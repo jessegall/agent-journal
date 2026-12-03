@@ -9,7 +9,7 @@ use App\Settings\CoreSettings;
 use App\Settings\Declarations\IntegerSetting;
 use App\Settings\Exceptions\SettingHandleUnknown;
 use App\Settings\Repositories\SettingsRepository;
-use App\Settings\SettingRegistry;
+use App\Settings\Setting\SettingRegistry;
 use App\Support\DomainRegistry;
 use Tests\Fixtures\Domains\Reviews\ReviewsDomain;
 use Tests\Fixtures\Domains\Reviews\Settings\ReviewSettings;

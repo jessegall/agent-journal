@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Plans\Http\Controllers;
 
 use Domain\Plans\Http\Requests\PlanGraphRequest;
-use Domain\Plans\Support\PlanGraphEditor;
+use Domain\Plans\Support\Plan\PlanGraphEditor;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Routing\Redirector;
 

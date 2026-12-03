@@ -46,7 +46,7 @@ return [
         'role' => EventRole::Request,
         'migrated' => false,
         'producers' => [
-            'app/Projects/ProjectService.php',
+            'app/Projects/Project/ProjectService.php',
         ],
     ],
     ProjectRemovalRequested::class => [
