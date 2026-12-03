@@ -21,7 +21,8 @@ final readonly class CloseTerminalTurnHandler implements CommandHandler
             return;
         }
 
+        $session = AgentSession::findLockedForUpdate($command->sessionId);
         $turn->exit();
-        AgentSession::findLockedForUpdate($command->sessionId)->endTurn(true);
+        $session->endTurn(true);
     }
 }
