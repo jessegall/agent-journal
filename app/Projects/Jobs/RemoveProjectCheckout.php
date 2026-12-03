@@ -9,22 +9,21 @@ use App\Bus\Enums\CommandEntry;
 use App\Projects\Commands\SettleWorktreeRemoval\SettleWorktreeRemovalCommand;
 use App\Projects\Models\ProjectWorktree;
 use App\Projects\Project\ProjectWorktreeService;
-use Illuminate\Contracts\Queue\ShouldBeUnique;
 use Illuminate\Contracts\Queue\ShouldQueueAfterCommit;
 use Illuminate\Foundation\Queue\Queueable;
+use Illuminate\Queue\Middleware\WithoutOverlapping;
 
 /** Removes the checkout of one committed operation and settles it with the manager's receipt. */
-final class RemoveProjectCheckout implements ShouldBeUnique, ShouldQueueAfterCommit
+final class RemoveProjectCheckout implements ShouldQueueAfterCommit
 {
     use Queueable;
 
-    public int $uniqueFor = 300;
-
     public function __construct(public readonly string $treeId, public readonly string $operationId) {}
 
-    public function uniqueId(): string
+    /** @return list<WithoutOverlapping> */
+    public function middleware(): array
     {
-        return $this->operationId;
+        return [(new WithoutOverlapping($this->operationId))->dontRelease()->expireAfter(300)];
     }
 
     public function handle(ProjectWorktreeService $worktrees, JournalCommands $commands): void

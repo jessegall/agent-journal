@@ -6,9 +6,9 @@ namespace App\Projects\Project;
 
 use App\Agents\Models\AgentSession;
 use App\Projects\Data\WorktreeReceiptData;
+use App\Projects\Enums\ProjectWorktreeStatus;
 use App\Projects\Exceptions\ProjectFolderRefused;
 use App\Projects\Jobs\RemoveProjectCheckout;
-use App\Projects\Enums\ProjectWorktreeStatus;
 use App\Projects\Models\ProjectFolder;
 use App\Projects\Models\ProjectWorktree;
 use Illuminate\Contracts\Bus\Dispatcher;

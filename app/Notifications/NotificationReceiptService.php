@@ -7,11 +7,13 @@ namespace App\Notifications;
 use App\Actors\ActorReference;
 use App\Notifications\Enums\NotificationMutationType;
 use App\Notifications\Exceptions\NotificationUnavailable;
+use App\Notifications\Jobs\ContinueNotificationReads;
 use App\Notifications\Models\NotificationChange;
 use App\Notifications\Models\NotificationReceipt;
 use App\Notifications\Models\NotificationScope;
 use Carbon\CarbonImmutable;
 use Closure;
+use Illuminate\Contracts\Bus\Dispatcher;
 use PhpOption\Option;
 
 /**
@@ -25,7 +27,7 @@ final readonly class NotificationReceiptService
      */
     public const int MARK_ALL_BATCH = 200;
 
-    public function __construct(private NotificationScopes $scopes) {}
+    public function __construct(private NotificationScopes $scopes, private Dispatcher $jobs) {}
 
     /**
      * The actor's own receipt that the finder picks from its scope; a receipt of another scope, or none, is refused
@@ -65,10 +67,35 @@ final readonly class NotificationReceiptService
 
         $scope->beginMarkAll($through);
 
+        return $this->markBatch($scope, $at);
+    }
+
+    public function continueMarkAll(string $scopeId, CarbonImmutable $at): bool
+    {
+        $scope = NotificationScope::findLockedById($scopeId);
+
+        return $this->markBatch($scope, $at);
+    }
+
+    public function queuePendingMarkAll(): void
+    {
+        foreach (NotificationScope::findPendingMarkAllIds() as $scopeId) {
+            $this->jobs->dispatch(new ContinueNotificationReads($scopeId));
+        }
+    }
+
+    private function markBatch(NotificationScope $scope, CarbonImmutable $at): bool
+    {
+        $through = $scope->mark_all_through;
+
+        if ($through === null) {
+            return true;
+        }
+
         $batch = NotificationReceipt::findUnreadThrough(
             $scope->id,
             $scope->mark_all_after,
-            (int) $scope->mark_all_through,
+            $through,
             self::MARK_ALL_BATCH,
         );
 
@@ -88,6 +115,7 @@ final readonly class NotificationReceiptService
         }
 
         $scope->advanceMarkAll(end($batch)->sequence);
+        $this->jobs->dispatch(new ContinueNotificationReads($scope->id));
 
         return false;
     }

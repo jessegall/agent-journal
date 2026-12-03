@@ -80,6 +80,13 @@ final class ProjectFolderRefused extends RuntimeException implements CodedRefusa
         return new self("The worktree {$treeId} is in use by its agent's running session: end that session first.", RefusalCode::Conflict);
     }
 
+    public static function worktreeRemovalPending(string $treeId): self
+    {
+        $message = "Worktree {$treeId} is being removed. Wait for removal before starting the agent.";
+
+        return new self($message, RefusalCode::Conflict);
+    }
+
     public static function worktreesRetained(string $projectId): self
     {
         return new self("Project {$projectId} still keeps agents' worktrees: remove each clean one first, or keep the project.", RefusalCode::Conflict);
@@ -122,9 +129,5 @@ final class ProjectFolderRefused extends RuntimeException implements CodedRefusa
         }
 
         return 422;
-    }
-    public static function worktreeRemovalPending(string $treeId): self
-    {
-        return new self("Worktree {$treeId} is being removed. Wait for removal before starting the agent.");
     }
 }
