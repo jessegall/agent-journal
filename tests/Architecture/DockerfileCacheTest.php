@@ -7,9 +7,9 @@ namespace Tests\Architecture;
 use Illuminate\Support\Facades\File;
 
 /**
- * Every image build keeps its slow steps in Docker's cache: a package install
- * carries a cache mount for its package manager, and no package install follows a copy of the whole checkout in its
- * stage, where any changed file would run it again.
+ * Every image build keeps its slow steps in Docker's cache: installs carry cache mounts, follow no copy of the whole
+ * checkout, and no step runs once a stage holds the code, so a code change only copies the code again. A stage named
+ * -sources may gather files by name, as the stage after it compares them by content.
  */
 final class DockerfileCacheTest extends TestCase
 {
@@ -33,6 +33,53 @@ final class DockerfileCacheTest extends TestCase
         $faults = $this->faultsIn(base_path('tests/Fixtures/Architecture/Dockerfiles/cache-breaking.Dockerfile'));
 
         $this->assertCount(3, $faults);
+    }
+
+    public function test_no_step_runs_once_a_stage_holds_the_code(): void
+    {
+        $faults = [];
+
+        foreach (File::glob(base_path('.docker/*/Dockerfile')) as $dockerfile) {
+            array_push($faults, ...$this->stepsAfterCodeIn($dockerfile));
+        }
+
+        $this->assertNoResults($faults);
+    }
+
+    public function test_a_step_after_the_code_is_caught(): void
+    {
+        $faults = $this->stepsAfterCodeIn(base_path('tests/Fixtures/Architecture/Dockerfiles/steps-after-code.Dockerfile'));
+
+        $this->assertCount(2, $faults);
+    }
+
+    /**
+     * The steps run in a stage that holds the code, copied whole in it or in a stage it builds on.
+     *
+     * @return list<string>
+     */
+    private function stepsAfterCodeIn(string $dockerfile): array
+    {
+        $faults = [];
+        $holdsCode = [];
+        $stage = '';
+        $hasCode = false;
+
+        foreach ($this->instructions($dockerfile) as $line => $instruction) {
+            if (preg_match('~^FROM\s+(\S+)(?:\s+AS\s+(\S+))?~i', $instruction, $from) === 1) {
+                $stage = $from[2] ?? '';
+                $hasCode = $holdsCode[$from[1]] ?? false;
+            } elseif (preg_match(self::WHOLE_CHECKOUT_COPY, $instruction) === 1) {
+                $hasCode = true;
+            } elseif (str_starts_with($instruction, 'RUN ') && $hasCode && ! str_ends_with($stage, '-sources')) {
+                $where = str_replace(base_path().'/', '', $dockerfile).':'.$line;
+                $faults[] = "{$where}: a step runs in a stage that holds the code";
+            }
+
+            $holdsCode[$stage] = $hasCode;
+        }
+
+        return $faults;
     }
 
     /**
