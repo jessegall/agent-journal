@@ -2,11 +2,11 @@
 import { router } from "@inertiajs/vue3";
 import { useTemplateRef } from "vue";
 import type { Method } from "@inertiajs/core";
-import { formSendingHooks } from "@/composables/usePageChanges";
-import { useRecordProps } from "@/composables/useRecordQuery";
-import type { ActionMethod, LayoutMenuData, LayoutMenuItemData } from "@/generated/types/core";
+import { formSendingHooks } from "@shared/usePageChanges";
+import { useRecordProps } from "@shared/useRecordQuery";
+import type { ActionMethod, LayoutMenuData, LayoutMenuItemData } from "@shared/CoreTypes";
 import Menu from "@components/menu/Menu.vue";
-import RecordMenuItem from "@components/menu/RecordMenuItem.vue";
+import RecordMenuItem from "./RecordMenuItem.vue";
 import MenuSeparator from "@components/menu/MenuSeparator.vue";
 
 // The method Inertia sends for each method a registered action answers.

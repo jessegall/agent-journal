@@ -7,9 +7,11 @@ namespace Tests\Wire\Installation;
 use Illuminate\Support\Facades\File;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Component\Process\Process;
+use Tests\Support\Entries\Attributes\OverTheWire;
 use Tests\Support\UsesTemporaryFolder;
 use Tests\TestCase;
 
+#[OverTheWire]
 final class ChosenFolderSearchTest extends TestCase
 {
     use UsesTemporaryFolder;

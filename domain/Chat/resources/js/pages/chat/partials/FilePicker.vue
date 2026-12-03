@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import Input from "@components/form/Input.vue";
 import { useTemplateRef } from "vue";
 
 /**
@@ -7,26 +8,15 @@ import { useTemplateRef } from "vue";
  */
 defineProps<{ multiple?: boolean }>();
 const emit = defineEmits<{ chosen: [files: File[]] }>();
-const element = useTemplateRef<HTMLInputElement>("element");
+const element = useTemplateRef<InstanceType<typeof Input>>("element");
 
 function open(): void {
-    element.value?.click();
-}
-
-function take(): void {
-    const input = element.value;
-    const files = Array.from(input?.files ?? []);
-
-    if (input !== null) {
-        input.value = "";
-    }
-
-    emit("chosen", files);
+    element.value?.openFilePicker();
 }
 
 defineExpose({ open });
 </script>
 
 <template>
-    <input ref="element" type="file" :multiple="multiple" hidden v-bind="$attrs" @click.stop @change="take" />
+    <Input ref="element" file :multiple="multiple" hidden v-bind="$attrs" @click.stop @files="emit('chosen', $event)" />
 </template>

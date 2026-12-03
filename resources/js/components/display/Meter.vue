@@ -15,6 +15,8 @@ const props = withDefaults(
         width?: number;
         fluid?: boolean;
         label: string;
+        valueText?: string;
+        progress?: boolean;
     }>(),
     { max: 100, unit: undefined, size: "sm", width: 56, fluid: false },
 );
@@ -22,21 +24,22 @@ const props = withDefaults(
 const reading = computed(() => Math.min(props.max, Math.max(0, props.value)));
 const share = computed(() => (props.max === 0 ? 0 : (reading.value / props.max) * 100));
 const spoken = computed(() =>
-    props.unit === undefined ? undefined : `${reading.value} of ${props.max} ${props.unit}`,
+    props.valueText ?? (props.unit === undefined ? undefined : `${reading.value} of ${props.max} ${props.unit}`),
 );
 </script>
 
 <template>
     <span
-        role="meter"
+        :role="progress ? 'progressbar' : 'meter'"
         :aria-valuenow="reading"
         aria-valuemin="0"
         :aria-valuemax="max"
         :aria-valuetext="spoken"
         :aria-label="label"
-        class="inline-block overflow-hidden bg-sel in-aria-selected:bg-border-3 in-data-selected:bg-border-3"
+        class="inline-block overflow-hidden"
         :class="[
             fluid ? 'w-full max-w-55 min-w-0' : 'shrink-0',
+            progress ? 'bg-bar-track' : 'bg-sel in-aria-selected:bg-border-3 in-data-selected:bg-border-3',
             {
                 'h-1 rounded-xs': size === 'sm',
                 'h-1.25 rounded-[3px]': size === 'md',
@@ -45,6 +48,6 @@ const spoken = computed(() =>
         ]"
         :style="fluid ? undefined : { width: `${width}px` }"
     >
-        <span class="block h-full bg-brand" :style="{ width: `${share}%` }" />
+        <span class="block h-full" :class="progress ? 'bg-progress' : 'bg-brand'" :style="{ width: `${share}%` }" />
     </span>
 </template>

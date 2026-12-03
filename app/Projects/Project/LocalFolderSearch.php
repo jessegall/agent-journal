@@ -5,11 +5,16 @@ declare(strict_types=1);
 namespace App\Projects\Project;
 
 use App\Projects\Data\FolderSearchData;
+use App\Projects\Data\FolderSearchRequestData;
+use App\Projects\Data\FolderSearchResultData;
 use App\Support\Files\Contracts\Files;
 use App\Support\Files\Dtos\FilePath;
 use App\Support\Files\Enums\Place;
 use Illuminate\Container\Attributes\Config;
 use Illuminate\Support\Str;
+use JsonException;
+use Spatie\LaravelData\Exceptions\CannotCreateData;
+use TypeError;
 
 /**
  * The installation owner's current folder search and the result the updater returned.
@@ -46,30 +51,30 @@ final readonly class LocalFolderSearch
 
     public function current(): FolderSearchData|null
     {
-        $request = $this->read(self::REQUEST);
+        $request = $this->request();
 
-        if ($request === []) {
+        if ($request === null) {
             return null;
         }
 
-        $result = $this->read(self::RESULT);
+        $result = $this->result();
         $started = $this->files->readWhenPresent($this->path(self::STARTED))->getOrElse('');
-        $age = time() - (int) $request['requestedAt'];
-        $id = (string) $request['id'];
-        $hasResult = ($result['id'] ?? '') === $id && $age < self::SEARCH_LIMIT;
+        $age = time() - $request->requestedAt;
+        $id = $request->id;
+        $hasResult = $result !== null && $result->id === $id && $age < self::SEARCH_LIMIT;
 
         return FolderSearchData::from([
             'id' => $id,
-            'name' => $request['name'],
+            'name' => $request->name,
             'status' => match (true) {
                 $age >= self::SEARCH_LIMIT => 'expired',
                 $hasResult => 'finished',
                 $age >= self::PICKUP_LIMIT && $started !== $id => 'not_started',
                 default => 'searching',
             },
-            'paths' => $hasResult ? $result['paths'] : [],
-            'failedRoots' => $hasResult ? $result['failedRoots'] : [],
-            'shouldNarrow' => $hasResult && $result['shouldNarrow'],
+            'paths' => $hasResult ? $result->paths : [],
+            'failedRoots' => $hasResult ? $result->failedRoots : [],
+            'shouldNarrow' => $hasResult && $result->shouldNarrow,
         ]);
     }
 
@@ -83,15 +88,31 @@ final readonly class LocalFolderSearch
             && in_array($path, $search->paths, true);
     }
 
-    /**
-     * @return array<string, mixed>
-     */
-    private function read(string $path): array
+    private function request(): FolderSearchRequestData|null
     {
-        $bytes = $this->files->readWhenPresent($this->path($path))->getOrElse('{}');
-        $decoded = json_decode($bytes, true);
+        $bytes = $this->read(self::REQUEST);
 
-        return is_array($decoded) ? $decoded : [];
+        try {
+            return FolderSearchRequestData::from(json_decode($bytes, true, flags: JSON_THROW_ON_ERROR));
+        } catch (JsonException|CannotCreateData|TypeError) {
+            return null;
+        }
+    }
+
+    private function result(): FolderSearchResultData|null
+    {
+        $bytes = $this->read(self::RESULT);
+
+        try {
+            return FolderSearchResultData::from(json_decode($bytes, true, flags: JSON_THROW_ON_ERROR));
+        } catch (JsonException|CannotCreateData|TypeError) {
+            return null;
+        }
+    }
+
+    private function read(string $path): string
+    {
+        return $this->files->readWhenPresent($this->path($path))->getOrElse('null');
     }
 
     private function path(string $path): FilePath

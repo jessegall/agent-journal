@@ -142,13 +142,18 @@ final readonly class GithubApi
      */
     private function repositoryOf(array $listed): GithubRepository
     {
+        $description = $listed['description'] ?? null;
+        $updatedAt = $listed['updated_at'] ?? null;
+        $description = is_string($description) ? $description : null;
+        $updatedAt = is_string($updatedAt) ? $updatedAt : null;
+
         return new GithubRepository(
             (string) $listed['id'],
             (string) $listed['full_name'],
             (bool) $listed['private'],
             (string) $listed['default_branch'],
-            is_string($listed['description'] ?? null) ? $listed['description'] : null,
-            is_string($listed['updated_at'] ?? null) ? $listed['updated_at'] : null,
+            $description,
+            $updatedAt,
         );
     }
 

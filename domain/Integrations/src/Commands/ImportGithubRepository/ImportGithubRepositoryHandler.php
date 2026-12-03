@@ -29,11 +29,7 @@ final readonly class ImportGithubRepositoryHandler implements CommandHandler
     {
         $owner = $command->dispatchedBy();
         $this->repositories->connectedAccountOf($owner);
-        $previous = GithubImport::latestForRepository($owner, $command->repositoryId);
-
-        if ($previous !== null && ! $previous->status->hasEnded()) {
-            return $previous->id;
-        }
+        $previous = GithubImport::findLatestForRepository($owner, $command->repositoryId);
 
         if ($previous?->status === GithubImportStatus::Failed && $previous->failure === 'github_refused') {
             $exportId = $previous->export_id;

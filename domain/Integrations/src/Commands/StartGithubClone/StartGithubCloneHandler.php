@@ -15,7 +15,7 @@ final readonly class StartGithubCloneHandler implements CommandHandler
      */
     public function handle(StartGithubCloneCommand $command): void
     {
-        $import = GithubImport::lockOfAnyone($command->importId)
+        $import = GithubImport::findLockedOfAnyone($command->importId)
             ?? throw GithubImportRefused::ended($command->importId);
         $import->startCloning($command->credentialDigest);
     }

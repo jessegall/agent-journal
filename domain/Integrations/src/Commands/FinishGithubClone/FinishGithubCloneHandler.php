@@ -21,7 +21,7 @@ final readonly class FinishGithubCloneHandler implements CommandHandler
      */
     public function handle(FinishGithubCloneCommand $command): Generator
     {
-        $import = GithubImport::lockOfAnyone($command->importId)
+        $import = GithubImport::findLockedOfAnyone($command->importId)
             ?? throw GithubImportRefused::ended($command->importId);
         $import->finish();
         $label = basename($import->full_name);

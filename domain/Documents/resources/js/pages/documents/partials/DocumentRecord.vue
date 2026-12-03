@@ -4,7 +4,7 @@ import { router } from "@inertiajs/vue3";
 import Button from "@components/button/Button.vue";
 import Notice from "./Notice.vue";
 import Reader from "@components/reader/Reader.vue";
-import RecordMenu from "@components/menu/RecordMenu.vue";
+import RecordMenu from "./RecordMenu.vue";
 import TextLink from "@components/Text/TextLink.vue";
 import { dateTime } from "@shared/format";
 import RecordComments from "@domain/comments/exports/RecordComments";
