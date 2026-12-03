@@ -2,6 +2,7 @@
 import { useAppContext } from "@shared/appContext";
 import { keyedPost } from "@shared/keyedPost";
 import Select from "@components/form/Select.vue";
+import Spinner from "@components/feedback/Spinner.vue";
 import { newRequestId } from "@shared/requestId";
 import { changeAgentEffort, changeAgentModel } from "@shared/sessionStarts";
 import type { AgentOptionData } from "@generated/types/chat";
@@ -51,6 +52,10 @@ function change(setting: "model" | "effort", value: string | null): void {
         >
             <div class="flex items-center justify-between gap-1.5 text-small text-text-3">
                 <span aria-hidden="true">Model</span>
+                <span v-if="agent.pendingRestart?.includes('model')" title="Restarting on the new model">
+                    <Spinner />
+                    <span class="sr-only">Restarting on the new model</span>
+                </span>
                 <Select
                     :model-value="agent.sessionModel"
                     :options="models"
@@ -61,6 +66,10 @@ function change(setting: "model" | "effort", value: string | null): void {
             </div>
             <div class="flex items-center justify-between gap-1.5 text-small text-text-3">
                 <span aria-hidden="true">Effort</span>
+                <span v-if="agent.pendingRestart?.includes('effort')" title="Restarting on the new effort">
+                    <Spinner />
+                    <span class="sr-only">Restarting on the new effort</span>
+                </span>
                 <Select
                     :model-value="agent.sessionEffort"
                     :options="efforts"

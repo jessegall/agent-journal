@@ -585,7 +585,7 @@ final class Agent extends JournalModel implements
     public static function findListedInProject(string $projectId, int $page): LengthAwarePaginator
     {
         $projects = RelationRead::complete(max: self::PROJECT_ROW_LIMIT)->constraint();
-        $query = self::query()->inSelection(ProjectSelection::of($projectId))->with(['projectRows' => $projects]);
+        $query = self::query()->workingIn($projectId)->with(['projectRows' => $projects]);
 
         return self::listedPage($query, $page);
     }
@@ -705,8 +705,6 @@ final class Agent extends JournalModel implements
     #[Scope]
     protected function outsideProject(Builder $query, string $projectId): void
     {
-        $query->where(fn (Builder $outside) => $outside
-            ->where('project_id', '!=', $projectId)
-            ->orWhereNull('project_id'));
+        $query->whereDoesntHave('projectRows', fn (Builder $rows) => $rows->where('project_id', $projectId));
     }
 }

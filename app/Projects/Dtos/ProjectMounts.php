@@ -24,6 +24,7 @@ final class ProjectMounts extends Dto
         private readonly string $containerFolder,
         public readonly bool $isWritable,
         private readonly string|null $checkoutPath = null,
+        private readonly int $folderGeneration = 0,
     ) {}
 
     /**
@@ -40,6 +41,14 @@ final class ProjectMounts extends Dto
     public function workingFolder(): string
     {
         return $this->containerFolder;
+    }
+
+    public function placementDigest(): string
+    {
+        return hash('sha256', json_encode(
+            [$this->projectId, $this->export->hostPath, $this->folderGeneration],
+            JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES,
+        ));
     }
 
     /**

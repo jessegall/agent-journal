@@ -38,6 +38,8 @@ export function chatAgent(id: string, name: string, fields: Partial<AgentOptionD
         unreadCount: 0,
         lastActiveAt: null,
         waitsOnYou: false,
+        canEditProjects: false,
+        pendingRestart: [],
         scratchFolderDescription: "An empty folder of its own, in its container.",
         canDispatch: true,
         canDispatchNative: false,

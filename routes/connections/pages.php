@@ -20,6 +20,7 @@ use App\Http\Controllers\Connections\ReattachProjectFolderController;
 use App\Http\Controllers\Connections\RecordProjectExportPathController;
 use App\Http\Controllers\Connections\RemoveProjectController;
 use App\Http\Controllers\Connections\RemoveProjectWorktreeController;
+use App\Http\Controllers\Connections\TakeProjectFromAgentController;
 use App\Http\Navigation\DeclaredPages;
 use App\Projects\ConnectionsOwnerCheck;
 use App\Support\Handover\OneTimeCode;
@@ -50,6 +51,10 @@ Route::middleware(['web', 'auth', 'journal.user'])->group(function (): void {
         ->middleware('journal.check:'.ConnectionsOwnerCheck::class);
     Route::post('connections/projects/{project}/agents/{agent}/choose', GiveProjectToAgentController::class)
         ->name('connections.projects.agents.choose')
+        ->middleware('journal.check:'.ConnectionsOwnerCheck::class);
+    Route::post('connections/projects/{project}/agents/{agent}/leave', TakeProjectFromAgentController::class)
+        ->whereUlid(['project', 'agent'])
+        ->name('connections.projects.agents.leave')
         ->middleware('journal.check:'.ConnectionsOwnerCheck::class);
     Route::delete('connections/projects/{project}', RemoveProjectController::class)
         ->name('connections.projects.remove')

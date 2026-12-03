@@ -122,6 +122,24 @@ final class LocalFilesChangeTest extends TestCase
         fclose($handle);
     }
 
+    public function test_readers_share_the_lock_until_their_work_ends(): void
+    {
+        $lock = $this->path('exports.lock');
+        $other = fopen("{$this->project}/exports.lock", 'c');
+
+        try {
+            $this->files()->sharedLocked($lock, function () use ($other): void {
+                $this->assertTrue(flock($other, LOCK_SH | LOCK_NB));
+                $this->assertTrue(flock($other, LOCK_UN));
+                $this->assertFalse(flock($other, LOCK_EX | LOCK_NB));
+            });
+
+            $this->assertTrue(flock($other, LOCK_EX | LOCK_NB));
+        } finally {
+            fclose($other);
+        }
+    }
+
     public function test_a_scratch_file_is_removed_even_when_its_work_throws(): void
     {
         $scratch = null;

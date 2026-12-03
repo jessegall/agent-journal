@@ -37,7 +37,13 @@ final class ContainerInspection extends Dto
     {
         $digest = $this->config->labels[ContainerDescriptor::LABEL] ?? null;
 
-        return $digest !== null && ContainerDescriptor::ofInspection($this)->isDescribedBy($digest);
+        return $digest !== null && $this->matchesStart($digest);
+    }
+
+    public function matchesStart(string $digest): bool
+    {
+        return $this->hasLabel(ContainerDescriptor::LABEL, $digest)
+            && ContainerDescriptor::ofInspection($this)->isDescribedBy($digest);
     }
 
     /**

@@ -31,9 +31,10 @@ final class ProjectAgentList extends Data
      *
      * @param  LengthAwarePaginator<int, Agent>  $page
      */
-    public static function inProject(LengthAwarePaginator $page): self
+    public static function inProject(LengthAwarePaginator $page, string $projectId): self
     {
-        $rows = array_map(ProjectAgentRow::inProject(...), array_values($page->items()));
+        $agents = array_values($page->items());
+        $rows = array_map(fn (Agent $agent) => ProjectAgentRow::inProject($agent, $projectId), $agents);
 
         return new self($rows, $page->currentPage(), $page->lastPage());
     }

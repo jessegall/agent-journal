@@ -29,20 +29,21 @@ final class ProjectAgentRow extends Data
         public readonly string $line,
         public readonly bool $worksHere,
         public readonly WorkspaceMode|null $mode,
+        public readonly bool $isMain,
     ) {}
 
     /**
      * An agent that works in the project shown, in the folder itself or in its own worktree; one of a project with no
      * folder keeps its records there and works in scratch.
      */
-    public static function inProject(Agent $agent): self
+    public static function inProject(Agent $agent, string $projectId): self
     {
         $agentResource = $agent->asResource();
 
-        $mode = $agent->modeIn($agent->project_id ?? '');
+        $mode = $agent->modeIn($projectId);
         $line = $mode?->workLine() ?? self::SCRATCH_LINE;
 
-        return new self($agentResource->id, $agentResource->name, $line, true, $mode);
+        return new self($agentResource->id, $agentResource->name, $line, true, $mode, $agent->project_id === $projectId);
     }
 
     /**
@@ -54,6 +55,6 @@ final class ProjectAgentRow extends Data
 
         $line = $agent->project_id === null ? self::SCRATCH_LINE : 'Works in another project';
 
-        return new self($agentResource->id, $agentResource->name, $line, false, null);
+        return new self($agentResource->id, $agentResource->name, $line, false, null, false);
     }
 }

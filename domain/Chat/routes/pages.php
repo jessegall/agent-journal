@@ -3,7 +3,9 @@
 declare(strict_types=1);
 
 use App\Http\Navigation\DeclaredPages;
+use App\Projects\ConnectionsOwnerCheck;
 use Domain\Chat\Http\Controllers\AnswerQuestionController;
+use Domain\Chat\Http\Controllers\ChangeAgentProjectsController;
 use Domain\Chat\Http\Controllers\ChatController;
 use Domain\Chat\Http\Controllers\DockController;
 use Domain\Chat\Http\Controllers\Membership\AddParticipantController;
@@ -39,6 +41,11 @@ Route::middleware(['web', 'auth', 'journal.user', 'journal.domain:Chat'])->group
 
     Route::post('chat/agents', StartAgentChatController::class)
         ->name('chat.start-agent');
+
+    Route::post('chat/agents/{agent}/projects', ChangeAgentProjectsController::class)
+        ->whereUlid('agent')
+        ->name('chat.change-projects')
+        ->middleware('journal.check:'.ConnectionsOwnerCheck::class);
 
     Route::post('chat/messages/read', ReadShownController::class)
         ->name('chat.read');

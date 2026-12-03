@@ -12,10 +12,12 @@ import { keyedPost } from "@shared/keyedPost";
 import { newRequestId } from "@shared/requestId";
 import { accountsPage, startAgent } from "@shared/sessionStarts";
 import { newChat } from "@generated/routes/chat";
-import { computed, ref, watch } from "vue";
+import { computed, ref } from "vue";
+import { useProjectChoices } from "../../../composables/useProjectChoices";
 import { useStartDriverChoice } from "../../../composables/useStartDriverChoice";
 import { keepNewChatDraft, takeNewChatDraft } from "../../../newChatChoice";
 import AgentChoiceCard from "./AgentChoiceCard.vue";
+import ProjectChoices from "./ProjectChoices.vue";
 
 /**
  * New chat, centered on its page: it starts an agent of the chosen profile, the main agent unless another is picked,
@@ -25,6 +27,8 @@ const props = defineProps<{
     agentName: string;
     profiles: NewChatPage["profiles"];
     selectedProfileKey: NewChatPage["selectedProfileKey"];
+    projectChoices: NewChatPage["projectChoices"];
+    selectedProjectId: NewChatPage["selectedProjectId"];
 }>();
 
 const TITLE_MAXIMUM = 120;
@@ -33,6 +37,12 @@ const { viewer, startAccounts } = useAppContext();
 const viewerId = viewer.value.id ?? "guest";
 const choice = useStartDriverChoice(() => takeNewChatDraft(viewerId));
 const title = ref("");
+const projects = useProjectChoices([], null);
+const readyProjects = computed(() => props.projectChoices.filter((project) => project.isReady));
+
+if (props.selectedProjectId !== null && readyProjects.value.some((project) => project.id === props.selectedProjectId)) {
+    projects.toggle(props.selectedProjectId, true);
+}
 // The page names the profile a chat starts on unless another is chosen.
 const profileKey = ref<string | null>(props.selectedProfileKey);
 const profileOptions = computed(() => props.profiles.map((profile) => ({ value: profile.key, label: profile.label })));
@@ -95,6 +105,7 @@ function start(): void {
             accountId: chosen.accountId,
             model: chosen.model,
             effort: chosen.effort,
+            ...projects.body.value,
         },
         key,
         {
@@ -143,6 +154,9 @@ function startFromAnywhere(event: KeyboardEvent): void {
                         data-new-chat-profile
                     />
                 </SettingRow>
+                <div class="py-2.5">
+                    <ProjectChoices :projects="readyProjects" :choices="projects" :disabled="isStarting" />
+                </div>
                 <SettingRow compact start title="Agent" class="py-2.5" data-new-chat-row="agent">
                     <template v-if="startAccounts.length === 0">
                         <p role="status" class="text-small text-text-3" data-profile-setup>

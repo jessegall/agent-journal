@@ -11,6 +11,11 @@ main() {
     export LC_ALL=C
     cd "$root"
 
+    if [ "${1:-}" = export-change ]; then
+        change_exports "$2"
+        return
+    fi
+
     if [ -f .docker/updater/php/find-chosen-folder.php ]; then
         php .docker/updater/php/find-chosen-folder.php || true
     fi
@@ -148,11 +153,8 @@ install() {
         artisan run access:owner-ensure &&
         artisan run projects:local-provision &&
         roll_app &&
-        create_managed_exports &&
-        write_project_exports &&
         write_update_state restarting &&
-        start_services &&
-        record_bound_exports &&
+        with_export_fence install &&
         restart_changed_mounts &&
         activate_profiles &&
         build_agent_images &&
@@ -212,16 +214,73 @@ bind_asked_exports() {
     create_managed_exports 2> project-exports/refusal.txt || return 0
     [ -f project-exports/asked.list ] || return 0
     ! cmp -s project-exports/asked.list project-exports/bound.list || return 0
+    with_export_fence bind
+}
+
+# Hold the same file the worker shares from mount resolution until Docker starts the turn.
+with_export_fence() {
+    mkdir -p project-exports || return 1
+    php -r '
+        $file = "project-exports/start.lock";
+        $lock = fopen($file, is_file($file) ? "rb" : "cb");
+        if ($lock === false) {
+            exit(1);
+        }
+
+        $waiting = false;
+        $mode = $argv[2] === "bind" ? LOCK_EX | LOCK_NB : LOCK_EX;
+        if (!flock($lock, $mode, $waiting)) {
+            exit($waiting ? 0 : 1);
+        }
+
+        $command = "sh ".escapeshellarg($argv[1])." export-change ".escapeshellarg($argv[2]);
+        passthru($command, $status);
+        fclose($lock);
+        exit($status);
+    ' -- "$0" "$1"
+}
+
+change_exports() {
     . scripts/lib/settings.sh
+    profiles=$(compose_profiles)
+    if [ "$1" = bind ]; then
+        exports_are_idle || return 0
+    else
+        create_managed_exports || return 1
+    fi
+
+    snapshot=$(mktemp project-exports/exports.XXXXXX) || return 1
+    trap 'rm -f -- "$snapshot"' 0
+    if [ -f project-exports/asked.list ]; then
+        cp project-exports/asked.list "$snapshot" || return 1
+    fi
+    export PROJECT_EXPORTS_LIST="$snapshot"
+
+    if [ "$1" = install ]; then
+        write_project_exports &&
+            start_services &&
+            record_bound_exports
+        return
+    fi
+
     if write_project_exports 2> project-exports/refusal.txt; then
-        docker compose $(compose_profiles) up -d --wait agent-docker && record_bound_exports
+        docker compose $profiles up -d --wait agent-docker && record_bound_exports
     fi
 }
 
-# The journal reads what the agent daemon holds from the bound list, once the export step bound every asked folder.
+exports_are_idle() {
+    local daemon runs
+    daemon=$(docker compose $profiles ps -q agent-docker) || return 1
+    [ -n "$daemon" ] || return 0
+    runs=$(docker compose $profiles exec -T -e DOCKER_HOST=unix:///run/agent-docker/docker.sock agent-docker \
+        docker ps -q --filter label=journal.turn) || return 1
+    [ -z "$runs" ]
+}
+
+# Publish exactly the list passed to Compose, even if a new request arrived while it applied the binds.
 record_bound_exports() {
     [ -f project-exports/asked.list ] || return 0
-    cp project-exports/asked.list project-exports/bound.list
+    chmod 0644 "$snapshot" && mv "$snapshot" project-exports/bound.list || return 1
     rm -f project-exports/refusal.txt
 }
 

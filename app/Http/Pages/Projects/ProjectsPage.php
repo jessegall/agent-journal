@@ -108,13 +108,17 @@ final class ProjectsPage extends Data
         foreach ($this->exports as $export) {
             $rows[] = new ListPageRowData(
                 $export->projectId ?? 'export:'.$export->id,
-                $export->name,
+                $labels[$export->projectId] ?? $export->name,
                 $export->machinePath,
             );
             $linked[] = $export->projectId;
         }
 
         foreach ($this->machineFolders as $folder) {
+            if (in_array($folder->projectId, $linked, true)) {
+                continue;
+            }
+
             $rows[] = $this->projectRow(
                 $folder->projectId,
                 $labels[$folder->projectId] ?? $folder->path,

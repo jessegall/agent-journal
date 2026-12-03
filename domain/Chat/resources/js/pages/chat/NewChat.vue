@@ -12,6 +12,8 @@ const props = defineProps<{
     chat: ChatWindowData;
     profiles: NewChatPage["profiles"];
     selectedProfileKey: NewChatPage["selectedProfileKey"];
+    projectChoices: NewChatPage["projectChoices"];
+    selectedProjectId: NewChatPage["selectedProjectId"];
 }>();
 const agentName = computed(() => `Agent ${props.chat.agents.length + 1}`);
 
@@ -25,7 +27,13 @@ const agentName = computed(() => `Agent ${props.chat.agents.length + 1}`);
             </div>
         </ToolbarRegion>
         <div class="flex min-h-0 flex-1 overflow-y-auto px-4 py-6">
-            <NewChatForm :agent-name="agentName" :profiles="profiles" :selected-profile-key="selectedProfileKey" />
+            <NewChatForm
+                :agent-name="agentName"
+                :profiles="profiles"
+                :selected-profile-key="selectedProfileKey"
+                :project-choices="projectChoices"
+                :selected-project-id="selectedProjectId"
+            />
         </div>
     </div>
 </template>

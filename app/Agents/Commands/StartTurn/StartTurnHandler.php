@@ -14,7 +14,7 @@ use App\Sessions\Models\TurnOriginReceipt;
 
 /**
  * Admits the request on its own session only: a session that ended or is to leave closes it, another live turn makes
- * it wait, and a request that was reserved before is never run twice.
+ * it wait, and a request that was reserved before resumes the same turn.
  */
 final readonly class StartTurnHandler implements CommandHandler
 {
@@ -36,8 +36,12 @@ final readonly class StartTurnHandler implements CommandHandler
             return TurnAdmission::Busy;
         }
 
-        if ($earlier !== null || $turn->status !== SessionTurnStatus::Reserved) {
+        if ($turn->session_id !== $session->id || $turn->status !== SessionTurnStatus::Reserved) {
             return TurnAdmission::Closed;
+        }
+
+        if ($earlier !== null) {
+            return TurnAdmission::Admitted;
         }
 
         foreach ($request->originKeys as $originKey) {

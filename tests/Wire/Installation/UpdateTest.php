@@ -312,6 +312,25 @@ final class UpdateTest extends TestCase
         $this->assertFalse($this->installation->holdsFile(self::EXPORT_REFUSAL));
     }
 
+    public function test_an_export_waits_until_the_container_start_releases_its_share_of_the_fence(): void
+    {
+        $this->installation->update();
+        $this->installation->docker->forgetCalls();
+        $this->installation->writeFile(self::ASKED_EXPORTS, "books /srv/journal-test/books\n");
+
+        $deferred = $this->installation->updateDuringContainerStart();
+
+        $this->assertTrue($deferred->isSuccessful(), $deferred->getErrorOutput());
+        $this->assertFalse($this->installation->docker->wasAsked(self::DAEMON_START));
+        $this->assertFalse($this->installation->holdsFile(self::BOUND_EXPORTS));
+
+        $applied = $this->installation->update();
+
+        $this->assertTrue($applied->isSuccessful(), $applied->getErrorOutput());
+        $this->assertTrue($this->installation->docker->wasAsked(self::DAEMON_START));
+        $this->assertTrue($this->installation->holdsFile(self::BOUND_EXPORTS));
+    }
+
     public function test_a_folder_the_journal_manages_is_made_and_bound_between_commits(): void
     {
         $this->installation->update();

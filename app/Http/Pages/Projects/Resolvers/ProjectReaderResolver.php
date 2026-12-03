@@ -47,7 +47,7 @@ final class ProjectReaderResolver extends Resolver
 
         return ProjectReader::from([
             'project' => $project,
-            'assigned' => ProjectAgentList::inProject($assigned),
+            'assigned' => ProjectAgentList::inProject($assigned, $project->id),
             'others' => $this->othersOf($project),
             'hasReadyFolder' => $folder !== null,
             'isDisconnectable' => $folder !== null || $linked !== null,

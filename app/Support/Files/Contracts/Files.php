@@ -191,6 +191,14 @@ interface Files
     public function locked(FilePath $lock, Closure $work): mixed;
 
     /**
+     * @template T
+     *
+     * @param  Closure(): T  $work
+     * @return T
+     */
+    public function sharedLocked(FilePath $lock, Closure $work): mixed;
+
+    /**
      * Runs the work with a new file path in the temporary place, ending in the extension, such as '.php' for a tool
      * that formats only PHP files; the file is removed when the work ends or throws.
      *

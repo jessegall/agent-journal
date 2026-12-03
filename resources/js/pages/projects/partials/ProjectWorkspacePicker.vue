@@ -1,10 +1,11 @@
 <script setup lang="ts">
 import Button from "@components/button/Button.vue";
+import ConfirmAction from "@components/dialog/ConfirmAction.vue";
 import SegmentedControl from "@components/tabs/SegmentedControl.vue";
 import SettingRow from "@components/display/SettingRow.vue";
 import { sendPageAction } from "@shared/pageActions";
 import type { ProjectAgentRow, WorkspaceMode } from "@shared/CoreTypes";
-import { choose } from "@generated/routes/connections/projects/agents";
+import { choose, leave } from "@generated/routes/connections/projects/agents";
 
 /**
  * One agent beside a project: Add to project for an agent that works elsewhere, and for one that works here the choice
@@ -17,6 +18,7 @@ const props = defineProps<{
     projectLabel: string;
     isWritable: boolean;
     allowsWorktrees: boolean;
+    isReady: boolean;
 }>();
 
 const MODES: readonly { value: WorkspaceMode; label: string }[] = [
@@ -27,6 +29,9 @@ const MODES: readonly { value: WorkspaceMode; label: string }[] = [
 function giveFolder(mode: WorkspaceMode): void {
     sendPageAction(choose({ project: props.projectId, agent: props.agent.id }), { mode }, { only: ["shown"] });
 }
+function removeFolder(): void {
+    sendPageAction(leave({ project: props.projectId, agent: props.agent.id }), {}, { only: ["shown"] });
+}
 </script>
 
 <template>
@@ -34,12 +39,12 @@ function giveFolder(mode: WorkspaceMode): void {
         <!-- The controls and the notes stack in one column that wraps within the row. -->
         <div class="flex max-w-md flex-col items-end gap-1">
             <div class="flex items-center gap-2">
-                <template v-if="!agent.worksHere">
+                <template v-if="!agent.worksHere && isReady">
                     <Button size="small" variant="bordered" data-give-folder @click="giveFolder('direct')"
                         >Add to project</Button
                     >
                 </template>
-                <template v-if="agent.worksHere && allowsWorktrees && agent.mode">
+                <template v-if="agent.worksHere && isReady && allowsWorktrees && agent.mode">
                     <SegmentedControl
                         :model-value="agent.mode"
                         :label="`${agent.name}: where in ${projectLabel}`"
@@ -48,8 +53,16 @@ function giveFolder(mode: WorkspaceMode): void {
                         @update:model-value="giveFolder"
                     />
                 </template>
+                <span v-if="agent.isMain" class="text-small text-text-3">Main project</span>
+                <ConfirmAction
+                    v-if="agent.worksHere"
+                    label="Remove from project"
+                    :question="`${agent.name} will stop working in ${projectLabel} and keep its other projects.`"
+                    confirm-label="Remove"
+                    @confirm="removeFolder"
+                />
             </div>
-            <template v-if="agent.worksHere && agent.mode === 'worktree'">
+            <template v-if="isReady && allowsWorktrees">
                 <p class="text-small text-text-3" data-worktree-note>
                     {{
                         isWritable

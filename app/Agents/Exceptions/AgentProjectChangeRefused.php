@@ -32,6 +32,11 @@ final class AgentProjectChangeRefused extends RuntimeException implements CodedR
         return new self("The project {$projectId} is chosen twice.", RefusalCode::InvalidInput);
     }
 
+    public static function terminalFolderIsFixed(): self
+    {
+        return new self('This chat runs in a terminal on a host machine. Its folder cannot be changed here.');
+    }
+
     public function refusalCode(): RefusalCode
     {
         return $this->codeForRefusal;
