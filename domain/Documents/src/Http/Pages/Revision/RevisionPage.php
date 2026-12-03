@@ -33,18 +33,26 @@ final class RevisionPage extends Data
         #[Resolver(RevisionBodyResolver::class)]
         public readonly string $bodyHtml,
     ) {
-        $actions = $this->revision->isHistorical
-            ? [PageActionData::visit('Current text', route('documents.document', $this->revision->documentNumber, false))]
-            : [];
-
         $this->reader = ReaderPage::from([
             'title' => $this->revision->title,
             'subtitle' => $this->revision->abstract,
-            'actions' => ['secondary' => $actions],
+            'actions' => ['secondary' => $this->currentTextActions()],
         ]);
         $this->savedLabel = 'Saved';
         $this->historicalLabel = 'Historical';
         $this->emptyLabel = 'This revision has no text.';
+    }
+
+    /** @return list<PageActionData> */
+    private function currentTextActions(): array
+    {
+        if (! $this->revision->isHistorical) {
+            return [];
+        }
+
+        $url = route('documents.document', $this->revision->documentNumber, false);
+
+        return [PageActionData::visit('Current text', $url)];
     }
 
     public function title(): string

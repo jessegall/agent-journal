@@ -14,7 +14,7 @@ use Tests\Support\Entries\RouteCall;
 use Tests\Support\Seeding\TestJournal;
 
 #[TestsRoute('POST', 'integrations.github-cancel-import')]
-final class CancelGithubCloneControllerTest extends GuardedRouteEntryTestCase
+final class CancelGithubCloneControllerGithubCancelImportPostTest extends GuardedRouteEntryTestCase
 {
     protected static function bootedDomains(): array
     {

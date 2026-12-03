@@ -12,6 +12,7 @@ use App\Docker\Dtos\ExecStart;
 use App\Docker\Dtos\ExecState;
 use App\Docker\Exceptions\ExecStreamFailed;
 use App\Docker\ExecOutput;
+use Closure;
 
 /**
  * The journal's way to Docker: it builds the images agents run on, and starts and stops their containers.
@@ -27,6 +28,16 @@ interface DockerService
      * Starts a container from the image under the name, and returns the running container.
      */
     public function startContainer(ContainerStart $start): Container;
+
+    /**
+     * Runs work in a temporary container and removes it when the work finishes.
+     *
+     * @template TResult
+     *
+     * @param  Closure(Container): TResult  $work
+     * @return TResult
+     */
+    public function withTemporaryContainer(ContainerStart $start, Closure $work): mixed;
 
     /**
      * The container under the name as Docker reports it, running or not, if Docker holds one.

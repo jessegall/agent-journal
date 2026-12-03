@@ -12,7 +12,7 @@ use Tests\Support\Entries\RouteCall;
 use Tests\Support\Seeding\TestJournal;
 
 #[TestsRoute('POST', 'connections.projects.folder-search')]
-final class LocalFolderSearchControllerTest extends GuardedRouteEntryTestCase
+final class LocalFolderSearchControllerProjectsFolderSearchPostTest extends GuardedRouteEntryTestCase
 {
     public function test_the_projects_page_reads_the_requested_folder_search(): void
     {

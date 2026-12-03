@@ -1,0 +1,34 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Docker\Concerns;
+
+use App\Docker\Dtos\Container;
+use App\Docker\Dtos\ContainerStart;
+use Closure;
+
+/** Removes a temporary Docker container after its caller finishes with it. */
+trait RunsTemporaryContainers
+{
+    /**
+     * @template TResult
+     *
+     * @param  Closure(Container): TResult  $work
+     * @return TResult
+     */
+    public function withTemporaryContainer(ContainerStart $start, Closure $work): mixed
+    {
+        $container = $this->startContainer($start);
+
+        try {
+            return $work($container);
+        } finally {
+            $this->removeContainer($container->id);
+        }
+    }
+
+    abstract public function startContainer(ContainerStart $start): Container;
+
+    abstract public function removeContainer(string $containerId): void;
+}

@@ -1,12 +1,13 @@
 // @vitest-environment happy-dom
+import type { RepositoryPageData } from "@generated/types/connections";
 import { mount } from "@vue/test-utils";
 import { describe, expect, it } from "vitest";
 import RepositoryList from "./RepositoryList.vue";
 
-const page = {
+const page: RepositoryPageData = {
     repositories: [
-        { id: "9000", fullName: "octo-owner/shop", isPrivate: true },
-        { id: "9001", fullName: "octo-owner/notes", isPrivate: false },
+        { id: "9000", fullName: "octo-owner/shop", isPrivate: true, description: null, updatedAt: null },
+        { id: "9001", fullName: "octo-owner/notes", isPrivate: false, description: null, updatedAt: null },
     ],
     words: "",
     page: 1,
