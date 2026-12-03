@@ -39,8 +39,9 @@ const notices = {
 } as const;
 
 describe("ListPageLayout", () => {
-    it("draws each item as a row with its icon, mark and line, and the configured actions in the header", async () => {
+    it("draws each item as a row with its icon, mark and line, and the configured actions, views and filters", async () => {
         const run = vi.fn();
+        const filter = vi.fn();
         const view = mount(ListPage, {
             attachTo: document.body,
             props: {
@@ -49,7 +50,12 @@ describe("ListPageLayout", () => {
                 rowOf,
                 selectedKey: "helper",
                 listHref: "/profiles",
-                actions: { primary: { label: "Add profile", run }, menu: [{ label: "Export", href: "/profiles/export" }] },
+                actions: {
+                    primary: { label: "Add profile", run, options: [{ label: "Write it yourself", href: "/profiles/new" }] },
+                    menu: [{ label: "Export", href: "/profiles/export" }],
+                },
+                views: [{ label: "Profiles", href: "/profiles", isCurrent: true }],
+                filters: [{ label: "Mine", isCurrent: false, run: filter }],
                 ...notices,
             },
         });
@@ -63,6 +69,10 @@ describe("ListPageLayout", () => {
         await view.get("[data-page-primary]").trigger("click");
         expect(run).toHaveBeenCalledOnce();
         expect(view.find("[data-page-menu]").exists()).toBe(true);
+        expect(view.find("[data-page-primary-options]").exists()).toBe(true);
+        expect(view.get("[data-page-views] [aria-current='page']").text()).toBe("Profiles");
+        await view.get("[data-page-filters] button").trigger("click");
+        expect(filter).toHaveBeenCalledOnce();
         view.unmount();
     });
 

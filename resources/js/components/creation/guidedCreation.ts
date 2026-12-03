@@ -1,4 +1,6 @@
+import { router } from "@inertiajs/vue3";
 import { ref } from "vue";
+import type { PageAction } from "@/components/library/listPage";
 import type { DraftedRecordData } from "@/types/generated";
 
 /**
@@ -25,4 +27,17 @@ export function useGuidedCreation() {
             request.value = null;
         },
     };
+}
+
+/**
+ * The two ways a list's New action offers when an agent can draft the record: write it on its page, or have an agent
+ * ask a few questions and open the page with what it drafted.
+ */
+export function creationOptions(noun: string, href: string, plainWay: string, guidedWay: string): PageAction[] {
+    const onDraft = (draft: DraftedRecordData) => router.get(href, { ...draft.fields, draftedBy: draft.agent });
+
+    return [
+        { label: plainWay, href },
+        { label: guidedWay, run: () => (request.value = { noun, onDraft }) },
+    ];
 }

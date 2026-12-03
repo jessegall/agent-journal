@@ -15,8 +15,23 @@ export type ListPageItem = {
     markLabel?: string;
 };
 
-/** One action of a page's header or menu: it opens an address, or runs a handler on the page. */
-export type PageAction = { label: string; icon?: IconName; href?: string | UrlMethodPair; run?: () => void };
+/**
+ * One action of a page's header or menu: it opens an address, or runs a handler on the page; a primary action may
+ * also offer options behind a caret beside it, such as writing a record yourself or with an agent.
+ */
+export type PageAction = {
+    label: string;
+    icon?: IconName;
+    href?: string | UrlMethodPair;
+    run?: () => void;
+    options?: PageAction[];
+};
+
+/** One view of a page, such as Sequences beside Runs: its address, and whether it is the one shown. */
+export type PageView = { label: string; href: string | UrlMethodPair; isCurrent: boolean };
+
+/** One filter of a list, such as whose runs it shows: chosen or not, and what choosing it does. */
+export type PageFilter = { label: string; isCurrent: boolean; run: () => void };
 
 /** A page's actions: the one primary action, the secondary ones beside it, and the menu behind the ellipsis. */
 export type PageActionSet = { primary?: PageAction; secondary?: PageAction[]; menu?: PageAction[] };

@@ -21,7 +21,7 @@ describe("the Sequences page", () => {
         const view = mount(Index, { props: base });
 
         expect(view.get("[data-sequences]").text()).toContain("1 step");
-        expect(view.find("[data-sequence-views]").exists()).toBe(true);
+        expect(view.get("[data-page-views]").text()).toContain("Runs");
     });
 
     it("reads the chosen sequence with its steps and Edit steps", () => {

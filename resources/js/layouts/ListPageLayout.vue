@@ -8,7 +8,16 @@ import HeaderActions from "@/components/library/HeaderActions.vue";
 import PageHeader from "@/components/library/PageHeader.vue";
 import ReaderStart from "@/components/library/ReaderStart.vue";
 import ListPager from "@/components/library/ListPager.vue";
-import type { ListPageItem, ListPagePager, PageActionSet, PageNotice } from "@/components/library/listPage";
+import PageFilters from "@/components/library/PageFilters.vue";
+import PageViews from "@/components/library/PageViews.vue";
+import type {
+    ListPageItem,
+    ListPagePager,
+    PageActionSet,
+    PageFilter,
+    PageNotice,
+    PageView,
+} from "@/components/library/listPage";
 
 /**
  * A list page, configured: its header with the title, the count and the actions, its items drawn as a list of rows,
@@ -27,10 +36,12 @@ const props = withDefaults(
         isReaderShown?: boolean;
         actions?: PageActionSet;
         pager?: ListPagePager | null;
+        views?: PageView[];
+        filters?: PageFilter[];
         empty: PageNotice;
         start?: PageNotice;
     }>(),
-    { selectedKey: null, listHref: "", isReaderShown: false, actions: () => ({}), pager: null, start: undefined },
+    { selectedKey: null, listHref: "", isReaderShown: false, actions: () => ({}), pager: null, start: undefined, views: () => [], filters: () => [] },
 );
 
 defineSlots<{
@@ -59,6 +70,8 @@ function isSelected(item: T): boolean {
                     <slot name="actions" :actions="actions"><HeaderActions :actions="actions" /></slot>
                 </template>
             </PageHeader>
+            <template v-if="views.length > 0"><PageViews :views="views" /></template>
+            <template v-if="filters.length > 0"><PageFilters :filters="filters" /></template>
         </template>
         <template #list>
             <slot name="list" :items="items">

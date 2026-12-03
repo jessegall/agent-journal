@@ -1,17 +1,12 @@
 <script setup lang="ts">
 import Reader from "@library/Reader";
-import { Link, setLayoutProps } from "@inertiajs/vue3";
+import ListPageLayout from "@library/ListPageLayout";
+import type { ListPageItem, PageActionSet, PageView } from "@library/listPageConfig";
+import { creationOptions } from "@library/guidedCreation";
 import Button from "@library/Button";
-import CreationButton from "@library/CreationButton";
-import EmptyState from "@library/EmptyState";
-import ReaderStart from "@library/ReaderStart";
-import ListReaderLayout from "@library/ListReaderLayout";
-import ListRow from "@library/ListRow";
-import PageHeader from "@library/PageHeader";
-import { edit, index, newMethod as newSequence, sequence as sequenceRoute } from "@generated/routes/sequences";
+import { edit, index, newMethod as newSequence, runs, sequence as sequenceRoute } from "@generated/routes/sequences";
 import type { SequencesPage } from "@generated/types/sequences";
 import SequenceEditor from "./SequenceEditor.vue";
-import SequenceViews from "./partials/SequenceViews.vue";
 import HintText from "@library/HintText";
 import NumberedStep from "@library/NumberedStep";
 import StepList from "@library/StepList";
@@ -20,7 +15,7 @@ import StepList from "@library/StepList";
  * The sequences, newest first, and beside them the one chosen with its steps, or the editor of a new sequence or of
  * the chosen one's steps.
  */
-defineProps<{
+const props = defineProps<{
     sequences: NonNullable<SequencesPage["sequences"]>;
     chosen: SequencesPage["chosen"];
     editor: SequencesPage["editor"];
@@ -29,7 +24,30 @@ defineProps<{
     canReadRuns: SequencesPage["canReadRuns"];
 }>();
 
-setLayoutProps({ title: "Sequences" });
+type SequenceRow = NonNullable<SequencesPage["sequences"]>[number];
+
+/** The sequences and their runs, as views under the header, for a caller who may read every owner's runs. */
+const views: PageView[] = props.canReadRuns
+    ? [
+        { label: "Sequences", href: index.url(), isCurrent: true },
+        { label: "Runs", href: runs.url(), isCurrent: false },
+    ]
+    : [];
+
+/** New sequence, with the way to build it with an agent beside writing it, when an agent can draft one. */
+const actions: PageActionSet = {
+    primary: {
+        label: "New sequence",
+        href: newSequence.url(),
+        options: props.canDraft
+            ? creationOptions("sequence", newSequence.url(), "Write the steps yourself", "Build it with an agent")
+            : undefined,
+    },
+};
+
+function rowOf(row: SequenceRow): ListPageItem {
+    return { key: row.id, label: row.name, subline: detailOf(row), href: sequenceRoute.url(row.id) };
+}
 
 function detailOf(row: { stepCount: number; summary: string }): string {
     const steps = row.stepCount === 1 ? "1 step" : `${row.stepCount} steps`;
@@ -39,52 +57,28 @@ function detailOf(row: { stepCount: number; summary: string }): string {
 </script>
 
 <template>
-    <ListReaderLayout
-        :narrow-shows="chosen || editor ? 'reader' : 'list'"
-        :back="{ href: index.url(), label: 'Sequences' }"
+    <ListPageLayout
+        title="Sequences"
+        :items="sequences"
+        :row-of="rowOf"
+        :selected-key="sequenceId"
+        :list-href="index.url()"
+        :is-reader-shown="Boolean(chosen || editor)"
+        :actions="actions"
+        :views="views"
+        :empty="{
+            icon: 'sequence',
+            title: 'No sequences yet',
+            text: 'A sequence is a list of steps an agent follows the same way each time.',
+        }"
+        :start="{
+            icon: 'sequence',
+            title: 'Sequences',
+            text: 'A sequence is steps an agent follows one at a time. Choose one to read it.',
+        }"
+        data-sequences
     >
-        <template #top>
-            <PageHeader title="Sequences" :count="sequences.length">
-                <template #actions>
-                    <CreationButton
-                        label="New sequence"
-                        :href="newSequence.url()"
-                        :noun="canDraft ? 'sequence' : undefined"
-                        plain-way="Write the steps yourself"
-                        guided-way="Build it with an agent"
-                    />
-                </template>
-            </PageHeader>
-            <template v-if="canReadRuns">
-                <SequenceViews current="sequences" />
-            </template>
-        </template>
-        <template #list>
-            <template v-if="sequences.length === 0">
-                <EmptyState
-                    title="No sequences yet"
-                    text="A sequence is a list of steps an agent follows the same way each time."
-                    icon="sequence"
-                >
-                    <Button :href="newSequence.url()" variant="primary" size="small">New sequence</Button>
-                </EmptyState>
-            </template>
-            <template v-else>
-                <ul role="list" data-sequences>
-                    <template v-for="row in sequences" :key="row.id">
-                        <li>
-                            <Link :href="sequenceRoute.url(row.id)" class="block" preserve-scroll>
-                                <ListRow variant="two" opens :selected="row.id === sequenceId">
-                                    <template #title>{{ row.name }}</template>
-                                    <template #subline>{{ detailOf(row) }}</template>
-                                </ListRow>
-                            </Link>
-                        </li>
-                    </template>
-                </ul>
-            </template>
-        </template>
-        <template #reader>
+        <template v-if="editor || chosen" #reader>
             <template v-if="editor">
                 <SequenceEditor v-bind="editor" />
             </template>
@@ -107,15 +101,6 @@ function detailOf(row: { stepCount: number; summary: string }): string {
                     </StepList>
                 </Reader>
             </template>
-            <template v-else>
-                <ReaderStart
-                    icon="sequence"
-                    title="Sequences"
-                    text="A sequence is steps an agent follows one at a time. Choose one to read it."
-                >
-                    <Button size="small" :href="newSequence()">New sequence</Button>
-                </ReaderStart>
-            </template>
         </template>
-    </ListReaderLayout>
+    </ListPageLayout>
 </template>

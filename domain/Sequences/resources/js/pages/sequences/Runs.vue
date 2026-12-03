@@ -1,17 +1,12 @@
 <script setup lang="ts">
-import { Link, setLayoutProps } from "@inertiajs/vue3";
-import ChipButton from "@library/ChipButton";
-import EmptyState from "@library/EmptyState";
-import ReaderStart from "@library/ReaderStart";
-import ListPager from "@library/ListPager";
-import ListReaderLayout from "@library/ListReaderLayout";
-import ListRow from "@library/ListRow";
-import PageHeader from "@library/PageHeader";
+import { computed } from "vue";
+import ListPageLayout from "@library/ListPageLayout";
+import ListPageRow from "@library/ListPageRow";
+import type { ListPageItem, PageFilter, PageView } from "@library/listPageConfig";
 import StateBadge from "@library/StateBadge";
 import { useListQuery } from "@library/useListQuery";
-import { run as runRoute, runs as runsRoute } from "@generated/routes/sequences";
+import { index, run as runRoute, runs as runsRoute } from "@generated/routes/sequences";
 import type { SequenceRunRow, SequenceRunsPage } from "@generated/types/sequences";
-import SequenceViews from "./partials/SequenceViews.vue";
 import NumberedStep from "@library/NumberedStep";
 import StepList from "@library/StepList";
 
@@ -19,10 +14,34 @@ import StepList from "@library/StepList";
  * The sequence runs: a page of the chosen actor's runs beside the run asked for, or that run alone for a caller who
  * reads only its own runs.
  */
-defineProps<{ list: SequenceRunsPage["list"]; run: SequenceRunsPage["run"] }>();
+const props = defineProps<{ list: SequenceRunsPage["list"]; run: SequenceRunsPage["run"] }>();
 const { visit } = useListQuery();
 
-setLayoutProps({ title: "Runs" });
+const views: PageView[] = [
+    { label: "Sequences", href: index.url(), isCurrent: false },
+    { label: "Runs", href: runsRoute.url(), isCurrent: true },
+];
+
+/** Whose runs the list shows, one chip a person, when there is more than one to choose from. */
+const filters = computed<PageFilter[]>(() => {
+    const followers = props.list?.followers ?? [];
+    if (followers.length < 2) return [];
+
+    return followers.map((follower) => ({
+        label: follower.name,
+        isCurrent: follower.actor === props.list?.follower,
+        run: () => visit({ actor: follower.actor, page: null }),
+    }));
+});
+
+function rowOf(row: SequenceRunRow): ListPageItem {
+    return {
+        key: row.id,
+        label: `Run ${row.number}`,
+        subline: row.name,
+        href: runHref(row, props.list?.follower ?? null, props.list?.page ?? 1),
+    };
+}
 
 function stateWord(row: SequenceRunRow): string {
     return row.status.charAt(0).toUpperCase() + row.status.slice(1);
@@ -45,57 +64,35 @@ function runHref(row: SequenceRunRow, follower: string | null, page: number): st
 </script>
 
 <template>
-    <ListReaderLayout
-        :narrow-shows="run ? 'reader' : 'list'"
-        :back="{
-            href: runsRoute.url({ query: { actor: list?.follower ?? undefined, page: list?.page } }),
-            label: 'Runs',
+    <ListPageLayout
+        title="Runs"
+        :items="list?.runs ?? []"
+        :row-of="rowOf"
+        :selected-key="run?.id"
+        :list-href="runsRoute.url({ query: { actor: list?.follower ?? undefined, page: list?.page } })"
+        :is-reader-shown="Boolean(run)"
+        :views="views"
+        :filters="filters"
+        :pager="list ? { page: list.page, lastPage: list.lastPage } : null"
+        :empty="{ icon: 'sequence', title: 'No sequence runs', text: 'No sequence run for this actor yet.' }"
+        :start="{
+            icon: 'sequence',
+            title: 'Runs',
+            text: 'Each run is one agent following a sequence. Choose one to see where it stands.',
         }"
+        data-runs
     >
-        <template #top>
-            <PageHeader title="Runs" :count="list?.total" />
-            <SequenceViews current="runs" />
-            <template v-if="list && list.followers.length > 1">
-                <div class="flex flex-wrap gap-2 px-4 pb-2" data-run-followers>
-                    <template v-for="follower in list.followers" :key="follower.actor">
-                        <ChipButton
-                            shape="pill"
-                            :pressed="follower.actor === list.follower"
-                            @click="visit({ actor: follower.actor, page: null })"
-                        >
-                            {{ follower.name }}
-                        </ChipButton>
+        <template #item="{ item, row, selected }">
+            <ListPageRow :item="row" :selected="selected">
+                <template #trail>
+                    <template v-if="item.status === 'running'">
+                        <span class="rounded bg-chip px-1.5 text-small">{{ stepLine(item) }}</span>
                     </template>
-                </div>
-            </template>
+                    <template v-else><StateBadge :label="stateWord(item)" /></template>
+                </template>
+            </ListPageRow>
         </template>
-        <template #list>
-            <template v-if="list === null || list === undefined || list.runs.length === 0">
-                <EmptyState title="No sequence runs for this actor." />
-            </template>
-            <template v-else>
-                <ul role="list" data-runs>
-                    <template v-for="row in list.runs" :key="row.id">
-                        <li>
-                            <Link :href="runHref(row, list.follower, list.page)" class="block" preserve-scroll>
-                                <ListRow variant="two" opens :selected="row.id === run?.id">
-                                    <template #title>Run {{ row.number }}</template>
-                                    <template #subline>{{ row.name }}</template>
-                                    <template #trail>
-                                        <template v-if="row.status === 'running'">
-                                            <span class="rounded bg-chip px-1.5 text-small">{{ stepLine(row) }}</span>
-                                        </template>
-                                        <template v-else><StateBadge :label="stateWord(row)" /></template>
-                                    </template>
-                                </ListRow>
-                            </Link>
-                        </li>
-                    </template>
-                </ul>
-                <ListPager :page="list.page" :last-page="list.lastPage" />
-            </template>
-        </template>
-        <template #reader>
+        <template v-if="run" #reader>
             <template v-if="run">
                 <article class="space-y-3 p-4" data-run-reader>
                     <p class="font-mono text-small text-text-3">sequence run {{ run.number }}</p>
@@ -115,9 +112,6 @@ function runHref(row: SequenceRunRow, follower: string | null, page: number): st
                     </StepList>
                 </article>
             </template>
-            <template v-else>
-                <ReaderStart icon="sequence" title="Runs" text="Each run is one agent following a sequence. Choose one to see where it stands." />
-            </template>
         </template>
-    </ListReaderLayout>
+    </ListPageLayout>
 </template>

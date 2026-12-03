@@ -555,6 +555,7 @@ Used for {{ revision.purpose }}; its output is {{ revision.outputRequirement }}
 Users
 Version control
 Version {{ version }}, lines {{ firstLine }}–{{ lastLine }}
+Views
 Waiting
 Waiting for sign-in
 Waiting for the command. It works once, until {{ expiryTime }}.
