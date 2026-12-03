@@ -4,10 +4,13 @@ declare(strict_types=1);
 
 namespace App\Http\Requests;
 
+use Illuminate\Container\Container;
 use Illuminate\Foundation\Http\FormRequest;
 use Spatie\LaravelData\Contracts\BaseData;
 use Spatie\LaravelData\Data;
 use Spatie\LaravelData\Dto;
+use Spatie\LaravelData\Support\DataConfig;
+use Spatie\LaravelData\Support\DataProperty;
 
 /**
  * A form request whose rules are its Spatie value's own: a request names the value class, the form is checked against
@@ -19,11 +22,20 @@ use Spatie\LaravelData\Dto;
 abstract class DataFormRequest extends FormRequest
 {
     /**
+     * The value's rules, a field whose property has a default left optional: Spatie requires every property that is not
+     * nullable, a default or not, and a field left out here takes its default.
+     *
      * @return array<string, mixed>
      */
     final public function rules(): array
     {
-        return $this->dataClass()::getValidationRules($this->all());
+        $rules = array_map($this->requiredFirst(...), $this->dataClass()::getValidationRules($this->all()));
+
+        foreach ($this->defaultedFields() as $field) {
+            $rules[$field] = array_values(array_filter($rules[$field] ?? [], $this->isNotRequired(...)));
+        }
+
+        return $rules;
     }
 
     /**
@@ -34,6 +46,45 @@ abstract class DataFormRequest extends FormRequest
         $sent = array_filter($this->validated(), $this->isSent(...));
 
         return $this->dataClass()::from($sent);
+    }
+
+    /**
+     * The input names of the value's fields whose properties have a default.
+     *
+     * @return list<string>
+     */
+    private function defaultedFields(): array
+    {
+        $properties = Container::getInstance()->make(DataConfig::class)->getDataClass($this->dataClass())->properties;
+        $defaulted = $properties->filter(fn (DataProperty $property) => $property->hasDefaultValue);
+
+        return array_values($defaulted->map($this->inputNameOf(...))->all());
+    }
+
+    private function inputNameOf(DataProperty $property): string
+    {
+        return $property->inputMappedName ?? $property->name;
+    }
+
+    /**
+     * A field's rules with required first, so a field left empty is refused as missing, not as of the wrong type.
+     *
+     * @param  list<mixed>  $fieldRules
+     * @return list<mixed>
+     */
+    private function requiredFirst(array $fieldRules): array
+    {
+        $required = array_filter($fieldRules, fn (mixed $rule) => ! $this->isNotRequired($rule));
+
+        return [
+            ...array_values($required),
+            ...array_values(array_filter($fieldRules, $this->isNotRequired(...))),
+        ];
+    }
+
+    private function isNotRequired(mixed $rule): bool
+    {
+        return $rule !== 'required';
     }
 
     /**
