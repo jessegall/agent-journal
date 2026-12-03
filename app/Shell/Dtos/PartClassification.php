@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Shell\Dtos;
 
+use App\Access\Data\ShellNode;
 use App\Access\Dtos\ClassFact;
-use App\Access\Dtos\ShellNode;
 use App\Processes\Data\ShellTree;
 use App\Processes\Declarations\VerificationContract;
 use App\Processes\Dtos\ProgramIdentity;

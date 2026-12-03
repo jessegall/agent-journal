@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Profiles\Data;
 
-use App\Profiles\Dtos\ActivatedProfile;
 use Spatie\LaravelData\Data;
 
 /**

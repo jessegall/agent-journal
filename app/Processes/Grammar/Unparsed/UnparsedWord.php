@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Processes\Grammar\Unparsed;
 
-use App\Processes\Dtos\Word;
+use App\Processes\Data\Word;
 use App\Processes\Grammar\Concerns\UsesGrammarContext;
 use App\Shell\Enums\WordPlace;
 

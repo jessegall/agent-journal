@@ -2,20 +2,20 @@
 
 declare(strict_types=1);
 
-namespace App\Assignments\Dtos;
+namespace App\Assignments\Data;
 
 use App\Assignments\AssignmentOutcome;
 use App\Assignments\Contracts\AssigneeRepository;
 use App\Support\AssignmentHolders;
 use App\Support\AssignmentResult;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
-use Spatie\LaravelData\Dto;
+use Spatie\LaravelData\Data;
 
 /**
  * The answer to an assignment command: every record it covered with what happened to it, and how many changed. A
  * single-record command changes nothing under the record.
  */
-final class AssignmentResultData extends Dto
+final class AssignmentResultData extends Data
 {
     /**
      * @param  list<AssignmentOutcomeData>  $outcomes

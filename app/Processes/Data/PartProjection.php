@@ -2,15 +2,15 @@
 
 declare(strict_types=1);
 
-namespace App\Processes\Dtos;
+namespace App\Processes\Data;
 
-use Spatie\LaravelData\Dto;
+use Spatie\LaravelData\Data;
 
 /**
  * Which reading of a part a live update carries: the reader revision and assessment it shows, and how far the reader
  * consumed each stream, so a client applies a newer reading and never mixes two.
  */
-final class PartProjection extends Dto
+final class PartProjection extends Data
 {
     /**
      * @param  array<string, int>  $offsets

@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\States\Inspection;
 
-use Spatie\LaravelData\Dto;
+use Spatie\LaravelData\Data;
 
-final class InspectedSubject extends Dto
+final class InspectedSubject extends Data
 {
     public function __construct(
         public readonly string $id,

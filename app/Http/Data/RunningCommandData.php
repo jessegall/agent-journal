@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace App\Http\Resources;
+namespace App\Http\Data;
 
 use App\Agents\Events\RunningToolChanged;
 use App\Agents\Models\AgentRunningTool;
-use Spatie\LaravelData\Resource;
+use Spatie\LaravelData\Data;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
@@ -14,7 +14,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  * Initial reads and pushed updates use the same shape.
  */
 #[TypeScript]
-final class RunningCommandData extends Resource
+final class RunningCommandData extends Data
 {
     public function __construct(
         public readonly string $agentId,

@@ -20276,10 +20276,10 @@
     {
         "revision": "bdce732c50505d415f2bec306606553eb3acdbeb",
         "blob": "5a9addd4c769526cde0a73e83e124d03c8dc2303",
-        "old_path": "app/Assignments/Dtos/AssignmentOutcomeData.php",
-        "old_class": "App\\Assignments\\Dtos\\AssignmentOutcomeData",
-        "final_path": "app/Assignments/Dtos/AssignmentOutcomeData.php",
-        "final_class": "App\\Assignments\\Dtos\\AssignmentOutcomeData",
+        "old_path": "app/Assignments/Data/AssignmentOutcomeData.php",
+        "old_class": "App\\Assignments\\Data\\AssignmentOutcomeData",
+        "final_path": "app/Assignments/Data/AssignmentOutcomeData.php",
+        "final_class": "App\\Assignments\\Data\\AssignmentOutcomeData",
         "status": "stay",
         "kind": "class",
         "generator": {
@@ -20295,10 +20295,10 @@
     {
         "revision": "bdce732c50505d415f2bec306606553eb3acdbeb",
         "blob": "750db848c47fc12be8692d3e5261790d3c53bef7",
-        "old_path": "app/Assignments/Dtos/AssignmentResultData.php",
-        "old_class": "App\\Assignments\\Dtos\\AssignmentResultData",
-        "final_path": "app/Assignments/Dtos/AssignmentResultData.php",
-        "final_class": "App\\Assignments\\Dtos\\AssignmentResultData",
+        "old_path": "app/Assignments/Data/AssignmentResultData.php",
+        "old_class": "App\\Assignments\\Data\\AssignmentResultData",
+        "final_path": "app/Assignments/Data/AssignmentResultData.php",
+        "final_class": "App\\Assignments\\Data\\AssignmentResultData",
         "status": "stay",
         "kind": "class",
         "generator": {
@@ -20314,10 +20314,10 @@
     {
         "revision": "bdce732c50505d415f2bec306606553eb3acdbeb",
         "blob": "24292ce148907d6e2db5d7dfee9f1d761586d1a9",
-        "old_path": "app/Assignments/Dtos/AutoAssignmentChangeData.php",
-        "old_class": "App\\Assignments\\Dtos\\AutoAssignmentChangeData",
-        "final_path": "app/Assignments/Dtos/AutoAssignmentChangeData.php",
-        "final_class": "App\\Assignments\\Dtos\\AutoAssignmentChangeData",
+        "old_path": "app/Assignments/Data/AutoAssignmentChangeData.php",
+        "old_class": "App\\Assignments\\Data\\AutoAssignmentChangeData",
+        "final_path": "app/Assignments/Data/AutoAssignmentChangeData.php",
+        "final_class": "App\\Assignments\\Data\\AutoAssignmentChangeData",
         "status": "stay",
         "kind": "class",
         "generator": {
@@ -20333,10 +20333,10 @@
     {
         "revision": "bdce732c50505d415f2bec306606553eb3acdbeb",
         "blob": "c55bcd7a89c9e88defef276587f3f445e97cf93d",
-        "old_path": "app/Assignments/Dtos/AutoAssignmentFactData.php",
-        "old_class": "App\\Assignments\\Dtos\\AutoAssignmentFactData",
-        "final_path": "app/Assignments/Dtos/AutoAssignmentFactData.php",
-        "final_class": "App\\Assignments\\Dtos\\AutoAssignmentFactData",
+        "old_path": "app/Assignments/Data/AutoAssignmentFactData.php",
+        "old_class": "App\\Assignments\\Data\\AutoAssignmentFactData",
+        "final_path": "app/Assignments/Data/AutoAssignmentFactData.php",
+        "final_class": "App\\Assignments\\Data\\AutoAssignmentFactData",
         "status": "stay",
         "kind": "class",
         "generator": {
@@ -20352,10 +20352,10 @@
     {
         "revision": "bdce732c50505d415f2bec306606553eb3acdbeb",
         "blob": "acadb2e399d18fab4264a5fe2c0ec2bcfa00ee25",
-        "old_path": "app/Assignments/Dtos/AutoAssignmentPage.php",
-        "old_class": "App\\Assignments\\Dtos\\AutoAssignmentPage",
-        "final_path": "app/Assignments/Dtos/AutoAssignmentPage.php",
-        "final_class": "App\\Assignments\\Dtos\\AutoAssignmentPage",
+        "old_path": "app/Assignments/Data/AutoAssignmentPage.php",
+        "old_class": "App\\Assignments\\Data\\AutoAssignmentPage",
+        "final_path": "app/Assignments/Data/AutoAssignmentPage.php",
+        "final_class": "App\\Assignments\\Data\\AutoAssignmentPage",
         "status": "stay",
         "kind": "class",
         "generator": {
@@ -20371,10 +20371,10 @@
     {
         "revision": "bdce732c50505d415f2bec306606553eb3acdbeb",
         "blob": "fa7fd5804c896a2dfa6379886ddd453ab9826f28",
-        "old_path": "app/Assignments/Dtos/AutoAssignmentStatusData.php",
-        "old_class": "App\\Assignments\\Dtos\\AutoAssignmentStatusData",
-        "final_path": "app/Assignments/Dtos/AutoAssignmentStatusData.php",
-        "final_class": "App\\Assignments\\Dtos\\AutoAssignmentStatusData",
+        "old_path": "app/Assignments/Data/AutoAssignmentStatusData.php",
+        "old_class": "App\\Assignments\\Data\\AutoAssignmentStatusData",
+        "final_path": "app/Assignments/Data/AutoAssignmentStatusData.php",
+        "final_class": "App\\Assignments\\Data\\AutoAssignmentStatusData",
         "status": "stay",
         "kind": "class",
         "generator": {
@@ -20409,10 +20409,10 @@
     {
         "revision": "bdce732c50505d415f2bec306606553eb3acdbeb",
         "blob": "b6c8a5311e7aa699a83207fdd4ea1c4e3191bab2",
-        "old_path": "app/Assignments/Dtos/RecordHolder.php",
-        "old_class": "App\\Assignments\\Dtos\\RecordHolder",
-        "final_path": "app/Assignments/Dtos/RecordHolder.php",
-        "final_class": "App\\Assignments\\Dtos\\RecordHolder",
+        "old_path": "app/Assignments/Data/RecordHolder.php",
+        "old_class": "App\\Assignments\\Data\\RecordHolder",
+        "final_path": "app/Assignments/Data/RecordHolder.php",
+        "final_class": "App\\Assignments\\Data\\RecordHolder",
         "status": "stay",
         "kind": "class",
         "generator": {
@@ -95677,10 +95677,10 @@
     {
         "revision": "bdce732c50505d415f2bec306606553eb3acdbeb",
         "blob": "0b75604a1ae87d5926c2169ee60eefffea68e037",
-        "old_path": "app/Profiles/Dtos/ActivatedProfile.php",
-        "old_class": "App\\Profiles\\Dtos\\ActivatedProfile",
-        "final_path": "app/Profiles/Dtos/ActivatedProfile.php",
-        "final_class": "App\\Profiles\\Dtos\\ActivatedProfile",
+        "old_path": "app/Profiles/Data/ActivatedProfile.php",
+        "old_class": "App\\Profiles\\Data\\ActivatedProfile",
+        "final_path": "app/Profiles/Data/ActivatedProfile.php",
+        "final_class": "App\\Profiles\\Data\\ActivatedProfile",
         "status": "stay",
         "kind": "class",
         "generator": {
@@ -95829,10 +95829,10 @@
     {
         "revision": "bdce732c50505d415f2bec306606553eb3acdbeb",
         "blob": "95bf94b930b93c0f75bc8feaf04fe42b85905591",
-        "old_path": "app/Shell/Resources/ApprovalReceipt.php",
-        "old_class": "App\\Shell\\Resources\\ApprovalReceipt",
-        "final_path": "app/Shell/Resources/ApprovalReceipt.php",
-        "final_class": "App\\Shell\\Resources\\ApprovalReceipt",
+        "old_path": "app/Shell/Data/ApprovalReceipt.php",
+        "old_class": "App\\Shell\\Data\\ApprovalReceipt",
+        "final_path": "app/Shell/Data/ApprovalReceipt.php",
+        "final_class": "App\\Shell\\Data\\ApprovalReceipt",
         "status": "stay",
         "kind": "class",
         "generator": {
@@ -96589,10 +96589,10 @@
     {
         "revision": "bdce732c50505d415f2bec306606553eb3acdbeb",
         "blob": "d63e09a1fd104d592ca895df98a414b7e404f611",
-        "old_path": "app/Shell/Dtos/ShellPattern.php",
-        "old_class": "App\\Shell\\Dtos\\ShellPattern",
-        "final_path": "app/Shell/Dtos/ShellPattern.php",
-        "final_class": "App\\Shell\\Dtos\\ShellPattern",
+        "old_path": "app/Shell/Data/ShellPattern.php",
+        "old_class": "App\\Shell\\Data\\ShellPattern",
+        "final_path": "app/Shell/Data/ShellPattern.php",
+        "final_class": "App\\Shell\\Data\\ShellPattern",
         "status": "stay",
         "kind": "class",
         "generator": {
@@ -97425,10 +97425,10 @@
     {
         "revision": "bdce732c50505d415f2bec306606553eb3acdbeb",
         "blob": "2de30d46f85eddb02d8b2cb2f6c8fbfa269b0471",
-        "old_path": "app/Shell/Dtos/ExitBranch.php",
-        "old_class": "App\\Shell\\Dtos\\ExitBranch",
-        "final_path": "app/Shell/Dtos/ExitBranch.php",
-        "final_class": "App\\Shell\\Dtos\\ExitBranch",
+        "old_path": "app/Shell/Data/ExitBranch.php",
+        "old_class": "App\\Shell\\Data\\ExitBranch",
+        "final_path": "app/Shell/Data/ExitBranch.php",
+        "final_class": "App\\Shell\\Data\\ExitBranch",
         "status": "stay",
         "kind": "class",
         "generator": {
@@ -97691,10 +97691,10 @@
     {
         "revision": "bdce732c50505d415f2bec306606553eb3acdbeb",
         "blob": "ce3a04ff66b51b97691a623a077d8c98466977c5",
-        "old_path": "app/Processes/Dtos/HereDocument.php",
-        "old_class": "App\\Processes\\Dtos\\HereDocument",
-        "final_path": "app/Processes/Dtos/HereDocument.php",
-        "final_class": "App\\Processes\\Dtos\\HereDocument",
+        "old_path": "app/Processes/Data/HereDocument.php",
+        "old_class": "App\\Processes\\Data\\HereDocument",
+        "final_path": "app/Processes/Data/HereDocument.php",
+        "final_class": "App\\Processes\\Data\\HereDocument",
         "status": "stay",
         "kind": "class",
         "generator": {
@@ -98736,10 +98736,10 @@
     {
         "revision": "bdce732c50505d415f2bec306606553eb3acdbeb",
         "blob": "ed263a80bc8b85eaac10a510df0f3cfb4e62edd1",
-        "old_path": "app/Processes/Dtos/PartCapture.php",
-        "old_class": "App\\Processes\\Dtos\\PartCapture",
-        "final_path": "app/Processes/Dtos/PartCapture.php",
-        "final_class": "App\\Processes\\Dtos\\PartCapture",
+        "old_path": "app/Processes/Data/PartCapture.php",
+        "old_class": "App\\Processes\\Data\\PartCapture",
+        "final_path": "app/Processes/Data/PartCapture.php",
+        "final_class": "App\\Processes\\Data\\PartCapture",
         "status": "stay",
         "kind": "class",
         "generator": {
@@ -98812,10 +98812,10 @@
     {
         "revision": "bdce732c50505d415f2bec306606553eb3acdbeb",
         "blob": "2bafa8b286be22f19bab3194d2fffb6d0c47a938",
-        "old_path": "app/Processes/Dtos/PartProjection.php",
-        "old_class": "App\\Processes\\Dtos\\PartProjection",
-        "final_path": "app/Processes/Dtos/PartProjection.php",
-        "final_class": "App\\Processes\\Dtos\\PartProjection",
+        "old_path": "app/Processes/Data/PartProjection.php",
+        "old_class": "App\\Processes\\Data\\PartProjection",
+        "final_path": "app/Processes/Data/PartProjection.php",
+        "final_class": "App\\Processes\\Data\\PartProjection",
         "status": "stay",
         "kind": "class",
         "generator": {
@@ -99401,10 +99401,10 @@
     {
         "revision": "bdce732c50505d415f2bec306606553eb3acdbeb",
         "blob": "b33db0406e360c90ae041cd778178cfae60904e7",
-        "old_path": "app/Shell/Resources/ProposalReceipt.php",
-        "old_class": "App\\Shell\\Resources\\ProposalReceipt",
-        "final_path": "app/Shell/Resources/ProposalReceipt.php",
-        "final_class": "App\\Shell\\Resources\\ProposalReceipt",
+        "old_path": "app/Shell/Data/ProposalReceipt.php",
+        "old_class": "App\\Shell\\Data\\ProposalReceipt",
+        "final_path": "app/Shell/Data/ProposalReceipt.php",
+        "final_class": "App\\Shell\\Data\\ProposalReceipt",
         "status": "stay",
         "kind": "class",
         "generator": {
@@ -99971,10 +99971,10 @@
     {
         "revision": "bdce732c50505d415f2bec306606553eb3acdbeb",
         "blob": "1770558124bbdeb1a73e7356af5145e126934424",
-        "old_path": "app/Http/Dtos/Redirect.php",
-        "old_class": "App\\Http\\Dtos\\Redirect",
-        "final_path": "app/Http/Dtos/Redirect.php",
-        "final_class": "App\\Http\\Dtos\\Redirect",
+        "old_path": "app/Http/Data/Redirect.php",
+        "old_class": "App\\Http\\Data\\Redirect",
+        "final_path": "app/Http/Data/Redirect.php",
+        "final_class": "App\\Http\\Data\\Redirect",
         "status": "stay",
         "kind": "class",
         "generator": {
@@ -100693,10 +100693,10 @@
     {
         "revision": "bdce732c50505d415f2bec306606553eb3acdbeb",
         "blob": "dcf61e95b17e8c94baa85074416970519f78ba75",
-        "old_path": "app/Profiles/Dtos/ScriptDiff.php",
-        "old_class": "App\\Profiles\\Dtos\\ScriptDiff",
-        "final_path": "app/Profiles/Dtos/ScriptDiff.php",
-        "final_class": "App\\Profiles\\Dtos\\ScriptDiff",
+        "old_path": "app/Profiles/Data/ScriptDiff.php",
+        "old_class": "App\\Profiles\\Data\\ScriptDiff",
+        "final_path": "app/Profiles/Data/ScriptDiff.php",
+        "final_class": "App\\Profiles\\Data\\ScriptDiff",
         "status": "stay",
         "kind": "class",
         "generator": {
@@ -101092,10 +101092,10 @@
     {
         "revision": "bdce732c50505d415f2bec306606553eb3acdbeb",
         "blob": "e829a48494d4098e3115e1361bffc699915b46b9",
-        "old_path": "app/Access/Dtos/ShellNode.php",
-        "old_class": "App\\Access\\Dtos\\ShellNode",
-        "final_path": "app/Access/Dtos/ShellNode.php",
-        "final_class": "App\\Access\\Dtos\\ShellNode",
+        "old_path": "app/Access/Data/ShellNode.php",
+        "old_class": "App\\Access\\Data\\ShellNode",
+        "final_path": "app/Access/Data/ShellNode.php",
+        "final_class": "App\\Access\\Data\\ShellNode",
         "status": "stay",
         "kind": "class",
         "generator": {
@@ -101510,10 +101510,10 @@
     {
         "revision": "bdce732c50505d415f2bec306606553eb3acdbeb",
         "blob": "710e9bf55635da159c4b114176443b09bdcccd44",
-        "old_path": "app/Processes/Grammar/Dtos/SourceRange.php",
-        "old_class": "App\\Processes\\Grammar\\Dtos\\SourceRange",
-        "final_path": "app/Processes/Grammar/Dtos/SourceRange.php",
-        "final_class": "App\\Processes\\Grammar\\Dtos\\SourceRange",
+        "old_path": "app/Processes/Grammar/Data/SourceRange.php",
+        "old_class": "App\\Processes\\Grammar\\Data\\SourceRange",
+        "final_path": "app/Processes/Grammar/Data/SourceRange.php",
+        "final_class": "App\\Processes\\Grammar\\Data\\SourceRange",
         "status": "stay",
         "kind": "class",
         "generator": {
@@ -102441,10 +102441,10 @@
     {
         "revision": "bdce732c50505d415f2bec306606553eb3acdbeb",
         "blob": "25b17b38447e530768f9995d436da1afbf60c822",
-        "old_path": "app/Processes/Dtos/Word.php",
-        "old_class": "App\\Processes\\Dtos\\Word",
-        "final_path": "app/Processes/Dtos/Word.php",
-        "final_class": "App\\Processes\\Dtos\\Word",
+        "old_path": "app/Processes/Data/Word.php",
+        "old_class": "App\\Processes\\Data\\Word",
+        "final_path": "app/Processes/Data/Word.php",
+        "final_class": "App\\Processes\\Data\\Word",
         "status": "stay",
         "kind": "class",
         "generator": {
@@ -102460,10 +102460,10 @@
     {
         "revision": "bdce732c50505d415f2bec306606553eb3acdbeb",
         "blob": "63f07fed9b14e87d36e8a869e4d07cf7f14c1b4f",
-        "old_path": "app/Processes/Grammar/Dtos/WordSegment.php",
-        "old_class": "App\\Processes\\Grammar\\Dtos\\WordSegment",
-        "final_path": "app/Processes/Grammar/Dtos/WordSegment.php",
-        "final_class": "App\\Processes\\Grammar\\Dtos\\WordSegment",
+        "old_path": "app/Processes/Grammar/Data/WordSegment.php",
+        "old_class": "App\\Processes\\Grammar\\Data\\WordSegment",
+        "final_path": "app/Processes/Grammar/Data/WordSegment.php",
+        "final_class": "App\\Processes\\Grammar\\Data\\WordSegment",
         "status": "stay",
         "kind": "class",
         "generator": {

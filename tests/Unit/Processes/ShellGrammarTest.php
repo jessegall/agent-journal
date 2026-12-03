@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Processes;
 
-use App\Access\Dtos\ShellNode;
+use App\Access\Data\ShellNode;
 use App\Processes\Data\ShellTree;
 use App\Shell\Enums\AnalysisLimit;
 use App\Shell\Enums\NodeType;

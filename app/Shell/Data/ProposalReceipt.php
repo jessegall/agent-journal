@@ -2,18 +2,18 @@
 
 declare(strict_types=1);
 
-namespace App\Shell\Resources;
+namespace App\Shell\Data;
 
 use App\Shell\Dtos\ProposedRule;
 use App\Shell\Enums\ProposalStatus;
 use App\Shell\Models\RuleProposal;
-use Spatie\LaravelData\Resource;
+use Spatie\LaravelData\Data;
 
 /**
  * What a proposal command answers: the proposal and its current revision, its state, and the fields a draft still
  * needs before review.
  */
-final class ProposalReceipt extends Resource
+final class ProposalReceipt extends Data
 {
     /**
      * @param  list<string>  $missingFields

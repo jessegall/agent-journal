@@ -9,14 +9,14 @@ use App\Agents\Models\AgentStackRow;
 use App\States\AgentStack;
 use App\States\Frames\Frame;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
-use Spatie\LaravelData\Dto;
 use Spatie\LaravelData\Optional;
+use Spatie\LaravelData\Resource;
 
 /**
  * What the inspector shows of one stack: its session, status and version, its frames bottom first, and its last
  * answered call when one is kept. It only reads; nothing here changes a stack.
  */
-final class StackInspection extends Dto
+final class StackInspection extends Resource
 {
     /**
      * @param  list<InspectedFrame>  $frames

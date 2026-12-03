@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Shell\Data;
 
-use App\Shell\Dtos\ShellPattern;
 use Spatie\LaravelData\Attributes\MapName;
 use Spatie\LaravelData\Data;
 use Spatie\LaravelData\Mappers\SnakeCaseMapper;

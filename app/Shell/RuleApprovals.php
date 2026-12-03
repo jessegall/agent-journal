@@ -10,9 +10,10 @@ use App\Bus\Answers\AnswerFrames;
 use App\Processes\Data\ProvenBranch;
 use App\Processes\Events\RuleActivated;
 use App\Processes\Models\ReaderProof;
+use App\Shell\Data\ApprovalReceipt;
+use App\Shell\Data\ExitBranch;
 use App\Shell\Data\ReaderApproval;
 use App\Shell\Data\ShellRule;
-use App\Shell\Dtos\ExitBranch;
 use App\Shell\Dtos\OwnerApproval;
 use App\Shell\Exceptions\ApprovalRefused;
 use App\Shell\Exceptions\ClassificationRuleRefused;
@@ -23,7 +24,6 @@ use App\Shell\Models\ClassificationRule;
 use App\Shell\Models\RuleProposal;
 use App\Shell\Models\RuleProposalRevision;
 use App\Shell\Models\RuleRevision;
-use App\Shell\Resources\ApprovalReceipt;
 
 /**
  * An owner's approval of a proposal's current revision, all in the bus's one transaction: the exact revision, no conflict with Core, module or active project rules, a proof that binds

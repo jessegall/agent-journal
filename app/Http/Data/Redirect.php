@@ -2,18 +2,18 @@
 
 declare(strict_types=1);
 
-namespace App\Http\Dtos;
+namespace App\Http\Data;
 
-use App\Processes\Dtos\HereDocument;
-use App\Processes\Dtos\Word;
-use App\Processes\Grammar\Dtos\SourceRange;
+use App\Processes\Data\HereDocument;
+use App\Processes\Data\Word;
+use App\Processes\Grammar\Data\SourceRange;
 use App\Shell\Enums\RedirectType;
-use Spatie\LaravelData\Dto;
+use Spatie\LaravelData\Data;
 
 /**
  * One redirect of a command, in the order written: its descriptor, what it does, and its target word or here-document.
  */
-final class Redirect extends Dto
+final class Redirect extends Data
 {
     public function __construct(
         public readonly int $descriptor,

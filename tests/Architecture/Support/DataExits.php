@@ -7,9 +7,9 @@ namespace Tests\Architecture\Support;
 use Tests\Support\ScanCache\ScanCache;
 
 /**
- * Which base each Spatie value class needs by where its values go: a Resource stands for a model and crosses the
- * process edge, a Data crosses it otherwise (out to the frontend, a client, storage, a queue or JSON, or in from one),
- * and a Dto never crosses it. Following what crossing values hold, a value inside one crosses with it.
+ * Which base each Spatie value class needs by where its values go: a Resource stands for a model and only goes out,
+ * a Data goes out otherwise or is stored and read back, and a Dto never leaves the server. Following what crossing
+ * values hold, a value inside one crosses with it.
  */
 final readonly class DataExits
 {
@@ -50,12 +50,14 @@ final readonly class DataExits
     {
         $holds = [];
         $crossing = [];
+        $stored = [];
         $values = [];
         $returns = [];
 
         foreach (ScanCache::findingsInFolders(new DataExitScan(), $folders) as $shapes) {
             foreach ($shapes as $shape) {
-                array_push($crossing, ...$shape['sends']);
+                array_push($crossing, ...$shape['sends'], ...$shape['stores']);
+                array_push($stored, ...$shape['stores']);
                 $returns[$shape['type']] = $shape['returns'];
 
                 // Only a value carries what it holds across the edge; a service's fields stay behind.
@@ -82,12 +84,14 @@ final readonly class DataExits
         }
 
         $reached = self::reachedFrom(self::resolvedCalls($crossing, $returns), $holds);
+        $kept = self::reachedFrom(self::resolvedCalls($stored, $returns), $holds);
         $bases = [];
 
         foreach ($values as $type => $shape) {
             $needed = match (true) {
                 ! isset($reached[$type]) => 'Dto',
-                $shape['isModelView'] => 'Resource',
+                // A Resource only goes out; a value that is stored and read back stays Data.
+                $shape['isModelView'] && ! isset($kept[$type]) => 'Resource',
                 default => 'Data',
             };
             $bases[$type] = ['base' => (string) $shape['base'], 'needed' => $needed];

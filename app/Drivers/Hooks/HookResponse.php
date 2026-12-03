@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace App\Drivers\Hooks;
 
-use Spatie\LaravelData\Dto;
+use Spatie\LaravelData\Data;
 
 /**
  * The endpoint's answer to the host: what the driver's hook prints, on which stream, and its exit code.
  */
-final class HookResponse extends Dto
+final class HookResponse extends Data
 {
     public function __construct(
         public readonly string $stdout,

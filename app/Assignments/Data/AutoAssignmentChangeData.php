@@ -2,15 +2,15 @@
 
 declare(strict_types=1);
 
-namespace App\Assignments\Dtos;
+namespace App\Assignments\Data;
 
 use App\Assignments\AutoAssignmentChange;
-use Spatie\LaravelData\Dto;
+use Spatie\LaravelData\Data;
 
 /**
  * What an auto-assignment command did: whether anything changed, and the revision it now has.
  */
-final class AutoAssignmentChangeData extends Dto
+final class AutoAssignmentChangeData extends Data
 {
     public function __construct(
         public readonly bool $hasChanged,

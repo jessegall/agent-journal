@@ -8,6 +8,8 @@ use App\Access\Contracts\VisibilityCheck;
 use App\Http\Navigation\Declarations\DomainClient;
 use App\Http\Navigation\Declarations\Loader;
 use Spatie\LaravelData\Data;
+use Spatie\LaravelData\Dto;
+use Spatie\LaravelData\Resource;
 
 /**
  * A checked loader of an installed owner: its full key, such as plans.rows, the browser prop its answer comes back
@@ -17,8 +19,8 @@ final readonly class RegisteredLoader
 {
     /**
      * @param  class-string  $reader
-     * @param  class-string<Data>  $inputClass
-     * @param  class-string<Data>  $answerClass
+     * @param  class-string<Data|Dto>  $inputClass
+     * @param  class-string<Data|resource>  $answerClass
      * @param  class-string<VisibilityCheck>|null  $visibility  null when only the member gate guards it
      */
     private function __construct(

@@ -6,10 +6,10 @@ namespace App\Processes\Grammar\Pipes;
 
 use App\Agents\Data\AgentText;
 use App\Bus\Contracts\Pipe;
-use App\Http\Dtos\Redirect;
-use App\Processes\Dtos\Word;
+use App\Http\Data\Redirect;
+use App\Processes\Data\Word;
 use App\Processes\Exceptions\ShellGrammarStopped;
-use App\Processes\Grammar\Dtos\SourceRange;
+use App\Processes\Grammar\Data\SourceRange;
 use App\Processes\Grammar\RedirectParts;
 use App\Processes\Grammar\Unparsed\UnparsedRedirect;
 use App\Shell\Enums\NodeType;

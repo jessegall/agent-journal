@@ -9,14 +9,14 @@ use App\Drivers\Models\HookCall;
 use App\Sharing\Concerns\OptionalOrMissing;
 use App\Support\Storage\WalkStep;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
-use Spatie\LaravelData\Dto;
+use Spatie\LaravelData\Resource;
 
 /**
  * @method static static from(HookCall $call)
  *
  * The last answered call of a stack: its exact reply and only the states its walk asked, top first.
  */
-final class InspectedCall extends Dto
+final class InspectedCall extends Resource
 {
     use OptionalOrMissing;
 

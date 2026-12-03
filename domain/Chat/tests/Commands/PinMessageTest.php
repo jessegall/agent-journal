@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Tests\Commands;
 
+use App\Messages\Dtos\MessageView;
 use App\Support\Exceptions\MessageMissing;
 use Domain\Chat\Commands\PinMessage\PinMessageCommand;
 use Domain\Chat\Models\MessagePin;
@@ -45,10 +46,10 @@ final class PinMessageTest extends TestCase
 
         $messagePin = MessagePin::query()->withoutGlobalScopes()->count();
         $this->assertSame(1, $messagePin);
-        $this->assertSame([$this->messageId], array_column($this->pinned(), 'id'));
+        $this->assertSame([$this->messageId], $this->pinnedIds());
 
         $this->asAgent($this->reviewer);
-        $this->assertSame([], $this->pinned());
+        $this->assertSame([], $this->pinnedIds());
     }
 
     public function test_a_message_the_asker_cannot_read_is_refused(): void
@@ -67,11 +68,11 @@ final class PinMessageTest extends TestCase
 
         $this->replaceMember($this->builder[0], $this->reviewer[0]);
         $this->asAgent($this->builder);
-        $this->assertSame([], $this->pinned());
+        $this->assertSame([], $this->pinnedIds());
 
         $this->replaceMember($this->reviewer[0], $this->builder[0]);
         $this->asAgent($this->builder);
-        $this->assertSame([$this->messageId], array_column($this->pinned(), 'id'));
+        $this->assertSame([$this->messageId], $this->pinnedIds());
     }
 
     private function pin(): void
@@ -80,10 +81,12 @@ final class PinMessageTest extends TestCase
     }
 
     /**
-     * @return list<array<string, mixed>>
+     * The ids of the pinned messages the reader shows.
+     *
+     * @return list<string>
      */
-    private function pinned(): array
+    private function pinnedIds(): array
     {
-        return array_map(fn ($view) => $view->toArray(), $this->app->make(MessagePinReader::class)->pinned());
+        return array_map(fn (MessageView $view) => $view->id, $this->app->make(MessagePinReader::class)->pinned());
     }
 }

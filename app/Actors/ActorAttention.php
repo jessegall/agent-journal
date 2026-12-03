@@ -10,8 +10,8 @@ use App\Agents\Data\AgentText;
 use App\Agents\Jobs\RunSession;
 use App\Agents\Models\Agent;
 use App\Agents\Models\AgentSession;
+use App\Sessions\Data\TurnRequest;
 use App\Sessions\Events\TurnWorkArrived;
-use App\Sessions\Resources\TurnRequest;
 use Illuminate\Contracts\Bus\Dispatcher;
 use Illuminate\Contracts\Events\Dispatcher as Events;
 

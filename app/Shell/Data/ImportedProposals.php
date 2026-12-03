@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Shell\Data;
 
-use App\Shell\Resources\ProposalReceipt;
 use Spatie\LaravelData\Data;
 
 /**

@@ -2,19 +2,19 @@
 
 declare(strict_types=1);
 
-namespace App\Assignments\Dtos;
+namespace App\Assignments\Data;
 
 use App\Support\Assign\AssignmentData;
 use App\Support\Assign\AssignmentHolder;
 use App\Support\RecordIdentity;
 use PhpOption\Option;
-use Spatie\LaravelData\Dto;
+use Spatie\LaravelData\Data;
 use Spatie\LaravelData\Optional;
 
 /**
  * A record and who holds it now; a record nobody holds has no holder key.
  */
-final class RecordHolder extends Dto
+final class RecordHolder extends Data
 {
     public function __construct(
         public readonly string $recordType,

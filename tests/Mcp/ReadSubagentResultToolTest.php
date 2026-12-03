@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Mcp;
 
 use App\Agents\Commands\ReadSubagentResult\ReadSubagentResultCommand;
-use App\Agents\Resources\SubagentResultData;
+use App\Agents\Data\SubagentResultData;
 use App\Mcp\Tools\ReadSubagentResultTool;
 use Illuminate\Support\Str;
 use Tests\Support\Entries\Attributes\TestsMcpTool;

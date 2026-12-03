@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Tests\Mcp;
 
 use App\Agents\Commands\WaitForSubagents\WaitForSubagentsCommand;
+use App\Agents\Data\SubagentResultData;
 use App\Agents\Data\SubagentResultsData;
-use App\Agents\Resources\SubagentResultData;
 use App\Mcp\Tools\WaitForSubagentsTool;
 use Illuminate\Support\Str;
 use Tests\Support\Entries\Attributes\TestsMcpTool;

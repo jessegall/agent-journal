@@ -2,19 +2,19 @@
 
 declare(strict_types=1);
 
-namespace App\Agents\Resources;
+namespace App\Agents\Data;
 
 use App\Agents\Models\SubagentJob;
 use Spatie\LaravelData\Attributes\MapName;
+use Spatie\LaravelData\Data;
 use Spatie\LaravelData\Mappers\SnakeCaseMapper;
-use Spatie\LaravelData\Resource;
 
 /**
  * What a parent holds once its delegated job is admitted: the job, the child, the pair's inbox and the brief, kept even
  * when the child's session start later fails.
  */
 #[MapName(SnakeCaseMapper::class)]
-final class StartedSubagentData extends Resource
+final class StartedSubagentData extends Data
 {
     public function __construct(
         public readonly string $jobId,

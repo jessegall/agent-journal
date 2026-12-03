@@ -2,17 +2,16 @@
 
 declare(strict_types=1);
 
-namespace App\Profiles\Dtos;
+namespace App\Profiles\Data;
 
-use App\Profiles\Data\ProfileKey;
 use App\Profiles\Enums\ProfileChangeType;
-use Spatie\LaravelData\Dto;
+use Spatie\LaravelData\Data;
 
 /**
  * A profile an activation reached, with the revision number it appended and how it differs from the revision that was
  * active before.
  */
-final class ActivatedProfile extends Dto
+final class ActivatedProfile extends Data
 {
     public function __construct(
         public readonly ProfileKey $key,

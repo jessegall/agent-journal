@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace App\Processes\Data;
 
-use App\Access\Dtos\ShellNode;
-use App\Http\Dtos\Redirect;
+use App\Access\Data\ShellNode;
+use App\Http\Data\Redirect;
 use App\Processes\Enums\ShellDialect;
 use App\Processes\Exceptions\ShellNodeMissing;
+use App\Processes\Grammar\Data\SourceRange;
 use App\Processes\Grammar\Data\TreeDiagnostic;
-use App\Processes\Grammar\Dtos\SourceRange;
 use App\Shell\Enums\ParseOutcome;
 use Spatie\LaravelData\Data;
 

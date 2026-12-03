@@ -2,17 +2,17 @@
 
 declare(strict_types=1);
 
-namespace App\Assignments\Dtos;
+namespace App\Assignments\Data;
 
 use App\Assignments\CursorPage;
 use App\Support\AutoAssignmentFact;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
-use Spatie\LaravelData\Dto;
+use Spatie\LaravelData\Data;
 
 /**
  * One page of an actor's auto-assignments, and the id the next page starts after when there is one.
  */
-final class AutoAssignmentPage extends Dto
+final class AutoAssignmentPage extends Data
 {
     /**
      * @param  list<AutoAssignmentFactData>  $facts

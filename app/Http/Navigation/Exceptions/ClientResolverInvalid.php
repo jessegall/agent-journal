@@ -40,7 +40,7 @@ final class ClientResolverInvalid extends ClientDeclarationError
     {
         return new self(
             sprintf(
-                '%s names the loader reader %s, whose __invoke must take exactly one Data and return a Data.',
+                '%s names the loader reader %s, whose __invoke must take exactly one Spatie value and return a Data or a Resource.',
                 $declaration,
                 $reader,
             ),

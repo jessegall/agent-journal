@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Agents\Data;
 
-use App\Agents\Resources\SubagentResultData;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Data;
 

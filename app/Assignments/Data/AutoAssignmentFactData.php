@@ -2,16 +2,16 @@
 
 declare(strict_types=1);
 
-namespace App\Assignments\Dtos;
+namespace App\Assignments\Data;
 
 use App\Support\AutoAssignmentFact;
-use Spatie\LaravelData\Dto;
+use Spatie\LaravelData\Data;
 
 /**
  * One stored auto-assignment in a list: whose, for which type, on or off, its candidates key, size and revision, and when
  * it last gave an item, if ever.
  */
-final class AutoAssignmentFactData extends Dto
+final class AutoAssignmentFactData extends Data
 {
     public function __construct(
         public readonly string $id,

@@ -6,6 +6,7 @@ namespace App\Shell\Dtos;
 
 use App\Sessions\Data\ProcessGrants;
 use App\Shell\Data\ShellClassSet;
+use App\Shell\Data\ShellPattern;
 use App\Shell\Data\ShellPatternSet;
 use Spatie\LaravelData\Dto;
 

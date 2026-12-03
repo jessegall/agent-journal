@@ -2,14 +2,14 @@
 
 declare(strict_types=1);
 
-namespace App\Processes\Grammar\Dtos;
+namespace App\Processes\Grammar\Data;
 
-use Spatie\LaravelData\Dto;
+use Spatie\LaravelData\Data;
 
 /**
  * A span of the source a tree was read from, in bytes: from start up to, not including, end.
  */
-final class SourceRange extends Dto
+final class SourceRange extends Data
 {
     public function __construct(
         public readonly int $start,

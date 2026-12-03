@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Shell;
 
 use App\Agents\Data\AgentText;
+use App\Processes\Data\Word;
 use App\Processes\Dtos\ProgramIdentity;
-use App\Processes\Dtos\Word;
 use App\Shell\Data\ProgramSpellings;
 use App\Shell\Dtos\UnresolvedFact;
 use App\Shell\Enums\UnresolvedType;

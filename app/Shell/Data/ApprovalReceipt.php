@@ -2,15 +2,15 @@
 
 declare(strict_types=1);
 
-namespace App\Shell\Resources;
+namespace App\Shell\Data;
 
 use App\Shell\Models\RuleRevision;
-use Spatie\LaravelData\Resource;
+use Spatie\LaravelData\Data;
 
 /**
  * What an approval answers: the rule now active, its approved revision and that revision's digest.
  */
-final class ApprovalReceipt extends Resource
+final class ApprovalReceipt extends Data
 {
     private function __construct(
         public readonly string $ruleId,

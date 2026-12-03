@@ -5,13 +5,13 @@ declare(strict_types=1);
 namespace App\Processes\Grammar\Syntax;
 
 use App\Agents\Data\AgentText;
-use App\Http\Dtos\Redirect;
+use App\Http\Data\Redirect;
 use App\Processes\Data\ShellTree;
-use App\Processes\Dtos\Word;
+use App\Processes\Data\Word;
 use App\Processes\Enums\ShellDialect;
 use App\Processes\Exceptions\ShellGrammarStopped;
+use App\Processes\Grammar\Data\SourceRange;
 use App\Processes\Grammar\Data\TreeDiagnostic;
-use App\Processes\Grammar\Dtos\SourceRange;
 use App\Shell\Enums\AnalysisLimit;
 use App\Shell\Enums\NodeType;
 use App\Shell\Enums\ParseOutcome;

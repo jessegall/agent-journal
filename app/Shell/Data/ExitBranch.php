@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace App\Shell\Dtos;
+namespace App\Shell\Data;
 
 use App\Shell\Enums\Outcome;
 use App\Shell\Exceptions\VerificationContractInvalid;
 use Spatie\LaravelData\Attributes\MapName;
-use Spatie\LaravelData\Dto;
+use Spatie\LaravelData\Data;
 use Spatie\LaravelData\Mappers\SnakeCaseMapper;
 
 /**
@@ -15,7 +15,7 @@ use Spatie\LaravelData\Mappers\SnakeCaseMapper;
  * summary.failed == 0. A signal is never a status.
  */
 #[MapName(SnakeCaseMapper::class)]
-final class ExitBranch extends Dto
+final class ExitBranch extends Data
 {
     public function __construct(
         public readonly int $status,

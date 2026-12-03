@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Processes\Data;
 
-use App\Processes\Dtos\PartCapture;
 use App\Processes\Enums\CaptureStatus;
 use Spatie\LaravelData\Data;
 

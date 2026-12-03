@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Assignments;
 
 use App\Assignments\Contracts\AssigneeRepository;
-use App\Assignments\Dtos\RecordHolder;
+use App\Assignments\Data\RecordHolder;
 use App\Http\Requests\Assignments\ShowAssignmentRequest;
 use Illuminate\Http\JsonResponse;
 

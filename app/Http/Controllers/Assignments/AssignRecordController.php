@@ -6,7 +6,7 @@ namespace App\Http\Controllers\Assignments;
 
 use App\Assignments\Commands\AssignRecord\AssignRecordCommand;
 use App\Assignments\Contracts\AssigneeRepository;
-use App\Assignments\Dtos\AssignmentResultData;
+use App\Assignments\Data\AssignmentResultData;
 use App\Bus\Attributes\Dispatches;
 use App\Bus\Contracts\CommandBus;
 use App\Http\Requests\Assignments\AssignRecordRequest;

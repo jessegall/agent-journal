@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-namespace App\Profiles\Dtos;
+namespace App\Profiles\Data;
 
 use App\Scripts\Data\ScriptSource;
 use App\Support\Reflection\Reflector;
-use Spatie\LaravelData\Dto;
+use Spatie\LaravelData\Data;
 
-final class ScriptDiff extends Dto
+final class ScriptDiff extends Data
 {
     public function __construct(public readonly ScriptSource $before, public readonly ScriptSource $after) {}
 

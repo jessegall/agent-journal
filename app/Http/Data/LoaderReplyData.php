@@ -7,6 +7,7 @@ namespace App\Http\Data;
 use App\Http\Enums\LoaderStatus;
 use Spatie\LaravelData\Data;
 use Spatie\LaravelData\Optional;
+use Spatie\LaravelData\Resource;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
@@ -22,11 +23,11 @@ final class LoaderReplyData extends Data
     public function __construct(
         public readonly string $token,
         public readonly LoaderStatus $status,
-        public readonly Data|Optional $value = new Optional(),
+        public readonly Data|Resource|Optional $value = new Optional(),
         public readonly array|Optional $errors = new Optional(),
     ) {}
 
-    public static function succeeded(string $token, Data $value): self
+    public static function succeeded(string $token, Data|Resource $value): self
     {
         return self::from(['token' => $token, 'status' => LoaderStatus::Ok, 'value' => $value]);
     }

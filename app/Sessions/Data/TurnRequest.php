@@ -2,17 +2,17 @@
 
 declare(strict_types=1);
 
-namespace App\Sessions\Resources;
+namespace App\Sessions\Data;
 
 use App\Agents\Models\AgentSession;
 use Illuminate\Support\Str;
-use Spatie\LaravelData\Resource;
+use Spatie\LaravelData\Data;
 
 /**
  * One immutable request to run a turn of a session: its id, the session and generations it was decided for, the
  * prompt, and the exact origins it answers. The worker that runs it is handed this, never a fresh lookup by agent.
  */
-final class TurnRequest extends Resource
+final class TurnRequest extends Data
 {
     /**
      * @param  list<string>  $originKeys

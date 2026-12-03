@@ -14,6 +14,7 @@ use PhpParser\Node\Expr\StaticCall;
 use PhpParser\Node\Name;
 use PhpParser\Node\Stmt\Class_;
 use PhpParser\Node\Stmt\ClassMethod;
+use PhpParser\Node\Stmt\Interface_;
 use PhpParser\NodeFinder;
 use Tests\Support\ScanCache\FileScan;
 
@@ -22,7 +23,7 @@ use Tests\Support\ScanCache\FileScan;
  * values hold, and the classes the file sends out of the server: to a client, storage, a queue or JSON. A value that
  * only comes in, from a request or an API answer, does not count.
  *
- * @implements FileScan<array{type: string, base: string|null, isModelView: bool, isTyped: bool, holds: list<string>, parent: string|null, returns: array<string, list<string>>, sends: list<string>}>
+ * @implements FileScan<array{type: string, base: string|null, isModelView: bool, isTyped: bool, holds: list<string>, parent: string|null, returns: array<string, list<string>>, sends: list<string>, stores: list<string>}>
  */
 final readonly class DataExitScan implements FileScan
 {
@@ -62,7 +63,7 @@ final readonly class DataExitScan implements FileScan
 
     public function key(): string
     {
-        return 'data-exits-12';
+        return 'data-exits-16';
     }
 
     public function resultsIn(ParsedFile $file): array
@@ -84,6 +85,32 @@ final readonly class DataExitScan implements FileScan
                 'parent' => $class->extends?->toString(),
                 'returns' => self::returnTypesOf($class),
                 'sends' => self::sentTypesOf($class, $file->path),
+                'stores' => self::storedTypesOf($class, $file->path),
+            ];
+        }
+
+        // An interface answers calls too: its methods' return types resolve calls made through it.
+        foreach ($finder->findInstanceOf($file->statements, Interface_::class) as $interface) {
+            if ($interface->namespacedName === null) {
+                continue;
+            }
+
+            $returns = [];
+
+            foreach ($interface->getMethods() as $method) {
+                $returns[$method->name->toString()] = self::namesIn($method->returnType);
+            }
+
+            $results[] = [
+                'type' => $interface->namespacedName->toString(),
+                'base' => null,
+                'isModelView' => false,
+                'isTyped' => false,
+                'holds' => [],
+                'parent' => null,
+                'returns' => $returns,
+                'sends' => [],
+                'stores' => [],
             ];
         }
 
@@ -98,7 +125,7 @@ final readonly class DataExitScan implements FileScan
      */
     private static function heldTypesOf(Class_ $class): array
     {
-        $types = [];
+        $types = self::docTypesOf($class);
 
         foreach ($class->getProperties() as $property) {
             if (! self::hasAttribute($property->attrGroups, 'Hidden')) {
@@ -119,12 +146,59 @@ final readonly class DataExitScan implements FileScan
     }
 
     /**
+     * The classes the doc comments of the class's properties and constructor name, such as list<TurnRequest>, resolved
+     * through the file's imports and its own namespace.
+     *
+     * @return list<string>
+     */
+    private static function docTypesOf(Class_ $class): array
+    {
+        $comments = array_map(fn ($property) => (string) $property->getDocComment()?->getText(), $class->getProperties());
+        $comments[] = (string) $class->getMethod('__construct')?->getDocComment()?->getText();
+        $namespace = $class->namespacedName === null ? '' : substr($class->namespacedName->toString(), 0, (int) strrpos($class->namespacedName->toString(), '\\'));
+        $imports = self::importsAbove($class);
+        $types = [];
+
+        foreach ($comments as $comment) {
+            preg_match_all('/(?:<|,\s*|\|)([A-Z][A-Za-z0-9_]*)(?=[>,|\[\s])|([A-Z][A-Za-z0-9_]*)\[\]/', $comment, $found);
+
+            foreach (array_filter([...$found[1], ...$found[2]]) as $short) {
+                $types[] = $imports[$short] ?? "{$namespace}\\{$short}";
+            }
+        }
+
+        return $types;
+    }
+
+    /**
+     * The file's imports above the class, by the short name each one gives.
+     *
+     * @return array<string, string>
+     */
+    private static function importsAbove(Class_ $class): array
+    {
+        $node = $class->getAttribute('parent');
+        $statements = $node instanceof Node\Stmt\Namespace_ ? $node->stmts : [];
+        $imports = [];
+
+        foreach ($statements as $statement) {
+            if ($statement instanceof Node\Stmt\Use_) {
+                foreach ($statement->uses as $use) {
+                    $imports[$use->getAlias()->toString()] = $use->name->toString();
+                }
+            }
+        }
+
+        return $imports;
+    }
+
+    /**
      * The classes the class sends out of the process: a model's casts, a handler's answer, what an event or job carries,
      * what an exit folder's methods return or build, and what is encoded as JSON.
      *
      * @return list<string>
      */
-    private static function sentTypesOf(Class_ $class, string $path): array
+    private static function storedTypesOf(Class_ $class, string $path): array
     {
         $finder = new NodeFinder();
         $types = [];
@@ -147,9 +221,30 @@ final readonly class DataExitScan implements FileScan
             array_push($types, ...self::namesIn($handle->returnType));
         }
 
+        // A declaration is a file the journal reads and writes, so it and what it holds cross the edge.
+        if (str_contains($path, '/Declarations/') && $class->namespacedName !== null) {
+            $types[] = $class->namespacedName->toString();
+        }
+
         if (preg_match(self::CARRIER_FOLDER, $path) === 1) {
             array_push($types, ...self::heldTypesOf($class));
         }
+
+        array_push($types, ...self::namedForBuildingIn($class));
+
+        return array_values(array_unique($types));
+    }
+
+    /**
+     * The classes the class sends out of the server without keeping them: what an exit folder's public methods
+     * return, what is turned into output or handed to a result or response, and what is encoded as JSON.
+     *
+     * @return list<string>
+     */
+    private static function sentTypesOf(Class_ $class, string $path): array
+    {
+        $finder = new NodeFinder();
+        $types = [];
 
         if (preg_match(self::EXIT_FOLDER, $path) === 1) {
             foreach ($class->getMethods() as $method) {
@@ -161,7 +256,20 @@ final readonly class DataExitScan implements FileScan
             }
         }
 
-        array_push($types, ...self::serializedIn($class), ...self::namedForBuildingIn($class));
+        array_push($types, ...self::serializedIn($class));
+
+        // A value handed to a response's constructor is sent as the answer, such as new JsonResponse($inspection).
+        foreach ($class->getMethods() as $method) {
+            $known = self::variableTypesIn($method, self::propertyTypesOf($class), self::returnTypesOf($class));
+
+            foreach ($finder->findInstanceOf([$method], New_::class) as $made) {
+                if ($made->class instanceof Name && str_ends_with($made->class->getLast(), 'Response')) {
+                    foreach ($made->getArgs() as $argument) {
+                        array_push($types, ...self::typesOf($argument->value, $known, self::propertyTypesOf($class), self::returnTypesOf($class)));
+                    }
+                }
+            }
+        }
 
         foreach ($finder->findInstanceOf($class->stmts, FuncCall::class) as $call) {
             if ($call->name instanceof Name && $call->name->getLast() === 'json_encode') {

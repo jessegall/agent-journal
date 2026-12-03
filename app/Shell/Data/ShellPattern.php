@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace App\Shell\Dtos;
+namespace App\Shell\Data;
 
 use Spatie\LaravelData\Attributes\MapName;
-use Spatie\LaravelData\Dto;
+use Spatie\LaravelData\Data;
 use Spatie\LaravelData\Mappers\SnakeCaseMapper;
 
 /**
@@ -13,7 +13,7 @@ use Spatie\LaravelData\Mappers\SnakeCaseMapper;
  * it. No glob and no regular expression: an allowed curl --head https://example.org/ allows only that invocation.
  */
 #[MapName(SnakeCaseMapper::class)]
-final class ShellPattern extends Dto
+final class ShellPattern extends Data
 {
     /**
      * @param  list<string>  $words  the program and its words, as an argv

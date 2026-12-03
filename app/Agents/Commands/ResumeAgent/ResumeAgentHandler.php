@@ -9,7 +9,7 @@ use App\Agents\Models\AgentSession;
 use App\Bus\Contracts\CommandHandler;
 use App\Projects\Exceptions\ModelMissing;
 use App\Sessions\AgentSessions;
-use App\Sessions\Resources\TurnRequest;
+use App\Sessions\Data\TurnRequest;
 
 /**
  * Keeps the request on the agent's running session, or starts the agent's next session like its last one when none

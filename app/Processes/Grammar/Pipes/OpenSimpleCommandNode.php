@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Processes\Grammar\Pipes;
 
 use App\Bus\Contracts\Pipe;
-use App\Processes\Grammar\Dtos\SourceRange;
+use App\Processes\Grammar\Data\SourceRange;
 use App\Processes\Grammar\SimpleCommandDraft;
 use App\Processes\Grammar\SimpleCommandParts;
 use App\Processes\Grammar\Unparsed\UnparsedCommand;

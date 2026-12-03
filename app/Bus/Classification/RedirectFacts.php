@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace App\Bus\Classification;
 
+use App\Access\Data\ShellNode;
 use App\Access\Dtos\ClassFact;
-use App\Access\Dtos\ShellNode;
 use App\Agents\Data\AgentText;
-use App\Http\Dtos\Redirect;
-use App\Processes\Dtos\HereDocument;
+use App\Http\Data\Redirect;
+use App\Processes\Data\HereDocument;
 use App\Processes\Dtos\SyntaxOrigin;
 use App\Shell\Dtos\UnresolvedFact;
 use App\Shell\Enums\RedirectType;

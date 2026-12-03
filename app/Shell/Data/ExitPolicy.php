@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Shell\Data;
 
-use App\Shell\Dtos\ExitBranch;
 use App\Shell\Enums\Outcome;
 use App\Shell\Exceptions\VerificationContractInvalid;
 use Spatie\LaravelData\Attributes\MapName;

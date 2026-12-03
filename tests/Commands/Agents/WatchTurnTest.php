@@ -8,7 +8,7 @@ use App\Agents\Commands\StartTurn\StartTurnCommand;
 use App\Agents\Commands\WatchTurn\WatchTurnCommand;
 use App\Agents\Models\AgentSession;
 use App\Bus\Enums\CommandEntry;
-use App\Sessions\Resources\TurnRequest;
+use App\Sessions\Data\TurnRequest;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\RefreshHookDatabase;
 use Tests\TestCase;

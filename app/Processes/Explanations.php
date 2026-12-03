@@ -4,20 +4,20 @@ declare(strict_types=1);
 
 namespace App\Processes;
 
+use App\Access\Data\ShellNode;
 use App\Access\Dtos\ClassFact;
-use App\Access\Dtos\ShellNode;
 use App\Actors\Contracts\AgentTexts;
 use App\Bus\Contracts\CommandClassifier;
-use App\Http\Dtos\Redirect;
+use App\Http\Data\Redirect;
 use App\Processes\Data\ExplainedNodeData;
 use App\Processes\Data\ExplanationData;
 use App\Processes\Data\HeldPartData;
+use App\Processes\Data\HereDocument;
 use App\Processes\Data\ShellTree;
 use App\Processes\Declarations\VerificationContract;
 use App\Processes\Dtos\ExecutionContext;
-use App\Processes\Dtos\HereDocument;
 use App\Processes\Enums\ShellDialect;
-use App\Processes\Grammar\Dtos\SourceRange;
+use App\Processes\Grammar\Data\SourceRange;
 use App\Shell\ActiveRules;
 use App\Shell\Dtos\Classification;
 use App\Shell\Dtos\PartClassification;

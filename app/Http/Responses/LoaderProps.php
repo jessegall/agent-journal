@@ -21,6 +21,8 @@ use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Http\Request;
 use Illuminate\Validation\ValidationException;
 use Spatie\LaravelData\Data;
+use Spatie\LaravelData\Dto;
+use Spatie\LaravelData\Resource;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 /**
@@ -127,7 +129,7 @@ final readonly class LoaderProps
         return [self::FAILURE => LoaderReplyData::invalid($call->token, $errors)];
     }
 
-    private function read(RegisteredLoader $loader, Data $input): Data
+    private function read(RegisteredLoader $loader, Data|Dto $input): Data|Resource
     {
         return $this->container->make($loader->reader)($input);
     }

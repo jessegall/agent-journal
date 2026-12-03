@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Architecture;
 
 use App\Support\Reflection\Reflector;
-use Spatie\LaravelData\Data;
+use Spatie\LaravelData\Contracts\BaseData;
 use Tests\Architecture\Support\DomainFiles;
 use Tests\Architecture\Support\JsonDecodeScan;
 use Tests\Support\ScanCache\ScanCache;
@@ -13,14 +13,14 @@ use Tests\Support\TimeLimits\TimeLimit;
 
 /**
  * Decoded JSON is read into a Data class, so its shape is written down: every json_decode in app/ and the domains goes
- * straight to a Data class's from(), collect() or validateAndCreate(). The Files area is left out, and only
+ * straight to a Spatie value class's from(), collect() or validateAndCreate(). The Files area is left out, and only
  * ANY_JSON_METHODS may decode JSON of no fixed shape.
  */
 #[TimeLimit(seconds: 15, reason: 'It parses every PHP file of app/ and the domains.')]
 final class JsonIntoDataTest extends TestCase
 {
     private const string HOW_TO_FIX = 'These json_decode calls read JSON as a loose array; '
-        ."hand the result straight to a Data class's from():\n";
+        ."hand the result straight to a Spatie value class's from():\n";
 
     private const array TAKERS = [
         'from',
@@ -75,6 +75,6 @@ final class JsonIntoDataTest extends TestCase
     {
         return $class !== null
             && in_array($method, self::TAKERS, true)
-            && Reflector::factory()->isSubclassOf($class, Data::class);
+            && Reflector::factory()->isSubclassOf($class, BaseData::class);
     }
 }

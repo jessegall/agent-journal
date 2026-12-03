@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Agents\Commands\StartSubagent;
 
+use App\Agents\Data\StartedSubagentData;
 use App\Agents\Enums\AccessType;
 use App\Agents\Policies\AgentPolicy;
-use App\Agents\Resources\StartedSubagentData;
 use App\Bus\Attributes\Authorize;
 use App\Bus\Attributes\RepeatableRead;
 use App\Bus\Attributes\RetainedActorRequestKey;

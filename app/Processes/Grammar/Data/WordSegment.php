@@ -2,15 +2,15 @@
 
 declare(strict_types=1);
 
-namespace App\Processes\Grammar\Dtos;
+namespace App\Processes\Grammar\Data;
 
 use App\Shell\Enums\WordSegmentType;
-use Spatie\LaravelData\Dto;
+use Spatie\LaravelData\Data;
 
 /**
  * One piece of a word with how it was written; text holds what the piece means, without its quotes or backslash.
  */
-final class WordSegment extends Dto
+final class WordSegment extends Data
 {
     public function __construct(
         public readonly WordSegmentType $type,

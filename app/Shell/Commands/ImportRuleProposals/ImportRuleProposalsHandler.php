@@ -9,12 +9,12 @@ use App\Bus\Contracts\CommandHandler;
 use App\Projects\Models\Project;
 use App\Projects\SelectedProject;
 use App\Shell\Data\ImportedProposals;
+use App\Shell\Data\ProposalReceipt;
 use App\Shell\Declarations\RuleDeclarations;
 use App\Shell\Dtos\DeclaredProposal;
 use App\Shell\Exceptions\DeclarationInvalid;
 use App\Shell\Exceptions\RuleProposalRefused;
 use App\Shell\ProposalChecks;
-use App\Shell\Resources\ProposalReceipt;
 use App\Shell\RuleProposals;
 
 /**

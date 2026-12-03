@@ -3,10 +3,9 @@
 declare(strict_types=1);
 
 /*
- * Lists every Spatie value class whose base does not match where its values go (a Resource stands for a model and
- * crosses the process edge, a Data crosses it otherwise, a Dto never does), and each Dto named as Data, as
- * DataExitsTest judges them. --apply switches each class's base and its import, then moves each class of a Data,
- * Dtos or Resources folder into the folder of its base with the mover, a Dto dropping its Data suffix.
+ * Lists each Spatie value class whose base does not match where its values go, as DataExitsTest judges them (rule
+ * 150), and each Dto named as Data. --apply switches the bases, then moves each class into its subject's Data, Dtos
+ * or Resources folder with the mover, a Dto dropping its Data suffix where the shorter name is free.
  *
  *   php tools/refactoring/data-bases.php [--moves|--apply]
  *       lists the classes to switch; --moves prints the move.php lines to review; --apply does both.

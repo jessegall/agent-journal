@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Shell;
 
-use App\Processes\Dtos\Word;
+use App\Processes\Data\Word;
 use App\Shell\Attributes\OutsideThePlaces;
 use App\Shell\Data\ScriptBinding;
 use App\Shell\Dtos\Images\PackageFile;

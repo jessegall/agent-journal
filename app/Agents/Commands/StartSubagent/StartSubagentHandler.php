@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace App\Agents\Commands\StartSubagent;
 
+use App\Agents\Data\StartedSubagentData;
 use App\Agents\Exceptions\SubagentStartRefused;
 use App\Agents\Jobs\OpenSubagentSession;
 use App\Agents\Models\Agent;
 use App\Agents\Models\AgentSession;
-use App\Agents\Resources\StartedSubagentData;
 use App\Agents\SubagentAdmissionService;
 use App\Bus\Contracts\CommandHandler;
 use App\Sessions\Contracts\CurrentSession;

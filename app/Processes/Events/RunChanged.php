@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Processes\Events;
 
 use App\Http\Navigation\Contracts\AgentActivityUpdate;
-use App\Processes\Dtos\PartProjection;
+use App\Processes\Data\PartProjection;
 
 /**
  * A run changed after its change was stored: its next update number, and the parts that changed with the reading each

@@ -8,7 +8,7 @@ use App\Bus\Contracts\Events\Listener;
 use App\Bus\Contracts\JournalCommands;
 use App\Bus\Contracts\ResultReceipts;
 use App\Bus\Enums\CommandEntry;
-use App\Processes\Dtos\PartProjection;
+use App\Processes\Data\PartProjection;
 use App\Processes\Events\RunChanged;
 use Domain\Tasks\Commands\BindTaskCheck\BindTaskCheckCommand;
 use Domain\Tasks\Models\TaskCheck;

@@ -4,20 +4,20 @@ declare(strict_types=1);
 
 namespace App\Bus\Classification;
 
+use App\Access\Data\ShellNode;
 use App\Access\Dtos\ClassFact;
-use App\Access\Dtos\ShellNode;
 use App\Agents\Data\AgentText;
 use App\Bus\Contracts\CommandClassifier as CommandClassifierContract;
 use App\Bus\Dtos\ScriptOrigin;
 use App\Bus\Dtos\WrapperRule;
 use App\Processes\Data\ShellTree;
+use App\Processes\Data\Word;
 use App\Processes\Dtos\ExecutionContext;
 use App\Processes\Dtos\ProgramIdentity;
 use App\Processes\Dtos\RuleOrigin;
 use App\Processes\Dtos\SyntaxOrigin;
-use App\Processes\Dtos\Word;
 use App\Processes\Enums\ShellDialect;
-use App\Processes\Grammar\Dtos\WordSegment;
+use App\Processes\Grammar\Data\WordSegment;
 use App\Shell\Data\ShellRule;
 use App\Shell\Dtos\Classification;
 use App\Shell\Dtos\PartClassification;

@@ -2,20 +2,20 @@
 
 declare(strict_types=1);
 
-namespace App\Assignments\Dtos;
+namespace App\Assignments\Data;
 
 use App\Assignments\AssignmentTotals;
 use App\Assignments\AutoAssignmentView;
 use App\Assignments\CandidatesDescription;
 use Carbon\CarbonImmutable;
-use Spatie\LaravelData\Dto;
+use Spatie\LaravelData\Data;
 use Spatie\LaravelData\Optional;
 
 /**
  * An auto-assignment's status as a call answers it; what the reader may not see or what is not known is left out.
  * The last assignment time says when an item was last given, never whether anything is healthy.
  */
-final class AutoAssignmentStatusData extends Dto
+final class AutoAssignmentStatusData extends Data
 {
     public function __construct(
         public readonly bool $isEnabled,

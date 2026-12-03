@@ -6,12 +6,12 @@ namespace App\Shell\Declarations;
 
 use App\Shell\Dtos\DeclaredProposal;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
-use Spatie\LaravelData\Dto;
+use Spatie\LaravelData\Data;
 
 /**
  * A declaration file after its fields were validated: the declarations it holds, in order.
  */
-final class RuleDeclarationFile extends Dto
+final class RuleDeclarationFile extends Data
 {
     /**
      * @param  list<RuleDeclaration>  $declarations

@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Processes\Grammar\Syntax;
 
-use App\Processes\Dtos\HereDocument;
-use App\Processes\Dtos\Word;
-use App\Processes\Grammar\Dtos\SourceRange;
+use App\Processes\Data\HereDocument;
+use App\Processes\Data\Word;
+use App\Processes\Grammar\Data\SourceRange;
 use App\Shell\Enums\RedirectType;
 use App\Shell\Enums\TokenType;
 

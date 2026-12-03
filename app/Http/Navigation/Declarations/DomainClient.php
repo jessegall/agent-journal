@@ -15,6 +15,8 @@ use App\Support\Reflection\DeclaredType;
 use App\Support\Reflection\Reflector;
 use Illuminate\Support\Str;
 use Spatie\LaravelData\Data;
+use Spatie\LaravelData\Dto;
+use Spatie\LaravelData\Resource;
 
 /**
  * One installed domain as the client sees it: the key its declarations are prefixed with, its namespace, its Vue root
@@ -162,27 +164,49 @@ final readonly class DomainClient
             ->map(fn (DeclaredType $type) => $type->name())
             ->getOrElse('');
 
-        $ownedDataClass = $this->ownedDataClass($declaration, $reader, $input);
-
-        $answerDataClass = $this->ownedDataClass($declaration, $reader, $answer);
-
-        return new LoaderTypes($ownedDataClass, $answerDataClass);
+        return new LoaderTypes(
+            $this->inputClassOf($declaration, $reader, $input),
+            $this->answerClassOf($declaration, $reader, $answer),
+        );
     }
 
     /**
-     * @return class-string<Data>
+     * The loader's input class: it comes in from the page, so a Dto or a Data fits.
+     *
+     * @return class-string<Data|Dto>
      */
-    private function ownedDataClass(string $declaration, string $reader, string $class): string
+    private function inputClassOf(string $declaration, string $reader, string $class): string
     {
-        if ($class === '' || ! Reflector::factory()->isSubclassOf($class, Data::class)) {
+        if (! is_a($class, Data::class, true) && ! is_a($class, Dto::class, true)) {
             throw ClientResolverInvalid::loaderShape($declaration, $reader);
         }
 
+        $this->assertOwned($declaration, $class);
+
+        return $class;
+    }
+
+    /**
+     * The loader's answer class: it goes out to the page, so it must transform, a Data or a Resource.
+     *
+     * @return class-string<Data|resource>
+     */
+    private function answerClassOf(string $declaration, string $reader, string $class): string
+    {
+        if (! is_a($class, Data::class, true) && ! is_a($class, Resource::class, true)) {
+            throw ClientResolverInvalid::loaderShape($declaration, $reader);
+        }
+
+        $this->assertOwned($declaration, $class);
+
+        return $class;
+    }
+
+    private function assertOwned(string $declaration, string $class): void
+    {
         if (! $this->ownsType($class)) {
             throw ClientResolverInvalid::loaderTypeNotOwned($declaration, $class, $this->name);
         }
-
-        return $class;
     }
 
     /**

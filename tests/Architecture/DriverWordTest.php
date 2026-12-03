@@ -24,7 +24,6 @@ final class DriverWordTest extends TestCase
      * ships and declares the command lines of.
      */
     private const array EXECUTABLE_SENSE = [
-        'app/Api/Processes/ProposalList.php',
         'app/Sharing/Commands/ConfigureShareGateway/ConfigureShareGatewayCommand.php',
         'app/Console/Commands/ConfigureShareGatewayCommand.php',
         'app/Console/Commands/SuperviseSharingCommand.php',
@@ -45,7 +44,6 @@ final class DriverWordTest extends TestCase
         'app/Sharing/Exceptions/GatewayOpenFailed.php',
         'app/Support/Exceptions/SignInProtocolMissing.php',
         'app/Sharing/Exceptions/SupervisorInsideTransaction.php',
-        'app/Http/Controllers/Api/ListProposalsController.php',
         'app/Shell/Models/RuleProposal.php',
         'app/Sharing/Models/ShareGatewayEndpoint.php',
         'app/Sharing/Models/ShareGatewayOperation.php',
@@ -85,7 +83,7 @@ final class DriverWordTest extends TestCase
         'app/Shell/Dtos/Classification.php',
         'app/Shell/Dtos/ShellOperation.php',
         'app/Agents/Dtos/CommandPart.php',
-        'app/Shell/Dtos/ShellPattern.php',
+        'app/Shell/Data/ShellPattern.php',
         'app/Shell/Data/ShellRule.php',
         'app/Processes/Dtos/CommandShape.php',
         'app/Processes/Data/ExecutableBinding.php',

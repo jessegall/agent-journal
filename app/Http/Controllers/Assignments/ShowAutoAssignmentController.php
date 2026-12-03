@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Assignments;
 
 use App\Assignments\Contracts\AutoAssignmentRepository;
-use App\Assignments\Dtos\AutoAssignmentStatusData;
+use App\Assignments\Data\AutoAssignmentStatusData;
 use App\Http\Requests\Assignments\ShowAutoAssignmentRequest;
 use Illuminate\Http\JsonResponse;
 

@@ -9,7 +9,7 @@ use App\Shell\Data\ShellRule;
 use App\Shell\Dtos\DeclaredProposal;
 use App\Shell\Dtos\ProposedRule;
 use Spatie\LaravelData\Attributes\MapName;
-use Spatie\LaravelData\Dto;
+use Spatie\LaravelData\Data;
 use Spatie\LaravelData\Mappers\SnakeCaseMapper;
 
 /**
@@ -17,7 +17,7 @@ use Spatie\LaravelData\Mappers\SnakeCaseMapper;
  * and the rule, each still in the stored shape its own value reads.
  */
 #[MapName(SnakeCaseMapper::class)]
-final class RuleDeclaration extends Dto
+final class RuleDeclaration extends Data
 {
     /**
      * @param  list<array<string, mixed>>  $examples

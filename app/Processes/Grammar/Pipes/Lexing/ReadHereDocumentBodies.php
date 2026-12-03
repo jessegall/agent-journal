@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace App\Processes\Grammar\Pipes\Lexing;
 
 use App\Bus\Contracts\Pipe;
-use App\Processes\Dtos\HereDocument;
-use App\Processes\Dtos\Word;
-use App\Processes\Grammar\Dtos\SourceRange;
-use App\Processes\Grammar\Dtos\WordSegment;
+use App\Processes\Data\HereDocument;
+use App\Processes\Data\Word;
+use App\Processes\Grammar\Data\SourceRange;
+use App\Processes\Grammar\Data\WordSegment;
 use App\Processes\Grammar\Exceptions\ShellLineUnreadable;
 use App\Processes\Grammar\Syntax\LexerCursor;
 use App\Processes\Grammar\Syntax\ShellExpansionScanner;

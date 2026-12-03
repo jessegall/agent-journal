@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Mcp;
 
 use App\Agents\Commands\StartSubagent\StartSubagentCommand;
-use App\Agents\Resources\StartedSubagentData;
+use App\Agents\Data\StartedSubagentData;
 use App\Mcp\Tools\StartSubagentTool;
 use Illuminate\Support\Str;
 use Tests\Support\Entries\Attributes\TestsMcpTool;

@@ -2,21 +2,21 @@
 
 declare(strict_types=1);
 
-namespace App\Agents\Resources;
+namespace App\Agents\Data;
 
 use App\Agents\Enums\SubagentOutcomeType;
 use App\Agents\Models\SubagentJob;
 use App\Messages\Models\Message;
 use Spatie\LaravelData\Attributes\MapName;
+use Spatie\LaravelData\Data;
 use Spatie\LaravelData\Mappers\SnakeCaseMapper;
-use Spatie\LaravelData\Resource;
 
 /**
  * A delegated job's result as its parent reads it: pending while the job is open, then how it ended with the report's
  * words, or the reason it ended without one.
  */
 #[MapName(SnakeCaseMapper::class)]
-final class SubagentResultData extends Resource
+final class SubagentResultData extends Data
 {
     /**
      * The outcome a job still open answers.

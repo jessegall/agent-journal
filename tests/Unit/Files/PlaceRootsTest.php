@@ -95,7 +95,7 @@ final class PlaceRootsTest extends TestCase
     {
         $this->assertEquals(
             FilePath::in(Place::Project, 'app/Support/Files/Dtos/FilePath.php'),
-            $this->roots()->filePathOf(base_path('app/Http/../Support/Files/Data/FilePath.php')),
+            $this->roots()->filePathOf(base_path('app/Http/../Support/Files/Dtos/FilePath.php')),
         );
         $this->assertEquals(
             FilePath::in(Place::Project, 'notes-not-written-yet.md'),

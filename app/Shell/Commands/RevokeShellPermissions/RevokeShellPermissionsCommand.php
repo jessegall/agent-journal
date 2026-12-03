@@ -7,7 +7,7 @@ namespace App\Shell\Commands\RevokeShellPermissions;
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
 use App\Bus\Command;
-use App\Shell\Dtos\ShellPattern;
+use App\Shell\Data\ShellPattern;
 use App\Shell\Enums\ShellClass;
 use App\Shell\Policies\ProcessAdministrationPolicy;
 

@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace App\Processes\Grammar\Syntax;
 
-use App\Access\Dtos\ShellNode;
-use App\Http\Dtos\Redirect;
-use App\Processes\Dtos\Word;
-use App\Processes\Grammar\Dtos\SourceRange;
+use App\Access\Data\ShellNode;
+use App\Http\Data\Redirect;
+use App\Processes\Data\Word;
+use App\Processes\Grammar\Data\SourceRange;
 use App\Shell\Enums\NodeType;
 
 /**

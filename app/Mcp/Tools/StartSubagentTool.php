@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Mcp\Tools;
 
 use App\Agents\Commands\StartSubagent\StartSubagentCommand;
-use App\Agents\Resources\StartedSubagentData;
+use App\Agents\Data\StartedSubagentData;
 use App\Bus\Attributes\Dispatches;
 use App\Bus\Contracts\Command;
 use App\Mcp\Attributes\VisibleToProfiles;

@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace App\Access;
 
+use App\Access\Data\ShellNode;
 use App\Access\Dtos\HiddenOutput;
 use App\Access\Dtos\OutputVerdict;
-use App\Access\Dtos\ShellNode;
-use App\Http\Dtos\Redirect;
+use App\Http\Data\Redirect;
 use App\Processes\Data\ShellTree;
 use App\Shell\Dtos\Classification;
 use App\Shell\Dtos\PartClassification;
