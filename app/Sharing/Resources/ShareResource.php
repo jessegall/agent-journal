@@ -6,6 +6,7 @@ namespace App\Sharing\Resources;
 
 use App\Sharing\Enums\ShareStatus;
 use Carbon\CarbonImmutable;
+use Spatie\LaravelData\Attributes\MapInputName;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Resource;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
@@ -38,7 +39,8 @@ final class ShareResource extends Resource
         public readonly CarbonImmutable $expiresAt,
         public readonly CarbonImmutable|null $terminalAt,
         public readonly int $prunedAllowedReads,
-        public readonly int $prunedDeniedReads,
+        #[MapInputName('pruned_denied_reads')]
+        public readonly int $prunedRefusedReads,
         public readonly int $prunedLifecycleRows,
         public readonly CarbonImmutable|null $lastPrunedAt,
         public readonly CarbonImmutable|null $createdAt,

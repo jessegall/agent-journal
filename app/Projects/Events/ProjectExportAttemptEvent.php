@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\Projects\Contracts;
+namespace App\Projects\Events;
 
 use App\States\Contracts\Events\Event;
 

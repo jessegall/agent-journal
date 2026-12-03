@@ -6,10 +6,9 @@ namespace App\Http\View\Processes;
 
 use App\Http\Requests\Processes\ShellRequestsRequest;
 use App\Processes\Data\BundleListPartData;
-use App\Processes\Data\BundleRowData;
-use App\Processes\Enums\RequestSort;
 use App\Processes\Data\ClassificationRuleRowData;
 use App\Processes\Data\RequestRowData;
+use App\Processes\Enums\RequestSort;
 use App\Shell\Dtos\RuleBundle;
 use App\Shell\Enums\RequestStatus;
 use App\Shell\Models\ClassificationRule;
@@ -20,8 +19,8 @@ use App\Shell\ShellRuleRegistry;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Attributes\FromContainer;
 use Spatie\LaravelData\Attributes\Hidden;
-use Spatie\LaravelData\Lazy;
 use Spatie\LaravelData\Data;
+use Spatie\LaravelData\Lazy;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**

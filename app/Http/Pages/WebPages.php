@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace App\Http\Pages;
 
-use App\Agents\Data\AgentToolCallInput;
-use App\Agents\Data\AgentToolCallsInput;
 use App\Agents\Data\AgentToolCallDetailData;
+use App\Agents\Data\AgentToolCallInput;
 use App\Agents\Data\AgentToolCallRowData;
 use App\Agents\Data\AgentToolCallsData;
+use App\Agents\Data\AgentToolCallsInput;
 use App\Http\Data\InstallationData;
 use App\Http\Data\InstallationUpdateData;
 use App\Http\Data\LoaderReplyData;

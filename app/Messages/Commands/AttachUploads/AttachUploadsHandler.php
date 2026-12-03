@@ -16,7 +16,7 @@ final readonly class AttachUploadsHandler implements CommandHandler
     /**
      * @throws UploadUnavailable
      */
-    public function handle(AttachUploadsCommand $command): null
+    public function handle(AttachUploadsCommand $command): void
     {
         $uploads = Upload::findUnsentOfActor($command->uploadIds);
         $found = array_map(fn (Upload $upload) => $upload->id, $uploads);
@@ -28,7 +28,5 @@ final readonly class AttachUploadsHandler implements CommandHandler
         foreach ($uploads as $upload) {
             $upload->attachTo($command->messageId);
         }
-
-        return null;
     }
 }

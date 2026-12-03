@@ -41,7 +41,7 @@ final class MachineMarkTest extends TestCase
 
     public function test_an_unmarked_journal_passes_every_computer(): void
     {
-        $this->assertSame(':;', $this->mark()->guard());
+        $this->assertSame(':;', $this->mark()->checkLine());
     }
 
     public function test_a_marked_journal_checks_the_id_in_its_installation_folder(): void
@@ -49,7 +49,7 @@ final class MachineMarkTest extends TestCase
         $this->files->write(FilePath::in(Place::Project, self::ID_FILE), self::MACHINE_ID."\n");
         $this->files->write(FilePath::in(Place::Project, self::ROOT_FILE), "/srv/journal\n");
 
-        $guard = $this->mark()->guard();
+        $guard = $this->mark()->checkLine();
 
         $this->assertStringContainsString('/srv/journal/'.self::ID_FILE, $guard);
         $this->assertStringContainsString(self::MACHINE_ID, $guard);
@@ -60,7 +60,7 @@ final class MachineMarkTest extends TestCase
         $this->files->write(FilePath::in(Place::Project, self::ID_FILE), self::MACHINE_ID."\n");
         $this->files->write(FilePath::in(Place::Project, self::ROOT_FILE), "/srv/my journal\n");
 
-        $this->assertSame(':;', $this->mark()->guard());
+        $this->assertSame(':;', $this->mark()->checkLine());
     }
 
     private function mark(): MachineMark

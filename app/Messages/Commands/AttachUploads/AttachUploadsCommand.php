@@ -8,7 +8,7 @@ use App\Bus\Attributes\RepeatableRead;
 use App\Bus\Command;
 
 /**
- * The message carries the actor's uploads no message carries yet. Only the chat's message post runs it.
+ * The message carries the actor's uploads no message carries yet. Only a composing message post runs it.
  *
  * @extends Command<null>
  */

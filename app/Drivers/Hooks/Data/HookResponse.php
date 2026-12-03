@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Drivers\Hooks\Data;
 
-use App\Drivers\Hooks\DriverReply;
 use Spatie\LaravelData\Data;
 
 /**

@@ -7,7 +7,7 @@ declare(strict_types=1);
  * listener or a model (ModelRaiseCallerTest).
  */
 return [
-    'ProjectExportAttempt::issue',
+    'ProjectExportAttempt::create',
     'ProjectExportAttempt::recordPath',
     'ProjectExportAttempt::confirm',
     'ProjectExportAttempt::cancel',

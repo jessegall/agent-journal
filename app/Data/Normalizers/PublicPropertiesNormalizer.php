@@ -16,7 +16,7 @@ final class PublicPropertiesNormalizer implements Normalizer
     /**
      * @return array<string, mixed>|null
      */
-    public function normalize(mixed $value): ?array
+    public function normalize(mixed $value): array|null
     {
         if (! is_object($value) || $value instanceof UnitEnum) {
             return null;

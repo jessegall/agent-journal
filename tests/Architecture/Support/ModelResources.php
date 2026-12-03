@@ -61,7 +61,7 @@ final class ModelResources
      */
     private static function placesOf(array $models): array
     {
-        $places = array_values(array_column($models, 'place'));
+        $places = array_column($models, 'place');
         sort($places);
 
         return $places;

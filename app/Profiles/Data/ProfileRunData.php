@@ -29,8 +29,7 @@ final class ProfileRunData extends Data
         public readonly string $profile,
         #[MapInputName('profileRevision')]
         public readonly int $revision,
-        #[MapInputName('status')]
-        public readonly ProfileRunStatus $state,
+        public readonly ProfileRunStatus $status,
         #[MapInputName('cursor')]
         public readonly int $line,
         public readonly string|null $message,

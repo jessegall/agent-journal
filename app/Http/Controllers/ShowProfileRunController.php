@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers;
 
+use App\Profiles\Data\ProfileRunData;
 use App\Profiles\Dtos\ShowProfileRunPayload;
 use App\Profiles\Models\ProfileRun;
-use App\Profiles\Data\ProfileRunData;
 
 /**
  * Answers one of the caller's own profile runs with its recorded steps; another actor's run is not found.

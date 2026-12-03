@@ -483,8 +483,8 @@ final class Task extends JournalModel implements
 
         $unique = array_values(array_unique($ids));
 
-        return self::query()->whereKey($unique)
-            ->get(['id', 'number', 'title', 'status'])->keyBy('id')->all();
+        // Whole rows, as each one is read through its Resource.
+        return self::query()->whereKey($unique)->get()->keyBy('id')->all();
     }
 
     /**

@@ -19,6 +19,8 @@ use Tests\TestCase;
 #[TestsMachinery(TestJournal::class)]
 final class TestJournalProjectsTest extends TestCase
 {
+    private const string REFUSAL = 'books is no directory';
+
     use RefreshHookDatabase;
 
     public function test_a_made_project_is_given_back(): void
@@ -51,8 +53,8 @@ final class TestJournalProjectsTest extends TestCase
 
     public function test_a_refusal_of_the_asked_folders_is_read_back(): void
     {
-        $this->journal->refuseAskedFolders('books is no directory');
+        $this->journal->refuseAskedFolders(self::REFUSAL);
 
-        $this->assertSame('books is no directory', $this->app->make(ProjectExportCatalogue::class)->refusal()->get());
+        $this->assertSame(self::REFUSAL, $this->app->make(ProjectExportCatalogue::class)->refusal()->get());
     }
 }

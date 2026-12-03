@@ -101,7 +101,7 @@ final readonly class RecordViewFactory
             'reason' => $closeResource->reason,
             'baseRevision' => (string) $closeResource->baseRevisionNumber,
             'resultRevision' => (string) $closeResource->resultRevisionNumber,
-            'isPublished' => $closeResource->published,
+            'isPublished' => $closeResource->isPublished,
             'closedAt' => $closeResource->closedAt,
         ]);
     }

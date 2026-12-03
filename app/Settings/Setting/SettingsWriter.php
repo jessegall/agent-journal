@@ -211,11 +211,11 @@ final readonly class SettingsWriter
         SettingTarget $target,
         string $key,
     ): SettingsChange {
-        $recordResource = $record->asResource();
-
         $record->revise($document);
-        $this->resolver->forget($record->owner);
-        $this->replies->afterCommit(new SettingsChanged($record->owner, $target, $key, $record->revision));
+        $recordResource = $record->asResource();
+        $this->resolver->forget($recordResource->owner);
+        $changed = new SettingsChanged($recordResource->owner, $target, $key, $recordResource->revision);
+        $this->replies->afterCommit($changed);
 
         return new SettingsChange($recordResource->owner, $recordResource->revision, SettingsOutcome::Changed);
     }

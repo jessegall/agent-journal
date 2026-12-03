@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Projects\Events;
 
 use App\Http\Navigation\Contracts\ClientUpdate;
-use App\Projects\Contracts\ProjectExportAttemptEvent;
 use App\Projects\Enums\ProjectExportAttemptStatus;
 
 /**

@@ -112,10 +112,11 @@ final readonly class NotificationChanges
 
         return array_map(function (NotificationChange $change) use ($items): NotificationChangeItem {
             $item = Option::fromArraysValue($items, $change->receipt_id);
+            $changeResource = $change->asResource();
 
             return NotificationChangeItem::from([
-                'version' => (string) $change->version,
-                'type' => $item->isEmpty() ? NotificationMutationType::Remove : $change->mutation_type,
+                'version' => (string) $changeResource->version,
+                'type' => $item->isEmpty() ? NotificationMutationType::Remove : $changeResource->mutationType,
                 'receiptId' => $change->receipt_id,
                 'item' => $item->getOrElse(Optional::create()),
             ]);

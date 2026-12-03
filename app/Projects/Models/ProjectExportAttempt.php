@@ -5,10 +5,13 @@ declare(strict_types=1);
 namespace App\Projects\Models;
 
 use App\Actors\ActorReference;
+use App\Mcp\Concerns\BoundedReads;
+use App\Mcp\Concerns\Linkable;
 use App\Projects\Enums\ProjectExportAttemptStatus;
 use App\Projects\Events\ProjectExportAttemptChanged;
 use App\Projects\Exceptions\ProjectFolderRefused;
 use App\Projects\Resources\ProjectExportAttemptResource;
+use App\Records\Contracts\ReadableModel;
 use App\Support\Eloquent\BelongsToOneActor;
 use App\Support\Eloquent\JournalModel;
 use Carbon\CarbonImmutable;
@@ -33,9 +36,11 @@ use Illuminate\Database\Eloquent\Builder;
  *
  * @mixin \Eloquent
  */
-final class ProjectExportAttempt extends JournalModel
+final class ProjectExportAttempt extends JournalModel implements ReadableModel
 {
     use BelongsToOneActor;
+    use BoundedReads;
+    use Linkable;
 
     /**
      * How long the script may take to report, and then the owner to confirm what it reported.
@@ -48,6 +53,26 @@ final class ProjectExportAttempt extends JournalModel
             'status' => ProjectExportAttemptStatus::class,
             'expires_at' => 'immutable_datetime',
         ];
+    }
+
+    // ----------[ Constructors ]----------
+
+    /**
+     * A request of the actor, by the digest of its one-time code, with the name of the folder the browser chose when
+     * it had a chooser.
+     */
+    public static function create(ActorReference $actor, string $codeDigest, string|null $folderName): self
+    {
+        $attempt = new self();
+        $attempt->belongTo($actor);
+        $attempt->code_digest = $codeDigest;
+        $attempt->status = ProjectExportAttemptStatus::Waiting;
+        $attempt->folder_name = $folderName;
+        $attempt->expires_at = CarbonImmutable::now()->addMinutes(self::MINUTE_LIMIT);
+        $attempt->saveAndAssert();
+        $attempt->raise(new ProjectExportAttemptChanged($attempt->id, $attempt->status));
+
+        return $attempt;
     }
 
     // ----------[ Mutations ]----------
@@ -130,31 +155,12 @@ final class ProjectExportAttempt extends JournalModel
     // ----------[ Queries ]----------
 
     /**
-     * A request of the actor, by the digest of its one-time code, with the name of the folder the browser chose when
-     * it had a chooser.
-     */
-    public static function issue(ActorReference $actor, string $codeDigest, string|null $folderName): self
-    {
-        $attempt = new self();
-        $attempt->belongTo($actor);
-        $attempt->code_digest = $codeDigest;
-        $attempt->status = ProjectExportAttemptStatus::Waiting;
-        $attempt->folder_name = $folderName;
-        $attempt->expires_at = CarbonImmutable::now()->addMinutes(self::MINUTE_LIMIT);
-        $attempt->saveAndAssert();
-        $attempt->raise(new ProjectExportAttemptChanged($attempt->id, $attempt->status));
-
-        return $attempt;
-    }
-
-    /**
      * The waiting request whose one-time code has this digest, whoever made it, locked for its report.
      */
     public static function findWaitingByDigest(string $codeDigest): self|null
     {
         return self::query()->acrossActors()
-            ->where('code_digest', $codeDigest)
-            ->where('status', ProjectExportAttemptStatus::Waiting)
+            ->waitingOn($codeDigest)
             ->lockForUpdate()
             ->first();
     }
@@ -171,13 +177,45 @@ final class ProjectExportAttempt extends JournalModel
     }
 
     /**
+     * The request still waiting on the code of this digest.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function waitingOn(Builder $query, string $codeDigest): void
+    {
+        $query->where('code_digest', $codeDigest)->where('status', ProjectExportAttemptStatus::Waiting);
+    }
+
+    /**
+     * The requests still open: waiting on their script, or reported and waiting on the owner.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function open(Builder $query): void
+    {
+        $query->whereIn('status', [ProjectExportAttemptStatus::Waiting, ProjectExportAttemptStatus::Reported]);
+    }
+
+    /**
+     * The newest request first.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function newestFirst(Builder $query): void
+    {
+        $query->latest('created_at');
+    }
+
+    /**
      * Whether a live request waits on the code of this digest, so its folder script may be served.
      */
     public static function isWaitingFor(string $codeDigest): bool
     {
         $attempt = self::query()->acrossActors()
-            ->where('code_digest', $codeDigest)
-            ->where('status', ProjectExportAttemptStatus::Waiting)
+            ->waitingOn($codeDigest)
             ->first();
 
         return $attempt !== null && $attempt->isLive();
@@ -196,7 +234,7 @@ final class ProjectExportAttempt extends JournalModel
      */
     public static function findLiveOfActor(): self|null
     {
-        $newest = self::query()->latest('created_at')->first();
+        $newest = self::query()->newestFirst()->first();
 
         if ($newest !== null && $newest->isLive()) {
             return $newest;
@@ -210,13 +248,10 @@ final class ProjectExportAttempt extends JournalModel
      *
      * @return list<self>
      */
-    public static function waitingOfActor(): array
+    public static function findOpenOfActor(): array
     {
-        return array_values(self::query()
-            ->whereIn('status', [ProjectExportAttemptStatus::Waiting, ProjectExportAttemptStatus::Reported])
-            ->lockForUpdate()
-            ->limit(50)
-            ->get()
-            ->all());
+        $open = self::query()->open()->lockForUpdate()->limit(50)->get();
+
+        return array_values($open->all());
     }
 }

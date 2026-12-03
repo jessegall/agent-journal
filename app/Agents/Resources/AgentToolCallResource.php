@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Agents\Resources;
 
 use Carbon\CarbonImmutable;
+use Spatie\LaravelData\Attributes\MapInputName;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Resource;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
@@ -23,7 +24,8 @@ final class AgentToolCallResource extends Resource
         public readonly string $actorId,
         public readonly string $tool,
         public readonly string $arguments,
-        public readonly string $answer,
+        #[MapInputName('answer')]
+        public readonly string $result,
         public readonly string $outcome,
         public readonly int $milliseconds,
         public readonly CarbonImmutable $createdAt,

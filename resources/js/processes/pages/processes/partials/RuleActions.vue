@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import Button from "@library/Button";
 import Textarea from "@library/Textarea";
+import { newRequestId } from "@library/requestId";
 import type { RequestWindowData } from "@generated/types/processes";
 import type { RequestPayload } from "@inertiajs/core";
 import { router } from "@inertiajs/vue3";
@@ -33,7 +34,7 @@ function restore(revision: number): void {
     post(`/processes/rules/${props.ruleId}/restoration`, {
         from_revision: revision,
         expected_revision: props.data.activeRevision,
-        request_id: crypto.randomUUID(),
+        request_id: newRequestId(),
     });
 }
 </script>

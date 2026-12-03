@@ -42,14 +42,14 @@ final class RestoreRulePostTest extends GuardedRouteEntryTestCase
             ->payload([
                 'from_revision' => 1,
                 'expected_revision' => 2,
-                'request_id' => 'restore-1',
+                'request_id' => '01jd8x0g9m3qz6v4k2t7r5w1cb',
             ])
             ->reply(RestoreShellRuleCommand::class, ProposalReceipt::of($proposal, $proposed))
             ->expects(RestoreShellRuleCommand::class, [
                 'classificationRuleId' => $rule->id,
                 'fromRevision' => 1,
                 'expectedRevision' => 2,
-                'requestId' => 'restore-1',
+                'requestId' => '01jd8x0g9m3qz6v4k2t7r5w1cb',
             ]);
     }
 }

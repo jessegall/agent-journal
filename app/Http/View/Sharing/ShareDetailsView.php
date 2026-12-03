@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Http\View\Sharing;
 
-use App\Sharing\Enums\ShareStatus;
 use App\Sharing\Data\ShareMemberData;
 use Carbon\CarbonImmutable;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
@@ -21,7 +20,7 @@ final class ShareDetailsView extends Data
      * @param  list<ShareMemberData>  $members
      */
     public function __construct(
-        public readonly ShareStatus $state,
+        public readonly string $state,
         public readonly string $recordType,
         public readonly string|null $gateway,
         public readonly CarbonImmutable $expires,

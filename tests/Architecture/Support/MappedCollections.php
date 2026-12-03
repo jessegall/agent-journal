@@ -41,18 +41,19 @@ final class MappedCollections
             return false;
         }
 
-        $parameter = self::parameterOf(new ReflectionClass($class), $slot);
+        $parameters = new ReflectionClass($class)->getConstructor()?->getParameters() ?? [];
+        $parameter = self::parameterOf($parameters, $slot);
 
         return $parameter instanceof ReflectionParameter && $parameter->getAttributes(DataCollectionOf::class) !== [];
     }
 
     /**
      * The constructor parameter a slot fills: by its name, or #n for the nth.
+     *
+     * @param  list<ReflectionParameter>  $parameters  the class's constructor parameters
      */
-    private static function parameterOf(ReflectionClass $class, string $slot): ?ReflectionParameter
+    private static function parameterOf(array $parameters, string $slot): ReflectionParameter|null
     {
-        $parameters = $class->getConstructor()?->getParameters() ?? [];
-
         if (str_starts_with($slot, '#')) {
             return $parameters[(int) substr($slot, 1)] ?? null;
         }

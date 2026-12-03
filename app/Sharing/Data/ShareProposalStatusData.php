@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Sharing\Data;
 
 use App\Sharing\Enums\ShareStatus;
-use App\Sharing\Support\ShareProposalStatus;
 use Spatie\LaravelData\Data;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 

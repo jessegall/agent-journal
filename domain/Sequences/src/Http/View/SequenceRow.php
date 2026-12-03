@@ -26,12 +26,8 @@ final class SequenceRow extends Data
     public static function fromSequence(Sequence $sequence): self
     {
         $sequenceResource = $sequence->asResource();
+        $stepCount = count($sequence->stepList());
 
-        return new self(
-            $sequenceResource->id,
-            $sequenceResource->name,
-            $sequenceResource->summary,
-            count($sequence->stepList()),
-        );
+        return new self($sequenceResource->id, $sequenceResource->name, $sequenceResource->summary, $stepCount);
     }
 }

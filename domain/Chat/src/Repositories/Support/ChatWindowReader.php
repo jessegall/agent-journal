@@ -22,12 +22,15 @@ use App\Messages\Models\Message;
 use App\Messages\Models\MessageReadEntry;
 use App\Support\HomeAgent;
 use App\Support\MarkdownText;
+use App\Support\Reads\Dtos\RelationRead;
+use Closure;
 use Domain\Chat\Data\ChatCapabilitiesData;
 use Domain\Chat\Data\ChatEntryData;
 use Domain\Chat\Data\ChatRowsPageData;
 use Domain\Chat\Data\ChatSummaryData;
 use Domain\Chat\Data\ConversationData;
 use Domain\Chat\Data\MessageEntryData;
+use Domain\Chat\Data\MessageInput;
 use Domain\Chat\Data\ParticipantData;
 use Domain\Chat\Data\QuestionEntryData;
 use Domain\Chat\Enums\ChatMessageType;
@@ -185,8 +188,12 @@ final readonly class ChatWindowReader
         $readIds = $this->readIdsAmong($rows, $reader);
         $readByOthers = $this->readByOthersAmong($rows, $reader);
         $questions = $this->questionsAmong($rows);
+
         $rows->load([
-            'source' => fn (MorphTo $source) => $source->morphWith([Message::class => ['target', 'uploads']]),
+            'source' => fn (MorphTo $source) => $source->morphWith([Message::class => [
+                'target',
+                'uploads' => self::uploadsRead(),
+            ]]),
         ]);
 
         $entries = $rows->map(function (
@@ -365,5 +372,13 @@ final readonly class ChatWindowReader
         }
 
         return ChatMessage::query()->ofInbox($inboxId)->findOrFail($beforeId);
+    }
+
+    /**
+     * A message's uploads, all of them, which are never more than a message may carry.
+     */
+    private static function uploadsRead(): Closure
+    {
+        return RelationRead::complete(max: MessageInput::FILE_COUNT_LIMIT)->constraint();
     }
 }

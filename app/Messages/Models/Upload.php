@@ -5,16 +5,21 @@ declare(strict_types=1);
 namespace App\Messages\Models;
 
 use App\Actors\ActorReference;
+use App\Mcp\Concerns\BoundedReads;
+use App\Mcp\Concerns\Linkable;
 use App\Messages\Events\UploadAttached;
 use App\Messages\Events\UploadStored;
 use App\Messages\Resources\UploadResource;
+use App\Records\Contracts\ReadableModel;
 use App\Support\Eloquent\BelongsToOneActor;
 use App\Support\Eloquent\JournalModel;
 use Carbon\CarbonImmutable;
+use Illuminate\Database\Eloquent\Attributes\Scope;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 /**
- * A file a user attached in the chat: it belongs to the actor who uploaded it, keeps its name, type and size, names its
+ * A file a user attached to a message: it belongs to the actor who uploaded it, keeps its name, type and size, names its
  * stored file in the uploads place, and is carried by the message it was sent with.
  *
  * @property string $id
@@ -30,9 +35,11 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  *
  * @mixin \Eloquent
  */
-final class Upload extends JournalModel
+final class Upload extends JournalModel implements ReadableModel
 {
     use BelongsToOneActor;
+    use BoundedReads;
+    use Linkable;
 
     protected function casts(): array
     {
@@ -102,17 +109,14 @@ final class Upload extends JournalModel
     /**
      * The acting actor's uploads no message carries yet, by id, locked for their message.
      *
-     * @param  list<string>  $uploadIds
+     * @param  list<string>  $ids
      * @return list<self>
      */
-    public static function findUnsentOfActor(array $uploadIds): array
+    public static function findUnsentOfActor(array $ids): array
     {
-        return array_values(self::query()
-            ->whereKey($uploadIds)
-            ->whereNull('message_id')
-            ->lockForUpdate()
-            ->get()
-            ->all());
+        $uploads = self::query()->whereKey($ids)->unsent()->lockForUpdate()->get();
+
+        return array_values($uploads->all());
     }
 
     /**
@@ -120,6 +124,30 @@ final class Upload extends JournalModel
      */
     public static function findSent(string $uploadId): self|null
     {
-        return self::query()->acrossActors()->whereKey($uploadId)->whereNotNull('message_id')->with('message')->first();
+        return self::query()->acrossActors()->whereKey($uploadId)->sent()->with('message')->first();
+    }
+
+    // ----------[ Scopes ]----------
+
+    /**
+     * The uploads no message carries yet.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function unsent(Builder $query): void
+    {
+        $query->whereNull('message_id');
+    }
+
+    /**
+     * The uploads a message carries.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function sent(Builder $query): void
+    {
+        $query->whereNotNull('message_id');
     }
 }

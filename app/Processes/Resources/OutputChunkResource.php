@@ -6,6 +6,7 @@ namespace App\Processes\Resources;
 
 use App\Processes\Enums\OutputStream;
 use Carbon\CarbonImmutable;
+use Spatie\LaravelData\Attributes\MapInputName;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Resource;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
@@ -24,7 +25,8 @@ final class OutputChunkResource extends Resource
         public readonly OutputStream $stream,
         public readonly int $offset,
         public readonly int $length,
-        public readonly string $checksum,
+        #[MapInputName('checksum')]
+        public readonly string $digest,
         public readonly CarbonImmutable $capturedAt,
         public readonly string $storagePath,
         public readonly CarbonImmutable|null $createdAt,

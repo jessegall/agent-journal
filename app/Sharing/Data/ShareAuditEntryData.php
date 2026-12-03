@@ -6,7 +6,6 @@ namespace App\Sharing\Data;
 
 use App\Sharing\Enums\ShareAuditActor;
 use App\Sharing\Enums\ShareAuditType;
-use App\Sharing\Support\ShareAuditEntry;
 use Carbon\CarbonImmutable;
 use Spatie\LaravelData\Attributes\Computed;
 use Spatie\LaravelData\Attributes\Validation\Ulid;

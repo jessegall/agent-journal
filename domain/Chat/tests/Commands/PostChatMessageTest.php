@@ -11,9 +11,9 @@ use App\Support\Files\Dtos\FilePath;
 use App\Support\Files\Enums\Place;
 use App\Support\Files\Files;
 use Domain\Chat\Commands\PostChatMessage\PostChatMessageCommand;
+use Domain\Chat\Tests\TestCase;
 use Tests\Support\CommitsHookRows;
 use Tests\Support\Entries\Attributes\TestsCommand;
-use Domain\Chat\Tests\TestCase;
 
 /**
  * The composer's message is posted into the chat with the files attached to it, each kept as the sender's upload the
@@ -43,9 +43,10 @@ final class PostChatMessageTest extends TestCase
         ));
 
         $message = Message::query()->findOrFail($messageId);
+        $uploads = Upload::query()->acrossActors()->where('message_id', $messageId)->orderBy('name')->get();
         $this->assertSame(self::BODY, $message->body);
-        $this->assertSame(['notes.txt', 'plan.txt'], $message->uploads->pluck('name')->all());
-        $stored = $message->uploads->map(
+        $this->assertSame(['notes.txt', 'plan.txt'], $uploads->pluck('name')->all());
+        $stored = $uploads->map(
             fn (Upload $upload) => $files->read(FilePath::in(Place::Uploads, $upload->stored_path)),
         );
         $this->assertSame([self::BYTES, self::BYTES], $stored->all());

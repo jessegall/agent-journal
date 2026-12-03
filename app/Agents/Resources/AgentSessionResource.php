@@ -22,9 +22,6 @@ final class AgentSessionResource extends Resource
         public readonly string $id,
         #[Ulid]
         public readonly string $agentId,
-        public readonly string $linkedType,
-        #[Ulid]
-        public readonly string $linkedId,
         public readonly string $driverKey,
         #[Ulid]
         public readonly string $accountId,

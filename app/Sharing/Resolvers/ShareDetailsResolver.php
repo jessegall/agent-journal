@@ -27,7 +27,7 @@ final class ShareDetailsResolver extends Resolver
         $share = $this->share->resolve();
 
         return ShareDetailsView::from([
-            'state' => $share->status,
+            'state' => $share->status->value,
             'recordType' => $share->root_type,
             'gateway' => $share->gatewayKey(),
             'expires' => $share->expires_at,

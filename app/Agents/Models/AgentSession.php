@@ -40,8 +40,6 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
 /**
  * @property string $id
  * @property string $agent_id
- * @property string $linked_type
- * @property string $linked_id
  * @property string $driver_key
  * @property string $account_id
  * @property string $model
@@ -184,6 +182,7 @@ final class AgentSession extends JournalModel implements ReadableModel
         $session->profile_key = $pin->key;
         $session->profile_revision = $pin->revision;
         $session->status = SessionStatus::Active;
+        $session->turn_status = TurnStatus::Idle;
 
         $session->saveAndAssert();
         $session->raise(new SessionOpened($agent->id, $session->id));

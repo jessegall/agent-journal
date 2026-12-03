@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Messages\Dtos;
 
-use App\Messages\ShownMessage;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Dto;
 

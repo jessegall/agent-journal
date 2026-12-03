@@ -20,6 +20,8 @@ use Tests\TestCase;
 #[OverTheWire]
 final class InstallTest extends TestCase
 {
+    private const string TAKE_DOWN = 'down --volumes';
+
     private const string UPDATER_START = '--profile updater up -d --build updater';
 
     private const string OWNER = 'owner@journal.local';
@@ -81,7 +83,7 @@ final class InstallTest extends TestCase
         $install = $this->install(['JOURNAL_REPLACE' => 'yes']);
 
         $this->assertTrue($install->isSuccessful(), $install->getErrorOutput());
-        $this->assertStringContainsString('down --volumes', $this->calls());
+        $this->assertStringContainsString(self::TAKE_DOWN, $this->calls());
         $this->assertStringContainsString(self::UPDATER_START, $this->calls());
     }
 

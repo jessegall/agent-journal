@@ -24,10 +24,9 @@ final readonly class StoreUploadHandler implements CommandHandler
         $file = $command->file;
         $storedPath = strtolower((string) Str::ulid());
 
-        $this->files->move(
-            $this->files->pathIn(Place::Temporary, $file->temporaryPath),
-            FilePath::in(Place::Uploads, $storedPath),
-        );
+        $received = $this->files->pathIn(Place::Temporary, $file->temporaryPath);
+        $stored = FilePath::in(Place::Uploads, $storedPath);
+        $this->files->move($received, $stored);
 
         return Upload::create($command->dispatchedBy(), $file->name, $file->mimeType, $file->size, $storedPath)->id;
     }

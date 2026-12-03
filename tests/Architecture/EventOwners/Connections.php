@@ -23,7 +23,7 @@ return [
     ProjectExportAttemptChanged::class => [
         'role' => EventRole::RowFact,
         'owner' => [
-            'ProjectExportAttempt::issue',
+            'ProjectExportAttempt::create',
             'ProjectExportAttempt::recordPath',
             'ProjectExportAttempt::confirm',
             'ProjectExportAttempt::cancel',

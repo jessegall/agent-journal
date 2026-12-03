@@ -49,8 +49,14 @@ final class MessageInput extends Data
     public static function rules(): array
     {
         return [
-            'attachments' => ['array', 'max:'.self::FILE_COUNT_LIMIT],
-            'attachments.*' => ['file', 'max:'.self::FILE_KILOBYTE_LIMIT],
+            'attachments' => [
+                'array',
+                'max:'.self::FILE_COUNT_LIMIT,
+            ],
+            'attachments.*' => [
+                'file',
+                'max:'.self::FILE_KILOBYTE_LIMIT,
+            ],
         ];
     }
 

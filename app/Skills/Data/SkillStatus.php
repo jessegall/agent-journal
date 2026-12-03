@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Skills\Data;
 
-use App\Skills\Data\HandedSkillsReport;
 use JsonSerializable;
 use Spatie\LaravelData\Data;
 

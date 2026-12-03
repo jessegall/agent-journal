@@ -106,11 +106,11 @@ final readonly class MappedCollectionScan implements FileScan
             return $slots;
         }
 
-        return array_values(array_map(
+        return array_map(
             fn (Arg $argument, int $index) => [$class, $argument->name?->toString() ?? '#'.$index, $argument->value],
             $arguments,
             array_keys($arguments),
-        ));
+        );
     }
 
     /**
@@ -128,7 +128,9 @@ final readonly class MappedCollectionScan implements FileScan
             fn (Node $node) => $node instanceof Assign && $node->var instanceof Variable && $node->var->name === $name,
         );
 
-        return count($assignments) === 1 ? $assignments[0]->expr : $value;
+        $assignment = count($assignments) === 1 ? $assignments[0] : null;
+
+        return $assignment instanceof Assign ? $assignment->expr : $value;
     }
 
     /**
@@ -188,21 +190,18 @@ final readonly class MappedCollectionScan implements FileScan
         }
 
         $body = self::bodyOf($callback);
-        $parameters = array_map(fn (Node\Param $parameter) => $parameter->var->name, $callback->params);
+        $parameters = array_map(self::parameterName(...), $callback->params);
 
         if (! $body instanceof StaticCall || ! $body->class instanceof Name || ! self::isFactory($body)) {
             return false;
         }
 
-        $handed = array_map(
-            fn (Arg $argument) => $argument->value instanceof Variable ? $argument->value->name : null,
-            $body->getArgs(),
-        );
+        $handed = array_map(self::handedName(...), $body->getArgs());
 
         return $handed !== [] && array_diff($handed, $parameters) === [];
     }
 
-    private static function bodyOf(ArrowFunction|Closure $callback): ?Expr
+    private static function bodyOf(ArrowFunction|Closure $callback): Expr|null
     {
         if ($callback instanceof ArrowFunction) {
             return $callback->expr;
@@ -242,5 +241,17 @@ final readonly class MappedCollectionScan implements FileScan
         $name = $build->class instanceof Name ? $build->class->toString() : '';
 
         return in_array($name, ['self', 'static'], true) ? $own : $name;
+    }
+
+    private static function parameterName(Node\Param $parameter): string
+    {
+        return $parameter->var instanceof Variable && is_string($parameter->var->name) ? $parameter->var->name : '';
+    }
+
+    private static function handedName(Arg $argument): string
+    {
+        $value = $argument->value;
+
+        return $value instanceof Variable && is_string($value->name) ? $value->name : '';
     }
 }

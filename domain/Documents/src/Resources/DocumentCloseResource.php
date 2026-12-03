@@ -6,6 +6,7 @@ namespace Domain\Documents\Resources;
 
 use Carbon\CarbonImmutable;
 use Domain\Documents\Enums\CloseCause;
+use Spatie\LaravelData\Attributes\MapInputName;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Resource;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
@@ -31,7 +32,8 @@ final class DocumentCloseResource extends Resource
         #[Ulid]
         public readonly string|null $closerId,
         public readonly string|null $reason,
-        public readonly bool $published,
+        #[MapInputName('published')]
+        public readonly bool $isPublished,
         public readonly CarbonImmutable $closedAt,
         public readonly CarbonImmutable|null $createdAt,
         public readonly CarbonImmutable|null $updatedAt,

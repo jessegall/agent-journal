@@ -23,7 +23,13 @@ final readonly class DockerLogText
 
         while (strlen($body) - $offset >= self::HEADER_BYTES) {
             $header = substr($body, $offset, self::HEADER_BYTES);
-            $length = unpack('N', substr($header, 4, 4))[1];
+            $lengths = unpack('N', substr($header, 4, 4));
+
+            if ($lengths === false) {
+                break;
+            }
+
+            $length = $lengths[1];
             $text .= substr($body, $offset + self::HEADER_BYTES, $length);
             $offset += self::HEADER_BYTES + $length;
         }

@@ -7,13 +7,13 @@ namespace App\Http\View\Processes;
 use App\Http\Pages\Data\RequestWindowData;
 use App\Processes\Data\ProvenBranch;
 use App\Processes\Data\ReaderProofData;
+use App\Processes\Data\RequestRowData;
+use App\Processes\Data\SampleData;
 use App\Processes\Models\PartRun;
 use App\Processes\Models\ReaderProof;
 use App\Processes\Models\ReaderRevision;
-use App\Processes\Data\RequestRowData;
-use App\Processes\Data\SampleData;
-use App\Profiles\Data\ProposalData;
 use App\Profiles\Data\Pages\DeclarationData;
+use App\Profiles\Data\ProposalData;
 use App\Shell\Data\ShellClassSet;
 use App\Shell\Data\ShellRule;
 use App\Shell\Models\ClassificationRule;
@@ -22,8 +22,8 @@ use App\Shell\Models\RuleProposal;
 use App\Shell\Models\RuleProposalRevision;
 use App\Shell\Models\ShellRequest;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
-use Spatie\LaravelData\Lazy;
 use Spatie\LaravelData\Data;
+use Spatie\LaravelData\Lazy;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
@@ -195,12 +195,9 @@ final class ShellRequestPage extends Data
 
         $proofs = ReaderProof::query()->ofReaderRevision($reader->id)->limit(self::PROOFS)->get();
         $proofLines = $proofs->map(fn (ReaderProof $proof) => self::proofLineOf($proof));
+        $lines = array_values($proofLines->all());
 
-        return new ReaderProofData(
-            $readerResource->id,
-            $readerResource->declarationRevision,
-            array_values($proofLines->all()),
-        );
+        return new ReaderProofData($readerResource->id, $readerResource->declarationRevision, $lines);
     }
 
     private static function proofLineOf(ReaderProof $proof): string

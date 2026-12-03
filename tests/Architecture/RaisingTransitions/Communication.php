@@ -8,6 +8,8 @@ declare(strict_types=1);
  */
 return [
     'Message::create',
+    'Upload::create',
+    'Upload::attachTo',
     'NotificationScope::addUnread',
     'NotificationScope::recordChange',
     'NotificationScope::removeUnread',

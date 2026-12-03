@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Reads\Agents;
 
-use App\Agents\Data\AgentToolCallsInput;
 use App\Agents\Data\AgentToolCallRowData;
+use App\Agents\Data\AgentToolCallsInput;
 use App\Http\Loaders\Agents\AgentToolCallsLoader;
 use App\Projects\Exceptions\ModelMissing;
 use Tests\Support\Entries\Attributes\TestsRead;

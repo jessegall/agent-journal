@@ -10,7 +10,7 @@ use Tests\Support\TimeLimits\TimeLimit;
 
 /**
  * A Data, Dto or Resource is handed the raw items of a #[DataCollectionOf] property and hydrates them itself, through
- * the item's magic fromX() where a field is derived; a list mapped item by item before it is built is listed.
+ * the item's own fromX() factory that Spatie calls by name; a list mapped item by item before it is built is listed.
  */
 #[TimeLimit(seconds: 20, reason: 'It parses every PHP file of the project.')]
 final class MappedCollectionsTest extends TestCase

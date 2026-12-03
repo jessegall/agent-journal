@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Messages\Resources;
 
 use Carbon\CarbonImmutable;
+use Spatie\LaravelData\Attributes\MapInputName;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Resource;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
@@ -23,7 +24,8 @@ final class MessageHandlingResource extends Resource
         public readonly string $readerType,
         #[Ulid]
         public readonly string $readerId,
-        public readonly bool $exclusive,
+        #[MapInputName('exclusive')]
+        public readonly bool $isExclusive,
         public readonly CarbonImmutable $grantedAt,
         public readonly CarbonImmutable|null $deliveredAt,
     ) {}

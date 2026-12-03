@@ -37,7 +37,7 @@ final class AttachUploadsTest extends TestCase
         $this->journal->actAs('Owner')->run(new AttachUploadsCommand($message->id, [$uploadId]));
 
         $this->assertSame($message->id, Upload::query()->findOrFail($uploadId)->message_id);
-        $this->assertSame([$uploadId], $message->refresh()->uploads->modelKeys());
+        $this->assertSame([$uploadId], Upload::query()->acrossActors()->where('message_id', $message->id)->pluck('id')->all());
     }
 
     public function test_another_actors_upload_and_one_already_sent_are_refused(): void

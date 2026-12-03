@@ -17,7 +17,7 @@ final class AgentToolCallDetailData extends Data
 {
     public function __construct(
         public readonly string $arguments,
-        #[MapInputName('answer')]
+        #[MapInputName('result')]
         public readonly string $reply,
     ) {}
 

@@ -83,7 +83,9 @@ final readonly class RunSessionHandler implements CommandHandler
             $this->docker->startCreated($found->id);
         }
 
-        return new Container($found->id, $turn->container_name);
+        $containerName = $turn->asResource()->containerName;
+
+        return new Container($found->id, $containerName);
     }
 
     /**

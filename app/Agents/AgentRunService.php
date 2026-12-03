@@ -35,14 +35,17 @@ final readonly class AgentRunService
         $this->skills->hand($session);
         $token = $this->tokens->newTokenFor($session);
 
+        $sessionResource = $session->asResource();
+        $turnResource = $turn->asResource();
+
         $run = new AgentRun(
-            $session->model,
-            $session->effort,
-            $turn->prompt,
-            $session->account_id,
-            $session->agent_id,
+            $sessionResource->model,
+            $sessionResource->effort,
+            $turnResource->prompt,
+            $sessionResource->accountId,
+            $sessionResource->agentId,
             $continues,
-            $session->id,
+            $sessionResource->id,
         );
 
         $driver = $this->drivers->get($session->driver_key);

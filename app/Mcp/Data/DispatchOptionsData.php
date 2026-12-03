@@ -40,6 +40,7 @@ final class DispatchOptionsData extends Data
     {
         $session = AgentSession::findById($sessionId);
         $current = Profile::findCurrent();
+
         return self::from([
             'profiles' => $current->values(),
             'driver' => $session->driver_key,

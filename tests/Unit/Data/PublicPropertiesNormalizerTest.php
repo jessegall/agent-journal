@@ -25,7 +25,7 @@ final class PublicPropertiesNormalizerTest extends TestCase
         );
     }
 
-    public function test_an_enum_and_an_array_are_not_normalized(): void
+    public function test_an_enum_and_an_array_are_left_as_they_are(): void
     {
         $normalizer = new PublicPropertiesNormalizer();
 

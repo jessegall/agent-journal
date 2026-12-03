@@ -11,10 +11,10 @@ final readonly class IssueProjectExportAttemptHandler implements CommandHandler
 {
     public function handle(IssueProjectExportAttemptCommand $command): string
     {
-        foreach (ProjectExportAttempt::waitingOfActor() as $earlier) {
+        foreach (ProjectExportAttempt::findOpenOfActor() as $earlier) {
             $earlier->cancel();
         }
 
-        return ProjectExportAttempt::issue($command->dispatchedBy(), $command->codeDigest, $command->folderName)->id;
+        return ProjectExportAttempt::create($command->dispatchedBy(), $command->codeDigest, $command->folderName)->id;
     }
 }

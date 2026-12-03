@@ -20,6 +20,8 @@ use App\Messages\Events\MessageReadAgain;
 use App\Messages\Events\MessageSent;
 use App\Messages\Events\NotificationsCancelled;
 use App\Messages\Events\NotificationsChanged;
+use App\Messages\Events\UploadAttached;
+use App\Messages\Events\UploadStored;
 use App\Notifications\Events\NotificationReceiptHidden;
 use App\Notifications\Events\NotificationReceiptRead;
 use App\Notifications\Events\NotificationReceiptRevealed;
@@ -41,6 +43,20 @@ return [
         'migrated' => true,
         'producers' => [],
         'sample' => fn () => new MessageDeliveryChanged('message', 'inbox'),
+    ],
+    UploadStored::class => [
+        'role' => EventRole::RowFact,
+        'owner' => 'Upload::create',
+        'migrated' => true,
+        'producers' => [],
+        'sample' => fn () => new UploadStored('upload'),
+    ],
+    UploadAttached::class => [
+        'role' => EventRole::RowFact,
+        'owner' => 'Upload::attachTo',
+        'migrated' => true,
+        'producers' => [],
+        'sample' => fn () => new UploadAttached('upload', 'message'),
     ],
     MessageRead::class => [
         'role' => EventRole::RowFact,

@@ -40,7 +40,7 @@ final class SavedSharePreviewData extends Data
 
         return new self(
             $previewResource->id,
-            $previewResource->checksum,
+            $previewResource->digest,
             $selectedIds,
             $previewResource->expiresAt,
         );

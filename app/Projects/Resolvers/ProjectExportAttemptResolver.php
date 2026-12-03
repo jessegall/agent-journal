@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Projects\Resolvers;
 
 use App\Http\Pages\Resolver;
-use App\Projects\Models\ProjectExportAttempt;
 use App\Projects\Data\ProjectExportAttemptData;
+use App\Projects\Models\ProjectExportAttempt;
 
 /**
  * The owner's open request to add a folder by its script, or none.

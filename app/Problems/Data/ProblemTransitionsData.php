@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Problems\Data;
 
-use App\Problems\Data\ProblemTransitionData;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Data;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;

@@ -36,7 +36,7 @@ final class Shelf extends Data
      */
     public static function mappedInAVariable(array $books): self
     {
-        $items = array_values(array_map(fn (Book $book) => ShelfItem::fromBook($book), $books));
+        $items = array_map(fn (Book $book) => ShelfItem::fromBook($book), $books);
 
         return new self($items, []);
     }

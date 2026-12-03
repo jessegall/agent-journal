@@ -33,7 +33,7 @@ final readonly class MachineMark
      * The shell step the command runs first: it stops on another computer, and passes where the journal was never
      * marked, such as a development checkout no updater runs in.
      */
-    public function guard(): string
+    public function checkLine(): string
     {
         $idFile = FilePath::in(Place::Project, $this->machineId);
         $rootFile = FilePath::in(Place::Project, $this->installationRoot);

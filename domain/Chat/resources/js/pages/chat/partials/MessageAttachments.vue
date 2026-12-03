@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { UploadResource } from "@generated/types/core";
+import type { UploadResource } from "@library/CoreTypes";
 import Icon from "@library/Icon";
 
 /**

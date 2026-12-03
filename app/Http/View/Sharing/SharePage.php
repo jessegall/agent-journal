@@ -7,6 +7,7 @@ namespace App\Http\View\Sharing;
 use App\Http\Pages\Attributes\Resolver;
 use App\Sharing\Data\ShareAuditData;
 use App\Sharing\Data\ShareControlsPartData;
+use App\Sharing\Data\ShareRuntimeData;
 use App\Sharing\Enums\ShareStatus;
 use App\Sharing\Resolvers\ShareAuditResolver;
 use App\Sharing\Resolvers\ShareControlsResolver;
@@ -17,7 +18,6 @@ use App\Sharing\Resolvers\ShareRecordTypeResolver;
 use App\Sharing\Resolvers\ShareRuntimeResolver;
 use App\Sharing\Resolvers\ShareStatusResolver;
 use App\Sharing\Resolvers\ShareTabResolver;
-use App\Sharing\Data\ShareRuntimeData;
 use Spatie\LaravelData\Data;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 

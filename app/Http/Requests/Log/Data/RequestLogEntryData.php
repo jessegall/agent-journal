@@ -5,8 +5,6 @@ declare(strict_types=1);
 namespace App\Http\Requests\Log\Data;
 
 use App\Http\Models\RequestLogEntry;
-use App\Http\Requests\Log\Data\RequestHeaderData;
-use App\Http\Requests\Log\Data\RequestLogRowData;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Data;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;

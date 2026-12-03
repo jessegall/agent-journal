@@ -6,6 +6,7 @@ namespace App\Sessions\Resources;
 
 use App\Sessions\Enums\StopConditionResultType;
 use Carbon\CarbonImmutable;
+use Spatie\LaravelData\Attributes\MapInputName;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Resource;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
@@ -29,7 +30,8 @@ final class StopConditionResultResource extends Resource
         public readonly string|null $signal,
         public readonly string $summary,
         public readonly string|null $output,
-        public readonly bool $truncated,
+        #[MapInputName('truncated')]
+        public readonly bool $isTruncated,
         public readonly CarbonImmutable|null $createdAt,
         public readonly CarbonImmutable|null $updatedAt,
     ) {}

@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Processes\Data;
 
-use App\Shell\Enums\ClassificationStatus;
 use App\Shell\Models\ClassificationRule;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Data;
@@ -23,7 +22,7 @@ final class ClassificationRuleRowData extends Data
         public readonly string $ruleId,
         public readonly string $owner,
         public readonly int $revision,
-        public readonly ClassificationStatus $state,
+        public readonly string $state,
         public readonly string $reason,
     ) {}
 
@@ -36,7 +35,7 @@ final class ClassificationRuleRowData extends Data
             'ruleId' => $ruleResource->ruleId,
             'owner' => $rule->scope->name(),
             'revision' => $ruleResource->activeRevision,
-            'state' => $ruleResource->status,
+            'state' => $ruleResource->status->value,
             'reason' => $ruleResource->stateReason,
         ]);
     }

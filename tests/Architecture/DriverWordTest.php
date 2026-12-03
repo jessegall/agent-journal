@@ -45,6 +45,7 @@ final class DriverWordTest extends TestCase
         'app/Support/Exceptions/SignInProtocolMissing.php',
         'app/Sharing/Exceptions/SupervisorInsideTransaction.php',
         'app/Shell/Models/RuleProposal.php',
+        'app/Shell/Resources/RuleProposalResource.php',
         'app/Sharing/Models/ShareGatewayEndpoint.php',
         'app/Sharing/Models/ShareGatewayOperation.php',
         'app/Processes/Grammar/Pipelines/ReadSimpleCommandPipeline.php',

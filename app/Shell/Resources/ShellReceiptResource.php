@@ -6,6 +6,7 @@ namespace App\Shell\Resources;
 
 use App\Shell\Enums\ReceiptStatus;
 use Carbon\CarbonImmutable;
+use Spatie\LaravelData\Attributes\MapInputName;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Resource;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
@@ -29,7 +30,8 @@ final class ShellReceiptResource extends Resource
         public readonly ReceiptStatus $status,
         public readonly string|null $refusalCode,
         public readonly string|null $refusalMessage,
-        public readonly CarbonImmutable $answersUntil,
+        #[MapInputName('answers_until')]
+        public readonly CarbonImmutable $repliesUntil,
         public readonly CarbonImmutable|null $refusesUntil,
         public readonly CarbonImmutable|null $createdAt,
         public readonly CarbonImmutable|null $updatedAt,

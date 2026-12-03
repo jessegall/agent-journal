@@ -8,11 +8,10 @@ use App\Agents\Enums\StackStatus;
 use App\Agents\Models\AgentStackRow;
 use App\States\AgentStack;
 use App\States\Frames\Frame;
-use App\States\Inspection\Data\InspectedFrame;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
-use Spatie\LaravelData\Optional;
 use Spatie\LaravelData\Data;
+use Spatie\LaravelData\Optional;
 
 /**
  * What the inspector shows of one stack: its session, status and version, its frames bottom first, and its last

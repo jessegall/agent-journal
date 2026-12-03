@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Processes\Data;
 
 use App\Shell\Enums\RequestPauseReason;
-use App\Shell\Enums\RequestStatus;
 use App\Shell\Models\ShellRequest;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Data;
@@ -23,7 +22,7 @@ final class RequestRowData extends Data
         public readonly string $operation,
         public readonly string $line,
         public readonly RequestPauseReason $pauseReason,
-        public readonly RequestStatus $state,
+        public readonly string $state,
         public readonly string $next,
         public readonly string $href,
     ) {}
@@ -37,7 +36,7 @@ final class RequestRowData extends Data
             'operation' => $requestResource->operation,
             'line' => $requestResource->sourceExcerpt,
             'pauseReason' => $requestResource->pauseReason,
-            'state' => $requestResource->status,
+            'state' => $requestResource->status->value,
             'next' => $request->next_step->command,
             'href' => $href,
         ]);
