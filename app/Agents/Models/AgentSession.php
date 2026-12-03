@@ -9,11 +9,13 @@ use App\Agents\Events\SessionDepartureRequested;
 use App\Mcp\Concerns\BoundedReads;
 use App\Mcp\Concerns\Linkable;
 use App\Profiles\StartProfilePin;
+use App\Projects\Data\GitObservationReceiptData;
 use App\Records\Contracts\ReadableModel;
 use App\Sessions\Enums\SessionStatus;
 use App\Sessions\Enums\TurnStatus;
 use App\Sessions\Events\AgentSessionEnded;
 use App\Sessions\Events\AgentSessionHeartbeatRecorded;
+use App\Sessions\Events\SessionGitStartRecorded;
 use App\Sessions\Events\SessionOpened;
 use App\Sessions\Events\SessionSettingsChanged;
 use App\Sessions\Events\SessionSkillsHanded;
@@ -54,6 +56,9 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
  * @property CarbonImmutable|null $ended_at
  * @property CarbonImmutable|null $departure_requested_at
  * @property CarbonImmutable|null $last_heartbeat_at
+ * @property CarbonImmutable|null $git_observed_at
+ * @property string|null $start_commit
+ * @property string|null $start_branch
  * @property CarbonImmutable|null $created_at
  * @property CarbonImmutable|null $updated_at
  * @property-read Agent|null $agent
@@ -92,6 +97,7 @@ final class AgentSession extends JournalModel implements ReadableModel
             'ended_at' => 'immutable_datetime',
             'departure_requested_at' => 'immutable_datetime',
             'last_heartbeat_at' => 'immutable_datetime',
+            'git_observed_at' => 'immutable_datetime',
             'profile_revision' => 'integer',
             'skill_keys' => 'array',
             'turn_status' => TurnStatus::class,
@@ -185,6 +191,23 @@ final class AgentSession extends JournalModel implements ReadableModel
     }
 
     // ----------[ Mutations ]----------
+
+    /**
+     * Records, once, the Git commit and branch the session's folder was on when it started; a later observation of
+     * the same session changes nothing, as its start never moves.
+     */
+    public function recordGitStart(GitObservationReceiptData $observed): void
+    {
+        if ($this->git_observed_at !== null) {
+            return;
+        }
+
+        $this->git_observed_at = CarbonImmutable::now();
+        $this->start_commit = $observed->commit;
+        $this->start_branch = $observed->branch;
+        $this->saveAndAssert();
+        $this->raise(new SessionGitStartRecorded($this->id, $observed->commit, $observed->branch));
+    }
 
     /**
      * Records the skills the session was handed at its first run, from the generation they were written from, and
@@ -292,6 +315,11 @@ final class AgentSession extends JournalModel implements ReadableModel
     /**
      * Whether the start handed this skill key to the session.
      */
+    public function hasRecordedGitStart(): bool
+    {
+        return $this->git_observed_at !== null;
+    }
+
     public function hasSkill(string $key): bool
     {
         return in_array($key, $this->skill_keys, true);

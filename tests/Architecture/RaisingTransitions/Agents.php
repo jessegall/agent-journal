@@ -16,6 +16,7 @@ return [
     'SessionToken::revokeAt',
     'AgentSession::endAt',
     'AgentSession::handSkills',
+    'AgentSession::recordGitStart',
     'AgentSession::changeRunSettings',
     'AgentSession::runIn',
     'AgentSession::startTurn',

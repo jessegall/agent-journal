@@ -20,6 +20,7 @@ use App\Sessions\Enums\TurnStatus;
 use App\Sessions\Events\AgentSessionEnded;
 use App\Sessions\Events\AgentSessionHeartbeatRecorded;
 use App\Sessions\Events\SessionClosed;
+use App\Sessions\Events\SessionGitStartRecorded;
 use App\Sessions\Events\SessionOpened;
 use App\Sessions\Events\SessionSettingsChanged;
 use App\Sessions\Events\SessionSkillsHanded;
@@ -186,6 +187,13 @@ return [
         'migrated' => true,
         'producers' => [],
         'sample' => fn () => new SessionSettingsChanged('session'),
+    ],
+    SessionGitStartRecorded::class => [
+        'role' => EventRole::RowFact,
+        'owner' => 'AgentSession::recordGitStart',
+        'migrated' => true,
+        'producers' => [],
+        'sample' => fn () => new SessionGitStartRecorded('session', 'commit', 'refs/heads/main'),
     ],
     SessionSkillsHanded::class => [
         'role' => EventRole::RowFact,

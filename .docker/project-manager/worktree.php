@@ -43,37 +43,19 @@ try {
 echo 'RECEIPT '.json_encode($receipt, JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES).PHP_EOL;
 
 /**
- * Runs Git on the repository with no configuration of the machine, no hooks and no file system monitor, and gives
- * back its output; a failing Git ends the operation with the diagnostic.
+ * Runs Git on the repository and gives back its output; a failing Git ends the operation with the diagnostic.
  *
  * @param  list<string>  $arguments
  */
 function git(array $arguments, string $diagnostic): string
 {
-    $command = [
-        'git',
-        '-C',
-        ROOT,
-        '-c',
-        'core.hooksPath=/dev/null',
-        '-c',
-        'core.fsmonitor=false',
-        '-c',
-        'safe.directory=*',
-        ...$arguments,
-    ];
-    $environment = ['HOME' => '/tmp', 'PATH' => '/usr/bin:/bin', 'GIT_CONFIG_NOSYSTEM' => '1', 'GIT_TERMINAL_PROMPT' => '0'];
-    $process = proc_open($command, [1 => ['pipe', 'w'], 2 => ['pipe', 'w']], $pipes, null, $environment);
-    $output = stream_get_contents($pipes[1]);
-    stream_get_contents($pipes[2]);
-    fclose($pipes[1]);
-    fclose($pipes[2]);
+    [$exitCode, $output] = runGit($arguments);
 
-    if (proc_close($process) !== 0) {
+    if ($exitCode !== 0) {
         throw new RuntimeException($diagnostic);
     }
 
-    return (string) $output;
+    return $output;
 }
 
 /**

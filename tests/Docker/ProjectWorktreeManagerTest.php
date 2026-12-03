@@ -6,6 +6,7 @@ namespace Tests\Docker;
 
 use App\Docker\Dtos\ContainerStart;
 use App\Docker\Dtos\Mount;
+use App\Projects\Data\GitObservationReceiptData;
 use App\Projects\Data\WorktreeReceiptData;
 use App\Projects\Enums\ProjectFolderOperationType;
 use App\Projects\Project\ProjectFolderService;
@@ -15,7 +16,8 @@ use Tests\Support\TimeLimits\TimeLimit;
 
 /**
  * The project manager makes an agent's linked worktree at the repository's machine path on its own branch, keeps it
- * with its changes, numbers a taken branch, refuses a plain folder or one in the way, and removes only a clean one.
+ * with its changes, numbers a taken branch, refuses a plain folder or one in the way, removes only a clean one, and
+ * reads a folder's Git commit and branch without changing it.
  */
 #[TimeLimit(seconds: 600, reason: 'A first run builds the project manager image; later runs reuse its cache.')]
 final class ProjectWorktreeManagerTest extends DockerTestCase
@@ -97,6 +99,39 @@ final class ProjectWorktreeManagerTest extends DockerTestCase
         $this->assertSame([false, 'worktree_has_local_files'], [$kept->isRemoved, $kept->diagnostic]);
         $this->assertSame([true, null], [$removed->isRemoved, $removed->diagnostic]);
         $this->assertStringContainsString('journal/environment-1/agent-1', $branches);
+    }
+
+    #[Test]
+    public function the_git_of_a_folder_is_read_as_its_commit_and_branch_and_none_without_git(): void
+    {
+        $plain = $this->observed();
+        $this->repository();
+        $onBranch = $this->observed();
+        $this->inExport('git -c safe.directory=* -C '.self::MACHINE_PATH.' checkout -q --detach');
+        $detached = $this->observed();
+
+        $this->assertSame([null, null, null], [$plain->commit, $plain->branch, $plain->diagnostic]);
+        $this->assertSame(['refs/heads/main', null], [$onBranch->branch, $onBranch->diagnostic]);
+        $this->assertSame(40, strlen((string) $onBranch->commit));
+        $this->assertSame([$onBranch->commit, null], [$detached->commit, $detached->branch]);
+    }
+
+    #[Test]
+    public function an_unborn_branch_has_its_branch_and_no_commit(): void
+    {
+        $this->inExport('git init -q -b main '.self::MACHINE_PATH);
+
+        $unborn = $this->observed();
+
+        $this->assertSame([null, 'refs/heads/main', null], [$unborn->commit, $unborn->branch, $unborn->diagnostic]);
+    }
+
+    private function observed(): GitObservationReceiptData
+    {
+        $command = [ProjectFolderService::MANAGER_FOLDER.'/observe.php', 'operation-1', ''];
+
+        return $this->app->make(ProjectFolderService::class)
+            ->runManager($command, $this->folder, self::MACHINE_PATH, 'operation-1', GitObservationReceiptData::class);
     }
 
     private function worktree(string $branch, string $action = 'make'): WorktreeReceiptData

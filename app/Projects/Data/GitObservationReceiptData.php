@@ -1,0 +1,21 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Projects\Data;
+
+use Spatie\LaravelData\Data;
+
+/**
+ * What the folder manager read of a folder's Git, never changing it: the commit and the full branch ref HEAD names,
+ * either absent where Git has none, or the diagnostic of a repository it could not read.
+ */
+final class GitObservationReceiptData extends Data
+{
+    public function __construct(
+        public readonly string $operationId,
+        public readonly string|null $commit,
+        public readonly string|null $branch,
+        public readonly string|null $diagnostic,
+    ) {}
+}

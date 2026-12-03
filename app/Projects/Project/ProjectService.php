@@ -42,6 +42,7 @@ final readonly class ProjectService
         private StateBuilder $states,
         private Dispatcher $events,
         private ProjectWorktreeService $worktrees,
+        private ProjectFolderService $folders,
     ) {}
 
     /**
@@ -60,6 +61,8 @@ final readonly class ProjectService
 
         foreach ($workspace as $frozen) {
             if ($frozen->mode !== WorkspaceMode::Worktree) {
+                $this->recordGitStartOf($session, $frozen, '');
+
                 return $mounts;
             }
 
@@ -69,12 +72,36 @@ final readonly class ProjectService
 
                 $tree = $this->worktrees->checkoutFor($folder, $session->agent_id);
                 $tree->assertReady();
+                $this->recordGitStartOf($session, $frozen, $tree->relative_path);
 
                 return new Some($folderMounts->inCheckout($tree->relative_path));
             }
         }
 
         return $mounts;
+    }
+
+    /**
+     * Records, at the session's first run in a project, the Git commit and branch of its folder or its checkout; an
+     * unreadable repository refuses the start, and a session that recorded its start keeps it.
+     *
+     * @throws ProjectFolderRefused when the repository cannot be read
+     */
+    private function recordGitStartOf(AgentSession $session, FrozenWorkspace $frozen, string $relativePath): void
+    {
+        $folder = ProjectFolder::findReadyOfProject($frozen->projectId);
+
+        if ($session->hasRecordedGitStart() || $folder === null) {
+            return;
+        }
+
+        $observed = $this->folders->observeGit($folder, $relativePath);
+
+        if ($observed->diagnostic !== null) {
+            throw ProjectFolderRefused::gitUnreadable($observed->diagnostic);
+        }
+
+        $session->recordGitStart($observed);
     }
 
     /**

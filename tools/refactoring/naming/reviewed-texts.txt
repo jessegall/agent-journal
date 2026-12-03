@@ -163,6 +163,7 @@ Folder on the installation machine
 Folders on this machine
 Folders this machine lists
 Follow the system color scheme
+From GitHub, or a folder on a computer.
 From line
 Full
 Full screen

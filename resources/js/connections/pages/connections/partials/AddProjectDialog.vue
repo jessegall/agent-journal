@@ -10,8 +10,8 @@ import { connect, folders as askExport } from "@generated/routes/connections/pro
 import LinkProjectWays from "./LinkProjectWays.vue";
 
 /**
- * Add project, a dialog as on every list page: the ways in on one row (Home v6 step 33), a folder the machine already
- * lists to connect, or a folder's path for the updater to check and bind (doc 202 section 15).
+ * Add project, a dialog as on every list page: the ways in on one row, a folder the machine already lists to connect,
+ * or a folder's path for the updater to check and bind.
  */
 const props = defineProps<{ exports: ProjectExportRowData[] }>();
 
@@ -50,7 +50,7 @@ function forgetAsked(): void {
 <template>
     <Button variant="bordered" size="small" data-add-project @click="open">Add project</Button>
     <Dialog :open="isOpen" title="Add project" @close="close">
-        <div class="flex flex-col gap-3" data-add-project-dialog>
+        <div class="flex h-[26rem] flex-col gap-3 overflow-y-auto" data-add-project-dialog>
             <LinkProjectWays :way="way" @choose="(chosen) => (way = chosen)" />
             <template v-if="way === 'folder'">
                 <template v-if="listed.length > 0">

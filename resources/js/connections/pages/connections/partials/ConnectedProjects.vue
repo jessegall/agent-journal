@@ -6,7 +6,7 @@ import type { ProjectExportRowData } from "@library/CoreTypes";
 import { connect, reattach } from "@generated/routes/connections/projects";
 
 /**
- * Every folder of this machine with where it stands (doc 202 section 15): asked for, ready to connect, connecting,
+ * Every folder of this machine with where it stands: asked for, ready to connect, connecting,
  * connected or failed with what to do, each with its Connect, Retry, Check again or Reattach.
  */
 defineProps<{ exports: ProjectExportRowData[]; refusal: string | null }>();

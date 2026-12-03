@@ -8,6 +8,7 @@ use App\Docker\Contracts\DockerService;
 use App\Docker\Dtos\ContainerStart;
 use App\Docker\Dtos\DockerfileImage;
 use App\Docker\Dtos\Mount;
+use App\Projects\Data\GitObservationReceiptData;
 use App\Projects\Data\ProjectFolderReceiptData;
 use App\Projects\Enums\ProjectFolderOperationType;
 use App\Projects\Exceptions\ProjectFolderReceiptMissing;
@@ -84,6 +85,36 @@ final readonly class ProjectFolderService
         ];
 
         return $this->runManager($command, $source, self::EXPORT, $operationId, ProjectFolderReceiptData::class);
+    }
+
+    /**
+     * Reads, never changing it, the Git commit and branch of the folder's export, or of the checkout at the relative
+     * path inside it.
+     *
+     * @throws ProjectFolderRefused when the installation no longer exports the folder
+     * @throws ProjectFolderReceiptMissing when the manager printed no receipt
+     */
+    public function observeGit(ProjectFolder $folder, string $relativePath): GitObservationReceiptData
+    {
+        $export = $this->exports->find($folder->export_id)->getOrThrow(
+            ProjectFolderRefused::unknownExport($folder->export_id),
+        );
+
+        $operationId = (string) Str::ulid();
+
+        $command = [
+            self::MANAGER_FOLDER.'/observe.php',
+            $operationId,
+            $relativePath,
+        ];
+
+        return $this->runManager(
+            $command,
+            $export->daemonPath,
+            $export->hostPath,
+            $operationId,
+            GitObservationReceiptData::class,
+        );
     }
 
     /**
