@@ -30,12 +30,10 @@ install. Migrations run before the switch, so a migration must leave the code be
 To turn it on for an installation made by hand, run this in the installation folder:
 
 ```sh
-cat >> .env <<EOF
-JOURNAL_ROOT=$(pwd)
-JOURNAL_BRANCH=version-6
-EOF
-docker compose --profile updater up -d updater
+curl -fsSL https://raw.githubusercontent.com/jessegall/agent-journal/version-6/enable-updates.sh | sh
 ```
+
+It writes `JOURNAL_ROOT` and `JOURNAL_BRANCH` into `.env` and starts the updater.
 
 A contained installation (`AGENTS_ARRANGEMENT=contained` in `.env`) also gets its contained services and runner image
 rebuilt. Follow what it does with `docker compose logs -f updater`, and turn it off with `docker compose stop updater`.
