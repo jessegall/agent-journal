@@ -27,31 +27,7 @@ final class ShareListCommand extends Command
 
     public function handle(ConsoleOwner $owner): int
     {
-        return $owner->within(function (): int {
-            $state = $this->state();
-            $after = $this->optionalOption('after');
-            $found = Share::findListPage(new ShareListFilters($state, null, null, null, $after), self::ROWS);
-            $rows = array_slice($found, 0, self::ROWS);
-
-            $tableRows = array_map(
-                fn (Share $share) => [
-                    $share->id,
-                    $share->number,
-                    $share->status->value,
-                    "{$share->root_type} {$share->root_id}",
-                    $share->expires_at->toIso8601String(),
-                ],
-                $rows,
-            );
-
-            $this->table(['Id', 'Number', 'State', 'Record', 'Expires'], $tableRows);
-
-            if (count($found) > self::ROWS && $rows !== []) {
-                $this->line('More: --after='.$rows[array_key_last($rows)]->id);
-            }
-
-            return self::SUCCESS;
-        });
+        return $owner->within($this->printShares(...));
     }
 
     private function state(): ShareStatus|null
@@ -61,5 +37,32 @@ final class ShareListCommand extends Command
         }
 
         return ShareStatus::from((string) $this->option('state'));
+    }
+
+    private function printShares(): int
+    {
+        $state = $this->state();
+        $after = $this->optionalOption('after');
+        $found = Share::findListPage(new ShareListFilters($state, null, null, null, $after), self::ROWS);
+        $rows = array_slice($found, 0, self::ROWS);
+
+        $tableRows = array_map(
+            fn (Share $share) => [
+                $share->id,
+                $share->number,
+                $share->status->value,
+                "{$share->root_type} {$share->root_id}",
+                $share->expires_at->toIso8601String(),
+            ],
+            $rows,
+        );
+
+        $this->table(['Id', 'Number', 'State', 'Record', 'Expires'], $tableRows);
+
+        if (count($found) > self::ROWS && $rows !== []) {
+            $this->line('More: --after='.$rows[array_key_last($rows)]->id);
+        }
+
+        return self::SUCCESS;
     }
 }

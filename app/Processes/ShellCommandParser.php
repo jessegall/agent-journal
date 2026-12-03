@@ -60,7 +60,7 @@ final readonly class ShellCommandParser implements ShellCommandParserContract
     {
         $dynamic = array_any(
             $tree->executableParts(),
-            fn (ShellNode $part) => array_any($part->words, fn (Word $word) => $word->hasExpansion()),
+            $this->hasExpansion(...),
         );
 
         if ($dynamic) {
@@ -136,5 +136,10 @@ final readonly class ShellCommandParser implements ShellCommandParserContract
     private function isLastChild(ShellNode $parent, ShellNode $node): bool
     {
         return $parent->children !== [] && $parent->children[count($parent->children) - 1] === $node->id;
+    }
+
+    private function hasExpansion(ShellNode $part): bool
+    {
+        return array_any($part->words, fn (Word $word) => $word->hasExpansion());
     }
 }

@@ -74,14 +74,8 @@ final class StackAdmission implements StackAdmissionContract
     public function admitCaller(StackOperationDeadline $deadline, Closure $work): mixed
     {
         $sessions = $this->stackSessions->admittableSessions();
-        $admitted = fn () => $this->withEventTargets($sessions, $work);
 
-        foreach (array_reverse($sessions) as $sessionId) {
-            $inner = $admitted;
-            $admitted = fn () => $this->admit($sessionId, $deadline, $inner);
-        }
-
-        return $admitted();
+        return $this->admittedInOrder($sessions, $sessions, $deadline, $work);
     }
 
     /**
@@ -108,5 +102,27 @@ final class StackAdmission implements StackAdmissionContract
         $targets = array_map(fn (string $session) => new StackTarget($actor->id, $session), $sessions);
 
         return $this->eventScope->admit($targets, $work);
+    }
+
+    /**
+     * Admits the first of the remaining sessions around the rest, so the stacks are held in sorted order, then runs
+     * the work with every session as an event target.
+     *
+     * @template TResult
+     *
+     * @param  list<string>  $remaining
+     * @param  list<string>  $sessions
+     * @param  Closure(): TResult  $work
+     * @return TResult
+     */
+    private function admittedInOrder(array $remaining, array $sessions, StackOperationDeadline $deadline, Closure $work): mixed
+    {
+        if ($remaining === []) {
+            return $this->withEventTargets($sessions, $work);
+        }
+
+        $rest = array_slice($remaining, 1);
+
+        return $this->admit($remaining[0], $deadline, fn () => $this->admittedInOrder($rest, $sessions, $deadline, $work));
     }
 }

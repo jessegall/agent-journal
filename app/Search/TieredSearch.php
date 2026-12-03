@@ -22,6 +22,7 @@ use App\Search\Exceptions\WorkBudgetSpent;
 use App\Support\TextSearch;
 use Closure;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Collection;
 
@@ -219,21 +220,7 @@ final readonly class TieredSearch implements TieredSearchContract
         $query->budget->chargeBytes($rowLimit * self::SEGMENT_CHARACTER_LIMIT * self::BYTES_PER_CHARACTER);
         $pattern = ScoreTier::BodyContains->likePattern(TextSearch::literal($query->words->text));
 
-        $rows = $this->read($query, fn () => $source->rows()
-            ->whereLike($body->column, $pattern, caseSensitive: false)
-            ->where($source->idColumn, '<=', $highWater)
-            ->when(
-                $record === '',
-                fn (Builder $rows) => $rows->where($source->idColumn, '>', $after),
-                fn (Builder $rows) => $rows->where($source->idColumn, $record),
-            )
-            ->orderBy($source->idColumn)
-            ->limit($rowLimit)
-            ->select($source->columns)
-            ->selectRaw("substr({$body->column}, ?, ?) as ".self::SEGMENT, [$start, self::SEGMENT_CHARACTER_LIMIT])
-            ->selectRaw("length({$body->column}) as ".self::LENGTH)
-            ->selectRaw(self::linesBefore($body->column), [$start - 1, $start - 1])
-            ->get());
+        $rows = $this->read($query, fn () => $this->bodyMatches($source, $body, $pattern, $highWater, $record, $after, $rowLimit, $start));
 
         $hits = [];
         $overlap = max(0, mb_strlen($query->words->text) - 1);
@@ -537,5 +524,41 @@ final readonly class TieredSearch implements TieredSearchContract
         }
 
         return self::titlePosition($tier, $lastExamined, $highWater, $referenceId);
+    }
+
+    /**
+     * The source's rows whose body holds the pattern, each with the segment of its body that starts at the offset.
+     *
+     * @template TModel of Model
+     *
+     * @param  TieredSearchSource<TModel>  $source
+     * @param  SearchableBody<TModel>  $body
+     * @return EloquentCollection<int, TModel>
+     */
+    private function bodyMatches(
+        TieredSearchSource $source,
+        SearchableBody $body,
+        string $pattern,
+        string $highWater,
+        string $record,
+        string $after,
+        int $rowLimit,
+        int $start,
+    ): EloquentCollection {
+        return $source->rows()
+            ->whereLike($body->column, $pattern, caseSensitive: false)
+            ->where($source->idColumn, '<=', $highWater)
+            ->when(
+                $record === '',
+                fn (Builder $rows) => $rows->where($source->idColumn, '>', $after),
+                fn (Builder $rows) => $rows->where($source->idColumn, $record),
+            )
+            ->orderBy($source->idColumn)
+            ->limit($rowLimit)
+            ->select($source->columns)
+            ->selectRaw("substr({$body->column}, ?, ?) as ".self::SEGMENT, [$start, self::SEGMENT_CHARACTER_LIMIT])
+            ->selectRaw("length({$body->column}) as ".self::LENGTH)
+            ->selectRaw(self::linesBefore($body->column), [$start - 1, $start - 1])
+            ->get();
     }
 }

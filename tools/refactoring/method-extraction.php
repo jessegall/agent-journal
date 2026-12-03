@@ -233,6 +233,10 @@ function dumpedTypesOf(array $sites): array
     }
 
     $report = json_decode(substr($output, (int) strpos($output, '{')), true) ?: [];
+
+    if (! isset($report['files'])) {
+        fwrite(STDERR, "PHPStan gave no report:\n".substr($output, 0, 2000)."\n");
+    }
     $types = [];
 
     foreach ($report['files'] ?? [] as $path => $found) {
@@ -292,7 +296,7 @@ function oneLevel(string $text): string
 function nativeTypeOf(string $described): array
 {
     // A method's template type, such as TModel of Model (method ...), is written as its bound.
-    $described = (string) preg_replace('/\b[A-Z]\w* of ([\w\\\\]+) \([^()]*\)/', '$1', $described);
+    $described = (string) preg_replace('/\b[A-Z]\w* of ([\w\\\\]+) \((?:[^()]|\(\))*\)/', '$1', $described);
     // A subtracted type, such as mixed~false, is no type a doc comment can write: its base stands for it.
     $described = (string) preg_replace('/~(\([^()]*(?:\([^()]*\)[^()]*)*\)|[\w\\\\]+)/', '', $described);
     $natives = [];

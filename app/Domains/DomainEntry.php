@@ -661,10 +661,7 @@ final readonly class DomainEntry
         $scope = RuleScope::module($this->name, '');
 
         return $this->provided(CommandRuleProvider::class)
-            ->map(fn (CommandRuleProvider $domain) => array_map(
-                fn (ShellRule $rule) => $rule->ownedBy($scope, $rule->revision),
-                $domain->commandRules(),
-            ))
+            ->map(fn (CommandRuleProvider $domain) => $this->ownedCommandRules($domain, $scope))
             ->getOrElse([]);
     }
 
@@ -767,6 +764,17 @@ final readonly class DomainEntry
         return self::checkedSkillConditions(
             $name,
             $domain->skillConditions(),
+        );
+    }
+
+    /**
+     * @return list<ShellRule>
+     */
+    private function ownedCommandRules(CommandRuleProvider $domain, RuleScope $scope): array
+    {
+        return array_map(
+            fn (ShellRule $rule) => $rule->ownedBy($scope, $rule->revision),
+            $domain->commandRules(),
         );
     }
 }

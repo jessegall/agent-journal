@@ -40,6 +40,7 @@ use App\Drivers\Inputs\Dtos\PromptDetails;
 use App\Drivers\Inputs\Dtos\SessionEndDetails;
 use App\Drivers\Inputs\Dtos\StopDetails;
 use App\Processes\Contracts\ShellCommandParser;
+use App\Processes\Dtos\ShellCommand;
 use App\Processes\Enums\ShellDialect;
 use App\States\HookAnswer;
 use App\Support\Files\Enums\FileAccess;
@@ -262,10 +263,7 @@ final readonly class ClaudeAdapter implements DriverAdapter
             $original = $hookInput->toolArguments();
             $command = $this->parser->parse($hookInput->argument('command'), ShellDialect::Bash);
 
-            return $this->files->guardShell($hook, $command, fn () => new JudgedCall(
-                new ShellCommandRequested($hook, $command, $hookInput->workFolder()),
-                fn (HookAnswer $answer, AgentTexts $texts) => $this->renderShell($answer, $original, $texts),
-            ));
+            return $this->files->guardShell($hook, $command, fn () => $this->judgedShellCall($hook, $command, $hookInput, $original));
         }
 
         if ($tool->changesFiles()) {
@@ -278,10 +276,7 @@ final readonly class ClaudeAdapter implements DriverAdapter
                 $hook,
                 FileAccess::Write,
                 [$path],
-                fn () => new JudgedCall(
-                    $edit,
-                    fn (HookAnswer $answer, AgentTexts $texts) => $this->renderShell($answer, $original, $texts),
-                ),
+                fn () => $this->judgedEditCall($edit, $original),
             );
         }
 
@@ -315,5 +310,21 @@ final readonly class ClaudeAdapter implements DriverAdapter
         }
 
         return new SessionStarted($hook, $hookInput->startDetails());
+    }
+
+    private function judgedShellCall(HookIdentity $hook, ShellCommand $command, HookPayload $hookInput, DriverToolInput $original): JudgedCall
+    {
+        return new JudgedCall(
+            new ShellCommandRequested($hook, $command, $hookInput->workFolder()),
+            fn (HookAnswer $answer, AgentTexts $texts) => $this->renderShell($answer, $original, $texts),
+        );
+    }
+
+    private function judgedEditCall(FileEditRequested $edit, DriverToolInput $original): JudgedCall
+    {
+        return new JudgedCall(
+            $edit,
+            fn (HookAnswer $answer, AgentTexts $texts) => $this->renderShell($answer, $original, $texts),
+        );
     }
 }

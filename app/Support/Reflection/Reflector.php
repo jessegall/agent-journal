@@ -381,10 +381,7 @@ final class Reflector implements ReflectorContract
     {
         return array_any(
             $this->lineage(),
-            fn (self $class) => array_any(
-                $class->traits(),
-                fn (self $used) => strcasecmp($used->name(), $trait) === 0 || $used->uses($trait),
-            ),
+            fn (self $class) => $this->usesTrait($class, $trait),
         );
     }
 
@@ -891,5 +888,17 @@ final class Reflector implements ReflectorContract
         }
 
         return new Some((string) $backing);
+    }
+
+    /**
+     * @param  self<object>  $class
+     * @param  class-string  $trait
+     */
+    private function usesTrait(self $class, string $trait): bool
+    {
+        return array_any(
+            $class->traits(),
+            fn (self $used) => strcasecmp($used->name(), $trait) === 0 || $used->uses($trait),
+        );
     }
 }

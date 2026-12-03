@@ -31,8 +31,7 @@ final readonly class RunOutcomeSummaries
 
         return $run
             ->filter(fn (ProcessRun $found) => $this->canHearOf($found))
-            ->flatMap(fn (ProcessRun $found) => RunOutcome::findForRun($found)
-                ->map(fn (RunOutcome $outcome) => $this->summary($found, $outcome)));
+            ->flatMap($this->outcomeSummaryOf(...));
     }
 
     /**
@@ -68,5 +67,14 @@ final readonly class RunOutcomeSummaries
             $completedAt,
             $canOpenFullRun,
         );
+    }
+
+    /**
+     * @return Option<RunOutcomeSummaryData>
+     */
+    private function outcomeSummaryOf(ProcessRun $found): Option
+    {
+        return RunOutcome::findForRun($found)
+            ->map(fn (RunOutcome $outcome) => $this->summary($found, $outcome));
     }
 }

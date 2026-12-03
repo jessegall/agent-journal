@@ -30,6 +30,7 @@ use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
+use Illuminate\Database\Eloquent\Collection;
 
 /**
  * @property string $id
@@ -206,13 +207,7 @@ final class ShellRequest extends JournalModel implements ProjectOwned, ReadableM
             return false;
         }
 
-        return $run->parts()->limit(ProcessRun::PART_LIMIT)->get()->every(fn (PartRun $part) => array_all(
-            $part->recordedStreams(),
-            fn (OutputStream $stream): bool => $reads->contains(
-                fn (EvidenceRead $read) => $read->part_run_id === $part->id
-                    && $read->source === EvidenceSource::of($stream),
-            ),
-        ));
+        return $run->parts()->limit(ProcessRun::PART_LIMIT)->get()->every(fn (PartRun $part) => $this->hasReadEvidenceFor($part, $reads));
     }
 
     /**
@@ -397,5 +392,27 @@ final class ShellRequest extends JournalModel implements ProjectOwned, ReadableM
             RequestStatus::Refused->value,
             RequestStatus::Cancelled->value,
         ]);
+    }
+
+    /**
+     * @param  Collection<int, EvidenceRead>  $reads
+     */
+    private function hasReadEvidenceFor(PartRun $part, Collection $reads): bool
+    {
+        return array_all(
+            $part->recordedStreams(),
+            fn (OutputStream $stream) => $this->isStreamRead($stream, $reads, $part),
+        );
+    }
+
+    /**
+     * @param  Collection<int, EvidenceRead>  $reads
+     */
+    private function isStreamRead(OutputStream $stream, Collection $reads, PartRun $part): bool
+    {
+        return $reads->contains(
+            fn (EvidenceRead $read) => $read->part_run_id === $part->id
+                        && $read->source === EvidenceSource::of($stream),
+        );
     }
 }

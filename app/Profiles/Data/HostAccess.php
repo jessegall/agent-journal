@@ -83,6 +83,11 @@ final class HostAccess extends Data
     public function changesFiles(): bool
     {
         return $this->type === ResourceType::Path
-            && array_any($this->accesses, fn (AccessType $access) => $access->changesFiles());
+            && $this->hasFileChange();
+    }
+
+    private function hasFileChange(): bool
+    {
+        return array_any($this->accesses, fn (AccessType $access) => $access->changesFiles());
     }
 }

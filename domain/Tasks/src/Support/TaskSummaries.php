@@ -13,6 +13,7 @@ use App\Records\Dtos\RecordSummary;
 use App\Records\Dtos\SummaryLine;
 use App\Records\Exceptions\RecordUnavailable;
 use App\Support\Assign\AssignmentHolder;
+use App\Support\AssignmentHolders;
 use Domain\Tasks\Models\Task;
 use Domain\Tasks\Policies\TaskPolicy;
 use Illuminate\Database\Eloquent\Collection;
@@ -67,14 +68,17 @@ final readonly class TaskSummaries implements SummaryProvider
             array_values($tasks->map(fn (Task $task) => $task->assignmentIdentity())->all()),
         );
 
-        $summaries = $tasks->map(function (Task $task) use ($holders) {
-            $holder = $holders->forRecord($task->assignmentIdentity())
-                ->map(fn (AssignmentHolder $assigned) => [new SummaryLine('holder', $assigned->name)])
-                ->getOrElse([]);
-
-            return new RecordSummary($task->id, $task->title, $task->status->standing(), $holder);
-        });
+        $summaries = $tasks->map(fn (Task $task) => $this->summaryOf($task, $holders));
 
         return array_values($summaries->all());
+    }
+
+    private function summaryOf(Task $task, AssignmentHolders $holders): RecordSummary
+    {
+        $holder = $holders->forRecord($task->assignmentIdentity())
+            ->map(fn (AssignmentHolder $assigned) => [new SummaryLine('holder', $assigned->name)])
+            ->getOrElse([]);
+
+        return new RecordSummary($task->id, $task->title, $task->status->standing(), $holder);
     }
 }

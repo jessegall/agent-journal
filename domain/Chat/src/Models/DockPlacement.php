@@ -164,9 +164,7 @@ final class DockPlacement extends JournalModel implements ProjectOwned, Readable
             return;
         }
 
-        $query->where(fn (Builder $older) => $older
-            ->where('assigned_at', '<', $assignedAt)
-            ->orWhere(fn (Builder $same) => $same->where('assigned_at', $assignedAt)->where('id', '<', $placementId)));
+        $query->where(fn (Builder $older) => $older->assignedBefore($assignedAt, $placementId));
     }
 
     /**
@@ -200,5 +198,16 @@ final class DockPlacement extends JournalModel implements ProjectOwned, Readable
     {
         $query->orderByDesc('assigned_at');
         $query->orderByDesc('id');
+    }
+
+    /**
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function assignedBefore(Builder $query, string $assignedAt, string $placementId): void
+    {
+        $query
+            ->where('assigned_at', '<', $assignedAt)
+            ->orWhere(fn (Builder $same) => $same->where('assigned_at', $assignedAt)->where('id', '<', $placementId));
     }
 }

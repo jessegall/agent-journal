@@ -44,7 +44,7 @@ final class PartClassification extends Dto
     public function isTestOrBuild(): bool
     {
         return $this->purpose === ShellType::Build
-            || array_any($this->contracts, fn (VerificationContract $contract) => $contract->tool->runsTests());
+            || $this->runsTests();
     }
 
     /**
@@ -100,5 +100,10 @@ final class PartClassification extends Dto
                 $this->contracts,
             ),
         ]);
+    }
+
+    private function runsTests(): bool
+    {
+        return array_any($this->contracts, fn (VerificationContract $contract) => $contract->tool->runsTests());
     }
 }

@@ -84,13 +84,7 @@ final class HooksServiceProvider extends ServiceProvider
 
     public function register(): void
     {
-        $this->app->extend(
-            'events',
-            static fn (LaravelEventDispatcher $events) => StateEventDispatcher::fromDispatcher(
-                $events,
-                static fn (): StateEventScope => Container::getInstance()->make(StateEventScope::class),
-            ),
-        );
+        $this->app->extend('events', self::stateEventDispatcher(...));
 
         Event::clearResolvedInstance('events');
 
@@ -230,5 +224,16 @@ final class HooksServiceProvider extends ServiceProvider
         }
 
         return get_debug_type($entry);
+    }
+
+    /**
+     * Laravel's event dispatcher wrapped so a fact also reaches the agent states that listen for it.
+     */
+    private static function stateEventDispatcher(LaravelEventDispatcher $events): StateEventDispatcher
+    {
+        return StateEventDispatcher::fromDispatcher(
+            $events,
+            static fn (): StateEventScope => Container::getInstance()->make(StateEventScope::class),
+        );
     }
 }

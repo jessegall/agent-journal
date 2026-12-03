@@ -93,26 +93,16 @@ final class PermissionRevocation extends JournalModel implements ReadableModel
      */
     public static function resolveNarrow(ShellPermissions $permissions): ShellPermissions
     {
-        self::query()->ofSource($permissions->source)->chunkById(200, function (
-            Collection $revocations,
-        ) use (&$permissions): void {
-            foreach ($revocations as $revocation) {
-                $revokedClasses = array_map(ShellClass::from(...), $revocation->revoked_classes);
-                $commandClassSet = ShellClassSet::of(...$revokedClasses);
+        $revocations = [];
 
-                $patterns = array_map(
-                    fn (RevokedPatternData $pattern) => ShellPattern::ofWords($pattern->words),
-                    $revocation->revoked_patterns->items(),
-                );
-
-                $commandPatternSet = ShellPatternSet::of(...$patterns);
-
-                $permissions = $permissions->revoking(
-                    $commandClassSet,
-                    $commandPatternSet,
-                );
-            }
+        // The revocations come a chunk at a time; each narrows the permissions in the order they were made.
+        self::query()->ofSource($permissions->source)->chunkById(200, function (Collection $chunk) use (&$revocations): void {
+            array_push($revocations, ...$chunk->all());
         });
+
+        foreach ($revocations as $revocation) {
+            $permissions = $revocation->narrowing($permissions);
+        }
 
         return $permissions;
     }
@@ -128,5 +118,23 @@ final class PermissionRevocation extends JournalModel implements ReadableModel
     protected function ofSource(Builder $query, string $source): void
     {
         $query->where('permission_source', $source);
+    }
+
+    /**
+     * The permissions with this revocation's classes and patterns taken away.
+     */
+    private function narrowing(ShellPermissions $permissions): ShellPermissions
+    {
+        $revokedClasses = array_map(ShellClass::from(...), $this->revoked_classes);
+        $commandClassSet = ShellClassSet::of(...$revokedClasses);
+
+        $patterns = array_map(
+            fn (RevokedPatternData $pattern) => ShellPattern::ofWords($pattern->words),
+            $this->revoked_patterns->items(),
+        );
+
+        $commandPatternSet = ShellPatternSet::of(...$patterns);
+
+        return $permissions->revoking($commandClassSet, $commandPatternSet);
     }
 }

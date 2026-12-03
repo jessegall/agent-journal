@@ -22,19 +22,25 @@ final readonly class RepeatedStep extends Step
         $round = $sequence($this->steps);
         $while = $this->while;
 
-        return function (object $carried, Closure $next) use ($round, $while): object {
-            $value = $carried;
-
-            while ($while($value)) {
-                $value = $round($value, fn (object $roundEnd) => $roundEnd);
-            }
-
-            return $next($value);
-        };
+        return fn (object $carried, Closure $next) => $this->roundsWhile($carried, $next, $round, $while);
     }
 
     public function carriesOn(array $carried, Closure $follow): array
     {
         return array_values(array_unique([...$carried, ...$follow($this->steps, $carried)]));
+    }
+
+    /**
+     * @param  Closure(object, Closure(object): object): object  $round
+     */
+    private function roundsWhile(object $carried, Closure $next, Closure $round, Closure $while): object
+    {
+        $value = $carried;
+
+        while ($while($value)) {
+            $value = $round($value, fn (object $roundEnd) => $roundEnd);
+        }
+
+        return $next($value);
     }
 }

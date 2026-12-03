@@ -34,7 +34,6 @@ use App\States\SelectedStateMethod;
 use App\States\StackTransaction;
 use App\States\StateMethodSelector;
 use App\Support\CommandRegistry;
-use Closure;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -86,35 +85,23 @@ final readonly class StateEventDelivery
             return;
         }
 
-        $stage = StateEventStage::Collection;
-
-        $advance = static function (StateEventStage $next) use (&$stage): void {
-            $stage = $next;
-        };
+        $progress = new DeliveryProgress();
 
         try {
-            $this->activity->delivering(fn () => $this->deliverToAudience($dispatch, $advance));
+            $this->activity->delivering(fn () => $this->deliverToAudience($dispatch, $progress));
         } catch (Throwable $failure) {
-            $this->notifyFailure($dispatch, $stage, $failure);
+            $this->notifyFailure($dispatch, $progress->stage, $failure);
         }
     }
 
-    /**
-     * @param  Closure(StateEventStage): void  $advance
-     */
-    private function deliverToAudience(StateEventDispatch $dispatch, Closure $advance): void
+    private function deliverToAudience(StateEventDispatch $dispatch, DeliveryProgress $progress): void
     {
         $targets = $dispatch->targets();
         $this->activity->prepareFor($targets);
 
-        $collect = fn () => array_map(
-            fn (StackTarget $target) => $this->collect($dispatch, $target),
-            $targets,
-        );
+        $collected = $this->transaction->runForTargets($targets, fn () => $this->collectedForTargets($dispatch, $targets));
 
-        $collected = $this->transaction->runForTargets($targets, $collect);
-
-        $advance(StateEventStage::Effects);
+        $progress->reach(StateEventStage::Effects);
 
         foreach ($collected as $targetEffects) {
             $this->effects->apply($dispatch, $targetEffects);
@@ -241,5 +228,17 @@ final readonly class StateEventDelivery
         );
 
         $this->publication->fail($committedFactListenerFailed);
+    }
+
+    /**
+     * @param  list<StackTarget>  $targets
+     * @return list<StateEventResults>
+     */
+    private function collectedForTargets(StateEventDispatch $dispatch, array $targets): array
+    {
+        return array_map(
+            fn (StackTarget $target) => $this->collect($dispatch, $target),
+            $targets,
+        );
     }
 }

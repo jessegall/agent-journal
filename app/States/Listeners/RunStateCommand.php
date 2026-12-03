@@ -45,15 +45,7 @@ final readonly class RunStateCommand implements Listener
             throw StateAnswerRefused::notApplicationCommand($command::class);
         }
 
-        $run = fn () => $this->actors->within($answered->actor, $answered->authority, fn () => $this->admission->admit(
-            $answered->target->sessionId,
-            $this->deadline,
-            fn () => $this->bus->runGuarded($command, fn () => AgentStackRow::findActiveFor(
-                $answered->target,
-            )->isDefined()
-                ? CommandOriginStatus::Eligible
-                : CommandOriginStatus::TargetUnavailable),
-        ));
+        $run = fn () => $this->admittedRun($answered, $command);
 
         $status = $this->status($command, $answered, $run);
 
@@ -87,5 +79,37 @@ final readonly class RunStateCommand implements Listener
         }
 
         return $this->requestKey->within($this->keyOf($answered), $run);
+    }
+
+    /**
+     * @param  Command<mixed>  $command
+     */
+    private function admittedRun(StateCommandAnswered $answered, Command $command): CommandOriginStatus
+    {
+        return $this->actors->within($answered->actor, $answered->authority, fn () => $this->admittedGuardedRun($answered, $command));
+    }
+
+    /**
+     * @param  Command<mixed>  $command
+     */
+    private function admittedGuardedRun(StateCommandAnswered $answered, Command $command): CommandOriginStatus
+    {
+        return $this->admission->admit(
+            $answered->target->sessionId,
+            $this->deadline,
+            fn () => $this->bus->runGuarded($command, fn () => self::targetStatus($answered)),
+        );
+    }
+
+    /**
+     * Whether the answer's target still has an active stack to run the command on.
+     */
+    private static function targetStatus(StateCommandAnswered $answered): CommandOriginStatus
+    {
+        if (! AgentStackRow::findActiveFor($answered->target)->isDefined()) {
+            return CommandOriginStatus::TargetUnavailable;
+        }
+
+        return CommandOriginStatus::Eligible;
     }
 }

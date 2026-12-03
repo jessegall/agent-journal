@@ -68,10 +68,7 @@ final class StateValues
 
         $properties = array_filter(
             $declaredProperties,
-            fn (ReflectedProperty $property) => ! $property->isStatic()
-                && $property->type()->map(
-                    fn (DeclaredType $type) => $type->namesClass() && ! $type->allowsNull && ! self::isData($type),
-                )->getOrElse(false),
+            self::isCollaborator(...),
         );
 
         return array_values($properties);
@@ -173,5 +170,13 @@ final class StateValues
             $value instanceof Data => $value->toArray(),
             default => $value,
         };
+    }
+
+    private static function isCollaborator(ReflectedProperty $property): bool
+    {
+        return ! $property->isStatic()
+            && $property->type()->map(
+                fn (DeclaredType $type) => $type->namesClass() && ! $type->allowsNull && ! self::isData($type),
+            )->getOrElse(false);
     }
 }

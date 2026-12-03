@@ -289,9 +289,7 @@ final class Link extends MorphPivot implements EventSource, ProjectOwned, Readab
     #[Scope]
     protected function touchingKey(Builder $query, string $type, string $id): void
     {
-        $query->where(fn (Builder $either) => $either
-            ->where(fn (Builder $source) => $source->where('source_type', $type)->where('source_id', $id))
-            ->orWhere(fn (Builder $target) => $target->where('target_type', $type)->where('target_id', $id)));
+        $query->where(fn (Builder $either) => $either->touchingKeyEitherWay($type, $id));
     }
 
     /**
@@ -302,9 +300,7 @@ final class Link extends MorphPivot implements EventSource, ProjectOwned, Readab
     #[Scope]
     protected function fromRecordToType(Builder $query, Model $record, string $type): void
     {
-        $query->where(fn (Builder $either) => $either
-            ->where(fn (Builder $forward) => $forward->withSource($record)->where('target_type', $type))
-            ->orWhere(fn (Builder $backward) => $backward->withTarget($record)->where('source_type', $type)));
+        $query->where(fn (Builder $either) => $either->fromRecordToTypeEitherWay($record, $type));
     }
 
     /**
@@ -313,9 +309,7 @@ final class Link extends MorphPivot implements EventSource, ProjectOwned, Readab
     #[Scope]
     protected function between(Builder $query, Model $first, Model $second): void
     {
-        $query->where(fn (Builder $either) => $either
-            ->where(fn (Builder $forward) => $forward->withSource($first)->withTarget($second))
-            ->orWhere(fn (Builder $backward) => $backward->withSource($second)->withTarget($first)));
+        $query->where(fn (Builder $either) => $either->betweenEitherWay($first, $second));
     }
 
     /**
@@ -405,12 +399,7 @@ final class Link extends MorphPivot implements EventSource, ProjectOwned, Readab
     #[Scope]
     protected function toTargets(Builder $query, array $groups): void
     {
-        $query->where(static function (Builder $targets) use ($groups): void {
-            foreach ($groups as $type => $records) {
-                $targets->orWhere(static fn (Builder $pair) => $pair
-                    ->toTargetType($type)->whereIn('target_id', array_column($records, 'id')));
-            }
-        });
+        $query->where(static fn (Builder $targets) => $targets->toAnyTarget($groups));
     }
 
     /**
@@ -420,11 +409,65 @@ final class Link extends MorphPivot implements EventSource, ProjectOwned, Readab
     #[Scope]
     protected function fromSources(Builder $query, array $groups): void
     {
-        $query->where(static function (Builder $sources) use ($groups): void {
-            foreach ($groups as $type => $records) {
-                $sources->orWhere(static fn (Builder $pair) => $pair
-                    ->fromSourceType($type)->whereIn('source_id', array_column($records, 'id')));
-            }
-        });
+        $query->where(static fn (Builder $sources) => $sources->fromAnySource($groups));
+    }
+
+    /**
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function betweenEitherWay(Builder $query, Model $first, Model $second): void
+    {
+        $query
+            ->where(fn (Builder $forward) => $forward->withSource($first)->withTarget($second))
+            ->orWhere(fn (Builder $backward) => $backward->withSource($second)->withTarget($first));
+    }
+
+    /**
+     * @param  Builder<self>  $query
+     * @param  array<string, list<RecordIdentity>>  $groups
+     */
+    #[Scope]
+    protected function fromAnySource(Builder $query, array $groups): void
+    {
+        foreach ($groups as $type => $records) {
+            $query->orWhere(static fn (Builder $pair) => $pair
+                ->fromSourceType($type)->whereIn('source_id', array_column($records, 'id')));
+        }
+    }
+
+    /**
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function fromRecordToTypeEitherWay(Builder $query, Model $record, string $type): void
+    {
+        $query
+            ->where(fn (Builder $forward) => $forward->withSource($record)->where('target_type', $type))
+            ->orWhere(fn (Builder $backward) => $backward->withTarget($record)->where('source_type', $type));
+    }
+
+    /**
+     * @param  Builder<self>  $query
+     * @param  array<string, list<RecordIdentity>>  $groups
+     */
+    #[Scope]
+    protected function toAnyTarget(Builder $query, array $groups): void
+    {
+        foreach ($groups as $type => $records) {
+            $query->orWhere(static fn (Builder $pair) => $pair
+                ->toTargetType($type)->whereIn('target_id', array_column($records, 'id')));
+        }
+    }
+
+    /**
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function touchingKeyEitherWay(Builder $query, string $type, string $id): void
+    {
+        $query
+            ->where(fn (Builder $source) => $source->where('source_type', $type)->where('source_id', $id))
+            ->orWhere(fn (Builder $target) => $target->where('target_type', $type)->where('target_id', $id));
     }
 }

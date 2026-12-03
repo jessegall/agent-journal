@@ -11,6 +11,7 @@ use App\Records\Contracts\ReadableModel;
 use App\Sharing\Enums\ShareAuditActor;
 use App\Sharing\Enums\ShareAuditType;
 use App\Sharing\Support\ShareAuditEntry;
+use App\Support\BoundedReadBuilder;
 use App\Support\Concerns\OrdersById;
 use App\Support\Eloquent\Accessor;
 use App\Support\Eloquent\JournalModel;
@@ -186,8 +187,19 @@ final class ShareAudit extends JournalModel implements ReadableModel
         $endedLongAgo = Share::query()->endedBefore($now->subDays(self::LIFECYCLE_DAYS));
         $readCutoff = $now->subDays(self::READ_DAYS);
 
-        $query->whereNotNull('share_id')->where(fn (Builder $expired) => $expired
+        $query->whereNotNull('share_id')->where(fn (Builder $expired) => $expired->expiredRows($reads, $readCutoff, $endedLongAgo));
+    }
+
+    /**
+     * @param  Builder<self>  $query
+     * @param  list<'activated'|'activation_failed'|'approved'|'audit_pruned'|'created'|'expired'|'gateway_changed'|'read_allowed'|'read_denied'|'retried'|'revoked'|'scope_refreshed'>  $reads
+     * @param  BoundedReadBuilder<Share>  $endedLongAgo
+     */
+    #[Scope]
+    protected function expiredRows(Builder $query, array $reads, CarbonImmutable $readCutoff, BoundedReadBuilder $endedLongAgo): void
+    {
+        $query
             ->where(fn (Builder $read) => $read->whereIn('type', $reads)->where('created_at', '<', $readCutoff))
-            ->orWhere(fn (Builder $step) => $step->whereNotIn('type', $reads)->whereIn('share_id', $endedLongAgo)));
+            ->orWhere(fn (Builder $step) => $step->whereNotIn('type', $reads)->whereIn('share_id', $endedLongAgo));
     }
 }

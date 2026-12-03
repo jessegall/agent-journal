@@ -143,11 +143,7 @@ final class ActivityEntry extends JournalModel implements ProjectOwned, Readable
     {
         $query
             ->where('environment_id', $environmentId)
-            ->when($cursor !== null, fn (Builder $older) => $older->where(fn (Builder $before) => $before
-                ->where('occurred_at', '<', $cursor->occurred_at)
-                ->orWhere(fn (Builder $same) => $same
-                    ->where('occurred_at', $cursor->occurred_at)
-                    ->where('id', '<', $cursor->id))))
+            ->when($cursor !== null, fn (Builder $older) => $older->olderThanCursor($cursor))
             ->orderByDesc('occurred_at')
             ->orderByDesc('id');
     }
@@ -203,5 +199,27 @@ final class ActivityEntry extends JournalModel implements ProjectOwned, Readable
         }
 
         return self::shortenedFound($found);
+    }
+
+    /**
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function beforeCursor(Builder $query, ActivityEntry|null $cursor): void
+    {
+        $query
+            ->where('occurred_at', '<', $cursor->occurred_at)
+            ->orWhere(fn (Builder $same) => $same
+                ->where('occurred_at', $cursor->occurred_at)
+                ->where('id', '<', $cursor->id));
+    }
+
+    /**
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function olderThanCursor(Builder $query, ActivityEntry|null $cursor): void
+    {
+        $query->where(fn (Builder $before) => $before->beforeCursor($cursor));
     }
 }

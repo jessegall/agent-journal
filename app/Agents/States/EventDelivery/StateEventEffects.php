@@ -10,6 +10,7 @@ use App\Access\StateEvents\StateEventAudience;
 use App\Access\StateEvents\StateEventDispatch;
 use App\Actors\Contracts\ActorRunner;
 use App\Bus\CommandEntrance;
+use App\Bus\Contracts\Command;
 use App\Bus\Contracts\GuardedCommandBus;
 use App\Bus\Enums\CommandEntry;
 use App\Sessions\Contracts\AgentCallContext;
@@ -66,7 +67,7 @@ final readonly class StateEventEffects
 
                     return $status;
                 }
-            : fn () => $this->bus->runGuarded($answered, fn () => $this->guard->check($origin));
+            : fn () => $this->guardedRun($answered, $origin);
 
             $status = $this->admission->admit(
                 $origin->target->sessionId,
@@ -94,11 +95,7 @@ final readonly class StateEventEffects
      */
     private function withCaller(StateEventAudience $audience, Closure $work): mixed
     {
-        $run = fn () => $this->actors->within(
-            $audience->actor,
-            $audience->authority,
-            fn () => $this->session->within($audience->session, $work),
-        );
+        $run = fn () => $this->inCallerSession($audience, $work);
 
         if ($audience->engineFrame->isEmpty()) {
             return $run();
@@ -117,5 +114,28 @@ final readonly class StateEventEffects
         }
 
         return StateEventAudience::listening($origin->target, $origin->frameId());
+    }
+
+    /**
+     * @param  Command<mixed>  $answered
+     */
+    private function guardedRun(Command $answered, StateEventOrigin $origin): CommandOriginStatus
+    {
+        return $this->bus->runGuarded($answered, fn () => $this->guard->check($origin));
+    }
+
+    /**
+     * @template TResult
+     *
+     * @param  Closure(): TResult  $work
+     * @return TResult
+     */
+    private function inCallerSession(StateEventAudience $audience, Closure $work): mixed
+    {
+        return $this->actors->within(
+            $audience->actor,
+            $audience->authority,
+            fn () => $this->session->within($audience->session, $work),
+        );
     }
 }

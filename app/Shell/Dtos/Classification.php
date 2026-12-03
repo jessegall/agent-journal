@@ -142,10 +142,7 @@ final class Classification extends Dto
      */
     public function changesFiles(): bool
     {
-        return ! $this->isKnown() || array_any(
-            $this->requiredClasses()->classes,
-            fn (ShellClass $class) => $class->isFileChange(),
-        );
+        return ! $this->isKnown() || $this->hasFileChangeClass();
     }
 
     /**
@@ -207,5 +204,13 @@ final class Classification extends Dto
         }
 
         return $node->id === $ancestorId;
+    }
+
+    private function hasFileChangeClass(): bool
+    {
+        return array_any(
+            $this->requiredClasses()->classes,
+            fn (ShellClass $class) => $class->isFileChange(),
+        );
     }
 }

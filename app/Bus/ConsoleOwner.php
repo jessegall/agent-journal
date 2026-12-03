@@ -55,6 +55,17 @@ final readonly class ConsoleOwner
     {
         $key = $requestKey ?? (string) Str::ulid();
 
-        return $this->within(fn () => $this->key->within($key, fn () => $work($key)));
+        return $this->within(fn () => $this->withinKey($key, $work));
+    }
+
+    /**
+     * @template TResult
+     *
+     * @param  Closure(string): TResult  $work
+     * @return TResult
+     */
+    private function withinKey(string $key, Closure $work): mixed
+    {
+        return $this->key->within($key, fn () => $work($key));
     }
 }

@@ -54,12 +54,14 @@ final class RunWindowResolver extends Resolver
         $parts = $run->parts()->limit(self::SHOWN_PART_LIMIT)->get();
         $budget = self::SHOWN_BYTE_LIMIT;
 
-        $partOutputs = $parts->mapWithKeys(function (PartRun $part) use (&$budget): array {
+        $partOutputs = [];
+
+        // Each part's outputs spend what is left of the one byte budget, so the parts are read in turn.
+        foreach ($parts as $part) {
             $outputs = $this->outputs($budget, $part);
             $budget -= array_sum(array_map(fn (PartOutputData $output) => strlen($output->text), $outputs));
-
-            return [$part->id => $outputs];
-        })->all();
+            $partOutputs[$part->id] = $outputs;
+        }
 
         $problems = $parts->mapWithKeys(fn (PartRun $part) => [$part->id => $this->problemsOf($part)])->all();
 

@@ -197,21 +197,13 @@ final class AppContextData extends Data
 
         $this->problemSummary = $this->ownerProblems($this->liveProblemSummary(...));
 
-        $this->problemConsole = $this->ownerProblems(fn (ActorReference $owner) => ContextLazy::optional(
-            fn () => $this->problems->console($owner, ProblemView::fromRequest($this->request, $owner)),
-        ));
+        $this->problemConsole = $this->ownerProblems($this->problemConsole(...));
 
-        $this->problemHelp = $this->ownerProblems(fn (ActorReference $owner) => ContextLazy::optional(
-            fn () => $this->problemHelpRead->page($owner, ProblemPicker::fromRequest($this->request, $owner)),
-        ));
+        $this->problemHelp = $this->ownerProblems($this->problemHelp(...));
 
-        $this->problemHistory = $this->ownerProblems(fn (ActorReference $owner) => ContextLazy::optional(
-            fn () => $this->problems->history($owner, ProblemHistoryView::fromRequest($this->request, $owner)),
-        ));
+        $this->problemHistory = $this->ownerProblems($this->problemHistory(...));
 
-        $this->problemTransitions = $this->ownerProblems(fn (ActorReference $owner) => ContextLazy::optional(
-            fn () => $this->problems->transitions($owner, ProblemCursor::fromRequest($this->request)),
-        ));
+        $this->problemTransitions = $this->ownerProblems($this->problemTransitions(...));
     }
 
     // ----------[ Resolvers ]----------
@@ -326,10 +318,7 @@ final class AppContextData extends Data
     private function resolveStartLocations(): Lazy|Optional
     {
         return $this->ownerUser()
-            ->map(fn () => ContextLazy::optional(
-                fn () => LocationQuery::fromRequest($this->request, $this->actors->actor())
-                    ->pageIn($this->projectDirectory),
-            ))
+            ->map($this->startLocationsPage(...))
             ->getOrElse(Optional::create());
     }
 
@@ -393,5 +382,41 @@ final class AppContextData extends Data
         $listeners = LiveListeners::pageChanges($signedIn->id);
 
         return ContextLazy::live(fn () => $this->accountList->forStarts(), $listeners);
+    }
+
+    private function problemConsole(ActorReference $owner): ContextLazy
+    {
+        return ContextLazy::optional(
+            fn () => $this->problems->console($owner, ProblemView::fromRequest($this->request, $owner)),
+        );
+    }
+
+    private function problemHelp(ActorReference $owner): ContextLazy
+    {
+        return ContextLazy::optional(
+            fn () => $this->problemHelpRead->page($owner, ProblemPicker::fromRequest($this->request, $owner)),
+        );
+    }
+
+    private function problemHistory(ActorReference $owner): ContextLazy
+    {
+        return ContextLazy::optional(
+            fn () => $this->problems->history($owner, ProblemHistoryView::fromRequest($this->request, $owner)),
+        );
+    }
+
+    private function problemTransitions(ActorReference $owner): ContextLazy
+    {
+        return ContextLazy::optional(
+            fn () => $this->problems->transitions($owner, ProblemCursor::fromRequest($this->request)),
+        );
+    }
+
+    private function startLocationsPage(): ContextLazy
+    {
+        return ContextLazy::optional(
+            fn () => LocationQuery::fromRequest($this->request, $this->actors->actor())
+                ->pageIn($this->projectDirectory),
+        );
     }
 }

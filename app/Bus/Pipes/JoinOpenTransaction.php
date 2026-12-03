@@ -48,15 +48,7 @@ final readonly class JoinOpenTransaction implements Pipe
             return $this->lifecycle->runInOpen($this->database, $run->name(), fn () => $next($joined));
         }
 
-        return $this->lifecycle->within($this->database, function () use ($run, $next, $joined) {
-            if ($this->currentTransaction->isActive()) {
-                $reply = $this->currentTransaction->joined($run->call, fn () => $run->runCommand()->reply);
-
-                return new CommandOutcome($reply);
-            }
-
-            return $next($joined);
-        });
+        return $this->lifecycle->within($this->database, fn () => $this->runJoiningTransaction($run, $next, $joined));
     }
 
     /**
@@ -100,5 +92,19 @@ final readonly class JoinOpenTransaction implements Pipe
     private function isUnownedOuterTransaction(): bool
     {
         return $this->outerOwner->isRegistered() && $this->units->activeFor($this->database)->isEmpty();
+    }
+
+    /**
+     * @param  Closure(CommandTransactionRun): CommandOutcome  $next
+     */
+    private function runJoiningTransaction(CommandTransactionRun $run, Closure $next, CommandTransactionRun $joined): CommandOutcome
+    {
+        if ($this->currentTransaction->isActive()) {
+            $reply = $this->currentTransaction->joined($run->call, fn () => $run->runCommand()->reply);
+
+            return new CommandOutcome($reply);
+        }
+
+        return $next($joined);
     }
 }

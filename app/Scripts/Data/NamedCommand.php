@@ -43,7 +43,7 @@ final class NamedCommand extends ScriptOperand
 
         if (! is_string($executable) || ! str_starts_with($executable, '/') || str_contains($executable, "\0")
             || ! is_array($arguments) || ! array_is_list($arguments) || count($arguments) > 128
-            || array_any($arguments, fn (mixed $argument) => ! self::isArgument($argument))
+            || self::hasNonArgument($arguments)
             || $directory !== CommandDirectory::Workspace->value
             || ! is_array($effects) || ! array_is_list($effects) || $effects === []
             || ! is_int($timeout) || $timeout < 1 || $timeout > 3600) {
@@ -90,5 +90,10 @@ final class NamedCommand extends ScriptOperand
         string $keyword,
     ): string|null {
         return $refusals->ofHostAction($profile, 'profile.command:'.$this->key, $this->effects);
+    }
+
+    private static function hasNonArgument(mixed $arguments): bool
+    {
+        return array_any($arguments, fn (mixed $argument) => ! self::isArgument($argument));
     }
 }

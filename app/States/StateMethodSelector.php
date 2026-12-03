@@ -41,8 +41,7 @@ final readonly class StateMethodSelector
     {
         return $this->select(
             $stack,
-            fn (AgentState $state) => $this->methods->methodFor($state::class, $event)
-                ->filter(fn () => $state->listensTo($event)),
+            fn (AgentState $state) => $this->listeningMethod($state, $event),
         );
     }
 
@@ -65,5 +64,14 @@ final readonly class StateMethodSelector
         }
 
         return $selected;
+    }
+
+    /**
+     * @return Option<StateMethod>
+     */
+    private function listeningMethod(AgentState $state, Event $event): Option
+    {
+        return $this->methods->methodFor($state::class, $event)
+            ->filter(fn () => $state->listensTo($event));
     }
 }

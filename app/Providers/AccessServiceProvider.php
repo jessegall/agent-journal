@@ -59,14 +59,7 @@ class AccessServiceProvider extends ServiceProvider
         $this->app->bind(LogoutResponse::class, SignOutResponse::class);
 
         // The owner's row is read on the first use of the settings, never while a service that holds them is built.
-        $this->app->singleton(AccessSettings::class, fn (): AccessSettings => $this->app->make(TypeReflections::class)
-            ->of(AccessSettings::class)
-            ->newLazyGhost(function (
-                AccessSettings $settings,
-            ): void {
-                $ownerEmail = $this->app->make('config')->get('journal.access.owner_email');
-                $settings->__construct($this->ownerId($ownerEmail));
-            }));
+        $this->app->singleton(AccessSettings::class, $this->lazyAccessSettings(...));
 
         $this->app->scoped(UserAssignees::class);
     }
@@ -118,13 +111,7 @@ class AccessServiceProvider extends ServiceProvider
             return Limit::perMinute(5)->by($throttleKey);
         });
 
-        RateLimiter::for('passkeys', function (Request $request) {
-            return Limit::perMinute(10)->by(
-                $request->string('credential.id')->whenEmpty(
-                    fn () => str($request->session()->getId()),
-                ).'|'.$request->ip(),
-            );
-        });
+        RateLimiter::for('passkeys', $this->passkeyLimit(...));
     }
 
     private function ownerId(mixed $email): string|null
@@ -134,5 +121,28 @@ class AccessServiceProvider extends ServiceProvider
         }
 
         return User::resolveOwnerIdFor($email);
+    }
+
+    private function lazyAccessSettings(): AccessSettings
+    {
+        return $this->app->make(TypeReflections::class)
+            ->of(AccessSettings::class)
+            ->newLazyGhost($this->initializeAccessSettings(...));
+    }
+
+    private function initializeAccessSettings(AccessSettings $settings): void
+    {
+        $ownerEmail = $this->app->make('config')->get('journal.access.owner_email');
+        $settings->__construct($this->ownerId($ownerEmail));
+    }
+
+    /**
+     * Passkey sign-ins are limited per credential and address, or per session when no credential is named.
+     */
+    private function passkeyLimit(Request $request): Limit
+    {
+        $credential = $request->string('credential.id')->whenEmpty(fn () => str($request->session()->getId()));
+
+        return Limit::perMinute(10)->by("{$credential}|{$request->ip()}");
     }
 }

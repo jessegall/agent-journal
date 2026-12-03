@@ -36,6 +36,7 @@ use Domain\Documents\Repositories\Support\ReportReader;
 use Domain\Documents\Support\DocumentSummaries;
 use Domain\Documents\Support\ReportSummaries;
 use Domain\Documents\Support\UploadStore;
+use Illuminate\Console\Scheduling\CallbackEvent;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\ServiceProvider;
@@ -77,7 +78,7 @@ final class DocumentsServiceProvider extends ServiceProvider
 
         $this->callAfterResolving(
             Schedule::class,
-            fn (Schedule $schedule) => $schedule->call(fn (UploadStore $uploads) => $uploads->pruneExpired())->daily(),
+            $this->pruneUploadsDaily(...),
         );
 
         $this->loadRoutesFrom(dirname(__DIR__, 2).'/routes/pages.php');
@@ -100,5 +101,10 @@ final class DocumentsServiceProvider extends ServiceProvider
         }
 
         $this->app->make(SessionProvenance::class)->limitToCurrentSession($drafts);
+    }
+
+    private function pruneUploadsDaily(Schedule $schedule): CallbackEvent
+    {
+        return $schedule->call(fn (UploadStore $uploads) => $uploads->pruneExpired())->daily();
     }
 }

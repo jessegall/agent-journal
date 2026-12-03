@@ -63,14 +63,7 @@ final readonly class AdvisoryLock
         $ordered = array_values(array_unique($names));
         rsort($ordered);
 
-        $locked = $work;
-
-        foreach ($ordered as $name) {
-            $inner = $locked;
-            $locked = fn () => $this->lock($name, $inner);
-        }
-
-        return $locked();
+        return $this->lockedInOrder(array_reverse($ordered), $work);
     }
 
     /**
@@ -138,5 +131,25 @@ final readonly class AdvisoryLock
         if ($released?->released !== true) {
             $connection->disconnect();
         }
+    }
+
+    /**
+     * Takes the first of the locks around the rest, then runs the work holding every one.
+     *
+     * @template TResult
+     *
+     * @param  list<string>  $names
+     * @param  Closure(): TResult  $work
+     * @return TResult
+     */
+    private function lockedInOrder(array $names, Closure $work): mixed
+    {
+        if ($names === []) {
+            return $work();
+        }
+
+        $rest = array_slice($names, 1);
+
+        return $this->lock($names[0], fn () => $this->lockedInOrder($rest, $work));
     }
 }

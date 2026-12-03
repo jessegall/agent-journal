@@ -52,8 +52,8 @@ final class ShellCommand extends Dto
      */
     public function needsStartProcess(): bool
     {
-        return array_any($this->parts, fn (CommandPart $part) => $part->isTestOrBuild)
-            && ! array_any($this->parts, fn (CommandPart $part) => $part->type === ShellType::Unknown);
+        return $this->hasTestOrBuild()
+            && ! $this->hasUnknownPart();
     }
 
     /**
@@ -62,5 +62,15 @@ final class ShellCommand extends Dto
     public function readsOnly(): bool
     {
         return ! $this->changesFiles();
+    }
+
+    private function hasTestOrBuild(): bool
+    {
+        return array_any($this->parts, fn (CommandPart $part) => $part->isTestOrBuild);
+    }
+
+    private function hasUnknownPart(): bool
+    {
+        return array_any($this->parts, fn (CommandPart $part) => $part->type === ShellType::Unknown);
     }
 }

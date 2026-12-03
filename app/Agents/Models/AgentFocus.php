@@ -134,12 +134,7 @@ final class AgentFocus extends JournalModel implements ReadableModel
     #[Scope]
     protected function onRecords(Builder $query, array $records): void
     {
-        $query->where(function (Builder $any) use ($records): void {
-            foreach ($records as $record) {
-                $any->orWhere(fn (Builder $one) => $one->where('focused_type', $record->type)
-                    ->where('focused_id', $record->id));
-            }
-        });
+        $query->where(fn (Builder $any) => $any->focusedOnAnyOf($records));
     }
 
     /**
@@ -151,5 +146,18 @@ final class AgentFocus extends JournalModel implements ReadableModel
     protected function ofAgent(Builder $query, string $agentId): void
     {
         $query->where('agent_id', $agentId);
+    }
+
+    /**
+     * @param  Builder<self>  $query
+     * @param  list<RecordIdentity>  $records
+     */
+    #[Scope]
+    protected function focusedOnAnyOf(Builder $query, array $records): void
+    {
+        foreach ($records as $record) {
+            $query->orWhere(fn (Builder $one) => $one->where('focused_type', $record->type)
+                ->where('focused_id', $record->id));
+        }
     }
 }

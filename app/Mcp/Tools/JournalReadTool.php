@@ -55,15 +55,7 @@ abstract class JournalReadTool extends JournalTool
         ReadOnlyStretch $stretch,
         ReadOnlyTransaction $transaction,
     ): ResponseFactory {
-        $answer = function () use ($request, $reads, $stretch, $transaction): ToolResult {
-            $arguments = $this->arguments($request);
-            $reads->assertAllowed($this->readRequest($arguments));
-
-            return $stretch->during(
-                "the read tool {$this->name()}",
-                fn () => $transaction->run(fn () => $this->read($arguments)),
-            );
-        };
+        $answer = fn () => $this->readWithinStretch($request, $reads, $stretch, $transaction);
 
         return $call->answerTool($this->name(), $request->all(), $answer);
     }
@@ -72,4 +64,20 @@ abstract class JournalReadTool extends JournalTool
      * The tool's answer to the read its arguments ask for.
      */
     abstract protected function read(ToolArguments $arguments): ToolResult;
+
+    private function readWithinStretch(Request $request, ReadGrant $reads, ReadOnlyStretch $stretch, ReadOnlyTransaction $transaction): ToolResult
+    {
+        $arguments = $this->arguments($request);
+        $reads->assertAllowed($this->readRequest($arguments));
+
+        return $stretch->during(
+            "the read tool {$this->name()}",
+            fn () => $this->readInTransaction($transaction, $arguments),
+        );
+    }
+
+    private function readInTransaction(ReadOnlyTransaction $transaction, ToolArguments $arguments): ToolResult
+    {
+        return $transaction->run(fn () => $this->read($arguments));
+    }
 }

@@ -49,7 +49,7 @@ final class StartProfile extends Data
     public function startsFromAnyOf(array $bases): bool
     {
         return $this->snapshot !== null
-            && array_any($bases, fn (ProfileBase $base) => $base->is($this->snapshot->base));
+            && $this->startsFrom($bases);
     }
 
     /**
@@ -80,5 +80,13 @@ final class StartProfile extends Data
         }
 
         return $this->snapshot->key->key.'@'.$this->snapshot->revision;
+    }
+
+    /**
+     * @param  list<ProfileBase>  $bases
+     */
+    private function startsFrom(array $bases): bool
+    {
+        return array_any($bases, fn (ProfileBase $base) => $base->is($this->snapshot->base));
     }
 }

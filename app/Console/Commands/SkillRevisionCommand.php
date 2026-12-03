@@ -25,27 +25,33 @@ final class SkillRevisionCommand extends Command
 
     public function handle(SkillAuthoringService $console): int
     {
-        return $this->printRefusals($console, function () use ($console) {
-            $skill = $console->storedSkill($this->skillNumber());
+        return $this->printRefusals($console, fn () => $this->printRevision($console));
+    }
 
-            $revision = SkillRevision::findNumbered(
-                $skill,
-                (int) $this->argument('revision'),
-            );
+    /**
+     * @return non-empty-list<non-falsy-string>
+     */
+    private function printRevision(SkillAuthoringService $console): array
+    {
+        $skill = $console->storedSkill($this->skillNumber());
 
-            return [
-                "Revision {$revision->revision}: {$revision->name}",
-                "Description: {$revision->description}",
-                'Condition: '.json_encode($revision->condition, JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES),
-                ...array_map(
-                    fn (SkillSection $section) => <<<TEXT
-                    ## {$section->heading}
+        $revision = SkillRevision::findNumbered(
+            $skill,
+            (int) $this->argument('revision'),
+        );
 
-                    {$section->storedText()}
-                    TEXT,
-                    $revision->sections->items(),
-                ),
-            ];
-        });
+        return [
+            "Revision {$revision->revision}: {$revision->name}",
+            "Description: {$revision->description}",
+            'Condition: '.json_encode($revision->condition, JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES),
+            ...array_map(
+                fn (SkillSection $section) => <<<TEXT
+                ## {$section->heading}
+
+                {$section->storedText()}
+                TEXT,
+                $revision->sections->items(),
+            ),
+        ];
     }
 }

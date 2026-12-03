@@ -74,7 +74,7 @@ final readonly class ShellRuleRegistry
     {
         $activeRules = array_filter(
             $this->activeRules(),
-            fn (ShellRule $kept) => ! array_any($rules, fn (ShellRule $rule) => $rule->isSameRuleAs($kept)),
+            fn (ShellRule $kept) => $this->isNotRedefined($kept, $rules),
         );
 
         $active = array_values($activeRules);
@@ -256,10 +256,7 @@ final readonly class ShellRuleRegistry
     {
         $kept = array_filter(
             $rules,
-            fn (ShellRule $rule) => ! array_any(
-                $rules,
-                fn (ShellRule $other) => $other->replaces($rule),
-            ),
+            static fn (ShellRule $rule) => self::isNotReplaced($rule, $rules),
         );
 
         return array_values($kept);
@@ -299,5 +296,24 @@ final readonly class ShellRuleRegistry
                 }
             }
         }
+    }
+
+    /**
+     * @param  list<ShellRule>  $rules
+     */
+    private static function isNotReplaced(ShellRule $rule, array $rules): bool
+    {
+        return ! array_any(
+            $rules,
+            fn (ShellRule $other) => $other->replaces($rule),
+        );
+    }
+
+    /**
+     * @param  array<int<0, max>|string, ShellRule>  $rules
+     */
+    private function isNotRedefined(ShellRule $kept, array $rules): bool
+    {
+        return ! array_any($rules, fn (ShellRule $rule) => $rule->isSameRuleAs($kept));
     }
 }

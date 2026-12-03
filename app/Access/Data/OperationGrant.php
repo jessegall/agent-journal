@@ -32,13 +32,23 @@ final class OperationGrant extends Data
             return false;
         }
 
-        return $this->resources === [] || array_all(
+        return $this->resources === [] || $this->coversEveryResource($operation);
+    }
+
+    private function coversEveryResource(Operation $operation): bool
+    {
+        return array_all(
             $operation->resources,
-            fn (ResourceRequest $resource) => array_any(
-                $this->resources,
-                fn (ResourceRequest $granted) => $granted->type === $resource->type
-                    && $granted->normalisedPath() === $resource->normalisedPath(),
-            ),
+            $this->isResourceGranted(...),
+        );
+    }
+
+    private function isResourceGranted(ResourceRequest $resource): bool
+    {
+        return array_any(
+            $this->resources,
+            fn (ResourceRequest $granted) => $granted->type === $resource->type
+                        && $granted->normalisedPath() === $resource->normalisedPath(),
         );
     }
 }

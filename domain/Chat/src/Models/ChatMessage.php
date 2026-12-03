@@ -281,11 +281,7 @@ final class ChatMessage extends JournalModel implements ReadableModel
     protected function pageBefore(Builder $query, string $inboxId, self|null $cursor): void
     {
         $query->where('inbox_id', $inboxId)
-            ->when($cursor !== null, fn (Builder $older) => $older->where(fn (Builder $before) => $before
-                ->where('created_at', '<', $cursor->created_at)
-                ->orWhere(fn (Builder $tied) => $tied
-                    ->where('created_at', $cursor->created_at)
-                    ->where('id', '<', $cursor->id))))
+            ->when($cursor !== null, fn (Builder $older) => $older->olderThanCursor($cursor))
             ->orderByDesc('created_at')
             ->orderByDesc('id');
     }
@@ -340,5 +336,27 @@ final class ChatMessage extends JournalModel implements ReadableModel
     protected function newestCreatedFirst(Builder $query): void
     {
         $query->latest('created_at');
+    }
+
+    /**
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function beforeCursor(Builder $query, ChatMessage|null $cursor): void
+    {
+        $query
+            ->where('created_at', '<', $cursor->created_at)
+            ->orWhere(fn (Builder $tied) => $tied
+                ->where('created_at', $cursor->created_at)
+                ->where('id', '<', $cursor->id));
+    }
+
+    /**
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function olderThanCursor(Builder $query, ChatMessage|null $cursor): void
+    {
+        $query->where(fn (Builder $before) => $before->beforeCursor($cursor));
     }
 }

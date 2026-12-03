@@ -49,24 +49,7 @@ final class StartSignInRequest extends FormRequest
      */
     public function after(DriverService $drivers): array
     {
-        return [function (Validator $validator) use ($drivers): void {
-            $method = $this->enum('method', SignInMethod::class);
-
-            if ($validator->errors()->hasAny(['driver', 'method']) || $method === null) {
-                return;
-            }
-
-            $signInProtocols = $drivers->get($this->driver())->signInProtocols();
-
-            $methods = array_map(
-                fn (SignInProtocol $protocol) => $protocol->method(),
-                $signInProtocols,
-            );
-
-            if (! in_array($method, $methods, true)) {
-                $validator->errors()->add('method', 'This driver has no such sign-in method here.');
-            }
-        }];
+        return [fn (Validator $validator) => $this->validateSignIn($validator, $drivers)];
     }
 
     public function driver(): string
@@ -77,5 +60,25 @@ final class StartSignInRequest extends FormRequest
     public function signInMethod(): SignInMethod
     {
         return SignInMethod::from($this->string('method')->toString());
+    }
+
+    private function validateSignIn(Validator $validator, DriverService $drivers): void
+    {
+        $method = $this->enum('method', SignInMethod::class);
+
+        if ($validator->errors()->hasAny(['driver', 'method']) || $method === null) {
+            return;
+        }
+
+        $signInProtocols = $drivers->get($this->driver())->signInProtocols();
+
+        $methods = array_map(
+            fn (SignInProtocol $protocol) => $protocol->method(),
+            $signInProtocols,
+        );
+
+        if (! in_array($method, $methods, true)) {
+            $validator->errors()->add('method', 'This driver has no such sign-in method here.');
+        }
     }
 }

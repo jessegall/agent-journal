@@ -226,11 +226,7 @@ final class TaskRun extends JournalModel implements Assignable, ReadableModel
     #[Scope]
     protected function ofAnyPair(Builder $query, array $pairs): void
     {
-        $query->where(function (Builder $any) use ($pairs): void {
-            foreach ($pairs as [$taskId, $runNumber]) {
-                $any->orWhere(fn (Builder $pair) => $pair->ofRun($taskId, $runNumber));
-            }
-        });
+        $query->where(fn (Builder $any) => $any->ofAnyRunPair($pairs));
     }
 
     private static function ownerOfProject(string|null $project): ProjectOwner
@@ -240,5 +236,17 @@ final class TaskRun extends JournalModel implements Assignable, ReadableModel
         }
 
         return ProjectOwner::ofProject($project);
+    }
+
+    /**
+     * @param  Builder<self>  $query
+     * @param  list<array{string, int}>  $pairs
+     */
+    #[Scope]
+    protected function ofAnyRunPair(Builder $query, array $pairs): void
+    {
+        foreach ($pairs as [$taskId, $runNumber]) {
+            $query->orWhere(fn (Builder $pair) => $pair->ofRun($taskId, $runNumber));
+        }
     }
 }

@@ -35,10 +35,7 @@ final readonly class ActiveRules
 
         $bundles = array_filter(
             $this->startup->bundles(),
-            fn (RuleBundle $bundle) => array_any(
-                $approvals,
-                fn (ModuleRuleBundle $row) => $row->approves($bundle),
-            ),
+            fn (RuleBundle $bundle) => $this->isApproved($bundle, $approvals),
         );
 
         $approved = array_values($bundles);
@@ -100,5 +97,16 @@ final readonly class ActiveRules
         $revisions = $this->project->activeRevisions();
 
         return array_map(fn (RuleRevision $revision) => $revision->payload, $revisions);
+    }
+
+    /**
+     * @param  list<ModuleRuleBundle>  $approvals
+     */
+    private function isApproved(RuleBundle $bundle, array $approvals): bool
+    {
+        return array_any(
+            $approvals,
+            fn (ModuleRuleBundle $row) => $row->approves($bundle),
+        );
     }
 }

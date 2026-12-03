@@ -123,7 +123,7 @@ final class ShellRequestsPage extends Resource
 
         $waiting = array_filter(
             $this->registry->bundles(),
-            fn (RuleBundle $bundle) => ! array_any($activated, fn (ModuleRuleBundle $row) => $row->approves($bundle)),
+            fn (RuleBundle $bundle) => $this->isUnapproved($bundle, $activated),
         );
 
         return BundleListPartData::from(['bundles' => array_values(array_map(BundleRowData::fromBundle(...), $waiting))]);
@@ -134,5 +134,13 @@ final class ShellRequestsPage extends Resource
         $address = route('processes.shell-request', ['request' => $request->id], false);
 
         return RequestRowData::fromRequest($request, $address);
+    }
+
+    /**
+     * @param  list<ModuleRuleBundle>  $activated
+     */
+    private function isUnapproved(RuleBundle $bundle, array $activated): bool
+    {
+        return ! array_any($activated, fn (ModuleRuleBundle $row) => $row->approves($bundle));
     }
 }

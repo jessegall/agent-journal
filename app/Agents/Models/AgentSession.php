@@ -823,10 +823,7 @@ final class AgentSession extends JournalModel implements ReadableModel
     #[Scope]
     protected function showedNoLifeSince(Builder $query, CarbonImmutable $cutoff): void
     {
-        $query->where(fn (Builder $silent) => $silent->where('last_heartbeat_at', '<=', $cutoff)
-            ->orWhere(fn (Builder $neverHadHeartbeat) => $neverHadHeartbeat
-                ->whereNull('last_heartbeat_at')
-                ->where('created_at', '<=', $cutoff)));
+        $query->where(fn (Builder $silent) => $silent->heartbeatMissingSince($cutoff));
     }
 
     /**
@@ -849,5 +846,17 @@ final class AgentSession extends JournalModel implements ReadableModel
     protected function withSessionTokenDigest(Builder $query, string $digest): void
     {
         $query->whereHas('sessionToken', fn (Builder $sessionToken) => $sessionToken->where('token_hash', $digest));
+    }
+
+    /**
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function heartbeatMissingSince(Builder $query, CarbonImmutable $cutoff): void
+    {
+        $query->where('last_heartbeat_at', '<=', $cutoff)
+            ->orWhere(fn (Builder $neverHadHeartbeat) => $neverHadHeartbeat
+                ->whereNull('last_heartbeat_at')
+                ->where('created_at', '<=', $cutoff));
     }
 }

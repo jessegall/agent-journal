@@ -35,9 +35,7 @@ final class SettingsServiceProvider extends ServiceProvider
         $this->app->scoped(SettingsRepository::class);
         $this->app->alias(SettingsRepository::class, SettingsResolverContract::class);
 
-        $this->app->bind(CurrentSettingsResolver::class, static fn () => new CurrentSettingsResolver(
-            static fn () => Container::getInstance()->make(SettingsResolverContract::class),
-        ));
+        $this->app->bind(CurrentSettingsResolver::class, self::currentSettingsResolver(...));
 
         $this->app->scoped(SettingsCatalogueContract::class, SettingsCatalogue::class);
     }
@@ -48,5 +46,12 @@ final class SettingsServiceProvider extends ServiceProvider
             SettingPolicy::class,
             [AccessType::Edit],
         ));
+    }
+
+    private static function currentSettingsResolver(): CurrentSettingsResolver
+    {
+        return new CurrentSettingsResolver(
+            static fn () => Container::getInstance()->make(SettingsResolverContract::class),
+        );
     }
 }

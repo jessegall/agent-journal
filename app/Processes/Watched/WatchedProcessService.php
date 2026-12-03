@@ -180,10 +180,7 @@ final readonly class WatchedProcessService
             return;
         }
 
-        $bytes = $handshake->read($frame->bytes, function (int $group) use ($run, $report): void {
-            $this->transaction->run(fn () => $run->recordProcessGroup($group));
-            $report->started();
-        });
+        $bytes = $handshake->read($frame->bytes, fn (int $group) => $this->recordProcessGroup($group, $run, $report));
 
         if ($bytes !== '') {
             $report->output(OutputStream::Stdout, $bytes);
@@ -203,5 +200,11 @@ final readonly class WatchedProcessService
         }
 
         return $state;
+    }
+
+    private function recordProcessGroup(int $group, ProcessRun $run, WatchedRunReport $report): void
+    {
+        $this->transaction->run(fn () => $run->recordProcessGroup($group));
+        $report->started();
     }
 }

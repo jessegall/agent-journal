@@ -43,41 +43,7 @@ final readonly class MiddlewareRunner
     public function handle(Command $command, Closure $next): mixed
     {
         try {
-            return $this->nesting->within($command::class, function () use ($command, $next): mixed {
-                $name = $command::class;
-                $owner = $this->registry->ownerOf($name);
-
-                $isExported = $this->registry->isExported($name);
-                $isRepeatableRead = $this->registry->isRepeatableReadNeeded($name);
-
-                $call = CommandCall::of(
-                    $command,
-                    $owner,
-                    $isExported,
-                    $isRepeatableRead,
-                    $this->actors->hasActor() ? $this->actors->actor() : null,
-                );
-
-                $inside = fn (CommandCall $current, Closure $handler) => $this->through(
-                    [...$this->core(CommandFrame::INSIDE), ...$this->module($name, MiddlewareStage::InsideTransaction)],
-                    $current,
-                    $handler,
-                );
-
-                $steps = [
-                    ...$this->core(CommandFrame::FIRST),
-                    fn (CommandCall $current, Closure $next) => $this->ifAvailable($owner, $name, $current, $next),
-                    fn (CommandCall $current, Closure $next) => $this->beforeTransaction($name, $current, $next),
-                    $this->container->make(CommandFrame::TRANSACTION),
-                    $inside,
-                ];
-
-                return $this->through(
-                    $steps,
-                    $call,
-                    fn (CommandCall $current) => $this->authorize($current, $next),
-                );
-            });
+            return $this->nesting->within($command::class, fn () => $this->dispatchThroughSteps($command, $next));
         } finally {
 
             if ($this->nesting->isEmpty()) {
@@ -124,10 +90,7 @@ final readonly class MiddlewareRunner
 
         $chain = array_reduce(
             $stepsLastFirst,
-            fn (
-                Closure $next,
-                CommandMiddleware|MiddlewareStep|Closure $step,
-            ) => fn (CommandCall $current) => $this->runStep($step, $current, $next),
+            $this->wrappedStep(...),
             $last,
         );
 
@@ -189,5 +152,51 @@ final readonly class MiddlewareRunner
         }
 
         return $next($current);
+    }
+
+    private function wrappedStep(Closure $next, CommandMiddleware|MiddlewareStep|Closure $step): mixed
+    {
+        return fn (CommandCall $current) => $this->runStep($step, $current, $next);
+    }
+
+    /**
+     * @param  Command<mixed>  $command
+     * @param  Closure(Command<mixed>): mixed  $next
+     */
+    private function dispatchThroughSteps(Command $command, Closure $next): mixed
+    {
+        $name = $command::class;
+        $owner = $this->registry->ownerOf($name);
+
+        $isExported = $this->registry->isExported($name);
+        $isRepeatableRead = $this->registry->isRepeatableReadNeeded($name);
+
+        $call = CommandCall::of(
+            $command,
+            $owner,
+            $isExported,
+            $isRepeatableRead,
+            $this->actors->hasActor() ? $this->actors->actor() : null,
+        );
+
+        $inside = fn (CommandCall $current, Closure $handler) => $this->through(
+            [...$this->core(CommandFrame::INSIDE), ...$this->module($name, MiddlewareStage::InsideTransaction)],
+            $current,
+            $handler,
+        );
+
+        $steps = [
+            ...$this->core(CommandFrame::FIRST),
+            fn (CommandCall $current, Closure $next) => $this->ifAvailable($owner, $name, $current, $next),
+            fn (CommandCall $current, Closure $next) => $this->beforeTransaction($name, $current, $next),
+            $this->container->make(CommandFrame::TRANSACTION),
+            $inside,
+        ];
+
+        return $this->through(
+            $steps,
+            $call,
+            fn (CommandCall $current) => $this->authorize($current, $next),
+        );
     }
 }

@@ -77,12 +77,7 @@ final readonly class AgentList
         if ($lastActiveAt === null) {
             $ranked->whereNull('activity.last_active_at')->where('agents.id', '<', $cursor->afterAgentId);
         } else {
-            $ranked->where(fn (Builder $after) => $after
-                ->where('activity.last_active_at', '<', $lastActiveAt)
-                ->orWhere(fn (Builder $tied) => $tied
-                    ->where('activity.last_active_at', '=', $lastActiveAt)
-                    ->where('agents.id', '<', $cursor->afterAgentId))
-                ->orWhereNull('activity.last_active_at'));
+            $ranked->where(fn (Builder $after) => $this->afterCursor($after, $lastActiveAt, $cursor));
         }
 
         return $this->pageOf($this->pageRows($ranked), []);
@@ -278,5 +273,19 @@ final readonly class AgentList
         }
 
         return CarbonImmutable::parse($row->lastActiveAt);
+    }
+
+    /**
+     * @param  Builder<Agent>  $after
+     * @return Builder<Agent>
+     */
+    private function afterCursor(Builder $after, string $lastActiveAt, AgentPageCursorData $cursor): Builder
+    {
+        return $after
+            ->where('activity.last_active_at', '<', $lastActiveAt)
+            ->orWhere(fn (Builder $tied) => $tied
+                ->where('activity.last_active_at', '=', $lastActiveAt)
+                ->where('agents.id', '<', $cursor->afterAgentId))
+            ->orWhereNull('activity.last_active_at');
     }
 }

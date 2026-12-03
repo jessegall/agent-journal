@@ -62,7 +62,7 @@ final class ProfileAuthorization extends Data
 
         $kept = array_filter(
             $this->grants,
-            fn (PolicyGrant $held) => ! array_any($refused, fn (RefusedGrant $grant) => $grant->withholds($held)),
+            fn (PolicyGrant $held) => $this->isNotRefused($held, $refused),
         );
 
         return new self($this->type, array_values($kept), $this->refusedCommands, $this->reads);
@@ -115,7 +115,7 @@ final class ProfileAuthorization extends Data
     public function holdsRead(string $name, string|null $target): bool
     {
         return $this->type === AuthorizationType::AllowsEverything
-            || array_any($this->reads, fn (ScopedRead $read) => $read->covers($name, $target));
+            || $this->holdsScopedRead($name, $target);
     }
 
     /**
@@ -185,15 +185,48 @@ final class ProfileAuthorization extends Data
         }
 
         return $other->type === AuthorizationType::Policies
-            && array_all($other->grants, fn (PolicyGrant $grant) => $this->grants($grant->policy, $grant->access))
-            && array_all($other->reads, fn (ScopedRead $read) => $this->holdsRead($read->name, $read->target)
-                && ($read->target !== null || array_any(
-                    $this->reads,
-                    fn (ScopedRead $held) => $held->name === $read->name && $held->target === null,
-                )))
-            && array_all(
-                $this->refusedCommands,
-                fn (string $command) => in_array($command, $other->refusedCommands, true),
-            );
+            && $this->holdsEveryGrantOf($other)
+            && array_all($other->reads, $this->holdsReadOf(...))
+            && $this->refusesNoMoreThan($other);
+    }
+
+    private function holdsScopedRead(string $name, string|null $target): bool
+    {
+        return array_any($this->reads, fn (ScopedRead $read) => $read->covers($name, $target));
+    }
+
+    private function holdsEveryGrantOf(ProfileAuthorization $other): bool
+    {
+        return array_all($other->grants, fn (PolicyGrant $grant) => $this->grants($grant->policy, $grant->access));
+    }
+
+    private function holdsReadOf(ScopedRead $read): bool
+    {
+        return $this->holdsRead($read->name, $read->target)
+            && ($read->target !== null || $this->holdsUnscopedRead($read));
+    }
+
+    private function refusesNoMoreThan(ProfileAuthorization $other): bool
+    {
+        return array_all(
+            $this->refusedCommands,
+            fn (string $command) => in_array($command, $other->refusedCommands, true),
+        );
+    }
+
+    /**
+     * @param  list<RefusedGrant>  $refused
+     */
+    private function isNotRefused(PolicyGrant $held, array $refused): bool
+    {
+        return ! array_any($refused, fn (RefusedGrant $grant) => $grant->withholds($held));
+    }
+
+    private function holdsUnscopedRead(ScopedRead $read): bool
+    {
+        return array_any(
+            $this->reads,
+            fn (ScopedRead $held) => $held->name === $read->name && $held->target === null,
+        );
     }
 }

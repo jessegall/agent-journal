@@ -59,16 +59,7 @@ final class Files implements FilesContract
 
     public function read(FilePath $file): string
     {
-        return $this->whileReading($file, function () use ($file) {
-            $stat = FileStat::of($file, $this->confinement->resolved($file));
-            $loader = fn () => $this->loaded($file, $stat, null);
-
-            if ($file->place->isPrivate()) {
-                return $this->contents->fresh($stat, $loader);
-            }
-
-            return $this->contents->kept($stat, $loader);
-        });
+        return $this->whileReading($file, fn () => $this->readFresh($file));
     }
 
     public function readNamed(string $path): string
@@ -95,11 +86,7 @@ final class Files implements FilesContract
 
     public function readAtMost(FilePath $file, int $bytes): string
     {
-        return $this->whileReading($file, function () use ($file, $bytes) {
-            $stat = FileStat::of($file, $this->confinement->resolved($file));
-
-            return $this->contents->fresh($stat, fn () => $this->loaded($file, $stat, $bytes));
-        });
+        return $this->whileReading($file, fn () => $this->readAtMostFresh($file, $bytes));
     }
 
     public function readJsonLines(FilePath $file): array
@@ -111,31 +98,12 @@ final class Files implements FilesContract
 
     public function readJson(FilePath $file): array
     {
-        return $this->whileReading($file, function () use ($file) {
-            $stat = FileStat::of($file, $this->confinement->resolved($file));
-            $loader = fn () => $this->loaded($file, $stat, null);
-            $parser = fn (string $bytes) => $this->decoded($file, $bytes);
-
-            if ($file->place->isPrivate()) {
-                return $parser($this->contents->fresh($stat, $loader));
-            }
-
-            return $this->contents->decoded($stat, $parser, $loader);
-        });
+        return $this->whileReading($file, fn () => $this->readJsonFresh($file));
     }
 
     public function digest(FilePath $file): string
     {
-        return $this->whileReading($file, function () use ($file) {
-            $stat = FileStat::of($file, $this->confinement->resolved($file));
-            $hasher = fn () => $this->hashed($file, $stat);
-
-            if ($file->place->isPrivate()) {
-                return $this->contents->fresh($stat, $hasher);
-            }
-
-            return $this->contents->digest($stat, $hasher);
-        });
+        return $this->whileReading($file, fn () => $this->digestFresh($file));
     }
 
     public function exists(FilePath $file): bool
@@ -485,5 +453,52 @@ final class Files implements FilesContract
         }
 
         return max(0, $limit);
+    }
+
+    /**
+     * @return array<mixed>
+     */
+    private function readJsonFresh(FilePath $file): array
+    {
+        $stat = FileStat::of($file, $this->confinement->resolved($file));
+        $loader = fn () => $this->loaded($file, $stat, null);
+        $parser = fn (string $bytes) => $this->decoded($file, $bytes);
+
+        if ($file->place->isPrivate()) {
+            return $parser($this->contents->fresh($stat, $loader));
+        }
+
+        return $this->contents->decoded($stat, $parser, $loader);
+    }
+
+    private function digestFresh(FilePath $file): string
+    {
+        $stat = FileStat::of($file, $this->confinement->resolved($file));
+        $hasher = fn () => $this->hashed($file, $stat);
+
+        if ($file->place->isPrivate()) {
+            return $this->contents->fresh($stat, $hasher);
+        }
+
+        return $this->contents->digest($stat, $hasher);
+    }
+
+    private function readFresh(FilePath $file): string
+    {
+        $stat = FileStat::of($file, $this->confinement->resolved($file));
+        $loader = fn () => $this->loaded($file, $stat, null);
+
+        if ($file->place->isPrivate()) {
+            return $this->contents->fresh($stat, $loader);
+        }
+
+        return $this->contents->kept($stat, $loader);
+    }
+
+    private function readAtMostFresh(FilePath $file, int $bytes): string
+    {
+        $stat = FileStat::of($file, $this->confinement->resolved($file));
+
+        return $this->contents->fresh($stat, fn () => $this->loaded($file, $stat, $bytes));
     }
 }

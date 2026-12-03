@@ -121,12 +121,7 @@ final class AgentsServiceProvider extends ServiceProvider
         PolicyCatalogue $policies,
         Dispatcher $events,
     ): void {
-        $this->callAfterResolving(
-            Schedule::class,
-            fn (Schedule $schedule) => $schedule
-                ->call(fn (ActivityRetention $pruning) => $pruning->prune())
-                ->hourly(),
-        );
+        $this->callAfterResolving(Schedule::class, $this->scheduleActivityPruning(...));
 
         // A child of a parent that went quiet is stopped within the lease and one pass of this check.
         $this->callAfterResolving(
@@ -206,5 +201,10 @@ final class AgentsServiceProvider extends ServiceProvider
         }
 
         $app->instance(AgentContext::class, $context->get());
+    }
+
+    private function scheduleActivityPruning(Schedule $schedule): void
+    {
+        $schedule->call(fn (ActivityRetention $pruning) => $pruning->prune())->hourly();
     }
 }

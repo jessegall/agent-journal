@@ -26,28 +26,34 @@ final class SkillRevisionsCommand extends Command
 
     public function handle(SkillAuthoringService $console): int
     {
-        return $this->printRefusals($console, function () use ($console) {
-            $skill = $console->storedSkill($this->skillNumber());
+        return $this->printRefusals($console, fn () => $this->printRevisions($console));
+    }
 
-            $findHistory = SkillRevision::findHistoryOf($skill, self::ROWS);
+    /**
+     * @return list<string>
+     */
+    private function printRevisions(SkillAuthoringService $console): array
+    {
+        $skill = $console->storedSkill($this->skillNumber());
 
-            $rows = array_map(
-                fn (SkillRevision $revision) => [
-                    $revision->revision,
-                    $revision->name,
-                    "{$revision->author_type}:{$revision->author_id}",
-                    $revision->source_key ?? '',
-                    $revision->created_at->toIso8601String(),
-                ],
-                $findHistory,
-            );
+        $findHistory = SkillRevision::findHistoryOf($skill, self::ROWS);
 
-            $this->table(
-                ['Revision', 'Name', 'Author', 'Copied from', 'Saved'],
-                $rows,
-            );
+        $rows = array_map(
+            fn (SkillRevision $revision) => [
+                $revision->revision,
+                $revision->name,
+                "{$revision->author_type}:{$revision->author_id}",
+                $revision->source_key ?? '',
+                $revision->created_at->toIso8601String(),
+            ],
+            $findHistory,
+        );
 
-            return $console->statusLines($skill);
-        });
+        $this->table(
+            ['Revision', 'Name', 'Author', 'Copied from', 'Saved'],
+            $rows,
+        );
+
+        return $console->statusLines($skill);
     }
 }

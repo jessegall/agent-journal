@@ -93,15 +93,7 @@ final readonly class AccountList
     {
         $accounts = Account::findListed();
 
-        return array_map(function (AgentDriver $driver) use ($accounts) {
-            $own = array_values(array_filter($accounts, fn (Account $account) => $account->driver === $driver->key()));
-
-            return EligibleAccountsData::from([
-                'driver' => $driver->key(),
-                'accounts' => array_map(fn (Account $account) => $this->eligibleOf($account, $driver), $own),
-                'defaultModel' => $driver->models()[0],
-            ]);
-        }, $this->drivers->all());
+        return array_map(fn (AgentDriver $driver) => $this->eligibleAccountsFor($driver, $accounts), $this->drivers->all());
     }
 
     /**
@@ -135,29 +127,7 @@ final readonly class AccountList
         $running = AgentSession::resolveRunningCountsOf($ids);
         $recent = AgentSession::findRecentOfAccounts($ids, self::RECENT_START_LIMIT);
 
-        return array_map(fn (Account $account) => AccountRowData::from([
-            'id' => $account->id,
-            'driver' => $account->driver,
-            'label' => $account->label,
-            'nameRevision' => $account->name_revision,
-            'signIn' => $this->methodOf($account),
-            'status' => $this->hasLogin($account) ? AccountStatus::Authenticated : AccountStatus::Unauthenticated,
-            'identity' => null,
-            'workspace' => null,
-            'isActive' => $account->is_start_default,
-            'isStartDefault' => $account->is_start_default,
-            'startModel' => $account->start_model,
-            'startEffort' => $account->start_effort,
-            'runningCount' => $running[$account->id] ?? 0,
-            'checkedAt' => null,
-            'expiresAt' => null,
-            'recentStarts' => array_map(fn (AgentSession $session) => AccountStartData::from([
-                'sessionId' => $session->id,
-                'startedAt' => $session->created_at->toIso8601String(),
-                'isRunning' => $session->isActive(),
-            ]), $recent[$account->id] ?? []),
-            'usage' => Optional::create(),
-        ]), $accounts);
+        return array_map(fn (Account $account) => $this->rowOf($account, $running, $recent), $accounts);
     }
 
     /**
@@ -199,5 +169,50 @@ final readonly class AccountList
         }
 
         return $this->addForm($rows);
+    }
+
+    /**
+     * @param  array<string, int>  $running
+     * @param  array<string, list<AgentSession>>  $recent
+     */
+    private function rowOf(Account $account, array $running, array $recent): AccountRowData
+    {
+        return AccountRowData::from([
+            'id' => $account->id,
+            'driver' => $account->driver,
+            'label' => $account->label,
+            'nameRevision' => $account->name_revision,
+            'signIn' => $this->methodOf($account),
+            'status' => $this->hasLogin($account) ? AccountStatus::Authenticated : AccountStatus::Unauthenticated,
+            'identity' => null,
+            'workspace' => null,
+            'isActive' => $account->is_start_default,
+            'isStartDefault' => $account->is_start_default,
+            'startModel' => $account->start_model,
+            'startEffort' => $account->start_effort,
+            'runningCount' => $running[$account->id] ?? 0,
+            'checkedAt' => null,
+            'expiresAt' => null,
+            'recentStarts' => array_map(fn (AgentSession $session) => AccountStartData::from([
+                'sessionId' => $session->id,
+                'startedAt' => $session->created_at->toIso8601String(),
+                'isRunning' => $session->isActive(),
+            ]), $recent[$account->id] ?? []),
+            'usage' => Optional::create(),
+        ]);
+    }
+
+    /**
+     * @param  list<Account>  $accounts
+     */
+    private function eligibleAccountsFor(AgentDriver $driver, array $accounts): EligibleAccountsData
+    {
+        $own = array_values(array_filter($accounts, fn (Account $account) => $account->driver === $driver->key()));
+
+        return EligibleAccountsData::from([
+            'driver' => $driver->key(),
+            'accounts' => array_map(fn (Account $account) => $this->eligibleOf($account, $driver), $own),
+            'defaultModel' => $driver->models()[0],
+        ]);
     }
 }

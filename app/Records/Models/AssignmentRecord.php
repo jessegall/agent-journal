@@ -183,12 +183,7 @@ final class AssignmentRecord extends MorphPivot implements ReadableModel
     #[Scope]
     protected function forRecords(Builder $query, array $records): void
     {
-        $query->withoutGlobalScope(SignedInScope::class)->where(function (Builder $any) use ($records): void {
-            foreach ($records as $record) {
-                $any->orWhere(fn (Builder $one) => $one->where('record_type', $record->type)
-                    ->where('record_id', $record->id));
-            }
-        });
+        $query->withoutGlobalScope(SignedInScope::class)->where(fn (Builder $any) => $any->forAnyRecord($records));
     }
 
     /**
@@ -230,17 +225,7 @@ final class AssignmentRecord extends MorphPivot implements ReadableModel
     #[Scope]
     protected function heldOrShared(Builder $query, AssigneeIdentity $holder, array $shared): void
     {
-        $query->where(function (Builder $holders) use ($holder, $shared): void {
-            $holders->where(
-                fn (Builder $own) => $own->where('holder_type', $holder->type)->where('holder_id', $holder->id),
-            );
-
-            foreach ($shared as $type => $ids) {
-                $holders->orWhere(
-                    fn (Builder $group) => $group->where('holder_type', $type)->whereIn('holder_id', $ids),
-                );
-            }
-        });
+        $query->where(fn (Builder $holders) => $holders->heldOrSharedBy($holder, $shared));
     }
 
     /**
@@ -314,13 +299,7 @@ final class AssignmentRecord extends MorphPivot implements ReadableModel
     #[Scope]
     protected function ofAnyRecords(Builder $query, array $idsByType): void
     {
-        $query->where(function (Builder $records) use ($idsByType): void {
-            foreach ($idsByType as $type => $ids) {
-                $records->orWhere(
-                    fn (Builder $ofType) => $ofType->where('record_type', $type)->whereIn('record_id', $ids),
-                );
-            }
-        });
+        $query->where(fn (Builder $records) => $records->ofAnyRecordIds($idsByType));
     }
 
     /**
@@ -376,5 +355,50 @@ final class AssignmentRecord extends MorphPivot implements ReadableModel
     protected function recordIds(Builder $query): void
     {
         $query->select('record_id');
+    }
+
+    /**
+     * @param  Builder<self>  $query
+     * @param  list<RecordIdentity>  $records
+     */
+    #[Scope]
+    protected function forAnyRecord(Builder $query, array $records): void
+    {
+        foreach ($records as $record) {
+            $query->orWhere(fn (Builder $one) => $one->where('record_type', $record->type)
+                ->where('record_id', $record->id));
+        }
+    }
+
+    /**
+     * @param  Builder<self>  $query
+     * @param  array<string, Builder<*>>  $shared
+     */
+    #[Scope]
+    protected function heldOrSharedBy(Builder $query, AssigneeIdentity $holder, array $shared): void
+    {
+        $query->where(
+            fn (Builder $own) => $own->where('holder_type', $holder->type)->where('holder_id', $holder->id),
+        );
+
+        foreach ($shared as $type => $ids) {
+            $query->orWhere(
+                fn (Builder $group) => $group->where('holder_type', $type)->whereIn('holder_id', $ids),
+            );
+        }
+    }
+
+    /**
+     * @param  Builder<self>  $query
+     * @param  array<string, list<string>>  $byType
+     */
+    #[Scope]
+    protected function ofAnyRecordIds(Builder $query, array $byType): void
+    {
+        foreach ($byType as $type => $ids) {
+            $query->orWhere(
+                fn (Builder $ofType) => $ofType->where('record_type', $type)->whereIn('record_id', $ids),
+            );
+        }
     }
 }

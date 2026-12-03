@@ -32,6 +32,7 @@ use App\Drivers\Inputs\Dtos\PromptDetails;
 use App\Drivers\Inputs\Dtos\SessionEndDetails;
 use App\Drivers\Inputs\Dtos\StopDetails;
 use App\Processes\Contracts\ShellCommandParser;
+use App\Processes\Dtos\ShellCommand;
 use App\Processes\Enums\ShellDialect;
 use App\States\HookAnswer;
 use App\Support\Files\Enums\FileAccess;
@@ -233,10 +234,7 @@ final readonly class CodexAdapter implements DriverAdapter
         if ($tool->isShell()) {
             $command = $this->parser->parse($hookInput->argument('command'), ShellDialect::Bash);
 
-            return $this->files->guardShell($hook, $command, fn () => new JudgedCall(
-                new ShellCommandRequested($hook, $command, $hookInput->workFolder()),
-                fn (HookAnswer $answer, AgentTexts $texts) => $this->renderShell($answer, $original, $texts),
-            ));
+            return $this->files->guardShell($hook, $command, fn () => $this->judgedShellCall($hook, $command, $hookInput, $original));
         }
 
         $changes = FileChanges::fromPatch($hookInput->argument('command'));
@@ -247,10 +245,23 @@ final readonly class CodexAdapter implements DriverAdapter
             $hook,
             FileAccess::Write,
             $changes->paths(),
-            fn () => new JudgedCall(
-                $edit,
-                fn (HookAnswer $answer, AgentTexts $texts) => $this->renderShell($answer, $original, $texts),
-            ),
+            fn () => $this->judgedEditCall($edit, $original),
+        );
+    }
+
+    private function judgedShellCall(HookIdentity $hook, ShellCommand $command, HookPayload $hookInput, DriverToolInput $original): JudgedCall
+    {
+        return new JudgedCall(
+            new ShellCommandRequested($hook, $command, $hookInput->workFolder()),
+            fn (HookAnswer $answer, AgentTexts $texts) => $this->renderShell($answer, $original, $texts),
+        );
+    }
+
+    private function judgedEditCall(FileEditRequested $edit, DriverToolInput $original): JudgedCall
+    {
+        return new JudgedCall(
+            $edit,
+            fn (HookAnswer $answer, AgentTexts $texts) => $this->renderShell($answer, $original, $texts),
         );
     }
 }

@@ -104,10 +104,8 @@ final class ShellTree extends Data
      */
     public function redirects(): array
     {
-        $redirects = $this->nodes
-                |> array_values(...)
-                |> (fn ($x) => array_map(fn (ShellNode $node) => $node->redirects, $x))
-                |> (fn ($x) => array_merge(...$x));
+        $redirectLists = array_map(fn (ShellNode $node) => $node->redirects, array_values($this->nodes));
+        $redirects = array_merge(...$redirectLists);
 
         usort($redirects, fn (Redirect $first, Redirect $second) => $first->range->start <=> $second->range->start);
 

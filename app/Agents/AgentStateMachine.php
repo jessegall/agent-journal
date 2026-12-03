@@ -13,6 +13,7 @@ use App\Drivers\Hooks\DriverCapabilities;
 use App\Drivers\Hooks\DriverReply;
 use App\Drivers\Hooks\Pipelines\AnswerHookPipeline;
 use App\Drivers\Hooks\StateEvents\StateEventActivity;
+use App\States\Data\StackTarget;
 use App\States\HookAnswer;
 use App\States\IncomingWorkRegistry;
 use App\States\StackAccess;
@@ -57,10 +58,15 @@ final readonly class AgentStateMachine
         return $this->transaction->runAdmittedForTarget(
             $target,
             $deadline,
-            fn (): DriverReply => $this->eventActivity->evaluate(
-                $target,
-                fn () => $this->pipelines->run(AnswerHookPipeline::class, $call, DriverReply::class),
-            ),
+            fn () => $this->evaluatedReply($target, $call),
+        );
+    }
+
+    private function evaluatedReply(StackTarget $target, HookCallStage $call): DriverReply
+    {
+        return $this->eventActivity->evaluate(
+            $target,
+            fn () => $this->pipelines->run(AnswerHookPipeline::class, $call, DriverReply::class),
         );
     }
 }

@@ -88,10 +88,7 @@ final class AccessPolicy extends Data
             );
         }
 
-        if ($operation->accessTypes === [] || array_any(
-            $operation->resources,
-            fn (ResourceRequest $resource) => $resource->isUnknown(),
-        )) {
+        if ($operation->accessTypes === [] || $this->hasUnknownResource($operation)) {
             $agentText = AgentText::of('core.access.unclassified', ['operation' => $operation->name]);
 
             return AccessDecision::refused(
@@ -152,11 +149,8 @@ final class AccessPolicy extends Data
     {
         return self::scopesContain($this->paths, $other->paths)
             && self::scopesContain($this->destinations, $other->destinations)
-            && array_all($other->operationGrants, fn (OperationGrant $grant) => in_array(
-                $grant,
-                $this->operationGrants,
-            ))
-            && array_all($this->denials, fn (string $denial) => in_array($denial, $other->denials, true))
+            && $this->holdsEveryOperationGrantOf($other)
+            && $this->hasDenialsWithin($other)
             && $this->processes->contains($other->processes);
     }
 
@@ -194,7 +188,36 @@ final class AccessPolicy extends Data
     {
         return array_all(
             $narrower,
-            fn (HostAccess $scope) => array_any($wider, fn (HostAccess $held) => $held->contains($scope)),
+            static fn (HostAccess $scope) => self::isScopeCovered($scope, $wider),
+        );
+    }
+
+    private function holdsEveryOperationGrantOf(AccessPolicy $other): bool
+    {
+        return array_all($other->operationGrants, fn (OperationGrant $grant) => in_array(
+            $grant,
+            $this->operationGrants,
+        ));
+    }
+
+    private function hasDenialsWithin(AccessPolicy $other): bool
+    {
+        return array_all($this->denials, fn (string $denial) => in_array($denial, $other->denials, true));
+    }
+
+    /**
+     * @param  list<HostAccess>  $wider
+     */
+    private static function isScopeCovered(HostAccess $scope, array $wider): bool
+    {
+        return array_any($wider, fn (HostAccess $held) => $held->contains($scope));
+    }
+
+    private function hasUnknownResource(Operation $operation): bool
+    {
+        return array_any(
+            $operation->resources,
+            fn (ResourceRequest $resource) => $resource->isUnknown(),
         );
     }
 }

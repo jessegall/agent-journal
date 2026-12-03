@@ -55,10 +55,7 @@ final class OptionGrammar extends Data
             return true;
         }
 
-        return $this->takesValue() && array_any(
-            $this->names,
-            fn (string $name) => str_starts_with($name, '--') && str_starts_with($word, "{$name}="),
-        );
+        return $this->takesValue() && $this->hasValuedName($word);
     }
 
     /**
@@ -80,5 +77,13 @@ final class OptionGrammar extends Data
     public function sharesNameWith(self $other): bool
     {
         return array_intersect($this->names, $other->names) !== [];
+    }
+
+    private function hasValuedName(string $word): bool
+    {
+        return array_any(
+            $this->names,
+            fn (string $name) => str_starts_with($name, '--') && str_starts_with($word, "{$name}="),
+        );
     }
 }

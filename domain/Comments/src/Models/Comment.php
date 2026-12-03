@@ -192,9 +192,7 @@ final class Comment extends JournalModel implements ReadableModel, Shareable
     #[Scope]
     protected function writtenAfter(Builder $query, CarbonImmutable $writtenAt, string $id): void
     {
-        $query->where(fn (Builder $later) => $later
-            ->where('created_at', '>', $writtenAt)
-            ->orWhere(fn (Builder $same) => $same->where('created_at', $writtenAt)->where('id', '>', $id)));
+        $query->where(fn (Builder $later) => $later->laterThan($writtenAt, $id));
     }
 
     /**
@@ -227,5 +225,16 @@ final class Comment extends JournalModel implements ReadableModel, Shareable
     protected function withAnchor(Builder $query): void
     {
         $query->with('anchor');
+    }
+
+    /**
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function laterThan(Builder $query, CarbonImmutable $writtenAt, string $id): void
+    {
+        $query
+            ->where('created_at', '>', $writtenAt)
+            ->orWhere(fn (Builder $same) => $same->where('created_at', $writtenAt)->where('id', '>', $id));
     }
 }

@@ -5,7 +5,7 @@ declare(strict_types=1);
 /*
  * Moves what the nested closure check finds into a private method named by hand: a closure that holds another closure
  * becomes the method, and a loop given a closure as one side of a condition becomes a method that answers it.
- * PHPStan dumps the types; --apply writes, and --names=<file> gives "<file>:<line> <name>" for each place.
+ * PHPStan dumps the types; --show lists the places, --apply writes, and --names=<file> gives "<file>:<line> <name>".
  */
 
 require_once __DIR__.'/../../vendor/autoload.php';
@@ -20,6 +20,23 @@ use PhpParser\NodeFinder;
 $isApplying = in_array('--apply', $argv, true);
 $listFile = (string) (array_values(array_filter(array_slice($argv, 1), fn (string $argument) => ! str_starts_with($argument, '--')))[0] ?? '');
 $chosenNames = chosenNamesIn($argv);
+
+// --show prints each place with the method it sits in and its text, to choose the names from.
+if (in_array('--show', $argv, true)) {
+    foreach (placesIn($listFile) as $file => $lines) {
+        $code = (string) file_get_contents(ROOT.'/'.$file);
+        $statements = parsed($file, $code);
+
+        foreach ($lines as $line) {
+            $node = outerClosureAt($statements, $line) ?? loopAt($statements, $line);
+            $text = $node === null ? '?' : (string) preg_replace('/\s+/', ' ', textOf($code, $node));
+            echo "{$file}:{$line}\t", $node === null ? '-' : enclosingMethodOf($node)?->name->toString(), "\t", substr($text, 0, 170), "\n";
+        }
+    }
+
+    exit(0);
+}
+
 $sites = [];
 $listed = [];
 
@@ -29,6 +46,8 @@ foreach (placesIn($listFile) as $file => $lines) {
     array_push($listed, ...$skipped);
 }
 
+[$sites, $nested] = withoutNested($sites);
+array_push($listed, ...$nested);
 $types = dumpedTypesOf($sites);
 $written = 0;
 
@@ -48,6 +67,37 @@ foreach ($listed as $line) {
 }
 
 echo count($sites), ' places found, written in ', $written, $isApplying ? ' files' : ' files (dry run)', '; ', count($listed), " listed to fix by hand\n";
+
+/**
+ * The sites with those inside another site of the same file left for the next round, as the outer one moves first.
+ *
+ * @param  list<array<string, mixed>>  $sites
+ * @return array{list<array<string, mixed>>, list<string>}
+ */
+function withoutNested(array $sites): array
+{
+    $kept = [];
+    $nested = [];
+
+    foreach ($sites as $site) {
+        $isInside = array_any($sites, fn (array $other) => $other !== $site && $other['file'] === $site['file']
+            && $other['node']->getStartFilePos() <= $site['node']->getStartFilePos()
+            && $other['node']->getEndFilePos() >= $site['node']->getEndFilePos());
+
+        if ($isInside) {
+            $nested[] = "{$site['place']}\tinside another place: run again after it moved";
+
+            continue;
+        }
+
+        $kept[] = $site;
+    }
+
+    return [
+        $kept,
+        $nested,
+    ];
+}
 
 /**
  * The places to move: on each line, the outer closure that holds another, or the loop that is one side of a condition.
@@ -88,8 +138,7 @@ function closureSitesIn(string $file, array $lines, array $chosenNames): array
         }
 
         $parameters = $node instanceof Closure || $node instanceof ArrowFunction ? $node->params : [];
-        $ownNames = array_map(fn (Node\Param $param) => $param->var instanceof Expr\Variable ? (string) $param->var->name : '', $parameters);
-        $captured = array_values(array_diff(variablesIn($node), $ownNames));
+        $captured = capturedBy($node);
 
         $sites[] = [
             'file' => $file,
@@ -162,6 +211,31 @@ function loopAt(array $statements, int $line): Expr\CallLike|null
     return null;
 }
 
+/**
+ * The variables the node takes from around it: a closure's use list, or what an arrow function or a loop reads that
+ * it neither declares as a parameter nor assigns itself.
+ *
+ * @return list<string>
+ */
+function capturedBy(Node $node): array
+{
+    if ($node instanceof Closure) {
+        return array_map(fn (Expr\ClosureUse $use) => (string) $use->var->name, $node->uses);
+    }
+
+    $parameters = $node instanceof ArrowFunction ? $node->params : [];
+    $own = array_map(fn (Node\Param $param) => $param->var instanceof Expr\Variable ? (string) $param->var->name : '', $parameters);
+    $assigned = [];
+
+    foreach (new NodeFinder()->findInstanceOf([$node], Expr\Assign::class) as $assign) {
+        foreach (new NodeFinder()->findInstanceOf([$assign->var], Expr\Variable::class) as $variable) {
+            $assigned[] = (string) $variable->name;
+        }
+    }
+
+    return array_values(array_diff(variablesIn($node), $own, $assigned));
+}
+
 function isByReference(Node $node): bool
 {
     $uses = $node instanceof Closure ? $node->uses : [];
@@ -201,7 +275,7 @@ function closuresRewritten(string $file, array $sites, array $types): array
         }
 
         $parameters = array_map(fn (Node\Param $param) => textOf($code, $param), $site['parameters']);
-        $docs = [];
+        $docs = $isClosure ? parameterDocsOf($site['parameters'], $siteTypes[''], enclosingBuilderDoc($node)) : [];
 
         foreach ($site['variables'] as $variable) {
             [$native, $doc, $classes] = nativeTypeOf($siteTypes[$variable]);
@@ -218,6 +292,12 @@ function closuresRewritten(string $file, array $sites, array $types): array
             ? declaredOr($code, $node, $returnDescription)
             : nativeTypeOf($returnDescription);
         array_push($imports, ...$returnClasses);
+
+        $builderDoc = enclosingBuilderDoc($node);
+
+        if ($returnDoc === null && $returnNative === 'Builder' && $builderDoc !== null) {
+            $returnDoc = $builderDoc;
+        }
 
         if ($returnDoc !== null) {
             $docs[] = "@return {$returnDoc}";
@@ -254,6 +334,86 @@ function closuresRewritten(string $file, array $sites, array $types): array
     return [
         withImports($code, array_values(array_unique($imports))),
         $skipped,
+    ];
+}
+
+/**
+ * A doc line for each closure parameter whose type PHPStan knows more precisely than the declaration says, such as
+ * Builder<Task> for a parameter declared Builder.
+ *
+ * @param  list<Node\Param>  $parameters
+ * @param  string|null  $builderDoc  the query builder type the enclosing method documents, such as Builder<self>
+ * @return list<string>
+ */
+function parameterDocsOf(array $parameters, string $described, string|null $builderDoc): array
+{
+    $open = strpos($described, '(');
+    $returnAt = strlen($described) - strlen(closureReturnOf($described));
+    $list = $open === false ? '' : substr($described, $open + 1, max(0, (int) strrpos(substr($described, 0, $returnAt), ')') - $open - 1));
+    $types = $list === '' ? [] : array_map(fn (string $part) => trim((string) preg_replace('/\s+\$\w+$/', '', $part)), splitTopLevel($list));
+    $docs = [];
+
+    foreach ($parameters as $index => $parameter) {
+        $type = $types[$index] ?? '';
+
+        $declared = $parameter->type instanceof Node\Name ? $parameter->type->getLast() : '';
+
+        if (str_contains($type, '<') || str_contains($type, '{')) {
+            $docs[] = '@param  '.docOf($type).'  $'.$parameter->var->name;
+        } elseif ($declared === 'Builder' && $builderDoc !== null) {
+            $docs[] = "@param  {$builderDoc}  \$".$parameter->var->name;
+        }
+    }
+
+    return $docs;
+}
+
+/**
+ * The query builder type the enclosing method documents for its builder, such as Builder<self>, which a closure on
+ * that query receives.
+ */
+function enclosingBuilderDoc(Node $node): string|null
+{
+    $doc = enclosingMethodOf($node)?->getDocComment()?->getText() ?? '';
+
+    if (preg_match('/@param\s+(Builder<[^>]+>)\s+\$/', $doc, $match) === 1) {
+        return $match[1];
+    }
+
+    return null;
+}
+
+/**
+ * The parts of a list split at its top-level commas.
+ *
+ * @return list<string>
+ */
+function splitTopLevel(string $list): array
+{
+    $parts = [];
+    $depth = 0;
+    $current = '';
+
+    foreach (str_split($list) as $character) {
+        $depth += match ($character) {
+            '<', '{', '(' => 1,
+            '>', '}', ')' => -1,
+            default => 0,
+        };
+
+        if ($character === ',' && $depth === 0) {
+            $parts[] = $current;
+            $current = '';
+
+            continue;
+        }
+
+        $current .= $character;
+    }
+
+    return [
+        ...$parts,
+        $current,
     ];
 }
 

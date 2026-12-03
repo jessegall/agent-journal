@@ -136,14 +136,14 @@ final class CommunicationServiceProvider extends ServiceProvider
 
         $assignments->registerAssignees(new AssigneeDefinition(Inbox::ASSIGNEE_TYPE, InboxAssignees::class));
 
-        $this->callAfterResolving(
-            Schedule::class,
-            fn (Schedule $schedule) => $schedule
-                ->call(fn (NotificationChangeRetention $pruning) => $pruning->prune(CarbonImmutable::now()))
-                ->hourly(),
-        );
+        $this->callAfterResolving(Schedule::class, $this->scheduleNotificationChangePruning(...));
 
         $this->loadCoreRoutes('communication/communication.php');
         $records->register(Message::linkType(), MessageLinkRecords::class);
+    }
+
+    private function scheduleNotificationChangePruning(Schedule $schedule): void
+    {
+        $schedule->call(fn (NotificationChangeRetention $pruning) => $pruning->prune(CarbonImmutable::now()))->hourly();
     }
 }

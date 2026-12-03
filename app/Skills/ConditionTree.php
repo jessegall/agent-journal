@@ -154,9 +154,7 @@ final readonly class ConditionTree
 
         return match ($node->type) {
             Everyone::TYPE => $this->leaf($node, Everyone::VERSION, fn () => new Everyone()),
-            Grants::TYPE => $this->keyed($node, Grants::VERSION, fn (array $keys) => new Grants(
-                array_map(fn (string $key) => $this->requirementOf($key, $node), $keys),
-            )),
+            Grants::TYPE => $this->keyed($node, Grants::VERSION, fn (array $keys) => $this->grantsOf($keys, $node)),
             Profiles::TYPE => $this->keyed($node, Profiles::VERSION, fn (array $keys) => new Profiles(
                 array_map(ProfileKey::fromString(...), $keys),
             )),
@@ -384,5 +382,15 @@ final readonly class ConditionTree
         }
 
         return explode(':', $key, 2);
+    }
+
+    /**
+     * @param  list<string>  $keys
+     */
+    private function grantsOf(array $keys, ConditionNode $node): Grants
+    {
+        return new Grants(
+            array_map(fn (string $key) => $this->requirementOf($key, $node), $keys),
+        );
     }
 }

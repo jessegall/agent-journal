@@ -172,8 +172,7 @@ final class TaskLogEntry extends JournalModel implements ReadableModel
     #[Scope]
     protected function afterSearchKey(Builder $query, string $taskId, string $entryId): void
     {
-        $query->where(fn (Builder $later) => $later->where('task_id', '>', $taskId)
-            ->orWhere(fn (Builder $same) => $same->where('task_id', $taskId)->where('id', '>', $entryId)));
+        $query->where(fn (Builder $later) => $later->laterThanKey($taskId, $entryId));
     }
 
     /**
@@ -196,5 +195,15 @@ final class TaskLogEntry extends JournalModel implements ReadableModel
     protected function inSequenceOrder(Builder $query): void
     {
         $query->orderBy('sequence');
+    }
+
+    /**
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function laterThanKey(Builder $query, string $taskId, string $entryId): void
+    {
+        $query->where('task_id', '>', $taskId)
+            ->orWhere(fn (Builder $same) => $same->where('task_id', $taskId)->where('id', '>', $entryId));
     }
 }

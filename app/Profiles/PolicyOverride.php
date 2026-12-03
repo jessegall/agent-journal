@@ -58,17 +58,11 @@ final readonly class PolicyOverride
      */
     public function appliedTo(array $classes): array
     {
-        $remaining = array_filter($classes, fn (RootRule $class) => ! array_any(
-            $this->removePaths,
-            fn (RootRule $removed) => $removed->isSameAs($class),
-        ));
+        $remaining = array_filter($classes, $this->isKept(...));
 
         $kept = array_values($remaining);
 
-        $allowPaths = array_filter($this->allowPaths, fn (RootRule $class) => ! array_any(
-            $kept,
-            fn (RootRule $existing) => $existing->isSameAs($class),
-        ));
+        $allowPaths = array_filter($this->allowPaths, fn (RootRule $class) => $this->isNewClass($class, $kept));
 
         $added = array_values($allowPaths);
 
@@ -76,5 +70,24 @@ final readonly class PolicyOverride
             ...$kept,
             ...$added,
         ];
+    }
+
+    private function isKept(RootRule $class): bool
+    {
+        return ! array_any(
+            $this->removePaths,
+            fn (RootRule $removed) => $removed->isSameAs($class),
+        );
+    }
+
+    /**
+     * @param  list<RootRule>  $kept
+     */
+    private function isNewClass(RootRule $class, array $kept): bool
+    {
+        return ! array_any(
+            $kept,
+            fn (RootRule $existing) => $existing->isSameAs($class),
+        );
     }
 }

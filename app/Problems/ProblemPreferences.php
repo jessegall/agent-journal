@@ -61,7 +61,7 @@ final readonly class ProblemPreferences
     {
         ProblemIgnore::query()->byActor($owner)->chunkById(
             self::CHUNK_LIMIT,
-            fn (Collection $ignores) => $ignores->each(fn (ProblemIgnore $ignore) => $ignore->show()),
+            $this->showEach(...),
         );
     }
 
@@ -88,5 +88,13 @@ final readonly class ProblemPreferences
         $problem->assertCurrent($shown->version);
 
         return $problem;
+    }
+
+    /**
+     * @param  Collection<int, ProblemIgnore>  $ignores
+     */
+    private function showEach(Collection $ignores): void
+    {
+        $ignores->each(fn (ProblemIgnore $ignore) => $ignore->show());
     }
 }

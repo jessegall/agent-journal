@@ -83,7 +83,7 @@ final readonly class DomainTypeWriter implements Writer
     private function ownerExportLines(array $typesByPath): array
     {
         $names = array_map(
-            fn (array $types) => array_map(fn (Transformed $type) => (string) $type->getName(), $types),
+            $this->typeNamesOf(...),
             $typesByPath,
         );
 
@@ -160,5 +160,14 @@ final readonly class DomainTypeWriter implements Writer
         return $this->owners->ownerOf(
             $reference->classString,
         );
+    }
+
+    /**
+     * @param  list<Transformed>  $types
+     * @return list<string>
+     */
+    private function typeNamesOf(array $types): array
+    {
+        return array_map(fn (Transformed $type) => (string) $type->getName(), $types);
     }
 }

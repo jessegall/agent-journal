@@ -129,13 +129,21 @@ final class DeclarationAttributes
     private function occurrences(): array
     {
         return $this->occurrences ??= array_map(
-            fn (ReflectionAttribute $attribute) => new AttributeOccurrence(
-                $attribute->getName(),
-                fn () => $attribute->getArguments(),
-                fn () => $attribute->newInstance(),
-                $this->label,
-            ),
+            $this->occurrenceOf(...),
             ($this->readAttributes)(),
+        );
+    }
+
+    /**
+     * @param  ReflectionAttribute<object>  $attribute
+     */
+    private function occurrenceOf(ReflectionAttribute $attribute): AttributeOccurrence
+    {
+        return new AttributeOccurrence(
+            $attribute->getName(),
+            fn () => $attribute->getArguments(),
+            fn () => $attribute->newInstance(),
+            $this->label,
         );
     }
 }

@@ -450,10 +450,7 @@ final class ProcessRun extends JournalModel implements AuthoredModel, ProjectOwn
     {
         $parts = $this->parts()->limit(self::PART_LIMIT)->get();
 
-        return $parts->isNotEmpty() && $parts->every(
-            fn (PartRun $part) => $part->lifecycle === LifecycleStatus::Ended
-                && $part->capture_state === CaptureStatus::Complete,
-        );
+        return $parts->isNotEmpty() && $this->isEveryPartCaptured($parts);
     }
 
     /**
@@ -669,7 +666,7 @@ final class ProcessRun extends JournalModel implements AuthoredModel, ProjectOwn
      */
     private static function areAllPartsFinal(Collection $parts): bool
     {
-        return $parts->isNotEmpty() && $parts->every(fn (PartRun $part) => $part->lifecycle->isFinal());
+        return $parts->isNotEmpty() && self::isEveryPartFinal($parts);
     }
 
     // ----------[ Queries ]----------
@@ -750,11 +747,7 @@ final class ProcessRun extends JournalModel implements AuthoredModel, ProjectOwn
     protected function silentSince(Builder $query, CarbonImmutable $moment): void
     {
         $query->where('lifecycle', LifecycleStatus::Running->value)
-            ->where(fn (Builder $silent) => $silent
-                ->where('heartbeat_at', '<', $moment)
-                ->orWhere(fn (Builder $never) => $never
-                    ->whereNull('heartbeat_at')
-                    ->where('consumed_at', '<', $moment)));
+            ->where(fn (Builder $silent) => $silent->silentOrNeverHeartbeatSince($moment));
     }
 
     /**
@@ -802,5 +795,37 @@ final class ProcessRun extends JournalModel implements AuthoredModel, ProjectOwn
         $spent = (int) $this->started_at->diffInSeconds(CarbonImmutable::now());
 
         return max(0, $this->foreground_seconds - $spent);
+    }
+
+    /**
+     * @param  Collection<int, PartRun>  $parts
+     */
+    private function isEveryPartCaptured(Collection $parts): bool
+    {
+        return $parts->every(
+            fn (PartRun $part) => $part->lifecycle === LifecycleStatus::Ended
+                    && $part->capture_state === CaptureStatus::Complete,
+        );
+    }
+
+    /**
+     * @param  Collection<int, PartRun>  $parts
+     */
+    private static function isEveryPartFinal(Collection $parts): bool
+    {
+        return $parts->every(fn (PartRun $part) => $part->lifecycle->isFinal());
+    }
+
+    /**
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function silentOrNeverHeartbeatSince(Builder $query, CarbonImmutable $moment): void
+    {
+        $query
+            ->where('heartbeat_at', '<', $moment)
+            ->orWhere(fn (Builder $never) => $never
+                ->whereNull('heartbeat_at')
+                ->where('consumed_at', '<', $moment));
     }
 }

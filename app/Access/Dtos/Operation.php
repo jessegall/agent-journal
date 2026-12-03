@@ -33,7 +33,12 @@ final class Operation extends Dto
      */
     public function readsOnly(): bool
     {
-        return $this->accessTypes !== [] && array_all(
+        return $this->accessTypes !== [] && $this->accessesOnlyToRead();
+    }
+
+    private function accessesOnlyToRead(): bool
+    {
+        return array_all(
             $this->accessTypes,
             fn (AccessType $type) => in_array($type, [AccessType::Read, AccessType::Search, AccessType::Network], true),
         );

@@ -189,9 +189,7 @@ final class SessionPolicy extends JournalModel implements ReadableModel
     {
         $policies = self::query()->ofSessions($ids)->get()->all();
 
-        $inProject = array_filter($policies, fn (self $policy) => $policy->execution_policy->currentWorkspace()
-            ->map(fn (FrozenWorkspace $workspace) => $workspace->projectId === $projectId)
-            ->getOrElse(false));
+        $inProject = array_filter($policies, static fn (self $policy) => self::isInProject($policy, $projectId));
 
         return array_values(array_map(fn (self $policy) => $policy->session_id, $inProject));
     }
@@ -219,5 +217,12 @@ final class SessionPolicy extends JournalModel implements ReadableModel
     protected function ofSession(Builder $query, string $sessionId): void
     {
         $query->where('session_id', $sessionId);
+    }
+
+    private static function isInProject(self $policy, string $projectId): bool
+    {
+        return $policy->execution_policy->currentWorkspace()
+            ->map(fn (FrozenWorkspace $workspace) => $workspace->projectId === $projectId)
+            ->getOrElse(false);
     }
 }

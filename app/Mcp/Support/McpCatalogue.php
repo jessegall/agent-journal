@@ -165,9 +165,7 @@ final class McpCatalogue implements JournalToolNames, McpRegistration
     {
         $name = array_find_key(
             $this->tools,
-            fn (string $class) => $this->definitionOf($class)->writeDeclaration()
-                ->map(fn (Dispatches $write) => $write->command === $command)
-                ->getOrElse(false),
+            fn (string $class) => $this->dispatchesCommand($class, $command),
         );
 
         return $name ?? throw McpCommandMissing::withoutTool($command);
@@ -325,5 +323,18 @@ final class McpCatalogue implements JournalToolNames, McpRegistration
         }
 
         return $this->container->make($type);
+    }
+
+    /**
+     * Whether the tool's write declaration dispatches the command.
+     *
+     * @param  class-string<JournalTool>  $class
+     * @param  class-string  $command
+     */
+    private function dispatchesCommand(string $class, string $command): bool
+    {
+        return $this->definitionOf($class)->writeDeclaration()
+            ->map(fn (Dispatches $write) => $write->command === $command)
+            ->getOrElse(false);
     }
 }

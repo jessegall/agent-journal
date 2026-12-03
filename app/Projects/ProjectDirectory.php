@@ -187,12 +187,7 @@ final readonly class ProjectDirectory implements ProjectDirectoryContract
 
         $current = $this->projects->within(
             $selection,
-            fn () => $this->workspaceAt(
-                $workspace->sourceId,
-                $workspace->sourceType,
-                $workspace->mode,
-                static fn (string $projectId) => $projectId === $workspace->projectId,
-            ),
+            fn () => $this->usableWorkspace($workspace),
         );
 
         if ($current != $workspace) {
@@ -259,28 +254,7 @@ final readonly class ProjectDirectory implements ProjectDirectoryContract
      */
     private function installationLocation(): Option
     {
-        return $this->installationEnvironment($this->canUseProject(...))->map(function (Environment $environment) {
-            $worktreeRefusal = $this->installationWorktreeRefusal();
-            $hasWorktree = $worktreeRefusal->isEmpty();
-
-            $label = Project::findForId($environment->project_id)->label;
-            $modes = $hasWorktree ? WorkspaceMode::cases() : [WorkspaceMode::Direct];
-            $orElse = $worktreeRefusal->map(fn (LocationRefusal $reason) => $reason->text())->getOrElse(null);
-
-            return new ProjectLocationData(
-                ProjectSourceType::Installation,
-                $environment->id,
-                $label,
-                $environment->label,
-                self::INSTALLATION_MACHINE,
-                true,
-                $hasWorktree,
-                $modes,
-                null,
-                $orElse,
-                null,
-            );
-        });
+        return $this->installationEnvironment($this->canUseProject(...))->map($this->installationLocationIn(...));
     }
 
     /**
@@ -360,5 +334,39 @@ final readonly class ProjectDirectory implements ProjectDirectoryContract
             ->filter(fn (ProjectLocationData $location) => self::holds($location, $search))
             ->map(fn (ProjectLocationData $location) => [$location])
             ->getOrElse([]);
+    }
+
+    private function usableWorkspace(ProjectWorkspace $workspace): ProjectWorkspace
+    {
+        return $this->workspaceAt(
+            $workspace->sourceId,
+            $workspace->sourceType,
+            $workspace->mode,
+            static fn (string $projectId) => $projectId === $workspace->projectId,
+        );
+    }
+
+    private function installationLocationIn(Environment $environment): ProjectLocationData
+    {
+        $worktreeRefusal = $this->installationWorktreeRefusal();
+        $hasWorktree = $worktreeRefusal->isEmpty();
+
+        $label = Project::findForId($environment->project_id)->label;
+        $modes = $hasWorktree ? WorkspaceMode::cases() : [WorkspaceMode::Direct];
+        $orElse = $worktreeRefusal->map(fn (LocationRefusal $reason) => $reason->text())->getOrElse(null);
+
+        return new ProjectLocationData(
+            ProjectSourceType::Installation,
+            $environment->id,
+            $label,
+            $environment->label,
+            self::INSTALLATION_MACHINE,
+            true,
+            $hasWorktree,
+            $modes,
+            null,
+            $orElse,
+            null,
+        );
     }
 }

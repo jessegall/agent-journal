@@ -441,8 +441,7 @@ final class SubagentJob extends JournalModel implements ReadableModel
     {
         $at = $position->createdAt;
 
-        $query->where(fn (Builder $later) => $later->where('created_at', '>', $at)
-            ->orWhere(fn (Builder $same) => $same->where('created_at', $at)->where('id', '>', $position->jobId)))
+        $query->where(fn (Builder $later) => $later->laterThanPosition($at, $position))
             ->orderBy('created_at')
             ->orderBy('id');
     }
@@ -503,5 +502,15 @@ final class SubagentJob extends JournalModel implements ReadableModel
     protected function ofAssignment(Builder $query, string $assignmentId): void
     {
         $query->where('assignment_id', $assignmentId);
+    }
+
+    /**
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function laterThanPosition(Builder $query, CarbonImmutable $at, SubagentPosition $position): void
+    {
+        $query->where('created_at', '>', $at)
+            ->orWhere(fn (Builder $same) => $same->where('created_at', $at)->where('id', '>', $position->jobId));
     }
 }

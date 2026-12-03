@@ -34,20 +34,7 @@ final readonly class RecordRefusalReceipt implements CommandMiddleware
 
     public function handle(CommandCall $call, Closure $next): mixed
     {
-        return $this->key->dispatching(function () use ($call, $next): mixed {
-            $key = $this->key->keyOfCurrentCommand();
-
-            try {
-                return $next($call);
-            } catch (Throwable $failure) {
-                if ($key !== null && $this->isFirstRefusal($failure)) {
-                    // The command's transaction rolled back, so the refusal is kept in a transaction of its own.
-                    $this->transaction->run(fn () => $this->recordRefusal($call, $key, $failure));
-                }
-
-                throw $failure;
-            }
-        });
+        return $this->key->dispatching(fn () => $this->dispatchKeepingRefusal($call, $next));
     }
 
     /**
@@ -77,5 +64,24 @@ final readonly class RecordRefusalReceipt implements CommandMiddleware
     private function isFirstRefusal(Throwable $failure): bool
     {
         return $failure instanceof CommandRefusal && ! $failure instanceof ReceiptRefusal;
+    }
+
+    /**
+     * @param  Closure(CommandCall): mixed  $next
+     */
+    private function dispatchKeepingRefusal(CommandCall $call, Closure $next): mixed
+    {
+        $key = $this->key->keyOfCurrentCommand();
+
+        try {
+            return $next($call);
+        } catch (Throwable $failure) {
+            if ($key !== null && $this->isFirstRefusal($failure)) {
+                // The command's transaction rolled back, so the refusal is kept in a transaction of its own.
+                $this->transaction->run(fn () => $this->recordRefusal($call, $key, $failure));
+            }
+
+            throw $failure;
+        }
     }
 }

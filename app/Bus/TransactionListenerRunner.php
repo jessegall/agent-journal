@@ -38,24 +38,7 @@ final readonly class TransactionListenerRunner
      */
     public function runTransactionListeners(EventUnit $unit): void
     {
-        $unit->runUnlessTakingFacts(function () use ($unit): void {
-            $unit->closeSlot();
-
-            while ($unit->hasPending()) {
-                $next = $unit->takePending();
-                $chain = $next->chainWithItself();
-
-                $this->units->workOf($unit)->forAll(
-                    fn (AnswerWork $work) => $work->chargeTurn('transaction listeners', $next->event),
-                );
-
-                if (count($chain) > self::CAUSAL_DEPTH_LIMIT) {
-                    throw CausalDepthExceeded::along($chain, self::CAUSAL_DEPTH_LIMIT);
-                }
-
-                $unit->takeFact($next, fn () => $this->runListenersOf($next->event, $unit));
-            }
-        });
+        $unit->runUnlessTakingFacts(fn () => $this->runPendingListeners($unit));
     }
 
     private function runListenersOf(Event $event, EventUnit $unit): void
@@ -100,5 +83,25 @@ final readonly class TransactionListenerRunner
     ): void {
         $frame = $this->container->make(AnswerFrames::class)->forRequiredListener($owner, $method, $unit);
         HandlerAnswer::drive($frame, $owner->{$method}($event));
+    }
+
+    private function runPendingListeners(EventUnit $unit): void
+    {
+        $unit->closeSlot();
+
+        while ($unit->hasPending()) {
+            $next = $unit->takePending();
+            $chain = $next->chainWithItself();
+
+            $this->units->workOf($unit)->forAll(
+                fn (AnswerWork $work) => $work->chargeTurn('transaction listeners', $next->event),
+            );
+
+            if (count($chain) > self::CAUSAL_DEPTH_LIMIT) {
+                throw CausalDepthExceeded::along($chain, self::CAUSAL_DEPTH_LIMIT);
+            }
+
+            $unit->takeFact($next, fn () => $this->runListenersOf($next->event, $unit));
+        }
     }
 }

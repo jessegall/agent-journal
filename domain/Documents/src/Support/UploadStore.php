@@ -14,6 +14,7 @@ use Domain\Documents\Exceptions\UploadLimitReached;
 use Domain\Documents\Models\TextUpload;
 use Domain\Documents\Models\TextUploadChunk;
 use Illuminate\Database\DatabaseManager;
+use Illuminate\Database\Eloquent\Collection;
 
 final readonly class UploadStore
 {
@@ -56,9 +57,7 @@ final readonly class UploadStore
     {
         TextUpload::query()->acrossSessions()
             ->expiredAt(CarbonImmutable::now())
-            ->chunkById(100, function ($uploads): void {
-                $uploads->each(fn (TextUpload $upload) => $upload->delete());
-            });
+            ->chunkById(100, $this->deleteEach(...));
     }
 
     public function seal(string $uploadId): void
@@ -98,5 +97,13 @@ final readonly class UploadStore
         }
 
         throw DocumentBodyMissing::forInput();
+    }
+
+    /**
+     * @param  Collection<int, TextUpload>  $uploads
+     */
+    private function deleteEach(Collection $uploads): void
+    {
+        $uploads->each(fn (TextUpload $upload) => $upload->delete());
     }
 }

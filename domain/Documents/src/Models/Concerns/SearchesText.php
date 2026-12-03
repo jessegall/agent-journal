@@ -21,10 +21,7 @@ trait SearchesText
     #[Scope]
     protected function matchingText(Builder $query, string $words): void
     {
-        $query->where(fn (Builder $searchableColumns) => $searchableColumns
-            ->where(fn (Builder $title) => TextSearch::narrow($title, 'title', $words))
-            ->orWhere(fn (Builder $abstract) => TextSearch::narrow($abstract, 'abstract', $words))
-            ->orWhere(fn (Builder $body) => TextSearch::narrow($body, 'body', $words)));
+        $query->where(fn (Builder $searchableColumns) => self::inAnyTextColumn($searchableColumns, $words));
     }
 
     /**
@@ -48,5 +45,18 @@ trait SearchesText
         }
 
         return '';
+    }
+
+    /**
+     * The rows whose title, abstract or body holds the words.
+     *
+     * @param  Builder<static>  $columns
+     */
+    private static function inAnyTextColumn(Builder $columns, string $words): void
+    {
+        $columns
+            ->where(fn (Builder $title) => TextSearch::narrow($title, 'title', $words))
+            ->orWhere(fn (Builder $abstract) => TextSearch::narrow($abstract, 'abstract', $words))
+            ->orWhere(fn (Builder $body) => TextSearch::narrow($body, 'body', $words));
     }
 }

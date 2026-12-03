@@ -137,9 +137,7 @@ final class RequestLogEntry extends JournalModel implements ReadableModel
                 $filter->statusClass * 100 + 99,
             ]))
             ->when($filter->method !== null, fn (Builder $q) => $q->where('method', $filter->method))
-            ->when($filter->search !== null, fn (Builder $q) => $q->where(fn (Builder $either) => $either
-                ->whereLike('path', '%'.$filter->search.'%', caseSensitive: false)
-                ->orWhereLike('route_name', '%'.$filter->search.'%', caseSensitive: false)))
+            ->when($filter->search !== null, fn (Builder $q) => $q->matchingSearch($filter))
             ->when($filter->actorType !== null, fn (Builder $q) => $q->where('actor_type', $filter->actorType))
             ->when($filter->isSlowOnly, fn (Builder $q) => $q->where('duration_ms', '>', RequestLogFilter::SLOW_MS));
     }
@@ -173,5 +171,16 @@ final class RequestLogEntry extends JournalModel implements ReadableModel
     protected function pastNewest(Builder $query, int $limit): void
     {
         $query->whereNotIn('id', self::query()->select('id')->orderByDesc('id')->limit($limit));
+    }
+
+    /**
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function matchingSearch(Builder $query, RequestLogFilter $filter): void
+    {
+        $query->where(fn (Builder $either) => $either
+            ->whereLike('path', '%'.$filter->search.'%', caseSensitive: false)
+            ->orWhereLike('route_name', '%'.$filter->search.'%', caseSensitive: false));
     }
 }

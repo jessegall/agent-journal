@@ -34,18 +34,24 @@ final class ProblemsServiceProvider extends ServiceProvider
             [AccessType::Read, AccessType::Edit],
         ));
 
-        $this->callAfterResolving(Schedule::class, function (Schedule $schedule): void {
-            $schedule
-                ->call(fn (ProblemScan $problems) => $problems->scan())
-                ->name('problem scan')
-                ->everyFifteenSeconds()
-                ->withoutOverlapping();
+        $this->callAfterResolving(Schedule::class, $this->scheduleProblemWork(...));
+    }
 
-            $schedule
-                ->call(fn (ProblemChangePrune $changes) => $changes->prune(CarbonImmutable::now()))
-                ->name('problem change prune')
-                ->hourly()
-                ->withoutOverlapping();
-        });
+    /**
+     * The problem scan every fifteen seconds and the prune of old problem changes every hour.
+     */
+    private function scheduleProblemWork(Schedule $schedule): void
+    {
+        $schedule
+            ->call(fn (ProblemScan $problems) => $problems->scan())
+            ->name('problem scan')
+            ->everyFifteenSeconds()
+            ->withoutOverlapping();
+
+        $schedule
+            ->call(fn (ProblemChangePrune $changes) => $changes->prune(CarbonImmutable::now()))
+            ->name('problem change prune')
+            ->hourly()
+            ->withoutOverlapping();
     }
 }

@@ -160,12 +160,20 @@ final readonly class AssignmentRepository implements AssignmentResolverContract
 
         $visible = array_filter(
             $records,
-            fn (RecordIdentity $record) => array_any(
-                $answered,
-                fn (RecordIdentity $answer) => $answer->isSameAs($record),
-            ),
+            fn (RecordIdentity $record) => $this->isAnswered($record, $answered),
         );
 
         return array_values($visible);
+    }
+
+    /**
+     * @param  list<RecordIdentity>  $answered
+     */
+    private function isAnswered(RecordIdentity $record, array $answered): bool
+    {
+        return array_any(
+            $answered,
+            fn (RecordIdentity $answer) => $answer->isSameAs($record),
+        );
     }
 }

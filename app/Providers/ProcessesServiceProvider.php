@@ -70,7 +70,7 @@ final class ProcessesServiceProvider extends ServiceProvider
         // A Closure parameter is built by its type, so the binding names Closure, not the parameter.
         $this->app->when(ShellAdmission::class)
             ->needs(Closure::class)
-            ->give(fn (Application $app) => fn () => $app->make(CommandClassifierContract::class));
+            ->give(self::classifierResolver(...));
 
         $this->app->scoped(VerificationTiming::class, OpenTiming::class);
         $this->app->scoped(ReceiptPublisher::class);
@@ -124,5 +124,13 @@ final class ProcessesServiceProvider extends ServiceProvider
         $this->loadCoreRoutes('processes/processes.php');
 
         $this->commands([ProcessReconcileCommand::class]);
+    }
+
+    /**
+     * What resolves the command classifier when the shell admission first needs it.
+     */
+    private static function classifierResolver(Application $app): Closure
+    {
+        return fn () => $app->make(CommandClassifierContract::class);
     }
 }

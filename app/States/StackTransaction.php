@@ -98,14 +98,7 @@ final readonly class StackTransaction implements StackTransactionContract, Stack
      */
     public function runForTargets(array $targets, Closure $work): mixed
     {
-        $run = fn () => $this->run($work);
-
-        foreach (array_reverse($targets) as $target) {
-            $inner = $run;
-            $run = fn () => $this->admission->admit($target->sessionId, $this->deadline, $inner);
-        }
-
-        return $run();
+        return $this->admittedThenRun($targets, $work);
     }
 
     /**
@@ -161,5 +154,25 @@ final readonly class StackTransaction implements StackTransactionContract, Stack
         if (! $this->transaction->hasLimits()) {
             throw StackTransactionRequired::withoutLimits();
         }
+    }
+
+    /**
+     * Admits the first of the targets around the rest, in admission order, then runs the work.
+     *
+     * @template TResult
+     *
+     * @param  list<StackTarget>  $targets
+     * @param  Closure(): TResult  $work
+     * @return TResult
+     */
+    private function admittedThenRun(array $targets, Closure $work): mixed
+    {
+        if ($targets === []) {
+            return $this->run($work);
+        }
+
+        $rest = array_slice($targets, 1);
+
+        return $this->admission->admit($targets[0]->sessionId, $this->deadline, fn () => $this->admittedThenRun($rest, $work));
     }
 }

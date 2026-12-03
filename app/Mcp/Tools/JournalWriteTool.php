@@ -37,16 +37,7 @@ abstract class JournalWriteTool extends JournalTool
      */
     final public function handle(Request $request, CommandBus $bus, RequestKey $key, McpCall $call): ResponseFactory
     {
-        return $call->answerTool($this->name(), $request->all(), function () use ($request, $bus, $key): ToolResult {
-            $arguments = $this->arguments($request);
-
-            $requestKey = $arguments->text('request_key');
-
-            return $key->within(
-                $requestKey,
-                fn () => $this->present($bus->run($this->command($arguments))),
-            );
-        });
+        return $call->answerTool($this->name(), $request->all(), fn () => $this->writeWithinKey($request, $bus, $key));
     }
 
     /**
@@ -63,4 +54,16 @@ abstract class JournalWriteTool extends JournalTool
      * The tool's answer from the reply of the command it ran.
      */
     abstract protected function present(mixed $commandReply): ToolResult;
+
+    private function writeWithinKey(Request $request, CommandBus $bus, RequestKey $key): ToolResult
+    {
+        $arguments = $this->arguments($request);
+
+        $requestKey = $arguments->text('request_key');
+
+        return $key->within(
+            $requestKey,
+            fn () => $this->present($bus->run($this->command($arguments))),
+        );
+    }
 }

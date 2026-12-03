@@ -231,15 +231,7 @@ final class WebServiceProvider extends ServiceProvider
             return new Response($refused->getMessage(), $status);
         });
 
-        $exceptions->renderable(function (ValidationException $refused, Request $request): JsonResponse|null {
-            if (! self::isSessionJsonRequest($request)) {
-                return null;
-            }
-
-            $fields = array_map(fn (array $messages) => (string) reset($messages), $refused->errors());
-
-            return $this->refusalAnswer('invalid-input', $refused->getMessage(), $fields, 422);
-        });
+        $exceptions->renderable($this->invalidInputAnswer(...));
 
         $exceptions->renderable(function (AuthenticationException $expired, Request $request): JsonResponse|null {
             if (! self::isSessionJsonRequest($request)) {
@@ -275,5 +267,19 @@ final class WebServiceProvider extends ServiceProvider
         $finder = new FileViewFinder($app['files'], $paths, $extensions);
 
         return new PageComponents($declarations, $finder, $app->make(Files::class), $app->basePath());
+    }
+
+    /**
+     * A refused input of a session's JSON request as its first message for each field; other requests render as usual.
+     */
+    private function invalidInputAnswer(ValidationException $refused, Request $request): JsonResponse|null
+    {
+        if (! self::isSessionJsonRequest($request)) {
+            return null;
+        }
+
+        $fields = array_map(fn (array $messages) => (string) reset($messages), $refused->errors());
+
+        return $this->refusalAnswer('invalid-input', $refused->getMessage(), $fields, 422);
     }
 }

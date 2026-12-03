@@ -214,37 +214,54 @@ final readonly class EventUnitLifecycle implements CommandFacts, UnitOfWork
     {
         [$result, $unit] = $this->units->within(
             $connection,
-            function (EventUnit $unit, AnswerWork $answers) use ($work, $owner, $transaction): array {
-                try {
-                    $result = $transaction(function () use ($work, $unit, $answers, $owner): mixed {
-                        $result = $work();
-                        $this->finish($unit, $answers);
-
-                        if ($unit->hasFailed()) {
-                            throw EventUnitRefused::failedBeforeCommit($owner);
-                        }
-
-                        $unit->closeSlot();
-
-                        return $result;
-                    });
-                } catch (Throwable $failure) {
-                    $unit->erase();
-
-                    throw $failure;
-                }
-
-                $unit->markReady();
-
-                return [
-                    $result,
-                    $unit,
-                ];
-            },
+            fn (EventUnit $unit, AnswerWork $answers) => $this->runInTransaction($unit, $answers, $work, $owner, $transaction),
         );
 
         $this->publication->takeCommitted($unit);
 
         return $result;
+    }
+
+    /**
+     * Runs the unit's work in the transaction, finishing the unit before it commits and erasing it when it fails.
+     *
+     * @template TResult
+     *
+     * @param  Closure(): TResult  $work
+     * @param  Closure(Closure(): TResult): TResult  $transaction
+     * @return array{TResult, EventUnit}
+     */
+    private function runInTransaction(
+        EventUnit $unit,
+        AnswerWork $answers,
+        Closure $work,
+        string $owner,
+        Closure $transaction,
+    ): array {
+        try {
+            $result = $transaction(function () use ($work, $unit, $answers, $owner): mixed {
+                $result = $work();
+                $this->finish($unit, $answers);
+
+                if ($unit->hasFailed()) {
+                    throw EventUnitRefused::failedBeforeCommit($owner);
+                }
+
+                $unit->closeSlot();
+
+                return $result;
+            });
+        } catch (Throwable $failure) {
+            $unit->erase();
+
+            throw $failure;
+        }
+
+        $unit->markReady();
+
+        return [
+            $result,
+            $unit,
+        ];
     }
 }
