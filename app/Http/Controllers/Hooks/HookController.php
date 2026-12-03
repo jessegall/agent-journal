@@ -53,7 +53,7 @@ final readonly class HookController
         $adapter = $this->adapters->for($request->driver());
 
         try {
-            $hookInput = $request->payload();
+            $hookInput = $request->toData();
 
             if ($hookInput->isFromNativeChild() || $hookInput->callsAnyOf($adapter->nativeChildTools())) {
                 $reason = $this->texts->render('core.drivers.own_subagents');

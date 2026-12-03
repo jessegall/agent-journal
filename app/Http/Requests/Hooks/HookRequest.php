@@ -5,100 +5,22 @@ declare(strict_types=1);
 namespace App\Http\Requests\Hooks;
 
 use App\Drivers\Hooks\Dtos\HookPayload;
-use App\Drivers\Hooks\TextOrArrayRule;
-use Illuminate\Contracts\Validation\ValidationRule;
-use Illuminate\Foundation\Http\FormRequest;
+use App\Http\Requests\DataFormRequest;
 
 /**
  * One hook call from an authenticated agent: the driver in the address and the native payload in the body.
+ *
+ * @extends DataFormRequest<HookPayload>
  */
-final class HookRequest extends FormRequest
+final class HookRequest extends DataFormRequest
 {
-    /**
-     * @return array<string, list<string|ValidationRule>>
-     */
-    public function rules(): array
-    {
-        return [
-            'hook_event_name' => [
-                'required',
-                'string',
-            ],
-            'session_id' => [
-                'required',
-                'string',
-            ],
-            'tool_name' => [
-                'sometimes',
-                'string',
-            ],
-            'tool_input' => [
-                'sometimes',
-                'array',
-            ],
-            // Claude Code sends the tool's response as an object, Codex as the text the tool printed.
-            'tool_response' => [
-                'sometimes',
-                new TextOrArrayRule(),
-            ],
-            'prompt' => [
-                'sometimes',
-                'string',
-            ],
-            'source' => [
-                'sometimes',
-                'string',
-            ],
-            'transcript_path' => [
-                'sometimes',
-                'string',
-                'max:1024',
-            ],
-            'cwd' => [
-                'sometimes',
-                'string',
-                'max:1024',
-            ],
-            'reason' => [
-                'sometimes',
-                'string',
-            ],
-            'stop_hook_active' => [
-                'sometimes',
-                'boolean',
-            ],
-            'last_assistant_message' => [
-                'sometimes',
-                'nullable',
-                'string',
-            ],
-            'agent_id' => [
-                'sometimes',
-                'string',
-            ],
-            'prompt_id' => [
-                'sometimes',
-                'string',
-            ],
-            'turn_id' => [
-                'sometimes',
-                'string',
-            ],
-            'error' => [
-                'sometimes',
-                'string',
-                'max:80',
-            ],
-        ];
-    }
-
     public function driver(): string
     {
         return (string) $this->route('driver');
     }
 
-    public function payload(): HookPayload
+    protected function dataClass(): string
     {
-        return HookPayload::from($this->validated());
+        return HookPayload::class;
     }
 }

@@ -16,6 +16,8 @@ final readonly class ReadTextController
 {
     public function __invoke(ReadTextRequest $request, TextRepository $text, RecordRepository $records): JsonResponse
     {
-        return new JsonResponse($text->read($request->target($records), $request->version(), $request->selection()));
+        $read = $request->toData();
+
+        return new JsonResponse($text->read($read->record($records), $read->version, $read->selection()));
     }
 }

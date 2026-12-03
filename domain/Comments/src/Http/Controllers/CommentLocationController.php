@@ -16,8 +16,9 @@ final readonly class CommentLocationController
         CommentRepository $comments,
         RecordRepository $records,
     ): JsonResponse {
-        return new JsonResponse(
-            $comments->location($request->target($records), $request->commentId(), $request->selection()),
-        );
+        $read = $request->toData();
+        $location = $comments->location($read->record($records), $read->comment, $read->selection());
+
+        return new JsonResponse($location);
     }
 }

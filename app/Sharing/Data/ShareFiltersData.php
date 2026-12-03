@@ -7,22 +7,32 @@ namespace App\Sharing\Data;
 use App\Sharing\Enums\ShareStatus;
 use App\Sharing\Support\ShareListFilters;
 use Carbon\CarbonImmutable;
+use Spatie\LaravelData\Attributes\MapInputName;
+use Spatie\LaravelData\Attributes\Validation\Date;
+use Spatie\LaravelData\Attributes\Validation\Max;
+use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Data;
 use Spatie\LaravelData\Optional;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
- * The filters of the owner's list of shares as the page shows and sends them: a state, left out when none is chosen,
- * and a root type, a gateway configuration, an expiry date and the id the page starts after, each null when not set.
+ * The filters of the owner's list of shares as the page shows and sends them: a state, sent as state and left out when
+ * none is chosen, and a root type, a gateway configuration, an expiry date and the id the page starts after, each null
+ * when not set.
  */
 #[TypeScript]
 final class ShareFiltersData extends Data
 {
     public function __construct(
-        public readonly string|null $rootType,
-        public readonly string|null $gateway,
-        public readonly string|null $expiresBefore,
-        public readonly string|null $after,
+        #[Max(100)]
+        public readonly string|null $rootType = null,
+        #[Ulid]
+        public readonly string|null $gateway = null,
+        #[Date]
+        public readonly string|null $expiresBefore = null,
+        #[Ulid]
+        public readonly string|null $after = null,
+        #[MapInputName('state')]
         public readonly ShareStatus|Optional $status = new Optional(),
     ) {}
 

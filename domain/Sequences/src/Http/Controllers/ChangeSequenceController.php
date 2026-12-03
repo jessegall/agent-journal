@@ -22,7 +22,8 @@ final readonly class ChangeSequenceController
         Redirector $redirect,
     ): RedirectResponse {
         $id = $address->sequenceId();
-        $commands->run(new ChangeSequenceCommand($id, $request->openedVersion(), $request->name(), $request->steps()));
+        $edit = $request->toData();
+        $commands->run(new ChangeSequenceCommand($id, $edit->version, $edit->name, $edit->steps));
 
         return $redirect->to(route('sequences.sequence', ['sequence' => $id], false), 303);
     }

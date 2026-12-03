@@ -18,6 +18,8 @@ final readonly class RetireRulePageController
     #[Dispatches(RetireShellRuleCommand::class)]
     public function __invoke(ReviewRequest $form, string $rule, ReviewResponses $review): RedirectResponse
     {
-        return $review->run(new RetireShellRuleCommand($rule, $form->expectedRevision(), $form->reason()));
+        $ownerReview = $form->toData();
+
+        return $review->run(new RetireShellRuleCommand($rule, $ownerReview->expectedRevision, $ownerReview->reason));
     }
 }

@@ -8,7 +8,7 @@ use App\Http\Drafts\DraftReplies;
 use App\Http\Navigation\Contracts\DraftProducer;
 use App\Http\Pages\Data\DraftedRecordData;
 use App\Messages\Data\DraftQuestionData;
-use Domain\Sequences\Http\Requests\SaveSequenceRequest;
+use Domain\Sequences\Dtos\SequenceEdit;
 
 /**
  * Drafts a sequence from three answers: what it is for becomes its name, the steps one line each, and when a step is
@@ -45,7 +45,7 @@ final readonly class SequenceDraftProducer implements DraftProducer
 
         return DraftedRecordData::from([
             'fields' => [
-                'name' => $draft->firstReplyCutTo(SaveSequenceRequest::TEXT_CHARACTER_LIMIT),
+                'name' => $draft->firstReplyCutTo(SequenceEdit::TEXT_CHARACTER_LIMIT),
                 'steps' => implode("\n", $steps),
                 'doneWhen' => $draft->to(3),
                 'draftedBy' => self::AGENT,

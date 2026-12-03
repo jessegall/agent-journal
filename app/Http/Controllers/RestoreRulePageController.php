@@ -18,11 +18,13 @@ final readonly class RestoreRulePageController
     #[Dispatches(RestoreShellRuleCommand::class)]
     public function __invoke(ReviewRequest $form, string $rule, ReviewResponses $review): RedirectResponse
     {
+        $restore = $form->toData();
+
         return $review->run(new RestoreShellRuleCommand(
             $rule,
-            $form->fromRevision(),
-            $form->expectedRevision(),
-            $form->requestKey(),
+            $restore->fromRevision,
+            $restore->expectedRevision,
+            $restore->requestId,
         ));
     }
 }

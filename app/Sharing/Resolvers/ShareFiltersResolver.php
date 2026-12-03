@@ -19,6 +19,6 @@ final class ShareFiltersResolver extends Resolver
 
     public function resolve(): ShareFiltersData
     {
-        return $this->request->filters();
+        return $this->request->toData();
     }
 }

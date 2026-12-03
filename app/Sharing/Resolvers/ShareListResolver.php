@@ -25,7 +25,7 @@ final class ShareListResolver extends Resolver
 
     public function resolve(): ShareList
     {
-        $found = Share::findListPage($this->request->filters()->toFilters(), self::ROWS);
+        $found = Share::findListPage($this->request->toData()->toFilters(), self::ROWS);
         $rows = array_slice($found, 0, self::ROWS);
 
         $shareGatewayConfigurationIds = array_unique(

@@ -8,11 +8,14 @@ use App\Agents\Exceptions\UnreadablePayload;
 use App\Drivers\Hooks\Enums\ContextStartType;
 use App\Drivers\Hooks\Enums\HookEvent;
 use App\Drivers\Hooks\Enums\ToolOutcome;
+use App\Drivers\Hooks\TextOrArrayRule;
 use App\Drivers\Inputs\Data\SessionStartDetails;
 use App\Sessions\Enums\SessionEndReason;
 use App\Support\Inputs\Data\DriverToolInput;
 use PhpOption\Option;
 use Spatie\LaravelData\Attributes\MapInputName;
+use Spatie\LaravelData\Attributes\Validation\Max;
+use Spatie\LaravelData\Attributes\Validation\Rule;
 use Spatie\LaravelData\Dto;
 use Spatie\LaravelData\Mappers\SnakeCaseMapper;
 use Spatie\LaravelData\Optional;
@@ -35,14 +38,19 @@ final class HookPayload extends Dto
         public readonly string|Optional $prompt = new Optional(),
         public readonly string|Optional $toolName = new Optional(),
         public readonly array|Optional $toolInput = new Optional(),
+        // Claude Code sends the tool's response as an object, Codex as the text the tool printed.
+        #[Rule(new TextOrArrayRule())]
         public readonly array|string|Optional $toolResponse = new Optional(),
         public readonly bool|Optional $stopHookActive = new Optional(),
         public readonly string|Optional $reason = new Optional(),
         public readonly string|Optional $agentId = new Optional(),
         public readonly string|Optional $promptId = new Optional(),
         public readonly string|Optional $turnId = new Optional(),
+        #[Max(80)]
         public readonly string|Optional $error = new Optional(),
+        #[Max(1024)]
         public readonly string|Optional $transcriptPath = new Optional(),
+        #[Max(1024)]
         public readonly string|Optional $cwd = new Optional(),
         public readonly string|Optional|null $lastAssistantMessage = new Optional(),
     ) {}

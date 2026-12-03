@@ -21,10 +21,11 @@ final readonly class SubmitSignInCodeController
     #[Dispatches(SubmitSignInCodeCommand::class)]
     public function __invoke(
         SubmitSignInCodeRequest $request,
+        string $attempt,
         CommandBus $commands,
         Redirector $redirect,
     ): RedirectResponse {
-        $commands->run(new SubmitSignInCodeCommand($request->attemptId(), $request->code()));
+        $commands->run(new SubmitSignInCodeCommand($attempt, $request->toData()->code));
 
         return $redirect->back(303);
     }

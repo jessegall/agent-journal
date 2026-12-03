@@ -4,53 +4,20 @@ declare(strict_types=1);
 
 namespace Domain\Documents\Http\Requests;
 
+use App\Http\Requests\DataFormRequest;
 use App\Http\Requests\Web\Concerns\ReadsRouteNumber;
+use Domain\Documents\Dtos\DraftEdit;
 use Domain\Documents\Dtos\DraftTarget;
-use Illuminate\Foundation\Http\FormRequest;
 
 /**
  * An editor action on a document page: the document from the route, and for a save or close the token, the version
  * the editor holds and its text.
+ *
+ * @extends DataFormRequest<DraftEdit>
  */
-final class DraftPageRequest extends FormRequest
+final class DraftPageRequest extends DataFormRequest
 {
     use ReadsRouteNumber;
-
-    /**
-     * @return array<string, list<string>>
-     */
-    public function rules(): array
-    {
-        return [
-            'token' => [
-                'sometimes',
-                'required',
-                'string',
-            ],
-            'version' => [
-                'sometimes',
-                'required',
-                'integer',
-                'min:1',
-            ],
-            'title' => [
-                'sometimes',
-                'string',
-            ],
-            'abstract' => [
-                'sometimes',
-                'string',
-            ],
-            'body' => [
-                'sometimes',
-                'string',
-            ],
-            'reason' => [
-                'sometimes',
-                'string',
-            ],
-        ];
-    }
 
     /**
      * The document's number as the text a command takes a document reference in.
@@ -60,32 +27,16 @@ final class DraftPageRequest extends FormRequest
         return (string) $this->routeNumber('document');
     }
 
+    /**
+     * The draft the editor acts on: the route's document with the token and version the editor holds.
+     */
     public function target(): DraftTarget
     {
-        return new DraftTarget(
-            $this->documentReference(),
-            $this->string('token')->toString(),
-            $this->integer('version'),
-        );
+        return $this->toData()->target($this->documentReference());
     }
 
-    public function title(): string
+    protected function dataClass(): string
     {
-        return $this->string('title')->toString();
-    }
-
-    public function abstract(): string
-    {
-        return $this->string('abstract')->toString();
-    }
-
-    public function reason(): string
-    {
-        return $this->string('reason')->toString();
-    }
-
-    public function body(): string
-    {
-        return $this->string('body')->toString();
+        return DraftEdit::class;
     }
 }

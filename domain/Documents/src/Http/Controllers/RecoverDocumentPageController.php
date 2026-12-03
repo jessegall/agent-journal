@@ -16,7 +16,7 @@ final readonly class RecoverDocumentPageController
     #[Dispatches(RecoverDocumentCommand::class)]
     public function __invoke(DraftPageRequest $request, CommandBus $commands, Redirector $redirect): RedirectResponse
     {
-        $commands->run(new RecoverDocumentCommand($request->target(), $request->reason()));
+        $commands->run(new RecoverDocumentCommand($request->target(), $request->toData()->reason));
 
         return $redirect->back(303);
     }

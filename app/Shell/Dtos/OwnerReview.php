@@ -1,0 +1,61 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Shell\Dtos;
+
+use App\Bus\Support\Validation\ValidationOnRead;
+use App\Shell\Data\ReaderApproval;
+use Spatie\LaravelData\Attributes\MapInputName;
+use Spatie\LaravelData\Attributes\Validation\Max;
+use Spatie\LaravelData\Attributes\Validation\Min;
+use Spatie\LaravelData\Attributes\Validation\RequiredWith;
+use Spatie\LaravelData\Dto;
+use Spatie\LaravelData\Mappers\SnakeCaseMapper;
+
+/**
+ * An owner's review of a proposal or a rule, as sent: the revisions they read, the reader and proof of a check, the
+ * earlier revision to restore, a request id for a retry, and their reason.
+ */
+#[ValidationOnRead]
+#[MapInputName(SnakeCaseMapper::class)]
+final class OwnerReview extends Dto
+{
+    public function __construct(
+        #[Min(0)]
+        public readonly int $expectedRevision = 0,
+        #[Min(0)]
+        public readonly int $expectedActiveRevision = 0,
+        #[Max(64), RequiredWith('proof')]
+        public readonly string|null $readerRevision = null,
+        #[Max(64), RequiredWith('reader_revision')]
+        public readonly string|null $proof = null,
+        #[Min(1)]
+        public readonly int $fromRevision = 0,
+        #[Max(255)]
+        public readonly string $requestId = '',
+        #[Max(2000)]
+        public readonly string $reason = '',
+    ) {}
+
+    public function approval(): OwnerApproval
+    {
+        $readers = $this->readers();
+
+        return new OwnerApproval($this->expectedRevision, $this->expectedActiveRevision, $readers, $this->reason);
+    }
+
+    /**
+     * The reader the owner proved, when the review is of a check.
+     *
+     * @return array{}|array{ReaderApproval}
+     */
+    private function readers(): array
+    {
+        if ($this->proof === null || $this->readerRevision === null) {
+            return [];
+        }
+
+        return [ReaderApproval::from(['reader_revision_id' => $this->readerRevision, 'proof_id' => $this->proof])];
+    }
+}

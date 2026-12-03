@@ -20,6 +20,6 @@ final readonly class ApproveProposalPageController
     #[Dispatches(ApproveRuleProposalCommand::class)]
     public function __invoke(ReviewRequest $form, string $proposal, ReviewResponses $review): RedirectResponse
     {
-        return $review->run(new ApproveRuleProposalCommand($proposal, $form->approval()));
+        return $review->run(new ApproveRuleProposalCommand($proposal, $form->toData()->approval()));
     }
 }

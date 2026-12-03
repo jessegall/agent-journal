@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Sequences\Http\Requests;
 
+use Domain\Sequences\Dtos\SequenceEdit;
 use Illuminate\Foundation\Http\FormRequest;
 use Spatie\LaravelData\Optional;
 
@@ -23,7 +24,7 @@ final class NewSequenceRequest extends FormRequest
         $text = [
             'nullable',
             'string',
-            'max:'.SaveSequenceRequest::TEXT_CHARACTER_LIMIT,
+            'max:'.SequenceEdit::TEXT_CHARACTER_LIMIT,
         ];
 
         return [

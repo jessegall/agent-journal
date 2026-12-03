@@ -16,7 +16,7 @@ final readonly class AssignPlanWorkPageController
     #[Dispatches(AssignPlanWorkCommand::class)]
     public function __invoke(PlanWorkRequest $request, CommandBus $commands, Redirector $redirect): RedirectResponse
     {
-        $commands->run(new AssignPlanWorkCommand($request->workRoot(), $request->recipient()));
+        $commands->run(new AssignPlanWorkCommand($request->workRoot(), $request->toData()->recipient()));
 
         return $redirect->back(303);
     }

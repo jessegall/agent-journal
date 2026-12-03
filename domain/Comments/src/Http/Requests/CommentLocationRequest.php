@@ -4,54 +4,18 @@ declare(strict_types=1);
 
 namespace Domain\Comments\Http\Requests;
 
-use App\Http\Requests\RecordTargetRequest;
-use App\Support\Data\TextSelection;
+use App\Http\Requests\DataFormRequest;
+use Domain\Comments\Dtos\CommentLocationRead;
 
 /**
  * Where one comment of a record points, with an optional span of lines to read instead of the default window.
+ *
+ * @extends DataFormRequest<CommentLocationRead>
  */
-final class CommentLocationRequest extends RecordTargetRequest
+final class CommentLocationRequest extends DataFormRequest
 {
-    /**
-     * @return array<string, list<string>>
-     */
-    public function rules(): array
+    protected function dataClass(): string
     {
-        return [
-            'target' => $this->targetRules(),
-            'comment' => [
-                'required',
-                'ulid',
-            ],
-            'first_line' => [
-                'nullable',
-                'integer',
-                'min:1',
-                'required_with:last_line',
-            ],
-            'last_line' => [
-                'nullable',
-                'integer',
-                'min:1',
-                'required_with:first_line',
-            ],
-        ];
-    }
-
-    public function commentId(): string
-    {
-        return $this->string('comment')->toString();
-    }
-
-    public function selection(): TextSelection
-    {
-        if ($this->filled('first_line')) {
-            return TextSelection::from([
-                'firstLine' => $this->integer('first_line'),
-                'lastLine' => $this->integer('last_line'),
-            ]);
-        }
-
-        return TextSelection::from([]);
+        return CommentLocationRead::class;
     }
 }

@@ -22,7 +22,7 @@ final readonly class ChangeProblemController
         CommandBus $commands,
         PageActionResponses $responses,
     ): RedirectResponse {
-        $commands->run($request->command());
+        $commands->run($request->toData()->command());
 
         return $responses->back();
     }

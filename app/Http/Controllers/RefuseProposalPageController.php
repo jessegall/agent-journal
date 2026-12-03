@@ -18,6 +18,6 @@ final readonly class RefuseProposalPageController
     #[Dispatches(RefuseRuleProposalCommand::class)]
     public function __invoke(ReviewRequest $form, string $proposal, ReviewResponses $review): RedirectResponse
     {
-        return $review->run(new RefuseRuleProposalCommand($proposal, $form->reason()));
+        return $review->run(new RefuseRuleProposalCommand($proposal, $form->toData()->reason));
     }
 }

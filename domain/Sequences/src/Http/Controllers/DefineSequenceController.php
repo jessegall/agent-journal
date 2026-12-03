@@ -22,7 +22,8 @@ final readonly class DefineSequenceController
         Redirector $redirect,
     ): RedirectResponse {
         $owner = $destination->ownerFor($request->chosenProject());
-        $id = $commands->run(new DefineSequenceCommand($request->name(), $request->steps(), $owner->key()));
+        $edit = $request->toData();
+        $id = $commands->run(new DefineSequenceCommand($edit->name, $edit->steps, $owner->key()));
 
         return $redirect->to(route('sequences.sequence', ['sequence' => $id], false), 303);
     }

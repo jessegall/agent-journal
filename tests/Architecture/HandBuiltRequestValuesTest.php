@@ -1,0 +1,61 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Architecture;
+
+use Spatie\LaravelData\Contracts\BaseData;
+use Tests\Architecture\Support\HandBuiltRequestValueScan;
+use Tests\Support\ScanCache\ScanCache;
+use Tests\Support\TimeLimits\TimeLimit;
+
+/**
+ * A form request that takes a Spatie value extends DataFormRequest, which makes the value from the checked form with
+ * the value's own rules, and no request shapes its input by hand where a cast, a transformer or a mapped name belongs.
+ */
+final class HandBuiltRequestValuesTest extends TestCase
+{
+    #[TimeLimit(seconds: 15, reason: 'It parses every PHP file of app and the domains.')]
+    public function test_no_request_builds_a_value_field_by_field(): void
+    {
+        $folders = [base_path('app'), ...glob(base_path('domain/*/src'), GLOB_ONLYDIR) ?: []];
+
+        $this->assertNoResults($this->builtValuesIn($folders), 'Extend DataFormRequest and name the value in dataClass(): ');
+    }
+
+    public function test_a_value_made_by_hand_and_input_shaped_by_hand_are_listed_and_a_data_form_request_is_not(): void
+    {
+        $faults = $this->builtValuesIn([base_path('tests/Fixtures/HandBuiltRequestValues')]);
+        $places = array_map(fn (string $fault) => explode("\t", $fault)[0], $faults);
+        sort($places);
+
+        $this->assertSame([
+            'tests/Fixtures/HandBuiltRequestValues/ShapedStartRequest.php:17',
+            'tests/Fixtures/HandBuiltRequestValues/ShapedStartRequest.php:19',
+            'tests/Fixtures/HandBuiltRequestValues/StartRequest.php:18',
+            'tests/Fixtures/HandBuiltRequestValues/StartRequest.php:23',
+        ], $places);
+    }
+
+    /**
+     * @param  list<string>  $folders
+     * @return list<string>
+     */
+    private function builtValuesIn(array $folders): array
+    {
+        $faults = [];
+
+        foreach (ScanCache::findingsInFolders(new HandBuiltRequestValueScan(), $folders) as $path => $results) {
+            foreach ($results as $result) {
+                $isShaping = $result['class'] === '';
+                $isValue = class_exists($result['class']) && is_subclass_of($result['class'], BaseData::class);
+
+                if ($isShaping || $isValue) {
+                    $faults[] = str_replace(base_path().'/', '', $path).":{$result['line']}\t{$result['class']} {$result['fault']}";
+                }
+            }
+        }
+
+        return $faults;
+    }
+}

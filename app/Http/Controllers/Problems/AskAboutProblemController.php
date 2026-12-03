@@ -22,7 +22,7 @@ final readonly class AskAboutProblemController
         CommandBus $commands,
         PageActionResponses $responses,
     ): RedirectResponse {
-        $conversationUrl = $commands->run($request->command());
+        $conversationUrl = $commands->run($request->toData()->command());
 
         return $responses->backWith('problemConversationUrl', $conversationUrl);
     }
