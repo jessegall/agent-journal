@@ -7,14 +7,19 @@ namespace Tests\Commands\Processes;
 use App\Processes\Commands\StartProcess\StartProcessCommand;
 use App\Processes\Enums\RunOrigin;
 use App\Processes\Exceptions\StartProcessRefused;
+use App\Processes\Models\ProcessOutput;
+use App\Processes\Models\ProcessRun;
+use App\States\AgentState;
+use App\States\Contracts\StateBuilder;
+use App\States\StartPayloads\OutputStart;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\RefreshHookDatabase;
+use Tests\Support\Seeding\StateHandle;
 use Tests\TestCase;
 
 /**
- * An agent starts a watched command in its own container: the admitted run is bound to its session and container, its
- * supervisor is started once it is kept, and its output number comes back at once; a session without a container,
- * or a line that is not one plain command, starts nothing.
+ * An agent starts a watched command in its own container: the run is bound to its session and container, its output
+ * runs on behind the agent, who is told when it ends; no container, or more than one plain command, starts nothing.
  */
 #[TestsCommand(StartProcessCommand::class)]
 final class StartProcessTest extends TestCase
@@ -43,6 +48,17 @@ final class StartProcessTest extends TestCase
         );
     }
 
+    public function test_the_output_runs_on_behind_the_agent_who_is_told_when_it_ends(): void
+    {
+        $this->journal->sessionOf('Builder')->runIn('container-1');
+
+        $number = $this->journal->runAs('Builder', new StartProcessCommand('cat composer.json'));
+        $run = $this->journal->runOfOutput($number);
+
+        $this->assertTrue(ProcessOutput::findOfRun($run->id)?->hasMovedOn());
+        $this->journal->stateOn('Builder', $this->outputState($run, $number), fn (StateHandle $output) => $output);
+    }
+
     public function test_a_session_without_a_container_starts_nothing(): void
     {
         $this->expectExceptionObject(StartProcessRefused::noContainer());
@@ -57,5 +73,12 @@ final class StartProcessTest extends TestCase
         $this->expectExceptionObject(StartProcessRefused::notOneCommand());
 
         $this->journal->runAs('Builder', new StartProcessCommand('cat composer.json | wc -l'));
+    }
+
+    private function outputState(ProcessRun $run, int $number): AgentState
+    {
+        return $this->app->make(StateBuilder::class)->make(
+            new OutputStart($run->id, $this->journal->agentCalled('Builder')->id, $number),
+        );
     }
 }

@@ -262,6 +262,9 @@ const isEmpty = computed(
                                 @click="entry.event && emit('openRecord', entry.event)"
                             >
                                 {{ entry.event.accessibleName }}
+                                <time :datetime="entry.createdAt" class="ml-1.5 text-text-3 tabular-nums" data-event-time>{{
+                                    time
+                                }}</time>
                             </QuietLine>
                         </template>
                         <template v-else-if="entry.question !== undefined">

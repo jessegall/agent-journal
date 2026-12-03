@@ -2,10 +2,8 @@
 import { onBeforeUnmount, ref, useId, type CSSProperties } from "vue";
 
 /**
- * A short label on hover (after a delay) and on keyboard focus; it hides at once on leaving, and on Escape. It opens on
- * the page's top layer, placed by its trigger, so no container that clips its content cuts it off. The trigger in the
- * slot receives the tooltip's id as describedBy for its aria-describedby: the tooltip never holds the only name of a
- * control.
+ * A short label on hover (after a delay) and on keyboard focus, on the page's top layer so no container clips it; it
+ * hides on leaving and on Escape. The slot's trigger gets its id as describedBy: it never holds a control's only name.
  */
 const props = withDefaults(defineProps<{ text: string; side?: "above" | "right" | "left"; delay?: number }>(), {
     side: "above",

@@ -6,8 +6,11 @@ namespace Tests\Support\Seeding;
 
 use App\Access\Contracts\ShellAdmission;
 use App\Agents\Dtos\NoProject;
+use App\Bus\Contracts\CommandBus;
+use App\Processes\Commands\RecordRunEvents\RecordRunEventsCommand;
 use App\Processes\Dtos\ExecutionContext;
 use App\Processes\Dtos\PartKey;
+use App\Processes\Enums\RunEventType;
 use App\Processes\Enums\ShellDialect;
 use App\Processes\Events\ProcessRunConsumed;
 use App\Processes\Events\ProcessRunSpawned;
@@ -15,6 +18,7 @@ use App\Processes\Models\PartRun;
 use App\Processes\Models\ProcessOutput;
 use App\Processes\Models\ProcessRun;
 use App\Processes\Watched\WatchedProcessService;
+use Carbon\CarbonImmutable;
 use Illuminate\Process\PendingProcess;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Process;
@@ -95,6 +99,32 @@ trait ArrangesProcessRuns
     public function outputNumbered(string $name): self
     {
         ProcessOutput::create($this->processRunCalled($name))->moveOn(10);
+
+        return $this;
+    }
+
+    /**
+     * The named run spawned and still lives past a quick command's wait: the wait goes by and the runner sends its
+     * heartbeat.
+     */
+    public function outlastedRun(string $name): self
+    {
+        $run = $this->processRunCalled($name);
+        $run->recordSpawn();
+        $later = CarbonImmutable::now()->addSeconds(ProcessRun::QUICK_COMMAND_SECOND_LIMIT + 1);
+        $this->travelTo($later);
+
+        return $this->heartbeatOfRun($name);
+    }
+
+    /**
+     * The runner sends a heartbeat of the named run, as it does while the run lives.
+     */
+    public function heartbeatOfRun(string $name): self
+    {
+        $heartbeat = json_encode(['events' => [['sequence' => 1, 'type' => RunEventType::Heartbeat->value]]], JSON_THROW_ON_ERROR);
+        $runId = $this->processRunCalled($name)->id;
+        $this->app->make(CommandBus::class)->run(new RecordRunEventsCommand($runId, $heartbeat));
 
         return $this;
     }

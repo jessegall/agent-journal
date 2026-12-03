@@ -99,6 +99,31 @@ function listOf(
 }
 
 describe("MessageList", () => {
+    it("shows a process mark with the time it was put in the chat", () => {
+        const mark = {
+            id: "e1",
+            type: "event",
+            groupNumber: 1,
+            author: "agent:a1",
+            authorLabel: "Builder",
+            createdAt: "2026-11-22T13:04:00Z",
+            event: {
+                version: 1,
+                placementId: "p1",
+                source: { type: "process_run", id: "r1" },
+                accessibleName: "Build runs",
+                safeSummary: "Build runs",
+                open: null,
+                root: null,
+            },
+        } as ChatEntryData;
+
+        const time = listOf({ entries: [mark] }).get("[data-event-time]");
+
+        expect(time.attributes("datetime")).toBe("2026-11-22T13:04:00Z");
+        expect(time.text()).not.toBe("");
+    });
+
     it("marks each reply with the driver it was written on, not the agent's driver now", () => {
         const list = listOf({
             entries: [

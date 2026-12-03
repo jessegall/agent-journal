@@ -305,7 +305,7 @@ final class ProcessRun extends JournalModel implements AuthoredModel, ProjectOwn
 
     /**
      * The agent's session started the run with start_process: it runs as one docker exec in that session's container,
-     * which it keeps from now on.
+     * which it keeps from now on, and it is shown in the agent's conversation at once.
      */
     public function watchIn(string $sessionId, string $containerId, CarbonImmutable $at): void
     {
@@ -313,6 +313,7 @@ final class ProcessRun extends JournalModel implements AuthoredModel, ProjectOwn
         $this->initiating_session_id = $sessionId;
         $this->container_id = $containerId;
         $this->watched_accepted_at = $at;
+        $this->shown_at = $at;
         $this->saveAndAssert();
         $this->raise(new ProcessRunWatched($this->id));
     }
