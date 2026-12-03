@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Update bar</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&amp;family=Geist+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="{{ rootStyle }}">
+<div role="status" aria-live="polite" data-update-bar="{{ step }}" style="{{ barStyle }}">
+<span style="display: inline-flex; width: 14px; height: 14px; flex: none; color: {{ toneColor }}">
+<sc-if value="{{ isWorking }}" hint-placeholder-val="{{ true }}">
+<svg aria-hidden="true" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="8" cy="8" r="6" stroke-opacity="0.25"></circle><path d="M14 8a6 6 0 0 0-6-6"><animateTransform attributeName="transform" type="rotate" from="0 8 8" to="360 8 8" dur="0.9s" repeatCount="indefinite"></animateTransform></path></svg>
+</sc-if>
+<sc-if value="{{ isDone }}" hint-placeholder-val="{{ false }}">
+<svg aria-hidden="true" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 8.5l3 3 6-7"></path></svg>
+</sc-if>
+<sc-if value="{{ isFailed }}" hint-placeholder-val="{{ false }}">
+<svg aria-hidden="true" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="8" cy="8" r="6.25"></circle><path d="M8 4.75v3.75M8 10.75v.5"></path></svg>
+</sc-if>
+</span>
+<span style="font-weight: 600; color: var(--text); white-space: nowrap">{{ headline }}</span>
+<span style="min-width: 0; flex: 1; color: var(--text-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{ detail }}</span>
+<sc-if value="{{ isWorking }}" hint-placeholder-val="{{ true }}">
+<span aria-label="{{ stepLabel }}" style="display: inline-flex; gap: 3px; flex: none">
+<sc-for list="{{ bars }}" as="bar" hint-placeholder-count="4"><span title="{{ bar.name }}" style="{{ bar.style }}"></span></sc-for>
+</span>
+<span style="flex: none; color: var(--text-3); white-space: nowrap">{{ stepLabel }}</span>
+<span style="flex: none; color: var(--text-3); font-variant-numeric: tabular-nums">{{ elapsed }}</span>
+</sc-if>
+<sc-if value="{{ isFailed }}" hint-placeholder-val="{{ false }}">
+<a href="LightUpdateFailed.dc.html" style="flex: none; color: var(--text); text-decoration: underline; text-underline-offset: 2px; white-space: nowrap">Read the updater’s log</a>
+</sc-if>
+<sc-if value="{{ isDone }}" hint-placeholder-val="{{ false }}">
+<span style="flex: none; color: var(--text-3); white-space: nowrap">Reloaded on the new version</span>
+</sc-if>
+<sc-if value="{{ isClosable }}" hint-placeholder-val="{{ false }}">
+<button type="button" aria-label="Hide this notice" title="Hide this notice" style="flex: none; width: 22px; height: 22px; display: inline-flex; align-items: center; justify-content: center; border: 0; border-radius: 6px; background: transparent; color: var(--text-3); cursor: pointer"><svg aria-hidden="true" width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M4 4l8 8M12 4l-8 8"></path></svg></button>
+</sc-if>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["light","dark"],"default":"light"},"step":{"editor":"enum","options":["building","installing","restarting","done","failed"],"default":"building"},"$preview":{"width":1280,"height":32}}'>
+class Component extends DCLogic {
+  palette(theme) {
+    const light = { raised: '#f7f6f4', line: '#e9e6e2', 'border-2': '#dcd8d3', text: '#1c1a18', 'text-2': '#4a4540', 'text-3': '#625c56', 'tone-good': '#2e8a4e', danger: '#bf4f3d', 'status-working': '#5d7fae' };
+    const dark = { raised: '#1a1817', line: '#252220', 'border-2': '#33302d', text: '#e9e6e2', 'text-2': '#b0aaa3', 'text-3': '#a09a93', 'tone-good': '#63b37c', danger: '#df8b7e', 'status-working': '#8aa2c4' };
+    const chosen = theme === 'dark' ? dark : light;
+    return Object.keys(chosen).map((key) => '--' + key + ': ' + chosen[key]).join('; ');
+  }
+
+  renderVals() {
+    const theme = this.props.theme ?? 'light';
+    const step = this.props.step ?? 'building';
+    const steps = ['building', 'installing', 'restarting'];
+    const names = ['Build', 'Install', 'Restart'];
+    const at = steps.indexOf(step);
+    const texts = {
+      building: ['Updating the journal to 669e948', 'Building the new images. Pages keep working.', '1 min 52 s'],
+      installing: ['Updating the journal to 669e948', 'Migrating the database and installing the new code.', '3 min 08 s'],
+      restarting: ['Restarting the journal', 'This page goes quiet for a few seconds and reconnects by itself.', '3 min 31 s'],
+      done: ['Updated to 669e948', 'Task 4757: Add project adds a folder by one command run in it.', ''],
+      failed: ['The update to 669e948 failed while building', 'The journal keeps running 2f1c0a9 and tries the next commit.', ''],
+    }[step];
+    const tone = { done: 'var(--tone-good)', failed: 'var(--danger)' }[step] || 'var(--status-working)';
+    const bars = names.map((name, index) => {
+      const fill = index < at ? tone : (index === at ? tone : 'var(--border-2)');
+      const opacity = index === at ? '0.55' : '1';
+      return { name, style: 'width: 18px; height: 3px; border-radius: 2px; background: ' + fill + '; opacity: ' + opacity };
+    });
+    return {
+      rootStyle: this.palette(theme),
+      step,
+      barStyle: 'height: 32px; box-sizing: border-box; display: flex; align-items: center; gap: 10px; padding: 0 12px 0 16px; background: var(--raised); border-bottom: 1px solid var(--line); box-shadow: inset 0 2px 0 ' + tone + '; font-family: Geist, -apple-system, \'Segoe UI\', system-ui, sans-serif; font-size: 12px',
+      toneColor: tone,
+      isWorking: at >= 0,
+      isDone: step === 'done',
+      isFailed: step === 'failed',
+      isClosable: step === 'done' || step === 'failed',
+      headline: texts[0],
+      detail: texts[1],
+      elapsed: texts[2],
+      stepLabel: at >= 0 ? 'Step ' + (at + 1) + ' of 3, ' + names[at].toLowerCase() : '',
+      bars,
+    };
+  }
+}
+</script>
+</body>
+</html>

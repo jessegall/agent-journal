@@ -1,0 +1,434 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Settings · Services</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&amp;family=Geist+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="{{ rootStyle }}">
+<div style="width: 1280px; height: 780px; display: flex; flex-direction: column; background: var(--bg); color: var(--text); font-family: Geist, -apple-system, 'Segoe UI', system-ui, sans-serif; font-size: 13px; overflow: hidden">
+
+<sc-if value="{{ hasUpdate }}" hint-placeholder-val="{{ false }}">
+<dc-import name="UpdateBar" theme="{{ theme }}" step="{{ update }}" hint-size="1280px,32px"></dc-import>
+</sc-if>
+
+<header style="height: 52px; flex: none; display: flex; align-items: center; gap: 10px; border-bottom: 1px solid var(--line); padding: 0 16px">
+<h1 style="margin: 0; font-size: 16px; font-weight: 600; color: var(--text)">Settings</h1>
+</header>
+
+<div style="flex: 1; min-height: 0; display: flex">
+
+<nav aria-label="Settings groups" style="width: 300px; flex: none; border-right: 1px solid var(--line); background: var(--bg); overflow: auto">
+<div style="padding: 12px 12px 4px; font-size: 10.5px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--text-3)">This journal</div>
+<ul role="list" style="list-style: none; margin: 0; padding: 0">
+<sc-for list="{{ journalGroups }}" as="group" hint-placeholder-count="3">
+<li><button type="button" style="width: 100%; display: flex; align-items: center; gap: 10px; padding: 8px 12px; border: 0; border-bottom: 1px solid var(--line); background: transparent; text-align: left; font: inherit; font-size: 12.5px; color: var(--text); cursor: pointer">
+<span style="display: flex; flex-direction: column; min-width: 0; flex: 1"><span>{{ group.title }}</span><span style="font-size: 12px; color: var(--text-3)">{{ group.subline }}</span></span>
+</button></li>
+</sc-for>
+</ul>
+<div style="padding: 12px 12px 4px; font-size: 10.5px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--text-3)">Domains</div>
+<ul role="list" style="list-style: none; margin: 0; padding: 0">
+<sc-for list="{{ domainGroups }}" as="group" hint-placeholder-count="3">
+<li><button type="button" style="width: 100%; display: flex; align-items: center; gap: 10px; padding: 7px 12px; border: 0; border-bottom: 1px solid var(--line); background: transparent; text-align: left; font: inherit; font-size: 12.5px; color: var(--text); cursor: pointer">
+<span style="flex: 1">{{ group.title }}</span>
+<span style="{{ group.badgeStyle }}"><span aria-hidden="true" style="width: 6px; height: 6px; border-radius: 999px; background: currentColor"></span>{{ group.badge }}</span>
+</button></li>
+</sc-for>
+</ul>
+<div style="padding: 12px 12px 4px; font-size: 10.5px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--text-3)">Diagnostics</div>
+<ul role="list" style="list-style: none; margin: 0; padding: 0">
+<li><button type="button" style="width: 100%; display: flex; align-items: center; gap: 10px; padding: 8px 12px; border: 0; border-bottom: 1px solid var(--line); background: transparent; text-align: left; font: inherit; font-size: 12.5px; color: var(--text); cursor: pointer">
+<span style="display: flex; flex-direction: column; min-width: 0; flex: 1"><span>Request log</span><span style="font-size: 12px; color: var(--text-3)">The newest requests the journal served</span></span>
+<span style="display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--tone-good)"><span aria-hidden="true" style="width: 6px; height: 6px; border-radius: 999px; background: currentColor"></span>Recording</span>
+</button></li>
+<li><button type="button" aria-current="true" style="width: 100%; display: flex; align-items: center; gap: 10px; padding: 8px 12px; border: 0; border-bottom: 1px solid var(--line); background: var(--sel); text-align: left; font: inherit; font-size: 12.5px; color: var(--text); cursor: pointer">
+<span style="display: flex; flex-direction: column; min-width: 0; flex: 1"><span>Services</span><span style="font-size: 12px; color: var(--text-3)">{{ servicesSubline }}</span></span>
+<span style="{{ servicesBadgeStyle }}"><span aria-hidden="true" style="{{ servicesBadgeDot }}"></span>{{ servicesBadge }}</span>
+</button></li>
+</ul>
+</nav>
+
+<section data-setting-reader="services" style="flex: 1; min-width: 0; display: flex; flex-direction: column; min-height: 0">
+<header style="flex: none; display: flex; align-items: flex-start; gap: 12px; padding: 16px 16px 8px">
+<div style="flex: 1">
+<h2 style="margin: 0; font-size: 15px; font-weight: 600">Services</h2>
+<p style="margin: 2px 0 0; font-size: 12px; color: var(--text-2)">What this installation runs. The updater reports the engine every 10 seconds; agent containers are read from the agent daemon.</p>
+</div>
+<span style="{{ reportedStyle }}">{{ reportedText }}</span>
+</header>
+
+<div role="tablist" aria-label="Services" style="flex: none; display: flex; gap: 18px; padding: 0 16px; border-bottom: 1px solid var(--line)">
+<button type="button" role="tab" aria-selected="{{ isEngine }}" onClick="{{ pickEngine }}" style="{{ engineTabStyle }}">Engine <span style="font-variant-numeric: tabular-nums">{{ engineCount }}</span></button>
+<button type="button" role="tab" aria-selected="{{ isAgents }}" onClick="{{ pickAgents }}" style="{{ agentsTabStyle }}">Agent containers <span style="font-variant-numeric: tabular-nums">{{ agentCount }}</span></button>
+</div>
+
+<div style="flex: 1; min-height: 0; display: flex">
+<div role="tabpanel" style="flex: 1; min-width: 0; overflow: auto; position: relative">
+
+<sc-if value="{{ showUpdaterNotice }}" hint-placeholder-val="{{ false }}">
+<div role="status" style="margin: 12px 16px 4px; display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px; border: 1px solid var(--border-2); border-radius: 8px; background: var(--raised)">
+<svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="var(--tone-warn)" stroke-width="1.5" style="flex: none; margin-top: 1px"><circle cx="8" cy="8" r="6.25"></circle><path d="M8 4.75v3.75M8 10.75v.5" stroke-linecap="round"></path></svg>
+<div style="flex: 1; font-size: 12px; color: var(--text-2)">
+<div style="font-size: 12.5px; font-weight: 600; color: var(--text)">The updater has not reported for 23 minutes</div>
+<div>The states and logs below are from its last report at 13:41, so they may be out of date. On the machine, start it with <code style="font-family: 'Geist Mono', ui-monospace, monospace; font-size: 11.5px; background: var(--chip); border-radius: 4px; padding: 1px 4px">docker compose --profile updater up -d updater</code>.</div>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{ isEngine }}" hint-placeholder-val="{{ true }}">
+<div style="{{ engineHeadStyle }}">
+<span></span><span>Service</span><span>Status</span>
+<sc-if value="{{ isWide }}" hint-placeholder-val="{{ true }}"><span>Health</span><span>Since</span><span style="text-align: right">Restarts</span></sc-if>
+</div>
+<ul role="list" style="{{ engineListStyle }}">
+<sc-for list="{{ engineRows }}" as="row" hint-placeholder-count="11">
+<li><button type="button" onClick="{{ row.pick }}" aria-current="{{ row.current }}" style="{{ row.rowStyle }}">
+<span style="display: flex; justify-content: center">
+<sc-if value="{{ row.isDown }}" hint-placeholder-val="{{ false }}"><span role="img" aria-label="Not running" title="Not running" style="width: 8px; height: 8px; border-radius: 999px; background: var(--danger)"></span></sc-if>
+<sc-if value="{{ row.isUnknown }}" hint-placeholder-val="{{ false }}"><span role="img" aria-label="Not reported" title="Not reported" style="width: 7px; height: 7px; box-sizing: border-box; border-radius: 999px; border: 1.5px solid var(--status-waiting)"></span></sc-if>
+</span>
+<span style="display: flex; flex-direction: column; min-width: 0"><span style="font-family: 'Geist Mono', ui-monospace, monospace; font-size: 12px; color: {{ row.nameColor }}">{{ row.name }}</span><span style="font-size: 11px; color: var(--text-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{ row.role }}</span></span>
+<span style="{{ row.statusStyle }}"><span aria-hidden="true" style="{{ row.statusDot }}"></span>{{ row.status }}</span>
+<sc-if value="{{ isWide }}" hint-placeholder-val="{{ true }}">
+<span style="{{ row.healthStyle }}">{{ row.health }}</span>
+<span style="font-size: 12px; color: var(--text-2); font-variant-numeric: tabular-nums; white-space: nowrap">{{ row.since }}</span>
+<span style="{{ row.restartStyle }}">{{ row.restarts }}</span>
+</sc-if>
+</button></li>
+</sc-for>
+</ul>
+</sc-if>
+
+<sc-if value="{{ isAgents }}" hint-placeholder-val="{{ false }}">
+<sc-if value="{{ hasAgents }}" hint-placeholder-val="{{ true }}">
+<div style="{{ agentHeadStyle }}">
+<span>Container</span><span>Agent or purpose</span><span>State</span>
+<sc-if value="{{ isWide }}" hint-placeholder-val="{{ true }}"><span>Since</span></sc-if>
+</div>
+<ul role="list" style="list-style: none; margin: 0; padding: 0">
+<sc-for list="{{ agentRows }}" as="row" hint-placeholder-count="5">
+<li><button type="button" onClick="{{ row.pick }}" aria-current="{{ row.current }}" style="{{ row.rowStyle }}">
+<span style="display: flex; flex-direction: column; min-width: 0"><span style="font-size: 12.5px; color: var(--text)">{{ row.purpose }}</span><span style="font-family: 'Geist Mono', ui-monospace, monospace; font-size: 11px; color: var(--text-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{ row.container }}</span></span>
+<span style="display: flex; flex-direction: column; min-width: 0"><span style="font-size: 12.5px; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{ row.who }}</span><span style="font-size: 11px; color: var(--text-3)">{{ row.detail }}</span></span>
+<span style="{{ row.statusStyle }}"><span aria-hidden="true" style="{{ row.statusDot }}"></span>{{ row.status }}</span>
+<sc-if value="{{ isWide }}" hint-placeholder-val="{{ true }}"><span style="font-size: 12px; color: var(--text-2); font-variant-numeric: tabular-nums; white-space: nowrap">{{ row.since }}</span></sc-if>
+</button></li>
+</sc-for>
+</ul>
+</sc-if>
+<sc-if value="{{ noAgents }}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 96px 24px; text-align: center; font-size: 14px; color: var(--text-3)">
+<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="margin-bottom: 8px"><rect x="3.5" y="6.5" width="17" height="11" rx="2"></rect><path d="M7.5 10.5v3M11 10.5v3M14.5 10.5v3"></path></svg>
+<div style="font-weight: 500; color: var(--text-2)">No agent containers</div>
+<div style="max-width: 380px; margin-top: 4px; font-size: 12.5px">A container shows here while an agent takes a turn, an account signs in or a project folder is managed. The agent daemon is running and holds none now.</div>
+</div>
+</sc-if>
+</sc-if>
+
+</div>
+
+<sc-if value="{{ hasLog }}" hint-placeholder-val="{{ false }}">
+<aside aria-label="{{ logLabel }}" style="width: 540px; flex: none; display: flex; flex-direction: column; min-height: 0; border-left: 1px solid var(--line); background: var(--bg-2)">
+<header style="flex: none; display: flex; align-items: flex-start; gap: 8px; padding: 12px 12px 10px 16px; border-bottom: 1px solid var(--line)">
+<div style="flex: 1; min-width: 0">
+<div style="display: flex; align-items: center; gap: 8px"><h3 style="margin: 0; font-family: 'Geist Mono', ui-monospace, monospace; font-size: 13px; font-weight: 500">{{ log.title }}</h3><span style="{{ log.statusStyle }}"><span aria-hidden="true" style="{{ log.statusDot }}"></span>{{ log.status }}</span></div>
+<div style="margin-top: 2px; font-size: 11px; color: var(--text-3); font-variant-numeric: tabular-nums">{{ log.meta }}</div>
+</div>
+<button type="button" aria-label="Copy the log" title="Copy the log" style="width: 26px; height: 26px; display: inline-flex; align-items: center; justify-content: center; border: 0; border-radius: 6px; background: transparent; color: var(--text-3); cursor: pointer"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="5.5" y="5.5" width="8" height="8" rx="1.5"></rect><path d="M10.5 3.5v-.5a1 1 0 0 0-1-1h-6a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h.5"></path></svg></button>
+<button type="button" aria-label="Close the log" title="Close the log" onClick="{{ closeLog }}" style="width: 26px; height: 26px; display: inline-flex; align-items: center; justify-content: center; border: 0; border-radius: 6px; background: transparent; color: var(--text-3); cursor: pointer"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M4 4l8 8M12 4l-8 8"></path></svg></button>
+</header>
+<sc-if value="{{ log.isCut }}" hint-placeholder-val="{{ false }}">
+<div style="flex: none; padding: 6px 16px; font-size: 11px; color: var(--text-3); border-bottom: 1px solid var(--line)">The last 1000 lines the updater keeps. Older ones stay on the machine: <code style="font-family: 'Geist Mono', ui-monospace, monospace">docker compose logs {{ log.title }}</code></div>
+</sc-if>
+<div data-log-body style="position: relative; flex: 1; min-height: 0; overflow: auto; background: var(--term); padding: 8px 0; font-family: 'Geist Mono', ui-monospace, monospace; font-size: 11.5px; line-height: 1.55">
+<sc-for list="{{ log.lines }}" as="line" hint-placeholder-count="12">
+<div style="display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 10px; padding: 0 14px"><span style="color: var(--term-dim); font-variant-numeric: tabular-nums">{{ line.time }}</span><span style="white-space: pre-wrap; overflow-wrap: anywhere; color: {{ line.color }}">{{ line.text }}</span></div>
+</sc-for>
+</div>
+<sc-if value="{{ log.isCut }}" hint-placeholder-val="{{ false }}">
+<div style="flex: none; display: flex; justify-content: center; padding: 8px; border-top: 1px solid var(--line)">
+<button type="button" style="display: inline-flex; align-items: center; gap: 6px; height: 26px; padding: 0 10px; border: 1px solid var(--border-2); border-radius: 7px; background: var(--bg); color: var(--text); font: inherit; font-size: 12px; cursor: pointer"><svg aria-hidden="true" width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M8 3v10M4 9l4 4 4-4"></path></svg>Newest lines</button>
+</div>
+</sc-if>
+</aside>
+</sc-if>
+
+</div>
+</section>
+</div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["light","dark"],"default":"light"},"scenario":{"editor":"enum","options":["running","down","updater","agents-empty","updating","failed"],"default":"running"},"tab":{"editor":"enum","options":["engine","agents"],"default":"engine"},"open":{"editor":"text","default":""},"log":{"editor":"enum","options":["short","long"],"default":"short"},"update":{"editor":"enum","options":["","building","installing","restarting","done","failed"],"default":""},"$preview":{"width":1280,"height":780}}'>
+class Component extends DCLogic {
+  palette(theme) {
+    const light = { bg: '#ffffff', 'bg-2': '#fbfaf9', raised: '#f7f6f4', sel: '#e8e5e1', chip: '#edeae6', 'border-2': '#dcd8d3', line: '#e9e6e2', text: '#1c1a18', 'text-2': '#4a4540', 'text-3': '#625c56', 'text-4': '#6f6962', brand: '#262422', 'tone-good': '#2e8a4e', 'tone-warn': '#a4731a', danger: '#bf4f3d', 'status-waiting': '#c2650f', 'status-working': '#5d7fae', term: '#181715', 'term-dim': '#a09a93', 'term-out': '#d9d5d0', 'term-error': '#f0a294' };
+    const dark = { bg: '#141312', 'bg-2': '#11100f', raised: '#1a1817', sel: '#252220', chip: '#282523', 'border-2': '#33302d', line: '#252220', text: '#e9e6e2', 'text-2': '#b0aaa3', 'text-3': '#a09a93', 'text-4': '#9a948d', brand: '#e8e6e3', 'tone-good': '#63b37c', 'tone-warn': '#d8a94a', danger: '#df8b7e', 'status-waiting': '#e7a052', 'status-working': '#8aa2c4', term: '#0b0a0a', 'term-dim': '#a09a93', 'term-out': '#d9d5d0', 'term-error': '#f0a294' };
+    const chosen = theme === 'dark' ? dark : light;
+    return Object.keys(chosen).map((key) => '--' + key + ': ' + chosen[key]).join('; ');
+  }
+
+  badgeStyle(color) {
+    return 'display: inline-flex; align-items: center; gap: 6px; font-size: 12px; white-space: nowrap; color: ' + color;
+  }
+
+  dotStyle(isHollow) {
+    return isHollow
+      ? 'width: 7px; height: 7px; box-sizing: border-box; border-radius: 999px; border: 1.5px solid currentColor'
+      : 'width: 6px; height: 6px; border-radius: 999px; background: currentColor';
+  }
+
+  engineServices(scenario) {
+    const rows = [
+      { id: 'app', role: 'Pages, the API and the agents’ tools', health: 'Healthy', since: '3 d 4 h' },
+      { id: 'web', role: 'Serves the journal on its address', health: 'Healthy', since: '3 d 4 h' },
+      { id: 'queue', role: 'Runs queued work', health: 'Healthy', since: '3 d 4 h' },
+      { id: 'scheduler', role: 'Runs timed commands', health: 'Healthy', since: '3 d 4 h' },
+      { id: 'ticker', role: 'Moves agent states on', health: 'Healthy', since: '3 d 4 h' },
+      { id: 'reverb', role: 'Keeps open pages live', health: 'Healthy', since: '3 d 4 h' },
+      { id: 'share', role: 'Serves shared links', health: 'Healthy', since: '3 d 4 h' },
+      { id: 'postgres', role: 'Database', health: 'Healthy', since: '12 d' },
+      { id: 'redis', role: 'Cache and queues', health: 'Healthy', since: '12 d' },
+      { id: 'agent-docker', role: 'Agent daemon: runs the agent containers', health: 'Healthy', since: '3 d 4 h' },
+      { id: 'updater', role: 'Updates the journal and reports the engine', health: 'No check', since: '3 d 4 h' },
+    ];
+    return rows.map((row) => {
+      let state = 'running';
+      let status = 'Running';
+      let health = row.health;
+      let since = row.since;
+      let restarts = 0;
+      if (scenario === 'down' && row.id === 'queue') {
+        state = 'down'; status = 'Exited (255)'; health = '—'; since = '14:02, 6 min'; restarts = 4;
+      }
+      if (scenario === 'updater' && row.id === 'updater') {
+        state = 'unknown'; status = 'Not reporting'; health = '—'; since = 'Last report 13:41';
+      }
+      if (scenario === 'updating' && row.id === 'updater') {
+        state = 'busy'; status = 'Updating'; since = 'Building 669e948';
+      }
+      return Object.assign({}, row, { name: row.id, state, status, health, since, restarts });
+    });
+  }
+
+  agentContainers(scenario) {
+    if (scenario === 'agents-empty') return [];
+    return [
+      { id: 'turn-7f3a', purpose: 'Agent turn', container: 'journal-turn-7f3a', who: 'Dieter Rams', detail: 'Claude Code, designer', state: 'running', status: 'Running', since: '2 min' },
+      { id: 'turn-91c2', purpose: 'Agent turn', container: 'journal-turn-91c2', who: 'Grace Hopper', detail: 'Codex, worker', state: 'running', status: 'Running', since: '14 s' },
+      { id: 'signin-2b80', purpose: 'Sign-in', container: 'journal-signin-2b80', who: 'Claude account', detail: 'Waiting for the browser', state: 'running', status: 'Running', since: '1 min' },
+      { id: 'folders', purpose: 'Folder manager', container: 'journal-folder-manager', who: 'Project folders', detail: '3 projects connected', state: 'running', status: 'Running', since: '3 d 4 h' },
+      { id: 'turn-0d5e', purpose: 'Agent turn', container: 'journal-turn-0d5e', who: 'Ada Lovelace', detail: 'Claude Code, main agent', state: 'done', status: 'Exited (0)', since: 'Ended 3 min ago' },
+    ];
+  }
+
+  stateColor(state) {
+    return { running: 'var(--tone-good)', down: 'var(--danger)', unknown: 'var(--tone-warn)', done: 'var(--text-4)', busy: 'var(--status-working)' }[state];
+  }
+
+  healthColor(health) {
+    return { Healthy: 'var(--tone-good)', Unhealthy: 'var(--danger)', Starting: 'var(--tone-warn)' }[health] || 'var(--text-4)';
+  }
+
+  clock(seconds) {
+    const h = Math.floor(seconds / 3600) % 24;
+    const m = Math.floor(seconds / 60) % 60;
+    const s = seconds % 60;
+    return [h, m, s].map((n) => String(n).padStart(2, '0')).join(':');
+  }
+
+  shortLog(id, scenario) {
+    const plain = (time, text) => ({ time, text, color: 'var(--term-out)' });
+    const fault = (time, text) => ({ time, text, color: 'var(--term-error)' });
+    if (id === 'queue' && scenario === 'down') {
+      return [
+        plain('14:01:52', 'Processing: App\\Bus\\Jobs\\RunCommandJob'),
+        plain('14:01:52', 'Processed:  App\\Bus\\Jobs\\RunCommandJob (38 ms)'),
+        plain('14:01:58', 'Processing: App\\Skills\\Jobs\\BuildSkillGenerationJob'),
+        fault('14:02:07', 'PHP Fatal error:  Allowed memory size of 536870912 bytes exhausted (tried to allocate 20480 bytes) in /var/www/html/vendor/laravel/framework/src/Illuminate/Collections/Collection.php on line 1622'),
+        fault('14:02:07', 'Worker stopped with exit code 255'),
+        plain('14:02:09', 'Restarted by Docker (4th time in 10 min)'),
+        fault('14:02:11', 'PHP Fatal error:  Allowed memory size of 536870912 bytes exhausted (tried to allocate 20480 bytes)'),
+        fault('14:02:11', 'Worker stopped with exit code 255'),
+      ];
+    }
+    if (id === 'updater' && scenario === 'failed') {
+      return [
+        plain('14:02:10', 'installing version-6 669e948 (installed: 2f1c0a9)'),
+        plain('14:02:14', '#12 [app vendor 4/6] RUN composer install --no-dev --prefer-dist'),
+        plain('14:03:41', '#12 41.20 Your requirements could not be resolved to an installable set of packages.'),
+        fault('14:03:41', '#12 ERROR: process "/bin/sh -c composer install --no-dev --prefer-dist" did not complete successfully: exit code: 2'),
+        fault('14:03:41', 'failed to solve: process "/bin/sh -c composer install --no-dev --prefer-dist" did not complete successfully: exit code: 2'),
+        fault('14:03:42', '669e948 failed to install; the next commit is tried'),
+        plain('14:03:52', 'Report written: 11 services, 0 down'),
+      ];
+    }
+    if (id.indexOf('turn-') === 0) {
+      return [
+        plain('14:06:01', 'Session 4f2a started: Claude Code, profile journal-designer'),
+        plain('14:06:01', 'Project agent-journal mounted at /workspace'),
+        plain('14:06:03', 'Hook SessionStart answered in 41 ms'),
+        plain('14:06:09', 'Tool call: Bash  journal overview'),
+        plain('14:06:10', 'Tool call: Bash  ls resources/js/settings/pages/settings'),
+        plain('14:06:22', 'Tool call: Read  resources/js/settings/pages/settings/Settings.vue'),
+        plain('14:07:40', 'Tool call: Artifact  quickstart'),
+        plain('14:08:05', 'Turn still running, 2 min 4 s'),
+      ];
+    }
+    return [
+      plain('14:07:58', 'GET /settings?section=services 200 31 ms'),
+      plain('14:08:03', 'GET /tasks/4782 200 44 ms'),
+      plain('14:08:11', 'GET /settings?section=request-log 200 28 ms'),
+    ];
+  }
+
+  longLog() {
+    const lines = [];
+    const paths = ['/tasks/4757', '/settings?section=services', '/chat/env-6', '/plans/112', '/docs/210?section=72', '/projects', '/mcp'];
+    for (let step = 0; step < 1000; step++) {
+      const time = this.clock(12 * 3600 + 45 * 60 + step * 5);
+      if (step % 37 === 20) {
+        lines.push({ time, text: 'WARN  Slow request: POST /mcp took 2418 ms (tool dispatch_subagent; app/Http/Mcp/Tools/DispatchSubagentTool.php:61, App\\Bus\\CommandBus::dispatch, App\\Agents\\Handlers\\DispatchSubagentHandler::handle)', color: 'var(--term-error)' });
+        continue;
+      }
+      const path = paths[step % paths.length];
+      const ms = 12 + ((step * 17) % 80);
+      lines.push({ time, text: 'GET ' + path + ' 200 ' + ms + ' ms', color: 'var(--term-out)' });
+    }
+    return lines;
+  }
+
+  componentDidMount() { this.scrollLogs(); }
+  componentDidUpdate() { this.scrollLogs(); }
+  scrollLogs() {
+    document.querySelectorAll('[data-log-body]').forEach((body) => { body.scrollTop = body.scrollHeight; });
+  }
+
+  renderVals() {
+    const theme = this.props.theme ?? 'light';
+    const scenario = this.props.scenario ?? 'running';
+    const update = this.props.update ?? '';
+    const tab = this.state.tab ?? this.props.tab ?? 'engine';
+    const open = this.state.open !== undefined ? this.state.open : (this.props.open ?? '');
+    const isLong = (this.props.log ?? 'short') === 'long';
+    const isEngine = tab === 'engine';
+    const isAgents = tab === 'agents';
+
+    const engine = this.engineServices(scenario);
+    const agents = this.agentContainers(scenario);
+    const opened = isEngine ? engine.find((row) => row.id === open) : agents.find((row) => row.id === open);
+    const hasLog = Boolean(opened);
+    const isWide = !hasLog;
+    const isStale = scenario === 'updater';
+
+    const rowGrid = (columns, isOpen) => 'width: 100%; display: grid; grid-template-columns: ' + columns + '; align-items: center; gap: 12px; padding: 8px 16px 8px 12px; border: 0; border-bottom: 1px solid var(--line); text-align: left; font: inherit; color: var(--text); cursor: pointer; background: ' + (isOpen ? 'var(--sel)' : 'transparent');
+    const engineColumns = isWide ? '16px minmax(0, 1fr) 120px 90px 140px 64px' : '16px minmax(0, 1fr) 120px';
+    const agentColumns = isWide ? 'minmax(0, 1fr) minmax(0, 1fr) 110px 120px' : 'minmax(0, 1fr) minmax(0, 1fr) 100px';
+    const headStyle = (columns) => 'position: sticky; top: 0; z-index: 1; display: grid; grid-template-columns: ' + columns + '; gap: 12px; padding: 8px 16px 6px 12px; background: var(--bg); border-bottom: 1px solid var(--line); font-size: 11.5px; color: var(--text-3)';
+
+    const engineRows = engine.map((row) => Object.assign({}, row, {
+      isDown: row.state === 'down',
+      isUnknown: row.state === 'unknown',
+      current: row.id === open ? 'true' : 'false',
+      nameColor: row.state === 'down' ? 'var(--danger)' : 'var(--text)',
+      rowStyle: rowGrid(engineColumns, row.id === open),
+      statusStyle: this.badgeStyle(this.stateColor(row.state)),
+      statusDot: this.dotStyle(row.state === 'unknown'),
+      healthStyle: 'font-size: 12px; white-space: nowrap; color: ' + this.healthColor(row.health),
+      restartStyle: 'font-size: 12px; text-align: right; font-variant-numeric: tabular-nums; color: ' + (row.restarts > 0 ? 'var(--tone-warn)' : 'var(--text-4)'),
+      pick: () => this.setState({ open: row.id }),
+    }));
+    const agentRows = agents.map((row) => Object.assign({}, row, {
+      current: row.id === open ? 'true' : 'false',
+      rowStyle: rowGrid(agentColumns, row.id === open),
+      statusStyle: this.badgeStyle(this.stateColor(row.state)),
+      statusDot: this.dotStyle(false),
+      pick: () => this.setState({ open: row.id }),
+    }));
+
+    const downCount = engine.filter((row) => row.state === 'down').length;
+    let servicesBadge = 'All running';
+    let servicesColor = 'var(--tone-good)';
+    let isHollow = false;
+    if (downCount > 0) { servicesBadge = downCount + ' down'; servicesColor = 'var(--danger)'; }
+    if (isStale) { servicesBadge = 'Not reporting'; servicesColor = 'var(--tone-warn)'; isHollow = true; }
+    if (scenario === 'updating') { servicesBadge = 'Updating'; servicesColor = 'var(--status-working)'; }
+
+    let reportedText = 'Reported 14:08:10';
+    if (isStale) reportedText = 'Last report 13:41';
+    if (scenario === 'updating') reportedText = 'Reported 14:06:00, paused while updating';
+
+    let log = { title: '', status: '', meta: '', lines: [], isCut: false, statusStyle: '', statusDot: '' };
+    if (opened) {
+      const lines = isLong ? this.longLog() : this.shortLog(opened.id, scenario);
+      const readAt = isStale && isEngine ? 'from the updater’s last report at 13:41' : 'read 14:08:12';
+      const source = isEngine ? 'written by the updater' : 'read from the agent daemon';
+      log = {
+        title: isEngine ? opened.name : opened.container,
+        status: opened.status,
+        meta: lines.length + ' lines, ' + readAt + ', ' + source,
+        lines,
+        isCut: isLong,
+        statusStyle: this.badgeStyle(this.stateColor(opened.state)),
+        statusDot: this.dotStyle(opened.state === 'unknown'),
+      };
+    }
+
+    const tabStyle = (isActive) => 'display: inline-flex; align-items: center; gap: 6px; padding: 7px 0; border: 0; background: transparent; font: inherit; font-size: 11.5px; letter-spacing: 0.03em; cursor: pointer; color: ' + (isActive ? 'var(--text)' : 'var(--text-3)') + '; box-shadow: ' + (isActive ? 'inset 0 -1px 0 var(--brand)' : 'none');
+
+    return {
+      rootStyle: this.palette(theme),
+      theme,
+      update,
+      hasUpdate: update !== '',
+      journalGroups: [
+        { title: 'General', subline: 'Agent Journal' },
+        { title: 'Agents', subline: 'How agents start and what they may use' },
+        { title: 'Sharing', subline: 'Links you share with others' },
+      ],
+      domainGroups: [
+        { title: 'Tasks', badge: 'On', badgeStyle: this.badgeStyle('var(--tone-good)') },
+        { title: 'Plans', badge: 'On', badgeStyle: this.badgeStyle('var(--tone-good)') },
+        { title: 'Reminders', badge: 'Off', badgeStyle: this.badgeStyle('var(--text-4)') },
+      ],
+      servicesSubline: '11 engine services, ' + agents.length + ' agent containers',
+      servicesBadge,
+      servicesBadgeStyle: this.badgeStyle(servicesColor),
+      servicesBadgeDot: this.dotStyle(isHollow),
+      reportedText,
+      reportedStyle: 'flex: none; margin-top: 2px; font-size: 11px; font-variant-numeric: tabular-nums; color: ' + (isStale ? 'var(--tone-warn)' : 'var(--text-3)'),
+      isEngine, isAgents,
+      engineTabStyle: tabStyle(isEngine),
+      agentsTabStyle: tabStyle(isAgents),
+      engineCount: engine.length,
+      agentCount: agents.length,
+      pickEngine: () => this.setState({ tab: 'engine', open: '' }),
+      pickAgents: () => this.setState({ tab: 'agents', open: '' }),
+      showUpdaterNotice: isStale && isEngine,
+      isWide,
+      engineHeadStyle: headStyle(engineColumns),
+      agentHeadStyle: headStyle(agentColumns),
+      engineListStyle: 'list-style: none; margin: 0; padding: 0; opacity: ' + (isStale ? '0.6' : '1'),
+      engineRows, agentRows,
+      hasAgents: agents.length > 0,
+      noAgents: agents.length === 0,
+      hasLog,
+      logLabel: 'Log of ' + log.title,
+      log,
+      closeLog: () => this.setState({ open: '' }),
+    };
+  }
+}
+</script>
+</body>
+</html>

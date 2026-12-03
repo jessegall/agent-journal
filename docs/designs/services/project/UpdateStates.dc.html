@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Update bar, every step</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&amp;family=Geist+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="{{ rootStyle }}">
+<div style="width: 1280px; height: 440px; box-sizing: border-box; padding: 24px 0; display: flex; flex-direction: column; gap: 20px; background: var(--bg); font-family: Geist, -apple-system, 'Segoe UI', system-ui, sans-serif; color: var(--text)">
+<sc-for list="{{ steps }}" as="step" hint-placeholder-count="5">
+<div style="display: flex; flex-direction: column; gap: 6px">
+<div style="padding: 0 24px; font-size: 11.5px; color: var(--text-3)">{{ step.caption }}</div>
+<div style="border-top: 1px solid var(--line)"><dc-import name="UpdateBar" theme="{{ theme }}" step="{{ step.key }}" hint-size="1280px,32px"></dc-import></div>
+</div>
+</sc-for>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["light","dark"],"default":"light"},"$preview":{"width":1280,"height":440}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const theme = this.props.theme ?? 'light';
+    const palette = theme === 'dark'
+      ? '--bg: #141312; --line: #252220; --text: #e9e6e2; --text-3: #a09a93'
+      : '--bg: #ffffff; --line: #e9e6e2; --text: #1c1a18; --text-3: #625c56';
+    return {
+      theme,
+      rootStyle: palette,
+      steps: [
+        { key: 'building', caption: 'Building: from the moment the updater starts installing a new commit. Pages keep working.' },
+        { key: 'installing', caption: 'Installing: migrations and the new code. Still working.' },
+        { key: 'restarting', caption: 'Restarting: the app and live connection go away for a few seconds; the bar holds its last step.' },
+        { key: 'done', caption: 'Done: shown on the reloaded page for 10 seconds, then it slides away. Hide ends it at once.' },
+        { key: 'failed', caption: 'Failed: stays until hidden, once per failed commit; the log link is the owner’s only.' },
+      ],
+    };
+  }
+}
+</script>
+</body>
+</html>
