@@ -48,7 +48,7 @@ const work: AccountRowData = {
 };
 
 const row = { key: "acc-1", label: "Work", line: null, href: "/accounts/acc-1", icon: null, mark: null, markLabel: null, account: work };
-const rowComponent = { owner: null, path: "profiles/pages/accounts/partials/AccountRow" };
+const rowComponent = { owner: null, path: "pages/accounts/partials/AccountRow" };
 const addAccount = { label: "Add account", icon: null, href: "/accounts?add=1", dialog: null, options: [], isDrafted: false, optionsLabel: null };
 const actions = { primary: addAccount, secondary: [], menu: [], menuLabel: "More actions" };
 const empty = { icon: "accounts", title: "No accounts yet", text: "Add one." } as const;
@@ -63,7 +63,7 @@ describe("the Accounts page", () => {
         await flushPromises();
 
         expect(view.get("[data-account-row='acc-1']").text()).toContain(
-            "Claude Code subscription · default for new starts",
+            "Claude Code subscription · default for new agents",
         );
         expect(view.get("[data-account-row='acc-1']").text()).toContain("Signed in");
         expect(view.find("[data-reader-start]").exists()).toBe(true);
@@ -88,7 +88,7 @@ describe("the Accounts page", () => {
             },
         });
 
-        expect(view.get("[data-account-reader]").text()).toContain("Default for new starts");
+        expect(view.get("[data-account-reader]").text()).toContain("Default account for new agents");
         expect(view.get("[data-account-reader]").text()).toContain("New starts run on Home, the default.");
         expect((view.get("[data-account-name]").element as HTMLInputElement).value).toBe("Work");
         expect(view.get("[data-account-reader]").text()).toContain("Remove account");

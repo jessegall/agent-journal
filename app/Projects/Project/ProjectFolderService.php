@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Projects\Project;
 
 use App\Docker\Contracts\DockerService;
+use App\Docker\Dtos\Container;
 use App\Docker\Dtos\ContainerStart;
 use App\Docker\Dtos\DockerfileImage;
 use App\Docker\Dtos\Mount;
@@ -189,26 +190,24 @@ final readonly class ProjectFolderService
 
         $containerName = 'journal-project-manager-'.strtolower((string) Str::ulid());
 
-        $container = $this->docker->startContainer(new ContainerStart(
+        $start = new ContainerStart(
             self::MANAGER_IMAGE,
             $containerName,
             $command,
             ['EXPORT_ROOT' => $target, ...$environment],
             $hosts,
             mounts: [new Mount($source, $target, false)],
-        ));
+        );
 
-        try {
+        $output = $this->docker->withTemporaryContainer($start, function (Container $container) use ($observe): string {
             if ($observe === null) {
                 $this->docker->waitForExit($container->id, $this->seconds);
             } else {
                 $this->observeClone($container->id, $observe);
             }
 
-            $output = $this->docker->outputOf($container->id);
-        } finally {
-            $this->docker->removeContainer($container->id);
-        }
+            return $this->docker->outputOf($container->id);
+        });
 
         if (preg_match('/RECEIPT (\{.*\})/', $output, $line) !== 1) {
             throw ProjectFolderReceiptMissing::forOperation($operationId);

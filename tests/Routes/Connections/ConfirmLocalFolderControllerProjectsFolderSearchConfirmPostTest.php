@@ -18,7 +18,7 @@ use Tests\Support\Entries\RouteCall;
 use Tests\Support\Seeding\TestJournal;
 
 #[TestsRoute('POST', 'connections.projects.folder-search.confirm')]
-final class ConfirmLocalFolderControllerTest extends GuardedRouteEntryTestCase
+final class ConfirmLocalFolderControllerProjectsFolderSearchConfirmPostTest extends GuardedRouteEntryTestCase
 {
     public function test_a_path_outside_the_results_does_not_bind(): void
     {

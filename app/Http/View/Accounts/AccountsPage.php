@@ -114,7 +114,7 @@ final class AccountsPage extends ListPage
 
     protected function rowComponent(): string
     {
-        return 'profiles/pages/accounts/partials/AccountRow';
+        return 'pages/accounts/partials/AccountRow';
     }
 
     private function rowOf(AccountRowData $account): AccountListRowData

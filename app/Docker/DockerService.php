@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Docker;
 
+use App\Docker\Concerns\RunsTemporaryContainers;
 use App\Docker\Contracts\DockerImage;
 use App\Docker\Contracts\DockerService as DockerServiceContract;
 use App\Docker\Dtos\Container;
@@ -21,6 +22,8 @@ use App\Docker\Exceptions\MountsRefused;
  */
 final readonly class DockerService implements DockerServiceContract
 {
+    use RunsTemporaryContainers;
+
     public function __construct(private DockerClient $client) {}
 
     public function buildImage(DockerImage $image): void
