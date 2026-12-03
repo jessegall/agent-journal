@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Domain\Chat\Tests\Commands;
 
 use App\Actors\ActorReference;
-use App\Inboxes\Models\Inbox;
 use App\Processes\Models\ProcessRun;
 use Domain\Chat\Commands\PublishRunToChat\PublishRunToChatCommand;
 use Domain\Chat\Enums\ChatMessageType;
@@ -28,7 +27,7 @@ final class PublishRunToChatTest extends TestCase
     public function test_the_run_docks_with_one_chat_mark(): void
     {
         $run = $this->journal->owner()->agent('Builder')->actAs('Builder')->createProcessRun('Build', 'cat composer.json');
-        $chat = Inbox::findPersonalOf(ActorReference::of($this->journal->agentCalled('Builder')))->id;
+        $chat = $this->journal->inboxes()->defaultOf(ActorReference::of($this->journal->agentCalled('Builder')))->id;
 
         $this->journal->runAs('Builder', new PublishRunToChatCommand($run->id));
 

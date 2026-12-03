@@ -4,21 +4,21 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Commands\FocusTask;
 
-use App\States\Contracts\StateBuilder;
+use App\States\CallerStackTargets;
 use App\States\Contracts\Work\AgentFocusStore;
-use App\States\Contracts\Work\AgentStacks;
 use App\States\Exceptions\FrameNotHeld;
 use Domain\Tasks\Commands\Support\TaskCommandHandler;
+use Domain\Tasks\Events\TaskFocusChanged;
 use Domain\Tasks\Exceptions\TaskChangedSinceRead;
 use Domain\Tasks\Models\Task;
-use Domain\Tasks\Support\States\StartPayloads\TaskWorkStart;
+use Illuminate\Contracts\Events\Dispatcher;
 
 final readonly class FocusTaskHandler extends TaskCommandHandler
 {
     public function __construct(
-        private AgentStacks $stacks,
+        private CallerStackTargets $targets,
         private AgentFocusStore $focuses,
-        private StateBuilder $states,
+        private Dispatcher $events,
     ) {}
 
     /**
@@ -31,6 +31,8 @@ final readonly class FocusTaskHandler extends TaskCommandHandler
     public function handle(FocusTaskCommand $command, Task $task): void
     {
         $this->focuses->focus($command->dispatchedBy(), $task);
-        $this->stacks->liftForCaller($this->states->make(new TaskWorkStart($task)));
+        foreach ($this->targets->ofCaller() as $target) {
+            $this->events->dispatch(new TaskFocusChanged($target, $task->id));
+        }
     }
 }

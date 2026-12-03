@@ -113,6 +113,11 @@ final class ActorProviderRegistry implements
         return array_map(strval(...), $types);
     }
 
+    public function classOf(string $type): Option
+    {
+        return Option::fromValue($this->actorClasses[$type] ?? null);
+    }
+
     /**
      * @param  class-string<StoredActor>  $actorClass
      * @param  class-string<ActorLabelProvider>  $class

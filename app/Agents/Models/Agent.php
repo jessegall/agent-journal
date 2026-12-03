@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace App\Agents\Models;
 
 use App\Actors\ActorReference;
+use App\Actors\Concerns\HasDefaultInbox;
+use App\Actors\Contracts\DefaultInboxHolder;
 use App\Actors\Contracts\RecipientActor;
 use App\Agents\Concerns\HasProjectColumn;
 use App\Agents\Dtos\AgentProjectChoice;
@@ -64,6 +66,7 @@ use PhpOption\Some;
  * @property-read Collection<int, AgentProject> $projectRows
  * @property CarbonImmutable|null $retired_at
  * @property string|null $current_session_id
+ * @property string|null $default_inbox_id
  * @property-read AgentSession|null $latestSession
  * @property int $runtime_generation
  * @property CarbonImmutable|null $created_at
@@ -76,6 +79,7 @@ use PhpOption\Some;
  */
 final class Agent extends JournalModel implements
     Assignee,
+    DefaultInboxHolder,
     EventSource,
     MessageReceiver,
     MessageSender,
@@ -84,6 +88,7 @@ final class Agent extends JournalModel implements
     RecipientActor
 {
     use BoundedReads;
+    use HasDefaultInbox;
     use HasProjectColumn;
     use Linkable;
     use OrdersByCreation;

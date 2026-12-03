@@ -6,8 +6,7 @@ namespace App\Access\Actions;
 
 use App\Access\Concerns\PasswordValidationRules;
 use App\Access\Models\User;
-use App\Actors\ActorReference;
-use App\Actors\Contracts\PersonalInboxProvisioner;
+use App\Actors\Contracts\DefaultInboxProvisioner;
 use App\Assignments\Contracts\AssignmentTransaction;
 use Illuminate\Contracts\Validation\Factory as ValidationFactory;
 use Illuminate\Validation\Rule;
@@ -20,11 +19,11 @@ final class CreateNewUser implements CreatesNewUsers
     public function __construct(
         private readonly ValidationFactory $validation,
         private readonly AssignmentTransaction $assignments,
-        private readonly PersonalInboxProvisioner $desks,
+        private readonly DefaultInboxProvisioner $inboxes,
     ) {}
 
     /**
-     * Validates and registers the user, then gives them their own desk, so they have an inbox from the start.
+     * Validates and registers the user, with a default inbox.
      *
      * @param  array<string, string>  $input
      */
@@ -38,7 +37,7 @@ final class CreateNewUser implements CreatesNewUsers
 
         return $this->assignments->run(function () use ($input): User {
             $user = User::create($input['name'], $input['email'], $input['password']);
-            $this->desks->provision(ActorReference::of($user), $user->name);
+            $this->inboxes->provision($user, $user->name);
 
             return $user;
         });

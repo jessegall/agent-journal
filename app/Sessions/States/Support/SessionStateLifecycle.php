@@ -11,6 +11,7 @@ use App\Sessions\Events\SessionOpened;
 use App\States\AgentState;
 use App\States\Data\StackTarget;
 use App\States\Frames\Frame;
+use App\States\Mutations\StatePush;
 use App\States\RootState;
 use App\States\StackTransaction;
 use App\States\StartPayloads\SessionStart;
@@ -38,6 +39,7 @@ final readonly class SessionStateLifecycle
         private ServerClock $clock,
         private StateTypes $types,
         private StateBuilder $states,
+        private StatePush $push,
         private DomainRegistry $domains,
         private DomainAvailability $availability,
         private array $baseStates,
@@ -61,21 +63,24 @@ final readonly class SessionStateLifecycle
 
         $start = new SessionStart($target);
 
-        $baseStates = $this->baseStateClasses();
-
-        $places = array_keys($baseStates);
-
-        $base = array_map(
-            fn (string $baseState, int $place) => $this->baseFrameOfClass($baseState, $start, $place === 0),
-            $baseStates,
-            $places,
+        $states = array_map(fn (string $class) => $this->states->makeAs($class, $start), $this->baseStateClasses());
+        $frames = array_map(
+            fn (AgentState $state, int $place) => $this->baseFrameOf($state, $place === 0),
+            $states,
+            array_keys($states),
         );
 
-        $frames = new FrameRecords($base);
+        $created = AgentStackRow::create($target, new FrameRecords($frames), $this->types->ticking());
+        $row = AgentStackRow::findLockedAuthorizedFor($target);
+        $row->frames->checkBottom();
 
-        AgentStackRow::create($target, $frames, $this->types->ticking());
-
-        AgentStackRow::findLockedAuthorizedFor($target)->frames->checkBottom();
+        if ($created) {
+            foreach ($states as $state) {
+                foreach ($state->initialChildren() as $child) {
+                    $this->push->push($target, $row, $child);
+                }
+            }
+        }
     }
 
     /**
@@ -89,7 +94,7 @@ final readonly class SessionStateLifecycle
         $rooted = $this->rootedRecords($records, $start);
 
         $missing = array_filter(
-            $this->contributedBaseStates(),
+            array_slice($this->baseStateClasses(), 1),
             fn (string $baseState) => ! $rooted->holdAnyOf([StateTypes::keyOf($baseState)]),
         );
 

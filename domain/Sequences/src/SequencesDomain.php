@@ -13,6 +13,7 @@ use App\Http\Navigation\Contracts\DraftProducerProvider;
 use App\Http\Navigation\Contracts\NavigationProvider;
 use App\Http\Navigation\Declarations\NavigationItem;
 use App\Http\Navigation\Enums\Icon;
+use App\Records\Contracts\BaseStateProvider;
 use App\Records\Contracts\StateProvider;
 use App\Skills\Contracts\SkillProvider;
 use App\Support\Exports;
@@ -22,8 +23,10 @@ use Domain\Sequences\Policies\SequenceRunPolicy;
 use Domain\Sequences\Support\SequenceDraftProducer;
 use Domain\Sequences\Support\Skills\SequencesSkill;
 use Domain\Sequences\Support\States\FollowSequenceState;
+use Domain\Sequences\Support\States\SequenceRootState;
 
 final class SequencesDomain extends Domain implements
+    BaseStateProvider,
     DraftProducerProvider,
     NavigationProvider,
     PolicyProvider,
@@ -76,9 +79,14 @@ final class SequencesDomain extends Domain implements
             ->build();
     }
 
+    public function baseStates(): array
+    {
+        return [SequenceRootState::class];
+    }
+
     public function states(): array
     {
-        return [FollowSequenceState::class];
+        return [SequenceRootState::class, FollowSequenceState::class];
     }
 
     public function skills(): array

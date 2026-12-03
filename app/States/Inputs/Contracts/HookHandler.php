@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\States\Inputs\Contracts;
 
+use App\Agents\Inputs\AgentNarrated;
 use App\Agents\Inputs\ContextCompacted;
 use App\Agents\Inputs\FileEditRequested;
 use App\Agents\Inputs\PromptSubmitted;
@@ -11,6 +12,7 @@ use App\Agents\Inputs\SessionEnded;
 use App\Agents\Inputs\SessionStarted;
 use App\Agents\Inputs\ShellCommandRequested;
 use App\Agents\Inputs\SkillLoaded;
+use App\Agents\Inputs\StopFailed;
 use App\Agents\Inputs\StopRequested;
 use App\Agents\Inputs\ToolFinished;
 use App\Agents\Inputs\ToolRequested;
@@ -89,6 +91,20 @@ interface HookHandler
      * @return ReplyPart|Command<mixed>|Event|AgentState|Generator<int, ReplyPart|Command<mixed>|Event|AgentState>|void
      */
     public function onSkillLoaded(SkillLoaded $input);
+
+    /**
+     * The agent wrote a piece of mid-turn text.
+     *
+     * @return ReplyPart|Command<mixed>|Event|AgentState|Generator<int, ReplyPart|Command<mixed>|Event|AgentState>|void
+     */
+    public function onAgentNarrated(AgentNarrated $input);
+
+    /**
+     * The driver stopped after reporting a failure.
+     *
+     * @return ReplyPart|Command<mixed>|Event|AgentState|Generator<int, ReplyPart|Command<mixed>|Event|AgentState>|void
+     */
+    public function onStopFailed(StopFailed $input);
 
     /**
      * The agent's session ended.

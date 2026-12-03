@@ -8,10 +8,8 @@ use App\Access\Contracts\ShellAdmission;
 use App\Access\Dtos\AdmissionRefusal;
 use App\Agents\Models\AgentSession;
 use App\Agents\TranslatorAgentTextRenderer;
-use App\Bus\Attributes\AtomicChildren;
 use App\Bus\Contracts\CommandHandler;
 use App\Bus\Contracts\RequestKey;
-use App\Processes\Commands\AttachOutputWork\AttachOutputWorkCommand;
 use App\Processes\Dtos\ExecutionContext;
 use App\Processes\Enums\ShellDialect;
 use App\Processes\Exceptions\StartProcessRefused;
@@ -19,13 +17,11 @@ use App\Processes\Models\ProcessOutput;
 use App\Processes\Models\ProcessRun;
 use App\Sessions\Contracts\CurrentSession;
 use Carbon\CarbonImmutable;
-use Generator;
 
 /**
  * Starts the run in the agent's own container and gives back its output number. A started process runs on behind
  * the agent from the start, so its output is moved on at once and its work attached: the agent is told when it ends.
  */
-#[AtomicChildren('The output work is attached in the transaction that starts the run.')]
 final readonly class StartProcessHandler implements CommandHandler
 {
     public function __construct(
@@ -36,11 +32,9 @@ final readonly class StartProcessHandler implements CommandHandler
     ) {}
 
     /**
-     * @return Generator<int, AttachOutputWorkCommand, null, int>
-     *
      * @throws StartProcessRefused
      */
-    public function handle(StartProcessCommand $command): Generator
+    public function handle(StartProcessCommand $command): int
     {
         $session = AgentSession::findById($this->session->sessionId());
 
@@ -72,9 +66,6 @@ final readonly class StartProcessHandler implements CommandHandler
         $run->watchIn($session->id, $session->container_id, CarbonImmutable::now());
         $output = ProcessOutput::create($run);
         $output->moveOn(0);
-
-        yield new AttachOutputWorkCommand($run->id, $output->number);
-
         return $output->number;
     }
 }

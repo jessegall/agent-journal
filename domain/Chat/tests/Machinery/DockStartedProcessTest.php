@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Domain\Chat\Tests\Machinery;
 
 use App\Actors\ActorReference;
-use App\Inboxes\Models\Inbox;
 use App\Processes\Commands\StartProcess\StartProcessCommand;
 use App\Processes\Models\ProcessRun;
 use Domain\Chat\Enums\ChatMessageType;
@@ -43,7 +42,7 @@ final class DockStartedProcessTest extends TestCase
     {
         $number = $this->journal->runAs('Builder', new StartProcessCommand('cat composer.json'));
         $run = $this->journal->runOfOutput($number);
-        $chat = Inbox::findPersonalOf(ActorReference::of($this->journal->agentCalled('Builder')))->id;
+        $chat = $this->journal->inboxes()->defaultOf(ActorReference::of($this->journal->agentCalled('Builder')))->id;
 
         $docked = DockPlacement::query()->where('inbox_id', $chat)->where('dockable_id', $run->id)->sole();
         $mark = ChatMessage::query()->where('inbox_id', $chat)->where('source_id', $run->id)->sole();

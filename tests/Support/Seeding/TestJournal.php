@@ -61,7 +61,7 @@ use Tests\Support\TestProjects;
 
 /**
  * The start position of a test, written as the journal it needs: its owner, other users and agents, each with the
- * personal inbox the journal gives it, and who acts; each call makes its rows at once, and run() sends a command as
+ * default inbox the journal gives it, and who acts; each call makes its rows at once, and run() sends a command as
  * the actor in place, under a request key of its own.
  */
 final class TestJournal
@@ -289,7 +289,7 @@ final class TestJournal
     }
 
     /**
-     * Another user of the journal, with a personal inbox.
+     * Another user of the journal, with a default inbox.
      */
     public function user(string $name): self
     {
@@ -308,7 +308,7 @@ final class TestJournal
 
     /**
      * An agent of the local project on the profile, running one session started as the journal starts one, with its
-     * stack and a personal inbox; the start is named after the agent.
+     * stack and a default inbox; the start is named after the agent.
      */
     public function agent(
         string $name,
@@ -357,7 +357,7 @@ final class TestJournal
     }
 
     /**
-     * An agent on the profile with its personal inbox and no session yet, in the local project or the named one.
+     * An agent on the profile with its default inbox and no session yet, in the local project or the named one.
      */
     public function idleAgent(
         string $name,
@@ -367,7 +367,7 @@ final class TestJournal
         $name = trim($name);
         $this->assertNameFree($name);
         $agent = Agent::create($name, $profile, $this->recordProjectOf($project));
-        $this->inboxes->personal(ActorReference::of($agent));
+        $this->inboxes->defaultOf(ActorReference::of($agent));
         $this->agents[$name] = $agent;
         $this->startNames[$name] = [];
 
@@ -916,11 +916,11 @@ final class TestJournal
     }
 
     /**
-     * The personal inbox of the user or agent of this name.
+     * The default inbox of the user or agent of this name.
      */
     public function inboxCalled(string $name): Inbox
     {
-        return $this->remembered[$name] ?? Inbox::findPersonalOf($this->actorCalled($name));
+        return $this->remembered[$name] ?? $this->inboxes->defaultOf($this->actorCalled($name));
     }
 
     /**
@@ -990,7 +990,7 @@ final class TestJournal
         $this->assertNameFree($name);
         $user = User::factory()->create(['name' => $name]);
         $this->users[$name] = $user;
-        $this->inboxes->personal(ActorReference::of($user));
+        $this->inboxes->defaultOf(ActorReference::of($user));
 
         return $user;
     }

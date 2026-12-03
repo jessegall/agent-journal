@@ -15,6 +15,7 @@ use App\Scripts\Dtos\ParsedStatement;
 use App\Scripts\Dtos\ScriptKeywordDefinition;
 use App\Scripts\Dtos\ScriptLine;
 use App\Scripts\Exceptions\ScriptSyntaxError;
+use App\Scripts\Keywords\ScriptTrigger;
 use App\Shell\Enums\SyntaxForm;
 
 final readonly class ScriptParser
@@ -23,7 +24,11 @@ final readonly class ScriptParser
 
     private const int TEXT_LIMIT = 4096;
 
-    public function __construct(private ScriptKeywordRegistry $keywords) {}
+    public function __construct(
+        private ScriptKeywordRegistry $keywords,
+        private ScriptCatalogue $catalogue,
+        private ScriptDispatch $dispatch,
+    ) {}
 
     /**
      * @param  list<ScriptLine>  $lines
@@ -62,6 +67,21 @@ final readonly class ScriptParser
                 $line->source,
                 'A handler begins with ON and a trigger.',
                 'ON STOP',
+            );
+        }
+
+        $typed = $this->typedInput($line->operand);
+
+        if ($typed !== null) {
+            $cursor->advance();
+            $statements = $this->body($cursor, 0);
+            $this->end($cursor, $line);
+
+            return new ParsedHandler(
+                ScriptKeywordDefinition::trigger($line->operand, ScriptTrigger::class),
+                $line->source,
+                $statements,
+                $typed,
             );
         }
 
@@ -114,6 +134,7 @@ final readonly class ScriptParser
                 SyntaxForm::Expression => $this->expression($line),
                 SyntaxForm::CommandKey => $this->command($line),
                 SyntaxForm::Text => $this->text($line),
+                SyntaxForm::Dispatch => $this->dispatch->parse($line),
                 default => throw self::formError($line, $keyword->form->value),
             };
 
@@ -121,6 +142,16 @@ final readonly class ScriptParser
         }
 
         return $statements;
+    }
+
+    /** @return class-string|null */
+    private function typedInput(string $name): string|null
+    {
+        if (str_starts_with($name, 'EVENT ')) {
+            return $this->catalogue->eventTriggers()[substr($name, 6)] ?? null;
+        }
+
+        return $this->catalogue->hooks()[$name] ?? null;
     }
 
     private function block(ScriptCursor $cursor, ScriptLine $line, int $depth): BlockOperand

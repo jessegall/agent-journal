@@ -21,15 +21,22 @@ use App\Bus\Exceptions\CommittedFactListenerFailed;
 use App\Bus\Exceptions\HandlerResultRefused;
 use App\Bus\Publication;
 use App\Drivers\Hooks\StateEvents\StateEventActivity;
+use App\Scripts\Contracts\ScriptedMoments;
+use App\States\AgentStack;
 use App\States\AgentState;
 use App\States\Contracts\Events\Event;
+use App\States\Contracts\Events\LiftsWork;
+use App\States\Contracts\Events\PlacesWork;
 use App\States\Data\StackTarget;
 use App\States\Declarations\StateEvents;
 use App\States\Declarations\StateMethod;
 use App\States\Engine\Enums\StateEventStage;
 use App\States\EngineStacks;
+use App\States\Exceptions\FrameNotHeld;
+use App\States\Exceptions\StackTargetRefused;
 use App\States\Exceptions\StateReplyRefused;
 use App\States\KeptReplyOrigin;
+use App\States\References\Exceptions\ActivationRefused;
 use App\States\SelectedStateMethod;
 use App\States\StackTransaction;
 use App\States\StateMethodSelector;
@@ -79,7 +86,15 @@ final readonly class StateEventDelivery
 
     public function deliver(StateEventDispatch $admitted): void
     {
-        $dispatch = $admitted->withListening($this->stacks->listeningTo($admitted->event));
+        $event = $admitted->event;
+
+        if ($event instanceof PlacesWork && ! $admitted->admits($event->target)) {
+            throw StackTargetRefused::forTarget($event->target->description());
+        }
+
+        $dispatch = $event instanceof PlacesWork
+            ? $admitted
+            : $admitted->withListening($this->stacks->listeningTo($event));
 
         if ($dispatch->targets() === []) {
             return;
@@ -96,7 +111,7 @@ final readonly class StateEventDelivery
 
     private function deliverToAudience(StateEventDispatch $dispatch, DeliveryProgress $progress): void
     {
-        $targets = $dispatch->targets();
+        $targets = $dispatch->event instanceof PlacesWork ? [$dispatch->event->target] : $dispatch->targets();
         $this->activity->prepareFor($targets);
 
         $collected = $this->transaction->runForTargets($targets, fn () => $this->collectedForTargets($dispatch, $targets));
@@ -119,22 +134,39 @@ final readonly class StateEventDelivery
     {
         $stack = $this->stacks->restoreActive($dispatch, $target);
 
+        $requiresWork = $dispatch->event instanceof PlacesWork;
+
         if ($stack->isEmpty()) {
+            if ($requiresWork) {
+                throw StackTargetRefused::forTarget($target->description());
+            }
+
             return new StateEventResults($target, []);
         }
 
         $listenerResults = [];
+        $placed = false;
 
         $stackAfter = $stack->get();
         $before = $stackAfter->snapshot();
 
         foreach ($this->selector->forEvent($stackAfter, $dispatch->event) as $selection) {
+            if ($selection->frame->state instanceof ScriptedMoments
+                && ! $this->scriptMayHear($dispatch, $target, $selection)) {
+                continue;
+            }
+
             $result = $this->invoke($dispatch, $target, $selection);
             $listenerResults[] = $result;
 
             foreach ($result->pushes as $push) {
-                $stackAfter = $stackAfter->withStateOnTop($push);
+                $stackAfter = $this->place($stackAfter, $push, $dispatch->event, $target);
+                $placed = true;
             }
+        }
+
+        if ($requiresWork && ! $placed) {
+            throw StackTargetRefused::forTarget($target->description());
         }
 
         $this->engineStacks->keepValues($target, $stackAfter);
@@ -144,6 +176,35 @@ final readonly class StateEventDelivery
         }
 
         return new StateEventResults($target, $listenerResults);
+    }
+
+    private function scriptMayHear(
+        StateEventDispatch $dispatch,
+        StackTarget $target,
+        SelectedStateMethod $selection,
+    ): bool {
+        return $dispatch->admits($target)
+            && $dispatch->audience->get()->actor->isAgentOf($target->agentId)
+            && $this->declarations->contains($dispatch->event, $selection->method);
+    }
+
+    private function place(AgentStack $stack, AgentState $state, Event $event, StackTarget $target): AgentStack
+    {
+        if ($event instanceof LiftsWork) {
+            if (! $stack->holdsLive($state)) {
+                throw FrameNotHeld::for($state, $target);
+            }
+
+            return $stack->withLiveFrameLifted($state);
+        }
+
+        $placed = $stack->withoutExposedInactive()->withStateOnTop($state);
+
+        if ($event instanceof PlacesWork && ! $placed->holdsLive($state)) {
+            throw ActivationRefused::for($state, $target);
+        }
+
+        return $placed;
     }
 
     private function invoke(

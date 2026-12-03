@@ -7,7 +7,6 @@ namespace Tests\Commands\Agents;
 use App\Actors\ActorReference;
 use App\Agents\Commands\ShareClosingWords\ShareClosingWordsCommand;
 use App\Agents\Models\AgentSession;
-use App\Inboxes\Models\Inbox;
 use App\Messages\Commands\SendMessage\SendMessageCommand;
 use App\Messages\Exceptions\InboxUnavailable;
 use App\Messages\Models\Message;
@@ -80,7 +79,7 @@ final class ShareClosingWordsTest extends TestCase
 
     public function test_a_tag_naming_an_inbox_the_agent_is_not_in_is_refused(): void
     {
-        $inboxId = Inbox::findPersonalOf($this->journal->actorCalled('Owner'))->id;
+        $inboxId = $this->journal->inboxCalled('Owner')->id;
 
         $this->expectException(InboxUnavailable::class);
 

@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace App\States;
 
 use App\Actors\Contracts\AgentTextRenderer;
+use App\Agents\Contracts\HookInput;
 use App\Drivers\Hooks\Enums\ReplyType;
+use App\Scripts\Contracts\ScriptedMoments;
 use App\States\Contracts\Events\Event;
 use App\States\Decisions\Decision;
 use App\States\Declarations\StateMethod;
@@ -21,6 +23,13 @@ final readonly class SelectedStateMethod
         public Frame $frame,
         public StateMethod $method,
     ) {}
+
+    public function replyHook(HookInput $input): mixed
+    {
+        $state = $this->frame->state;
+
+        return $state instanceof ScriptedMoments ? $state->handleHook($input) : $this->frame->reply($input);
+    }
 
     public function replyEvent(Event $event): mixed
     {

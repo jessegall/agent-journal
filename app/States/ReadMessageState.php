@@ -12,6 +12,7 @@ use App\Agents\Models\Agent;
 use App\Inboxes\Events\InboxLeft;
 use App\Inboxes\Models\Inbox;
 use App\Messages\Events\MessageRead;
+use App\Messages\Events\MessageReadWorkFound;
 use App\Messages\Events\MessageSent;
 use App\Messages\Models\Message;
 use App\States\Attributes\StateType;
@@ -26,8 +27,10 @@ use App\States\Data\ReplyBudget;
 use App\States\Decisions\Decision;
 use App\States\References\SubjectReference;
 use App\States\StartPayloads\InboxReading;
+use App\States\StartPayloads\ReplyMessageStart;
 use App\Support\Data\RecordIdentity;
 use Carbon\CarbonImmutable;
+use Generator;
 
 /**
  * An agent attached to an inbox with messages there it has not read. It keeps the unread messages and its tool uses;
@@ -46,12 +49,16 @@ final class ReadMessageState extends AgentState implements DurableState, Finishi
      */
     private array $unreadIds = [];
 
+    private const int UNREAD_PAGE_LIMIT = 20;
+
     private int $toolUses = 0;
 
     /**
      * Whether the state has read the inbox's unread messages on entering; before that it is never finished.
      */
     private bool $hasEntered = false;
+
+    private bool $isRecovering = false;
 
     private readonly string $inboxId;
 
@@ -63,6 +70,7 @@ final class ReadMessageState extends AgentState implements DurableState, Finishi
     ) {
         $this->inboxId = $start->inboxId;
         $this->agentId = $start->agentId;
+        $this->isRecovering = $start->isRecovering;
     }
 
     public function subject(): SubjectReference
@@ -77,7 +85,7 @@ final class ReadMessageState extends AgentState implements DurableState, Finishi
 
     public function isFinished(): bool
     {
-        return $this->hasEntered && ! $this->hasUnreadMessages();
+        return $this->hasEntered && ! $this->isRecovering && ! $this->hasUnreadMessages();
     }
 
     public function isWaitingOnAgent(): bool
@@ -98,12 +106,7 @@ final class ReadMessageState extends AgentState implements DurableState, Finishi
      */
     public function onEnter(): void
     {
-        $agent = Agent::query()->findOrFail($this->agentId);
-
-        $unread = Message::query()->inInbox($this->inboxId)->unreadBy($agent)->get();
-        $unread->each(fn (Message $message) => $message->markDelivered(CarbonImmutable::now()));
-        $ids = $unread->map(fn (Message $message): string => $message->id)->all();
-        $this->unreadIds = array_values($ids);
+        $this->readUnreadPage();
         $this->hasEntered = true;
     }
 
@@ -133,21 +136,30 @@ final class ReadMessageState extends AgentState implements DurableState, Finishi
     public function onMessageSent(MessageSent $event): void
     {
         if ($event->inboxId === $this->inboxId && ! $this->isOwnAgent($event->sender)) {
-            $this->unreadIds = array_values(array_unique([...$this->unreadIds, $event->messageId]));
-            $message = Message::query()->findOrFail($event->messageId);
-            $message->markDelivered(CarbonImmutable::now());
+            $this->readUnreadPage();
         }
     }
 
     /**
-     * The agent read one of its unread messages: it is no longer unread here; whether the agent answers it is the
-     * grant's to decide.
+     * The next unread page and any reply work belonging to this reader.
+     *
+     * @return Generator<int, ReplyMessageState>
      */
-    public function onMessageRead(MessageRead $event): void
+    public function onMessageRead(MessageRead $event): Generator
     {
         if ($event->inboxId === $this->inboxId && $this->isOwnAgent($event->reader)) {
-            $this->unreadIds = array_values(array_diff($this->unreadIds, [$event->messageId]));
+            $this->readUnreadPage();
             $this->toolUses = 0;
+            yield from $this->answerIfGranted($event->messageId);
+        }
+    }
+
+    /** @return Generator<int, ReplyMessageState> */
+    public function onMessageReadWorkFound(MessageReadWorkFound $event): Generator
+    {
+        if ($event->inboxId === $this->inboxId && $event->target->agentId === $this->agentId) {
+            $this->isRecovering = false;
+            yield from $this->answerIfGranted($event->messageId);
         }
     }
 
@@ -162,6 +174,25 @@ final class ReadMessageState extends AgentState implements DurableState, Finishi
     }
 
     // ----------[ Internals ]----------
+
+    private function readUnreadPage(): void
+    {
+        $agent = Agent::findExisting($this->agentId);
+        $unread = Message::findUnreadIn($this->inboxId, $agent, self::UNREAD_PAGE_LIMIT);
+        $unread->each(fn (Message $message) => $message->markDelivered(CarbonImmutable::now()));
+        $this->unreadIds = array_values($unread->modelKeys());
+    }
+
+    /** @return Generator<int, ReplyMessageState> */
+    private function answerIfGranted(string $messageId): Generator
+    {
+        $agent = Agent::findExisting($this->agentId);
+        $message = Message::query()->inInbox($this->inboxId)->grantedUnansweredBy($agent)->whereKey($messageId)->first();
+
+        if ($message !== null) {
+            yield new ReplyMessageState(new ReplyMessageStart($message, $this->agentId), $this->budget);
+        }
+    }
 
     private function hasUnreadMessages(): bool
     {

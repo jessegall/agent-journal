@@ -70,12 +70,12 @@ trait MessagingFixtures
 
     protected function ownerInboxId(): string
     {
-        return $this->journal->inboxes()->personal(ActorReference::of($this->owner))->id;
+        return $this->journal->inboxes()->defaultOf(ActorReference::of($this->owner))->id;
     }
 
     protected function inboxIdOf(AgentSession $session): string
     {
-        return $this->journal->inboxes()->personal($this->actorOf($session))->id;
+        return $this->journal->inboxes()->defaultOf($this->actorOf($session))->id;
     }
 
     /**

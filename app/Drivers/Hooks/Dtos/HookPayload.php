@@ -155,6 +155,11 @@ final class HookPayload extends Dto
         return $this->required($this->toolName, 'tool_name');
     }
 
+    public function errorText(): string
+    {
+        return is_string($this->error) ? $this->error : '';
+    }
+
     public function reasonText(): string
     {
         return $this->required($this->reason, 'reason');

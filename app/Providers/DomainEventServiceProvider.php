@@ -11,7 +11,11 @@ use App\Bus\Exceptions\InvalidListener;
 use App\Bus\ListenerOwnership;
 use App\Bus\ListenerRegistry;
 use App\Domains\DomainRegistry;
+use App\Scripts\ScriptEventExports;
+use App\Scripts\States\ProfileScriptState;
+use App\States\Declarations\StateEventDeclaration;
 use App\States\Declarations\StateEvents;
+use App\States\Declarations\StateMethod;
 use App\States\Declarations\StateMethods;
 use App\States\Engine\Enums\ListenerLane;
 use App\States\StateListenerDeclarations;
@@ -45,6 +49,16 @@ final class DomainEventServiceProvider extends EventServiceProvider
      * @var array<string, array<string, list<string>>>
      */
     private static array $discovered = [];
+
+    public function register(): void
+    {
+        parent::register();
+
+        $this->app->singleton(ScriptEventExports::class, fn () => new ScriptEventExports(
+            $this->listenerOwnership(),
+            $this->app->make(DomainRegistry::class),
+        ));
+    }
 
     public function boot(): void
     {
@@ -141,7 +155,14 @@ final class DomainEventServiceProvider extends EventServiceProvider
         $declarations = new StateListenerDeclarations($ownership, $reflectors);
         $snapshot = $this->app->make(StateTypes::class)->registrationSnapshot();
 
-        return $declarations->declarations($snapshot, $this->app->make(StateMethods::class));
+        $native = $declarations->declarations($snapshot, $this->app->make(StateMethods::class));
+        $scripted = StateMethod::scripted(ProfileScriptState::class, 'handleFact');
+        $events = $this->app->make(ScriptEventExports::class)->events;
+
+        return $native->with(array_map(
+            fn (string $event) => new StateEventDeclaration($event, $scripted, ListenerOwnership::CORE),
+            array_values($events),
+        ));
     }
 
     /**

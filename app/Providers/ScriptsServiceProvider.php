@@ -14,6 +14,7 @@ use App\Scripts\Contracts\ScriptObjectRegistry as ScriptObjectRegistryContract;
 use App\Scripts\Dtos\ScriptKeywordDefinition;
 use App\Scripts\Keywords\CheckKeyword;
 use App\Scripts\Keywords\ConditionalKeyword;
+use App\Scripts\Keywords\DispatchKeyword;
 use App\Scripts\Keywords\RunKeyword;
 use App\Scripts\Keywords\ScriptTrigger;
 use App\Scripts\Keywords\YieldKeyword;
@@ -60,6 +61,7 @@ final class ScriptsServiceProvider extends ServiceProvider
         $keywords->register(ScriptKeywordDefinition::trigger('STOP', ScriptTrigger::class));
         $keywords->register(ScriptKeywordDefinition::negation());
         $keywords->register(RunKeyword::definition());
+        $keywords->register(DispatchKeyword::definition());
         $keywords->register(CheckKeyword::definition());
         $keywords->register(ConditionalKeyword::definition());
         $keywords->register(YieldKeyword::definition());

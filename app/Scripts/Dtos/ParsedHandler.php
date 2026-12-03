@@ -14,10 +14,12 @@ final class ParsedHandler extends Dto
 {
     /**
      * @param  list<ParsedStatement>  $statements
+     * @param  class-string|null  $input
      */
     public function __construct(
         public readonly ScriptKeywordDefinition $trigger,
         public readonly ScriptRange $source,
         public readonly array $statements,
+        public readonly string|null $input = null,
     ) {}
 }

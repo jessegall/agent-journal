@@ -311,8 +311,6 @@ final class Message extends JournalModel implements AuthoredModel, ReadableModel
         return self::query()->historyOf($reader, $inboxId)->numberedBelow($number)->limit($limit)->get();
     }
 
-    // ----------[ Scopes ]----------
-
     /**
      * The reader's unread messages in each of the inboxes, counted in one query; an inbox with none is left out.
      *
@@ -329,6 +327,27 @@ final class Message extends JournalModel implements AuthoredModel, ReadableModel
             ->map(fn (mixed $count) => intval($count))
             ->all();
     }
+
+    /** @return list<string> */
+    public static function findUnreadInboxIds(MessageParticipant $reader, string|null $after, int $limit): array
+    {
+        return array_values(self::query()->unreadBy($reader)->unreadInboxPage($after)->limit($limit)
+            ->pluck('inbox_id')->all());
+    }
+
+    /** @return list<self> */
+    public static function findGrantedReplyPage(MessageParticipant $reader, string|null $after, int $limit): array
+    {
+        return array_values(self::query()->grantedUnansweredBy($reader)->replyPage($after)->limit($limit)->get()->all());
+    }
+
+    /** @return Collection<int, self> */
+    public static function findUnreadIn(string $inboxId, MessageParticipant $reader, int $limit): Collection
+    {
+        return self::query()->inInbox($inboxId)->unreadBy($reader)->limit($limit)->get();
+    }
+
+    // ----------[ Scopes ]----------
 
     /**
      * Messages neither delivered to their agent nor given up on yet.
@@ -391,6 +410,36 @@ final class Message extends JournalModel implements AuthoredModel, ReadableModel
             ->whereNotRepliedBy($reader)
             ->orderBy('inbox_id')
             ->orderBy('number');
+    }
+
+    /** @param Builder<self> $query */
+    #[Scope]
+    protected function grantedUnansweredBy(Builder $query, MessageParticipant $reader): void
+    {
+        $grant = MessageHandling::query()->ofReader(ActorReference::of($reader))->messageIds();
+        $query->unansweredBy($reader)->whereIn('messages.id', $grant);
+    }
+
+    /** @param Builder<self> $query */
+    #[Scope]
+    protected function unreadInboxPage(Builder $query, string|null $after): void
+    {
+        $query->reorder('inbox_id')->distinct();
+
+        if ($after !== null) {
+            $query->where('inbox_id', '>', $after);
+        }
+    }
+
+    /** @param Builder<self> $query */
+    #[Scope]
+    protected function replyPage(Builder $query, string|null $after): void
+    {
+        $query->reorder('id');
+
+        if ($after !== null) {
+            $query->where('id', '>', $after);
+        }
     }
 
     /**

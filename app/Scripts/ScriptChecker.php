@@ -21,6 +21,7 @@ final readonly class ScriptChecker implements ScriptCheckerContract
         private ScriptCompiler $compiler,
         private ScriptKeywordRegistry $keywords,
         private ScriptObjectRegistry $objects,
+        private ScriptCatalogue $catalogue,
     ) {}
 
     public function check(ScriptSource $source): ScriptCheck
@@ -82,6 +83,12 @@ final readonly class ScriptChecker implements ScriptCheckerContract
             $this->objects->all(),
         );
 
-        return hash('sha256', json_encode([$keywords, $objects], JSON_THROW_ON_ERROR));
+        return hash('sha256', json_encode([
+            $keywords,
+            $objects,
+            $this->catalogue->eventTriggers(),
+            $this->catalogue->hooks(),
+            $this->catalogue->commands(),
+        ], JSON_THROW_ON_ERROR));
     }
 }

@@ -5,11 +5,13 @@ declare(strict_types=1);
 namespace App\States;
 
 use App\Agents\Contracts\HookInput;
+use App\Scripts\Contracts\ScriptedMoments;
 use App\States\Contracts\Events\Event;
 use App\States\Declarations\StateMethod;
 use App\States\Declarations\StateMethods;
 use Closure;
 use PhpOption\Option;
+use PhpOption\Some;
 
 /**
  * Selects every live frame of the starting snapshot whose state declares the method, top first.
@@ -31,6 +33,10 @@ final readonly class StateMethodSelector
      */
     private function hookMethodOf(AgentState $state, HookInput $input): Option
     {
+        if ($state instanceof ScriptedMoments) {
+            return new Some(StateMethod::scripted($state::class, 'handleHook'));
+        }
+
         return Option::fromArraysValue($this->methods->forState($state::class), $input->methodName());
     }
 
@@ -71,6 +77,10 @@ final readonly class StateMethodSelector
      */
     private function listeningMethod(AgentState $state, Event $event): Option
     {
+        if ($state instanceof ScriptedMoments && $state->listensTo($event)) {
+            return new Some(StateMethod::scripted($state::class, 'handleFact'));
+        }
+
         return $this->methods->methodFor($state::class, $event)
             ->filter(fn () => $state->listensTo($event));
     }

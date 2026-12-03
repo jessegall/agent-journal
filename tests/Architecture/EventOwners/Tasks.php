@@ -12,12 +12,14 @@ use Domain\Tasks\Events\TaskCancelled;
 use Domain\Tasks\Events\TaskCheckRecorded;
 use Domain\Tasks\Events\TaskDescribed;
 use Domain\Tasks\Events\TaskFinished;
+use Domain\Tasks\Events\TaskFocusChanged;
 use Domain\Tasks\Events\TaskLogged;
 use Domain\Tasks\Events\TaskRunClaimed;
 use Domain\Tasks\Events\TaskRunEnded;
 use Domain\Tasks\Events\TaskStartCommitted;
 use Domain\Tasks\Events\TaskStarted;
 use Domain\Tasks\Events\TaskWaitChanged;
+use Domain\Tasks\Events\TaskWorkAccepted;
 use Tests\Architecture\Support\EventRole;
 
 /**
@@ -26,6 +28,21 @@ use Tests\Architecture\Support\EventRole;
  * EventProducerTest fails on any producer not listed here.
  */
 return [
+    TaskFocusChanged::class => [
+        'role' => EventRole::Request,
+        'migrated' => false,
+        'producers' => [
+            'domain/Tasks/src/Commands/FocusTask/FocusTaskHandler.php',
+        ],
+    ],
+    TaskWorkAccepted::class => [
+        'role' => EventRole::Request,
+        'migrated' => false,
+        'producers' => [
+            'domain/Tasks/src/Commands/ActivateTaskWork/ActivateTaskWorkHandler.php',
+            'domain/Tasks/src/Commands/ResumeTaskRun/ResumeTaskRunHandler.php',
+        ],
+    ],
     TaskRunClaimed::class => [
         'role' => EventRole::CommandFact,
         'migrated' => false,

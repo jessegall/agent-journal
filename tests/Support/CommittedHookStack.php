@@ -7,7 +7,7 @@ namespace Tests\Support;
 use App\Actors\ActorReference;
 use App\Actors\Contracts\AgentTextRenderer;
 use App\Actors\Contracts\CurrentActorSetter;
-use App\Actors\PersonalInboxProvisioner;
+use App\Actors\DefaultInboxProvisioner;
 use App\Agents\AgentContext;
 use App\Agents\AgentStateMachine;
 use App\Agents\Inputs\ShellCommandRequested;
@@ -93,8 +93,8 @@ trait CommittedHookStack
 
         $actor = ActorReference::of($agent);
 
-        if (Inbox::findNamed(Inbox::resolvePersonalName($actor))->isEmpty()) {
-            $this->app->make(PersonalInboxProvisioner::class)->provision($actor, $agent->name);
+        if ($agent->default_inbox_id === null) {
+            $this->app->make(DefaultInboxProvisioner::class)->provision($agent, $agent->name);
         }
 
         $session = AgentSession::query()->find(TestIds::of(10))

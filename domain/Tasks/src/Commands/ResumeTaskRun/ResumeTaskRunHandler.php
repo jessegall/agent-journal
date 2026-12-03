@@ -7,29 +7,29 @@ namespace Domain\Tasks\Commands\ResumeTaskRun;
 use App\Bus\Results\AfterCommit;
 use App\Processes\Contracts\RunClaims;
 use App\Processes\Exceptions\RunClaimRefused;
-use App\States\Contracts\StateBuilder;
-use App\States\Contracts\Work\AgentStacks;
+use App\States\CallerStackTargets;
 use App\States\Contracts\Work\CurrentState;
 use App\States\References\SubjectReference;
 use Domain\Tasks\Commands\Support\TaskCommandHandler;
 use Domain\Tasks\Enums\TaskStatus;
 use Domain\Tasks\Events\TaskRunClaimed;
+use Domain\Tasks\Events\TaskWorkAccepted;
 use Domain\Tasks\Exceptions\TaskResumeCovered;
 use Domain\Tasks\Exceptions\TaskRunFinished;
 use Domain\Tasks\Exceptions\TaskRunStale;
 use Domain\Tasks\Models\Task;
 use Domain\Tasks\Models\TaskRun;
-use Domain\Tasks\Support\States\StartPayloads\TaskWorkStart;
 use Domain\Tasks\Support\States\WorkOnTaskState;
 use Generator;
+use Illuminate\Contracts\Events\Dispatcher;
 
 final readonly class ResumeTaskRunHandler extends TaskCommandHandler
 {
     public function __construct(
         private RunClaims $claims,
-        private AgentStacks $stacks,
+        private CallerStackTargets $targets,
         private CurrentState $currentStates,
-        private StateBuilder $states,
+        private Dispatcher $events,
     ) {}
 
     /**
@@ -61,7 +61,9 @@ final readonly class ResumeTaskRunHandler extends TaskCommandHandler
         $actor = $command->dispatchedBy();
         $claim = $this->claims->take($run->assignmentIdentity(), $task->assignmentIdentity(), $actor);
 
-        $this->stacks->activateForCaller($this->states->make(new TaskWorkStart($task)));
+        foreach ($this->targets->ofCaller() as $target) {
+            $this->events->dispatch(new TaskWorkAccepted($target, $task->id));
+        }
 
         yield new TaskRunClaimed($task->id, $run->run_number, $actor, $claim->assignmentIds())->afterCommit();
 

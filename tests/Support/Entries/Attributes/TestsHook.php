@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Support\Entries\Attributes;
 
 use App\Drivers\Hooks\Enums\HookEvent;
+use App\Drivers\Hooks\Enums\JournalHook;
 use Attribute;
 use Tests\Support\Entries\Contracts\NamesEntry;
 
@@ -17,7 +18,7 @@ final readonly class TestsHook implements NamesEntry
     /**
      * @param  string  $protocol  an adapter's hookProtocol(), such as DefaultDrivers::CLAUDE_CODE
      */
-    public function __construct(public string $protocol, public HookEvent $moment) {}
+    public function __construct(public string $protocol, public HookEvent|JournalHook $moment) {}
 
     public function entryName(): string
     {

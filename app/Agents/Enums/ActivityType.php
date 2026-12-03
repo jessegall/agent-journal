@@ -16,6 +16,7 @@ enum ActivityType: string
     case Ran = 'ran';
     case Edited = 'edited';
     case Posted = 'posted';
+    case Narrated = 'narrated';
 
     /**
      * The kit icon the Activity window draws beside the entry.
@@ -26,7 +27,7 @@ enum ActivityType: string
             self::Read => 'file',
             self::Ran => 'term',
             self::Edited => 'pencil',
-            self::Posted => 'speech',
+            self::Posted, self::Narrated => 'speech',
         };
     }
 
@@ -40,6 +41,7 @@ enum ActivityType: string
             self::Ran => 'Ran',
             self::Edited => 'Edited',
             self::Posted => 'Posted',
+            self::Narrated => 'Narrated',
         };
     }
 
@@ -47,7 +49,7 @@ enum ActivityType: string
     {
         return match ($this) {
             self::Read => ActivityLevel::Detail,
-            self::Ran, self::Edited => ActivityLevel::Panel,
+            self::Ran, self::Edited, self::Narrated => ActivityLevel::Panel,
             self::Posted => ActivityLevel::Notable,
         };
     }

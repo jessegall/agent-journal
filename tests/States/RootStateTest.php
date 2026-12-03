@@ -5,7 +5,11 @@ declare(strict_types=1);
 namespace Tests\States;
 
 use App\Agents\Data\AgentText;
+use App\Agents\Enums\ActivityType;
+use App\Agents\Models\ActivityEntry;
+use App\Drivers\Hooks\DriverCapabilities;
 use App\Drivers\Hooks\Enums\ReplyType;
+use App\Drivers\Hooks\Enums\RewriteSupport;
 use App\Sessions\Events\SessionSkillsHanded;
 use App\Skills\SessionSkillService;
 use App\States\AgentState;
@@ -19,6 +23,7 @@ use Tests\Support\Assertions\StateAssert;
 use Tests\Support\CommitsHookRows;
 use Tests\Support\Entries\Attributes\TestsState;
 use Tests\Support\Files\UsesTemporaryPlaces;
+use Tests\Support\Seeding\SessionHook;
 use Tests\Support\Seeding\StateHandle;
 use Tests\Support\TestText;
 use Tests\TestCase;
@@ -93,6 +98,17 @@ final class RootStateTest extends TestCase
 
         $this->journal->stateOn('Writer', $this->readingState(), fn (StateHandle $reading) => $reading
             ->stop(fn (StateAssert $stop) => $stop->replies(ReplyType::Deny)));
+    }
+
+    public function test_narration_is_recorded_as_activity(): void
+    {
+        $driver = new DriverCapabilities('journal', 'journal/narration-v1', ['onAgentNarrated'], RewriteSupport::NeedsApproval);
+
+        $this->journal->stateOn('Writer', $this->rootState(), fn (StateHandle $root) => $root
+            ->repliedFor($driver)
+            ->steps([SessionHook::narrated('Building the index.')], fn (StateAssert $state) => $state->isLive()));
+
+        $this->assertSame(ActivityType::Narrated, ActivityEntry::query()->sole()->type);
     }
 
     private function readingState(): AgentState

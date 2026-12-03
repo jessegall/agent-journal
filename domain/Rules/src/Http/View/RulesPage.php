@@ -63,10 +63,11 @@ final class RulesPage extends ListPage
 
     private function rowOf(Rule $model): ListPageRowData
     {
-        $line = "Rule {$model->number} · {$model->status->label()}";
-        $href = $this->request->fullUrlWithQuery([self::RULE_PARAMETER => $model->id]);
+        $rule = $model->asResource();
+        $line = "Rule {$rule->number} · {$rule->status->label()}";
+        $href = $this->request->fullUrlWithQuery([self::RULE_PARAMETER => $rule->id]);
 
-        return new ListPageRowData(key: $model->id, label: $model->text, line: $line, href: $href);
+        return new ListPageRowData(key: $rule->id, label: $rule->text, line: $line, href: $href);
     }
 
     protected function emptyNotice(): PageNoticeData

@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\States;
 
+use App\Agents\Commands\RecordNarration\RecordNarrationCommand;
+use App\Agents\Inputs\AgentNarrated;
 use App\Agents\Inputs\ContextCompacted;
 use App\Agents\Inputs\PromptSubmitted;
 use App\Agents\Inputs\SessionStarted;
@@ -97,6 +99,11 @@ final class RootState extends AgentState implements BaseState, SubjectState, Uni
         }
 
         return Decision::delegate();
+    }
+
+    public function onAgentNarrated(AgentNarrated $input): RecordNarrationCommand
+    {
+        return new RecordNarrationCommand($input->text);
     }
 
     // ----------[ Events ]----------

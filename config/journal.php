@@ -7,7 +7,10 @@ use App\Drivers\Codex\CodexDriver;
 use App\Drivers\Terminal\TerminalClaudeDriver;
 use App\Drivers\Terminal\TerminalCodexDriver;
 use App\Sessions\States\ProfileState;
+use App\States\MessageRootState;
+use App\States\ProjectRootState;
 use App\States\RootState;
+use App\States\ToolWorkRootState;
 use App\States\TurnState;
 
 $tunnels = env('SHARING_TUNNELS_DIR', storage_path('sharing'));
@@ -29,6 +32,9 @@ return [
             RootState::class,
             ProfileState::class,
             TurnState::class,
+            MessageRootState::class,
+            ProjectRootState::class,
+            ToolWorkRootState::class,
         ],
 
     ],

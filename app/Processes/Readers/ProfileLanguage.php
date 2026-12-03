@@ -10,10 +10,13 @@ use App\Profiles\Data\ScriptKeywordData;
 use App\Profiles\Data\ScriptObjectData;
 use App\Scripts\Dtos\ObjectDefinition;
 use App\Scripts\Dtos\ScriptKeywordDefinition;
+use App\Scripts\ScriptCatalogue;
 use App\Scripts\ScriptChecker;
 use App\Scripts\ScriptKeywordRegistry;
 use App\Scripts\ScriptObjectRegistry;
 use App\Sessions\Contracts\ProfileLanguage as ProfileLanguageContract;
+use ReflectionClass;
+use ReflectionParameter;
 
 /**
  * Reads the script language from the registered keywords and objects, so a new keyword or object reaches every
@@ -25,6 +28,7 @@ final readonly class ProfileLanguage implements ProfileLanguageContract
         private ScriptKeywordRegistry $keywords,
         private ScriptObjectRegistry $objects,
         private ScriptChecker $checker,
+        private ScriptCatalogue $catalogue,
     ) {}
 
     public function language(): ProfileLanguageData
@@ -38,7 +42,18 @@ final readonly class ProfileLanguage implements ProfileLanguageContract
             'keywords' => $keywords,
             'objects' => $objects,
             'catalogueDigest' => $this->checker->catalogueDigest(),
+            'events' => array_map($this->catalogue->fieldsOf(...), $this->catalogue->eventTriggers()),
+            'hooks' => array_map($this->catalogue->fieldsOf(...), $this->catalogue->hooks()),
+            'commands' => array_map($this->argumentsOf(...), $this->catalogue->commands()),
         ]);
+    }
+
+    /** @param class-string $command @return list<string> */
+    private function argumentsOf(string $command): array
+    {
+        $parameters = new ReflectionClass($command)->getConstructor()?->getParameters() ?? [];
+
+        return array_map(fn (ReflectionParameter $parameter) => $parameter->name, $parameters);
     }
 
     private function keyword(RegisteredKeyword $registered): ScriptKeywordData|null

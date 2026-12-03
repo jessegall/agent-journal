@@ -5,13 +5,16 @@ declare(strict_types=1);
 namespace App\Support\Concerns;
 
 use App\Actors\ActorReference;
+use App\Actors\Contracts\DefaultInboxHolder;
 use App\Inboxes\Models\Inbox;
 use App\Inboxes\Models\InboxMember;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 /**
  * An actor model's side of messages: it is named by its actor type and id, attached to inboxes through its
- * memberships, and receives in the forwarding inbox it is attached to, otherwise in its personal inbox.
+ * memberships, and receives in the forwarding inbox it is attached to, otherwise in its default inbox.
+ *
+ * @phpstan-require-implements DefaultInboxHolder
  *
  * @phpstan-require-implements \App\Messages\Contracts\MessageParticipant
  * @phpstan-require-implements \App\Messages\Contracts\MessageReceiver
@@ -41,6 +44,6 @@ trait TakesPartInMessages
         $identity = ActorReference::of($this);
 
         return Inbox::query()->forwarding()->attachedTo($identity)->oldestFirst()->first()
-            ?? Inbox::findPersonalOf($identity);
+            ?? Inbox::findById($this->defaultInboxId());
     }
 }

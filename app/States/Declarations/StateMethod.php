@@ -22,6 +22,12 @@ final readonly class StateMethod
         public string $name,
     ) {}
 
+    /** @param class-string<AgentState> $class */
+    public static function scripted(string $class, string $name): self
+    {
+        return new self($class, $class, $name);
+    }
+
     /**
      * @param  class-string<AgentState>  $class
      */

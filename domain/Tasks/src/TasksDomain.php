@@ -26,6 +26,7 @@ use App\Http\Navigation\Declarations\Loader;
 use App\Http\Navigation\Declarations\NavigationItem;
 use App\Http\Navigation\Enums\Icon;
 use App\Mcp\Contracts\McpToolProvider;
+use App\Records\Contracts\BaseStateProvider;
 use App\Records\Contracts\LinkRecordProvider;
 use App\Records\Contracts\StateProvider;
 use App\Skills\Contracts\SkillProvider;
@@ -99,6 +100,7 @@ use Domain\Tasks\Support\Assignments\OpenTaskCandidatesFactory;
 use Domain\Tasks\Support\Mcp\HeldTasksOverview;
 use Domain\Tasks\Support\Skills\TasksSkill;
 use Domain\Tasks\Support\States\LogDueState;
+use Domain\Tasks\Support\States\TaskRootState;
 use Domain\Tasks\Support\States\WaitForTaskStartState;
 use Domain\Tasks\Support\States\WorkOnTaskState;
 use Domain\Tasks\Support\Task\TaskReferenceRecognizer;
@@ -110,6 +112,7 @@ use Domain\Tasks\Support\TaskLogSearchProvider;
 use Domain\Tasks\Support\TaskType;
 
 final class TasksDomain extends Domain implements
+    BaseStateProvider,
     AssignableContributor,
     AutoAssignmentProvider,
     CommandMiddlewareProvider,
@@ -244,9 +247,15 @@ final class TasksDomain extends Domain implements
         ];
     }
 
+    public function baseStates(): array
+    {
+        return [TaskRootState::class];
+    }
+
     public function states(): array
     {
         return [
+            TaskRootState::class,
             WorkOnTaskState::class,
             LogDueState::class,
             WaitForTaskStartState::class,

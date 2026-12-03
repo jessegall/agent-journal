@@ -6,6 +6,7 @@ namespace App\States\Declarations;
 
 use App\Agents\Events\StateTypesRequested;
 use App\Bus\Contracts\Command;
+use App\Scripts\Contracts\ScriptedMoments;
 use App\States\AgentState;
 use App\States\Contracts\Events\Event;
 use App\States\Decisions\Contracts\ReplyPart;
@@ -100,6 +101,11 @@ final class StateMethods
         $name = $method->name();
         $parameterClass = $this->argumentClass($method);
 
+        if ($name === 'handleFact' && $parameterClass === Event::class
+            && $method->declaringClass()->implements(ScriptedMoments::class)) {
+            return null;
+        }
+
         $takesEvent = $parameterClass !== null
             && Reflector::factory()->is($parameterClass, Event::class);
 
@@ -108,7 +114,6 @@ final class StateMethods
             if ($takesEvent && $name !== self::LISTENS_TO) {
                 throw InvalidStateMethod::for($method, 'uses a reserved state method name for an event listener.');
             }
-
             return null;
         }
 
