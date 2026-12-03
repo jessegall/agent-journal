@@ -11,12 +11,12 @@ use App\Records\Exceptions\TargetHasNoText;
 use App\Records\Exceptions\TextSelectionRefused;
 use App\Records\Reads\Contracts\TextContent;
 use App\Records\Reads\Contracts\TextRepository as TextResolverContract;
+use App\Support\Data\RecordIdentity;
+use App\Support\Data\TextPart;
+use App\Support\Data\TextSelection;
 use App\Support\MarkdownText;
 use App\Support\Reads\Dtos\PageSize;
-use App\Support\RecordIdentity;
 use App\Support\Text\Dtos\TextVersion;
-use App\Support\TextPart;
-use App\Support\TextSelection;
 
 /**
  * Reads a record's text through the record: it is authorized first, then only the version asked for is loaded.

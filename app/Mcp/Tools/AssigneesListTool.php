@@ -12,7 +12,7 @@ use App\Mcp\Data\NextAction;
 use App\Mcp\Data\ToolResult;
 use App\Mcp\Enums\DiscoveryProfile;
 use App\Mcp\Support\Continuation;
-use App\Mcp\Support\Continuations;
+use App\Mcp\Support\ContinuationCodec;
 use App\Mcp\Support\ToolArguments;
 use App\Support\Assign\AssigneeName;
 use App\Support\IdListPage;
@@ -34,7 +34,7 @@ final class AssigneesListTool extends JournalReadTool
 
     public function __construct(
         private readonly AssigneeRepository $assignees,
-        private readonly Continuations $continuations,
+        private readonly ContinuationCodec $continuations,
         private readonly ActorTypes $actorTypes,
     ) {}
 

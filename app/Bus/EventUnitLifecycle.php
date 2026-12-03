@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace App\Bus;
 
-use App\Bus\Answers\AnswerFrames;
-use App\Bus\Answers\AnswerWork;
 use App\Bus\Contracts\CommandFacts;
 use App\Bus\Contracts\StatePushes;
 use App\Bus\Contracts\Work\UnitOfWork;
 use App\Bus\Dtos\TransactionOptions;
 use App\Bus\Exceptions\EventUnitRefused;
+use App\Bus\Results\ResultFrames;
+use App\Bus\Results\ResultWork;
 use App\Support\ActiveEventUnits;
 use Closure;
 use Illuminate\Contracts\Container\Container;
@@ -75,7 +75,7 @@ final readonly class EventUnitLifecycle implements CommandFacts, UnitOfWork
      * pending facts, the next push, the next prepared stack. It never runs inside itself, and stops at a spent limit,
      * a failed joined command or a failed unit.
      */
-    public function finish(EventUnit $unit, AnswerWork $work): void
+    public function finish(EventUnit $unit, ResultWork $work): void
     {
         if ($work->isFinishing()) {
             return;
@@ -188,8 +188,8 @@ final readonly class EventUnitLifecycle implements CommandFacts, UnitOfWork
 
         $unit = $active->get();
         // Resolved here, not in the constructor: the frames' children run through the bus, whose middleware needs this.
-        $answers = $this->container->make(AnswerFrames::class);
-        $result = $unit->hold(fn (): mixed => $answers->driveScoped($work));
+        $results = $this->container->make(ResultFrames::class);
+        $result = $unit->hold(fn (): mixed => $results->driveScoped($work));
         $this->listenerRunner->runTransactionListeners($unit);
 
         return $result;
@@ -207,14 +207,14 @@ final readonly class EventUnitLifecycle implements CommandFacts, UnitOfWork
      * @template TResult
      *
      * @param  Closure(): TResult  $work
-     * @param  Closure(Closure(): TResult): TResult  $transaction  runs the work and commits it
+     * @param  Closure(Closure(): TResult): TResult  $commit  runs the work and commits it
      * @return TResult
      */
-    private function runUnit(ConnectionInterface $connection, string $owner, Closure $work, Closure $transaction): mixed
+    private function runUnit(ConnectionInterface $connection, string $owner, Closure $work, Closure $commit): mixed
     {
         [$result, $unit] = $this->units->within(
             $connection,
-            fn (EventUnit $unit, AnswerWork $answers) => $this->runInTransaction($unit, $answers, $work, $owner, $transaction),
+            fn (EventUnit $unit, ResultWork $done) => $this->runInTransaction($unit, $done, $work, $owner, $commit),
         );
 
         $this->publication->takeCommitted($unit);
@@ -233,15 +233,15 @@ final readonly class EventUnitLifecycle implements CommandFacts, UnitOfWork
      */
     private function runInTransaction(
         EventUnit $unit,
-        AnswerWork $answers,
+        ResultWork $results,
         Closure $work,
         string $owner,
         Closure $transaction,
     ): array {
         try {
-            $result = $transaction(function () use ($work, $unit, $answers, $owner): mixed {
+            $result = $transaction(function () use ($work, $unit, $results, $owner): mixed {
                 $result = $work();
-                $this->finish($unit, $answers);
+                $this->finish($unit, $results);
 
                 if ($unit->hasFailed()) {
                     throw EventUnitRefused::failedBeforeCommit($owner);

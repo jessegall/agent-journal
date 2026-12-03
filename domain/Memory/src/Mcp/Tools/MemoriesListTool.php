@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Memory\Mcp\Tools;
 
 use App\Mcp\Attributes\VisibleToProfiles;
-use App\Mcp\Contracts\NumberedPages;
+use App\Mcp\Contracts\NumberedPageReader as NumberedPageReaderContract;
 use App\Mcp\Data\ToolResult;
 use App\Mcp\Enums\DiscoveryProfile;
 use App\Mcp\Support\ListedPage;
@@ -23,7 +23,10 @@ use Laravel\Mcp\Server\Tools\Annotations\IsReadOnly;
 #[Description('List your memories by weight, with text previews and revision numbers.')]
 final class MemoriesListTool extends JournalReadTool
 {
-    public function __construct(private readonly MemoryRepository $memories, private readonly NumberedPages $pages) {}
+    public function __construct(
+        private readonly MemoryRepository $memories,
+        private readonly NumberedPageReaderContract $pages,
+    ) {}
 
     public function schema(JsonSchema $schema): array
     {
@@ -35,7 +38,7 @@ final class MemoriesListTool extends JournalReadTool
 
     protected function read(ToolArguments $arguments): ToolResult
     {
-        return $this->pages->answer(
+        return $this->pages->reply(
             $this->name(),
             $arguments,
             fn (ToolArguments $initialArguments) => ['page' => $initialArguments->positiveIntegerOr('page', 1)],

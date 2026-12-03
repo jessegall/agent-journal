@@ -112,7 +112,7 @@ final class ProjectWorktree extends JournalModel implements ReadableModel
      */
     public function settle(WorktreeReceiptData $receipt): void
     {
-        if ($this->status !== ProjectWorktreeStatus::Preparing || ! $receipt->answers($this->id, $this->operation_id)) {
+        if ($this->status !== ProjectWorktreeStatus::Preparing || ! $receipt->replies($this->id, $this->operation_id)) {
             return;
         }
 
@@ -150,7 +150,7 @@ final class ProjectWorktree extends JournalModel implements ReadableModel
      */
     public function settleRemoval(WorktreeReceiptData $receipt): void
     {
-        if ($this->status !== ProjectWorktreeStatus::Removing || ! $receipt->answers($this->id, $this->operation_id)) {
+        if ($this->status !== ProjectWorktreeStatus::Removing || ! $receipt->replies($this->id, $this->operation_id)) {
             return;
         }
 

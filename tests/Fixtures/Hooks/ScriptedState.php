@@ -51,50 +51,50 @@ final class ScriptedState extends AgentState implements FinishingState
 
     public function onSessionStarted(SessionStarted $input): Decision
     {
-        return $this->answer();
+        return $this->reply();
     }
 
     public function onPromptSubmitted(PromptSubmitted $input): Decision
     {
-        return $this->answer();
+        return $this->reply();
     }
 
     public function onShellCommandRequested(ShellCommandRequested $input): Decision
     {
-        return $this->answer();
+        return $this->reply();
     }
 
     public function onFileEditRequested(FileEditRequested $input): Decision
     {
-        return $this->answer();
+        return $this->reply();
     }
 
     public function onToolRequested(ToolRequested $input): Decision
     {
-        return $this->answer();
+        return $this->reply();
     }
 
     public function onStopRequested(StopRequested $input): Decision
     {
-        return $this->answer();
+        return $this->reply();
     }
 
     public function onContextCompacted(ContextCompacted $input): Decision
     {
-        return $this->answer();
+        return $this->reply();
     }
 
     public function onToolFinished(ToolFinished $input): Decision
     {
-        return $this->answer();
+        return $this->reply();
     }
 
     public function onSessionEnded(SessionEnded $input): Decision
     {
-        return $this->answer();
+        return $this->reply();
     }
 
-    private function answer(): Decision
+    private function reply(): Decision
     {
         $this->askedCount++;
 

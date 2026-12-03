@@ -13,7 +13,7 @@ use Closure;
  */
 final readonly class NotificationCall implements DriverCall
 {
-    public function replyWith(Closure $answerByJournal): DriverReply
+    public function replyWith(Closure $byJournal): DriverReply
     {
         return DriverReply::emptyObject();
     }

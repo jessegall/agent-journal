@@ -3,11 +3,11 @@
 declare(strict_types=1);
 
 use App\Agents\Events\ContextStarted;
-use App\Agents\Events\HookCallRecorded;
 use App\Agents\Events\RunningToolChanged;
-use App\Agents\Events\StateCommandAnswered;
+use App\Agents\Events\StateCommandReplied;
 use App\Agents\Events\StateTypesRequested;
-use App\Agents\Events\ToolCallFinished;
+use App\Drivers\Events\HookCallRecorded;
+use App\Drivers\Events\ToolCallFinished;
 use Tests\Architecture\Support\EventRole;
 
 /**
@@ -23,7 +23,7 @@ return [
             'app/Drivers/Hooks/Pipes/Answer/PrepareCall.php',
         ],
     ],
-    StateCommandAnswered::class => [
+    StateCommandReplied::class => [
         'role' => EventRole::CommandFact,
         'migrated' => false,
         'producers' => [

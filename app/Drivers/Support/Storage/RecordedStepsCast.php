@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Drivers\Support\Storage;
 
+use App\Drivers\Support\Storage\Data\RecordedSteps;
 use App\Support\Storage\StoredJson;
 use Illuminate\Contracts\Database\Eloquent\CastsAttributes;
 use Illuminate\Database\Eloquent\Model;

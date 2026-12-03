@@ -6,7 +6,7 @@ namespace Tests\Fixtures\Domains\Pamphlets;
 
 use App\Records\Contracts\ShareBudget;
 use App\Records\Contracts\ShareRecordProvider;
-use App\Support\RecordIdentity;
+use App\Support\Data\RecordIdentity;
 use App\Support\ShareContentRequest;
 use App\Support\SharedContent;
 use App\Support\ShareRecordCard;

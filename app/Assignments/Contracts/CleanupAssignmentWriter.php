@@ -6,7 +6,7 @@ namespace App\Assignments\Contracts;
 
 use App\Support\Assign\AssigneeIdentity;
 use App\Support\AssignmentResult;
-use App\Support\RecordIdentity;
+use App\Support\Data\RecordIdentity;
 
 interface CleanupAssignmentWriter
 {

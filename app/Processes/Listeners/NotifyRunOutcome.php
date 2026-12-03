@@ -6,7 +6,7 @@ namespace App\Processes\Listeners;
 
 use App\Bus\Attributes\Listeners\InCommandTransaction;
 use App\Bus\Contracts\Events\Listener;
-use App\Notifications\Contracts\Notifications;
+use App\Notifications\Contracts\NotificationService as NotificationServiceContract;
 use App\Notifications\Dtos\NotificationTarget;
 use App\Notifications\Enums\NotificationSourceType;
 use App\Processes\Events\RunOutcomeRecorded;
@@ -21,7 +21,7 @@ use App\Processes\Queries\RunNotificationTargetQuery;
 #[InCommandTransaction]
 final readonly class NotifyRunOutcome implements Listener
 {
-    public function __construct(private Notifications $notifications) {}
+    public function __construct(private NotificationServiceContract $notifications) {}
 
     public function handle(RunOutcomeRecorded $fact): void
     {

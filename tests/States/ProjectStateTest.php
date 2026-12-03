@@ -66,7 +66,7 @@ final class ProjectStateTest extends TestCase
 
         $this->assertSame([$writer->id], $own->blockingAgentIds());
         $this->assertSame([], $other->blockingAgentIds());
-        $this->assertSame([$this->journal->sessionOf('Writer')->id], $other->answeredSessionIds());
+        $this->assertSame([$this->journal->sessionOf('Writer')->id], $other->repliedSessionIds());
     }
 
     private function projectState(): AgentState

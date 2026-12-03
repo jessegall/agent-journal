@@ -11,14 +11,14 @@ use App\Assignments\Enums\AssignmentOutcomeType;
 use App\Assignments\Events\AssignmentsEnded;
 use App\Assignments\Exceptions\AssignmentConflict;
 use App\Assignments\Exceptions\AssignmentTransactionRequired;
-use App\Bus\Answers\AnswerFrames;
+use App\Bus\Results\ResultFrames;
 use App\Bus\Transaction;
 use App\Records\Models\AssignmentRecord;
 use App\Support\Assign\AssigneeIdentity;
 use App\Support\Assign\Assignment;
 use App\Support\Assign\AssignmentReference;
 use App\Support\AssignmentResult;
-use App\Support\RecordIdentity;
+use App\Support\Data\RecordIdentity;
 use Closure;
 use PhpOption\None;
 use PhpOption\Option;
@@ -30,7 +30,7 @@ use PhpOption\Some;
  */
 final readonly class AssignmentStorage implements AssignmentStorageContract
 {
-    public function __construct(private AnswerFrames $answers, private Transaction $transaction) {}
+    public function __construct(private ResultFrames $replies, private Transaction $transaction) {}
 
     /**
      * The record's current assignment, its row locked for update.
@@ -85,7 +85,7 @@ final readonly class AssignmentStorage implements AssignmentStorageContract
     {
         $this->assertInTransaction();
         AssignmentRecord::query()->forRecord($current->record)->whereKey($current->reference->id)->delete();
-        $this->answers->afterCommit(new AssignmentsEnded([$current->reference->id]));
+        $this->replies->afterCommit(new AssignmentsEnded([$current->reference->id]));
 
         return AssignmentRecord::create($current->record, $holder)->toAssignment;
     }
@@ -94,7 +94,7 @@ final readonly class AssignmentStorage implements AssignmentStorageContract
     {
         $this->assertInTransaction();
         AssignmentRecord::query()->forRecord($current->record)->whereKey($current->reference->id)->delete();
-        $this->answers->afterCommit(new AssignmentsEnded([$current->reference->id]));
+        $this->replies->afterCommit(new AssignmentsEnded([$current->reference->id]));
     }
 
     /**
@@ -121,7 +121,7 @@ final readonly class AssignmentStorage implements AssignmentStorageContract
         if ($released !== []) {
             $endedIds = array_map(fn (Assignment $assignment) => $assignment->reference->id, $released);
             AssignmentRecord::query()->heldForRetirement($holder)->whereKey($endedIds)->delete();
-            $this->answers->afterCommit(new AssignmentsEnded($endedIds));
+            $this->replies->afterCommit(new AssignmentsEnded($endedIds));
         }
 
         $outcomes = array_map(

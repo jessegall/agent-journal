@@ -10,7 +10,7 @@ use App\Drivers\Hooks\Contracts\HookDecider;
 use App\Drivers\Hooks\Enums\RewriteSupport;
 use App\States\AgentStack;
 use App\States\Decisions\Decision;
-use App\States\HookAnswer;
+use App\States\HookReply;
 
 /**
  * What the journal's contract with one driver covers: the reply schema it was written against, the hooks it maps and
@@ -34,16 +34,16 @@ final readonly class DriverCapabilities implements HookDecider
      * The final answer as this driver can take it: a rewrite it cannot take becomes a refusal on the stack from before
      * the walk.
      */
-    public function finalAnswer(HookAnswer $answer, AgentStack $stackBefore): HookAnswer
+    public function finalReply(HookReply $reply, AgentStack $stackBefore): HookReply
     {
-        if ($this->rewrites->canRewrite() || ! $answer->isRewrite()) {
-            return $answer;
+        if ($this->rewrites->canRewrite() || ! $reply->isRewrite()) {
+            return $reply;
         }
 
-        $agentText = AgentText::of('core.drivers.rewrite_refused', ['line' => $answer->decision->replacementLine()]);
+        $agentText = AgentText::of('core.drivers.rewrite_refused', ['line' => $reply->decision->replacementLine()]);
         $deny = Decision::deny($agentText);
 
-        return $answer->replacedBy($this, $deny, $stackBefore);
+        return $reply->replacedBy($deny, $stackBefore);
     }
 
     public function supports(string $hookMethod): bool

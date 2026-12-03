@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Support;
 
+use App\Support\Data\RecordIdentity;
+
 /**
  * What the owner asked to preview: the root record and the linked records chosen to go with it, empty before any
  * choice.

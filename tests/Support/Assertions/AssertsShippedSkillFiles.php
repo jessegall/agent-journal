@@ -7,7 +7,7 @@ namespace Tests\Support\Assertions;
 use App\Skills\CanonicalRenderer;
 use App\Skills\Contracts\Skill;
 use App\Skills\Dtos\SkillOwner;
-use App\Skills\MarkdownParts;
+use App\Skills\FileMarkdownPartReader;
 
 /**
  * A shipped skill names its Markdown file and renders from it: the text under the file's title as its purpose, when
@@ -21,7 +21,7 @@ trait AssertsShippedSkillFiles
      */
     private function assertPublishesItsFile(string $class, string $root, string $file): void
     {
-        $rendered = new CanonicalRenderer($this->app->make(MarkdownParts::class))->render(
+        $rendered = new CanonicalRenderer($this->app->make(FileMarkdownPartReader::class))->render(
             new $class(),
             new SkillOwner('Owner', $root, [], true),
         )->markdown;

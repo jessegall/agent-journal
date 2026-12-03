@@ -19,17 +19,17 @@ trait ToolBudgetDecisions
 {
     public function onShellCommandRequested(ShellCommandRequested $input): Decision
     {
-        return ToolBudgetDecider::answer(! $input->isReadOnly() && $this->mustActNow(), $this->actNowText(...));
+        return ToolBudgetDecider::reply(! $input->isReadOnly() && $this->mustActNow(), $this->actNowText(...));
     }
 
     public function onToolRequested(ToolRequested $input): Decision
     {
-        return ToolBudgetDecider::answer(! $input->isReadOnly() && $this->mustActNow(), $this->actNowText(...));
+        return ToolBudgetDecider::reply(! $input->isReadOnly() && $this->mustActNow(), $this->actNowText(...));
     }
 
     public function onFileEditRequested(FileEditRequested $input): Decision
     {
-        return ToolBudgetDecider::answer($this->mustActNow(), $this->actNowText(...));
+        return ToolBudgetDecider::reply($this->mustActNow(), $this->actNowText(...));
     }
 
     /**

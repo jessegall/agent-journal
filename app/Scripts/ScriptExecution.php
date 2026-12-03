@@ -7,7 +7,7 @@ namespace App\Scripts;
 use App\Access\Data\AccessPolicy;
 use App\Access\Data\ResourceRequest;
 use App\Access\Dtos\Operation;
-use App\Actors\Contracts\AgentTexts;
+use App\Actors\Contracts\AgentTextRenderer;
 use App\Scripts\Contracts\ScriptExecution as ScriptExecutionContract;
 use App\Scripts\Data\BooleanOperand;
 use App\Scripts\Data\NamedCommand;
@@ -31,7 +31,7 @@ final readonly class ScriptExecution implements ScriptExecutionContract
         private ScriptContext $context,
         private AccessPolicy $access,
         private string $step,
-        private AgentTexts $texts,
+        private AgentTextRenderer $texts,
     ) {}
 
     /**

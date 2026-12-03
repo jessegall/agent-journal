@@ -16,7 +16,7 @@ use App\Bus\Contracts\CommandHandler;
 use App\Support\Assign\AssigneeIdentity;
 use App\Support\AssignmentResult;
 use App\Support\AutoAssignmentFact;
-use App\Support\RecordIdentity;
+use App\Support\Data\RecordIdentity;
 use Generator;
 
 final readonly class ClaimAutoAssignmentHandler implements CommandHandler

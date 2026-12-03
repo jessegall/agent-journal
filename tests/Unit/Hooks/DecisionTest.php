@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Hooks;
 
-use App\Drivers\Hooks\Enums\AnswerType;
+use App\Drivers\Hooks\Enums\ReplyType;
 use App\States\Decisions\Decision;
 use App\States\Decisions\Exceptions\NoRefusalReason;
 use App\States\Decisions\Exceptions\NoReplacementLine;
@@ -16,18 +16,18 @@ final class DecisionTest extends TestCase
 {
     private const string REASON = 'Save the test run first.';
 
-    public function test_each_named_constructor_gives_its_answer(): void
+    public function test_each_named_constructor_gives_its_reply(): void
     {
-        $this->assertSame(AnswerType::Allow, Decision::allow()->answerType());
-        $this->assertSame(AnswerType::Delegate, Decision::delegate()->answerType());
-        $this->assertSame(AnswerType::Deny, Decision::deny(TestText::of(self::REASON))->answerType());
-        $this->assertSame(AnswerType::Rewrite, Decision::rewrite('npm test')->answerType());
+        $this->assertSame(ReplyType::Allow, Decision::allow()->replyType());
+        $this->assertSame(ReplyType::Delegate, Decision::delegate()->replyType());
+        $this->assertSame(ReplyType::Deny, Decision::deny(TestText::of(self::REASON))->replyType());
+        $this->assertSame(ReplyType::Rewrite, Decision::rewrite('npm test')->replyType());
     }
 
     public function test_a_denial_carries_its_reason(): void
     {
         $reason = TestText::of(self::REASON);
-        $refused = Decision::deny($reason)->answer;
+        $refused = Decision::deny($reason)->reply;
 
         $this->assertInstanceOf(Refused::class, $refused);
         $this->assertSame($reason, $refused->reason()->text);

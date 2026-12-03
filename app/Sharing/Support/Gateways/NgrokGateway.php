@@ -36,7 +36,7 @@ final readonly class NgrokGateway implements ShareGateway
         private Processes $processes,
         private HttpClient $http,
         private GatewayChildren $children,
-        private GatewayStarts $starts,
+        private GatewayStarter $starts,
         private GatewaySecrets $secrets,
         private PublicOriginCheck $origins,
         private ChallengeProbe $probe,

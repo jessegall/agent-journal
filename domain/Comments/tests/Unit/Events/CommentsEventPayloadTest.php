@@ -26,7 +26,7 @@ final class CommentsEventPayloadTest extends TestCase
             CommentPosted::class,
             [
                 'commentId' => 'string',
-                'target' => 'App\\Support\\RecordIdentity',
+                'target' => 'App\\Support\\Data\\RecordIdentity',
             ],
         ];
     }

@@ -19,12 +19,12 @@ final readonly class MethodReceivers
     /**
      * The calls on a query that answer one row.
      */
-    private const array ROW_ANSWERS = ['first', 'firstOrFail', 'sole', 'find', 'findOrFail', 'firstOr', 'firstWhere'];
+    private const array ROW_REPLIES = ['first', 'firstOrFail', 'sole', 'find', 'findOrFail', 'firstOr', 'firstWhere'];
 
     /**
      * The calls on a query that answer a collection of its rows.
      */
-    private const array ROWS_ANSWERS = ['get', 'all', 'keyBy', 'groupBy', 'cursor', 'lazy', 'findMany'];
+    private const array ROWS_REPLIES = ['get', 'all', 'keyBy', 'groupBy', 'cursor', 'lazy', 'findMany'];
 
     /**
      * The calls on the model itself that answer the same object.
@@ -262,15 +262,15 @@ final readonly class MethodReceivers
         $receiver = $this->receiverOf($call->var);
         $origin = $receiver->origin;
         $method = $call->name instanceof Node\Identifier ? $call->name->toString() : '';
-        $answersRows = $origin->isQuery() && in_array($method, self::ROWS_ANSWERS, true);
+        $repliesRows = $origin->isQuery() && in_array($method, self::ROWS_REPLIES, true);
         $startsOwnQuery = $origin === ReceiverOrigin::Own && in_array($method, self::OWN_QUERIES, true);
 
         return match (true) {
             $origin->isOwnRow() && in_array($method, self::SAME_OBJECT, true) => $receiver,
             $startsOwnQuery => $this->ownReceiver(ReceiverOrigin::OwnQuery),
             $origin->isOwnRow() => new Receiver(ReceiverOrigin::Relation),
-            in_array($method, self::ROW_ANSWERS, true) => new Receiver($origin->rowOfQuery(), $receiver->class),
-            $answersRows => new Receiver(ReceiverOrigin::Unknown, $receiver->class),
+            in_array($method, self::ROW_REPLIES, true) => new Receiver($origin->rowOfQuery(), $receiver->class),
+            $repliesRows => new Receiver(ReceiverOrigin::Unknown, $receiver->class),
             $origin === ReceiverOrigin::OwnQuery && $method === 'create' => $this->ownReceiver(ReceiverOrigin::NewRow),
             $origin->isQuery() => $receiver,
             default => new Receiver(ReceiverOrigin::Unknown, $receiver->class),

@@ -39,8 +39,8 @@ use App\Sharing\Support\ShareLinkReader;
 use App\Sharing\Support\ShareSummary;
 use App\Shell\Models\ShellReceipt;
 use App\Skills\Exceptions\RequestKeyConflict;
+use App\Support\Data\RecordIdentity;
 use App\Support\Reads\Contracts\ReadMeter;
-use App\Support\RecordIdentity;
 use App\Support\StackOperationDeadline;
 use Carbon\CarbonImmutable;
 use Domain\Documents\Commands\CreateDocument\CreateDocumentCommand;
@@ -192,7 +192,7 @@ final class CreateShareTest extends SharingTestCase
         );
     }
 
-    public function test_the_answer_and_the_receipt_hold_no_token_or_address(): void
+    public function test_the_reply_and_the_receipt_hold_no_token_or_address(): void
     {
         $summary = $this->create($this->preview([]));
         $token = (string) Share::query()->findOrFail($summary->shareId)->token_ciphertext;

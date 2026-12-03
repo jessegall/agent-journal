@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Shell;
 
 use App\Access\Exceptions\ClassificationUnavailable;
-use App\Actors\Contracts\AgentTexts;
+use App\Actors\Contracts\AgentTextRenderer;
 use App\Shell\Data\RuleReference;
 use App\Shell\Data\ShellRule;
 use App\Shell\Dtos\RuleBundle;
@@ -23,7 +23,7 @@ final readonly class ActiveRules
     public function __construct(
         private ShellRuleRegistry $startup,
         private ProjectRules $project,
-        private AgentTexts $texts,
+        private AgentTextRenderer $texts,
     ) {}
 
     /**

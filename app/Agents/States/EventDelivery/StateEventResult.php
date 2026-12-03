@@ -30,14 +30,14 @@ final readonly class StateEventResult
     ) {}
 
     /**
-     * @param  list<Command<mixed>|Event|AgentState>  $answered
+     * @param  list<Command<mixed>|Event|AgentState>  $replied
      */
-    public static function fromSelection(SelectedStateMethod $selection, array $answered): self
+    public static function fromSelection(SelectedStateMethod $selection, array $replied): self
     {
         $effects = [];
         $pushes = [];
 
-        foreach ($answered as $part) {
+        foreach ($replied as $part) {
             if ($part instanceof AgentState) {
                 $pushes[] = $part;
 
@@ -68,7 +68,7 @@ final readonly class StateEventResult
     /**
      * Whether the commands answer a moment of the frame's life rather than the fact itself.
      */
-    public function answersAMoment(): bool
+    public function repliesAMoment(): bool
     {
         return StackMoment::tryFrom($this->method->name) instanceof StackMoment;
     }

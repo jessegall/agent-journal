@@ -34,7 +34,7 @@ final readonly class ExecOutput
         }
 
         if ($this->isClosed()) {
-            $this->assertAnswered();
+            $this->assertReplied();
         }
 
         return $this->received->read(max(1, $byteLimit));
@@ -55,21 +55,21 @@ final readonly class ExecOutput
      *
      * @throws ExecStreamFailed
      */
-    private function assertAnswered(): void
+    private function assertReplied(): void
     {
         try {
-            $answer = $this->exchange->wait();
+            $reply = $this->exchange->wait();
         } catch (Throwable $failure) {
             throw ExecStreamFailed::lost($this->execId, $failure);
         }
 
         // A failed request resolves to its exception rather than rejecting.
-        if ($answer instanceof Throwable) {
-            throw ExecStreamFailed::lost($this->execId, $answer);
+        if ($reply instanceof Throwable) {
+            throw ExecStreamFailed::lost($this->execId, $reply);
         }
 
-        if (! $answer->successful()) {
-            throw ExecStreamFailed::refused($this->execId, (string) $answer->status());
+        if (! $reply->successful()) {
+            throw ExecStreamFailed::refused($this->execId, (string) $reply->status());
         }
     }
 }

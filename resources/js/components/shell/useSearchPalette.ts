@@ -16,7 +16,7 @@ export const MINIMUM_CHARACTERS = 2;
 /**
  * The answers in a row a pending search may advance through without a new hit before the palette stops asking.
  */
-export const STALLED_ANSWERS = 3;
+export const STALLED_REPLIES = 3;
 
 /**
  * The statuses whose continuation the palette follows by itself, one read after another, while it is open.
@@ -156,7 +156,7 @@ export function useSearchPalette() {
      * one; it stops once the answers stall without a new hit.
      */
     function advance(found: PaletteSearchData, asked: number, idle: number): void {
-        if (!ADVANCING.includes(found.status) || found.continuation === null || idle >= STALLED_ANSWERS) {
+        if (!ADVANCING.includes(found.status) || found.continuation === null || idle >= STALLED_REPLIES) {
             return;
         }
 

@@ -13,5 +13,5 @@ use Attribute;
 #[Attribute(Attribute::TARGET_CLASS)]
 final readonly class RetainedActorRequestKey
 {
-    public function __construct(public int $answerDays = 30) {}
+    public function __construct(public int $resultDays = 30) {}
 }

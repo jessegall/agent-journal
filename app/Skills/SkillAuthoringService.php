@@ -22,7 +22,7 @@ use App\Skills\Exceptions\SkillMissing;
 use App\Skills\Models\Skill;
 use App\Skills\Models\SkillRevision;
 use App\Support\MarkdownText;
-use App\Support\Text\Section;
+use App\Support\Text\Data\Section;
 use Closure;
 use Illuminate\Support\Str;
 

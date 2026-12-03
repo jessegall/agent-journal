@@ -128,8 +128,8 @@ final class ProfileState extends AgentState implements BaseState, SubjectState, 
         }
 
         if ($preparation->status === StopPreparationStatus::FinalChecks) {
-            foreach ($this->finalChecks($input->hook, $policy) as $answer) {
-                yield $answer;
+            foreach ($this->finalChecks($input->hook, $policy) as $reply) {
+                yield $reply;
             }
         }
     }
@@ -229,7 +229,7 @@ final class ProfileState extends AgentState implements BaseState, SubjectState, 
         }
 
         return StopCheck::findOpenedFor(StopIdentity::ofHook($stop))
-            ->map(fn (StopCheck $attempt) => $this->checkedAnswers($attempt, $stop))
+            ->map(fn (StopCheck $attempt) => $this->checkedReplies($attempt, $stop))
             ->getOrElse([$open, new MessageLine('core.stop.checks_running')]);
     }
 
@@ -238,7 +238,7 @@ final class ProfileState extends AgentState implements BaseState, SubjectState, 
      *
      * @return list<Decision|MessageLine|Command<mixed>|Event>
      */
-    private function checkedAnswers(StopCheck $attempt, HookIdentity $stop): array
+    private function checkedReplies(StopCheck $attempt, HookIdentity $stop): array
     {
         $stopOutcome = $this->evidence->result($attempt->reference);
 

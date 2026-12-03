@@ -115,7 +115,7 @@ final class ShareBudget implements ShareBudgetContract
 
         $this->assertTimeWithinBudget();
 
-        return $measurement->measuredAnswer;
+        return $measurement->measuredOutput;
     }
 
     /**

@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Comments\Data;
 
 use App\Records\Data\TextSections;
-use App\Support\TextPart;
+use App\Support\Data\TextPart;
 use Spatie\LaravelData\Data;
 use Spatie\LaravelData\Optional;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;

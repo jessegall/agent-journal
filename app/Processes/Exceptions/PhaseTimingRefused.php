@@ -4,8 +4,7 @@ declare(strict_types=1);
 
 namespace App\Processes\Exceptions;
 
-use App\Actors\Contracts\AgentTexts;
-use App\Agents\Data\AgentText;
+use App\Actors\Contracts\AgentTextRenderer;
 use App\Bus\Contracts\CommandRefusal;
 use App\Sharing\Concerns\RendersRefusal;
 use App\Sharing\Contracts\Refusals\CodedRefusal;
@@ -20,9 +19,9 @@ final class PhaseTimingRefused extends RuntimeException implements CodedRefusal,
 {
     use RendersRefusal;
 
-    public static function by(TimingVerdict $verdict, AgentTexts $texts): self
+    public static function by(TimingVerdict $verdict, AgentTextRenderer $texts): self
     {
-        $notice = $texts->render(AgentText::of('core.shell.nothing_started'));
+        $notice = $texts->render('core.shell.nothing_started');
 
         return new self("phase-timing: {$texts->render($verdict->reason())} {$notice}");
     }

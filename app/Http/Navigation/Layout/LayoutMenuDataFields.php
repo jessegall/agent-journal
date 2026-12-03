@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace App\Http\Navigation\Layout;
 
 use App\Http\Creation\Exceptions\MissingFields;
+use App\Http\Navigation\Layout\Data\LayoutMenuData;
+use App\Http\Navigation\Layout\Data\LayoutMenuGroupData;
 
 final class LayoutMenuDataFields
 {

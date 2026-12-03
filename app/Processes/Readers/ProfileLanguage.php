@@ -10,7 +10,7 @@ use App\Profiles\Data\ScriptKeywordData;
 use App\Profiles\Data\ScriptObjectData;
 use App\Scripts\Dtos\ObjectDefinition;
 use App\Scripts\Dtos\ScriptKeywordDefinition;
-use App\Scripts\ScriptChecks;
+use App\Scripts\ScriptChecker;
 use App\Scripts\ScriptKeywordRegistry;
 use App\Scripts\ScriptObjectRegistry;
 use App\Sessions\Contracts\ProfileLanguage as ProfileLanguageContract;
@@ -24,7 +24,7 @@ final readonly class ProfileLanguage implements ProfileLanguageContract
     public function __construct(
         private ScriptKeywordRegistry $keywords,
         private ScriptObjectRegistry $objects,
-        private ScriptChecks $checker,
+        private ScriptChecker $checker,
     ) {}
 
     public function language(): ProfileLanguageData

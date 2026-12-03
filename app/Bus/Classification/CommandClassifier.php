@@ -8,14 +8,14 @@ use App\Access\Data\ShellNode;
 use App\Access\Dtos\ClassFact;
 use App\Agents\Data\AgentText;
 use App\Bus\Contracts\CommandClassifier as CommandClassifierContract;
+use App\Bus\Dtos\RuleOrigin;
 use App\Bus\Dtos\ScriptOrigin;
+use App\Bus\Dtos\SyntaxOrigin;
 use App\Bus\Dtos\WrapperRule;
 use App\Processes\Data\ShellTree;
 use App\Processes\Data\Word;
 use App\Processes\Dtos\ExecutionContext;
 use App\Processes\Dtos\ProgramIdentity;
-use App\Processes\Dtos\RuleOrigin;
-use App\Processes\Dtos\SyntaxOrigin;
 use App\Processes\Enums\ShellDialect;
 use App\Processes\Grammar\Data\WordSegment;
 use App\Shell\Data\ShellRule;
@@ -32,8 +32,8 @@ use App\Shell\Enums\WordSegmentType;
 use App\Shell\PackageScripts;
 use App\Shell\ProgramClassifiers;
 use App\Shell\ProgramNames;
+use App\Shell\Rules\BuiltIn\WrapperShellRules;
 use App\Shell\ShellRuleRegistry;
-use App\Support\Rules\WrapperRules;
 use App\Support\Syntax\TreeParser;
 use PhpOption\None;
 use PhpOption\Option;
@@ -109,7 +109,7 @@ final readonly class CommandClassifier implements CommandClassifierContract
         private ShellRuleRegistry $rules,
         private ProgramNames $names,
         private RedirectFacts $redirects,
-        private WrapperRules $wrappers,
+        private WrapperShellRules $wrappers,
         private TreeParser $syntax,
         private ProgramClassifiers $programClassifiers,
         private PackageScripts $scripts,

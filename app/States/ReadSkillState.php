@@ -163,11 +163,11 @@ final class ReadSkillState extends AgentState implements FinishingState, Instruc
 
         $fulfilled = [
             ...$this->fulfilledRequests,
-            ...$this->pendingRequests->answeredBy($event->skillKey, $readAt),
+            ...$this->pendingRequests->repliedBy($event->skillKey, $readAt),
         ];
 
         $this->fulfilledRequests = array_slice($fulfilled, -self::REMEMBERED_ASK_LIMIT);
-        $this->pendingRequests = $this->pendingRequests->withoutAnsweredBy($event->skillKey, $readAt);
+        $this->pendingRequests = $this->pendingRequests->withoutRepliedBy($event->skillKey, $readAt);
         $this->skillKeys = $this->pendingRequests->skills();
     }
 

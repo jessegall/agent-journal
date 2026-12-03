@@ -23,7 +23,7 @@ use App\Sharing\Models\ShareGatewayOperation;
 use App\Sharing\Support\SavedSharePreview;
 use App\Sharing\Support\ShareProposalReader;
 use App\Sharing\Support\ShareProposalStatus;
-use App\Support\RecordIdentity;
+use App\Support\Data\RecordIdentity;
 use Carbon\CarbonImmutable;
 use Domain\Documents\Commands\CreateDocument\CreateDocumentCommand;
 use Domain\Documents\DocumentsDomain;

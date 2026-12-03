@@ -13,9 +13,9 @@ use App\Sharing\Exceptions\UnknownShareGateway;
 use App\Sharing\Models\ShareAudit;
 use App\Sharing\Models\ShareGatewayConfiguration;
 use App\Sharing\Models\ShareInstallation;
+use App\Sharing\Support\Gateways\Data\GatewaySettings;
 use App\Sharing\Support\Gateways\GatewayConfiguration;
 use App\Sharing\Support\Gateways\GatewaySecrets;
-use App\Sharing\Support\Gateways\GatewaySettings;
 use App\Sharing\Support\ShareGatewayRegistry;
 
 /**

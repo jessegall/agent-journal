@@ -4,17 +4,17 @@ declare(strict_types=1);
 
 namespace App\Agents;
 
-use App\Actors\Contracts\AgentTexts;
+use App\Actors\Contracts\AgentTextRenderer;
 use App\Agents\Contracts\HookInput;
 use App\Agents\Hooks\Exceptions\HookDeadlineExpired;
 use App\Bus\Contracts\PipelineRunner;
 use App\Drivers\Hooks\CallStages\HookCallStage;
 use App\Drivers\Hooks\DriverCapabilities;
 use App\Drivers\Hooks\DriverReply;
-use App\Drivers\Hooks\Pipelines\AnswerHookPipeline;
+use App\Drivers\Hooks\Pipelines\ReplyHookPipeline;
 use App\Drivers\Hooks\StateEvents\StateEventActivity;
 use App\States\Data\StackTarget;
-use App\States\HookAnswer;
+use App\States\HookReply;
 use App\States\IncomingWorkRegistry;
 use App\States\StackAccess;
 use App\States\StackTransaction;
@@ -22,7 +22,7 @@ use App\Support\StackOperationDeadline;
 use Closure;
 
 /**
- * Answers one hook call: accepts the incoming work, then runs AnswerHookPipeline in one admitted stack transaction.
+ * Answers one hook call: accepts the incoming work, then runs ReplyHookPipeline in one admitted stack transaction.
  * A call answered before leaves that transaction with its recorded reply, and nothing is kept when any step fails.
  */
 final readonly class AgentStateMachine
@@ -36,9 +36,9 @@ final readonly class AgentStateMachine
     ) {}
 
     /**
-     * @param  Closure(HookAnswer, AgentTexts): DriverReply  $render  the driver adapter's reply to the final answer
+     * @param  Closure(HookReply, AgentTextRenderer): DriverReply  $render  the driver adapter's reply to the final answer
      */
-    public function answer(
+    public function reply(
         HookInput $input,
         DriverCapabilities $capabilities,
         StackOperationDeadline $deadline,
@@ -66,7 +66,7 @@ final readonly class AgentStateMachine
     {
         return $this->eventActivity->evaluate(
             $target,
-            fn () => $this->pipelines->run(AnswerHookPipeline::class, $call, DriverReply::class),
+            fn () => $this->pipelines->run(ReplyHookPipeline::class, $call, DriverReply::class),
         );
     }
 }

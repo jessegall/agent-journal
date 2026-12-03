@@ -1,0 +1,32 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Profiles;
+
+use App\Profiles\Data\ProfileKey;
+use App\Profiles\Data\ProfileSnapshot;
+use App\Profiles\Models\ProfileRevision;
+
+/**
+ * How a profile revision becomes the snapshot of its profile; kept out of the exported value.
+ */
+final readonly class ProfileSnapshotFactory
+{
+    /**
+     * A profile revision as the snapshot of the profile it belongs to.
+     */
+    public static function of(ProfileRevision $revision, ProfileKey $key): ProfileSnapshot
+    {
+        return ProfileSnapshot::from([
+            'key' => $key,
+            'revision' => $revision->revision,
+            'base' => $revision->base,
+            'instructions' => $revision->instructions,
+            'preferredTier' => $revision->preferred_tier,
+            'start' => $revision->start_policy,
+            'authorization' => $revision->authorization,
+            'instances' => $revision->instances,
+        ]);
+    }
+}

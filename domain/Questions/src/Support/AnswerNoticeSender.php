@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Questions\Support;
 
-use App\Actors\Contracts\AgentTexts;
+use App\Actors\Contracts\AgentTextRenderer;
 use App\Agents\Contracts\AgentNotices;
 use App\Agents\Data\AgentText;
 use App\Support\Time\Contracts\ServerClock;
@@ -18,7 +18,7 @@ final readonly class AnswerNoticeSender
 {
     public function __construct(
         private AgentNotices $agents,
-        private AgentTexts $texts,
+        private AgentTextRenderer $texts,
         private ServerClock $clock,
     ) {}
 

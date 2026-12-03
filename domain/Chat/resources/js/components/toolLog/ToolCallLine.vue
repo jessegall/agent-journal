@@ -103,7 +103,7 @@ function toggle(): void {
                     </template>
                     <template #read>
                         <JsonView heading="Arguments" :text="readDetail.arguments" />
-                        <JsonView heading="Answer" :text="readDetail.answer" />
+                        <JsonView heading="Reply" :text="readDetail.reply" />
                     </template>
                 </SwitchCase>
             </div>

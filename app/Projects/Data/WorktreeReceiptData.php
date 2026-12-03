@@ -25,7 +25,7 @@ final class WorktreeReceiptData extends Data
     /**
      * Whether this receipt answers the worktree's current operation.
      */
-    public function answers(string $treeId, string $operationId): bool
+    public function replies(string $treeId, string $operationId): bool
     {
         return $this->treeId === $treeId && $this->operationId === $operationId;
     }

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Bus;
 
-use App\Bus\Answers\HandlerAnswer;
+use App\Bus\Results\HandlerResult;
 use App\States\Engine\Enums\TypeShape;
 use App\Support\ProjectCode;
 use App\Support\Reflection\DeclaredType;
@@ -27,10 +27,10 @@ final readonly class CommandGrammar
     /**
      * The results of a handler that answers nothing or answers in parts, each of which the answer frame checks.
      */
-    private const array ANSWERED_IN_PARTS = [
+    private const array REPLIED_IN_PARTS = [
         'void',
         Generator::class,
-        HandlerAnswer::class,
+        HandlerResult::class,
     ];
 
     private const array SCALARS = [
@@ -81,7 +81,7 @@ final readonly class CommandGrammar
     {
         $type = $handle->returnType();
 
-        foreach (self::ANSWERED_IN_PARTS as $name) {
+        foreach (self::REPLIED_IN_PARTS as $name) {
             if ($type->isDefined() && $type->get()->isNamedAs($name)) {
                 return null;
             }

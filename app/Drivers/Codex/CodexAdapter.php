@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Drivers\Codex;
 
-use App\Actors\Contracts\AgentTexts;
+use App\Actors\Contracts\AgentTextRenderer;
 use App\Agents\Inputs\Dtos\FileChanges;
 use App\Agents\Inputs\FileEditRequested;
 use App\Agents\Inputs\PromptSubmitted;
@@ -20,11 +20,11 @@ use App\Drivers\Hooks\Concerns\JudgesFinishedTools;
 use App\Drivers\Hooks\DriverCapabilities;
 use App\Drivers\Hooks\DriverReplies;
 use App\Drivers\Hooks\DriverReply;
+use App\Drivers\Hooks\Dtos\HookPayload;
 use App\Drivers\Hooks\Enums\HookEvent;
 use App\Drivers\Hooks\Enums\RewriteSupport;
 use App\Drivers\Hooks\Enums\ToolAllowance;
 use App\Drivers\Hooks\GuardedFiles;
-use App\Drivers\Hooks\HookPayload;
 use App\Drivers\Hooks\JournalToolCall;
 use App\Drivers\Hooks\JournalTools;
 use App\Drivers\Hooks\JudgedCall;
@@ -34,7 +34,7 @@ use App\Drivers\Inputs\Dtos\StopDetails;
 use App\Processes\Contracts\ShellCommandParser;
 use App\Processes\Dtos\ShellCommand;
 use App\Processes\Enums\ShellDialect;
-use App\States\HookAnswer;
+use App\States\HookReply;
 use App\Support\Files\Enums\FileAccess;
 use App\Support\Inputs\Data\DriverToolInput;
 use App\Support\Inputs\Dtos\HookIdentity;
@@ -146,9 +146,9 @@ final readonly class CodexAdapter implements DriverAdapter
         return match ($event) {
             HookEvent::SessionStart => new JudgedCall(
                 new SessionStarted($hook, $hookInput->startDetails()),
-                fn (HookAnswer $answer, AgentTexts $texts) => DriverReplies::observation(
+                fn (HookReply $reply, AgentTextRenderer $texts) => DriverReplies::observation(
                     HookEvent::SessionStart,
-                    $answer,
+                    $reply,
                     $texts,
                 ),
             ),
@@ -161,7 +161,7 @@ final readonly class CodexAdapter implements DriverAdapter
                         $hookInput->nativePromptId(),
                     ),
                 ),
-                fn (HookAnswer $answer, AgentTexts $texts) => DriverReplies::prompt($answer, $texts),
+                fn (HookReply $reply, AgentTextRenderer $texts) => DriverReplies::prompt($reply, $texts),
             ),
             HookEvent::PreToolUse => $this->toolCall($hookInput, $hook),
             HookEvent::PostToolUse => $this->finishedToolCall($hookInput, $hook),
@@ -171,13 +171,13 @@ final readonly class CodexAdapter implements DriverAdapter
                     $hookInput->isAfterRefusedStop(),
                     $hookInput->closingWords(),
                 )),
-                fn (HookAnswer $answer, AgentTexts $texts) => DriverReplies::stop($answer, $texts),
+                fn (HookReply $reply, AgentTextRenderer $texts) => DriverReplies::stop($reply, $texts),
             ),
             HookEvent::SessionEnd => new JudgedCall(
                 new SessionEnded($hook, new SessionEndDetails($hookInput->endReason())),
-                fn (HookAnswer $answer, AgentTexts $texts) => DriverReplies::observation(
+                fn (HookReply $reply, AgentTextRenderer $texts) => DriverReplies::observation(
                     HookEvent::SessionEnd,
-                    $answer,
+                    $reply,
                     $texts,
                 ),
             ),
@@ -185,14 +185,14 @@ final readonly class CodexAdapter implements DriverAdapter
         };
     }
 
-    public function renderShell(HookAnswer $answer, DriverToolInput $original, AgentTexts $texts): DriverReply
+    public function renderShell(HookReply $reply, DriverToolInput $original, AgentTextRenderer $texts): DriverReply
     {
-        return DriverReplies::shell($answer, $original, RewriteSupport::NeedsApproval, self::ALLOWANCE, $texts);
+        return DriverReplies::shell($reply, $original, RewriteSupport::NeedsApproval, self::ALLOWANCE, $texts);
     }
 
-    public function renderStop(HookAnswer $answer, AgentTexts $texts): DriverReply
+    public function renderStop(HookReply $reply, AgentTextRenderer $texts): DriverReply
     {
-        return DriverReplies::stop($answer, $texts);
+        return DriverReplies::stop($reply, $texts);
     }
 
     /**
@@ -253,7 +253,7 @@ final readonly class CodexAdapter implements DriverAdapter
     {
         return new JudgedCall(
             new ShellCommandRequested($hook, $command, $hookInput->workFolder()),
-            fn (HookAnswer $answer, AgentTexts $texts) => $this->renderShell($answer, $original, $texts),
+            fn (HookReply $reply, AgentTextRenderer $texts) => $this->renderShell($reply, $original, $texts),
         );
     }
 
@@ -261,7 +261,7 @@ final readonly class CodexAdapter implements DriverAdapter
     {
         return new JudgedCall(
             $edit,
-            fn (HookAnswer $answer, AgentTexts $texts) => $this->renderShell($answer, $original, $texts),
+            fn (HookReply $reply, AgentTextRenderer $texts) => $this->renderShell($reply, $original, $texts),
         );
     }
 }

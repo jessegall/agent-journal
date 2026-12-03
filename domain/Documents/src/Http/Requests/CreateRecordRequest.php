@@ -6,7 +6,7 @@ namespace Domain\Documents\Http\Requests;
 
 use App\Http\Requests\Concerns\ReadsChosenProject;
 use App\Records\Contracts\RecordRepository;
-use App\Support\RecordIdentity;
+use App\Support\Data\RecordIdentity;
 use App\Support\RecordReference;
 use Illuminate\Foundation\Http\FormRequest;
 

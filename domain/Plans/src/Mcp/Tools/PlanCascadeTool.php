@@ -16,7 +16,7 @@ use App\Mcp\Support\ToolArguments;
 use App\Mcp\Tools\Concerns\ReadsAssignmentArguments;
 use App\Mcp\Tools\JournalWriteTool;
 use App\Support\AssignmentResult;
-use App\Support\RecordIdentity;
+use App\Support\Data\RecordIdentity;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Illuminate\JsonSchema\Types\ObjectType;
 

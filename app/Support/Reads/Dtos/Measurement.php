@@ -14,11 +14,11 @@ use Spatie\LaravelData\Dto;
 final class Measurement extends Dto
 {
     /**
-     * @param  TValue  $measuredAnswer
+     * @param  TValue  $measuredOutput
      */
     public function __construct(
         public readonly string $label,
         public readonly ReadCounts $counts,
-        public readonly mixed $measuredAnswer,
+        public readonly mixed $measuredOutput,
     ) {}
 }

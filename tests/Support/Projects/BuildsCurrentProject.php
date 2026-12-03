@@ -8,7 +8,7 @@ use App\Access\Contracts\JournalAdmission;
 use App\Access\OwnerAuthorizerProvider;
 use App\Actors\ActorStore;
 use App\Inboxes\Contracts\InboxEligibility;
-use App\Inboxes\Contracts\InboxMemberPolicies;
+use App\Inboxes\Contracts\InboxMemberPolicyRegistry as InboxMemberPolicyRegistryContract;
 use App\Projects\Contracts\AgentProjectService as AgentProjects;
 use App\Projects\CurrentProject;
 
@@ -29,7 +29,7 @@ trait BuildsCurrentProject
                 $admission,
                 $actors,
                 $this->createStub(InboxEligibility::class),
-                $this->createStub(InboxMemberPolicies::class),
+                $this->createStub(InboxMemberPolicyRegistryContract::class),
             ),
         );
     }

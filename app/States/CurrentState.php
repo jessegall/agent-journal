@@ -9,7 +9,7 @@ use App\States\Contracts\Work\CurrentState as CurrentStateContract;
 use App\States\Contracts\Work\WorkState;
 use App\States\Data\StackTarget;
 use App\States\Frames\Frame;
-use App\Support\RecordIdentity;
+use App\Support\Data\RecordIdentity;
 use Closure;
 use PhpOption\None;
 use PhpOption\Option;

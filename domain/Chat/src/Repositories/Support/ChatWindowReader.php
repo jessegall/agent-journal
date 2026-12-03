@@ -310,9 +310,9 @@ final readonly class ChatWindowReader
         $messageIds = array_values(array_map(strval(...), $sourceIds));
 
         $read = MessageReadEntry::query()->ofMessages($messageIds)->notOfReader($reader)->pluck('message_id')->all();
-        $answered = Message::query()->answering($messageIds)->whereNotSender($reader)->pluck('target_message_id')->all();
+        $replied = Message::query()->replying($messageIds)->whereNotSender($reader)->pluck('target_message_id')->all();
 
-        return array_values(array_unique(array_map(strval(...), [...$read, ...$answered])));
+        return array_values(array_unique(array_map(strval(...), [...$read, ...$replied])));
     }
 
     /**

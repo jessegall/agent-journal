@@ -8,7 +8,7 @@ use App\Assignments\Exceptions\AssignmentTransactionRequired;
 use App\Assignments\Repositories\AutoAssignmentRepository;
 use App\Support\AutoAssignmentInput;
 use App\Support\AutoAssignmentKey;
-use App\Support\CandidatesReference;
+use App\Support\Data\CandidatesReference;
 use App\Support\Exceptions\AutoAssignmentSizeInvalid;
 use Tests\Support\TestActors;
 use Tests\TestCase;

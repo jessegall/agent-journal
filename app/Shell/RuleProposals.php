@@ -28,9 +28,9 @@ final readonly class RuleProposals
         ActorReference $author,
         string $requestId,
         ProposedRule $proposed,
-        ShellRequest|null $answers,
+        ShellRequest|null $replies,
     ): RuleProposal {
-        $proposal = RuleProposal::create($project, $author, $requestId, $proposed, $answers);
+        $proposal = RuleProposal::create($project, $author, $requestId, $proposed, $replies);
 
         if ($proposal->current_revision === 0) {
             $this->record($proposal, $proposed, $author);

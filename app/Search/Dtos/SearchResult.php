@@ -7,7 +7,7 @@ namespace App\Search\Dtos;
 use App\Search\Data\RecordLocation;
 use App\Search\Enums\ScoreTier;
 use App\Search\Exceptions\SearchValueInvalid;
-use App\Support\RecordIdentity;
+use App\Support\Data\RecordIdentity;
 use Spatie\LaravelData\Dto;
 
 /**

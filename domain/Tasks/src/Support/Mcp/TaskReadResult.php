@@ -4,14 +4,14 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Support\Mcp;
 
-use App\Mcp\Contracts\Continuations;
-use App\Mcp\Contracts\TextFields;
+use App\Mcp\Contracts\ContinuationCodec as ContinuationCodecContract;
+use App\Mcp\Contracts\TextFieldPager as TextFieldPagerContract;
 use App\Mcp\Data\ToolResult;
 use App\Mcp\Support\Continuation;
 use App\Mcp\Support\ToolArguments;
 use App\Shell\Enums\ReadView;
-use App\Support\Assign\AssignmentData;
 use App\Support\Assign\AssignmentHolder;
+use App\Support\Assign\Data\AssignmentData;
 use App\Support\Reads\Data\ReadRequest;
 use Domain\Tasks\Contracts\TaskRepository;
 use Domain\Tasks\Data\TaskDetails;
@@ -33,8 +33,8 @@ final readonly class TaskReadResult
 
     public function __construct(
         private TaskRepository $tasks,
-        private Continuations $continuations,
-        private TextFields $fields,
+        private ContinuationCodecContract $continuations,
+        private TextFieldPagerContract $fields,
     ) {}
 
     /**

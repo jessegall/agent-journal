@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Agents\Models;
 
 use App\Agents\Enums\ProjectAccess;
+use App\Agents\Events\AgentProjectGrantRevoked;
 use App\Mcp\Concerns\BoundedReads;
 use App\Mcp\Concerns\Linkable;
 use App\Projects\Dtos\ProjectWorkspace;
@@ -14,7 +15,6 @@ use App\Projects\Models\Project;
 use App\Records\Contracts\ReadableModel;
 use App\Sessions\Data\FrozenGrant;
 use App\Sessions\Data\FrozenWorkspace;
-use App\Sessions\Events\AgentProjectGrantRevoked;
 use App\Support\Eloquent\Accessor;
 use App\Support\Eloquent\JournalModel;
 use Carbon\CarbonImmutable;

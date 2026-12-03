@@ -6,10 +6,10 @@ namespace App\Records\Reads\Contracts;
 
 use App\Records\Data\TextSections;
 use App\Records\Data\TextVersionSummary;
+use App\Support\Data\RecordIdentity;
+use App\Support\Data\TextPart;
+use App\Support\Data\TextSelection;
 use App\Support\Reads\Dtos\PageSize;
-use App\Support\RecordIdentity;
-use App\Support\TextPart;
-use App\Support\TextSelection;
 
 /**
  * Reads the text of a record the caller may read, one version at a time and a bounded part at a time: which version,

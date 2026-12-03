@@ -9,7 +9,7 @@ use App\Records\Commands\UnlinkRecords\UnlinkRecordsCommand;
 use App\States\AgentState;
 use App\States\Decisions\Decision;
 use App\Agents\Inputs\StopRequested;
-use App\Support\RecordIdentity;
+use App\Support\Data\RecordIdentity;
 
 /**
  * A state that runs a command itself through an aliased import, which the state effects check refuses.

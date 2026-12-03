@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { answerLineKey } from "@/library/keyboard";
+import { replyLineKey } from "@/library/keyboard";
 import { computed } from "vue";
 
 /**
@@ -22,7 +22,7 @@ const emit = defineEmits<{
 }>();
 
 function onKey(event: KeyboardEvent): void {
-    answerLineKey(event, {
+    replyLineKey(event, {
         step: (direction, extend) => emit("step", direction, extend),
         comment: () => emit("comment"),
     });

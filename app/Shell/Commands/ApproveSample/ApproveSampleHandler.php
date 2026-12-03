@@ -34,7 +34,7 @@ final readonly class ApproveSampleHandler implements CommandHandler
             throw SampleRefused::otherCommand($request->id);
         }
 
-        $declaration = RuleProposalRevision::query()->answering($request, $command->expectedRevision)->first();
+        $declaration = RuleProposalRevision::query()->replying($request, $command->expectedRevision)->first();
 
         if ($declaration === null) {
             throw SampleRefused::declarationMissing($request->id, $command->expectedRevision);

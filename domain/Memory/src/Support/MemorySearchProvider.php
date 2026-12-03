@@ -14,7 +14,7 @@ use App\Search\Dtos\SearchResult;
 use App\Search\Dtos\TieredSearchSource;
 use App\Search\Enums\ScoreTier;
 use App\Support\BoundedReadBuilder;
-use App\Support\RecordIdentity;
+use App\Support\Data\RecordIdentity;
 use Domain\Memory\Models\Memory;
 
 /**

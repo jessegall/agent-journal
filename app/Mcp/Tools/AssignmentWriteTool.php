@@ -11,7 +11,7 @@ use App\Mcp\Enums\DiscoveryProfile;
 use App\Mcp\Support\ToolArguments;
 use App\Mcp\Tools\Concerns\ReadsAssignmentArguments;
 use App\Support\AssignmentResult;
-use App\Support\RecordIdentity;
+use App\Support\Data\RecordIdentity;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Illuminate\JsonSchema\Types\Type;
 

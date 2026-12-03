@@ -7,11 +7,11 @@ namespace App\Agents\Inputs;
 use App\Agents\Contracts\HookInput;
 use App\Agents\Contracts\RunningTools;
 use App\Bus\Contracts\Command;
-use App\Drivers\Hooks\Enums\AnswerType;
+use App\Drivers\Hooks\Enums\ReplyType;
 use App\States\AgentState;
 use App\States\Contracts\Events\Event;
 use App\States\Data\StackTarget;
-use App\States\Decisions\Contracts\AnswerPart;
+use App\States\Decisions\Contracts\ReplyPart;
 use App\States\Decisions\Decision;
 use App\States\Inputs\Contracts\HookHandler;
 use App\Support\Inputs\Data\ToolResult;
@@ -37,20 +37,20 @@ final readonly class ToolFinished implements HookInput
         return 'onToolFinished';
     }
 
-    public function accepts(AnswerType $type): bool
+    public function accepts(ReplyType $type): bool
     {
         return $type->fitsEveryHook();
     }
 
     /**
-     * @return AnswerPart|Command<mixed>|Event|AgentState|Generator<int, AnswerPart|Command<mixed>|Event|AgentState>
+     * @return ReplyPart|Command<mixed>|Event|AgentState|Generator<int, ReplyPart|Command<mixed>|Event|AgentState>
      */
-    public function answerBy(HookHandler $state): AnswerPart|Command|Event|AgentState|Generator
+    public function replyBy(HookHandler $state): ReplyPart|Command|Event|AgentState|Generator
     {
         return $state->onToolFinished($this);
     }
 
-    public function leavesAgentIdle(AnswerType $type): bool
+    public function leavesAgentIdle(ReplyType $type): bool
     {
         return false;
     }

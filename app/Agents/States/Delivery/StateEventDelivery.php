@@ -18,7 +18,7 @@ use App\Bus\Dtos\ListenerRun;
 use App\Bus\Enums\CommandEntry;
 use App\Bus\Exceptions\CommandNotRegistered;
 use App\Bus\Exceptions\CommittedFactListenerFailed;
-use App\Bus\Exceptions\HandlerAnswerRefused;
+use App\Bus\Exceptions\HandlerResultRefused;
 use App\Bus\Publication;
 use App\Drivers\Hooks\StateEvents\StateEventActivity;
 use App\States\AgentState;
@@ -28,8 +28,8 @@ use App\States\Declarations\StateEvents;
 use App\States\Declarations\StateMethod;
 use App\States\Engine\Enums\StateEventStage;
 use App\States\EngineStacks;
-use App\States\Exceptions\StateAnswerRefused;
-use App\States\KeptAnswerOrigin;
+use App\States\Exceptions\StateReplyRefused;
+use App\States\KeptReplyOrigin;
 use App\States\SelectedStateMethod;
 use App\States\StackTransaction;
 use App\States\StateMethodSelector;
@@ -169,8 +169,8 @@ final readonly class StateEventDelivery
             'target' => $target->description(),
         ]);
 
-        $answered = $this->effectsOf($selection->answerEvent($event), $method);
-        $result = StateEventResult::fromSelection($selection, $answered);
+        $replied = $this->effectsOf($selection->replyEvent($event), $method);
+        $result = StateEventResult::fromSelection($selection, $replied);
 
         foreach (array_filter($result->effects, fn (Command|Event $effect) => $effect instanceof Command) as $command) {
             if (! $this->commands->has($command::class)) {
@@ -191,12 +191,12 @@ final readonly class StateEventDelivery
      *
      * @return list<Command<mixed>|Event|AgentState>
      *
-     * @throws StateAnswerRefused
-     * @throws HandlerAnswerRefused when it answered an array
+     * @throws StateReplyRefused
+     * @throws HandlerResultRefused when it answered an array
      */
-    private function effectsOf(mixed $answer, StateMethod $method): array
+    private function effectsOf(mixed $reply, StateMethod $method): array
     {
-        return KeptAnswerOrigin::answering($answer, "{$method->stateClass}::{$method->name}", self::EFFECT_LIMIT)
+        return KeptReplyOrigin::replying($reply, "{$method->stateClass}::{$method->name}", self::EFFECT_LIMIT)
             ->effects();
     }
 

@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Comments\Http\Requests;
 
 use App\Http\Requests\RecordTargetRequest;
-use App\Support\TextSelection;
+use App\Support\Data\TextSelection;
 
 /**
  * Where one comment of a record points, with an optional span of lines to read instead of the default window.

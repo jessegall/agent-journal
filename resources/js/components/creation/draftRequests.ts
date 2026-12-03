@@ -43,6 +43,6 @@ export function readQuestions(noun: string): Promise<DraftQuestionsData> {
 /**
  * The record the draft producer of a noun makes from the answers; nothing is saved.
  */
-export function draftFrom(noun: string, answers: string[]): Promise<DraftedRecordData> {
-    return read(webDraftRecord, { noun, answers });
+export function draftFrom(noun: string, replies: string[]): Promise<DraftedRecordData> {
+    return read(webDraftRecord, { noun, replies });
 }

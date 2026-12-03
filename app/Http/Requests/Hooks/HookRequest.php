@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Requests\Hooks;
 
-use App\Drivers\Hooks\HookPayload;
+use App\Drivers\Hooks\Dtos\HookPayload;
 use App\Drivers\Hooks\TextOrArrayRule;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;

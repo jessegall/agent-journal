@@ -43,14 +43,14 @@ final readonly class ReceiptRetention
      */
     public static function retainedForActor(string $command, RetainedActorRequestKey $declaration): self
     {
-        if ($declaration->answerDays < 1) {
+        if ($declaration->resultDays < 1) {
             throw CommandDeclarationInvalid::for($command, 'RetainedActorRequestKey answers for at least a day');
         }
 
-        return new self($declaration->answerDays, null);
+        return new self($declaration->resultDays, null);
     }
 
-    public function answersUntil(CarbonImmutable $taken): CarbonImmutable
+    public function repliesUntil(CarbonImmutable $taken): CarbonImmutable
     {
         return $taken->addDays($this->retentionDays);
     }

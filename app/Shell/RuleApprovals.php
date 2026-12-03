@@ -5,16 +5,16 @@ declare(strict_types=1);
 namespace App\Shell;
 
 use App\Actors\ActorReference;
-use App\Actors\Contracts\AgentTexts;
-use App\Bus\Answers\AnswerFrames;
+use App\Actors\Contracts\AgentTextRenderer;
+use App\Bus\Results\ResultFrames;
 use App\Processes\Data\ProvenBranch;
-use App\Processes\Events\RuleActivated;
 use App\Processes\Models\ReaderProof;
 use App\Shell\Data\ApprovalReceipt;
 use App\Shell\Data\ExitBranch;
 use App\Shell\Data\ReaderApproval;
 use App\Shell\Data\ShellRule;
 use App\Shell\Dtos\OwnerApproval;
+use App\Shell\Events\RuleActivated;
 use App\Shell\Exceptions\ApprovalRefused;
 use App\Shell\Exceptions\ClassificationRuleRefused;
 use App\Shell\Exceptions\RequestTransitionRefused;
@@ -35,8 +35,8 @@ final readonly class RuleApprovals
     public function __construct(
         private ShellRuleRegistry $rules,
         private ProjectRules $projectRules,
-        private AnswerFrames $answers,
-        private AgentTexts $texts,
+        private ResultFrames $replies,
+        private AgentTextRenderer $texts,
     ) {}
 
     /**
@@ -67,7 +67,7 @@ final readonly class RuleApprovals
             $request->approveOrdinary();
         }
 
-        $this->answers->afterCommit(RuleActivated::forRevision($approved, $approval->reason));
+        $this->replies->afterCommit(RuleActivated::forRevision($approved, $approval->reason));
 
         return ApprovalReceipt::of($approved);
     }

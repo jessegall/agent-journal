@@ -14,7 +14,7 @@ use App\Sharing\Models\ShareInstallation;
 use App\Sharing\Support\Share\ShareRecordRegistry;
 use App\Sharing\Support\ShareProposal;
 use App\Sharing\Support\ShareProposalStatus;
-use App\Support\RecordIdentity;
+use App\Support\Data\RecordIdentity;
 use Carbon\CarbonImmutable;
 
 /**

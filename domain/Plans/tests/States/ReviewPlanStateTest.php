@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Plans\Tests\States;
 
-use App\Drivers\Hooks\Enums\AnswerType;
+use App\Drivers\Hooks\Enums\ReplyType;
 use App\States\AgentState;
 use App\States\Contracts\StateBuilder;
 use Domain\Plans\Enums\PlanReviewStatus;
@@ -48,7 +48,7 @@ final class ReviewPlanStateTest extends TestCase
     {
         $this->journal->stateOn('Writer', $this->reviewing(), fn (StateHandle $reviewing) => $reviewing->steps(
             [SessionHook::stop()],
-            fn (StateAssert $state) => $state->answers(AnswerType::Deny),
+            fn (StateAssert $state) => $state->replies(ReplyType::Deny),
         ));
     }
 

@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\States;
 
 use App\Agents\Models\AgentSession;
-use App\Drivers\Hooks\Enums\AnswerType;
+use App\Drivers\Hooks\Enums\ReplyType;
 use App\Processes\Contracts\ShellCommandParser;
 use App\Skills\Enums\ReadEvidence;
 use App\Skills\Events\SkillRead;
@@ -74,10 +74,10 @@ final class ReadSkillStateTest extends TestCase
         $this->journal->stateOn('Writer', $this->reading, fn (StateHandle $reading) => $reading
             ->fileEdit(
                 'app/Thing.php',
-                fn (StateAssert $state) => $state->answers(AnswerType::Delegate),
+                fn (StateAssert $state) => $state->replies(ReplyType::Delegate),
             )
             ->stop(fn (StateAssert $state) => $state
-                ->answers(AnswerType::Delegate)
+                ->replies(ReplyType::Delegate)
                 ->isLive()));
     }
 
@@ -128,7 +128,7 @@ final class ReadSkillStateTest extends TestCase
             ->steps([$this->asked('alpha', 'beta'), $this->read('alpha')], fn (StateAssert $s) => $s->isLive())
             ->fileEdit(
                 'app/Thing.php',
-                fn (StateAssert $state) => $state->answers(AnswerType::Delegate),
+                fn (StateAssert $state) => $state->replies(ReplyType::Delegate),
             )
             ->steps(
                 [
@@ -141,20 +141,20 @@ final class ReadSkillStateTest extends TestCase
                 ],
                 fn (StateAssert $state) => $state
                     ->where('toolUses', 5)
-                    ->answers(AnswerType::Deny)
+                    ->replies(ReplyType::Deny)
                     ->refuses('beta'),
             )
             ->shell(
                 'composer update',
-                fn (StateAssert $state) => $state->answers(AnswerType::Deny),
+                fn (StateAssert $state) => $state->replies(ReplyType::Deny),
             )
             ->shell(
                 'git status',
-                fn (StateAssert $state) => $state->answers(AnswerType::Delegate),
+                fn (StateAssert $state) => $state->replies(ReplyType::Delegate),
             )
             ->shell(
                 'rm -rf x',
-                fn (StateAssert $state) => $state->answers(AnswerType::Deny),
+                fn (StateAssert $state) => $state->replies(ReplyType::Deny),
             )
             ->steps([$this->read('beta')], fn (StateAssert $state) => $state->isFinished()));
     }
@@ -163,10 +163,10 @@ final class ReadSkillStateTest extends TestCase
     {
         $this->journal->stateOn('Writer', $this->reading, fn (StateHandle $reading) => $reading
             ->steps([$this->asked('alpha'), SessionHook::stop()], fn (StateAssert $state) => $state
-                ->answers(AnswerType::Deny)
+                ->replies(ReplyType::Deny)
                 ->refuses('alpha'))
             ->stopAfterRefusal(
-                fn (StateAssert $state) => $state->answers(AnswerType::Delegate),
+                fn (StateAssert $state) => $state->replies(ReplyType::Delegate),
             ));
     }
 

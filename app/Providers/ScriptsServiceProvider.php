@@ -7,7 +7,7 @@ namespace App\Providers;
 use App\Processes\Contracts\StopPreparer;
 use App\Processes\Readers\ProfileLanguage;
 use App\Providers\Concerns\LoadsCoreRoutes;
-use App\Scripts\Contracts\ScriptChecks as ScriptChecksContract;
+use App\Scripts\Contracts\ScriptChecker as ScriptCheckerContract;
 use App\Scripts\Contracts\ScriptCompilation as ScriptCompilationContract;
 use App\Scripts\Contracts\ScriptKeywordRegistry as ScriptKeywordRegistryContract;
 use App\Scripts\Contracts\ScriptObjectRegistry as ScriptObjectRegistryContract;
@@ -17,7 +17,7 @@ use App\Scripts\Keywords\ConditionalKeyword;
 use App\Scripts\Keywords\RunKeyword;
 use App\Scripts\Keywords\ScriptTrigger;
 use App\Scripts\Keywords\YieldKeyword;
-use App\Scripts\ScriptChecks;
+use App\Scripts\ScriptChecker;
 use App\Scripts\ScriptCompilation;
 use App\Scripts\ScriptKeywordRegistry;
 use App\Scripts\ScriptObjectRegistry;
@@ -39,7 +39,7 @@ final class ScriptsServiceProvider extends ServiceProvider
         $this->app->alias(ScriptKeywordRegistry::class, ScriptKeywordRegistryContract::class);
         // The implementation belongs to a higher area; a Bind attribute here would create a reverse dependency.
         $this->app->bind(ScriptCompilationContract::class, ScriptCompilation::class);
-        $this->app->bind(ScriptChecksContract::class, ScriptChecks::class);
+        $this->app->bind(ScriptCheckerContract::class, ScriptChecker::class);
         $this->app->bind(StopPreparer::class, ScriptStopPreparation::class);
         $this->app->bind(ProfileLanguageContract::class, ProfileLanguage::class);
     }

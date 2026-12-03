@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Comments\Contracts;
 
-use App\Support\RecordIdentity;
+use App\Support\Data\RecordIdentity;
 use Domain\Comments\Support\PublicCommentPage;
 
 /**

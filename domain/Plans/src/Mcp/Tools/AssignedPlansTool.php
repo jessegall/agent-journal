@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Plans\Mcp\Tools;
 
 use App\Mcp\Attributes\VisibleToProfiles;
-use App\Mcp\Contracts\NumberedPages;
+use App\Mcp\Contracts\NumberedPageReader as NumberedPageReaderContract;
 use App\Mcp\Data\ToolResult;
 use App\Mcp\Enums\DiscoveryProfile;
 use App\Mcp\Support\ListedPage;
@@ -30,7 +30,10 @@ use Laravel\Mcp\Server\Tools\Annotations\IsReadOnly;
 #[Description('The plans you hold, with their state, progress and the assignment reference. Filter by search and states, page through with page and per_page (1 to 100, 20 unless given), or send only the continuation a result gave.')]
 final class AssignedPlansTool extends JournalReadTool
 {
-    public function __construct(private readonly PlanRepository $plans, private readonly NumberedPages $pages) {}
+    public function __construct(
+        private readonly PlanRepository $plans,
+        private readonly NumberedPageReaderContract $pages,
+    ) {}
 
     public function schema(JsonSchema $schema): array
     {
@@ -45,7 +48,7 @@ final class AssignedPlansTool extends JournalReadTool
 
     protected function read(ToolArguments $arguments): ToolResult
     {
-        return $this->pages->answer(
+        return $this->pages->reply(
             $this->name(),
             $arguments,
             fn (ToolArguments $initialArguments) => [

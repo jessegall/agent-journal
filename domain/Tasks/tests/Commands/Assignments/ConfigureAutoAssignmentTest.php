@@ -16,7 +16,7 @@ use App\Bus\Contracts\CommandBus;
 use App\Support\AutoAssignmentFact;
 use App\Support\AutoAssignmentInput;
 use App\Support\AutoAssignmentKey;
-use App\Support\CandidatesReference;
+use App\Support\Data\CandidatesReference;
 use Domain\Tasks\Exceptions\TaskMissing;
 use Domain\Tasks\Support\Assignments\OpenTaskCandidatesFactory;
 use Domain\Tasks\Support\TaskType;

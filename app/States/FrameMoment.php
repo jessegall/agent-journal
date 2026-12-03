@@ -21,7 +21,7 @@ final readonly class FrameMoment
      */
     public function effects(): array
     {
-        return $this->frame->answerMoment($this->moment);
+        return $this->frame->replyMoment($this->moment);
     }
 
     /**
@@ -35,7 +35,7 @@ final readonly class FrameMoment
     /**
      * What the state's lifecycle method returned, as it returned it.
      */
-    public function answer(): mixed
+    public function reply(): mixed
     {
         return $this->frame->momentReturn($this->moment);
     }

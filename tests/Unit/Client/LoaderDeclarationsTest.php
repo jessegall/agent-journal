@@ -10,7 +10,7 @@ use App\Http\Navigation\Exceptions\ClientResolverInvalid;
 use App\Support\ClientDeclarations;
 use App\Support\Exceptions\ClientKeyRepeated;
 use PHPUnit\Framework\TestCase;
-use Tests\Fixtures\ClientDeclarations\Library\BorrowedAnswerLoader;
+use Tests\Fixtures\ClientDeclarations\Library\BorrowedReplyLoader;
 use Tests\Fixtures\ClientDeclarations\Library\InputlessLoader;
 use Tests\Fixtures\ClientDeclarations\Library\ShelfRowsData;
 use Tests\Fixtures\ClientDeclarations\Library\ShelfRowsInput;
@@ -35,7 +35,7 @@ final class LoaderDeclarationsTest extends TestCase
 
         $this->assertSame(
             ['library.shelf-rows', 'load_library_shelf_rows', ShelfRowsInput::class, ShelfRowsData::class, null],
-            [$loader->key, $loader->prop, $loader->inputClass, $loader->answerClass, $loader->visibility],
+            [$loader->key, $loader->prop, $loader->inputClass, $loader->outputClass, $loader->visibility],
         );
         $this->assertTrue($declarations->loader('library.unknown')->isEmpty());
     }
@@ -70,13 +70,13 @@ final class LoaderDeclarationsTest extends TestCase
         ClientDeclarations::check([$this->owner('Library', Loader::make('inputless', InputlessLoader::class))]);
     }
 
-    public function test_a_reader_answering_another_owners_data_is_refused(): void
+    public function test_a_reader_replying_another_owners_data_is_refused(): void
     {
         $this->expectExceptionObject(
             ClientResolverInvalid::loaderTypeNotOwned('library.borrowed', RecentNotesData::class, 'Library'),
         );
 
-        ClientDeclarations::check([$this->owner('Library', Loader::make('borrowed', BorrowedAnswerLoader::class))]);
+        ClientDeclarations::check([$this->owner('Library', Loader::make('borrowed', BorrowedReplyLoader::class))]);
     }
 
     public function test_a_reader_outside_the_owner_is_refused(): void

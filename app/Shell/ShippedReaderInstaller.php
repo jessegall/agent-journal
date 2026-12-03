@@ -6,7 +6,7 @@ namespace App\Shell;
 
 use App\Agents\Dtos\EvidenceRange;
 use App\Bus\Contracts\CommandBus;
-use App\Processes\Declarations\VerificationContract;
+use App\Processes\Declarations\Data\VerificationContract;
 use App\Processes\Dtos\CapturedChunk;
 use App\Processes\Dtos\PartKey;
 use App\Processes\Enums\OutputStream;

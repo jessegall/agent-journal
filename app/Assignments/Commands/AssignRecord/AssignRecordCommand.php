@@ -14,7 +14,7 @@ use App\Bus\Command;
 use App\States\Engine\Enums\CommandEffectType;
 use App\Support\Assign\AssigneeIdentity;
 use App\Support\AssignmentResult;
-use App\Support\RecordIdentity;
+use App\Support\Data\RecordIdentity;
 
 /**
  * Gives one record to a holder, in one repeatable-read transaction.

@@ -105,7 +105,7 @@ final class RecordReceiptTest extends TestCase
         $this->assertSame(1, AssignmentRecord::query()->count());
     }
 
-    public function test_another_session_of_the_same_actor_gets_the_same_answer(): void
+    public function test_another_session_of_the_same_actor_gets_the_same_reply(): void
     {
         $this->prepareRetainedRequestKey();
         $first = $this->retainAs(1, 10, 'once');

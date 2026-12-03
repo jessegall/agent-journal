@@ -201,7 +201,7 @@ final class WebServiceProvider extends ServiceProvider
             $reason = RefusalReason::of($failure);
 
             if ($request->expectsJson()) {
-                return $this->refusalAnswer($reason->code, $failure->getMessage(), [], $reason->status);
+                return $this->refusalReply($reason->code, $failure->getMessage(), [], $reason->status);
             }
 
             // A refused read answers with its status: sent back, it would read the same page and be refused again.
@@ -225,27 +225,27 @@ final class WebServiceProvider extends ServiceProvider
             $status = $refused->refusalCode()->status();
 
             if ($request->expectsJson()) {
-                return $this->refusalAnswer($refused->refusalCode()->value, $refused->getMessage(), [], $status);
+                return $this->refusalReply($refused->refusalCode()->value, $refused->getMessage(), [], $status);
             }
 
             return new Response($refused->getMessage(), $status);
         });
 
-        $exceptions->renderable($this->invalidInputAnswer(...));
+        $exceptions->renderable($this->invalidInputReply(...));
 
         $exceptions->renderable(function (AuthenticationException $expired, Request $request): JsonResponse|null {
             if (! self::isSessionJsonRequest($request)) {
                 return null;
             }
 
-            return $this->refusalAnswer('signed-out', $expired->getMessage(), [], 401);
+            return $this->refusalReply('signed-out', $expired->getMessage(), [], 401);
         });
     }
 
     /**
      * @param  array<string, string>  $fields
      */
-    private function refusalAnswer(string $code, string $message, array $fields, int $status): JsonResponse
+    private function refusalReply(string $code, string $message, array $fields, int $status): JsonResponse
     {
         return new JsonResponse(['code' => $code, 'message' => $message, 'fields' => (object) $fields], $status);
     }
@@ -272,7 +272,7 @@ final class WebServiceProvider extends ServiceProvider
     /**
      * A refused input of a session's JSON request as its first message for each field; other requests render as usual.
      */
-    private function invalidInputAnswer(ValidationException $refused, Request $request): JsonResponse|null
+    private function invalidInputReply(ValidationException $refused, Request $request): JsonResponse|null
     {
         if (! self::isSessionJsonRequest($request)) {
             return null;
@@ -280,6 +280,6 @@ final class WebServiceProvider extends ServiceProvider
 
         $fields = array_map(fn (array $messages) => (string) reset($messages), $refused->errors());
 
-        return $this->refusalAnswer('invalid-input', $refused->getMessage(), $fields, 422);
+        return $this->refusalReply('invalid-input', $refused->getMessage(), $fields, 422);
     }
 }

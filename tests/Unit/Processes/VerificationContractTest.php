@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Unit\Processes;
 
 use App\Processes\Data\ExecutableBinding;
-use App\Processes\Declarations\VerificationContract;
+use App\Processes\Declarations\Data\VerificationContract;
 use App\Shell\Data\EmptyRunPolicy;
 use App\Shell\Data\ExitBranch;
 use App\Shell\Data\ExitPolicy;

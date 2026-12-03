@@ -21,7 +21,7 @@ final class AgentToolCallLogServiceTest extends TestCase
 {
     use RefreshHookDatabase;
 
-    public function test_a_tool_call_is_logged_with_what_it_sent_and_the_answer_it_got(): void
+    public function test_a_tool_call_is_logged_with_what_it_sent_and_the_reply_it_got(): void
     {
         $start = $this->journal->owner()->signedStart('Planner');
 

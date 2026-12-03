@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\States\Dtos;
 
-use App\Support\RecordIdentity;
+use App\Support\Data\RecordIdentity;
 use Spatie\LaravelData\Dto;
 
 final class WorkReference extends Dto

@@ -4,17 +4,17 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\HandlerAnswerType;
 
-use App\Bus\Answers\AfterCommit;
-use App\Bus\Answers\HandlerAnswer;
+use App\Bus\Results\AfterCommit;
+use App\Bus\Results\HandlerResult;
 use App\Bus\Contracts\CommandHandler;
 
 final class AfterCommitResultHandler implements CommandHandler
 {
     /**
-     * @return HandlerAnswer<AfterCommit>
+     * @return HandlerResult<AfterCommit>
      */
-    public function handle(CardCommand $command): HandlerAnswer
+    public function handle(CardCommand $command): HandlerResult
     {
-        return HandlerAnswer::of(new AfterCommit(new CardDrawn()));
+        return HandlerResult::of(new AfterCommit(new CardDrawn()));
     }
 }

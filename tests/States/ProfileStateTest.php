@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\States;
 
 use App\Accounts\Events\ProfileRevisionRevoked;
-use App\Drivers\Hooks\Enums\AnswerType;
+use App\Drivers\Hooks\Enums\ReplyType;
 use App\Profiles\Data\ProfileKey;
 use App\Profiles\Models\ProfileRevision;
 use App\Sessions\States\ProfileState;
@@ -41,9 +41,9 @@ final class ProfileStateTest extends TestCase
     public function test_a_granted_change_passes_and_a_protected_one_is_refused(): void
     {
         $this->journal->stateOn('Writer', $this->profileState(), fn (StateHandle $profile) => $profile
-            ->fileEdit('notes.md', fn (StateAssert $state) => $state->answers(AnswerType::Delegate))
+            ->fileEdit('notes.md', fn (StateAssert $state) => $state->replies(ReplyType::Delegate))
             ->fileEdit('.codex/auth.json', fn (StateAssert $state) => $state
-                ->answers(AnswerType::Deny)
+                ->replies(ReplyType::Deny)
                 ->refuses('protected path')));
     }
 
@@ -55,7 +55,7 @@ final class ProfileStateTest extends TestCase
         $this->journal->stateOn('Writer', $this->profileState(), fn (StateHandle $profile) => $profile
             ->event($revoked, fn (StateAssert $state) => $state->isLive())
             ->fileEdit('notes.md', fn (StateAssert $state) => $state
-                ->answers(AnswerType::Deny)
+                ->replies(ReplyType::Deny)
                 ->refuses('was retired')));
     }
 

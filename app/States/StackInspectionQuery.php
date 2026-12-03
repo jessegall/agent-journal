@@ -8,8 +8,8 @@ use App\Agents\Models\AgentStackRow;
 use App\Drivers\Models\HookCall;
 use App\States\Contracts\StackInspectionQuery as StackInspectionQueryContract;
 use App\States\Data\StackTarget;
-use App\States\Inspection\InspectedCall;
-use App\States\Inspection\StackInspection;
+use App\States\Inspection\Resources\InspectedCall;
+use App\States\Inspection\Resources\StackInspection;
 
 /**
  * The named read a signed-in user makes of any agent's stack: an explicit authorized query, never the calling agent's

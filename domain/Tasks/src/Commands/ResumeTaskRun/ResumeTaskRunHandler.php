@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Commands\ResumeTaskRun;
 
-use App\Bus\Answers\AfterCommit;
+use App\Bus\Results\AfterCommit;
 use App\Processes\Contracts\RunClaims;
 use App\Processes\Exceptions\RunClaimRefused;
 use App\States\Contracts\StateBuilder;

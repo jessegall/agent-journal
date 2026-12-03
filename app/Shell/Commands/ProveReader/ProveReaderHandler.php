@@ -51,7 +51,7 @@ final readonly class ProveReaderHandler implements CommandHandler
             ->ofShellRequest($request->id)
             ->sole();
 
-        $declaration = RuleProposalRevision::query()->answering($request, $reader->declaration_revision)->first();
+        $declaration = RuleProposalRevision::query()->replying($request, $reader->declaration_revision)->first();
 
         if ($declaration === null || $declaration->payload->contracts === []) {
             throw ReaderProposalRefused::noContract($request->id, $reader->declaration_revision);

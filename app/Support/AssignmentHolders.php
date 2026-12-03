@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Support;
 
 use App\Support\Assign\AssignmentHolder;
+use App\Support\Data\RecordIdentity;
 use PhpOption\None;
 use PhpOption\Option;
 use PhpOption\Some;

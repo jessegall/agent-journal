@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Documents\Models\Concerns;
 
 use App\Records\Dtos\ShareRelationSet;
-use App\Support\RecordIdentity;
+use App\Support\Data\RecordIdentity;
 
 /**
  * For a Documents record that can be shared with its comments, which its provider reads live as owned children.

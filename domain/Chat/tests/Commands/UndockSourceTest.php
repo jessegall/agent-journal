@@ -102,7 +102,7 @@ final class UndockSourceTest extends TestCase
         parent::tearDown();
     }
 
-    public function test_a_retried_dock_after_its_removal_answers_the_first_time_and_docks_nothing(): void
+    public function test_a_retried_dock_after_its_removal_replies_the_first_time_and_docks_nothing(): void
     {
         $key = (string) Str::ulid();
         $added = $this->runKeyed($this->dockNote(), $key);

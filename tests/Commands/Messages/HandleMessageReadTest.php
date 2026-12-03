@@ -42,9 +42,9 @@ final class HandleMessageReadTest extends TestCase
         $this->read('Planner');
         $this->read('Reviewer');
 
-        $answers = [$this->handle('Planner'), $this->handle('Reviewer'), $this->handle('Planner')];
+        $replies = [$this->handle('Planner'), $this->handle('Reviewer'), $this->handle('Planner')];
 
-        $this->assertSame([true, true, true], $answers);
+        $this->assertSame([true, true, true], $replies);
         Event::assertDispatchedTimes(MessageHandlingGranted::class, 2);
         $this->assertSame(2, Message::query()->findOrFail($this->message->id)->handling_revision);
     }

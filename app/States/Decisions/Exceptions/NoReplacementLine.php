@@ -8,8 +8,8 @@ use LogicException;
 
 final class NoReplacementLine extends LogicException
 {
-    public static function forAnswer(string $answerType): self
+    public static function forReply(string $replyType): self
     {
-        return new self("Only a rewrite carries a replacement line; this answer is {$answerType}.");
+        return new self("Only a rewrite carries a replacement line; this answer is {$replyType}.");
     }
 }

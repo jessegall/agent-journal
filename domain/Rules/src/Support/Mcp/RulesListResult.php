@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Rules\Support\Mcp;
 
-use App\Mcp\Contracts\NumberedPages;
+use App\Mcp\Contracts\NumberedPageReader as NumberedPageReaderContract;
 use App\Mcp\Data\ToolResult;
 use App\Mcp\Support\ListedPage;
 use App\Mcp\Support\ToolArguments;
@@ -16,11 +16,11 @@ final readonly class RulesListResult
 {
     public const string TOOL = 'rules_list';
 
-    public function __construct(private RuleRepository $rules, private NumberedPages $pages) {}
+    public function __construct(private RuleRepository $rules, private NumberedPageReaderContract $pages) {}
 
     public function read(ToolArguments $arguments): ToolResult
     {
-        return $this->pages->answer(
+        return $this->pages->reply(
             self::TOOL,
             $arguments,
             fn (ToolArguments $initialArguments) => [

@@ -9,8 +9,8 @@ use App\Search\Contracts\RecordSearch as RecordSearchContract;
 use App\Search\Data\EmittedHit;
 use App\Search\Dtos\BufferedHit;
 use App\Search\Dtos\DeclaredSearchable;
-use App\Search\Dtos\SearchAnswer;
 use App\Search\Dtos\SearchBatch;
+use App\Search\Dtos\SearchOutput;
 use App\Search\Dtos\SearchOwner;
 use App\Search\Dtos\SearchPosition;
 use App\Search\Dtos\SearchQuery;
@@ -28,10 +28,10 @@ use App\Search\Exceptions\SearchStateFull;
 use App\Search\Exceptions\SearchValueInvalid;
 use App\Search\Exceptions\StatementTimedOut;
 use App\Search\Exceptions\WorkBudgetSpent;
-use App\Search\Stored\StoredSearchHit;
-use App\Search\Stored\StoredSearchPage;
-use App\Search\Stored\StoredSearchProgress;
-use App\Support\RecordIdentity;
+use App\Search\Stored\Data\StoredSearchHit;
+use App\Search\Stored\Data\StoredSearchPage;
+use App\Search\Stored\Data\StoredSearchProgress;
+use App\Support\Data\RecordIdentity;
 use Illuminate\Contracts\Container\Container;
 
 /**
@@ -68,7 +68,7 @@ final readonly class RecordSearch implements RecordSearchContract
     public const int IDLE_CALL_LIMIT = 16;
 
     public function __construct(
-        private SearchSources $eligibility,
+        private SearchSourceResolver $eligibility,
         private SearchStates $states,
         private RecordRepository $records,
         private SearchDiagnostics $diagnostics,
@@ -80,7 +80,7 @@ final readonly class RecordSearch implements RecordSearchContract
      * @throws SearchRequestInvalid
      * @throws SearchStateFull
      */
-    public function search(SearchOwner $owner, SearchReader $reader, SearchRequest $request): SearchAnswer
+    public function search(SearchOwner $owner, SearchReader $reader, SearchRequest $request): SearchOutput
     {
         if ($request->continues()) {
             return $this->resume($owner, $reader, $request->continuationHandle());
@@ -92,19 +92,19 @@ final readonly class RecordSearch implements RecordSearchContract
     /**
      * @throws SearchStateFull
      */
-    private function start(SearchOwner $owner, SearchReader $reader, SearchRequest $request): SearchAnswer
+    private function start(SearchOwner $owner, SearchReader $reader, SearchRequest $request): SearchOutput
     {
         $scope = $this->eligibility->scopeOf($reader, $request);
 
-        if (! $scope->answer->canSearch()) {
-            return SearchAnswer::forScope($scope);
+        if (! $scope->output->canSearch()) {
+            return SearchOutput::forScope($scope);
         }
 
         $within = $scope->searchScope()->within;
         $sources = $this->sourcesFor($reader, $scope->searchScope());
 
         if ($sources === [] || $request->words === null) {
-            return SearchAnswer::noSources();
+            return SearchOutput::noSources();
         }
 
         $progress = SearchProgress::starting($request->words, $within, $request->limit, array_keys($sources));
@@ -115,9 +115,9 @@ final readonly class RecordSearch implements RecordSearchContract
         $recognizing = $this->recognizing($sources, $progress);
 
         if (count($recognizing) > 1) {
-            $answer = new SearchAnswer(SearchStatus::Pending, sourceChoices: array_keys($recognizing));
+            $output = new SearchOutput(SearchStatus::Pending, sourceChoices: array_keys($recognizing));
 
-            return $this->started($owner, $answer, $progress);
+            return $this->started($owner, $output, $progress);
         }
 
         if ($recognizing !== []) {
@@ -126,9 +126,9 @@ final readonly class RecordSearch implements RecordSearchContract
             $direct = $this->directHit($reader, $progress->sources[$source->qualifiedKey], $source, $fresh);
 
             if ($direct !== null) {
-                $answer = $this->measured($progress, $meter, new SearchAnswer(SearchStatus::More, directOpen: $direct));
+                $output = $this->measured($progress, $meter, new SearchOutput(SearchStatus::More, directOpen: $direct));
 
-                return $this->started($owner, $answer, $progress);
+                return $this->started($owner, $output, $progress);
             }
         }
 
@@ -146,12 +146,12 @@ final readonly class RecordSearch implements RecordSearchContract
      * @throws SearchHandleRefused
      * @throws SearchStateFull
      */
-    private function resume(SearchOwner $owner, SearchReader $reader, string $handle): SearchAnswer
+    private function resume(SearchOwner $owner, SearchReader $reader, string $handle): SearchOutput
     {
         try {
             $position = $this->states->resume($owner, $handle);
         } catch (SearchRestartRequired) {
-            return SearchAnswer::restart();
+            return SearchOutput::restart();
         }
 
         $stored = StoredSearchProgress::from(json_decode($position->state, true, 16, JSON_THROW_ON_ERROR));
@@ -166,20 +166,20 @@ final readonly class RecordSearch implements RecordSearchContract
         $meter = new SearchCallMeter();
         $fresh = $this->refreshBuffers($reader, $progress, $sources);
         $ran = $this->run($reader, $progress, $sources, self::deadline(), $meter, $fresh);
-        $answer = $this->measured($progress, $meter, $ran);
-        $page = self::pageOf($answer);
+        $output = $this->measured($progress, $meter, $ran);
+        $page = self::pageOf($output);
 
         try {
             $next = $this->states->advance($owner, $handle, $page, $progress->toJson());
         } catch (SearchRestartRequired) {
-            return SearchAnswer::restart();
+            return SearchOutput::restart();
         }
 
         if ($next->page !== $page) {
             return $this->replay($reader, $stored, $sources, $next);
         }
 
-        return $answer->withContinuation($answer->status->continues() ? $next->successor : null);
+        return $output->withContinuation($output->status->continues() ? $next->successor : null);
     }
 
     /**
@@ -197,7 +197,7 @@ final readonly class RecordSearch implements RecordSearchContract
         int $deadline,
         SearchCallMeter $meter,
         array $fresh,
-    ): SearchAnswer {
+    ): SearchOutput {
         $emitted = [];
         $timedOut = false;
         $visible = [];
@@ -235,7 +235,7 @@ final readonly class RecordSearch implements RecordSearchContract
             $bytesFull = $this->emit($reader, $progress, $sources, $fresh, $visible, $emitted);
 
             if ($bytesFull && $emitted === []) {
-                return SearchAnswer::resultTooLarge();
+                return SearchOutput::resultTooLarge();
             }
 
             $pageFull = $bytesFull || count($emitted) >= $progress->limit;
@@ -253,11 +253,11 @@ final readonly class RecordSearch implements RecordSearchContract
     /**
      * Writes this call's diagnostic lines, one per source asked, and passes the answer on.
      */
-    private function measured(SearchProgress $progress, SearchCallMeter $meter, SearchAnswer $answer): SearchAnswer
+    private function measured(SearchProgress $progress, SearchCallMeter $meter, SearchOutput $output): SearchOutput
     {
         $this->diagnostics->record($progress->calls, $meter);
 
-        return $answer;
+        return $output;
     }
 
     /**
@@ -559,7 +559,7 @@ final readonly class RecordSearch implements RecordSearchContract
         StoredSearchProgress $stored,
         array $sources,
         SearchPosition $position,
-    ): SearchAnswer {
+    ): SearchOutput {
         $progress = SearchProgress::fromStored($stored);
         $page = StoredSearchPage::from(json_decode($position->replayedPage(), true, 8, JSON_THROW_ON_ERROR));
         $status = $page->status;
@@ -595,7 +595,7 @@ final readonly class RecordSearch implements RecordSearchContract
             }
         }
 
-        return new SearchAnswer(
+        return new SearchOutput(
             $status,
             $hits,
             narrowerScopes: $page->narrower,
@@ -607,16 +607,16 @@ final readonly class RecordSearch implements RecordSearchContract
      * @param  array<string, DeclaredSearchable>  $sources
      * @param  list<EmittedHit>  $emitted
      */
-    private function ended(SearchProgress $progress, array $sources, array $emitted, bool $isTimedOut): SearchAnswer
+    private function ended(SearchProgress $progress, array $sources, array $emitted, bool $isTimedOut): SearchOutput
     {
         if ($progress->isFinished()) {
-            return new SearchAnswer(SearchStatus::Complete, $emitted);
+            return new SearchOutput(SearchStatus::Complete, $emitted);
         }
 
         if ($emitted !== []) {
             $progress->idleCalls = 0;
 
-            return new SearchAnswer($isTimedOut ? SearchStatus::Retryable : SearchStatus::More, $emitted);
+            return new SearchOutput($isTimedOut ? SearchStatus::Retryable : SearchStatus::More, $emitted);
         }
 
         $progress->idleCalls++;
@@ -625,7 +625,7 @@ final readonly class RecordSearch implements RecordSearchContract
             return $this->incomplete($progress, $sources, $emitted, null);
         }
 
-        return new SearchAnswer($isTimedOut ? SearchStatus::Retryable : SearchStatus::Pending);
+        return new SearchOutput($isTimedOut ? SearchStatus::Retryable : SearchStatus::Pending);
     }
 
     /**
@@ -640,7 +640,7 @@ final readonly class RecordSearch implements RecordSearchContract
         array $sources,
         array $emitted,
         string|null $stalledKey,
-    ): SearchAnswer {
+    ): SearchOutput {
         $keys = array_keys($sources);
 
         $unfinished = array_filter(
@@ -652,7 +652,7 @@ final readonly class RecordSearch implements RecordSearchContract
 
         $narrower = count($sources) > 1 && $progress->within === null ? $others : [];
 
-        return new SearchAnswer(
+        return new SearchOutput(
             SearchStatus::Incomplete,
             $emitted,
             narrowerScopes: $narrower,
@@ -666,13 +666,13 @@ final readonly class RecordSearch implements RecordSearchContract
      *
      * @throws SearchStateFull
      */
-    private function started(SearchOwner $owner, SearchAnswer $answer, SearchProgress $progress): SearchAnswer
+    private function started(SearchOwner $owner, SearchOutput $output, SearchProgress $progress): SearchOutput
     {
-        if (! $answer->status->continues()) {
-            return $answer;
+        if (! $output->status->continues()) {
+            return $output;
         }
 
-        return $answer->withContinuation($this->states->start($owner, $progress->toJson()));
+        return $output->withContinuation($this->states->start($owner, $progress->toJson()));
     }
 
     /**
@@ -796,9 +796,9 @@ final readonly class RecordSearch implements RecordSearchContract
         return "{$type}\0{$id}";
     }
 
-    private static function pageOf(SearchAnswer $answer): string
+    private static function pageOf(SearchOutput $output): string
     {
-        return StoredSearchPage::fromAnswer($answer)->toJson();
+        return StoredSearchPage::fromOutput($output)->toJson();
     }
 
     private static function scopeOf(SearchProgress $progress): SearchScope

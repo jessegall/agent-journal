@@ -6,7 +6,7 @@ namespace Domain\Tasks\Tests\Measurements;
 
 use App\Actors\ActorReference;
 use App\Mcp\Support\ToolArguments;
-use App\Search\Dtos\SearchAnswer;
+use App\Search\Dtos\SearchOutput;
 use App\Search\Dtos\SearchOwner;
 use App\Search\Dtos\SearchReader;
 use App\Search\Dtos\SearchRequest;
@@ -84,17 +84,17 @@ final class TaskSearchMeasurement extends TestCase
         $reader = new SearchReader($user, SearchSurface::Palette);
 
         $started = hrtime(true);
-        $answer = $coordinator->search($owner, $reader, SearchRequest::parse(query: $words));
+        $reply = $coordinator->search($owner, $reader, SearchRequest::parse(query: $words));
         $calls = 1;
 
-        while (self::keepsGoing($answer) && $calls < self::CALL_LIMIT) {
-            $next = SearchRequest::parse(continuation: $answer->continuation);
-            $answer = $coordinator->search($owner, $reader, $next);
+        while (self::keepsGoing($reply) && $calls < self::CALL_LIMIT) {
+            $next = SearchRequest::parse(continuation: $reply->continuation);
+            $reply = $coordinator->search($owner, $reader, $next);
             $calls++;
         }
 
-        $toAnswer = (hrtime(true) - $started) / 1_000_000;
-        $first = $answer->directOpen ?? ($answer->hits[0] ?? null);
+        $toReply = (hrtime(true) - $started) / 1_000_000;
+        $first = $reply->directOpen ?? ($reply->hits[0] ?? null);
         $toOpen = null;
 
         if ($first !== null) {
@@ -103,9 +103,9 @@ final class TaskSearchMeasurement extends TestCase
         }
 
         return [
-            'status' => $answer->status->value,
+            'status' => $reply->status->value,
             'calls' => $calls,
-            'ms_to_first_hit_or_end' => round($toAnswer, 1),
+            'ms_to_first_hit_or_end' => round($toReply, 1),
             'ms_through_open' => $toOpen === null ? null : round($toOpen, 1),
             'rows_examined' => self::total($log, 'rows_examined'),
             'bytes_read' => self::total($log, 'bytes_read'),
@@ -117,10 +117,10 @@ final class TaskSearchMeasurement extends TestCase
         return (int) array_sum(array_map(fn (array $line) => $line['context'][$field] ?? 0, $log->lines));
     }
 
-    private static function keepsGoing(SearchAnswer $answer): bool
+    private static function keepsGoing(SearchOutput $reply): bool
     {
-        return $answer->hits === [] && $answer->directOpen === null && $answer->status->continues()
-            && $answer->status !== SearchStatus::Complete;
+        return $reply->hits === [] && $reply->directOpen === null && $reply->status->continues()
+            && $reply->status !== SearchStatus::Complete;
     }
 
     /**

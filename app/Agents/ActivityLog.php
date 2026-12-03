@@ -7,11 +7,11 @@ namespace App\Agents;
 use App\Actors\ActorReference;
 use App\Agents\Activity\Contracts\ActivityLog as ActivityLogContract;
 use App\Agents\Enums\ActivityType;
+use App\Agents\Events\ActivityRecorded;
 use App\Agents\Models\ActivityEntry;
 use App\Projects\Contracts\AgentProjectService as AgentProjects;
 use App\Projects\Contracts\ServedEnvironment;
 use App\Projects\Dtos\ProjectOwner;
-use App\Sessions\Events\ActivityRecorded;
 use Illuminate\Contracts\Events\Dispatcher;
 
 /**

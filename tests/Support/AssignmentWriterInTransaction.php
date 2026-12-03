@@ -6,11 +6,11 @@ namespace Tests\Support;
 
 use App\Assignments\Contracts\AssignmentTransaction;
 use App\Assignments\Contracts\AssignmentWriter;
-use App\Assignments\WriteAssignments;
+use App\Assignments\StoredAssignmentWriter;
 use App\Support\Assign\AssigneeIdentity;
 use App\Support\Assign\AssignmentReference;
 use App\Support\AssignmentResult;
-use App\Support\RecordIdentity;
+use App\Support\Data\RecordIdentity;
 use Closure;
 
 /**
@@ -19,7 +19,7 @@ use Closure;
  */
 final readonly class AssignmentWriterInTransaction implements AssignmentWriter
 {
-    public function __construct(private WriteAssignments $writer, private AssignmentTransaction $transaction) {}
+    public function __construct(private StoredAssignmentWriter $writer, private AssignmentTransaction $transaction) {}
 
     public function assign(RecordIdentity $record, AssigneeIdentity $recipient): AssignmentResult
     {

@@ -6,7 +6,7 @@ namespace Domain\Documents\Concerns;
 
 use App\Records\Contracts\ShareBudget;
 use App\Records\Exceptions\RecordUnavailable;
-use App\Support\RecordIdentity;
+use App\Support\Data\RecordIdentity;
 use App\Support\ShareContentRequest;
 use App\Support\ShareRecordCard;
 use App\Support\ShareRecords;

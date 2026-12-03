@@ -25,7 +25,7 @@ use App\Sharing\Support\Share\ShareDuration;
 use App\Sharing\Support\Share\ShareRecordRegistry;
 use App\Sharing\Support\ShareProposal;
 use App\Sharing\Support\ShareSummary;
-use App\Support\RecordIdentity;
+use App\Support\Data\RecordIdentity;
 use Carbon\CarbonImmutable;
 use Tests\Fixtures\Domains\Binders\BinderPublications;
 use Tests\Fixtures\Domains\Binders\BindersDomain;

@@ -10,7 +10,7 @@ use App\Processes\Data\RecoveryCall;
 use App\Sharing\Concerns\RendersRefusal;
 use App\Sharing\Contracts\Refusals\CodedRefusal;
 use App\States\Engine\Enums\RefusalCode;
-use App\Support\RecordIdentity;
+use App\Support\Data\RecordIdentity;
 use RuntimeException;
 
 final class AssignmentRootFinished extends RuntimeException implements CodedRefusal, CommandRefusal, RefusalRecovery

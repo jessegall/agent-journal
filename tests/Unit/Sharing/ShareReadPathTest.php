@@ -11,7 +11,7 @@ use App\Sharing\Support\Share\ShareCursors;
 use App\Sharing\Support\Share\SharePlace;
 use App\Sharing\Support\Share\ShareReadPath;
 use App\Sharing\Support\Share\ShareRecordRegistry;
-use App\Support\RecordIdentity;
+use App\Support\Data\RecordIdentity;
 use Tests\Commands\Sharing\SharingTestCase;
 use Tests\Fixtures\Domains\Pamphlets\PamphletsDomain;
 use Tests\Support\Sharing\RegistersShareDomains;

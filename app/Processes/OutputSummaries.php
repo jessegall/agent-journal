@@ -67,7 +67,7 @@ final readonly class OutputSummaries
      */
     private function resultOf(ProcessRun $run, PartRun $part): PartResult
     {
-        if (! $run->canAnswer()) {
+        if (! $run->canReply()) {
             return PartResult::evidenceOnly();
         }
 

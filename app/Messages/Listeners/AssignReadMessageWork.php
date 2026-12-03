@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Messages\Listeners;
 
 use App\Bus\Attributes\Listeners\InCommandTransaction;
-use App\Bus\Contracts\TransactionAnswerListener;
+use App\Bus\Contracts\TransactionResultListener;
 use App\Messages\Commands\ClaimMessage\ClaimMessageCommand;
 use App\Messages\Commands\HandleMessageRead\HandleMessageReadCommand;
 use App\Messages\Contracts\MessageReaderPolicy;
@@ -19,7 +19,7 @@ use Generator;
  * message or takes part beside other readers, as the reader itself. A lost race grants nothing and keeps the read.
  */
 #[InCommandTransaction]
-final readonly class AssignReadMessageWork implements TransactionAnswerListener
+final readonly class AssignReadMessageWork implements TransactionResultListener
 {
     public function __construct(private MessageReaderPolicy $policy, private ReadActorCommands $commands) {}
 

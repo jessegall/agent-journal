@@ -66,7 +66,7 @@ final readonly class RawReflectionScan implements FileScan
     /**
      * What a native reflector's method answers, by lowercase method name; a trailing [] marks a list of them.
      */
-    private const array NATIVE_ANSWERS = [
+    private const array NATIVE_REPLIES = [
         'getattributes' => 'ReflectionAttribute[]',
         'getproperties' => 'ReflectionProperty[]',
         'getmethods' => 'ReflectionMethod[]',
@@ -112,7 +112,7 @@ final readonly class RawReflectionScan implements FileScan
     {
         $this->types = new DeclaredTypes(fn (array $receivers, string $method) => self::natives($receivers) === []
             ? null
-            : (isset(self::NATIVE_ANSWERS[$method]) ? [self::NATIVE_ANSWERS[$method]] : []));
+            : (isset(self::NATIVE_REPLIES[$method]) ? [self::NATIVE_REPLIES[$method]] : []));
     }
 
     public function key(): string

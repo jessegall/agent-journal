@@ -8,7 +8,7 @@ use App\Access\StateEvents\StateEventDispatch;
 use App\Access\StateEvents\StateEventScope;
 use App\Agents\States\EventDelivery\StateEventPayload;
 use App\Bus\AvailableListener;
-use App\Bus\Contracts\Events\AnsweredAtOnce;
+use App\Bus\Contracts\Events\RepliedAtOnce;
 use App\Bus\IsolatedListener;
 use App\States\Contracts\Events\Event;
 use App\Support\Reflection\Reflector;
@@ -258,7 +258,7 @@ final class StateEventDispatcher extends Dispatcher
      */
     private function isHeldFact(object|string $event, bool $halt): bool
     {
-        return $event instanceof Event && ! $event instanceof AnsweredAtOnce && ! $halt;
+        return $event instanceof Event && ! $event instanceof RepliedAtOnce && ! $halt;
     }
 
     private function stateDeliveryPosition(string $event): int|null

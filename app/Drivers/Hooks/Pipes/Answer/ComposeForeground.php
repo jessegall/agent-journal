@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Drivers\Hooks\Pipes\Answer;
 
-use App\Actors\Contracts\AgentTexts;
+use App\Actors\Contracts\AgentTextRenderer;
 use App\Agents\Inputs\ContextCompacted;
 use App\Agents\Inputs\PromptSubmitted;
 use App\Agents\Inputs\SessionStarted;
@@ -23,7 +23,7 @@ final readonly class ComposeForeground implements Pipe
         ContextCompacted::class,
     ];
 
-    public function __construct(private AgentTexts $texts) {}
+    public function __construct(private AgentTextRenderer $texts) {}
 
     public function handle(SettledCall $settled): SettledCall
     {
@@ -31,12 +31,12 @@ final readonly class ComposeForeground implements Pipe
             return $settled;
         }
 
-        $line = $settled->answer->instruction();
+        $line = $settled->reply->instruction();
 
         if ($line->isEmpty()) {
             return $settled;
         }
 
-        return $settled->withAnswer($settled->answer->withContextAdded($this->texts->render($line->get())));
+        return $settled->withReply($settled->reply->withContextAdded($this->texts->render($line->get())));
     }
 }

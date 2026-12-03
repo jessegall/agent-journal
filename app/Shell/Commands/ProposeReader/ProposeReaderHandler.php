@@ -38,7 +38,7 @@ final readonly class ProposeReaderHandler implements CommandHandler
             throw ReaderProposalRefused::closed($request->id);
         }
 
-        $declaration = RuleProposalRevision::query()->answering($request, $command->declarationRevision)->first();
+        $declaration = RuleProposalRevision::query()->replying($request, $command->declarationRevision)->first();
 
         if ($declaration === null) {
             throw ReaderProposalRefused::declarationMissing($request->id, $command->declarationRevision);

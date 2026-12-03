@@ -16,7 +16,7 @@ use App\States\Contracts\Work\UniqueSubjectState;
 use App\States\Contracts\Work\WaitingState;
 use App\States\References\SubjectReference;
 use App\States\StartPayloads\ReportToParentStart;
-use App\Support\RecordIdentity;
+use App\Support\Data\RecordIdentity;
 use PhpOption\Option;
 use PhpOption\Some;
 

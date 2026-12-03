@@ -11,7 +11,7 @@ import type { NotificationClient } from "./notificationStore";
  * The bell's answers in its store's words: an Invalid or Unavailable answer is refused, a server failure or a lost
  * answer is lost.
  */
-async function answered<T>(call: Promise<LoaderAnswer<T>>): Promise<T> {
+async function replied<T>(call: Promise<LoaderAnswer<T>>): Promise<T> {
     const answer = await call.catch((failure: unknown) => {
         if (!(failure instanceof LoaderFailed)) {
             throw failure;
@@ -31,7 +31,7 @@ async function answered<T>(call: Promise<LoaderAnswer<T>>): Promise<T> {
  * Posts a mark; the redirect back answers the newest notifications in the same visit.
  */
 function markedThen(url: string, data: Record<string, string | number>): Promise<NotificationPage> {
-    return answered(
+    return replied(
         loadAfter(shellNotifications, { cursor: null }, (options: VisitOptions) => router.post(url, data, options)),
     );
 }
@@ -41,8 +41,8 @@ function markedThen(url: string, data: Record<string, string | number>): Promise
  * as a post that comes back with the newest page.
  */
 export const notificationVisits: NotificationClient = {
-    page: (cursor) => answered(load(shellNotifications, { cursor })),
-    changes: (cursor) => answered(load(shellNotificationChanges, { since: cursor })),
+    page: (cursor) => replied(load(shellNotifications, { cursor })),
+    changes: (cursor) => replied(load(shellNotificationChanges, { since: cursor })),
     markRead: (receiptId) => markedThen(read.url(), { receiptId }),
     markTargetRead: (targetKey, targetId) => markedThen(readTarget.url(), { targetKey, targetId }),
     markAll: (through) => markedThen(readAll.url(), { through: Number(through) }),

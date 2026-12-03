@@ -19,7 +19,7 @@ interface DraftProducer
     public function questions(): array;
 
     /**
-     * @param  list<string>  $answers  one answer to each question, in order
+     * @param  list<string>  $replies  one answer to each question, in order
      */
-    public function draft(array $answers): DraftedRecordData;
+    public function draft(array $replies): DraftedRecordData;
 }

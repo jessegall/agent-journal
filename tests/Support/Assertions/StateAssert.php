@@ -4,15 +4,15 @@ declare(strict_types=1);
 
 namespace Tests\Support\Assertions;
 
-use App\Actors\Contracts\AgentTexts;
+use App\Actors\Contracts\AgentTextRenderer;
 use App\Agents\Data\AgentText;
-use App\Drivers\Hooks\Enums\AnswerType;
+use App\Drivers\Hooks\Enums\ReplyType;
 use App\States\AgentStack;
 use App\States\AgentState;
 use App\States\Contracts\FrameFactory;
 use App\States\Frames\Frame;
-use App\States\HookAnswer;
-use App\Support\Storage\WalkStep;
+use App\States\HookReply;
+use App\Support\Storage\Data\WalkStep;
 use Illuminate\Container\Container;
 use PHPUnit\Framework\Assert as PHPUnit;
 use Tests\Support\Assertions\Facts\StateFacts;
@@ -31,7 +31,7 @@ final class StateAssert extends Assert
         private readonly string $frameId,
         private readonly AgentStack $before,
         private readonly AgentStack $after,
-        private readonly HookAnswer|null $answer,
+        private readonly HookReply|null $reply,
         private readonly string $lastStep,
     ) {
         parent::__construct(new StateFacts($after, $frameId), self::frameOf($state)->typeKey, false);
@@ -144,14 +144,14 @@ final class StateAssert extends Assert
     /**
      * What the state itself answered the last hook, before any frame under it had a say.
      */
-    public function answers(AnswerType $expected): static
+    public function replies(ReplyType $expected): static
     {
         $own = array_values(
-            array_filter($this->hookAnswer()->steps, fn (WalkStep $step) => $step->frameId === $this->frameId),
+            array_filter($this->hookReply()->steps, fn (WalkStep $step) => $step->frameId === $this->frameId),
         );
 
         PHPUnit::assertNotSame([], $own, "The state {$this->typeKeyOfState()} was not asked the last hook.");
-        PHPUnit::assertSame($expected, $own[0]->answer);
+        PHPUnit::assertSame($expected, $own[0]->reply);
 
         return $this;
     }
@@ -159,9 +159,9 @@ final class StateAssert extends Assert
     /**
      * What the stack as a whole answered the last hook.
      */
-    public function stackAnswers(AnswerType $expected): static
+    public function stackReplies(ReplyType $expected): static
     {
-        PHPUnit::assertSame($expected, $this->hookAnswer()->decision->answerType());
+        PHPUnit::assertSame($expected, $this->hookReply()->decision->replyType());
 
         return $this;
     }
@@ -173,7 +173,7 @@ final class StateAssert extends Assert
     {
         PHPUnit::assertStringContainsString(
             $words,
-            TestText::words($this->hookAnswer()->decision->refusalReason()),
+            TestText::words($this->hookReply()->decision->refusalReason()),
         );
 
         return $this;
@@ -184,15 +184,15 @@ final class StateAssert extends Assert
      */
     public function notifies(AgentText|string $text): static
     {
-        $text = Container::getInstance()->make(AgentTexts::class)->render(AgentText::fromString($text));
-        PHPUnit::assertContains($text, $this->hookAnswer()->context);
+        $text = Container::getInstance()->make(AgentTextRenderer::class)->render(AgentText::fromString($text));
+        PHPUnit::assertContains($text, $this->hookReply()->context);
 
         return $this;
     }
 
-    private function hookAnswer(): HookAnswer
+    private function hookReply(): HookReply
     {
-        return $this->answer ?? throw FixtureRefused::noHookAnswer($this->lastStep);
+        return $this->reply ?? throw FixtureRefused::noHookReply($this->lastStep);
     }
 
     private function frame(): Frame

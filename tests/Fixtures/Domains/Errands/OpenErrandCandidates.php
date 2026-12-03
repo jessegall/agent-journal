@@ -10,7 +10,7 @@ use App\Assignments\Enums\CandidatesInputType;
 use App\Assignments\CandidatesDescription;
 use App\Assignments\CandidatesMembers;
 use App\Actors\ActorReference;
-use App\Support\CandidatesReference;
+use App\Support\Data\CandidatesReference;
 
 /**
  * Opens the candidates of every errand.

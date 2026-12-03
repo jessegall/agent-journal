@@ -28,7 +28,7 @@ use Tests\Fixtures\Domains\TwoCycle\Payments\PaymentsDomain;
 
 final class DomainRegistryTest extends TestCase
 {
-    public function test_a_valid_list_answers_for_each_domain(): void
+    public function test_a_valid_list_replies_for_each_domain(): void
     {
         $registry = DomainRegistry::from([TasksDomain::class, PlansDomain::class]);
 

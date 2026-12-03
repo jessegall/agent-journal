@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace App\Http\Loaders\Shell;
 
 use App\Actors\Contracts\CurrentActor;
-use App\Http\Palette\PaletteSourcesData;
-use App\Http\Palette\SearchSourcesInput;
-use App\Search\Contracts\SearchSources;
+use App\Http\Palette\Data\PaletteSourcesData;
+use App\Http\Palette\Data\SearchSourcesInput;
+use App\Search\Contracts\SearchSourceResolver as SearchSourceResolverContract;
 use App\Search\Dtos\SearchReader;
 use App\Search\Enums\SearchSurface;
 
@@ -16,7 +16,7 @@ use App\Search\Enums\SearchSurface;
  */
 final readonly class SearchSourcesLoader
 {
-    public function __construct(private SearchSources $eligibility, private CurrentActor $actors) {}
+    public function __construct(private SearchSourceResolverContract $eligibility, private CurrentActor $actors) {}
 
     public function __invoke(SearchSourcesInput $input): PaletteSourcesData
     {

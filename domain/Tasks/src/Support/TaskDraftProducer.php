@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Support;
 
-use App\Http\Drafts\DraftAnswers;
+use App\Http\Drafts\DraftReplies;
 use App\Http\Navigation\Contracts\DraftProducer;
 use App\Http\Pages\Data\DraftedRecordData;
 use App\Messages\Data\DraftQuestionData;
@@ -36,13 +36,13 @@ final readonly class TaskDraftProducer implements DraftProducer
         ];
     }
 
-    public function draft(array $answers): DraftedRecordData
+    public function draft(array $replies): DraftedRecordData
     {
-        $draft = DraftAnswers::of($answers);
+        $draft = DraftReplies::of($replies);
 
         return DraftedRecordData::from([
             'fields' => [
-                'title' => $draft->firstAnswerCutTo(Task::TITLE_CHARACTER_LIMIT),
+                'title' => $draft->firstReplyCutTo(Task::TITLE_CHARACTER_LIMIT),
                 'brief' => rtrim($draft->to(2), '.')."; it must not touch: {$draft->to(3)}",
             ],
             'agent' => self::AGENT,

@@ -8,7 +8,7 @@ use App\Agents\Events\StateTypesRequested;
 use App\Bus\Contracts\Command;
 use App\States\AgentState;
 use App\States\Contracts\Events\Event;
-use App\States\Decisions\Contracts\AnswerPart;
+use App\States\Decisions\Contracts\ReplyPart;
 use App\States\Engine\Contracts\Work\TickableState;
 use App\States\Exceptions\InvalidStateClass;
 use App\States\Exceptions\InvalidStateMethod;
@@ -34,8 +34,8 @@ final class StateMethods
     /**
      * The types a hook method returns, and so the only ones an event method may return besides void.
      */
-    private const array HOOK_ANSWER_TYPES = [
-        AnswerPart::class,
+    private const array HOOK_REPLY_TYPES = [
+        ReplyPart::class,
         Command::class,
         Event::class,
         AgentState::class,
@@ -136,7 +136,7 @@ final class StateMethods
             throw InvalidStateMethod::for($method, "must be named {$expected}.");
         }
 
-        if (! $this->answersAsHooksDo($method)) {
+        if (! $this->repliesAsHooksDo($method)) {
             throw InvalidStateMethod::for($method, 'must return void or what a hook returns: an AnswerPart, a Command, an Event, an AgentState to push or a Generator of them, never null, an array or an iterable.');
         }
 
@@ -144,26 +144,26 @@ final class StateMethods
     }
 
     /**
-     * Whether the method declares void or never, or only the types a hook method returns: AnswerPart, Command, Event,
+     * Whether the method declares void or never, or only the types a hook method returns: ReplyPart, Command, Event,
      * AgentState and iterable.
      */
-    private function answersAsHooksDo(ReflectedMethod $method): bool
+    private function repliesAsHooksDo(ReflectedMethod $method): bool
     {
         return $method->returnType()
             ->map(fn (DeclaredType $type) => $type->isNamedAs('void')
                 || $type->isNamedAs('never')
-                || $this->isHookAnswerType($type))
+                || $this->isHookReplyType($type))
             ->getOrElse(false);
     }
 
-    private function isHookAnswerType(DeclaredType $type): bool
+    private function isHookReplyType(DeclaredType $type): bool
     {
         if ($type->allowsNull) {
             return false;
         }
 
         if (! $type->isNamed()) {
-            return array_all($type->members, fn (DeclaredType $member) => $this->isHookAnswerType($member));
+            return array_all($type->members, fn (DeclaredType $member) => $this->isHookReplyType($member));
         }
 
         $name = $type->name();
@@ -179,8 +179,8 @@ final class StateMethods
         $declared = Reflector::of($name);
 
         return array_any(
-            self::HOOK_ANSWER_TYPES,
-            fn (string $answer) => in_array($answer, $declared->typeNames(), true),
+            self::HOOK_REPLY_TYPES,
+            fn (string $reply) => in_array($reply, $declared->typeNames(), true),
         );
     }
 
@@ -213,7 +213,7 @@ final class StateMethods
         foreach ($state->methods() as $method) {
             $name = $method->name();
             $declared = StateMethod::fromMethod($state->name(), $method);
-            $this->assertAnswersOneByOne($method);
+            $this->assertRepliesOneByOne($method);
 
             if ($hooks->hasMethod($name)) {
                 if ($this->isHookOverride($method, $hooks->method($name))) {
@@ -244,7 +244,7 @@ final class StateMethods
      * several answers are yielded, so only a Generator declares them, and an array is refused when the states load,
      * never when the method runs.
      */
-    private function assertAnswersOneByOne(ReflectedMethod $method): void
+    private function assertRepliesOneByOne(ReflectedMethod $method): void
     {
         $isStateMoment = str_starts_with($method->name(), 'on') && $this->isPublicInstanceMethod($method);
 

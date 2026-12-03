@@ -30,6 +30,17 @@ final class PlacementTest extends TestCase
         $this->assertStringContainsString($moveLine, $check->output());
     }
 
+    public function test_a_value_outside_its_kind_folder_and_an_event_only_another_subject_uses_are_moved(): void
+    {
+        $check = ToolCheck::run([PHP_BINARY, 'tools/refactoring/placement.php', '--list', 'tests/Fixtures/Placement']);
+
+        $valueMove = implode(' ', ['App\\Agents\\Hooks\\HookPayload', 'App\\Agents\\Hooks\\Dtos\\HookPayload']);
+        $eventMove = implode(' ', ['App\\Processes\\Events\\ProposalApproved', 'App\\Shell\\Events\\ProposalApproved']);
+
+        $this->assertStringContainsString($valueMove, $check->output());
+        $this->assertStringContainsString($eventMove, $check->output());
+    }
+
     public function test_related_loose_classes_in_a_domain_share_a_named_folder(): void
     {
         $moves = ToolCheck::run([

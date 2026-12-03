@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\Modules\Cards\Commands\DealCards;
 
-use App\Bus\Answers\AfterCommit;
+use App\Bus\Results\AfterCommit;
 use App\Bus\Contracts\CommandHandler;
 use Generator;
 use Tests\Fixtures\Modules\Cards\Commands\DrawCard\DrawCardCommand;

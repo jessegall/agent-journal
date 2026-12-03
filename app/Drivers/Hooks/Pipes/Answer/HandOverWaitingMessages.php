@@ -27,6 +27,6 @@ final readonly class HandOverWaitingMessages implements Pipe
             }
         }
 
-        return $walked->answeredBy($walked->answer->withRemindersFirst($lines, $receipts));
+        return $walked->repliedBy($walked->reply->withRemindersFirst($lines, $receipts));
     }
 }

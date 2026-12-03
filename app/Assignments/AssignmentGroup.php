@@ -6,7 +6,7 @@ namespace App\Assignments;
 
 use App\Assignments\Exceptions\AssignmentGroupTooLarge;
 use App\Processes\Data\RecoveryCall;
-use App\Support\RecordIdentity;
+use App\Support\Data\RecordIdentity;
 
 /**
  * The records one batch command covers: its root and every record under it that its owner collected, the root once

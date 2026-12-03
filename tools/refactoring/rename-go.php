@@ -22,16 +22,16 @@ $editsByFile = [];
 $refused = 0;
 
 foreach ($renames as [$file, $line, $column, $newName]) {
-    $answer = $server->rename("{$module}/{$file}", $line - 1, $column - 1, $newName);
+    $reply = $server->rename("{$module}/{$file}", $line - 1, $column - 1, $newName);
 
-    if (isset($answer['error'])) {
+    if (isset($reply['error'])) {
         $refused++;
-        fwrite(STDERR, "Refused {$file}:{$line}:{$column} {$newName}: {$answer['error']['message']}\n");
+        fwrite(STDERR, "Refused {$file}:{$line}:{$column} {$newName}: {$reply['error']['message']}\n");
 
         continue;
     }
 
-    foreach (textEditsOf($answer['result'] ?? []) as $path => $edits) {
+    foreach (textEditsOf($reply['result'] ?? []) as $path => $edits) {
         $editsByFile[$path] = [
             ...$editsByFile[$path] ?? [],
             ...$edits,
@@ -116,10 +116,10 @@ final class GoplsServer
 
         // The server builds its view of the module after it starts, while answering its own configuration requests.
         for ($attempt = 1; ; $attempt++) {
-            $answer = $this->request('textDocument/rename', $params);
+            $reply = $this->request('textDocument/rename', $params);
 
-            if (($answer['error']['message'] ?? '') !== 'no views' || $attempt === self::VIEW_ATTEMPTS) {
-                return $answer;
+            if (($reply['error']['message'] ?? '') !== 'no views' || $attempt === self::VIEW_ATTEMPTS) {
+                return $reply;
             }
 
             usleep(self::VIEW_WAIT_MICROSECONDS);

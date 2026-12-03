@@ -14,8 +14,8 @@ use App\Support\Assign\AssigneeName;
 use App\Support\Assign\Assignment;
 use App\Support\Assign\AssignmentHolder;
 use App\Support\AssignmentHolders;
+use App\Support\Data\RecordIdentity;
 use App\Support\IdListPage;
-use App\Support\RecordIdentity;
 
 /**
  * Reads actors' names and eligible actors through the owner of each actor type, one call per type.

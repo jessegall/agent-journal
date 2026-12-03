@@ -6,11 +6,11 @@ namespace Tests\Support\Sharing;
 
 use App\Sharing\Contracts\ShareGateway;
 use App\Sharing\Exceptions\GatewayOpenFailed;
+use App\Sharing\Support\Gateways\Data\GatewaySettings;
 use App\Sharing\Support\Gateways\GatewayConfiguration;
 use App\Sharing\Support\Gateways\GatewayEndpoint;
 use App\Sharing\Support\Gateways\GatewayHealth;
 use App\Sharing\Support\Gateways\GatewayOperation;
-use App\Sharing\Support\Gateways\GatewaySettings;
 use App\Sharing\Support\Gateways\GatewaySetupCheck;
 
 /**

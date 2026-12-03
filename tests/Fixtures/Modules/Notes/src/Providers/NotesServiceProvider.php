@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\Modules\Notes\Providers;
 
-use App\Records\Contracts\RecordSummaries;
+use App\Records\Contracts\RecordSummaryRegistry as RecordSummaryRegistryContract;
 use Illuminate\Support\ServiceProvider;
 use Tests\Fixtures\Modules\Notes\Contracts\NoteResolver;
 use Tests\Fixtures\Modules\Notes\Models\Note;
@@ -22,7 +22,7 @@ final class NotesServiceProvider extends ServiceProvider
         $this->app->bind(NoteResolver::class, NoteRecords::class);
     }
 
-    public function boot(RecordSummaries $summaries): void
+    public function boot(RecordSummaryRegistryContract $summaries): void
     {
         $summaries->register(Note::linkType(), NoteSummaries::class);
         $this->loadRoutesFrom(dirname(__DIR__, 2).'/routes/pages.php');

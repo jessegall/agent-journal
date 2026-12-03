@@ -744,6 +744,14 @@ final class Reflector implements ReflectorContract
     }
 
     /**
+     * The name of the class that declares the method, which may be a parent of this one.
+     */
+    public function declaringClassOf(string $method): string
+    {
+        return $this->method($method)->declaringClass()->name();
+    }
+
+    /**
      * The method of this name as PHP reflects it for this class: its own, an override, or the one it inherits.
      *
      * @throws MethodMissing

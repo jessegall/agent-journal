@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Tasks\Tests\Machinery\Hooks;
 
 use App\Actors\Contracts\ActorAttention;
-use App\Drivers\Hooks\Enums\AnswerType;
+use App\Drivers\Hooks\Enums\ReplyType;
 use App\Drivers\Models\HookCall;
 use App\Providers\DomainEventServiceProvider;
 use App\States\Contracts\Events\Event;
@@ -53,7 +53,7 @@ final class TaskWatchDeliveryTest extends TestCase
         $this->setUpBaseStack();
     }
 
-    public function test_real_task_events_visit_every_live_watch_from_the_top_and_each_watch_answers_the_stop(): void
+    public function test_real_task_events_visit_every_live_watch_from_the_top_and_each_watch_replies_the_stop(): void
     {
         $taskId = TestIds::of(42);
         $this->journal->pushState($this->target, $this->task(42));
@@ -127,12 +127,12 @@ final class TaskWatchDeliveryTest extends TestCase
 
         $this->assertSame(array_slice(array_column($trace, 1), 0, 3), array_slice(array_column($trace, 1), 3));
 
-        $this->answerStop();
+        $this->replyStop();
         $steps = HookCall::query()->forHookId('hook-call-1')->sole()->steps->steps;
 
         $this->assertSame(
-            [AnswerType::Delegate, AnswerType::Delegate, AnswerType::Delegate, AnswerType::Deny],
-            array_column($steps, 'answer'),
+            [ReplyType::Delegate, ReplyType::Delegate, ReplyType::Delegate, ReplyType::Deny],
+            array_column($steps, 'reply'),
         );
 
         $this->assertSame([1, 1, 1, 0], array_column($steps, 'contextCount'));

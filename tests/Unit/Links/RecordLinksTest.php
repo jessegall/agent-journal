@@ -8,7 +8,7 @@ use App\Records\Contracts\RecordRepository;
 use App\Records\Exceptions\UnknownLinkType;
 use App\Records\Models\Link;
 use App\Sharing\Exceptions\InvalidRecordIdentity;
-use App\Support\RecordIdentity;
+use App\Support\Data\RecordIdentity;
 use Illuminate\Support\Str;
 use Tests\TestCase;
 

@@ -5,18 +5,17 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Hooks;
 
 use App\Access\Exceptions\StackLockTimedOut;
-use App\Actors\Contracts\AgentTexts;
+use App\Actors\Contracts\AgentTextRenderer;
 use App\Agents\AgentStateMachine;
 use App\Agents\Contracts\HookInput;
-use App\Agents\Data\AgentText;
 use App\Agents\Exceptions\UnreadablePayload;
-use App\Drivers\Contracts\DriverAdapters;
+use App\Drivers\Contracts\DriverAdapterRegistry as DriverAdapterRegistryContract;
 use App\Drivers\Exceptions\HookProtocolUnknown;
 use App\Drivers\Exceptions\UnsupportedHook;
+use App\Drivers\Hooks\Data\HookFailure;
+use App\Drivers\Hooks\Data\HookResponse;
 use App\Drivers\Hooks\DriverReplies;
 use App\Drivers\Hooks\Exceptions\HookDigestChanged;
-use App\Drivers\Hooks\HookFailure;
-use App\Drivers\Hooks\HookResponse;
 use App\Http\Requests\Hooks\HookRequest;
 use App\States\Exceptions\HookIdentityExpired;
 use App\States\Exceptions\IncomingWorkFailed;
@@ -35,9 +34,9 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 final readonly class HookController
 {
     public function __construct(
-        private DriverAdapters $adapters,
+        private DriverAdapterRegistryContract $adapters,
         private StackOperationDeadline $deadline,
-        private AgentTexts $texts,
+        private AgentTextRenderer $texts,
     ) {}
 
     /**
@@ -57,7 +56,7 @@ final readonly class HookController
             $hookInput = $request->payload();
 
             if ($hookInput->isFromNativeChild() || $hookInput->callsAnyOf($adapter->nativeChildTools())) {
-                $reason = $this->texts->render(AgentText::of('core.drivers.own_subagents'));
+                $reason = $this->texts->render('core.drivers.own_subagents');
                 $refusal = DriverReplies::denyTool($reason, []);
 
                 return new JsonResponse(HookResponse::fromDriverReply($refusal));
@@ -65,9 +64,10 @@ final readonly class HookController
 
             $call = $adapter->callFor($hookInput, $access->hookIdentity());
             $capabilities = $adapter->capabilities();
+            $deadline = $this->deadline;
 
             $reply = $call->replyWith(
-                fn (HookInput $input, Closure $render) => $machine->answer($input, $capabilities, $this->deadline, $render),
+                fn (HookInput $input, Closure $render) => $machine->reply($input, $capabilities, $deadline, $render),
             );
         } catch (UnsupportedHook|UnreadablePayload $refused) {
             return $this->failure($refused->getMessage(), Response::HTTP_UNPROCESSABLE_ENTITY);

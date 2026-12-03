@@ -1,7 +1,8 @@
 # Words no declared name may hold, one to a line, a tab, then why. name-faults.php refuses a name that holds one. A
 # word is matched whole, after a name is split at its capitals and underscores. A line starting with verb: names an
 # action's first word (its verb) that has a better coding word; the word stays free as a noun elsewhere. A line
-# starting with name: holds a word only names may not hold; comments and texts keep it.
+# starting with name: holds a word only names may not hold; comments and texts keep it. A line allow:<word> <folder>
+# lets the names in that folder hold the word; allow:<word> with:<other> lets a name that also holds <other> hold it.
 verb:report	an action that tells someone something happened notifies: say notify (NotifyStop, not ReportStop)
 underway	say what state it is in: pending, active or running
 begun	an event names what happened, not that something started: say what started (StopRequested, AttemptStarted)
@@ -97,3 +98,23 @@ launch	say dispatch for starting an agent, start for anything else (user 45477)
 launches	say dispatches or starts (user 45477)
 launched	say dispatched or started (user 45477)
 launching	say dispatching or starting (user 45477)
+name:answer	a reader or loader gives output, a handler a result, HTTP and hooks a response or reply; answers belong to questions
+name:answers	a reader or loader gives output, a handler a result, HTTP and hooks a response or reply; answers belong to questions
+name:answered	say what happened: replied, resolved, settled
+name:answering	say what is done: replying, resolving
+allow:answer domain/Questions/
+allow:answers domain/Questions/
+allow:answered domain/Questions/
+allow:answering domain/Questions/
+allow:answer with:question
+allow:answer with:questions
+allow:answers with:question
+allow:answers with:questions
+allow:answered with:question
+allow:answered with:questions
+allow:answering with:question
+allow:answering with:questions
+allow:answer tests/Fixtures/Domains/QuestionReminders/
+allow:answers tests/Fixtures/Domains/QuestionReminders/
+allow:answered tests/Fixtures/Domains/QuestionReminders/
+allow:answering tests/Fixtures/Domains/QuestionReminders/

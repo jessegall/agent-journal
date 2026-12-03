@@ -14,7 +14,7 @@ use App\Bus\Contracts\CommandBus;
 use App\Support\AutoAssignmentFact;
 use App\Support\AutoAssignmentInput;
 use App\Support\AutoAssignmentKey;
-use App\Support\CandidatesReference;
+use App\Support\Data\CandidatesReference;
 use Domain\Tasks\Models\Task;
 use Domain\Tasks\Support\TaskType;
 use Domain\Tasks\TasksDomain;

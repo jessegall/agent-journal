@@ -23,16 +23,16 @@ final class LoaderInputTest extends TestCase
         $this->assertSame(['t1', ['inboxId' => 'i-1']], [$input->token, $input->input]);
     }
 
-    public function test_three_answers_of_2000_four_byte_characters_fit(): void
+    public function test_three_replies_of_2000_four_byte_characters_fit(): void
     {
-        $answer = str_repeat('😀', 2000);
+        $reply = str_repeat('😀', 2000);
         $header = self::encoded([
             'token' => 't1',
-            'input' => ['noun' => 'plan', 'answers' => [$answer, $answer, $answer]],
+            'input' => ['noun' => 'plan', 'replies' => [$reply, $reply, $reply]],
         ]);
 
         $this->assertLessThanOrEqual(LoaderInput::BYTE_LIMIT, strlen($header));
-        $this->assertSame($answer, LoaderInput::fromHeader($header)->input['answers'][2]);
+        $this->assertSame($reply, LoaderInput::fromHeader($header)->input['replies'][2]);
     }
 
     public function test_a_header_past_the_bound_is_refused(): void

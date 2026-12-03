@@ -43,7 +43,7 @@ final class PlanBuilder
         private readonly ShellTree $tree,
         private readonly TreeParser $syntax,
         private readonly array $positional,
-        private readonly PartNumbers $numbers,
+        private readonly PartNumberAllocator $numbers,
         private readonly array $operations,
         private readonly int $firstNode = 0,
     ) {}

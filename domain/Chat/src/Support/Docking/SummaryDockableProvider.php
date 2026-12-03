@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Chat\Support\Docking;
 
 use App\Projects\Dtos\ProjectOwner;
-use App\Records\Contracts\RecordSummaries;
+use App\Records\Contracts\RecordSummaryRegistry as RecordSummaryRegistryContract;
 use App\Records\Dtos\RecordSummary;
 use App\Records\Exceptions\RecordUnavailable;
 use Domain\Chat\Contracts\Docking\CardContext;
@@ -21,7 +21,7 @@ use Domain\Chat\Support\Cards\ComposedCard;
  */
 final readonly class SummaryDockableProvider implements DockableProvider
 {
-    public function __construct(private RecordSummaries $summaries) {}
+    public function __construct(private RecordSummaryRegistryContract $summaries) {}
 
     public function requireReadable(DockDefinition $definition, string $id): Dockable
     {

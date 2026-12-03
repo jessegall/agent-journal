@@ -159,10 +159,10 @@ final class FixtureRefused extends LogicException
         );
     }
 
-    public static function noHookAnswer(string $lastStep): self
+    public static function noHookReply(string $lastStep): self
     {
         return new self(
-            FixtureRefusalType::NoHookAnswer,
+            FixtureRefusalType::NoHookReply,
             "The last step given was {$lastStep}, not a hook: an answer is read only after a hook input.",
         );
     }

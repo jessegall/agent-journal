@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Providers;
 
-use App\Actors\Contracts\AgentTexts as AgentTextsContract;
-use App\Agents\AgentTexts;
+use App\Actors\Contracts\AgentTextRenderer;
+use App\Agents\TranslatorAgentTextRenderer;
 use App\Providers\Concerns\LoadsCoreRoutes;
 use App\Records\Reads\Contracts\TextRepository as TextResolverContract;
 use App\Records\Repositories\TextRepository;
@@ -21,7 +21,7 @@ final class TextServiceProvider extends ServiceProvider
     public function register(): void
     {
         $this->app->bind(TextResolverContract::class, TextRepository::class);
-        $this->app->bind(AgentTextsContract::class, AgentTexts::class);
+        $this->app->bind(AgentTextRenderer::class, TranslatorAgentTextRenderer::class);
     }
 
     public function boot(): void

@@ -16,8 +16,8 @@ use App\Processes\Exceptions\RunClaimRefused;
 use App\Records\Models\ClaimAuthorization;
 use App\Support\Assign\AssigneeIdentity;
 use App\Support\Assign\Assignment;
+use App\Support\Data\RecordIdentity;
 use App\Support\Lifecycle\AgentLocks;
-use App\Support\RecordIdentity;
 use PhpOption\Option;
 
 /**

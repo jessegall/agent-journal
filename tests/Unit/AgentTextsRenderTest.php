@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Unit;
 
-use App\Actors\Contracts\AgentTexts;
+use App\Actors\Contracts\AgentTextRenderer;
 use App\Actors\Exceptions\AgentTextUnknown;
 use App\Actors\Exceptions\AgentTextValuesMismatch;
 use App\Agents\Data\AgentText;
@@ -23,7 +23,7 @@ final class AgentTextsRenderTest extends TestCase
 
     public function test_every_registered_text_renders_with_its_placeholders(): void
     {
-        $renderer = $this->app->make(AgentTexts::class);
+        $renderer = $this->app->make(AgentTextRenderer::class);
         $rendered = 0;
 
         foreach (RegisteredAgentTexts::in($this->app) as $key => $line) {
@@ -45,20 +45,20 @@ final class AgentTextsRenderTest extends TestCase
     {
         $this->expectException(AgentTextUnknown::class);
 
-        $this->app->make(AgentTexts::class)->render(AgentText::of('core.no_such_text'));
+        $this->app->make(AgentTextRenderer::class)->render(AgentText::of('core.no_such_text'));
     }
 
     public function test_a_missing_value_is_refused(): void
     {
         $this->expectException(AgentTextValuesMismatch::class);
 
-        $this->app->make(AgentTexts::class)->render(AgentText::of('tests.said'));
+        $this->app->make(AgentTextRenderer::class)->render(AgentText::of('tests.said'));
     }
 
     public function test_a_text_given_as_a_value_is_rendered_in_place(): void
     {
         $text = AgentText::of('tests.said', ['text' => AgentText::of('tests.said', ['text' => 'inner'])]);
 
-        $this->assertSame('inner', $this->app->make(AgentTexts::class)->render($text));
+        $this->assertSame('inner', $this->app->make(AgentTextRenderer::class)->render($text));
     }
 }

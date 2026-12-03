@@ -6,7 +6,7 @@ namespace App\Processes\Commands\RetryProcessRun;
 
 use App\Access\Contracts\ShellAdmission;
 use App\Access\Dtos\AdmissionRefusal;
-use App\Actors\Contracts\AgentTexts;
+use App\Actors\Contracts\AgentTextRenderer;
 use App\Bus\Contracts\CommandHandler;
 use App\Processes\Dtos\ExecutionContext;
 use App\Processes\Enums\LifecycleStatus;
@@ -19,7 +19,7 @@ final readonly class RetryProcessRunHandler implements CommandHandler
     public function __construct(
         private ProcessAdministration $administration,
         private ShellAdmission $admissions,
-        private AgentTexts $texts,
+        private AgentTextRenderer $texts,
     ) {}
 
     /**

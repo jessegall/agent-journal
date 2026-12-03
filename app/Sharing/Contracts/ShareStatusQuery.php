@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Sharing\Contracts;
 
-use App\Support\RecordIdentity;
+use App\Support\Data\RecordIdentity;
 
 /**
  * Whether a record is public now: the root of a live, unexpired share, or a linked record its current scope approves.

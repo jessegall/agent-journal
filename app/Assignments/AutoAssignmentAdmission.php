@@ -13,7 +13,7 @@ use App\Assignments\Exceptions\AssignmentRefused;
 use App\Assignments\Exceptions\AssignmentTypeUnavailable;
 use App\Assignments\Exceptions\AutoAssignmentCandidatesUnknown;
 use App\Assignments\Exceptions\AutoAssignmentRefused;
-use App\Projects\Contracts\ProjectEdges;
+use App\Projects\Contracts\ProjectJoinValidator as ProjectJoinValidatorContract;
 use App\Projects\Exceptions\CrossProjectEdge;
 use App\Records\Contracts\RecordRepository;
 use App\Support\Assign\AssigneeIdentity;
@@ -32,7 +32,7 @@ final readonly class AutoAssignmentAdmission
         private AutoAssignmentAccess $access,
         private AssignmentProviders $providers,
         private RecordRepository $records,
-        private ProjectEdges $edges,
+        private ProjectJoinValidatorContract $edges,
     ) {}
 
     /**

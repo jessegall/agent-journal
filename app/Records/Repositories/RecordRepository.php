@@ -11,7 +11,7 @@ use App\Records\Exceptions\RecordProviderInvalid;
 use App\Records\Exceptions\UnknownLinkType;
 use App\Records\Models\Link;
 use App\Records\Pages\Data\RecordCard;
-use App\Support\RecordIdentity;
+use App\Support\Data\RecordIdentity;
 use App\Support\RecordReference;
 use App\Support\Reflection\Reflector;
 use App\Support\Registry;

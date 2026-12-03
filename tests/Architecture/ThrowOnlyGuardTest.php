@@ -16,7 +16,7 @@ use Tests\Support\TimeLimits\TimeLimit;
 #[TimeLimit(seconds: 15, reason: 'It parses the project files it judges.')]
 final class ThrowOnlyGuardTest extends TestCase
 {
-    public function test_a_throw_only_require_is_found_and_an_assert_and_an_answering_check_pass(): void
+    public function test_a_throw_only_require_is_found_and_an_assert_and_an_replying_check_pass(): void
     {
         $this->assertSame(
             ['Tests\\Fixtures\\ThrowOnlyGuards\\Gate::requireStarted'],

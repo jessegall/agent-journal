@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Records\Contracts;
 
 use App\Records\Dtos\ShareRelationSet;
-use App\Support\RecordIdentity;
+use App\Support\Data\RecordIdentity;
 
 /**
  * A model whose records can be shared, with the relations its type reaches other records through.

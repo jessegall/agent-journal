@@ -7,10 +7,12 @@ namespace App\Support;
 use App\Skills\Exceptions\ContentMissing;
 use App\Skills\Exceptions\ContentTooLarge;
 use App\Skills\Exceptions\MarkdownInvalid;
+use App\Support\Data\TextPart;
+use App\Support\Data\TextSelection;
 use App\Support\Exceptions\TextLineTooLong;
 use App\Support\Exceptions\TextMatchInvalid;
+use App\Support\Text\Data\Section;
 use App\Support\Text\Exceptions\SectionMissing;
-use App\Support\Text\Section;
 use League\CommonMark\Environment\Environment;
 use League\CommonMark\Event\DocumentParsedEvent;
 use League\CommonMark\Extension\CommonMark\CommonMarkCoreExtension;
@@ -118,7 +120,7 @@ final readonly class MarkdownText
     public function sectionsNamed(string $heading): array
     {
         return array_values(
-            array_filter($this->sections, fn (Section $section) => strcasecmp($section->heading, trim($heading)) === 0),
+            array_filter($this->sections, fn (Section $section) => $section->isNamed($heading)),
         );
     }
 

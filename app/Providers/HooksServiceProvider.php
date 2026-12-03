@@ -19,9 +19,9 @@ use App\Agents\States\Delivery\StateEventDispatcher;
 use App\Bus\Contracts\Events\FactStaging;
 use App\Bus\Contracts\StatePushes;
 use App\Console\Commands\PruneHookHistoryCommand;
-use App\Drivers\Contracts\DriverAdapters as DriverAdaptersContract;
+use App\Drivers\Contracts\DriverAdapterRegistry as DriverAdapterRegistryContract;
 use App\Drivers\Hooks\ContextBudget;
-use App\Drivers\Hooks\DriverAdapters;
+use App\Drivers\Hooks\DriverAdapterRegistry;
 use App\Drivers\Hooks\Hook\HookRetryWindow;
 use App\Drivers\Hooks\Hook\RetentionPeriods;
 use App\Drivers\Models\HookCall;
@@ -57,7 +57,7 @@ use App\States\FrameFactory;
 use App\States\IncomingWorkRegistry;
 use App\States\RootState;
 use App\States\StackInspectionQuery;
-use App\States\StackStatePushes;
+use App\States\StackStatePushService;
 use App\States\StackTransaction;
 use App\States\StartPayloads\SessionStart;
 use App\States\StateBuilder;
@@ -90,7 +90,7 @@ final class HooksServiceProvider extends ServiceProvider
 
         $this->app->bind(AgentStacksContract::class, AgentStacks::class);
         $this->app->bind(StateBuilderContract::class, StateBuilder::class);
-        $this->app->scoped(StatePushes::class, StackStatePushes::class);
+        $this->app->scoped(StatePushes::class, StackStatePushService::class);
         $this->app->bind(AgentFocusStoreContract::class, AgentFocusStore::class);
         $this->app->bind(CurrentStateContract::class, CurrentState::class);
         $this->app->bind(StackTransactionRunner::class, StackTransaction::class);
@@ -112,7 +112,7 @@ final class HooksServiceProvider extends ServiceProvider
         $this->app->bind(FactStaging::class, StateDeliveryFactStaging::class);
         $this->app->bind(WorkProgressContract::class, WorkProgress::class);
 
-        $this->app->bind(DriverAdaptersContract::class, DriverAdapters::class);
+        $this->app->bind(DriverAdapterRegistryContract::class, DriverAdapterRegistry::class);
         $this->app->scoped(StackAdmissionContract::class, StackAdmission::class);
         $this->app->scoped(StopEvidenceContract::class, StopEvidence::class);
         $this->app->bindIf(StopPreparer::class, NoStopPreparation::class);

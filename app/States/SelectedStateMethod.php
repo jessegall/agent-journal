@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace App\States;
 
-use App\Actors\Contracts\AgentTexts;
-use App\Drivers\Hooks\Enums\AnswerType;
+use App\Actors\Contracts\AgentTextRenderer;
+use App\Drivers\Hooks\Enums\ReplyType;
 use App\States\Contracts\Events\Event;
 use App\States\Decisions\Decision;
 use App\States\Declarations\StateMethod;
 use App\States\Frames\Frame;
-use App\Support\Storage\WalkStep;
+use App\Support\Storage\Data\WalkStep;
 
 /**
  * A method selected on one live frame of the starting snapshot.
@@ -22,19 +22,19 @@ final readonly class SelectedStateMethod
         public StateMethod $method,
     ) {}
 
-    public function answerEvent(Event $event): mixed
+    public function replyEvent(Event $event): mixed
     {
-        return $this->frame->answerEvent($event, $this->method->name);
+        return $this->frame->replyEvent($event, $this->method->name);
     }
 
     /**
      * The step of a walk this selection took: the frame and method it chose, how the state answered and how many
      * lines it added.
      */
-    public function walkStep(Decision $decision, int $lineCount, AgentTexts $texts): WalkStep
+    public function walkStep(Decision $decision, int $lineCount, AgentTextRenderer $texts): WalkStep
     {
         $stateType = $this->frame->typeKey();
-        $answer = $decision->answerType();
+        $reply = $decision->replyType();
 
         $denialReason = $this->denialReason($decision, $texts);
 
@@ -42,15 +42,15 @@ final readonly class SelectedStateMethod
             frameId: $this->frame->id,
             stateType: $stateType,
             hookMethod: $this->method->name,
-            answer: $answer,
+            reply: $reply,
             contextCount: $lineCount,
             denialReason: $denialReason,
         );
     }
 
-    private function denialReason(Decision $decision, AgentTexts $texts): string|null
+    private function denialReason(Decision $decision, AgentTextRenderer $texts): string|null
     {
-        if ($decision->answerType() !== AnswerType::Deny) {
+        if ($decision->replyType() !== ReplyType::Deny) {
             return null;
         }
 

@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Domain\Documents\Support;
 
 use App\Records\Reads\Contracts\TextRepository;
-use App\Support\RecordIdentity;
-use App\Support\TextSelection;
+use App\Support\Data\RecordIdentity;
+use App\Support\Data\TextSelection;
 use Domain\Comments\Contracts\CommentRepository;
 use Domain\Comments\Data\RecordReadsData;
 use Domain\Documents\Http\Requests\RecordPageRequest;

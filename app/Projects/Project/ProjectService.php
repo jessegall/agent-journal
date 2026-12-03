@@ -194,7 +194,7 @@ final readonly class ProjectService
     {
         $expected = $this->holderSessionIds($request->projectId);
         $this->events->dispatch($request);
-        $unanswered = array_diff($expected, $request->answeredSessionIds());
+        $unanswered = array_diff($expected, $request->repliedSessionIds());
 
         if ($unanswered !== []) {
             throw ProjectOccupancyUncertain::forProject($request->projectId);

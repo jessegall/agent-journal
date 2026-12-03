@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Support;
 
-use App\Actors\Contracts\AgentTexts;
+use App\Actors\Contracts\AgentTextRenderer;
 use App\Agents\Data\AgentText;
 use Illuminate\Container\Container;
 
@@ -42,8 +42,8 @@ final class TestText
         return '/^'.implode('.+', array_map(fn (string $part) => preg_quote($part, '/'), $parts)).'$/s';
     }
 
-    public static function renderer(): AgentTexts
+    public static function renderer(): AgentTextRenderer
     {
-        return Container::getInstance()->make(AgentTexts::class);
+        return Container::getInstance()->make(AgentTextRenderer::class);
     }
 }

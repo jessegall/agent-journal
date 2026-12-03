@@ -48,7 +48,7 @@ final readonly class RecordRequests
         $request->attributes->set(self::READS, $measurement->counts);
         $request->attributes->set(self::ACTOR, $this->actors->hasActor() ? $this->actors->actor() : null);
 
-        return $measurement->measuredAnswer;
+        return $measurement->measuredOutput;
     }
 
     /**

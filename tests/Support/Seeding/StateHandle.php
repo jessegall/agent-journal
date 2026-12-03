@@ -11,7 +11,7 @@ use App\States\AgentState;
 use App\States\Contracts\Events\Event;
 use App\States\Engine\Engine\EnginePass;
 use App\States\Engine\TickDelivery;
-use App\States\HookAnswer;
+use App\States\HookReply;
 use Closure;
 use Illuminate\Contracts\Events\Dispatcher;
 use Illuminate\Contracts\Foundation\Application;
@@ -43,15 +43,15 @@ final class StateHandle
     public function steps(array $steps, Closure $check): self
     {
         $before = $this->stack->stack();
-        $answer = null;
+        $reply = null;
         $lastStep = '';
 
         foreach ($steps as $step) {
-            $answer = $this->deliver($step);
+            $reply = $this->deliver($step);
             $lastStep = class_basename($step);
         }
 
-        $check(new StateAssert($this->state, $this->frameId, $before, $this->stack->stack(), $answer, $lastStep));
+        $check(new StateAssert($this->state, $this->frameId, $before, $this->stack->stack(), $reply, $lastStep));
 
         return $this;
     }
@@ -154,7 +154,7 @@ final class StateHandle
     /**
      * The same state answers hooks for another driver from here on.
      */
-    public function answeredFor(DriverCapabilities $driver): self
+    public function repliedFor(DriverCapabilities $driver): self
     {
         $this->driver = $driver;
 
@@ -164,14 +164,14 @@ final class StateHandle
     /**
      * The answer of a hook; none for a fact or a tick, which leave no answer to read.
      */
-    private function deliver(SessionHook|HookInput|Event|ScenarioTick $step): HookAnswer|null
+    private function deliver(SessionHook|HookInput|Event|ScenarioTick $step): HookReply|null
     {
         if ($step instanceof SessionHook) {
             return $this->deliver($step->inputFor($this->stack->target));
         }
 
         if ($step instanceof HookInput) {
-            return $this->requests->answerHook($this->stack->target, $step, $this->driver);
+            return $this->requests->replyHook($this->stack->target, $step, $this->driver);
         }
 
         if ($step instanceof Event) {

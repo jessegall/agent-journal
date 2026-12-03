@@ -4,16 +4,16 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\HandlerAnswerType;
 
-use App\Bus\Answers\HandlerAnswer;
+use App\Bus\Results\HandlerResult;
 use App\Bus\Contracts\CommandHandler;
 
 final class QueueCardHandler implements CommandHandler
 {
     /**
-     * @return HandlerAnswer<string>
+     * @return HandlerResult<string>
      */
-    public function handle(CardCommand $command): HandlerAnswer
+    public function handle(CardCommand $command): HandlerResult
     {
-        return HandlerAnswer::of('queued')->then(new DrawCardCommand());
+        return HandlerResult::of('queued')->then(new DrawCardCommand());
     }
 }

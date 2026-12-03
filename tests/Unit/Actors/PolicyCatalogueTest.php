@@ -94,7 +94,7 @@ final class PolicyCatalogueTest extends TestCase
         $this->app->make(PolicyCatalogue::class)->assertGrantable(NotePolicy::class, AccessType::Read);
     }
 
-    public function test_a_refused_actor_is_answered_as_forbidden(): void
+    public function test_a_refused_actor_is_replied_as_forbidden(): void
     {
         $response = ActorNotAllowed::asNonOwner()->render();
 

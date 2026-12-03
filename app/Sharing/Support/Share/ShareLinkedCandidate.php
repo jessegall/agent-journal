@@ -4,7 +4,8 @@ declare(strict_types=1);
 
 namespace App\Sharing\Support\Share;
 
-use App\Support\RecordIdentity;
+use App\Sharing\Support\Share\Data\ShareSelectedTarget;
+use App\Support\Data\RecordIdentity;
 use App\Support\ShareRecordCard;
 
 /**

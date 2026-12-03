@@ -6,7 +6,7 @@ namespace App\Sharing\Resources;
 
 use App\Sharing\Concerns\OptionalOrMissing;
 use App\Sharing\Models\SharePreview;
-use App\Sharing\Support\Share\ShareSelectedTarget;
+use App\Sharing\Support\Share\Data\ShareSelectedTarget;
 use Spatie\LaravelData\Resource;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 

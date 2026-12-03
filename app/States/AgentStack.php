@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace App\States;
 
-use App\Actors\Contracts\AgentTexts;
+use App\Actors\Contracts\AgentTextRenderer;
 use App\Agents\Contracts\HookInput;
 use App\Agents\Data\AgentText;
 use App\Bus\Contracts\Command;
 use App\Drivers\Hooks\Contracts\HookDecider;
-use App\Drivers\Hooks\Enums\AnswerType;
+use App\Drivers\Hooks\Enums\ReplyType;
 use App\States\Contracts\AcknowledgesContextLines;
 use App\States\Contracts\Events\Event;
 use App\States\Contracts\FrameFactory;
@@ -25,7 +25,7 @@ use App\States\Decisions\MessageLine;
 use App\States\Declarations\StateMethods;
 use App\States\Dtos\ContextReceipt;
 use App\States\Exceptions\BottomStateCannotFinish;
-use App\States\Exceptions\InvalidHookAnswer;
+use App\States\Exceptions\InvalidHookReply;
 use App\States\Exceptions\MissingBottomState;
 use App\States\Exceptions\StackTooDeep;
 use App\States\Frames\Frame;
@@ -57,7 +57,7 @@ final readonly class AgentStack implements HookDecider
      * Asks the live states that answer the hook from the top down: the first deny answers and nothing below it is
      * asked; otherwise the highest rewrite counts, and the hook is allowed when every state passed or none answers it.
      */
-    public function answer(HookInput $input, AgentTexts $texts): HookAnswer
+    public function reply(HookInput $input, AgentTextRenderer $texts): HookReply
     {
         $bottom = $this->frames[0] ?? null;
 
@@ -78,28 +78,28 @@ final readonly class AgentStack implements HookDecider
         $highest = null;
 
         foreach ($selected as $handler) {
-            $returned = $handler->frame->answer($input);
+            $returned = $handler->frame->reply($input);
 
-            $answered = HookAnswerOrigin::answering(
+            $replied = HookReplyOrigin::replying(
                 $returned,
                 $handler->method->stateClass,
                 $input->methodName(),
                 $this->target,
             );
 
-            $decision = $answered->decision()->getOrCall(Decision::delegate(...));
-            $steps[] = $handler->walkStep($decision, count($answered->lines()), $texts);
+            $decision = $replied->decision()->getOrCall(Decision::delegate(...));
+            $steps[] = $handler->walkStep($decision, count($replied->lines()), $texts);
 
             $effects = [
                 ...$effects,
-                ...$answered->effects(),
+                ...$replied->effects(),
             ];
 
-            foreach ($answered->pushes() as $push) {
+            foreach ($replied->pushes() as $push) {
                 $stack = $stack->withStateOnTop($push);
             }
 
-            foreach ($answered->lines() as $line) {
+            foreach ($replied->lines() as $line) {
                 $words = $texts->render($line->text);
 
                 if ($line instanceof ContextLine && $line->isOptional) {
@@ -119,16 +119,16 @@ final readonly class AgentStack implements HookDecider
                 }
             }
 
-            if ($decision->answerType() === AnswerType::Delegate) {
+            if ($decision->replyType() === ReplyType::Delegate) {
                 continue;
             }
 
-            if (! $input->accepts($decision->answerType())) {
-                throw InvalidHookAnswer::for($input->methodName(), $decision->answerType()->value);
+            if (! $input->accepts($decision->replyType())) {
+                throw InvalidHookReply::for($input->methodName(), $decision->replyType()->value);
             }
 
-            if ($decision->answerType() === AnswerType::Deny) {
-                return new HookAnswer($decision, $context, $steps, $stack, $messages, [
+            if ($decision->replyType() === ReplyType::Deny) {
+                return new HookReply($decision, $context, $steps, $stack, $messages, [
                     ...$effects,
                     ...$stack->lifecycleEffectsSince($before),
                 ], $receipts, $optional);
@@ -137,7 +137,7 @@ final readonly class AgentStack implements HookDecider
             $highest ??= $decision;
         }
 
-        return new HookAnswer($highest ?? Decision::allow(), $context, $steps, $stack, $messages, [
+        return new HookReply($highest ?? Decision::allow(), $context, $steps, $stack, $messages, [
             ...$effects,
             ...$stack->lifecycleEffectsSince($before),
         ], $receipts, $optional);

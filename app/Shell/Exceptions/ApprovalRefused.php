@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Shell\Exceptions;
 
-use App\Actors\Contracts\AgentTexts;
+use App\Actors\Contracts\AgentTextRenderer;
 use App\Bus\Contracts\CommandRefusal;
 use App\Sharing\Concerns\RendersRefusal;
 use App\Sharing\Contracts\Refusals\CodedRefusal;
@@ -19,7 +19,7 @@ final class ApprovalRefused extends RuntimeException implements CodedRefusal, Co
 {
     use RendersRefusal;
 
-    public static function conflict(ShellRuleConflict $cause, AgentTexts $texts): self
+    public static function conflict(ShellRuleConflict $cause, AgentTextRenderer $texts): self
     {
         return new self(
             "The declaration conflicts with an active rule: {$texts->render($cause->reason)}",

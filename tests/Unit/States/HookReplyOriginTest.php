@@ -1,0 +1,135 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Unit\States;
+
+use App\Bus\Exceptions\HandlerResultRefused;
+use App\Bus\Results\AfterCommit;
+use App\Drivers\Hooks\Enums\ReplyType;
+use App\Inboxes\Events\InboxOpened;
+use App\States\AgentState;
+use App\States\Data\StackTarget;
+use App\States\Decisions\ContextLine;
+use App\States\Decisions\Decision;
+use App\States\Exceptions\HookReplyRefused;
+use App\States\HookReplyOrigin;
+use ArrayIterator;
+use Generator;
+use PHPUnit\Framework\TestCase;
+use Tests\Fixtures\Modules\Notes\Commands\WriteNote\WriteNoteCommand;
+use Throwable;
+
+/**
+ * A hook's answer is the same whether a part is returned or yielded: one decision, delegate unless given, lines and
+ * effects in order, a plain fact and an AfterCommit alike, and a push may follow a denial. A second decision, an allow
+ * and an array are refused, and a traversable that is no generator is read as one.
+ */
+final class HookReplyOriginTest extends TestCase
+{
+    private const string STATE = 'TestState';
+
+    private const string HOOK = 'onPreToolUse';
+
+    public function test_a_returned_and_a_yielded_decision_give_the_same_reply(): void
+    {
+        $returned = $this->reply(Decision::deny('no'));
+        $yielded = $this->reply((function (): Generator {
+            yield Decision::deny('no');
+        })());
+
+        $this->assertEquals($returned->decision(), $yielded->decision());
+        $this->assertSame(ReplyType::Deny, $yielded->decision()->get()->replyType());
+    }
+
+    public function test_nothing_replied_gives_no_decision(): void
+    {
+        $this->assertTrue($this->reply(null)->decision()->isEmpty());
+    }
+
+    public function test_a_plain_fact_and_an_after_commit_give_the_same_effects_in_order(): void
+    {
+        $fact = new InboxOpened('inbox');
+        $command = new WriteNoteCommand('note');
+
+        $plain = $this->reply((function () use ($fact, $command): Generator {
+            yield $fact;
+
+            yield $command;
+        })());
+        $wrapped = $this->reply((function () use ($fact, $command): Generator {
+            yield new AfterCommit($fact);
+
+            yield $command;
+        })());
+
+        $this->assertSame([$fact, $command], $plain->effects());
+        $this->assertSame([$fact, $command], $wrapped->effects());
+    }
+
+    public function test_a_push_and_a_line_can_follow_a_denial(): void
+    {
+        $state = $this->createStub(AgentState::class);
+        $line = new ContextLine('texts.line');
+
+        $reply = $this->reply((function () use ($state, $line): Generator {
+            yield Decision::deny('no');
+
+            yield $state;
+
+            yield $line;
+        })());
+
+        $this->assertSame(
+            [ReplyType::Deny, [$state], [$line]],
+            [$reply->decision()->get()->replyType(), $reply->pushes(), $reply->lines()],
+        );
+    }
+
+    public function test_a_second_decision_and_an_allow_are_refused(): void
+    {
+        $this->assertThrows(fn () => $this->reply((function (): Generator {
+            yield Decision::delegate();
+
+            yield Decision::deny('no');
+        })()), HookReplyRefused::class);
+        $this->assertThrows(fn () => $this->reply(Decision::allow()), HookReplyRefused::class);
+    }
+
+    public function test_an_array_is_refused_returned_or_yielded(): void
+    {
+        $this->assertThrows(fn () => $this->reply([Decision::deny('no')]), HookReplyRefused::class);
+        $this->assertThrows(fn () => $this->reply((function (): Generator {
+            yield [Decision::deny('no')];
+        })()), HandlerResultRefused::class);
+    }
+
+    public function test_a_traversable_that_is_no_generator_is_refused(): void
+    {
+        $this->assertThrows(
+            fn () => $this->reply(new ArrayIterator([new InboxOpened('inbox'), Decision::deny('no')])),
+            HookReplyRefused::class,
+        );
+    }
+
+    private function reply(mixed $returned): HookReplyOrigin
+    {
+        return HookReplyOrigin::replying($returned, self::STATE, self::HOOK, new StackTarget('agent', 'session'));
+    }
+
+    /**
+     * @param  class-string<Throwable>  $expected
+     */
+    private function assertThrows(callable $work, string $expected): void
+    {
+        try {
+            $work();
+        } catch (Throwable $thrown) {
+            $this->assertInstanceOf($expected, $thrown);
+
+            return;
+        }
+
+        $this->fail("Nothing was thrown; expected {$expected}.");
+    }
+}

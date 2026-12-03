@@ -8,7 +8,7 @@ use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
 use App\Bus\Command;
 use App\Records\Policies\RecordLinkPolicy;
-use App\Support\RecordIdentity;
+use App\Support\Data\RecordIdentity;
 
 /**
  * Removes the link between two records in both directions and keeps both records; unlinking again changes nothing.

@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace App\Drivers\Contracts;
 
-use App\Actors\Contracts\AgentTexts;
+use App\Actors\Contracts\AgentTextRenderer;
 use App\Drivers\Hooks\DriverCapabilities;
 use App\Drivers\Hooks\DriverReply;
-use App\Drivers\Hooks\HookPayload;
-use App\States\HookAnswer;
+use App\Drivers\Hooks\Dtos\HookPayload;
+use App\States\HookReply;
 use App\Support\Inputs\Data\DriverToolInput;
 use App\Support\Inputs\Dtos\HookIdentity;
 
@@ -74,10 +74,10 @@ interface DriverAdapter
     /**
      * The reply to the driver's shell hook, from the answer and the input the agent sent.
      */
-    public function renderShell(HookAnswer $answer, DriverToolInput $original, AgentTexts $texts): DriverReply;
+    public function renderShell(HookReply $reply, DriverToolInput $original, AgentTextRenderer $texts): DriverReply;
 
     /**
      * The reply to the driver's stop hook, from the answer.
      */
-    public function renderStop(HookAnswer $answer, AgentTexts $texts): DriverReply;
+    public function renderStop(HookReply $reply, AgentTextRenderer $texts): DriverReply;
 }

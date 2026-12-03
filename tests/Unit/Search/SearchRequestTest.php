@@ -12,12 +12,12 @@ use App\Search\Dtos\SearchQuery;
 use App\Search\Dtos\SearchReader;
 use App\Search\Dtos\SearchRequest;
 use App\Search\Dtos\SearchWords;
-use App\Search\Enums\ScopeAnswer;
+use App\Search\Enums\ScopeOutput;
 use App\Search\Enums\SearchSurface;
 use App\Search\Exceptions\SearchRequestInvalid;
 use App\Search\Exceptions\SearchWordsInvalid;
 use App\Search\SearchablesRegistry;
-use App\Search\SearchSources;
+use App\Search\SearchSourceResolver;
 use App\Support\SearchSource;
 use Closure;
 use Illuminate\Container\Container;
@@ -42,7 +42,7 @@ final class SearchRequestTest extends TestCase
     {
         $scope = $this->scopeOf(SearchRequest::parse(query: 'driver', within: 'tasks.task'));
 
-        $this->assertSame(ScopeAnswer::Resolved, $scope->answer);
+        $this->assertSame(ScopeOutput::Resolved, $scope->output);
         $this->assertSame('tasks.task', $scope->searchScope()->within);
         $this->assertSame(0, $this->providerCalls);
     }
@@ -58,7 +58,7 @@ final class SearchRequestTest extends TestCase
     {
         $scope = $this->scopeOf(SearchRequest::parse(query: 'driver', within: 'Tasks'));
 
-        $this->assertSame(ScopeAnswer::Ambiguous, $scope->answer);
+        $this->assertSame(ScopeOutput::Ambiguous, $scope->output);
         $this->assertSame(['logs.line', 'tasks.task'], $scope->keys());
         $this->assertTrue($scope->offersDiscovery());
         $this->assertSame(0, $this->providerCalls);
@@ -68,7 +68,7 @@ final class SearchRequestTest extends TestCase
     {
         $scope = $this->scopeOf(SearchRequest::parse(query: 'driver', within: 'tasks.ta'));
 
-        $this->assertSame(ScopeAnswer::Unknown, $scope->answer);
+        $this->assertSame(ScopeOutput::Unknown, $scope->output);
         $this->assertSame(['logs.line', 'plans.plan', 'tasks.task'], $scope->keys());
         $this->assertTrue($scope->offersDiscovery());
         $this->assertSame(0, $this->providerCalls);
@@ -158,13 +158,13 @@ final class SearchRequestTest extends TestCase
         return $this->eligibility()->scopeOf($reader, $request);
     }
 
-    private function eligibility(): SearchSources
+    private function eligibility(): SearchSourceResolver
     {
         $declarations = DomainRegistry::from([TasksDomain::class, LogsDomain::class])->searchableDeclarations();
         $plans = SearchSource::make('plan', 'Plans', OpenSearchAccess::class, $this->countingProvider());
         $declarations['Plans'] = [$plans];
 
-        return new SearchSources(
+        return new SearchSourceResolver(
             SearchablesRegistry::publishing($declarations),
             new SwitchedOffDomains(),
             new NamedReadGrant(['tasks_read', 'logs_read']),

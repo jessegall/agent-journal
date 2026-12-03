@@ -6,7 +6,7 @@ namespace App\Access\Contracts;
 
 use App\Access\Exceptions\SharingNotAllowed;
 use App\Actors\Contracts\Actor;
-use App\Support\RecordIdentity;
+use App\Support\Data\RecordIdentity;
 
 /**
  * Who may manage shares, the current configured owner only, and whether a record may be disclosed publicly now, as

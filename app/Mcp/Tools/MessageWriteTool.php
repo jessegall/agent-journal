@@ -12,13 +12,13 @@ use App\Mcp\Data\ToolResult;
  */
 abstract class MessageWriteTool extends JournalWriteTool
 {
-    final protected function present(mixed $answer): ToolResult
+    final protected function present(mixed $reply): ToolResult
     {
-        return ToolResult::succeeded($this->payload($answer), []);
+        return ToolResult::succeeded($this->payload($reply), []);
     }
 
     /**
      * @return array<string, mixed>
      */
-    abstract protected function payload(mixed $messageAnswer): array;
+    abstract protected function payload(mixed $messageReply): array;
 }

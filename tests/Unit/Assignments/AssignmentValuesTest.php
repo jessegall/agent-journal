@@ -15,9 +15,9 @@ use App\Support\Assign\AssigneeIdentity;
 use App\Support\Assign\Assignment;
 use App\Support\Assign\AssignmentReference;
 use App\Support\AssignmentResult;
+use App\Support\Data\RecordIdentity;
 use App\Support\Exceptions\InvalidAssignmentPage;
 use App\Support\IdListPage;
-use App\Support\RecordIdentity;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Tests\Support\TestActors;
@@ -103,7 +103,7 @@ final class AssignmentValuesTest extends TestCase
         new IdListPage($afterId, $limit);
     }
 
-    public function test_a_set_finds_a_records_assignment_or_answers_none(): void
+    public function test_a_set_finds_a_records_assignment_or_replies_none(): void
     {
         $task = TestActors::record('tasks.task', 12);
         $assignment = new Assignment(

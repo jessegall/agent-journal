@@ -2634,13 +2634,13 @@
         "module": "generated/types/web/index.ts"
     },
     {
-        "class": "App\\Support\\Assign\\AssignmentData",
+        "class": "App\\Support\\Assign\\Data\\AssignmentData",
         "owner": "core",
         "symbol": "AssignmentData",
         "module": "generated/types/core/index.ts"
     },
     {
-        "class": "App\\States\\Decisions\\Enums\\SimpleAnswer",
+        "class": "App\\States\\Decisions\\Enums\\SimpleReply",
         "owner": "core",
         "symbol": "SimpleAnswer",
         "module": "generated/types/core/index.ts"
@@ -2700,19 +2700,19 @@
         "module": "generated/types/core/index.ts"
     },
     {
-        "class": "App\\Http\\Navigation\\Layout\\LayoutMenuData",
+        "class": "App\\Http\\Navigation\\Layout\\Data\\LayoutMenuData",
         "owner": "core",
         "symbol": "LayoutMenuData",
         "module": "generated/types/core/index.ts"
     },
     {
-        "class": "App\\Http\\Navigation\\Layout\\LayoutMenuGroupData",
+        "class": "App\\Http\\Navigation\\Layout\\Data\\LayoutMenuGroupData",
         "owner": "core",
         "symbol": "LayoutMenuGroupData",
         "module": "generated/types/core/index.ts"
     },
     {
-        "class": "App\\Http\\Navigation\\Layout\\LayoutMenuItemData",
+        "class": "App\\Http\\Navigation\\Layout\\Data\\LayoutMenuItemData",
         "owner": "core",
         "symbol": "LayoutMenuItemData",
         "module": "generated/types/core/index.ts"
@@ -2754,19 +2754,19 @@
         "module": "generated/types/core/index.ts"
     },
     {
-        "class": "App\\Support\\Text\\Section",
+        "class": "App\\Support\\Text\\Data\\Section",
         "owner": "core",
         "symbol": "Section",
         "module": "generated/types/core/index.ts"
     },
     {
-        "class": "App\\Support\\TextPart",
+        "class": "App\\Support\\Data\\TextPart",
         "owner": "core",
         "symbol": "TextPart",
         "module": "generated/types/core/index.ts"
     },
     {
-        "class": "App\\Support\\TextSelection",
+        "class": "App\\Support\\Data\\TextSelection",
         "owner": "core",
         "symbol": "TextSelection",
         "module": "generated/types/core/index.ts"

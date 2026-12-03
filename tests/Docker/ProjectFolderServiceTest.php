@@ -45,7 +45,7 @@ final class ProjectFolderServiceTest extends DockerTestCase
         $prepared = $manager->run(ProjectFolderOperationType::Prepare, $this->volume, 'folder-1', 'operation-1', 1);
         $readBack = $manager->run(ProjectFolderOperationType::Inspect, $this->volume, 'folder-1', 'operation-1', 1);
 
-        $this->assertTrue($prepared->answers('folder-1', 'operation-1', 1));
+        $this->assertTrue($prepared->replies('folder-1', 'operation-1', 1));
         $this->assertNull($prepared->diagnostic);
         $this->assertTrue($prepared->capabilities->allowsDirectRead);
         $this->assertTrue($prepared->capabilities->allowsDirectWrite);

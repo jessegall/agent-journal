@@ -17,7 +17,7 @@ use Tests\Support\Seeding\TestJournal;
 #[TestsRoute('POST', 'accounts.submit-code')]
 final class SubmitCodePostTest extends GuardedRouteEntryTestCase
 {
-    public function test_a_refused_answer_flashes_no_code_into_the_session(): void
+    public function test_a_refused_reply_flashes_no_code_into_the_session(): void
     {
         $this->journal->owner()->recordCommands();
 

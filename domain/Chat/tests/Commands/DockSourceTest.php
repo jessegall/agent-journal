@@ -125,7 +125,7 @@ final class DockSourceTest extends TestCase
         $this->conversationId = $this->app->make(DockRequests::class)->inboxWith($this->agentId)->id;
     }
 
-    public function test_a_second_dock_of_one_source_answers_its_one_placement(): void
+    public function test_a_second_dock_of_one_source_replies_its_one_placement(): void
     {
         $added = $this->runKeyed($this->dockNote(), (string) Str::ulid());
         $present = $this->runKeyed($this->dockNote(), (string) Str::ulid());
@@ -166,7 +166,7 @@ final class DockSourceTest extends TestCase
         );
     }
 
-    public function test_a_message_docked_from_its_row_answers_added_then_present_and_shows_its_first_line(): void
+    public function test_a_message_docked_from_its_row_replies_added_then_present_and_shows_its_first_line(): void
     {
         $owner = $this->journal->ownerUser();
 

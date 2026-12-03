@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Documents\Repositories;
 
 use App\Records\Contracts\RecordRepository;
-use App\Support\TextSelection;
+use App\Support\Data\TextSelection;
 use Domain\Documents\Contracts\Reports\ReportRepository as ReportResolverContract;
 use Domain\Documents\Data\DocumentFilters;
 use Domain\Documents\Data\PublicationList;

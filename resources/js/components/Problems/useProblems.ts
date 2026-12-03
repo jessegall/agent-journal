@@ -18,7 +18,7 @@ import type {
 } from "@/types/generated";
 import type { ProblemHelpChoice, ProblemHistory, ProblemPicker, ProblemView } from "./problemTypes";
 
-type Answers = {
+type Replies = {
     problemConsole?: ProblemConsoleData;
     problemHistory?: ProblemConsoleData;
     problemHelp?: ProblemHelpData;
@@ -46,7 +46,7 @@ function ignoreFlash(): void {}
  * problems are announced once, in order.
  */
 export function useProblems() {
-    const page = usePage<Answers & { viewer: ViewerData; problemSummary?: ProblemSummaryData }>();
+    const page = usePage<Replies & { viewer: ViewerData; problemSummary?: ProblemSummaryData }>();
     const { isProblemsOpen: opened } = useShellOverlays();
     const summary = computed(() => {
         const candidate = page.props.problemSummary;
@@ -61,7 +61,7 @@ export function useProblems() {
     const view = ref<ProblemView>({});
     const historyView = ref<ProblemHistory>();
     const pickerView = ref<ProblemPicker>({});
-    const answers = shallowRef<Answers>({});
+    const answers = shallowRef<Replies>({});
     const notice = ref("");
     const pulse = ref("");
     const ping = ref(false);
@@ -76,7 +76,7 @@ export function useProblems() {
     let pulseTimer: ReturnType<typeof setTimeout> | undefined;
     let pingTimer: ReturnType<typeof setTimeout> | undefined;
 
-    function visible<Name extends keyof Answers>(name: Name): Answers[Name] | undefined {
+    function visible<Name extends keyof Replies>(name: Name): Replies[Name] | undefined {
         return summary.value && isRevealed(name) ? answers.value[name] : undefined;
     }
 
@@ -162,7 +162,7 @@ export function useProblems() {
 
         transitionSequence ??= allowed.transitionSequence;
         const after = transitionSequence;
-        const only: (keyof Answers)[] = [];
+        const only: (keyof Replies)[] = [];
 
         if (opened.value) only.push("problemConsole");
         if (opened.value && historyView.value) only.push("problemHistory");
@@ -192,7 +192,7 @@ export function useProblems() {
             },
             onSuccess: (visit) => {
                 const isCurrent = latestReadKey === readKey && requestedGeneration === protectedViewGeneration.value;
-                const reply = visit.props as Answers;
+                const reply = visit.props as Replies;
 
                 if (
                     !isCurrent ||

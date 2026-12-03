@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\Bus\Answers;
 
-use App\Bus\Contracts\AnswerOrigin;
+use App\Bus\Contracts\ResultOrigin;
 use App\Bus\Contracts\ChildOperation;
 use App\Bus\Contracts\Command;
 use App\States\Contracts\Events\Event;
@@ -19,7 +19,7 @@ use Closure;
  * The producer of a unit test: a command handler or a hook named Mock::handle, whose children answer what the test
  * gives, and which keeps the commands it ran, the effects it allowed and the controls it recorded.
  */
-final class MockOrigin implements AnswerOrigin
+final class MockOrigin implements ResultOrigin
 {
     public const string METHOD = 'Mock::handle';
 

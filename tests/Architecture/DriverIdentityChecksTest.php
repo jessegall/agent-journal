@@ -6,7 +6,7 @@ namespace Tests\Architecture;
 
 use App\Drivers\Contracts\AgentDriver;
 use App\Drivers\Contracts\DriverAdapter;
-use App\Drivers\Contracts\DriverAdapters;
+use App\Drivers\Contracts\DriverAdapterRegistry as DriverAdapterRegistryContract;
 use ReflectionClass;
 use Tests\Architecture\Support\ComparedValues;
 use Tests\Architecture\Support\DomainFiles;
@@ -86,7 +86,7 @@ final class DriverIdentityChecksTest extends TestCase
             $classes[] = $driver::class;
         }
 
-        foreach ($this->app->make(DriverAdapters::class)->all() as $adapter) {
+        foreach ($this->app->make(DriverAdapterRegistryContract::class)->all() as $adapter) {
             $this->assertInstanceOf(DriverAdapter::class, $adapter);
             $names = [...$names, $adapter::hookProtocol(), $adapter->capabilities()->driver];
             $classes[] = $adapter::class;

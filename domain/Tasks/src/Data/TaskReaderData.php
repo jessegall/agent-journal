@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Data;
 
-use App\Support\Assign\AssignmentData;
+use App\Support\Assign\Data\AssignmentData;
 use App\Support\MarkdownText;
 use Domain\Comments\Data\CommentList;
 use Domain\Tasks\Enums\TaskStatus;

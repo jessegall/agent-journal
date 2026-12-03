@@ -6,6 +6,7 @@ namespace App\Http\Navigation\Layout;
 
 use App\Http\Creation\Exceptions\MissingFields;
 use App\Http\Navigation\Enums\Icon;
+use App\Http\Navigation\Layout\Data\LayoutMenuItemData;
 use App\Settings\Enums\ActionMethod;
 use Spatie\LaravelData\Optional;
 

@@ -6,10 +6,10 @@ namespace Tests\Support\Sharing;
 
 use App\Sharing\Models\ShareGatewayConfiguration;
 use App\Sharing\Support\Share\ConsumedPreview;
+use App\Sharing\Support\Share\Data\ShareSelectedTarget;
 use App\Sharing\Support\Share\ShareCandidates;
 use App\Sharing\Support\Share\ShareLinkedCandidate;
-use App\Sharing\Support\Share\ShareSelectedTarget;
-use App\Support\RecordIdentity;
+use App\Support\Data\RecordIdentity;
 use App\Support\ShareRecordCard;
 
 /**

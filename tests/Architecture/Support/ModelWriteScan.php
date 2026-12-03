@@ -247,13 +247,13 @@ final readonly class ModelWriteScan implements FileScan
         foreach ($type->getMethods() as $method) {
             $receivers = MethodReceivers::of($name, false, $method);
             $returns = new NodeFinder()->findInstanceOf($method->stmts ?? [], Stmt\Return_::class);
-            $answersNewRows = $returns !== [] && array_all(
+            $repliesNewRows = $returns !== [] && array_all(
                 $returns,
                 fn (Stmt\Return_ $return) => $return->expr !== null
                     && $receivers->receiverOf($return->expr)->origin === ReceiverOrigin::NewRow,
             );
 
-            if ($method->isStatic() && $answersNewRows) {
+            if ($method->isStatic() && $repliesNewRows) {
                 $makers[] = $method->name->toString();
             }
         }

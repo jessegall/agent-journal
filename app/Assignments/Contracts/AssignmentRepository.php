@@ -7,8 +7,8 @@ namespace App\Assignments\Contracts;
 use App\Assignments\AssignmentSet;
 use App\Records\RecordIds;
 use App\Support\Assign\AssigneeIdentity;
+use App\Support\Data\RecordIdentity;
 use App\Support\IdListPage;
-use App\Support\RecordIdentity;
 
 /**
  * The current assignments the calling actor may see, read in bounded batches.

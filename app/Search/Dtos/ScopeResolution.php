@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Search\Dtos;
 
-use App\Search\Enums\ScopeAnswer;
+use App\Search\Enums\ScopeOutput;
 use App\Search\Exceptions\SearchableMissing;
 use Spatie\LaravelData\Dto;
 
@@ -28,18 +28,18 @@ final class ScopeResolution extends Dto
      * @param  list<DeclaredSearchable>  $sources
      */
     private function __construct(
-        public readonly ScopeAnswer $answer,
+        public readonly ScopeOutput $output,
         public readonly array $sources,
     ) {}
 
     public static function everywhere(): self
     {
-        return new self(ScopeAnswer::Everywhere, []);
+        return new self(ScopeOutput::Everywhere, []);
     }
 
     public static function resolved(DeclaredSearchable $source): self
     {
-        return new self(ScopeAnswer::Resolved, [$source]);
+        return new self(ScopeOutput::Resolved, [$source]);
     }
 
     /**
@@ -47,7 +47,7 @@ final class ScopeResolution extends Dto
      */
     public static function ambiguous(array $choices): self
     {
-        return new self(ScopeAnswer::Ambiguous, array_slice($choices, 0, self::ALTERNATIVE_LIMIT));
+        return new self(ScopeOutput::Ambiguous, array_slice($choices, 0, self::ALTERNATIVE_LIMIT));
     }
 
     /**
@@ -55,12 +55,12 @@ final class ScopeResolution extends Dto
      */
     public static function unknown(array $alternatives): self
     {
-        return new self(ScopeAnswer::Unknown, array_slice($alternatives, 0, self::ALTERNATIVE_LIMIT));
+        return new self(ScopeOutput::Unknown, array_slice($alternatives, 0, self::ALTERNATIVE_LIMIT));
     }
 
     public function isResolved(): bool
     {
-        return $this->answer === ScopeAnswer::Resolved;
+        return $this->output === ScopeOutput::Resolved;
     }
 
     /**
@@ -68,7 +68,7 @@ final class ScopeResolution extends Dto
      */
     public function offersDiscovery(): bool
     {
-        return ! $this->answer->canSearch();
+        return ! $this->output->canSearch();
     }
 
     /**
@@ -78,7 +78,7 @@ final class ScopeResolution extends Dto
      */
     public function searchScope(): SearchScope
     {
-        if ($this->answer === ScopeAnswer::Everywhere) {
+        if ($this->output === ScopeOutput::Everywhere) {
             return SearchScope::everywhere();
         }
 

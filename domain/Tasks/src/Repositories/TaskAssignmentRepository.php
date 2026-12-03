@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Tasks\Repositories;
 
 use App\Actors\Contracts\CurrentActor;
-use App\Support\RecordIdentity;
+use App\Support\Data\RecordIdentity;
 use Domain\Tasks\Contracts\TaskAssignmentRepository as TaskAssignmentResolverContract;
 use Domain\Tasks\Dtos\TaskAssignmentCompletion;
 use Domain\Tasks\Enums\TaskStatus;

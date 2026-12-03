@@ -6,9 +6,9 @@ namespace App\Notifications\Models;
 
 use App\Mcp\Concerns\BoundedReads;
 use App\Mcp\Concerns\Linkable;
-use App\Messages\Events\NotificationReceiptHidden;
-use App\Messages\Events\NotificationReceiptRead;
-use App\Messages\Events\NotificationReceiptRevealed;
+use App\Notifications\Events\NotificationReceiptHidden;
+use App\Notifications\Events\NotificationReceiptRead;
+use App\Notifications\Events\NotificationReceiptRevealed;
 use App\Records\Contracts\ReadableModel;
 use App\Support\Eloquent\JournalModel;
 use Carbon\CarbonImmutable;

@@ -22,7 +22,7 @@ final class OldCodeWordsTest extends TestCase
     private const array OTHER_PROGRAMS = [
         'app/Mcp/Support/Frame.php' => 'an MCP client that still sends the initialize of an earlier MCP protocol',
         'app/Agents/Drivers/Codex/CodexSkills.php' => "Codex's own earlier skills folder",
-        'app/Support/Rules/PackageRules.php' => "npm's --legacy-peer-deps flag",
+        'app/Shell/Rules/BuiltIn/PackageShellRules.php' => "npm's --legacy-peer-deps flag",
     ];
 
     public function test_no_name_or_comment_marks_code_as_old(): void

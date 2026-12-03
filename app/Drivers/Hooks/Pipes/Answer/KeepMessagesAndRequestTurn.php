@@ -21,7 +21,7 @@ final readonly class KeepMessagesAndRequestTurn implements Pipe
         $agent = $walked->agent();
         $origin = $walked->messagesOrigin();
 
-        PendingAgentMessage::createMany($agent, $origin, $walked->answer->messages);
+        PendingAgentMessage::createMany($agent, $origin, $walked->reply->messages);
 
         $this->attention->request($agent, $origin);
 

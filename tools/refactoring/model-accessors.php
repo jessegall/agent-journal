@@ -297,9 +297,9 @@ function accessorFaultsOf(string $source, string $class, Class_ $model): array
                 .'App\\Support\\Eloquent\\Accessor';
         }
 
-        $isAnswer = isAccessor($method) || sectionOf($method, $body) === 'Transformers';
+        $isReply = isAccessor($method) || sectionOf($method, $body) === 'Transformers';
 
-        if ($isAnswer && returnsModel($source, $method)) {
+        if ($isReply && returnsModel($source, $method)) {
             $faults[] = "{$method->getStartLine()}\tmethod {$name} gives a model; reach another model through a relation";
         }
 

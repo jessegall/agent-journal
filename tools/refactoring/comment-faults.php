@@ -75,10 +75,10 @@ function commentRules(string $commentWords, string $forbiddenWords): array
     }
 
     foreach (ruleLines($forbiddenWords) as $line) {
-        [$word, $why] = explode("\t", $line);
+        [$word, $why] = explode("\t", $line) + [1 => ''];
 
-        // A verb: or name: word is refused in names only; prose keeps it.
-        if (! str_starts_with($word, 'verb:') && ! str_starts_with($word, 'name:')) {
+        // A verb: or name: word is refused in names only, and an allow: line only frees one; prose keeps them.
+        if (! str_starts_with($word, 'verb:') && ! str_starts_with($word, 'name:') && ! str_starts_with($word, 'allow:')) {
             $rules[] = [
                 'poetry',
                 '/(?<![\w-])'.preg_quote($word, '/').'(?![\w-])/i',

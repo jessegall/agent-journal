@@ -60,7 +60,7 @@ final class SessionTurnTest extends TestCase
         $this->assertSame([SessionTurnStatus::Exited, SessionTurnStatus::Reserved], [$live?->refresh()->status, $next?->status]);
     }
 
-    public function test_a_turn_keeps_the_exact_origins_it_answers(): void
+    public function test_a_turn_keeps_the_exact_origins_it_replies(): void
     {
         $turn = SessionTurn::create($this->request()) ?? $this->fail('No turn was reserved.');
 

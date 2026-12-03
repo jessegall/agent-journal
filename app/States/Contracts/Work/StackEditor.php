@@ -14,10 +14,10 @@ interface StackEditor
     /**
      * Takes the state that answers the current hook off the stack.
      */
-    public function popAnswerState(): void;
+    public function popReplyState(): void;
 
     /**
      * Puts the state on the stack above the state that answers the current hook.
      */
-    public function pushOverAnswerState(AgentState $state): void;
+    public function pushOverReplyState(AgentState $state): void;
 }

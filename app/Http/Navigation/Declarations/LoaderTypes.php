@@ -15,7 +15,7 @@ final readonly class LoaderTypes
 {
     /**
      * @param  class-string<Data|Dto>  $input
-     * @param  class-string<Data|resource>  $answer
+     * @param  class-string<Data|resource>  $output
      */
-    public function __construct(public string $input, public string $answer) {}
+    public function __construct(public string $input, public string $output) {}
 }

@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Problems\Commands\AskAboutProblem;
 
-use App\Bus\Answers\AfterCommit;
 use App\Bus\Contracts\CommandHandler;
 use App\Bus\Contracts\RequestKey;
+use App\Bus\Results\AfterCommit;
 use App\Problems\Contracts\ProblemConversation;
 use App\Problems\Events\ProblemHandoffAccepted;
 use App\Problems\Models\Problem;

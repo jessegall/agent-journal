@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Pages;
 
-use App\Http\Responses\PageActionAnswers;
+use App\Http\Responses\PageActionResponses;
 use App\Processes\Readers\ProfileDraftReader;
 use App\Profiles\Data\ProfileKey;
 use App\Profiles\Dtos\CheckProfileScriptPayload;
@@ -25,12 +25,12 @@ final readonly class CheckDraftPageController
     public function __invoke(
         CheckProfileScriptPayload $call,
         ProfileDraftReader $drafts,
-        PageActionAnswers $answers,
+        PageActionResponses $responses,
     ): RedirectResponse {
         $revision = ProfileDraft::createForProfile(ProfileKey::fromString($call->profile))->revision;
 
         $checked = $drafts->checked($call->profile, $revision, $call->scriptSource());
 
-        return $answers->backWith(self::CHECKED_DRAFT, $checked);
+        return $responses->backWith(self::CHECKED_DRAFT, $checked);
     }
 }

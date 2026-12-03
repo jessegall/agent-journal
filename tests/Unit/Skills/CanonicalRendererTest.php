@@ -8,7 +8,7 @@ use App\Skills\CanonicalRenderer;
 use App\Skills\Dtos\SkillOwner;
 use App\Skills\Exceptions\SkillDeclarationInvalid;
 use App\Skills\Exceptions\SkillSourceInvalid;
-use App\Skills\MarkdownParts;
+use App\Skills\FileMarkdownPartReader;
 use App\Skills\Support\Reads\Data\MarkdownPart;
 use Illuminate\Support\Facades\File;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -176,7 +176,7 @@ final class CanonicalRendererTest extends TestCase
 
     private function renderer(): CanonicalRenderer
     {
-        return new CanonicalRenderer($this->app->make(MarkdownParts::class));
+        return new CanonicalRenderer($this->app->make(FileMarkdownPartReader::class));
     }
 
     private function owner(string $root): SkillOwner

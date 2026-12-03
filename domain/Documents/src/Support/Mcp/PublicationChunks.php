@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Documents\Support\Mcp;
 
-use App\Mcp\Contracts\Continuations;
+use App\Mcp\Contracts\ContinuationCodec as ContinuationCodecContract;
 use App\Mcp\Data\NextAction;
 use App\Mcp\Data\ToolResult;
 use App\Mcp\Exceptions\ToolArgumentInvalid;
@@ -17,7 +17,7 @@ final readonly class PublicationChunks
 {
     private const int ESCAPED_CHUNK_BYTES = 900;
 
-    public function __construct(private Continuations $continuations) {}
+    public function __construct(private ContinuationCodecContract $continuations) {}
 
     public function range(Continuation $position, MarkdownText $body, ToolArguments $arguments): Continuation
     {

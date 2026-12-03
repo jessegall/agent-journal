@@ -17,7 +17,7 @@ use App\States\Contracts\Work\UniqueSubjectState;
 use App\States\Contracts\Work\WaitingState;
 use App\States\Decisions\Decision;
 use App\States\References\SubjectReference;
-use App\Support\RecordIdentity;
+use App\Support\Data\RecordIdentity;
 use Domain\Plans\Events\PlanEvent;
 use Domain\Plans\Events\PlanReviewCancelled;
 use Domain\Plans\Events\PlanReviewDecided;

@@ -7,8 +7,8 @@ namespace App\Sessions\Commands\ReleaseStopHold;
 use App\Agents\Exceptions\StartRefused;
 use App\Agents\Models\Agent;
 use App\Agents\Models\AgentSession;
-use App\Bus\Answers\AfterCommit;
 use App\Bus\Contracts\CommandHandler;
+use App\Bus\Results\AfterCommit;
 use App\Sessions\Events\StopHoldReleased;
 use Generator;
 

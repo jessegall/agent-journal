@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Sharing\Concerns;
 
-use App\Support\RecordIdentity;
+use App\Support\Data\RecordIdentity;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
 

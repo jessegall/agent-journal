@@ -59,7 +59,7 @@ final readonly class StoredSearch
     ): self {
         $positions = [
             ...$this->positions,
-            $positionId => $this->position($positionId)->answered($page, $successorId),
+            $positionId => $this->position($positionId)->replied($page, $successorId),
             $successorId => new StoredSearchPosition($successorState),
         ];
 

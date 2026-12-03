@@ -7,7 +7,7 @@ namespace Domain\Plans\Http\Requests;
 use App\Http\Requests\Web\Concerns\ReadsRouteNumber;
 use App\Support\Assign\AssigneeIdentity;
 use App\Support\Assign\AssignmentReference;
-use App\Support\RecordIdentity;
+use App\Support\Data\RecordIdentity;
 use Domain\Plans\Models\Plan;
 use Illuminate\Foundation\Http\FormRequest;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;

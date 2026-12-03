@@ -9,11 +9,11 @@ use App\Agents\Contracts\RunningTools;
 use App\Agents\Dtos\ToolLine;
 use App\Agents\Inputs\Dtos\FileChanges;
 use App\Bus\Contracts\Command;
-use App\Drivers\Hooks\Enums\AnswerType;
+use App\Drivers\Hooks\Enums\ReplyType;
 use App\States\AgentState;
 use App\States\Contracts\Events\Event;
 use App\States\Data\StackTarget;
-use App\States\Decisions\Contracts\AnswerPart;
+use App\States\Decisions\Contracts\ReplyPart;
 use App\States\Decisions\Decision;
 use App\States\Inputs\Contracts\HookHandler;
 use App\Support\Inputs\Dtos\HookIdentity;
@@ -38,20 +38,20 @@ final readonly class FileEditRequested implements HookInput
         return 'onFileEditRequested';
     }
 
-    public function accepts(AnswerType $type): bool
+    public function accepts(ReplyType $type): bool
     {
         return $type->fitsWithoutRewrite();
     }
 
     /**
-     * @return AnswerPart|Command<mixed>|Event|AgentState|Generator<int, AnswerPart|Command<mixed>|Event|AgentState>
+     * @return ReplyPart|Command<mixed>|Event|AgentState|Generator<int, ReplyPart|Command<mixed>|Event|AgentState>
      */
-    public function answerBy(HookHandler $state): AnswerPart|Command|Event|AgentState|Generator
+    public function replyBy(HookHandler $state): ReplyPart|Command|Event|AgentState|Generator
     {
         return $state->onFileEditRequested($this);
     }
 
-    public function leavesAgentIdle(AnswerType $type): bool
+    public function leavesAgentIdle(ReplyType $type): bool
     {
         return false;
     }
@@ -63,7 +63,7 @@ final readonly class FileEditRequested implements HookInput
 
     public function recordTool(RunningTools $tools, StackTarget $target, Decision $decision): void
     {
-        if ($decision->answerType() === AnswerType::Deny) {
+        if ($decision->replyType() === ReplyType::Deny) {
             return;
         }
 

@@ -75,7 +75,7 @@ async function copy(text: string | null): Promise<void> {
  * The most bytes an answer takes once its outer spaces are trimmed: a code 512, a key or token 4096. The whole paste
  * is measured, never cut to fit, and one past the bound is refused here with nothing sent.
  */
-const answerByteLimit = computed(() => (props.method.isSecret ? 4096 : 512));
+const replyByteLimit = computed(() => (props.method.isSecret ? 4096 : 512));
 
 function send(): void {
     if (props.attempt === undefined) {
@@ -84,10 +84,10 @@ function send(): void {
 
     const bytes = new TextEncoder().encode(props.actions.answer.code.trim()).length;
 
-    if (bytes === 0 || bytes > answerByteLimit.value) {
+    if (bytes === 0 || bytes > replyByteLimit.value) {
         props.actions.answer.setError(
             "code",
-            `Paste the whole ${props.method.isSecret ? "key or token" : "code"}: it takes 1 to ${answerByteLimit.value} bytes.`,
+            `Paste the whole ${props.method.isSecret ? "key or token" : "code"}: it takes 1 to ${replyByteLimit.value} bytes.`,
         );
 
         return;

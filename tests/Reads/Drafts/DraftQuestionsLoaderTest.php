@@ -22,15 +22,15 @@ final class DraftQuestionsLoaderTest extends TestCase
 {
     use RefreshHookDatabase;
 
-    public function test_the_producers_questions_are_its_answer(): void
+    public function test_the_producers_questions_are_its_reply(): void
     {
         $this->app->make(DraftProducers::class)->register('note', StubDraftProducer::class);
 
-        $answer = $this->read('note');
+        $reply = $this->read('note');
 
         $this->assertSame(
             ['Question 1', 'Question 2', 'Question 3'],
-            array_column($answer->toArray()['questions'], 'prompt'),
+            array_column($reply->toArray()['questions'], 'prompt'),
         );
     }
 

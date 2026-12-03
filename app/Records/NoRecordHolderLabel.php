@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Records;
 
 use App\Records\Contracts\RecordHolderLabel;
-use App\Support\RecordIdentity;
+use App\Support\Data\RecordIdentity;
 
 /**
  * Names no holder: no domain that holds records is installed.

@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Assignments\Data;
 
-use App\Support\Assign\AssignmentData;
 use App\Support\Assign\AssignmentHolder;
-use App\Support\RecordIdentity;
+use App\Support\Assign\Data\AssignmentData;
+use App\Support\Data\RecordIdentity;
 use PhpOption\Option;
 use Spatie\LaravelData\Data;
 use Spatie\LaravelData\Optional;

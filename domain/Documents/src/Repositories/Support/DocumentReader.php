@@ -4,15 +4,15 @@ declare(strict_types=1);
 
 namespace Domain\Documents\Repositories\Support;
 
-use App\Mcp\Contracts\Continuations;
+use App\Mcp\Contracts\ContinuationCodec as ContinuationCodecContract;
 use App\Mcp\Data\NextAction;
 use App\Mcp\Data\ToolResult;
 use App\Mcp\Exceptions\ToolArgumentInvalid;
 use App\Mcp\Support\Continuation;
 use App\Mcp\Support\Text\TextPreview;
 use App\Mcp\Support\ToolArguments;
+use App\Support\Data\RecordIdentity;
 use App\Support\MarkdownText;
-use App\Support\RecordIdentity;
 use Domain\Documents\Contracts\Documents\DocumentReader as DocumentReaderContract;
 use Domain\Documents\Data\DocumentReadCard;
 use Domain\Documents\Enums\PublicationView;
@@ -32,7 +32,7 @@ final readonly class DocumentReader implements DocumentReaderContract
     private const int REVISIONS = 8;
 
     public function __construct(
-        private Continuations $continuations,
+        private ContinuationCodecContract $continuations,
         private PublicationChunks $chunks,
         private PublicationPages $pages,
     ) {}

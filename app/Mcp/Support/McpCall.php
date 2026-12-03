@@ -35,14 +35,14 @@ final readonly class McpCall implements McpCallContract
 
     /**
      * @param  array<string, mixed>  $arguments
-     * @param  Closure(): ToolResult  $answer
+     * @param  Closure(): ToolResult  $reply
      */
-    public function answerTool(string $tool, array $arguments, Closure $answer): ResponseFactory
+    public function replyTool(string $tool, array $arguments, Closure $reply): ResponseFactory
     {
-        $answered = $this->answer(
+        $replied = $this->reply(
             'tool',
             $tool,
-            fn () => $this->budget->fit($answer()),
+            fn () => $this->budget->fit($reply()),
             fn (Refusal $refusal) => $refusal->toolResponse(),
         );
 
@@ -53,26 +53,26 @@ final readonly class McpCall implements McpCallContract
             JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE,
         );
 
-        $answerParts = $answered->response->responses()->map(fn (Response $part) => (string) $part->content());
-        $answerText = $answerParts->implode("\n");
+        $replyParts = $replied->response->responses()->map(fn (Response $part) => (string) $part->content());
+        $replyText = $replyParts->implode("\n");
 
         $this->toolCalls->record($agent, new RecordedToolCall(
             $tool,
             $argumentText,
-            $answerText,
-            $answered->outcome,
-            $answered->milliseconds,
+            $replyText,
+            $replied->outcome,
+            $replied->milliseconds,
         ));
 
-        return $answered->response;
+        return $replied->response;
     }
 
     /**
      * @param  Closure(): Response  $content
      */
-    public function answerResource(string $uri, Closure $content): Response
+    public function replyResource(string $uri, Closure $content): Response
     {
-        return $this->answer(
+        return $this->reply(
             'resource',
             $uri,
             $content,
@@ -83,17 +83,17 @@ final readonly class McpCall implements McpCallContract
     /**
      * @template T
      *
-     * @param  Closure(): T  $answer
+     * @param  Closure(): T  $reply
      * @param  Closure(Refusal): T  $refused
-     * @return McpAnswer<T>
+     * @return McpReply<T>
      */
-    private function answer(string $type, string $subject, Closure $answer, Closure $refused): McpAnswer
+    private function reply(string $type, string $subject, Closure $reply, Closure $refused): McpReply
     {
         $started = hrtime(true);
         $cause = [];
 
         try {
-            $response = $answer();
+            $response = $reply();
             $outcome = AgentToolCall::OUTCOME_SUCCEEDED;
         } catch (Throwable $failure) {
             $refusal = Refusal::of($this->refusals->refusal($failure, $subject, $this->agent->call->callId));
@@ -119,6 +119,6 @@ final readonly class McpCall implements McpCallContract
             ...$cause,
         ]);
 
-        return new McpAnswer($response, $outcome, $milliseconds);
+        return new McpReply($response, $outcome, $milliseconds);
     }
 }

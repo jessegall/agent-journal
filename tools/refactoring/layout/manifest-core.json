@@ -24874,10 +24874,10 @@
     {
         "revision": "bdce732c50505d415f2bec306606553eb3acdbeb",
         "blob": "97e0b36eaddb66571e2e3f61dc08bfa526e4521e",
-        "old_path": "app/Shell/Declarations/DeclarationFileText.php",
-        "old_class": "App\\Shell\\Declarations\\DeclarationFileText",
-        "final_path": "app/Shell/Declarations/DeclarationFileText.php",
-        "final_class": "App\\Shell\\Declarations\\DeclarationFileText",
+        "old_path": "app/Shell/Declarations/Data/DeclarationFileText.php",
+        "old_class": "App\\Shell\\Declarations\\Data\\DeclarationFileText",
+        "final_path": "app/Shell/Declarations/Data/DeclarationFileText.php",
+        "final_class": "App\\Shell\\Declarations\\Data\\DeclarationFileText",
         "status": "stay",
         "kind": "class",
         "generator": {
@@ -25273,10 +25273,10 @@
     {
         "revision": "bdce732c50505d415f2bec306606553eb3acdbeb",
         "blob": "63c6ef1c9bbef190e847a21f692e8b46106e62e8",
-        "old_path": "app/Shell/Declarations/RuleDeclaration.php",
-        "old_class": "App\\Shell\\Declarations\\RuleDeclaration",
-        "final_path": "app/Shell/Declarations/RuleDeclaration.php",
-        "final_class": "App\\Shell\\Declarations\\RuleDeclaration",
+        "old_path": "app/Shell/Declarations/Data/RuleDeclaration.php",
+        "old_class": "App\\Shell\\Declarations\\Data\\RuleDeclaration",
+        "final_path": "app/Shell/Declarations/Data/RuleDeclaration.php",
+        "final_class": "App\\Shell\\Declarations\\Data\\RuleDeclaration",
         "status": "stay",
         "kind": "class",
         "generator": {
@@ -25292,10 +25292,10 @@
     {
         "revision": "bdce732c50505d415f2bec306606553eb3acdbeb",
         "blob": "91a01377e239996628323d543ced5a298319a4bd",
-        "old_path": "app/Shell/Declarations/RuleDeclarationFile.php",
-        "old_class": "App\\Shell\\Declarations\\RuleDeclarationFile",
-        "final_path": "app/Shell/Declarations/RuleDeclarationFile.php",
-        "final_class": "App\\Shell\\Declarations\\RuleDeclarationFile",
+        "old_path": "app/Shell/Declarations/Data/RuleDeclarationFile.php",
+        "old_class": "App\\Shell\\Declarations\\Data\\RuleDeclarationFile",
+        "final_path": "app/Shell/Declarations/Data/RuleDeclarationFile.php",
+        "final_class": "App\\Shell\\Declarations\\Data\\RuleDeclarationFile",
         "status": "stay",
         "kind": "class",
         "generator": {
@@ -25558,10 +25558,10 @@
     {
         "revision": "bdce732c50505d415f2bec306606553eb3acdbeb",
         "blob": "90f5b3959b790d1916910a8af6b857df3fdcf01a",
-        "old_path": "app/Processes/Declarations/VerificationContract.php",
-        "old_class": "App\\Processes\\Declarations\\VerificationContract",
-        "final_path": "app/Processes/Declarations/VerificationContract.php",
-        "final_class": "App\\Processes\\Declarations\\VerificationContract",
+        "old_path": "app/Processes/Declarations/Data/VerificationContract.php",
+        "old_class": "App\\Processes\\Declarations\\Data\\VerificationContract",
+        "final_path": "app/Processes/Declarations/Data/VerificationContract.php",
+        "final_class": "App\\Processes\\Declarations\\Data\\VerificationContract",
         "status": "stay",
         "kind": "class",
         "generator": {
@@ -37666,10 +37666,10 @@
     {
         "revision": "bdce732c50505d415f2bec306606553eb3acdbeb",
         "blob": "697a7849e9ea013d734f343ee7b0c78f1b5510cc",
-        "old_path": "app/States/Exceptions/HookAnswerRefused.php",
-        "old_class": "App\\States\\Exceptions\\HookAnswerRefused",
-        "final_path": "app/States/Exceptions/HookAnswerRefused.php",
-        "final_class": "App\\States\\Exceptions\\HookAnswerRefused",
+        "old_path": "app/States/Exceptions/HookReplyRefused.php",
+        "old_class": "App\\States\\Exceptions\\HookReplyRefused",
+        "final_path": "app/States/Exceptions/HookReplyRefused.php",
+        "final_class": "App\\States\\Exceptions\\HookReplyRefused",
         "status": "stay",
         "kind": "class",
         "generator": {
@@ -38255,10 +38255,10 @@
     {
         "revision": "bdce732c50505d415f2bec306606553eb3acdbeb",
         "blob": "7d0df7d20a0516cd034a8eaccb577c658ca5d56f",
-        "old_path": "app/States/Exceptions/InvalidHookAnswer.php",
-        "old_class": "App\\States\\Exceptions\\InvalidHookAnswer",
-        "final_path": "app/States/Exceptions/InvalidHookAnswer.php",
-        "final_class": "App\\States\\Exceptions\\InvalidHookAnswer",
+        "old_path": "app/States/Exceptions/InvalidHookReply.php",
+        "old_class": "App\\States\\Exceptions\\InvalidHookReply",
+        "final_path": "app/States/Exceptions/InvalidHookReply.php",
+        "final_class": "App\\States\\Exceptions\\InvalidHookReply",
         "status": "stay",
         "kind": "class",
         "generator": {
@@ -38331,10 +38331,10 @@
     {
         "revision": "bdce732c50505d415f2bec306606553eb3acdbeb",
         "blob": "6faef3e208151f1d7afe8686c68b32548c170cda",
-        "old_path": "app/Drivers/Exceptions/InvalidObservationAnswer.php",
-        "old_class": "App\\Drivers\\Exceptions\\InvalidObservationAnswer",
-        "final_path": "app/Drivers/Exceptions/InvalidObservationAnswer.php",
-        "final_class": "App\\Drivers\\Exceptions\\InvalidObservationAnswer",
+        "old_path": "app/Drivers/Exceptions/InvalidObservationReply.php",
+        "old_class": "App\\Drivers\\Exceptions\\InvalidObservationReply",
+        "final_path": "app/Drivers/Exceptions/InvalidObservationReply.php",
+        "final_class": "App\\Drivers\\Exceptions\\InvalidObservationReply",
         "status": "stay",
         "kind": "class",
         "generator": {
@@ -38464,10 +38464,10 @@
     {
         "revision": "bdce732c50505d415f2bec306606553eb3acdbeb",
         "blob": "dbdd5eb1883413e80822c6f8e48d1759b37ee92e",
-        "old_path": "app/Drivers/Exceptions/InvalidShellAnswer.php",
-        "old_class": "App\\Drivers\\Exceptions\\InvalidShellAnswer",
-        "final_path": "app/Drivers/Exceptions/InvalidShellAnswer.php",
-        "final_class": "App\\Drivers\\Exceptions\\InvalidShellAnswer",
+        "old_path": "app/Drivers/Exceptions/InvalidShellReply.php",
+        "old_class": "App\\Drivers\\Exceptions\\InvalidShellReply",
+        "final_path": "app/Drivers/Exceptions/InvalidShellReply.php",
+        "final_class": "App\\Drivers\\Exceptions\\InvalidShellReply",
         "status": "stay",
         "kind": "class",
         "generator": {
@@ -38502,10 +38502,10 @@
     {
         "revision": "bdce732c50505d415f2bec306606553eb3acdbeb",
         "blob": "464d4501f6efac6b114b5005deb84df78fbe0def",
-        "old_path": "app/Drivers/Exceptions/InvalidStopAnswer.php",
-        "old_class": "App\\Drivers\\Exceptions\\InvalidStopAnswer",
-        "final_path": "app/Drivers/Exceptions/InvalidStopAnswer.php",
-        "final_class": "App\\Drivers\\Exceptions\\InvalidStopAnswer",
+        "old_path": "app/Drivers/Exceptions/InvalidStopReply.php",
+        "old_class": "App\\Drivers\\Exceptions\\InvalidStopReply",
+        "final_path": "app/Drivers/Exceptions/InvalidStopReply.php",
+        "final_class": "App\\Drivers\\Exceptions\\InvalidStopReply",
         "status": "stay",
         "kind": "class",
         "generator": {
@@ -43005,10 +43005,10 @@
     {
         "revision": "bdce732c50505d415f2bec306606553eb3acdbeb",
         "blob": "d40d777f3bb9b338cf54c3bdd9b49144743c4bc8",
-        "old_path": "app/States/Exceptions/StateAnswerRefused.php",
-        "old_class": "App\\States\\Exceptions\\StateAnswerRefused",
-        "final_path": "app/States/Exceptions/StateAnswerRefused.php",
-        "final_class": "App\\States\\Exceptions\\StateAnswerRefused",
+        "old_path": "app/States/Exceptions/StateReplyRefused.php",
+        "old_class": "App\\States\\Exceptions\\StateReplyRefused",
+        "final_path": "app/States/Exceptions/StateReplyRefused.php",
+        "final_class": "App\\States\\Exceptions\\StateReplyRefused",
         "status": "stay",
         "kind": "class",
         "generator": {
@@ -45811,10 +45811,10 @@
     {
         "revision": "bdce732c50505d415f2bec306606553eb3acdbeb",
         "blob": "4fc6ec10415969c66a7b7a36ea9d6515aeb454b7",
-        "old_path": "app/Http/Controllers/Communication/Concerns/AnswersMessageCommands.php",
-        "old_class": "App\\Http\\Controllers\\Communication\\Concerns\\AnswersMessageCommands",
-        "final_path": "app/Http/Controllers/Communication/Concerns/AnswersMessageCommands.php",
-        "final_class": "App\\Http\\Controllers\\Communication\\Concerns\\AnswersMessageCommands",
+        "old_path": "app/Http/Controllers/Communication/Concerns/ResponsesMessageCommands.php",
+        "old_class": "App\\Http\\Controllers\\Communication\\Concerns\\ResponsesMessageCommands",
+        "final_path": "app/Http/Controllers/Communication/Concerns/ResponsesMessageCommands.php",
+        "final_class": "App\\Http\\Controllers\\Communication\\Concerns\\ResponsesMessageCommands",
         "status": "stay",
         "kind": "class",
         "generator": {
@@ -49155,10 +49155,10 @@
     {
         "revision": "bdce732c50505d415f2bec306606553eb3acdbeb",
         "blob": "92ec0b3f627c149f5f91061fb77342b1a747f139",
-        "old_path": "app/Mcp/Contracts/Continuations.php",
-        "old_class": "App\\Mcp\\Contracts\\Continuations",
-        "final_path": "app/Mcp/Contracts/Continuations.php",
-        "final_class": "App\\Mcp\\Contracts\\Continuations",
+        "old_path": "app/Mcp/Contracts/ContinuationCodec.php",
+        "old_class": "App\\Mcp\\Contracts\\ContinuationCodec",
+        "final_path": "app/Mcp/Contracts/ContinuationCodec.php",
+        "final_class": "App\\Mcp\\Contracts\\ContinuationCodec",
         "status": "stay",
         "kind": "class",
         "generator": {
@@ -49250,10 +49250,10 @@
     {
         "revision": "bdce732c50505d415f2bec306606553eb3acdbeb",
         "blob": "a8744c689f04028e014d5e3c2f77ba6f19b7d45c",
-        "old_path": "app/Mcp/Contracts/NumberedPages.php",
-        "old_class": "App\\Mcp\\Contracts\\NumberedPages",
-        "final_path": "app/Mcp/Contracts/NumberedPages.php",
-        "final_class": "App\\Mcp\\Contracts\\NumberedPages",
+        "old_path": "app/Mcp/Contracts/NumberedPageReader.php",
+        "old_class": "App\\Mcp\\Contracts\\NumberedPageReader",
+        "final_path": "app/Mcp/Contracts/NumberedPageReader.php",
+        "final_class": "App\\Mcp\\Contracts\\NumberedPageReader",
         "status": "stay",
         "kind": "class",
         "generator": {
@@ -49307,10 +49307,10 @@
     {
         "revision": "bdce732c50505d415f2bec306606553eb3acdbeb",
         "blob": "bac7f00510af781e2c8d0d6f5becea0384cc3942",
-        "old_path": "app/Mcp/Contracts/TextFields.php",
-        "old_class": "App\\Mcp\\Contracts\\TextFields",
-        "final_path": "app/Mcp/Contracts/TextFields.php",
-        "final_class": "App\\Mcp\\Contracts\\TextFields",
+        "old_path": "app/Mcp/Contracts/TextFieldPager.php",
+        "old_class": "App\\Mcp\\Contracts\\TextFieldPager",
+        "final_path": "app/Mcp/Contracts/TextFieldPager.php",
+        "final_class": "App\\Mcp\\Contracts\\TextFieldPager",
         "status": "stay",
         "kind": "class",
         "generator": {
@@ -50048,10 +50048,10 @@
     {
         "revision": "bdce732c50505d415f2bec306606553eb3acdbeb",
         "blob": "ccabbf7c8d571607fe6a65d30fb7ada6366b3265",
-        "old_path": "app/Mcp/Support/Continuations.php",
-        "old_class": "App\\Mcp\\Support\\Continuations",
-        "final_path": "app/Mcp/Support/Continuations.php",
-        "final_class": "App\\Mcp\\Support\\Continuations",
+        "old_path": "app/Mcp/Support/ContinuationCodec.php",
+        "old_class": "App\\Mcp\\Support\\ContinuationCodec",
+        "final_path": "app/Mcp/Support/ContinuationCodec.php",
+        "final_class": "App\\Mcp\\Support\\ContinuationCodec",
         "status": "stay",
         "kind": "class",
         "generator": {
@@ -50409,10 +50409,10 @@
     {
         "revision": "bdce732c50505d415f2bec306606553eb3acdbeb",
         "blob": "cbf5db6e645af80caffc6a73922bb7a0a8dfdca0",
-        "old_path": "app/Mcp/Support/TextFields.php",
-        "old_class": "App\\Mcp\\Support\\TextFields",
-        "final_path": "app/Mcp/Support/TextFields.php",
-        "final_class": "App\\Mcp\\Support\\TextFields",
+        "old_path": "app/Mcp/Support/TextFieldPager.php",
+        "old_class": "App\\Mcp\\Support\\TextFieldPager",
+        "final_path": "app/Mcp/Support/TextFieldPager.php",
+        "final_class": "App\\Mcp\\Support\\TextFieldPager",
         "status": "stay",
         "kind": "class",
         "generator": {
@@ -72145,10 +72145,10 @@
     {
         "revision": "bdce732c50505d415f2bec306606553eb3acdbeb",
         "blob": "52ddcb9b3b631e71b8e7ea4a1785072522c848a6",
-        "old_path": "app/Assignments/AdmitPublicAssignments.php",
-        "old_class": "App\\Assignments\\AdmitPublicAssignments",
-        "final_path": "app/Assignments/AdmitPublicAssignments.php",
-        "final_class": "App\\Assignments\\AdmitPublicAssignments",
+        "old_path": "app/Assignments/AssignmentAdmissionService.php",
+        "old_class": "App\\Assignments\\AssignmentAdmissionService",
+        "final_path": "app/Assignments/AssignmentAdmissionService.php",
+        "final_class": "App\\Assignments\\AssignmentAdmissionService",
         "status": "stay",
         "kind": "class",
         "generator": {
@@ -73133,10 +73133,10 @@
     {
         "revision": "bdce732c50505d415f2bec306606553eb3acdbeb",
         "blob": "5ce35add0751a53d0df1d27a08e3a9f387919436",
-        "old_path": "app/Support/Assign/AssignmentData.php",
-        "old_class": "App\\Support\\Assign\\AssignmentData",
-        "final_path": "app/Support/Assign/AssignmentData.php",
-        "final_class": "App\\Support\\Assign\\AssignmentData",
+        "old_path": "app/Support/Assign/Data/AssignmentData.php",
+        "old_class": "App\\Support\\Assign\\Data\\AssignmentData",
+        "final_path": "app/Support/Assign/Data/AssignmentData.php",
+        "final_class": "App\\Support\\Assign\\Data\\AssignmentData",
         "status": "stay",
         "kind": "class",
         "generator": {
@@ -76781,10 +76781,10 @@
     {
         "revision": "bdce732c50505d415f2bec306606553eb3acdbeb",
         "blob": "51689f44da1e37fa88c12c2daed79dfcf6e0d649",
-        "old_path": "app/States/Decisions/Contracts/AnswerPart.php",
-        "old_class": "App\\States\\Decisions\\Contracts\\AnswerPart",
-        "final_path": "app/States/Decisions/Contracts/AnswerPart.php",
-        "final_class": "App\\States\\Decisions\\Contracts\\AnswerPart",
+        "old_path": "app/States/Decisions/Contracts/ReplyPart.php",
+        "old_class": "App\\States\\Decisions\\Contracts\\ReplyPart",
+        "final_path": "app/States/Decisions/Contracts/ReplyPart.php",
+        "final_class": "App\\States\\Decisions\\Contracts\\ReplyPart",
         "status": "stay",
         "kind": "class",
         "generator": {
@@ -76838,10 +76838,10 @@
     {
         "revision": "bdce732c50505d415f2bec306606553eb3acdbeb",
         "blob": "b236c01ad2dd598a117f16703b3c9fe03f582ede",
-        "old_path": "app/States/Decisions/Enums/SimpleAnswer.php",
-        "old_class": "App\\States\\Decisions\\Enums\\SimpleAnswer",
-        "final_path": "app/States/Decisions/Enums/SimpleAnswer.php",
-        "final_class": "App\\States\\Decisions\\Enums\\SimpleAnswer",
+        "old_path": "app/States/Decisions/Enums/SimpleReply.php",
+        "old_class": "App\\States\\Decisions\\Enums\\SimpleReply",
+        "final_path": "app/States/Decisions/Enums/SimpleReply.php",
+        "final_class": "App\\States\\Decisions\\Enums\\SimpleReply",
         "status": "stay",
         "kind": "class",
         "generator": {
@@ -81626,10 +81626,10 @@
     {
         "revision": "bdce732c50505d415f2bec306606553eb3acdbeb",
         "blob": "675bb0f50d52e3f5199889e150ed8dd64fc2e848",
-        "old_path": "app/States/Inspection/InspectedCall.php",
-        "old_class": "App\\States\\Inspection\\InspectedCall",
-        "final_path": "app/States/Inspection/InspectedCall.php",
-        "final_class": "App\\States\\Inspection\\InspectedCall",
+        "old_path": "app/States/Inspection/Resources/InspectedCall.php",
+        "old_class": "App\\States\\Inspection\\Resources\\InspectedCall",
+        "final_path": "app/States/Inspection/Resources/InspectedCall.php",
+        "final_class": "App\\States\\Inspection\\Resources\\InspectedCall",
         "status": "stay",
         "kind": "class",
         "generator": {
@@ -81645,10 +81645,10 @@
     {
         "revision": "bdce732c50505d415f2bec306606553eb3acdbeb",
         "blob": "273cc9f27e83afba6a96efbed5e64d5b2e1d55aa",
-        "old_path": "app/States/Inspection/InspectedFrame.php",
-        "old_class": "App\\States\\Inspection\\InspectedFrame",
-        "final_path": "app/States/Inspection/InspectedFrame.php",
-        "final_class": "App\\States\\Inspection\\InspectedFrame",
+        "old_path": "app/States/Inspection/Data/InspectedFrame.php",
+        "old_class": "App\\States\\Inspection\\Data\\InspectedFrame",
+        "final_path": "app/States/Inspection/Data/InspectedFrame.php",
+        "final_class": "App\\States\\Inspection\\Data\\InspectedFrame",
         "status": "stay",
         "kind": "class",
         "generator": {
@@ -81664,10 +81664,10 @@
     {
         "revision": "bdce732c50505d415f2bec306606553eb3acdbeb",
         "blob": "cb7b9716f2fe791064dcda5af4e67d58b7b12671",
-        "old_path": "app/States/Inspection/InspectedSubject.php",
-        "old_class": "App\\States\\Inspection\\InspectedSubject",
-        "final_path": "app/States/Inspection/InspectedSubject.php",
-        "final_class": "App\\States\\Inspection\\InspectedSubject",
+        "old_path": "app/States/Inspection/Data/InspectedSubject.php",
+        "old_class": "App\\States\\Inspection\\Data\\InspectedSubject",
+        "final_path": "app/States/Inspection/Data/InspectedSubject.php",
+        "final_class": "App\\States\\Inspection\\Data\\InspectedSubject",
         "status": "stay",
         "kind": "class",
         "generator": {
@@ -81702,10 +81702,10 @@
     {
         "revision": "bdce732c50505d415f2bec306606553eb3acdbeb",
         "blob": "a827933eba28e80f56ae5dda243c5a9580aaf839",
-        "old_path": "app/States/Inspection/StackInspection.php",
-        "old_class": "App\\States\\Inspection\\StackInspection",
-        "final_path": "app/States/Inspection/StackInspection.php",
-        "final_class": "App\\States\\Inspection\\StackInspection",
+        "old_path": "app/States/Inspection/Resources/StackInspection.php",
+        "old_class": "App\\States\\Inspection\\Resources\\StackInspection",
+        "final_path": "app/States/Inspection/Resources/StackInspection.php",
+        "final_class": "App\\States\\Inspection\\Resources\\StackInspection",
         "status": "stay",
         "kind": "class",
         "generator": {
@@ -82405,10 +82405,10 @@
     {
         "revision": "bdce732c50505d415f2bec306606553eb3acdbeb",
         "blob": "564cbd7d7627c6a8edf472c6a6243e0fda178320",
-        "old_path": "app/Http/Navigation/Layout/LayoutMenuData.php",
-        "old_class": "App\\Http\\Navigation\\Layout\\LayoutMenuData",
-        "final_path": "app/Http/Navigation/Layout/LayoutMenuData.php",
-        "final_class": "App\\Http\\Navigation\\Layout\\LayoutMenuData",
+        "old_path": "app/Http/Navigation/Layout/Data/LayoutMenuData.php",
+        "old_class": "App\\Http\\Navigation\\Layout\\Data\\LayoutMenuData",
+        "final_path": "app/Http/Navigation/Layout/Data/LayoutMenuData.php",
+        "final_class": "App\\Http\\Navigation\\Layout\\Data\\LayoutMenuData",
         "status": "stay",
         "kind": "class",
         "generator": {
@@ -82424,10 +82424,10 @@
     {
         "revision": "bdce732c50505d415f2bec306606553eb3acdbeb",
         "blob": "93a9b2c43747463f7158e254936384b8bb8cb7e5",
-        "old_path": "app/Http/Navigation/Layout/LayoutMenuGroupData.php",
-        "old_class": "App\\Http\\Navigation\\Layout\\LayoutMenuGroupData",
-        "final_path": "app/Http/Navigation/Layout/LayoutMenuGroupData.php",
-        "final_class": "App\\Http\\Navigation\\Layout\\LayoutMenuGroupData",
+        "old_path": "app/Http/Navigation/Layout/Data/LayoutMenuGroupData.php",
+        "old_class": "App\\Http\\Navigation\\Layout\\Data\\LayoutMenuGroupData",
+        "final_path": "app/Http/Navigation/Layout/Data/LayoutMenuGroupData.php",
+        "final_class": "App\\Http\\Navigation\\Layout\\Data\\LayoutMenuGroupData",
         "status": "stay",
         "kind": "class",
         "generator": {
@@ -82443,10 +82443,10 @@
     {
         "revision": "bdce732c50505d415f2bec306606553eb3acdbeb",
         "blob": "d4fd7ed41db6cc64eae45ba7b4c5711f17da9973",
-        "old_path": "app/Http/Navigation/Layout/LayoutMenuItemData.php",
-        "old_class": "App\\Http\\Navigation\\Layout\\LayoutMenuItemData",
-        "final_path": "app/Http/Navigation/Layout/LayoutMenuItemData.php",
-        "final_class": "App\\Http\\Navigation\\Layout\\LayoutMenuItemData",
+        "old_path": "app/Http/Navigation/Layout/Data/LayoutMenuItemData.php",
+        "old_class": "App\\Http\\Navigation\\Layout\\Data\\LayoutMenuItemData",
+        "final_path": "app/Http/Navigation/Layout/Data/LayoutMenuItemData.php",
+        "final_class": "App\\Http\\Navigation\\Layout\\Data\\LayoutMenuItemData",
         "status": "stay",
         "kind": "class",
         "generator": {
@@ -83203,10 +83203,10 @@
     {
         "revision": "bdce732c50505d415f2bec306606553eb3acdbeb",
         "blob": "8bb2fd85b824a1d0ee7427fa4f666ad7e94ade8b",
-        "old_path": "app/Skills/MarkdownParts.php",
-        "old_class": "App\\Skills\\MarkdownParts",
-        "final_path": "app/Skills/MarkdownParts.php",
-        "final_class": "App\\Skills\\MarkdownParts",
+        "old_path": "app/Skills/FileMarkdownPartReader.php",
+        "old_class": "App\\Skills\\FileMarkdownPartReader",
+        "final_path": "app/Skills/FileMarkdownPartReader.php",
+        "final_class": "App\\Skills\\FileMarkdownPartReader",
         "status": "stay",
         "kind": "class",
         "generator": {
@@ -83963,10 +83963,10 @@
     {
         "revision": "bdce732c50505d415f2bec306606553eb3acdbeb",
         "blob": "c97b0ad1bb03441c23d98d84cf2a703162f05532",
-        "old_path": "app/Notifications/NotificationReceipts.php",
-        "old_class": "App\\Notifications\\NotificationReceipts",
-        "final_path": "app/Notifications/NotificationReceipts.php",
-        "final_class": "App\\Notifications\\NotificationReceipts",
+        "old_path": "app/Notifications/NotificationReceiptService.php",
+        "old_class": "App\\Notifications\\NotificationReceiptService",
+        "final_path": "app/Notifications/NotificationReceiptService.php",
+        "final_class": "App\\Notifications\\NotificationReceiptService",
         "status": "stay",
         "kind": "class",
         "generator": {
@@ -85046,10 +85046,10 @@
     {
         "revision": "bdce732c50505d415f2bec306606553eb3acdbeb",
         "blob": "57ff9a181b4d5ccc3a25951c7e93726e52d3516f",
-        "old_path": "app/Support/CandidatesReference.php",
-        "old_class": "App\\Support\\CandidatesReference",
-        "final_path": "app/Support/CandidatesReference.php",
-        "final_class": "App\\Support\\CandidatesReference",
+        "old_path": "app/Support/Data/CandidatesReference.php",
+        "old_class": "App\\Support\\Data\\CandidatesReference",
+        "final_path": "app/Support/Data/CandidatesReference.php",
+        "final_class": "App\\Support\\Data\\CandidatesReference",
         "status": "stay",
         "kind": "class",
         "generator": {
@@ -85464,10 +85464,10 @@
     {
         "revision": "bdce732c50505d415f2bec306606553eb3acdbeb",
         "blob": "1b3bede7e6e11a8eb1498e1f071c0bc92faf56bb",
-        "old_path": "app/Profiles/ProfileSnapshots.php",
-        "old_class": "App\\Profiles\\ProfileSnapshots",
-        "final_path": "app/Profiles/ProfileSnapshots.php",
-        "final_class": "App\\Profiles\\ProfileSnapshots",
+        "old_path": "app/Profiles/ProfileSnapshotFactory.php",
+        "old_class": "App\\Profiles\\ProfileSnapshotFactory",
+        "final_path": "app/Profiles/ProfileSnapshotFactory.php",
+        "final_class": "App\\Profiles\\ProfileSnapshotFactory",
         "status": "stay",
         "kind": "class",
         "generator": {
@@ -86452,10 +86452,10 @@
     {
         "revision": "bdce732c50505d415f2bec306606553eb3acdbeb",
         "blob": "70dc3d31513d49a63e7a551fbb21673ad69b6781",
-        "old_path": "app/Support/RecordIdentity.php",
-        "old_class": "App\\Support\\RecordIdentity",
-        "final_path": "app/Support/RecordIdentity.php",
-        "final_class": "App\\Support\\RecordIdentity",
+        "old_path": "app/Support/Data/RecordIdentity.php",
+        "old_class": "App\\Support\\Data\\RecordIdentity",
+        "final_path": "app/Support/Data/RecordIdentity.php",
+        "final_class": "App\\Support\\Data\\RecordIdentity",
         "status": "stay",
         "kind": "class",
         "generator": {
@@ -87706,10 +87706,10 @@
     {
         "revision": "bdce732c50505d415f2bec306606553eb3acdbeb",
         "blob": "bd4bf03277a304881311786ad5a771e450f25882",
-        "old_path": "app/Support/Rules/BuildRules.php",
-        "old_class": "App\\Support\\Rules\\BuildRules",
-        "final_path": "app/Support/Rules/BuildRules.php",
-        "final_class": "App\\Support\\Rules\\BuildRules",
+        "old_path": "app/Shell/Rules/BuiltIn/BuildShellRules.php",
+        "old_class": "App\\Shell\\Rules\\BuiltIn\\BuildShellRules",
+        "final_path": "app/Shell/Rules/BuiltIn/BuildShellRules.php",
+        "final_class": "App\\Shell\\Rules\\BuiltIn\\BuildShellRules",
         "status": "stay",
         "kind": "class",
         "generator": {
@@ -87725,10 +87725,10 @@
     {
         "revision": "bdce732c50505d415f2bec306606553eb3acdbeb",
         "blob": "2a4d35a39c66c442d8f51a76fe661192986a42aa",
-        "old_path": "app/Support/Rules/CheckRules.php",
-        "old_class": "App\\Support\\Rules\\CheckRules",
-        "final_path": "app/Support/Rules/CheckRules.php",
-        "final_class": "App\\Support\\Rules\\CheckRules",
+        "old_path": "app/Shell/Rules/BuiltIn/CheckShellRules.php",
+        "old_class": "App\\Shell\\Rules\\BuiltIn\\CheckShellRules",
+        "final_path": "app/Shell/Rules/BuiltIn/CheckShellRules.php",
+        "final_class": "App\\Shell\\Rules\\BuiltIn\\CheckShellRules",
         "status": "stay",
         "kind": "class",
         "generator": {
@@ -87744,10 +87744,10 @@
     {
         "revision": "bdce732c50505d415f2bec306606553eb3acdbeb",
         "blob": "fb2ad7a2203791a7b7a97c8264cf27b6f5529368",
-        "old_path": "app/Support/Rules/CoreRules.php",
-        "old_class": "App\\Support\\Rules\\CoreRules",
-        "final_path": "app/Support/Rules/CoreRules.php",
-        "final_class": "App\\Support\\Rules\\CoreRules",
+        "old_path": "app/Shell/Rules/BuiltIn/BuiltInShellRules.php",
+        "old_class": "App\\Shell\\Rules\\BuiltIn\\BuiltInShellRules",
+        "final_path": "app/Shell/Rules/BuiltIn/BuiltInShellRules.php",
+        "final_class": "App\\Shell\\Rules\\BuiltIn\\BuiltInShellRules",
         "status": "stay",
         "kind": "class",
         "generator": {
@@ -87763,10 +87763,10 @@
     {
         "revision": "bdce732c50505d415f2bec306606553eb3acdbeb",
         "blob": "37af389afe69fc299a90dc8683760e338baa748a",
-        "old_path": "app/Support/Rules/FileRules.php",
-        "old_class": "App\\Support\\Rules\\FileRules",
-        "final_path": "app/Support/Rules/FileRules.php",
-        "final_class": "App\\Support\\Rules\\FileRules",
+        "old_path": "app/Shell/Rules/BuiltIn/FileShellRules.php",
+        "old_class": "App\\Shell\\Rules\\BuiltIn\\FileShellRules",
+        "final_path": "app/Shell/Rules/BuiltIn/FileShellRules.php",
+        "final_class": "App\\Shell\\Rules\\BuiltIn\\FileShellRules",
         "status": "stay",
         "kind": "class",
         "generator": {
@@ -87782,10 +87782,10 @@
     {
         "revision": "bdce732c50505d415f2bec306606553eb3acdbeb",
         "blob": "904511a1839d0dd462552be907b9e9221ce2e7ca",
-        "old_path": "app/Support/Rules/GitRules.php",
-        "old_class": "App\\Support\\Rules\\GitRules",
-        "final_path": "app/Support/Rules/GitRules.php",
-        "final_class": "App\\Support\\Rules\\GitRules",
+        "old_path": "app/Shell/Rules/BuiltIn/GitShellRules.php",
+        "old_class": "App\\Shell\\Rules\\BuiltIn\\GitShellRules",
+        "final_path": "app/Shell/Rules/BuiltIn/GitShellRules.php",
+        "final_class": "App\\Shell\\Rules\\BuiltIn\\GitShellRules",
         "status": "stay",
         "kind": "class",
         "generator": {
@@ -87820,10 +87820,10 @@
     {
         "revision": "bdce732c50505d415f2bec306606553eb3acdbeb",
         "blob": "d581ea512edfa227b4920715905e753e14d40243",
-        "old_path": "app/Support/Rules/NetworkRules.php",
-        "old_class": "App\\Support\\Rules\\NetworkRules",
-        "final_path": "app/Support/Rules/NetworkRules.php",
-        "final_class": "App\\Support\\Rules\\NetworkRules",
+        "old_path": "app/Shell/Rules/BuiltIn/NetworkShellRules.php",
+        "old_class": "App\\Shell\\Rules\\BuiltIn\\NetworkShellRules",
+        "final_path": "app/Shell/Rules/BuiltIn/NetworkShellRules.php",
+        "final_class": "App\\Shell\\Rules\\BuiltIn\\NetworkShellRules",
         "status": "stay",
         "kind": "class",
         "generator": {
@@ -87839,10 +87839,10 @@
     {
         "revision": "bdce732c50505d415f2bec306606553eb3acdbeb",
         "blob": "3b9149e4e591daac548482e5f0c2810ca722a7ad",
-        "old_path": "app/Support/Rules/PackageRules.php",
-        "old_class": "App\\Support\\Rules\\PackageRules",
-        "final_path": "app/Support/Rules/PackageRules.php",
-        "final_class": "App\\Support\\Rules\\PackageRules",
+        "old_path": "app/Shell/Rules/BuiltIn/PackageShellRules.php",
+        "old_class": "App\\Shell\\Rules\\BuiltIn\\PackageShellRules",
+        "final_path": "app/Shell/Rules/BuiltIn/PackageShellRules.php",
+        "final_class": "App\\Shell\\Rules\\BuiltIn\\PackageShellRules",
         "status": "stay",
         "kind": "class",
         "generator": {
@@ -87858,10 +87858,10 @@
     {
         "revision": "bdce732c50505d415f2bec306606553eb3acdbeb",
         "blob": "d7f70247593f7c7c6b6bdca036b16cfd293b9481",
-        "old_path": "app/Support/Rules/ProcessRules.php",
-        "old_class": "App\\Support\\Rules\\ProcessRules",
-        "final_path": "app/Support/Rules/ProcessRules.php",
-        "final_class": "App\\Support\\Rules\\ProcessRules",
+        "old_path": "app/Shell/Rules/BuiltIn/ProcessShellRules.php",
+        "old_class": "App\\Shell\\Rules\\BuiltIn\\ProcessShellRules",
+        "final_path": "app/Shell/Rules/BuiltIn/ProcessShellRules.php",
+        "final_class": "App\\Shell\\Rules\\BuiltIn\\ProcessShellRules",
         "status": "stay",
         "kind": "class",
         "generator": {
@@ -87877,10 +87877,10 @@
     {
         "revision": "bdce732c50505d415f2bec306606553eb3acdbeb",
         "blob": "200c05708fa34f96067c5c9e0918959128e8d56e",
-        "old_path": "app/Support/Rules/ReadingRules.php",
-        "old_class": "App\\Support\\Rules\\ReadingRules",
-        "final_path": "app/Support/Rules/ReadingRules.php",
-        "final_class": "App\\Support\\Rules\\ReadingRules",
+        "old_path": "app/Shell/Rules/BuiltIn/ReadingShellRules.php",
+        "old_class": "App\\Shell\\Rules\\BuiltIn\\ReadingShellRules",
+        "final_path": "app/Shell/Rules/BuiltIn/ReadingShellRules.php",
+        "final_class": "App\\Shell\\Rules\\BuiltIn\\ReadingShellRules",
         "status": "stay",
         "kind": "class",
         "generator": {
@@ -87915,10 +87915,10 @@
     {
         "revision": "bdce732c50505d415f2bec306606553eb3acdbeb",
         "blob": "f2a3b8ba083d928426f58cb765defb16f10cf36f",
-        "old_path": "app/Support/Rules/ToolRules.php",
-        "old_class": "App\\Support\\Rules\\ToolRules",
-        "final_path": "app/Support/Rules/ToolRules.php",
-        "final_class": "App\\Support\\Rules\\ToolRules",
+        "old_path": "app/Shell/Rules/BuiltIn/ToolShellRules.php",
+        "old_class": "App\\Shell\\Rules\\BuiltIn\\ToolShellRules",
+        "final_path": "app/Shell/Rules/BuiltIn/ToolShellRules.php",
+        "final_class": "App\\Shell\\Rules\\BuiltIn\\ToolShellRules",
         "status": "stay",
         "kind": "class",
         "generator": {
@@ -87934,10 +87934,10 @@
     {
         "revision": "bdce732c50505d415f2bec306606553eb3acdbeb",
         "blob": "1dcdeab82552be62f3b25d250d4001abcb17d5df",
-        "old_path": "app/Support/Rules/WrapperRules.php",
-        "old_class": "App\\Support\\Rules\\WrapperRules",
-        "final_path": "app/Support/Rules/WrapperRules.php",
-        "final_class": "App\\Support\\Rules\\WrapperRules",
+        "old_path": "app/Shell/Rules/BuiltIn/WrapperShellRules.php",
+        "old_class": "App\\Shell\\Rules\\BuiltIn\\WrapperShellRules",
+        "final_path": "app/Shell/Rules/BuiltIn/WrapperShellRules.php",
+        "final_class": "App\\Shell\\Rules\\BuiltIn\\WrapperShellRules",
         "status": "stay",
         "kind": "class",
         "generator": {
@@ -88637,10 +88637,10 @@
     {
         "revision": "bdce732c50505d415f2bec306606553eb3acdbeb",
         "blob": "091fa292a945672e1b43885dbc7c5932eb3b25a7",
-        "old_path": "app/Support/Text/Section.php",
-        "old_class": "App\\Support\\Text\\Section",
-        "final_path": "app/Support/Text/Section.php",
-        "final_class": "App\\Support\\Text\\Section",
+        "old_path": "app/Support/Text/Data/Section.php",
+        "old_class": "App\\Support\\Text\\Data\\Section",
+        "final_path": "app/Support/Text/Data/Section.php",
+        "final_class": "App\\Support\\Text\\Data\\Section",
         "status": "stay",
         "kind": "class",
         "generator": {
@@ -90784,10 +90784,10 @@
     {
         "revision": "bdce732c50505d415f2bec306606553eb3acdbeb",
         "blob": "30b77fc1898311c6165204f7b8c653c6b1d66aaf",
-        "old_path": "app/States/HookAnswer.php",
-        "old_class": "App\\States\\HookAnswer",
-        "final_path": "app/States/HookAnswer.php",
-        "final_class": "App\\States\\HookAnswer",
+        "old_path": "app/States/HookReply.php",
+        "old_class": "App\\States\\HookReply",
+        "final_path": "app/States/HookReply.php",
+        "final_class": "App\\States\\HookReply",
         "status": "stay",
         "kind": "class",
         "generator": {
@@ -91924,10 +91924,10 @@
     {
         "revision": "bdce732c50505d415f2bec306606553eb3acdbeb",
         "blob": "a0b0a04f9af732b829fc034183c682fab7508f90",
-        "old_path": "app/States/AnswerMessageState.php",
-        "old_class": "App\\States\\AnswerMessageState",
-        "final_path": "app/States/AnswerMessageState.php",
-        "final_class": "App\\States\\AnswerMessageState",
+        "old_path": "app/States/ReplyMessageState.php",
+        "old_class": "App\\States\\ReplyMessageState",
+        "final_path": "app/States/ReplyMessageState.php",
+        "final_class": "App\\States\\ReplyMessageState",
         "status": "stay",
         "kind": "class",
         "generator": {
@@ -92399,10 +92399,10 @@
     {
         "revision": "bdce732c50505d415f2bec306606553eb3acdbeb",
         "blob": "28997093d6a29d5030fe5b1fcf2c63585937c860",
-        "old_path": "app/Drivers/Support/Storage/RecordedAnswer.php",
-        "old_class": "App\\Drivers\\Support\\Storage\\RecordedAnswer",
-        "final_path": "app/Drivers/Support/Storage/RecordedAnswer.php",
-        "final_class": "App\\Drivers\\Support\\Storage\\RecordedAnswer",
+        "old_path": "app/Drivers/Support/Storage/Data/RecordedReply.php",
+        "old_class": "App\\Drivers\\Support\\Storage\\Data\\RecordedReply",
+        "final_path": "app/Drivers/Support/Storage/Data/RecordedReply.php",
+        "final_class": "App\\Drivers\\Support\\Storage\\Data\\RecordedReply",
         "status": "stay",
         "kind": "class",
         "generator": {
@@ -92494,10 +92494,10 @@
     {
         "revision": "bdce732c50505d415f2bec306606553eb3acdbeb",
         "blob": "dcd0dffd38576e962d864e22e63f4f20dad74176",
-        "old_path": "app/Agents/Storage/StoredFrame.php",
-        "old_class": "App\\Agents\\Storage\\StoredFrame",
-        "final_path": "app/Agents/Storage/StoredFrame.php",
-        "final_class": "App\\Agents\\Storage\\StoredFrame",
+        "old_path": "app/Agents/Storage/Data/StoredFrame.php",
+        "old_class": "App\\Agents\\Storage\\Data\\StoredFrame",
+        "final_path": "app/Agents/Storage/Data/StoredFrame.php",
+        "final_class": "App\\Agents\\Storage\\Data\\StoredFrame",
         "status": "stay",
         "kind": "class",
         "generator": {
@@ -92513,10 +92513,10 @@
     {
         "revision": "bdce732c50505d415f2bec306606553eb3acdbeb",
         "blob": "3dbdced309062b835d9286e73203c4747eebe82e",
-        "old_path": "app/Agents/Storage/StoredFrames.php",
-        "old_class": "App\\Agents\\Storage\\StoredFrames",
-        "final_path": "app/Agents/Storage/StoredFrames.php",
-        "final_class": "App\\Agents\\Storage\\StoredFrames",
+        "old_path": "app/Agents/Storage/Data/StoredFrames.php",
+        "old_class": "App\\Agents\\Storage\\Data\\StoredFrames",
+        "final_path": "app/Agents/Storage/Data/StoredFrames.php",
+        "final_class": "App\\Agents\\Storage\\Data\\StoredFrames",
         "status": "stay",
         "kind": "class",
         "generator": {
@@ -92551,10 +92551,10 @@
     {
         "revision": "bdce732c50505d415f2bec306606553eb3acdbeb",
         "blob": "65753b9cb86c85d7feafde8ae98f99599d1ee406",
-        "old_path": "app/Agents/Storage/StoredSubject.php",
-        "old_class": "App\\Agents\\Storage\\StoredSubject",
-        "final_path": "app/Agents/Storage/StoredSubject.php",
-        "final_class": "App\\Agents\\Storage\\StoredSubject",
+        "old_path": "app/Agents/Storage/Data/StoredSubject.php",
+        "old_class": "App\\Agents\\Storage\\Data\\StoredSubject",
+        "final_path": "app/Agents/Storage/Data/StoredSubject.php",
+        "final_class": "App\\Agents\\Storage\\Data\\StoredSubject",
         "status": "stay",
         "kind": "class",
         "generator": {
@@ -92570,10 +92570,10 @@
     {
         "revision": "bdce732c50505d415f2bec306606553eb3acdbeb",
         "blob": "5078859e2bd29e3adf26d777ed48abe2e8dccbc3",
-        "old_path": "app/Support/Storage/WalkStep.php",
-        "old_class": "App\\Support\\Storage\\WalkStep",
-        "final_path": "app/Support/Storage/WalkStep.php",
-        "final_class": "App\\Support\\Storage\\WalkStep",
+        "old_path": "app/Support/Storage/Data/WalkStep.php",
+        "old_class": "App\\Support\\Storage\\Data\\WalkStep",
+        "final_path": "app/Support/Storage/Data/WalkStep.php",
+        "final_class": "App\\Support\\Storage\\Data\\WalkStep",
         "status": "stay",
         "kind": "class",
         "generator": {
@@ -94014,10 +94014,10 @@
     {
         "revision": "bdce732c50505d415f2bec306606553eb3acdbeb",
         "blob": "94110e98a539b3e14eb429de9e293fb9a744f89a",
-        "old_path": "app/Support/TextPart.php",
-        "old_class": "App\\Support\\TextPart",
-        "final_path": "app/Support/TextPart.php",
-        "final_class": "App\\Support\\TextPart",
+        "old_path": "app/Support/Data/TextPart.php",
+        "old_class": "App\\Support\\Data\\TextPart",
+        "final_path": "app/Support/Data/TextPart.php",
+        "final_class": "App\\Support\\Data\\TextPart",
         "status": "stay",
         "kind": "class",
         "generator": {
@@ -94090,10 +94090,10 @@
     {
         "revision": "bdce732c50505d415f2bec306606553eb3acdbeb",
         "blob": "f17e329e48207dbada5ebde914a8bac61aa9394e",
-        "old_path": "app/Support/TextSelection.php",
-        "old_class": "App\\Support\\TextSelection",
-        "final_path": "app/Support/TextSelection.php",
-        "final_class": "App\\Support\\TextSelection",
+        "old_path": "app/Support/Data/TextSelection.php",
+        "old_class": "App\\Support\\Data\\TextSelection",
+        "final_path": "app/Support/Data/TextSelection.php",
+        "final_class": "App\\Support\\Data\\TextSelection",
         "status": "stay",
         "kind": "class",
         "generator": {
@@ -95306,10 +95306,10 @@
     {
         "revision": "bdce732c50505d415f2bec306606553eb3acdbeb",
         "blob": "4dddc6f85d460e64cd5720ad3c6b9028e17c6c80",
-        "old_path": "app/Assignments/WriteAssignments.php",
-        "old_class": "App\\Assignments\\WriteAssignments",
-        "final_path": "app/Assignments/WriteAssignments.php",
-        "final_class": "App\\Assignments\\WriteAssignments",
+        "old_path": "app/Assignments/StoredAssignmentWriter.php",
+        "old_class": "App\\Assignments\\StoredAssignmentWriter",
+        "final_path": "app/Assignments/StoredAssignmentWriter.php",
+        "final_class": "App\\Assignments\\StoredAssignmentWriter",
         "status": "stay",
         "kind": "class",
         "generator": {
@@ -99876,10 +99876,10 @@
     {
         "revision": "bdce732c50505d415f2bec306606553eb3acdbeb",
         "blob": "71213092ba0515f3ece27fc71bae10c5883013b0",
-        "old_path": "app/Bus/Dtos/ReceiptAnswer.php",
-        "old_class": "App\\Bus\\Dtos\\ReceiptAnswer",
-        "final_path": "app/Bus/Dtos/ReceiptAnswer.php",
-        "final_class": "App\\Bus\\Dtos\\ReceiptAnswer",
+        "old_path": "app/Bus/Dtos/ReceiptResult.php",
+        "old_class": "App\\Bus\\Dtos\\ReceiptResult",
+        "final_path": "app/Bus/Dtos/ReceiptResult.php",
+        "final_class": "App\\Bus\\Dtos\\ReceiptResult",
         "status": "stay",
         "kind": "class",
         "generator": {
@@ -100351,10 +100351,10 @@
     {
         "revision": "bdce732c50505d415f2bec306606553eb3acdbeb",
         "blob": "cc52caa8d2a222ca275ee0e8c1f8dfdb951dfeb8",
-        "old_path": "app/Processes/Dtos/RuleOrigin.php",
-        "old_class": "App\\Processes\\Dtos\\RuleOrigin",
-        "final_path": "app/Processes/Dtos/RuleOrigin.php",
-        "final_class": "App\\Processes\\Dtos\\RuleOrigin",
+        "old_path": "app/Bus/Dtos/RuleOrigin.php",
+        "old_class": "App\\Bus\\Dtos\\RuleOrigin",
+        "final_path": "app/Bus/Dtos/RuleOrigin.php",
+        "final_class": "App\\Bus\\Dtos\\RuleOrigin",
         "status": "stay",
         "kind": "class",
         "generator": {
@@ -102023,10 +102023,10 @@
     {
         "revision": "bdce732c50505d415f2bec306606553eb3acdbeb",
         "blob": "a0637e2963183adb59ce1c3e50d2a7338a7bb50c",
-        "old_path": "app/Processes/Dtos/SyntaxOrigin.php",
-        "old_class": "App\\Processes\\Dtos\\SyntaxOrigin",
-        "final_path": "app/Processes/Dtos/SyntaxOrigin.php",
-        "final_class": "App\\Processes\\Dtos\\SyntaxOrigin",
+        "old_path": "app/Bus/Dtos/SyntaxOrigin.php",
+        "old_class": "App\\Bus\\Dtos\\SyntaxOrigin",
+        "final_path": "app/Bus/Dtos/SyntaxOrigin.php",
+        "final_class": "App\\Bus\\Dtos\\SyntaxOrigin",
         "status": "stay",
         "kind": "class",
         "generator": {

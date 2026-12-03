@@ -9,8 +9,8 @@ use App\Projects\Exceptions\ModelMissing;
 use App\Sharing\Concerns\RendersRefusal;
 use App\Sharing\Contracts\Refusals\CodedRefusal;
 use App\States\Engine\Enums\RefusalCode;
+use App\Support\Data\RecordIdentity;
 use App\Support\Exceptions\Concerns\ThrowsLater;
-use App\Support\RecordIdentity;
 use Illuminate\Database\Eloquent\Model;
 use RuntimeException;
 

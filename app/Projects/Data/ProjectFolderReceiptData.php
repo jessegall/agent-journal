@@ -26,7 +26,7 @@ final class ProjectFolderReceiptData extends Data
     /**
      * Whether the receipt answers exactly this operation of this folder's generation.
      */
-    public function answers(string $folderId, string $operationId, int $generation): bool
+    public function replies(string $folderId, string $operationId, int $generation): bool
     {
         return $this->folderId === $folderId
             && $this->operationId === $operationId

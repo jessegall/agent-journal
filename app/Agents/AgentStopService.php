@@ -9,7 +9,7 @@ use App\Docker\Contracts\DockerService as Docker;
 use App\Projects\Project\ProjectService;
 use App\Sessions\AgentSessions;
 use App\Sessions\Models\SessionTurn;
-use App\Sessions\SessionTokens;
+use App\Sessions\SessionTokenService;
 use Carbon\CarbonImmutable;
 
 /**
@@ -20,7 +20,7 @@ final readonly class AgentStopService
     public function __construct(
         private Docker $docker,
         private AgentSessions $sessions,
-        private SessionTokens $tokens,
+        private SessionTokenService $tokens,
         private ProjectService $projects,
     ) {}
 

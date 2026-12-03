@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace App\Sessions;
 
-use App\Actors\Contracts\IdentityLinks;
+use App\Actors\Contracts\IdentityLinkService;
 use App\Agents\Models\AgentSession;
 use App\Records\LinkRemoval;
 use App\Records\Models\Link;
 use App\Sessions\Contracts\CurrentSession;
 use App\Sessions\Contracts\SessionProvenance as SessionProvenanceContract;
-use App\Support\RecordIdentity;
+use App\Support\Data\RecordIdentity;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 
@@ -18,7 +18,7 @@ final readonly class SessionProvenance implements SessionProvenanceContract
 {
     public function __construct(
         private CurrentSession $session,
-        private IdentityLinks $links,
+        private IdentityLinkService $links,
         private LinkRemoval $removal,
     ) {}
 

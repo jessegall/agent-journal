@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-use App\Support\RecordIdentity;
+use App\Support\Data\RecordIdentity;
 use Domain\Comments\Events\CommentPosted;
 use Tests\Architecture\Support\EventRole;
 

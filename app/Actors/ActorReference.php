@@ -172,6 +172,14 @@ final readonly class ActorReference implements Actor
     }
 
     /**
+     * Whether this names the agent of this id.
+     */
+    public function isAgentOf(string $agentId): bool
+    {
+        return $this->isAgent() && $this->id === $agentId;
+    }
+
+    /**
      * Whether this names the journal itself, acting for no user or agent.
      */
     public function isJournal(): bool

@@ -9,7 +9,7 @@ use App\Assignments\AutoAssignmentChange;
 use App\Assignments\Commands\EnableAutoAssignment\EnableAutoAssignmentCommand;
 use App\Support\AutoAssignmentInput;
 use App\Support\AutoAssignmentKey;
-use App\Support\CandidatesReference;
+use App\Support\Data\CandidatesReference;
 use Domain\Tasks\TasksDomain;
 use Tests\Support\DomainBoot;
 use Tests\Support\Entries\Attributes\TestsRoute;

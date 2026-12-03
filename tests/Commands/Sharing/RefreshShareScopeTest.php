@@ -22,7 +22,7 @@ use App\Sharing\Support\SavedSharePreview;
 use App\Sharing\Support\Share\ShareDuration;
 use App\Sharing\Support\Share\ShareRecordRegistry;
 use App\Sharing\Support\ShareSummary;
-use App\Support\RecordIdentity;
+use App\Support\Data\RecordIdentity;
 use Tests\Fixtures\Domains\Binders\BinderPublications;
 use Tests\Fixtures\Domains\Binders\BindersDomain;
 use Tests\Support\Entries\Attributes\TestsCommand;

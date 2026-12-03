@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Sequences\Tests\States;
 
 use App\Actors\ActorReference;
-use App\Drivers\Hooks\Enums\AnswerType;
+use App\Drivers\Hooks\Enums\ReplyType;
 use App\States\AgentState;
 use App\States\Contracts\StateBuilder;
 use Domain\Sequences\Enums\SequenceRunStatus;
@@ -51,7 +51,7 @@ final class FollowSequenceStateTest extends TestCase
     {
         $this->journal->stateOn('Writer', $this->following(), fn (StateHandle $following) => $following->steps(
             [SessionHook::stop()],
-            fn (StateAssert $state) => $state->answers(AnswerType::Deny),
+            fn (StateAssert $state) => $state->replies(ReplyType::Deny),
         ));
     }
 

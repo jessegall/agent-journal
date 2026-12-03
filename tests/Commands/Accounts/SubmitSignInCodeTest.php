@@ -64,7 +64,7 @@ final class SubmitSignInCodeTest extends TestCase
         $this->assertTrue($this->hasLogin($account));
     }
 
-    public function test_an_answer_to_a_sign_in_that_no_longer_waits_is_refused(): void
+    public function test_an_reply_to_a_sign_in_that_no_longer_waits_is_refused(): void
     {
         $attemptId = $this->journal->asOwner(new StartSignInCommand('claude', SignInMethod::ProviderToken));
         $this->journal->asOwner(new SubmitSignInCodeCommand($attemptId, 'fake-setup-token'));

@@ -109,7 +109,7 @@ final class SignInAttempt extends JournalModel implements EventSource, ReadableM
      *
      * @throws SignInRefused
      */
-    public function takeAnswer(): void
+    public function takeReply(): void
     {
         $this->assertWaiting();
         $this->status = SignInStatus::Checking;

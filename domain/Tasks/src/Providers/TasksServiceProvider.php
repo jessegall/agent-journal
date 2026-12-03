@@ -9,7 +9,7 @@ use App\Access\Contracts\SystemEntryPolicies;
 use App\Access\Dtos\ReadEntitlement;
 use App\Agents\Contracts\SubagentWorkEvidence;
 use App\Projects\Contracts\Work\EnvironmentTasks as EnvironmentTasksContract;
-use App\Records\Contracts\RecordSummaries;
+use App\Records\Contracts\RecordSummaryRegistry as RecordSummaryRegistryContract;
 use Domain\Tasks\Contracts\TaskActivityRepository as TaskActivityResolverContract;
 use Domain\Tasks\Contracts\TaskAssignmentRepository as TaskAssignmentResolverContract;
 use Domain\Tasks\Contracts\TaskGraphQuery as TaskGraphResolverContract;
@@ -53,7 +53,7 @@ final class TasksServiceProvider extends ServiceProvider
 
     public function boot(
         ReadEntitlements $reads,
-        RecordSummaries $summaries,
+        RecordSummaryRegistryContract $summaries,
         SystemEntryPolicies $systemEntries,
     ): void {
         $readGrant = ReadEntitlement::grant(TaskPolicy::class);

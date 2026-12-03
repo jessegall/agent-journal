@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Documents\Support\Mcp;
 
-use App\Mcp\Contracts\Continuations;
+use App\Mcp\Contracts\ContinuationCodec as ContinuationCodecContract;
 use App\Mcp\Data\NextAction;
 use App\Mcp\Data\ToolResult;
 use App\Mcp\Exceptions\ToolArgumentInvalid;
@@ -27,7 +27,7 @@ final readonly class PublicationLists
     public function __construct(
         private DocumentRepository $documents,
         private ReportRepository $reports,
-        private Continuations $continuations,
+        private ContinuationCodecContract $continuations,
     ) {}
 
     public function documents(ToolArguments $arguments): ToolResult

@@ -21,7 +21,7 @@ use Tests\Fixtures\Reflection\Stamped;
  */
 final class ReflectorTypeQuestionsTest extends TestCase
 {
-    public function test_a_name_that_loads_nothing_answers_no_and_keeps_nothing(): void
+    public function test_a_name_that_loads_nothing_replies_no_and_keeps_nothing(): void
     {
         $this->assertFalse(Reflector::exists('Tests\Fixtures\Reflection\NoSuchParcel'));
         $this->assertTrue(Reflector::find('Tests\Fixtures\Reflection\NoSuchParcel')->isEmpty());
@@ -30,7 +30,7 @@ final class ReflectorTypeQuestionsTest extends TestCase
         $this->assertSame(Reflector::of(Parcel::class), Reflector::find(Parcel::class)->get());
     }
 
-    public function test_the_type_questions_answer_as_php_does(): void
+    public function test_the_type_questions_reply_as_php_does(): void
     {
         $parcel = Reflector::of(Parcel::class);
         $marked = Reflector::of(MarkedParcel::class);
@@ -50,7 +50,7 @@ final class ReflectorTypeQuestionsTest extends TestCase
         $this->assertTrue(Reflector::of(ParcelSize::class)->isEnum());
     }
 
-    public function test_not_answers_each_question_the_other_way(): void
+    public function test_not_replies_each_question_the_other_way(): void
     {
         $marked = Reflector::of(MarkedParcel::class);
 
@@ -61,7 +61,7 @@ final class ReflectorTypeQuestionsTest extends TestCase
         $this->assertFalse($marked->not()->uses(Stamped::class));
     }
 
-    public function test_not_refuses_a_method_that_answers_no_yes_or_no(): void
+    public function test_not_refuses_a_method_that_replies_no_yes_or_no(): void
     {
         $this->expectException(QuestionNotNegatable::class);
 

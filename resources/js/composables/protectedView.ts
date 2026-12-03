@@ -63,7 +63,7 @@ export function protectVisitResponses(): void {
 /**
  * The generation the page's last answered visit started in.
  */
-const answeredGeneration = ref(0);
+const repliedGeneration = ref(0);
 
 /**
  * The cancel tokens of the protected reads still in flight; a newer visit cancels them before its own starts.
@@ -128,7 +128,7 @@ router.on("finish", (event: CustomEvent<{ visit: ActiveVisit }>) => {
         return;
     }
 
-    answeredGeneration.value = scope.generation;
+    repliedGeneration.value = scope.generation;
 
     if (scope.generation !== protectedViewGeneration.value) {
         return;
@@ -215,6 +215,6 @@ export function onPurge(purger: () => void): () => void {
 /**
  * Whether the page's current answer was asked for in the current generation.
  */
-export function isAnswerCurrent(): boolean {
-    return answeredGeneration.value === protectedViewGeneration.value;
+export function isReplyCurrent(): boolean {
+    return repliedGeneration.value === protectedViewGeneration.value;
 }

@@ -17,7 +17,7 @@ export type Loader<I, O> = { readonly key: string; readonly prop: string; readon
  * How one loader call was answered: its value, the message of each invalid field, or unavailable, the same whatever the
  * reason.
  */
-export type LoaderAnswer<O> =
+export type LoaderReply<O> =
     | { status: "ok"; value: O }
     | { status: "invalid"; errors: Record<string, string> }
     | { status: "unavailable" };
@@ -53,7 +53,7 @@ type Reply = {
  * One loader call by a same-page partial reload of the loader's prop alone: nothing else on the page is held up,
  * replaced, scrolled or cleared, the form errors on the page included.
  */
-export function load<I, O>(loader: Loader<I, O>, input: I): Promise<LoaderAnswer<O>> {
+export function load<I, O>(loader: Loader<I, O>, input: I): Promise<LoaderReply<O>> {
     return loadAfter(loader, input, (options) => router.reload(options));
 }
 
@@ -65,13 +65,13 @@ export function loadAfter<I, O>(
     loader: Loader<I, O>,
     input: I,
     send: (options: VisitOptions) => void,
-): Promise<LoaderAnswer<O>> {
+): Promise<LoaderReply<O>> {
     const token = nextToken();
 
     return new Promise((resolve, reject) => {
         let isSettled = false;
         const settle = (props: Page["props"]) => {
-            const answer = answerFor<O>(loader, token, props);
+            const answer = replyFor<O>(loader, token, props);
             router.replaceProp(loader.prop, undefined);
             router.replaceProp(FAILURE, undefined);
             isSettled = true;
@@ -123,7 +123,7 @@ export function loadAfter<I, O>(
  * The answer a page carries for this call alone: under the loader's prop when it answered, under loaderFailure when it
  * did not; another call's answer, by its token, is none of this call's.
  */
-function answerFor<O>(loader: Loader<unknown, O>, token: string, props: Page["props"]): LoaderAnswer<O> | undefined {
+function replyFor<O>(loader: Loader<unknown, O>, token: string, props: Page["props"]): LoaderReply<O> | undefined {
     const answered = props[loader.prop] as Reply | undefined;
     const failed = props[FAILURE] as Reply | undefined;
 

@@ -12,7 +12,7 @@ use App\Assignments\Enums\AssignmentOutcomeType;
 use App\Assignments\Storage\AssignmentStorage;
 use App\Support\Assign\AssigneeIdentity;
 use App\Support\AssignmentResult;
-use App\Support\RecordIdentity;
+use App\Support\Data\RecordIdentity;
 use Closure;
 
 /**

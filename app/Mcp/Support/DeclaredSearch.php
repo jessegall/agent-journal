@@ -6,15 +6,15 @@ namespace App\Mcp\Support;
 
 use App\Actors\ActorReference;
 use App\Agents\AgentContext;
-use App\Mcp\Contracts\Continuations as ContinuationsContract;
+use App\Mcp\Contracts\ContinuationCodec as ContinuationCodecContract;
 use App\Mcp\Data\NextAction;
 use App\Mcp\Data\ToolResult;
 use App\Search\Contracts\RecordSearch;
-use App\Search\Contracts\SearchSources;
+use App\Search\Contracts\SearchSourceResolver as SearchSourceResolverContract;
 use App\Search\Data\EmittedHit;
 use App\Search\Dtos\DeclaredSearchable;
 use App\Search\Dtos\ScopeResolution;
-use App\Search\Dtos\SearchAnswer;
+use App\Search\Dtos\SearchOutput;
 use App\Search\Dtos\SearchOwner;
 use App\Search\Dtos\SearchReader;
 use App\Search\Dtos\SearchRequest;
@@ -33,8 +33,8 @@ final readonly class DeclaredSearch
 
     public function __construct(
         private RecordSearch $coordinator,
-        private SearchSources $eligibility,
-        private ContinuationsContract $continuations,
+        private SearchSourceResolverContract $eligibility,
+        private ContinuationCodecContract $continuations,
         private AgentContext $agent,
         private SearchOwnerService $owners,
     ) {}
@@ -66,7 +66,7 @@ final readonly class DeclaredSearch
             return $this->discover($request->discoveryPrefix(), $request->limit, null);
         }
 
-        return $this->answer($this->coordinator->search($this->owner(), $this->reader(), $request));
+        return $this->reply($this->coordinator->search($this->owner(), $this->reader(), $request));
     }
 
     /**
@@ -105,47 +105,47 @@ final readonly class DeclaredSearch
         ], $next);
     }
 
-    private function answer(SearchAnswer $answer): ToolResult
+    private function reply(SearchOutput $reply): ToolResult
     {
         $fields = [
-            'search_status' => $answer->status->value,
-            'hits' => array_map(fn (EmittedHit $hit) => $hit->toArray(), $answer->hits),
+            'search_status' => $reply->status->value,
+            'hits' => array_map(fn (EmittedHit $hit) => $hit->toArray(), $reply->hits),
         ];
 
         $next = [];
 
-        if ($answer->directOpen !== null) {
-            $fields['direct_open'] = $answer->directOpen->toArray();
-            $open = $answer->directOpen->open;
+        if ($reply->directOpen !== null) {
+            $fields['direct_open'] = $reply->directOpen->toArray();
+            $open = $reply->directOpen->open;
             $next[] = new NextAction($open->tool, $open->arguments);
         }
 
-        if ($answer->reason !== null) {
-            $fields['reason'] = $answer->reason;
+        if ($reply->reason !== null) {
+            $fields['reason'] = $reply->reason;
         }
 
-        if ($answer->failedSources !== []) {
-            $fields['failed_sources'] = $answer->failedSources;
+        if ($reply->failedSources !== []) {
+            $fields['failed_sources'] = $reply->failedSources;
         }
 
-        if ($answer->sourceChoices !== []) {
-            $fields['source_choices'] = $answer->sourceChoices;
+        if ($reply->sourceChoices !== []) {
+            $fields['source_choices'] = $reply->sourceChoices;
         }
 
-        if ($answer->scope instanceof ScopeResolution) {
+        if ($reply->scope instanceof ScopeResolution) {
             $fields['alternatives'] = array_map(
                 fn (DeclaredSearchable $source) => self::sourceOf($source),
-                $answer->scope->sources,
+                $reply->scope->sources,
             );
 
             $next[] = new NextAction(self::TOOL, ScopeResolution::DISCOVERY_ACTION);
         }
 
-        if ($answer->continuation !== null) {
-            $next[] = new NextAction(self::TOOL, ['continuation' => $answer->continuation]);
+        if ($reply->continuation !== null) {
+            $next[] = new NextAction(self::TOOL, ['continuation' => $reply->continuation]);
         }
 
-        foreach ($answer->narrowerSearches() as $arguments) {
+        foreach ($reply->narrowerSearches() as $arguments) {
             $next[] = new NextAction(self::TOOL, $arguments);
         }
 

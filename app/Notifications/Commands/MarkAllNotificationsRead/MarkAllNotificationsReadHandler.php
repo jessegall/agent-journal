@@ -6,12 +6,12 @@ namespace App\Notifications\Commands\MarkAllNotificationsRead;
 
 use App\Bus\Contracts\CommandHandler;
 use App\Notifications\Exceptions\NotificationUnavailable;
-use App\Notifications\NotificationReceipts;
+use App\Notifications\NotificationReceiptService;
 use Carbon\CarbonImmutable;
 
 final readonly class MarkAllNotificationsReadHandler implements CommandHandler
 {
-    public function __construct(private NotificationReceipts $receipts) {}
+    public function __construct(private NotificationReceiptService $receipts) {}
 
     /**
      * @throws NotificationUnavailable

@@ -26,7 +26,7 @@ use App\Assignments\Contracts\SharedHolders as SharedHoldersContract;
 use App\Assignments\DestinationRegistry;
 use App\Assignments\Queries\AssignmentDestinationQuery;
 use App\Console\Commands\InstallInboxesCommand;
-use App\Inboxes\Contracts\InboxMemberPolicies;
+use App\Inboxes\Contracts\InboxMemberPolicyRegistry as InboxMemberPolicyRegistryContract;
 use App\Inboxes\Contracts\InboxMemberRoutes;
 use App\Inboxes\Contracts\InboxRepository as InboxRepositoryContract;
 use App\Inboxes\InboxAssignees;
@@ -44,18 +44,18 @@ use App\Messages\Policies\MessageAdministrationPolicy;
 use App\Messages\Policies\MessagePolicy;
 use App\Messages\ReaderWorkProfiles;
 use App\Notifications\Contracts\NotificationDelivery as NotificationDeliveryContract;
-use App\Notifications\Contracts\Notifications as NotificationsContract;
-use App\Notifications\Contracts\NotificationTargets as NotificationTargetsContract;
+use App\Notifications\Contracts\NotificationService as NotificationServiceContract;
+use App\Notifications\Contracts\NotificationTargetRegistry as NotificationTargetRegistryContract;
 use App\Notifications\NotificationChangeRetention;
 use App\Notifications\NotificationDelivery;
-use App\Notifications\Notifications;
-use App\Notifications\NotificationTargets;
+use App\Notifications\NotificationService;
+use App\Notifications\NotificationTargetRegistry;
 use App\Processes\Contracts\RunClaims as RunClaimsContract;
 use App\Processes\RunClaims;
 use App\Providers\Concerns\LoadsCoreRoutes;
 use App\Records\Contracts\RecordProviderRegistration;
 use App\Records\MessageLinkRecords;
-use App\States\Data\AnswerBudget;
+use App\States\Data\ReplyBudget;
 use Carbon\CarbonImmutable;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Support\ServiceProvider;
@@ -83,11 +83,11 @@ final class CommunicationServiceProvider extends ServiceProvider
         $this->app->scoped(SharedHoldersContract::class, SharedHolders::class);
         $this->app->singleton(DestinationRegistry::class);
         $this->app->scoped(AssignmentDestinationResolverContract::class, AssignmentDestinationQuery::class);
-        $this->app->singleton(NotificationTargets::class);
-        $this->app->singleton(NotificationTargetsContract::class, NotificationTargets::class);
-        $this->app->bind(NotificationsContract::class, Notifications::class);
+        $this->app->singleton(NotificationTargetRegistry::class);
+        $this->app->singleton(NotificationTargetRegistryContract::class, NotificationTargetRegistry::class);
+        $this->app->bind(NotificationServiceContract::class, NotificationService::class);
 
-        $this->app->singleton(AnswerBudget::class, fn () => new AnswerBudget(
+        $this->app->singleton(ReplyBudget::class, fn () => new ReplyBudget(
             $this->app->make('config')->integer('journal.hooks.answer_budget'),
         ));
     }
@@ -98,8 +98,8 @@ final class CommunicationServiceProvider extends ServiceProvider
         ReadEntitlements $reads,
         DestinationRegistry $destinations,
         AssignmentRegistration $assignments,
-        NotificationTargets $notificationTargets,
-        InboxMemberPolicies $inboxMembers,
+        NotificationTargetRegistry $notificationTargets,
+        InboxMemberPolicyRegistryContract $inboxMembers,
         InboxMemberRoutes $memberRoutes,
         ActorTypes $actorTypes,
         SystemEntryPolicies $systemEntries,

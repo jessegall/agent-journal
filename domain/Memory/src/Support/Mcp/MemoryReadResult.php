@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Memory\Support\Mcp;
 
-use App\Mcp\Contracts\Continuations;
-use App\Mcp\Contracts\TextFields;
+use App\Mcp\Contracts\ContinuationCodec as ContinuationCodecContract;
+use App\Mcp\Contracts\TextFieldPager as TextFieldPagerContract;
 use App\Mcp\Data\ToolResult;
 use App\Mcp\Support\Continuation;
 use Domain\Memory\Contracts\MemoryRepository;
@@ -16,8 +16,8 @@ final readonly class MemoryReadResult
 
     public function __construct(
         private MemoryRepository $memories,
-        private Continuations $continuations,
-        private TextFields $fields,
+        private ContinuationCodecContract $continuations,
+        private TextFieldPagerContract $fields,
     ) {}
 
     public function read(string $id, string|null $cursor): ToolResult

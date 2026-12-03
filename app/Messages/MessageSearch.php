@@ -17,7 +17,7 @@ use App\Search\Dtos\TieredSearchSource;
 use App\Search\Enums\ScoreTier;
 use App\Search\TieredSearch;
 use App\Support\BoundedReadBuilder;
-use App\Support\RecordIdentity;
+use App\Support\Data\RecordIdentity;
 
 /**
  * Searches message bodies through the shared bounded tiered search. Every read goes through the Message model,

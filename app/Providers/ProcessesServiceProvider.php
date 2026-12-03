@@ -14,7 +14,7 @@ use App\Bus\Classification\CommandClassifier;
 use App\Bus\Contracts\CommandClassifier as CommandClassifierContract;
 use App\Bus\Contracts\ResultReceipts as ResultReceiptsContract;
 use App\Console\Commands\ProcessReconcileCommand;
-use App\Notifications\Contracts\NotificationTargets;
+use App\Notifications\Contracts\NotificationTargetRegistry as NotificationTargetRegistryContract;
 use App\Processes\Contracts\ProcessRunRepository as ProcessRunResolverContract;
 use App\Processes\Contracts\ShellCommandParser as ShellCommandParserContract;
 use App\Processes\Contracts\StoredOutput as StoredOutputContract;
@@ -89,7 +89,7 @@ final class ProcessesServiceProvider extends ServiceProvider
 
     public function boot(
         PolicyCatalogue $policies,
-        NotificationTargets $notificationTargets,
+        NotificationTargetRegistryContract $notificationTargets,
         ForegroundDeadline $deadline,
         SystemEntryPolicies $systemEntries,
     ): void {

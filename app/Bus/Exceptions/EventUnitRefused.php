@@ -37,7 +37,7 @@ final class EventUnitRefused extends RuntimeException
         return new self('The batch of an event unit was marked ready twice; a commit releases it once.');
     }
 
-    public static function answerOutsideUnit(string $method): self
+    public static function resultOutsideUnit(string $method): self
     {
         return new self("{$method} gave a fact or later work outside a transaction; answer it inside a command.");
     }

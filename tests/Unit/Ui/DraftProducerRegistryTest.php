@@ -23,7 +23,7 @@ final class DraftProducerRegistryTest extends TestCase
         $this->assertThrows(fn () => $producers->producerFor('task'), DraftProducerMissing::class);
     }
 
-    public function test_a_registered_producer_drafts_from_answers_and_a_noun_takes_only_one(): void
+    public function test_a_registered_producer_drafts_from_replies_and_a_noun_takes_only_one(): void
     {
         $producers = new DraftProducers();
         $producers->register('task', StubDraftProducer::class);

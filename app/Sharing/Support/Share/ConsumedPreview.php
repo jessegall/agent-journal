@@ -5,7 +5,8 @@ declare(strict_types=1);
 namespace App\Sharing\Support\Share;
 
 use App\Sharing\Models\ShareGatewayConfiguration;
-use App\Support\RecordIdentity;
+use App\Sharing\Support\Share\Data\ShareSelectedTarget;
+use App\Support\Data\RecordIdentity;
 
 /**
  * A preview the owner confirmed and used, under its locked gateway configuration: the root, the selected targets and

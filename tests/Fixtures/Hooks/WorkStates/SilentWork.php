@@ -6,7 +6,7 @@ namespace Tests\Fixtures\Hooks\WorkStates;
 
 use App\States\AgentState;
 use App\States\Contracts\Work\WorkState;
-use App\Support\RecordIdentity;
+use App\Support\Data\RecordIdentity;
 use Tests\Fixtures\Hooks\SubjectIds;
 
 /**

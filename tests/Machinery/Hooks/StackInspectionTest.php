@@ -27,8 +27,8 @@ final class StackInspectionTest extends TestCase
 
     public function test_a_user_sees_the_frames_bottom_first_and_the_last_walk_as_it_ran(): void
     {
-        $this->answerStop();
-        $stdout = $this->answerStop();
+        $this->replyStop();
+        $stdout = $this->replyStop();
 
         $inspection = $this->actingAs($this->journal->owner()->ownerUser())->getJson(
             '/hooks/stacks/'.TestIds::of(1).'/'.TestIds::of(10),
@@ -49,25 +49,25 @@ final class StackInspectionTest extends TestCase
         );
         $this->assertSame([true, false, false, false, false], array_column($inspection['frames'], 'isBottom'));
         $this->assertSame('hook-call-2', $inspection['lastCall']['hookId']);
-        $this->assertSame('deny', $inspection['lastCall']['answer']);
+        $this->assertSame('deny', $inspection['lastCall']['reply']);
         $this->assertSame($stdout, $inspection['lastCall']['stdout']);
     }
 
     public function test_the_walk_shows_only_the_states_it_asked(): void
     {
-        $this->answerStop();
+        $this->replyStop();
 
         $steps = $this->actingAs($this->journal->owner()->ownerUser())->getJson(
             '/hooks/stacks/'.TestIds::of(1).'/'.TestIds::of(10),
         )->json('lastCall.steps');
 
         $this->assertSame([['guide', 'delegate'], ['test.tasks', 'deny']], array_map(
-            fn (array $step) => [$step['stateType'], $step['answer']],
+            fn (array $step) => [$step['stateType'], $step['reply']],
             $steps,
         ));
     }
 
-    public function test_a_stack_without_answered_calls_shows_no_last_call(): void
+    public function test_a_stack_without_replied_calls_shows_no_last_call(): void
     {
         $inspection = $this->actingAs($this->journal->owner()->ownerUser())->getJson(
             '/hooks/stacks/'.TestIds::of(1).'/'.TestIds::of(10),

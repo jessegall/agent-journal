@@ -39,7 +39,7 @@ final class TraitRequirementsTest extends TestCase
         DomainEntry::fromClass(StatelessDomain::class)->boot($this->app);
     }
 
-    public function test_a_class_is_checked_once_and_then_answered_from_what_was_checked(): void
+    public function test_a_class_is_checked_once_and_then_replied_from_what_was_checked(): void
     {
         $requirements = $this->app->make(TraitRequirements::class);
         $requirements->assertMetBy(PoliteGreeter::class);

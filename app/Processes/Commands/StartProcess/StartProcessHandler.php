@@ -6,8 +6,8 @@ namespace App\Processes\Commands\StartProcess;
 
 use App\Access\Contracts\ShellAdmission;
 use App\Access\Dtos\AdmissionRefusal;
-use App\Agents\AgentTexts;
 use App\Agents\Models\AgentSession;
+use App\Agents\TranslatorAgentTextRenderer;
 use App\Bus\Contracts\CommandHandler;
 use App\Bus\Contracts\RequestKey;
 use App\Processes\Dtos\ExecutionContext;
@@ -24,7 +24,7 @@ final readonly class StartProcessHandler implements CommandHandler
         private ShellAdmission $admissions,
         private CurrentSession $session,
         private RequestKey $requestKey,
-        private AgentTexts $texts,
+        private TranslatorAgentTextRenderer $texts,
     ) {}
 
     /**

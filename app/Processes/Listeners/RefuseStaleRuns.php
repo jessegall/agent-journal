@@ -7,7 +7,7 @@ namespace App\Processes\Listeners;
 use App\Bus\Contracts\CommandBus;
 use App\Bus\Contracts\Events\Listener;
 use App\Processes\Commands\MarkRunsStale\MarkRunsStaleCommand;
-use App\Processes\Contracts\Events\ActiveRuleChange;
+use App\Shell\Contracts\Events\ActiveRuleChange;
 
 /**
  * After a project's active rules changed, its unfinished runs no longer rest on the rules they were admitted under.

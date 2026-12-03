@@ -54,8 +54,8 @@ final class RecordRequestsTest extends TestCase
             ['title' => 'Plan', 'account' => ['api_key' => RequestMask::MASKED, 'label' => 'Main']],
             json_decode((string) $entry->request_body, true),
         );
-        $answer = json_decode((string) $entry->response_body, true);
-        $this->assertSame(['token' => RequestMask::MASKED, 'id' => 7], $answer);
+        $reply = json_decode((string) $entry->response_body, true);
+        $this->assertSame(['token' => RequestMask::MASKED, 'id' => 7], $reply);
     }
 
     public function test_a_failing_write_is_reported_and_never_escapes_the_request(): void

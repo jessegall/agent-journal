@@ -4,14 +4,14 @@ declare(strict_types=1);
 
 namespace Domain\Documents\Support\Mcp;
 
-use App\Mcp\Contracts\Continuations;
+use App\Mcp\Contracts\ContinuationCodec as ContinuationCodecContract;
 use App\Mcp\Data\NextAction;
 use App\Mcp\Data\ToolResult;
 use App\Mcp\Support\Continuation;
 use App\Mcp\Support\Text\TextPreview;
+use App\Support\Data\RecordIdentity;
 use App\Support\IdListPage;
 use App\Support\MarkdownText;
-use App\Support\RecordIdentity;
 use Domain\Comments\Contracts\CommentRepository;
 use Domain\Documents\Data\DocumentReadCard;
 use Domain\Documents\Data\ReportReadCard;
@@ -22,7 +22,7 @@ final readonly class PublicationPages
 
     public function __construct(
         private CommentRepository $comments,
-        private Continuations $continuations,
+        private ContinuationCodecContract $continuations,
         private PublicationChunks $chunks,
     ) {}
 

@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace App\Sessions\Events;
 
-use App\Bus\Contracts\Events\AnsweredAtOnce;
+use App\Bus\Contracts\Events\RepliedAtOnce;
 use App\Sessions\IsolatedHookSettings;
 
 /**
  * A driver is about to be started: listeners add the hooks and tool rules its isolated settings need.
  */
-final readonly class StartSettingsRequested implements AnsweredAtOnce, SessionEvent
+final readonly class StartSettingsRequested implements RepliedAtOnce, SessionEvent
 {
     public function __construct(
         public string $driver,

@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Documents\Tests\Commands;
 
 use App\Bus\Contracts\CommandBus;
-use App\Drivers\Hooks\Enums\AnswerType;
+use App\Drivers\Hooks\Enums\ReplyType;
 use App\States\Contracts\StateBuilder;
 use Domain\Documents\Commands\CreateDocument\CreateDocumentCommand;
 use Domain\Documents\Commands\OpenDocument\OpenDocumentCommand;
@@ -94,7 +94,7 @@ final class OpenDocumentTest extends TestCase
         $editing = $this->app->make(StateBuilder::class)->make(new DocumentEditStart($draft->id, 1, 1));
 
         $this->journal->stateOn('Writer', $editing, fn (StateHandle $state) => $state
-            ->stop(fn (StateAssert $check) => $check->answers(AnswerType::Deny)));
+            ->stop(fn (StateAssert $check) => $check->replies(ReplyType::Deny)));
     }
 
     public function test_another_user_is_refused_naming_the_holder_who_cannot_open_a_second_document(): void

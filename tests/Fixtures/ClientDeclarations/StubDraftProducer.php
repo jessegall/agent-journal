@@ -23,8 +23,8 @@ final class StubDraftProducer implements DraftProducer
         );
     }
 
-    public function draft(array $answers): DraftedRecordData
+    public function draft(array $replies): DraftedRecordData
     {
-        return new DraftedRecordData(['title' => $answers[0]], self::AGENT);
+        return new DraftedRecordData(['title' => $replies[0]], self::AGENT);
     }
 }

@@ -9,7 +9,7 @@ use App\States\AgentStack;
 use App\States\AgentState;
 use App\States\Data\StackTarget;
 use App\States\Exceptions\FrameNotHeld;
-use App\States\MomentAnswers;
+use App\States\MomentReplies;
 use App\States\StackRestorer;
 use App\States\StateTypes;
 
@@ -23,7 +23,7 @@ final readonly class StatePush
     public function __construct(
         private StackRestorer $restorer,
         private StateTypes $types,
-        private MomentAnswers $moments,
+        private MomentReplies $moments,
     ) {}
 
     /**

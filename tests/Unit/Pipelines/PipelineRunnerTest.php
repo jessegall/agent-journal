@@ -182,7 +182,7 @@ final class PipelineRunnerTest extends TestCase
         $this->assertSame([1, -1], [$counted->count, $nothing->count]);
     }
 
-    public function test_a_pipe_with_next_answers_without_the_rest_and_a_context_pipe_carries_its_value_on(): void
+    public function test_a_pipe_with_next_replies_without_the_rest_and_a_context_pipe_carries_its_value_on(): void
     {
         $pipelines = new PipelineRunner(new CatalogueReflectorFactory(), []);
 

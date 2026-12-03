@@ -6,7 +6,7 @@ namespace App\Assignments\Contracts;
 
 use App\Actors\ActorReference;
 use App\Assignments\CandidatesDescription;
-use App\Support\CandidatesReference;
+use App\Support\Data\CandidatesReference;
 
 /**
  * Checks, describes and opens the candidate sets of one candidates key for the actor who receives their records.

@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Bus;
 
 use App\Bus\Contracts\CallerReceipts as CallerReceiptsContract;
-use App\Bus\Dtos\ReceiptAnswer;
+use App\Bus\Dtos\ReceiptResult;
 use App\Shell\Models\ShellReceipt;
 use App\Shell\ReceiptCallers;
 
@@ -16,7 +16,7 @@ final readonly class CallerReceipts implements CallerReceiptsContract
 {
     public function __construct(private ReceiptCallers $callers) {}
 
-    public function answerFor(string $command, string $requestKey, string $target): array
+    public function resultFor(string $command, string $requestKey, string $target): array
     {
         $caller = $this->callers->forCommand($command, $this->callers->current()->actor);
         $receipt = ShellReceipt::findReadFor($caller, $command, $requestKey);
@@ -25,12 +25,12 @@ final readonly class CallerReceipts implements CallerReceiptsContract
             return [];
         }
 
-        $answered = $receipt->result->value ?? '';
+        $replied = $receipt->result->value ?? '';
 
-        $resultText = is_array($answered) ? '' : (string) $answered;
-        $resultFields = is_array($answered) ? $answered : [];
+        $resultText = is_array($replied) ? '' : (string) $replied;
+        $resultFields = is_array($replied) ? $replied : [];
 
-        return [new ReceiptAnswer(
+        return [new ReceiptResult(
             $receipt->status,
             $resultText,
             $resultFields,

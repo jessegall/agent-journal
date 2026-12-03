@@ -39,7 +39,7 @@ final class TickDeclarationsTest extends TestCase
         $this->assertSame(ScriptedOccurrenceGuard::class, $registry->get('test.ticking')->tickGuard());
     }
 
-    public function test_a_tick_answers_at_most_ten_commands_in_order(): void
+    public function test_a_tick_replies_at_most_ten_commands_in_order(): void
     {
         $commands = array_map(fn (int $number) => $this->command($number), range(1, 10));
 

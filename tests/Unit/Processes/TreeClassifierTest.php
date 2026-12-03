@@ -22,10 +22,10 @@ use App\Shell\Enums\UnresolvedType;
 use App\Shell\PackageScripts;
 use App\Shell\ProgramClassifiers;
 use App\Shell\ProgramNames;
+use App\Shell\Rules\BuiltIn\WrapperShellRules;
 use App\Shell\ShellRuleRegistry;
 use App\Support\Reflection\CatalogueReflectorFactory;
 use App\Support\Reflection\Contracts\ReflectorFactory;
-use App\Support\Rules\WrapperRules;
 use App\Support\Syntax\TreeParser;
 use Illuminate\Container\Container;
 use Illuminate\Contracts\Container\Container as ContainerContract;
@@ -189,7 +189,7 @@ final class TreeClassifierTest extends TestCase
             $rules,
             new ProgramNames(),
             new RedirectFacts(),
-            new WrapperRules(),
+            new WrapperShellRules(),
             $parser,
             new ProgramClassifiers(),
             new PackageScripts(),

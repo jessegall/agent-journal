@@ -9,7 +9,7 @@ use App\Bus\Contracts\Command;
 use App\Bus\Contracts\CommandBus;
 use App\Http\Attributes\RefreshesAppContext;
 use App\Http\Requests\Settings\SaveSettingsRequest;
-use App\Http\Responses\PageActionAnswers;
+use App\Http\Responses\PageActionResponses;
 use App\Settings\Commands\SetBooleanSetting\SetBooleanSettingCommand;
 use App\Settings\Commands\SetIntegerSetting\SetIntegerSettingCommand;
 use App\Settings\Commands\SetStringChoice\SetStringChoiceCommand;
@@ -39,7 +39,7 @@ final readonly class SaveSettingsPageController
         SaveSettingsRequest $request,
         SettingsCatalogue $catalogue,
         CommandBus $commands,
-        PageActionAnswers $answers,
+        PageActionResponses $responses,
     ): RedirectResponse {
         $revision = $request->expectedRevision();
         $sent = $request->values();
@@ -60,7 +60,7 @@ final readonly class SaveSettingsPageController
             }
         }
 
-        return $answers->back();
+        return $responses->back();
     }
 
     /**

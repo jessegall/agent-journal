@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Assignments;
 
 use App\Assignments\Exceptions\AssignmentTypeUnavailable;
+use App\Records\Contracts\AssignmentDestination as AssignmentDestinationContract;
 use App\Records\Contracts\DestinationProvider;
-use App\Records\Contracts\Destinations;
 use App\Support\Assign\AssigneeIdentity;
 use App\Support\Registry;
 use Illuminate\Container\Container;
@@ -38,7 +38,7 @@ final class DestinationRegistry
     /**
      * @throws AssignmentTypeUnavailable
      */
-    public function destinationsFor(AssigneeIdentity $requested): Destinations
+    public function destinationsFor(AssigneeIdentity $requested): AssignmentDestinationContract
     {
         return Container::getInstance()->make($this->providers->get($requested->type))->destinationsFor($requested);
     }

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Agents\Events;
 
-use App\Bus\Contracts\Events\AnsweredAtOnce;
+use App\Bus\Contracts\Events\RepliedAtOnce;
 use App\Drivers\Hooks\Enums\ContextStartType;
 use App\States\Data\StackTarget;
 
@@ -13,7 +13,7 @@ use App\States\Data\StackTarget;
  * idempotent reaction and add their current reminders, at once, inside the hook call; nothing in a summary counts as
  * finished work.
  */
-final readonly class ContextStarted implements AnsweredAtOnce, HookEvent
+final readonly class ContextStarted implements HookEvent, RepliedAtOnce
 {
     public function __construct(
         public StackTarget $target,

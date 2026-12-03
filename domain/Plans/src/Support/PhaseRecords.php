@@ -10,7 +10,7 @@ use App\Records\Contracts\RecordProvider;
 use App\Records\Exceptions\RecordUnavailable;
 use App\Records\Pages\Data\RecordCard;
 use App\Support\BoundedReadBuilder;
-use App\Support\RecordIdentity;
+use App\Support\Data\RecordIdentity;
 use Domain\Plans\Models\Phase;
 use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Database\Eloquent\Model;

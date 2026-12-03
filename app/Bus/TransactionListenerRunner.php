@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace App\Bus;
 
-use App\Bus\Answers\AnswerFrames;
-use App\Bus\Answers\AnswerWork;
-use App\Bus\Answers\HandlerAnswer;
-use App\Bus\Contracts\TransactionAnswerListener;
+use App\Bus\Contracts\TransactionResultListener;
 use App\Bus\Exceptions\CausalDepthExceeded;
 use App\Bus\Exceptions\EventUnitRefused;
+use App\Bus\Results\HandlerResult;
+use App\Bus\Results\ResultFrames;
+use App\Bus\Results\ResultWork;
 use App\States\Contracts\Events\Event;
 use App\States\Engine\Enums\ListenerLane;
 use App\Support\ActiveEventUnits;
@@ -60,13 +60,13 @@ final readonly class TransactionListenerRunner
             [$class, $method] = array_pad(explode('@', $listener, 2), 2, 'handle');
             $owner = $this->container->make($class);
 
-            if (! $owner instanceof TransactionAnswerListener) {
+            if (! $owner instanceof TransactionResultListener) {
                 $owner->{$method}($event);
 
                 continue;
             }
 
-            $this->runAnswering($owner, $method, $event, $unit);
+            $this->runReplying($owner, $method, $event, $unit);
         }
     }
 
@@ -75,14 +75,14 @@ final readonly class TransactionListenerRunner
      *
      * @throws EventUnitRefused
      */
-    private function runAnswering(
-        TransactionAnswerListener $owner,
+    private function runReplying(
+        TransactionResultListener $owner,
         string $method,
         Event $event,
         EventUnit $unit,
     ): void {
-        $frame = $this->container->make(AnswerFrames::class)->forRequiredListener($owner, $method, $unit);
-        HandlerAnswer::drive($frame, $owner->{$method}($event));
+        $frame = $this->container->make(ResultFrames::class)->forRequiredListener($owner, $method, $unit);
+        HandlerResult::drive($frame, $owner->{$method}($event));
     }
 
     private function runPendingListeners(EventUnit $unit): void
@@ -94,7 +94,7 @@ final readonly class TransactionListenerRunner
             $chain = $next->chainWithItself();
 
             $this->units->workOf($unit)->forAll(
-                fn (AnswerWork $work) => $work->chargeTurn('transaction listeners', $next->event),
+                fn (ResultWork $work) => $work->chargeTurn('transaction listeners', $next->event),
             );
 
             if (count($chain) > self::CAUSAL_DEPTH_LIMIT) {

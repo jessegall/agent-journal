@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Plans\Data;
 
-use App\Support\Assign\AssignmentData;
+use App\Support\Assign\Data\AssignmentData;
 use Domain\Plans\Dtos\PlanCard;
 use Domain\Plans\Enums\PlanStatus;
 use Domain\Plans\Enums\PlanType;

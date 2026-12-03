@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Tests\Commands\ShellRules;
 
 use App\Bus\Exceptions\CommandAdmissionRefused;
-use App\Processes\Events\RuleActivated;
 use App\Projects\CurrentProject;
 use App\Projects\Dtos\ProjectSelection;
 use App\Shell\Commands\ApproveRuleProposal\ApproveRuleProposalCommand;
@@ -22,6 +21,7 @@ use App\Shell\Enums\ClassificationStatus;
 use App\Shell\Enums\ProposalStatus;
 use App\Shell\Enums\RequestStatus;
 use App\Shell\Enums\ShellClass;
+use App\Shell\Events\RuleActivated;
 use App\Shell\Exceptions\ApprovalRefused;
 use App\Shell\Models\ClassificationRule;
 use App\Shell\Models\RuleProposal;

@@ -7,7 +7,7 @@ namespace App\States\Contracts\Work;
 use App\States\AgentState;
 use App\States\Data\StackTarget;
 use App\States\Frames\Frame;
-use App\Support\RecordIdentity;
+use App\Support\Data\RecordIdentity;
 use PhpOption\Option;
 
 /**

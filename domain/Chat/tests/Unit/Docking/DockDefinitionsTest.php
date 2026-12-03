@@ -8,7 +8,7 @@ use App\Actors\ActorReference;
 use App\Messages\Models\Message;
 use App\Processes\Enums\Tone;
 use App\Records\Contracts\RecordRepository;
-use App\Records\Contracts\RecordSummaries;
+use App\Records\Contracts\RecordSummaryRegistry as RecordSummaryRegistryContract;
 use App\Records\Dtos\RecordStanding;
 use App\Records\Dtos\RecordSummary;
 use App\Records\Dtos\SummaryLine;
@@ -98,7 +98,7 @@ final class DockDefinitionsTest extends TestCase
 
     public function test_a_summarized_record_type_docks_as_its_owners_summary(): void
     {
-        $this->app->make(RecordSummaries::class)->register(self::SUMMARIZED_TYPE, FixtureSummaries::class);
+        $this->app->make(RecordSummaryRegistryContract::class)->register(self::SUMMARIZED_TYPE, FixtureSummaries::class);
 
         $definition = $this->definitions()->definition(self::SUMMARIZED_TYPE);
 

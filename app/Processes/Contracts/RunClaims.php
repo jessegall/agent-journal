@@ -7,7 +7,7 @@ namespace App\Processes\Contracts;
 use App\Actors\ActorReference;
 use App\Processes\Exceptions\RunClaimRefused;
 use App\Processes\RunClaim;
-use App\Support\RecordIdentity;
+use App\Support\Data\RecordIdentity;
 use PhpOption\Option;
 
 /**

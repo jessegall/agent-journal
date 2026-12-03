@@ -69,7 +69,7 @@ final class ReflectorLineageTest extends TestCase
         $this->assertSame('child', $methods[0]->attribute(MemberMarker::class)->label);
     }
 
-    public function test_class_questions_answer_as_php_declares_them(): void
+    public function test_class_questions_reply_as_php_declares_them(): void
     {
         $this->assertSame('MemberParcelChild', Reflector::of(MemberParcelChild::class)->shortName());
         $this->assertSame(
@@ -86,7 +86,7 @@ final class ReflectorLineageTest extends TestCase
         );
     }
 
-    public function test_parameter_questions_answer_defaults_and_modifiers(): void
+    public function test_parameter_questions_reply_defaults_and_modifiers(): void
     {
         $parameters = Reflector::of(DefaultsParcel::class)->constructor()->get()->parameters();
         $stamp = Reflector::of(DefaultsParcel::class)->method('stamp')->parameters();

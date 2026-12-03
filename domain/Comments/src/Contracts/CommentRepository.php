@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Comments\Contracts;
 
+use App\Support\Data\RecordIdentity;
+use App\Support\Data\TextSelection;
 use App\Support\IdListPage;
-use App\Support\RecordIdentity;
-use App\Support\TextSelection;
 use Domain\Comments\Data\CommentList;
 use Domain\Comments\Data\RecordCommentLocation;
 use Domain\Comments\Data\TextCommentLocation;

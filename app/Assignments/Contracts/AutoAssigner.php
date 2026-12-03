@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Assignments\Contracts;
 
 use App\Actors\ActorReference;
+use App\Support\Data\RecordIdentity;
 use App\Support\OrderedRecordIds;
-use App\Support\RecordIdentity;
 
 /**
  * Picks the records of one assignable type an actor may be given next from candidates, and confirms one still qualifies

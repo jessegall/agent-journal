@@ -7,7 +7,7 @@ namespace App\Shell\Dtos;
 use App\Access\Data\ShellNode;
 use App\Access\Dtos\ClassFact;
 use App\Processes\Data\ShellTree;
-use App\Processes\Declarations\VerificationContract;
+use App\Processes\Declarations\Data\VerificationContract;
 use App\Processes\Dtos\ProgramIdentity;
 use App\Shell\Data\PartSummaryData;
 use App\Shell\Data\ShellClassSet;

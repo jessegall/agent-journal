@@ -8,12 +8,12 @@ use App\Agents\Models\AgentSession;
 use App\Bus\Contracts\CommandHandler;
 use App\Skills\Data\AskedSkillReads;
 use App\Skills\Exceptions\SkillReadRefused;
-use App\Skills\SkillReadRequests;
+use App\Skills\SkillReadRequester;
 
 final readonly class AskSkillReadHandler implements CommandHandler
 {
     public function __construct(
-        private SkillReadRequests $requests,
+        private SkillReadRequester $requests,
     ) {}
 
     /**

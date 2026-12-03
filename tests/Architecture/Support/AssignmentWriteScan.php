@@ -29,7 +29,7 @@ final readonly class AssignmentWriteScan implements FileScan
      */
     private const string ASSIGNMENT_CONTRACTS = 'App\\Assignments\\Contracts\\';
 
-    private const array WRITERS = ['App\\Assignments\\WriteAssignments', 'App\\Assignments\\ResponsibilityWriter'];
+    private const array WRITERS = ['App\\Assignments\\StoredAssignmentWriter', 'App\\Assignments\\ResponsibilityWriter'];
 
     /**
      * The fields only the models and their writers set.

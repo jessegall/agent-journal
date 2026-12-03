@@ -18,7 +18,7 @@ use App\Search\Dtos\SearchWords;
 use App\Search\Dtos\TieredSearchSource;
 use App\Search\Enums\ScoreTier;
 use App\Support\BoundedReadBuilder;
-use App\Support\RecordIdentity;
+use App\Support\Data\RecordIdentity;
 use Domain\Documents\Dtos\PublicationLocation;
 use Domain\Documents\Models\Report;
 

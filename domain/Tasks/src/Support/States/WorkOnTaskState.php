@@ -20,7 +20,7 @@ use App\States\Contracts\Work\WaitingState;
 use App\States\Contracts\Work\WorkState;
 use App\States\Decisions\Decision;
 use App\States\References\SubjectReference;
-use App\Support\RecordIdentity;
+use App\Support\Data\RecordIdentity;
 use Domain\Tasks\Commands\FocusTask\FocusTaskCommand;
 use Domain\Tasks\Commands\UnfocusTask\UnfocusTaskCommand;
 use Domain\Tasks\Events\TaskBlocked;

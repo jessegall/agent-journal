@@ -8,7 +8,7 @@ use App\Bus\Attributes\Dispatches;
 use App\Bus\Contracts\CommandBus;
 use App\Http\Attributes\RefreshesAppContext;
 use App\Http\Requests\Settings\SettingsGroupRequest;
-use App\Http\Responses\PageActionAnswers;
+use App\Http\Responses\PageActionResponses;
 use App\Settings\Commands\ResetSetting\ResetSettingCommand;
 use App\Settings\Contracts\SettingsCatalogue;
 use App\Settings\Data\SettingData;
@@ -28,7 +28,7 @@ final readonly class ResetSettingsPageController
         SettingsGroupRequest $request,
         SettingsCatalogue $catalogue,
         CommandBus $commands,
-        PageActionAnswers $answers,
+        PageActionResponses $responses,
     ): RedirectResponse {
         $revision = $request->expectedRevision();
 
@@ -47,7 +47,7 @@ final readonly class ResetSettingsPageController
             }
         }
 
-        return $answers->backWithNotice('Settings reset to their defaults');
+        return $responses->backWithNotice('Settings reset to their defaults');
     }
 
     private function isChanged(SettingData $setting): bool

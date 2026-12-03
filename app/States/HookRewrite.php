@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\States;
 
-use App\Actors\Contracts\AgentTexts;
+use App\Actors\Contracts\AgentTextRenderer;
 use App\Agents\Inputs\ShellCommandRequested;
 use App\Processes\Contracts\ShellCommandParser;
 use App\States\Exceptions\RepeatedCommandRewrite;
@@ -15,11 +15,11 @@ use App\States\Exceptions\RepeatedCommandRewrite;
  */
 final readonly class HookRewrite
 {
-    public function __construct(private ShellCommandParser $parser, private AgentTexts $texts) {}
+    public function __construct(private ShellCommandParser $parser, private AgentTextRenderer $texts) {}
 
-    public function answer(AgentStack $stack, ShellCommandRequested $input): HookAnswer
+    public function reply(AgentStack $stack, ShellCommandRequested $input): HookReply
     {
-        $first = $stack->answer($input, $this->texts);
+        $first = $stack->reply($input, $this->texts);
 
         if (! $first->isRewrite()) {
             return $first;
@@ -27,7 +27,7 @@ final readonly class HookRewrite
 
         $line = $first->decision->replacementLine();
         $replacement = $input->replacedBy($this->parser->parse($line, $input->command->dialect));
-        $second = $first->stack->answer($replacement, $this->texts);
+        $second = $first->stack->reply($replacement, $this->texts);
 
         if ($second->isRewrite()) {
             throw RepeatedCommandRewrite::for($line, $second->decision->replacementLine());

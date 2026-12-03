@@ -6,7 +6,7 @@ namespace Tests\Fixtures\Domains\Flyers;
 
 use App\Records\Contracts\Shareable;
 use App\Records\Dtos\ShareRelationSet;
-use App\Support\RecordIdentity;
+use App\Support\Data\RecordIdentity;
 
 final class Flyer implements Shareable
 {

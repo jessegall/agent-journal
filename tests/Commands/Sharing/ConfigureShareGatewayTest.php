@@ -17,7 +17,7 @@ use App\Sharing\Models\ShareGatewayConfiguration;
 use App\Sharing\Support\Gateways\GatewayConfiguration;
 use App\Sharing\Support\ShareGatewayRegistry;
 use App\Shell\Models\ShellReceipt;
-use App\Support\RecordIdentity;
+use App\Support\Data\RecordIdentity;
 use Illuminate\Log\Events\MessageLogged;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Str;

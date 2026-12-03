@@ -5,13 +5,13 @@ declare(strict_types=1);
 namespace App\States\Decisions;
 
 use App\Agents\Data\AgentText;
-use App\States\Decisions\Contracts\AnswerPart;
+use App\States\Decisions\Contracts\ReplyPart;
 
 /**
  * A line a state adds to the agent's context that also asks the agent for a turn when the hook leaves it idle, and is kept for
  * its next hook.
  */
-final readonly class MessageLine implements AnswerPart
+final readonly class MessageLine implements ReplyPart
 {
     public readonly AgentText $text;
 

@@ -8,7 +8,7 @@ use App\Actors\Contracts\CurrentActor;
 use App\Assignments\Contracts\Assignable;
 use App\Assignments\Contracts\AssignableProvider;
 use App\Records\Exceptions\RecordUnavailable;
-use App\Support\RecordIdentity;
+use App\Support\Data\RecordIdentity;
 use Domain\Plans\Models\Plan;
 use Illuminate\Container\Attributes\Scoped;
 

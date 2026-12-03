@@ -39,7 +39,7 @@ abstract class JournalResource extends Resource
      */
     final public function handle(Request $request, McpCall $call): Response
     {
-        return $call->answerResource($this->uri(), fn () => $this->read($request));
+        return $call->replyResource($this->uri(), fn () => $this->read($request));
     }
 
     /**

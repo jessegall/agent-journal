@@ -35,7 +35,7 @@ final class AdmissionClaimTest extends TestCase
         $this->start->startRequest($this->app);
     }
 
-    public function test_the_same_call_with_the_same_key_answers_the_same_run(): void
+    public function test_the_same_call_with_the_same_key_replies_the_same_run(): void
     {
         $first = $this->admit('cat composer.json', base_path(), 'key-1');
         $again = $this->admit('cat composer.json', base_path(), 'key-1');

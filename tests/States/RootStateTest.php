@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\States;
 
 use App\Agents\Data\AgentText;
-use App\Drivers\Hooks\Enums\AnswerType;
+use App\Drivers\Hooks\Enums\ReplyType;
 use App\States\AgentState;
 use App\States\Data\StackTarget;
 use App\States\RootState;
@@ -54,21 +54,21 @@ final class RootStateTest extends TestCase
     public function test_a_plain_shell_line_with_a_test_or_a_build_in_it_is_refused_whole(): void
     {
         $this->journal->stateOn('Writer', $this->rootState(), fn (StateHandle $root) => $root
-            ->shell('php artisan test', fn (StateAssert $state) => $state->answers(AnswerType::Deny)
+            ->shell('php artisan test', fn (StateAssert $state) => $state->replies(ReplyType::Deny)
                 ->refuses(TestText::words(AgentText::of(self::START_PROCESS_ONLY))))
-            ->shell('npm run build', fn (StateAssert $state) => $state->answers(AnswerType::Deny))
-            ->shell('git status && php artisan test', fn (StateAssert $state) => $state->answers(AnswerType::Deny)));
+            ->shell('npm run build', fn (StateAssert $state) => $state->replies(ReplyType::Deny))
+            ->shell('git status && php artisan test', fn (StateAssert $state) => $state->replies(ReplyType::Deny)));
     }
 
     public function test_a_check_a_custom_command_ordinary_work_and_a_line_with_an_unknown_part_pass_on(): void
     {
         $this->journal->stateOn('Writer', $this->rootState(), fn (StateHandle $root) => $root
-            ->shell('phpstan analyse', fn (StateAssert $state) => $state->answers(AnswerType::Delegate))
-            ->shell('composer test', fn (StateAssert $state) => $state->answers(AnswerType::Delegate))
-            ->shell('git status', fn (StateAssert $state) => $state->answers(AnswerType::Delegate))
+            ->shell('phpstan analyse', fn (StateAssert $state) => $state->replies(ReplyType::Delegate))
+            ->shell('composer test', fn (StateAssert $state) => $state->replies(ReplyType::Delegate))
+            ->shell('git status', fn (StateAssert $state) => $state->replies(ReplyType::Delegate))
             ->shell(
                 'mystery-tool && php artisan test',
-                fn (StateAssert $state) => $state->answers(AnswerType::Delegate),
+                fn (StateAssert $state) => $state->replies(ReplyType::Delegate),
             ));
     }
 

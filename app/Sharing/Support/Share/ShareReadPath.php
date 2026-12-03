@@ -8,7 +8,7 @@ use App\Sharing\Exceptions\InvalidRecordIdentity;
 use App\Sharing\Exceptions\ShareReadRefused;
 use App\Sharing\Exceptions\UnknownShareRecordType;
 use App\Sharing\Exceptions\UnknownShareRelation;
-use App\Support\RecordIdentity;
+use App\Support\Data\RecordIdentity;
 
 /**
  * The way a public read goes from the shared root: at most four steps, each a relation the record of that step

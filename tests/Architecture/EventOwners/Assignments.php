@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 use App\Assignments\Events\AssignmentsChanged;
 use App\Assignments\Events\AssignmentsEnded;
-use App\Assignments\Events\AutoAssignmentConfigured;
+use App\Records\Events\AutoAssignmentConfigured;
 use Tests\Architecture\Support\EventRole;
 
 /**
@@ -24,7 +24,7 @@ return [
         'role' => EventRole::CommandFact,
         'migrated' => false,
         'producers' => [
-            'app/Assignments/WriteAssignments.php',
+            'app/Assignments/StoredAssignmentWriter.php',
             'app/Agents/Commands/RetireAgent/RetireAgentHandler.php',
         ],
     ],

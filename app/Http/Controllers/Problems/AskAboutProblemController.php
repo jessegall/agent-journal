@@ -7,7 +7,7 @@ namespace App\Http\Controllers\Problems;
 use App\Bus\Attributes\Dispatches;
 use App\Bus\Contracts\CommandBus;
 use App\Http\Requests\Problems\AskAboutProblemRequest;
-use App\Http\Responses\PageActionAnswers;
+use App\Http\Responses\PageActionResponses;
 use App\Problems\Commands\AskAboutProblem\AskAboutProblemCommand;
 use Illuminate\Http\RedirectResponse;
 
@@ -20,10 +20,10 @@ final readonly class AskAboutProblemController
     public function __invoke(
         AskAboutProblemRequest $request,
         CommandBus $commands,
-        PageActionAnswers $answers,
+        PageActionResponses $responses,
     ): RedirectResponse {
         $conversationUrl = $commands->run($request->command());
 
-        return $answers->backWith('problemConversationUrl', $conversationUrl);
+        return $responses->backWith('problemConversationUrl', $conversationUrl);
     }
 }

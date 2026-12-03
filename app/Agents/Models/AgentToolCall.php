@@ -73,7 +73,7 @@ final class AgentToolCall extends JournalModel implements ReadableModel
         $row = new self();
         $row->tool = $call->tool;
         $row->arguments = $call->arguments;
-        $row->answer = $call->answer;
+        $row->answer = $call->reply;
         $row->outcome = $call->outcome;
         $row->milliseconds = $call->milliseconds;
         $row->belongTo($agent);

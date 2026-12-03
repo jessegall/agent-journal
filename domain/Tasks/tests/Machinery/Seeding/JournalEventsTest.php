@@ -11,7 +11,7 @@ use App\Records\Commands\UnlinkRecords\UnlinkRecordsCommand;
 use App\Records\Events\LinkEvent;
 use App\Records\Events\LinkRemoved;
 use App\Records\Models\Link;
-use App\Support\RecordIdentity;
+use App\Support\Data\RecordIdentity;
 use Domain\Tasks\Models\Task;
 use Domain\Tasks\TasksDomain;
 use Domain\Tasks\Tests\TestCase;

@@ -8,7 +8,7 @@ use App\Search\Dtos\DeclaredSearchable;
 use App\Search\Dtos\HitIdentity;
 use App\Search\Dtos\SearchResult;
 use App\Search\Enums\ScoreTier;
-use App\Support\RecordIdentity;
+use App\Support\Data\RecordIdentity;
 use Spatie\LaravelData\Data;
 
 /**

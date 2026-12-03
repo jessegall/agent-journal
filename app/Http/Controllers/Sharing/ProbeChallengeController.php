@@ -19,7 +19,7 @@ final readonly class ProbeChallengeController
         ProbeChallenges $challenges,
         SharedPageResponses $responses,
     ): BaseResponse {
-        if (! $challenges->answer($challenge)) {
+        if (! $challenges->reply($challenge)) {
             return $responses->refused(404);
         }
 

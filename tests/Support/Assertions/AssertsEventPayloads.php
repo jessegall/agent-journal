@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Support\Assertions;
 
-use App\Bus\Contracts\Events\AnsweredAtOnce;
+use App\Bus\Contracts\Events\RepliedAtOnce;
 use App\Support\Reflection\DeclaredType;
 use App\Support\Reflection\ReflectedMethod;
 use App\Support\Reflection\Reflector;
@@ -38,7 +38,7 @@ trait AssertsEventPayloads
 
         $this->assertSame($fields, $declared);
         // A published fact is received after its command commits, never as a question answered at once.
-        $this->assertFalse($declaration->implements(AnsweredAtOnce::class));
+        $this->assertFalse($declaration->implements(RepliedAtOnce::class));
         $this->assertSame([], $this->unqueueableTypesIn($event, []));
     }
 

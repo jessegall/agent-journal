@@ -35,7 +35,7 @@ use App\Projects\Models\Environment;
 use App\Projects\Models\Project;
 use App\Projects\Models\ProjectFolder;
 use App\Sessions\AgentSessions;
-use App\Sessions\SessionTokens;
+use App\Sessions\SessionTokenService;
 use App\States\Data\StackTarget;
 use App\Support\Files\Contracts\Files;
 use App\Support\Files\Dtos\FilePath;
@@ -379,7 +379,7 @@ final class TestJournal
         $started = $this->requests->during(static fn () => null, function () use ($model, $driver, $account) {
             $session = $this->app->make(AgentSessions::class)->start($model, $driver, $account->id, 'haiku', 'low');
 
-            return new StartedSession($session, $this->app->make(SessionTokens::class)->newTokenFor($session));
+            return new StartedSession($session, $this->app->make(SessionTokenService::class)->newTokenFor($session));
         });
         $this->starts[$start] = $started;
         $this->startNames[$agent][] = $start;

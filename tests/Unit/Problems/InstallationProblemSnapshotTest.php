@@ -48,7 +48,7 @@ final class InstallationProblemSnapshotTest extends TestCase
         $this->assertSame([], $snapshot->services());
     }
 
-    public function test_an_unavailable_snapshot_answers_nothing(): void
+    public function test_an_unavailable_snapshot_replies_nothing(): void
     {
         $snapshot = InstallationProblemSnapshot::unavailable();
 

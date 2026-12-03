@@ -120,7 +120,7 @@ final class RuleProposalRevision extends JournalModel implements ReadableModel
      * @param  Builder<self>  $query
      */
     #[Scope]
-    protected function answering(Builder $query, ShellRequest $request, int $revision): void
+    protected function replying(Builder $query, ShellRequest $request, int $revision): void
     {
         $query->whereRelation('proposal', 'shell_request_id', $request->id)->where('revision', $revision);
     }

@@ -12,7 +12,7 @@ return [
     'Account::setStartDefaults',
     'SignInAttempt::runIn',
     'SignInAttempt::showChallenge',
-    'SignInAttempt::takeAnswer',
+    'SignInAttempt::takeReply',
     'SignInAttempt::complete',
     'SignInAttempt::end',
     'Profile::retire',

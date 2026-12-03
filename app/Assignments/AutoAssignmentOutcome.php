@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Assignments;
 
 use App\Assignments\Enums\AutoAssignmentClaimType;
-use App\Support\RecordIdentity;
+use App\Support\Data\RecordIdentity;
 
 final readonly class AutoAssignmentOutcome
 {

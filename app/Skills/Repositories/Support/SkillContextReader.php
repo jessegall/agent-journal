@@ -16,7 +16,7 @@ use App\Skills\Data\SkillContext;
 use App\Skills\Data\StartProfile;
 use App\Skills\Exceptions\SkillAgentHidden;
 use App\Skills\Exceptions\SkillContextUnavailable;
-use App\Skills\SkillAvailabilities;
+use App\Skills\SkillAvailabilityResolver;
 
 /**
  * Reads the facts skill conditions decide on for one agent's session: the profile revision it was started with,
@@ -33,7 +33,7 @@ final readonly class SkillContextReader
         private CurrentSession $session,
         private AgentRepository $agents,
         private ProfileRepository $profiles,
-        private SkillAvailabilities $availabilities,
+        private SkillAvailabilityResolver $availabilities,
     ) {}
 
     /**

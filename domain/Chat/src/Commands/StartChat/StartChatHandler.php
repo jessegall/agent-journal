@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Commands\StartChat;
 
-use App\Bus\Answers\AfterCommit;
+use App\Bus\Results\AfterCommit;
 use App\Inboxes\Commands\OpenInbox\OpenInboxCommand;
 use Domain\Chat\Commands\Support\ChatCommandHandler;
 use Domain\Chat\Events\ChatStarted;

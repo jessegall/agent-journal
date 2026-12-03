@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\States\Contracts\Work;
 
 use App\Actors\ActorReference;
-use App\Support\RecordIdentity;
+use App\Support\Data\RecordIdentity;
 use PhpOption\Option;
 
 /**

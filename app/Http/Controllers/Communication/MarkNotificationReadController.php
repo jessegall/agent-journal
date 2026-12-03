@@ -7,7 +7,7 @@ namespace App\Http\Controllers\Communication;
 use App\Bus\Attributes\Dispatches;
 use App\Bus\Contracts\CommandBus;
 use App\Http\Requests\Communication\MarkNotificationReadRequest;
-use App\Http\Responses\PageActionAnswers;
+use App\Http\Responses\PageActionResponses;
 use App\Notifications\Commands\MarkNotificationRead\MarkNotificationReadCommand;
 use Illuminate\Http\RedirectResponse;
 
@@ -20,10 +20,10 @@ final readonly class MarkNotificationReadController
     public function __invoke(
         MarkNotificationReadRequest $request,
         CommandBus $commands,
-        PageActionAnswers $answers,
+        PageActionResponses $responses,
     ): RedirectResponse {
         $commands->run($request->command());
 
-        return $answers->back();
+        return $responses->back();
     }
 }

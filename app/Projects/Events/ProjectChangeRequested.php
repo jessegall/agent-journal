@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Projects\Events;
 
-use App\Bus\Contracts\Events\AnsweredAtOnce;
+use App\Bus\Contracts\Events\RepliedAtOnce;
 use App\States\Data\StackTarget;
 use DateTimeImmutable;
 
@@ -12,7 +12,7 @@ use DateTimeImmutable;
  * A question to every agent that holds a project before the project changes under it: each holder answers, and one
  * that works in it refuses, so the change waits until the project is no longer in use.
  */
-abstract class ProjectChangeRequested implements AnsweredAtOnce, ConnectionEvent
+abstract class ProjectChangeRequested implements ConnectionEvent, RepliedAtOnce
 {
     public readonly DateTimeImmutable $occurredAt;
 
@@ -24,7 +24,7 @@ abstract class ProjectChangeRequested implements AnsweredAtOnce, ConnectionEvent
     /**
      * @var array<string, true>
      */
-    private array $answeredSessions = [];
+    private array $repliedSessions = [];
 
     /**
      * Asks every session working in the project whether the change may go through, at this moment.
@@ -40,7 +40,7 @@ abstract class ProjectChangeRequested implements AnsweredAtOnce, ConnectionEvent
     final public function refuse(StackTarget $target): void
     {
         $this->blockingAgents[$target->agentId] = $target->agentId;
-        $this->answeredSessions[$target->sessionId] = true;
+        $this->repliedSessions[$target->sessionId] = true;
     }
 
     /**
@@ -48,7 +48,7 @@ abstract class ProjectChangeRequested implements AnsweredAtOnce, ConnectionEvent
      */
     final public function allow(StackTarget $target): void
     {
-        $this->answeredSessions[$target->sessionId] = true;
+        $this->repliedSessions[$target->sessionId] = true;
     }
 
     /**
@@ -62,8 +62,8 @@ abstract class ProjectChangeRequested implements AnsweredAtOnce, ConnectionEvent
     /**
      * @return list<string>
      */
-    final public function answeredSessionIds(): array
+    final public function repliedSessionIds(): array
     {
-        return array_map(strval(...), array_keys($this->answeredSessions));
+        return array_map(strval(...), array_keys($this->repliedSessions));
     }
 }

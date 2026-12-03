@@ -83,11 +83,11 @@ final class LoaderPropsTest extends TestCase
         $this->loaders()->of($request);
     }
 
-    public function test_the_reader_answers_under_the_loaders_prop(): void
+    public function test_the_reader_replies_under_the_loaders_prop(): void
     {
         $this->assertSame(
             ['load_library_shelf_rows' => ['token' => 't1', 'status' => 'ok', 'value' => ['titles' => ['s-1']]]],
-            $this->answered('library.shelf-rows', ['shelfId' => 's-1']),
+            $this->replied('library.shelf-rows', ['shelfId' => 's-1']),
         );
     }
 
@@ -95,31 +95,31 @@ final class LoaderPropsTest extends TestCase
     {
         $unavailable = ['loaderFailure' => ['token' => 't1', 'status' => 'unavailable']];
 
-        $this->assertSame($unavailable, $this->answered('library.unknown', ['shelfId' => 's-1']));
-        $this->assertSame($unavailable, $this->answered('library.hidden-rows', ['shelfId' => 's-1']));
+        $this->assertSame($unavailable, $this->replied('library.unknown', ['shelfId' => 's-1']));
+        $this->assertSame($unavailable, $this->replied('library.hidden-rows', ['shelfId' => 's-1']));
 
         $this->isLibraryOn = false;
-        $this->assertSame($unavailable, $this->answered('library.shelf-rows', ['shelfId' => 's-1']));
+        $this->assertSame($unavailable, $this->replied('library.shelf-rows', ['shelfId' => 's-1']));
         $this->isLibraryOn = true;
 
         $this->app->make(CurrentActorSetter::class)->clear();
-        $this->assertSame($unavailable, $this->answered('library.shelf-rows', ['shelfId' => 's-1']));
+        $this->assertSame($unavailable, $this->replied('library.shelf-rows', ['shelfId' => 's-1']));
 
         $this->actAs(new InboxMemberAuthority('test'));
-        $this->assertSame($unavailable, $this->answered('library.refusing', ['shelfId' => 's-1']));
+        $this->assertSame($unavailable, $this->replied('library.refusing', ['shelfId' => 's-1']));
         $this->assertArrayHasKey(
             'load_library_shelf_rows',
-            $this->answered('library.shelf-rows', ['shelfId' => 's-1']),
+            $this->replied('library.shelf-rows', ['shelfId' => 's-1']),
         );
     }
 
     public function test_an_invalid_input_gives_its_field_errors_and_the_reader_is_not_called(): void
     {
-        $answer = $this->answered('library.refusing', []);
+        $reply = $this->replied('library.refusing', []);
 
-        $this->assertSame(['token', 'status', 'errors'], array_keys($answer['loaderFailure']));
-        $this->assertSame('invalid', $answer['loaderFailure']['status']);
-        $this->assertArrayHasKey('shelfId', $answer['loaderFailure']['errors']);
+        $this->assertSame(['token', 'status', 'errors'], array_keys($reply['loaderFailure']));
+        $this->assertSame('invalid', $reply['loaderFailure']['status']);
+        $this->assertArrayHasKey('shelfId', $reply['loaderFailure']['errors']);
     }
 
     public function test_a_field_the_reader_refuses_is_invalid_with_its_message(): void
@@ -130,7 +130,7 @@ final class LoaderPropsTest extends TestCase
                 'status' => 'invalid',
                 'errors' => ['cursor' => NotificationCursorInvalid::create()->getMessage()],
             ]],
-            $this->answered('library.refusing', ['shelfId' => 'bad-cursor']),
+            $this->replied('library.refusing', ['shelfId' => 'bad-cursor']),
         );
     }
 
@@ -138,20 +138,20 @@ final class LoaderPropsTest extends TestCase
     {
         $unavailable = ['loaderFailure' => ['token' => 't1', 'status' => 'unavailable']];
 
-        $this->assertSame($unavailable, $this->answered('library.refusing', ['shelfId' => 'refused']));
-        $this->assertSame($unavailable, $this->answered('library.refusing', ['shelfId' => 'no-row']));
-        $this->assertSame($unavailable, $this->answered('library.refusing', ['shelfId' => 'no-page']));
+        $this->assertSame($unavailable, $this->replied('library.refusing', ['shelfId' => 'refused']));
+        $this->assertSame($unavailable, $this->replied('library.refusing', ['shelfId' => 'no-row']));
+        $this->assertSame($unavailable, $this->replied('library.refusing', ['shelfId' => 'no-page']));
 
         $this->expectExceptionObject(new RuntimeException('The shelf broke.'));
 
-        $this->answered('library.refusing', ['shelfId' => 'broken']);
+        $this->replied('library.refusing', ['shelfId' => 'broken']);
     }
 
     /**
      * @param  array<string, mixed>  $input
      * @return array<string, mixed>
      */
-    private function answered(string $key, array $input): array
+    private function replied(string $key, array $input): array
     {
         $json = (string) json_encode(['token' => 't1', 'input' => $input]);
         $header = rtrim(strtr(base64_encode($json), '+/', '-_'), '=');

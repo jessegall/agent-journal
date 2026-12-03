@@ -7,12 +7,12 @@ set -eu
 RELAY_SECONDS=590
 
 main() {
-    local protocol payload refusal answer
+    local protocol payload refusal reply
     protocol=$1
     payload=$(cat)
     refusal=$(choose_failure_code "$payload")
-    answer=$(relay_hook "$protocol" "$payload") || fail "the journal did not answer" "$refusal"
-    play_answer "$answer" "$refusal"
+    reply=$(relay_hook "$protocol" "$payload") || fail "the journal did not answer" "$refusal"
+    play_reply "$reply" "$refusal"
 }
 
 # Drivers run a tool unless its hook ends 2; elsewhere 2 would block a stop, so other moments fail with 1.
@@ -37,7 +37,7 @@ relay_hook() {
         "${JOURNAL_URL}/hooks/$1"
 }
 
-play_answer() {
+play_reply() {
     local stdout stderr code
     stdout=$(printf '%s' "$1" | jq --exit-status --join-output '.stdout') || fail "the journal's answer was unreadable" "$2"
     stderr=$(printf '%s' "$1" | jq --exit-status --join-output '.stderr') || fail "the journal's answer was unreadable" "$2"

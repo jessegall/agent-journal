@@ -6,16 +6,16 @@ namespace App\Records\Models;
 
 use App\Actors\ActorReference;
 use App\Assignments\CursorPage;
-use App\Assignments\Events\AutoAssignmentConfigured;
 use App\Assignments\Exceptions\AssignmentTypeUnavailable;
 use App\Mcp\Concerns\BoundedReads;
 use App\Mcp\Concerns\Linkable;
 use App\Records\Contracts\ReadableModel;
+use App\Records\Events\AutoAssignmentConfigured;
 use App\Support\AutoAssignmentFact;
 use App\Support\AutoAssignmentInput;
 use App\Support\AutoAssignmentKey;
 use App\Support\BoundedReadBuilder;
-use App\Support\CandidatesReference;
+use App\Support\Data\CandidatesReference;
 use App\Support\Eloquent\HasActorColumns;
 use App\Support\Eloquent\JournalModel;
 use App\Support\IdListPage;

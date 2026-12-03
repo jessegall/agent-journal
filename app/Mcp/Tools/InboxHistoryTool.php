@@ -8,7 +8,7 @@ use App\Actors\Contracts\CurrentActor;
 use App\Mcp\Data\NextAction;
 use App\Mcp\Data\ToolResult;
 use App\Mcp\Support\Continuation;
-use App\Mcp\Support\Continuations;
+use App\Mcp\Support\ContinuationCodec;
 use App\Mcp\Support\ToolArguments;
 use App\Messages\Contracts\MessageParticipant;
 use App\Messages\InboxHistoryService;
@@ -34,7 +34,7 @@ final class InboxHistoryTool extends JournalReadTool
 
     public function __construct(
         private readonly CurrentActor $actors,
-        private readonly Continuations $continuations,
+        private readonly ContinuationCodec $continuations,
         private readonly MessageParticipants $participants,
         private readonly InboxHistoryService $history,
     ) {}

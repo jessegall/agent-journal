@@ -26,7 +26,7 @@ final readonly class CanonicalRenderer
     private const int MOST_BYTES = 262_144;
 
     public function __construct(
-        private MarkdownParts $parts,
+        private FileMarkdownPartReader $parts,
     ) {}
 
     public function render(Skill $skill, SkillOwner $owner): RenderedSkill

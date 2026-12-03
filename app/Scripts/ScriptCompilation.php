@@ -7,13 +7,13 @@ namespace App\Scripts;
 use App\Access\Contracts\ReadEntitlements;
 use App\Access\Data\ResourceRequest;
 use App\Access\Dtos\Operation;
-use App\Actors\Contracts\AgentTexts;
+use App\Actors\Contracts\AgentTextRenderer;
 use App\Agents\Enums\AccessType;
 use App\Profiles\Dtos\ProfileDefinition;
 use App\Profiles\Enums\DiagnosticCode;
 use App\Profiles\Enums\ReadEntitlementType;
 use App\Scripts\Contracts\InstructionRefusals;
-use App\Scripts\Contracts\ScriptChecks;
+use App\Scripts\Contracts\ScriptChecker as ScriptCheckerContract;
 use App\Scripts\Contracts\ScriptCompilation as ScriptCompilationContract;
 use App\Scripts\Data\CompiledScript;
 use App\Scripts\Data\ScriptSource;
@@ -24,11 +24,11 @@ use App\Scripts\Exceptions\ScriptSyntaxError;
 final readonly class ScriptCompilation implements InstructionRefusals, ScriptCompilationContract
 {
     public function __construct(
-        private ScriptChecks $checks,
+        private ScriptCheckerContract $checks,
         private ScriptKeywordRegistry $keywords,
         private ScriptObjectRegistry $objects,
         private ReadEntitlements $reads,
-        private AgentTexts $texts,
+        private AgentTextRenderer $texts,
     ) {}
 
     public function compile(ScriptSource $source): CompiledScript

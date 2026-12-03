@@ -1,0 +1,48 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Architecture;
+
+use Tests\Architecture\Support\WrappedTextKeyScan;
+use Tests\Support\ScanCache\ScanCache;
+use Tests\Support\TimeLimits\TimeLimit;
+
+/**
+ * An agent text with no values is rendered from its key, render('<key>'), never wrapped in AgentText::of('<key>').
+ */
+final class WrappedTextKeysTest extends TestCase
+{
+    #[TimeLimit(seconds: 15, reason: 'It parses every PHP file of app and the domains.')]
+    public function test_no_render_wraps_a_bare_key(): void
+    {
+        $folders = [base_path('app'), ...glob(base_path('domain/*/src'), GLOB_ONLYDIR) ?: []];
+
+        $this->assertNoResults($this->faultsIn($folders));
+    }
+
+    public function test_a_wrapped_key_is_listed_and_a_plain_key_or_a_text_with_values_is_not(): void
+    {
+        $this->assertSame(['tests/Fixtures/WrappedTextKeys/AttentionPrompt.php:19'], array_map(
+            fn (string $fault) => explode("\t", $fault)[0],
+            $this->faultsIn([base_path('tests/Fixtures/WrappedTextKeys')]),
+        ));
+    }
+
+    /**
+     * @param  list<string>  $folders
+     * @return list<string>
+     */
+    private function faultsIn(array $folders): array
+    {
+        $faults = [];
+
+        foreach (ScanCache::findingsInFolders(new WrappedTextKeyScan(), $folders) as $path => $results) {
+            foreach ($results as $result) {
+                $faults[] = str_replace(base_path().'/', '', $path).":{$result['line']}\t{$result['fault']}";
+            }
+        }
+
+        return $faults;
+    }
+}

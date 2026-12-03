@@ -16,7 +16,7 @@ use App\Messages\Contracts\MessageSender;
 use App\Messages\Exceptions\InboxUnavailable;
 use App\Messages\Message\MessageParticipants;
 use App\Messages\Models\Message;
-use App\Projects\Contracts\ProjectEdges;
+use App\Projects\Contracts\ProjectJoinValidator as ProjectJoinValidatorContract;
 use App\Projects\Exceptions\CrossProjectEdge;
 
 /**
@@ -28,7 +28,7 @@ final readonly class SendMessageHandler implements CommandHandler
 {
     public function __construct(
         private MessageParticipants $participants,
-        private ProjectEdges $edges,
+        private ProjectJoinValidatorContract $edges,
         private SubagentReportService $reports,
     ) {}
 

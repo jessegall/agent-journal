@@ -9,7 +9,7 @@ use App\Bus\Contracts\Pipe;
 use App\Drivers\Hooks\CallStages\RenderedCall;
 use App\Drivers\Hooks\DriverReply;
 use App\Drivers\Models\HookCall;
-use App\Drivers\Support\Storage\RecordedSteps;
+use App\Drivers\Support\Storage\Data\RecordedSteps;
 use App\Records\Models\Link;
 use App\States\StateTypes;
 
@@ -23,12 +23,12 @@ final readonly class SaveCall implements Pipe
 
     public function handle(RenderedCall $rendered): DriverReply
     {
-        $answer = $rendered->answer;
+        $hookReply = $rendered->hookReply;
 
         // Only a line the reply really holds is acknowledged, on this same stack before it is saved, and a waiting
         // message is consumed; a replay returns the saved reply and never reaches here, so nothing settles twice.
-        foreach ($answer->receiptKeysHeldBy($rendered->reply->stdout) as $receiptKey) {
-            $answer->stack->acknowledgeContextLine($receiptKey);
+        foreach ($hookReply->receiptKeysHeldBy($rendered->reply->stdout) as $receiptKey) {
+            $hookReply->stack->acknowledgeContextLine($receiptKey);
             $waiting = PendingAgentMessage::findLockedOfReceipt($receiptKey);
 
             if ($waiting !== null) {
@@ -36,11 +36,11 @@ final readonly class SaveCall implements Pipe
             }
         }
 
-        $rendered->row->saveFrames($answer->stack->records(), $this->types->ticking());
+        $rendered->row->saveFrames($hookReply->stack->records(), $this->types->ticking());
         $call = new HookCall();
 
-        $recordedAs = $rendered->reply->recordedAs($answer->decision->answerType());
-        $recordedSteps = RecordedSteps::of($answer->steps);
+        $recordedAs = $rendered->reply->recordedAs($hookReply->decision->replyType());
+        $recordedSteps = RecordedSteps::of($hookReply->steps);
 
         $call->recordFor(
             $rendered->call->identity,

@@ -78,9 +78,9 @@ final class EventProducerTest extends TestCase
             ->violations($expected, self::BUS_PUBLISHER);
 
         $this->assertSame([
-            self::FIXTURES.'/Handlers/AnswerFixtureHandler.php:21 AnswerFixtureHandler::handle sends FixtureChanged '
-                .'through new AfterCommit(): only '.self::FIXTURES.'/Senders/Forwarder.php send it',
             self::FIXTURES.'/Handlers/FinishFixtureHandler.php:21 FinishFixtureHandler::handle sends FixtureFinished through ->dispatch(), a migrated fact: only FixtureTask::finish raises it, and the bus releases it',
+            self::FIXTURES.'/Handlers/ReplyFixtureHandler.php:21 ReplyFixtureHandler::handle sends FixtureChanged '
+                .'through new AfterCommit(): only '.self::FIXTURES.'/Senders/Forwarder.php send it',
             self::FIXTURES.'/Models/FixtureTask.php:43 FixtureTask::announce sends FixtureChanged through '
                 .'->dispatch(): only '.self::FIXTURES.'/Senders/Forwarder.php send it',
             self::FIXTURES.'/Senders/OtherSenders.php:20 OtherSenders::byFacadeAlias sends FixtureChanged through '

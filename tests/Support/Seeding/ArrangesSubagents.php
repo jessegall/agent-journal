@@ -10,7 +10,7 @@ use App\Agents\Models\Agent;
 use App\Agents\Models\AgentSession;
 use App\Agents\Models\SubagentAssignment;
 use App\Agents\Models\SubagentJob;
-use App\Sessions\SessionTokens;
+use App\Sessions\SessionTokenService;
 use Carbon\CarbonImmutable;
 use Tests\Support\Seeding\Exceptions\FixtureRefused;
 
@@ -45,7 +45,7 @@ trait ArrangesSubagents
             ?? throw FixtureRefused::missingAlias('session', $child, $parent);
 
         $this->rememberAgent($child, Agent::findWithId($started->childId)->get());
-        $token = $this->app->make(SessionTokens::class)->newTokenFor($session);
+        $token = $this->app->make(SessionTokenService::class)->newTokenFor($session);
         $this->starts[$child] = new StartedSession($session, $token);
         $this->startNames[$child][] = $child;
         $this->startAgents[$child] = $child;

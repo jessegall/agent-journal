@@ -36,8 +36,8 @@ use App\Actors\SystemActor;
 use App\Actors\SystemActors;
 use App\Actors\UserPresences;
 use App\Agents\Status\Contracts\UserPresences as UserPresencesContract;
-use App\Inboxes\Contracts\InboxMemberPolicies as InboxMemberPoliciesContract;
-use App\Inboxes\InboxMemberPolicies;
+use App\Inboxes\Contracts\InboxMemberPolicyRegistry as InboxMemberPolicyRegistryContract;
+use App\Inboxes\InboxMemberPolicyRegistry;
 use App\Providers\Concerns\LoadsCoreRoutes;
 use App\States\Contracts\Work\ActorStackSessions;
 use App\Support\ServerClock;
@@ -57,8 +57,8 @@ final class ActorsServiceProvider extends ServiceProvider
     public function register(): void
     {
         $this->app->singleton(SystemEntryPolicies::class);
-        $this->app->singleton(InboxMemberPolicies::class);
-        $this->app->alias(InboxMemberPolicies::class, InboxMemberPoliciesContract::class);
+        $this->app->singleton(InboxMemberPolicyRegistry::class);
+        $this->app->alias(InboxMemberPolicyRegistry::class, InboxMemberPolicyRegistryContract::class);
         $this->app->alias(SystemEntryPolicies::class, SystemEntryPoliciesContract::class);
         $this->app->bind(CurrentActor::class, ActorStore::class);
         $this->app->bind(CurrentActorSetter::class, ActorStore::class);

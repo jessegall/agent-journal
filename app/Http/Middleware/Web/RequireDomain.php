@@ -6,7 +6,7 @@ namespace App\Http\Middleware\Web;
 
 use App\Domains\Contracts\DomainAvailability;
 use App\Domains\DomainRegistry;
-use App\Http\Responses\PageActionAnswers;
+use App\Http\Responses\PageActionResponses;
 use Closure;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -18,7 +18,7 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
  */
 final readonly class RequireDomain
 {
-    public function __construct(private DomainAvailability $domains, private PageActionAnswers $answers) {}
+    public function __construct(private DomainAvailability $domains, private PageActionResponses $responses) {}
 
     /**
      * @param  Closure(Request): Response  $next
@@ -36,7 +36,7 @@ final readonly class RequireDomain
 
         $url = route('settings.settings', ['section' => DomainRegistry::switchKeyOf($domain)], false);
 
-        return $this->answers->toWithNotice(
+        return $this->responses->toWithNotice(
             $url,
             "{$domain} is switched off. Switch it on here to open its pages.",
         );

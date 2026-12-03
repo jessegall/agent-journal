@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Loaders\Drafts;
 
-use App\Http\Drafts\Data\DraftAnswersInput;
+use App\Http\Drafts\Data\DraftRepliesInput;
 use App\Http\Navigation\Support\DraftProducers;
 use App\Http\Pages\Data\DraftedRecordData;
 
@@ -16,8 +16,8 @@ final readonly class DraftRecordLoader
 {
     public function __construct(private DraftProducers $producers) {}
 
-    public function __invoke(DraftAnswersInput $input): DraftedRecordData
+    public function __invoke(DraftRepliesInput $input): DraftedRecordData
     {
-        return $this->producers->producerFor($input->noun)->draft($input->answers);
+        return $this->producers->producerFor($input->noun)->draft($input->replies);
     }
 }

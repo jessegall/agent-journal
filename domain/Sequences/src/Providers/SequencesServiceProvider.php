@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Sequences\Providers;
 
-use App\Records\Contracts\RecordSummaries;
+use App\Records\Contracts\RecordSummaryRegistry as RecordSummaryRegistryContract;
 use Domain\Sequences\Models\SequenceRun;
 use Domain\Sequences\Resolvers\AskedSequenceRunResolver;
 use Domain\Sequences\Resolvers\NamedSequenceResolver;
@@ -23,7 +23,7 @@ final class SequencesServiceProvider extends ServiceProvider
         $this->app->scoped(NamedSequenceResolver::class);
     }
 
-    public function boot(RecordSummaries $summaries): void
+    public function boot(RecordSummaryRegistryContract $summaries): void
     {
         $this->loadRoutesFrom(dirname(__DIR__, 2).'/routes/pages.php');
 

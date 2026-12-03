@@ -332,7 +332,7 @@ final class ShellRequest extends JournalModel implements ProjectOwned, ReadableM
      *
      * @throws RequestTransitionRefused
      */
-    public function answerWith(RuleProposal $proposal): void
+    public function replyWith(RuleProposal $proposal): void
     {
         if ($this->status->restartsCollection()) {
             $this->revise();

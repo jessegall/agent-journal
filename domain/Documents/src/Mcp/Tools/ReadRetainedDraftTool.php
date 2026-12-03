@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Domain\Documents\Mcp\Tools;
 
 use App\Mcp\Attributes\VisibleToProfiles;
-use App\Mcp\Contracts\Continuations;
-use App\Mcp\Contracts\TextFields;
+use App\Mcp\Contracts\ContinuationCodec as ContinuationCodecContract;
+use App\Mcp\Contracts\TextFieldPager as TextFieldPagerContract;
 use App\Mcp\Data\ToolResult;
 use App\Mcp\Enums\DiscoveryProfile;
 use App\Mcp\Support\Continuation;
@@ -25,8 +25,8 @@ final class ReadRetainedDraftTool extends PublicationReadTool
 {
     public function __construct(
         private readonly DraftReader $drafts,
-        private readonly Continuations $continuations,
-        private readonly TextFields $fields,
+        private readonly ContinuationCodecContract $continuations,
+        private readonly TextFieldPagerContract $fields,
     ) {}
 
     public function schema(JsonSchema $schema): array

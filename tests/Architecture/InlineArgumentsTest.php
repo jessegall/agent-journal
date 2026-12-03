@@ -42,7 +42,7 @@ final class InlineArgumentsTest extends TestCase
 
         foreach (ScanCache::findingsInFolders(new InlineArgumentScan(), $folders) as $path => $results) {
             // The shell rule tables are data written as calls: a method per rule would only scatter the table.
-            if (str_contains($path, '/app/Support/Rules/')) {
+            if (str_contains($path, '/app/Shell/Rules/BuiltIn/')) {
                 continue;
             }
 

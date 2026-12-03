@@ -23,7 +23,7 @@ use App\Search\Enums\ScoreTier;
 use App\Search\Enums\SearchSurface;
 use App\Search\Exceptions\SearchBatchInvalid;
 use App\Search\WorkAllowance;
-use App\Support\RecordIdentity;
+use App\Support\Data\RecordIdentity;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -102,7 +102,7 @@ final class SearchBatchTest extends TestCase
         SearchBatch::exhausted('v1', $hits);
     }
 
-    public function test_a_refresh_answers_what_it_was_asked_and_drops_the_rest(): void
+    public function test_a_refresh_replies_what_it_was_asked_and_drops_the_rest(): void
     {
         $kept = new HitIdentity('tasks.task', 'tasks.task', self::FIRST_ID);
         $dropped = new HitIdentity('tasks.task', 'tasks.task', self::SECOND_ID);

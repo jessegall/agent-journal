@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Processes\Dtos;
 
-use App\Processes\Declarations\VerificationContract;
+use App\Processes\Declarations\Data\VerificationContract;
 use App\Processes\Models\ReaderRevision;
 use App\Shell\Models\RuleRevision;
 use Spatie\LaravelData\Dto;

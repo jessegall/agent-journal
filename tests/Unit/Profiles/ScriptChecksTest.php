@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Unit\Profiles;
 
 use App\Domains\Contracts\DomainAvailability;
-use App\Scripts\Contracts\ScriptChecks;
+use App\Scripts\Contracts\ScriptChecker as ScriptCheckerContract;
 use App\Scripts\Data\ScriptSource;
 use App\Scripts\Data\TextOperand;
 use App\Scripts\ScriptKeywordRegistry;
@@ -32,7 +32,7 @@ SCRIPT, ['tests' => [
             'timeout_seconds' => 600,
         ]]);
 
-        $check = $this->app->make(ScriptChecks::class)->check($source);
+        $check = $this->app->make(ScriptCheckerContract::class)->check($source);
 
         $this->assertSame([], $check->diagnostics);
         $this->assertNotNull($check->compiled);
@@ -53,7 +53,7 @@ SCRIPT, ['tests' => [
         int $line,
         int $column,
     ): void {
-        $check = $this->app->make(ScriptChecks::class)->check(new ScriptSource($source));
+        $check = $this->app->make(ScriptCheckerContract::class)->check(new ScriptSource($source));
 
         $this->assertNull($check->compiled);
         $diagnostic = $check->diagnostics[0];
@@ -78,7 +78,7 @@ SCRIPT, ['tests' => [
         $this->app->make(DomainAvailability::class)->shouldReceive('isEnabled')->with('Core')->andReturn(true);
         $source = new ScriptSource("ON STOP\nNOTE \"Retain \\\"évidence\\\".\"\nEND");
 
-        $check = $this->app->make(ScriptChecks::class)->check($source);
+        $check = $this->app->make(ScriptCheckerContract::class)->check($source);
 
         $this->assertSame([], $check->diagnostics);
         $this->assertNotNull($check->compiled);

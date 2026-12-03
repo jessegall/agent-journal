@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Scripts;
 
-use App\Actors\Contracts\AgentTexts;
+use App\Actors\Contracts\AgentTextRenderer;
 use App\Agents\Data\AgentText;
 use App\Processes\Contracts\StopPreparer;
 use App\Processes\Dtos\StopPreparation;
@@ -15,7 +15,7 @@ use App\Profiles\Enums\ProfileRunStatus;
 use App\Profiles\Models\ProfileRun;
 use App\Profiles\Models\ProfileStepResult;
 use App\Scripts\Contracts\ProfileScripts;
-use App\Scripts\Contracts\ScriptChecks;
+use App\Scripts\Contracts\ScriptChecker as ScriptCheckerContract;
 use App\Scripts\Data\CompiledScript;
 use App\Scripts\Data\Instruction;
 use App\Scripts\Dtos\ProfileRevisionReference;
@@ -45,10 +45,10 @@ final readonly class ScriptStopPreparation implements StopPreparer
 
     public function __construct(
         private ProfileScripts $profiles,
-        private ScriptChecks $checks,
+        private ScriptCheckerContract $checks,
         private ScriptKeywordRegistry $keywords,
         private ObjectReader $reader,
-        private AgentTexts $texts,
+        private AgentTextRenderer $texts,
     ) {}
 
     public function prepare(StopPreparationRequest $request): StopPreparation
@@ -70,7 +70,7 @@ final readonly class ScriptStopPreparation implements StopPreparer
         );
 
         if (! $run->status->isUnfinished()) {
-            return $this->answer($run, notifiesOwner: false);
+            return $this->reply($run, notifiesOwner: false);
         }
 
         $driver = $this->currentDriver($script);
@@ -119,7 +119,7 @@ final readonly class ScriptStopPreparation implements StopPreparer
         if ($held->isDefined()) {
             $run->finish(ProfileRunStatus::Held, (string) $held->get()->message, $held->get()->unchanged_returns);
 
-            return $this->answer($run, notifiesOwner: false);
+            return $this->reply($run, notifiesOwner: false);
         }
 
         $handler = $driver->handlers[self::TRIGGER];
@@ -202,10 +202,10 @@ final readonly class ScriptStopPreparation implements StopPreparer
         $wasHeld = $run->followsHeldRun();
         $run->finish(ProfileRunStatus::Held, $this->texts->render($reason), $unchangedReturns);
 
-        return $this->answer($run, notifiesOwner: ! $wasHeld);
+        return $this->reply($run, notifiesOwner: ! $wasHeld);
     }
 
-    private function answer(ProfileRun $run, bool $notifiesOwner): StopPreparation
+    private function reply(ProfileRun $run, bool $notifiesOwner): StopPreparation
     {
         return match ($run->status) {
             ProfileRunStatus::Running, ProfileRunStatus::Suspended => StopPreparation::preparing(),

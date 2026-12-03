@@ -6,7 +6,7 @@ namespace Tests\Support;
 
 use App\Agents\Contracts\HookInput;
 use App\Drivers\Contracts\DriverCall;
-use App\Drivers\Hooks\HookPayload;
+use App\Drivers\Hooks\Dtos\HookPayload;
 use App\Drivers\Hooks\JudgedCall;
 use App\Support\Inputs\Dtos\HookIdentity;
 

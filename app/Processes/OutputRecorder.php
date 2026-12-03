@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Processes;
 
 use App\Agents\Exceptions\FileUnwritable;
-use App\Bus\Answers\AnswerFrames;
+use App\Bus\Results\ResultFrames;
 use App\Processes\Dtos\CapturedChunk;
 use App\Processes\Dtos\PartEnd;
 use App\Processes\Events\OutputChunkCommitted;
@@ -29,7 +29,7 @@ final readonly class OutputRecorder implements OutputRecorderContract
 {
     public const string DISK = 'process-output';
 
-    public function __construct(private Files $files, private AnswerFrames $answers, private ManifestCheck $manifest) {}
+    public function __construct(private Files $files, private ResultFrames $replies, private ManifestCheck $manifest) {}
 
     public function append(CapturedChunk $chunk): OutputPosition
     {
@@ -46,7 +46,7 @@ final readonly class OutputRecorder implements OutputRecorderContract
         $this->write(FilePath::in(Place::ProcessOutput, $relative), $chunk->bytes);
         $stored = OutputChunk::create($chunk, $offset, $relative);
         $chunk->part->captureUpTo($stored);
-        $this->answers->afterCommit(new OutputChunkCommitted($chunk->part->id, $stream, $offset, $stored->length));
+        $this->replies->afterCommit(new OutputChunkCommitted($chunk->part->id, $stream, $offset, $stored->length));
 
         return new OutputPosition($chunk->stream, $offset + $stored->length);
     }

@@ -14,7 +14,7 @@ use App\States\Contracts\Work\SubjectState;
 use App\States\Contracts\Work\UniqueSubjectState;
 use App\States\Contracts\Work\WaitingState;
 use App\States\References\SubjectReference;
-use App\Support\RecordIdentity;
+use App\Support\Data\RecordIdentity;
 use Domain\Tasks\Commands\RefreshTaskWait\RefreshTaskWaitCommand;
 use Domain\Tasks\Events\StartWaitReviewed;
 use Domain\Tasks\Events\TaskCancelled;

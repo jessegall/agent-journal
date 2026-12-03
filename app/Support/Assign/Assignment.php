@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Support\Assign;
 
-use App\Support\RecordIdentity;
+use App\Support\Data\RecordIdentity;
 
 /**
  * The one current holder of a record, with the reference a later change must name.

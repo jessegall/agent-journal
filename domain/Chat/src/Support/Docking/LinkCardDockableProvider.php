@@ -9,7 +9,7 @@ use App\Projects\Dtos\ProjectOwner;
 use App\Records\Contracts\RecordRepository;
 use App\Records\Exceptions\RecordUnavailable;
 use App\Records\Pages\Data\RecordCard;
-use App\Support\RecordIdentity;
+use App\Support\Data\RecordIdentity;
 use Domain\Chat\Contracts\Docking\CardContext;
 use Domain\Chat\Contracts\Docking\Dockable;
 use Domain\Chat\Contracts\Docking\DockableProvider;

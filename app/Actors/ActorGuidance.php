@@ -6,7 +6,7 @@ namespace App\Actors;
 
 use App\Actors\Contracts\ActorAttention;
 use App\Actors\Contracts\ActorGuidance as ActorGuidanceContract;
-use App\Actors\Contracts\AgentTexts;
+use App\Actors\Contracts\AgentTextRenderer;
 use App\Agents\Data\AgentText;
 use App\Agents\Models\PendingAgentMessage;
 
@@ -15,7 +15,7 @@ use App\Agents\Models\PendingAgentMessage;
  */
 final readonly class ActorGuidance implements ActorGuidanceContract
 {
-    public function __construct(private ActorAttention $attention, private AgentTexts $texts) {}
+    public function __construct(private ActorAttention $attention, private AgentTextRenderer $texts) {}
 
     public function retain(ActorReference $actor, AgentText $guidance, string $key): void
     {

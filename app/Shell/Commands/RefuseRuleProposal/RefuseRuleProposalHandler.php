@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Shell\Commands\RefuseRuleProposal;
 
-use App\Bus\Answers\AfterCommit;
 use App\Bus\Contracts\CommandHandler;
-use App\Processes\Events\ProposedRuleRefused;
+use App\Bus\Results\AfterCommit;
+use App\Shell\Events\ProposedRuleRefused;
 use App\Shell\Exceptions\RequestTransitionRefused;
 use App\Shell\Exceptions\RuleProposalRefused;
 use App\Shell\Models\RuleProposal;

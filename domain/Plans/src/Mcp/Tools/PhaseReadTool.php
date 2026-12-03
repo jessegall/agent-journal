@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Plans\Mcp\Tools;
 
 use App\Mcp\Attributes\VisibleToProfiles;
-use App\Mcp\Contracts\Continuations;
+use App\Mcp\Contracts\ContinuationCodec as ContinuationCodecContract;
 use App\Mcp\Data\NextAction;
 use App\Mcp\Data\ToolResult;
 use App\Mcp\Enums\DiscoveryProfile;
@@ -27,7 +27,7 @@ final class PhaseReadTool extends JournalReadTool
 {
     public function __construct(
         private readonly PlanRepository $plans,
-        private readonly Continuations $continuations,
+        private readonly ContinuationCodecContract $continuations,
     ) {}
 
     public function schema(JsonSchema $schema): array

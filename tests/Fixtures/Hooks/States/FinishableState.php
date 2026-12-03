@@ -9,7 +9,7 @@ use App\States\Contracts\Work\FinishingState;
 use App\States\AgentState;
 use App\States\Contracts\Work\UniqueSubjectState;
 use App\States\References\SubjectReference;
-use App\Support\RecordIdentity;
+use App\Support\Data\RecordIdentity;
 use Tests\Fixtures\Hooks\SubjectIds;
 
 /**

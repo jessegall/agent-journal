@@ -12,7 +12,7 @@ use App\Records\Exceptions\RecordUnavailable;
 use App\Support\Assign\AssigneeIdentity;
 use App\Support\Assign\Assignment;
 use App\Support\AssignmentResult;
-use App\Support\RecordIdentity;
+use App\Support\Data\RecordIdentity;
 
 final readonly class AssignmentRelease
 {

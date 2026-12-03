@@ -9,7 +9,7 @@ use App\Skills\ConditionTree;
 use App\Skills\Contracts\SkillRepository;
 use App\Skills\Dtos\SkillOwner;
 use App\Skills\Exceptions\SkillDeclarationInvalid;
-use App\Skills\MarkdownParts;
+use App\Skills\FileMarkdownPartReader;
 use App\Skills\Repositories\Support\SkillCatalogue;
 use App\Skills\SkillRegistry;
 use App\Skills\StoredSkillSource;
@@ -49,7 +49,7 @@ final class SkillCatalogueTest extends TestCase
         return SkillCatalogue::build(
             $registry,
             $this->app,
-            new CanonicalRenderer($this->app->make(MarkdownParts::class)),
+            new CanonicalRenderer($this->app->make(FileMarkdownPartReader::class)),
             $this->app->make(ConditionTree::class),
             $this->app->make(StoredSkillSource::class),
         );

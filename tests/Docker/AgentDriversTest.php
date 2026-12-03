@@ -45,7 +45,7 @@ final class AgentDriversTest extends DockerTestCase
 
     #[Test]
     #[DataProvider('drivers')]
-    public function the_driver_answers_a_message(AgentDriver $driver, string $model, string $account): void
+    public function the_driver_replies_a_message(AgentDriver $driver, string $model, string $account): void
     {
         $login = config('journal.accounts.root')."/{$account}/".basename($driver->credentialsFile());
 
@@ -57,12 +57,12 @@ final class AgentDriversTest extends DockerTestCase
         $session = $this->newSessionId();
 
         $this->runOnce($driver, new AgentRun($model, 'low', self::FIRST_PROMPT, $account, $agent, false, $session));
-        $answer = $this->runOnce(
+        $reply = $this->runOnce(
             $driver,
             new AgentRun($model, 'low', self::SECOND_PROMPT, $account, $agent, true, $session),
         );
 
-        $this->assertStringContainsStringIgnoringCase(self::KEPT_WORD, $answer);
+        $this->assertStringContainsStringIgnoringCase(self::KEPT_WORD, $reply);
     }
 
     /**

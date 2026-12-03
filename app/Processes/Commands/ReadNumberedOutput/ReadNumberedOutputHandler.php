@@ -52,7 +52,7 @@ final readonly class ReadNumberedOutputHandler implements CommandHandler
     private function describe(PartSummary $part): string
     {
         $code = $part->code === null ? '' : " with code {$part->code}";
-        $result = PartResult::fromAnswer($part->partSummary)->describe();
+        $result = PartResult::fromReply($part->partSummary)->describe();
 
         return "{$part->operation} {$part->end}{$code}".($result === '' ? '' : ": {$result}");
     }

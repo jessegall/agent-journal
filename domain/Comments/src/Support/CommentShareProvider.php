@@ -8,7 +8,7 @@ use App\Projects\Dtos\ProjectOwner;
 use App\Records\Contracts\ShareBudget;
 use App\Records\Contracts\ShareRecordProvider;
 use App\Records\Exceptions\RecordUnavailable;
-use App\Support\RecordIdentity;
+use App\Support\Data\RecordIdentity;
 use App\Support\ShareContentRequest;
 use App\Support\SharedContent;
 use App\Support\ShareRecordCard;

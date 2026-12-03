@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace Tests\Machinery\Bus;
 
-use App\Bus\Answers\AfterCommit;
-use App\Bus\Answers\AnswerFrames;
 use App\Bus\Dtos\TransactionOptions;
 use App\Bus\Enums\TransactionIsolation;
 use App\Bus\EventUnitLifecycle;
 use App\Bus\ListenerRegistry;
+use App\Bus\Results\AfterCommit;
+use App\Bus\Results\ResultFrames;
 use Generator;
 use Illuminate\Database\ConnectionInterface;
 use Illuminate\Database\Schema\Blueprint;
@@ -139,7 +139,7 @@ final class OrderedStreamTest extends TestCase
 
     private function stream(string $label): void
     {
-        $this->app->make(AnswerFrames::class)->driveScoped(function () use ($label): Generator {
+        $this->app->make(ResultFrames::class)->driveScoped(function () use ($label): Generator {
             yield new AfterCommit(new StreamedRenameNoticed($label));
         });
     }

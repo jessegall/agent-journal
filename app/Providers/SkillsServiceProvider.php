@@ -13,7 +13,7 @@ use App\Skills\ConditionTree;
 use App\Skills\Contracts\SkillRepository as SkillRepositoryContract;
 use App\Skills\Data\SkillContext;
 use App\Skills\FileAccessPolicy;
-use App\Skills\MarkdownParts;
+use App\Skills\FileMarkdownPartReader;
 use App\Skills\Policies\SkillAuthoringPolicy;
 use App\Skills\Policies\SkillPolicy;
 use App\Skills\Repositories\SkillRepository;
@@ -23,7 +23,7 @@ use App\Skills\Repositories\Support\SkillContextReader;
 use App\Skills\SkillRegistry;
 use App\Skills\SkillTables;
 use App\Skills\StoredSkillSource;
-use App\Skills\Support\Reads\Contracts\MarkdownParts as MarkdownPartsContract;
+use App\Skills\Support\Reads\Contracts\MarkdownPartReader;
 use App\Support\Reads\ReadOnlyStretch;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Contracts\Foundation\Application;
@@ -39,7 +39,7 @@ final class SkillsServiceProvider extends ServiceProvider
     public function register(): void
     {
         $this->app->bind(FileAccessPolicyContract::class, FileAccessPolicy::class);
-        $this->app->bind(MarkdownPartsContract::class, MarkdownParts::class);
+        $this->app->bind(MarkdownPartReader::class, FileMarkdownPartReader::class);
         $this->app->scoped(ReadOnlyStretch::class);
         $this->app->scoped(SkillContextReader::class);
         $this->app->scoped(SessionSkillStatusReader::class);

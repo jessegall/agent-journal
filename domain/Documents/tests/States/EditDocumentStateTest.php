@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Documents\Tests\States;
 
-use App\Drivers\Hooks\Enums\AnswerType;
+use App\Drivers\Hooks\Enums\ReplyType;
 use App\States\AgentState;
 use App\States\Contracts\StateBuilder;
 use Domain\Documents\Events\DocumentClosed;
@@ -49,8 +49,8 @@ final class EditDocumentStateTest extends TestCase
     public function test_a_stop_is_held_once_while_the_draft_is_open(): void
     {
         $this->journal->stateOn('Writer', $this->editing(), fn (StateHandle $editing) => $editing
-            ->stop(fn (StateAssert $state) => $state->answers(AnswerType::Deny))
-            ->stopAfterRefusal(fn (StateAssert $state) => $state->answers(AnswerType::Delegate)));
+            ->stop(fn (StateAssert $state) => $state->replies(ReplyType::Deny))
+            ->stopAfterRefusal(fn (StateAssert $state) => $state->replies(ReplyType::Delegate)));
     }
 
     public function test_an_older_drafts_close_leaves_it_open_and_its_own_close_ends_it(): void

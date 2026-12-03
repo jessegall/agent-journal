@@ -55,7 +55,7 @@ final class RouteCall
      *
      * @var array<string, mixed>
      */
-    public private(set) array $answer = [];
+    public private(set) array $reply = [];
 
     /**
      * The address a recorded page request was sent to, in place of the one built from the route's name.
@@ -164,11 +164,11 @@ final class RouteCall
     /**
      * The fields the answer holds, so a key the other side reads cannot drift from the one the route writes.
      *
-     * @param  array<string, mixed>  $answer
+     * @param  array<string, mixed>  $reply
      */
-    public function answers(array $answer): self
+    public function replies(array $reply): self
     {
-        $this->answer = $answer;
+        $this->reply = $reply;
 
         return $this;
     }

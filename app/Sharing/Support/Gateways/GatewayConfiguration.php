@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Sharing\Support\Gateways;
 
+use App\Sharing\Support\Gateways\Data\GatewaySettings;
+
 /**
  * One immutable settings revision of a gateway configuration: which configuration, its version and its settings.
  */

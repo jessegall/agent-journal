@@ -6,7 +6,7 @@ namespace Tests\Support\Processes;
 
 use App\Shell\Commands\OpenShellRequest\OpenShellRequestCommand;
 use App\Shell\Data\RuleExample;
-use App\Shell\Declarations\RuleDeclaration;
+use App\Shell\Declarations\Data\RuleDeclaration;
 use App\Shell\Enums\RequestPauseReason;
 use Tests\Fixtures\Agents\TestStart;
 use Tests\Fixtures\Processes\AcmeDeclarations;

@@ -33,11 +33,11 @@ final class PendingSkillReads extends Data
     /**
      * The requests a read of the skill at that moment leaves waiting.
      */
-    public function withoutAnsweredBy(string $skillKey, int $atMicroseconds): self
+    public function withoutRepliedBy(string $skillKey, int $atMicroseconds): self
     {
         $reads = array_filter(
             $this->reads,
-            fn (PendingSkillRead $read) => ! $read->isAnsweredBy($skillKey, $atMicroseconds),
+            fn (PendingSkillRead $read) => ! $read->isRepliedBy($skillKey, $atMicroseconds),
         );
 
         return new self(array_values($reads));
@@ -48,14 +48,14 @@ final class PendingSkillReads extends Data
      *
      * @return list<string>
      */
-    public function answeredBy(string $skillKey, int $atMicroseconds): array
+    public function repliedBy(string $skillKey, int $atMicroseconds): array
     {
-        $answered = array_filter(
+        $replied = array_filter(
             $this->reads,
-            fn (PendingSkillRead $read) => $read->isAnsweredBy($skillKey, $atMicroseconds),
+            fn (PendingSkillRead $read) => $read->isRepliedBy($skillKey, $atMicroseconds),
         );
 
-        return array_values(array_map(fn (PendingSkillRead $read) => $read->ask, $answered));
+        return array_values(array_map(fn (PendingSkillRead $read) => $read->ask, $replied));
     }
 
     /**

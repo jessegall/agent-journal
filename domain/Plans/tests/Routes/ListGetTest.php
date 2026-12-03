@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Plans\Tests\Routes;
 
 use App\Domains\DomainRegistry;
-use App\Http\Responses\PageActionAnswers;
+use App\Http\Responses\PageActionResponses;
 use App\Settings\Commands\DisableSettingGroup\DisableSettingGroupCommand;
 use App\Settings\Dtos\GroupReference;
 use Domain\Plans\Http\Controllers\PlansController;
@@ -60,6 +60,6 @@ final class ListGetTest extends GuardedRouteEntryTestCase
         $this->actingAs($journal->ownerUser())
             ->get(route('plans.list'))
             ->assertRedirect(route('settings.settings', ['section' => DomainRegistry::switchKeyOf('Plans')], false))
-            ->assertInertiaFlash(PageActionAnswers::NOTICE);
+            ->assertInertiaFlash(PageActionResponses::NOTICE);
     }
 }

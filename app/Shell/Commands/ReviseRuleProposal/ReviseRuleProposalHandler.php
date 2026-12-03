@@ -32,7 +32,7 @@ final readonly class ReviseRuleProposalHandler implements CommandHandler
         $this->proposals->revise($proposal, $command->expectedRevision, $command->proposed, $actor);
 
         if ($request !== null) {
-            $request->answerWith($proposal);
+            $request->replyWith($proposal);
         }
 
         return ProposalReceipt::of($proposal, $command->proposed);

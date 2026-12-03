@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Mcp\Tools;
 
-use App\Mcp\Contracts\NumberedPages;
+use App\Mcp\Contracts\NumberedPageReader as NumberedPageReaderContract;
 use App\Mcp\Data\ToolResult;
 use App\Mcp\Support\ListedPage;
 use App\Mcp\Support\ToolArguments;
 use App\Mcp\Tools\JournalReadTool;
-use App\Support\Assign\AssignmentData;
 use App\Support\Assign\AssignmentHolder;
+use App\Support\Assign\Data\AssignmentData;
 use App\Support\NumberedPage;
 use Domain\Tasks\Data\TaskExecutionData;
 use Domain\Tasks\Dtos\TaskFilters;
@@ -26,7 +26,7 @@ abstract class TaskListTool extends JournalReadTool
     /**
      * Takes the pages that turn a task list into numbered pages.
      */
-    public function __construct(private readonly NumberedPages $pages) {}
+    public function __construct(private readonly NumberedPageReaderContract $pages) {}
 
     final public function schema(JsonSchema $schema): array
     {
@@ -41,7 +41,7 @@ abstract class TaskListTool extends JournalReadTool
 
     final protected function read(ToolArguments $arguments): ToolResult
     {
-        return $this->pages->answer(
+        return $this->pages->reply(
             $this->name(),
             $arguments,
             fn (ToolArguments $initialArguments) => [

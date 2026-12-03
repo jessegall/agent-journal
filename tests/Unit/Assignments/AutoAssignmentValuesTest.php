@@ -7,7 +7,7 @@ namespace Tests\Unit\Assignments;
 use App\Assignments\CandidatesMembers;
 use App\Assignments\Enums\CandidatesMembersType;
 use App\Assignments\Exceptions\InvalidRecordIds;
-use App\Support\CandidatesReference;
+use App\Support\Data\CandidatesReference;
 use App\Support\OrderedRecordIds;
 use PHPUnit\Framework\TestCase;
 use Tests\Support\TestActors;

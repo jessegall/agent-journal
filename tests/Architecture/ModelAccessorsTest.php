@@ -15,18 +15,18 @@ use Tests\Support\TimeLimits\TimeLimit;
 #[TimeLimit(seconds: 60, reason: 'It parses every PHP file of app and domain.')]
 final class ModelAccessorsTest extends TestCase
 {
-    private const string FIXTURE = 'tests/Fixtures/ModelAccessors/AnswersAndAccessors.php';
+    private const string FIXTURE = 'tests/Fixtures/ModelAccessors/RepliesAndAccessors.php';
 
     private const string HOW_TO_FIX = 'Rewrite these with --fix: ';
 
-    public function test_every_parameterless_model_answer_is_an_accessor_and_no_accessor_has_a_side_effect(): void
+    public function test_every_parameterless_model_reply_is_an_accessor_and_no_accessor_has_a_side_effect(): void
     {
         $output = $this->checkOutput('app', 'domain');
 
         $this->assertNoResults(trim($output), self::HOW_TO_FIX.$output);
     }
 
-    public function test_answers_that_belong_in_an_accessor_and_accessors_with_side_effects_or_laravels_attribute_are_flagged(): void
+    public function test_replies_that_belong_in_an_accessor_and_accessors_with_side_effects_or_laravels_attribute_are_flagged(): void
     {
         preg_match_all('/\t(?:answer|accessor) (\w+)/', $this->checkOutput(self::FIXTURE), $flagged);
 

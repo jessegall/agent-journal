@@ -7,7 +7,7 @@ namespace App\Http\Controllers\Communication;
 use App\Bus\Attributes\Dispatches;
 use App\Bus\Contracts\CommandBus;
 use App\Http\Requests\Communication\MarkAllNotificationsReadRequest;
-use App\Http\Responses\PageActionAnswers;
+use App\Http\Responses\PageActionResponses;
 use App\Notifications\Commands\MarkAllNotificationsRead\MarkAllNotificationsReadCommand;
 use Illuminate\Http\RedirectResponse;
 
@@ -21,12 +21,12 @@ final readonly class MarkAllNotificationsReadController
     public function __invoke(
         MarkAllNotificationsReadRequest $request,
         CommandBus $commands,
-        PageActionAnswers $answers,
+        PageActionResponses $responses,
     ): RedirectResponse {
         do {
             $isDone = $commands->run($request->command());
         } while (! $isDone);
 
-        return $answers->back();
+        return $responses->back();
     }
 }

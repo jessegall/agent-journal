@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Support;
 
-use App\Bus\Answers\AnswerWork;
 use App\Bus\Contracts\Events\FactStaging;
 use App\Bus\EventUnit;
+use App\Bus\Results\ResultWork;
 use App\Support\Exceptions\OverlappingTransactionOwner;
 use Closure;
 use Illuminate\Database\Connection;
@@ -28,7 +28,7 @@ final class ActiveEventUnits
     /**
      * The work each open unit's attempt still owes its producers, opened and closed with the unit.
      *
-     * @var array<string, AnswerWork>
+     * @var array<string, ResultWork>
      */
     private array $works = [];
 
@@ -50,7 +50,7 @@ final class ActiveEventUnits
      *
      * @template TResult
      *
-     * @param  Closure(EventUnit, AnswerWork): TResult  $work  takes the unit and its attempt's answer work
+     * @param  Closure(EventUnit, ResultWork): TResult  $work  takes the unit and its attempt's answer work
      * @return TResult
      *
      * @throws OverlappingTransactionOwner when another connection's owner holds a unit open
@@ -65,12 +65,12 @@ final class ActiveEventUnits
         }
 
         $unit = new EventUnit($this->staging);
-        $answers = AnswerWork::of($unit);
+        $replies = ResultWork::of($unit);
         $this->units[$name] = $unit;
-        $this->works[$name] = $answers;
+        $this->works[$name] = $replies;
 
         try {
-            return $work($unit, $answers);
+            return $work($unit, $replies);
         } finally {
             unset($this->units[$name], $this->works[$name]);
         }
@@ -79,7 +79,7 @@ final class ActiveEventUnits
     /**
      * The answer work of the unit open for the connection's transaction, if an owner opened one.
      *
-     * @return Option<AnswerWork>
+     * @return Option<ResultWork>
      */
     public function workFor(ConnectionInterface $connection): Option
     {
@@ -89,7 +89,7 @@ final class ActiveEventUnits
     /**
      * The answer work opened with this unit; none for a unit no longer open.
      *
-     * @return Option<AnswerWork>
+     * @return Option<ResultWork>
      */
     public function workOf(EventUnit $unit): Option
     {

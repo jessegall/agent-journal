@@ -61,14 +61,14 @@ final class GuardCommandOriginTest extends TestCase
         $this->assertSame(0, $this->rowCount());
     }
 
-    public function test_an_eligible_command_that_returns_nothing_answers_eligible_with_no_value(): void
+    public function test_an_eligible_command_that_returns_nothing_replies_eligible_with_no_value(): void
     {
         $reply = $this->guarded()->guardedReply(new ClearNotesCommand(), fn () => CommandOriginStatus::Eligible);
 
         $this->assertEquals(new GuardedReply(CommandOriginStatus::Eligible, null), $reply);
     }
 
-    public function test_a_dropped_origin_answers_its_status_and_the_command_never_runs(): void
+    public function test_a_dropped_origin_replies_its_status_and_the_command_never_runs(): void
     {
         $reply = $this->guarded()->guardedReply(new WriteNoteCommand('stale'), fn () => CommandOriginStatus::Stale);
 

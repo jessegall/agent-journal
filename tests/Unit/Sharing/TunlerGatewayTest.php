@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace Tests\Unit\Sharing;
 
 use App\Sharing\Exceptions\GatewayOpenFailed;
+use App\Sharing\Support\Gateways\Data\GatewaySettings;
 use App\Sharing\Support\Gateways\GatewayConfiguration;
 use App\Sharing\Support\Gateways\GatewayEndpoint;
 use App\Sharing\Support\Gateways\GatewayOperation;
-use App\Sharing\Support\Gateways\GatewaySettings;
 use App\Sharing\Support\Gateways\TunlerGateway;
 use App\Sharing\Support\PublicAddresses;
 use Illuminate\Http\Client\Factory as HttpClient;

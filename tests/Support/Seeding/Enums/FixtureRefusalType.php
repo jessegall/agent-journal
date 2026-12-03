@@ -27,7 +27,7 @@ enum FixtureRefusalType
     case WrongRecord;
     case HookReplayed;
     case NotOneFrame;
-    case NoHookAnswer;
+    case NoHookReply;
     case FreshNameTwice;
     case SettingValue;
     case NoTestHost;

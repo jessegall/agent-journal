@@ -16,12 +16,12 @@ interface McpCall
 {
     /**
      * @param  array<string, mixed>  $arguments  what the agent sent, kept in its tool call log
-     * @param  Closure(): ToolResult  $toolAnswer
+     * @param  Closure(): ToolResult  $toolReply
      */
-    public function answerTool(string $tool, array $arguments, Closure $toolAnswer): ResponseFactory;
+    public function replyTool(string $tool, array $arguments, Closure $toolReply): ResponseFactory;
 
     /**
      * @param  Closure(): Response  $content
      */
-    public function answerResource(string $uri, Closure $content): Response;
+    public function replyResource(string $uri, Closure $content): Response;
 }

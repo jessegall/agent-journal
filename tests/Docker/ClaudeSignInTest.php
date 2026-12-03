@@ -37,11 +37,11 @@ final class ClaudeSignInTest extends DockerTestCase
      */
     private const int LOOK_LIMIT = 240;
 
-    private FilePath $answers;
+    private FilePath $replies;
 
     protected function tearDown(): void
     {
-        $this->app->make(Files::class)->deleteFolder($this->answers->parent(), Depth::levels(2));
+        $this->app->make(Files::class)->deleteFolder($this->replies->parent(), Depth::levels(2));
 
         parent::tearDown();
     }
@@ -50,12 +50,12 @@ final class ClaudeSignInTest extends DockerTestCase
     public function the_pasted_code_reaches_the_login_and_the_login_ends(): void
     {
         $files = $this->app->make(Files::class);
-        $this->answers = FilePath::in(Place::Accounts, 'sign-ins/test-'.Str::lower(Str::random(8)).'/answer');
-        $files->makeFolder($this->answers, Permissions::Shared);
+        $this->replies = FilePath::in(Place::Accounts, 'sign-ins/test-'.Str::lower(Str::random(8)).'/answer');
+        $files->makeFolder($this->replies, Permissions::Shared);
 
-        $answerMount = new Mount(
-            config('journal.accounts.root').'/'.$this->answers->relative,
-            dirname(ContainerSignIn::ANSWER_FILE),
+        $replyMount = new Mount(
+            config('journal.accounts.root').'/'.$this->replies->relative,
+            dirname(ContainerSignIn::REPLY_FILE),
             true,
         );
         $image = $this->app->make(AgentImageService::class)->prepare(new ClaudeDriver());
@@ -66,11 +66,11 @@ final class ClaudeSignInTest extends DockerTestCase
             new ClaudeSignIn()->command(),
             [],
             [],
-            [$answerMount],
+            [$replyMount],
         ));
         $this->started($container);
         $this->waitForLink($container);
-        $files->write($this->answers->child('code'), self::REFUSED_CODE, Permissions::Shared);
+        $files->write($this->replies->child('code'), self::REFUSED_CODE, Permissions::Shared);
 
         // The login ends by itself once its code is checked; the sign-in then sees no login file and fails.
         $this->exitCodeOf($container);

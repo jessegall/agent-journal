@@ -22,11 +22,11 @@ final class SourceNodeAttributes
      *
      * @var WeakMap<PhpClassNode|PhpPropertyNode, array<string, bool>>
      */
-    private WeakMap $answers;
+    private WeakMap $replies;
 
     private function __construct()
     {
-        $this->answers = new WeakMap();
+        $this->replies = new WeakMap();
     }
 
     public static function current(): self
@@ -41,14 +41,14 @@ final class SourceNodeAttributes
      */
     public function carries(PhpClassNode|PhpPropertyNode $node, string $attribute): bool
     {
-        $answers = $this->answers[$node] ?? [];
+        $replies = $this->replies[$node] ?? [];
 
-        if (! array_key_exists($attribute, $answers)) {
-            $answers[$attribute] = $node->getAttributes($attribute) !== [];
-            $this->answers[$node] = $answers;
+        if (! array_key_exists($attribute, $replies)) {
+            $replies[$attribute] = $node->getAttributes($attribute) !== [];
+            $this->replies[$node] = $replies;
         }
 
-        return $answers[$attribute];
+        return $replies[$attribute];
     }
 
     /**

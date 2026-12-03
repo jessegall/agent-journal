@@ -260,6 +260,7 @@ final readonly class NameVocabulary
 function nameFaults(array $names, NameVocabulary $vocabulary, string $forbiddenWordsFile): array
 {
     $forbidden = forbiddenWords($forbiddenWordsFile);
+    $allowedFolders = allowedWordFolders($forbiddenWordsFile);
     $betterVerbs = betterVerbs($forbiddenWordsFile);
     $verbs = $vocabulary->verbs;
     $commandVerbs = $vocabulary->commandVerbs;
@@ -271,7 +272,7 @@ function nameFaults(array $names, NameVocabulary $vocabulary, string $forbiddenW
 
     foreach ($names as $declared) {
         $reasons = array_filter([
-            forbiddenWordFault($declared, $forbidden),
+            forbiddenWordFault($declared, $forbidden, $allowedFolders),
             betterVerbFault($declared, $betterVerbs),
             // A test is named for its subject, which is judged itself: HandManagedSettingsToHostTest.
             isset($typeNames[preg_replace('/Test$/', '', $declared->name)]) && $declared->name !== preg_replace('/Test$/', '', $declared->name)
@@ -296,14 +297,30 @@ function nameFaults(array $names, NameVocabulary $vocabulary, string $forbiddenW
 
 /**
  * @param  array<string, string>  $forbidden
+ * @param  array<string, list<string>>  $allowedFolders  word => the folders, or with:<word> companions, that allow it
  */
-function forbiddenWordFault(DeclaredName $declared, array $forbidden): string|null
+function forbiddenWordFault(DeclaredName $declared, array $forbidden, array $allowedFolders): string|null
 {
     if ($declared->role === 'override') {
         return null;
     }
 
-    $words = array_values(array_unique(array_filter(wordsOf($declared->name), fn (string $word) => isset($forbidden[$word]))));
+    $nameWords = wordsOf($declared->name);
+    $ownerName = (string) preg_replace('/^.*\\\\/', '', $declared->owner);
+    $nameOwner = (string) preg_replace('/::.*$/', '', $declared->name);
+    $fileName = pathinfo((string) preg_replace('/:\d+$/', '', $declared->place), PATHINFO_FILENAME);
+    $companionWords = [
+        ...$nameWords,
+        ...wordsOf($ownerName),
+        ...wordsOf($nameOwner),
+        ...wordsOf($fileName),
+    ];
+    $isAllowedBy = fn (string $place) => str_starts_with($place, 'with:')
+        ? in_array(substr($place, strlen('with:')), $companionWords, true)
+        : str_contains($declared->place, $place);
+    $isForbiddenHere = fn (string $word) => isset($forbidden[$word])
+        && ! array_any($allowedFolders[$word] ?? [], $isAllowedBy);
+    $words = array_values(array_unique(array_filter($nameWords, $isForbiddenHere)));
 
     if ($words === []) {
         return null;
@@ -674,13 +691,34 @@ function forbiddenWords(string $file): array
     $words = [];
 
     foreach (file($file, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES) ?: [] as $line) {
-        if (! str_starts_with($line, '#') && ! str_starts_with($line, 'verb:')) {
+        if (! str_starts_with($line, '#') && ! str_starts_with($line, 'verb:') && ! str_starts_with($line, 'allow:')) {
             [$word, $why] = explode("\t", preg_replace('/^name:/', '', $line), 2) + [1 => ''];
             $words[strtolower(trim($word))] = trim($word).($why === '' ? '' : " ({$why})");
         }
     }
 
     return $words;
+}
+
+/**
+ * Where a forbidden word is allowed, on its lines that start with allow:: a folder, such as allow:answer
+ * domain/Questions/ for the questions domain, or with:<word> for a name, a member of a class or a name in a file
+ * that also holds that word, such as allow:answer with:question for AnswerQuestionController and QuestionEntryData::$answer.
+ *
+ * @return array<string, list<string>> word => folders
+ */
+function allowedWordFolders(string $file): array
+{
+    $folders = [];
+
+    foreach (file($file, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES) ?: [] as $line) {
+        if (str_starts_with($line, 'allow:')) {
+            [$word, $folder] = explode(' ', substr($line, strlen('allow:')), 2) + [1 => ''];
+            $folders[strtolower(trim($word))][] = trim($folder);
+        }
+    }
+
+    return $folders;
 }
 
 /**

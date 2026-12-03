@@ -21,8 +21,8 @@ use App\Http\Data\InstallationData;
 use App\Http\Data\LoaderReplyData;
 use App\Http\Data\LoginInput;
 use App\Http\Data\ViewerData;
-use App\Http\Drafts\Data\DraftAnswersInput;
 use App\Http\Drafts\Data\DraftQuestionsInput;
+use App\Http\Drafts\Data\DraftRepliesInput;
 use App\Http\Enums\LoaderStatus;
 use App\Http\Enums\ViewerType;
 use App\Http\Loaders\Agents\AgentToolCallLoader;
@@ -79,7 +79,7 @@ final class WebPages implements LoaderProvider, NavigationProvider, TypeProvider
             SubagentSummaryData::class,
             ReadReceiptPartData::class,
             AppContextData::class,
-            DraftAnswersInput::class,
+            DraftRepliesInput::class,
             DraftedRecordData::class,
             DraftQuestionsData::class,
             DraftQuestionsInput::class,

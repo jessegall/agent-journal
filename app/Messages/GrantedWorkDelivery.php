@@ -12,8 +12,8 @@ use App\Messages\Models\Message;
 use App\Messages\Models\MessageHandling;
 use App\Projects\Contracts\Work\StackTransaction;
 use App\States\Contracts\Work\AgentStacks;
-use App\States\StartPayloads\AnswerMessageStart;
 use App\States\StartPayloads\InboxReading;
+use App\States\StartPayloads\ReplyMessageStart;
 use App\States\StateBuilder;
 use App\Support\Time\Contracts\ServerClock;
 
@@ -94,7 +94,7 @@ final readonly class GrantedWorkDelivery
             return;
         }
 
-        $this->stacks->pushFor($reader, $this->states->make(new AnswerMessageStart($message, $reader->id)));
+        $this->stacks->pushFor($reader, $this->states->make(new ReplyMessageStart($message, $reader->id)));
         $grant->markDelivered($this->clock->now());
     }
 }

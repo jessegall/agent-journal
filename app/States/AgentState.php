@@ -16,7 +16,7 @@ use App\Agents\Inputs\ToolRequested;
 use App\Bus\Contracts\Command;
 use App\Drivers\Hooks\Contracts\HookDecider;
 use App\States\Contracts\Events\Event;
-use App\States\Decisions\Contracts\AnswerPart;
+use App\States\Decisions\Contracts\ReplyPart;
 use App\States\Decisions\Decision;
 use App\States\Inputs\Contracts\HookHandler;
 use Generator;
@@ -68,7 +68,7 @@ abstract class AgentState implements HookDecider, HookHandler
     /**
      * The agent's session started.
      *
-     * @return AnswerPart|Command<mixed>|Event|AgentState|Generator<int, AnswerPart|Command<mixed>|Event|AgentState>|void
+     * @return ReplyPart|Command<mixed>|Event|AgentState|Generator<int, ReplyPart|Command<mixed>|Event|AgentState>|void
      */
     public function onSessionStarted(SessionStarted $input)
     {
@@ -78,7 +78,7 @@ abstract class AgentState implements HookDecider, HookHandler
     /**
      * A prompt was handed to the agent, before it starts its turn on it.
      *
-     * @return AnswerPart|Command<mixed>|Event|AgentState|Generator<int, AnswerPart|Command<mixed>|Event|AgentState>|void
+     * @return ReplyPart|Command<mixed>|Event|AgentState|Generator<int, ReplyPart|Command<mixed>|Event|AgentState>|void
      */
     public function onPromptSubmitted(PromptSubmitted $input)
     {
@@ -88,7 +88,7 @@ abstract class AgentState implements HookDecider, HookHandler
     /**
      * The agent is about to run a shell line: deny it, rewrite it, or pass it on.
      *
-     * @return AnswerPart|Command<mixed>|Event|AgentState|Generator<int, AnswerPart|Command<mixed>|Event|AgentState>|void
+     * @return ReplyPart|Command<mixed>|Event|AgentState|Generator<int, ReplyPart|Command<mixed>|Event|AgentState>|void
      */
     public function onShellCommandRequested(ShellCommandRequested $input)
     {
@@ -98,7 +98,7 @@ abstract class AgentState implements HookDecider, HookHandler
     /**
      * The agent is about to create, change or remove files: deny it or pass it on.
      *
-     * @return AnswerPart|Command<mixed>|Event|AgentState|Generator<int, AnswerPart|Command<mixed>|Event|AgentState>|void
+     * @return ReplyPart|Command<mixed>|Event|AgentState|Generator<int, ReplyPart|Command<mixed>|Event|AgentState>|void
      */
     public function onFileEditRequested(FileEditRequested $input)
     {
@@ -108,7 +108,7 @@ abstract class AgentState implements HookDecider, HookHandler
     /**
      * The agent is about to call a tool that is no shell line, file edit or journal tool: deny it or pass it on.
      *
-     * @return AnswerPart|Command<mixed>|Event|AgentState|Generator<int, AnswerPart|Command<mixed>|Event|AgentState>|void
+     * @return ReplyPart|Command<mixed>|Event|AgentState|Generator<int, ReplyPart|Command<mixed>|Event|AgentState>|void
      */
     public function onToolRequested(ToolRequested $input)
     {
@@ -118,7 +118,7 @@ abstract class AgentState implements HookDecider, HookHandler
     /**
      * The agent wants to end its turn: a deny sends it back to work with the reason.
      *
-     * @return AnswerPart|Command<mixed>|Event|AgentState|Generator<int, AnswerPart|Command<mixed>|Event|AgentState>|void
+     * @return ReplyPart|Command<mixed>|Event|AgentState|Generator<int, ReplyPart|Command<mixed>|Event|AgentState>|void
      */
     public function onStopRequested(StopRequested $input)
     {
@@ -128,7 +128,7 @@ abstract class AgentState implements HookDecider, HookHandler
     /**
      * The agent's context was compacted, so what it was told before may be gone.
      *
-     * @return AnswerPart|Command<mixed>|Event|AgentState|Generator<int, AnswerPart|Command<mixed>|Event|AgentState>|void
+     * @return ReplyPart|Command<mixed>|Event|AgentState|Generator<int, ReplyPart|Command<mixed>|Event|AgentState>|void
      */
     public function onContextCompacted(ContextCompacted $input)
     {
@@ -138,7 +138,7 @@ abstract class AgentState implements HookDecider, HookHandler
     /**
      * A tool call of the agent ended; nothing can be refused any more, only noted or answered with lines.
      *
-     * @return AnswerPart|Command<mixed>|Event|AgentState|Generator<int, AnswerPart|Command<mixed>|Event|AgentState>|void
+     * @return ReplyPart|Command<mixed>|Event|AgentState|Generator<int, ReplyPart|Command<mixed>|Event|AgentState>|void
      */
     public function onToolFinished(ToolFinished $input)
     {
@@ -148,7 +148,7 @@ abstract class AgentState implements HookDecider, HookHandler
     /**
      * The agent's session ended.
      *
-     * @return AnswerPart|Command<mixed>|Event|AgentState|Generator<int, AnswerPart|Command<mixed>|Event|AgentState>|void
+     * @return ReplyPart|Command<mixed>|Event|AgentState|Generator<int, ReplyPart|Command<mixed>|Event|AgentState>|void
      */
     public function onSessionEnded(SessionEnded $input)
     {

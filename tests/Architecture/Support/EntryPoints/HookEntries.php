@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Support\EntryPoints;
 
-use App\Drivers\Contracts\DriverAdapters;
+use App\Drivers\Contracts\DriverAdapterRegistry as DriverAdapterRegistryContract;
 use App\Drivers\Hooks\Enums\HookEvent;
 
 /**
@@ -13,7 +13,7 @@ use App\Drivers\Hooks\Enums\HookEvent;
  */
 final readonly class HookEntries
 {
-    public function __construct(private DriverAdapters $adapters) {}
+    public function __construct(private DriverAdapterRegistryContract $adapters) {}
 
     /**
      * @return list<EntryPoint>

@@ -2,8 +2,8 @@
 
 declare(strict_types=1);
 
+use App\Records\Events\SettingsRevised;
 use App\Settings\Events\SettingsChanged;
-use App\Settings\Events\SettingsRevised;
 use Tests\Architecture\Support\EventRole;
 
 /**

@@ -74,7 +74,7 @@ final readonly class LoaderProps
             return [self::FAILURE => LoaderReplyData::unavailable($call->token)];
         }
 
-        return $this->answer($loader->get(), $call);
+        return $this->reply($loader->get(), $call);
     }
 
     /**
@@ -97,7 +97,7 @@ final readonly class LoaderProps
     /**
      * @return array<string, LoaderReplyData>
      */
-    private function answer(RegisteredLoader $loader, LoaderInput $call): array
+    private function reply(RegisteredLoader $loader, LoaderInput $call): array
     {
         try {
             $input = $loader->inputClass::validateAndCreate($call->input);

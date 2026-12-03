@@ -4,14 +4,14 @@ declare(strict_types=1);
 
 namespace App\Agents\Events;
 
-use App\Bus\Contracts\Events\AnsweredAtOnce;
+use App\Bus\Contracts\Events\RepliedAtOnce;
 use App\States\StateCatalog\Registration\Contracts\StateRegistration;
 
 /**
  * Raised while collecting state declarations: a domain listener registers its own state types here, at
  * once, through the narrow registration it is handed.
  */
-final readonly class StateTypesRequested implements AnsweredAtOnce, HookEvent
+final readonly class StateTypesRequested implements HookEvent, RepliedAtOnce
 {
     public function __construct(public StateRegistration $registry) {}
 }

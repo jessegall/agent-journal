@@ -6,6 +6,7 @@ namespace App\Drivers\Hooks;
 
 use App\Agents\Contracts\Domains\JournalToolNames;
 use App\Drivers\Exceptions\UnsupportedHook;
+use App\Drivers\Hooks\Dtos\HookPayload;
 use App\Support\Inputs\Data\DriverToolInput;
 
 /**

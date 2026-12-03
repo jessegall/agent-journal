@@ -56,18 +56,18 @@ final readonly class StateEventEffects
     {
         $audience = $this->audience($origin);
 
-        foreach ($origin->effects() as $answered) {
-            $effect = $answered instanceof Event
-                ? function () use ($answered, $origin): CommandOriginStatus {
+        foreach ($origin->effects() as $replied) {
+            $effect = $replied instanceof Event
+                ? function () use ($replied, $origin): CommandOriginStatus {
                     $status = $this->guard->check($origin);
 
                     if ($status === CommandOriginStatus::Eligible) {
-                        $this->events->dispatch($answered);
+                        $this->events->dispatch($replied);
                     }
 
                     return $status;
                 }
-            : fn () => $this->guardedRun($answered, $origin);
+            : fn () => $this->guardedRun($replied, $origin);
 
             $status = $this->admission->admit(
                 $origin->target->sessionId,
@@ -114,11 +114,11 @@ final readonly class StateEventEffects
     }
 
     /**
-     * @param  Command<mixed>  $answered
+     * @param  Command<mixed>  $replied
      */
-    private function guardedRun(Command $answered, StateEventOrigin $origin): CommandOriginStatus
+    private function guardedRun(Command $replied, StateEventOrigin $origin): CommandOriginStatus
     {
-        return $this->bus->runGuarded($answered, fn () => $this->guard->check($origin));
+        return $this->bus->runGuarded($replied, fn () => $this->guard->check($origin));
     }
 
     /**

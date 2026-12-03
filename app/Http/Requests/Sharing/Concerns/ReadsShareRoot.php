@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Requests\Sharing\Concerns;
 
 use App\Records\Contracts\RecordRepository;
-use App\Support\RecordIdentity;
+use App\Support\Data\RecordIdentity;
 use App\Support\RecordReference;
 
 /**

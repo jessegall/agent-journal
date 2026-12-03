@@ -28,7 +28,7 @@ final readonly class LoaderTypes
         foreach ($this->declarations->loaders() as $loader) {
             foreach ([
                 $loader->inputClass,
-                $loader->answerClass,
+                $loader->outputClass,
             ] as $dataClass) {
                 $imports[$this->owners->ownerOf($dataClass)][] = class_basename($dataClass);
             }
@@ -51,7 +51,7 @@ final readonly class LoaderTypes
             'key' => $loader->key,
             'prop' => $loader->prop,
             'input' => class_basename($loader->inputClass),
-            'answer' => class_basename($loader->answerClass),
+            'answer' => class_basename($loader->outputClass),
         ], $this->declarations->loaders());
     }
 }

@@ -10,6 +10,8 @@ declare(strict_types=1);
  *   php tools/refactoring/placement.php [--list] [--folders|--groups|--nested] [<root>]
  */
 
+ini_set('memory_limit', '1G');
+
 require_once __DIR__.'/../../vendor/autoload.php';
 require_once __DIR__.'/php-parse.php';
 require_once __DIR__.'/name-word-splitting.php';
@@ -113,7 +115,7 @@ foreach (new RecursiveIteratorIterator(new RecursiveDirectoryIterator("{$root}/a
     $text = (string) file_get_contents($file->getPathname());
     $texts[$file->getPathname()] = $text;
 
-    foreach ($finder->findInstanceOf(parsedOnce($file->getPathname(), $text), Namespace_::class) as $namespace) {
+    foreach ($finder->findInstanceOf(statementsOf($file->getPathname()), Namespace_::class) as $namespace) {
         $namespaceName = $namespace->name?->toString() ?? '';
 
         foreach ($finder->find($namespace->stmts, fn ($node) => $node instanceof Class_ || $node instanceof Interface_ || $node instanceof Enum_) as $type) {
@@ -168,9 +170,228 @@ foreach (array_keys($declared) as $class) {
     $faults[] = $isListing ? "{$class} {$target} # used by {$subjects[0]} alone" : "{$class} is used by {$subjects[0]} alone: move it to {$target}";
 }
 
+array_push($faults, ...misfiledTypes($codeRoots, $texts, $root, $isListing));
+
 sort($faults);
 echo implode("\n", $faults), $faults === [] ? '' : "\n";
 exit($faults === [] || $isListing ? 0 : 1);
+
+/**
+ * A value class sits in its namespace's Data, Dtos or Resources folder (page objects keep Http\\View), and an event,
+ * Dto or Resource only one other subject uses lives there; a contract stays with the subject that asks for it.
+ *
+ * @param  list<string>  $codeRoots
+ * @param  array<string, string>  $texts
+ * @return list<string>
+ */
+function misfiledTypes(array $codeRoots, array $texts, string $root, bool $isListing): array
+{
+    $types = typesIn($codeRoots);
+    $targets = [];
+
+    foreach ($types as $class => $type) {
+        $targets[$class] = valueFolderTarget($class, $type['base']) ?? usingSubjectTarget($class, $texts, $root);
+    }
+
+    foreach (ownGroupsOf($types) as $group => $members) {
+        $memberTargets = array_map(fn (string $member) => $targets[$member], $members);
+        $memberSubjects = array_unique(array_map(fn (string|null $target) => explode('\\', (string) $target)[1] ?? '', $memberTargets));
+        $isMovingWhole = ! in_array(null, $memberTargets, true) && count($memberSubjects) === 1;
+
+        // A group moves whole, its contract with its events, or not at all.
+        foreach ($members as $member) {
+            $targets[$member] = $isMovingWhole ? $targets[$member] : null;
+        }
+
+        $targets[$group] = $isMovingWhole ? groupTarget($group, $memberSubjects[0]) : null;
+    }
+
+    $faults = [];
+
+    foreach (array_filter($targets) as $class => $target) {
+        $faults[] = $isListing ? "{$class} {$target}" : "{$class} is misfiled: move it to {$target}";
+    }
+
+    return $faults;
+}
+
+/**
+ * The groups each subject declares for its own events: a contract of the subject and the classes of that subject
+ * implementing it.
+ *
+ * @param  array<string, array{base: string, implements: list<string>}>  $types
+ * @return array<string, list<string>> group => members
+ */
+function ownGroupsOf(array $types): array
+{
+    $groups = [];
+
+    foreach ($types as $class => $type) {
+        $subject = explode('\\', $class)[1] ?? '';
+
+        foreach ($type['implements'] as $interface) {
+            if (str_starts_with($interface, "App\\{$subject}\\Contracts\\") && isset($types[$interface])) {
+                $groups[$interface][] = $class;
+            }
+        }
+    }
+
+    return $groups;
+}
+
+/**
+ * The same contract under the subject its whole group moves to.
+ */
+function groupTarget(string $group, string $subject): string
+{
+    $parts = explode('\\', $group);
+    $contractsAt = (int) array_search('Contracts', $parts, true);
+
+    return implode('\\', ['App', $subject, ...array_slice($parts, $contractsAt)]);
+}
+
+/**
+ * The file's statements, parsed once for the whole run.
+ *
+ * @return array<PhpParser\\Node\\Stmt>
+ */
+function statementsOf(string $path): array
+{
+    static $statements = [];
+
+    return $statements[$path] ??= parsedOnce($path, (string) file_get_contents($path));
+}
+
+/**
+ * Every class, interface and enum of the code roots with the full name of the class it extends.
+ *
+ * @param  list<string>  $codeRoots
+ * @return array<string, array{base: string, implements: list<string>}>
+ */
+function typesIn(array $codeRoots): array
+{
+    $finder = new NodeFinder();
+    $types = [];
+
+    foreach ($codeRoots as $codeRoot) {
+        foreach (new RecursiveIteratorIterator(new RecursiveDirectoryIterator($codeRoot)) as $file) {
+            if ($file->getExtension() !== 'php') {
+                continue;
+            }
+
+            foreach ($finder->findInstanceOf(statementsOf($file->getPathname()), Namespace_::class) as $namespace) {
+                $namespaceName = $namespace->name?->toString() ?? '';
+                $imports = importsOf($namespace);
+
+                foreach ($finder->find($namespace->stmts, fn ($node) => $node instanceof Class_ || $node instanceof Interface_ || $node instanceof Enum_) as $type) {
+                    $extends = $type instanceof Class_ && $type->extends instanceof Name ? $type->extends->toString() : '';
+                    $implements = $type instanceof Class_ ? array_map(fn (Name $name) => $imports[$name->toString()] ?? $namespaceName.'\\'.$name->toString(), $type->implements) : [];
+
+                    if ($type->name !== null) {
+                        $types["{$namespaceName}\\{$type->name}"] = [
+                            'base' => $imports[$extends] ?? $extends,
+                            'implements' => $implements,
+                        ];
+                    }
+                }
+            }
+        }
+    }
+
+    return $types;
+}
+
+/**
+ * @return array<string, string> short name => full name
+ */
+function importsOf(Namespace_ $namespace): array
+{
+    $imports = [];
+
+    foreach (new NodeFinder()->findInstanceOf($namespace->stmts, Use_::class) as $use) {
+        foreach ($use->uses as $imported) {
+            $imports[$imported->getAlias()->toString()] = $imported->name->toString();
+        }
+    }
+
+    return $imports;
+}
+
+/**
+ * Where a Data, Dto or Resource belongs when it sits outside its kind folder: the same namespace's Data, Dtos or
+ * Resources folder; none for one in place, a page object under Http\\View or a value with a project base.
+ */
+function valueFolderTarget(string $class, string $base): string|null
+{
+    $kindFolder = match ($base) {
+        'Spatie\\LaravelData\\Data' => 'Data',
+        'Spatie\\LaravelData\\Dto' => 'Dtos',
+        'Spatie\\LaravelData\\Resource' => 'Resources',
+        default => null,
+    };
+    $parts = explode('\\', $class);
+    $namespace = array_slice($parts, 0, -1);
+    $isPageObject = str_contains($class, '\\Http\\View\\') || str_contains($class, '\\Http\\Pages\\');
+
+    if ($kindFolder === null || $isPageObject || array_intersect($namespace, ['Data', 'Dtos', 'Resources']) !== []) {
+        return null;
+    }
+
+    return implode('\\', [...$namespace, $kindFolder, end($parts)]);
+}
+
+/**
+ * Where an event or value belongs when its own subject never names it and the files that do all sit in one other
+ * subject, such as an event that only the Shell raises and listens to.
+ *
+ * @param  array<string, string>  $texts
+ */
+function usingSubjectTarget(string $class, array $texts, string $root): string|null
+{
+    $parts = explode('\\', $class);
+    $kindAt = array_key_first(array_filter($parts, fn (string $part) => in_array($part, [
+        'Events',
+        'Dtos',
+        'Resources',
+    ], true)));
+
+    if ($parts[0] !== 'App' || $kindAt === null || in_array($parts[1], NO_SUBJECTS, true) || isUsedInItsSubject($class, $texts, $root)) {
+        return null;
+    }
+
+    $subjects = usingSubjects($class, $texts, $root);
+
+    if (count($subjects) === 1) {
+        return implode('\\', ['App', $subjects[0], ...array_slice($parts, $kindAt)]);
+    }
+
+    return null;
+}
+
+/**
+ * The subjects of app whose files name the class, ways in and wiring left out.
+ *
+ * @param  array<string, string>  $texts
+ * @return list<string>
+ */
+function usingSubjects(string $class, array $texts, string $root): array
+{
+    $parts = explode('\\', $class);
+    $own = $root.'/app/'.implode('/', array_slice($parts, 1)).'.php';
+    $word = '/\\b'.preg_quote(end($parts), '/').'\\b/';
+    $subjects = [];
+
+    foreach ($texts as $path => $text) {
+        $place = explode('/', substr($path, strlen("{$root}/app/")));
+        $subject = count($place) > 1 ? $place[0] : '';
+
+        if ($path !== $own && ! in_array($subject, NO_SUBJECTS, true) && preg_match($word, $text) === 1) {
+            $subjects[$subject] = true;
+        }
+    }
+
+    return array_keys($subjects);
+}
 
 /**
  * Whether a file of the class's own subject, other than its own, names it: a class of the same subject needs no import.

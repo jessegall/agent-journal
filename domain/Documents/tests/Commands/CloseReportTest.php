@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace Domain\Documents\Tests\Commands;
 
 use App\Access\Exceptions\ActorNotAllowed;
-use App\Actors\Contracts\IdentityLinks;
+use App\Actors\Contracts\IdentityLinkService;
 use App\Bus\Contracts\CommandBus;
-use App\Support\RecordIdentity;
+use App\Support\Data\RecordIdentity;
 use Domain\Comments\Models\Comment;
 use Domain\Documents\Commands\AppendUpload\AppendUploadCommand;
 use Domain\Documents\Commands\BeginUpload\BeginUploadCommand;
@@ -144,7 +144,7 @@ final class CloseReportTest extends TestCase
         $this->assertSame($results, $report->body);
         $this->assertSame(AttentionStatus::Settled, $report->attention);
         $this->assertSame($reviewer->agent->id, $report->creator_id);
-        $links = $this->app->make(IdentityLinks::class);
+        $links = $this->app->make(IdentityLinkService::class);
         $this->assertSame([$source->id], array_column($links->linkedOfType($report, 'documents.document'), 'id'));
 
         $this->assertSame(

@@ -38,7 +38,7 @@ final readonly class StateEventOriginGuard
             return CommandOriginStatus::TargetUnavailable;
         }
 
-        if ($origin->listenerResult->answersAMoment()) {
+        if ($origin->listenerResult->repliesAMoment()) {
             if (in_array($origin->frameId(), $stack->get()->frameIds(), true)) {
                 return CommandOriginStatus::Eligible;
             }
@@ -52,7 +52,7 @@ final readonly class StateEventOriginGuard
             }
         }
 
-        if ($this->settledByItsAnswer($stack->get(), $origin)) {
+        if ($this->settledByItsReply($stack->get(), $origin)) {
             return CommandOriginStatus::Eligible;
         }
 
@@ -63,7 +63,7 @@ final readonly class StateEventOriginGuard
      * Whether the frame that answered settled through that very answer, so it no longer receives facts but still issues
      * the commands it answered with, such as an ask's frame asking for the next ask as its ask closes.
      */
-    private function settledByItsAnswer(AgentStack $stack, StateEventOrigin $origin): bool
+    private function settledByItsReply(AgentStack $stack, StateEventOrigin $origin): bool
     {
         $settled = array_find(
             $stack->frames(),

@@ -7,7 +7,7 @@ namespace App\Records\Contracts;
 use App\Bus\Exceptions\CommandTransactionMissing;
 use App\Records\Exceptions\RecordUnavailable;
 use App\Records\Exceptions\UnknownLinkType;
-use App\Support\RecordIdentity;
+use App\Support\Data\RecordIdentity;
 use Illuminate\Database\Eloquent\Model;
 
 /**

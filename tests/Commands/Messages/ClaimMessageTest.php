@@ -76,7 +76,7 @@ final class ClaimMessageTest extends TestCase
         $this->assertSame(0, MessageHandling::query()->count());
     }
 
-    public function test_a_replay_answers_the_saved_claim_and_raises_no_second_fact(): void
+    public function test_a_replay_replies_the_saved_claim_and_raises_no_second_fact(): void
     {
         $this->readersDo(ReaderAction::Claim);
         Event::fake([MessageClaimed::class]);

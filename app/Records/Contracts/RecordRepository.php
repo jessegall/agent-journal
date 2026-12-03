@@ -7,7 +7,7 @@ namespace App\Records\Contracts;
 use App\Records\Exceptions\RecordUnavailable;
 use App\Records\Exceptions\UnknownLinkType;
 use App\Records\Pages\Data\RecordCard;
-use App\Support\RecordIdentity;
+use App\Support\Data\RecordIdentity;
 use App\Support\RecordReference;
 use Illuminate\Database\Eloquent\Model;
 

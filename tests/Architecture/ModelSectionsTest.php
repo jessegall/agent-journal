@@ -76,7 +76,7 @@ final class ModelSectionsTest extends TestCase
 
     public function test_misplaced_predicates_transformers_and_calculations_are_flagged(): void
     {
-        $output = $this->checkOutput('tests/Fixtures/ModelSections/AnswersInTheWrongSection.php');
+        $output = $this->checkOutput('tests/Fixtures/ModelSections/RepliesInTheWrongSection.php');
 
         $this->assertStringContainsString(self::VALUE_IN_PREDICATES, $output);
         $this->assertStringContainsString(self::QUESTION_IN_TRANSFORMERS, $output);

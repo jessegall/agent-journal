@@ -4,14 +4,14 @@ declare(strict_types=1);
 
 namespace App\Agents\Models;
 
+use App\Agents\Events\AgentFocusCleared;
+use App\Agents\Events\AgentFocusMoved;
 use App\Mcp\Concerns\BoundedReads;
 use App\Mcp\Concerns\Linkable;
 use App\Records\Contracts\ReadableModel;
-use App\Sessions\Events\AgentFocusCleared;
-use App\Sessions\Events\AgentFocusMoved;
+use App\Support\Data\RecordIdentity;
 use App\Support\Eloquent\Accessor;
 use App\Support\Eloquent\JournalModel;
-use App\Support\RecordIdentity;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;

@@ -1,0 +1,193 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\States;
+
+use App\Bus\Contracts\ChildOperation;
+use App\Bus\Contracts\Command;
+use App\Bus\Contracts\ResultOrigin;
+use App\Bus\Exceptions\HandlerResultRefused;
+use App\Bus\Results\HandlerResult;
+use App\Bus\Results\ResultFrame;
+use App\Bus\Results\ResultWork;
+use App\Drivers\Hooks\Enums\ReplyType;
+use App\States\Contracts\Events\Event;
+use App\States\Data\StackTarget;
+use App\States\Decisions\ContextLine;
+use App\States\Decisions\Decision;
+use App\States\Decisions\MessageLine;
+use App\States\Exceptions\HookReplyRefused;
+use Closure;
+use Generator;
+use PhpOption\Option;
+
+/**
+ * One state's hook method as an answer origin and its answer: it keeps its one decision, if it gave one,
+ * its lines, the commands and facts it answered with and the states it pushes, in their order, for the walk to answer
+ * with. A second decision, an allow and any plain value are refused.
+ */
+final class HookReplyOrigin implements ResultOrigin
+{
+    private Decision|null $decision = null;
+
+    /**
+     * @var list<ContextLine|MessageLine>
+     */
+    private array $lines = [];
+
+    /**
+     * @var list<Command<mixed>|Event>
+     */
+    private array $effects = [];
+
+    /**
+     * @var list<AgentState>
+     */
+    private array $pushes = [];
+
+    private function __construct(
+        private readonly string $state,
+        private readonly string $hook,
+        private readonly StackTarget $target,
+    ) {}
+
+    public function method(): string
+    {
+        return "{$this->state}::{$this->hook}";
+    }
+
+    public function isCommand(): bool
+    {
+        return false;
+    }
+
+    /**
+     * A hook's command is kept for the walk's answer and replies nothing.
+     */
+    public function child(Command $command): ChildOperation
+    {
+        return new KeptChild(function () use ($command): null {
+            $this->effects[] = $command;
+
+            return null;
+        });
+    }
+
+    public function assertEffectAllowed(Event|AgentState $effect): void
+    {
+        if ($effect instanceof AgentState) {
+            $this->pushes[] = $effect;
+
+            return;
+        }
+
+        $this->effects[] = $effect;
+    }
+
+    public function pushTarget(): StackTarget
+    {
+        return $this->target;
+    }
+
+    /**
+     * @throws HookReplyRefused
+     */
+    public function recordControl(Decision|ContextLine|MessageLine $control): void
+    {
+        if (! $control instanceof Decision) {
+            $this->lines[] = $control;
+
+            return;
+        }
+
+        if ($this->decision !== null) {
+            throw HookReplyRefused::secondDecision($this->state, $this->hook);
+        }
+
+        if ($control->replyType() === ReplyType::Allow) {
+            throw HookReplyRefused::allowIsPassing($this->state, $this->hook);
+        }
+
+        $this->decision = $control;
+    }
+
+    /**
+     * @throws HookReplyRefused
+     */
+    public function result(mixed $value): mixed
+    {
+        if ($value !== null) {
+            throw HookReplyRefused::notAnReply($this->state, $this->hook, $value);
+        }
+
+        return null;
+    }
+
+    public function finish(mixed $reply): mixed
+    {
+        return null;
+    }
+
+    public function during(Closure $work): mixed
+    {
+        return $work();
+    }
+
+    /**
+     * The origin of the state's hook method after its answer was driven through the answer frame: nothing, one part,
+     * or the parts it yielded, one decision among them. Several parts are only ever yielded: an array or another
+     * iterable that is no generator is refused.
+     *
+     * @throws HookReplyRefused
+     * @throws HandlerResultRefused when it answered an array, another iterable or a part no hook gives
+     */
+    public static function replying(mixed $returned, string $state, string $hook, StackTarget $target): self
+    {
+        if (is_iterable($returned) && ! $returned instanceof Generator) {
+            throw HookReplyRefused::notAnReply($state, $hook, $returned);
+        }
+
+        $origin = new self($state, $hook, $target);
+
+        HandlerResult::drive(new ResultFrame($origin, ResultWork::keptByOrigin()), $returned);
+
+        return $origin;
+    }
+
+    /**
+     * The hook's one decision; none when it gave none, which the walk reads as delegating.
+     *
+     * @return Option<Decision>
+     */
+    public function decision(): Option
+    {
+        return Option::fromValue($this->decision);
+    }
+
+    /**
+     * @return list<ContextLine|MessageLine>
+     */
+    public function lines(): array
+    {
+        return $this->lines;
+    }
+
+    /**
+     * The commands and facts the hook answered with, in order.
+     *
+     * @return list<Command<mixed>|Event>
+     */
+    public function effects(): array
+    {
+        return $this->effects;
+    }
+
+    /**
+     * @return list<AgentState>
+     */
+    public function pushes(): array
+    {
+        return $this->pushes;
+    }
+}

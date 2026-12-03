@@ -10,7 +10,7 @@ use App\Assignments\Enums\AssignmentOutcomeType;
 use App\Support\Assign\AssigneeIdentity;
 use App\Support\Assign\AssignmentReference;
 use App\Support\AssignmentResult;
-use App\Support\RecordIdentity;
+use App\Support\Data\RecordIdentity;
 use Domain\Tasks\TasksDomain;
 use Domain\Tasks\Tests\Fixtures\TaskFixtures;
 use Illuminate\Support\Str;

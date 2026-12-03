@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace App\States\Decisions;
 
-use App\Drivers\Hooks\Enums\AnswerType;
-use App\States\Contracts\Answer;
+use App\Drivers\Hooks\Enums\ReplyType;
+use App\States\Contracts\Reply;
 
 /**
  * An answer that refuses with a reason the agent reads: a refused tool, prompt or stop.
  */
-final readonly class Refused implements Answer
+final readonly class Refused implements Reply
 {
     public function __construct(private Reason $reason) {}
 
@@ -19,8 +19,8 @@ final readonly class Refused implements Answer
         return $this->reason;
     }
 
-    public function type(): AnswerType
+    public function type(): ReplyType
     {
-        return AnswerType::Deny;
+        return ReplyType::Deny;
     }
 }

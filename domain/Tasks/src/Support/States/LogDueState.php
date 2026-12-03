@@ -19,7 +19,7 @@ use App\States\Contracts\Work\UniqueSubjectState;
 use App\States\Contracts\Work\WaitingState;
 use App\States\Decisions\Decision;
 use App\States\References\SubjectReference;
-use App\Support\RecordIdentity;
+use App\Support\Data\RecordIdentity;
 use Domain\Tasks\Events\TaskEvent;
 use Domain\Tasks\Events\TaskLogged;
 use Domain\Tasks\Models\Task;

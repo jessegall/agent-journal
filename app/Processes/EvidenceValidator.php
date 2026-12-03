@@ -6,7 +6,7 @@ namespace App\Processes;
 
 use App\Processes\Data\OutputProblem;
 use App\Processes\Data\ReaderCheckpoint;
-use App\Processes\Declarations\VerificationContract;
+use App\Processes\Declarations\Data\VerificationContract;
 use App\Processes\Dtos\OutputValidation;
 use App\Processes\Dtos\ReaderResult;
 use App\Processes\Dtos\VerifiedOutput;

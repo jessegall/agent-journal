@@ -326,7 +326,7 @@ function readPage(wanted: string[], ended: (end: PageReadEnd) => void): void {
         },
         onHttpException: (response) => {
             failed();
-            answerRefusedRead(response.status);
+            replyRefusedRead(response.status);
 
             return false;
         },
@@ -453,7 +453,7 @@ export function useLiveVisits(): void {
  * A read the server refused: a denial hides and forgets what protected views show, and an expired sign-in goes back to
  * the sign-in page. Any other failure is retried.
  */
-function answerRefusedRead(status: number): void {
+function replyRefusedRead(status: number): void {
     if (status === 403) {
         purge();
 

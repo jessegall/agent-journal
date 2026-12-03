@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace App\Profiles\Models;
 
-use App\Accounts\Events\ProfileRunFinished;
-use App\Accounts\Events\ProfileRunStarted;
-use App\Accounts\Events\ProfileRunSuspended;
 use App\Actors\ActorReference;
 use App\Mcp\Concerns\BoundedReads;
 use App\Mcp\Concerns\Linkable;
 use App\Profiles\Enums\ProfileRunStatus;
+use App\Profiles\Events\ProfileRunFinished;
+use App\Profiles\Events\ProfileRunStarted;
+use App\Profiles\Events\ProfileRunSuspended;
 use App\Records\Contracts\ReadableModel;
 use App\States\Dtos\WorkReference;
 use App\States\Engine\Dtos\StepOutcome;

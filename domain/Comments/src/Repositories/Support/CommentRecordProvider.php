@@ -8,7 +8,7 @@ use App\Records\Contracts\RecordProvider;
 use App\Records\Contracts\RecordRepository;
 use App\Records\Exceptions\RecordUnavailable;
 use App\Records\Pages\Data\RecordCard;
-use App\Support\RecordIdentity;
+use App\Support\Data\RecordIdentity;
 use Domain\Comments\Models\Comment;
 use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Support\Str;

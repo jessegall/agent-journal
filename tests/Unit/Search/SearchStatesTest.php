@@ -92,7 +92,7 @@ final class SearchStatesTest extends TestCase
         $this->assertSame('second-state', $states->resume($owner, (string) $first->successor)->state);
     }
 
-    public function test_an_evicted_unexpired_search_answers_restart_and_a_ninth_search_sets_the_oldest_aside(): void
+    public function test_an_evicted_unexpired_search_replies_restart_and_a_ninth_search_sets_the_oldest_aside(): void
     {
         $states = $this->app->make(SearchStates::class);
         $owner = self::owner(self::OWNER_ID);
@@ -113,7 +113,7 @@ final class SearchStatesTest extends TestCase
         $this->assertSame('other', $states->resume(self::owner(self::OTHER_ID), $other)->state);
     }
 
-    public function test_an_expired_search_answers_restart(): void
+    public function test_an_expired_search_replies_restart(): void
     {
         $states = $this->app->make(SearchStates::class);
         $owner = self::owner(self::OWNER_ID);

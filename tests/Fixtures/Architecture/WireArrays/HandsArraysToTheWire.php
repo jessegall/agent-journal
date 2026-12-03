@@ -13,23 +13,23 @@ use Spatie\LaravelData\Data;
  */
 final class HandsArraysToTheWire
 {
-    public function response(Data $answer): JsonResponse
+    public function response(Data $reply): JsonResponse
     {
-        return new JsonResponse($answer->toArray());
+        return new JsonResponse($reply->toArray());
     }
 
-    public function result(Data $answer): ToolResult
+    public function result(Data $reply): ToolResult
     {
-        return ToolResult::succeeded($answer->toArray());
+        return ToolResult::succeeded($reply->toArray());
     }
 
-    public function handedResponse(Data $answer): JsonResponse
+    public function handedResponse(Data $reply): JsonResponse
     {
-        return new JsonResponse($answer);
+        return new JsonResponse($reply);
     }
 
-    public function handedResult(Data $answer): ToolResult
+    public function handedResult(Data $reply): ToolResult
     {
-        return ToolResult::succeeded($answer);
+        return ToolResult::succeeded($reply);
     }
 }

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\States\Contracts\Work;
 
-use App\Support\RecordIdentity;
+use App\Support\Data\RecordIdentity;
 
 /**
  * A record an agent can focus on, such as a task: the focus names it by its identity and knows nothing else of it.

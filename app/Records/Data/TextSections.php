@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Records\Data;
 
-use App\Support\Text\Section;
+use App\Support\Text\Data\Section;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Attributes\MapName;
 use Spatie\LaravelData\Data;

@@ -1933,7 +1933,7 @@
             "result": "5403492cbdf6bb8ba04ed6c399fa7e607f62cd74",
             "move": "batch"
         },
-        "app/Assignments/AdmitPublicAssignments.php": {
+        "app/Assignments/AssignmentAdmissionService.php": {
             "prior": "52ddcb9b3b631e71b8e7ea4a1785072522c848a6",
             "result": "de25576114b324a7c4c012bb568f1bf771fbe526",
             "move": "batch"

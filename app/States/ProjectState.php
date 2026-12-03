@@ -94,7 +94,7 @@ final class ProjectState extends AgentState implements AcknowledgesContextLines,
      */
     public function onProjectRemovalRequested(ProjectRemovalRequested $event): void
     {
-        $this->answer($event->projectId === $this->projectId, $event);
+        $this->reply($event->projectId === $this->projectId, $event);
     }
 
     /**
@@ -103,7 +103,7 @@ final class ProjectState extends AgentState implements AcknowledgesContextLines,
      */
     public function onProjectAccessChangeRequested(ProjectAccessChangeRequested $event): void
     {
-        $this->answer($event->projectId === $this->projectId, $event);
+        $this->reply($event->projectId === $this->projectId, $event);
     }
 
     // ----------[ Internals ]----------
@@ -113,7 +113,7 @@ final class ProjectState extends AgentState implements AcknowledgesContextLines,
         return new StackTarget($this->agentId, $this->sessionId);
     }
 
-    private function answer(bool $isHeld, ProjectRemovalRequested|ProjectAccessChangeRequested $event): void
+    private function reply(bool $isHeld, ProjectRemovalRequested|ProjectAccessChangeRequested $event): void
     {
         if ($isHeld) {
             $event->refuse($this->target());

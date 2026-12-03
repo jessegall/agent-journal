@@ -7,7 +7,7 @@ namespace Domain\Plans\Providers;
 use App\Access\Contracts\ReadEntitlements;
 use App\Access\Dtos\ReadEntitlement;
 use App\Records\Contracts\RecordHolderLabel;
-use App\Records\Contracts\RecordSummaries;
+use App\Records\Contracts\RecordSummaryRegistry as RecordSummaryRegistryContract;
 use App\Support\ProjectCode;
 use App\Support\Time\Contracts\VerificationTiming;
 use Domain\Plans\Contracts\PlanRepository as PlanResolverContract;
@@ -40,7 +40,7 @@ final class PlansServiceProvider extends ServiceProvider
     public function boot(
         ExceptionHandler $exceptions,
         ReadEntitlements $reads,
-        RecordSummaries $summaries,
+        RecordSummaryRegistryContract $summaries,
     ): void {
         $readGrant = ReadEntitlement::grant(PlanPolicy::class);
 

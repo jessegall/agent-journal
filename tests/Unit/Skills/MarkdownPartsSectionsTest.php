@@ -7,7 +7,7 @@ namespace Tests\Unit\Skills;
 use App\Skills\Data\SkillSection;
 use App\Skills\Dtos\SkillOwner;
 use App\Skills\Exceptions\SkillSourceInvalid;
-use App\Skills\MarkdownParts;
+use App\Skills\FileMarkdownPartReader;
 use Illuminate\Support\Facades\File;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Support\UsesTemporaryFolder;
@@ -78,8 +78,8 @@ final class MarkdownPartsSectionsTest extends TestCase
             array_map(fn (SkillSection $section) => $section->heading, $sections),
         );
         $this->assertSame(self::PURPOSE_TEXT, $sections[0]->content);
-        $this->assertSame('Run.', $sections[1]->body($this->app->make(MarkdownParts::class), $this->owner()));
-        $this->assertSame('Read.', $sections[2]->body($this->app->make(MarkdownParts::class), $this->owner()));
+        $this->assertSame('Run.', $sections[1]->body($this->app->make(FileMarkdownPartReader::class), $this->owner()));
+        $this->assertSame('Read.', $sections[2]->body($this->app->make(FileMarkdownPartReader::class), $this->owner()));
     }
 
     public function test_no_text_under_the_title_gives_no_purpose_section(): void
@@ -130,12 +130,12 @@ final class MarkdownPartsSectionsTest extends TestCase
         $this->assertSame(['failure', 'done'], array_map(fn (SkillSection $section) => $section->key, $sections));
         $this->assertStringContainsString(
             self::RETRY_TEXT,
-            $sections[0]->body($this->app->make(MarkdownParts::class), $this->owner()),
+            $sections[0]->body($this->app->make(FileMarkdownPartReader::class), $this->owner()),
         );
-        $fenced = $sections[0]->body($this->app->make(MarkdownParts::class), $this->owner());
+        $fenced = $sections[0]->body($this->app->make(FileMarkdownPartReader::class), $this->owner());
 
         $this->assertStringContainsString(self::FENCED_HEADING, $fenced);
-        $this->assertSame('', $sections[1]->body($this->app->make(MarkdownParts::class), $this->owner()));
+        $this->assertSame('', $sections[1]->body($this->app->make(FileMarkdownPartReader::class), $this->owner()));
     }
 
     public function test_front_matter_and_line_endings_do_not_change_the_sections(): void
@@ -325,7 +325,7 @@ final class MarkdownPartsSectionsTest extends TestCase
         $this->expectException(SkillSourceInvalid::class);
         $this->expectExceptionMessage($message);
 
-        $this->app->make(MarkdownParts::class)->sectionsOf($path, $this->owner(), 'Shell');
+        $this->app->make(FileMarkdownPartReader::class)->sectionsOf($path, $this->owner(), 'Shell');
     }
 
     public function test_a_link_in_the_skills_folder_to_a_host_file_is_refused_and_the_file_never_read(): void
@@ -334,7 +334,7 @@ final class MarkdownPartsSectionsTest extends TestCase
 
         $this->expectExceptionObject(SkillSourceInvalid::outsideFolder('hosts.md'));
 
-        $this->app->make(MarkdownParts::class)->sectionsOf('hosts.md', $this->owner(), 'Shell');
+        $this->app->make(FileMarkdownPartReader::class)->sectionsOf('hosts.md', $this->owner(), 'Shell');
     }
 
     public function test_a_file_that_is_not_text_is_refused_as_unreadable(): void
@@ -361,7 +361,7 @@ final class MarkdownPartsSectionsTest extends TestCase
      */
     private function sections(string $name): array
     {
-        return $this->app->make(MarkdownParts::class)->sectionsOf('shell.md', $this->owner(), $name);
+        return $this->app->make(FileMarkdownPartReader::class)->sectionsOf('shell.md', $this->owner(), $name);
     }
 
     private function owner(): SkillOwner

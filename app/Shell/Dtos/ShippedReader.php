@@ -13,7 +13,7 @@ use Spatie\LaravelData\Dto;
 /**
  * A reader Core ships for one tool, bound to the version its samples came from: the core rule it approves, where that
  * version is read, the invocation it reads, its reader, its output contract and its exit map; the samples sit in
- * Rules/Proofs/<tool>/<version>.
+ * Rules/BuiltIn/Proofs/<tool>/<version>.
  */
 final class ShippedReader extends Dto
 {
@@ -30,7 +30,7 @@ final class ShippedReader extends Dto
 
     public function proofFolder(): string
     {
-        return dirname(__DIR__, 2)."/Support/Rules/Proofs/{$this->tool}/{$this->version}";
+        return dirname(__DIR__)."/Rules/BuiltIn/Proofs/{$this->tool}/{$this->version}";
     }
 
     /**

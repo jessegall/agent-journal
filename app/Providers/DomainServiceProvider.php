@@ -20,6 +20,7 @@ use App\Search\SearchDiagnostics;
 use App\Settings\CoreSettings;
 use App\Settings\EmptySettingsDefinition;
 use App\Settings\Setting\SettingRegistry;
+use App\Shell\Rules\BuiltIn\BuiltInShellRules;
 use App\Shell\ShellRuleRegistry;
 use App\Skills\ConditionRegistry;
 use App\Skills\CoreSkills;
@@ -28,7 +29,6 @@ use App\Support\Bootstrap\Psr4ClassNames;
 use App\Support\CommandRegistry;
 use App\Support\Files\Contracts\Files;
 use App\Support\Reflection\Contracts\ReflectorFactory;
-use App\Support\Rules\CoreRules;
 use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Database\Migrations\Migrator;
 use Illuminate\Foundation\Events\DiscoverEvents;
@@ -65,7 +65,7 @@ class DomainServiceProvider extends ServiceProvider
 
         $this->app->singleton(
             ShellRuleRegistry::class,
-            fn () => $registry->commandRules(new CoreRules()->all()),
+            fn () => $registry->commandRules(new BuiltInShellRules()->rules()),
         );
 
         $this->app->singleton(

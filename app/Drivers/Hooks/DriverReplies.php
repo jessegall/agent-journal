@@ -4,18 +4,22 @@ declare(strict_types=1);
 
 namespace App\Drivers\Hooks;
 
-use App\Actors\Contracts\AgentTexts;
+use App\Actors\Contracts\AgentTextRenderer;
 use App\Agents\Data\AgentText;
-use App\Drivers\Exceptions\InvalidObservationAnswer;
-use App\Drivers\Exceptions\InvalidShellAnswer;
-use App\Drivers\Exceptions\InvalidStopAnswer;
-use App\Drivers\Hooks\Enums\AnswerType;
+use App\Drivers\Exceptions\InvalidObservationReply;
+use App\Drivers\Exceptions\InvalidShellReply;
+use App\Drivers\Exceptions\InvalidStopReply;
+use App\Drivers\Hooks\Data\BlockBody;
+use App\Drivers\Hooks\Data\ContextBody;
+use App\Drivers\Hooks\Data\PreToolBody;
+use App\Drivers\Hooks\Data\PreToolOutput;
 use App\Drivers\Hooks\Enums\DriverPermission;
 use App\Drivers\Hooks\Enums\DriverStopDecision;
 use App\Drivers\Hooks\Enums\HookEvent;
+use App\Drivers\Hooks\Enums\ReplyType;
 use App\Drivers\Hooks\Enums\RewriteSupport;
 use App\Drivers\Hooks\Enums\ToolAllowance;
-use App\States\HookAnswer;
+use App\States\HookReply;
 use App\Support\Inputs\Data\DriverToolInput;
 
 /**
@@ -80,19 +84,19 @@ final class DriverReplies
      * The reply to a shell command after the walk and any rewrite check are done.
      */
     public static function shell(
-        HookAnswer $answer,
+        HookReply $reply,
         DriverToolInput $original,
         RewriteSupport $rewrites,
         ToolAllowance $allowance,
-        AgentTexts $texts,
+        AgentTextRenderer $texts,
     ): DriverReply {
-        $type = $answer->decision->answerType();
+        $type = $reply->decision->replyType();
 
         return match ($type) {
-            AnswerType::Allow => self::allowTool($answer->shownContext($texts), $allowance),
-            AnswerType::Deny => self::refusedTool($answer, $texts),
-            AnswerType::Rewrite => self::rewrite($rewrites, $answer, $original, $texts),
-            AnswerType::Delegate => throw InvalidShellAnswer::forAnswer($type->value),
+            ReplyType::Allow => self::allowTool($reply->shownContext($texts), $allowance),
+            ReplyType::Deny => self::refusedTool($reply, $texts),
+            ReplyType::Rewrite => self::rewrite($rewrites, $reply, $original, $texts),
+            ReplyType::Delegate => throw InvalidShellReply::forReply($type->value),
         };
     }
 
@@ -101,35 +105,38 @@ final class DriverReplies
      */
     private static function rewrite(
         RewriteSupport $rewrites,
-        HookAnswer $answer,
+        HookReply $reply,
         DriverToolInput $original,
-        AgentTexts $texts,
+        AgentTextRenderer $texts,
     ): DriverReply {
         return match ($rewrites) {
-            RewriteSupport::WithoutApproval => self::rewrittenTool($answer, $original, $texts),
-            RewriteSupport::NeedsApproval => self::refusedRewrite($answer, $texts),
+            RewriteSupport::WithoutApproval => self::rewrittenTool($reply, $original, $texts),
+            RewriteSupport::NeedsApproval => self::refusedRewrite($reply, $texts),
         };
     }
 
-    private static function refusedTool(HookAnswer $answer, AgentTexts $texts): DriverReply
+    private static function refusedTool(HookReply $reply, AgentTextRenderer $texts): DriverReply
     {
-        $reason = $texts->render($answer->decision->refusalReason());
+        $reason = $texts->render($reply->decision->refusalReason());
 
-        return self::denyTool($reason, $answer->shownContext($texts));
+        return self::denyTool($reason, $reply->shownContext($texts));
     }
 
-    private static function rewrittenTool(HookAnswer $answer, DriverToolInput $original, AgentTexts $texts): DriverReply
-    {
-        $rewritten = $original->withCommand($answer->decision->replacementLine());
+    private static function rewrittenTool(
+        HookReply $reply,
+        DriverToolInput $original,
+        AgentTextRenderer $texts,
+    ): DriverReply {
+        $rewritten = $original->withCommand($reply->decision->replacementLine());
 
-        return self::rewriteTool($rewritten, $answer->shownContext($texts));
+        return self::rewriteTool($rewritten, $reply->shownContext($texts));
     }
 
-    private static function refusedRewrite(HookAnswer $answer, AgentTexts $texts): DriverReply
+    private static function refusedRewrite(HookReply $reply, AgentTextRenderer $texts): DriverReply
     {
-        $text = AgentText::of('core.drivers.rewrite_refused', ['line' => $answer->decision->replacementLine()]);
+        $text = AgentText::of('core.drivers.rewrite_refused', ['line' => $reply->decision->replacementLine()]);
 
-        return self::denyTool($texts->render($text), $answer->shownContext($texts));
+        return self::denyTool($texts->render($text), $reply->shownContext($texts));
     }
 
     /**
@@ -140,33 +147,33 @@ final class DriverReplies
         return DriverReply::json(BlockBody::from(['decision' => DriverStopDecision::Block, 'reason' => $reason]));
     }
 
-    private static function stopReasonOf(HookAnswer $answer, AgentTexts $texts): string
+    private static function stopReasonOf(HookReply $reply, AgentTextRenderer $texts): string
     {
-        return implode("\n", [$texts->render($answer->decision->refusalReason()), ...$answer->shownContext($texts)]);
+        return implode("\n", [$texts->render($reply->decision->refusalReason()), ...$reply->shownContext($texts)]);
     }
 
-    public static function stop(HookAnswer $answer, AgentTexts $texts): DriverReply
+    public static function stop(HookReply $reply, AgentTextRenderer $texts): DriverReply
     {
-        $type = $answer->decision->answerType();
+        $type = $reply->decision->replyType();
 
         return match ($type) {
-            AnswerType::Deny => self::blocked(self::stopReasonOf($answer, $texts)),
-            AnswerType::Allow => DriverReply::emptyObject(),
-            AnswerType::Delegate, AnswerType::Rewrite => throw InvalidStopAnswer::forAnswer($type->value),
+            ReplyType::Deny => self::blocked(self::stopReasonOf($reply, $texts)),
+            ReplyType::Allow => DriverReply::emptyObject(),
+            ReplyType::Delegate, ReplyType::Rewrite => throw InvalidStopReply::forReply($type->value),
         };
     }
 
     /**
      * The reply to a prompt: a denial blocks the prompt with its reason, an allow passes any context on.
      */
-    public static function prompt(HookAnswer $answer, AgentTexts $texts): DriverReply
+    public static function prompt(HookReply $reply, AgentTextRenderer $texts): DriverReply
     {
-        $type = $answer->decision->answerType();
+        $type = $reply->decision->replyType();
 
         return match ($type) {
-            AnswerType::Deny => self::blocked($texts->render($answer->decision->refusalReason())),
-            AnswerType::Allow => self::observation(HookEvent::UserPromptSubmit, $answer, $texts),
-            AnswerType::Delegate, AnswerType::Rewrite => throw InvalidObservationAnswer::forAnswer($type->value),
+            ReplyType::Deny => self::blocked($texts->render($reply->decision->refusalReason())),
+            ReplyType::Allow => self::observation(HookEvent::UserPromptSubmit, $reply, $texts),
+            ReplyType::Delegate, ReplyType::Rewrite => throw InvalidObservationReply::forReply($type->value),
         };
     }
 
@@ -174,21 +181,21 @@ final class DriverReplies
      * The reply to a hook that only reports: the context for the agent to read, or an empty object when there is none
      * or nobody reads on after the event.
      */
-    public static function observation(HookEvent $event, HookAnswer $answer, AgentTexts $texts): DriverReply
+    public static function observation(HookEvent $event, HookReply $reply, AgentTextRenderer $texts): DriverReply
     {
-        $type = $answer->decision->answerType();
+        $type = $reply->decision->replyType();
 
-        if ($type !== AnswerType::Allow) {
-            throw InvalidObservationAnswer::forAnswer($type->value);
+        if ($type !== ReplyType::Allow) {
+            throw InvalidObservationReply::forReply($type->value);
         }
 
-        if ($answer->shownContext($texts) === [] || ! $event->hasReaderAfterIt()) {
+        if ($reply->shownContext($texts) === [] || ! $event->hasReaderAfterIt()) {
             return DriverReply::emptyObject();
         }
 
         $contextBody = ContextBody::from(['hookSpecificOutput' => [
             'hookEventName' => $event->value,
-            'additionalContext' => implode("\n", $answer->shownContext($texts)),
+            'additionalContext' => implode("\n", $reply->shownContext($texts)),
         ]]);
 
         return DriverReply::json($contextBody);

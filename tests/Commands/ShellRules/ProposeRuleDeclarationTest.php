@@ -7,7 +7,7 @@ namespace Tests\Commands\ShellRules;
 use App\Shell\Commands\OpenShellRequest\OpenShellRequestCommand;
 use App\Shell\Commands\ProposeRuleDeclaration\ProposeRuleDeclarationCommand;
 use App\Shell\Data\RuleExample;
-use App\Shell\Declarations\RuleDeclaration;
+use App\Shell\Declarations\Data\RuleDeclaration;
 use App\Shell\Enums\RequestPauseReason;
 use App\Shell\Enums\RequestStatus;
 use App\Shell\Models\RuleProposal;

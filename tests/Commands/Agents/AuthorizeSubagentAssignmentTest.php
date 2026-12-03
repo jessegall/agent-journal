@@ -28,7 +28,7 @@ final class AuthorizeSubagentAssignmentTest extends TestCase
         $this->journal->owner()->agent('Main')->agent('Other')->sharedInbox('Owner', 'Main')->sharedInbox('Owner', 'Other');
     }
 
-    public function test_the_owners_message_opens_one_assignment_and_asking_again_answers_it(): void
+    public function test_the_owners_message_opens_one_assignment_and_asking_again_replies_it(): void
     {
         $message = $this->journal->postMessage('Owner', $this->journal->sharedInboxOf('Owner', 'Main'), 'Delegate.');
         $agentId = $this->journal->agentCalled('Main')->id;

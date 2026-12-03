@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Bus;
 
-use App\Bus\Answers\AnswerFrames;
-use App\Bus\Answers\HandlerAnswer;
 use App\Bus\Contracts\Command;
+use App\Bus\Results\HandlerResult;
+use App\Bus\Results\ResultFrames;
 use Illuminate\Contracts\Container\Container;
 
 /**
@@ -30,8 +30,8 @@ final readonly class LazyCommandHandler
         $handler = $this->container->make($this->handler);
 
         // Resolved here, not in the bus: the frames' child commands run through the bus again.
-        $frame = $this->container->make(AnswerFrames::class)->forHandler($handler);
+        $frame = $this->container->make(ResultFrames::class)->forHandler($handler);
 
-        return HandlerAnswer::drive($frame, $handler->handle($command, ...$subject));
+        return HandlerResult::drive($frame, $handler->handle($command, ...$subject));
     }
 }

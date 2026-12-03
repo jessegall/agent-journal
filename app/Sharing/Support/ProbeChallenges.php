@@ -34,7 +34,7 @@ final readonly class ProbeChallenges
     /**
      * Whether the challenge was issued and not answered yet; answering it uses it up.
      */
-    public function answer(string $challenge): bool
+    public function reply(string $challenge): bool
     {
         return $this->cache->pull($this->key($challenge)) === true;
     }

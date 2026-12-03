@@ -7,7 +7,7 @@ namespace App\Http\Requests\Assignments\Concerns;
 use App\Actors\Contracts\ActorTypes;
 use App\Support\Assign\AssigneeIdentity;
 use App\Support\Assign\AssignmentReference;
-use App\Support\RecordIdentity;
+use App\Support\Data\RecordIdentity;
 use Illuminate\Validation\Rule;
 
 /**

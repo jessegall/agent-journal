@@ -7,7 +7,7 @@ namespace Tests\Machinery\Seeding;
 use App\Actors\Contracts\CurrentActor;
 use App\Agents\Models\AgentSession;
 use App\Drivers\Hooks\DriverCapabilities;
-use App\Drivers\Hooks\Enums\AnswerType;
+use App\Drivers\Hooks\Enums\ReplyType;
 use App\Drivers\Hooks\Enums\RewriteSupport;
 use App\Providers\DomainEventServiceProvider;
 use App\States\AgentState;
@@ -91,14 +91,14 @@ final class JournalStatesTest extends TestCase
                 ->steps([], fn (StateAssert $state) => $state->isOnTop()->present($task)));
     }
 
-    public function test_a_hook_is_answered_by_the_state_and_the_prior_actor_comes_back(): void
+    public function test_a_hook_is_replied_by_the_state_and_the_prior_actor_comes_back(): void
     {
         $this->journal->actAs('Owner');
 
         $this->journal
             ->pushState('Writer', $this->counting('a', 1))
             ->stateOn('Writer', $this->counting('a', 1), fn (StateHandle $counting) => $counting
-                ->stop(fn (StateAssert $state) => $state->answers(AnswerType::Deny)->stackAnswers(AnswerType::Deny)));
+                ->stop(fn (StateAssert $state) => $state->replies(ReplyType::Deny)->stackReplies(ReplyType::Deny)));
 
         $this->assertOwnerActs();
     }
@@ -112,7 +112,7 @@ final class JournalStatesTest extends TestCase
             fn () => $this->journal
                 ->pushState('Writer', $this->counting('a', 1))
                 ->stateOn('Writer', $this->counting('a', 1), fn (StateHandle $counting) => $counting
-                    ->answeredFor($silent)
+                    ->repliedFor($silent)
                     ->stop(fn () => null)),
             Throwable::class,
         );
@@ -120,7 +120,7 @@ final class JournalStatesTest extends TestCase
         $this->assertOwnerActs();
     }
 
-    public function test_a_fact_reaches_the_frame_and_leaves_no_answer_to_read(): void
+    public function test_a_fact_reaches_the_frame_and_leaves_no_reply_to_read(): void
     {
         $this->journal
             ->pushState('Writer', $this->counting('a', 3))
@@ -129,8 +129,8 @@ final class JournalStatesTest extends TestCase
                 function (StateAssert $state) {
                     $state->where('received', 1)->isLive();
                     $this->assertThrows(
-                        fn () => $state->stackAnswers(AnswerType::Deny),
-                        fn (FixtureRefused $refused) => $refused->type === FixtureRefusalType::NoHookAnswer,
+                        fn () => $state->stackReplies(ReplyType::Deny),
+                        fn (FixtureRefused $refused) => $refused->type === FixtureRefusalType::NoHookReply,
                     );
                 },
             ));
@@ -170,7 +170,7 @@ final class JournalStatesTest extends TestCase
                 ->steps([], fn (StateAssert $state) => $state->isFinished()));
     }
 
-    public function test_a_finished_frame_and_a_popped_frame_answer_apart(): void
+    public function test_a_finished_frame_and_a_popped_frame_reply_apart(): void
     {
         $this->journal
             ->pushState('Writer', $this->counting('a', 1))
@@ -213,18 +213,18 @@ final class JournalStatesTest extends TestCase
         );
     }
 
-    public function test_a_hook_answered_through_the_journal_is_the_answer_of_the_stack(): void
+    public function test_a_hook_replied_through_the_journal_is_the_reply_of_the_stack(): void
     {
         $this->journal->pushState($this->writerSession(), $this->counting('a', 1));
         $driver = new DriverCapabilities('Test driver', 'stop replies', ['onStopRequested'], RewriteSupport::WithoutApproval);
 
-        $answer = $this->journal->answerHook(
+        $reply = $this->journal->replyHook(
             $this->writerSession(),
             SessionHook::stop()->inputFor($this->writerSession()->target),
             $driver,
         );
 
-        $this->assertSame(AnswerType::Deny, $answer->decision->answerType());
+        $this->assertSame(ReplyType::Deny, $reply->decision->replyType());
     }
 
     private function counting(string $subject, int $limit): AgentState

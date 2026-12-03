@@ -106,7 +106,7 @@ final class ClientManifestTest extends TestCase
         );
     }
 
-    public function test_each_loader_gets_a_descriptor_typed_with_its_input_and_answer(): void
+    public function test_each_loader_gets_a_descriptor_typed_with_its_input_and_reply(): void
     {
         $library = DomainEntry::fromClass(LibraryDomain::class)->declaring(
             types: [ShelfRowsInput::class, ShelfRowsData::class],
@@ -124,7 +124,7 @@ final class ClientManifestTest extends TestCase
         $domainNames = $this->app->make(DomainRegistry::class)->namesByNamespace();
         $owners = TypeOwners::of($domainNames, $this->app->make(ClientDeclarations::class));
 
-        $this->assertSame('core', $owners->ownerOf('App\\Support\\Assign\\AssignmentData'));
+        $this->assertSame('core', $owners->ownerOf('App\\Support\\Assign\\Data\\AssignmentData'));
         $this->assertSame('web', $owners->ownerOf('App\\Http\\Pages\\AppContext\\AppContextData'));
         $this->assertSame('shared', $owners->ownerOf('Tests\\Fixtures\\ClientDeclarations\\RecentNotesData'));
     }

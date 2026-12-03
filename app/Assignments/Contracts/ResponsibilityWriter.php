@@ -9,7 +9,7 @@ use App\Assignments\Exceptions\AssignmentTypeUnavailable;
 use App\Support\Assign\AssigneeIdentity;
 use App\Support\Assign\Assignment;
 use App\Support\Assign\AssignmentReference;
-use App\Support\RecordIdentity;
+use App\Support\Data\RecordIdentity;
 
 /**
  * Core's own writer of internal responsibilities, such as desk seats: it writes by exact reference without the public

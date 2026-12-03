@@ -6,7 +6,7 @@ namespace App\Processes;
 
 use App\Access\OutputPolicy;
 use App\Actors\ActorReference;
-use App\Actors\Contracts\AgentTexts;
+use App\Actors\Contracts\AgentTextRenderer;
 use App\Bus\Contracts\CommandClassifier;
 use App\Bus\Contracts\CommandPermissionQuery;
 use App\Processes\Dtos\ExecutionContext;
@@ -46,7 +46,7 @@ final readonly class EvidenceRuns
         private CommandPermissionQuery $permissions,
         private SelectedProject $projects,
         private VerificationTiming $timing,
-        private AgentTexts $texts,
+        private AgentTextRenderer $texts,
         private StackTransaction $transaction,
     ) {}
 

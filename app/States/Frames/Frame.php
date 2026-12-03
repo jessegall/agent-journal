@@ -13,12 +13,12 @@ use App\States\Contracts\Work\FinishingState;
 use App\States\Contracts\Work\SubjectState;
 use App\States\Contracts\Work\UniqueState;
 use App\States\Contracts\Work\UniqueSubjectState;
-use App\States\Decisions\Contracts\AnswerPart;
+use App\States\Decisions\Contracts\ReplyPart;
 use App\States\Declarations\StateMethod;
 use App\States\Engine\Enums\NoSubject;
 use App\States\Engine\Enums\StackMoment;
-use App\States\Exceptions\StateAnswerRefused;
-use App\States\KeptAnswerOrigin;
+use App\States\Exceptions\StateReplyRefused;
+use App\States\KeptReplyOrigin;
 use App\States\References\SubjectReference;
 use App\States\StateLoading\StateValues;
 use App\Support\Reflection\Reflector;
@@ -156,11 +156,11 @@ final readonly class Frame
     /**
      * What the state's method for the hook returns, which its one caller reads.
      *
-     * @return AnswerPart|Command<mixed>|Event|AgentState|iterable<AnswerPart|Command<mixed>|Event|AgentState>
+     * @return ReplyPart|Command<mixed>|Event|AgentState|iterable<ReplyPart|Command<mixed>|Event|AgentState>
      */
-    public function answer(HookInput $input): AnswerPart|Command|Event|AgentState|iterable
+    public function reply(HookInput $input): ReplyPart|Command|Event|AgentState|iterable
     {
-        return $input->answerBy($this->state);
+        return $input->replyBy($this->state);
     }
 
     /**
@@ -177,16 +177,16 @@ final readonly class Frame
      *
      * @return list<Command<mixed>|Event>
      *
-     * @throws StateAnswerRefused when it answered an array or anything but a command or an event
+     * @throws StateReplyRefused when it answered an array or anything but a command or an event
      */
-    public function answerMoment(StackMoment $moment): array
+    public function replyMoment(StackMoment $moment): array
     {
         $method = $this->state::class.'::'.$moment->value;
-        $effects = KeptAnswerOrigin::answering($this->momentReturn($moment), $method, PHP_INT_MAX)->effects();
+        $effects = KeptReplyOrigin::replying($this->momentReturn($moment), $method, PHP_INT_MAX)->effects();
 
         foreach ($effects as $effect) {
             if ($effect instanceof AgentState) {
-                throw StateAnswerRefused::notAnEffect($method, $effect);
+                throw StateReplyRefused::notAnEffect($method, $effect);
             }
         }
 
@@ -208,7 +208,7 @@ final readonly class Frame
     /**
      * What the state's listener for the fact returns: nothing, a command or several, which its one caller checks.
      */
-    public function answerEvent(Event $event, string $method): mixed
+    public function replyEvent(Event $event, string $method): mixed
     {
         return $this->state->{$method}($event);
     }

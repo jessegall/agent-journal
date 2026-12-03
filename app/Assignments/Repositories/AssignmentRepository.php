@@ -13,9 +13,9 @@ use App\Assignments\Exceptions\AssignmentTypeUnavailable;
 use App\Records\Models\AssignmentRecord;
 use App\Records\RecordIds;
 use App\Support\Assign\AssigneeIdentity;
+use App\Support\Data\RecordIdentity;
 use App\Support\Exceptions\InvalidAssignmentPage;
 use App\Support\IdListPage;
-use App\Support\RecordIdentity;
 use Illuminate\Database\Eloquent\Builder;
 use Psr\Log\LoggerInterface;
 
@@ -148,7 +148,7 @@ final readonly class AssignmentRepository implements AssignmentResolverContract
     private function visibleAmong(string $type, array $records): array
     {
         try {
-            $answered = $this->providers->recordProvider($type)->visibleRecords($records);
+            $replied = $this->providers->recordProvider($type)->visibleRecords($records);
         } catch (AssignmentTypeUnavailable $unavailable) {
             $this->log->warning(
                 'Assignments were read for a record type no installed domain provides.',
@@ -160,20 +160,20 @@ final readonly class AssignmentRepository implements AssignmentResolverContract
 
         $visible = array_filter(
             $records,
-            fn (RecordIdentity $record) => $this->isAnswered($record, $answered),
+            fn (RecordIdentity $record) => $this->isReplied($record, $replied),
         );
 
         return array_values($visible);
     }
 
     /**
-     * @param  list<RecordIdentity>  $answered
+     * @param  list<RecordIdentity>  $replied
      */
-    private function isAnswered(RecordIdentity $record, array $answered): bool
+    private function isReplied(RecordIdentity $record, array $replied): bool
     {
         return array_any(
-            $answered,
-            fn (RecordIdentity $answer) => $answer->isSameAs($record),
+            $replied,
+            fn (RecordIdentity $reply) => $reply->isSameAs($record),
         );
     }
 }

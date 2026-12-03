@@ -39,7 +39,7 @@ final readonly class DeclaredTypes
      * @param  (Closure(Expr): (list<string>|null))|null  $values  the types of expressions the caller reads itself, such as
      *                                                             literals or yields; null where it reads none
      */
-    public function __construct(private Closure $answers, private Closure|null $values = null) {}
+    public function __construct(private Closure $replies, private Closure|null $values = null) {}
 
     /**
      * @return list<string>
@@ -63,7 +63,7 @@ final readonly class DeclaredTypes
                 && $expression->name->toString() === 'class' => [$expression->class->toString(), 'string'],
             $expression instanceof Expr\Variable && is_string($expression->name) => $this->variableTypes($expression, $depth),
             $expression instanceof Expr\PropertyFetch => $this->propertyTypes($expression),
-            $expression instanceof Expr\MethodCall, $expression instanceof Expr\NullsafeMethodCall => $this->answerTypes(
+            $expression instanceof Expr\MethodCall, $expression instanceof Expr\NullsafeMethodCall => $this->replyTypes(
                 $expression,
                 $depth,
             ),
@@ -173,14 +173,14 @@ final readonly class DeclaredTypes
      *
      * @return list<string>
      */
-    private function answerTypes(Expr\MethodCall|Expr\NullsafeMethodCall $call, int $depth): array
+    private function replyTypes(Expr\MethodCall|Expr\NullsafeMethodCall $call, int $depth): array
     {
         if (! $call->name instanceof Identifier) {
             return [];
         }
 
         $receivers = $this->typesOf($call->var, $depth + 1);
-        $known = ($this->answers)($receivers, strtolower($call->name->toString()));
+        $known = ($this->replies)($receivers, strtolower($call->name->toString()));
 
         if ($known !== null) {
             return $known;

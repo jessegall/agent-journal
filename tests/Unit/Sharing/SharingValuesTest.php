@@ -11,16 +11,16 @@ use App\Records\Dtos\ShareRelationSet;
 use App\Records\Enums\ShareRelationType;
 use App\Sharing\Enums\ShareAuditType;
 use App\Sharing\Enums\ShareStatus;
+use App\Sharing\Support\Gateways\Data\GatewaySettings;
 use App\Sharing\Support\Gateways\GatewayConfiguration;
 use App\Sharing\Support\Gateways\GatewayEndpoint;
 use App\Sharing\Support\Gateways\GatewayHealth;
 use App\Sharing\Support\Gateways\GatewayOperation;
-use App\Sharing\Support\Gateways\GatewaySettings;
 use App\Sharing\Support\Gateways\GatewaySetupCheck;
+use App\Sharing\Support\Share\Data\ShareSelectedTarget;
 use App\Sharing\Support\Share\ShareCandidates;
 use App\Sharing\Support\Share\ShareLinkedCandidate;
-use App\Sharing\Support\Share\ShareSelectedTarget;
-use App\Support\RecordIdentity;
+use App\Support\Data\RecordIdentity;
 use App\Support\ShareContentRequest;
 use App\Support\SharedContent;
 use App\Support\ShareRecordCard;
@@ -37,7 +37,7 @@ use PHPUnit\Framework\TestCase;
  */
 final class SharingValuesTest extends TestCase
 {
-    public function test_live_terminal_and_retryable_states_are_answered_by_the_state(): void
+    public function test_live_terminal_and_retryable_states_are_replied_by_the_state(): void
     {
         $live = array_values(array_filter(ShareStatus::cases(), fn (ShareStatus $status) => $status->isLive()));
         $terminal = array_values(array_filter(ShareStatus::cases(), fn (ShareStatus $status) => $status->isTerminal()));

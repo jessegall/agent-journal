@@ -6,7 +6,7 @@ namespace Domain\Documents\Data;
 
 use Domain\Comments\Data\CommentList;
 use Domain\Comments\Data\TextCommentView;
-use Domain\Documents\Support\MarkdownBlocks;
+use Domain\Documents\Support\MarkdownBlockParser;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Data;
 use Spatie\LaravelData\Optional;
@@ -53,7 +53,7 @@ final class DocumentCommentsPartData extends Data
         array $recipients = [],
         string|null $feedbackAddress = null,
     ): self {
-        $blocks = MarkdownBlocks::of($body);
+        $blocks = MarkdownBlockParser::of($body);
 
         $anchored = array_filter(
             $comments->comments,

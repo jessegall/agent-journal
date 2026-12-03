@@ -59,8 +59,8 @@ final class HttpRequestsTest extends TestCase
         $misplaced = array_column(array_filter($requests, self::isMisplaced(...)), 'method');
         $misnamed = array_column(array_filter($requests, self::isMisnamed(...)), 'variable');
 
-        $this->assertSame(['inlineRequest', 'heldAsAnswer', 'pingTwice', 'pingTwice'], $misplaced);
-        $this->assertSame(['answer'], $misnamed);
+        $this->assertSame(['inlineRequest', 'heldAsReply', 'pingTwice', 'pingTwice'], $misplaced);
+        $this->assertSame(['reply'], $misnamed);
         $this->assertCount(5, $requests);
     }
 

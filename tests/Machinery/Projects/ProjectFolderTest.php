@@ -19,7 +19,7 @@ final class ProjectFolderTest extends TestCase
 {
     use RefreshHookDatabase;
 
-    public function test_reserving_the_same_pair_again_answers_the_one_row(): void
+    public function test_reserving_the_same_pair_again_replies_the_one_row(): void
     {
         $project = $this->journal->owner()->createProject('Orchard');
 

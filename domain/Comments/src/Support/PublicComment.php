@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Comments\Support;
 
-use App\Support\RecordIdentity;
+use App\Support\Data\RecordIdentity;
 
 /**
  * One comment as a public share may show it: the comment, when it was written, the start of its body and the exact

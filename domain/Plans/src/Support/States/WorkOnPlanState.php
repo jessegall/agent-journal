@@ -15,7 +15,7 @@ use App\States\Contracts\Work\SubjectState;
 use App\States\Contracts\Work\WaitingState;
 use App\States\Contracts\Work\WorkState;
 use App\States\References\SubjectReference;
-use App\Support\RecordIdentity;
+use App\Support\Data\RecordIdentity;
 use Domain\Plans\Events\PlanCancelled;
 use Domain\Plans\Events\PlanEvent;
 use Domain\Plans\Events\PlanFinished;

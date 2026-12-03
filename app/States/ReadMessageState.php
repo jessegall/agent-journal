@@ -22,11 +22,11 @@ use App\States\Contracts\Work\InstructingState;
 use App\States\Contracts\Work\SubjectState;
 use App\States\Contracts\Work\UniqueSubjectState;
 use App\States\Contracts\Work\WaitingState;
-use App\States\Data\AnswerBudget;
+use App\States\Data\ReplyBudget;
 use App\States\Decisions\Decision;
 use App\States\References\SubjectReference;
 use App\States\StartPayloads\InboxReading;
-use App\Support\RecordIdentity;
+use App\Support\Data\RecordIdentity;
 use Carbon\CarbonImmutable;
 use PhpOption\Option;
 use PhpOption\Some;
@@ -61,7 +61,7 @@ final class ReadMessageState extends AgentState implements DurableState, Finishi
 
     public function __construct(
         InboxReading $start,
-        private readonly AnswerBudget $budget,
+        private readonly ReplyBudget $budget,
     ) {
         $this->inboxId = $start->inboxId;
         $this->agentId = $start->agentId;
@@ -175,7 +175,7 @@ final class ReadMessageState extends AgentState implements DurableState, Finishi
 
     private function isOwnAgent(ActorReference $actor): bool
     {
-        return $actor->isAgent() && $actor->id === $this->agentId;
+        return $actor->isAgentOf($this->agentId);
     }
 
     private function mustActNow(): bool

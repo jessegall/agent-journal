@@ -2,16 +2,16 @@
 
 declare(strict_types=1);
 
+use App\Agents\Events\AgentStackClosed;
+use App\Agents\Events\AgentStackFramesSaved;
+use App\Agents\Events\AgentStackHeldForInvestigation;
+use App\Agents\Events\AgentStackStarted;
+use App\Records\Events\NumberGroupRetired;
+use App\Records\Events\NumberTaken;
+use App\Shell\Events\CommandReceiptCompleted;
+use App\Shell\Events\CommandReceiptRefused;
 use App\States\Engine\Enums\RefusalCode;
-use App\States\Events\AgentStackClosed;
-use App\States\Events\AgentStackFramesSaved;
-use App\States\Events\AgentStackHeldForInvestigation;
-use App\States\Events\AgentStackStarted;
-use App\States\Events\CommandReceiptCompleted;
-use App\States\Events\CommandReceiptRefused;
 use App\States\Events\EngineTicked;
-use App\States\Events\NumberGroupRetired;
-use App\States\Events\NumberTaken;
 use Tests\Architecture\Support\EventRole;
 
 /**

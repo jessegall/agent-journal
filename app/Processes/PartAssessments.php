@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Processes;
 
-use App\Bus\Answers\AnswerFrames;
+use App\Bus\Results\ResultFrames;
 use App\Processes\Data\OutputProblem;
 use App\Processes\Dtos\ApprovedPair;
 use App\Processes\Events\EvidenceFoundInvalid;
@@ -27,7 +27,7 @@ final readonly class PartAssessments
         private ReaderReplay $replays,
         private EvidenceValidator $validator,
         private ReceiptPublisher $publisher,
-        private AnswerFrames $answers,
+        private ResultFrames $replies,
         private RunUpdates $updates,
     ) {}
 
@@ -73,7 +73,7 @@ final readonly class PartAssessments
             ];
 
             $invalid = new EvidenceFoundInvalid($result->id, $part->id, $actor[0], $actor[1], $codes);
-            $this->answers->afterCommit($invalid);
+            $this->replies->afterCommit($invalid);
 
             return '';
         }

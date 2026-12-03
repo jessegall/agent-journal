@@ -7,7 +7,7 @@ namespace Domain\Chat\Listeners;
 use App\Bus\Contracts\Events\Listener;
 use App\Http\Navigation\Contracts\ClientUpdate;
 use App\Records\Contracts\RecordChanged;
-use Domain\Chat\Contracts\Docking\DockedSources;
+use Domain\Chat\Contracts\Docking\DockedSourceQuery as DockedSourceQueryContract;
 use Domain\Chat\Events\DockedSourceChanged;
 use Domain\Chat\Support\Cards\DockIdentity;
 use Illuminate\Contracts\Events\Dispatcher;
@@ -19,7 +19,7 @@ use Illuminate\Contracts\Events\Dispatcher;
 final readonly class BroadcastDockedSourceChange implements Listener
 {
     public function __construct(
-        private DockedSources $docked,
+        private DockedSourceQueryContract $docked,
         private Dispatcher $events,
     ) {}
 

@@ -18,17 +18,17 @@ import { useGuidedCreation } from "./guidedCreation";
 const { request, end } = useGuidedCreation();
 const stage = ref<"loading" | "asking" | "drafting" | "failed" | "ready">("loading");
 const questions = ref<DraftQuestionData[]>([]);
-const answers = ref<string[]>([]);
+const replies = ref<string[]>([]);
 const typed = ref("");
 const draft = ref<DraftedRecordData | null>(null);
 const isTyping = ref(false);
 const root = ref<HTMLElement | null>(null);
 
-const step = computed(() => answers.value.length);
+const step = computed(() => replies.value.length);
 const question = computed(() => questions.value[step.value]);
 
 watch(request, async (asked) => {
-    answers.value = [];
+    replies.value = [];
     typed.value = "";
     draft.value = null;
 
@@ -48,21 +48,21 @@ watch(request, async (asked) => {
 
 function choose(suggestion: string): void {
     isTyping.value = false;
-    void answer(suggestion);
+    void reply(suggestion);
 }
 
-async function answer(text: string): Promise<void> {
+async function reply(text: string): Promise<void> {
     const given = text.trim();
 
     if (given === "") {
         return;
     }
 
-    answers.value = [...answers.value, given];
+    replies.value = [...replies.value, given];
     typed.value = "";
 
-    if (answers.value.length < questions.value.length) {
-        await focusAnswer();
+    if (replies.value.length < questions.value.length) {
+        await focusReply();
 
         return;
     }
@@ -70,7 +70,7 @@ async function answer(text: string): Promise<void> {
     await makeDraft();
 }
 
-async function focusAnswer(): Promise<void> {
+async function focusReply(): Promise<void> {
     await nextTick();
     const target = isTyping.value ? "textarea" : "[data-first-suggestion]";
 
@@ -89,7 +89,7 @@ async function makeDraft(): Promise<void> {
     document.querySelector<HTMLElement>('[role="dialog"]')?.focus();
 
     try {
-        draft.value = await draftFrom(asked.noun, answers.value);
+        draft.value = await draftFrom(asked.noun, replies.value);
         stage.value = "ready";
         await nextTick();
         document.querySelector<HTMLElement>("[data-open-draft]")?.focus();
@@ -112,11 +112,11 @@ function retry(): void {
     }
 }
 
-function changeLastAnswer(): void {
-    typed.value = answers.value.at(-1) ?? "";
-    answers.value = answers.value.slice(0, -1);
+function changeLastReply(): void {
+    typed.value = replies.value.at(-1) ?? "";
+    replies.value = replies.value.slice(0, -1);
     stage.value = "asking";
-    void focusAnswer();
+    void focusReply();
 }
 
 function openDraft(): void {
@@ -155,9 +155,9 @@ function openDraft(): void {
                 </div>
                 <Textarea v-model="typed" :rows="3" @input="isTyping = true" />
                 <div class="flex items-center gap-2">
-                    <Button variant="primary" :disabled="typed.trim() === ''" @click="answer(typed)">Next</Button>
+                    <Button variant="primary" :disabled="typed.trim() === ''" @click="reply(typed)">Next</Button>
                     <template v-if="step > 0">
-                        <Button variant="ghost" @click="changeLastAnswer">Change the last answer</Button>
+                        <Button variant="ghost" @click="changeLastReply">Change the last answer</Button>
                     </template>
                 </div>
             </template>
@@ -175,7 +175,7 @@ function openDraft(): void {
                 <div class="flex items-center gap-2">
                     <Button variant="primary" @click="retry">Retry</Button>
                     <template v-if="step > 0">
-                        <Button variant="ghost" @click="changeLastAnswer">Change the last answer</Button>
+                        <Button variant="ghost" @click="changeLastReply">Change the last answer</Button>
                     </template>
                 </div>
             </template>

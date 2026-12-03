@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Shell\Declarations;
 
+use App\Shell\Declarations\Data\DeclarationFileText;
+use App\Shell\Declarations\Data\RuleDeclarationFile;
 use App\Shell\Dtos\DeclaredProposal;
 use App\Shell\Enums\BindingType;
 use App\Shell\Enums\EmptyPolicy;

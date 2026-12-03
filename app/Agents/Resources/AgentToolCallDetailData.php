@@ -16,7 +16,7 @@ final class AgentToolCallDetailData extends Resource
 {
     public function __construct(
         public readonly string $arguments,
-        public readonly string $answer,
+        public readonly string $reply,
     ) {}
 
     public static function fromAgentToolCall(AgentToolCall $call): self

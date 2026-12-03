@@ -3,7 +3,7 @@
 # Docker with well-built images would. A call that holds a line of $STAND_IN/failing fails instead.
 set -eu
 here=$(dirname "$0")
-answers=$here/../answers
+replies=$here/../replies
 . "$here/../../../../scripts/lib/templates.sh"
 . "$here/../../../../scripts/lib/arguments.sh"
 
@@ -15,15 +15,15 @@ main() {
         version) echo linux/amd64 ;;
         info) echo x86_64 ;;
         buildx) remember_build "$@" ;;
-        run) answer_run "$@" ;;
+        run) reply_run "$@" ;;
         save) save_archive "$@" ;;
-        inspect) answer_inspect "$@" ;;
-        image) answer_image "$@" ;;
+        inspect) reply_inspect "$@" ;;
+        image) reply_image "$@" ;;
         load) load_archive "$@" ;;
-        container) answer_container "$@" ;;
-        volume) answer_volume "$@" ;;
+        container) reply_container "$@" ;;
+        volume) reply_volume "$@" ;;
         wait) cat "$STAND_IN/step-exit" 2>/dev/null || echo 0 ;;
-        compose) shift; answer_compose "$@" ;;
+        compose) shift; reply_compose "$@" ;;
     esac
 }
 
@@ -94,7 +94,7 @@ build_digest() {
 }
 
 # A container is healthy and runs on the app image of the build it started from ($STAND_IN/running-app-build).
-answer_inspect() {
+reply_inspect() {
     case "$*" in
         *'{{.Image}}'*) echo "sha256:$(build_digest journal-app "$(cat "$STAND_IN/running-app-build" 2>/dev/null || echo 0)")" ;;
         *) echo healthy ;;
@@ -103,7 +103,7 @@ answer_inspect() {
 
 # The volumes Docker holds are the lines of $STAND_IN/volumes; a listing keeps those whose name holds the filter's
 # part, and removing one takes its line away.
-answer_volume() {
+reply_volume() {
     local volume
     touch "$STAND_IN/volumes"
     case "$2" in
@@ -120,11 +120,11 @@ read_name_filter() {
 }
 
 # With $STAND_IN/daemon-images the mock is the agent daemon, holding the image ids that file lists.
-answer_image() {
+reply_image() {
     local last
     for last; do :; done
     if [ -f "$STAND_IN/daemon-images" ]; then
-        answer_daemon_image "$@"
+        reply_daemon_image "$@"
         return
     fi
     case "$2" in
@@ -132,7 +132,7 @@ answer_image() {
     esac
 }
 
-answer_daemon_image() {
+reply_daemon_image() {
     local image
     shift
     case "$1" in
@@ -175,7 +175,7 @@ load_archive() {
 }
 
 # A container runs on each image $STAND_IN/images-in-use lists.
-answer_container() {
+reply_container() {
     local ancestor
     ancestor=$(read_option --filter "$@")
     grep -qx "${ancestor#ancestor=}" "$STAND_IN/images-in-use" 2>/dev/null && echo container-1
@@ -183,11 +183,11 @@ answer_container() {
 }
 
 # What a command run in a well-built image prints, or how it ends.
-answer_run() {
+reply_run() {
     case "$*" in
         *"--entrypoint claude "*) cat "$STAND_IN/claude-version" ;;
         *"--entrypoint codex "*) cat "$STAND_IN/codex-version" ;;
-        *"--entrypoint id "*journal-tools) cat "$answers/tools-user.txt" ;;
+        *"--entrypoint id "*journal-tools) cat "$replies/tools-user.txt" ;;
         *"--entrypoint /opt/journal/bin/journal-init "*"/run/journal-exec/exec.sock") echo 10002 ;;
         *"--entrypoint id "*) echo 10001 ;;
         *"--entrypoint test "*"-e /app/.env") exit 1 ;;
@@ -198,7 +198,7 @@ answer_run() {
         *"--entrypoint stat "*/home/journal/.account/projects) echo "10001:10001 700" ;;
         *"--entrypoint stat "*) echo "root:root 555" ;;
         *"--entrypoint /opt/journal/bin/journal-hook "*) echo "the hook reply file is missing" >&2; exit 2 ;;
-        *"--entrypoint /opt/journal/bin/journal-mcp "*) cat "$answers/mcp-unreachable.json" ;;
+        *"--entrypoint /opt/journal/bin/journal-mcp "*) cat "$replies/mcp-unreachable.json" ;;
         *"--entrypoint sh "*"command -v "* | *"--entrypoint sh "*"-name artisan"*) exit 1 ;;
     esac
 }
@@ -209,35 +209,35 @@ save_archive() {
     folder=$(mktemp -d)
     for last; do :; done
     digest=$(image_digest "$last")
-    fill_template "$answers/manifest.json" "digest=$digest" "tag=$last" > "$folder/manifest.json"
+    fill_template "$replies/manifest.json" "digest=$digest" "tag=$last" > "$folder/manifest.json"
     tar -cf "$archive" -C "$folder" manifest.json
     rm -rf "$folder"
 }
 
-answer_compose() {
+reply_compose() {
     case "$*" in
-        *recordings:play*) answer_play "$@" ;;
+        *recordings:play*) reply_play "$@" ;;
         *"exec -T accounts "*) cat "$STAND_IN/held-account/$(read_last "$@")" ;;
         *"ps --status running --quiet"*) echo "container-$(read_last "$@")" ;;
-        *"config --format json"*) fill_template "$answers/compose-config.json" "root=$JOURNAL_ROOT" ;;
+        *"config --format json"*) fill_template "$replies/compose-config.json" "root=$JOURNAL_ROOT" ;;
         *"config --images"*) echo "journal-$(read_last "$@")" ;;
         *" build "* | "build "*) count_service_builds "$@" ;;
-        *"ps --all --format json"*) cat "$STAND_IN/containers.json" 2>/dev/null || cat "$answers/containers.json" ;;
+        *"ps --all --format json"*) cat "$STAND_IN/containers.json" 2>/dev/null || cat "$replies/containers.json" ;;
         *"ps --all -q"*) echo "container-$(read_last "$@")" ;;
         *"ps -q app"*) cat "$STAND_IN/app-containers" 2>/dev/null || true ;;
         *"--scale app=2"*) start_new_app ;;
         *"--scale app=1"*) keep_newest_app ;;
         *"up -d --wait"*) start_first_app ;;
-        *"getent hosts host.docker.internal"*) cat "$answers/daemon-hosts.txt" ;;
-        *agents:host-enroll*) fill_template "$answers/host-enrolled.txt" host=01mockhost secret=mock-secret ;;
-        *"artisan tinker"*) answer_host_known ;;
+        *"getent hosts host.docker.internal"*) cat "$replies/daemon-hosts.txt" ;;
+        *agents:host-enroll*) fill_template "$replies/host-enrolled.txt" host=01mockhost secret=mock-secret ;;
+        *"artisan tinker"*) reply_host_known ;;
     esac
 }
 
 # A play of claude-code/terminal-turn in the journal's container: it keeps each of its arguments on a line of
 # $STAND_IN/play-arguments, asks the machine for the own terminal as the scenario's start step does, keeps the
 # sign-in files the terminal was lent in $STAND_IN/lent and fails when $STAND_IN/play-fails is there.
-answer_play() {
+reply_play() {
     local scratch kept
     printf '%s\n' "$@" > "$STAND_IN/play-arguments"
     scratch=$(find_scratch_folder)
@@ -318,7 +318,7 @@ keep_newest_app() {
 }
 
 # The database knows the enrolled host until the test said it was made again ($STAND_IN/host-gone).
-answer_host_known() {
+reply_host_known() {
     if [ -f "$STAND_IN/host-unreadable" ]; then echo "Error: Class not found"; return 0; fi
     if [ -f "$STAND_IN/host-gone" ]; then echo gone; else echo known; fi
 }

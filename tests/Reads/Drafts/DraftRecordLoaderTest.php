@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Reads\Drafts;
 
-use App\Http\Drafts\Data\DraftAnswersInput;
+use App\Http\Drafts\Data\DraftRepliesInput;
 use App\Http\Loaders\Drafts\DraftRecordLoader;
 use App\Http\Navigation\Support\DraftProducers;
 use Illuminate\Validation\ValidationException;
@@ -29,29 +29,29 @@ final class DraftRecordLoaderTest extends TestCase
         $this->app->make(DraftProducers::class)->register('note', StubDraftProducer::class);
     }
 
-    public function test_three_accented_answers_of_2000_characters_draft_a_record(): void
+    public function test_three_accented_replies_of_2000_characters_draft_a_record(): void
     {
-        $answer = str_repeat('é', 2000);
+        $reply = str_repeat('é', 2000);
 
         $drafted = $this->app->make(DraftRecordLoader::class)(
-            DraftAnswersInput::validateAndCreate(['noun' => 'note', 'answers' => [$answer, $answer, $answer]]),
+            DraftRepliesInput::validateAndCreate(['noun' => 'note', 'replies' => [$reply, $reply, $reply]]),
         );
 
-        $this->assertSame(['title' => $answer], $drafted->fields);
+        $this->assertSame(['title' => $reply], $drafted->fields);
         $this->assertSame(StubDraftProducer::AGENT, $drafted->agent);
     }
 
-    public function test_a_fourth_answer_is_refused(): void
+    public function test_a_fourth_reply_is_refused(): void
     {
         $this->expectException(ValidationException::class);
 
-        DraftAnswersInput::validateAndCreate(['noun' => 'note', 'answers' => ['a', 'b', 'c', 'd']]);
+        DraftRepliesInput::validateAndCreate(['noun' => 'note', 'replies' => ['a', 'b', 'c', 'd']]);
     }
 
-    public function test_an_answer_of_2001_characters_is_refused(): void
+    public function test_an_reply_of_2001_characters_is_refused(): void
     {
         $this->expectException(ValidationException::class);
 
-        DraftAnswersInput::validateAndCreate(['noun' => 'note', 'answers' => ['a', 'b', str_repeat('é', 2001)]]);
+        DraftRepliesInput::validateAndCreate(['noun' => 'note', 'replies' => ['a', 'b', str_repeat('é', 2001)]]);
     }
 }

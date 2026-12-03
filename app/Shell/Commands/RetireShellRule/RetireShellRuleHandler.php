@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Shell\Commands\RetireShellRule;
 
-use App\Bus\Answers\AfterCommit;
 use App\Bus\Contracts\CommandHandler;
-use App\Processes\Events\RuleRetired;
+use App\Bus\Results\AfterCommit;
+use App\Shell\Events\RuleRetired;
 use App\Shell\Exceptions\ClassificationRuleRefused;
 use App\Shell\Models\ClassificationRule;
 use Generator;

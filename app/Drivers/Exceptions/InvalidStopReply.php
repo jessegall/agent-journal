@@ -1,0 +1,15 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Drivers\Exceptions;
+
+use LogicException;
+
+final class InvalidStopReply extends LogicException
+{
+    public static function forReply(string $replyType): self
+    {
+        return new self("The answer {$replyType} has no reply to a stop.");
+    }
+}

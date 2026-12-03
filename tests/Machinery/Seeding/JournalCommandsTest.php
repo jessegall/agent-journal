@@ -34,7 +34,7 @@ final class JournalCommandsTest extends TestCase
 {
     use RefreshHookDatabase;
 
-    public function test_the_same_key_twice_gives_the_first_answer_and_one_change(): void
+    public function test_the_same_key_twice_gives_the_first_reply_and_one_change(): void
     {
         $this->journal->owner();
         $command = new SetStringSettingCommand(new SettingReference(SettingRegistry::CORE, 'display_name'), 'Renamed', 0);

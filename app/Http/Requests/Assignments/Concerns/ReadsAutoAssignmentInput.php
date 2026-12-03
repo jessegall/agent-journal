@@ -9,8 +9,8 @@ use App\Actors\Contracts\ActorTypes;
 use App\Records\Contracts\RecordRepository;
 use App\Support\AutoAssignmentInput;
 use App\Support\AutoAssignmentKey;
-use App\Support\CandidatesReference;
-use App\Support\RecordIdentity;
+use App\Support\Data\CandidatesReference;
+use App\Support\Data\RecordIdentity;
 use App\Support\RecordReference;
 use Illuminate\Validation\Rule;
 

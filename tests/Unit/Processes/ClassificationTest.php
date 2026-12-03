@@ -6,8 +6,8 @@ namespace Tests\Unit\Processes;
 
 use App\Access\Dtos\ClassFact;
 use App\Agents\Data\AgentText;
-use App\Processes\Dtos\RuleOrigin;
-use App\Processes\Dtos\SyntaxOrigin;
+use App\Bus\Dtos\RuleOrigin;
+use App\Bus\Dtos\SyntaxOrigin;
 use App\Shell\Data\ShellClassSet;
 use App\Shell\Dtos\Classification;
 use App\Shell\Dtos\PartClassification;

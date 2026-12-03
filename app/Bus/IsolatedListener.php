@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Bus;
 
-use App\Bus\Contracts\Events\AnsweredAtOnce;
+use App\Bus\Contracts\Events\RepliedAtOnce;
 use App\Bus\Dtos\ListenerRun;
 use App\Bus\Exceptions\CommittedFactListenerFailed;
 use App\States\Contracts\Events\Event;
@@ -38,7 +38,7 @@ final readonly class IsolatedListener
 
         $type = Reflector::of($event);
 
-        return $type->isSubclassOf(Event::class) && ! $type->isSubclassOf(AnsweredAtOnce::class);
+        return $type->isSubclassOf(Event::class) && ! $type->isSubclassOf(RepliedAtOnce::class);
     }
 
     public function __invoke(mixed ...$eventArguments): mixed

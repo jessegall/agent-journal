@@ -5,16 +5,16 @@ declare(strict_types=1);
 namespace App\Http\Loaders\Shell;
 
 use App\Actors\Contracts\CurrentActor;
-use App\Http\Palette\PaletteHitData;
-use App\Http\Palette\PaletteSearchData;
-use App\Http\Palette\SearchInput;
+use App\Http\Palette\Data\PaletteHitData;
+use App\Http\Palette\Data\PaletteSearchData;
+use App\Http\Palette\Data\SearchInput;
 use App\Mcp\Support\DeclaredSearch;
 use App\Records\Contracts\RecordRepository;
 use App\Search\Contracts\RecordSearch;
-use App\Search\Contracts\SearchSources;
+use App\Search\Contracts\SearchSourceResolver as SearchSourceResolverContract;
 use App\Search\Data\EmittedHit;
 use App\Search\Dtos\DeclaredSearchable;
-use App\Search\Dtos\SearchAnswer;
+use App\Search\Dtos\SearchOutput;
 use App\Search\Dtos\SearchOwner;
 use App\Search\Dtos\SearchReader;
 use App\Search\Dtos\SearchRequest;
@@ -35,7 +35,7 @@ final readonly class SearchLoader
 
     public function __construct(
         private RecordSearch $coordinator,
-        private SearchSources $eligibility,
+        private SearchSourceResolverContract $eligibility,
         private RecordRepository $records,
         private CurrentActor $actors,
         private SearchOwnerService $owners,
@@ -58,9 +58,9 @@ final readonly class SearchLoader
             continuation: $input->continuation,
         );
 
-        $answer = $this->coordinator->search($owner, $reader, $request);
+        $output = $this->coordinator->search($owner, $reader, $request);
 
-        return $this->dataOf($answer);
+        return $this->dataOf($output);
     }
 
     /**
@@ -80,34 +80,34 @@ final readonly class SearchLoader
         ]);
     }
 
-    private function dataOf(SearchAnswer $answer): PaletteSearchData
+    private function dataOf(SearchOutput $output): PaletteSearchData
     {
-        $shown = $answer->directOpen === null ? $answer->hits : [
-            $answer->directOpen,
-            ...$answer->hits,
+        $shown = $output->directOpen === null ? $output->hits : [
+            $output->directOpen,
+            ...$output->hits,
         ];
 
         $pages = $this->pagesOf($shown);
-        $firstHitPage = $answer->directOpen === null ? 0 : 1;
+        $firstHitPage = $output->directOpen === null ? 0 : 1;
         $hits = [];
 
-        foreach ($answer->hits as $index => $hit) {
+        foreach ($output->hits as $index => $hit) {
             $hits[] = PaletteHitData::of($hit, $pages[$index + $firstHitPage] ?? null);
         }
 
         $fields = [
-            'status' => $answer->status->value,
+            'status' => $output->status->value,
             'hits' => $hits,
-            'directOpenLabel' => $answer->directOpen === null ? null : "Open {$answer->directOpen->excerpt}",
+            'directOpenLabel' => $output->directOpen === null ? null : "Open {$output->directOpen->excerpt}",
             'hints' => [],
-            'alternatives' => $answer->scope === null ? [] : $answer->scope->sources,
-            'narrowerScopes' => $answer->narrowerScopes,
-            'reason' => $answer->reason,
-            'continuation' => $answer->continuation,
+            'alternatives' => $output->scope === null ? [] : $output->scope->sources,
+            'narrowerScopes' => $output->narrowerScopes,
+            'reason' => $output->reason,
+            'continuation' => $output->continuation,
         ];
 
-        if ($answer->directOpen !== null) {
-            $fields['directOpen'] = PaletteHitData::of($answer->directOpen, $pages[0] ?? null);
+        if ($output->directOpen !== null) {
+            $fields['directOpen'] = PaletteHitData::of($output->directOpen, $pages[0] ?? null);
         }
 
         return PaletteSearchData::from($fields);

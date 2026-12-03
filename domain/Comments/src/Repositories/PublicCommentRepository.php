@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Comments\Repositories;
 
-use App\Support\RecordIdentity;
+use App\Support\Data\RecordIdentity;
 use Carbon\CarbonImmutable;
 use Domain\Comments\Contracts\PublicCommentRepository as PublicCommentResolverContract;
 use Domain\Comments\Models\Comment;

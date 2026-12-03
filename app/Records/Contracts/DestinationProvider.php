@@ -15,5 +15,5 @@ interface DestinationProvider
     /**
      * @throws AssigneeUnavailable
      */
-    public function destinationsFor(AssigneeIdentity $requested): Destinations;
+    public function destinationsFor(AssigneeIdentity $requested): AssignmentDestination;
 }

@@ -22,11 +22,11 @@ final readonly class SendsRequests
         return $this->http->get('https://example.test/inline')->throw()->body();
     }
 
-    public function heldAsAnswer(): int
+    public function heldAsReply(): int
     {
-        $answer = $this->http->timeout(2)->post('https://example.test/answer')->throw();
+        $reply = $this->http->timeout(2)->post('https://example.test/answer')->throw();
 
-        return $answer->status();
+        return $reply->status();
     }
 
     public function delegated(): int

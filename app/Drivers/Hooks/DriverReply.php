@@ -6,8 +6,8 @@ namespace App\Drivers\Hooks;
 
 use App\Drivers\Exceptions\DriverReplyMalformed;
 use App\Drivers\Hooks\Dtos\DriverReplyBody;
-use App\Drivers\Hooks\Enums\AnswerType;
-use App\Drivers\Support\Storage\RecordedAnswer;
+use App\Drivers\Hooks\Enums\ReplyType;
+use App\Drivers\Support\Storage\Data\RecordedReply;
 use JsonException;
 use JsonSerializable;
 use Spatie\LaravelData\Data;
@@ -29,9 +29,9 @@ final readonly class DriverReply implements JsonSerializable
         public int $exitCode,
     ) {}
 
-    public static function fromRecorded(RecordedAnswer $answer): self
+    public static function fromRecorded(RecordedReply $reply): self
     {
-        return new self($answer->stdout, $answer->stderr, $answer->exitCode);
+        return new self($reply->stdout, $reply->stderr, $reply->exitCode);
     }
 
     /**
@@ -88,8 +88,8 @@ final readonly class DriverReply implements JsonSerializable
         ];
     }
 
-    public function recordedAs(AnswerType $type): RecordedAnswer
+    public function recordedAs(ReplyType $type): RecordedReply
     {
-        return RecordedAnswer::of($type, $this->stdout, $this->stderr, $this->exitCode);
+        return RecordedReply::of($type, $this->stdout, $this->stderr, $this->exitCode);
     }
 }

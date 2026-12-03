@@ -20,7 +20,7 @@ final class PendingSkillRead extends Data
     /**
      * Whether a read of the skill at that moment answers this request: the same skill, read after it was made.
      */
-    public function isAnsweredBy(string $skillKey, int $atMicroseconds): bool
+    public function isRepliedBy(string $skillKey, int $atMicroseconds): bool
     {
         return $this->skill === $skillKey && $this->askedAt <= $atMicroseconds;
     }

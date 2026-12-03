@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Drivers\Hooks;
 
 use App\Access\Contracts\FileAccessPolicy;
-use App\Actors\Contracts\AgentTexts;
+use App\Actors\Contracts\AgentTextRenderer;
 use App\Agents\Data\AgentText;
 use App\Agents\Dtos\CommandPart;
 use App\Drivers\Contracts\DriverCall;
@@ -22,7 +22,7 @@ use PhpOption\Option;
  */
 final readonly class GuardedFiles
 {
-    public function __construct(private FileAccessPolicy $policy, private AgentTexts $texts) {}
+    public function __construct(private FileAccessPolicy $policy, private AgentTextRenderer $texts) {}
 
     /**
      * @param  list<string>  $paths

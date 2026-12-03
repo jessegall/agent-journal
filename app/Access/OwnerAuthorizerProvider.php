@@ -14,7 +14,7 @@ use App\Actors\ActorReference;
 use App\Actors\Contracts\Actor;
 use App\Actors\Contracts\CurrentActor;
 use App\Inboxes\Contracts\InboxEligibility;
-use App\Inboxes\Contracts\InboxMemberPolicies;
+use App\Inboxes\Contracts\InboxMemberPolicyRegistry as InboxMemberPolicyRegistryContract;
 
 /**
  * A user's authorizer: an owner the journal's access policy admits may do anything; anyone else may do nothing. A
@@ -26,7 +26,7 @@ final readonly class OwnerAuthorizerProvider implements AuthorizerProvider
         private JournalAdmission $admission,
         private CurrentActor $actors,
         private InboxEligibility $inboxes,
-        private InboxMemberPolicies $memberPolicies,
+        private InboxMemberPolicyRegistryContract $memberPolicies,
     ) {}
 
     /**

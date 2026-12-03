@@ -5,8 +5,7 @@ declare(strict_types=1);
 namespace App\Actors;
 
 use App\Actors\Contracts\ActorAttention as ActorAttentionContract;
-use App\Actors\Contracts\AgentTexts;
-use App\Agents\Data\AgentText;
+use App\Actors\Contracts\AgentTextRenderer;
 use App\Agents\Jobs\RunSession;
 use App\Agents\Models\Agent;
 use App\Agents\Models\AgentSession;
@@ -22,7 +21,7 @@ use Illuminate\Contracts\Events\Dispatcher as Events;
  */
 final readonly class ActorAttention implements ActorAttentionContract
 {
-    public function __construct(private Dispatcher $jobs, private Events $events, private AgentTexts $texts) {}
+    public function __construct(private Dispatcher $jobs, private Events $events, private AgentTextRenderer $texts) {}
 
     public function request(ActorReference $actor, AttentionOrigin $origin): AttentionOutcome
     {
@@ -36,7 +35,7 @@ final readonly class ActorAttention implements ActorAttentionContract
             return AttentionOutcome::noRuntime();
         }
 
-        $prompt = $this->texts->render(AgentText::of('core.messages.attention'));
+        $prompt = $this->texts->render('core.messages.attention');
         $key = $origin->keyFor($actor);
 
         // A running session's turn state keeps the work until a turn answers it; an ended one is started again.

@@ -11,8 +11,8 @@ use App\Sharing\Models\SharePreview;
 use App\Sharing\Support\SavedSharePreview;
 use App\Sharing\Support\Share\ShareBudget;
 use App\Sharing\Support\Share\ShareScopeFinder;
+use App\Support\Data\RecordIdentity;
 use App\Support\Reads\Contracts\ReadMeter;
-use App\Support\RecordIdentity;
 
 final readonly class SaveSharePreviewHandler extends SharingCommandHandler
 {

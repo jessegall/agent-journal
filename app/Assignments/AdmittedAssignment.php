@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Assignments;
 
 use App\Support\Assign\AssigneeIdentity;
-use App\Support\RecordIdentity;
+use App\Support\Data\RecordIdentity;
 
 /**
  * A public assignment admitted for writing: the record, the recipient the caller asked for and the holder that

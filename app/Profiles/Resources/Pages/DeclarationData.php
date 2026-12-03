@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Profiles\Resources\Pages;
 
-use App\Processes\Declarations\VerificationContract;
+use App\Processes\Declarations\Data\VerificationContract;
 use App\Shell\Data\RuleExample;
 use App\Shell\Data\RuleReference;
 use App\Shell\Data\ShellClassSet;

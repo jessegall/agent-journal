@@ -9,7 +9,7 @@ use App\Access\Dtos\InboxMemberAuthority;
 use App\Access\Dtos\OwnerAuthority;
 use App\Access\Models\User;
 use App\Actors\ActorReference;
-use App\Actors\Contracts\AgentTexts;
+use App\Actors\Contracts\AgentTextRenderer;
 use App\Actors\Contracts\CurrentActorSetter;
 use App\Agents\AgentContext;
 use App\Agents\AgentStateMachine;
@@ -22,7 +22,7 @@ use App\Drivers\Hooks\DriverReplies;
 use App\Drivers\Hooks\Enums\ToolAllowance;
 use App\Sessions\Enums\TransportProfileType;
 use App\States\Data\StackTarget;
-use App\States\HookAnswer;
+use App\States\HookReply;
 use App\Support\StackOperationDeadline;
 use Carbon\CarbonImmutable;
 use Closure;
@@ -56,22 +56,22 @@ final class FixtureRequests
      * outside a command as the hook route does, and returns the stack's answer; the test driver replies to a stop
      * with its stop reply and to every other hook with an allow, and the selection in place comes back on every exit.
      */
-    public function answerHook(StackTarget $target, HookInput $input, DriverCapabilities $capabilities): HookAnswer
+    public function replyHook(StackTarget $target, HookInput $input, DriverCapabilities $capabilities): HookReply
     {
-        $answered = null;
+        $replied = null;
         $callId = 'hook-call-'.++$this->hookCallCount;
-        $render = function (HookAnswer $answer, AgentTexts $texts) use (&$answered, $input) {
-            $answered = $answer;
+        $render = function (HookReply $reply, AgentTextRenderer $texts) use (&$replied, $input) {
+            $replied = $reply;
 
             return $input instanceof StopRequested
-                ? DriverReplies::stop($answer, $texts)
-                : DriverReplies::allowTool($answer->shownContext($texts), ToolAllowance::AllowDecision);
+                ? DriverReplies::stop($reply, $texts)
+                : DriverReplies::allowTool($reply->shownContext($texts), ToolAllowance::AllowDecision);
         };
 
         $this->during(
             fn () => $this->bindAgent($target, $callId),
             fn () => $this->app->make(OutsideCommandAllowance::class)->forbidDuring(
-                fn () => $this->app->make(AgentStateMachine::class)->answer(
+                fn () => $this->app->make(AgentStateMachine::class)->reply(
                     $input,
                     $capabilities,
                     new StackOperationDeadline(self::HOOK_DEADLINE_MILLISECONDS),
@@ -80,7 +80,7 @@ final class FixtureRequests
             ),
         );
 
-        return $answered ?? throw FixtureRefused::hookReplayed($callId);
+        return $replied ?? throw FixtureRefused::hookReplayed($callId);
     }
 
     /**

@@ -86,20 +86,20 @@ final readonly class AccountSignInService
      *
      * @throws SignInRefused
      */
-    public function submit(SignInAttempt $attempt, #[SensitiveParameter] string $answer): void
+    public function submit(SignInAttempt $attempt, #[SensitiveParameter] string $reply): void
     {
         $protocol = $this->drivers->signInProtocolOf($attempt->driver, $attempt->method);
-        $attempt->takeAnswer();
+        $attempt->takeReply();
 
         if ($protocol instanceof PastedSignIn) {
             $account = $this->accountFor($attempt);
-            $this->logins->write($account->id, $protocol, $answer);
+            $this->logins->write($account->id, $protocol, $reply);
             $attempt->complete($account->id);
 
             return;
         }
 
-        $this->files->write($this->answerFolder($attempt)->child('code'), $answer, Permissions::Shared);
+        $this->files->write($this->replyFolder($attempt)->child('code'), $reply, Permissions::Shared);
     }
 
     /**
@@ -162,10 +162,10 @@ final readonly class AccountSignInService
     {
         $driver = $this->drivers->get($attempt->driver);
         $config = $this->configFolder($attempt);
-        $answers = $this->answerFolder($attempt);
+        $replies = $this->replyFolder($attempt);
         $this->files->makeFolder($config, Permissions::OwnerOnly);
         $this->files->changeOwner($config, self::AGENT_USER);
-        $this->files->makeFolder($answers, Permissions::Shared);
+        $this->files->makeFolder($replies, Permissions::Shared);
 
         $image = $this->images->prepare($driver);
         $this->docker->buildImage($image);
@@ -180,7 +180,7 @@ final readonly class AccountSignInService
             [],
             [
                 new Mount($this->hostPathOf($config), $protocol->configFolder(), false),
-                new Mount($this->hostPathOf($answers), dirname(ContainerSignIn::ANSWER_FILE), true),
+                new Mount($this->hostPathOf($replies), dirname(ContainerSignIn::REPLY_FILE), true),
             ],
         ))->id;
     }
@@ -245,7 +245,7 @@ final readonly class AccountSignInService
         return FilePath::in(Place::Accounts, self::SIGN_INS."/{$attempt->id}/config");
     }
 
-    private function answerFolder(SignInAttempt $attempt): FilePath
+    private function replyFolder(SignInAttempt $attempt): FilePath
     {
         return FilePath::in(Place::Accounts, self::SIGN_INS."/{$attempt->id}/answer");
     }

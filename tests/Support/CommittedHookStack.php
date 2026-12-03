@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Support;
 
 use App\Actors\ActorReference;
-use App\Actors\Contracts\AgentTexts;
+use App\Actors\Contracts\AgentTextRenderer;
 use App\Actors\Contracts\CurrentActorSetter;
 use App\Actors\PersonalInboxProvisioner;
 use App\Agents\AgentContext;
@@ -136,11 +136,11 @@ trait CommittedHookStack
     /**
      * What the started agent's program is told when it asks to stop, answered through the journal.
      */
-    protected function answerStop(): string
+    protected function replyStop(): string
     {
-        $answer = $this->journal->answerHook($this->target, $this->stop(), $this->capabilities());
+        $reply = $this->journal->replyHook($this->target, $this->stop(), $this->capabilities());
 
-        return DriverReplies::stop($answer, $this->app->make(AgentTexts::class))->stdout;
+        return DriverReplies::stop($reply, $this->app->make(AgentTextRenderer::class))->stdout;
     }
 
     protected function callAs(string $callId, string|null $inputDigest = null): void

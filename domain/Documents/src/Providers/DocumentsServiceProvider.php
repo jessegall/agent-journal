@@ -7,8 +7,8 @@ namespace Domain\Documents\Providers;
 use App\Access\Contracts\ReadEntitlements;
 use App\Access\Dtos\ReadEntitlement;
 use App\Agents\Enums\AccessType;
-use App\Notifications\Contracts\NotificationTargets;
-use App\Records\Contracts\RecordSummaries;
+use App\Notifications\Contracts\NotificationTargetRegistry as NotificationTargetRegistryContract;
+use App\Records\Contracts\RecordSummaryRegistry as RecordSummaryRegistryContract;
 use App\Sessions\Contracts\CurrentSession;
 use App\Sessions\Contracts\SessionProvenance;
 use App\Support\ProjectCode;
@@ -59,8 +59,8 @@ final class DocumentsServiceProvider extends ServiceProvider
 
     public function boot(
         ReadEntitlements $reads,
-        RecordSummaries $summaries,
-        NotificationTargets $notificationTargets,
+        RecordSummaryRegistryContract $summaries,
+        NotificationTargetRegistryContract $notificationTargets,
     ): void {
         $notificationTargets->register(ReportNotificationTargetQuery::KEY, ReportNotificationTargetQuery::class);
         $summaries->register(Document::linkType(), DocumentSummaries::class);

@@ -32,7 +32,7 @@ final readonly class JournalToolCall implements DriverCall
         return new self(DriverReply::emptyObject());
     }
 
-    public function replyWith(Closure $answerByJournal): DriverReply
+    public function replyWith(Closure $byJournal): DriverReply
     {
         return $this->reply;
     }

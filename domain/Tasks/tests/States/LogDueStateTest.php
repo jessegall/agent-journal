@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Tests\States;
 
-use App\Drivers\Hooks\Enums\AnswerType;
+use App\Drivers\Hooks\Enums\ReplyType;
 use App\Processes\Contracts\ShellCommandParser;
 use App\States\AgentState;
 use App\States\Contracts\StateBuilder;
@@ -52,15 +52,15 @@ final class LogDueStateTest extends TestCase
         $this->journal->stateOn('Writer', $this->logDue(), fn (StateHandle $logDue) => $logDue
             ->steps(
                 [...$uses, SessionHook::shell('composer update')],
-                fn (StateAssert $state) => $state->answers(AnswerType::Delegate),
+                fn (StateAssert $state) => $state->replies(ReplyType::Delegate),
             )
             ->steps(
                 [SessionHook::toolFinished(), SessionHook::shell('composer update')],
-                fn (StateAssert $state) => $state->answers(AnswerType::Deny),
+                fn (StateAssert $state) => $state->replies(ReplyType::Deny),
             )
             ->shell(
                 'git status',
-                fn (StateAssert $state) => $state->answers(AnswerType::Delegate),
+                fn (StateAssert $state) => $state->replies(ReplyType::Delegate),
             ));
     }
 

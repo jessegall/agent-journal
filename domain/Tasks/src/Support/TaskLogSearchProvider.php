@@ -15,7 +15,7 @@ use App\Search\Dtos\SearchResult;
 use App\Search\Dtos\SourcePosition;
 use App\Search\Enums\ScoreTier;
 use App\Support\BoundedReadBuilder;
-use App\Support\RecordIdentity;
+use App\Support\Data\RecordIdentity;
 use App\Support\TextSearch;
 use Domain\Tasks\Dtos\TaskLogLocation;
 use Domain\Tasks\Models\Task;

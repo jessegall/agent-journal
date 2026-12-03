@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Navigation\Contracts;
 
-use App\Http\Navigation\Layout\LayoutMenuData;
+use App\Http\Navigation\Layout\Data\LayoutMenuData;
 
 /**
  * The menus a page or a card shows, built for the actor of this request from every installed domain's items: an item

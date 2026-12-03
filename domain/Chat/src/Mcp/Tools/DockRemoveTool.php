@@ -9,7 +9,7 @@ use App\Mcp\Data\ToolResult;
 use App\Mcp\Support\ToolArguments;
 use App\Mcp\Tools\JournalWriteTool;
 use Domain\Chat\Commands\UndockSource\UndockSourceCommand;
-use Domain\Chat\Data\DockAnswerData;
+use Domain\Chat\Data\DockReplyData;
 use Domain\Chat\Data\DockResult;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Server\Attributes\Description;
@@ -54,6 +54,6 @@ final class DockRemoveTool extends JournalWriteTool
      */
     protected function present(mixed $commandReply): ToolResult
     {
-        return ToolResult::succeeded(DockAnswerData::fromDockResult($commandReply));
+        return ToolResult::succeeded(DockReplyData::fromDockResult($commandReply));
     }
 }

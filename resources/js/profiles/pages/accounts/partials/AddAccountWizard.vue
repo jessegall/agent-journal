@@ -51,7 +51,7 @@ const awaited = ref<{ driver: string; accountId: string | null } | null>(null);
 const isAskingToClose = ref(false);
 const followed = computed(() => props.attempts.find((attempt) => attempt.id === followedId.value));
 const actions = signInActions(followed);
-const { cancelling: cancellingForm, start: startForm, answer: answerForm, again: againForm } = actions;
+const { cancelling: cancellingForm, start: startForm, answer: replyForm, again: againForm } = actions;
 const formId = `add-account-step-${useId()}`;
 
 function methodsOf(of: string): SignInMethodData[] {
@@ -454,9 +454,9 @@ function cancelAndClose(): void {
                         :form="formId"
                         variant="primary"
                         :disabled="
-                            followed?.status !== 'waiting' || answerForm.code === ''
+                            followed?.status !== 'waiting' || replyForm.code === ''
                         "
-                        :pending="answerForm.processing"
+                        :pending="replyForm.processing"
                         >{{ secretSubmitLabel(followed) }}</Button
                     >
                 </template>
@@ -469,7 +469,7 @@ function cancelAndClose(): void {
                         :form="formId"
                         variant="primary"
                         :disabled="followed === undefined || actions.challenge.value.address === null"
-                        :pending="answerForm.processing"
+                        :pending="replyForm.processing"
                         >Send code</Button
                     >
                 </template>

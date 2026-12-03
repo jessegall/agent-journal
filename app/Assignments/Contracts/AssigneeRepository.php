@@ -9,8 +9,8 @@ use App\Assignments\CursorPage;
 use App\Support\Assign\AssigneeIdentity;
 use App\Support\Assign\AssigneeName;
 use App\Support\AssignmentHolders;
+use App\Support\Data\RecordIdentity;
 use App\Support\IdListPage;
-use App\Support\RecordIdentity;
 
 /**
  * The names actors are shown by and the actors of one type work may be given to, read through each type's owner.

@@ -72,18 +72,18 @@ final readonly class PartResult
     }
 
     /**
-     * @param  array{type: string, outcome: string|null, receipt_id: string|null, request_id: string|null, problems: list<string>}  $answer
+     * @param  array{type: string, outcome: string|null, receipt_id: string|null, request_id: string|null, problems: list<string>}  $reply
      */
-    public static function fromAnswer(array $answer): self
+    public static function fromReply(array $reply): self
     {
-        $partResultType = PartResultType::from($answer['type']);
+        $partResultType = PartResultType::from($reply['type']);
 
         return new self(
             $partResultType,
-            $answer['outcome'],
-            $answer['receipt_id'],
-            $answer['problems'],
-            $answer['request_id'],
+            $reply['outcome'],
+            $reply['receipt_id'],
+            $reply['problems'],
+            $reply['request_id'],
         );
     }
 

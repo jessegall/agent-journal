@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Sequences\Support;
 
-use App\Http\Drafts\DraftAnswers;
+use App\Http\Drafts\DraftReplies;
 use App\Http\Navigation\Contracts\DraftProducer;
 use App\Http\Pages\Data\DraftedRecordData;
 use App\Messages\Data\DraftQuestionData;
@@ -36,16 +36,16 @@ final readonly class SequenceDraftProducer implements DraftProducer
         ];
     }
 
-    public function draft(array $answers): DraftedRecordData
+    public function draft(array $replies): DraftedRecordData
     {
-        $draft = DraftAnswers::of($answers);
+        $draft = DraftReplies::of($replies);
 
         $parts = array_map(trim(...), explode(',', $draft->to(2)));
         $steps = array_values(array_filter($parts, fn (string $step) => $step !== ''));
 
         return DraftedRecordData::from([
             'fields' => [
-                'name' => $draft->firstAnswerCutTo(SaveSequenceRequest::TEXT_CHARACTER_LIMIT),
+                'name' => $draft->firstReplyCutTo(SaveSequenceRequest::TEXT_CHARACTER_LIMIT),
                 'steps' => implode("\n", $steps),
                 'doneWhen' => $draft->to(3),
                 'draftedBy' => self::AGENT,

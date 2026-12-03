@@ -8,7 +8,7 @@ use App\Bus\Contracts\CommandTransaction;
 use App\Records\Contracts\RecordLinker as RecordLinkerContract;
 use App\Records\Contracts\RecordRepository;
 use App\Records\Models\Link;
-use App\Support\RecordIdentity;
+use App\Support\Data\RecordIdentity;
 use Illuminate\Database\Eloquent\Model;
 
 final readonly class RecordLinker implements RecordLinkerContract

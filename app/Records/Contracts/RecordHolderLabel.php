@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Records\Contracts;
 
-use App\Support\RecordIdentity;
+use App\Support\Data\RecordIdentity;
 
 /**
  * The label of the record that holds another, such as the plan a task belongs to, filled by the domain that owns the

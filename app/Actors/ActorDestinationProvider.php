@@ -8,9 +8,9 @@ use App\Actors\Contracts\ActorInboxQuery;
 use App\Actors\Contracts\ActorRepository;
 use App\Assignments\Contracts\AssignmentProviders;
 use App\Inboxes\Models\Inbox;
+use App\Records\AssignmentDestination;
+use App\Records\Contracts\AssignmentDestination as AssignmentDestinationContract;
 use App\Records\Contracts\DestinationProvider;
-use App\Records\Contracts\Destinations as DestinationsContract;
-use App\Records\Destinations;
 use App\Support\Assign\AssigneeIdentity;
 
 /**
@@ -25,16 +25,16 @@ final readonly class ActorDestinationProvider implements DestinationProvider
         private ActorInboxQuery $inboxes,
     ) {}
 
-    public function destinationsFor(AssigneeIdentity $requested): DestinationsContract
+    public function destinationsFor(AssigneeIdentity $requested): AssignmentDestinationContract
     {
         $assignee = $this->providers->assigneeProvider($requested->type)->requireEligible($requested);
         $identity = ActorReference::fromStored($requested->type, $requested->id);
         $forwarding = Inbox::query()->forwarding()->attachedTo($identity)->oldestFirst()->first();
 
         if ($forwarding !== null) {
-            return Destinations::resolved($forwarding, $forwarding);
+            return AssignmentDestination::resolved($forwarding, $forwarding);
         }
 
-        return Destinations::direct($assignee, $this->actors->get($identity), $this->inboxes);
+        return AssignmentDestination::direct($assignee, $this->actors->get($identity), $this->inboxes);
     }
 }

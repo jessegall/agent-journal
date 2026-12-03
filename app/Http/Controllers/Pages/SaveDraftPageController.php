@@ -6,7 +6,7 @@ namespace App\Http\Controllers\Pages;
 
 use App\Bus\Attributes\Dispatches;
 use App\Bus\Contracts\CommandBus;
-use App\Http\Responses\PageActionAnswers;
+use App\Http\Responses\PageActionResponses;
 use App\Processes\Readers\ProfileDraftReader;
 use App\Profiles\Commands\SaveProfileDraft\SaveProfileDraftCommand;
 use App\Profiles\Dtos\SaveProfileDraftPayload;
@@ -28,7 +28,7 @@ final readonly class SaveDraftPageController
         SaveProfileDraftPayload $call,
         CommandBus $commands,
         ProfileDraftReader $drafts,
-        PageActionAnswers $answers,
+        PageActionResponses $responses,
     ): RedirectResponse {
         $revision = $commands->run(new SaveProfileDraftCommand(
             $call->profileKey(),
@@ -38,6 +38,6 @@ final readonly class SaveDraftPageController
 
         $checked = $drafts->checked($call->profile, $revision, $call->scriptSource());
 
-        return $answers->backWith(self::SAVED_DRAFT, $checked);
+        return $responses->backWith(self::SAVED_DRAFT, $checked);
     }
 }

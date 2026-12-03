@@ -13,7 +13,7 @@ use App\States\Contracts\Work\UniqueSubjectState;
 use App\States\References\SubjectReference;
 use App\States\Decisions\Decision;
 use App\Agents\Inputs\StopRequested;
-use App\Support\RecordIdentity;
+use App\Support\Data\RecordIdentity;
 use App\Agents\Data\AgentText;
 use PhpOption\Option;
 use PhpOption\Some;

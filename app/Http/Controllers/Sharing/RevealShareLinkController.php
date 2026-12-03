@@ -6,7 +6,7 @@ namespace App\Http\Controllers\Sharing;
 
 use App\Actors\Contracts\CurrentActor;
 use App\Http\Requests\Sharing\ShareRequest;
-use App\Http\Responses\PageActionAnswers;
+use App\Http\Responses\PageActionResponses;
 use App\Sharing\Exceptions\ShareLinkRefused;
 use App\Sharing\Support\ShareLinkReader;
 use Illuminate\Http\RedirectResponse;
@@ -26,10 +26,10 @@ final readonly class RevealShareLinkController
         ShareRequest $request,
         CurrentActor $actors,
         ShareLinkReader $links,
-        PageActionAnswers $answers,
+        PageActionResponses $responses,
     ): RedirectResponse {
         $url = $links->linkFor($actors->actor(), $request->shareId())->getOrThrow(ShareLinkRefused::unknown());
 
-        return $answers->backWith(self::REVEALED_LINK, $url);
+        return $responses->backWith(self::REVEALED_LINK, $url);
     }
 }

@@ -12,7 +12,7 @@ use App\Messages\Contracts\AdmittedRecipients;
 use App\Sharing\Exceptions\UnknownShareRecordType;
 use App\Sharing\Models\Share;
 use App\Sharing\Support\Share\ShareRecordRegistry;
-use App\Support\RecordIdentity;
+use App\Support\Data\RecordIdentity;
 
 /**
  * Sharing's authority: the current configured owner, as Core's journal admission names them, manages every

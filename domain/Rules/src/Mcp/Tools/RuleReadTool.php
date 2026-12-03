@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Rules\Mcp\Tools;
 
-use App\Mcp\Contracts\Continuations;
-use App\Mcp\Contracts\TextFields;
+use App\Mcp\Contracts\ContinuationCodec as ContinuationCodecContract;
+use App\Mcp\Contracts\TextFieldPager as TextFieldPagerContract;
 use App\Mcp\Data\ToolResult;
 use App\Mcp\Support\Continuation;
 use App\Mcp\Support\ToolArguments;
@@ -28,8 +28,8 @@ final class RuleReadTool extends JournalReadTool
 
     public function __construct(
         private readonly RuleRepository $rules,
-        private readonly Continuations $continuations,
-        private readonly TextFields $fields,
+        private readonly ContinuationCodecContract $continuations,
+        private readonly TextFieldPagerContract $fields,
     ) {}
 
     public function schema(JsonSchema $schema): array

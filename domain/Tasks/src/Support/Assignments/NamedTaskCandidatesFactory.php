@@ -10,7 +10,7 @@ use App\Assignments\CandidatesMembers;
 use App\Assignments\Contracts\AssignmentCandidates;
 use App\Assignments\Contracts\AssignmentCandidatesFactory;
 use App\Assignments\Enums\CandidatesInputType;
-use App\Support\CandidatesReference;
+use App\Support\Data\CandidatesReference;
 use Domain\Tasks\Contracts\TaskAssignmentRepository;
 use Domain\Tasks\Exceptions\TaskCandidatesRefused;
 use Domain\Tasks\Exceptions\TaskMissing;

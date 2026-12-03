@@ -446,13 +446,13 @@ function constructorNameFault(ClassMethod $method, string|null $section, int $co
 function lookFaultOf(ClassMethod $method, string $section): string|null
 {
     $name = $method->name->toString();
-    $isRowAnswer = $method->isPublic() && ! $method->isStatic();
+    $isRowReply = $method->isPublic() && ! $method->isStatic();
 
     if (isAccessor($method)) {
         return null;
     }
 
-    if ($section === 'Predicates' && (! $isRowAnswer || ! returnsBool($method))) {
+    if ($section === 'Predicates' && (! $isRowReply || ! returnsBool($method))) {
         return "method {$name} answers no yes or no, so it does not belong in Predicates";
     }
 
@@ -461,11 +461,11 @@ function lookFaultOf(ClassMethod $method, string $section): string|null
 
     $givesObject = ! returnsBool($method) && ! returnsScalar($method) && ! $returnsNothing;
 
-    if ($section === 'Transformers' && (! $isRowAnswer || ! $givesObject)) {
+    if ($section === 'Transformers' && (! $isRowReply || ! $givesObject)) {
         return "method {$name} gives no object, so it does not belong in Transformers";
     }
 
-    if ($section === 'Answers' && (! $isRowAnswer || ! returnsScalar($method))) {
+    if ($section === 'Answers' && (! $isRowReply || ! returnsScalar($method))) {
         return "method {$name} gives no string, int or float, so it does not belong in Answers";
     }
 

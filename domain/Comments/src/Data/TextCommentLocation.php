@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Domain\Comments\Data;
 
 use App\Records\Pages\Data\RecordCard;
+use App\Support\Data\TextPart;
 use App\Support\Text\Data\TextAnchor;
-use App\Support\TextPart;
 use Domain\Comments\Enums\CommentType;
 use Spatie\LaravelData\Attributes\Computed;
 use Spatie\LaravelData\Data;

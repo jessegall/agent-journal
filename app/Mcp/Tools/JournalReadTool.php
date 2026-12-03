@@ -55,7 +55,7 @@ abstract class JournalReadTool extends JournalTool
         ReadOnlyStretch $stretch,
         ReadOnlyTransaction $transaction,
     ): ResponseFactory {
-        return $call->answerTool(
+        return $call->replyTool(
             $this->name(),
             $request->all(),
             fn () => $this->readWithinStretch($request, $reads, $stretch, $transaction),

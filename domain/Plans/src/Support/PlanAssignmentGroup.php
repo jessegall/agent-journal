@@ -8,7 +8,7 @@ use App\Assignments\AssignmentGroup;
 use App\Assignments\Exceptions\AssignmentGroupTooLarge;
 use App\Processes\Data\RecoveryCall;
 use App\Records\Exceptions\RecordUnavailable;
-use App\Support\RecordIdentity;
+use App\Support\Data\RecordIdentity;
 use Domain\Plans\Models\Phase;
 use Domain\Plans\Models\PhaseTask;
 use Domain\Plans\Models\Plan;

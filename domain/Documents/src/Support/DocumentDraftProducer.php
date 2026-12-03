@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Documents\Support;
 
-use App\Http\Drafts\DraftAnswers;
+use App\Http\Drafts\DraftReplies;
 use App\Http\Navigation\Contracts\DraftProducer;
 use App\Http\Pages\Data\DraftedRecordData;
 use App\Messages\Data\DraftQuestionData;
@@ -40,13 +40,13 @@ final readonly class DocumentDraftProducer implements DraftProducer
         ];
     }
 
-    public function draft(array $answers): DraftedRecordData
+    public function draft(array $replies): DraftedRecordData
     {
-        $draft = DraftAnswers::of($answers);
+        $draft = DraftReplies::of($replies);
 
         return DraftedRecordData::from([
             'fields' => [
-                'title' => $draft->firstAnswerCutTo(Document::TITLE_CHARACTER_LIMIT),
+                'title' => $draft->firstReplyCutTo(Document::TITLE_CHARACTER_LIMIT),
                 'abstract' => $draft->to(1),
                 'body' => "Who reads it: {$draft->to(2)}\n\nWhat it holds: {$draft->to(3)}",
             ],

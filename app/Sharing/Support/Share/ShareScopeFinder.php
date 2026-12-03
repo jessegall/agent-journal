@@ -12,7 +12,7 @@ use App\Records\Exceptions\ShareBudgetExceeded;
 use App\Records\Models\Link;
 use App\Sharing\Exceptions\ShareScopeTooLarge;
 use App\Sharing\Exceptions\UnknownShareRecordType;
-use App\Support\RecordIdentity;
+use App\Support\Data\RecordIdentity;
 use App\Support\ShareRecordCard;
 use App\Support\ShareSelection;
 use App\Support\ShareTargetRequest;

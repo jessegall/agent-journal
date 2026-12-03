@@ -8,7 +8,7 @@ node_modules, and this project's rule for pages.
 
 - A page changes data with `<Form>`, `useForm` or a router visit to the page's own action route, through
   `sendPageAction(route, data, { only })` from `@kit/pageActions` or `keyedPost` from `@kit/keyedPost`. The controller
-  answers with a redirect back through `App\Http\Responses\PageActionAnswers` (`back()`, `backWithNotice()`,
+  answers with a redirect back through `App\Http\Responses\PageActionResponses` (`back()`, `backWithNotice()`,
   `backWith()`), never with JSON; a refusal comes back as the page's errors. A flashed `notice` shows as a toast.
 - A page reads extra data through a loader its owner declares with `Loader::make(key, Reader::class)` in its
   `loaders()` (a `LoaderProvider`; `->visibleWhen(Check::class)` guards it; the shell's own loaders are in

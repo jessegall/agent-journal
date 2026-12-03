@@ -44,7 +44,7 @@ final class OutsideModuleStatesTest extends TestCase
 
         $this->assertSame(
             json_encode(['decision' => 'block', 'reason' => self::NOTE_REASON]),
-            $this->answerStop(),
+            $this->replyStop(),
         );
     }
 

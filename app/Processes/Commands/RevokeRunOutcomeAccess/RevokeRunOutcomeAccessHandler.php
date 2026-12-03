@@ -7,7 +7,7 @@ namespace App\Processes\Commands\RevokeRunOutcomeAccess;
 use App\Access\Models\User;
 use App\Actors\ActorReference;
 use App\Bus\Contracts\CommandHandler;
-use App\Notifications\Contracts\Notifications;
+use App\Notifications\Contracts\NotificationService as NotificationServiceContract;
 use App\Notifications\Dtos\NotificationTarget;
 use App\Processes\Exceptions\RunOutcomeAccessRefused;
 use App\Processes\Models\ProcessRun;
@@ -15,7 +15,7 @@ use App\Processes\Queries\RunNotificationTargetQuery;
 
 final readonly class RevokeRunOutcomeAccessHandler implements CommandHandler
 {
-    public function __construct(private Notifications $notifications) {}
+    public function __construct(private NotificationServiceContract $notifications) {}
 
     /**
      * @throws RunOutcomeAccessRefused

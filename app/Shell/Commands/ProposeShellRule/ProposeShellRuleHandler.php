@@ -50,7 +50,7 @@ final readonly class ProposeShellRuleHandler implements CommandHandler
         );
 
         if ($proposal->wasRecentlyCreated) {
-            $request->answerWith($proposal);
+            $request->replyWith($proposal);
         }
 
         return ProposalReceipt::of($proposal, $command->proposed);

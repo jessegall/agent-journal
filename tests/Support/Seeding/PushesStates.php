@@ -14,7 +14,7 @@ use App\States\AgentState;
 use App\States\Contracts\FrameFactory;
 use App\States\Data\StackTarget;
 use App\States\Frames\Frame;
-use App\States\HookAnswer;
+use App\States\HookReply;
 use Closure;
 use PHPUnit\Framework\Assert;
 
@@ -75,12 +75,12 @@ trait PushesStates
     /**
      * Sends one hook through the session's state machine as its agent and returns the answer its stack gave.
      */
-    public function answerHook(
+    public function replyHook(
         string|AgentSession|StackTarget $on,
         HookInput $input,
         DriverCapabilities $driver,
-    ): HookAnswer {
-        return $this->requests->answerHook($this->stackTargetOf($on), $input, $driver);
+    ): HookReply {
+        return $this->requests->replyHook($this->stackTargetOf($on), $input, $driver);
     }
 
     /**

@@ -7,10 +7,6 @@ namespace App\Shell\Models;
 use App\Actors\ActorReference;
 use App\Mcp\Concerns\BoundedReads;
 use App\Mcp\Concerns\Linkable;
-use App\Processes\Events\RuleProposalAdopted;
-use App\Processes\Events\RuleProposalApproved;
-use App\Processes\Events\RuleProposalCancelled;
-use App\Processes\Events\RuleProposalRefusedByOwner;
 use App\Projects\Contracts\ProjectOwned;
 use App\Projects\Models\Project;
 use App\Records\Contracts\ReadableModel;
@@ -18,6 +14,10 @@ use App\Shell\Data\RuleReference;
 use App\Shell\Data\RuleScope;
 use App\Shell\Dtos\ProposedRule;
 use App\Shell\Enums\ProposalStatus;
+use App\Shell\Events\RuleProposalAdopted;
+use App\Shell\Events\RuleProposalApproved;
+use App\Shell\Events\RuleProposalCancelled;
+use App\Shell\Events\RuleProposalRefusedByOwner;
 use App\Shell\Exceptions\RuleProposalRefused;
 use App\Shell\Support\Casts\RuleScopeCast;
 use App\Support\Eloquent\JournalModel;
@@ -89,7 +89,7 @@ final class RuleProposal extends JournalModel implements ProjectOwned, ReadableM
         ActorReference $author,
         string $requestId,
         ProposedRule $proposed,
-        ShellRequest|null $answers,
+        ShellRequest|null $replies,
     ): self {
         $existing = self::findRequestedBy($project, $author, $requestId);
 
@@ -102,7 +102,7 @@ final class RuleProposal extends JournalModel implements ProjectOwned, ReadableM
         $proposal = new self();
         $proposal->project_id = $project->id;
         $proposal->scope = $proposed->rule->scope;
-        $proposal->shell_request_id = $answers?->id;
+        $proposal->shell_request_id = $replies?->id;
         $proposal->program = $proposed->rule->programFamily();
         $proposal->operation = $proposed->rule->operation();
         $proposal->status = ProposalStatus::Draft;

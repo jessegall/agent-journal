@@ -10,7 +10,7 @@ use App\Records\Contracts\StateProvider;
 use App\Domains\Domain;
 use App\Support\Exports;
 use Tests\Fixtures\Domains\QuestionReminders\Commands\SendQuestionReminder\SendQuestionReminderCommand;
-use Tests\Fixtures\Domains\QuestionReminders\States\AwaitAnswerState;
+use Tests\Fixtures\Domains\QuestionReminders\States\AwaitReplyState;
 
 /**
  * A fixture domain with due work: an agent's question waits for an answer, and the engine sends one reminder once it
@@ -37,7 +37,7 @@ final class QuestionRemindersDomain extends Domain implements CommandProvider, S
 
     public function states(): array
     {
-        return [AwaitAnswerState::class];
+        return [AwaitReplyState::class];
     }
 
     public function commands(): array

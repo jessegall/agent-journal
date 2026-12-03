@@ -16,7 +16,7 @@ use App\Sharing\Events\ShareRevoked;
 use App\Sharing\Events\ShareScopeChanged;
 use App\Sharing\Models\Share;
 use App\Sharing\Models\ShareGatewayConfiguration;
-use App\Support\RecordIdentity;
+use App\Support\Data\RecordIdentity;
 use Tests\Commands\Sharing\SharingTestCase;
 use Tests\Support\TimeLimits\TimeLimit;
 

@@ -15,7 +15,7 @@ interface ContainerSignIn extends SignInProtocol
     /**
      * Where the code the user pastes appears inside the sign-in's container.
      */
-    public const string ANSWER_FILE = '/journal-sign-in/code';
+    public const string REPLY_FILE = '/journal-sign-in/code';
 
     /**
      * The command that runs the driver's login.

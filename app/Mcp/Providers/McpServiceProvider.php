@@ -7,18 +7,18 @@ namespace App\Mcp\Providers;
 use App\Agents\AgentContext;
 use App\Agents\Contracts\Domains\JournalToolNames;
 use App\Mcp\Console\ContractSnapshotCommand;
-use App\Mcp\Contracts\Continuations as ContinuationsContract;
+use App\Mcp\Contracts\ContinuationCodec as ContinuationCodecContract;
 use App\Mcp\Contracts\JobPermissionReader as JobPermissionReaderContract;
 use App\Mcp\Contracts\McpCall as McpCallContract;
-use App\Mcp\Contracts\NumberedPages as NumberedPagesContract;
-use App\Mcp\Contracts\TextFields as TextFieldsContract;
+use App\Mcp\Contracts\NumberedPageReader as NumberedPageReaderContract;
+use App\Mcp\Contracts\TextFieldPager as TextFieldPagerContract;
 use App\Mcp\Models\RetainedPage;
-use App\Mcp\Support\Continuations;
+use App\Mcp\Support\ContinuationCodec;
 use App\Mcp\Support\JobPermissionReader;
 use App\Mcp\Support\McpCall;
 use App\Mcp\Support\McpCatalogue;
-use App\Mcp\Support\NumberedPages;
-use App\Mcp\Support\TextFields;
+use App\Mcp\Support\NumberedPageReader;
+use App\Mcp\Support\TextFieldPager;
 use Illuminate\Cache\RateLimiter;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Console\Scheduling\Schedule;
@@ -38,10 +38,10 @@ final class McpServiceProvider extends ServiceProvider
     public function register(): void
     {
         $this->app->bind(JobPermissionReaderContract::class, JobPermissionReader::class);
-        $this->app->bind(TextFieldsContract::class, TextFields::class);
-        $this->app->bind(ContinuationsContract::class, Continuations::class);
+        $this->app->bind(TextFieldPagerContract::class, TextFieldPager::class);
+        $this->app->bind(ContinuationCodecContract::class, ContinuationCodec::class);
         $this->app->bind(McpCallContract::class, McpCall::class);
-        $this->app->bind(NumberedPagesContract::class, NumberedPages::class);
+        $this->app->bind(NumberedPageReaderContract::class, NumberedPageReader::class);
         $this->app->bind(JournalToolNames::class, McpCatalogue::class);
     }
 

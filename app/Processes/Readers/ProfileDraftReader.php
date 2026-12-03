@@ -7,7 +7,7 @@ namespace App\Processes\Readers;
 use App\Profiles\Data\ProfileDraftData;
 use App\Profiles\Data\ProfileKey;
 use App\Profiles\Models\ProfileDraft;
-use App\Scripts\Contracts\ScriptChecks;
+use App\Scripts\Contracts\ScriptChecker as ScriptCheckerContract;
 use App\Scripts\Data\ScriptSource;
 
 /**
@@ -15,7 +15,7 @@ use App\Scripts\Data\ScriptSource;
  */
 final readonly class ProfileDraftReader
 {
-    public function __construct(private ScriptChecks $checks) {}
+    public function __construct(private ScriptCheckerContract $checks) {}
 
     public function draft(ProfileKey $profile): ProfileDraftData
     {

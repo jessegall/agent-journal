@@ -22,7 +22,7 @@ final class AgentToolCallLoaderTest extends TestCase
 {
     use RefreshHookDatabase;
 
-    public function test_an_opened_call_gives_its_arguments_and_answer(): void
+    public function test_an_opened_call_gives_its_arguments_and_reply(): void
     {
         $response = $this->journal->mcpTool($this->journal->owner()->signedStart('Planner'), 'projects_list', []);
         $this->journal->actAs('Owner');

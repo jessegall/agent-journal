@@ -6,7 +6,6 @@ namespace App\Support\Text\Data;
 
 use App\Records\Enums\TextAnchorType;
 use App\Support\Text\Dtos\TextVersion;
-use App\Support\Text\Section;
 use Spatie\LaravelData\Data;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 

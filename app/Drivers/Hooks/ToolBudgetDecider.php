@@ -14,7 +14,7 @@ final class ToolBudgetDecider implements HookDecider
     /**
      * @param  Closure(): AgentText  $reason
      */
-    public static function answer(bool $mustActNow, Closure $reason): Decision
+    public static function reply(bool $mustActNow, Closure $reason): Decision
     {
         if ($mustActNow) {
             return Decision::deny($reason());

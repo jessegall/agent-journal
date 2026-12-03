@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Comments\Tests\Fixtures;
 
 use App\Records\Enums\TextAnchorType;
-use App\Support\RecordIdentity;
+use App\Support\Data\RecordIdentity;
 use App\Support\Text\Dtos\TextRange;
 use Domain\Comments\CommentsDomain;
 use Domain\Comments\Tests\TestCase;

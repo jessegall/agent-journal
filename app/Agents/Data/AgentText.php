@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace App\Agents\Data;
 
-use App\Actors\Contracts\AgentTexts;
+use App\Actors\Contracts\AgentTextRenderer;
 use Spatie\LaravelData\Data;
 
 /**
  * A text the journal puts in an agent's context, by its registered key and the values of its placeholders. Core's
  * keys start with core and live in lang/<language>/agent.php; a domain's start with its own name, in its lang folder.
- * AgentTexts turns it into words where it reaches the agent.
+ * AgentTextRenderer turns it into words where it reaches the agent.
  */
 final class AgentText extends Data
 {

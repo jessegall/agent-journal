@@ -6,7 +6,7 @@ namespace App\Shell\Data;
 
 use App\Processes\Data\ExecutableBinding;
 use App\Processes\Data\Word;
-use App\Processes\Declarations\VerificationContract;
+use App\Processes\Declarations\Data\VerificationContract;
 use App\Shell\Enums\OutputRequirement;
 use App\Shell\Enums\ScopeType;
 use App\Shell\Enums\ShellType;

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Plans\Support;
 
-use App\Http\Drafts\DraftAnswers;
+use App\Http\Drafts\DraftReplies;
 use App\Http\Navigation\Contracts\DraftProducer;
 use App\Http\Pages\Data\DraftedRecordData;
 use App\Messages\Data\DraftQuestionData;
@@ -37,13 +37,13 @@ final readonly class PlanDraftProducer implements DraftProducer
         ];
     }
 
-    public function draft(array $answers): DraftedRecordData
+    public function draft(array $replies): DraftedRecordData
     {
-        $draft = DraftAnswers::of($answers);
+        $draft = DraftReplies::of($replies);
 
         return DraftedRecordData::from([
             'fields' => [
-                'title' => $draft->firstAnswerCutTo(Plan::TITLE_CHARACTER_LIMIT),
+                'title' => $draft->firstReplyCutTo(Plan::TITLE_CHARACTER_LIMIT),
                 'brief' => rtrim($draft->to(2), '.')."; before it starts: {$draft->to(3)}",
                 'type' => PlanType::cases()[0]->value,
             ],

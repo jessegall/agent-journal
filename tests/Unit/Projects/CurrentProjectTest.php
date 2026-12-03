@@ -117,7 +117,7 @@ final class CurrentProjectTest extends TestCase
         $this->assertEquals(ProjectSelection::all(), $store->selection());
     }
 
-    public function test_a_pinned_target_answers_also_under_the_actor_that_raised_the_fact(): void
+    public function test_a_pinned_target_replies_also_under_the_actor_that_raised_the_fact(): void
     {
         $store = $this->store();
         $this->actors->set(ActorReference::forUser(self::USER), new OwnerAuthority('web'));

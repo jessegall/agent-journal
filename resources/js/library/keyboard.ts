@@ -9,7 +9,7 @@ export function isPlainKey(event: KeyboardEvent, key: string): boolean {
  * What a line of a text view answers to its keys: Up and Down step to the line before or after, with Shift to extend
  * the selection, and a plain c comments on it.
  */
-export type LineKeyAnswers = {
+export type LineKeyReplies = {
     step: (direction: -1 | 1, extend: boolean) => void;
     comment: () => void;
 };
@@ -17,7 +17,7 @@ export type LineKeyAnswers = {
 /**
  * Answers a key pressed on a line of a text view: an arrow steps, c comments, any other key is left alone.
  */
-export function answerLineKey(event: KeyboardEvent, answers: LineKeyAnswers): void {
+export function replyLineKey(event: KeyboardEvent, answers: LineKeyReplies): void {
     const direction = ({ ArrowUp: -1, ArrowDown: 1 } as const)[event.key as "ArrowUp" | "ArrowDown"];
 
     if (direction !== undefined) {

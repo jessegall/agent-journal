@@ -9,7 +9,7 @@ use App\Bus\Attributes\Authorize;
 use App\Bus\Command;
 use App\Projects\Contracts\ProjectCommand;
 use App\Projects\Dtos\ProjectOwner;
-use App\Support\RecordIdentity;
+use App\Support\Data\RecordIdentity;
 use App\Support\Validation\OneLine;
 use Domain\Documents\Data\CreatedRecord;
 use Domain\Documents\Models\Document;

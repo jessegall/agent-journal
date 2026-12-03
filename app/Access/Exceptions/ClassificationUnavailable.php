@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Access\Exceptions;
 
-use App\Actors\Contracts\AgentTexts;
+use App\Actors\Contracts\AgentTextRenderer;
 use App\Agents\Data\AgentText;
 use App\Bus\Contracts\CommandRefusal;
 use App\Sharing\Concerns\RendersRefusal;
@@ -22,17 +22,17 @@ final class ClassificationUnavailable extends RuntimeException implements CodedR
 {
     use RendersRefusal;
 
-    private function __construct(public readonly AgentText $reason, AgentTexts $texts, Throwable $previous)
+    private function __construct(public readonly AgentText $reason, AgentTextRenderer $texts, Throwable $previous)
     {
         parent::__construct("classification-unavailable: {$texts->render($reason)}", previous: $previous);
     }
 
-    public static function storeFailed(Throwable $failure, AgentTexts $texts): self
+    public static function storeFailed(Throwable $failure, AgentTextRenderer $texts): self
     {
         return new self(AgentText::of('core.shell.rules_unreadable'), $texts, $failure);
     }
 
-    public static function conflicting(ShellRuleConflict $conflict, AgentTexts $texts): self
+    public static function conflicting(ShellRuleConflict $conflict, AgentTextRenderer $texts): self
     {
         return new self(
             AgentText::of('core.shell.rules_conflict', ['conflict' => $conflict->reason]),

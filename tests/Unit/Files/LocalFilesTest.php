@@ -89,7 +89,7 @@ final class LocalFilesTest extends TestCase
         }
     }
 
-    public function test_exists_answers_for_files_and_is_folder_for_folders(): void
+    public function test_exists_replies_for_files_and_is_folder_for_folders(): void
     {
         $file = $this->write('docs/a.txt', 'a');
 

@@ -32,7 +32,7 @@ abstract class McpToolEntryTestCase extends TestCase
 
     abstract protected function arrange(TestJournal $journal): ToolCall;
 
-    public function test_the_tool_answers_and_dispatches_what_it_declares(): void
+    public function test_the_tool_replies_and_dispatches_what_it_declares(): void
     {
         $call = $this->arrange($this->journal);
         $this->journal->heartbeatOf($call->start)->recordCommands()->recorderReplies($call->replies);
@@ -67,10 +67,10 @@ abstract class McpToolEntryTestCase extends TestCase
             $this->markTestSkipped("Every profile sees {$this->toolName()}.");
         }
 
-        $answer = $this->journal->mcpTool($hidden, $this->toolName(), $call->arguments);
+        $reply = $this->journal->mcpTool($hidden, $this->toolName(), $call->arguments);
 
         $this->assertTrue(
-            $answer->json('error') !== null || $answer->json('result.isError') === true,
+            $reply->json('error') !== null || $reply->json('result.isError') === true,
             "{$this->toolName()} answered a start of {$profile->value}, which does not see it.",
         );
         $this->journal->assertNothingDispatched();

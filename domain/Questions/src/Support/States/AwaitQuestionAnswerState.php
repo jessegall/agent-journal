@@ -14,7 +14,7 @@ use App\States\Contracts\Work\SubjectState;
 use App\States\Contracts\Work\UniqueSubjectState;
 use App\States\Contracts\Work\WaitingState;
 use App\States\References\SubjectReference;
-use App\Support\RecordIdentity;
+use App\Support\Data\RecordIdentity;
 use Domain\Questions\Events\QuestionAnswerRead;
 use Domain\Questions\Events\QuestionEvent;
 use Domain\Questions\Models\Question;

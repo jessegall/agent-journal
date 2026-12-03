@@ -9,7 +9,7 @@ use App\Sharing\Exceptions\GatewayOpenFailed;
 use App\Sharing\Support\Gateways\GatewayChildren;
 use App\Sharing\Support\Gateways\GatewayConfiguration;
 use App\Sharing\Support\Gateways\GatewayOperation;
-use App\Sharing\Support\Gateways\GatewayStarts;
+use App\Sharing\Support\Gateways\GatewayStarter;
 use Illuminate\Process\Factory as Processes;
 use Illuminate\Process\FakeInvokedProcess;
 use Tests\Commands\Sharing\SharingTestCase;
@@ -40,7 +40,7 @@ final class GatewayStartsTest extends SharingTestCase
         $looks = 0;
 
         $endpoint = $this->app->make(
-            GatewayStarts::class,
+            GatewayStarter::class,
         )->open('fake', $this->operation(), $child, function () use (&$looks): GatewayAddressCheck {
             if (++$looks < 2) {
                 return GatewayAddressCheck::Waiting;
@@ -66,7 +66,7 @@ final class GatewayStartsTest extends SharingTestCase
         $child = $this->start();
 
         $this->assertThrows(
-            fn () => $this->app->make(GatewayStarts::class)->open(
+            fn () => $this->app->make(GatewayStarter::class)->open(
                 'fake',
                 $this->operation(),
                 $child,
@@ -84,7 +84,7 @@ final class GatewayStartsTest extends SharingTestCase
         $child = $this->start();
 
         $this->assertThrows(
-            fn () => $this->app->make(GatewayStarts::class)->open(
+            fn () => $this->app->make(GatewayStarter::class)->open(
                 'fake',
                 $this->operation(),
                 $child,

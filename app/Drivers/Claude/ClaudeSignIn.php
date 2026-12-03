@@ -35,9 +35,9 @@ final readonly class ClaudeSignIn implements ContainerSignIn
      */
     public function command(): array
     {
-        $answer = self::ANSWER_FILE;
+        $reply = self::REPLY_FILE;
         $input = '/tmp/journal-sign-in-input';
-        $feed = "until [ -s {$answer} ]; do sleep 1; done; cat {$answer}; printf '\\r'; sleep 60";
+        $feed = "until [ -s {$reply} ]; do sleep 1; done; cat {$reply}; printf '\\r'; sleep 60";
 
         return [
             'sh',

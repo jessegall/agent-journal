@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Plans\Tests\Fixtures;
 
 use App\Actors\ActorReference;
-use App\Support\RecordIdentity;
+use App\Support\Data\RecordIdentity;
 use Closure;
 use Domain\Plans\Commands\AddPhase\AddPhaseCommand;
 use Domain\Plans\Commands\AddPhaseTasks\AddPhaseTasksCommand;

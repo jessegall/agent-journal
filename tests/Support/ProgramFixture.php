@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Support;
 
-use App\Drivers\Hooks\HookPayload;
+use App\Drivers\Hooks\Dtos\HookPayload;
 
 /**
  * The recorded hook payloads of one driver and the mapping its capability record expects, read from

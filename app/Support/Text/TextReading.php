@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Support\Text;
 
+use App\Support\Data\TextSelection;
 use App\Support\MarkdownText;
 use App\Support\Text\Exceptions\SectionMissing;
-use App\Support\TextSelection;
 
 /**
  * A bounded read of a text: the selected part, the lines it spans and, when it was cut, the selection that reads on

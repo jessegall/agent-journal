@@ -15,7 +15,7 @@ final class RecordedToolCall extends Dto
     public function __construct(
         public readonly string $tool,
         public readonly string $arguments,
-        public readonly string $answer,
+        public readonly string $reply,
         public readonly string $outcome,
         public readonly int $milliseconds,
     ) {}

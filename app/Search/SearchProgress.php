@@ -8,7 +8,7 @@ use App\Search\Dtos\BufferedHit;
 use App\Search\Dtos\HitIdentity;
 use App\Search\Dtos\SearchWords;
 use App\Search\Exceptions\SearchWordsInvalid;
-use App\Search\Stored\StoredSearchProgress;
+use App\Search\Stored\Data\StoredSearchProgress;
 
 /**
  * The private state of one search between calls: its words and scope, the sources fixed at its start with their

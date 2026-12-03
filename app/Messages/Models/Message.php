@@ -456,7 +456,7 @@ final class Message extends JournalModel implements AuthoredModel, ReadableModel
      * @param  list<string>  $ids
      */
     #[Scope]
-    protected function answering(Builder $query, array $ids): void
+    protected function replying(Builder $query, array $ids): void
     {
         $query->whereIn('target_message_id', $ids);
     }

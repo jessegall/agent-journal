@@ -19,7 +19,7 @@ use App\Profiles\Dtos\ProfileScript;
 use App\Profiles\Enums\InstancePolicy;
 use App\Profiles\Enums\ModelTier;
 use App\Profiles\Exceptions\ProfileMissing;
-use App\Profiles\ProfileSnapshots;
+use App\Profiles\ProfileSnapshotFactory;
 use App\Profiles\Support\Casts\ProfileBaseCast;
 use App\Records\Contracts\ReadableModel;
 use App\Scripts\Data\CompiledScript;
@@ -112,7 +112,7 @@ final class ProfileRevision extends JournalModel implements ReadableModel
 
     public function snapshot(ProfileKey $key): ProfileSnapshot
     {
-        return ProfileSnapshots::of($this, $key);
+        return ProfileSnapshotFactory::of($this, $key);
     }
 
     // ----------[ Accessors ]----------

@@ -43,9 +43,9 @@ final class SkillPreviewCommand extends Command
 
             if ($this->option('agent') !== null) {
                 $agent = Agent::query()->whereKey((string) $this->option('agent'))->firstOrFail();
-                $answer = $preview->forAgent($skill, $resolver->all(), $agent);
+                $reply = $preview->forAgent($skill, $resolver->all(), $agent);
 
-                return $this->printAnswer($answer);
+                return $this->printReply($reply);
             }
 
             $audience = $preview->audience($skill);
@@ -77,15 +77,15 @@ final class SkillPreviewCommand extends Command
         return self::SUCCESS;
     }
 
-    private function printAnswer(SkillAgentSelection $answer): int
+    private function printReply(SkillAgentSelection $reply): int
     {
         if ($this->option('json')) {
-            $this->line(json_encode($answer->toArray(), JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES));
+            $this->line(json_encode($reply->toArray(), JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES));
 
             return self::SUCCESS;
         }
 
-        $this->line($answer->summary());
+        $this->line($reply->summary());
 
         return self::SUCCESS;
     }

@@ -129,13 +129,13 @@ final readonly class StateReturnScan implements FileScan
     private static function isOnlyDelegating(Stmt\ClassMethod $method): bool
     {
         $statements = $method->stmts ?? [];
-        $answer = count($statements) === 1 && $statements[0] instanceof Stmt\Return_ ? $statements[0]->expr : null;
+        $reply = count($statements) === 1 && $statements[0] instanceof Stmt\Return_ ? $statements[0]->expr : null;
 
-        return $answer instanceof Expr\StaticCall
-            && $answer->class instanceof Node\Name
-            && $answer->class->getLast() === 'Decision'
-            && $answer->name instanceof Node\Identifier
-            && $answer->name->toString() === 'delegate';
+        return $reply instanceof Expr\StaticCall
+            && $reply->class instanceof Node\Name
+            && $reply->class->getLast() === 'Decision'
+            && $reply->name instanceof Node\Identifier
+            && $reply->name->toString() === 'delegate';
     }
 
     /**

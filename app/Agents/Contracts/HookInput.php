@@ -5,12 +5,12 @@ declare(strict_types=1);
 namespace App\Agents\Contracts;
 
 use App\Bus\Contracts\Command;
-use App\Drivers\Hooks\Enums\AnswerType;
 use App\Drivers\Hooks\Enums\ContextStartType;
+use App\Drivers\Hooks\Enums\ReplyType;
 use App\States\AgentState;
 use App\States\Contracts\Events\Event;
 use App\States\Data\StackTarget;
-use App\States\Decisions\Contracts\AnswerPart;
+use App\States\Decisions\Contracts\ReplyPart;
 use App\States\Decisions\Decision;
 use App\States\Inputs\Contracts\HookHandler;
 use App\Support\Inputs\Dtos\HookIdentity;
@@ -35,20 +35,20 @@ interface HookInput
     /**
      * Whether this hook can take an answer of that type: only a stop can be prevented, only a shell command rewritten.
      */
-    public function accepts(AnswerType $type): bool;
+    public function accepts(ReplyType $type): bool;
 
     /**
      * Asks the state for its answer to this hook, by the one method of the state that belongs to it.
      *
-     * @return AnswerPart|Command<mixed>|Event|AgentState|Generator<int, AnswerPart|Command<mixed>|Event|AgentState>
+     * @return ReplyPart|Command<mixed>|Event|AgentState|Generator<int, ReplyPart|Command<mixed>|Event|AgentState>
      */
-    public function answerBy(HookHandler $state): AnswerPart|Command|Event|AgentState|Generator;
+    public function replyBy(HookHandler $state): ReplyPart|Command|Event|AgentState|Generator;
 
     /**
      * Whether an answer of that type leaves the agent idle, so the reply's context reaches nobody: only an allowed stop
      * and a session's end do.
      */
-    public function leavesAgentIdle(AnswerType $type): bool;
+    public function leavesAgentIdle(ReplyType $type): bool;
 
     /**
      * How this hook starts the agent's context, for a session start or a compaction; any other hook starts none.

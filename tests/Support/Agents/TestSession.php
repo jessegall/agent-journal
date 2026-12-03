@@ -15,7 +15,7 @@ use App\Drivers\Hooks\Enums\ToolOutcome;
 use App\Drivers\Hooks\FinishedToolCalls;
 use App\Drivers\Inputs\Data\SessionStartDetails;
 use App\Drivers\Inputs\Dtos\CompactionDetails;
-use App\Sessions\SessionTokens;
+use App\Sessions\SessionTokenService;
 use App\States\Data\StackTarget;
 use App\Support\Inputs\Data\DriverToolInput;
 use App\Support\Inputs\Data\ToolResult;
@@ -67,7 +67,7 @@ final class TestSession
      */
     public function revokeToken(): self
     {
-        $this->journal->service(SessionTokens::class)->revoke($this->session);
+        $this->journal->service(SessionTokenService::class)->revoke($this->session);
 
         return $this;
     }
@@ -99,7 +99,7 @@ final class TestSession
             ? new ContextCompacted($identity, new CompactionDetails('compaction-'.bin2hex(random_bytes(4))))
             : new SessionStarted($identity, new SessionStartDetails('vendor-session', $type, null));
         $target = new StackTarget($this->session->agent_id, $this->session->id);
-        $this->context = $this->journal->answerHook($target, $input, TestJournal::testDriver())->context;
+        $this->context = $this->journal->replyHook($target, $input, TestJournal::testDriver())->context;
 
         return $this;
     }

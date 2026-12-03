@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace App\Drivers\Models;
 
-use App\Agents\Events\HookCallRecorded;
-use App\Drivers\Support\Storage\RecordedAnswer;
-use App\Drivers\Support\Storage\RecordedAnswerCast;
-use App\Drivers\Support\Storage\RecordedSteps;
+use App\Drivers\Events\HookCallRecorded;
+use App\Drivers\Support\Storage\Data\RecordedReply;
+use App\Drivers\Support\Storage\Data\RecordedSteps;
+use App\Drivers\Support\Storage\RecordedReplyCast;
 use App\Drivers\Support\Storage\RecordedStepsCast;
 use App\Mcp\Concerns\BoundedReads;
 use App\Mcp\Concerns\Linkable;
@@ -27,7 +27,7 @@ use Illuminate\Database\Query\Builder as QueryBuilder;
  * @property string $session_id
  * @property string $event_id
  * @property string $input_digest
- * @property RecordedAnswer $answer
+ * @property RecordedReply $answer
  * @property RecordedSteps $steps
  * @property CarbonImmutable|null $created_at
  * @property CarbonImmutable|null $updated_at
@@ -45,7 +45,7 @@ final class HookCall extends JournalModel implements ReadableModel
     protected function casts(): array
     {
         return [
-            'answer' => RecordedAnswerCast::class,
+            'answer' => RecordedReplyCast::class,
             'steps' => RecordedStepsCast::class,
         ];
     }
@@ -55,13 +55,13 @@ final class HookCall extends JournalModel implements ReadableModel
     /**
      * The hook call keeps which agent's hook it answered, with its answer and the steps that made it.
      */
-    public function recordFor(HookIdentity $hook, RecordedAnswer $answer, RecordedSteps $steps): void
+    public function recordFor(HookIdentity $hook, RecordedReply $reply, RecordedSteps $steps): void
     {
         $this->agent_id = $hook->agentId;
         $this->session_id = $hook->sessionId;
         $this->event_id = $hook->hookId;
         $this->input_digest = $hook->inputDigest;
-        $this->answer = $answer;
+        $this->answer = $reply;
         $this->steps = $steps;
         $this->saveAndAssert();
         $this->raise(new HookCallRecorded($this->id));

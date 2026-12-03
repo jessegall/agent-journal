@@ -6,7 +6,7 @@ namespace App\Processes;
 
 use App\Processes\Data\OutputProblem;
 use App\Processes\Data\ProvenBranch;
-use App\Processes\Declarations\VerificationContract;
+use App\Processes\Declarations\Data\VerificationContract;
 use App\Processes\Models\PartRun;
 use App\Processes\Models\ProcessRun;
 use App\Processes\Models\ReaderRevision;

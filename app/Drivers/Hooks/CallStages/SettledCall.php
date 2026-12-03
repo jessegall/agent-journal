@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Drivers\Hooks\CallStages;
 
-use App\Actors\Contracts\AgentTexts;
+use App\Actors\Contracts\AgentTextRenderer;
 use App\Agents\Models\AgentStackRow;
-use App\States\HookAnswer;
+use App\States\HookReply;
 
 /**
  * A hook call whose frames that left, arrived or came back on top were told so.
@@ -16,7 +16,7 @@ final readonly class SettledCall
     public function __construct(
         public HookCallStage $call,
         public AgentStackRow $row,
-        public HookAnswer $answer,
+        public HookReply $reply,
     ) {}
 
     /**
@@ -29,16 +29,16 @@ final readonly class SettledCall
         return in_array($this->call->input::class, $inputs, true);
     }
 
-    public function withAnswer(HookAnswer $answer): self
+    public function withReply(HookReply $reply): self
     {
-        return clone ($this, ['answer' => $answer]);
+        return clone ($this, ['reply' => $reply]);
     }
 
     /**
      * The call with the reply the driver adapter renders from its answer.
      */
-    public function rendered(AgentTexts $texts): RenderedCall
+    public function rendered(AgentTextRenderer $texts): RenderedCall
     {
-        return new RenderedCall($this->call, $this->row, $this->answer, ($this->call->render)($this->answer, $texts));
+        return new RenderedCall($this->call, $this->row, $this->reply, ($this->call->render)($this->reply, $texts));
     }
 }

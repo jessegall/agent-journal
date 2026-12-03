@@ -9,11 +9,11 @@ use App\Domains\DomainRegistry;
 use App\Search\Dtos\DiscoveryPage;
 use App\Search\Dtos\ScopeResolution;
 use App\Search\Dtos\SearchReader;
-use App\Search\Enums\ScopeAnswer;
+use App\Search\Enums\ScopeOutput;
 use App\Search\Enums\SearchSurface;
 use App\Search\Exceptions\SearchableMissing;
 use App\Search\SearchablesRegistry;
-use App\Search\SearchSources;
+use App\Search\SearchSourceResolver;
 use Illuminate\Container\Container;
 use PHPUnit\Framework\TestCase;
 use Tests\Fixtures\Domains\Searching\Logs\LogsDomain;
@@ -49,7 +49,7 @@ final class SearchEligibilityTest extends TestCase
     {
         $resolution = self::eligibility([], ['tasks_read'])->resolve(self::user(), 'Tasks.Task');
 
-        $this->assertSame(ScopeAnswer::Unknown, $resolution->answer);
+        $this->assertSame(ScopeOutput::Unknown, $resolution->output);
         $this->assertTrue($resolution->offersDiscovery());
         $this->assertSame(['discover' => true, 'prefix' => ''], ScopeResolution::DISCOVERY_ACTION);
     }
@@ -58,7 +58,7 @@ final class SearchEligibilityTest extends TestCase
     {
         $resolution = self::eligibility([], ['tasks_read', 'logs_read'])->resolve(self::agent(), 'Tasks');
 
-        $this->assertSame(ScopeAnswer::Ambiguous, $resolution->answer);
+        $this->assertSame(ScopeOutput::Ambiguous, $resolution->output);
         $this->assertSame(['logs.line', 'tasks.task'], $resolution->keys());
         $this->assertSame(['Tasks (logs.line)', 'Tasks (tasks.task)'], $resolution->displays());
     }
@@ -75,20 +75,20 @@ final class SearchEligibilityTest extends TestCase
     {
         $eligibility = self::eligibility(['Tasks'], ['tasks_read']);
 
-        $this->assertSame(ScopeAnswer::Unknown, $eligibility->resolve(self::agent(), 'tasks.task')->answer);
+        $this->assertSame(ScopeOutput::Unknown, $eligibility->resolve(self::agent(), 'tasks.task')->output);
         $this->assertSame([], $eligibility->discover(self::agent(), 'ta')->sources);
 
         $this->expectException(SearchableMissing::class);
         $eligibility->source(self::agent(), 'tasks.task');
     }
 
-    public function test_an_agent_without_the_grant_gets_the_unknown_scope_answer(): void
+    public function test_an_agent_without_the_grant_gets_the_unknown_scope_reply(): void
     {
         $eligibility = self::eligibility([], []);
 
         $resolution = $eligibility->resolve(self::agent(), 'tasks.task');
 
-        $this->assertSame(ScopeAnswer::Unknown, $resolution->answer);
+        $this->assertSame(ScopeOutput::Unknown, $resolution->output);
         $this->assertSame([], $resolution->keys());
 
         $this->expectExceptionObject(SearchableMissing::forKey('tasks.task'));
@@ -114,11 +114,11 @@ final class SearchEligibilityTest extends TestCase
      * @param  list<string>  $switchedOff
      * @param  list<string>  $agentReads
      */
-    private static function eligibility(array $switchedOff, array $agentReads): SearchSources
+    private static function eligibility(array $switchedOff, array $agentReads): SearchSourceResolver
     {
         $domains = DomainRegistry::from([TasksDomain::class, LogsDomain::class]);
 
-        return new SearchSources(
+        return new SearchSourceResolver(
             SearchablesRegistry::publishing($domains->searchableDeclarations()),
             new SwitchedOffDomains($switchedOff),
             new NamedReadGrant($agentReads),

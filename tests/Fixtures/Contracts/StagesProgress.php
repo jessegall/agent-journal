@@ -4,14 +4,14 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\Contracts;
 
-use App\Bus\Answers\AfterCommit;
-use App\Bus\Contracts\TransactionAnswerListener;
+use App\Bus\Results\AfterCommit;
+use App\Bus\Contracts\TransactionResultListener;
 use Generator;
 
 /**
  * A transaction listener that answers with a public occurrence it has no row to raise on.
  */
-final readonly class StagesProgress implements TransactionAnswerListener
+final readonly class StagesProgress implements TransactionResultListener
 {
     /**
      * @return Generator<int, AfterCommit, null, void>

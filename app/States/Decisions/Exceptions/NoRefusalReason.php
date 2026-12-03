@@ -8,8 +8,8 @@ use LogicException;
 
 final class NoRefusalReason extends LogicException
 {
-    public static function forAnswer(string $answerType): self
+    public static function forReply(string $replyType): self
     {
-        return new self("Only a denial or a held stop carries a reason; this answer is {$answerType}.");
+        return new self("Only a denial or a held stop carries a reason; this answer is {$replyType}.");
     }
 }

@@ -8,30 +8,30 @@ use App\Access\Contracts\ReadEntitlements;
 use App\Access\Dtos\ReadEntitlement;
 use App\Http\Contracts\AgentConversationAddress;
 use App\Http\Contracts\HomeDestination;
-use App\Inboxes\Contracts\InboxMemberPolicies;
+use App\Inboxes\Contracts\InboxMemberPolicyRegistry as InboxMemberPolicyRegistryContract;
 use App\Inboxes\Contracts\InboxMemberRoutes;
 use App\Inboxes\Contracts\InboxParticipationEnding;
-use App\Notifications\Contracts\NotificationTargets;
+use App\Notifications\Contracts\NotificationTargetRegistry as NotificationTargetRegistryContract;
 use App\Problems\Contracts\ProblemConversation as ProblemConversationContract;
 use App\Processes\Models\ProcessRun;
 use App\Providers\TypeScriptServiceProvider;
 use App\Support\ProjectCode;
 use Domain\Chat\Contracts\Docking\CardEncoder as CardEncoderContract;
 use Domain\Chat\Contracts\Docking\DestinationGate as DestinationGateContract;
-use Domain\Chat\Contracts\Docking\DockedSources as DockedSourcesContract;
+use Domain\Chat\Contracts\Docking\DockedSourceQuery as DockedSourceQueryContract;
 use Domain\Chat\Contracts\Docking\DockRegistry as DockRegistrationContract;
-use Domain\Chat\Contracts\Docking\FallbackDocks as FallbackDocksContract;
+use Domain\Chat\Contracts\Docking\FallbackDockResolver as FallbackDockResolverContract;
 use Domain\Chat\Dtos\DockedOutput;
 use Domain\Chat\Policies\MessagePinPolicy;
 use Domain\Chat\Queries\QuestionNotificationTargetQuery;
-use Domain\Chat\Support\ChatDepartures;
+use Domain\Chat\Support\ChatDepartureService;
 use Domain\Chat\Support\ChatHome;
 use Domain\Chat\Support\ChatOfAgent;
-use Domain\Chat\Support\DockedSources;
+use Domain\Chat\Support\DockedSourceQuery;
 use Domain\Chat\Support\Docking\DestinationGate;
 use Domain\Chat\Support\Docking\DockedRun;
 use Domain\Chat\Support\Docking\DockRegistry;
-use Domain\Chat\Support\Docking\FallbackDocks;
+use Domain\Chat\Support\Docking\FallbackDockResolver;
 use Domain\Chat\Support\Docking\OutputDockableProvider;
 use Domain\Chat\Support\Docking\RunDockableProvider;
 use Domain\Chat\Support\ProblemConversation;
@@ -50,24 +50,24 @@ final class ChatServiceProvider extends ServiceProvider
 {
     public function register(): void
     {
-        $this->app->bind(DockedSourcesContract::class, DockedSources::class);
+        $this->app->bind(DockedSourceQueryContract::class, DockedSourceQuery::class);
         $this->app->bind(DockRegistrationContract::class, DockRegistry::class);
         $this->app->bind(DestinationGateContract::class, DestinationGate::class);
         $this->app->bind(CardEncoderContract::class, CardEncoder::class);
-        $this->app->bind(FallbackDocksContract::class, FallbackDocks::class);
+        $this->app->bind(FallbackDockResolverContract::class, FallbackDockResolver::class);
         $this->app->singleton(PartMap::class, PartMap::standard(...));
         $this->app->tag([DockNodeTypes::class], TypeScriptServiceProvider::PROVIDER_TAG);
         $this->app->bind(ProblemConversationContract::class, ProblemConversation::class);
         $this->app->bind(HomeDestination::class, ChatHome::class);
         $this->app->bind(AgentConversationAddress::class, ChatOfAgent::class);
-        $this->app->bind(InboxParticipationEnding::class, ChatDepartures::class);
+        $this->app->bind(InboxParticipationEnding::class, ChatDepartureService::class);
     }
 
     public function boot(
         ReadEntitlements $reads,
-        InboxMemberPolicies $members,
+        InboxMemberPolicyRegistryContract $members,
         InboxMemberRoutes $memberRoutes,
-        NotificationTargets $notificationTargets,
+        NotificationTargetRegistryContract $notificationTargets,
         DockRegistrationContract $docks,
     ): void {
         $docks->register(ProcessRun::linkType(), DockedRun::class, RunDockableProvider::class);

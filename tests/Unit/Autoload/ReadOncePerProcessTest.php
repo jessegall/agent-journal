@@ -22,7 +22,7 @@ final class ReadOncePerProcessTest extends TestCase
         $this->assertSame(Psr4ClassNames::fromComposer(), Psr4ClassNames::fromComposer());
     }
 
-    public function test_a_folder_is_read_once_and_answers_the_same_classes(): void
+    public function test_a_folder_is_read_once_and_replies_the_same_classes(): void
     {
         $folder = dirname(__DIR__, 3).'/app/*/Console';
         $first = ProjectCode::in($folder, Command::class);

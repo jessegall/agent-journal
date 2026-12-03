@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Support;
 
+use App\Support\Data\CandidatesReference;
 use Carbon\CarbonImmutable;
 
 /**

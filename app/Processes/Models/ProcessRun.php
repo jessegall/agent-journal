@@ -503,7 +503,7 @@ final class ProcessRun extends JournalModel implements AuthoredModel, ProjectOwn
         return $this->stale_reason !== '';
     }
 
-    public function canAnswer(): bool
+    public function canReply(): bool
     {
         return $this->mode === RunMode::Normal;
     }

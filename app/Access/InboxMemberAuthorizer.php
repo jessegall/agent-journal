@@ -7,7 +7,7 @@ namespace App\Access;
 use App\Access\Contracts\Authorizer;
 use App\Actors\Contracts\Actor;
 use App\Agents\Enums\AccessType;
-use App\Inboxes\Contracts\InboxMemberPolicies;
+use App\Inboxes\Contracts\InboxMemberPolicyRegistry as InboxMemberPolicyRegistryContract;
 use Illuminate\Auth\Access\Response;
 
 /**
@@ -16,7 +16,7 @@ use Illuminate\Auth\Access\Response;
  */
 final readonly class InboxMemberAuthorizer implements Authorizer
 {
-    public function __construct(private InboxMemberPolicies $policies) {}
+    public function __construct(private InboxMemberPolicyRegistryContract $policies) {}
 
     public function evaluate(string $policy, Actor $actor, object|string $subject, AccessType $access): Response
     {

@@ -9,7 +9,7 @@ use App\Assignments\Commands\UnassignRecord\UnassignRecordCommand;
 use App\Assignments\Enums\AssignmentOutcomeType;
 use App\Mcp\Tools\UnassignRecordTool;
 use App\Support\AssignmentResult;
-use App\Support\RecordIdentity;
+use App\Support\Data\RecordIdentity;
 use Domain\Tasks\TasksDomain;
 use Domain\Tasks\Tests\Fixtures\TaskFixtures;
 use Illuminate\Support\Str;

@@ -9,7 +9,7 @@ use App\Actors\AttentionOrigin;
 use App\Agents\Contracts\RunningTools;
 use App\Agents\Models\AgentStackRow;
 use App\States\AgentStack;
-use App\States\HookAnswer;
+use App\States\HookReply;
 
 /**
  * A hook call with its final answer and the stack it found.
@@ -20,7 +20,7 @@ final readonly class WalkedCall
         public HookCallStage $call,
         public AgentStackRow $row,
         public AgentStack $stackBefore,
-        public HookAnswer $answer,
+        public HookReply $reply,
     ) {}
 
     /**
@@ -28,8 +28,8 @@ final readonly class WalkedCall
      */
     public function leavesMessagesWithIdleAgent(): bool
     {
-        return $this->answer->messages !== [] && $this->call->input->leavesAgentIdle(
-            $this->answer->decision->answerType(),
+        return $this->reply->messages !== [] && $this->call->input->leavesAgentIdle(
+            $this->reply->decision->replyType(),
         );
     }
 
@@ -54,16 +54,16 @@ final readonly class WalkedCall
      */
     public function recordTool(RunningTools $tools): void
     {
-        $this->call->recordTool($tools, $this->answer->shownDecision());
+        $this->call->recordTool($tools, $this->reply->shownDecision());
     }
 
-    public function answeredBy(HookAnswer $answer): self
+    public function repliedBy(HookReply $reply): self
     {
-        return clone ($this, ['answer' => $answer]);
+        return clone ($this, ['reply' => $reply]);
     }
 
     public function settled(): SettledCall
     {
-        return new SettledCall($this->call, $this->row, $this->answer);
+        return new SettledCall($this->call, $this->row, $this->reply);
     }
 }

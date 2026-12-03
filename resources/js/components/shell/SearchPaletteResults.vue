@@ -21,9 +21,9 @@ const activeId = ref<string | null>(null);
 const list = useTemplateRef<InstanceType<typeof ListBox>>("list");
 const listId = `search-results-${useId()}`;
 
-const answer = computed(() => props.search.answer.value);
-const direct = computed(() => answer.value?.directOpen ?? null);
-const status = computed(() => answer.value?.status ?? null);
+const reply = computed(() => props.search.answer.value);
+const direct = computed(() => reply.value?.directOpen ?? null);
+const status = computed(() => reply.value?.status ?? null);
 const announced = computed(() =>
     props.search.added.value > 0
         ? `${props.search.added.value} more results, ${props.search.hits.value.length} in all`
@@ -69,7 +69,7 @@ defineExpose({ press, listId, activeId });
             <ListBox ref="list" v-model:active-id="activeId" label="Search results" size="palette">
                 <template v-if="direct !== null">
                     <MenuItem option :id="`${listId}-direct`" @click="emit('open', direct)">{{
-                        answer?.directOpenLabel
+                        reply?.directOpenLabel
                     }}</MenuItem>
                 </template>
                 <template
@@ -127,15 +127,15 @@ defineExpose({ press, listId, activeId });
             </template>
             <template v-else-if="status === 'unknown_scope' || status === 'ambiguous_scope'">
                 <span role="status">Choose a source:</span>
-                <template v-for="source in answer?.alternatives ?? []" :key="source.key">
+                <template v-for="source in reply?.alternatives ?? []" :key="source.key">
                     <Button variant="bordered" size="small" @click="search.searchWithin(source)">{{
                         source.display
                     }}</Button>
                 </template>
             </template>
             <template v-else-if="status === 'incomplete'">
-                <span role="status">{{ answer?.reason }}</span>
-                <template v-for="key in answer?.narrowerScopes ?? []" :key="key">
+                <span role="status">{{ reply?.reason }}</span>
+                <template v-for="key in reply?.narrowerScopes ?? []" :key="key">
                     <Button
                         variant="bordered"
                         size="small"
@@ -144,8 +144,8 @@ defineExpose({ press, listId, activeId });
                     >
                 </template>
             </template>
-            <template v-else-if="answer?.continuation && (status === 'more' || status === 'retryable')">
-                <Button variant="bordered" size="small" @click="search.continueSearch(answer.continuation)">{{
+            <template v-else-if="reply?.continuation && (status === 'more' || status === 'retryable')">
+                <Button variant="bordered" size="small" @click="search.continueSearch(reply.continuation)">{{
                     status === "retryable" ? "Retry" : "Show more"
                 }}</Button>
             </template>

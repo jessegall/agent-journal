@@ -8,7 +8,7 @@ use App\Assignments\Contracts\AssignmentCandidates;
 use App\Assignments\Contracts\AutoAssigner;
 use App\Actors\ActorReference;
 use App\Support\OrderedRecordIds;
-use App\Support\RecordIdentity;
+use App\Support\Data\RecordIdentity;
 
 /**
  * Picks no errand and lets every errand pass as a candidate.

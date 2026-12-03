@@ -17,7 +17,7 @@ use App\States\Contracts\Work\UniqueSubjectState;
 use App\States\Decisions\ContextLine;
 use App\States\Decisions\Decision;
 use App\States\References\SubjectReference;
-use App\Support\RecordIdentity;
+use App\Support\Data\RecordIdentity;
 use Domain\Documents\Contracts\DraftEvent;
 use Domain\Documents\Events\DocumentClosed;
 use Domain\Documents\Events\DocumentDraftSaved;

@@ -6,7 +6,7 @@ namespace Tests\Support;
 
 use App\Agents\Inputs\StopRequested;
 use App\Bus\Command;
-use App\Drivers\Hooks\Enums\AnswerType;
+use App\Drivers\Hooks\Enums\ReplyType;
 use App\Drivers\Inputs\Dtos\StopDetails;
 use App\Sessions\States\ProfileState;
 use App\States\Contracts\Events\Event as JournalEvent;
@@ -14,7 +14,7 @@ use App\States\Data\StackTarget;
 use App\States\Decisions\ContextLine;
 use App\States\Decisions\Decision;
 use App\States\Decisions\MessageLine;
-use App\States\HookAnswerOrigin;
+use App\States\HookReplyOrigin;
 use App\States\StartPayloads\SessionStart;
 use App\States\StateBuilder;
 use App\Support\Inputs\Dtos\HookIdentity;
@@ -34,19 +34,19 @@ trait RequestsTheProfileState
      */
     private array $profileStates = [];
 
-    private function stop(TestStart $start, string $stopId): HookAnswerOrigin
+    private function stop(TestStart $start, string $stopId): HookReplyOrigin
     {
         $hook = new HookIdentity($start->agent->id, $start->session->id, $stopId, 'digest');
         $start->startRequest($this->app);
         $stop = new StopRequested($hook, new StopDetails('turn', false, ''));
-        $answer = HookAnswerOrigin::answering(
+        $reply = HookReplyOrigin::replying(
             $this->profileStateOf($start)->onStopRequested($stop),
             ProfileState::class,
             'onStopRequested',
             new StackTarget($start->agent->id, $start->session->id),
         );
 
-        foreach ($answer->effects() as $effect) {
+        foreach ($reply->effects() as $effect) {
             if ($effect instanceof Command) {
                 $this->journal->runAsStart($start, $effect);
             }
@@ -56,7 +56,7 @@ trait RequestsTheProfileState
             }
         }
 
-        return $answer;
+        return $reply;
     }
 
     private function profileStateOf(TestStart $start): ProfileState
@@ -65,18 +65,18 @@ trait RequestsTheProfileState
             ->makeAs(ProfileState::class, new SessionStart($start->session->target));
     }
 
-    private function typeOf(HookAnswerOrigin $answer): AnswerType
+    private function typeOf(HookReplyOrigin $reply): ReplyType
     {
-        $type = $answer->decision()->map(fn (Decision $decision) => $decision->answerType())->getOrElse(AnswerType::Delegate);
+        $type = $reply->decision()->map(fn (Decision $decision) => $decision->replyType())->getOrElse(ReplyType::Delegate);
 
-        return $type === AnswerType::Delegate ? AnswerType::Allow : $type;
+        return $type === ReplyType::Delegate ? ReplyType::Allow : $type;
     }
 
     /**
      * @return list<string>
      */
-    private function messagesOf(HookAnswerOrigin $answer): array
+    private function messagesOf(HookReplyOrigin $reply): array
     {
-        return array_map(fn (ContextLine|MessageLine $line) => TestText::words($line->text), $answer->lines());
+        return array_map(fn (ContextLine|MessageLine $line) => TestText::words($line->text), $reply->lines());
     }
 }

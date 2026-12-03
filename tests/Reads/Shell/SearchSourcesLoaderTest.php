@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Reads\Shell;
 
 use App\Http\Loaders\Shell\SearchSourcesLoader;
-use App\Http\Palette\SearchSourcesInput;
+use App\Http\Palette\Data\SearchSourcesInput;
 use Tests\Support\Entries\Attributes\TestsRead;
 use Tests\Support\RefreshHookDatabase;
 use Tests\TestCase;

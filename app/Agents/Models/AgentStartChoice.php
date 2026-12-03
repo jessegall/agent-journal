@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace App\Agents\Models;
 
 use App\Agents\Dtos\ChosenAccount;
+use App\Agents\Events\AgentStartChoiceMade;
 use App\Mcp\Concerns\BoundedReads;
 use App\Mcp\Concerns\Linkable;
 use App\Records\Contracts\ReadableModel;
-use App\Sessions\Events\AgentStartChoiceMade;
 use App\Support\Eloquent\JournalModel;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Scope;

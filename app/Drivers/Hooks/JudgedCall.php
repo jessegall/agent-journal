@@ -4,12 +4,13 @@ declare(strict_types=1);
 
 namespace App\Drivers\Hooks;
 
-use App\Actors\Contracts\AgentTexts;
+use App\Actors\Contracts\AgentTextRenderer;
 use App\Agents\Contracts\HookInput;
 use App\Agents\Inputs\ToolFinished;
 use App\Drivers\Contracts\DriverCall;
+use App\Drivers\Hooks\Dtos\HookPayload;
 use App\Drivers\Hooks\Enums\HookEvent;
-use App\States\HookAnswer;
+use App\States\HookReply;
 use App\Support\Inputs\Data\ToolResult;
 use App\Support\Inputs\Dtos\HookIdentity;
 use Closure;
@@ -20,7 +21,7 @@ use Closure;
 final readonly class JudgedCall implements DriverCall
 {
     /**
-     * @param  Closure(HookAnswer, AgentTexts): DriverReply  $render
+     * @param  Closure(HookReply, AgentTextRenderer): DriverReply  $render
      */
     public function __construct(
         public HookInput $input,
@@ -40,16 +41,16 @@ final readonly class JudgedCall implements DriverCall
 
         return new self(
             new ToolFinished($hook, $finishedTool),
-            fn (HookAnswer $answer, AgentTexts $texts) => DriverReplies::observation(
+            fn (HookReply $reply, AgentTextRenderer $texts) => DriverReplies::observation(
                 HookEvent::PostToolUse,
-                $answer,
+                $reply,
                 $texts,
             ),
         );
     }
 
-    public function replyWith(Closure $answerByJournal): DriverReply
+    public function replyWith(Closure $byJournal): DriverReply
     {
-        return $answerByJournal($this->input, $this->render);
+        return $byJournal($this->input, $this->render);
     }
 }

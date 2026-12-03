@@ -21,13 +21,13 @@ final readonly class SignInReceiptQuery
 
     public function of(SignInReceiptInput $input): SignInReceiptData
     {
-        $answers = $this->receipts->answerFor($input->command(), $input->key, $input->target());
+        $replies = $this->receipts->resultFor($input->command(), $input->key, $input->target());
 
-        if ($answers === []) {
+        if ($replies === []) {
             return SignInReceiptData::without(SignInReceiptStatus::Unknown);
         }
 
-        $receipt = $answers[0];
+        $receipt = $replies[0];
         $state = $receipt->isExpired ? ReceiptStatus::Expired : $receipt->status;
 
         return match ($state) {

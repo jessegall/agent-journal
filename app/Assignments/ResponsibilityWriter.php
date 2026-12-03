@@ -11,7 +11,7 @@ use App\Assignments\Storage\AssignmentStorage;
 use App\Support\Assign\AssigneeIdentity;
 use App\Support\Assign\Assignment;
 use App\Support\Assign\AssignmentReference;
-use App\Support\RecordIdentity;
+use App\Support\Data\RecordIdentity;
 
 /**
  * Writes internal responsibilities straight through the assignment store, which requires the caller's transaction.

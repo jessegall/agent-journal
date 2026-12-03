@@ -21,7 +21,7 @@ use App\Assignments\Exceptions\AssignmentTypeRepeated;
 use App\Assignments\Exceptions\AssignmentTypeUnavailable;
 use App\Assignments\Exceptions\AutoAssignmentDeclarationRefused;
 use App\Records\LinkTypeRegistry;
-use App\Support\RecordIdentity;
+use App\Support\Data\RecordIdentity;
 use App\Support\Reflection\Reflector;
 use App\Support\Registry;
 use Illuminate\Container\Container;

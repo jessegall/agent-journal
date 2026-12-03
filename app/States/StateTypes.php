@@ -29,7 +29,7 @@ final class StateTypes implements StateTypesContract
         RootState::class,
         ProfileState::class,
         ReadMessageState::class,
-        AnswerMessageState::class,
+        ReplyMessageState::class,
         ReadSkillState::class,
         OutputState::class,
         SubagentState::class,

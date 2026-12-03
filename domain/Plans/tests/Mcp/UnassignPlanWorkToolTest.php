@@ -7,7 +7,7 @@ namespace Domain\Plans\Tests\Mcp;
 use App\Assignments\AssignmentOutcome;
 use App\Assignments\Enums\AssignmentOutcomeType;
 use App\Support\AssignmentResult;
-use App\Support\RecordIdentity;
+use App\Support\Data\RecordIdentity;
 use Domain\Plans\Commands\UnassignPlanWork\UnassignPlanWorkCommand;
 use Domain\Plans\Mcp\Tools\UnassignPlanWorkTool;
 use Domain\Plans\PlansDomain;

@@ -11,12 +11,12 @@ use App\Accounts\Events\AccountSignedIn;
 use App\Accounts\Events\AccountStartDefaultsChanged;
 use App\Accounts\Events\ProfileRetired;
 use App\Accounts\Events\ProfileRevisionRevoked;
-use App\Accounts\Events\ProfileRunFinished;
-use App\Accounts\Events\ProfileRunStarted;
-use App\Accounts\Events\ProfileRunSuspended;
 use App\Accounts\Events\SignInAttemptChanged;
 use App\Profiles\Data\ProfileKey;
 use App\Profiles\Enums\ProfileRunStatus;
+use App\Profiles\Events\ProfileRunFinished;
+use App\Profiles\Events\ProfileRunStarted;
+use App\Profiles\Events\ProfileRunSuspended;
 use Tests\Architecture\Support\EventRole;
 
 /**
@@ -65,7 +65,7 @@ return [
             'SignInAttempt::create',
             'SignInAttempt::runIn',
             'SignInAttempt::showChallenge',
-            'SignInAttempt::takeAnswer',
+            'SignInAttempt::takeReply',
             'SignInAttempt::complete',
             'SignInAttempt::end',
         ],

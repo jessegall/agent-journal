@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Drivers\Hooks\CallStages;
 
-use App\Actors\Contracts\AgentTexts;
+use App\Actors\Contracts\AgentTextRenderer;
 use App\Agents\Contracts\HookInput;
 use App\Agents\Contracts\RunningTools;
 use App\Agents\Models\AgentStackRow;
@@ -12,7 +12,7 @@ use App\Drivers\Hooks\DriverCapabilities;
 use App\Drivers\Hooks\DriverReply;
 use App\States\Data\StackTarget;
 use App\States\Decisions\Decision;
-use App\States\HookAnswer;
+use App\States\HookReply;
 use App\Support\Inputs\Dtos\HookIdentity;
 use Closure;
 
@@ -23,7 +23,7 @@ use Closure;
 final readonly class HookCallStage
 {
     /**
-     * @param  Closure(HookAnswer, AgentTexts): DriverReply  $render  the driver adapter's reply to the final answer
+     * @param  Closure(HookReply, AgentTextRenderer): DriverReply  $render  the driver adapter's reply to the final answer
      */
     public function __construct(
         public HookInput $input,

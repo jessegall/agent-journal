@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace App\States\Decisions;
 
 use App\Agents\Data\AgentText;
-use App\Drivers\Hooks\Enums\AnswerType;
-use App\States\Contracts\Answer;
-use App\States\Decisions\Contracts\AnswerPart;
-use App\States\Decisions\Enums\SimpleAnswer;
+use App\Drivers\Hooks\Enums\ReplyType;
+use App\States\Contracts\Reply;
+use App\States\Decisions\Contracts\ReplyPart;
+use App\States\Decisions\Enums\SimpleReply;
 use App\States\Decisions\Exceptions\NoRefusalReason;
 use App\States\Decisions\Exceptions\NoReplacementLine;
 
@@ -16,16 +16,16 @@ use App\States\Decisions\Exceptions\NoReplacementLine;
  * A state's decision on one hook: a deny, a rewrite, or a delegate that hands the hook to the state below. The allow
  * is what its caller answers when no state decided.
  */
-final readonly class Decision implements AnswerPart
+final readonly class Decision implements ReplyPart
 {
-    private function __construct(public Answer $answer) {}
+    private function __construct(public Reply $reply) {}
 
     /**
      * What the walk answers when every state passed: only the caller answers it, never a state.
      */
     public static function allow(): self
     {
-        return new self(SimpleAnswer::Allow);
+        return new self(SimpleReply::Allow);
     }
 
     /**
@@ -34,7 +34,7 @@ final readonly class Decision implements AnswerPart
      */
     public static function delegate(): self
     {
-        return new self(SimpleAnswer::Delegate);
+        return new self(SimpleReply::Delegate);
     }
 
     public static function deny(AgentText|string $reason): self
@@ -52,11 +52,11 @@ final readonly class Decision implements AnswerPart
      */
     public function replacementLine(): string
     {
-        if (! $this->answer instanceof Rewritten) {
-            throw NoReplacementLine::forAnswer($this->answerType()->value);
+        if (! $this->reply instanceof Rewritten) {
+            throw NoReplacementLine::forReply($this->replyType()->value);
         }
 
-        return $this->answer->line;
+        return $this->reply->line;
     }
 
     /**
@@ -64,15 +64,15 @@ final readonly class Decision implements AnswerPart
      */
     public function refusalReason(): AgentText
     {
-        if (! $this->answer instanceof Refused) {
-            throw NoRefusalReason::forAnswer($this->answerType()->value);
+        if (! $this->reply instanceof Refused) {
+            throw NoRefusalReason::forReply($this->replyType()->value);
         }
 
-        return $this->answer->reason()->text;
+        return $this->reply->reason()->text;
     }
 
-    public function answerType(): AnswerType
+    public function replyType(): ReplyType
     {
-        return $this->answer->type();
+        return $this->reply->type();
     }
 }

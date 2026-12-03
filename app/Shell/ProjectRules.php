@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Shell;
 
 use App\Access\Exceptions\ClassificationUnavailable;
-use App\Actors\Contracts\AgentTexts;
+use App\Actors\Contracts\AgentTextRenderer;
 use App\Shell\Models\ClassificationRule;
 use App\Shell\Models\ModuleRuleBundle;
 use App\Shell\Models\RuleRevision;
@@ -17,7 +17,7 @@ use Illuminate\Database\QueryException;
  */
 final readonly class ProjectRules
 {
-    public function __construct(private AgentTexts $texts) {}
+    public function __construct(private AgentTextRenderer $texts) {}
 
     /**
      * @return list<RuleRevision>

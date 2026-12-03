@@ -58,7 +58,7 @@ final class JournalSkillsTest extends TestCase
         $this->assertSame(1, $this->journal->skillRevisionOf('user-review-notes')->revision);
     }
 
-    public function test_a_context_start_answers_the_reminders_its_boundary_added(): void
+    public function test_a_context_start_replies_the_reminders_its_boundary_added(): void
     {
         $this->journal->refreshSkills()->actAs('Owner');
         $this->journal->withAgent('Writer', fn (TestAgent $writer) => $writer->session(

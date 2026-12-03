@@ -32,7 +32,7 @@ final readonly class TunlerGateway implements ShareGateway
     public function __construct(
         private Processes $processes,
         private GatewayChildren $children,
-        private GatewayStarts $starts,
+        private GatewayStarter $starts,
         private PublicOriginCheck $origins,
         private ChallengeProbe $probe,
         #[Config('journal.sharing.tunler.binary')]

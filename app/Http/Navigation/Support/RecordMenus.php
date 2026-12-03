@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace App\Http\Navigation\Support;
 
 use App\Http\Navigation\Contracts\RecordMenus as RecordMenusContract;
-use App\Http\Navigation\Layout\LayoutMenuData;
-use App\Http\Navigation\Layout\LayoutMenuGroupData;
-use App\Http\Navigation\Layout\LayoutMenuItemData;
+use App\Http\Navigation\Layout\Data\LayoutMenuData;
+use App\Http\Navigation\Layout\Data\LayoutMenuGroupData;
+use App\Http\Navigation\Layout\Data\LayoutMenuItemData;
 use App\Settings\Enums\ActionMethod;
 use App\Support\ClientDeclarations;
 use App\Support\Declarations\RegisteredMenu;

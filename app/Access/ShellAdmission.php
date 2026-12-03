@@ -18,7 +18,7 @@ use App\Bus\Contracts\CommandClassifier;
 use App\Bus\Contracts\CommandPermissionQuery;
 use App\Processes\Data\ExecutionPlan;
 use App\Processes\Data\ShellTree;
-use App\Processes\Declarations\VerificationContract;
+use App\Processes\Declarations\Data\VerificationContract;
 use App\Processes\Dtos\ExecutionContext;
 use App\Processes\Dtos\RunAdmission;
 use App\Processes\Enums\RunMode;

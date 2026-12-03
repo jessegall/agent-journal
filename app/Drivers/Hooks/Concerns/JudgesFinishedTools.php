@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Drivers\Hooks\Concerns;
 
-use App\Drivers\Hooks\HookPayload;
+use App\Drivers\Hooks\Dtos\HookPayload;
 use App\Drivers\Hooks\JournalToolCall;
 use App\Drivers\Hooks\JudgedCall;
 use App\Support\Inputs\Dtos\HookIdentity;

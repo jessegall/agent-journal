@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Plans\Support\Mcp;
 
-use App\Mcp\Contracts\Continuations;
-use App\Mcp\Contracts\TextFields;
+use App\Mcp\Contracts\ContinuationCodec as ContinuationCodecContract;
+use App\Mcp\Contracts\TextFieldPager as TextFieldPagerContract;
 use App\Mcp\Data\NextAction;
 use App\Mcp\Data\ToolResult;
 use App\Mcp\Support\Continuation;
@@ -30,8 +30,8 @@ final readonly class PlanReadResult
 
     public function __construct(
         private PlanRepository $plans,
-        private Continuations $continuations,
-        private TextFields $fields,
+        private ContinuationCodecContract $continuations,
+        private TextFieldPagerContract $fields,
     ) {}
 
     public function read(string $planId, ToolArguments $arguments): ToolResult

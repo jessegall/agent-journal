@@ -16,7 +16,7 @@ final readonly class StoredSearchPosition
         public string|null $successor = null,
     ) {}
 
-    public function answered(string $page, string $successor): self
+    public function replied(string $page, string $successor): self
     {
         return new self($this->state, $page, $successor);
     }

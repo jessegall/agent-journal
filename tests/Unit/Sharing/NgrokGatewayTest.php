@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace Tests\Unit\Sharing;
 
 use App\Sharing\Exceptions\GatewayOpenFailed;
+use App\Sharing\Support\Gateways\Data\GatewaySettings;
 use App\Sharing\Support\Gateways\GatewayConfiguration;
 use App\Sharing\Support\Gateways\GatewayOperation;
-use App\Sharing\Support\Gateways\GatewaySettings;
 use App\Sharing\Support\Gateways\NgrokGateway;
 use Illuminate\Http\Client\Factory as HttpClient;
 use Illuminate\Process\Factory as Processes;
@@ -68,7 +68,7 @@ final class NgrokGatewayTest extends SharingTestCase
 
     public function test_it_accepts_its_own_endpoint_and_ignores_an_unrelated_one(): void
     {
-        $this->controlApiAnswers([
+        $this->controlApiReplies([
             ['public_url' => 'https://random-words.ngrok-free.app', 'config' => ['addr' => 'http://127.0.0.1:9999']],
             ['public_url' => self::ORIGIN, 'config' => ['addr' => 'http://127.0.0.1:8090']],
         ]);
@@ -90,7 +90,7 @@ final class NgrokGatewayTest extends SharingTestCase
 
     public function test_a_random_ngrok_address_and_an_unexpected_upstream_are_refused(): void
     {
-        $this->controlApiAnswers(
+        $this->controlApiReplies(
             [['public_url' => 'https://random-words.ngrok-free.app', 'config' => ['addr' => 'http://127.0.0.1:8090']]],
         );
 
@@ -100,7 +100,7 @@ final class NgrokGatewayTest extends SharingTestCase
             GatewayOpenFailed::unexpectedAddress('ngrok')->getMessage(),
         );
 
-        $this->controlApiAnswers([['public_url' => self::ORIGIN, 'config' => ['addr' => 'http://127.0.0.1:3000']]]);
+        $this->controlApiReplies([['public_url' => self::ORIGIN, 'config' => ['addr' => 'http://127.0.0.1:3000']]]);
 
         $this->assertThrows(
             fn () => $this->gateway()->open($this->operation(self::ORIGIN)),
@@ -124,7 +124,7 @@ final class NgrokGatewayTest extends SharingTestCase
     /**
      * @param  list<array<string, mixed>>  $tunnels
      */
-    private function controlApiAnswers(array $tunnels): void
+    private function controlApiReplies(array $tunnels): void
     {
         $this->http = new HttpClient();
         $this->http->fake(['http://127.0.0.1:4041/api/tunnels' => $this->http->response(['tunnels' => $tunnels])]);

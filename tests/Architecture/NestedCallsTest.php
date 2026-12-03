@@ -6,6 +6,7 @@ namespace Tests\Architecture;
 
 use Tests\Architecture\Support\NestedCallScan;
 use Tests\Support\ScanCache\ScanCache;
+use Tests\Support\TimeLimits\TimeLimit;
 
 /**
  * No row read is passed straight into another call or acted on in the same expression, and no null-safe call hangs on
@@ -16,6 +17,7 @@ final class NestedCallsTest extends TestCase
 {
     private const string FIXTURE = 'tests/Fixtures/NestedCalls';
 
+    #[TimeLimit(seconds: 15, reason: 'It parses every PHP file of app and the domains when the scan cache is cold.')]
     public function test_no_call_nests_a_row_read_or_hangs_on_a_call(): void
     {
         $this->assertNoResults($this->faultsIn([base_path('app'), ...glob(base_path('domain/*/src'), GLOB_ONLYDIR) ?: []]));

@@ -1,0 +1,20 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Shell\Events;
+
+use App\States\Engine\Contracts\Work\CommandReceiptEvent;
+use App\States\Engine\Enums\RefusalCode;
+use App\States\Events\EngineEvent;
+
+/**
+ * A command's receipt kept its refusal, so a repeat of its request key is refused the same way.
+ */
+final readonly class CommandReceiptRefused implements CommandReceiptEvent, EngineEvent
+{
+    public function __construct(
+        public string $receiptId,
+        public RefusalCode $code,
+    ) {}
+}

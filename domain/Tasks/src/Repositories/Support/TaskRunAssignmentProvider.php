@@ -7,7 +7,7 @@ namespace Domain\Tasks\Repositories\Support;
 use App\Assignments\Contracts\Assignable;
 use App\Assignments\Contracts\AssignableProvider;
 use App\Records\Exceptions\RecordUnavailable;
-use App\Support\RecordIdentity;
+use App\Support\Data\RecordIdentity;
 use Domain\Tasks\Enums\TaskRunStatus;
 use Domain\Tasks\Models\TaskRun;
 

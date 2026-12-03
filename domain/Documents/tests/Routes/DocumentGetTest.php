@@ -54,7 +54,7 @@ final class DocumentGetTest extends GuardedRouteEntryTestCase
                 ->etc());
     }
 
-    public function test_a_document_it_cannot_read_answers_not_found_instead_of_sending_it_back_to_itself(): void
+    public function test_a_document_it_cannot_read_replies_not_found_instead_of_sending_it_back_to_itself(): void
     {
         $this->arrangedCall();
 

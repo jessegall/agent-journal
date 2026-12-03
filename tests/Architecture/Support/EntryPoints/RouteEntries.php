@@ -15,7 +15,7 @@ use Illuminate\Support\Str;
  */
 final readonly class RouteEntries
 {
-    private const string HOOK_ANSWER = 'POST hooks.answer';
+    private const string HOOK_REPLY = 'POST hooks.answer';
 
     public function __construct(private Router $router) {}
 
@@ -42,7 +42,7 @@ final readonly class RouteEntries
 
         foreach ($this->journalRoutes() as $route) {
             foreach ($this->methodsOf($route) as $method) {
-                if ($route->getName() !== null && "{$method} {$route->getName()}" !== self::HOOK_ANSWER) {
+                if ($route->getName() !== null && "{$method} {$route->getName()}" !== self::HOOK_REPLY) {
                     $methods[] = new RouteMethod($route, $method, $this->ownerOf($route));
                 }
             }

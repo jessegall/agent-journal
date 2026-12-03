@@ -20,15 +20,15 @@ use App\Messages\Events\MessageRead;
 use App\Messages\Events\MessageReadAgain;
 use App\Messages\Events\MessageSent;
 use App\Messages\Events\MessageTaggedWithJob;
-use App\Messages\Events\NotificationReceiptHidden;
-use App\Messages\Events\NotificationReceiptRead;
-use App\Messages\Events\NotificationReceiptRevealed;
 use App\Messages\Events\NotificationsCancelled;
 use App\Messages\Events\NotificationsChanged;
-use App\Messages\Events\NotificationsMarkAllAdvanced;
-use App\Messages\Events\NotificationsMarkAllFinished;
-use App\Messages\Events\NotificationsMarkAllStarted;
-use App\Messages\Events\UserPresenceConfirmed;
+use App\Notifications\Events\NotificationReceiptHidden;
+use App\Notifications\Events\NotificationReceiptRead;
+use App\Notifications\Events\NotificationReceiptRevealed;
+use App\Notifications\Events\NotificationsMarkAllAdvanced;
+use App\Notifications\Events\NotificationsMarkAllFinished;
+use App\Notifications\Events\NotificationsMarkAllStarted;
+use App\Sessions\Events\UserPresenceConfirmed;
 use Tests\Architecture\Support\EventRole;
 
 /**
@@ -98,7 +98,7 @@ return [
         'role' => EventRole::CommandFact,
         'migrated' => false,
         'producers' => [
-            'app/Notifications/Notifications.php',
+            'app/Notifications/NotificationService.php',
         ],
     ],
     NotificationsMarkAllStarted::class => [

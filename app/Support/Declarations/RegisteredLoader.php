@@ -20,7 +20,7 @@ final readonly class RegisteredLoader
     /**
      * @param  class-string  $reader
      * @param  class-string<Data|Dto>  $inputClass
-     * @param  class-string<Data|resource>  $answerClass
+     * @param  class-string<Data|resource>  $outputClass
      * @param  class-string<VisibilityCheck>|null  $visibility  null when only the member gate guards it
      */
     private function __construct(
@@ -29,7 +29,7 @@ final readonly class RegisteredLoader
         public string $prop,
         public string $reader,
         public string $inputClass,
-        public string $answerClass,
+        public string $outputClass,
         public string|null $visibility,
     ) {}
 
@@ -46,7 +46,7 @@ final readonly class RegisteredLoader
             prop: $prop,
             reader: $loader->reader,
             inputClass: $types->input,
-            answerClass: $types->answer,
+            outputClass: $types->output,
             visibility: $loader->visibility,
         );
     }

@@ -5,14 +5,14 @@ declare(strict_types=1);
 namespace Domain\Questions\Commands\HideLeftInboxNotifications;
 
 use App\Actors\ActorReference;
-use App\Notifications\Contracts\Notifications;
+use App\Notifications\Contracts\NotificationService as NotificationServiceContract;
 use Domain\Questions\Commands\Support\QuestionCommandHandler;
 use Domain\Questions\Dtos\QuestionNotificationKeys;
 use Domain\Questions\Models\Question;
 
 final readonly class HideLeftInboxNotificationsHandler extends QuestionCommandHandler
 {
-    public function __construct(private Notifications $notifications) {}
+    public function __construct(private NotificationServiceContract $notifications) {}
 
     public function handle(HideLeftInboxNotificationsCommand $command): int
     {

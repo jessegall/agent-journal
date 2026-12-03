@@ -13,7 +13,7 @@ use App\Bus\Command;
 use App\Support\Assign\AssigneeIdentity;
 use App\Support\Assign\AssignmentReference;
 use App\Support\AssignmentResult;
-use App\Support\RecordIdentity;
+use App\Support\Data\RecordIdentity;
 
 /**
  * Moves one record from the holder the caller saw to another, in one repeatable-read transaction.

@@ -162,51 +162,39 @@ final readonly class DomainClient
         $invoke = $reflected->method('__invoke');
         $input = $this->input($invoke);
 
-        $answer = $invoke->returnType()
+        $output = $invoke->returnType()
             ->filter(fn (DeclaredType $type) => $type->namesClass() && ! $type->allowsNull)
             ->map(fn (DeclaredType $type) => $type->name())
             ->getOrElse('');
 
-        $inputClass = $this->inputClassOf($declaration, $reader, $input);
-        $answerClass = $this->answerClassOf($declaration, $reader, $answer);
+        $inputClass = $this->loaderClassOf($declaration, $reader, $input, [Data::class, Dto::class]);
+        $outputClass = $this->loaderClassOf($declaration, $reader, $output, [Data::class, Resource::class]);
 
-        return new LoaderTypes($inputClass, $answerClass);
+        return new LoaderTypes($inputClass, $outputClass);
     }
 
     /**
-     * The loader's input class: it comes in from the page, so a Dto or a Data fits.
+     * The loader's input or output class, of one of the bases its side allows: input comes in from the page as a Dto
+     * or a Data, output goes out to it as a Data or a Resource.
      *
-     * @return class-string<Data|Dto>
+     * @template TBase of object
+     *
+     * @param  list<class-string<TBase>>  $bases
+     * @return class-string<TBase>
      */
-    private function inputClassOf(string $declaration, string $reader, string $class): string
+    private function loaderClassOf(string $declaration, string $reader, string $class, array $bases): string
     {
         $reflection = Reflector::factory();
 
-        if (! $reflection->isSubclassOf($class, Data::class) && ! $reflection->isSubclassOf($class, Dto::class)) {
-            throw ClientResolverInvalid::loaderShape($declaration, $reader);
+        foreach ($bases as $base) {
+            if ($reflection->isSubclassOf($class, $base)) {
+                $this->assertOwned($declaration, $class);
+
+                return $class;
+            }
         }
 
-        $this->assertOwned($declaration, $class);
-
-        return $class;
-    }
-
-    /**
-     * The loader's answer class: it goes out to the page, so it must transform, a Data or a Resource.
-     *
-     * @return class-string<Data|resource>
-     */
-    private function answerClassOf(string $declaration, string $reader, string $class): string
-    {
-        $reflection = Reflector::factory();
-
-        if (! $reflection->isSubclassOf($class, Data::class) && ! $reflection->isSubclassOf($class, Resource::class)) {
-            throw ClientResolverInvalid::loaderShape($declaration, $reader);
-        }
-
-        $this->assertOwned($declaration, $class);
-
-        return $class;
+        throw ClientResolverInvalid::loaderShape($declaration, $reader);
     }
 
     private function assertOwned(string $declaration, string $class): void

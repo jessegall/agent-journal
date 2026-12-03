@@ -267,7 +267,7 @@ final class UpdateTest extends TestCase
         $this->assertCount(2, $this->installation->docker->callsHolding(self::PROTECTED_FILE_CHECK));
     }
 
-    public function test_an_agent_image_whose_mcp_relay_does_not_answer_is_not_pinned(): void
+    public function test_an_agent_image_whose_mcp_relay_does_not_reply_is_not_pinned(): void
     {
         $this->installation->update();
         $pinned = $this->installation->setting(self::AGENT_PIN);

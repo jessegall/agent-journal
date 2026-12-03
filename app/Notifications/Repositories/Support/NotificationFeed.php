@@ -14,7 +14,7 @@ use App\Notifications\Models\NotificationReceipt;
 use App\Notifications\Models\NotificationScope;
 use App\Notifications\NotificationCursor;
 use App\Notifications\NotificationScopes;
-use App\Notifications\NotificationTargets;
+use App\Notifications\NotificationTargetRegistry;
 use PhpOption\None;
 use PhpOption\Option;
 use PhpOption\Some;
@@ -28,7 +28,7 @@ final readonly class NotificationFeed
 {
     public function __construct(
         private NotificationScopes $scopes,
-        private NotificationTargets $targets,
+        private NotificationTargetRegistry $targets,
     ) {}
 
     /**

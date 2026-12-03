@@ -11,7 +11,7 @@ use App\Drivers\DriverService;
 use App\Drivers\Dtos\AgentRun;
 use App\Projects\Project\ProjectService;
 use App\Sessions\Models\SessionTurn;
-use App\Sessions\SessionTokens;
+use App\Sessions\SessionTokenService;
 use App\Skills\SessionSkillService;
 
 /**
@@ -24,7 +24,7 @@ final readonly class AgentRunService
     public function __construct(
         private DriverService $drivers,
         private AgentContainerService $containers,
-        private SessionTokens $tokens,
+        private SessionTokenService $tokens,
         private SessionSkillService $skills,
         private ProjectService $projects,
     ) {}

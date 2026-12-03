@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace Domain\Documents\Repositories\Support;
 
-use App\Mcp\Contracts\Continuations;
+use App\Mcp\Contracts\ContinuationCodec as ContinuationCodecContract;
 use App\Mcp\Data\ToolResult;
 use App\Mcp\Exceptions\ToolArgumentInvalid;
 use App\Mcp\Support\Continuation;
 use App\Mcp\Support\ToolArguments;
+use App\Support\Data\RecordIdentity;
 use App\Support\MarkdownText;
-use App\Support\RecordIdentity;
 use Domain\Documents\Contracts\Reports\ReportReader as ReportReaderContract;
 use Domain\Documents\Data\ReportReadCard;
 use Domain\Documents\Enums\PublicationView;
@@ -26,7 +26,7 @@ final readonly class ReportReader implements ReportReaderContract
     private const string KEY = 'report_id';
 
     public function __construct(
-        private Continuations $continuations,
+        private ContinuationCodecContract $continuations,
         private PublicationChunks $chunks,
         private PublicationPages $pages,
     ) {}

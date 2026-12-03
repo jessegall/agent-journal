@@ -56,8 +56,8 @@ abstract class RouteEntryTestCase extends TestCase
 
         $this->assertLessThan(400, $response->getStatusCode(), (string) $response->getContent());
 
-        if ($call->answer !== []) {
-            $response->assertJson($call->answer);
+        if ($call->reply !== []) {
+            $response->assertJson($call->reply);
         }
 
         $this->journal->assertDispatchedOnlyDeclared(
@@ -74,12 +74,12 @@ abstract class RouteEntryTestCase extends TestCase
     protected function arrangedCall(): RouteCall
     {
         $call = $this->arrange($this->journal);
-        $answers = Caller::of($this->route()->gatherMiddleware());
+        $replies = Caller::of($this->route()->gatherMiddleware());
 
         $this->assertSame(
-            $answers,
+            $replies,
             $call->caller,
-            "{$this->entry()->entryName()} answers a {$answers->value} caller: arrange the call as one.",
+            "{$this->entry()->entryName()} answers a {$replies->value} caller: arrange the call as one.",
         );
 
         if ($call->caller === Caller::Agent) {

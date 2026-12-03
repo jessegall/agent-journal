@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Bus\Dtos;
 
-use App\Bus\Contracts\AnswerOrigin;
 use App\Bus\Contracts\ChildOperation;
+use App\Bus\Contracts\ResultOrigin;
 use Spatie\LaravelData\Dto;
 
 /**
@@ -15,7 +15,7 @@ use Spatie\LaravelData\Dto;
 final class QueuedCommand extends Dto
 {
     public function __construct(
-        public readonly AnswerOrigin $origin,
+        public readonly ResultOrigin $origin,
         public readonly ChildOperation $child,
         public readonly int $sequence,
     ) {}

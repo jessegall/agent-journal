@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace App\Drivers\Contracts;
 
-use App\Actors\Contracts\AgentTexts;
+use App\Actors\Contracts\AgentTextRenderer;
 use App\Agents\Contracts\HookInput;
 use App\Drivers\Hooks\DriverReply;
-use App\States\HookAnswer;
+use App\States\HookReply;
 use Closure;
 
 /**
@@ -16,7 +16,7 @@ use Closure;
 interface DriverCall
 {
     /**
-     * @param  Closure(HookInput, Closure(HookAnswer, AgentTexts): DriverReply): DriverReply  $answerByJournal
+     * @param  Closure(HookInput, Closure(HookReply, AgentTextRenderer): DriverReply): DriverReply  $replyByJournal
      */
-    public function replyWith(Closure $answerByJournal): DriverReply;
+    public function replyWith(Closure $replyByJournal): DriverReply;
 }
