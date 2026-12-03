@@ -62,7 +62,7 @@ final readonly class DataExitScan implements FileScan
 
     public function key(): string
     {
-        return 'data-exits-10';
+        return 'data-exits-11';
     }
 
     public function resultsIn(ParsedFile $file): array
@@ -189,7 +189,9 @@ final readonly class DataExitScan implements FileScan
 
             foreach ($finder->findInstanceOf([$method], MethodCall::class) as $call) {
                 if ($call->name instanceof Node\Identifier && in_array($call->name->toString(), self::OUTPUT_METHODS, true)) {
-                    array_push($types, ...self::typesOf($call->var, $known, $properties, $returns));
+                    // A value that turns itself into output, such as $this->toJson() in a cursor, crosses the edge.
+                    $receiver = self::isThis($call->var) ? [$class->namespacedName?->toString() ?? ''] : [];
+                    array_push($types, ...$receiver, ...self::typesOf($call->var, $known, $properties, $returns));
                 }
             }
 

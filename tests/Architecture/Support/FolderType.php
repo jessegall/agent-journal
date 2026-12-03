@@ -12,6 +12,9 @@ use App\Support\Reflection\Reflector;
 use Illuminate\Console\Command as ArtisanCommand;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\ServiceProvider;
+use Laravel\Mcp\Server\Resource as McpResource;
+use Spatie\LaravelData\Dto;
+use Spatie\LaravelData\Resource;
 use Throwable;
 
 /**
@@ -27,6 +30,8 @@ enum FolderType: string
     case Actions = 'Actions';
     case Enums = 'Enums';
     case Models = 'Models';
+    case Dtos = 'Dtos';
+    case Resources = 'Resources';
     case Contracts = 'Contracts';
     case Exceptions = 'Exceptions';
     case Listeners = 'Listeners';
@@ -101,6 +106,8 @@ enum FolderType: string
             ) && ! $class->isSubclassOf(Model::class),
             self::Enums => $class->isEnum(),
             self::Models => $class->isSubclassOf(Model::class),
+            self::Dtos => $class->isSubclassOf(Dto::class),
+            self::Resources => $class->isSubclassOf(Resource::class) || $class->isSubclassOf(McpResource::class),
             self::Contracts => $class->isInterface(),
             self::Exceptions => $class->isSubclassOf(Throwable::class),
             self::Listeners => $class->hasMethod('handle'),
@@ -128,6 +135,8 @@ enum FolderType: string
             self::Actions => 'an action (a final class that is no enum, exception or model)',
             self::Enums => 'an enum',
             self::Models => 'a model (it extends Eloquent Model)',
+            self::Dtos => 'a value used only inside the code (it extends Spatie Dto)',
+            self::Resources => 'a model sent out (it extends Spatie Resource) or an MCP resource',
             self::Contracts => 'an interface',
             self::Exceptions => 'an exception',
             self::Listeners => 'a listener (it has a handle method)',

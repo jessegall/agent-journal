@@ -22,6 +22,32 @@ final readonly class DataExits
      */
     public static function misbasedIn(array $folders): array
     {
+        $faults = [];
+
+        foreach (self::basesIn($folders) as $type => $bases) {
+            if ($bases['needed'] !== $bases['base']) {
+                $faults[] = "{$type}: {$bases['base']} -> {$bases['needed']}";
+            }
+
+            // A Dto is a plain value inside the code, never named as Data.
+            if ($bases['needed'] === 'Dto' && str_ends_with($type, 'Data')) {
+                $faults[] = "{$type}: named Data -> ".substr($type, 0, -4);
+            }
+        }
+
+        sort($faults);
+
+        return $faults;
+    }
+
+    /**
+     * Each value class with the base it extends and the base its values need.
+     *
+     * @param  list<string>  $folders
+     * @return array<string, array{base: string, needed: string}>
+     */
+    public static function basesIn(array $folders): array
+    {
         $holds = [];
         $crossing = [];
         $values = [];
@@ -48,7 +74,7 @@ final readonly class DataExits
         }
 
         $reached = self::reachedFrom(self::resolvedCalls($crossing, $returns), $holds);
-        $faults = [];
+        $bases = [];
 
         foreach ($values as $type => $shape) {
             $needed = match (true) {
@@ -56,20 +82,10 @@ final readonly class DataExits
                 $shape['isModelView'] => 'Resource',
                 default => 'Data',
             };
-
-            if ($needed !== $shape['base']) {
-                $faults[] = "{$type}: {$shape['base']} -> {$needed}";
-            }
-
-            // A Dto is a plain value inside the code, never named as Data.
-            if ($needed === 'Dto' && str_ends_with($type, 'Data')) {
-                $faults[] = "{$type}: named Data -> ".substr($type, 0, -4);
-            }
+            $bases[$type] = ['base' => (string) $shape['base'], 'needed' => $needed];
         }
 
-        sort($faults);
-
-        return $faults;
+        return $bases;
     }
 
     /**
