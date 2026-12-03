@@ -34,6 +34,7 @@ use App\Sessions\Events\SessionProjectReleased;
 use App\Sessions\Events\SessionSettingsChanged;
 use App\Sessions\Events\SessionSkillsHanded;
 use App\Sessions\Events\SessionTokenIssued;
+use App\Sessions\Events\TerminalSessionRegistered;
 use App\Sessions\Events\SessionTokenRevoked;
 use App\Sessions\Events\SessionTokenRotated;
 use App\Sessions\Events\SessionTurnChanged;
@@ -156,6 +157,13 @@ return [
         'migrated' => true,
         'producers' => [],
         'sample' => fn () => new AgentRetired('agent'),
+    ],
+    TerminalSessionRegistered::class => [
+        'role' => EventRole::RowFact,
+        'owner' => 'AgentSession::placeOnHostMachine',
+        'migrated' => true,
+        'producers' => [],
+        'sample' => fn () => new TerminalSessionRegistered('session', 'folder'),
     ],
     SessionTokenIssued::class => [
         'role' => EventRole::RowFact,

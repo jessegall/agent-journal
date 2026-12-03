@@ -13,19 +13,36 @@ use Illuminate\Support\Facades\File;
 use Symfony\Component\Process\Process;
 use Tests\Support\Entries\Attributes\OverTheWire;
 use Tests\Support\Installation\MockDocker;
-use Tests\Support\RefreshHookDatabase;
+use Tests\Support\CommitsHookRows;
 use Tests\TestCase;
 
 #[OverTheWire]
 final class FolderReportScriptTest extends TestCase
 {
-    use RefreshHookDatabase;
+    use CommitsHookRows;
+
+    /**
+     * A terminal registration reads one snapshot, so the scenarios commit and the test empties these after.
+     */
+    private const array TABLES = ['agent_stacks', 'shell_receipts', 'agent_stops'];
 
     private const string STATUS = 'connections.projects.folder-report-status';
 
     /**
      * The folder key the journal's recorded replies were made with; the script's own key is made on the host.
      */
+    /**
+     * The registration the journal's recorded reply was made for; the launcher sends its own.
+     */
+    private const array REGISTRATION = [
+        'command' => 'claude',
+        'name' => 'Recorded chat',
+        'terminal' => 'tty-recorded',
+        'token_digest' => '2222222222222222222222222222222222222222222222222222222222222222',
+        'model' => 'sonnet',
+        'effort' => 'medium',
+    ];
+
     private const string HOST_KEY = 'bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb';
 
     private string $folder;
@@ -91,6 +108,8 @@ final class FolderReportScriptTest extends TestCase
         $bundle = $this->get(route('terminal.bundle-content', ['digest' => $version->json('digest')]), $headers);
         File::put("{$this->folder}/bundle-version", (string) $version->getContent());
         File::put("{$this->folder}/bundle.tar", (string) $bundle->assertOk()->getContent());
+        $registration = $this->postJson(route('terminal.sessions'), self::REGISTRATION, $headers)->assertOk();
+        File::put("{$this->folder}/terminal-session", (string) $registration->getContent());
 
         $home = "{$this->folder}/home";
         $environment = [...new MockDocker($this->folder)->environment(), 'HOME' => $home];
@@ -98,10 +117,30 @@ final class FolderReportScriptTest extends TestCase
         $journal->run();
 
         $this->assertSame(0, $journal->getExitCode(), $journal->getErrorOutput());
-        $this->assertStringContainsString(rtrim(url('/'), '/'), $journal->getOutput());
+        $start = $this->claudeStart();
+        $config = $start['config'];
+        $this->assertStringStartsWith("{$home}/.agent-journal/journals/", $config);
+        $arguments = explode(' ', $start['arguments']);
+        $this->assertSame("{$config}/journal-mcp.json", $arguments[array_search('--mcp-config', $arguments, true) + 1]);
+        $this->assertStringContainsString('/journal-hook.sh', File::get("{$config}/settings.json"));
+        $this->assertStringContainsString("token_digest={$start['token']}", File::get("{$this->folder}/requests.log"));
         $this->assertFileExists("{$home}/.agent-journal/bundles/{$version->json('digest')}/launcher.sh");
         $this->assertDirectoryDoesNotExist("{$home}/.agent-journal/bundles/.lock.{$version->json('digest')}");
         $this->assertStringContainsString('.agent-journal/stub/journal', File::get("{$home}/.zshrc"));
+    }
+
+    /**
+     * What the Claude Code mock was started with: its arguments, its config folder, its origin file and its token's
+     * digest.
+     *
+     * @return array<string, string>
+     */
+    private function claudeStart(): array
+    {
+        $lines = File::lines("{$this->folder}/claude-start")->filter()->values()->all();
+        $pairs = array_map(fn (string $line) => explode(' ', $line, 2), $lines);
+
+        return array_column($pairs, 1, 0);
     }
 
     public function test_a_refused_folder_on_another_machine_drops_its_key(): void

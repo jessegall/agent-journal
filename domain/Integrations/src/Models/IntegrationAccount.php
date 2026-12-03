@@ -111,19 +111,6 @@ final class IntegrationAccount extends JournalModel implements ReadableModel
         return self::query()->ownedBy($owner)->of(IntegrationProvider::Github)->first();
     }
 
-    /**
-     * The owner's connected GitHub account.
-     *
-     * @throws IntegrationNotConnected
-     */
-    public static function findConnectedGithubOf(ActorReference $owner): self
-    {
-        $provider = IntegrationProvider::Github;
-
-        $accounts = self::query()->ownedBy($owner)->of($provider);
-
-        return $accounts->firstOr(fn () => throw IntegrationNotConnected::of($provider));
-    }
 
     // ----------[ Scopes ]----------
 

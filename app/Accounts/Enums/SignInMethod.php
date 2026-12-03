@@ -16,6 +16,7 @@ enum SignInMethod: string
     case OAuth = 'oauth';
     case ProviderToken = 'provider_token';
     case ApiKey = 'api_key';
+    case Terminal = 'terminal';
 
     /**
      * Whether the owner gives a value, a token or a key, that the journal passes on to the driver.
@@ -35,6 +36,7 @@ enum SignInMethod: string
             self::OAuth => $driverName,
             self::ApiKey => "{$driverName} API key",
             self::ProviderToken => "{$driverName} setup token",
+            self::Terminal => "{$driverName} on a host machine",
         };
     }
 
@@ -46,7 +48,7 @@ enum SignInMethod: string
     {
         return match ($this) {
             self::OAuth => "{$driverName} subscription",
-            self::ApiKey, self::ProviderToken => $this->accountNameFor($driverName),
+            self::ApiKey, self::ProviderToken, self::Terminal => $this->accountNameFor($driverName),
         };
     }
 

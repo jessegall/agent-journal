@@ -90,6 +90,22 @@ final readonly class DriverService
     }
 
     /**
+     * The terminal driver run by the command on the host machine, such as claude.
+     *
+     * @throws DriverUnknown when no terminal driver runs that command
+     */
+    public function terminalOfHostCommand(string $command): TerminalDriver
+    {
+        foreach ($this->terminalDrivers() as $driver) {
+            if ($driver->hostCommand() === $command) {
+                return $driver;
+            }
+        }
+
+        throw DriverUnknown::forKey($command);
+    }
+
+    /**
      * The driver's way to sign in by the method.
      *
      * @throws DriverUnknown

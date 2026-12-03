@@ -11,14 +11,14 @@ use Domain\Integrations\Enums\GithubImportStatus;
 use Domain\Integrations\Exceptions\IntegrationNotConnected;
 use Domain\Integrations\Jobs\CloneGithubRepository;
 use Domain\Integrations\Models\GithubImport;
-use Domain\Integrations\Models\IntegrationAccount;
+use Domain\Integrations\Support\GithubRepositories;
 use Generator;
 use Illuminate\Contracts\Bus\Dispatcher;
 
 #[AtomicChildren('the clone is asked for only with the managed folder it is cloned into')]
 final readonly class ImportGithubRepositoryHandler implements CommandHandler
 {
-    public function __construct(private Dispatcher $jobs) {}
+    public function __construct(private Dispatcher $jobs, private GithubRepositories $repositories) {}
 
     /**
      * @return Generator<int, AskManagedProjectExportCommand, string, string>
@@ -28,7 +28,7 @@ final readonly class ImportGithubRepositoryHandler implements CommandHandler
     public function handle(ImportGithubRepositoryCommand $command): Generator
     {
         $owner = $command->dispatchedBy();
-        IntegrationAccount::findConnectedGithubOf($owner);
+        $this->repositories->connectedAccountOf($owner);
         $previous = GithubImport::latestForRepository($owner, $command->repositoryId);
 
         if ($previous !== null && ! $previous->status->hasEnded()) {

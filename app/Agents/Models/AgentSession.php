@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Agents\Models;
 
+use App\Sessions\Events\TerminalSessionRegistered;
 use App\Actors\PresenceWindow;
 use App\Agents\Events\SessionDepartureRequested;
 use App\Agents\Resources\AgentSessionResource;
@@ -55,6 +56,8 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
  * @property CarbonImmutable|null $last_heartbeat_at
  * @property CarbonImmutable|null $created_at
  * @property CarbonImmutable|null $updated_at
+ * @property string|null $host_machine_folder_id
+ * @property string|null $terminal_name
  * @property-read Agent|null $agent
  * @property-read SessionToken|null $sessionToken
  * @property-read mixed $target
@@ -243,6 +246,17 @@ final class AgentSession extends JournalModel implements ReadableModel
         $this->departure_requested_at = $time;
         $this->saveAndAssert();
         $this->raise(new SessionDepartureRequested($this->id));
+    }
+
+    /**
+     * The session runs in its own terminal in the linked folder, under the name its launcher picked.
+     */
+    public function placeOnHostMachine(string $folderId, string $terminalName): void
+    {
+        $this->host_machine_folder_id = $folderId;
+        $this->terminal_name = $terminalName;
+        $this->saveAndAssert();
+        $this->raise(new TerminalSessionRegistered($this->id, $folderId));
     }
 
     /**

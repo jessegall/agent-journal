@@ -103,11 +103,19 @@ final class HostMachineFolder extends JournalModel implements ReadableModel
     }
 
     /**
+     * The linked folder with the id; none for a removed one.
+     */
+    public static function findLinkedWithId(string $id): self|null
+    {
+        return self::query()->acrossActors()->linked()->whereKey($id)->first();
+    }
+
+    /**
      * The linked folder whose folder key has the digest; none for an unknown key or a removed folder.
      */
-    public static function findLinkedByKeyDigest(string $keyDigest): self|null
+    public static function findLinkedByKeyDigest(string $digest): self|null
     {
-        return self::query()->acrossActors()->linked()->withKeyDigest($keyDigest)->first();
+        return self::query()->acrossActors()->linked()->withKeyDigest($digest)->first();
     }
 
     /**
@@ -138,9 +146,9 @@ final class HostMachineFolder extends JournalModel implements ReadableModel
      * @param  Builder<self>  $query
      */
     #[Scope]
-    protected function withKeyDigest(Builder $query, string $keyDigest): void
+    protected function withKeyDigest(Builder $query, string $digest): void
     {
-        $query->where('key_digest', $keyDigest);
+        $query->where('key_digest', $digest);
     }
 
     /**

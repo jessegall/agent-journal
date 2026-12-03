@@ -11,7 +11,7 @@ main() {
     digest=$(read_served_digest "$origin" "$key") || stop_unreached "$origin"
     bundle="$HOME/.agent-journal/bundles/$digest"
     [ -f "$bundle/launcher.sh" ] || install_bundle "$origin" "$key" "$digest" || exit 1
-    JOURNAL_ORIGIN_FOLDER=${link%/folders/*} JOURNAL_BUNDLE=$bundle exec sh "$bundle/launcher.sh" "$@"
+    JOURNAL_ORIGIN_FOLDER=${link%/folders/*} JOURNAL_LINK_FOLDER=$link JOURNAL_BUNDLE=$bundle exec sh "$bundle/launcher.sh" "$@"
 }
 
 sha256_of() {

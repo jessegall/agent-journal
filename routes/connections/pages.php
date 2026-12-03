@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Http\Controllers\Terminal\RegisterTerminalSessionController;
 use App\Http\Controllers\Terminal\TerminalBundleController;
 use App\Http\Controllers\Terminal\TerminalBundleVersionController;
 use App\Http\Middleware\Terminal\AuthenticateHostMachineFolder;
@@ -83,3 +84,8 @@ Route::middleware([AuthenticateHostMachineFolder::class, 'throttle:60,1,terminal
         ->where('digest', '[0-9a-f]{64}')
         ->name('terminal.bundle-content');
 });
+
+// A linked folder's launcher registers each new terminal chat, signed in with the folder's key.
+Route::post('terminal/sessions', RegisterTerminalSessionController::class)
+    ->name('terminal.sessions')
+    ->middleware([AuthenticateHostMachineFolder::class, 'throttle:30,1,terminal-sessions']);

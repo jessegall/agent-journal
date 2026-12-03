@@ -40,7 +40,7 @@ final class RecordProjectExportPathRequest extends FormRequest
     }
 
     /**
-     * The key the host machine made for the folder, which its terminal chats sign in with; none for this machine.
+     * The key the host machine made for the folder, which its terminal sessions sign in with; none for this machine.
      */
     public function folderKey(): string|null
     {

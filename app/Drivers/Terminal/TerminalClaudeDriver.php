@@ -26,6 +26,11 @@ final readonly class TerminalClaudeDriver implements TerminalDriver
         return 'terminal-claude';
     }
 
+    public function hostCommand(): string
+    {
+        return 'claude';
+    }
+
     private function containerDriver(): ContainerDriver
     {
         return $this->containerDriver;

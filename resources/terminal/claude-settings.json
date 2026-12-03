@@ -1,0 +1,70 @@
+{
+    "hooks": {
+        "SessionStart": [
+            {
+                "hooks": [
+                    {
+                        "type": "command",
+                        "command": "sh __BUNDLE__/journal-hook.sh claude-code SessionStart",
+                        "timeout": 600
+                    }
+                ]
+            }
+        ],
+        "UserPromptSubmit": [
+            {
+                "hooks": [
+                    {
+                        "type": "command",
+                        "command": "sh __BUNDLE__/journal-hook.sh claude-code UserPromptSubmit",
+                        "timeout": 600
+                    }
+                ]
+            }
+        ],
+        "PreToolUse": [
+            {
+                "hooks": [
+                    {
+                        "type": "command",
+                        "command": "sh __BUNDLE__/journal-hook.sh claude-code PreToolUse",
+                        "timeout": 600
+                    }
+                ]
+            }
+        ],
+        "PostToolUse": [
+            {
+                "hooks": [
+                    {
+                        "type": "command",
+                        "command": "sh __BUNDLE__/journal-hook.sh claude-code PostToolUse",
+                        "timeout": 600
+                    }
+                ]
+            }
+        ],
+        "Stop": [
+            {
+                "hooks": [
+                    {
+                        "type": "command",
+                        "command": "sh __BUNDLE__/journal-hook.sh claude-code Stop",
+                        "timeout": 600
+                    }
+                ]
+            }
+        ],
+        "SessionEnd": [
+            {
+                "hooks": [
+                    {
+                        "type": "command",
+                        "command": "sh __BUNDLE__/journal-hook.sh claude-code SessionEnd",
+                        "timeout": 600
+                    }
+                ]
+            }
+        ]
+    }
+}

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Tests\Fixtures;
 
+use Domain\Integrations\Support\GithubRepositories;
 use App\Bus\Enums\CommandEntry;
 use App\Support\Handover\OneTimeCode;
 use Domain\Integrations\Commands\ConnectGithubAccount\ConnectGithubAccountCommand;
@@ -92,6 +93,6 @@ final readonly class IntegrationFixtures
 
     public function githubAccountOf(string $owner): IntegrationAccount
     {
-        return IntegrationAccount::findConnectedGithubOf($this->journal->actorCalled($owner));
+        return app(GithubRepositories::class)->connectedAccountOf($this->journal->actorCalled($owner));
     }
 }

@@ -201,7 +201,9 @@ final class GithubImport extends JournalModel implements ReadableModel
      */
     public static function reservedExports(ActorReference $owner, array $ids): array
     {
-        return self::query()->ownedBy($owner)->pendingExports($ids)->distinct()->pluck('export_id')->all();
+        $exports = self::query()->ownedBy($owner)->pendingExports($ids)->pluck('export_id')->all();
+
+        return array_values(array_unique($exports));
     }
 
     public static function lockOf(ActorReference $owner, string $importId): self

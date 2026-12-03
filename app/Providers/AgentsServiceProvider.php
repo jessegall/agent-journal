@@ -139,6 +139,7 @@ final class AgentsServiceProvider extends ServiceProvider
 
         $systemEntries->allow('account reconciliation', AgentCleanupPolicy::class);
         $systemEntries->allow('driver switch', AgentPolicy::class);
+        $systemEntries->allow('terminal registration', AgentPolicy::class);
         $actors->register(Agent::class, AgentActors::class);
         $actors->registerLabels(Agent::class, AgentRepository::class);
         $actors->registerVisibility(Agent::class, AgentVisibility::class);

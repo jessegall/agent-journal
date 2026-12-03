@@ -7,4 +7,11 @@ namespace App\Drivers\Contracts;
 /**
  * A driver whose sessions start in a terminal on a host machine: the journal never starts or changes one itself.
  */
-interface TerminalDriver extends AgentDriver {}
+interface TerminalDriver extends AgentDriver
+{
+    /**
+     * The command that runs the driver on the host machine, such as claude: it names the driver on the wire, as in
+     * journal claude.
+     */
+    public function hostCommand(): string;
+}

@@ -35,6 +35,14 @@ final readonly class SessionTokenService
         return $token;
     }
 
+    /**
+     * Issues the token a host machine made for a terminal session: the journal only ever sees its digest.
+     */
+    public function issueDigest(AgentSession $session, string $digest): void
+    {
+        new SessionToken()->issueFor($session, $digest);
+    }
+
     public function revoke(AgentSession $session): void
     {
         $credential = $session->loadMissing('sessionToken')->sessionToken ?? throw CredentialRefused::unknown();

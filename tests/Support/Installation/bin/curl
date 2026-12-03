@@ -11,6 +11,7 @@ main() {
     printf '%s\n' "$*" >> "$STAND_IN/requests.log"
     case "$*" in
         *"/hooks/"*) hook_reply "$@" ;;
+        *"/terminal/sessions") cat "$STAND_IN/terminal-session" ;;
         *"/terminal/bundle/"*) cp "$STAND_IN/bundle.tar" "$(read_option --output "$@")" ;;
         *"/terminal/bundle") cat "$STAND_IN/bundle-version" ;;
         *"/connections/projects/folder-reports") cat "$STAND_IN/folder-report" ;;

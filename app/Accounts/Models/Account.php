@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Accounts\Models;
 
+use App\Drivers\Contracts\TerminalDriver;
 use App\Accounts\Enums\SignInMethod;
 use App\Accounts\Events\AccountAdded;
 use App\Accounts\Events\AccountRemoved;
@@ -71,6 +72,16 @@ final class Account extends JournalModel implements EventSource, ReadableModel
         $account->raise(new AccountAdded($account->id, $driver));
 
         return $account;
+    }
+
+    /**
+     * The account a terminal driver runs under on a host machine: it signs in there, so the journal keeps no login of
+     * it, only this row its sessions name.
+     */
+    public static function createForTerminal(TerminalDriver $driver, string $hostMachineName): self
+    {
+        return self::findTerminal($driver, $hostMachineName)
+            ?? self::create($driver->key(), $hostMachineName, SignInMethod::Terminal);
     }
 
     // ----------[ Mutations ]----------
@@ -167,6 +178,16 @@ final class Account extends JournalModel implements EventSource, ReadableModel
         return self::query()->exists();
     }
 
+    /**
+     * The host machine's account of the terminal driver; none before its first terminal session.
+     */
+    public static function findTerminal(TerminalDriver $driver, string $hostMachineName): self|null
+    {
+        $accounts = self::query()->ofDriver($driver->key())->signedInBy(SignInMethod::Terminal);
+
+        return $accounts->labelled($hostMachineName)->first();
+    }
+
     // ----------[ Scopes ]----------
 
     /**
@@ -187,6 +208,24 @@ final class Account extends JournalModel implements EventSource, ReadableModel
     protected function ofDriver(Builder $query, string $driver): void
     {
         $query->where('driver', $driver);
+    }
+
+    /**
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function signedInBy(Builder $query, SignInMethod $method): void
+    {
+        $query->where('sign_in_method', $method->value);
+    }
+
+    /**
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function labelled(Builder $query, string $label): void
+    {
+        $query->where('label', $label);
     }
 
     /**

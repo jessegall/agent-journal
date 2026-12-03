@@ -26,6 +26,11 @@ final readonly class TerminalCodexDriver implements TerminalDriver
         return 'terminal-codex';
     }
 
+    public function hostCommand(): string
+    {
+        return 'codex';
+    }
+
     private function containerDriver(): ContainerDriver
     {
         return $this->containerDriver;

@@ -1,0 +1,11 @@
+{
+    "mcpServers": {
+        "journal": {
+            "type": "http",
+            "url": "__ORIGIN__/agent/mcp/v1",
+            "headers": {
+                "Authorization": "Bearer ${JOURNAL_TOKEN}"
+            }
+        }
+    }
+}

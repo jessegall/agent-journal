@@ -18,5 +18,6 @@ enum CommandEntry: string
     case AccountMaintenance = 'account_maintenance';
     case DriverWorker = 'driver_worker';
     case FolderReport = 'folder_report';
+    case TerminalLink = 'terminal_link';
     case GithubHandover = 'github_handover';
 }

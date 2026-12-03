@@ -6,19 +6,19 @@ namespace Domain\Integrations\Commands\DisconnectGithubAccount;
 
 use App\Bus\Contracts\CommandHandler;
 use Domain\Integrations\Exceptions\IntegrationNotConnected;
-use Domain\Integrations\Models\IntegrationAccount;
+use Domain\Integrations\Support\GithubRepositories;
 use Domain\Integrations\Support\IntegrationCredentialStore;
 
 final readonly class DisconnectGithubAccountHandler implements CommandHandler
 {
-    public function __construct(private IntegrationCredentialStore $credentials) {}
+    public function __construct(private IntegrationCredentialStore $credentials, private GithubRepositories $repositories) {}
 
     /**
      * @throws IntegrationNotConnected
      */
     public function handle(DisconnectGithubAccountCommand $command): void
     {
-        $account = IntegrationAccount::findConnectedGithubOf($command->dispatchedBy());
+        $account = $this->repositories->connectedAccountOf($command->dispatchedBy());
         $reference = $account->credential_ref;
 
         $account->disconnect();

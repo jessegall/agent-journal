@@ -148,9 +148,19 @@ final readonly class GithubRepositories
         ];
     }
 
+    /**
+     * The owner's connected GitHub account.
+     *
+     * @throws IntegrationNotConnected when the owner connected none
+     */
+    public function connectedAccountOf(ActorReference $owner): IntegrationAccount
+    {
+        return IntegrationAccount::findGithubOf($owner) ?? throw IntegrationNotConnected::of(IntegrationProvider::Github);
+    }
+
     private function tokenOf(ActorReference $owner): string
     {
-        $account = IntegrationAccount::findConnectedGithubOf($owner);
+        $account = $this->connectedAccountOf($owner);
 
         return $this->credentials->open($account->credential_ref, $owner, IntegrationProvider::Github);
     }

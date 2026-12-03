@@ -1,9 +1,18 @@
 #!/bin/sh
-# A mock for the claude program in tests: a script finds it on the PATH; it runs nothing.
+# A mock for Claude Code in tests: a script finds it on the PATH; started in a stand-in folder, it records its
+# arguments, the folders its environment names and its token's digest in $STAND_IN/claude-start, and ends at once.
 set -eu
 
 main() {
-    return 0
+    local digest
+    [ -n "${STAND_IN:-}" ] || return 0
+    digest=$(printf '%s' "${JOURNAL_TOKEN:-}" | sha256sum | cut -c1-64)
+    {
+        printf 'arguments %s\n' "$*"
+        printf 'config %s\n' "${CLAUDE_CONFIG_DIR:-}"
+        printf 'origin %s\n' "${JOURNAL_ORIGIN_FILE:-}"
+        printf 'token %s\n' "$digest"
+    } > "$STAND_IN/claude-start"
 }
 
 main "$@"

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Tests\Routes;
 
+use Domain\Integrations\Support\GithubRepositories;
 use App\Support\Files\Enums\Place;
 use Domain\Integrations\Commands\HandOverGithubLogin\HandOverGithubLoginCommand;
 use Domain\Integrations\Enums\CredentialSource;
@@ -43,7 +44,7 @@ final class HandOverGithubLoginControllerGithubHandoverPostTest extends RouteEnt
 
         $this->handOver(IntegrationFixtures::HANDOVER_CODE)->assertOk();
 
-        $account = IntegrationAccount::findConnectedGithubOf($journal->actorCalled('Owner'));
+        $account = $this->app->make(GithubRepositories::class)->connectedAccountOf($journal->actorCalled('Owner'));
         $this->assertSame(['octo-owner', CredentialSource::CliHandover], [$account->login, $account->source]);
     }
 

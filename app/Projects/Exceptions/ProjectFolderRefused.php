@@ -65,6 +65,11 @@ final class ProjectFolderRefused extends RuntimeException implements CodedRefusa
         return new self("The exported folder {$export} already belongs to another project.", RefusalCode::Conflict);
     }
 
+    public static function folderUnlinked(): self
+    {
+        return new self('This folder is no longer linked to the journal: paste its line from the Projects page again.', RefusalCode::RecordUnavailable);
+    }
+
     public static function removed(string $export): self
     {
         return new self("The exported folder {$export} belongs to a removed project: reattach that project instead.", RefusalCode::Conflict);

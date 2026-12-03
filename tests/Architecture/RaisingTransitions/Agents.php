@@ -20,6 +20,7 @@ return [
     'SessionToken::rotateTo',
     'SessionToken::revokeAt',
     'AgentSession::endAt',
+    'AgentSession::placeOnHostMachine',
     'AgentSession::handSkills',
     'AgentSession::changeRunSettings',
     'AgentSession::runIn',
