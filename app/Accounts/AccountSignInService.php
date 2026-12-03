@@ -36,11 +36,6 @@ use SensitiveParameter;
 final readonly class AccountSignInService
 {
     /**
-     * The user agents' drivers run as in their containers.
-     */
-    private const int AGENT_USER = 10001;
-
-    /**
      * Where a sign-in's own folders live, under the accounts volume.
      */
     private const string SIGN_INS = 'sign-ins';
@@ -51,6 +46,7 @@ final readonly class AccountSignInService
         private AgentImageService $images,
         private Docker $docker,
         private Files $files,
+        private AgentUserService $agentUser,
         private Dispatcher $jobs,
         #[Config('journal.accounts.root')]
         private string $accounts,
@@ -163,8 +159,10 @@ final readonly class AccountSignInService
         $driver = $this->drivers->get($attempt->driver);
         $config = $this->configFolder($attempt);
         $replies = $this->replyFolder($attempt);
+        // Made exactly so even when an earlier version left it private, as the daemon passes through it to mount.
+        $this->files->makeFolder(FilePath::in(Place::Accounts, self::SIGN_INS), Permissions::PassThrough);
         $this->files->makeFolder($config, Permissions::OwnerOnly);
-        $this->files->changeOwner($config, self::AGENT_USER);
+        $this->files->changeOwner($config, $this->agentUser->onVolume());
         $this->files->makeFolder($replies, Permissions::Shared);
 
         $image = $this->images->prepare($driver);
@@ -204,7 +202,7 @@ final readonly class AccountSignInService
         $account = $this->accountFor($attempt);
         $folder = FilePath::in(Place::Accounts, $account->id);
         $this->files->makeFolder($folder, Permissions::OwnerOnly);
-        $this->files->changeOwner($folder, self::AGENT_USER);
+        $this->files->changeOwner($folder, $this->agentUser->onVolume());
         $this->files->move($login, $folder->child($login->name()));
         $this->clearUp($attempt);
         $attempt->complete($account->id);

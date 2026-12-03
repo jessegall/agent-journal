@@ -20,6 +20,7 @@ final class FileStat extends Dto
         public readonly int $size,
         public readonly int $modifiedAt,
         public readonly int $changedAt,
+        public readonly int $ownerId,
     ) {}
 
     /**
@@ -34,7 +35,7 @@ final class FileStat extends Dto
             throw FileMissing::at($file->label());
         }
 
-        return new self($realPath, $stat['ino'], $stat['size'], $stat['mtime'], $stat['ctime']);
+        return new self($realPath, $stat['ino'], $stat['size'], $stat['mtime'], $stat['ctime'], $stat['uid']);
     }
 
     /**
@@ -49,7 +50,7 @@ final class FileStat extends Dto
             throw FileMissing::at($link->label());
         }
 
-        return new self($path, $stat['ino'], $stat['size'], $stat['mtime'], $stat['ctime']);
+        return new self($path, $stat['ino'], $stat['size'], $stat['mtime'], $stat['ctime'], $stat['uid']);
     }
 
     public function key(): string

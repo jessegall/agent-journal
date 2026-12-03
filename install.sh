@@ -20,6 +20,8 @@ main() {
     take_given_settings
     choose_agent_network
     choose_front_door_port
+    choose_docker_socket
+    keep_settings_private
     start_updater
     wait_for_install
     print_sign_in "$(read_setting APP_URL)" "$email" "$password"
@@ -117,6 +119,25 @@ choose_front_door_port() {
     done
     set_setting APP_PORT "$port"
     set_setting APP_URL "http://localhost:$port"
+}
+
+# The updater talks to the Docker this install uses. On Linux a rootless Docker listens on its own socket, which the
+# updater mounts; Docker Desktop and OrbStack serve /var/run/docker.sock to every container themselves.
+choose_docker_socket() {
+    local endpoint
+    [ -z "$(read_setting JOURNAL_DOCKER_SOCKET)" ] || return 0
+    [ "$(uname -s)" = Linux ] || return 0
+    endpoint=${DOCKER_HOST:-$(docker context inspect --format '{{.Endpoints.docker.Host}}' 2>/dev/null || true)}
+    case "$endpoint" in
+        "" | unix:///var/run/docker.sock) ;;
+        unix://*) set_setting JOURNAL_DOCKER_SOCKET "${endpoint#unix://}" ;;
+        *) fail "The journal needs this machine's own Docker, but Docker points at $endpoint." ;;
+    esac
+}
+
+# The settings hold the owner's password and the keys: only the installing user reads them.
+keep_settings_private() {
+    chmod 600 .env
 }
 
 # curl's exit 7 is a refused connection: nothing listens there.

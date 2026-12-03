@@ -75,6 +75,19 @@ return [
 
         /*
         |--------------------------------------------------------------------------
+        | The agents' user on the volume
+        |--------------------------------------------------------------------------
+        |
+        | Who the agents' user 10001 is on the accounts volume. Left empty, a
+        | short probe container of the agent daemon finds it once (a rootless
+        | Docker shifts it, to 110000 for one), and the journal keeps it.
+        |
+        */
+
+        'agent_user' => env('AGENT_USER'),
+
+        /*
+        |--------------------------------------------------------------------------
         | Session Skills Root
         |--------------------------------------------------------------------------
         |

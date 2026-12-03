@@ -18,12 +18,7 @@ use SensitiveParameter;
  */
 final readonly class AccountLoginService
 {
-    /**
-     * The user agents' drivers run as in their containers.
-     */
-    private const int AGENT_USER = 10001;
-
-    public function __construct(private Files $files) {}
+    public function __construct(private Files $files, private AgentUserService $agentUser) {}
 
     /**
      * Writes the files the pasted secret signs the account in with into its folder, owned by the agents' user and
@@ -32,13 +27,14 @@ final readonly class AccountLoginService
     public function write(string $accountId, PastedSignIn $signIn, #[SensitiveParameter] string $secret): void
     {
         $folder = FilePath::in(Place::Accounts, $accountId);
+        $owner = $this->agentUser->onVolume();
         $this->files->makeFolder($folder, Permissions::OwnerOnly);
-        $this->files->changeOwner($folder, self::AGENT_USER);
+        $this->files->changeOwner($folder, $owner);
 
         foreach ($signIn->loginFilesOf($secret) as $name => $bytes) {
             $file = $folder->child($name);
             $this->files->write($file, $bytes, Permissions::OwnerOnly);
-            $this->files->changeOwner($file, self::AGENT_USER);
+            $this->files->changeOwner($file, $owner);
         }
     }
 

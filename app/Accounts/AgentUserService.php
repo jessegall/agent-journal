@@ -1,0 +1,99 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Accounts;
+
+use App\Docker\Contracts\DockerService as Docker;
+use App\Docker\Dtos\ContainerStart;
+use App\Docker\Dtos\Mount;
+use App\Projects\Project\ProjectFolderService;
+use App\Support\Files\Contracts\Files;
+use App\Support\Files\Dtos\Depth;
+use App\Support\Files\Dtos\FilePath;
+use App\Support\Files\Enums\Permissions;
+use App\Support\Files\Enums\Place;
+use Illuminate\Container\Attributes\Config;
+use Illuminate\Support\Str;
+
+/**
+ * The user the agents' drivers are on the accounts volume. Inside their containers they run as 10001, but a rootless
+ * Docker shifts every user by its own offset (10001 is 110000 on one such machine), so a login folder handed to 10001
+ * would belong to someone else. A short probe container of the agent daemon finds the real user once, and it is kept.
+ */
+final readonly class AgentUserService
+{
+    /**
+     * Where the user found is kept, so the probe runs once for the volume.
+     */
+    private const string RECORD = 'agent-user';
+
+    private const string PROBE_FOLDER = 'agent-user-probe';
+
+    /**
+     * The most seconds the probe may take; it only writes one empty file.
+     */
+    private const int PROBE_SECOND_LIMIT = 60;
+
+    public function __construct(
+        private Docker $docker,
+        private Files $files,
+        private ProjectFolderService $folders,
+        #[Config('journal.accounts.root')]
+        private string $accounts,
+        #[Config('journal.accounts.agent_user')]
+        private int|string|null $configured,
+    ) {}
+
+    /**
+     * The agents' user on the accounts volume: the one the installation names, kept from an earlier probe, or found
+     * now.
+     */
+    public function onVolume(): int
+    {
+        if (is_numeric($this->configured)) {
+            return (int) $this->configured;
+        }
+
+        $record = FilePath::in(Place::Accounts, self::RECORD);
+        $kept = $this->files->readWhenPresent($record)->filter(ctype_digit(...));
+
+        if ($kept->isDefined()) {
+            return (int) $kept->get();
+        }
+
+        $found = $this->probe();
+        $this->files->write($record, (string) $found, Permissions::Shared);
+
+        return $found;
+    }
+
+    /**
+     * Has the folder manager, running as the agents' user, write one empty file into a folder anyone may write, and
+     * reads who owns it on the volume.
+     */
+    private function probe(): int
+    {
+        $name = Str::lower(Str::random(12));
+        $folder = FilePath::in(Place::Accounts, self::PROBE_FOLDER."/{$name}");
+        $this->files->makeFolder($folder, Permissions::Open);
+        $this->folders->buildManagerImage();
+
+        $source = "{$this->accounts}/{$folder->relative}";
+
+        $container = $this->docker->startContainer(new ContainerStart(
+            ProjectFolderService::MANAGER_IMAGE,
+            "journal-agent-user-{$name}",
+            ['-r', 'touch("/probe/owner");'],
+            mounts: [new Mount($source, '/probe', false)],
+        ));
+
+        $this->docker->waitForExit($container->id, self::PROBE_SECOND_LIMIT);
+        $this->docker->removeContainer($container->id);
+
+        $owner = $this->files->stat($folder->child('owner'))->ownerId;
+        $this->files->deleteFolder($folder, Depth::levels(1));
+
+        return $owner;
+    }
+}

@@ -71,6 +71,7 @@ abstract class TestCase extends BaseTestCase
         'project-exports.machine_id' => 'storage/framework/testing/no-machine-id',
         'project-exports.installation_root' => 'storage/framework/testing/no-installation-root.txt',
         'journal.installation.faults' => 'storage/framework/testing/installation/faults.json',
+        'journal.accounts.agent_user' => 10001,
         'journal.installation.update' => 'storage/framework/testing/installation/update.json',
         'journal.installation.service_logs' => 'storage/framework/testing/installation/service-logs',
     ];

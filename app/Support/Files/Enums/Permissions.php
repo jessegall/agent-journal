@@ -13,6 +13,17 @@ enum Permissions: string
     case OwnerOnly = 'owner-only';
 
     /**
+     * Anyone may write: only for a short-lived probe folder that holds nothing.
+     */
+    case Open = 'open';
+
+    /**
+     * Anyone may pass through to a folder inside it, and only its owner may list it: a journal folder that holds
+     * private folders a container has to mount.
+     */
+    case PassThrough = 'pass-through';
+
+    /**
      * The permissions a new file of a place gets when the caller names none: a private place's files are its owner's.
      */
     public static function of(Place $place): self
@@ -32,6 +43,8 @@ enum Permissions: string
         return match ($this) {
             self::Shared => 0o755,
             self::OwnerOnly => 0o700,
+            self::Open => 0o777,
+            self::PassThrough => 0o711,
         };
     }
 
@@ -42,8 +55,8 @@ enum Permissions: string
     public function parentFolderMode(): int
     {
         return match ($this) {
-            self::Shared => 0o755,
-            self::OwnerOnly => 0o711,
+            self::Shared, self::Open => 0o755,
+            self::OwnerOnly, self::PassThrough => 0o711,
         };
     }
 
@@ -51,7 +64,8 @@ enum Permissions: string
     {
         return match ($this) {
             self::Shared => 0o644,
-            self::OwnerOnly => 0o600,
+            self::OwnerOnly, self::PassThrough => 0o600,
+            self::Open => 0o666,
         };
     }
 }

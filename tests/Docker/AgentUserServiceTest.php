@@ -1,0 +1,55 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Docker;
+
+use App\Accounts\AgentUserService;
+use App\Docker\Dtos\ContainerStart;
+use App\Docker\Dtos\Mount;
+use App\Projects\Project\ProjectFolderService;
+use App\Support\Files\Contracts\Files;
+use App\Support\Files\Dtos\FilePath;
+use App\Support\Files\Enums\Permissions;
+use App\Support\Files\Enums\Place;
+use Illuminate\Support\Str;
+use PHPUnit\Framework\Attributes\Test;
+use Tests\Support\TimeLimits\TimeLimit;
+
+/**
+ * The agents' user is found on the accounts volume as the agent daemon maps it, so a private folder handed to that
+ * user is one the agents can write, whatever offset a rootless Docker shifts users by.
+ */
+#[TimeLimit(seconds: 300, reason: 'The probe builds the folder manager image the first time.')]
+final class AgentUserServiceTest extends DockerTestCase
+{
+    #[Test]
+    public function a_private_folder_handed_to_the_user_found_is_writable_by_the_agents(): void
+    {
+        config()->set('journal.accounts.agent_user');
+        $files = $this->app->make(Files::class);
+        $record = FilePath::in(Place::Accounts, 'agent-user');
+
+        if ($files->exists($record)) {
+            $files->delete($record);
+        }
+
+        $user = $this->app->make(AgentUserService::class)->onVolume();
+        $folder = FilePath::in(Place::Accounts, 'agent-user-test-'.Str::lower(Str::random(8)));
+        $files->makeFolder($folder, Permissions::OwnerOnly);
+        $files->changeOwner($folder, $user);
+
+        $source = (string) config('journal.accounts.root')."/{$folder->relative}";
+        $container = $this->docker()->startContainer(new ContainerStart(
+            ProjectFolderService::MANAGER_IMAGE,
+            'journal-docker-test-'.Str::lower(Str::random(8)),
+            ['-r', 'file_put_contents("/login/token", "secret");'],
+            mounts: [new Mount($source, '/login', false)],
+        ));
+        $this->started($container);
+        $this->exitCodeOf($container);
+
+        $this->assertTrue($files->exists($folder->child('token')));
+        $this->assertSame((string) $user, trim($files->read($record)));
+    }
+}

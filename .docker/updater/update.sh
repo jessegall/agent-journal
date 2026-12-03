@@ -364,10 +364,12 @@ record_failed() {
 
 # A short-lived container starts the new updater: started from here, it would stop this container and itself.
 replace_updater() {
-    local image
+    local image socket
+    socket=$(read_setting JOURNAL_DOCKER_SOCKET)
     docker compose --profile updater build updater &&
         image=$(docker compose --profile updater config --images updater) &&
-        docker run -d --rm --entrypoint sh -v /var/run/docker.sock:/var/run/docker.sock -v "$root:$root" -w "$root" \
+        docker run -d --rm --entrypoint sh -v "${socket:-/var/run/docker.sock}:/var/run/docker.sock" \
+            -v "$root:$root" -w "$root" \
             "$image" -c 'sleep 2; docker compose --profile updater up -d --no-deps updater' >/dev/null
 }
 

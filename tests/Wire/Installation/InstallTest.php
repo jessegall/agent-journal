@@ -118,6 +118,15 @@ final class InstallTest extends TestCase
         );
     }
 
+    public function test_a_rootless_docker_s_socket_is_the_one_the_updater_mounts_and_the_settings_stay_private(): void
+    {
+        $install = $this->install(['DOCKER_HOST' => 'unix:///run/user/1000/docker.sock']);
+
+        $this->assertTrue($install->isSuccessful(), $install->getErrorOutput());
+        $this->assertSame('/run/user/1000/docker.sock', $this->setting('JOURNAL_DOCKER_SOCKET'));
+        $this->assertSame(0o600, fileperms("{$this->folder()}/.env") & 0o777);
+    }
+
     public function test_a_failed_install_ends_in_failure(): void
     {
         File::put("{$this->scratch}/mock/updater-fails", '');

@@ -284,7 +284,8 @@ services:
         working_dir: ${JOURNAL_ROOT:-/journal}
         volumes:
             - .:${JOURNAL_ROOT:-/journal}
-            - /var/run/docker.sock:/var/run/docker.sock
+            # The machine's Docker, at the socket the install found: a rootless Docker listens elsewhere.
+            - ${JOURNAL_DOCKER_SOCKET:-/var/run/docker.sock}:/var/run/docker.sock
             - updater-mirror:/var/lib/journal-updater
 
 volumes:
