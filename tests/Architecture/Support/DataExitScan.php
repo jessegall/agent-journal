@@ -89,7 +89,9 @@ final readonly class DataExitScan implements FileScan
         }
 
         // A hidden parameter is a service the class is given, never a value it holds.
-        foreach ($class->getMethod('__construct')?->params ?? [] as $parameter) {
+        $constructor = $class->getMethod('__construct');
+
+        foreach ($constructor === null ? [] : $constructor->params as $parameter) {
             if (! self::hasAttribute($parameter->attrGroups, 'Hidden')) {
                 array_push($types, ...self::namesIn($parameter->type), ...self::collectedIn($parameter->attrGroups));
             }
@@ -191,7 +193,7 @@ final readonly class DataExitScan implements FileScan
         $types = [];
 
         foreach (new NodeFinder()->find([$node], fn (Node $found) => $found instanceof New_ || $found instanceof StaticCall) as $made) {
-            if ($made->class instanceof Name) {
+            if (($made instanceof New_ || $made instanceof StaticCall) && $made->class instanceof Name) {
                 $types[] = $made->class->toString();
             }
         }
