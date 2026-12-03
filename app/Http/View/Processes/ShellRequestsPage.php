@@ -4,144 +4,43 @@ declare(strict_types=1);
 
 namespace App\Http\View\Processes;
 
-use App\Http\Requests\Processes\ShellRequestsRequest;
+use App\Http\Pages\Attributes\Resolver;
+use App\Http\Pages\ShellRequests\Resolvers\ShellRequestListResolver;
+use App\Http\Pages\ShellRequests\Resolvers\ShellRequestRulesResolver;
+use App\Http\Pages\ShellRequests\Resolvers\ShellRequestSearchResolver;
+use App\Http\Pages\ShellRequests\Resolvers\ShellRequestSortResolver;
+use App\Http\Pages\ShellRequests\Resolvers\ShellRequestStatusResolver;
+use App\Http\Pages\ShellRequests\Resolvers\UnapprovedBundlesResolver;
+use App\Http\View\Processes\RequestList;
 use App\Processes\Data\BundleListPartData;
 use App\Processes\Data\ClassificationRuleRowData;
-use App\Processes\Data\RequestRowData;
 use App\Processes\Enums\RequestSort;
-use App\Shell\Dtos\RuleBundle;
 use App\Shell\Enums\RequestStatus;
-use App\Shell\Models\ClassificationRule;
-use App\Shell\Models\ModuleRuleBundle;
-use App\Shell\Models\ShellRequest;
-use App\Shell\ProjectRules;
-use App\Shell\ShellRuleRegistry;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
-use Spatie\LaravelData\Attributes\FromContainer;
-use Spatie\LaravelData\Attributes\Hidden;
 use Spatie\LaravelData\Data;
 use Spatie\LaravelData\Lazy;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
-/**
- * The command requests page: the requests waiting for review by the list's filters, the project's own rules, and the
- * rule bundles still waiting for approval.
- */
+/** The command requests waiting for review and the rules of the selected project. */
 #[TypeScript]
 final class ShellRequestsPage extends Data
 {
-    private const int PAGE_SIZE = 25;
-
-    private const int RULES = 200;
-
-    public readonly string|null $search;
-
-    public readonly RequestStatus|null $status;
-
-    public readonly RequestSort $sort;
-
-    public readonly Lazy|RequestList $requests;
-
-    /**
-     * @var list<ClassificationRuleRowData>
-     */
-    #[DataCollectionOf(ClassificationRuleRowData::class)]
-    public readonly Lazy|array $rules;
-
-    public readonly Lazy|BundleListPartData $bundles;
-
+    /** @param Lazy|list<ClassificationRuleRowData> $rules */
     public function __construct(
-        // ----------[ Dependencies ]----------
+        #[Resolver(ShellRequestSearchResolver::class)]
+        public readonly string|null $search,
+        #[Resolver(ShellRequestStatusResolver::class)]
+        public readonly RequestStatus|null $status,
+        #[Resolver(ShellRequestSortResolver::class)]
+        public readonly RequestSort $sort,
+        #[Resolver(ShellRequestListResolver::class, lazy: true)]
+        public readonly Lazy|RequestList $requests,
+        #[DataCollectionOf(ClassificationRuleRowData::class), Resolver(ShellRequestRulesResolver::class, lazy: true)]
+        public readonly Lazy|array $rules,
+        #[Resolver(UnapprovedBundlesResolver::class, lazy: true)]
+        public readonly Lazy|BundleListPartData $bundles,
+    ) {}
 
-        #[Hidden, FromContainer(ShellRequestsRequest::class)]
-        public readonly ShellRequestsRequest $request,
-        #[Hidden, FromContainer(ShellRuleRegistry::class)]
-        public readonly ShellRuleRegistry $registry,
-        #[Hidden, FromContainer(ProjectRules::class)]
-        public readonly ProjectRules $approved,
-    ) {
-        $this->search = $this->request->search();
-        $this->status = $this->request->status();
-        $this->sort = $this->request->sort();
-        $this->requests = Lazy::closure(fn () => $this->resolveRequests());
-        $this->rules = Lazy::closure(fn () => $this->resolveRules());
-        $this->bundles = Lazy::closure(fn () => $this->resolveBundles());
-    }
-
-    // ----------[ Resolvers ]----------
-
-    /**
-     * A page past the last shows the last one there is.
-     */
-    private function resolveRequests(): RequestList
-    {
-        $matching = ShellRequest::query();
-
-        if ($this->search !== null) {
-            $matching->withOperation($this->search);
-        }
-
-        if ($this->status !== null) {
-            $matching->withStatus($this->status);
-        }
-
-        $matching = $this->sort->apply($matching);
-        $total = (clone $matching)->count();
-        $lastPage = min(ShellRequestsRequest::LAST_PAGE, max(1, (int) ceil($total / self::PAGE_SIZE)));
-        $page = min($this->request->page(), $lastPage);
-
-        $rows = $matching->forPage($page, self::PAGE_SIZE)->get()->map(
-            fn (ShellRequest $request) => self::rowOf($request),
-        );
-
-        $requestRows = array_values($rows->all());
-
-        return new RequestList(
-            $requestRows,
-            $total,
-            $page,
-            $lastPage,
-            $total > 0 || ShellRequest::query()->exists(),
-            RequestStatus::cases(),
-        );
-    }
-
-    /**
-     * @return list<ClassificationRuleRowData>
-     */
-    private function resolveRules(): array
-    {
-        $rules = ClassificationRule::query()->limit(self::RULES)->get()->map(ClassificationRuleRowData::fromRule(...));
-
-        return array_values($rules->all());
-    }
-
-    private function resolveBundles(): BundleListPartData
-    {
-        $activated = $this->approved->approvedBundles();
-
-        $waiting = array_filter(
-            $this->registry->bundles(),
-            fn (RuleBundle $bundle) => $this->isUnapproved($bundle, $activated),
-        );
-
-        return BundleListPartData::from(['bundles' => array_values($waiting)]);
-    }
-
-    private static function rowOf(ShellRequest $request): RequestRowData
-    {
-        $address = route('processes.shell-request', ['request' => $request->id], false);
-
-        return RequestRowData::fromRequest($request, $address);
-    }
-
-    /**
-     * @param  list<ModuleRuleBundle>  $activated
-     */
-    private function isUnapproved(RuleBundle $bundle, array $activated): bool
-    {
-        return ! array_any($activated, fn (ModuleRuleBundle $row) => $row->approves($bundle));
-    }
     public function title(): string
     {
         return 'Command review';

@@ -27,9 +27,9 @@ final readonly class ShellRequestsController
         return $this->inertia->render(self::PAGE, $page)->with('title', $page->title());
     }
 
-    public function show(string $request): Response
+    public function show(): Response
     {
-        $page = ShellRequestPage::from(['requestId' => $request]);
+        $page = ShellRequestPage::from();
 
         return $this->inertia->render(self::REQUEST_PAGE, $page)->with('title', $page->title());
     }
