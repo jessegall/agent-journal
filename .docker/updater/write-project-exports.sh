@@ -74,6 +74,7 @@ read_project_name() {
 check_overlaps() {
     local paths first second
     paths=$(printf '%s\n' "$1" | sed -n 's/^[^ ]* //p')
+    printf '%s\n' "$paths" | grep -v '^$' | sort | uniq -d | refuse_each 'is listed under two names'
     printf '%s\n' "$paths" | while IFS= read -r first; do
         printf '%s\n' "$paths" | while IFS= read -r second; do
             case "$second" in "$first"/*) refuse "$second" "lies inside the export $first" ;; esac

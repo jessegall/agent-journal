@@ -142,8 +142,18 @@ function takeCommand(command: unknown): void {
 
 function confirmFolder(): void {
     if (props.attempt !== null) {
-        sendPageAction(confirmAttempt(props.attempt.id), {}, { only: ["exports", "exportAttempt"], onSuccess: finish });
+        notice.value = null;
+        sendPageAction(confirmAttempt(props.attempt.id), {}, {
+            only: ["exports", "exportAttempt"],
+            onSuccess: finish,
+            onError: showRefusal,
+        });
     }
+}
+
+/** A refused confirm, such as a folder linked already, says why in the dialog. */
+function showRefusal(errors: Record<string, string>): void {
+    notice.value = Object.values(errors).join(" ");
 }
 
 function chooseAgain(): void {

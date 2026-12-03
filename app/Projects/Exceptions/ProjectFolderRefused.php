@@ -55,6 +55,11 @@ final class ProjectFolderRefused extends RuntimeException implements CodedRefusa
         return new self("A folder named {$export} is asked for already: choose another name.", RefusalCode::Conflict);
     }
 
+    public static function folderLinked(string $export): self
+    {
+        return new self("This folder is linked already, as {$export}.", RefusalCode::Conflict);
+    }
+
     public static function exportTaken(string $export): self
     {
         return new self("The exported folder {$export} already belongs to another project.", RefusalCode::Conflict);

@@ -117,6 +117,12 @@ final readonly class ProjectExportCatalogue
             throw ProjectFolderRefused::exportAsked($id);
         }
 
+        foreach ([...$this->exportsIn($this->asked), ...$this->all()] as $known) {
+            if ($known->hostPath === $hostPath) {
+                throw ProjectFolderRefused::folderLinked($known->id);
+            }
+        }
+
         $this->files->append(FilePath::in(Place::Project, $this->asked), "{$id} {$hostPath}\n");
     }
 

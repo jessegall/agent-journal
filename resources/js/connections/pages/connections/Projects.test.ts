@@ -201,4 +201,24 @@ describe("the Projects page", () => {
 
         expect(visits.visit).toHaveBeenLastCalledWith("/connections/projects/folder-attempts/a-1/confirm", expect.objectContaining({ method: "post" }));
     });
+
+    it("says in the dialog why a confirm was refused, such as a folder linked already", async () => {
+        const view = mount(Projects, {
+            props: {
+                projects: [shop],
+                shown: reader,
+                exports: [],
+                exportAttempt: { id: "a-1", status: "reported", folderName: null, reportedPath: "/srv/my shop", expiresAt: "2026-12-03T12:00:00Z" },
+            },
+            global: DIALOG_INLINE,
+        });
+        await view.get("[data-add-project]").trigger("click");
+        await view.get("[data-confirm-folder-submit]").trigger("click");
+        const refusal = "This folder is linked already, as shop.";
+
+        visits.visit.mock.lastCall?.[1].onError({ command: refusal });
+        await view.vm.$nextTick();
+
+        expect(view.get("[data-add-project-notice]").text()).toBe(refusal);
+    });
 });

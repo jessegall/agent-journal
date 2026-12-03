@@ -19,7 +19,8 @@ use Tests\TestCase;
 
 /**
  * The owner confirms the folder a command reported: it is asked for under an id its name gives, a number added when
- * that id is taken, and the request ends confirmed; a request that reported nothing yet is refused.
+ * that id is taken, and the request ends confirmed; a request that reported nothing yet, or a folder linked already, is
+ * refused.
  */
 #[TestsCommand(ConfirmProjectExportAttemptCommand::class)]
 final class ConfirmProjectExportAttemptTest extends TestCase
@@ -55,6 +56,15 @@ final class ConfirmProjectExportAttemptTest extends TestCase
         $attemptId = $this->journal->asOwner(new IssueProjectExportAttemptCommand('digest-1', null));
 
         $this->expectExceptionObject(ProjectFolderRefused::attemptEnded());
+
+        $this->journal->asOwner(new ConfirmProjectExportAttemptCommand($attemptId));
+    }
+
+    public function test_a_folder_that_is_linked_already_is_refused(): void
+    {
+        $attemptId = $this->reported('/srv/old/my shop');
+
+        $this->expectExceptionObject(ProjectFolderRefused::folderLinked('my-shop'));
 
         $this->journal->asOwner(new ConfirmProjectExportAttemptCommand($attemptId));
     }

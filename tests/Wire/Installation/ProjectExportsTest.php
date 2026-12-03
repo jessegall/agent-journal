@@ -93,6 +93,13 @@ final class ProjectExportsTest extends TestCase
         $this->assertRefused("orchard {$orchard}\ninner {$inner}\n", 'inside');
     }
 
+    public function test_one_folder_listed_under_two_names_is_refused(): void
+    {
+        $shop = $this->project('shop');
+
+        $this->assertRefused("shop {$shop}\nshop-2 {$shop}\n", 'two names');
+    }
+
     public function test_a_machine_folder_and_a_twice_listed_id_are_refused(): void
     {
         $this->assertRefused("etc /etc\n", 'machine');
