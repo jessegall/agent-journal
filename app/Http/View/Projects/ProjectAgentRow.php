@@ -39,7 +39,7 @@ final class ProjectAgentRow extends Data
     {
         $agentResource = $agent->asResource();
 
-        $mode = $agent->workspace_mode;
+        $mode = $agent->modeIn($agent->project_id ?? '');
         $line = $mode?->workLine() ?? self::SCRATCH_LINE;
 
         return new self($agentResource->id, $agentResource->name, $line, true, $mode);

@@ -1,0 +1,27 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Agents\Dtos;
+
+use App\Projects\Enums\WorkspaceMode;
+use Spatie\LaravelData\Dto;
+
+/**
+ * One project an agent is to work in, and how: in its folder, or in a worktree of its own.
+ */
+final class AgentProjectChoice extends Dto
+{
+    public function __construct(
+        public readonly string $projectId,
+        public readonly WorkspaceMode $mode,
+    ) {}
+
+    /**
+     * The choice as one comparable word, the project and its mode.
+     */
+    public function key(): string
+    {
+        return "{$this->projectId}:{$this->mode->value}";
+    }
+}

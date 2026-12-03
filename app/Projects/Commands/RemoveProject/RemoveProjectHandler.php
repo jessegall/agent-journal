@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Projects\Commands\RemoveProject;
 
+use App\Agents\AgentProjectAssignment;
 use App\Agents\Models\Agent;
 use App\Bus\Contracts\CommandHandler;
 use App\Projects\Events\ProjectRemovalRequested;
@@ -14,7 +15,7 @@ use App\Projects\Project\ProjectService;
 
 final readonly class RemoveProjectHandler implements CommandHandler
 {
-    public function __construct(private ProjectService $projects) {}
+    public function __construct(private ProjectService $projects, private AgentProjectAssignment $assignment) {}
 
     public function handle(RemoveProjectCommand $command): void
     {
@@ -27,7 +28,7 @@ final readonly class RemoveProjectHandler implements CommandHandler
         }
 
         foreach (Agent::findWorkingIn($command->projectId) as $agent) {
-            $agent->leaveWorkspace();
+            $this->assignment->leave($agent, $command->projectId);
         }
 
         $folder->remove();

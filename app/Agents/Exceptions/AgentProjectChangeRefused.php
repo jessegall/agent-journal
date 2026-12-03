@@ -27,6 +27,16 @@ final class AgentProjectChangeRefused extends RuntimeException implements CodedR
         return new self("{$agent} is running a session. End it, then give the agent its folder again.", RefusalCode::Busy);
     }
 
+    public static function mainNotAmong(string $projectId): self
+    {
+        return new self("The main project {$projectId} is not one of the agent's projects.", RefusalCode::InvalidInput);
+    }
+
+    public static function namedTwice(string $projectId): self
+    {
+        return new self("The project {$projectId} is chosen twice.", RefusalCode::InvalidInput);
+    }
+
     public function refusalCode(): RefusalCode
     {
         return $this->codeForRefusal;

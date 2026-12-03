@@ -4,8 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Commands\Projects;
 
-use App\Agents\Events\AgentProjectAssigned;
+use App\Agents\Events\AgentProjectsChanged;
 use App\Agents\Exceptions\AgentProjectChangeRefused;
+use App\Agents\Models\AgentProject;
 use App\Projects\Commands\GiveProjectToAgent\GiveProjectToAgentCommand;
 use App\Projects\Enums\WorkspaceMode;
 use App\Projects\Exceptions\ProjectFolderRefused;
@@ -14,9 +15,9 @@ use Tests\Support\RefreshHookDatabase;
 use Tests\TestCase;
 
 /**
- * The owner gives an agent a project's verified folder: an idle agent works there from its next start, the same
- * project and mode again changes nothing even while a session runs, a change while a session runs is refused, and a
- * mode the folder does not offer or a project without a folder is refused.
+ * The owner gives an agent a project's verified folder: an idle agent works there too from its next start, its first
+ * project its main one; the same project and mode again changes nothing even while a session runs, and a running
+ * session, a mode the folder does not offer or a project without a folder is refused.
  */
 #[TestsCommand(GiveProjectToAgentCommand::class)]
 final class GiveProjectToAgentTest extends TestCase
@@ -43,20 +44,37 @@ final class GiveProjectToAgentTest extends TestCase
         $this->journal->asOwner(new GiveProjectToAgentCommand($this->projectId, $reader->id, WorkspaceMode::Worktree));
 
         $reader->refresh();
+        $rows = AgentProject::findOfAgent($reader->id);
         $this->assertSame($this->projectId, $reader->project_id);
-        $this->assertSame(WorkspaceMode::Worktree, $reader->workspace_mode);
+        $this->assertSame([[$this->projectId, WorkspaceMode::Worktree, true]], array_map(self::rowOf(...), $rows));
         $this->assertSame($revision + 1, $reader->project_revision);
+    }
+
+    public function test_a_second_project_is_added_beside_the_first_which_stays_main(): void
+    {
+        $plain = $this->journal->readyFolder('plain', 'Plain');
+        $reader = $this->journal->agentCalled('Reader');
+        $this->journal->asOwner(new GiveProjectToAgentCommand($this->projectId, $reader->id, WorkspaceMode::Direct));
+
+        $this->journal->asOwner(new GiveProjectToAgentCommand($plain->project_id, $reader->id, WorkspaceMode::Direct));
+
+        $rows = AgentProject::findOfAgent($reader->id);
+        $this->assertSame(
+            [[$this->projectId, WorkspaceMode::Direct, true], [$plain->project_id, WorkspaceMode::Direct, false]],
+            array_map(self::rowOf(...), $rows),
+        );
+        $this->assertSame($this->projectId, $reader->refresh()->project_id);
     }
 
     public function test_the_same_project_and_mode_again_changes_nothing_even_while_a_session_runs(): void
     {
         $reader = $this->journal->agentCalled('Reader');
         $this->journal->asOwner(new GiveProjectToAgentCommand($this->projectId, $reader->id, WorkspaceMode::Direct));
-        $this->journal->startSession('Reader', 'Reader at work')->observeEvents(AgentProjectAssigned::class);
+        $this->journal->startSession('Reader', 'Reader at work')->observeEvents(AgentProjectsChanged::class);
 
         $this->journal->asOwner(new GiveProjectToAgentCommand($this->projectId, $reader->id, WorkspaceMode::Direct));
 
-        $this->journal->assertEventCount(AgentProjectAssigned::class, 0);
+        $this->journal->assertEventCount(AgentProjectsChanged::class, 0);
     }
 
     public function test_an_agent_with_a_running_session_is_refused_a_new_folder(): void
@@ -86,5 +104,13 @@ final class GiveProjectToAgentTest extends TestCase
         $this->expectException(ProjectFolderRefused::class);
 
         $this->journal->asOwner(new GiveProjectToAgentCommand($localId, $reader->id, WorkspaceMode::Direct));
+    }
+
+    /**
+     * @return array{string, WorkspaceMode, bool}
+     */
+    private static function rowOf(AgentProject $row): array
+    {
+        return [$row->project_id, $row->mode, $row->is_main];
     }
 }

@@ -5,13 +5,12 @@ declare(strict_types=1);
 use App\Agents\Events\ActivityRecorded;
 use App\Agents\Events\AgentFocusCleared;
 use App\Agents\Events\AgentFocusMoved;
-use App\Agents\Events\AgentProjectAssigned;
+use App\Agents\Events\AgentProjectsChanged;
 use App\Agents\Events\AgentRetired;
 use App\Agents\Events\AgentRuntimeAdopted;
 use App\Agents\Events\AgentStartChoiceMade;
 use App\Agents\Events\AgentStopped;
 use App\Agents\Events\AgentToolCallDropped;
-use App\Agents\Events\AgentWorkspaceLeft;
 use App\Agents\Events\PendingAgentMessageDelivered;
 use App\Agents\Events\SessionDepartureRequested;
 use App\Sessions\Enums\SessionTurnStatus;
@@ -44,19 +43,12 @@ use Tests\Architecture\Support\EventRole;
  * EventProducerTest fails on any producer not listed here.
  */
 return [
-    AgentProjectAssigned::class => [
+    AgentProjectsChanged::class => [
         'role' => EventRole::RowFact,
-        'owner' => 'Agent::workInFolder',
+        'owner' => 'Agent::placeIn',
         'migrated' => true,
         'producers' => [],
-        'sample' => fn () => new AgentProjectAssigned('agent', 'project', 'global', '/projects/books'),
-    ],
-    AgentWorkspaceLeft::class => [
-        'role' => EventRole::RowFact,
-        'owner' => 'Agent::leaveWorkspace',
-        'migrated' => true,
-        'producers' => [],
-        'sample' => fn () => new AgentWorkspaceLeft('agent', 'project'),
+        'sample' => fn () => new AgentProjectsChanged('agent', 'project', ['project'], 'global'),
     ],
     ActivityRecorded::class => [
         'role' => EventRole::Projection,

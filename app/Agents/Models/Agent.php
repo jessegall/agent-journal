@@ -7,10 +7,11 @@ namespace App\Agents\Models;
 use App\Actors\ActorReference;
 use App\Actors\Contracts\RecipientActor;
 use App\Agents\Concerns\HasProjectColumn;
-use App\Agents\Events\AgentProjectAssigned;
+use App\Agents\Dtos\AgentProjectChoice;
+use App\Agents\Dtos\AgentProjectSet;
+use App\Agents\Events\AgentProjectsChanged;
 use App\Agents\Events\AgentRetired;
 use App\Agents\Events\AgentRuntimeAdopted;
-use App\Agents\Events\AgentWorkspaceLeft;
 use App\Agents\Exceptions\AgentProjectChangeRefused;
 use App\Agents\Resources\AgentResource;
 use App\Assignments\Contracts\Assignee;
@@ -28,7 +29,6 @@ use App\Projects\Dtos\ProjectSelection;
 use App\Projects\Dtos\ProjectWorkspace;
 use App\Projects\Enums\WorkspaceMode;
 use App\Projects\Exceptions\ModelMissing;
-use App\Projects\Exceptions\ProjectFolderRefused;
 use App\Projects\Models\Project;
 use App\Projects\Models\ProjectFolder;
 use App\Records\Contracts\ReadableModel;
@@ -57,11 +57,11 @@ use PhpOption\Some;
  * @property string $name
  * @property string|null $project_id
  * @property string $profile_key
- * @property WorkspaceMode|null $workspace_mode
  * @property int $workspace_revision
  * @property string|null $parent_agent_id
  * @property-read int $children_count
  * @property int $project_revision
+ * @property-read Collection<int, AgentProject> $projectRows
  * @property CarbonImmutable|null $retired_at
  * @property string|null $current_session_id
  * @property-read AgentSession|null $latestSession
@@ -112,7 +112,6 @@ final class Agent extends JournalModel implements
             'retired_at' => 'datetime',
             'project_revision' => 'integer',
             'workspace_revision' => 'integer',
-            'workspace_mode' => WorkspaceMode::class,
         ];
     }
 
@@ -154,44 +153,16 @@ final class Agent extends JournalModel implements
     // ----------[ Mutations ]----------
 
     /**
-     * Works in the folder's project, in the mode given, from its next start; the same project and mode again changes
-     * nothing, even while a session runs.
-     *
-     * @throws AgentProjectChangeRefused when a session of the agent still runs
-     * @throws ProjectFolderRefused when the folder is not ready or does not offer the mode
+     * Works in this set of projects from its next start, as the assignment decided, its records owned by the main one;
+     * an empty set leaves it in scratch.
      */
-    public function workInFolder(ProjectFolder $folder, WorkspaceMode $mode): void
+    public function placeIn(AgentProjectSet $projects, string $earlierOwnerKey): void
     {
-        if ($this->worksIn($folder->project_id, $mode)) {
-            return;
-        }
-
-        $this->assertEndedSession();
-        $folder->assertUsableIn($mode);
-        $earlierOwnerKey = $this->projectOwner()->key();
-        $this->project_id = $folder->project_id;
-        $this->workspace_mode = $mode;
+        $this->project_id = $projects->mainProjectId;
         $this->savePlacement();
 
-        $containerFolder = Project::resolveContainerFolderOf($folder->project_id);
-        $this->raise(new AgentProjectAssigned($this->id, $folder->project_id, $earlierOwnerKey, $containerFolder));
-    }
-
-    /**
-     * Leaves the project the agent works in, as its removal asks: the agent starts in scratch from now on.
-     */
-    public function leaveWorkspace(): void
-    {
-        $projectId = $this->project_id;
-
-        if ($projectId === null) {
-            return;
-        }
-
-        $this->project_id = null;
-        $this->workspace_mode = null;
-        $this->savePlacement();
-        $this->raise(new AgentWorkspaceLeft($this->id, $projectId));
+        $projectIds = array_map(fn (AgentProjectChoice $choice) => $choice->projectId, $projects->projects);
+        $this->raise(new AgentProjectsChanged($this->id, $projects->mainProjectId, $projectIds, $earlierOwnerKey));
     }
 
     /**
@@ -228,14 +199,6 @@ final class Agent extends JournalModel implements
     }
 
     /**
-     * Whether the agent works in this project in this mode already.
-     */
-    public function worksIn(string $projectId, WorkspaceMode $mode): bool
-    {
-        return $this->project_id === $projectId && $this->workspace_mode === $mode;
-    }
-
-    /**
      * Whether another agent dispatched this one, as its parent.
      *
      * @phpstan-assert-if-true !null $this->parent_agent_id
@@ -267,17 +230,27 @@ final class Agent extends JournalModel implements
      */
     public function currentWorkspace(): Option
     {
-        if ($this->project_id === null || $this->workspace_mode === null) {
+        $main = AgentProject::findMainOf($this->id);
+
+        if ($main === null) {
             return None::create();
         }
 
-        $folder = ProjectFolder::findReadyOfProject($this->project_id);
+        $folder = ProjectFolder::findReadyOfProject($main->project_id);
 
         if ($folder === null) {
             return None::create();
         }
 
-        return Some::create($folder->resolveWorkspace($this->workspace_mode));
+        return Some::create($folder->resolveWorkspace($main->mode));
+    }
+
+    /**
+     * The mode the agent works in this project in, from its loaded project rows; none when it does not work there.
+     */
+    public function modeIn(string $projectId): WorkspaceMode|null
+    {
+        return $this->projectRows->firstWhere('project_id', $projectId)?->mode;
     }
 
     // ----------[ Answers ]----------
@@ -293,6 +266,16 @@ final class Agent extends JournalModel implements
     }
 
     // ----------[ Relations ]----------
+
+    /**
+     * The projects the agent works in, each in its mode.
+     *
+     * @return HasMany<AgentProject, $this>
+     */
+    public function projectRows(): HasMany
+    {
+        return $this->hasMany(AgentProject::class);
+    }
 
     /**
      * The agents this one dispatched.
@@ -317,7 +300,7 @@ final class Agent extends JournalModel implements
     /**
      * @throws AgentProjectChangeRefused when a session of the agent still runs
      */
-    private function assertEndedSession(): void
+    public function assertEndedSession(): void
     {
         if (AgentSession::findLiveOf($this->id) !== null) {
             throw AgentProjectChangeRefused::sessionRunning($this->name);
@@ -491,7 +474,7 @@ final class Agent extends JournalModel implements
      */
     public static function findListedInProject(string $projectId, int $page): LengthAwarePaginator
     {
-        return self::listedPage(self::query()->inSelection(ProjectSelection::of($projectId)), $page);
+        return self::listedPage(self::query()->inSelection(ProjectSelection::of($projectId))->with('projectRows'), $page);
     }
 
     /**
@@ -600,7 +583,7 @@ final class Agent extends JournalModel implements
     #[Scope]
     protected function workingIn(Builder $query, string $projectId): void
     {
-        $query->where('project_id', $projectId);
+        $query->whereHas('projectRows', fn (Builder $rows) => $rows->where('project_id', $projectId));
     }
 
     /**
