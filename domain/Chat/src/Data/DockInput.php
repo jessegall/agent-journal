@@ -21,6 +21,7 @@ final class DockInput extends Data
         public readonly string $inboxId,
         #[Max(64)]
         public readonly string $type,
+        #[Ulid]
         #[Max(255)]
         public readonly string $id,
         #[Max(64)]

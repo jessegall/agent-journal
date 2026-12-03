@@ -7,6 +7,7 @@ namespace Domain\Tasks\Data;
 use App\Support\Assign\AssignmentHolder;
 use Domain\Tasks\Enums\TaskStatus;
 use PhpOption\Option;
+use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Data;
 use Spatie\LaravelData\Optional;
 
@@ -20,6 +21,7 @@ final class TaskDetails extends Data
      * @param  Option<AssignmentHolder>  $holder
      */
     public function __construct(
+        #[Ulid]
         public readonly string $id,
         public readonly int $number,
         public readonly string $title,

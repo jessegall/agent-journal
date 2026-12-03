@@ -4,13 +4,16 @@ declare(strict_types=1);
 
 namespace App\Drivers\Inputs\Dtos;
 
+use App\Data\Validation\ExternalId;
 use Spatie\LaravelData\Dto;
 
 final class PromptDetails extends Dto
 {
     public function __construct(
+        #[ExternalId('the driver')]
         public readonly string $promptId,
         public readonly string $text,
+        #[ExternalId('the driver')]
         public readonly string|null $nativePromptId,
     ) {}
 }

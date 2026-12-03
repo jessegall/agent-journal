@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Search\Dtos;
 
+use App\Data\Validation\ExternalId;
+use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Dto;
 
 /**
@@ -15,7 +17,9 @@ final class HitIdentity extends Dto
     public function __construct(
         public readonly string $sourceKey,
         public readonly string $recordType,
+        #[Ulid]
         public readonly string $recordId,
+        #[ExternalId('the search source')]
         public readonly string|null $locationId = null,
     ) {}
 

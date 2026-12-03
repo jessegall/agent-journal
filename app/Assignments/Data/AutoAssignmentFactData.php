@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace App\Assignments\Data;
 
 use App\Support\AutoAssignmentFact;
+use Carbon\CarbonImmutable;
+use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Data;
 
 /**
@@ -14,15 +16,17 @@ use Spatie\LaravelData\Data;
 final class AutoAssignmentFactData extends Data
 {
     public function __construct(
+        #[Ulid]
         public readonly string $id,
         public readonly string $actorType,
+        #[Ulid]
         public readonly string $actorId,
         public readonly string $assignableType,
         public readonly bool $isEnabled,
         public readonly string $candidates,
         public readonly int $size,
         public readonly int $revision,
-        public readonly string|null $lastServedAt = null,
+        public readonly CarbonImmutable|null $lastServedAt = null,
     ) {}
 
     public static function fromFact(AutoAssignmentFact $fact): self
@@ -38,7 +42,7 @@ final class AutoAssignmentFactData extends Data
             'candidates' => $fact->candidates->type,
             'size' => $fact->size,
             'revision' => $fact->revision,
-            'lastServedAt' => $fact->lastServedAt?->toIso8601String(),
+            'lastServedAt' => $fact->lastServedAt,
         ]);
     }
 }

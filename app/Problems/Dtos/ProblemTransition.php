@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Problems\Dtos;
 
 use App\Problems\Enums\ProblemTransitionType;
+use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Dto;
 
 /**
@@ -19,6 +20,7 @@ final class ProblemTransition extends Dto
     public const int LABEL_MAXIMUM = 200;
 
     public function __construct(
+        #[Ulid]
         public readonly string|null $problemId,
         public readonly ProblemTransitionType $type,
         public readonly string $label,

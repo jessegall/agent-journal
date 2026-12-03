@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Palette\Data;
 
 use App\Search\Data\EmittedHit;
+use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Data;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
@@ -22,6 +23,7 @@ final class PaletteHitData extends Data
         public readonly string $excerpt,
         public readonly int $score,
         public readonly string $recordType,
+        #[Ulid]
         public readonly string $recordId,
         public readonly string|null $locationLabel,
         public readonly string|null $href,

@@ -6,6 +6,7 @@ namespace Domain\Reminders\Data;
 
 use Carbon\CarbonImmutable;
 use Domain\Reminders\Enums\ReminderStatus;
+use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Data;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
@@ -16,6 +17,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 final class ReminderCard extends Data
 {
     public function __construct(
+        #[Ulid]
         public readonly string $id,
         public readonly string $title,
         public readonly CarbonImmutable $dueAt,

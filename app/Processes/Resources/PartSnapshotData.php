@@ -9,6 +9,7 @@ use App\Processes\Dtos\PartActivity;
 use App\Processes\Models\OutputAssessment;
 use App\Processes\Models\PartRun;
 use App\Processes\Models\ReaderPosition;
+use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Resource;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
@@ -24,6 +25,7 @@ final class PartSnapshotData extends Resource
      * @param  list<string>  $problems
      */
     public function __construct(
+        #[Ulid]
         public readonly string $id,
         public readonly string $operation,
         public readonly string $lifecycle,
@@ -32,11 +34,14 @@ final class PartSnapshotData extends Resource
         public readonly int $elapsedSeconds,
         public readonly array $bytes,
         public readonly string|null $latestLine,
+        #[Ulid]
         public readonly string|null $readerRevisionId,
         public readonly string $reading,
+        #[Ulid]
         public readonly string|null $resultId,
         public readonly string|null $outcome,
         public readonly array $problems,
+        #[Ulid]
         public readonly string|null $receiptId,
     ) {}
 

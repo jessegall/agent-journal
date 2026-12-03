@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Mcp\Data;
 
 use Spatie\LaravelData\Attributes\MapName;
+use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Data;
 
 /**
@@ -16,6 +17,7 @@ final class ProposalReceived extends Data
      * @param  list<string>  $missingFields
      */
     public function __construct(
+        #[Ulid]
         #[MapName('proposal_id')]
         public readonly string $proposalId,
         public readonly int $revision,

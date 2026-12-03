@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Sharing\Data;
 
 use App\Sharing\Support\ShareAuditPage;
+use Carbon\CarbonImmutable;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Attributes\MapName;
 use Spatie\LaravelData\Data;
@@ -27,7 +28,7 @@ final class ShareAuditData extends Data
         public readonly int $prunedAllowedReads,
         public readonly int $prunedRefusedReads,
         public readonly int $prunedLifecycleRows,
-        public readonly string|null $lastPrunedAt,
+        public readonly CarbonImmutable|null $lastPrunedAt,
     ) {}
 
     public static function fromPage(ShareAuditPage $page): self
@@ -40,7 +41,7 @@ final class ShareAuditData extends Data
             $page->prunedAllowedReads,
             $page->prunedRefusedReads,
             $page->prunedLifecycleRows,
-            $page->lastPrunedAt?->toIso8601String(),
+            $page->lastPrunedAt,
         );
     }
 }

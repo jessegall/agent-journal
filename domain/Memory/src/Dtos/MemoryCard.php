@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Memory\Dtos;
 
+use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Dto;
 
 /**
@@ -12,6 +13,7 @@ use Spatie\LaravelData\Dto;
 final class MemoryCard extends Dto
 {
     public function __construct(
+        #[Ulid]
         public readonly string $id,
         public readonly int $number,
         public readonly string $text,

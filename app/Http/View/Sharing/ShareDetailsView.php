@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\View\Sharing;
 
 use App\Sharing\Resources\ShareMemberData;
+use Carbon\CarbonImmutable;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Data;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
@@ -22,7 +23,7 @@ final class ShareDetailsView extends Data
         public readonly string $state,
         public readonly string $recordType,
         public readonly string|null $gateway,
-        public readonly string $expires,
+        public readonly CarbonImmutable $expires,
         #[DataCollectionOf(ShareMemberData::class)]
         public readonly array $members,
     ) {}

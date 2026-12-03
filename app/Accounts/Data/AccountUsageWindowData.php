@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Accounts\Data;
 
 use App\Accounts\Enums\UsageWindowSlot;
+use App\Data\Validation\ExternalId;
 use Spatie\LaravelData\Data;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
@@ -16,6 +17,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 final class AccountUsageWindowData extends Data
 {
     public function __construct(
+        #[ExternalId('the provider')]
         public readonly string $limitId,
         public readonly UsageWindowSlot $slot,
         public readonly float|null $usedPercent,

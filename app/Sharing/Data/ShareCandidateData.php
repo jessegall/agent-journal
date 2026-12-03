@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Sharing\Data;
 
 use App\Sharing\Support\Share\ShareLinkedCandidate;
+use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Data;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
@@ -17,6 +18,7 @@ final class ShareCandidateData extends Data
 {
     public function __construct(
         public readonly string $type,
+        #[Ulid]
         public readonly string $id,
         public readonly string $title,
         public readonly string $publicationVersion,

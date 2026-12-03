@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Data;
 
+use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Data;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
@@ -16,6 +17,7 @@ final class TaskRunnerData extends Data
 {
     public function __construct(
         public readonly string $actorType,
+        #[Ulid]
         public readonly string $actorId,
         public readonly string|null $actorLabel,
     ) {}

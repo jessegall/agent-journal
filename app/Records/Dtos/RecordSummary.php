@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Records\Dtos;
 
+use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Dto;
 
 /**
@@ -16,6 +17,7 @@ final class RecordSummary extends Dto
      * @param  list<SummaryLine>  $lines
      */
     public function __construct(
+        #[Ulid]
         public readonly string $id,
         public readonly string $title,
         public readonly RecordStanding|null $standing = null,

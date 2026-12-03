@@ -6,6 +6,7 @@ namespace App\Access\Dtos;
 
 use App\Agents\Data\AgentText;
 use App\Shell\Enums\AdmissionRefusalCode;
+use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Dto;
 
 /**
@@ -22,6 +23,7 @@ final class AdmissionRefusal extends Dto
         public readonly string $excerpt,
         public readonly AgentText $reason,
         public readonly AgentText $correction,
+        #[Ulid]
         public readonly string|null $requestId,
         public readonly string|null $next,
     ) {}

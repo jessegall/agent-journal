@@ -104,7 +104,7 @@ final readonly class PlanReviewView
             'editionNumber' => $edition->number,
             'decidedByType' => $edition->decided_by_type,
             'decidedById' => $edition->decided_by_id,
-            'decidedAt' => $edition->decided_at?->toIso8601String(),
+            'decidedAt' => $edition->decided_at,
             'isHistorical' => $edition->is_historical,
             'reason' => $edition->decision_reason,
         ], fn (mixed $receiptValue) => $receiptValue !== null);

@@ -7,6 +7,7 @@ namespace App\Support\Text\Dtos;
 use App\Support\MarkdownText;
 use App\Support\Reads\Exceptions\TextVersionUnavailable;
 use App\Support\Text\Data\Section;
+use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Dto;
 
 /**
@@ -18,6 +19,7 @@ final class TextVersion extends Dto
      * @param  list<Section>  $sections
      */
     private function __construct(
+        #[Ulid]
         public readonly string $id,
         public readonly string $label,
         public readonly string $text,

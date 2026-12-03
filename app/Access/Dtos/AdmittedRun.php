@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Access\Dtos;
 
 use App\Actors\ActorReference;
+use App\Data\Validation\ExternalId;
 use App\Processes\Data\ExecutionPlan;
 use App\Processes\Enums\RunMode;
 use Spatie\LaravelData\Dto;
@@ -20,6 +21,7 @@ final class AdmittedRun extends Dto
      * @param  list<string>  $bindings  the rule, contract and script references the admission relied on
      */
     private function __construct(
+        #[ExternalId('the caller')]
         public readonly string $admissionId,
         public readonly RunMode $mode,
         public readonly ExecutionPlan $plan,

@@ -6,6 +6,7 @@ namespace Domain\Plans\Dtos;
 
 use Domain\Plans\Enums\PlanStatus;
 use Domain\Plans\Enums\PlanType;
+use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Dto;
 
 /**
@@ -19,6 +20,7 @@ final class PlanDetails extends Dto
      * @param  list<PhaseDetails>  $phases
      */
     public function __construct(
+        #[Ulid]
         public readonly string $id,
         public readonly int $number,
         public readonly string $title,
@@ -26,6 +28,7 @@ final class PlanDetails extends Dto
         public readonly PlanStatus $status,
         public readonly int $revision,
         public readonly string $creatorType,
+        #[Ulid]
         public readonly string $creatorId,
         public readonly PlanProgress $progress,
         public readonly int|null $currentPhase,

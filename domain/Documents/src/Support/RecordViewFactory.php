@@ -43,7 +43,7 @@ final readonly class RecordViewFactory
             $document->creator_type,
             $document->creator_id,
             $document->attention,
-            (string) $document->created_at?->toIso8601String(),
+            $document->created_at,
         );
     }
 
@@ -60,7 +60,7 @@ final readonly class RecordViewFactory
             'body' => $revision->body,
             'authorType' => $revision->author_type,
             'authorId' => $revision->author_id,
-            'closedAt' => (string) $revision->closed_at?->toIso8601String(),
+            'closedAt' => $revision->closed_at,
             'isHistorical' => DocumentRevision::findCurrentOf($document)->number !== $revision->number,
         ]);
     }
@@ -75,7 +75,7 @@ final readonly class RecordViewFactory
             'actorId' => $settlement->actor_id,
             'reason' => $settlement->reason,
             'revision' => $settlement->revision_number === null ? null : (string) $settlement->revision_number,
-            'settledAt' => $settlement->settled_at->toIso8601String(),
+            'settledAt' => $settlement->settled_at,
         ]);
     }
 
@@ -91,7 +91,7 @@ final readonly class RecordViewFactory
             'baseRevision' => (string) $close->base_revision_number,
             'resultRevision' => (string) $close->result_revision_number,
             'isPublished' => $close->published,
-            'closedAt' => $close->closed_at->toIso8601String(),
+            'closedAt' => $close->closed_at,
         ]);
     }
 
@@ -140,7 +140,7 @@ final readonly class RecordViewFactory
             'title' => $draft->title,
             'abstract' => $draft->abstract,
             'body' => $draft->body,
-            'savedAt' => (string) $draft->updated_at?->toIso8601String(),
+            'savedAt' => $draft->updated_at,
         ]);
     }
 
@@ -154,7 +154,7 @@ final readonly class RecordViewFactory
             'title' => $revision->title,
             'authorType' => $revision->author_type,
             'authorId' => $revision->author_id,
-            'closedAt' => (string) $revision->closed_at?->toIso8601String(),
+            'closedAt' => $revision->closed_at,
         ]);
     }
 
@@ -202,7 +202,7 @@ final readonly class RecordViewFactory
             $report->creator_type,
             $report->creator_id,
             $report->attention,
-            $report->filed_at->toIso8601String(),
+            $report->filed_at,
         );
     }
 }

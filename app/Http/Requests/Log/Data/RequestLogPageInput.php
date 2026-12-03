@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Requests\Log\Data;
 
+use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Data;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
@@ -20,6 +21,7 @@ final class RequestLogPageInput extends Data
         public readonly string|null $search = null,
         public readonly string|null $actorType = null,
         public readonly bool $isSlowOnly = false,
+        #[Ulid]
         public readonly string|null $beforeId = null,
     ) {}
 

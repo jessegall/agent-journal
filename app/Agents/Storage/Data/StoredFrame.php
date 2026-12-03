@@ -8,6 +8,7 @@ use App\States\Engine\Enums\NoSubject;
 use App\States\References\SubjectReference;
 use App\Support\Storage\FrameRecord;
 use Carbon\CarbonImmutable;
+use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Attributes\WithCast;
 use Spatie\LaravelData\Attributes\WithTransformer;
 use Spatie\LaravelData\Casts\DateTimeInterfaceCast;
@@ -26,6 +27,7 @@ final class StoredFrame extends Data
     public const string TIME_FORMAT = 'Y-m-d\\TH:i:s.uP';
 
     public function __construct(
+        #[Ulid]
         public readonly string $id,
         public readonly string $typeKey,
         public readonly int $schemaVersion,

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Processes\Resources;
 
 use App\Shell\Models\ClassificationRule;
+use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Resource;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
@@ -15,7 +16,9 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 final class ClassificationRuleRowData extends Resource
 {
     public function __construct(
+        #[Ulid]
         public readonly string $id,
+        #[Ulid]
         public readonly string $ruleId,
         public readonly string $owner,
         public readonly int $revision,

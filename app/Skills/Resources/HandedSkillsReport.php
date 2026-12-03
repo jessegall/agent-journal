@@ -6,6 +6,7 @@ namespace App\Skills\Resources;
 
 use App\Agents\Models\AgentSession;
 use JsonSerializable;
+use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Resource;
 
 /**
@@ -18,7 +19,9 @@ final class HandedSkillsReport extends Resource implements JsonSerializable
      * @param  list<string>  $skillKeys
      */
     public function __construct(
+        #[Ulid]
         public readonly string $sessionId,
+        #[Ulid]
         public readonly string|null $generationId,
         public readonly array $skillKeys,
     ) {}

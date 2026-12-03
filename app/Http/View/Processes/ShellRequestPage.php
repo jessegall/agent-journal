@@ -21,6 +21,7 @@ use App\Shell\Models\EvidencePermit;
 use App\Shell\Models\RuleProposal;
 use App\Shell\Models\RuleProposalRevision;
 use App\Shell\Models\ShellRequest;
+use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Lazy;
 use Spatie\LaravelData\Resource;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
@@ -51,6 +52,7 @@ final class ShellRequestPage extends Resource
     public function __construct(
         // ----------[ Input ]----------
 
+        #[Ulid]
         public readonly string $requestId,
     ) {
         $this->detail = Lazy::closure(fn () => $this->resolveDetail());

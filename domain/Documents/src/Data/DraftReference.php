@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Documents\Data;
 
 use Domain\Documents\Dtos\DraftTarget;
+use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Data;
 
 /**
@@ -16,6 +17,7 @@ final class DraftReference extends Data
      * @param  list<string>  $outline  each section as its number and heading
      */
     public function __construct(
+        #[Ulid]
         public readonly string $documentId,
         public readonly int $documentNumber,
         public readonly string $token,

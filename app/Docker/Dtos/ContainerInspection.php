@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Docker\Dtos;
 
+use App\Data\Validation\ExternalId;
 use Spatie\LaravelData\Attributes\MapInputName;
 use Spatie\LaravelData\Dto;
 
@@ -17,6 +18,7 @@ final class ContainerInspection extends Dto
      */
     public function __construct(
         #[MapInputName('Id')]
+        #[ExternalId('Docker')]
         public readonly string $id,
         #[MapInputName('State')]
         public readonly ContainerState $state,

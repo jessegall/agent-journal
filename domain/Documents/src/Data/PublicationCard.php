@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Documents\Data;
 
 use Domain\Documents\Enums\AttentionStatus;
+use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Data;
 use Spatie\LaravelData\Optional;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
@@ -16,6 +17,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 final class PublicationCard extends Data
 {
     public function __construct(
+        #[Ulid]
         public readonly string $id,
         public readonly string $number,
         public readonly string $title,

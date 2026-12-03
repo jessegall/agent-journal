@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Shell\Data;
 
 use Spatie\LaravelData\Attributes\MapName;
+use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Data;
 
 /**
@@ -18,6 +19,7 @@ final class ShellRequestShown extends Data
      * @param  list<array{reader_revision_id: string, declaration_revision: int, proven: bool}>  $readers
      */
     public function __construct(
+        #[Ulid]
         #[MapName('request_id')]
         public readonly string $requestId,
         public readonly string $operation,

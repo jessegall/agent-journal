@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Tasks\Dtos;
 
 use Carbon\CarbonImmutable;
+use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Dto;
 
 /**
@@ -14,12 +15,16 @@ use Spatie\LaravelData\Dto;
 final class TaskProof extends Dto
 {
     public function __construct(
+        #[Ulid]
         public readonly string $id,
         public readonly string $operation,
         public readonly int $runNumber,
         public readonly string $producerType,
+        #[Ulid]
         public readonly string $producerId,
+        #[Ulid]
         public readonly string $processRunId,
+        #[Ulid]
         public readonly string|null $receiptId,
         public readonly string|null $outcome,
         public readonly CarbonImmutable $registeredAt,

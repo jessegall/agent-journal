@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\States\Inspection\Resources;
 
+use App\Data\Validation\ExternalId;
 use App\Drivers\Hooks\Enums\ReplyType;
 use App\Drivers\Models\HookCall;
 use App\Sharing\Concerns\OptionalOrMissing;
@@ -24,6 +25,7 @@ final class InspectedCall extends Resource
      * @param  list<WalkStep>  $steps
      */
     public function __construct(
+        #[ExternalId('the driver')]
         public readonly string $hookId,
         public readonly ReplyType $reply,
         public readonly string $stdout,

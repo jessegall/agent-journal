@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Support\Storage\Data;
 
 use App\Drivers\Hooks\Enums\ReplyType;
+use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Data;
 
 /**
@@ -13,6 +14,7 @@ use Spatie\LaravelData\Data;
 final class WalkStep extends Data
 {
     public function __construct(
+        #[Ulid]
         public readonly string $frameId,
         public readonly string $stateType,
         public readonly string $hookMethod,

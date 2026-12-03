@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace App\Agents\Resources;
 
 use App\Agents\Models\AgentToolCall;
+use Carbon\CarbonImmutable;
+use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Resource;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
@@ -15,12 +17,13 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 final class AgentToolCallRowData extends Resource
 {
     public function __construct(
+        #[Ulid]
         public readonly string $id,
         public readonly string $tool,
         public readonly string $outcome,
         public readonly bool $isRefused,
         public readonly int $milliseconds,
-        public readonly string $calledAt,
+        public readonly CarbonImmutable $calledAt,
     ) {}
 
     public static function fromAgentToolCall(AgentToolCall $call): self
@@ -31,7 +34,7 @@ final class AgentToolCallRowData extends Resource
             $call->outcome,
             $call->isRefused(),
             $call->milliseconds,
-            $call->created_at->toIso8601String(),
+            $call->created_at,
         );
     }
 }

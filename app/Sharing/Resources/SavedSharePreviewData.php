@@ -7,6 +7,8 @@ namespace App\Sharing\Resources;
 use App\Sharing\Concerns\OptionalOrMissing;
 use App\Sharing\Models\SharePreview;
 use App\Sharing\Support\Share\Data\ShareSelectedTarget;
+use Carbon\CarbonImmutable;
+use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Resource;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
@@ -23,10 +25,11 @@ final class SavedSharePreviewData extends Resource
      * @param  list<string>  $selectedIds
      */
     public function __construct(
+        #[Ulid]
         public readonly string $id,
         public readonly string $digest,
         public readonly array $selectedIds,
-        public readonly string $expiresAt,
+        public readonly CarbonImmutable $expiresAt,
     ) {}
 
     public static function fromPreview(SharePreview $preview): self
@@ -37,7 +40,7 @@ final class SavedSharePreviewData extends Resource
             $preview->id,
             $preview->checksum,
             $selectedIds,
-            $preview->expires_at->toIso8601String(),
+            $preview->expires_at,
         );
     }
 }

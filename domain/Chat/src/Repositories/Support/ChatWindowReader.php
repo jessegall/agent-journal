@@ -185,7 +185,7 @@ final readonly class ChatWindowReader
                 'groupNumber' => $row->group_number,
                 'author' => $author->text(),
                 'authorLabel' => $names->nameOf($author),
-                'createdAt' => $row->created_at->toIso8601String(),
+                'createdAt' => $row->created_at,
                 ...$this->sourceFieldsOf($row, $viewer, $readIds, $readByOthers, $questions),
             ];
 

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Scripts\Dtos;
 
+use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Dto;
 
 /**
@@ -11,5 +12,8 @@ use Spatie\LaravelData\Dto;
  */
 final class StopCheckReference extends Dto
 {
-    public function __construct(public readonly string $attemptId) {}
+    public function __construct(
+        #[Ulid]
+        public readonly string $attemptId,
+    ) {}
 }

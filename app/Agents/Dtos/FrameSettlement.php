@@ -6,6 +6,7 @@ namespace App\Agents\Dtos;
 
 use App\States\Data\StackTarget;
 use Carbon\CarbonImmutable;
+use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Dto;
 
 /**
@@ -18,7 +19,9 @@ final class FrameSettlement extends Dto
 
     public function __construct(
         public readonly StackTarget $target,
+        #[Ulid]
         public readonly string $stackId,
+        #[Ulid]
         public readonly string $frameId,
         public readonly string $settledAt,
     ) {}

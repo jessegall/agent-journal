@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Agents\Dtos;
 
 use App\Shell\Enums\EvidenceSource;
+use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Dto;
 
 /**
@@ -14,6 +15,7 @@ use Spatie\LaravelData\Dto;
 final class EvidenceRange extends Dto
 {
     private function __construct(
+        #[Ulid]
         public readonly string $partRunId,
         public readonly EvidenceSource $source,
         public readonly int $firstByte,

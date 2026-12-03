@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Access\Data;
 
+use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Data;
 
 /**
@@ -13,6 +14,7 @@ use Spatie\LaravelData\Data;
 final class InstallationOwnerResult extends Data
 {
     public function __construct(
+        #[Ulid]
         public readonly string $userId,
         public readonly bool $wasCreated,
         public readonly bool $hasChangedPassword,

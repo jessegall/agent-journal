@@ -19,6 +19,7 @@ final class ChatRowsInput extends Data
     public function __construct(
         #[Ulid]
         public readonly string $inboxId,
+        #[Ulid]
         #[Max(4096)]
         public readonly string|null $beforeId = null,
     ) {}

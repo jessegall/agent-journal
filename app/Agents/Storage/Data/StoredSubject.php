@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Agents\Storage\Data;
 
 use App\States\References\SubjectReference;
+use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Data;
 
 /**
@@ -13,6 +14,7 @@ use Spatie\LaravelData\Data;
 final class StoredSubject extends Data
 {
     public function __construct(
+        #[Ulid]
         public readonly string $id,
         public readonly int $runNumber,
     ) {}

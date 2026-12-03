@@ -6,6 +6,7 @@ namespace App\Sharing\Data;
 
 use App\Sharing\Support\Share\ShareCursor;
 use App\Sharing\Support\Share\SharePlace;
+use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Data;
 
 /**
@@ -14,6 +15,7 @@ use Spatie\LaravelData\Data;
 final class ShareCursorData extends Data
 {
     public function __construct(
+        #[Ulid]
         public readonly string $shareId,
         public readonly int $scopeVersion,
         public readonly string $path,

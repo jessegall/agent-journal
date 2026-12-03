@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Messages\Dtos;
 
 use App\Messages\ShownMessage;
+use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Dto;
 
 /**
@@ -13,12 +14,16 @@ use Spatie\LaravelData\Dto;
 final class MessageView extends Dto
 {
     public function __construct(
+        #[Ulid]
         public readonly string $id,
+        #[Ulid]
         public readonly string $inboxId,
         public readonly string $senderType,
+        #[Ulid]
         public readonly string $senderId,
         public readonly string $body,
         public readonly int $number,
+        #[Ulid]
         public readonly string|null $targetMessageId,
         public readonly string $sentAt,
     ) {}

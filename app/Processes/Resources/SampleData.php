@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Processes\Resources;
 
 use App\Shell\Models\EvidencePermit;
+use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Resource;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
@@ -20,11 +21,13 @@ final class SampleData extends Resource
      * @param  list<string>  $parts  each part's operation, end and capture state as one readable line
      */
     public function __construct(
+        #[Ulid]
         public readonly string $permitId,
         public readonly string $line,
         public readonly array $approvedClasses,
         public readonly int $byteCap,
         public readonly int $secondsCap,
+        #[Ulid]
         public readonly string $runId,
         public readonly array $parts,
     ) {}

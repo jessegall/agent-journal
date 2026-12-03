@@ -6,6 +6,8 @@ namespace App\Sharing\Resources;
 
 use App\Sharing\Enums\ShareStatus;
 use App\Sharing\Models\Share;
+use Carbon\CarbonImmutable;
+use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Resource;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
@@ -16,13 +18,15 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 final class ShareRowData extends Resource
 {
     public function __construct(
+        #[Ulid]
         public readonly string $id,
         public readonly int $number,
         public readonly ShareStatus $status,
         public readonly string $rootType,
+        #[Ulid]
         public readonly string $rootId,
         public readonly string|null $gatewayKey,
-        public readonly string $expiresAt,
+        public readonly CarbonImmutable $expiresAt,
         public readonly bool $isProposal,
     ) {}
 
@@ -38,7 +42,7 @@ final class ShareRowData extends Resource
             $share->root_type,
             $share->root_id,
             $gatewayKeys[$share->share_gateway_configuration_id ?? ''] ?? null,
-            $share->expires_at->toIso8601String(),
+            $share->expires_at,
             $share->status === ShareStatus::Proposed,
         );
     }

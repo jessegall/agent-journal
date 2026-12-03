@@ -7,6 +7,7 @@ namespace App\Assignments\Data;
 use App\Assignments\CursorPage;
 use App\Support\AutoAssignmentFact;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
+use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Data;
 
 /**
@@ -20,6 +21,7 @@ final class AutoAssignmentPage extends Data
     public function __construct(
         #[DataCollectionOf(AutoAssignmentFactData::class)]
         public readonly array $facts,
+        #[Ulid]
         public readonly string|null $nextAfterId = null,
     ) {}
 

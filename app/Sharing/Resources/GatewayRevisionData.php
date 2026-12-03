@@ -7,6 +7,7 @@ namespace App\Sharing\Resources;
 use App\Sharing\Models\ShareGatewayConfiguration;
 use App\Sharing\Support\ShareGatewayRegistry;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
+use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Resource;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
@@ -24,6 +25,7 @@ final class GatewayRevisionData extends Resource
      * @param  list<RootShareData>  $dependentShares
      */
     public function __construct(
+        #[Ulid]
         public readonly string $id,
         public readonly string $gatewayKey,
         public readonly int $version,

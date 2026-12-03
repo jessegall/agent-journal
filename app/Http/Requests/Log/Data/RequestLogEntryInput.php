@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Requests\Log\Data;
 
+use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Data;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
@@ -13,7 +14,10 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[TypeScript]
 final class RequestLogEntryInput extends Data
 {
-    public function __construct(public readonly string $id) {}
+    public function __construct(
+        #[Ulid]
+        public readonly string $id,
+    ) {}
 
     /**
      * @return array<string, list<string>>

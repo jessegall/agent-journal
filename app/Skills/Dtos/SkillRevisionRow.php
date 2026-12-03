@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Skills\Dtos;
 
+use Carbon\CarbonImmutable;
 use Spatie\LaravelData\Attributes\MapOutputName;
 use Spatie\LaravelData\Dto;
 use Spatie\LaravelData\Mappers\SnakeCaseMapper;
@@ -19,6 +20,6 @@ final class SkillRevisionRow extends Dto
         public readonly string $name,
         public readonly string $author,
         public readonly string|null $copiedFrom,
-        public readonly string $savedAt,
+        public readonly CarbonImmutable $savedAt,
     ) {}
 }

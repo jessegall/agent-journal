@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Processes\Data;
 
+use Carbon\CarbonImmutable;
+use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Data;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
@@ -15,12 +17,14 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 final class RunOutcomeSummaryData extends Data
 {
     public function __construct(
+        #[Ulid]
         public readonly string $runId,
         public readonly string $label,
+        #[Ulid]
         public readonly string|null $projectId,
         public readonly string $attemptReference,
         public readonly string $result,
-        public readonly string $completedAt,
+        public readonly CarbonImmutable $completedAt,
         public readonly bool $canOpenFullRun,
     ) {}
 }

@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Notifications\Data;
 
+use Carbon\CarbonImmutable;
+use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Data;
 use Spatie\LaravelData\Optional;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
@@ -18,9 +20,10 @@ final class NotificationItem extends Data
     public const string UNAVAILABLE_TITLE = 'This item is unavailable';
 
     public function __construct(
+        #[Ulid]
         public readonly string $id,
         public readonly int $sequence,
-        public readonly string|null $readAt,
+        public readonly CarbonImmutable|null $readAt,
         public readonly string $title,
         public readonly NotificationDestination|Optional $target,
     ) {}

@@ -86,7 +86,7 @@ final readonly class NotificationFeed
         $notificationItem = NotificationItem::from([
             'id' => $receipt->id,
             'sequence' => $receipt->sequence,
-            'readAt' => $receipt->read_at?->toIso8601String(),
+            'readAt' => $receipt->read_at,
             'title' => $link->map(fn (NotificationLink $found) => $found->title)
                 ->getOrElse(NotificationItem::UNAVAILABLE_TITLE),
             'target' => $link->map(fn (NotificationLink $found) => new NotificationDestination(

@@ -6,6 +6,7 @@ namespace App\Profiles\Data;
 
 use App\Profiles\Resources\Pages\DeclarationData;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
+use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Data;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
@@ -19,6 +20,7 @@ final class ProposalData extends Data
      * @param  list<DeclarationData>  $revisions
      */
     public function __construct(
+        #[Ulid]
         public readonly string $id,
         public readonly string $state,
         public readonly int $currentRevision,

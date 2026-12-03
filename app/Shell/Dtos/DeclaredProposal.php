@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Shell\Dtos;
 
+use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Dto;
 
 /**
@@ -12,5 +13,9 @@ use Spatie\LaravelData\Dto;
  */
 final class DeclaredProposal extends Dto
 {
-    public function __construct(public readonly string $requestId, public readonly ProposedRule $proposed) {}
+    public function __construct(
+        #[Ulid]
+        public readonly string $requestId,
+        public readonly ProposedRule $proposed,
+    ) {}
 }

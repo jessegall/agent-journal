@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Skills\Data;
 
+use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Data;
 
 /**
@@ -13,6 +14,7 @@ use Spatie\LaravelData\Data;
 final class RefreshResult extends Data
 {
     public function __construct(
+        #[Ulid]
         public readonly string $generationId,
         public readonly bool $isReused,
         public readonly string|null $failure,

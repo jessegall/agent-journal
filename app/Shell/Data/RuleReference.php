@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Shell\Data;
 
 use Spatie\LaravelData\Attributes\MapName;
+use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Data;
 use Spatie\LaravelData\Mappers\SnakeCaseMapper;
 
@@ -16,6 +17,7 @@ final class RuleReference extends Data
 {
     public function __construct(
         public readonly RuleScope $scope,
+        #[Ulid]
         public readonly string $id,
         public readonly int $revision,
     ) {}

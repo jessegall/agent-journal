@@ -6,6 +6,7 @@ namespace App\Skills\Data;
 
 use App\Actors\ActorReference;
 use App\Drivers\Data\DriverKey;
+use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Data;
 
 /**
@@ -17,6 +18,7 @@ final class SkillContext extends Data
 {
     public function __construct(
         public readonly ActorReference $actor,
+        #[Ulid]
         public readonly string $sessionId,
         public readonly string $environment,
         public readonly StartProfile $profile,

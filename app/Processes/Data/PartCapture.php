@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Processes\Data;
 
 use App\Processes\Enums\CaptureStatus;
+use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Data;
 
 /**
@@ -12,5 +13,9 @@ use Spatie\LaravelData\Data;
  */
 final class PartCapture extends Data
 {
-    public function __construct(public readonly string $partId, public readonly CaptureStatus $status) {}
+    public function __construct(
+        #[Ulid]
+        public readonly string $partId,
+        public readonly CaptureStatus $status,
+    ) {}
 }

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Mcp\Dtos;
 
+use App\Data\Validation\ExternalId;
 use JsonException;
 use Spatie\LaravelData\Dto;
 use Spatie\LaravelData\Exceptions\CannotCreateData;
@@ -15,7 +16,10 @@ use TypeError;
  */
 final class JsonRpcId extends Dto
 {
-    public function __construct(public readonly int|string $id) {}
+    public function __construct(
+        #[ExternalId('the JSON-RPC client')]
+        public readonly int|string $id,
+    ) {}
 
     /**
      * The id a JSON-RPC message names, or none when it is not JSON or names no id.

@@ -62,7 +62,7 @@ final readonly class PhaseReaderRead
         return PhaseCheckData::from([
             'operation' => $check->operation,
             'outcome' => $check->outcome,
-            'recordedAt' => $check->recorded_at->toIso8601String(),
+            'recordedAt' => $check->recorded_at,
             'isAfterLastChange' => $phase->updated_at === null
                 || $check->recorded_at->greaterThanOrEqualTo($phase->updated_at),
         ]);

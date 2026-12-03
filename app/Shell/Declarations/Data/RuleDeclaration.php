@@ -9,6 +9,7 @@ use App\Shell\Data\ShellRule;
 use App\Shell\Dtos\DeclaredProposal;
 use App\Shell\Dtos\ProposedRule;
 use Spatie\LaravelData\Attributes\MapName;
+use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Data;
 use Spatie\LaravelData\Mappers\SnakeCaseMapper;
 
@@ -24,6 +25,7 @@ final class RuleDeclaration extends Data
      * @param  array<string, mixed>  $rule
      */
     public function __construct(
+        #[Ulid]
         public readonly string $requestId,
         public readonly string $evidence,
         public readonly array $examples,

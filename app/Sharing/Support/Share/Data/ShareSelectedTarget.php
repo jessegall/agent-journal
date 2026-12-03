@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Sharing\Support\Share\Data;
 
 use App\Support\Data\RecordIdentity;
+use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Data;
 
 /**
@@ -15,6 +16,7 @@ final class ShareSelectedTarget extends Data
 {
     public function __construct(
         public readonly RecordIdentity $record,
+        #[Ulid]
         public readonly string $linkId,
         public readonly string $publicationVersion,
     ) {}

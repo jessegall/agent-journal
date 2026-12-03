@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\States\Engine\Dtos;
 
+use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Dto;
 
 /**
@@ -17,9 +18,11 @@ final class ScanProgress extends Dto
      * @param  list<string>  $delivered  the frame ids this pass delivered
      */
     private function __construct(
+        #[Ulid]
         public readonly string $stackId,
         public readonly int $stackVersion,
         public readonly int $position,
+        #[Ulid]
         public readonly string $anchorFrameId,
         public readonly array $delivered,
     ) {}

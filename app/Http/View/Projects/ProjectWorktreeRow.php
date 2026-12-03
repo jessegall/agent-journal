@@ -6,6 +6,7 @@ namespace App\Http\View\Projects;
 
 use App\Projects\Enums\ProjectWorktreeStatus;
 use App\Projects\Models\ProjectWorktree;
+use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Resource;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
@@ -17,6 +18,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 final class ProjectWorktreeRow extends Resource
 {
     public function __construct(
+        #[Ulid]
         public readonly string $id,
         public readonly string $agentName,
         public readonly string $branch,

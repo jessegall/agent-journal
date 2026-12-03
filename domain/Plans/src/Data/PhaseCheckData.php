@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Plans\Data;
 
+use Carbon\CarbonImmutable;
 use Spatie\LaravelData\Data;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
@@ -17,7 +18,7 @@ final class PhaseCheckData extends Data
     public function __construct(
         public readonly string $operation,
         public readonly string $outcome,
-        public readonly string $recordedAt,
+        public readonly CarbonImmutable $recordedAt,
         public readonly bool $isAfterLastChange,
     ) {}
 }

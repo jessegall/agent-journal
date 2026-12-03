@@ -4,10 +4,12 @@ declare(strict_types=1);
 
 namespace App\Processes\Dtos;
 
+use App\Data\Validation\ExternalId;
 use App\Processes\Data\ExecutionPlan;
 use App\Processes\Enums\RunMode;
 use App\Processes\Enums\RunRequestIntent;
 use App\Processes\Enums\ShellDialect;
+use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Dto;
 
 /**
@@ -18,8 +20,10 @@ use Spatie\LaravelData\Dto;
 final class RunAdmission extends Dto
 {
     public function __construct(
+        #[ExternalId('the caller')]
         public readonly string $admissionId,
         public readonly RunMode $mode,
+        #[Ulid]
         public readonly string|null $projectId,
         public readonly string $sourceDigest,
         public readonly ShellDialect $dialect,
@@ -32,6 +36,7 @@ final class RunAdmission extends Dto
         public readonly int $foregroundSeconds,
         public readonly RunRequestIntent $intent = RunRequestIntent::ExplicitRequest,
         // The user a request made on an agent's behalf entitles to the run's outcome, when it names one.
+        #[Ulid]
         public readonly string|null $outcomeUserId = null,
     ) {}
 }

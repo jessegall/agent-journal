@@ -26,7 +26,7 @@ final class AutoAssignmentStatusData extends Data
         public readonly int|Optional $size = new Optional(),
         public readonly int|Optional $held = new Optional(),
         public readonly int|Optional $room = new Optional(),
-        public readonly string|Optional $lastAssignedAt = new Optional(),
+        public readonly CarbonImmutable|Optional $lastAssignedAt = new Optional(),
     ) {}
 
     public static function of(AutoAssignmentView $status): self
@@ -45,7 +45,6 @@ final class AutoAssignmentStatusData extends Data
                 ->map(fn (AssignmentTotals $totals) => $totals->room)
                 ->getOrElse(Optional::create()),
             'lastAssignedAt' => $status->lastAssignedAt
-                ->map(fn (CarbonImmutable $time) => $time->toIso8601String())
                 ->getOrElse(Optional::create()),
         ]);
     }

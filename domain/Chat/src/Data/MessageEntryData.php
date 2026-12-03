@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Chat\Data;
 
 use Domain\Chat\Enums\DeliveryStatus;
+use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Data;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
@@ -16,11 +17,13 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 final class MessageEntryData extends Data
 {
     public function __construct(
+        #[Ulid]
         public readonly string $id,
         public readonly int $number,
         public readonly string $body,
         // The text as safe HTML, as an agent's reply is drawn: its Markdown rendered, nothing in it run.
         public readonly string $bodyHtml,
+        #[Ulid]
         public readonly string|null $targetMessageId,
         public readonly int|null $targetNumber,
         public readonly bool $isReadByViewer,

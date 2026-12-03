@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Chat\Data;
 
 use Domain\Chat\Enums\DockOutcome;
+use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Data;
 
 /**
@@ -13,7 +14,11 @@ use Spatie\LaravelData\Data;
  */
 final class DockResult extends Data
 {
-    private function __construct(public readonly DockOutcome $outcome, public readonly string|null $placementId) {}
+    private function __construct(
+        public readonly DockOutcome $outcome,
+        #[Ulid]
+        public readonly string|null $placementId,
+    ) {}
 
     public static function of(DockOutcome $outcome, string $placementId): self
     {

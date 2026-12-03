@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Plans\Dtos;
 
+use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Dto;
 
 /**
@@ -16,7 +17,9 @@ final class PhaseDetails extends Dto
      * @param  list<string>  $taskIds
      */
     public function __construct(
+        #[Ulid]
         public readonly string $id,
+        #[Ulid]
         public readonly string $planId,
         public readonly int $number,
         public readonly string $title,

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Tasks\Data;
 
 use App\Support\ActorNames;
+use Carbon\CarbonImmutable;
 use Domain\Tasks\Dtos\TaskWaitLink;
 use Domain\Tasks\Enums\TaskStatus;
 use Domain\Tasks\Enums\TaskWaitTargetType;
@@ -26,7 +27,7 @@ final class TaskWaitItemData extends Data
         public readonly string|Optional $number = new Optional(),
         public readonly string|Optional $title = new Optional(),
         public readonly TaskStatus|Optional $status = new Optional(),
-        public readonly string|Optional $skippedAt = new Optional(),
+        public readonly CarbonImmutable|Optional $skippedAt = new Optional(),
         public readonly string|Optional $skippedBy = new Optional(),
         public readonly string|Optional $skipReason = new Optional(),
     ) {}
@@ -39,7 +40,7 @@ final class TaskWaitItemData extends Data
             'number' => $link->number === null ? null : (string) $link->number,
             'title' => $link->title,
             'status' => $link->status,
-            'skippedAt' => $link->skippedAt?->toIso8601String(),
+            'skippedAt' => $link->skippedAt,
             'skippedBy' => self::skippedBy($link, $names),
             'skipReason' => $link->skipReason,
         ], fn (mixed $itemValue) => $itemValue !== null);

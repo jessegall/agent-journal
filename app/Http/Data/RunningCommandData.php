@@ -6,6 +6,7 @@ namespace App\Http\Data;
 
 use App\Agents\Events\RunningToolChanged;
 use App\Agents\Models\AgentRunningTool;
+use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Data;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
@@ -17,6 +18,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 final class RunningCommandData extends Data
 {
     public function __construct(
+        #[Ulid]
         public readonly string $agentId,
         public readonly string|null $line,
         public readonly bool $isRunning,

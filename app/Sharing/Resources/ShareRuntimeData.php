@@ -7,6 +7,7 @@ namespace App\Sharing\Resources;
 use App\Sharing\Models\Share;
 use App\Sharing\Models\ShareGatewayEndpoint;
 use App\Sharing\Models\ShareInstallation;
+use Carbon\CarbonImmutable;
 use Spatie\LaravelData\Resource;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
@@ -20,7 +21,7 @@ final class ShareRuntimeData extends Resource
     public function __construct(
         public readonly bool $isOffline,
         public readonly int|null $endpointVersion,
-        public readonly string|null $lastHealthAt,
+        public readonly CarbonImmutable|null $lastHealthAt,
         public readonly bool $isHealthy,
     ) {}
 
@@ -51,8 +52,8 @@ final class ShareRuntimeData extends Resource
         return $running->endpoint_version;
     }
 
-    private static function lastHealthAtOf(ShareGatewayEndpoint $running): string|null
+    private static function lastHealthAtOf(ShareGatewayEndpoint $running): CarbonImmutable|null
     {
-        return $running->last_health_at?->toIso8601String();
+        return $running->last_health_at;
     }
 }

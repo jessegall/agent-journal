@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Sessions\States\Data;
 
+use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Data;
 
 /**
@@ -15,6 +16,7 @@ final class UnchangedFailures extends Data
     public function __construct(
         public int $count = 0,
         public string|null $failure = null,
+        #[Ulid]
         public string|null $attemptId = null,
     ) {}
 

@@ -264,7 +264,7 @@ final readonly class SkillAuthoringService
             name: $revision->name,
             author: "{$revision->author_type}:{$revision->author_id}",
             copiedFrom: $revision->source_key,
-            savedAt: $revision->created_at->toIso8601String(),
+            savedAt: $revision->created_at,
         ), $findHistory);
     }
 

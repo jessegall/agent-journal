@@ -9,6 +9,7 @@ use App\Support\Assign\AssignmentHolder;
 use Domain\Plans\Enums\PlanStatus;
 use Domain\Plans\Enums\PlanType;
 use PhpOption\Option;
+use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Dto;
 
 /**
@@ -21,6 +22,7 @@ final class PlanCard extends Dto
      * @param  Option<AssignmentHolder>  $holder
      */
     public function __construct(
+        #[Ulid]
         public readonly string $id,
         public readonly int $number,
         public readonly string $title,

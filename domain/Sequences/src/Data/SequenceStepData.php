@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Sequences\Data;
 
+use App\Data\Validation\ExternalId;
 use Spatie\LaravelData\Data;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
@@ -15,6 +16,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 final class SequenceStepData extends Data
 {
     public function __construct(
+        #[ExternalId('the sequence editor')]
         public readonly string $id,
         public readonly string $title,
         public readonly string $runsWhen,

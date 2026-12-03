@@ -6,6 +6,7 @@ namespace App\Search\Dtos;
 
 use App\Actors\ActorReference;
 use App\Search\Enums\SearchSurface;
+use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Dto;
 
 /**
@@ -15,6 +16,7 @@ use Spatie\LaravelData\Dto;
 final class SearchOwner extends Dto
 {
     public function __construct(
+        #[Ulid]
         public readonly string $sessionId,
         public readonly ActorReference $actor,
         public readonly string $projectKey,

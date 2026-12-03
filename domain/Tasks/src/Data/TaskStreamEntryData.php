@@ -4,10 +4,12 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Data;
 
+use Carbon\CarbonImmutable;
 use Domain\Tasks\Dtos\TaskLogLine;
 use Domain\Tasks\Dtos\TaskTransition;
 use Domain\Tasks\Enums\TaskStatus;
 use Domain\Tasks\Enums\TaskStreamEntryType;
+use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Data;
 use Spatie\LaravelData\Optional;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
@@ -20,10 +22,12 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 final class TaskStreamEntryData extends Data
 {
     public function __construct(
+        #[Ulid]
         public readonly string $id,
         public readonly TaskStreamEntryType $type,
-        public readonly string $at,
+        public readonly CarbonImmutable $at,
         public readonly string $actorType,
+        #[Ulid]
         public readonly string $actorId,
         public readonly int|Optional $runNumber = new Optional(),
         public readonly string|Optional $text = new Optional(),
@@ -36,7 +40,7 @@ final class TaskStreamEntryData extends Data
         $payloads = array_filter([
             'id' => $transition->id,
             'type' => TaskStreamEntryType::Change,
-            'at' => $transition->at->toIso8601String(),
+            'at' => $transition->at,
             'actorType' => $transition->actorType,
             'actorId' => $transition->actorId,
             'runNumber' => $transition->runNumber,
@@ -53,7 +57,7 @@ final class TaskStreamEntryData extends Data
         return self::from([
             'id' => $line->id,
             'type' => TaskStreamEntryType::Log,
-            'at' => $line->at->toIso8601String(),
+            'at' => $line->at,
             'actorType' => $line->actorType,
             'actorId' => $line->actorId,
             'runNumber' => $line->runNumber,

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Sequences\Http\View;
 
 use Domain\Sequences\Models\Sequence;
+use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Resource;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
@@ -15,6 +16,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 final class SequenceRow extends Resource
 {
     public function __construct(
+        #[Ulid]
         public readonly string $id,
         public readonly string $name,
         public readonly string $summary,

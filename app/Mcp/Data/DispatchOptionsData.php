@@ -9,6 +9,7 @@ use App\Profiles\Models\Profile;
 use App\Profiles\Resources\ProfileResource;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Attributes\MapOutputName;
+use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Data;
 use Spatie\LaravelData\Mappers\SnakeCaseMapper;
 
@@ -26,6 +27,7 @@ final class DispatchOptionsData extends Data
         #[DataCollectionOf(ProfileResource::class)]
         public readonly array $profiles,
         public readonly string $driver,
+        #[Ulid]
         public readonly string $accountId,
         public readonly string $model,
         public readonly string $effort,

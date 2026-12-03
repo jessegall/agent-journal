@@ -8,6 +8,7 @@ use App\States\Data\StackTarget;
 use App\States\Engine\Contracts\Work\TickableState;
 use App\Support\References\WorkOccurrence;
 use Carbon\CarbonImmutable;
+use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Dto;
 
 /**
@@ -18,8 +19,10 @@ final class TickCandidate extends Dto
 {
     public function __construct(
         public readonly StackTarget $target,
+        #[Ulid]
         public readonly string $stackId,
         public readonly int $stackVersion,
+        #[Ulid]
         public readonly string $frameId,
         public readonly int $position,
         public readonly CarbonImmutable $enteredAt,

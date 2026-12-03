@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Problems\Data;
 
+use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Data;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
@@ -22,6 +23,7 @@ final class ProblemSummaryData extends Data
         public readonly int $ignored,
         public readonly int $transitionSequence,
         public readonly string $revision,
+        #[Ulid]
         public readonly string $ownerId,
     ) {}
 }

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Shell\Data;
 
 use App\Shell\Models\RuleRevision;
+use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Data;
 
 /**
@@ -13,6 +14,7 @@ use Spatie\LaravelData\Data;
 final class ApprovalReceipt extends Data
 {
     private function __construct(
+        #[Ulid]
         public readonly string $ruleId,
         public readonly int $revision,
         public readonly string $digest,

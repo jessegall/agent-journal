@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Documents\Data;
 
+use Carbon\CarbonImmutable;
+use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Data;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
@@ -20,8 +22,9 @@ final class RevisionView extends Data
         public readonly string $abstract,
         public readonly string $body,
         public readonly string $authorType,
+        #[Ulid]
         public readonly string $authorId,
-        public readonly string $closedAt,
+        public readonly CarbonImmutable $closedAt,
         public readonly bool $isHistorical,
     ) {}
 }

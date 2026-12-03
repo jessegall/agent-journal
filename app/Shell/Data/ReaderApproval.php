@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Shell\Data;
 
 use Spatie\LaravelData\Attributes\MapName;
+use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Data;
 use Spatie\LaravelData\Mappers\SnakeCaseMapper;
 
@@ -14,6 +15,11 @@ use Spatie\LaravelData\Mappers\SnakeCaseMapper;
 #[MapName(SnakeCaseMapper::class)]
 final class ReaderApproval extends Data
 {
-    public function __construct(public readonly string $readerRevisionId, public readonly string $proofId) {}
+    public function __construct(
+        #[Ulid]
+        public readonly string $readerRevisionId,
+        #[Ulid]
+        public readonly string $proofId,
+    ) {}
 
 }

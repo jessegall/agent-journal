@@ -8,6 +8,7 @@ use App\Support\Assign\Data\AssignmentData;
 use Domain\Plans\Dtos\PlanCard;
 use Domain\Plans\Enums\PlanStatus;
 use Domain\Plans\Enums\PlanType;
+use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Data;
 use Spatie\LaravelData\Optional;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
@@ -24,6 +25,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 final class PlanCardData extends Data
 {
     public function __construct(
+        #[Ulid]
         public readonly string $id,
         public readonly string $number,
         public readonly string $title,

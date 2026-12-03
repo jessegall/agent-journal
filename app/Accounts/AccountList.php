@@ -195,7 +195,7 @@ final readonly class AccountList
             'expiresAt' => null,
             'recentStarts' => array_map(fn (AgentSession $session) => AccountStartData::from([
                 'sessionId' => $session->id,
-                'startedAt' => $session->created_at->toIso8601String(),
+                'startedAt' => $session->created_at,
                 'isRunning' => $session->isActive(),
             ]), $recent[$account->id] ?? []),
             'usage' => Optional::create(),

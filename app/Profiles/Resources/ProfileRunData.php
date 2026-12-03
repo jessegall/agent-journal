@@ -6,6 +6,7 @@ namespace App\Profiles\Resources;
 
 use App\Profiles\Models\ProfileRun;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
+use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Resource;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
@@ -20,6 +21,7 @@ final class ProfileRunData extends Resource
      * @param  list<ProfileStepData>  $steps
      */
     public function __construct(
+        #[Ulid]
         public readonly string $id,
         public readonly string $profile,
         public readonly int $revision,

@@ -7,7 +7,9 @@ namespace Domain\Chat\Data;
 use App\Agents\Enums\AgentAction;
 use App\Agents\Enums\AgentPresence;
 use App\Support\HomeAgent;
+use Carbon\CarbonImmutable;
 use Domain\Chat\Support\AgentChatSummary;
+use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Data;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
@@ -22,12 +24,14 @@ final class AgentOptionData extends Data
      * @param  list<AgentAction>  $actions
      */
     public function __construct(
+        #[Ulid]
         public readonly string $id,
         public readonly string $name,
         public readonly string $profileKey,
         public readonly bool $isRetired,
         public readonly AgentPresence $presence,
         public readonly string $presenceLabel,
+        #[Ulid]
         public readonly string|null $sessionId,
         public readonly array $actions,
         // What the agent is doing now, the words for it and what may be done.
@@ -38,10 +42,11 @@ final class AgentOptionData extends Data
         public readonly string|null $sessionModel,
         public readonly string|null $sessionEffort,
         // The viewer's chat with the agent by its inbox, which its tab opens; none before they have one.
+        #[Ulid]
         public readonly string|null $inboxId,
         // The viewer's unread messages in its chat, and when that chat last moved; none while it holds nothing.
         public readonly int $unreadCount,
-        public readonly string|null $lastActiveAt,
+        public readonly CarbonImmutable|null $lastActiveAt,
         // Whether a question of it waits for the viewer's answer.
         public readonly bool $waitsOnYou,
         public readonly string $scratchFolderDescription,
@@ -68,7 +73,7 @@ final class AgentOptionData extends Data
             'sessionEffort' => $agent->sessionEffort,
             'inboxId' => $activity->inboxId,
             'unreadCount' => $activity->unreadCount,
-            'lastActiveAt' => $activity->lastActiveAt?->toIso8601String(),
+            'lastActiveAt' => $activity->lastActiveAt,
             'waitsOnYou' => $activity->waitsOnYou,
             'scratchFolderDescription' => $scratchFolderDescription,
         ]);

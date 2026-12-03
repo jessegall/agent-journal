@@ -7,6 +7,7 @@ namespace App\Shell\Data;
 use App\Shell\Dtos\ProposedRule;
 use App\Shell\Enums\ProposalStatus;
 use App\Shell\Models\RuleProposal;
+use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Data;
 
 /**
@@ -19,6 +20,7 @@ final class ProposalReceipt extends Data
      * @param  list<string>  $missingFields
      */
     private function __construct(
+        #[Ulid]
         public readonly string $proposalId,
         public readonly int $revision,
         public readonly ProposalStatus $status,

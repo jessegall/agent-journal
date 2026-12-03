@@ -18,7 +18,7 @@ final readonly class CommentDetailsFactory
      */
     public static function details(Comment $comment, string $authorLabel): CommentDetails
     {
-        $createdAt = $comment->created_at->toIso8601String();
+        $createdAt = $comment->created_at;
         $bodyHtml = MarkdownText::safeHtmlOf($comment->body);
 
         return new CommentDetails(

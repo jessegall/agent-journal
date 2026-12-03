@@ -26,6 +26,7 @@ use Domain\Tasks\Contracts\TaskGraphQuery;
 use Domain\Tasks\Data\TaskGraph;
 use Spatie\LaravelData\Attributes\FromContainer;
 use Spatie\LaravelData\Attributes\Hidden;
+use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Data;
 use Spatie\LaravelData\Lazy;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
@@ -85,6 +86,7 @@ final class PlansPage extends Data
         public readonly PhaseReaderRead $phaseRead,
         #[Hidden, FromContainer(PlanTaskRead::class)]
         public readonly PlanTaskRead $planTaskRead,
+        #[Ulid]
         #[Hidden]
         public readonly string|null $planId = null,
         #[Hidden]

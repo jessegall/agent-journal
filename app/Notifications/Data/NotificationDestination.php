@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Notifications\Data;
 
+use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Data;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
@@ -15,6 +16,7 @@ final class NotificationDestination extends Data
 {
     public function __construct(
         public readonly string $key,
+        #[Ulid]
         public readonly string $id,
         public readonly string $url,
     ) {}

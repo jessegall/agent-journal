@@ -4,12 +4,15 @@ declare(strict_types=1);
 
 namespace Domain\Documents\Dtos;
 
+use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Dto;
 
 final class RetainedDraftView extends Dto
 {
     public function __construct(
+        #[Ulid]
         public readonly string $id,
+        #[Ulid]
         public readonly string $documentId,
         public readonly int $baseRevision,
         public readonly string $body,

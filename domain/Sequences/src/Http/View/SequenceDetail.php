@@ -7,6 +7,7 @@ namespace Domain\Sequences\Http\View;
 use Domain\Sequences\Data\SequenceStepData;
 use Domain\Sequences\Models\Sequence;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
+use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Resource;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
@@ -20,6 +21,7 @@ final class SequenceDetail extends Resource
      * @param  list<SequenceStepData>  $steps
      */
     public function __construct(
+        #[Ulid]
         public readonly string $id,
         public readonly string $name,
         public readonly string $summary,

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Problems\Dtos;
 
 use App\Actors\ActorReference;
+use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Dto;
 
 /**
@@ -14,6 +15,7 @@ final class ProblemRecipient extends Dto
 {
     public function __construct(
         public readonly ActorReference $actor,
+        #[Ulid]
         public readonly string|null $expectedSessionId,
     ) {}
 }

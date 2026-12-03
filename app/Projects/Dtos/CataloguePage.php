@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Projects\Dtos;
 
+use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Dto;
 
 /**
@@ -16,6 +17,7 @@ final class CataloguePage extends Dto
      */
     public function __construct(
         public readonly array $projects,
+        #[Ulid]
         public readonly string|null $nextAfterId,
         public readonly int $revision,
     ) {}

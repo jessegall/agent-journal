@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Drivers\Hooks\Dtos;
 
 use App\Agents\Exceptions\UnreadablePayload;
+use App\Data\Validation\ExternalId;
 use App\Drivers\Hooks\Enums\ContextStartType;
 use App\Drivers\Hooks\Enums\HookEvent;
 use App\Drivers\Hooks\Enums\ToolOutcome;
@@ -16,6 +17,7 @@ use PhpOption\Option;
 use Spatie\LaravelData\Attributes\MapInputName;
 use Spatie\LaravelData\Attributes\Validation\Max;
 use Spatie\LaravelData\Attributes\Validation\Rule;
+use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Dto;
 use Spatie\LaravelData\Mappers\SnakeCaseMapper;
 use Spatie\LaravelData\Optional;
@@ -33,6 +35,7 @@ final class HookPayload extends Dto
      */
     public function __construct(
         public readonly string $hookEventName,
+        #[ExternalId('the driver')]
         public readonly string $sessionId,
         public readonly string|Optional $source = new Optional(),
         public readonly string|Optional $prompt = new Optional(),
@@ -43,8 +46,11 @@ final class HookPayload extends Dto
         public readonly array|string|Optional $toolResponse = new Optional(),
         public readonly bool|Optional $stopHookActive = new Optional(),
         public readonly string|Optional $reason = new Optional(),
+        #[Ulid]
         public readonly string|Optional $agentId = new Optional(),
+        #[ExternalId('the driver')]
         public readonly string|Optional $promptId = new Optional(),
+        #[ExternalId('the driver')]
         public readonly string|Optional $turnId = new Optional(),
         #[Max(80)]
         public readonly string|Optional $error = new Optional(),

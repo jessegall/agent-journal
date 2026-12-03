@@ -6,6 +6,7 @@ namespace App\Processes\Data;
 
 use App\Processes\Resources\PartSnapshotData;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
+use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Data;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
@@ -20,6 +21,7 @@ final class RunSnapshotData extends Data
      * @param  list<PartSnapshotData>  $parts
      */
     public function __construct(
+        #[Ulid]
         public readonly string $runId,
         public readonly int $sequence,
         public readonly string $mode,

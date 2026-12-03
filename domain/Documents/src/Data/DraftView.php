@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Documents\Data;
 
+use Carbon\CarbonImmutable;
 use Spatie\LaravelData\Data;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
@@ -21,6 +22,6 @@ final class DraftView extends Data
         public readonly string $title,
         public readonly string $abstract,
         public readonly string $body,
-        public readonly string $savedAt,
+        public readonly CarbonImmutable $savedAt,
     ) {}
 }

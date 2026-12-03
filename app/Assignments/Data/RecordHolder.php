@@ -8,6 +8,7 @@ use App\Support\Assign\AssignmentHolder;
 use App\Support\Assign\Data\AssignmentData;
 use App\Support\Data\RecordIdentity;
 use PhpOption\Option;
+use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Data;
 use Spatie\LaravelData\Optional;
 
@@ -18,6 +19,7 @@ final class RecordHolder extends Data
 {
     public function __construct(
         public readonly string $recordType,
+        #[Ulid]
         public readonly string $recordId,
         public readonly AssignmentData|Optional $holder = new Optional(),
     ) {}

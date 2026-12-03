@@ -7,6 +7,7 @@ namespace Domain\Tasks\Dtos;
 use App\Actors\ActorReference;
 use Carbon\CarbonImmutable;
 use Domain\Tasks\Enums\TaskStatus;
+use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Dto;
 
 /**
@@ -16,6 +17,7 @@ use Spatie\LaravelData\Dto;
 final class TaskWaitLink extends Dto
 {
     public function __construct(
+        #[Ulid]
         public readonly string $taskId,
         public readonly int|null $number,
         public readonly string|null $title,

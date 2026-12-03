@@ -6,6 +6,7 @@ namespace App\Http\View\Projects;
 
 use App\Agents\Models\Agent;
 use App\Projects\Enums\WorkspaceMode;
+use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Resource;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
@@ -22,6 +23,7 @@ final class ProjectAgentRow extends Resource
     public const string SCRATCH_LINE = 'Works in scratch';
 
     public function __construct(
+        #[Ulid]
         public readonly string $id,
         public readonly string $name,
         public readonly string $line,

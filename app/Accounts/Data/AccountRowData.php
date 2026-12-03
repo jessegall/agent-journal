@@ -6,6 +6,7 @@ namespace App\Accounts\Data;
 
 use App\Accounts\Enums\AccountStatus;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
+use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Data;
 use Spatie\LaravelData\Optional;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
@@ -22,6 +23,7 @@ final class AccountRowData extends Data
      * @param  list<AccountStartData>  $recentStarts
      */
     public function __construct(
+        #[Ulid]
         public readonly string $id,
         public readonly string $driver,
         public readonly string $label,

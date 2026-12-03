@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Processes\Resources;
 
 use App\Processes\Models\ProcessRun;
+use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Resource;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
@@ -18,6 +19,7 @@ final class RunRowData extends Resource
      * @param  list<string>  $operations
      */
     public function __construct(
+        #[Ulid]
         public readonly string $id,
         public readonly string $mode,
         public readonly string $lifecycle,

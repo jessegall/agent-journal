@@ -7,6 +7,7 @@ namespace App\Sharing\Resources;
 use App\Sharing\Concerns\OptionalOrMissing;
 use App\Sharing\Enums\ShareStatus;
 use App\Sharing\Models\Share;
+use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Resource;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
@@ -19,6 +20,7 @@ final class RootShareData extends Resource
     use OptionalOrMissing;
 
     public function __construct(
+        #[Ulid]
         public readonly string $id,
         public readonly int $number,
         public readonly ShareStatus $status,

@@ -1,0 +1,82 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Architecture\Support;
+
+use PhpParser\Node;
+use PhpParser\Node\Expr\MethodCall;
+use PhpParser\Node\Expr\New_;
+use PhpParser\Node\Expr\NullsafeMethodCall;
+use PhpParser\Node\Expr\StaticCall;
+use PhpParser\Node\Identifier;
+use PhpParser\Node\Name;
+use PhpParser\Node\Stmt\ClassLike;
+use PhpParser\NodeFinder;
+use Tests\Support\ScanCache\FileScan;
+
+/**
+ * Each date formatted into text inside the arguments of a new or a from() call, as Class|path:line; which of those
+ * classes are value classes is asked of the running code afterwards.
+ *
+ * @implements FileScan<string>
+ */
+final readonly class FormattedDateArguments implements FileScan
+{
+    private const array FORMATTERS = ['toIso8601String', 'toAtomString', 'toDateTimeString'];
+
+    public function key(): string
+    {
+        return 'formatted-date-arguments-1';
+    }
+
+    public function resultsIn(ParsedFile $file): array
+    {
+        $finder = new NodeFinder();
+        $findings = [];
+
+        foreach ($finder->findInstanceOf($file->statements, ClassLike::class) as $declared) {
+            $own = $declared->namespacedName?->toString() ?? '';
+
+            /** @var list<New_|StaticCall> $builds */
+            $builds = $finder->find($declared->stmts, self::isBuild(...));
+
+            foreach ($builds as $build) {
+                $class = self::classOf($build, $own);
+                $formatted = $finder->find($build->getArgs(), self::isFormatting(...));
+
+                foreach ($formatted as $call) {
+                    $line = $call->getStartLine();
+                    $path = str_replace(base_path().DIRECTORY_SEPARATOR, '', $file->path);
+                    $findings[] = "{$class}|{$path}:{$line}";
+                }
+            }
+        }
+
+        return array_values(array_unique($findings));
+    }
+
+    private static function isBuild(Node $node): bool
+    {
+        $isFrom = $node instanceof StaticCall && $node->name instanceof Identifier && $node->name->toString() === 'from';
+
+        return ($node instanceof New_ || $isFrom) && $node->class instanceof Name && ! $node->isFirstClassCallable();
+    }
+
+    private static function isFormatting(Node $node): bool
+    {
+        $isCall = $node instanceof MethodCall || $node instanceof NullsafeMethodCall;
+
+        return $isCall && $node->name instanceof Identifier && in_array($node->name->toString(), self::FORMATTERS, true);
+    }
+
+    /**
+     * The class built, self and static read as the class the call is written in.
+     */
+    private static function classOf(New_|StaticCall $build, string $own): string
+    {
+        $name = $build->class instanceof Name ? $build->class->toString() : '';
+
+        return in_array($name, ['self', 'static'], true) ? $own : $name;
+    }
+}

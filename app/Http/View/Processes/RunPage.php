@@ -8,6 +8,7 @@ use App\Http\Pages\Attributes\Resolver;
 use App\Processes\Data\RunWindowData;
 use App\Processes\Resolvers\RunPageRunIdResolver;
 use App\Processes\Resolvers\RunWindowResolver;
+use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Data;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
@@ -19,6 +20,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 final class RunPage extends Data
 {
     public function __construct(
+        #[Ulid]
         #[Resolver(RunPageRunIdResolver::class)]
         public readonly string $runId,
         #[Resolver(RunWindowResolver::class)]

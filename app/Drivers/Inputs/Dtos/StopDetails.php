@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Drivers\Inputs\Dtos;
 
+use App\Data\Validation\ExternalId;
 use Spatie\LaravelData\Dto;
 
 /**
@@ -13,6 +14,7 @@ use Spatie\LaravelData\Dto;
 final class StopDetails extends Dto
 {
     public function __construct(
+        #[ExternalId('the driver')]
         public readonly string $turnId,
         public readonly bool $isAfterRefusedStop,
         public readonly string $closingWords,

@@ -8,6 +8,8 @@ use App\Accounts\Enums\SignInMethod;
 use App\Accounts\Enums\SignInStatus;
 use App\Accounts\Enums\SignInType;
 use App\Accounts\Models\SignInAttempt;
+use Carbon\CarbonImmutable;
+use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Resource;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
@@ -20,15 +22,18 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 final class SignInAttemptData extends Resource
 {
     public function __construct(
+        #[Ulid]
         public readonly string $id,
         public readonly string $driver,
         public readonly SignInMethod $method,
         public readonly SignInType $type,
+        #[Ulid]
         public readonly string|null $accountId,
+        #[Ulid]
         public readonly string|null $resultAccountId,
         public readonly SignInStatus $status,
         public readonly bool $isAwaitingSignIn,
-        public readonly string $expiresAt,
+        public readonly CarbonImmutable $expiresAt,
         public readonly string|null $refusal,
     ) {}
 
@@ -43,7 +48,7 @@ final class SignInAttemptData extends Resource
             $attempt->result_account_id,
             $attempt->status,
             $attempt->status->isAwaitingSignIn(),
-            $attempt->expires_at->toIso8601String(),
+            $attempt->expires_at,
             $attempt->refusal,
         );
     }

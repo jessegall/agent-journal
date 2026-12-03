@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Notifications\Data;
 
+use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Data;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
@@ -15,6 +16,7 @@ final class ReadReceiptPartData extends Data
 {
     public function __construct(
         public readonly string $targetKey,
+        #[Ulid]
         public readonly string $targetId,
     ) {}
 }

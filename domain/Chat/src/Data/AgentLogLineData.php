@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Chat\Data;
 
 use Domain\Chat\Enums\AgentLogLineType;
+use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Data;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
@@ -16,6 +17,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 final class AgentLogLineData extends Data
 {
     public function __construct(
+        #[Ulid]
         public readonly string $id,
         public readonly string $at,
         public readonly AgentLogLineType $type,

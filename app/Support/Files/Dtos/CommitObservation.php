@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Support\Files\Dtos;
 
+use App\Data\Validation\ExternalId;
 use Spatie\LaravelData\Dto;
 
 /**
@@ -18,7 +19,9 @@ final class CommitObservation extends Dto
     public const string UNAVAILABLE = 'unavailable';
 
     private function __construct(
+        #[ExternalId('the host')]
         public readonly string $bindingId,
+        #[ExternalId('the host')]
         public readonly string $checkoutId,
         public readonly string $headOid,
         public readonly string $reason,

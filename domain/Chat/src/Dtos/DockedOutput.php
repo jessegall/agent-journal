@@ -15,6 +15,7 @@ use Domain\Chat\Support\Cards\DockIdentity;
 use Domain\Chat\Support\Cards\Stack;
 use Domain\Chat\Support\Cards\StateLabel;
 use Domain\Chat\Support\Cards\Title;
+use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Dto;
 
 /**
@@ -27,6 +28,7 @@ final class DockedOutput extends Dto implements Dockable
      * @param  list<string>  $lines
      */
     public function __construct(
+        #[Ulid]
         public readonly string $runId,
         public readonly int $part,
         public readonly OutputStream $stream,

@@ -9,6 +9,7 @@ use App\Processes\Resources\RequestRowData;
 use App\Processes\Resources\SampleData;
 use App\Profiles\Data\ProposalData;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
+use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Data;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
@@ -37,6 +38,7 @@ final class RequestWindowData extends Data
         #[DataCollectionOf(ReaderProofData::class)]
         public readonly array $readers,
         public readonly array $unsampledStatuses,
+        #[Ulid]
         public readonly string|null $activeRuleId,
         public readonly int $activeRevision,
         public readonly string $lineDigest,

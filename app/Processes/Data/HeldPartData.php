@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Processes\Data;
 
 use App\Shell\Models\ShellRequest;
+use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Data;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
@@ -20,6 +21,7 @@ final class HeldPartData extends Data
         public readonly string $code,
         public readonly string $operation,
         public readonly string $pauseReason,
+        #[Ulid]
         public readonly string $requestId = '',
         public readonly string $requestState = '',
         public readonly string $next = '',

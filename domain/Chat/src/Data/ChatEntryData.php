@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Data;
 
+use Carbon\CarbonImmutable;
 use Domain\Chat\Enums\ChatMessageType;
 use Domain\Chat\Support\Wire\EncodedCard;
+use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Data;
 use Spatie\LaravelData\Optional;
 use Spatie\TypeScriptTransformer\Attributes\LiteralTypeScriptType;
@@ -21,12 +23,13 @@ use Spatie\TypeScriptTransformer\References\CustomReference;
 final class ChatEntryData extends Data
 {
     public function __construct(
+        #[Ulid]
         public readonly string $id,
         public readonly ChatMessageType $type,
         public readonly int $groupNumber,
         public readonly string $author,
         public readonly string|null $authorLabel,
-        public readonly string $createdAt,
+        public readonly CarbonImmutable $createdAt,
         public readonly MessageEntryData|Optional $message = new Optional(),
         public readonly QuestionEntryData|Optional $question = new Optional(),
         #[TypeScriptOptional, LiteralTypeScriptType(

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Tasks\Data;
 
 use Spatie\LaravelData\Attributes\DataCollectionOf;
+use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Data;
 use Spatie\LaravelData\Optional;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
@@ -22,6 +23,7 @@ final class TaskGraph extends Data
      * @param  list<TaskGraphEdge>  $edges
      */
     public function __construct(
+        #[Ulid]
         public readonly string $planId,
         public readonly string $version,
         #[DataCollectionOf(TaskGraphNode::class)]
@@ -29,6 +31,7 @@ final class TaskGraph extends Data
         #[DataCollectionOf(TaskGraphEdge::class)]
         public readonly array $edges,
         public readonly string $returnAddress,
+        #[Ulid]
         public readonly string|Optional $selectedId = new Optional(),
         public readonly TaskGraphSuggestion|Optional $suggestion = new Optional(),
         public readonly TaskGraphDestinations|Optional $destinations = new Optional(),

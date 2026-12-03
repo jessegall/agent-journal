@@ -10,6 +10,7 @@ use App\Projects\Enums\WorkspaceMode;
 use App\Support\Files\Dtos\RelativeWorkspacePath;
 use PhpOption\Option;
 use Spatie\LaravelData\Attributes\MapName;
+use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Data;
 use Spatie\LaravelData\Mappers\SnakeCaseMapper;
 
@@ -21,7 +22,9 @@ use Spatie\LaravelData\Mappers\SnakeCaseMapper;
 final class FrozenWorkspace extends Data
 {
     public function __construct(
+        #[Ulid]
         public readonly string $projectId,
+        #[Ulid]
         public readonly string $folderId,
         public readonly WorkspaceMode $mode,
         public readonly string|null $worktree,

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Plans\Dtos;
 
 use Domain\Plans\Enums\PlanStatus;
+use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Dto;
 
 /**
@@ -21,6 +22,7 @@ final class PlanFilters extends Dto
     public function __construct(
         public readonly string|null $search = null,
         public readonly int $page = 1,
+        #[Ulid]
         public readonly string|null $selectedPlanId = null,
         public readonly array $states = [],
         public readonly int|null $selectedPlanNumber = null,

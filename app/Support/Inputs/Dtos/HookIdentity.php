@@ -4,13 +4,18 @@ declare(strict_types=1);
 
 namespace App\Support\Inputs\Dtos;
 
+use App\Data\Validation\ExternalId;
+use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Dto;
 
 final class HookIdentity extends Dto
 {
     public function __construct(
+        #[Ulid]
         public readonly string $agentId,
+        #[Ulid]
         public readonly string $sessionId,
+        #[ExternalId('the driver')]
         public readonly string $hookId,
         public readonly string $inputDigest,
     ) {}

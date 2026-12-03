@@ -11,6 +11,7 @@ use Spatie\LaravelData\Attributes\Validation\Max;
 use Spatie\LaravelData\Attributes\Validation\Min;
 use Spatie\LaravelData\Attributes\Validation\Nullable;
 use Spatie\LaravelData\Attributes\Validation\RequiredWith;
+use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Dto;
 use Spatie\LaravelData\Mappers\SnakeCaseMapper;
 
@@ -33,6 +34,7 @@ final class OwnerReview extends Dto
         public readonly string|null $proof = null,
         #[Nullable, Min(1)]
         public readonly int $fromRevision = 0,
+        #[Ulid]
         #[Nullable, Max(255)]
         public readonly string $requestId = '',
         #[Nullable, Max(2000)]

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Data;
 
+use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Data;
 
 /**
@@ -16,6 +17,7 @@ final class DockCursorData extends Data
         public readonly string $viewer,
         public readonly string $conversation,
         public readonly string|null $assignedAt,
+        #[Ulid]
         public readonly string|null $placementId,
         public readonly bool $hasEnded,
         public readonly int $expires,

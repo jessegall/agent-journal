@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Search\Data;
 
 use App\Search\Exceptions\SearchValueInvalid;
+use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Data;
 
 /**
@@ -21,6 +22,7 @@ final class RecordLocation extends Data
      * @throws SearchValueInvalid
      */
     public function __construct(
+        #[Ulid]
         public readonly string $id,
         public readonly string $label,
     ) {

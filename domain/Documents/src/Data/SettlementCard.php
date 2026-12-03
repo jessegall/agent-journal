@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Documents\Data;
 
+use Carbon\CarbonImmutable;
+use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Data;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
@@ -15,9 +17,10 @@ final class SettlementCard extends Data
 {
     public function __construct(
         public readonly string $actorType,
+        #[Ulid]
         public readonly string $actorId,
         public readonly string $reason,
         public readonly string|null $revision,
-        public readonly string $settledAt,
+        public readonly CarbonImmutable $settledAt,
     ) {}
 }

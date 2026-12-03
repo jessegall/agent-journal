@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Support\Text\Data;
 
+use App\Data\Validation\ExternalId;
 use App\Records\Enums\TextAnchorType;
 use App\Support\Text\Dtos\TextVersion;
 use Spatie\LaravelData\Data;
@@ -17,6 +18,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 final class TextAnchor extends Data
 {
     public function __construct(
+        #[ExternalId('the anchored text')]
         public readonly string $versionId,
         public readonly string $versionLabel,
         public readonly TextAnchorType $type,

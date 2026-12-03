@@ -6,6 +6,7 @@ namespace App\Problems\Data;
 
 use App\Problems\Enums\ProblemSeverity;
 use App\Problems\Enums\ProblemStatus;
+use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Data;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
@@ -17,6 +18,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 final class ProblemRowData extends Data
 {
     public function __construct(
+        #[Ulid]
         public readonly string $id,
         public readonly int $version,
         public readonly ProblemSeverity $severity,

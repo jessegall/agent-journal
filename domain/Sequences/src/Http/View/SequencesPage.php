@@ -13,6 +13,7 @@ use Domain\Sequences\Resolvers\SequenceDraftOfferResolver;
 use Domain\Sequences\Resolvers\SequenceEditorResolver;
 use Domain\Sequences\Resolvers\SequenceIdResolver;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
+use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Data;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
@@ -39,6 +40,7 @@ final class SequencesPage extends Data
         // Whether the caller may read every owner's runs, so the Runs view is offered.
         #[Resolver(RunListOfferResolver::class)]
         public readonly bool $canReadRuns,
+        #[Ulid]
         #[Resolver(SequenceIdResolver::class)]
         public readonly string|null $sequenceId,
     ) {}

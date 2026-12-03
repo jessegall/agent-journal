@@ -6,6 +6,7 @@ namespace App\Skills\Data;
 
 use App\Skills\Enums\GenerationStatus;
 use JsonSerializable;
+use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Data;
 
 /**
@@ -14,6 +15,7 @@ use Spatie\LaravelData\Data;
 final class GenerationReport extends Data implements JsonSerializable
 {
     public function __construct(
+        #[Ulid]
         public readonly string $generationId,
         public readonly GenerationStatus $status,
         public readonly string $catalogueDigest,

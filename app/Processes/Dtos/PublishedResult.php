@@ -6,6 +6,7 @@ namespace App\Processes\Dtos;
 
 use App\Processes\Enums\ResultOutcome;
 use Carbon\CarbonImmutable;
+use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Dto;
 
 /**
@@ -15,7 +16,9 @@ use Spatie\LaravelData\Dto;
 final class PublishedResult extends Dto
 {
     public function __construct(
+        #[Ulid]
         public readonly string $receiptId,
+        #[Ulid]
         public readonly string $runId,
         public readonly string $operation,
         public readonly ResultOutcome $outcome,

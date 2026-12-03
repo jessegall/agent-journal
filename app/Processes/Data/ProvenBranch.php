@@ -6,6 +6,7 @@ namespace App\Processes\Data;
 
 use App\Shell\Enums\Outcome;
 use Spatie\LaravelData\Attributes\MapName;
+use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Data;
 use Spatie\LaravelData\Mappers\SnakeCaseMapper;
 
@@ -22,7 +23,9 @@ final class ProvenBranch extends Data
     public function __construct(
         public readonly int $status,
         public readonly Outcome $outcome,
+        #[Ulid]
         public readonly string $processRunId,
+        #[Ulid]
         public readonly string $partRunId,
         public readonly array $manifests,
     ) {}

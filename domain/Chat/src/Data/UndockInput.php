@@ -23,6 +23,7 @@ final class UndockInput extends Data
         public readonly string $placementId,
         #[Max(64)]
         public readonly string $type,
+        #[Ulid]
         #[Max(255)]
         public readonly string $id,
     ) {}

@@ -8,6 +8,7 @@ use App\Search\Data\EmittedHit;
 use App\Search\Dtos\BufferedHit;
 use App\Search\Dtos\HitIdentity;
 use App\Search\Enums\ScoreTier;
+use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Data;
 
 /**
@@ -18,6 +19,7 @@ final class StoredSearchHit extends Data
     public function __construct(
         public readonly string $source,
         public readonly string $type,
+        #[Ulid]
         public readonly string $id,
         public readonly string|null $location,
         public readonly int $score,

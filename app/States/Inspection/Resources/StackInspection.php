@@ -10,6 +10,7 @@ use App\States\AgentStack;
 use App\States\Frames\Frame;
 use App\States\Inspection\Data\InspectedFrame;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
+use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Optional;
 use Spatie\LaravelData\Resource;
 
@@ -23,7 +24,9 @@ final class StackInspection extends Resource
      * @param  list<InspectedFrame>  $frames
      */
     public function __construct(
+        #[Ulid]
         public readonly string $agentId,
+        #[Ulid]
         public readonly string $sessionId,
         public readonly StackStatus $status,
         public readonly int $version,

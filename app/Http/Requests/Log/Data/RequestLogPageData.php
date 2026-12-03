@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Requests\Log\Data;
 
 use Spatie\LaravelData\Attributes\DataCollectionOf;
+use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Data;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
@@ -25,6 +26,7 @@ final class RequestLogPageData extends Data
         public readonly int $matching,
         public readonly int $limit,
         public readonly int $slowMs,
+        #[Ulid]
         public readonly string|null $nextBeforeId,
     ) {}
 }

@@ -9,6 +9,7 @@ use App\States\Engine\Enums\NoSubject;
 use App\States\Frames\Frame;
 use App\States\References\SubjectReference;
 use App\States\StateLoading\StateValues;
+use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Data;
 
 /**
@@ -20,6 +21,7 @@ final class InspectedFrame extends Data
      * @param  array<string, mixed>  $values
      */
     public function __construct(
+        #[Ulid]
         public readonly string $id,
         public readonly string $typeKey,
         public readonly InspectedSubject|null $subject,

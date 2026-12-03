@@ -8,6 +8,7 @@ use App\Accounts\Enums\SignInMethod;
 use App\Accounts\Enums\SignInReceiptStatus;
 use App\Accounts\Enums\SignInStatus;
 use App\Accounts\Enums\SignInType;
+use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Data;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
@@ -21,8 +22,10 @@ final class SignInReceiptData extends Data
 {
     public function __construct(
         public readonly SignInReceiptStatus $status,
+        #[Ulid]
         public readonly string|null $attemptId,
         public readonly SignInType|null $type,
+        #[Ulid]
         public readonly string|null $resultAccountId,
         public readonly SignInMethod|null $method,
         public readonly SignInStatus|null $signInStatus,

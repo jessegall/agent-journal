@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Accounts\Data;
 
+use Carbon\CarbonImmutable;
+use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Data;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
@@ -14,8 +16,9 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 final class AccountStartData extends Data
 {
     public function __construct(
+        #[Ulid]
         public readonly string $sessionId,
-        public readonly string $startedAt,
+        public readonly CarbonImmutable $startedAt,
         public readonly bool $isRunning,
     ) {}
 }

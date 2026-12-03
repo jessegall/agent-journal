@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace App\Sessions\Dtos;
 
+use App\Data\Validation\ExternalId;
 use App\Support\Inputs\Dtos\HookIdentity;
+use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Dto;
 
 /**
@@ -13,8 +15,11 @@ use Spatie\LaravelData\Dto;
 final class StopIdentity extends Dto
 {
     public function __construct(
+        #[Ulid]
         public readonly string $agentId,
+        #[Ulid]
         public readonly string $sessionId,
+        #[ExternalId('the driver')]
         public readonly string $stopId,
     ) {}
 

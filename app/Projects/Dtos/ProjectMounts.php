@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Projects\Dtos;
 
 use App\Docker\Dtos\Mount;
+use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Dto;
 
 /**
@@ -17,6 +18,7 @@ final class ProjectMounts extends Dto
     private const string JOURNAL_FOLDER = '.journal';
 
     public function __construct(
+        #[Ulid]
         public readonly string $projectId,
         private readonly ProjectExport $export,
         private readonly string $containerFolder,

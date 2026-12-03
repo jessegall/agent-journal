@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Shell\Data;
 
 use App\Shell\Enums\RequestStatus;
+use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Data;
 
 /**
@@ -18,6 +19,7 @@ final class SampleOutcome extends Data
      */
     public function __construct(
         public readonly RequestStatus $status,
+        #[Ulid]
         public readonly string $runId,
         public readonly array $unsampledStatuses,
     ) {}

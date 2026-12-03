@@ -6,6 +6,7 @@ namespace Domain\Tasks\Data;
 
 use Domain\Tasks\Enums\TaskStatus;
 use PhpOption\Option;
+use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Data;
 
 /**
@@ -19,6 +20,7 @@ final class TaskExecution extends Data
      */
     public function __construct(
         public readonly string $actorType,
+        #[Ulid]
         public readonly string $actorId,
         public readonly string|null $actorLabel,
         public readonly int $runNumber,

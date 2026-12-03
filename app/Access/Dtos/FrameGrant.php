@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Access\Dtos;
 
 use App\States\Data\StackTarget;
+use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Dto;
 
 /**
@@ -14,6 +15,7 @@ final class FrameGrant extends Dto
 {
     public function __construct(
         public readonly StackTarget $target,
+        #[Ulid]
         public readonly string $frameId,
     ) {}
 

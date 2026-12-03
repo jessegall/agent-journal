@@ -6,6 +6,7 @@ namespace Domain\Tasks\Dtos;
 
 use Carbon\CarbonImmutable;
 use Domain\Tasks\Enums\TaskStatus;
+use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Dto;
 
 /**
@@ -16,9 +17,11 @@ use Spatie\LaravelData\Dto;
 final class TaskTransition extends Dto
 {
     public function __construct(
+        #[Ulid]
         public readonly string $id,
         public readonly int|null $runNumber,
         public readonly string $actorType,
+        #[Ulid]
         public readonly string $actorId,
         public readonly TaskStatus $fromState,
         public readonly TaskStatus $toState,

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Rules\Dtos;
 
 use Domain\Rules\Enums\RuleStatus;
+use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Dto;
 
 /**
@@ -18,6 +19,7 @@ final class RuleFilters extends Dto
     public function __construct(
         public readonly string $search = '',
         public readonly int $page = 1,
+        #[Ulid]
         public readonly string|null $selectedRuleId = null,
         public readonly RuleStatus|null $status = null,
         public readonly int $perPage = self::PAGE_SIZE,

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Profiles\Data\Flows;
 
+use App\Data\Validation\ExternalId;
 use App\Profiles\Enums\FlowNodeType;
 use Spatie\LaravelData\Data;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
@@ -16,6 +17,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 final class FlowNodeData extends Data
 {
     public function __construct(
+        #[ExternalId('the flow graph')]
         public readonly string $id,
         public readonly string $label,
         public readonly FlowNodeType $type,

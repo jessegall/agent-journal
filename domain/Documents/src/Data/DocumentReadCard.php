@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Documents\Data;
 
+use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Data;
 
 /**
@@ -13,6 +14,7 @@ final class DocumentReadCard extends Data
 {
     public function __construct(
         public readonly int $number,
+        #[Ulid]
         public readonly string $id,
         public readonly int $revision,
     ) {}

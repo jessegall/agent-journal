@@ -6,6 +6,7 @@ namespace Domain\Chat\Dtos;
 
 use Spatie\LaravelData\Attributes\Validation\Max;
 use Spatie\LaravelData\Attributes\Validation\Size;
+use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Dto;
 
 /**
@@ -14,6 +15,7 @@ use Spatie\LaravelData\Dto;
 final class QuestionAnswerInput extends Dto
 {
     public function __construct(
+        #[Ulid]
         #[Size(26)]
         public readonly string $questionId,
         #[Max(10000)]
