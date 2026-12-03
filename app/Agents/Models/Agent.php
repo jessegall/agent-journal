@@ -224,6 +224,15 @@ final class Agent extends JournalModel implements
     // ----------[ Predicates ]----------
 
     /**
+     * Whether its dispatch is set off, by the owner or by its profile: such an agent starts no other agent. With
+     * neither set, its grants alone decide, as before the settings.
+     */
+    public function isDispatchSetOff(ProfileAuthorization $profile): bool
+    {
+        return ($this->dispatch_override ?? $profile->canDispatchSubagents) === false;
+    }
+
+    /**
      * Whether the agent may dispatch journal subagents: as the owner set it, else as its profile says.
      */
     public function canDispatch(ProfileAuthorization $profile): bool
