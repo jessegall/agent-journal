@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Projects, linked folder rows</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&amp;family=Geist+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="{{ rootStyle }}">
+<div style="width: 1280px; height: 780px; display: flex; flex-direction: column; overflow: hidden; background: var(--bg); color: var(--text); font-family: Geist, -apple-system, 'Segoe UI', system-ui, sans-serif; font-size: 13px">
+
+<header style="height: 52px; flex: none; display: flex; align-items: center; gap: 10px; padding: 0 16px; border-bottom: 1px solid var(--line)">
+<h1 style="margin: 0; flex: 1; font-size: 16px; font-weight: 600">Projects</h1>
+<button type="button" style="height: 28px; padding: 0 10px; border: 1px solid var(--border-2); border-radius: 7px; background: var(--bg); color: var(--text); font: inherit; font-size: 12px; cursor: pointer">Add project</button>
+</header>
+
+<div style="flex: 1; min-height: 0; display: flex">
+<section aria-label="Linked folders" style="width: 520px; flex: none; border-right: 1px solid var(--line); overflow: auto">
+<div style="display: flex; align-items: baseline; gap: 8px; padding: 12px 12px 6px">
+<span style="font-size: 10.5px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--text-3)">Linked folders on this computer</span>
+<span style="font-size: 11px; color: var(--text-3); font-variant-numeric: tabular-nums">7</span>
+</div>
+<ul role="list" style="list-style: none; margin: 0; padding: 0">
+<sc-for list="{{ rows }}" as="row" hint-placeholder-count="7">
+<li style="display: flex; align-items: center; gap: 10px; padding: 9px 12px; border-bottom: 1px solid var(--line)">
+<span style="position: relative; width: 30px; height: 30px; flex: none; display: flex; align-items: center; justify-content: center; border-radius: 7px; background: var(--chip); color: var(--text-2)">
+<svg aria-hidden="true" width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"><path d="M2.5 5.5a1.5 1.5 0 0 1 1.5-1.5h3.5l2 2h6.5a1.5 1.5 0 0 1 1.5 1.5v7a1.5 1.5 0 0 1-1.5 1.5h-12a1.5 1.5 0 0 1-1.5-1.5z"></path><path d="M8.6 11.9l-.7.7a1.5 1.5 0 0 1-2.1-2.1l.7-.7M11.4 10.1l.7-.7a1.5 1.5 0 0 0-2.1-2.1l-.7.7M8.8 10.7l2-2"></path></svg>
+<span style="{{ row.badgeStyle }}"></span>
+</span>
+<span style="flex: 1; min-width: 0; display: flex; flex-direction: column; line-height: 1.3">
+<span style="font-size: 13px; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{ row.name }}</span>
+<span style="font-size: 11.5px; color: var(--text-3)">{{ row.kind }}</span>
+<span style="font-family: 'Geist Mono', ui-monospace, monospace; font-size: 11px; color: var(--text-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{ row.path }}</span>
+<sc-if value="{{ row.hasDiagnostic }}" hint-placeholder-val="{{ false }}"><span role="alert" style="margin-top: 2px; font-size: 11.5px; color: var(--danger)">{{ row.diagnostic }}</span></sc-if>
+</span>
+<span style="{{ row.statusStyle }}"><span aria-hidden="true" style="{{ row.statusDot }}"></span>{{ row.status }}</span>
+<sc-if value="{{ row.hasAction }}" hint-placeholder-val="{{ false }}">
+<button type="button" style="flex: none; height: 26px; padding: 0 10px; border: 1px solid var(--border-2); border-radius: 7px; background: var(--bg); color: var(--text); font: inherit; font-size: 12px; cursor: pointer">{{ row.action }}</button>
+</sc-if>
+<sc-if value="{{ row.canCheck }}" hint-placeholder-val="{{ false }}">
+<button type="button" aria-label="Check again" title="Check again" style="flex: none; width: 26px; height: 26px; display: inline-flex; align-items: center; justify-content: center; border: 0; border-radius: 6px; background: transparent; color: var(--text-3); cursor: pointer"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M13.5 8a5.5 5.5 0 1 1-1.6-3.9M13.5 2.5v3h-3"></path></svg></button>
+</sc-if>
+</li>
+</sc-for>
+</ul>
+
+<div style="display: flex; align-items: baseline; gap: 8px; padding: 16px 12px 6px">
+<span style="font-size: 10.5px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--text-3)">Linked from other computers</span>
+<span style="font-size: 11px; padding: 1px 6px; border-radius: 4px; background: var(--chip); color: var(--text-3)">Later</span>
+</div>
+<div style="margin: 0 12px; display: flex; align-items: center; gap: 10px; padding: 9px 10px; border: 1px dashed var(--border-2); border-radius: 8px; color: var(--text-3)">
+<span style="width: 30px; height: 30px; flex: none; display: flex; align-items: center; justify-content: center; border-radius: 7px; background: var(--chip)"><svg aria-hidden="true" width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"><rect x="3.5" y="4.5" width="13" height="8.5" rx="1.2"></rect><path d="M1.5 15.5h17"></path></svg></span>
+<span style="flex: 1; display: flex; flex-direction: column; line-height: 1.3"><span style="font-size: 13px; color: var(--text-2)">photo-tools</span><span style="font-size: 11.5px">Linked folder on studio-mac, another computer</span></span>
+<span style="display: inline-flex; align-items: center; gap: 6px; font-size: 12px"><span aria-hidden="true" style="width: 6px; height: 6px; border-radius: 999px; background: currentColor"></span>Its own design follows</span>
+</div>
+</section>
+
+<div style="flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; color: var(--text-3); font-size: 14px">
+<div style="color: var(--text-2); font-weight: 500">Choose a project</div>
+<div style="margin-top: 4px; font-size: 12.5px">Its folder, agents and settings open here.</div>
+</div>
+</div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["light","dark"],"default":"light"},"$preview":{"width":1280,"height":780}}'>
+class Component extends DCLogic {
+  palette(theme) {
+    const light = { bg: '#ffffff', chip: '#edeae6', 'border-2': '#dcd8d3', line: '#e9e6e2', text: '#1c1a18', 'text-2': '#4a4540', 'text-3': '#625c56', 'text-4': '#6f6962', 'tone-good': '#2e8a4e', 'tone-warn': '#a4731a', danger: '#bf4f3d', 'status-working': '#5d7fae', 'status-waiting': '#c2650f' };
+    const dark = { bg: '#141312', chip: '#282523', 'border-2': '#33302d', line: '#252220', text: '#e9e6e2', 'text-2': '#b0aaa3', 'text-3': '#a09a93', 'text-4': '#9a948d', 'tone-good': '#63b37c', 'tone-warn': '#d8a94a', danger: '#df8b7e', 'status-working': '#8aa2c4', 'status-waiting': '#e7a052' };
+    const chosen = theme === 'dark' ? dark : light;
+    return Object.keys(chosen).map((key) => '--' + key + ': ' + chosen[key]).join('; ');
+  }
+
+  renderVals() {
+    const theme = this.props.theme ?? 'light';
+    const colors = { connected: 'var(--tone-good)', connecting: 'var(--status-working)', ready: 'var(--text-4)', failed: 'var(--danger)', waiting: 'var(--status-waiting)', removed: 'var(--text-4)' };
+    const rows = [
+      { name: 'agent-journal', state: 'connected', status: 'Connected', path: '/home/me/projects/agent-journal' },
+      { name: 'notes-site', state: 'connected', status: 'Connected', path: '/home/me/sites/notes' },
+      { name: 'home-lab', state: 'connecting', status: 'Connecting…', path: '/home/me/projects/home-lab' },
+      { name: 'recipes', state: 'ready', status: 'Ready to connect', path: '/home/me/projects/recipes', action: 'Connect' },
+      { name: 'old-api', state: 'failed', status: 'Failed', path: '/srv/old-api', action: 'Retry', diagnostic: 'Give the agents’ user 10001 write access to this folder, then retry.' },
+      { name: 'scratch', state: 'waiting', status: 'Waiting for the updater', path: '/home/me/scratch' },
+      { name: 'archive-2025', state: 'removed', status: 'Removed', path: '/home/me/archive-2025', action: 'Reattach' },
+    ].map((row) => {
+      const color = colors[row.state];
+      const isHollow = row.state === 'waiting';
+      const isConnected = row.state === 'connected';
+      return Object.assign({}, row, {
+        kind: isConnected ? 'Linked folder on this computer, agents work in it' : 'Linked folder on this computer',
+        hasDiagnostic: Boolean(row.diagnostic),
+        hasAction: Boolean(row.action),
+        canCheck: isConnected,
+        statusStyle: 'flex: none; display: inline-flex; align-items: center; gap: 6px; font-size: 12px; white-space: nowrap; color: ' + color,
+        statusDot: isHollow
+          ? 'width: 7px; height: 7px; box-sizing: border-box; border-radius: 999px; border: 1.5px solid currentColor'
+          : 'width: 6px; height: 6px; border-radius: 999px; background: currentColor',
+        badgeStyle: isConnected
+          ? 'position: absolute; right: -2px; bottom: -2px; width: 9px; height: 9px; border-radius: 999px; background: var(--tone-good); box-shadow: 0 0 0 2px var(--bg)'
+          : 'display: none',
+      });
+    });
+    return { rootStyle: this.palette(theme), rows };
+  }
+}
+</script>
+</body>
+</html>
