@@ -94,19 +94,33 @@ start_updater() {
     docker compose --profile updater up -d --build updater
 }
 
-# The updater records the commit it installed, or the one that failed; its log is shown while it works.
+# The updater records the commit it installed, or the one that failed; its log is shown while it works, and a dot
+# with the minutes passed while it builds quietly, so the install never looks stuck.
 wait_for_install() {
     local waited=0 shown=0 lines
     until [ -f .installed-commit ] || [ -f .failed-commit ]; do
         [ "$waited" -lt 3600 ] || fail "The install is still running after an hour: follow it with docker compose logs -f updater."
         lines=$(docker compose --profile updater logs --no-log-prefix updater 2>/dev/null | wc -l)
-        docker compose --profile updater logs --no-log-prefix updater 2>/dev/null | tail -n "+$((shown + 1))"
+        show_progress "$shown" "$lines" "$waited"
         shown=$lines
         refuse_updater_error
-        sleep 10
-        waited=$((waited + 10))
+        sleep 5
+        waited=$((waited + 5))
     done
+    echo
     [ -f .installed-commit ] || fail "The install failed: read why with docker compose logs updater."
+}
+
+# New lines of the updater's log as they come; otherwise a dot, and every minute how long it has been working.
+show_progress() {
+    if [ "$2" -gt "$1" ]; then
+        echo
+        docker compose --profile updater logs --no-log-prefix updater 2>/dev/null | tail -n "+$(($1 + 1))"
+    elif [ $(($3 % 60)) -eq 55 ]; then
+        printf ' still working, %s min ' $((($3 + 5) / 60))
+    else
+        printf '.'
+    fi
 }
 
 # An updater that stopped on an error before it recorded the commit would leave the install waiting for ever.
