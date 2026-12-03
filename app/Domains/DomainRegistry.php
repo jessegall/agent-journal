@@ -26,6 +26,7 @@ use App\Support\Exceptions\DomainCycle;
 use App\Support\Exceptions\DomainListedTwice;
 use App\Support\Exceptions\RequiredDomainMissing;
 use App\Support\Files\Contracts\Files;
+use App\Support\SearchSource;
 
 /**
  * Every registered domain by name, checked once when the list is read and never changed after.
