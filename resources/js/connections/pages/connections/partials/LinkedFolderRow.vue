@@ -2,7 +2,6 @@
 import { computed } from "vue";
 import type { ProjectExportRowData } from "@library/CoreTypes";
 import Icon from "@library/Icon";
-import IconButton from "@library/IconButton";
 import ListRow from "@library/ListRow";
 import Spinner from "@library/Spinner";
 import ProjectIcon from "./ProjectIcon.vue";
@@ -11,14 +10,10 @@ import SwitchCase from "@library/SwitchCase";
 /**
  * A folder linked on this computer as the list shows it: its name, then its path, or why it failed. Its state is the
  * mark on its icon, named for a screen reader: a check once connected, a spinner while it connects or waits, an alert
- * when it failed.
+ * when it failed. Its actions are in the reader the row opens.
  */
 const props = defineProps<{ folder: ProjectExportRowData; selected?: boolean }>();
-const emit = defineEmits<{
-    connect: [folder: ProjectExportRowData];
-    reattach: [projectId: string];
-    open: [projectId: string];
-}>();
+const emit = defineEmits<{ open: [projectId: string]; openFolder: [folderId: string] }>();
 
 const states: Record<NonNullable<ProjectExportRowData["status"]>, { label: string; mark: string }> = {
     preparing: { label: "Connecting", mark: "busy" },
@@ -35,18 +30,24 @@ const state = computed(() => {
 });
 const failure = computed(() => (props.folder.status === "failed" ? props.folder.diagnostic : null));
 
-/** A folder that belongs to a project opens that project in the reader, as a project row does. */
+/** A folder that belongs to a project opens that project in the reader; one that is no project yet opens itself. */
 function openProject(): void {
-    if (props.folder.projectId !== null) emit("open", props.folder.projectId);
+    if (props.folder.projectId !== null) {
+        emit("open", props.folder.projectId);
+
+        return;
+    }
+
+    emit("openFolder", props.folder.id);
 }
 </script>
 
 <template>
-    <ListRow static :opens="folder.projectId !== null" :selected="selected" variant="two" data-exported-folder
+    <ListRow opens :selected="selected" variant="two" data-exported-folder
         @click="openProject">
         <template #lead>
             <ProjectIcon name="folder-link">
-                <span class="absolute -right-0.5 -bottom-0.5 rounded-full bg-bg p-px" role="img" :aria-label="state.label"
+                <span class="absolute -right-1 -bottom-1 grid size-3.5 place-items-center rounded-full bg-bg" role="img" :aria-label="state.label"
                     :title="state.label" data-exported-folder-status>
                     <SwitchCase :value="state.mark">
                         <template #done><Icon name="tick" :size="11" class="text-tone-good" /></template>
@@ -60,25 +61,6 @@ function openProject(): void {
         <template #subline>
             <template v-if="failure"><span class="text-danger" role="alert">{{ failure }}</span></template>
             <template v-else><span class="font-mono">{{ folder.machinePath }}</span></template>
-        </template>
-        <template #trail>
-            <SwitchCase :value="folder.status ?? (folder.isBound ? 'unconnected' : 'waiting')">
-                <template #ready>
-                    <IconButton icon="refresh" label="Check again" data-connect-folder @click.stop="emit('connect', folder)" />
-                </template>
-                <template #removed>
-                    <template v-if="folder.projectId">
-                        <IconButton icon="restore" label="Reattach" data-reattach-folder
-                            @click.stop="emit('reattach', folder.projectId)" />
-                    </template>
-                </template>
-                <template #failed>
-                    <IconButton icon="refresh" label="Retry" data-connect-folder @click.stop="emit('connect', folder)" />
-                </template>
-                <template #unconnected>
-                    <IconButton icon="folder-link" label="Connect" data-connect-folder @click.stop="emit('connect', folder)" />
-                </template>
-            </SwitchCase>
         </template>
     </ListRow>
 </template>

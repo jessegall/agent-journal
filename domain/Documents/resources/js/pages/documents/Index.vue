@@ -18,7 +18,6 @@ import {
     report as reportRoute,
 } from "@generated/routes/documents";
 import type { DocumentsPage, LibraryList, LibraryRow } from "@generated/types/documents";
-import DocumentActions from "./partials/DocumentActions.vue";
 import DocumentRecord from "./partials/DocumentRecord.vue";
 import ReportRecord from "./partials/ReportRecord.vue";
 import LibraryListRow from "./partials/LibraryListRow.vue";
@@ -167,9 +166,6 @@ function isOpen(item: Shown): boolean {
                                 :href="readUrl(item)"
                                 :selected="isOpen(item)"
                             />
-                            <template v-if="item.kind === 'doc'"
-                                ><DocumentActions :number="item.row.card.number"
-                            /></template>
                         </li>
                     </template>
                 </ul>

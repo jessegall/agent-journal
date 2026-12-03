@@ -1,12 +1,14 @@
 <script setup lang="ts">
 import { computed } from "vue";
+import { router } from "@inertiajs/vue3";
+import Button from "@library/Button";
 import Notice from "@library/Notice";
 import Reader from "@library/Reader";
 import RecordMenu from "@library/RecordMenu";
 import TextLink from "@library/TextLink";
 import { dateTime } from "@library/format";
 import RecordComments from "@domain/comments/exports/RecordComments";
-import { revision as revisionRoute, settleDocument } from "@generated/routes/documents";
+import { openDocument, revision as revisionRoute, settleDocument } from "@generated/routes/documents";
 import type { DocumentRecordView } from "@generated/types/documents";
 import DocumentComments from "../DocumentComments.vue";
 import DocumentFeedback from "../DocumentFeedback.vue";
@@ -30,6 +32,10 @@ const editingWord = computed(
     () => ({ free: "free", held_by_viewer: "held by you", held: `held by ${holder.value}` })[editing.value.status],
 );
 
+function edit(): void {
+    router.post(openDocument.url(record.value.number), {}, { preserveScroll: true });
+}
+
 const TABS = [
     { key: "text", label: "Text" },
     { key: "history", label: "History" },
@@ -41,7 +47,12 @@ const TABS = [
 <template>
     <Reader :title="record.title" :abstract="record.abstract" data-document-record>
         <template #meta>Doc {{ record.number }} · revision {{ record.revision }}</template>
-        <template #actions><RecordMenu :menu="view.actions" /></template>
+        <template #actions>
+            <template v-if="editing.status === 'free'">
+                <Button size="small" variant="bordered" data-edit-document @click="edit">Edit</Button>
+            </template>
+            <RecordMenu :menu="view.actions" />
+        </template>
         <div class="mt-3 flex flex-col gap-3">
             <template v-if="view.feedback.recipients.length > 0"><DocumentFeedback v-bind="view.feedback" /></template>
             <template v-if="editing.status === 'held_by_viewer' && editing.draft">

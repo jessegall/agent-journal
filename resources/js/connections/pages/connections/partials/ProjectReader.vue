@@ -6,7 +6,8 @@ import FormErrors from "@library/FormErrors";
 import ListPager from "@library/ListPager";
 import SettingGroup from "@library/SettingGroup";
 import SettingRow from "@library/SettingRow";
-import type { ProjectReader } from "@library/CoreTypes";
+import type { ProjectExportRowData, ProjectReader } from "@library/CoreTypes";
+import FolderActions from "./FolderActions.vue";
 import { sendPageAction } from "@library/pageActions";
 import { remove } from "@generated/routes/connections/projects";
 import { remove as removeWorktree } from "@generated/routes/connections/worktrees";
@@ -15,10 +16,10 @@ import ProjectWorkspacePicker from "./ProjectWorkspacePicker.vue";
 import HintText from "@library/HintText";
 
 /**
- * One project read beside the list: the agents working in it and the other agents, each page on its own; on a project
- * whose folder is verified the owner sets each agent's access there.
+ * One project read beside the list: its folder's state and action, the agents working in it and the other agents, each
+ * page on its own; on a project whose folder is verified the owner sets each agent's access there.
  */
-const props = defineProps<{ reader: ProjectReader }>();
+const props = defineProps<{ reader: ProjectReader; folder?: ProjectExportRowData | null }>();
 // A refused change, such as agents still working in the project, comes back as the page's errors.
 const page = usePage<{ errors: Record<string, string> }>();
 const project = computed(() => props.reader.project);
@@ -50,6 +51,9 @@ function removeProject(): void {
                 </span>
             </template>
         </div>
+        <template v-if="folder">
+            <FolderActions :folder="folder" />
+        </template>
         <FormErrors :errors="page.props.errors" />
         <template v-if="reader.hasReadyFolder">
             <p class="text-small text-text-3" data-worktree-availability>

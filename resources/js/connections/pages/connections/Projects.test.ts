@@ -120,7 +120,7 @@ describe("the Projects page", () => {
         expect(view.text()).toContain("No projects");
     });
 
-    it("lists the exported folders, connecting a new one and retrying a failed one", () => {
+    it("lists the exported folders as plain rows, and opens one that is no project yet with its action", async () => {
         const view = mount(Projects, {
             props: {
                 projects: [shop],
@@ -128,17 +128,20 @@ describe("the Projects page", () => {
                 machineFolders: [], exports: [
                     { id: "orchard", machinePath: "/srv/orchard", projectId: null, status: null, diagnostic: null, isBound: true },
                     { id: "books", machinePath: "/srv/my books", projectId: "p", status: "failed", diagnostic: "export_missing", isBound: true },
-                    { id: "shop", machinePath: "/srv/shop", projectId: "q", status: "ready", diagnostic: null, isBound: true },
+                    { id: "shop", machinePath: "/srv/shop", projectId: "p-shop", status: "ready", diagnostic: null, isBound: true },
                     { id: "old", machinePath: "/srv/old", projectId: "r", status: "removed", diagnostic: null, isBound: true },
                 ],
             },
         });
 
+        expect(view.get("[data-project-reader]").get("[data-folder-action]").text()).toBe("Check again");
+
         const folders = view.findAll("[data-exported-folder]");
-        expect(folders.map((folder) => folder.find("[data-connect-folder]").exists())).toEqual([true, true, true, false]);
-        expect(folders[2]?.get("[data-connect-folder]").attributes("aria-label")).toBe("Check again");
-        expect(folders[3]?.find("[data-reattach-folder]").exists()).toBe(true);
+        expect(view.find("[data-exported-folder] button").exists()).toBe(false);
         expect(folders[1]?.text()).toContain("export_missing");
+
+        await folders[0]?.trigger("click");
+        expect(view.get("[data-folder-reader]").get("[data-folder-action]").text()).toBe("Connect");
         expect(folders[2]?.get("[data-exported-folder-status]").attributes("aria-label")).toBe("Connected");
     });
 

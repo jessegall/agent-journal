@@ -5,15 +5,17 @@ import ReaderStart from "@library/ReaderStart";
 import ListReaderLayout from "@library/ListReaderLayout";
 import PageHeader from "@library/PageHeader";
 import { useListQuery } from "@library/useListQuery";
+import { computed, ref } from "vue";
 import type { ProjectsPage } from "@library/CoreTypes";
 import AddProjectDialog from "./partials/AddProjectDialog.vue";
 import ConnectedProjects from "./partials/ConnectedProjects.vue";
+import FolderReader from "./partials/FolderReader.vue";
 import ProjectReader from "./partials/ProjectReader.vue";
 
 /**
  * The owner's projects, and the one shown beside them: the agents working in it, and the others to assign to it.
  */
-defineProps<{
+const props = defineProps<{
     projects: NonNullable<ProjectsPage["projects"]>;
     shown?: ProjectsPage["shown"];
     exports: NonNullable<ProjectsPage["exports"]>;
@@ -24,7 +26,13 @@ defineProps<{
 }>();
 const { visit } = useListQuery();
 
+/** The folder that is no project yet shown in the reader, chosen in the list on this page alone. */
+const shownFolderId = ref<string | null>(null);
+const shownFolder = computed(() => props.exports.find((folder) => folder.id === shownFolderId.value) ?? null);
+const shownProjectFolder = computed(() => props.exports.find((folder) => folder.projectId === props.shown?.project.id) ?? null);
+
 function openProject(projectId: string): void {
+    shownFolderId.value = null;
     visit({ shown: projectId, assignedPage: null, otherPage: null });
 }
 
@@ -52,11 +60,15 @@ setLayoutProps({ title: "Projects" });
             </template>
             <template #list>
                 <ConnectedProjects :exports="exports" :refusal="exportRefusal ?? null" :projects="projects"
-                    :machine-folders="machineFolders" :shown-id="shown?.project.id ?? null" @open="openProject" />
+                    :machine-folders="machineFolders" :shown-id="shown?.project.id ?? null" :shown-folder-id="shownFolderId"
+                    @open="openProject" @open-folder="shownFolderId = $event" />
             </template>
             <template #reader>
-                <template v-if="shown">
-                    <ProjectReader :reader="shown" />
+                <template v-if="shownFolder">
+                    <FolderReader :folder="shownFolder" />
+                </template>
+                <template v-else-if="shown">
+                    <ProjectReader :reader="shown" :folder="shownProjectFolder" />
                 </template>
                 <template v-else>
                     <ReaderStart

@@ -21,13 +21,13 @@ const card = (number: string, title: string) => ({
 const filters = { attention: "active" as const, page: 1, perPage: 50, query: null, revisions: false, after: null };
 
 describe("the Documents page", () => {
-    it("lists and counts documents and reports, each opening at its own address with only chosen filters", () => {
+    it("lists and counts documents and reports with their project, each opening at its own address with only chosen filters", () => {
         const view = mount(Index, {
             props: {
                 filters: { ...filters, query: "design" },
                 type: "all" as const,
                 documents: { rows: [{ card: card("3", "Design"), project: null }], next: null, total: 3 },
-                reports: { rows: [{ card: card("8", "Review"), project: null }], next: null, total: 2 },
+                reports: { rows: [{ card: card("8", "Review"), project: "Shop" }], next: null, total: 2 },
                 canDraft: false,
                 record: null,
             },
@@ -35,6 +35,9 @@ describe("the Documents page", () => {
 
         expect(view.get("[data-library-row='doc-3']").text()).toContain("doc 3 · Design");
         expect(view.get("[data-library-row='report-8']").text()).toContain("report 8 · Review");
+        expect(view.get("[data-library-row='doc-3']").text()).toContain("Global");
+        expect(view.get("[data-library-row='report-8']").text()).toContain("Shop");
+        expect(view.find("[data-document-actions]").exists()).toBe(false);
         const href = view.get("[data-library] li:nth-child(2) a").attributes("href") ?? "";
         const address = new URL(href, "https://journal.example.com");
         expect([address.pathname, [...address.searchParams.keys()]]).toEqual(["/documents/reports/8", ["query"]]);
