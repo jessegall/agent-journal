@@ -21,12 +21,18 @@ final class RunScriptTestControllerTestDraftPostTest extends GuardedRouteEntryTe
     protected function arrange(TestJournal $journal): RouteCall
     {
         $journal->owner()->installProfiles()->user('Member');
-        $scenario = new ScriptScenario('claude-code', [new ScriptScenarioStep('prompt', [])]);
+        $scenario = new ScriptScenario('claude-code', [new ScriptScenarioStep('prompt')]);
         $run = new ScriptTestRunResource((string) Str::ulid(), 0, 1, '', 'owner', false, $scenario, '/unused', []);
 
         return RouteCall::as(Caller::User)
             ->parameters(['profile' => 'agent'])
-            ->payload(['workingVersion' => 0, 'scenario' => ['protocol' => 'claude-code', 'steps' => [['trigger' => 'prompt', 'payload' => [], 'expectedCommands' => [], 'expectedExit' => 0]]]])
+            ->payload([
+                'workingVersion' => 0,
+                'scenario' => [
+                    'protocol' => 'claude-code',
+                    'steps' => [['trigger' => 'prompt', 'payload' => '{}', 'expectedCommands' => [], 'expectedExit' => 0]],
+                ],
+            ])
             ->expects(RunScriptTestCommand::class)
             ->reply(RunScriptTestCommand::class, $run)
             ->hiddenFrom('Member');

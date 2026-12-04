@@ -23,10 +23,15 @@ final class RunScriptTestToolTest extends McpToolEntryTestCase
         $start = $journal->owner()->installProfiles()->signedStart('Editor', 'script-editor');
 
         return ToolCall::by($start)
-            ->arguments(['profile' => 'agent', 'request_key' => 'script-one', 'working_version' => 0, 'scenario' => ['protocol' => 'claude-code', 'steps' => [['trigger' => 'prompt', 'payload' => []]]]])
+            ->arguments([
+                'profile' => 'agent',
+                'request_key' => 'script-one',
+                'working_version' => 0,
+                'scenario' => ['protocol' => 'claude-code', 'steps' => [['trigger' => 'prompt', 'payload' => '{}']]],
+            ])
             ->reply(RunScriptTestCommand::class, new ScriptTestRunResource(
                 (string) Str::ulid(), 0, 1, '', 'owner', false,
-                new ScriptScenario('claude-code', [new ScriptScenarioStep('prompt', [])]), '/unused', [],
+                new ScriptScenario('claude-code', [new ScriptScenarioStep('prompt')]), '/unused', [],
             ))
             ->expects(RunScriptTestCommand::class);
     }

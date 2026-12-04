@@ -9,6 +9,7 @@ use App\Processes\Readers\ProfileDraftReader;
 use App\Profiles\Data\ProfileDraftData;
 use App\Profiles\Models\ProfileDraft;
 use App\Profiles\Models\ProfileDraftEdit;
+use App\Profiles\Models\ScriptEditorBinding;
 use App\Profiles\Support\DraftHistory;
 
 final readonly class EditScriptDraftHandler implements CommandHandler
@@ -17,6 +18,7 @@ final readonly class EditScriptDraftHandler implements CommandHandler
 
     public function handle(EditScriptDraftCommand $command): ProfileDraftData
     {
+        ScriptEditorBinding::assertAccessTo($command->profile, $command->dispatchedBy());
         $draft = ProfileDraft::lockFor($command->profile);
         $change = $this->history->translate($draft, $command->change);
         $draft->edit($change);

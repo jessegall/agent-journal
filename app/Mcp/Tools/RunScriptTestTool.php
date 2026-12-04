@@ -23,7 +23,9 @@ final class RunScriptTestTool extends ScriptTool
         return [
             'profile' => $schema->string()->required(),
             'working_version' => $schema->integer()->min(0)->required(),
-            'scenario' => $schema->object()->required(),
+            'scenario' => $schema->object()
+                ->description('A protocol and a list of steps. Each step names a trigger and can supply payload as JSON text.')
+                ->required(),
         ];
     }
 

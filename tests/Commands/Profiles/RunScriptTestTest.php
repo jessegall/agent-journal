@@ -7,6 +7,7 @@ namespace Tests\Commands\Profiles;
 use App\Profiles\Data\ProfileKey;
 use App\Scripts\Commands\RunScriptTest\RunScriptTestCommand;
 use App\Scripts\Data\ScriptScenario;
+use App\Scripts\Data\ScriptScenarioResponse;
 use App\Scripts\Data\ScriptScenarioStep;
 use App\Scripts\Data\ScriptTestAnswer;
 use App\Scripts\Data\ScriptTestReceipt;
@@ -26,14 +27,16 @@ final class RunScriptTestTest extends TestCase
     {
         $this->journal->owner()->installProfiles();
         $scenario = new ScriptScenario('claude-code', [
-            new ScriptScenarioStep('prompt', []),
-            new ScriptScenarioStep('stop', []),
+            new ScriptScenarioStep('prompt', '{"prompt":"Review the working draft"}'),
+            new ScriptScenarioStep('stop', commandResults: [new ScriptScenarioResponse('check-workspace', false)]),
         ]);
 
         $run = $this->journal->asOwner(new RunScriptTestCommand(ProfileKey::fromString('agent'), 0, $scenario));
 
         $this->assertSame(0, $run->workingVersion);
         $this->assertSame(2, $run->stepCount);
+        $this->assertSame('Review the working draft', $run->scenario->steps[0]->payloadFields()['prompt']);
+        $this->assertFalse($run->scenario->steps[1]->responseToCommand('check-workspace'));
     }
 
     public function test_a_completed_step_keeps_its_receipt_and_resumes_at_the_next_ordinal(): void
@@ -41,13 +44,13 @@ final class RunScriptTestTest extends TestCase
         Queue::fake([AdvanceScriptTest::class]);
         $this->journal->owner()->installProfiles();
         $scenario = new ScriptScenario('claude-code', [
-            new ScriptScenarioStep('stop', []),
-            new ScriptScenarioStep('prompt', []),
+            new ScriptScenarioStep('stop'),
+            new ScriptScenarioStep('prompt'),
         ]);
         $resource = $this->journal->asOwner(new RunScriptTestCommand(ProfileKey::fromString('agent'), 0, $scenario));
         $run = ScriptTestRun::findLockedById($resource->id);
         $target = $run->frame->target();
-        $receipt = new ScriptTestReceipt('check-workspace', [], true, false);
+        $receipt = new ScriptTestReceipt('check-workspace', '{}', true, false);
         $answer = new ScriptTestAnswer(1, 'STOP', ['check-workspace'], [], '', '', 0, false, 2, [$receipt]);
 
         $run->advance($answer);

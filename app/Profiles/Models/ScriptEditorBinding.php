@@ -135,6 +135,15 @@ final class ScriptEditorBinding extends JournalModel
             && $this->stopped_at === null && $this->removed_at === null;
     }
 
+    public static function assertAccessTo(ProfileKey $profile, ActorReference $actor): void
+    {
+        Profile::findLockedByKey($profile);
+
+        if ($actor->isAgent()) {
+            self::requireForAgent($profile, $actor);
+        }
+    }
+
     // ----------[ Transformers ]----------
 
     public function asResource(): ScriptEditorBindingResource

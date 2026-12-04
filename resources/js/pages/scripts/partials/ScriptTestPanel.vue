@@ -43,11 +43,11 @@ function runSelected(): void {
         protocol: protocol.value,
         steps: [{
             trigger: recording.value,
-            payload: {},
+            payload: "{}",
             expectedCommands: [],
             expectedExit: 0,
-            reads: {},
-            commandResults: {},
+            reads: [],
+            commandResults: [],
             expectedRefusal: false,
         }],
     });

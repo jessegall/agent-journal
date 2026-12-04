@@ -50,10 +50,11 @@ final readonly class ScriptRecordings
         }
 
         $recorded = $recordings[$step->trigger] ?? throw ProfileDraftRefused::invalidScenario();
-        $payload = array_replace($recorded, array_intersect_key($step->payload, array_flip(['prompt', 'last_assistant_message'])));
+        $overrides = array_intersect_key($step->payloadFields(), array_flip(['prompt', 'last_assistant_message']));
+        $payload = array_replace($recorded, $overrides);
         HookPayload::validate($payload);
 
-        return clone ($step, ['payload' => $payload]);
+        return $step->withPayloadFields($payload);
     }
 
     /** @return array<string, array<string, mixed>> */

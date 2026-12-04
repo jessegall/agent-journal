@@ -23,7 +23,7 @@ final class CancelScriptTestTest extends TestCase
     {
         $this->journal->owner()->installProfiles();
         $profile = ProfileKey::fromString('agent');
-        $scenario = new ScriptScenario('claude-code', [new ScriptScenarioStep('stop', [])]);
+        $scenario = new ScriptScenario('claude-code', [new ScriptScenarioStep('stop')]);
         $run = $this->journal->asOwner(new RunScriptTestCommand($profile, 0, $scenario));
 
         $this->journal->asOwner(new CancelScriptTestCommand($profile, $run->id));

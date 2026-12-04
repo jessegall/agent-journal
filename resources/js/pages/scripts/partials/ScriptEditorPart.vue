@@ -93,7 +93,7 @@ const vocabulary = computed<ScriptVocabulary>(() => ({
             .filter((object) => object.isAvailable)
             .map((object) => [object.key, Object.keys(object.members)]),
     ),
-    commands: Object.keys(draft.value.commands),
+    commands: draft.value.commands.map((command) => command.key),
     events: data.value.language.events,
     hooks: data.value.language.hooks,
     dispatches: data.value.language.commands,
@@ -109,11 +109,18 @@ function text(): string {
  */
 function check(): Promise<void> {
     const source = text();
+    const commands = Object.fromEntries(draft.value.commands.map((command) => [command.key, {
+        executable: command.executable,
+        arguments: command.arguments,
+        directory: command.directory,
+        effects: command.effects,
+        timeout_seconds: command.timeoutSeconds,
+    }]));
 
     return new Promise((done) => {
         keyedPost(
             props.checkForm.url,
-            { profile: draft.value.profile, source, commands: draft.value.commands },
+            { profile: draft.value.profile, source, commands },
             crypto.randomUUID(),
             {
                 onAccepted: (flash) => {

@@ -75,12 +75,12 @@ final readonly class ScriptTestDriver
             $event = $this->events->event($step);
             $trigger = $this->moments->eventTrigger($compiled, $event) ?? $step->trigger;
             [$effects, $refused, $receipts] = $this->rehearsal->effects(
-                $compiled, $trigger, $event, $authorization, $step->commandResults,
+                $compiled, $trigger, $event, $authorization, $step,
             );
             $reply = DriverReply::emptyObject();
         } else {
             $adapter = $this->adapters->for($protocol)->withFileGuard(new GuardedFiles($this->files, $this->texts));
-            $payload = HookPayload::from($step->payload);
+            $payload = HookPayload::from($step->payloadFields());
             $identity = new HookIdentity($target->agentId, $target->sessionId, (string) $ordinal, '');
             $observation = NativeHookObservation::fromPayload($protocol, $identity, $payload);
             $call = $adapter->callFor($payload, $identity);
@@ -96,7 +96,7 @@ final readonly class ScriptTestDriver
                 $scriptInput = $this->moments->hookInput($compiled, $input, $observation);
                 $trigger = substr($scriptInput->methodName(), 2);
                 [$effects, $refused, $receipts] = $this->rehearsal->effects(
-                    $compiled, $trigger, $scriptInput, $authorization, $step->commandResults,
+                    $compiled, $trigger, $scriptInput, $authorization, $step,
                 );
                 $stack = new AgentStack([], $this->frames, $target);
                 $decision = Decision::allow();
@@ -125,7 +125,7 @@ final readonly class ScriptTestDriver
             if (! $call->walksStack()) {
                 $trigger = NativeHookObservation::TRIGGER;
                 [$effects, $refused, $receipts] = $this->rehearsal->effects(
-                    $compiled, $trigger, $observation, $authorization, $step->commandResults,
+                    $compiled, $trigger, $observation, $authorization, $step,
                 );
             }
         }

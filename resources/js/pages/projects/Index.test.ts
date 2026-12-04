@@ -216,6 +216,7 @@ describe("the Projects page", () => {
             props: {
                 projects: [shop],
                 shown: reader,
+                isLocalInstallation: true,
                 githubAccount, machineFolders: [], exports: [
                     { id: "notes", name: "notes", machinePath: "/srv/notes", projectId: null, status: null, diagnostic: null, isBound: true },
                     { id: "shop", name: "shop", machinePath: "/srv/shop", projectId: "q", status: "ready", diagnostic: null, isBound: true },

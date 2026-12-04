@@ -5,11 +5,11 @@ declare(strict_types=1);
 namespace App\Profiles\Data;
 
 use App\Profiles\Data\Flows\FlowGraphData;
+use App\Scripts\Data\NamedCommand;
 use App\Scripts\Data\ScriptSource;
 use App\Scripts\Dtos\ScriptCheck;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Data;
-use Spatie\LaravelData\Optional;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
@@ -20,19 +20,20 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 final class ProfileDraftData extends Data
 {
     /**
-     * @param  array<string, mixed>  $commands
+     * @param  list<NamedCommand>  $commands
      * @param  list<ScriptDiagnostic>  $diagnostics
      */
     public function __construct(
         public readonly string $profile,
         public readonly int $revision,
         public readonly string $source,
+        #[DataCollectionOf(NamedCommand::class)]
         public readonly array $commands,
         #[DataCollectionOf(ScriptDiagnostic::class)]
         public readonly array $diagnostics,
         public readonly string|null $graphDigest,
         public readonly string $catalogueDigest,
-        public readonly FlowGraphData|Optional $flowchart,
+        public readonly FlowGraphData|null $flowchart,
         public readonly int $workingVersion = 0,
     ) {}
 
@@ -46,21 +47,18 @@ final class ProfileDraftData extends Data
         ScriptCheck $check,
         int $workingVersion = 0,
     ): self {
-        $fields = [
-            'profile' => $profile,
-            'revision' => $revision,
-            'workingVersion' => $workingVersion,
-            'source' => $source->text,
-            'commands' => $source->definitions(),
-            'diagnostics' => $check->diagnostics,
-            'graphDigest' => $check->compiled?->definitionDigest,
-            'catalogueDigest' => $check->catalogueDigest,
-        ];
+        $flowchart = $check->compiled === null ? null : FlowGraphData::fromCompiled($check->compiled);
 
-        if ($check->compiled !== null) {
-            $fields['flowchart'] = FlowGraphData::fromCompiled($check->compiled);
-        }
-
-        return self::from($fields);
+        return new self(
+            $profile,
+            $revision,
+            $source->text,
+            $source->commands,
+            $check->diagnostics,
+            $check->compiled?->definitionDigest,
+            $check->catalogueDigest,
+            $flowchart,
+            $workingVersion,
+        );
     }
 }

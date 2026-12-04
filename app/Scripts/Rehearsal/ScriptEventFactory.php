@@ -26,7 +26,7 @@ final readonly class ScriptEventFactory
     {
         $key = substr($step->trigger, strlen('EVENT '));
         $class = $this->catalogue->events()[$key] ?? throw ProfileDraftRefused::invalidScenario();
-        $arguments = $step->payload;
+        $arguments = $step->payloadFields();
 
         try {
             foreach ($this->reflectors->make($class)->constructor() as $constructor) {

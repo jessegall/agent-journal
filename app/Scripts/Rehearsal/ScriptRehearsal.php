@@ -6,6 +6,7 @@ namespace App\Scripts\Rehearsal;
 
 use App\Profiles\Data\ProfileAuthorization;
 use App\Scripts\Data\CompiledScript;
+use App\Scripts\Data\ScriptScenarioStep;
 use App\Scripts\Data\ScriptTestReceipt;
 use App\Scripts\ScriptCatalogue;
 use App\Scripts\ScriptMomentExecution;
@@ -16,7 +17,6 @@ final readonly class ScriptRehearsal
     public function __construct(private ScriptMomentExecution $moments, private CommandRegistry $commands) {}
 
     /**
-     * @param array<string, bool> $responses
      * @return array{list<string>, list<string>, list<ScriptTestReceipt>}
      */
     public function effects(
@@ -24,7 +24,7 @@ final readonly class ScriptRehearsal
         string $trigger,
         object $input,
         ProfileAuthorization $authorization,
-        array $responses,
+        ScriptScenarioStep $step,
     ): array {
         $allowed = [];
         $refused = [];
@@ -34,8 +34,8 @@ final readonly class ScriptRehearsal
             $grant = $this->commands->applicationAuthorizeOf($command::class);
 
             $admitted = $grant->isDefined() && $authorization->admits($command::class, $grant->get())->isAllowed;
-            $arguments = get_object_vars($command);
-            $receipts[] = new ScriptTestReceipt($key, $arguments, $admitted, $responses[$key] ?? null);
+            $arguments = json_encode((object) get_object_vars($command), JSON_THROW_ON_ERROR);
+            $receipts[] = new ScriptTestReceipt($key, $arguments, $admitted, $step->responseToCommand($key));
 
             if ($admitted) {
                 $allowed[] = $key;

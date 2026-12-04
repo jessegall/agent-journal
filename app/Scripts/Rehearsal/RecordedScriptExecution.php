@@ -29,8 +29,8 @@ final class RecordedScriptExecution implements ScriptExecution
     public function run(NamedCommand $command): StepOutcome
     {
         $admitted = $this->access->decide(ProductionExecution::operationFor($command))->isAllowed;
-        $response = $this->step->commandResults[$command->key] ?? null;
-        $this->receipts[] = new ScriptTestReceipt($command->key, [], $admitted, $response);
+        $response = $this->step->responseToCommand($command->key);
+        $this->receipts[] = new ScriptTestReceipt($command->key, '{}', $admitted, $response);
 
         if (! $admitted) {
             $this->refused[] = $command->key;
@@ -39,11 +39,11 @@ final class RecordedScriptExecution implements ScriptExecution
         }
 
         $this->commands[] = $command->key;
-        if (! array_key_exists($command->key, $this->step->commandResults)) {
+        if ($response === null) {
             return StepOutcome::uncertain("The scenario supplies no result for {$command->key}.");
         }
 
-        if ($this->step->commandResults[$command->key]) {
+        if ($response) {
             return StepOutcome::completed('passed');
         }
 
@@ -53,26 +53,27 @@ final class RecordedScriptExecution implements ScriptExecution
     public function check(BooleanOperand $condition): StepOutcome
     {
         $key = "{$condition->object}.{$condition->member}";
-        if (! array_key_exists($key, $this->step->reads)) {
+        $response = $this->step->responseToRead($key);
+        if ($response === null) {
             return StepOutcome::uncertain("The scenario supplies no value for {$key}.");
         }
 
-        return $this->holds($condition, $key) ? StepOutcome::completed('passed') : StepOutcome::failed("{$key} did not pass.");
+        if ($response !== $condition->isNegated) {
+            return StepOutcome::completed('passed');
+        }
+
+        return StepOutcome::failed("{$key} did not pass.");
     }
 
     public function branch(BooleanOperand $condition): StepOutcome
     {
         $key = "{$condition->object}.{$condition->member}";
-        if (! array_key_exists($key, $this->step->reads)) {
+        $response = $this->step->responseToRead($key);
+        if ($response === null) {
             return StepOutcome::uncertain("The scenario supplies no value for {$key}.");
         }
 
-        return StepOutcome::completed($this->holds($condition, $key) ? 'true' : 'false');
-    }
-
-    private function holds(BooleanOperand $condition, string $key): bool
-    {
-        return $this->step->reads[$key] !== $condition->isNegated;
+        return StepOutcome::completed($response !== $condition->isNegated ? 'true' : 'false');
     }
 
     public function yieldToActor(string $guidance): StepOutcome
