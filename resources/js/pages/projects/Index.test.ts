@@ -120,8 +120,8 @@ describe("the Projects page", () => {
         expect(view.get("[data-project-agent]").text()).toContain("Works in its own worktree");
     });
 
-    it("names the computer and path of a project whose folder is on another computer, and offers to disconnect it", () => {
-        const linkedFolder = { hostMachineName: "lees-mac", path: "/Users/lee/tunler", line: "The files stay on that computer." };
+    it("names the machine and path of a project whose folder is on another machine, and offers to disconnect it", () => {
+        const linkedFolder = { hostMachineName: "lees-mac", path: "/Users/lee/tunler", line: "The files stay on that machine." };
         const view = mountProjects({
             props: { projects: [shop], shown: { ...reader, isDisconnectable: true, linkedFolder }, machineFolders: [], exports: [], githubAccount },
         });

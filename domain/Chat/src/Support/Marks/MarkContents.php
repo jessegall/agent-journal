@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Support\Marks;
 
-use App\Http\Enums\Emphasis;
 use App\Skills\Contracts\SkillRepository;
 use App\Skills\Dtos\SkillEntry;
 use App\Skills\FrontMatter;
@@ -13,7 +12,6 @@ use Domain\Chat\Contracts\Docking\DockPart;
 use Domain\Chat\Data\MarkSnapshot;
 use Domain\Chat\Data\MarkSubject;
 use Domain\Chat\Enums\MarkSubjectType;
-use Domain\Chat\Support\Cards\Button;
 use Domain\Chat\Support\Cards\DestinationArgument;
 use Domain\Chat\Support\Cards\DockDestination;
 use Domain\Chat\Support\Cards\RichText;
@@ -72,11 +70,23 @@ final readonly class MarkContents
     {
         $body = FrontMatter::without($skill->rendered->markdown);
         $html = MarkdownText::body($body)->toSafeHtml();
-        $page = new DockDestination(self::SKILL_PAGE, new DestinationArgument('skill', $skill->key->key));
 
-        return [
-            new RichText('skill', $html),
-            new Button('open-skill', 'Open skill', Emphasis::Secondary, $page),
-        ];
+        return [new RichText('skill', $html)];
+    }
+
+    /**
+     * The page a mark's dialog links to with Inspect: the skill it loaded, while the journal still has it.
+     */
+    public function destinationOf(MarkSnapshot $shown): DockDestination|null
+    {
+        $skill = $this->skillOf($shown->subject);
+
+        if ($skill === null) {
+            return null;
+        }
+
+        $argument = new DestinationArgument('skill', $skill->key->key);
+
+        return new DockDestination(self::SKILL_PAGE, $argument);
     }
 }

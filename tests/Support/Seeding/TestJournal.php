@@ -563,8 +563,8 @@ final class TestJournal
     }
 
     /**
-     * A folder on another computer linked as a project the way its folder line links it: the owner asks for a line,
-     * its script reports the path, the computer's name and the folder key it made, and the owner confirms; the linked
+     * A folder on another machine linked as a project the way its folder line links it: the owner asks for a line,
+     * its script reports the path, the machine's name and the folder key it made, and the owner confirms; the linked
      * folder is given back.
      */
     public function linkedFolder(string $path, string $hostMachineName, string $folderKey = ''): HostMachineFolder

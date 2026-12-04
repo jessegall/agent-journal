@@ -64,7 +64,7 @@ final class RecordProjectExportPathRequest extends FormRequest
     }
 
     /**
-     * The name of the computer the folder is on, when it is not the journal's own.
+     * The name of the machine the folder is on, when it is not the journal's own.
      */
     public function hostMachineName(): string|null
     {

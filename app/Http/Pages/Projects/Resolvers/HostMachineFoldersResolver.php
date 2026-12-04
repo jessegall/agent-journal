@@ -9,7 +9,7 @@ use App\Projects\Models\HostMachineFolder;
 use App\Projects\Resources\HostMachineFolderResource;
 
 /**
- * The folders linked from other computers, each with its project, its computer's name and its path there; the page is
+ * The folders linked from other machines, each with its project, its machine's name and its path there; the page is
  * the owner's alone, so the paths reach no one else.
  *
  * @extends Resolver<list<HostMachineFolderResource>>

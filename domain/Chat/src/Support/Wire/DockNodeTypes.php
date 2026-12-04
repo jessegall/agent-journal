@@ -40,7 +40,7 @@ final readonly class DockNodeTypes implements TransformedProvider
             $this->alias('CardWidth', $this->widthUnion()),
             $this->alias(
                 'DockHeader',
-                '{title: string; icon: DockIcon; state: StateLabelNode | null; details: DockNode[]; width: CardWidth}',
+                '{title: string; value: string; icon: DockIcon; state: StateLabelNode | null; details: DockNode[]; width: CardWidth}',
             ),
             $this->alias(
                 'DockCardEnvelope',

@@ -33,6 +33,7 @@ final class AgentsControllerAgentGetTest extends GuardedRouteEntryTestCase
                 ->where('shown.sessionModel', $session?->model)
                 ->where('shown.sessions.0.id', $session?->id)
                 ->where('shown.subagents.0.label', 'Reader')
+                ->has('shown.lists')
                 ->where('layout.selectedKey', $writer->id)
                 ->etc(),
         );

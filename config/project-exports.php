@@ -32,7 +32,7 @@ return [
     'refusal' => 'project-exports/refusal.txt',
 
     // The updater's mark on the journal's machine, a random id, and the installation folder's path there: a folder's
-    // command checks the mark so it never reports a folder of another computer.
+    // command checks the mark so it never reports a folder of another machine.
     'machine_id' => 'storage/installation/machine-id',
     'installation_root' => 'storage/installation/root.txt',
 

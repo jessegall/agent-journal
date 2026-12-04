@@ -1,0 +1,77 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Tasks\Support;
+
+use App\Actors\ActorReference;
+use App\Agents\Contracts\AgentRecordList;
+use App\Agents\Data\AgentRecordPageData;
+use App\Agents\Models\Agent;
+use App\Http\Navigation\Enums\Icon;
+use App\Http\Pages\ListPage\Data\ListPageRowData;
+use App\Support\Assign\AssigneeIdentity;
+use App\Support\NumberedPage;
+use Domain\Tasks\Dtos\TaskCard;
+use Domain\Tasks\Dtos\TaskFilters;
+use Domain\Tasks\Repositories\TaskRepository;
+
+/**
+ * The tasks an agent holds, as the Tasks tab of its page lists them.
+ */
+final readonly class AgentTasksList implements AgentRecordList
+{
+    public function __construct(private TaskRepository $tasks) {}
+
+    public function key(): string
+    {
+        return 'tasks';
+    }
+
+    public function label(): string
+    {
+        return 'Tasks';
+    }
+
+    public function emptyNotice(): string
+    {
+        return 'No tasks';
+    }
+
+    public function countOf(string $agentId): int
+    {
+        $firstOne = new NumberedPage(1, 1);
+        $filters = new TaskFilters(page: $firstOne);
+
+        return $this->tasks->assignedTo($this->holderOf($agentId), $filters)->total;
+    }
+
+    public function pageOf(string $agentId, string $search, NumberedPage $page): AgentRecordPageData
+    {
+        $filters = new TaskFilters(search: $search, page: $page);
+        $held = $this->tasks->assignedTo($this->holderOf($agentId), $filters);
+        $rows = array_map($this->rowOf(...), $held->cards);
+
+        return new AgentRecordPageData($rows, $held->total);
+    }
+
+    private function holderOf(string $agentId): AssigneeIdentity
+    {
+        $agent = ActorReference::ofClass(Agent::class, $agentId);
+
+        return AssigneeIdentity::ofActorReference($agent);
+    }
+
+    private function rowOf(TaskCard $card): ListPageRowData
+    {
+        $href = route('tasks.task', ['task' => $card->number], false);
+
+        return new ListPageRowData(
+            key: (string) $card->number,
+            label: "Task {$card->number} · {$card->title}",
+            line: $card->status->standingWord(),
+            href: $href,
+            icon: Icon::Tasks,
+        );
+    }
+}

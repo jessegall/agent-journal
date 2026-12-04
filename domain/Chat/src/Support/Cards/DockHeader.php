@@ -27,6 +27,7 @@ final readonly class DockHeader
         public StateLabel|null $state = null,
         public array $details = [],
         public CardWidth $width = CardWidth::Fitted,
+        public string $value = '',
     ) {
         if (trim($title) === '') {
             throw DockCardInvalid::blankName();

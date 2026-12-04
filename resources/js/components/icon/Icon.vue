@@ -65,7 +65,8 @@ const shapes = {
         '<path d="M8 1.9l1.85 3.8 4.15.6-3 2.95.7 4.15L8 11.45 4.3 13.4l.7-4.15-3-2.95 4.15-.6Z" fill="currentColor" stroke-linejoin="round"/>',
     "dots-vertical":
         '<circle cx="8" cy="3.5" r="1.3" fill="currentColor" stroke="none"/><circle cx="8" cy="8" r="1.3" fill="currentColor" stroke="none"/><circle cx="8" cy="12.5" r="1.3" fill="currentColor" stroke="none"/>',
-    spark: '<path d="M8 1.8v12.4M1.8 8h12.4M3.6 3.6l8.8 8.8M12.4 3.6l-8.8 8.8"/>',
+    bolt: '<path d="M9 1.5L3.5 9H8l-1 5.5L12.5 7H8l1-5.5z"/>',
+    chip: '<rect x="4" y="4" width="8" height="8" rx="1.2"/><path d="M6.5 6.5h3v3h-3zM6 1.8V4M10 1.8V4M6 12v2.2M10 12v2.2M1.8 6H4M1.8 10H4M12 6h2.2M12 10h2.2"/>',
     knot: '<path d="M8 2.2c2.6 0 4 1.6 4 3.3S10.4 8 8 8 4 9.4 4 10.8s1.4 3 4 3 4-1.4 4-3-1.4-2.8-4-2.8-4-1.3-4-2.5 1.4-3.3 4-3.3Z"/>',
     reply: '<path d="M6.5 3.5 2.5 7.5l4 4"/><path d="M2.5 7.5h6.2a4.3 4.3 0 0 1 4.3 4.3v.7"/>',
     smile: '<circle cx="8" cy="8" r="5.75"/><path d="M5.6 9.4a2.9 2.9 0 0 0 4.8 0"/><path d="M6 6.4v.1M10 6.4v.1"/>',

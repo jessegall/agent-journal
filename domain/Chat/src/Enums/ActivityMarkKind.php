@@ -20,15 +20,26 @@ enum ActivityMarkKind: string
     case MemoryWeighed = 'memory_weighed';
 
     /**
-     * The mark's line in the chat, naming its subject: the skill, or the memory by its number.
+     * The mark's line in the chat: what happened, with its subject shown after it as the mark's value.
      */
-    public function line(string $subject): string
+    public function line(): string
     {
         return match ($this) {
-            self::SkillRead => "Skill {$subject} loaded",
-            self::MemorySaved => "Saved memory {$subject}",
-            self::MemoryRevised => "Revised memory {$subject}",
-            self::MemoryWeighed => "Weighed memory {$subject}",
+            self::SkillRead => 'Skill loaded',
+            self::MemorySaved => 'Memory saved',
+            self::MemoryRevised => 'Memory revised',
+            self::MemoryWeighed => 'Memory weighed',
+        };
+    }
+
+    /**
+     * The mark's value: the skill, or the memory by its number.
+     */
+    public function valueOf(string $subject): string
+    {
+        return match ($this) {
+            self::SkillRead => $subject,
+            self::MemorySaved, self::MemoryRevised, self::MemoryWeighed => "#{$subject}",
         };
     }
 
@@ -61,8 +72,20 @@ enum ActivityMarkKind: string
             ],
         };
 
-        $line = $this->line($subject);
+        $line = $this->line();
+        $value = $this->valueOf($subject);
 
-        return MarkSnapshot::bounded($line, $icon, Tone::Neutral, $status, null, '', null, CardWidth::Fitted, $about);
+        return MarkSnapshot::bounded(
+            $line,
+            $icon,
+            Tone::Neutral,
+            $status,
+            StateMark::Done,
+            '',
+            null,
+            CardWidth::Fitted,
+            $about,
+            $value,
+        );
     }
 }

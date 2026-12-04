@@ -6,7 +6,6 @@ namespace Domain\Chat\Tests\Machinery;
 
 use App\Skills\Contracts\SkillRepository;
 use Domain\Chat\Enums\ActivityMarkKind;
-use Domain\Chat\Support\Cards\Button;
 use Domain\Chat\Support\Cards\RichText;
 use Domain\Chat\Support\Marks\MarkContents;
 use Domain\Chat\Tests\TestCase;
@@ -22,16 +21,18 @@ final class MarkContentsTest extends TestCase
 {
     use RefreshHookDatabase;
 
-    public function test_a_skill_mark_shows_the_skill_and_a_button_that_opens_it(): void
+    public function test_a_skill_mark_shows_the_skill_and_its_dialog_inspects_the_skill_page(): void
     {
         $skill = $this->app->make(SkillRepository::class)->all()[0];
         $shown = ActivityMarkKind::SkillRead->snapshotOf($skill->key->key);
+        $contents = $this->app->make(MarkContents::class);
 
-        $parts = $this->app->make(MarkContents::class)->partsOf($shown);
+        $parts = $contents->partsOf($shown);
+        $inspected = $contents->destinationOf($shown);
 
-        $argument = $parts[1]->target->arguments[0];
-        $this->assertSame([RichText::class, Button::class], array_map(get_class(...), $parts));
-        $this->assertSame(['skill', $skill->key->key], [$argument->name, $argument->value]);
+        $argument = $inspected?->arguments[0];
+        $this->assertSame([RichText::class], array_map(get_class(...), $parts));
+        $this->assertSame(['skill', $skill->key->key], [$argument?->name, $argument?->value]);
     }
 
     public function test_a_mark_of_a_skill_that_is_gone_or_of_a_memory_shows_nothing_more(): void
@@ -42,5 +43,6 @@ final class MarkContentsTest extends TestCase
         $memory = $contents->partsOf(ActivityMarkKind::MemorySaved->snapshotOf('12'));
 
         $this->assertSame([[], []], [$gone, $memory]);
+        $this->assertNull($contents->destinationOf(ActivityMarkKind::MemorySaved->snapshotOf('12')));
     }
 }

@@ -299,4 +299,17 @@ final class Inbox extends JournalModel implements Assignee, LabelledInbox, Reada
     {
         $query->where('name', $name);
     }
+
+    /**
+     * The inboxes whose label holds the words, in any case.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function labelHolding(Builder $query, string $words): void
+    {
+        $pattern = "%{$words}%";
+
+        $query->whereLike('label', $pattern, caseSensitive: false);
+    }
 }

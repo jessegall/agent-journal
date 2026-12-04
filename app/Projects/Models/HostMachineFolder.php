@@ -17,8 +17,8 @@ use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
 
 /**
- * A folder on another computer that its owner linked to the journal by running the folder line there: the project it
- * is, the computer's name and the folder's path on it.
+ * A folder on another machine that its owner linked to the journal by running the folder line there: the project it
+ * is, the machine's name and the folder's path on it.
  *
  * @property string $id
  * @property string $project_id
@@ -49,7 +49,7 @@ final class HostMachineFolder extends JournalModel implements ReadableModel
     // ----------[ Constructors ]----------
 
     /**
-     * The reported folder on its computer becomes the project's folder, owned by whoever linked it.
+     * The reported folder on its machine becomes the project's folder, owned by whoever linked it.
      */
     public static function create(ProjectExportAttempt $attempt, Project $project): self
     {
@@ -69,7 +69,7 @@ final class HostMachineFolder extends JournalModel implements ReadableModel
     // ----------[ Mutations ]----------
 
     /**
-     * The owner disconnected the project: the journal no longer lists the folder, which stays on its computer.
+     * The owner disconnected the project: the journal no longer lists the folder, which stays on its machine.
      */
     public function remove(): void
     {
@@ -85,7 +85,7 @@ final class HostMachineFolder extends JournalModel implements ReadableModel
     // ----------[ Queries ]----------
 
     /**
-     * The folders linked from other computers that are not removed, newest first.
+     * The folders linked from other machines that are not removed, newest first.
      *
      * @return list<self>
      */
@@ -95,7 +95,7 @@ final class HostMachineFolder extends JournalModel implements ReadableModel
     }
 
     /**
-     * The project's linked folder on another computer, locked for its removal; none for a project with no such folder.
+     * The project's linked folder on another machine, locked for its removal; none for a project with no such folder.
      */
     public static function findLockedLinkedOfProject(string $projectId): self|null
     {
@@ -119,7 +119,7 @@ final class HostMachineFolder extends JournalModel implements ReadableModel
     }
 
     /**
-     * The project's folder linked from another computer; none for a project with no such folder, or a removed one.
+     * The project's folder linked from another machine; none for a project with no such folder, or a removed one.
      */
     public static function findLinkedOfProject(string $projectId): self|null
     {

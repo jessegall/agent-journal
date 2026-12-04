@@ -44,7 +44,7 @@ final readonly class ConfirmProjectExportAttemptHandler implements CommandHandle
     }
 
     /**
-     * A folder on another computer becomes a project of its own, linked to that computer and path; nothing is added to
+     * A folder on another machine becomes a project of its own, linked to that machine and path; nothing is added to
      * the journal's machine.
      *
      * @throws ProjectFolderRefused when nothing was reported, or the request ended

@@ -150,6 +150,24 @@
         "module": "generated/types/core/index.ts"
     },
     {
+        "class": "App\\Agents\\Data\\AgentRecordListData",
+        "owner": "agents",
+        "symbol": "AgentRecordListData",
+        "module": "generated/types/agents/index.ts"
+    },
+    {
+        "class": "App\\Agents\\Data\\AgentRecordPageData",
+        "owner": "agents",
+        "symbol": "AgentRecordPageData",
+        "module": "generated/types/agents/index.ts"
+    },
+    {
+        "class": "App\\Agents\\Data\\AgentRecordsInput",
+        "owner": "agents",
+        "symbol": "AgentRecordsInput",
+        "module": "generated/types/agents/index.ts"
+    },
+    {
         "class": "App\\Agents\\Data\\AgentSessionRowData",
         "owner": "core",
         "symbol": "AgentSessionRowData",

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Pages\Agents;
 
+use App\Agents\Data\AgentRecordListData;
 use App\Agents\Data\AgentSessionRowData;
 use App\Http\Pages\ListPage\Data\ListPageRowData;
 use Carbon\CarbonImmutable;
@@ -22,6 +23,7 @@ final class AgentReader extends Data
     /**
      * @param  list<AgentSessionRowData>  $sessions
      * @param  list<ListPageRowData>  $subagents
+     * @param  list<AgentRecordListData>  $lists
      */
     public function __construct(
         #[Ulid]
@@ -43,5 +45,7 @@ final class AgentReader extends Data
         public readonly array $sessions,
         #[DataCollectionOf(ListPageRowData::class)]
         public readonly array $subagents,
+        #[DataCollectionOf(AgentRecordListData::class)]
+        public readonly array $lists,
     ) {}
 }

@@ -9,7 +9,7 @@ use App\Projects\Contracts\HostMachineFolderEvent;
 use DateTimeImmutable;
 
 /**
- * A folder on another computer was linked to the journal as a project.
+ * A folder on another machine was linked to the journal as a project.
  */
 final readonly class HostMachineFolderConnected implements ConnectionEvent, HostMachineFolderEvent
 {

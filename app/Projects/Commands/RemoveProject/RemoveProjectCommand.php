@@ -11,7 +11,7 @@ use App\Projects\Policies\ConnectionsPolicy;
 
 /**
  * The owner disconnects a project while it keeps no worktree: its folder, exported here or linked from another
- * computer, leaves the projects agents may use and its agents leave it; its contents, history and ids stay.
+ * machine, leaves the projects agents may use and its agents leave it; its contents, history and ids stay.
  *
  * @extends Command<null>
  */

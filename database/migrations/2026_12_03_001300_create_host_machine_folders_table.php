@@ -7,7 +7,7 @@ use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
 /**
- * A folder on another computer, linked to the journal from that computer: its project, the machine's name and the
+ * A folder on another machine, linked to the journal from that machine: its project, the machine's name and the
  * folder's path there. The report of a folder names the machine it came from when that is not the journal's.
  */
 return new class extends Migration

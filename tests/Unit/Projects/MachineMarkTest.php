@@ -11,8 +11,8 @@ use App\Support\Files\Enums\Place;
 use Tests\TestCase;
 
 /**
- * A folder's command first reads the updater's mark on the journal's machine: unmarked, it names no other computer;
- * marked, it compares the id in the installation folder with the journal's and names the computer when they differ.
+ * A folder's command first reads the updater's mark on the journal's machine: unmarked, it names no other machine;
+ * marked, it compares the id in the installation folder with the journal's and names the machine when they differ.
  */
 final class MachineMarkTest extends TestCase
 {
@@ -39,12 +39,12 @@ final class MachineMarkTest extends TestCase
         }
     }
 
-    public function test_an_unmarked_journal_names_no_other_computer(): void
+    public function test_an_unmarked_journal_names_no_other_machine(): void
     {
         $this->assertSame(':;', $this->mark()->machineLine());
     }
 
-    public function test_a_marked_journal_names_another_computer_by_the_id_in_its_installation_folder(): void
+    public function test_a_marked_journal_names_another_machine_by_the_id_in_its_installation_folder(): void
     {
         $this->files->write(FilePath::in(Place::Project, self::ID_FILE), self::MACHINE_ID."\n");
         $this->files->write(FilePath::in(Place::Project, self::ROOT_FILE), "/srv/journal\n");
@@ -56,7 +56,7 @@ final class MachineMarkTest extends TestCase
         $this->assertStringContainsString('m=$(hostname', $line);
     }
 
-    public function test_a_root_a_shell_line_cannot_hold_plainly_names_no_other_computer(): void
+    public function test_a_root_a_shell_line_cannot_hold_plainly_names_no_other_machine(): void
     {
         $this->files->write(FilePath::in(Place::Project, self::ID_FILE), self::MACHINE_ID."\n");
         $this->files->write(FilePath::in(Place::Project, self::ROOT_FILE), "/srv/my journal\n");

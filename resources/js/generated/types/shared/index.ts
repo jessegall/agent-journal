@@ -22,8 +22,8 @@ prev_page_url: string | null,
 export type CursorPaginatorInterface<TKey, TValue> = CursorPaginator<TKey, TValue>;
 export type DisclosureNode = {type: 'disclosure'; key: string; title: string; initial: 'open' | 'closed'; children: DockNode[]};
 export type DockCardEnvelope = {version: 1; placementId: string; source: {type: string; id: string}; accessibleName: string; header: DockHeader; open: DockLink | null; root: DockNode | null};
-export type DockHeader = {title: string; icon: DockIcon; state: StateLabelNode | null; details: DockNode[]; width: CardWidth};
-export type DockIcon = 'home' | 'speech' | 'plan' | 'todos' | 'rules' | 'docs' | 'activity' | 'accounts' | 'connections' | 'sequence' | 'clock' | 'settings' | 'agents' | 'skill' | 'folder' | 'file' | 'term' | 'refresh' | 'back' | 'plus' | 'tick' | 'memory' | 'spark' | 'minimize' | 'records';
+export type DockHeader = {title: string; value: string; icon: DockIcon; state: StateLabelNode | null; details: DockNode[]; width: CardWidth};
+export type DockIcon = 'home' | 'speech' | 'plan' | 'todos' | 'rules' | 'docs' | 'activity' | 'accounts' | 'connections' | 'sequence' | 'clock' | 'settings' | 'agents' | 'skill' | 'folder' | 'file' | 'term' | 'refresh' | 'back' | 'plus' | 'tick' | 'memory' | 'chip' | 'bolt' | 'minimize' | 'records';
 export type DockLink = {page: string; href: string};
 export type DockNode = StackNode | RowNode | GroupNode | DisclosureNode | SubtitleNode | StateLabelNode | CountedProgressNode | IndeterminateProgressNode | DurationNode | ConsoleOutputNode | MessagesExcerptNode | ButtonNode | RichTextNode;
 export type DurationNode = {type: 'duration'; key: string; startedAt: string; finishedAt: string | null};

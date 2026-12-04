@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import TitleValue from "./TitleValue.vue";
 import { ref } from "vue";
 import IconButton from "@components/button/IconButton.vue";
 import Icon from "@components/icon/Icon.vue";
@@ -9,7 +10,7 @@ import HeaderBar from "@components/layout/HeaderBar.vue";
  * A card docked beside a chat, focusable and labelled with its title: the header bar every docked card shares above
  * its content, which sits flush and folds away. Enter opens it; it rises in, still under reduced motion.
  */
-withDefaults(defineProps<{ title: string; icon: IconName; canOpen?: boolean }>(), { canOpen: true });
+withDefaults(defineProps<{ title: string; value?: string; icon: IconName; canOpen?: boolean }>(), { canOpen: true, value: "" });
 
 defineEmits<{ open: []; undock: [] }>();
 
@@ -26,6 +27,9 @@ const isFolded = ref(false);
         @keydown.enter.self="canOpen && $emit('open')"
     >
         <HeaderBar :title="title" density="card">
+            <template v-if="value" #title-end>
+                <TitleValue :value="value" />
+            </template>
             <template #icon="{ size }">
                 <Icon :name="icon" :size="size" />
             </template>

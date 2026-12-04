@@ -249,6 +249,9 @@ const panelCards = computed(() =>
     timeline.entries.value.flatMap((entry) => (entry.event === undefined ? [] : [entry.event])),
 );
 const openedRecord = computed(() => openedRecordOf(panelCards.value, chosenRecord.value));
+const openedEntry = computed(
+    () => timeline.entries.value.findLast((entry) => entry.event !== undefined && recordKey(entry.event) === chosenRecord.value) ?? null,
+);
 
 const split = useChatSplit();
 
@@ -466,7 +469,7 @@ watch(isShown, readOnOpen);
                             />
                         </template>
                         <template v-if="openedRecord !== null">
-                            <RecordPanel :card="openedRecord" @close="closeRecord" />
+                            <RecordPanel :card="openedRecord" :at="openedEntry?.createdAt" :by="openedEntry?.authorLabel" @close="closeRecord" />
                         </template>
                         <p role="status" aria-live="polite" class="sr-only">
                             {{ owner?.announcement.value }} {{ arrival }}

@@ -37,6 +37,7 @@ final readonly class CardEncoder implements CardEncoderContract
      * @return array{
      *     title: string,
      *     icon: string,
+     *     value: string,
      *     state: array<string, mixed>|null,
      *     details: list<array<string, mixed>>,
      *     width: string,
@@ -46,6 +47,7 @@ final readonly class CardEncoder implements CardEncoderContract
     {
         return [
             'title' => $header->title,
+            'value' => $header->value,
             'icon' => $header->icon->value,
             'state' => $this->stateOf($header),
             'details' => array_map($this->node(...), $header->details),

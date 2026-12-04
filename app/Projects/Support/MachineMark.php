@@ -11,8 +11,8 @@ use Illuminate\Container\Attributes\Config;
 
 /**
  * The mark the updater leaves on the journal's machine: a random id in the installation folder, and that folder's
- * path on the machine. A folder's command reads it first, so run on another computer it reports that computer's name
- * with the folder, which is then linked as a folder on that computer.
+ * path on the machine. A folder's command reads it first, so run on another machine it reports that machine's name
+ * with the folder, which is then linked as a folder on that machine.
  */
 final readonly class MachineMark
 {
@@ -30,7 +30,7 @@ final readonly class MachineMark
     ) {}
 
     /**
-     * The shell step the command runs first: on another computer it puts that computer's name in m, and where the
+     * The shell step the command runs first: on another machine it puts that machine's name in m, and where the
      * journal was never marked, such as a development checkout no updater runs in, it leaves m empty.
      */
     public function machineLine(): string

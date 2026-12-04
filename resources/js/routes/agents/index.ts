@@ -236,6 +236,80 @@ agentForm.head = (args: { agent: string | number } | [agent: string | number ] |
 agent.form = agentForm
 
 /**
+* @see \App\Http\Controllers\Agents\DeleteAgentController::__invoke
+* @see Http/Controllers/Agents/DeleteAgentController.php:22
+* @route '/agents/{agent}/delete'
+*/
+export const deleteMethod = (args: { agent: string | number } | [agent: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+    url: deleteMethod.url(args, options),
+    method: 'post',
+})
+
+deleteMethod.definition = {
+    methods: ["post"],
+    url: '/agents/{agent}/delete',
+} satisfies RouteDefinition<["post"]>
+
+/**
+* @see \App\Http\Controllers\Agents\DeleteAgentController::__invoke
+* @see Http/Controllers/Agents/DeleteAgentController.php:22
+* @route '/agents/{agent}/delete'
+*/
+deleteMethod.url = (args: { agent: string | number } | [agent: string | number ] | string | number, options?: RouteQueryOptions) => {
+    if (typeof args === 'string' || typeof args === 'number') {
+        args = { agent: args }
+    }
+
+    if (Array.isArray(args)) {
+        args = {
+            agent: args[0],
+        }
+    }
+
+    args = applyUrlDefaults(args)
+
+    const parsedArgs = {
+        agent: args.agent,
+    }
+
+    return deleteMethod.definition.url
+            .replace('{agent}', parsedArgs.agent.toString())
+            .replace(/\/+$/, '') + queryParams(options)
+}
+
+/**
+* @see \App\Http\Controllers\Agents\DeleteAgentController::__invoke
+* @see Http/Controllers/Agents/DeleteAgentController.php:22
+* @route '/agents/{agent}/delete'
+*/
+deleteMethod.post = (args: { agent: string | number } | [agent: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+    url: deleteMethod.url(args, options),
+    method: 'post',
+})
+
+/**
+* @see \App\Http\Controllers\Agents\DeleteAgentController::__invoke
+* @see Http/Controllers/Agents/DeleteAgentController.php:22
+* @route '/agents/{agent}/delete'
+*/
+const deleteMethodForm = (args: { agent: string | number } | [agent: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+    action: deleteMethod.url(args, options),
+    method: 'post',
+})
+
+/**
+* @see \App\Http\Controllers\Agents\DeleteAgentController::__invoke
+* @see Http/Controllers/Agents/DeleteAgentController.php:22
+* @route '/agents/{agent}/delete'
+*/
+deleteMethodForm.post = (args: { agent: string | number } | [agent: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+    action: deleteMethod.url(args, options),
+    method: 'post',
+})
+
+deleteMethod.form = deleteMethodForm
+
+/**
 * @see \App\Http\Controllers\Agents\StopAgentController::__invoke
 * @see Http/Controllers/Agents/StopAgentController.php:19
 * @route '/agents/{agent}/stop'
@@ -535,6 +609,7 @@ const agents = {
     retire: Object.assign(retire, retire),
     list: Object.assign(list, list),
     agent: Object.assign(agent, agent),
+    delete: Object.assign(deleteMethod, deleteMethod),
     stop: Object.assign(stop, stop),
     model: Object.assign(model, model),
     effort: Object.assign(effort, effort),

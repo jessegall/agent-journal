@@ -38,7 +38,7 @@ final class ProjectsControllerProjectsGetTest extends GuardedRouteEntryTestCase
         );
     }
 
-    public function test_a_project_linked_from_another_computer_can_be_disconnected(): void
+    public function test_a_project_linked_from_another_machine_can_be_disconnected(): void
     {
         $journal = $this->journal->owner();
         $linked = $journal->linkedFolder('/Users/lee/tunler', 'lees-mac');

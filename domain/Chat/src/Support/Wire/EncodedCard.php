@@ -47,6 +47,7 @@ final readonly class EncodedCard implements JsonSerializable
     {
         $plainHeader = [
             'title' => $header->title,
+            'value' => $header->value,
             'icon' => $header->icon->value,
             'state' => null,
             'details' => [],

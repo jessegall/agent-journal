@@ -19,6 +19,15 @@ describe("HeaderBar", () => {
         expect(texts).toEqual(["Back", "Close"]);
     });
 
+    it("puts what follows the title, such as a value, right after it", () => {
+        const view = mount(HeaderBar, {
+            props: { title: "Skill loaded" },
+            slots: { icon, "title-end": "<span data-value>journal-shell</span>" },
+        });
+
+        expect(view.get("b").element.nextElementSibling?.hasAttribute("data-value")).toBe(true);
+    });
+
     it("draws a smaller tile and icon in a card than in a panel", () => {
         const panel = mount(HeaderBar, { props: { title: "Terminal" }, slots: { icon } });
         const card = mount(HeaderBar, { props: { title: "Terminal", density: "card" }, slots: { icon } });

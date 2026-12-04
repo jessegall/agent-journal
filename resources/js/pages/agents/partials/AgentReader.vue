@@ -1,5 +1,9 @@
 <script setup lang="ts">
+import AgentRecordTab from "./AgentRecordTab.vue";
 import AgentRunSettings from "@components/agents/AgentRunSettings.vue";
+import ConfirmAction from "@components/dialog/ConfirmAction.vue";
+import DeleteAgentController from "@/actions/App/Http/Controllers/Agents/DeleteAgentController";
+import { sendPageAction } from "@shared/pageActions";
 import SettingGroup from "@components/display/SettingGroup.vue";
 import SettingRow from "@components/display/SettingRow.vue";
 import ListPageRow from "@components/list/ListPageRow.vue";
@@ -15,8 +19,17 @@ import { computed, ref, watch } from "vue";
  */
 const props = defineProps<{ agent: AgentReader }>();
 const chosen = ref("general");
+const deleting = ref(false);
+
+function deleteAgent(): void {
+    deleting.value = true;
+    const route = DeleteAgentController(props.agent.id);
+
+    sendPageAction(route, {}, { only: ["layout", "shown"], onFinish: () => (deleting.value = false) });
+}
 const tabs = computed(() => [
     { key: "general", label: "General" },
+    ...props.agent.lists.map((list) => ({ key: list.key, label: list.label, count: list.count })),
     { key: "sessions", label: "Session history", count: props.agent.sessions.length },
     { key: "subagents", label: "Subagents", count: props.agent.subagents.length },
 ]);
@@ -35,12 +48,23 @@ function periodOf(startedAt: string | null, endedAt: string | null): string {
 
 <template>
     <Reader compact :title="agent.name" data-agent-reader>
+        <template #actions>
+            <span data-delete-agent>
+                <ConfirmAction
+                    label="Delete agent"
+                    :question="`Delete ${agent.name}? It stops and leaves the list; its history stays.`"
+                    confirm-label="Delete"
+                    :pending="deleting"
+                    @confirm="deleteAgent"
+                />
+            </span>
+        </template>
         <Tabs v-model="chosen" :tabs="tabs" label="Agent">
             <template #general>
                 <SettingGroup label="Runs on">
                     <SettingRow title="Driver">{{ agent.sessionDriverLabel ?? "Not started" }}</SettingRow>
+                    <AgentRunSettings :agent="agent" />
                 </SettingGroup>
-                <AgentRunSettings :agent="agent" />
                 <SettingGroup label="Agent">
                     <SettingRow title="Project">{{ agent.project }}</SettingRow>
                     <SettingRow title="Profile"><code>{{ agent.profileKey }}</code></SettingRow>
@@ -71,6 +95,9 @@ function periodOf(startedAt: string | null, endedAt: string | null): string {
                         </li>
                     </template>
                 </ul>
+            </template>
+            <template v-for="list in agent.lists" :key="list.key" #[list.key]>
+                <AgentRecordTab :agent-id="agent.id" :list="list" />
             </template>
             <template #subagents>
                 <template v-if="agent.subagents.length === 0">

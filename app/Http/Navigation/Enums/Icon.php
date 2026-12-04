@@ -31,7 +31,8 @@ enum Icon: string
     case Add = 'plus';
     case Done = 'tick';
     case Memory = 'memory';
-    case Model = 'spark';
+    case Model = 'chip';
+    case Effort = 'bolt';
     case Compacted = 'minimize';
     case Records = 'records';
 }

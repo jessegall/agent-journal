@@ -6,6 +6,7 @@ use App\Accounts\AccountOwnerCheck;
 use App\Http\Controllers\Agents\AgentsController;
 use App\Http\Controllers\Agents\ChangeAgentEffortController;
 use App\Http\Controllers\Agents\ChangeAgentModelController;
+use App\Http\Controllers\Agents\DeleteAgentController;
 use App\Http\Controllers\Agents\RetireAgentController;
 use App\Http\Controllers\Agents\StopAgentController;
 use App\Http\Controllers\Agents\SwitchAgentController;
@@ -26,6 +27,10 @@ Route::middleware(['web', 'auth', 'journal.user'])->group(function (): void {
         ->name('agents.agent')
         ->middleware('journal.check:'.AccountOwnerCheck::class)
         ->defaults(DeclaredPages::PAGE_MARK, true);
+    Route::post('/agents/{agent}/delete', DeleteAgentController::class)
+        ->whereUlid('agent')
+        ->name('agents.delete')
+        ->middleware('journal.check:'.AccountOwnerCheck::class);
     Route::post('/agents/{agent}/stop', StopAgentController::class)->whereUlid('agent')->name('agents.stop');
     Route::post('/agents/{agent}/model', ChangeAgentModelController::class)->whereUlid('agent')->name('agents.model');
     Route::post('/agents/{agent}/effort', ChangeAgentEffortController::class)->whereUlid('agent')->name('agents.effort');

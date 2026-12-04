@@ -39,7 +39,7 @@ final class RecordProjectExportPathTest extends TestCase
         );
     }
 
-    public function test_a_folder_reported_from_another_computer_keeps_that_computers_name(): void
+    public function test_a_folder_reported_from_another_machine_keeps_that_machines_name(): void
     {
         $attemptId = $this->journal->owner()->asOwner(new IssueProjectExportAttemptCommand('digest-1', null));
 

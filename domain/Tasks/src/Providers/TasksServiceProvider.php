@@ -7,6 +7,7 @@ namespace Domain\Tasks\Providers;
 use App\Access\Contracts\ReadEntitlements;
 use App\Access\Contracts\SystemEntryPolicies;
 use App\Access\Dtos\ReadEntitlement;
+use App\Agents\Contracts\AgentRecordList;
 use App\Records\Contracts\RecordSummaryRegistry as RecordSummaryRegistryContract;
 use Domain\Tasks\Contracts\TaskActivityRepository as TaskActivityResolverContract;
 use Domain\Tasks\Contracts\TaskAssignmentRepository as TaskAssignmentResolverContract;
@@ -25,6 +26,7 @@ use Domain\Tasks\Repositories\TaskActivityRepository;
 use Domain\Tasks\Repositories\TaskAssignmentRepository;
 use Domain\Tasks\Repositories\TaskRepository;
 use Domain\Tasks\Repositories\TaskWaitRepository;
+use Domain\Tasks\Support\AgentTasksList;
 use Domain\Tasks\Support\TaskSummaries;
 use Illuminate\Support\ServiceProvider;
 
@@ -58,6 +60,6 @@ final class TasksServiceProvider extends ServiceProvider
         $reads->declare('tasks_assigned', $readGrant);
         $systemEntries->allow(BindTaskCheckResults::ENTRY, TaskPolicy::class);
         $this->loadRoutesFrom(dirname(__DIR__, 2).'/routes/pages.php');
-
+        $this->app->tag([AgentTasksList::class], AgentRecordList::TAG);
     }
 }

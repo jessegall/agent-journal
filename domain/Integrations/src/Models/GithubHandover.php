@@ -18,7 +18,7 @@ use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
 
 /**
- * An owner's request to connect GitHub with the GitHub CLI's login on a computer: it waits for the script of its one
+ * An owner's request to connect GitHub with the GitHub CLI's login on a machine: it waits for the script of its one
  * line to hand the login over with its one-time code, of which only a digest is kept.
  *
  * @property string $id

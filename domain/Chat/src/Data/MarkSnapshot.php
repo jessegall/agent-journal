@@ -39,6 +39,7 @@ final class MarkSnapshot extends Data
         public readonly RecordIdentity|null $destination,
         public readonly CardWidth $width = CardWidth::Fitted,
         public readonly MarkSubject|null $subject = null,
+        public readonly string $value = '',
     ) {}
 
     /**
@@ -55,8 +56,10 @@ final class MarkSnapshot extends Data
         RecordIdentity|null $destination,
         CardWidth $width = CardWidth::Fitted,
         MarkSubject|null $subject = null,
+        string $value = '',
     ): self {
         $lineText = SnapshotText::within($line, self::LINE_BYTES);
+        $valueText = SnapshotText::within($value, self::LINE_BYTES);
         $statusText = SnapshotText::within($status, self::STATUS_BYTES);
         $detailText = SnapshotText::within($detail, self::DETAIL_BYTES);
 
@@ -70,6 +73,7 @@ final class MarkSnapshot extends Data
             $destination,
             $width,
             $subject,
+            $valueText,
         );
 
         while (! $snapshot->fitsStorage()) {
@@ -116,6 +120,7 @@ final class MarkSnapshot extends Data
             $this->destination,
             $this->width,
             $this->subject,
+            $this->value,
         );
     }
 

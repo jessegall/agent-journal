@@ -6,6 +6,7 @@ namespace Domain\Chat\Providers;
 
 use App\Access\Contracts\ReadEntitlements;
 use App\Access\Dtos\ReadEntitlement;
+use App\Agents\Contracts\AgentRecordList;
 use App\Agents\Models\AgentRestart;
 use App\Http\Contracts\AgentConversationAddress;
 use App\Http\Contracts\HomeDestination;
@@ -28,6 +29,7 @@ use Domain\Chat\Listeners\RecordChatMark;
 use Domain\Chat\Models\ActivityMark;
 use Domain\Chat\Policies\MessagePinPolicy;
 use Domain\Chat\Queries\QuestionNotificationTargetQuery;
+use Domain\Chat\Support\AgentChatsList;
 use Domain\Chat\Support\ChatDepartureService;
 use Domain\Chat\Support\ChatHome;
 use Domain\Chat\Support\ChatOfAgent;
@@ -68,6 +70,7 @@ final class ChatServiceProvider extends ServiceProvider
         $this->app->singleton(PartMap::class, PartMap::standard(...));
         $this->app->singleton(ChatMarkRegistry::class);
         $this->app->tag([DockNodeTypes::class], TypeScriptServiceProvider::PROVIDER_TAG);
+        $this->app->tag([AgentChatsList::class], AgentRecordList::TAG);
         $this->app->bind(ProblemConversationContract::class, ProblemConversation::class);
         $this->app->bind(HomeDestination::class, ChatHome::class);
         $this->app->bind(ScriptEditorConversationContribution::class, ScriptEditorChat::class);

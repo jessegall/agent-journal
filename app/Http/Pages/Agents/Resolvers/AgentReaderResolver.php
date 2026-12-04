@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Http\Pages\Agents\Resolvers;
 
+use App\Agents\AgentRecordListService;
+use App\Agents\Data\AgentRecordListData;
 use App\Agents\Data\AgentSessionRowData;
 use App\Agents\Models\Agent;
 use App\Agents\Models\AgentSession;
@@ -27,6 +29,7 @@ final class AgentReaderResolver extends Resolver
         private readonly AgentsRequest $request,
         private readonly DriverService $drivers,
         private readonly AgentListItem $items,
+        private readonly AgentRecordListService $recordLists,
     ) {}
 
     public function resolve(): AgentReader|Optional
@@ -41,6 +44,7 @@ final class AgentReaderResolver extends Resolver
         $session = $agent->latestSession?->asResource();
         $sessions = array_map($this->sessionRowOf(...), AgentSession::findHistoryOf($resource->id));
         $subagents = array_map($this->subagentRowOf(...), Agent::findSubagentsOf($resource->id));
+        $lists = $this->listsOf($resource->id);
         $project = $this->items->projectOf($agent);
         $liveSessionId = $this->liveSessionIdOf($resource->id);
         $driverLabel = $this->driverLabelOf($agent);
@@ -62,7 +66,24 @@ final class AgentReaderResolver extends Resolver
             lastWorkedAt: $resource->updatedAt,
             sessions: $sessions,
             subagents: $subagents,
+            lists: $lists,
         );
+    }
+
+    /**
+     * The list tabs the domains offer, each with how many records the agent has in it.
+     *
+     * @return list<AgentRecordListData>
+     */
+    private function listsOf(string $agentId): array
+    {
+        $lists = [];
+
+        foreach ($this->recordLists->all() as $list) {
+            $lists[] = AgentRecordListData::ofAgent($list, $agentId);
+        }
+
+        return $lists;
     }
 
     private function liveSessionIdOf(string $agentId): string|null

@@ -8,7 +8,7 @@ use App\States\Contracts\Events\Event;
 use DateTimeImmutable;
 
 /**
- * A fact about a folder linked from another computer: every event of that subject implements it, so a listener typed
+ * A fact about a folder linked from another machine: every event of that subject implements it, so a listener typed
  * on it receives them all.
  */
 interface HostMachineFolderEvent extends Event

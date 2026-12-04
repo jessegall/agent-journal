@@ -36,7 +36,10 @@ const look = computed(() => LOOKS[props.density]);
             <slot name="status" />
         </span>
         <div class="min-w-0 flex-1" tabindex="-1">
-            <b class="block truncate font-medium text-text" :class="look.title">{{ title }}</b>
+            <div class="flex min-w-0 items-center">
+                <b class="block truncate font-medium text-text" :class="look.title">{{ title }}</b>
+                <slot name="title-end" />
+            </div>
             <template v-if="subline">
                 <small class="block truncate text-text-3" :class="look.subline" data-header-bar-subline>{{
                     subline

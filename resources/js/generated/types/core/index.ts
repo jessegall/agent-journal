@@ -3,6 +3,7 @@ import { RequestPauseReason, RequestStatus, ClassificationStatus, EvidenceSource
 import { RepositoryImportData } from '../connections';
 import { SignInMethod, SignInStatus, AccountRowData, AccountListData, CommandDirectory } from '../accounts';
 import { RecordMenuTargetData } from '../shell';
+import { AgentRecordListData } from '../agents';
 import { ProfileScriptData, FlowGraphData, ProfileRunStatus, StepStatus } from '../scripts';
 import { LoginInput } from '../web';
 export type AccessRuleType = 'explicit_denial' | 'protected_path' | 'unclassified' | 'operation_grant' | 'scope_grant' | 'not_granted';
@@ -96,6 +97,7 @@ readonly createdAt: string | null,
 readonly lastWorkedAt: string | null,
 readonly sessions: AgentSessionRowData[],
 readonly subagents: ListPageRowData[],
+readonly lists: AgentRecordListData[],
 };
 export type AgentResource = {
 readonly id: string,
@@ -383,7 +385,7 @@ readonly hostMachineName: string,
 readonly path: string,
 readonly createdAt: string | null,
 };
-export type Icon = 'home' | 'speech' | 'plan' | 'todos' | 'rules' | 'docs' | 'activity' | 'accounts' | 'connections' | 'sequence' | 'clock' | 'settings' | 'agents' | 'skill' | 'folder' | 'file' | 'term' | 'refresh' | 'back' | 'plus' | 'tick' | 'memory' | 'spark' | 'minimize' | 'records';
+export type Icon = 'home' | 'speech' | 'plan' | 'todos' | 'rules' | 'docs' | 'activity' | 'accounts' | 'connections' | 'sequence' | 'clock' | 'settings' | 'agents' | 'skill' | 'folder' | 'file' | 'term' | 'refresh' | 'back' | 'plus' | 'tick' | 'memory' | 'chip' | 'bolt' | 'minimize' | 'records';
 export type InboxMemberResource = {
 readonly id: string,
 readonly inboxId: string,

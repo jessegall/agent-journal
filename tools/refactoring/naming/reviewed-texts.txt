@@ -20,6 +20,7 @@ Access
 Account
 Accounts
 Activate this bundle
+Active
 Actor
 Add a secret
 Add a skill
@@ -28,6 +29,7 @@ Add another
 Add it as a new account
 Add project
 Add to project
+Agent
 Agent containers
 Agent pages
 Agents
@@ -126,11 +128,13 @@ Couldn't load notifications
 Couldn't refresh notifications
 Couldn’t add the repository
 Couldn’t read {{ search.failedRoots.join(", ") }}. Check Docker’s file sharing.
+Created
 Default
 Default account for new agents
 Default effort
 Default model
 Delete
+Delete agent
 Detail
 Disable
 Disabled
@@ -149,6 +153,7 @@ Dropped compared with the rule in use: {{ revision.removedClasses.join(", ") || 
 Duration
 Earlier fixes
 Edit
+Effort
 Email
 End session
 Engine
@@ -177,6 +182,7 @@ For older lines, run
 Full
 Gateway
 Gateway runtime
+General
 General work
 GitHub did not answer
 GitHub is not available
@@ -196,6 +202,7 @@ Interrupt
 Interrupting
 Invalid settings
 It has no email, so give it a name you'll recognise.
+It has started no subagents.
 It is
 It waits until it expires. Resume it from the Accounts header, or cancel it now.
 Its sign-in is deleted; agents can no longer start on it.
@@ -207,6 +214,7 @@ Kept in the account's own folder and never shown again.
 Keyboard shortcuts
 KiB
 Last
+Last worked
 Leave blank to keep the stored one
 Link a folder already on this machine.
 Link a folder from your machine instead.
@@ -233,6 +241,7 @@ Mark all read
 Mark read
 Menus and lists
 Method
+Model
 Module bundles waiting
 More
 More agents
@@ -266,6 +275,7 @@ No requests recorded yet
 No rows yet
 No run yet.
 No samples
+No sessions yet.
 No share matches these filters.
 No share uses this gateway.
 No shares yet.
@@ -335,7 +345,9 @@ Previous
 Privilege change
 Problems
 Process control
+Profile
 Profiles
+Project
 Projects
 Proposal
 Proposal by {{ proposal.author }}: {{ proposal.state }}, revision {{ proposal.currentRevision }}
@@ -391,6 +403,8 @@ Request
 Request log
 Requests
 Response
+Restarting on the new effort
+Restarting on the new model
 Restarts
 Restore revision {{ revision }}
 Resume
@@ -412,6 +426,7 @@ Run {{ run.id }}
 Run {{ sample.runId }}: {{ sample.parts.join("; ") }}
 Running
 Runs
+Runs on
 Samples
 Save
 Save gateway
@@ -431,6 +446,7 @@ Secrets
 Send
 Send code
 Services
+Session history
 Severity
 Share
 Share details
@@ -466,6 +482,7 @@ Start again
 Start from a repository on GitHub.
 Start it on the machine with
 Start refused
+Started by
 Starting
 Starting the clone…
 Starting the sign-in…
@@ -478,6 +495,7 @@ Still to do: {{ data.steps.join("; ") }}
 Stop the clone
 Stopping
 Stops after {{ sample.byteCap }} bytes or {{ sample.secondsCap }} seconds
+Subagents
 Switch
 Switch the chat on in Settings to talk with your agents here.
 Terminal

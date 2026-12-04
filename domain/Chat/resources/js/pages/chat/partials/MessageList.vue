@@ -257,8 +257,6 @@ const isEmpty = computed(
                         <template v-if="entry.event !== undefined">
                             <MarkLine
                                 :card="entry.event"
-                                :time="time"
-                                :created-at="entry.createdAt"
                                 @open="entry.event && emit('openRecord', entry.event)"
                             />
                         </template>

@@ -13,6 +13,7 @@ use Domain\Chat\Contracts\Docking\CardContext;
 use Domain\Chat\Contracts\Docking\Dockable;
 use Domain\Chat\Data\TerminalOutputData;
 use Domain\Chat\Dtos\DockDefinition;
+use Domain\Chat\Enums\CardWidth;
 use Domain\Chat\Enums\StateMark;
 use Domain\Chat\Support\Cards\ConsoleOutput;
 use Domain\Chat\Support\Cards\DockCard;
@@ -28,6 +29,8 @@ use Domain\Chat\Support\Cards\Subtitle;
  */
 final readonly class DockedRun implements Dockable
 {
+    private const string TITLE = 'Process';
+
     public function __construct(private ProcessRun $run, private TerminalOutputData $printed) {}
 
     public function identifyFor(DockDefinition $definition): DockIdentity
@@ -40,7 +43,7 @@ final readonly class DockedRun implements Dockable
         $parts = $this->run->parts->sortBy(['syntax_node', 'attempt']);
 
         $last = $parts->last();
-        $title = $this->titleOf($last?->operation);
+        $description = $this->titleOf($last?->operation);
         $hasEnded = $this->run->areLoadedPartsFinal();
         $startedAt = $parts->first()?->started_at;
 
@@ -56,7 +59,7 @@ final readonly class DockedRun implements Dockable
             $details[] = new Subtitle('exit', $exit);
         }
 
-        $header = new DockHeader($title, Icon::Terminal, $state, $details);
+        $header = new DockHeader(self::TITLE, Icon::Terminal, $state, $details, CardWidth::Fitted, $description);
         $cardParts = [];
 
         if ($this->printed->lines() !== [] || ! $hasEnded) {

@@ -35,6 +35,7 @@ final class RecordActivityMarkTest extends TestCase
         $mark = ActivityMark::query()->sole();
         $line = ChatMessage::query()->where('inbox_id', $chat)->where('source_id', $mark->id)->sole();
         $this->assertSame(ChatMessageType::Event, $line->type);
-        $this->assertSame(ActivityMarkKind::SkillRead->line('journal-memory'), $mark->line);
+        $this->assertSame(ActivityMarkKind::SkillRead->line(), $mark->line);
+        $this->assertSame('journal-memory', $mark->shown->value);
     }
 }

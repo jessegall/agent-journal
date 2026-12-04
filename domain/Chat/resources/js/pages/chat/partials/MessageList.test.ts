@@ -124,13 +124,20 @@ function markEntry(id: string, header: DockHeader): ChatEntryData {
 }
 
 describe("MessageList", () => {
-    it("shows a process mark with the time it was put in the chat", () => {
-        const mark = markEntry("e1", { title: "Build runs", icon: "term", state: null, details: [], width: "fitted" });
+    it("shows a mark as what happened, then its value after a dot, and no time", () => {
+        const header: DockHeader = {
+            title: "Skill loaded",
+            value: "journal-shell",
+            icon: "skill",
+            state: null,
+            details: [],
+            width: "fitted",
+        };
+        const list = listOf({ entries: [markEntry("e1", header)] });
 
-        const time = listOf({ entries: [mark] }).get("[data-event-time]");
-
-        expect(time.attributes("datetime")).toBe("2026-11-22T13:04:00Z");
-        expect(time.text()).not.toBe("");
+        expect(list.get("[data-title-value]").text()).toBe("journal-shell");
+        expect(list.text()).toContain("Skill loaded");
+        expect(list.find("[data-event-time]").exists()).toBe(false);
     });
 
     it("turns a spinner while a mark's fact goes on and runs a compaction across the chat", () => {
@@ -143,13 +150,15 @@ describe("MessageList", () => {
         };
         const changing: DockHeader = {
             title: "Changed model",
-            icon: "spark",
+            value: "sonnet",
+            icon: "chip",
             state: busy,
             details: [],
             width: "fitted",
         };
         const compacting: DockHeader = {
             title: "Compacted",
+            value: "",
             icon: "minimize",
             state: null,
             details: [],

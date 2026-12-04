@@ -54,7 +54,7 @@ final class ProjectChoicesResolver extends Resolver
     }
 
     /**
-     * The path on the computer of each folder the journal can reach, by its export.
+     * The path on the machine of each folder the journal can reach, by its export.
      *
      * @return array<string, string>
      */

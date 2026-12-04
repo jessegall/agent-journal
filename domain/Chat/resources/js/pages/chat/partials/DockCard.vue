@@ -32,6 +32,7 @@ function open(): void {
 <template>
     <DockedCard
         :title="card.header.title"
+        :value="card.header.value"
         :icon="card.header.icon"
         :can-open="card.open !== null"
         draggable="true"

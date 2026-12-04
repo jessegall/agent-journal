@@ -75,7 +75,7 @@ final class RemoveProjectTest extends TestCase
         $this->journal->asOwner(new RemoveProjectCommand($this->folder->project_id));
     }
 
-    public function test_a_project_linked_from_another_computer_is_disconnected_and_leaves_the_list(): void
+    public function test_a_project_linked_from_another_machine_is_disconnected_and_leaves_the_list(): void
     {
         $linked = $this->journal->linkedFolder('/Users/lee/tunler', 'lees-mac');
 

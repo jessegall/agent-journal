@@ -82,7 +82,7 @@ final class ProjectExportAttempt extends JournalModel implements ReadableModel
     // ----------[ Mutations ]----------
 
     /**
-     * The script reported the folder's real path, and the name of its computer and the digest of the folder key it
+     * The script reported the folder's real path, and the name of its machine and the digest of the folder key it
      * made when that is not the journal's: its code is spent, and the owner has a fresh while to confirm.
      */
     public function recordPath(string $path, string|null $hostMachineName, string|null $folderKeyDigest): void
@@ -114,7 +114,7 @@ final class ProjectExportAttempt extends JournalModel implements ReadableModel
     }
 
     /**
-     * The owner confirmed a folder on another computer, which is linked as its own project.
+     * The owner confirmed a folder on another machine, which is linked as its own project.
      *
      * @throws ProjectFolderRefused when nothing was reported, or the request ended
      */
@@ -145,7 +145,7 @@ final class ProjectExportAttempt extends JournalModel implements ReadableModel
     // ----------[ Predicates ]----------
 
     /**
-     * Whether the folder was reported from another computer than the journal's.
+     * Whether the folder was reported from another machine than the journal's.
      */
     public function isFromHostMachine(): bool
     {

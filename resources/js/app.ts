@@ -23,10 +23,13 @@ const pages = Object.fromEntries(
     }).map(([file, load]) => [file.replace(/^.*?\/pages\//, "").replace(/\.vue$/, ""), load]),
 );
 
-pressedButtons.watch();
-serializeReloads();
-followProjectChoice();
-protectVisitResponses();
+// The same entry renders pages on the server, where there is no page to watch: these run only in the browser.
+if (!import.meta.env.SSR) {
+    pressedButtons.watch();
+    serializeReloads();
+    followProjectChoice();
+    protectVisitResponses();
+}
 
 void createInertiaApp({
     resolve: async (name) => (await pages[name]()).default,

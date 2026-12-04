@@ -1,0 +1,29 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Http\Controllers\Agents;
+
+use App\Agents\Commands\DeleteAgent\DeleteAgentCommand;
+use App\Bus\Attributes\Dispatches;
+use App\Bus\Contracts\CommandBus;
+use App\Http\Pages\Agents\AgentsPage;
+use App\Http\Responses\PageActionResponses;
+use Illuminate\Http\RedirectResponse;
+
+/**
+ * The owner deletes an agent from its page: it is retired and marked deleted, and its record and history stay.
+ */
+final readonly class DeleteAgentController
+{
+    public const string DELETED = 'Agent deleted. Its history stays.';
+
+    #[Dispatches(DeleteAgentCommand::class)]
+    public function __invoke(string $agent, CommandBus $commands, PageActionResponses $responses): RedirectResponse
+    {
+        $commands->run(new DeleteAgentCommand($agent));
+        $list = route(AgentsPage::ROUTE, [], false);
+
+        return $responses->toWithNotice($list, self::DELETED);
+    }
+}

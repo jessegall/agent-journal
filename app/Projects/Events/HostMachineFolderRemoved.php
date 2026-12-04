@@ -9,7 +9,7 @@ use App\Projects\Contracts\HostMachineFolderEvent;
 use DateTimeImmutable;
 
 /**
- * The owner disconnected a project whose folder is on another computer: the folder stays there, the journal no longer
+ * The owner disconnected a project whose folder is on another machine: the folder stays there, the journal no longer
  * lists it.
  */
 final readonly class HostMachineFolderRemoved implements ConnectionEvent, HostMachineFolderEvent

@@ -7,11 +7,13 @@ namespace Domain\Chat\Support\Docking;
 use App\Agents\Enums\RestartSetting;
 use App\Agents\Enums\RestartStage;
 use App\Agents\Models\AgentRestart;
+use App\Agents\Models\AgentSession;
 use App\Http\Navigation\Enums\Icon;
 use App\Processes\Enums\Tone;
 use Domain\Chat\Contracts\Docking\CardContext;
 use Domain\Chat\Contracts\Docking\Dockable;
 use Domain\Chat\Dtos\DockDefinition;
+use Domain\Chat\Enums\CardWidth;
 use Domain\Chat\Enums\StateMark;
 use Domain\Chat\Support\Cards\DockCard;
 use Domain\Chat\Support\Cards\DockHeader;
@@ -37,8 +39,11 @@ final readonly class DockedRestart implements Dockable
     {
         $labels = $this->restart->settings->map(fn (RestartSetting $setting) => $setting->label())->sort();
         $changed = $labels->join(', ', ' and ');
-        $header = new DockHeader("Changed {$changed}", $this->icon(), $this->stateLabel());
-        $parts = [];
+        $value = $this->newValues();
+        $title = "Changed {$changed}";
+        $state = $this->stateLabel();
+        $header = new DockHeader($title, $this->icon(), $state, [], CardWidth::Fitted, $value);
+        $parts = [new Subtitle('status', $state->text)];
 
         if ($this->restart->failure !== null) {
             $parts[] = new Subtitle('failure', $this->restart->failure);
@@ -48,15 +53,42 @@ final readonly class DockedRestart implements Dockable
     }
 
     /**
-     * A model or effort change shows the model's icon; a change of projects alone the restart's.
+     * The model and effort the agent was changed to, in the order of the line, read from the session the change
+     * applied to; a change of projects alone has none.
+     */
+    private function newValues(): string
+    {
+        $resource = $this->restart->asResource();
+        $sessionRow = AgentSession::findById($resource->sessionId);
+        $session = $sessionRow->asResource();
+        $values = [];
+
+        foreach ($this->restart->settings->sortBy(fn (RestartSetting $setting) => $setting->label()) as $setting) {
+            $values[] = match ($setting) {
+                RestartSetting::Model => $session->model,
+                RestartSetting::Effort => $session->effort,
+                RestartSetting::Projects => null,
+            };
+        }
+
+        return implode(', ', array_filter($values));
+    }
+
+    /**
+     * A change of model shows a chip, a change of effort alone a lightning bolt, a change of projects alone the
+     * restart's icon.
      */
     private function icon(): Icon
     {
-        if ($this->restart->settings->every(fn (RestartSetting $setting) => $setting === RestartSetting::Projects)) {
-            return Icon::Restart;
+        if ($this->restart->settings->contains(RestartSetting::Model)) {
+            return Icon::Model;
         }
 
-        return Icon::Model;
+        if ($this->restart->settings->contains(RestartSetting::Effort)) {
+            return Icon::Effort;
+        }
+
+        return Icon::Restart;
     }
 
     private function stateLabel(): StateLabel

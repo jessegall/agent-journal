@@ -10,6 +10,7 @@ function card(id: string, finishedAt: string | null): DockCardEnvelope {
         accessibleName: `Run ${id}`,
         header: {
             title: `Run ${id}`,
+            value: "",
             icon: "term",
             state: null,
             details: [{ type: "duration", key: "duration", startedAt: "2026-11-22T13:00:00Z", finishedAt }],

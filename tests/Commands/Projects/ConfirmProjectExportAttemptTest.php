@@ -55,7 +55,7 @@ final class ConfirmProjectExportAttemptTest extends TestCase
         );
     }
 
-    public function test_a_folder_on_another_computer_becomes_a_project_linked_to_that_computer(): void
+    public function test_a_folder_on_another_machine_becomes_a_project_linked_to_that_machine(): void
     {
         $attemptId = $this->reported('/Users/lee/tunler', 'lees-mac');
 
