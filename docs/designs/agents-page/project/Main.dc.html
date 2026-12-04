@@ -56,7 +56,7 @@ body{margin:0}
         <sc-if value="{{isOpenMenu}}" hint-placeholder-val="{{ false }}">
           <div role="menu" aria-label="Open" style="position: absolute; top: 30px; right: 0; z-index: 2; width: 200px; padding: 4px; border: 1px solid {{c.border2}}; border-radius: 9px; background: {{c.raised}}; box-shadow: 0 6px 20px rgba(0,0,0,.14)">
             <sc-for list="{{openChoices}}" as="o" hint-placeholder-count="3">
-              <button type="button" role="menuitem" onClick="{{toggleOpen}}" style="display: flex; width: 100%; align-items: center; gap: 8px; height: 28px; padding: 0 8px; border: 0; border-radius: 6px; background: transparent; font: inherit; font-size: 12.5px; color: {{c.text2}}; text-align: left; cursor: pointer">{{o}}</button>
+              <button type="button" role="menuitem" onClick="{{toggleOpen}}" style="display: flex; width: 100%; align-items: center; gap: 8px; height: 28px; padding: 0 8px; border: 0; border-radius: 6px; background: transparent; font: inherit; font-size: 12.5px; color: {{c.text2}}; text-align: left; cursor: pointer"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><sc-if value="{{o.isChat}}" hint-placeholder-val="{{ true }}"><path d="M2.5 3h11v7.5H8L5 13v-2.5H2.5z"></path></sc-if><sc-if value="{{o.isTerm}}" hint-placeholder-val="{{ false }}"><rect x="2" y="3" width="12" height="10" rx="1.5"></rect><path d="M4.6 6.4 6.8 8.5 4.6 10.6M8.4 10.6h3"></path></sc-if><sc-if value="{{o.isActivity}}" hint-placeholder-val="{{ false }}"><path d="M1.5 8h3l1.5-4 3 8 1.5-4h4"></path></sc-if></svg>{{o.label}}</button>
             </sc-for>
           </div>
         </sc-if>
@@ -86,7 +86,7 @@ body{margin:0}
                 <span class="truncate" style="font-size: 12px; color: {{c.text3}}">{{it.line}}</span>
               </span>
               <sc-if value="{{it.isNow}}" hint-placeholder-val="{{ false }}">
-                <span title="Working on it now" style="display: inline-flex; align-items: center; gap: 5px; height: 20px; padding: 0 7px; border-radius: 4px; background: {{c.chip}}; font-size: 11.5px; color: {{c.text2}}; white-space: nowrap; flex-shrink: 0"><span class="spin" style="display: block; width: 8px; height: 8px; box-sizing: border-box; border-radius: 50%; border: 1.5px solid {{c.spinTrack}}; border-top-color: {{c.work}}"></span>Now</span>
+                <span title="The task it works on" style="display: inline-flex; align-items: center; height: 20px; padding: 0 7px; border-radius: 4px; background: {{c.chip}}; font-size: 11.5px; color: {{c.text2}}; white-space: nowrap; flex-shrink: 0">Focused</span>
               </sc-if>
             </a>
           </sc-for>
@@ -163,7 +163,11 @@ class Component extends DCLogic {
     return {
       c, theme, rows, filters, count: String(agents.length), a,
       isOpenMenu, openExpanded: isOpenMenu ? 'true' : 'false',
-      openChoices: ['Open chat', 'Open terminal', 'Open recent activity'],
+      openChoices: [
+        { label: 'Open chat', isChat: true, isTerm: false, isActivity: false },
+        { label: 'Open terminal', isChat: false, isTerm: true, isActivity: false },
+        { label: 'Open recent activity', isChat: false, isTerm: false, isActivity: true },
+      ],
       toggleOpen: () => this.setState({ openMenu: !this.state.openMenu }),
     };
   }
