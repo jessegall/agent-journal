@@ -4,10 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Plans\Mcp\Tools;
 
-use App\Mcp\Attributes\VisibleToProfiles;
 use App\Mcp\Contracts\NumberedPageReader as NumberedPageReaderContract;
 use App\Mcp\Data\ToolResult;
-use App\Mcp\Enums\DiscoveryProfile;
 use App\Mcp\Support\ListedPage;
 use App\Mcp\Support\ToolArguments;
 use App\Mcp\Tools\JournalReadTool;
@@ -25,7 +23,6 @@ use Laravel\Mcp\Server\Tools\Annotations\IsReadOnly;
  */
 #[IsReadOnly]
 #[Name('plans_list')]
-#[VisibleToProfiles(DiscoveryProfile::Agent)]
 #[Description('Every plan, 20 to a page, with state, progress and holder. Filter by search and states and choose the page, or send only the continuation a result gave.')]
 final class PlansListTool extends JournalReadTool
 {

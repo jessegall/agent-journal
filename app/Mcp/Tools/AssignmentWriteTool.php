@@ -5,9 +5,7 @@ declare(strict_types=1);
 namespace App\Mcp\Tools;
 
 use App\Actors\Contracts\ActorTypes;
-use App\Mcp\Attributes\VisibleToProfiles;
 use App\Mcp\Data\ToolResult;
-use App\Mcp\Enums\DiscoveryProfile;
 use App\Mcp\Support\ToolArguments;
 use App\Mcp\Tools\Concerns\ReadsAssignmentArguments;
 use App\Support\AssignmentResult;
@@ -18,7 +16,6 @@ use Illuminate\JsonSchema\Types\Type;
 /**
  * Maps single-record assignment arguments and outcomes for MCP.
  */
-#[VisibleToProfiles(DiscoveryProfile::Agent)]
 abstract class AssignmentWriteTool extends JournalWriteTool
 {
     use ReadsAssignmentArguments;

@@ -16,10 +16,20 @@ use Spatie\LaravelData\Dto;
 #[ValidationOnRead]
 final class MemoryWeight extends Dto
 {
+    /**
+     * The weight that removes a memory at the next compaction.
+     */
+    public const int FORGOTTEN = Memory::FORGOTTEN;
+
+    /**
+     * The most a memory weighs.
+     */
+    public const int HEAVIEST = Memory::HEAVIEST;
+
     public function __construct(
         #[Ulid]
         public readonly string $id,
-        #[Between(Memory::FORGOTTEN, Memory::HEAVIEST)]
+        #[Between(self::FORGOTTEN, self::HEAVIEST)]
         public readonly int $weight,
     ) {}
 }

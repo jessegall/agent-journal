@@ -11,17 +11,18 @@ use App\Access\Exceptions\ActorNotAllowed;
 use App\Access\Exceptions\GrantNotRegistered;
 use App\Agents\Commands\DispatchSubagent\DispatchSubagentCommand;
 use App\Agents\Commands\StartAgent\StartAgentCommand;
-use App\Agents\Policies\AgentPolicy;
-use App\Profiles\Exceptions\ProfilePolicyRefused;
 use App\Agents\Data\AgentText;
 use App\Agents\Enums\AccessType;
+use App\Agents\Policies\AgentPolicy;
 use App\Bus\Attributes\Authorize;
 use App\Bus\Contracts\Command;
 use App\Profiles\Dtos\RefusedGrant;
 use App\Profiles\Enums\AccessRuleType;
 use App\Profiles\Enums\AuthorizationType;
 use App\Profiles\Exceptions\GrantNotRefused;
+use App\Profiles\Exceptions\ProfilePolicyRefused;
 use App\Shell\Dtos\AllowedNames;
+use App\Support\Reflection\Reflector;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Attributes\MapName;
 use Spatie\LaravelData\Data;
@@ -37,6 +38,7 @@ final class ProfileAuthorization extends Data
     /**
      * @param  list<PolicyGrant>  $grants
      * @param  list<class-string<Command<mixed>>>  $refusedCommands
+     * @param  list<class-string>|null  $tools
      * @param  list<ScopedRead>  $reads  the named reads the profile holds, each for one target or every target
      * @param  bool|null  $canDispatchSubagents  whether its agents dispatch journal subagents; none on a revision made
      *                                           before the setting, which keeps the right its grants give
@@ -51,7 +53,22 @@ final class ProfileAuthorization extends Data
         public readonly array $reads = [],
         public readonly bool|null $canDispatchSubagents = null,
         public readonly bool $canDispatchNativeSubagents = false,
+        // The tools the profile sees, as classes or interfaces each covering every tool that is one; none listed means
+        // every tool, its grants alone saying what it may do.
+        public readonly array|null $tools = null,
     ) {}
+
+    /**
+     * Whether the profile sees the tool: every tool when it lists none, else one that is a class it lists.
+     */
+    public function seesTool(object $tool): bool
+    {
+        if ($this->tools === null) {
+            return true;
+        }
+
+        return array_any($this->tools, fn (string $class) => Reflector::of($class)->isInstance($tool));
+    }
 
     /**
      * These grants less every refused one; withholding a pair this profile does not grant is refused, so a misspelt

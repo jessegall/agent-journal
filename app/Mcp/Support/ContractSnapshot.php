@@ -23,7 +23,7 @@ final readonly class ContractSnapshot
         $profiles = [];
 
         foreach (DiscoveryProfile::cases() as $profile) {
-            $profiles[$profile->value] = $this->catalogue->toolDefinitionsFor($profile);
+            $profiles[$profile->value] = $this->catalogue->toolDefinitionsFor($profile->toolClasses());
         }
 
         $versions = array_unique([...ProtocolVersion::serverSupported(), ...ProtocolVersion::initializeSupported()]);

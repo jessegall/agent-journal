@@ -5,9 +5,7 @@ declare(strict_types=1);
 namespace App\Mcp\Tools;
 
 use App\Bus\Attributes\Dispatches;
-use App\Mcp\Attributes\VisibleToProfiles;
 use App\Mcp\Data\ToolResult;
-use App\Mcp\Enums\DiscoveryProfile;
 use App\Mcp\Support\ToolArguments;
 use App\Shell\Commands\ProveReader\ProveReaderCommand;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
@@ -21,7 +19,6 @@ use Laravel\Mcp\Server\Tools\Annotations\IsDestructive;
 #[Name(self::NAME)]
 #[IsDestructive(false)]
 #[Dispatches(ProveReaderCommand::class)]
-#[VisibleToProfiles(DiscoveryProfile::Agent, DiscoveryProfile::WritingSubagent)]
 #[Description(
     "Prove a held command request's reader revision against its runs: your own runs of the command, or samples the "
     .'owner allowed. A reader of a command already allowed is approved by its proof; one of a new command waits for the owner.',

@@ -5,9 +5,7 @@ declare(strict_types=1);
 namespace Domain\Reminders\Mcp\Tools;
 
 use App\Bus\Attributes\Dispatches;
-use App\Mcp\Attributes\VisibleToProfiles;
 use App\Mcp\Data\ToolResult;
-use App\Mcp\Enums\DiscoveryProfile;
 use App\Mcp\Support\ToolArguments;
 use App\Mcp\Tools\JournalWriteTool;
 use Domain\Reminders\Commands\CreateReminder\CreateReminderCommand;
@@ -21,7 +19,6 @@ use Laravel\Mcp\Server\Tools\Annotations\IsIdempotent;
 #[IsDestructive(false)]
 #[Name('reminders_create')]
 #[Dispatches(CreateReminderCommand::class)]
-#[VisibleToProfiles(DiscoveryProfile::Agent, DiscoveryProfile::WritingSubagent)]
 #[Description('Make a reminder for yourself: what to do, and the date and time it is due.')]
 final class CreateReminderTool extends JournalWriteTool
 {

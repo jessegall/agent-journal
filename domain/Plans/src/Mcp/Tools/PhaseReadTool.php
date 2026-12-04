@@ -4,11 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Plans\Mcp\Tools;
 
-use App\Mcp\Attributes\VisibleToProfiles;
 use App\Mcp\Contracts\ContinuationCodec as ContinuationCodecContract;
 use App\Mcp\Data\NextAction;
 use App\Mcp\Data\ToolResult;
-use App\Mcp\Enums\DiscoveryProfile;
 use App\Mcp\Support\Continuation;
 use App\Mcp\Support\ToolArguments;
 use App\Mcp\Tools\JournalReadTool;
@@ -21,7 +19,6 @@ use Laravel\Mcp\Server\Tools\Annotations\IsReadOnly;
 
 #[IsReadOnly]
 #[Name('phases_read')]
-#[VisibleToProfiles(DiscoveryProfile::Agent)]
 #[Description('Read a phase and its ordered task references.')]
 final class PhaseReadTool extends JournalReadTool
 {

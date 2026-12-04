@@ -5,9 +5,7 @@ declare(strict_types=1);
 namespace Domain\Documents\Mcp\Tools;
 
 use App\Bus\Attributes\Dispatches;
-use App\Mcp\Attributes\VisibleToProfiles;
 use App\Mcp\Data\ToolResult;
-use App\Mcp\Enums\DiscoveryProfile;
 use App\Mcp\Support\ToolArguments;
 use App\Mcp\Tools\JournalWriteTool;
 use Domain\Documents\Commands\CommitUpload\CommitUploadCommand;
@@ -22,7 +20,6 @@ use Laravel\Mcp\Server\Tools\Annotations\IsIdempotent;
 #[Name('uploads_commit')]
 #[Dispatches(CommitUploadCommand::class)]
 #[Description('Verify all bytes and seal the upload.')]
-#[VisibleToProfiles(DiscoveryProfile::Agent, DiscoveryProfile::WritingSubagent, DiscoveryProfile::ReadOnlySubagent)]
 final class CommitUploadTool extends JournalWriteTool
 {
     protected function writeSchema(JsonSchema $schema): array

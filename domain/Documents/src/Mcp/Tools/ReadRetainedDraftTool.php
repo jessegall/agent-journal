@@ -4,11 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Documents\Mcp\Tools;
 
-use App\Mcp\Attributes\VisibleToProfiles;
 use App\Mcp\Contracts\ContinuationCodec as ContinuationCodecContract;
 use App\Mcp\Contracts\TextFieldPager as TextFieldPagerContract;
 use App\Mcp\Data\ToolResult;
-use App\Mcp\Enums\DiscoveryProfile;
 use App\Mcp\Support\Continuation;
 use App\Mcp\Support\ToolArguments;
 use Domain\Documents\Contracts\Drafts\DraftReader;
@@ -20,7 +18,6 @@ use Laravel\Mcp\Server\Tools\Annotations\IsReadOnly;
 #[IsReadOnly]
 #[Name('docs_drafts_read')]
 #[Description('Read a private saved draft and why it was kept.')]
-#[VisibleToProfiles(DiscoveryProfile::Agent, DiscoveryProfile::WritingSubagent)]
 final class ReadRetainedDraftTool extends PublicationReadTool
 {
     public function __construct(

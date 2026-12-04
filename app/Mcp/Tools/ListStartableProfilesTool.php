@@ -4,11 +4,9 @@ declare(strict_types=1);
 
 namespace App\Mcp\Tools;
 
-use App\Mcp\Attributes\VisibleToProfiles;
 use App\Mcp\Data\DispatchOptionsData;
 use App\Mcp\Data\NextAction;
 use App\Mcp\Data\ToolResult;
-use App\Mcp\Enums\DiscoveryProfile;
 use App\Mcp\Support\ToolArguments;
 use App\Sessions\Contracts\CurrentSession;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
@@ -22,7 +20,6 @@ use Laravel\Mcp\Server\Tools\Annotations\IsReadOnly;
  */
 #[IsReadOnly]
 #[Name(self::NAME)]
-#[VisibleToProfiles(DiscoveryProfile::Agent)]
 #[Description('List what you may dispatch a child agent with: every profile with its key, name and what it does, and your own driver, account_id, model and effort, which a child may take as they are; pass them to dispatch_subagent.')]
 final class ListStartableProfilesTool extends JournalReadTool
 {

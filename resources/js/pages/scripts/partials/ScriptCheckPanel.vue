@@ -43,7 +43,7 @@ const emit = defineEmits<{ selectLine: [line: number]; retry: [] }>();
     <section class="p-4">
         <h2 class="text-body font-semibold">{{ texts.flow }}</h2>
         <p class="mb-3 text-small text-text-3">{{ texts.flowDetail }}</p>
-        <ScriptFlowchart v-if="isChecked && draft.flowchart" :flowchart="draft.flowchart" :mermaid-label="texts.mermaid"
+        <ScriptFlowchart v-if="isChecked && draft.flowchart" :flowchart="draft.flowchart"
             :line-label="(line) => fillText(texts.line, { line })" @select-line="emit('selectLine', $event)" />
         <EmptyState v-else density="panel" class="min-h-40 rounded-menu border border-dashed border-border-2" :title="texts.noFlow" />
     </section>

@@ -5,9 +5,7 @@ declare(strict_types=1);
 namespace Domain\Documents\Mcp\Tools;
 
 use App\Bus\Attributes\Dispatches;
-use App\Mcp\Attributes\VisibleToProfiles;
 use App\Mcp\Data\ToolResult;
-use App\Mcp\Enums\DiscoveryProfile;
 use App\Mcp\Support\ToolArguments;
 use App\Mcp\Tools\JournalWriteTool;
 use App\Projects\Contracts\ProjectDestination;
@@ -25,7 +23,6 @@ use PhpOption\None;
 #[Name('reports_create')]
 #[Dispatches(CreateReportCommand::class)]
 #[Description('File a report from text or one sealed upload.')]
-#[VisibleToProfiles(DiscoveryProfile::Agent, DiscoveryProfile::WritingSubagent, DiscoveryProfile::ReadOnlySubagent)]
 final class CreateReportTool extends JournalWriteTool
 {
     use PublicationArguments;

@@ -7,10 +7,8 @@ namespace App\Mcp\Tools;
 use App\Actors\Contracts\ActorTypes;
 use App\Assignments\Contracts\AssigneeRepository;
 use App\Assignments\CursorPage;
-use App\Mcp\Attributes\VisibleToProfiles;
 use App\Mcp\Data\NextAction;
 use App\Mcp\Data\ToolResult;
-use App\Mcp\Enums\DiscoveryProfile;
 use App\Mcp\Support\Continuation;
 use App\Mcp\Support\ContinuationCodec;
 use App\Mcp\Support\ToolArguments;
@@ -26,7 +24,6 @@ use Laravel\Mcp\Server\Tools\Annotations\IsReadOnly;
  */
 #[IsReadOnly]
 #[Name('assignees_list')]
-#[VisibleToProfiles(DiscoveryProfile::Agent)]
 #[Description('The agents or users work may be given to, in id order: give type, and after_id and limit (1 to 100, 20 unless given), or type and the continuation a result gave. There is no page number.')]
 final class AssigneesListTool extends JournalReadTool
 {

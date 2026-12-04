@@ -8,7 +8,6 @@ use App\Agents\Contracts\Domains\JournalToolNames;
 use App\Bus\Attributes\Dispatches;
 use App\Mcp\Contracts\McpRegistration;
 use App\Mcp\Contracts\OverviewContribution;
-use App\Mcp\Enums\DiscoveryProfile;
 use App\Mcp\Exceptions\McpClassInvalid;
 use App\Mcp\Exceptions\McpCommandMissing;
 use App\Mcp\Exceptions\McpResourceUriTaken;
@@ -193,16 +192,19 @@ final class McpCatalogue implements JournalToolNames, McpRegistration
     }
 
     /**
+     * The definitions of the tools a profile that lists these tool classes sees, every tool when it lists none.
+     *
+     * @param  list<class-string>|null  $classes
      * @return array<string, array<string, mixed>>
      */
-    public function toolDefinitionsFor(DiscoveryProfile $profile): array
+    public function toolDefinitionsFor(array|null $classes): array
     {
         $definitions = [];
 
         foreach ($this->tools as $name => $className) {
             $tool = $this->schemaToolOf($className);
 
-            if (! $tool->isVisibleTo($profile)) {
+            if (! $this->isListed($tool, $classes)) {
                 continue;
             }
 
@@ -336,5 +338,19 @@ final class McpCatalogue implements JournalToolNames, McpRegistration
         return $this->definitionOf($class)->writeDeclaration()
             ->map(fn (Dispatches $write) => $write->command === $command)
             ->getOrElse(false);
+    }
+
+    /**
+     * Whether a profile listing these tool classes sees the tool: every tool when it lists none.
+     *
+     * @param  list<class-string>|null  $classes
+     */
+    private function isListed(object $tool, array|null $classes): bool
+    {
+        if ($classes === null) {
+            return true;
+        }
+
+        return array_any($classes, fn (string $class) => Reflector::of($class)->isInstance($tool));
     }
 }

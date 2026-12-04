@@ -4,9 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Mcp\Tools;
 
-use App\Mcp\Attributes\VisibleToProfiles;
 use App\Mcp\Contracts\NumberedPageReader as NumberedPageReaderContract;
-use App\Mcp\Enums\DiscoveryProfile;
 use Domain\Tasks\Contracts\TaskRepository;
 use Domain\Tasks\Dtos\TaskFilters;
 use Domain\Tasks\Dtos\TaskList;
@@ -16,7 +14,6 @@ use Laravel\Mcp\Server\Tools\Annotations\IsReadOnly;
 
 #[IsReadOnly]
 #[Name('tasks_list')]
-#[VisibleToProfiles(DiscoveryProfile::Agent)]
 #[Description('List visible tasks by title or state, 20 at a time by default.')]
 final class TasksListTool extends TaskListTool
 {

@@ -4,9 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Mcp\Tools;
 
-use App\Mcp\Attributes\VisibleToProfiles;
 use App\Mcp\Data\ToolResult;
-use App\Mcp\Enums\DiscoveryProfile;
 use App\Mcp\Support\ToolArguments;
 use App\Mcp\Tools\JournalReadTool;
 use Domain\Chat\Support\Docking\DockPageReader;
@@ -21,7 +19,6 @@ use Laravel\Mcp\Server\Tools\Annotations\IsReadOnly;
  */
 #[IsReadOnly]
 #[Name('dock_list')]
-#[VisibleToProfiles(DiscoveryProfile::Agent, DiscoveryProfile::WritingSubagent)]
 #[Description('The records docked above your conversation: placement id, type, source id, title and state, never a card body. Give chat (the inbox id of the chat) when you are in several chats.')]
 final class DockListTool extends JournalReadTool
 {

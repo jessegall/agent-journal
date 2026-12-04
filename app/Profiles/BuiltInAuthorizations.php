@@ -7,6 +7,10 @@ namespace App\Profiles;
 use App\Access\Dtos\PolicyDefinition;
 use App\Agents\Enums\AccessType;
 use App\Agents\Policies\AgentPolicy;
+use App\Mcp\Tools\MessageReadUnreadTool;
+use App\Mcp\Tools\MessageSendTool;
+use App\Mcp\Tools\OverviewReadTool;
+use App\Mcp\Tools\ScriptTool;
 use App\Messages\Policies\MessagePolicy;
 use App\Profiles\Data\PolicyGrant;
 use App\Profiles\Data\ProfileAuthorization;
@@ -25,6 +29,16 @@ final class BuiltInAuthorizations
     /**
      * The reads every built-in profile holds by name: the caller's own session and the operations it may run.
      */
+    /**
+     * The only tools the built-in script editor sees: its script tools, its overview and its messages.
+     */
+    public const array SCRIPT_EDITOR_TOOLS = [
+        ScriptTool::class,
+        OverviewReadTool::class,
+        MessageReadUnreadTool::class,
+        MessageSendTool::class,
+    ];
+
     public const array ORIENTATION_READS = [
         'overview_read',
         'capabilities_read',
@@ -77,6 +91,13 @@ final class BuiltInAuthorizations
             }
         }
 
-        return ProfileAuthorization::from(['type' => AuthorizationType::Policies, 'grants' => $grants]);
+        $orientation = array_map(fn (string $read) => ScopedRead::from(['name' => $read]), self::ORIENTATION_READS);
+
+        return ProfileAuthorization::from([
+            'type' => AuthorizationType::Policies,
+            'grants' => $grants,
+            'reads' => $orientation,
+            'tools' => self::SCRIPT_EDITOR_TOOLS,
+        ]);
     }
 }

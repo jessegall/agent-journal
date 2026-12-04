@@ -5,9 +5,7 @@ declare(strict_types=1);
 namespace Domain\Documents\Mcp\Tools;
 
 use App\Bus\Attributes\Dispatches;
-use App\Mcp\Attributes\VisibleToProfiles;
 use App\Mcp\Data\ToolResult;
-use App\Mcp\Enums\DiscoveryProfile;
 use App\Mcp\Support\ToolArguments;
 use App\Mcp\Tools\JournalWriteTool;
 use App\Projects\Contracts\ProjectDestination;
@@ -25,7 +23,6 @@ use PhpOption\None;
 #[Name('uploads_begin')]
 #[Dispatches(BeginUploadCommand::class)]
 #[Description('Start a private text upload with its size and SHA-256 digest.')]
-#[VisibleToProfiles(DiscoveryProfile::Agent, DiscoveryProfile::WritingSubagent, DiscoveryProfile::ReadOnlySubagent)]
 final class BeginUploadTool extends JournalWriteTool
 {
     public function __construct(private readonly ProjectDestination $destination) {}

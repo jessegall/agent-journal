@@ -70,8 +70,7 @@ final readonly class JobPermissionReader implements JobPermissionReaderContract
 
         $authority = $this->actors->authority();
 
-        return ! $authority instanceof StartProfileAuthority
-            || $tool->isVisibleTo(DiscoveryProfile::from($authority->profile->base->key));
+        return ! $authority instanceof StartProfileAuthority || $authority->profile->authorization->seesTool($tool);
     }
 
     private function allowsRead(JournalReadTool $tool): bool

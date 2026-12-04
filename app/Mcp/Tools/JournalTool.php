@@ -5,9 +5,7 @@ declare(strict_types=1);
 namespace App\Mcp\Tools;
 
 use App\Bus\Attributes\Dispatches;
-use App\Mcp\Attributes\VisibleToProfiles;
 use App\Mcp\Contracts\JobPermissionReader;
-use App\Mcp\Enums\DiscoveryProfile;
 use App\Mcp\Exceptions\ToolArgumentUnknown;
 use App\Mcp\Support\ToolArguments;
 use App\Support\Reflection\Reflector;
@@ -65,22 +63,6 @@ abstract class JournalTool extends Tool
     final public function shouldRegister(JobPermissionReader $permissions): bool
     {
         return $permissions->allows($this);
-    }
-
-    /**
-     * Whether agents of the discovery profile see the tool, as its VisibleToProfiles attribute says.
-     */
-    final public function isVisibleTo(DiscoveryProfile $profile): bool
-    {
-        foreach (Reflector::of($this)->lineage() as $type) {
-            $visibility = $type->attributes(VisibleToProfiles::class)->first();
-
-            if ($visibility->isDefined()) {
-                return in_array($profile, $visibility->get()->profiles, true);
-            }
-        }
-
-        return $profile !== DiscoveryProfile::ScriptEditor;
     }
 
     /**

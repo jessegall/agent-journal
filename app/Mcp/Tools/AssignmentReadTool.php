@@ -5,9 +5,7 @@ declare(strict_types=1);
 namespace App\Mcp\Tools;
 
 use App\Assignments\Contracts\AssigneeRepository;
-use App\Mcp\Attributes\VisibleToProfiles;
 use App\Mcp\Data\ToolResult;
-use App\Mcp\Enums\DiscoveryProfile;
 use App\Mcp\Support\ToolArguments;
 use App\Records\Contracts\RecordRepository;
 use App\Support\Assign\AssignmentHolder;
@@ -23,7 +21,6 @@ use Laravel\Mcp\Server\Tools\Annotations\IsReadOnly;
  */
 #[IsReadOnly]
 #[Name('assignments_read')]
-#[VisibleToProfiles(DiscoveryProfile::Agent)]
 #[Description('Who holds one record, such as tasks.task with its id, and the assignment reference a reassign or unassign must name; holder is null when nobody holds it.')]
 final class AssignmentReadTool extends JournalReadTool
 {

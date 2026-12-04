@@ -5,9 +5,7 @@ declare(strict_types=1);
 namespace App\Mcp\Tools;
 
 use App\Bus\Attributes\Dispatches;
-use App\Mcp\Attributes\VisibleToProfiles;
 use App\Mcp\Data\ToolResult;
-use App\Mcp\Enums\DiscoveryProfile;
 use App\Mcp\Support\ToolArguments;
 use App\Shell\Commands\ProposeReader\ProposeReaderCommand;
 use App\Shell\Data\ReaderDefinition;
@@ -23,7 +21,6 @@ use Laravel\Mcp\Server\Tools\Annotations\IsDestructive;
 #[Name(self::NAME)]
 #[IsDestructive(false)]
 #[Dispatches(ProposeReaderCommand::class)]
-#[VisibleToProfiles(DiscoveryProfile::Agent, DiscoveryProfile::WritingSubagent)]
 #[Description(
     'Propose a reader of a held command request\'s output: the request, the revision of the declaration it reads, and the reader definition, {"rules": [{"role": "...", "pattern": "..."}], "failure_field": "..."}. Prove it next with command_requests_prove on your own runs of the command.',
 )]

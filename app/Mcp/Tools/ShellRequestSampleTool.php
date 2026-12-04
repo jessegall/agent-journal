@@ -5,9 +5,7 @@ declare(strict_types=1);
 namespace App\Mcp\Tools;
 
 use App\Bus\Attributes\Dispatches;
-use App\Mcp\Attributes\VisibleToProfiles;
 use App\Mcp\Data\ToolResult;
-use App\Mcp\Enums\DiscoveryProfile;
 use App\Mcp\Support\ToolArguments;
 use App\Shell\Commands\StartSample\StartSampleCommand;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
@@ -21,7 +19,6 @@ use Laravel\Mcp\Server\Tools\Annotations\IsDestructive;
 #[Name(self::NAME)]
 #[IsDestructive(false)]
 #[Dispatches(StartSampleCommand::class)]
-#[VisibleToProfiles(DiscoveryProfile::Agent, DiscoveryProfile::WritingSubagent)]
 #[Description('Run the evidence sample a held command request waits on, under the permit its approval gave.')]
 final class ShellRequestSampleTool extends JournalWriteTool
 {

@@ -2,7 +2,7 @@
 import { acceptCompletion, autocompletion } from "@codemirror/autocomplete";
 import { forceLinting, lintGutter, linter, setDiagnostics } from "@codemirror/lint";
 import { Compartment, EditorState, Prec, StateEffect, StateField } from "@codemirror/state";
-import { undo } from "@codemirror/commands";
+import { indentWithTab, undo } from "@codemirror/commands";
 import { Decoration, keymap, WidgetType } from "@codemirror/view";
 import { EditorView, basicSetup } from "codemirror";
 import type { ProfileDraftData, ProfileScriptData } from "@generated/types/scripts";
@@ -506,6 +506,8 @@ onMounted(() => {
             problemLinesField,
             lintGutter(),
             Prec.highest(keymap.of([{ key: "Tab", run: acceptCompletion }])),
+            // Tab indents as in any code editor; Escape then Tab still moves the focus on.
+            keymap.of([indentWithTab]),
             EditorView.contentAttributes.of({ "aria-label": say("source") }),
             EditorView.updateListener.of((change) => {
                 if (change.docChanged || change.selectionSet) {
@@ -700,7 +702,7 @@ onBeforeUnmount(() => {
     font-size: 13px;
 }
 .script-source :deep(.cm-scroller) { font-family: var(--font-mono); line-height: 20px; }
-.script-source :deep(.cm-content), .script-source :deep(.cm-gutter) { padding-block: 10px; }
+.script-source :deep(.cm-content) { padding-block: 10px; }
 .script-source :deep(.cm-line) { padding-inline: 12px; }
 .script-source :deep(.cm-gutters) {
     min-width: 46px;

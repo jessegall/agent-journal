@@ -5,9 +5,7 @@ declare(strict_types=1);
 namespace Domain\Tasks\Mcp\Tools;
 
 use App\Bus\Attributes\Dispatches;
-use App\Mcp\Attributes\VisibleToProfiles;
 use App\Mcp\Data\ToolResult;
-use App\Mcp\Enums\DiscoveryProfile;
 use App\Mcp\Support\ToolArguments;
 use Domain\Tasks\Commands\FinishTask\FinishTaskCommand;
 use Domain\Tasks\Enums\TaskStatus;
@@ -24,7 +22,6 @@ use Laravel\Mcp\Server\Tools\Annotations\IsIdempotent;
 #[Name('tasks_finish')]
 #[Dispatches(FinishTaskCommand::class)]
 #[Description('Finish your current task run with a result note.')]
-#[VisibleToProfiles(DiscoveryProfile::Agent, DiscoveryProfile::WritingSubagent)]
 final class FinishTaskTool extends TaskWriteTool
 {
     protected function writeSchema(JsonSchema $schema): array

@@ -80,7 +80,7 @@ final class ProfileScriptPage extends PageObject
             'example' => 'Start from an example', 'scratch' => 'Write from scratch',
             'exampleSource' => "ON STOP\n  YIELD \"Review the work before stopping.\"\nEND\n",
             'cursor' => 'Ln :line, Col :column', 'complete' => 'Ctrl Space completes',
-            'checksAsYouType' => 'Checks as you type', 'flow' => 'Flow', 'mermaid' => 'Mermaid',
+            'checksAsYouType' => 'Checks as you type', 'flow' => 'Flow',
             'flowDetail' => 'Choose a step to jump to its line.',
             'noFlow' => 'The flow shows once the script compiles.',
             'line' => 'Line :line',

@@ -4,14 +4,11 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Mcp\Tools;
 
-use App\Mcp\Attributes\VisibleToProfiles;
-use App\Mcp\Enums\DiscoveryProfile;
 use App\Mcp\Tools\JournalWriteTool;
 use Domain\Tasks\Support\Mcp\TaskReadResult;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Illuminate\JsonSchema\Types\Type;
 
-#[VisibleToProfiles(DiscoveryProfile::Agent)]
 abstract class TaskWriteTool extends JournalWriteTool
 {
     /**

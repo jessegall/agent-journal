@@ -5,10 +5,8 @@ declare(strict_types=1);
 namespace App\Mcp\Tools;
 
 use App\Actors\Contracts\CurrentActor;
-use App\Mcp\Attributes\VisibleToProfiles;
 use App\Mcp\Data\NextAction;
 use App\Mcp\Data\ToolResult;
-use App\Mcp\Enums\DiscoveryProfile;
 use App\Mcp\Support\Continuation;
 use App\Mcp\Support\ContinuationCodec;
 use App\Mcp\Support\ToolArguments;
@@ -26,11 +24,6 @@ use Laravel\Mcp\Server\Tools\Annotations\IsReadOnly;
  */
 #[IsReadOnly]
 #[Name('projects_list')]
-#[VisibleToProfiles(
-    DiscoveryProfile::Agent,
-    DiscoveryProfile::ReadOnlySubagent,
-    DiscoveryProfile::WritingSubagent,
-)]
 #[Description('Every project of the owner, in id order, with whether you work in it now and, for that one, the folder it is in for you: give after_id and limit (1 to 100, 20 unless given), or the continuation a result gave.')]
 final class ProjectsListTool extends JournalReadTool
 {

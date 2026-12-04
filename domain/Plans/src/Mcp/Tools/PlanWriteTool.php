@@ -4,15 +4,12 @@ declare(strict_types=1);
 
 namespace Domain\Plans\Mcp\Tools;
 
-use App\Mcp\Attributes\VisibleToProfiles;
-use App\Mcp\Enums\DiscoveryProfile;
 use App\Mcp\Tools\JournalWriteTool;
 use Domain\Plans\Enums\PlanType;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Illuminate\JsonSchema\Types\StringType;
 use Illuminate\JsonSchema\Types\Type;
 
-#[VisibleToProfiles(DiscoveryProfile::Agent)]
 abstract class PlanWriteTool extends JournalWriteTool
 {
     /**

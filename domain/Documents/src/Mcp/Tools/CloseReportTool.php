@@ -5,9 +5,7 @@ declare(strict_types=1);
 namespace Domain\Documents\Mcp\Tools;
 
 use App\Bus\Attributes\Dispatches;
-use App\Mcp\Attributes\VisibleToProfiles;
 use App\Mcp\Data\ToolResult;
-use App\Mcp\Enums\DiscoveryProfile;
 use App\Mcp\Support\ToolArguments;
 use App\Mcp\Tools\JournalWriteTool;
 use Domain\Documents\Commands\CloseReport\CloseReportCommand;
@@ -23,7 +21,6 @@ use Laravel\Mcp\Server\Tools\Annotations\IsIdempotent;
 #[Name('reports_close')]
 #[Dispatches(CloseReportCommand::class)]
 #[Description('Close a report with a reason, preserving the findings.')]
-#[VisibleToProfiles(DiscoveryProfile::Agent, DiscoveryProfile::WritingSubagent, DiscoveryProfile::ReadOnlySubagent)]
 final class CloseReportTool extends JournalWriteTool
 {
     use PublicationArguments;

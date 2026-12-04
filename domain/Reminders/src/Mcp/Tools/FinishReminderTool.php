@@ -5,9 +5,7 @@ declare(strict_types=1);
 namespace Domain\Reminders\Mcp\Tools;
 
 use App\Bus\Attributes\Dispatches;
-use App\Mcp\Attributes\VisibleToProfiles;
 use App\Mcp\Data\ToolResult;
-use App\Mcp\Enums\DiscoveryProfile;
 use App\Mcp\Support\ToolArguments;
 use App\Mcp\Tools\JournalWriteTool;
 use Domain\Reminders\Commands\FinishReminder\FinishReminderCommand;
@@ -22,7 +20,6 @@ use Laravel\Mcp\Server\Tools\Annotations\IsIdempotent;
 #[Name('reminders_finish')]
 #[Dispatches(FinishReminderCommand::class)]
 #[Description('Mark one of your open reminders done.')]
-#[VisibleToProfiles(DiscoveryProfile::Agent, DiscoveryProfile::WritingSubagent)]
 final class FinishReminderTool extends JournalWriteTool
 {
     protected function writeSchema(JsonSchema $schema): array

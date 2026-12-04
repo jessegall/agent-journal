@@ -5,9 +5,7 @@ declare(strict_types=1);
 namespace App\Mcp\Tools;
 
 use App\Bus\Attributes\Dispatches;
-use App\Mcp\Attributes\VisibleToProfiles;
 use App\Mcp\Data\ToolResult;
-use App\Mcp\Enums\DiscoveryProfile;
 use App\Mcp\Support\ToolArguments;
 use App\Shell\Commands\WriteShellCommandReader\WriteShellCommandReaderCommand;
 use App\Shell\Data\ReaderDefinition;
@@ -22,7 +20,6 @@ use Laravel\Mcp\Server\Tools\Annotations\IsDestructive;
 #[Name(self::NAME)]
 #[IsDestructive(false)]
 #[Dispatches(WriteShellCommandReaderCommand::class)]
-#[VisibleToProfiles(DiscoveryProfile::Agent, DiscoveryProfile::WritingSubagent)]
 #[Description(
     'Write the reader of a program you classified, which turns its output into a result: the program and the reader definition, {"rules": [{"role": "...", "pattern": "..."}], "failure_field": "..."}. Read the journal-shell-readers skill first.',
 )]

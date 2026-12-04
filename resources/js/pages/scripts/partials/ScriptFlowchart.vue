@@ -1,22 +1,22 @@
 <script setup lang="ts">
-import NativeDisclosure from "@components/layout/NativeDisclosure.vue";
 import type { FlowGraphData } from "@generated/types/scripts";
 import { VueFlow, type Edge, type Node } from "@vue-flow/core";
 import "@vue-flow/core/dist/style.css";
+import "@vue-flow/core/dist/theme-default.css";
 import { computed } from "vue";
 
 /**
- * The read-only flowchart of a compiled script, placed by the rank and order the journal gives each node, with the
- * same graph as Mermaid text to copy. Choosing a node selects its source line; nothing runs.
+ * The read-only flowchart of a compiled script: each step a box placed by the rank and order the journal gives it,
+ * joined by right-angled lines. Choosing a node selects its source line; nothing runs.
  */
-const props = defineProps<{ flowchart: FlowGraphData; mermaidLabel: string; lineLabel: (line: number) => string }>();
+const props = defineProps<{ flowchart: FlowGraphData; lineLabel: (line: number) => string }>();
 
 const emit = defineEmits<{ selectLine: [line: number] }>();
 
 const nodes = computed<Node[]>(() =>
     props.flowchart.nodes.map((node) => ({
         id: node.id,
-        position: { x: node.order * 215, y: node.rank * 68 },
+        position: { x: node.order * 260, y: node.rank * 96 },
         data: { label: node.line === null ? node.label : `${node.label} · ${props.lineLabel(node.line)}` },
         class: `script-node script-node-${node.type}`,
     })),
@@ -35,6 +35,7 @@ const edges = computed<Edge[]>(() =>
         id: `${edge.from}-${edge.port}-${index}`,
         source: edge.from,
         target: edge.to,
+        type: "smoothstep",
         label: edge.port,
     })),
 );
@@ -53,17 +54,18 @@ const edges = computed<Edge[]>(() =>
                 @node-click="(event) => chooseNode(event.node.id)"
             />
         </div>
-        <NativeDisclosure>
-            <template #summary>{{ mermaidLabel }}</template>
-            <pre class="overflow-x-auto rounded bg-bg-2 p-2 font-mono text-small">{{ flowchart.mermaid }}</pre>
-        </NativeDisclosure>
     </section>
 </template>
 
 <style scoped>
 :deep(.vue-flow__node-default) {
-    border-color: var(--color-border-2);
+    width: auto;
+    min-width: 120px;
+    max-width: 240px;
+    padding: 6px 10px;
+    border: 1px solid var(--color-border-2);
     border-radius: 6px;
+    box-shadow: none;
     background: var(--color-bg);
     color: var(--color-text);
     font-family: var(--font-mono);

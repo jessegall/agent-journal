@@ -6,8 +6,6 @@ namespace App\Mcp\Tools;
 
 use App\Assignments\Commands\ReassignRecord\ReassignRecordCommand;
 use App\Bus\Attributes\Dispatches;
-use App\Mcp\Attributes\VisibleToProfiles;
-use App\Mcp\Enums\DiscoveryProfile;
 use App\Mcp\Support\ToolArguments;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Server\Attributes\Description;
@@ -19,7 +17,6 @@ use Laravel\Mcp\Server\Tools\Annotations\IsIdempotent;
 #[IsDestructive]
 #[Name('assignments_reassign')]
 #[Dispatches(ReassignRecordCommand::class)]
-#[VisibleToProfiles(DiscoveryProfile::Agent)]
 #[Description('Move a record to another recipient using the assignment reference you read.')]
 final class ReassignRecordTool extends AssignmentWriteTool
 {

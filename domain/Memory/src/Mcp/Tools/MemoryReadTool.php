@@ -4,9 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Memory\Mcp\Tools;
 
-use App\Mcp\Attributes\VisibleToProfiles;
 use App\Mcp\Data\ToolResult;
-use App\Mcp\Enums\DiscoveryProfile;
 use App\Mcp\Support\ToolArguments;
 use App\Mcp\Tools\JournalReadTool;
 use App\Support\Reads\Data\ReadRequest;
@@ -19,7 +17,6 @@ use Laravel\Mcp\Server\Tools\Annotations\IsReadOnly;
 #[IsReadOnly]
 #[Name(MemoryReadResult::TOOL)]
 #[Description('Read the text, weight, and revision of one of your memories.')]
-#[VisibleToProfiles(DiscoveryProfile::Agent, DiscoveryProfile::WritingSubagent)]
 final class MemoryReadTool extends JournalReadTool
 {
     public function __construct(private readonly MemoryReadResult $memories) {}

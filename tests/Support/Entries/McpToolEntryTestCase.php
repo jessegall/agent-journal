@@ -85,13 +85,13 @@ abstract class McpToolEntryTestCase extends TestCase
     }
 
     /**
-     * The first profile the tool's VisibleToProfiles leaves out, whose start the tool must refuse.
+     * The first profile that does not see the tool, whose start the tool must refuse.
      */
     private function hiddenProfile(): DiscoveryProfile|null
     {
         $tool = Reflector::of($this->tool())->newInstanceWithoutConstructor();
 
-        return array_find(DiscoveryProfile::cases(), fn (DiscoveryProfile $profile) => ! $tool->isVisibleTo($profile));
+        return array_find(DiscoveryProfile::cases(), fn (DiscoveryProfile $profile) => ! $this->sees($profile, $tool));
     }
 
     private function toolName(): string
@@ -114,5 +114,12 @@ abstract class McpToolEntryTestCase extends TestCase
                 'arguments' => (object) $arguments,
             ],
         ];
+    }
+
+    private function sees(DiscoveryProfile $profile, JournalTool $tool): bool
+    {
+        $classes = $profile->toolClasses() ?? [JournalTool::class];
+
+        return array_any($classes, fn (string $class) => Reflector::of($class)->isInstance($tool));
     }
 }
