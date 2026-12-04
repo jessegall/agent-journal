@@ -1,0 +1,52 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Documents\Tests\Routes;
+
+use Domain\Documents\Commands\CreateReport\CreateReportCommand;
+use Domain\Documents\DocumentsDomain;
+use Inertia\Testing\AssertableInertia;
+use Tests\Support\DomainBoot;
+use Tests\Support\Entries\Attributes\TestsRoute;
+use Tests\Support\Entries\Caller;
+use Tests\Support\Entries\GuardedRouteEntryTestCase;
+use Tests\Support\Entries\RouteCall;
+use Tests\Support\Seeding\TestJournal;
+use Tests\Support\TestProjects;
+
+/**
+ * The owner opens a tab of a report's page by its own address.
+ */
+#[TestsRoute('GET', 'documents.report-tab')]
+final class DocumentsControllerReportTabGetTest extends GuardedRouteEntryTestCase
+{
+    public function test_the_tab_in_the_address_is_the_one_read(): void
+    {
+        $call = $this->arrangedCall();
+        $this->journal->installProfiles();
+
+        $this->actingAs($this->journal->ownerUser())
+            ->get(route('documents.report-tab', $call->parameters))
+            ->assertInertia(fn (AssertableInertia $page) => $page
+                ->where('record.tab', 'details')
+                ->etc());
+    }
+
+    protected static function bootedDomains(): array
+    {
+        return DomainBoot::withRequirements(DocumentsDomain::class);
+    }
+
+    protected function arrange(TestJournal $journal): RouteCall
+    {
+        $journal->owner()->installProfiles();
+
+        $report = $journal->run(
+            new CreateReportCommand('Trace', 'The cause.', "# Trace\nFound it.", TestProjects::local()->id),
+        );
+
+        return RouteCall::as(Caller::User)
+            ->parameters(['report' => $report->number, 'tab' => 'details']);
+    }
+}

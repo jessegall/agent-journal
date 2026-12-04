@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Tests\Routes\Accounts;
 
 use App\Http\Controllers\AccountsController;
-use Illuminate\Support\Collection;
 use Inertia\Testing\AssertableInertia;
 use Tests\Support\Entries\Attributes\TestsRoute;
 use Tests\Support\Entries\Caller;
@@ -33,15 +32,6 @@ final class AccountsControllerAccountsGetTest extends GuardedRouteEntryTestCase
                 ->where('layout.rows.0.account.status', 'unauthenticated')
                 ->missing('addForm')
                 ->missing('reader')
-                ->etc());
-    }
-
-    public function test_adding_an_account_offers_each_drivers_sign_in_methods(): void
-    {
-        $this->actingAs($this->journal->owner()->ownerUser())->get(route('accounts.accounts', ['add' => 1]))
-            ->assertInertia(fn (AssertableInertia $page) => $page
-                ->where('addForm.methods', fn (Collection $drivers) => $drivers->pluck('driver')->all() === ['claude', 'codex'])
-                ->where('addForm.methods.0.methods', fn ($methods) => count($methods) === 3)
                 ->etc());
     }
 

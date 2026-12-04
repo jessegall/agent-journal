@@ -71,7 +71,7 @@ const effect = computed(
 
 function find(): void {
     reload(
-        { section: "waits", prerequisite_q: search.value },
+        { prerequisite_q: search.value },
         { onNetworkError: () => false, onHttpException: () => false },
     );
 }
@@ -111,7 +111,7 @@ function send(): void {
 }
 
 function checkTask(): void {
-    reload({ section: "waits" }, { onNetworkError: () => false, onHttpException: () => false });
+    reload({}, { onNetworkError: () => false, onHttpException: () => false });
     emit("close");
 }
 </script>

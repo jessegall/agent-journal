@@ -31,4 +31,16 @@ final class AgentsRequest extends FormRequest
     {
         return $this->routeText('agent');
     }
+
+    /**
+     * The tab the address opens the agent at, General when it names none.
+     */
+    public function chosenTab(): string
+    {
+        if ($this->hasRouteValue('tab')) {
+            return $this->routeText('tab');
+        }
+
+        return 'general';
+    }
 }

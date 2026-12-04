@@ -37,7 +37,7 @@ final class PlanReaderResolver extends Resolver
 
     public function resolve(): Lazy|Optional
     {
-        if (! $this->planRequest->routeIs('plans.plan')) {
+        if (! $this->planRequest->routeIs('plans.plan', 'plans.plan-graph', 'plans.plan-graph-node')) {
             return Optional::create();
         }
 
@@ -75,7 +75,7 @@ final class PlanReaderResolver extends Resolver
 
     private function offeredGraph(Plan $plan, string $number): TaskGraph
     {
-        $address = route('plans.plan', ['plan' => $number, 'tab' => 'graph'], false);
+        $address = route('plans.plan-graph', ['plan' => $number], false);
         $graph = $this->graphs->graphOf($plan->id, $plan->taskIds(), $this->planRequest->selectedNode(), $address);
 
         return $this->editing->offered($graph, $number);

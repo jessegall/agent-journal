@@ -63,7 +63,7 @@ final class PlansControllerListGetTest extends GuardedRouteEntryTestCase
 
         $this->actingAs($journal->ownerUser())
             ->get(route('plans.list'))
-            ->assertRedirect(route('settings.settings', ['section' => DomainRegistry::switchKeyOf('Plans')], false))
+            ->assertRedirect(route('settings.section', ['section' => DomainRegistry::switchKeyOf('Plans')], false))
             ->assertInertiaFlash(PageActionResponses::NOTICE);
     }
 }

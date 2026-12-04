@@ -236,6 +236,104 @@ agentForm.head = (args: { agent: string | number } | [agent: string | number ] |
 agent.form = agentForm
 
 /**
+* @see \App\Http\Controllers\Agents\AgentsController::__invoke
+* @see Http/Controllers/Agents/AgentsController.php:16
+* @route '/agents/{agent}/{tab}'
+*/
+export const agentTab = (args: { agent: string | number, tab: string | number } | [agent: string | number, tab: string | number ], options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: agentTab.url(args, options),
+    method: 'get',
+})
+
+agentTab.definition = {
+    methods: ["get","head"],
+    url: '/agents/{agent}/{tab}',
+} satisfies RouteDefinition<["get","head"]>
+
+/**
+* @see \App\Http\Controllers\Agents\AgentsController::__invoke
+* @see Http/Controllers/Agents/AgentsController.php:16
+* @route '/agents/{agent}/{tab}'
+*/
+agentTab.url = (args: { agent: string | number, tab: string | number } | [agent: string | number, tab: string | number ], options?: RouteQueryOptions) => {
+    if (Array.isArray(args)) {
+        args = {
+            agent: args[0],
+            tab: args[1],
+        }
+    }
+
+    args = applyUrlDefaults(args)
+
+    const parsedArgs = {
+        agent: args.agent,
+        tab: args.tab,
+    }
+
+    return agentTab.definition.url
+            .replace('{agent}', parsedArgs.agent.toString())
+            .replace('{tab}', parsedArgs.tab.toString())
+            .replace(/\/+$/, '') + queryParams(options)
+}
+
+/**
+* @see \App\Http\Controllers\Agents\AgentsController::__invoke
+* @see Http/Controllers/Agents/AgentsController.php:16
+* @route '/agents/{agent}/{tab}'
+*/
+agentTab.get = (args: { agent: string | number, tab: string | number } | [agent: string | number, tab: string | number ], options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: agentTab.url(args, options),
+    method: 'get',
+})
+
+/**
+* @see \App\Http\Controllers\Agents\AgentsController::__invoke
+* @see Http/Controllers/Agents/AgentsController.php:16
+* @route '/agents/{agent}/{tab}'
+*/
+agentTab.head = (args: { agent: string | number, tab: string | number } | [agent: string | number, tab: string | number ], options?: RouteQueryOptions): RouteDefinition<'head'> => ({
+    url: agentTab.url(args, options),
+    method: 'head',
+})
+
+/**
+* @see \App\Http\Controllers\Agents\AgentsController::__invoke
+* @see Http/Controllers/Agents/AgentsController.php:16
+* @route '/agents/{agent}/{tab}'
+*/
+const agentTabForm = (args: { agent: string | number, tab: string | number } | [agent: string | number, tab: string | number ], options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+    action: agentTab.url(args, options),
+    method: 'get',
+})
+
+/**
+* @see \App\Http\Controllers\Agents\AgentsController::__invoke
+* @see Http/Controllers/Agents/AgentsController.php:16
+* @route '/agents/{agent}/{tab}'
+*/
+agentTabForm.get = (args: { agent: string | number, tab: string | number } | [agent: string | number, tab: string | number ], options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+    action: agentTab.url(args, options),
+    method: 'get',
+})
+
+/**
+* @see \App\Http\Controllers\Agents\AgentsController::__invoke
+* @see Http/Controllers/Agents/AgentsController.php:16
+* @route '/agents/{agent}/{tab}'
+*/
+agentTabForm.head = (args: { agent: string | number, tab: string | number } | [agent: string | number, tab: string | number ], options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+    action: agentTab.url(args, {
+        [options?.mergeQuery ? 'mergeQuery' : 'query']: {
+            _method: 'HEAD',
+            ...(options?.query ?? options?.mergeQuery ?? {}),
+        }
+    }),
+    method: 'get',
+})
+
+agentTab.form = agentTabForm
+
+/**
 * @see \App\Http\Controllers\Agents\DeleteAgentController::__invoke
 * @see Http/Controllers/Agents/DeleteAgentController.php:22
 * @route '/agents/{agent}/delete'
@@ -609,6 +707,7 @@ const agents = {
     retire: Object.assign(retire, retire),
     list: Object.assign(list, list),
     agent: Object.assign(agent, agent),
+    agentTab: Object.assign(agentTab, agentTab),
     delete: Object.assign(deleteMethod, deleteMethod),
     stop: Object.assign(stop, stop),
     model: Object.assign(model, model),

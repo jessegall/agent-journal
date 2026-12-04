@@ -277,6 +277,201 @@ PlansControllera4c970029289c363c5033645c6099fac.form = PlansControllera4c9700292
 /**
 * @see \Domain\Plans\Http\Controllers\PlansController::__invoke
 * @see domain/Plans/src/Http/Controllers/PlansController.php:16
+* @route '/plans/{plan}/graph'
+*/
+const PlansControllerf22ac5437740d1d553a30f8ad93f6b26 = (args: { plan: string | number } | [plan: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: PlansControllerf22ac5437740d1d553a30f8ad93f6b26.url(args, options),
+    method: 'get',
+})
+
+PlansControllerf22ac5437740d1d553a30f8ad93f6b26.definition = {
+    methods: ["get","head"],
+    url: '/plans/{plan}/graph',
+} satisfies RouteDefinition<["get","head"]>
+
+/**
+* @see \Domain\Plans\Http\Controllers\PlansController::__invoke
+* @see domain/Plans/src/Http/Controllers/PlansController.php:16
+* @route '/plans/{plan}/graph'
+*/
+PlansControllerf22ac5437740d1d553a30f8ad93f6b26.url = (args: { plan: string | number } | [plan: string | number ] | string | number, options?: RouteQueryOptions) => {
+    if (typeof args === 'string' || typeof args === 'number') {
+        args = { plan: args }
+    }
+
+    if (Array.isArray(args)) {
+        args = {
+            plan: args[0],
+        }
+    }
+
+    args = applyUrlDefaults(args)
+
+    const parsedArgs = {
+        plan: args.plan,
+    }
+
+    return PlansControllerf22ac5437740d1d553a30f8ad93f6b26.definition.url
+            .replace('{plan}', parsedArgs.plan.toString())
+            .replace(/\/+$/, '') + queryParams(options)
+}
+
+/**
+* @see \Domain\Plans\Http\Controllers\PlansController::__invoke
+* @see domain/Plans/src/Http/Controllers/PlansController.php:16
+* @route '/plans/{plan}/graph'
+*/
+PlansControllerf22ac5437740d1d553a30f8ad93f6b26.get = (args: { plan: string | number } | [plan: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: PlansControllerf22ac5437740d1d553a30f8ad93f6b26.url(args, options),
+    method: 'get',
+})
+
+/**
+* @see \Domain\Plans\Http\Controllers\PlansController::__invoke
+* @see domain/Plans/src/Http/Controllers/PlansController.php:16
+* @route '/plans/{plan}/graph'
+*/
+PlansControllerf22ac5437740d1d553a30f8ad93f6b26.head = (args: { plan: string | number } | [plan: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
+    url: PlansControllerf22ac5437740d1d553a30f8ad93f6b26.url(args, options),
+    method: 'head',
+})
+
+/**
+* @see \Domain\Plans\Http\Controllers\PlansController::__invoke
+* @see domain/Plans/src/Http/Controllers/PlansController.php:16
+* @route '/plans/{plan}/graph'
+*/
+const PlansControllerf22ac5437740d1d553a30f8ad93f6b26Form = (args: { plan: string | number } | [plan: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+    action: PlansControllerf22ac5437740d1d553a30f8ad93f6b26.url(args, options),
+    method: 'get',
+})
+
+/**
+* @see \Domain\Plans\Http\Controllers\PlansController::__invoke
+* @see domain/Plans/src/Http/Controllers/PlansController.php:16
+* @route '/plans/{plan}/graph'
+*/
+PlansControllerf22ac5437740d1d553a30f8ad93f6b26Form.get = (args: { plan: string | number } | [plan: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+    action: PlansControllerf22ac5437740d1d553a30f8ad93f6b26.url(args, options),
+    method: 'get',
+})
+
+/**
+* @see \Domain\Plans\Http\Controllers\PlansController::__invoke
+* @see domain/Plans/src/Http/Controllers/PlansController.php:16
+* @route '/plans/{plan}/graph'
+*/
+PlansControllerf22ac5437740d1d553a30f8ad93f6b26Form.head = (args: { plan: string | number } | [plan: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+    action: PlansControllerf22ac5437740d1d553a30f8ad93f6b26.url(args, {
+        [options?.mergeQuery ? 'mergeQuery' : 'query']: {
+            _method: 'HEAD',
+            ...(options?.query ?? options?.mergeQuery ?? {}),
+        }
+    }),
+    method: 'get',
+})
+
+PlansControllerf22ac5437740d1d553a30f8ad93f6b26.form = PlansControllerf22ac5437740d1d553a30f8ad93f6b26Form
+/**
+* @see \Domain\Plans\Http\Controllers\PlansController::__invoke
+* @see domain/Plans/src/Http/Controllers/PlansController.php:16
+* @route '/plans/{plan}/graph/{node}'
+*/
+const PlansController5b295986128933f101800e36932cfa6f = (args: { plan: string | number, node: string | number } | [plan: string | number, node: string | number ], options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: PlansController5b295986128933f101800e36932cfa6f.url(args, options),
+    method: 'get',
+})
+
+PlansController5b295986128933f101800e36932cfa6f.definition = {
+    methods: ["get","head"],
+    url: '/plans/{plan}/graph/{node}',
+} satisfies RouteDefinition<["get","head"]>
+
+/**
+* @see \Domain\Plans\Http\Controllers\PlansController::__invoke
+* @see domain/Plans/src/Http/Controllers/PlansController.php:16
+* @route '/plans/{plan}/graph/{node}'
+*/
+PlansController5b295986128933f101800e36932cfa6f.url = (args: { plan: string | number, node: string | number } | [plan: string | number, node: string | number ], options?: RouteQueryOptions) => {
+    if (Array.isArray(args)) {
+        args = {
+            plan: args[0],
+            node: args[1],
+        }
+    }
+
+    args = applyUrlDefaults(args)
+
+    const parsedArgs = {
+        plan: args.plan,
+        node: args.node,
+    }
+
+    return PlansController5b295986128933f101800e36932cfa6f.definition.url
+            .replace('{plan}', parsedArgs.plan.toString())
+            .replace('{node}', parsedArgs.node.toString())
+            .replace(/\/+$/, '') + queryParams(options)
+}
+
+/**
+* @see \Domain\Plans\Http\Controllers\PlansController::__invoke
+* @see domain/Plans/src/Http/Controllers/PlansController.php:16
+* @route '/plans/{plan}/graph/{node}'
+*/
+PlansController5b295986128933f101800e36932cfa6f.get = (args: { plan: string | number, node: string | number } | [plan: string | number, node: string | number ], options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: PlansController5b295986128933f101800e36932cfa6f.url(args, options),
+    method: 'get',
+})
+
+/**
+* @see \Domain\Plans\Http\Controllers\PlansController::__invoke
+* @see domain/Plans/src/Http/Controllers/PlansController.php:16
+* @route '/plans/{plan}/graph/{node}'
+*/
+PlansController5b295986128933f101800e36932cfa6f.head = (args: { plan: string | number, node: string | number } | [plan: string | number, node: string | number ], options?: RouteQueryOptions): RouteDefinition<'head'> => ({
+    url: PlansController5b295986128933f101800e36932cfa6f.url(args, options),
+    method: 'head',
+})
+
+/**
+* @see \Domain\Plans\Http\Controllers\PlansController::__invoke
+* @see domain/Plans/src/Http/Controllers/PlansController.php:16
+* @route '/plans/{plan}/graph/{node}'
+*/
+const PlansController5b295986128933f101800e36932cfa6fForm = (args: { plan: string | number, node: string | number } | [plan: string | number, node: string | number ], options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+    action: PlansController5b295986128933f101800e36932cfa6f.url(args, options),
+    method: 'get',
+})
+
+/**
+* @see \Domain\Plans\Http\Controllers\PlansController::__invoke
+* @see domain/Plans/src/Http/Controllers/PlansController.php:16
+* @route '/plans/{plan}/graph/{node}'
+*/
+PlansController5b295986128933f101800e36932cfa6fForm.get = (args: { plan: string | number, node: string | number } | [plan: string | number, node: string | number ], options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+    action: PlansController5b295986128933f101800e36932cfa6f.url(args, options),
+    method: 'get',
+})
+
+/**
+* @see \Domain\Plans\Http\Controllers\PlansController::__invoke
+* @see domain/Plans/src/Http/Controllers/PlansController.php:16
+* @route '/plans/{plan}/graph/{node}'
+*/
+PlansController5b295986128933f101800e36932cfa6fForm.head = (args: { plan: string | number, node: string | number } | [plan: string | number, node: string | number ], options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+    action: PlansController5b295986128933f101800e36932cfa6f.url(args, {
+        [options?.mergeQuery ? 'mergeQuery' : 'query']: {
+            _method: 'HEAD',
+            ...(options?.query ?? options?.mergeQuery ?? {}),
+        }
+    }),
+    method: 'get',
+})
+
+PlansController5b295986128933f101800e36932cfa6f.form = PlansController5b295986128933f101800e36932cfa6fForm
+/**
+* @see \Domain\Plans\Http\Controllers\PlansController::__invoke
+* @see domain/Plans/src/Http/Controllers/PlansController.php:16
 * @route '/plans/{plan}/phases/{phase}'
 */
 const PlansController6427c1402913387afb63ac202b2e2317 = (args: { plan: string | number, phase: string | number } | [plan: string | number, phase: string | number ], options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -382,6 +577,8 @@ const PlansController = {
     '/plans': PlansController83d848119eb8adb7b24b034fc479d558,
     '/plans/{plan}/tasks/{task}': PlansControllerfc6a18936596d91ee702fe88839ba634,
     '/plans/{plan}': PlansControllera4c970029289c363c5033645c6099fac,
+    '/plans/{plan}/graph': PlansControllerf22ac5437740d1d553a30f8ad93f6b26,
+    '/plans/{plan}/graph/{node}': PlansController5b295986128933f101800e36932cfa6f,
     '/plans/{plan}/phases/{phase}': PlansController6427c1402913387afb63ac202b2e2317,
 }
 

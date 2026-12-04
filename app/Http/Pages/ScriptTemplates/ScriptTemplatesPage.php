@@ -79,7 +79,7 @@ final class ScriptTemplatesPage extends ListPage
 
         return [
             new PageLinkData('Saved templates', route('scripts.templates', [], false), ! $examples),
-            new PageLinkData('Built-in examples', route('scripts.templates', ['examples' => 1], false), $examples),
+            new PageLinkData('Built-in examples', route('scripts.examples', [], false), $examples),
         ];
     }
 
@@ -144,8 +144,20 @@ final class ScriptTemplatesPage extends ListPage
 
     private function rowFor(ScriptTemplateChoice $choice): ListPageRowData
     {
-        $address = $this->request->fullUrlWithQuery(['template' => $choice->key]);
+        $address = $this->keepingListQuery($this->addressOf($choice));
 
         return new ListPageRowData(key: $choice->key, label: $choice->name, line: $choice->description, href: $address);
+    }
+
+    /**
+     * The address that opens the template or example beside the list it belongs to.
+     */
+    private function addressOf(ScriptTemplateChoice $choice): string
+    {
+        if ($this->request->showsExamples()) {
+            return route('scripts.example', ['example' => $choice->key], false);
+        }
+
+        return route('scripts.template', ['template' => $choice->key], false);
     }
 }

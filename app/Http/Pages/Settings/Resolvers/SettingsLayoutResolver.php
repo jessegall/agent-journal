@@ -93,7 +93,7 @@ final class SettingsLayoutResolver extends Resolver
         string $heading,
         string|null $mark = null,
     ): ListPageRowData {
-        $href = route(SettingsPage::ROUTE, ['section' => $key], false);
+        $href = route(SettingsPage::SECTION_ROUTE, ['section' => $key], false);
 
         return new ListPageRowData(
             $key,

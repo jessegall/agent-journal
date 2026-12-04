@@ -13,7 +13,7 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 /**
  * A task opened inside its plan, both named by their numbers in the route, with the plan page's own query carried along
- * so Back to the plan restores its tab, page and node.
+ * so Back to the plan restores its page and search.
  */
 final class PlanTaskRequest extends FormRequest
 {
@@ -21,8 +21,6 @@ final class PlanTaskRequest extends FormRequest
     use ReadsRouteNumber;
 
     private const array RETURN_KEYS = [
-        'tab',
-        'node',
         'phase',
         'phases_after',
         'tasks_after',

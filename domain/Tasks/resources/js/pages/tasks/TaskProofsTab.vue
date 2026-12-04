@@ -46,7 +46,7 @@ watch(
 function ask(after: string): void {
     state.askedAfter = after;
     state.status = "loading";
-    reload(after === "" ? { section: "proofs" } : { section: "proofs", proofs_after: after }, {
+    reload(after === "" ? {} : { proofs_after: after }, {
         onNetworkError: () => {
             state.status = "failed";
 

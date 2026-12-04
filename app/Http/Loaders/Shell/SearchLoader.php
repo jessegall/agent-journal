@@ -133,8 +133,8 @@ final readonly class SearchLoader
 
         foreach ($hits as $index => $hit) {
             $route = $routes["{$hit->reference->type}\0{$hit->reference->id}"] ?? null;
-            $query = $this->eligibility->access($this->sourceOf($hit))->pageQuery($hit->location);
-            $pages[$index] = $this->routeWithQuery($route, $query);
+            $path = $this->eligibility->access($this->sourceOf($hit))->pagePath($hit->location);
+            $pages[$index] = $this->routeWithPath($route, $path);
         }
 
         return $pages;
@@ -161,14 +161,14 @@ final readonly class SearchLoader
     }
 
     /**
-     * @param  array<string, string>  $query
+     * The record's address with the path that opens it at the hit's place; the address alone for none.
      */
-    private function routeWithQuery(string|null $route, array $query): string|null
+    private function routeWithPath(string|null $route, string $path): string|null
     {
-        if ($route === null || $query === []) {
-            return $route;
+        if ($route === null) {
+            return null;
         }
 
-        return $route.'?'.http_build_query($query);
+        return $route.$path;
     }
 }

@@ -51,12 +51,12 @@ final readonly class ChatOfAgent implements AgentConversationOpening
 
     private function besideAddress(string $chatId, AgentPanel $panel, string $agentId): string
     {
-        $query = [
+        $values = [
             'conversation' => $chatId,
-            'beside' => $panel->value,
             'agent' => $agentId,
+            'beside' => $panel->value,
         ];
 
-        return route('chat.conversation', $query, false);
+        return route('chat.agent-panel', $values, false);
     }
 }

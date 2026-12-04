@@ -27,6 +27,13 @@ Route::middleware(['web', 'auth', 'journal.user'])->group(function (): void {
         ->name('agents.agent')
         ->middleware('journal.check:'.AccountOwnerCheck::class)
         ->defaults(DeclaredPages::PAGE_MARK, true);
+    // Each tab of an agent beside the list has its own address; General is the agent's own.
+    Route::get('/agents/{agent}/{tab}', AgentsController::class)
+        ->whereUlid('agent')
+        ->where('tab', '[a-z][a-z-]*')
+        ->name('agents.agent-tab')
+        ->middleware('journal.check:'.AccountOwnerCheck::class)
+        ->defaults(DeclaredPages::PAGE_MARK, true);
     Route::post('/agents/{agent}/delete', DeleteAgentController::class)
         ->whereUlid('agent')
         ->name('agents.delete')

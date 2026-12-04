@@ -46,7 +46,7 @@ watch(
 function ask(): void {
     status.value = "loading";
     reload(
-        { section: "waits" },
+        {},
         {
             onNetworkError: () => {
                 status.value = "failed";

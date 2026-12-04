@@ -58,7 +58,7 @@ final class ChatControllerHomeGetTest extends GuardedRouteEntryTestCase
 
         $this->actingAs($this->journal->ownerUser())->get(route('chat.home'))->assertInertia(
             fn (AssertableInertia $page) => $page->component(ChatController::PAGE)
-                ->where('chat.addAccountAddress', route('accounts.accounts', ['add' => '1'], false))
+                ->where('chat.addAccountAddress', route('accounts.new', [], false))
                 ->etc(),
         );
     }

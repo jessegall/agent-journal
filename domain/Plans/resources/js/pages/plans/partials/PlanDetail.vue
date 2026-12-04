@@ -3,7 +3,8 @@ import Stack from "@components/layout/Stack.vue";
 import { ref } from "vue";
 import ShareButton from "@components/sharing/ShareButton.vue";
 import Tabs from "@components/tabs/Tabs.vue";
-import { useRecordQuery } from "@shared/useRecordQuery";
+import { router } from "@inertiajs/vue3";
+import { plan, planGraph } from "@generated/routes/plans";
 import TaskGraph from "@domain/tasks/exports/TaskGraph";
 import type { PlanReaderView } from "@generated/types/plans";
 import PlanReader from "./PlanReader.vue";
@@ -14,16 +15,19 @@ import PlanReader from "./PlanReader.vue";
  */
 const props = defineProps<{ view: PlanReaderView }>();
 const tab = ref(props.view.tab);
-const ask = useRecordQuery();
 
 const TABS = [
     { key: "tasks", label: "Tasks" },
     { key: "graph", label: "Graph" },
 ];
 
+/** Each tab has its own address: Tasks is the plan's own, Graph follows it. */
 function choose(chosen: string): void {
     tab.value = chosen;
-    ask({ tab: chosen });
+    const number = props.view.card.number;
+    const address = chosen === "graph" ? planGraph.url(number) : plan.url(number);
+
+    router.visit(address, { only: ["reader"], preserveState: true, preserveScroll: true, preserveErrors: true });
 }
 </script>
 

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Plans\Http\Requests;
 
 use App\Http\Requests\Web\Concerns\ReadsRouteNumber;
+use App\Http\Requests\Web\Concerns\ReadsRouteValue;
 use Domain\Plans\Data\PlanFiltersData;
 use Domain\Plans\Http\Requests\Concerns\ReadsOutlinePages;
 use Domain\Plans\Http\Requests\Concerns\ReadsPlanFilters;
@@ -21,6 +22,7 @@ final class PlanRequest extends FormRequest
     use ReadsOutlinePages;
     use ReadsPlanFilters;
     use ReadsRouteNumber;
+    use ReadsRouteValue;
 
     /**
      * @return array<string, list<string>>
@@ -30,16 +32,6 @@ final class PlanRequest extends FormRequest
         return [
             ...$this->outlinePageRules(),
             ...$this->planFilterRules(),
-            'tab' => [
-                'nullable',
-                'string',
-                'in:tasks,graph',
-            ],
-            'node' => [
-                'nullable',
-                'string',
-                'max:26',
-            ],
         ];
     }
 
@@ -49,25 +41,27 @@ final class PlanRequest extends FormRequest
     }
 
     /**
-     * The tab the reader opened, Tasks when it opened none.
+     * The tab the address opens the reader at, Tasks when it names none.
      */
     public function chosenTab(): string
     {
-        $tab = $this->string('tab')->toString();
-
-        if ($tab === '') {
-            return 'tasks';
+        if ($this->hasRouteValue('tab')) {
+            return $this->routeText('tab');
         }
 
-        return $tab;
+        return 'tasks';
     }
 
     /**
-     * The task node chosen in the graph, as the address a task leads back to carries it; '' when none is chosen.
+     * The task node the address chooses in the graph; '' when it chooses none.
      */
     public function selectedNode(): string
     {
-        return $this->string('node')->toString();
+        if ($this->hasRouteValue('node')) {
+            return $this->routeText('node');
+        }
+
+        return '';
     }
 
     public function planId(): string

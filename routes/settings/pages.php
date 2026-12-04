@@ -15,6 +15,25 @@ Route::middleware(['web', 'auth', 'journal.user'])->group(function (): void {
         ->name('settings.settings')
         ->middleware('journal.check:'.SettingsOwnerCheck::class)
         ->defaults(DeclaredPages::PAGE_MARK, true);
+    // Each group of services and the log of one service open by their own addresses inside the services section.
+    Route::get('settings/services/{group}', SettingsController::class)
+        ->name('settings.service-group')
+        ->whereIn('group', ['engine', 'agents'])
+        ->defaults('section', 'services')
+        ->middleware('journal.check:'.SettingsOwnerCheck::class)
+        ->defaults(DeclaredPages::PAGE_MARK, true);
+    Route::get('settings/services/{group}/{service}', SettingsController::class)
+        ->name('settings.service')
+        ->whereIn('group', ['engine', 'agents'])
+        ->defaults('section', 'services')
+        ->middleware('journal.check:'.SettingsOwnerCheck::class)
+        ->defaults(DeclaredPages::PAGE_MARK, true);
+    // A section of Settings has its own address; Setups is a page of its own under settings/.
+    Route::get('settings/{section}', SettingsController::class)
+        ->name('settings.section')
+        ->where('section', '(?!setups$)[A-Za-z0-9_.-]+')
+        ->middleware('journal.check:'.SettingsOwnerCheck::class)
+        ->defaults(DeclaredPages::PAGE_MARK, true);
     Route::post('settings/save', SaveSettingsPageController::class)
         ->name('settings.save')
         ->middleware('journal.check:'.SettingsOwnerCheck::class);

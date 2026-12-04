@@ -14,14 +14,16 @@ import Reader from "@components/reader/Reader.vue";
 import Tabs from "@components/tabs/Tabs.vue";
 import type { AgentReader } from "@shared/CoreTypes";
 import { dateTime, timeAgo } from "@shared/format";
+import { router } from "@inertiajs/vue3";
+import { agent as agentRoute, agentTab } from "@/routes/agents";
 import { computed, ref, watch } from "vue";
 
 /**
  * One agent beside the Agents list, in tabs: General with what it runs on and its facts, its session history and the
  * subagents it started. The reader opens on General again whenever another agent is chosen.
  */
-const props = defineProps<{ agent: AgentReader }>();
-const chosen = ref("general");
+const props = defineProps<{ agent: AgentReader; tab: string }>();
+const chosen = ref(props.tab);
 const deleting = ref(false);
 const stopping = ref(false);
 
@@ -46,9 +48,16 @@ const tabs = computed(() => [
 ]);
 
 watch(
-    () => props.agent.id,
-    () => (chosen.value = "general"),
+    () => props.tab,
+    (tab) => (chosen.value = tab),
 );
+
+/** Each tab has its own address: choosing one shows it in the address bar. */
+watch(chosen, (tab) => {
+    const url = tab === "general" ? agentRoute.url(props.agent.id) : agentTab.url({ agent: props.agent.id, tab });
+
+    router.replace({ url, preserveState: true, preserveScroll: true });
+});
 
 function periodOf(startedAt: string | null, endedAt: string | null): string {
     const started = startedAt === null ? "" : dateTime(startedAt);

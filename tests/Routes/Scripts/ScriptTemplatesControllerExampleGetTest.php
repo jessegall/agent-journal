@@ -1,0 +1,37 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Routes\Scripts;
+
+use Inertia\Testing\AssertableInertia;
+use Tests\Support\CommitsHookRows;
+use Tests\Support\Entries\Attributes\TestsRoute;
+use Tests\TestCase;
+
+/**
+ * The owner opens a built-in script example beside the list by its own address.
+ */
+#[TestsRoute('GET', 'scripts.example')]
+final class ScriptTemplatesControllerExampleGetTest extends TestCase
+{
+    use CommitsHookRows;
+
+    protected const array TABLES = ['script_templates', 'profile_draft_edits', 'profile_drafts'];
+
+    public function test_the_example_in_the_address_is_shown_without_its_saved_template_actions(): void
+    {
+        $this->journal->owner()->get('scripts.example', ['example' => 'review-a-working-tree'])
+            ->assertInertia(fn (AssertableInertia $page) => $page
+                ->where('selected.key', 'review-a-working-tree')
+                ->missing('selected.rename')
+                ->missing('selected.remove'));
+    }
+
+    public function test_another_user_is_refused(): void
+    {
+        $guest = $this->journal->owner()->user('Guest')->actAs('Guest');
+
+        $guest->get('scripts.example', ['example' => 'review-a-working-tree'])->assertForbidden();
+    }
+}

@@ -56,11 +56,6 @@ final class RecordPageRequest extends FormRequest
                 'integer',
                 'min:1',
             ],
-            'tab' => [
-                'nullable',
-                'string',
-                'max:40',
-            ],
         ];
     }
 

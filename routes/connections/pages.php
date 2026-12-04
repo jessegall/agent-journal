@@ -31,6 +31,11 @@ Route::middleware(['web', 'auth', 'journal.user'])->group(function (): void {
         ->name('connections.projects')
         ->middleware('journal.check:'.ConnectionsOwnerCheck::class)
         ->defaults(DeclaredPages::PAGE_MARK, true);
+    Route::get('connections/projects/{project}', [ProjectsController::class, 'index'])
+        ->name('connections.project')
+        ->whereUlid('project')
+        ->middleware('journal.check:'.ConnectionsOwnerCheck::class)
+        ->defaults(DeclaredPages::PAGE_MARK, true);
     Route::post('connections/projects/folder-attempts', IssueProjectExportAttemptController::class)
         ->name('connections.projects.folder-attempts')
         ->middleware(['journal.check:'.ConnectionsOwnerCheck::class, 'throttle:10,1']);

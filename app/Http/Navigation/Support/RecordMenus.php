@@ -143,7 +143,7 @@ final readonly class RecordMenus implements RecordMenusContract
         $declared = $item->menuItem;
 
         if ($declared->route !== null) {
-            return new RecordMenuChoice(new NamedMenuRoute($declared->route, $declared->query));
+            return new RecordMenuChoice(new NamedMenuRoute($declared->route, routeValues: $declared->routeValues));
         }
 
         if ($record === null || $declared->choice === null) {
@@ -235,7 +235,13 @@ final readonly class RecordMenus implements RecordMenusContract
         }
 
         $route = $this->routeNamed($operation->name);
-        $url = $this->urls->toRoute($route, $routeValues, false);
+
+        $values = [
+            ...$routeValues,
+            ...$operation->routeValues,
+        ];
+
+        $url = $this->urls->toRoute($route, $values, false);
         $method = ActionMethod::from($route->methods()[0]);
 
         return new MenuRouteData($this->urlWithQuery($operation->query, $url), $method);

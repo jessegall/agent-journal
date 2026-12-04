@@ -14,6 +14,7 @@ use App\Http\Navigation\Enums\Icon;
 use App\Http\Pages\Accounts\Resolvers\AccountAddFormResolver;
 use App\Http\Pages\Accounts\Resolvers\AccountIdResolver;
 use App\Http\Pages\Accounts\Resolvers\AccountReaderResolver;
+use App\Http\Pages\Accounts\Resolvers\AccountRenewalResolver;
 use App\Http\Pages\Accounts\Resolvers\AccountsBackResolver;
 use App\Http\Pages\Attributes\Resolver;
 use App\Http\Pages\ListPage\Data\PageActionData;
@@ -49,6 +50,8 @@ final class AccountsPage extends ListPage
         public readonly AccountReader|Optional $reader,
         #[Resolver(AccountAddFormResolver::class)]
         public readonly AccountListData|Optional $addForm,
+        #[Resolver(AccountRenewalResolver::class)]
+        public readonly string|null $renewed,
         #[Hidden, FromContainer(AccountList::class)]
         public readonly AccountList $accounts,
     ) {}
@@ -113,7 +116,7 @@ final class AccountsPage extends ListPage
 
     protected function actions(): PageActionSetData
     {
-        $address = route('accounts.accounts', ['add' => 1], false);
+        $address = route('accounts.new', [], false);
         $add = PageActionData::visit('Add account', $address);
 
         return PageActionSetData::led($add, $this->backActions());

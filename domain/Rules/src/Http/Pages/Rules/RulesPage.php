@@ -65,7 +65,8 @@ final class RulesPage extends ListPage
     {
         $rule = $model->asResource();
         $line = "Rule {$rule->number} · {$rule->status->label()}";
-        $href = $this->request->fullUrlWithQuery([RulesRequest::RULE_PARAMETER => $rule->id]);
+        $address = route('rules.rule', ['rule' => $rule->id], false);
+        $href = $this->keepingListQuery($address);
 
         return new ListPageRowData(key: $rule->id, label: $rule->text, line: $line, href: $href);
     }
@@ -96,11 +97,6 @@ final class RulesPage extends ListPage
         }
 
         return $this->selected->id;
-    }
-
-    protected function clearedOnSearch(): array
-    {
-        return [RulesRequest::RULE_PARAMETER];
     }
 
     protected function searchLabel(): string

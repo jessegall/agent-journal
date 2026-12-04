@@ -33,7 +33,7 @@ function older(): void {
         return;
     }
 
-    reload({ tab: "audit", auditAfter: audit.nextAfter }, { onNetworkError: () => true, onHttpException: () => true });
+    reload({ auditAfter: audit.nextAfter }, { onNetworkError: () => true, onHttpException: () => true });
 }
 </script>
 

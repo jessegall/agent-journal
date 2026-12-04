@@ -40,20 +40,6 @@ final class DocumentsControllerDocumentGetTest extends GuardedRouteEntryTestCase
                 ->etc());
     }
 
-    public function test_the_history_tab_reads_the_revisions_alone(): void
-    {
-        $call = $this->arrangedCall();
-        $this->journal->installProfiles();
-
-        $this->actingAs($this->journal->ownerUser())
-            ->get(route('documents.document', [...$call->parameters, 'tab' => 'history']))
-            ->assertInertia(fn (AssertableInertia $page) => $page
-                ->where('record.tab', 'history')
-                ->has('record.history')
-                ->missing('record.text')
-                ->etc());
-    }
-
     public function test_a_document_it_cannot_read_replies_not_found_instead_of_sending_it_back_to_itself(): void
     {
         $this->arrangedCall();

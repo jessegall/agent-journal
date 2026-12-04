@@ -8,7 +8,13 @@ import RecordMenu from "./RecordMenu.vue";
 import TextLink from "@components/Text/TextLink.vue";
 import { dateTime } from "@shared/format";
 import RecordComments from "@domain/comments/exports/RecordComments";
-import { openDocument, revision as revisionRoute, settleDocument } from "@generated/routes/documents";
+import {
+    document as documentRoute,
+    documentTab,
+    openDocument,
+    revision as revisionRoute,
+    settleDocument,
+} from "@generated/routes/documents";
 import type { DocumentRecordView } from "@generated/types/documents";
 import DocumentComments from "../DocumentComments.vue";
 import DocumentFeedback from "../DocumentFeedback.vue";
@@ -42,6 +48,18 @@ const TABS = [
     { key: "links", label: "Links" },
     { key: "details", label: "Details" },
 ];
+
+// The address of each tab: Text is the document's own, the others follow it.
+const tabAddresses = computed(() => {
+    const document = record.value.number;
+
+    return {
+        text: documentRoute.url({ document }),
+        history: documentTab.url({ document, tab: "history" }),
+        links: documentTab.url({ document, tab: "links" }),
+        details: documentTab.url({ document, tab: "details" }),
+    };
+});
 </script>
 
 <template>
@@ -65,7 +83,7 @@ const TABS = [
                 <Notice>{{ holder }} is editing this document.</Notice>
             </template>
         </div>
-        <RecordTabs :tab="view.tab" :tabs="TABS" label="Document" :source="label" :links="view.links">
+        <RecordTabs :tab="view.tab" :tabs="TABS" label="Document" :source="label" :links="view.links" :addresses="tabAddresses">
             <template #text>
                 <template v-if="text">
                     <div class="flex flex-col gap-3">

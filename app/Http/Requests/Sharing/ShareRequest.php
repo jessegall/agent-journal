@@ -33,11 +33,6 @@ final class ShareRequest extends FormRequest
                 'string',
                 'ulid',
             ],
-            'tab' => [
-                'nullable',
-                'string',
-                'max:40',
-            ],
         ];
     }
 

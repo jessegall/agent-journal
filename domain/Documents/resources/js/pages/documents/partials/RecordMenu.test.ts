@@ -24,7 +24,7 @@ function menuOn(record: string): LayoutMenuData {
                     {
                         key: "documents.document-history",
                         label: "History",
-                        operation: { type: "route", href: `/documents/docs/${record}?tab=history`, method: "GET" },
+                        operation: { type: "route", href: `/documents/docs/${record}/history`, method: "GET" },
                     },
                 ],
             },
@@ -60,8 +60,8 @@ describe("RecordMenu", () => {
 
         expect(first.findAll('[role="group"]')).toHaveLength(2);
         expect(first.findAll('[role="separator"]')).toHaveLength(1);
-        expect(first.get('a[role="menuitem"]').attributes("href")).toBe("/documents/docs/1?tab=history");
-        expect(second.get('a[role="menuitem"]').attributes("href")).toBe("/documents/docs/2?tab=history");
+        expect(first.get('a[role="menuitem"]').attributes("href")).toBe("/documents/docs/1/history");
+        expect(second.get('a[role="menuitem"]').attributes("href")).toBe("/documents/docs/2/history");
 
         await second.get('button[role="menuitem"]').trigger("click");
 

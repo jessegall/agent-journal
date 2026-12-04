@@ -1,0 +1,69 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Rules\Tests\Routes;
+
+use Domain\Rules\Enums\RuleStatus;
+use Domain\Rules\Http\Controllers\RulesController;
+use Domain\Rules\RulesDomain;
+use Domain\Rules\Tests\Fixtures\RuleFixtures;
+use Inertia\Testing\AssertableInertia;
+use Tests\Support\DomainBoot;
+use Tests\Support\Entries\Attributes\TestsRoute;
+use Tests\Support\Entries\Caller;
+use Tests\Support\Entries\GuardedRouteEntryTestCase;
+use Tests\Support\Entries\RouteCall;
+use Tests\Support\Seeding\TestJournal;
+
+/**
+ * The owner opens a rule beside the list by its own address.
+ */
+#[TestsRoute('GET', 'rules.rule')]
+final class RulesControllerRuleGetTest extends GuardedRouteEntryTestCase
+{
+    public function test_the_page_sends_the_rules_its_search_finds_as_its_layout_with_the_chosen_one(): void
+    {
+        $journal = $this->journal->owner()->installProfiles();
+        $rules = $journal->fixtures(RuleFixtures::class)
+            ->proposedRule('Tidy', 'Keep the desk tidy', 'Owner')
+            ->proposedRule('Quiet', 'Speak softly', 'Owner');
+        $id = $rules->ruleCalled('Tidy')->id;
+
+        $this->actingAs($journal->ownerUser())->get(route('rules.rule', ['rule' => $id, 'q' => 'desk']))->assertInertia(
+            fn (AssertableInertia $page) => $page->component(RulesController::PAGE)
+                ->where('layout.total', 1)
+                ->where('layout.rows.0.key', $id)
+                ->where('layout.rows.0.label', 'Keep the desk tidy')
+                ->where('layout.search.words', 'desk')
+                ->where('layout.selectedKey', $id)
+                ->where('layout.note', null)
+                ->where('selected.id', $id)
+                ->where('selected.status', RuleStatus::Proposed->value)
+                ->missing('missing')
+                ->missing('request')
+                ->missing('rules'),
+        );
+    }
+
+    public function test_a_chosen_rule_that_is_gone_is_marked_missing(): void
+    {
+        $journal = $this->journal->owner()->installProfiles();
+
+        $this->actingAs($journal->ownerUser())->get(route('rules.rule', ['rule' => 'gone']))->assertInertia(
+            fn (AssertableInertia $page) => $page->missing('selected')->has('missing.title'),
+        );
+    }
+
+    protected static function bootedDomains(): array
+    {
+        return DomainBoot::withRequirements(RulesDomain::class);
+    }
+
+    protected function arrange(TestJournal $journal): RouteCall
+    {
+        $journal->owner()->installProfiles();
+
+        return RouteCall::as(Caller::User)->parameters(['rule' => 'gone']);
+    }
+}

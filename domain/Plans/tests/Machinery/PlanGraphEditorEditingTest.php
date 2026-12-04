@@ -85,7 +85,7 @@ final class PlanGraphEditorEditingTest extends TestCase
 
         $this->graphAction('suggest');
 
-        $this->actingAs($this->owner)->get("/plans/{$this->plan->number}?tab=graph")
+        $this->actingAs($this->owner)->get("/plans/{$this->plan->number}/graph")
             ->assertOk()
             ->assertInertia(fn (AssertableInertia $page) => $page
                 ->where("{$graph}.destinations.apply", "/plans/{$this->plan->number}/graph/apply")
@@ -118,7 +118,7 @@ final class PlanGraphEditorEditingTest extends TestCase
 
     private function graphAction(string $action): TestResponse
     {
-        return $this->actingAs($this->owner)->from("/plans/{$this->plan->number}?tab=graph")
+        return $this->actingAs($this->owner)->from("/plans/{$this->plan->number}/graph")
             ->post("/plans/{$this->plan->number}/graph/{$action}", ['planId' => $this->plan->id]);
     }
 

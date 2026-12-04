@@ -177,6 +177,103 @@ AgentsController50f73b146f88f0eae35ee1cb418e6246Form.head = (args: { agent: stri
 })
 
 AgentsController50f73b146f88f0eae35ee1cb418e6246.form = AgentsController50f73b146f88f0eae35ee1cb418e6246Form
+/**
+* @see \App\Http\Controllers\Agents\AgentsController::__invoke
+* @see Http/Controllers/Agents/AgentsController.php:16
+* @route '/agents/{agent}/{tab}'
+*/
+const AgentsControllerf858d0cec09beb262f57ebbfc2d7a401 = (args: { agent: string | number, tab: string | number } | [agent: string | number, tab: string | number ], options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: AgentsControllerf858d0cec09beb262f57ebbfc2d7a401.url(args, options),
+    method: 'get',
+})
+
+AgentsControllerf858d0cec09beb262f57ebbfc2d7a401.definition = {
+    methods: ["get","head"],
+    url: '/agents/{agent}/{tab}',
+} satisfies RouteDefinition<["get","head"]>
+
+/**
+* @see \App\Http\Controllers\Agents\AgentsController::__invoke
+* @see Http/Controllers/Agents/AgentsController.php:16
+* @route '/agents/{agent}/{tab}'
+*/
+AgentsControllerf858d0cec09beb262f57ebbfc2d7a401.url = (args: { agent: string | number, tab: string | number } | [agent: string | number, tab: string | number ], options?: RouteQueryOptions) => {
+    if (Array.isArray(args)) {
+        args = {
+            agent: args[0],
+            tab: args[1],
+        }
+    }
+
+    args = applyUrlDefaults(args)
+
+    const parsedArgs = {
+        agent: args.agent,
+        tab: args.tab,
+    }
+
+    return AgentsControllerf858d0cec09beb262f57ebbfc2d7a401.definition.url
+            .replace('{agent}', parsedArgs.agent.toString())
+            .replace('{tab}', parsedArgs.tab.toString())
+            .replace(/\/+$/, '') + queryParams(options)
+}
+
+/**
+* @see \App\Http\Controllers\Agents\AgentsController::__invoke
+* @see Http/Controllers/Agents/AgentsController.php:16
+* @route '/agents/{agent}/{tab}'
+*/
+AgentsControllerf858d0cec09beb262f57ebbfc2d7a401.get = (args: { agent: string | number, tab: string | number } | [agent: string | number, tab: string | number ], options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: AgentsControllerf858d0cec09beb262f57ebbfc2d7a401.url(args, options),
+    method: 'get',
+})
+
+/**
+* @see \App\Http\Controllers\Agents\AgentsController::__invoke
+* @see Http/Controllers/Agents/AgentsController.php:16
+* @route '/agents/{agent}/{tab}'
+*/
+AgentsControllerf858d0cec09beb262f57ebbfc2d7a401.head = (args: { agent: string | number, tab: string | number } | [agent: string | number, tab: string | number ], options?: RouteQueryOptions): RouteDefinition<'head'> => ({
+    url: AgentsControllerf858d0cec09beb262f57ebbfc2d7a401.url(args, options),
+    method: 'head',
+})
+
+/**
+* @see \App\Http\Controllers\Agents\AgentsController::__invoke
+* @see Http/Controllers/Agents/AgentsController.php:16
+* @route '/agents/{agent}/{tab}'
+*/
+const AgentsControllerf858d0cec09beb262f57ebbfc2d7a401Form = (args: { agent: string | number, tab: string | number } | [agent: string | number, tab: string | number ], options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+    action: AgentsControllerf858d0cec09beb262f57ebbfc2d7a401.url(args, options),
+    method: 'get',
+})
+
+/**
+* @see \App\Http\Controllers\Agents\AgentsController::__invoke
+* @see Http/Controllers/Agents/AgentsController.php:16
+* @route '/agents/{agent}/{tab}'
+*/
+AgentsControllerf858d0cec09beb262f57ebbfc2d7a401Form.get = (args: { agent: string | number, tab: string | number } | [agent: string | number, tab: string | number ], options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+    action: AgentsControllerf858d0cec09beb262f57ebbfc2d7a401.url(args, options),
+    method: 'get',
+})
+
+/**
+* @see \App\Http\Controllers\Agents\AgentsController::__invoke
+* @see Http/Controllers/Agents/AgentsController.php:16
+* @route '/agents/{agent}/{tab}'
+*/
+AgentsControllerf858d0cec09beb262f57ebbfc2d7a401Form.head = (args: { agent: string | number, tab: string | number } | [agent: string | number, tab: string | number ], options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+    action: AgentsControllerf858d0cec09beb262f57ebbfc2d7a401.url(args, {
+        [options?.mergeQuery ? 'mergeQuery' : 'query']: {
+            _method: 'HEAD',
+            ...(options?.query ?? options?.mergeQuery ?? {}),
+        }
+    }),
+    method: 'get',
+})
+
+AgentsControllerf858d0cec09beb262f57ebbfc2d7a401.form = AgentsControllerf858d0cec09beb262f57ebbfc2d7a401Form
 
 /**
 * Multiple routes resolve to \App\Http\Controllers\Agents\AgentsController::AgentsController, so this export is a
@@ -187,6 +284,7 @@ AgentsController50f73b146f88f0eae35ee1cb418e6246.form = AgentsController50f73b14
 const AgentsController = {
     '/agents': AgentsController0d7e397564ddf1e4f5234d37d8bd0502,
     '/agents/{agent}': AgentsController50f73b146f88f0eae35ee1cb418e6246,
+    '/agents/{agent}/{tab}': AgentsControllerf858d0cec09beb262f57ebbfc2d7a401,
 }
 
 export default AgentsController

@@ -4,10 +4,14 @@ declare(strict_types=1);
 
 namespace App\Http\Requests\Settings;
 
+use App\Http\Requests\Services\Enums\ServiceGroup;
+use App\Http\Requests\Web\Concerns\ReadsRouteValue;
 use Illuminate\Foundation\Http\FormRequest;
 
 final class SettingsRequest extends FormRequest
 {
+    use ReadsRouteValue;
+
     /**
      * @return array<string, list<string>>
      */
@@ -18,6 +22,34 @@ final class SettingsRequest extends FormRequest
 
     public function section(): string
     {
-        return $this->string('section')->toString();
+        if (! $this->hasRouteValue('section')) {
+            return '';
+        }
+
+        return $this->routeText('section');
+    }
+
+    /**
+     * The group of services the address opens in the services section, the engine's when it names none.
+     */
+    public function serviceGroup(): ServiceGroup
+    {
+        if (! $this->hasRouteValue('group')) {
+            return ServiceGroup::Engine;
+        }
+
+        return ServiceGroup::from($this->routeText('group'));
+    }
+
+    /**
+     * The service whose log the address opens in the services section, or '' for none.
+     */
+    public function service(): string
+    {
+        if (! $this->hasRouteValue('service')) {
+            return '';
+        }
+
+        return $this->routeText('service');
     }
 }

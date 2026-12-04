@@ -9,10 +9,15 @@ namespace App\Http\Requests\Concerns;
  */
 trait ReadsChosenTab
 {
+    /**
+     * The tab the address names after the record, or the first tab when it names none.
+     */
     public function chosenTab(string $firstTab): string
     {
-        if ($this->filled('tab')) {
-            return $this->string('tab')->toString();
+        $tab = $this->route('tab');
+
+        if (is_string($tab) && $tab !== '') {
+            return $tab;
         }
 
         return $firstTab;

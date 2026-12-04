@@ -80,11 +80,8 @@ abstract readonly class ReadToolSearchAccess implements SearchAccess
         return new OpenAction($this->readName(), [$this->idArgument() => $recordId]);
     }
 
-    /**
-     * @return array<string, string>
-     */
-    public function pageQuery(RecordLocation|null $location): array
+    public function pagePath(RecordLocation|null $location): string
     {
-        return [];
+        return '';
     }
 }

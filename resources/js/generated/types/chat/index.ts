@@ -91,6 +91,10 @@ readonly agentName: string,
 readonly commands: TerminalCommandData[],
 };
 export type CardWidth = 'fitted' | 'full';
+export type ChatBesidePanel = {
+readonly panel: AgentPanel,
+readonly agentId: string,
+};
 export type ChatCandidatesData = {
 readonly candidates: ParticipantData[],
 };
@@ -138,7 +142,9 @@ readonly createdAt: string | null,
 readonly updatedAt: string | null,
 };
 export type ChatMessageType = 'message' | 'reaction' | 'question' | 'event';
-export type ChatPage = object;
+export type ChatPage = {
+readonly beside: ChatBesidePanel | null,
+};
 export type ChatRowsInput = {
 readonly inboxId: string,
 readonly beforeId: string | null,

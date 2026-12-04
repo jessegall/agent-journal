@@ -90,7 +90,7 @@ final readonly class LoaderProps
             return false;
         }
 
-        if ($loader->pageRoute !== null && ! $request->routeIs($loader->pageRoute)) {
+        if ($loader->pageRoutes !== [] && ! $request->routeIs(...$loader->pageRoutes)) {
             return false;
         }
 

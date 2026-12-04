@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { nextTick, onBeforeUnmount, useTemplateRef, watch } from "vue";
+import { nextTick, onBeforeUnmount, onMounted, useTemplateRef, watch } from "vue";
 import { overlayTarget } from "@/composables/overlayLayer";
 
 const props = withDefaults(
@@ -90,8 +90,14 @@ function keepFocusInside(event: KeyboardEvent): void {
 watch(
     () => props.open,
     (isOpen) => (isOpen ? void takeFocus() : giveFocusBack()),
-    { immediate: true },
 );
+
+// A dialog open from the first paint takes the focus once it is in the browser, never while rendered on the server.
+onMounted(() => {
+    if (props.open) {
+        void takeFocus();
+    }
+});
 
 onBeforeUnmount(() => {
     if (props.open) {

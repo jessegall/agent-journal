@@ -8,6 +8,7 @@ use App\Agents\Enums\AgentListFilter;
 use App\Agents\Models\Agent;
 use App\Http\Navigation\Enums\Icon;
 use App\Http\Pages\Agents\Resolvers\AgentReaderResolver;
+use App\Http\Pages\Agents\Resolvers\AgentTabResolver;
 use App\Http\Pages\Attributes\Resolver;
 use App\Http\Pages\ListPage\Data\ListPageRowData;
 use App\Http\Pages\ListPage\Data\PageNoticeData;
@@ -39,6 +40,8 @@ final class AgentsPage extends ListPage
         public readonly AgentListItem $items,
         #[Resolver(AgentReaderResolver::class)]
         public readonly AgentReader|Optional $shown,
+        #[Resolver(AgentTabResolver::class)]
+        public readonly string $tab,
     ) {}
 
     public function component(): string

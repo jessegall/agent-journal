@@ -15,7 +15,7 @@ interface TaskGraphQuery
     /**
      * @param  list<string>  $taskIds  the tasks of the plan
      * @param  string  $selectedId  the task chosen now, or an empty string
-     * @param  string  $returnAddress  where a task's own page leads back to, restoring the selected node
+     * @param  string  $returnAddress  the graph's own address, which names the chosen task after it; '' for none
      *
      * @throws TaskMissing
      */

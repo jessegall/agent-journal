@@ -6,6 +6,7 @@ namespace Domain\Tasks\Http\Requests;
 
 use App\Http\Requests\Web\Concerns\ReadsCommentsPage;
 use App\Http\Requests\Web\Concerns\ReadsRouteNumber;
+use App\Http\Requests\Web\Concerns\ReadsRouteValue;
 use Domain\Tasks\Dtos\TaskBriefLocation;
 use Domain\Tasks\Exceptions\TaskLocationUnavailable;
 use Domain\Tasks\Http\Requests\Concerns\ReadsTaskFilters;
@@ -21,6 +22,7 @@ final class TaskRequest extends FormRequest
 {
     use ReadsCommentsPage;
     use ReadsRouteNumber;
+    use ReadsRouteValue;
     use ReadsTaskFilters;
 
     /**
@@ -29,26 +31,6 @@ final class TaskRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'section' => [
-                'nullable',
-                'string',
-                'in:logs,proofs,waits',
-            ],
-            'tab' => [
-                'nullable',
-                'string',
-                'in:logs,proofs,waits,comments,brief',
-            ],
-            'passage' => [
-                'nullable',
-                'string',
-                'max:64',
-            ],
-            'entry' => [
-                'nullable',
-                'string',
-                'max:26',
-            ],
             'logs_before' => [
                 'nullable',
                 'string',
@@ -74,19 +56,12 @@ final class TaskRequest extends FormRequest
     }
 
     /**
-     * The tab the reader opened, from its tab key or the section key a native reader used; Waits when it opened none.
+     * The tab the address opens the reader at; Waits when it names none.
      */
     public function chosenTab(): string
     {
-        $tab = $this->string('tab')->toString();
-        $section = $this->string('section')->toString();
-
-        if ($tab !== '') {
-            return $tab;
-        }
-
-        if ($section !== '') {
-            return $section;
+        if ($this->hasRouteValue('tab')) {
+            return $this->routeText('tab');
         }
 
         return 'waits';
@@ -147,12 +122,12 @@ final class TaskRequest extends FormRequest
      */
     public function excerpt(): TaskBriefLocation
     {
-        return TaskBriefLocation::fromId($this->string('passage')->toString());
+        return TaskBriefLocation::fromId($this->routeText('excerpt'));
     }
 
     public function isAskingForExcerpt(): bool
     {
-        return $this->filled('passage');
+        return $this->hasRouteValue('excerpt');
     }
 
     /**
@@ -160,7 +135,7 @@ final class TaskRequest extends FormRequest
      */
     public function isAskingForEntry(): bool
     {
-        return $this->filled('entry');
+        return $this->hasRouteValue('entry');
     }
 
     /**
@@ -168,7 +143,7 @@ final class TaskRequest extends FormRequest
      */
     public function entryId(): string
     {
-        return $this->string('entry')->toString();
+        return $this->routeText('entry');
     }
 
     /**

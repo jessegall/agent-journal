@@ -54,7 +54,7 @@ export function useTaskLogs(incoming: () => TaskLogsData | undefined) {
     function ask(values: Record<string, string>): void {
         logs.status = "loading";
         reload(
-            { section: "logs", ...values },
+            values,
             {
                 onNetworkError: () => {
                     logs.status = "failed";

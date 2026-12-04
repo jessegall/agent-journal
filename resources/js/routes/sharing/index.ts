@@ -180,6 +180,104 @@ shareForm.head = (args: { share: string | number } | [share: string | number ] |
 share.form = shareForm
 
 /**
+* @see \App\Http\Controllers\Sharing\SharingPagesController::shareTab
+* @see Http/Controllers/Sharing/SharingPagesController.php:42
+* @route '/sharing/shares/{share}/{tab}'
+*/
+export const shareTab = (args: { share: string | number, tab: string | number } | [share: string | number, tab: string | number ], options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: shareTab.url(args, options),
+    method: 'get',
+})
+
+shareTab.definition = {
+    methods: ["get","head"],
+    url: '/sharing/shares/{share}/{tab}',
+} satisfies RouteDefinition<["get","head"]>
+
+/**
+* @see \App\Http\Controllers\Sharing\SharingPagesController::shareTab
+* @see Http/Controllers/Sharing/SharingPagesController.php:42
+* @route '/sharing/shares/{share}/{tab}'
+*/
+shareTab.url = (args: { share: string | number, tab: string | number } | [share: string | number, tab: string | number ], options?: RouteQueryOptions) => {
+    if (Array.isArray(args)) {
+        args = {
+            share: args[0],
+            tab: args[1],
+        }
+    }
+
+    args = applyUrlDefaults(args)
+
+    const parsedArgs = {
+        share: args.share,
+        tab: args.tab,
+    }
+
+    return shareTab.definition.url
+            .replace('{share}', parsedArgs.share.toString())
+            .replace('{tab}', parsedArgs.tab.toString())
+            .replace(/\/+$/, '') + queryParams(options)
+}
+
+/**
+* @see \App\Http\Controllers\Sharing\SharingPagesController::shareTab
+* @see Http/Controllers/Sharing/SharingPagesController.php:42
+* @route '/sharing/shares/{share}/{tab}'
+*/
+shareTab.get = (args: { share: string | number, tab: string | number } | [share: string | number, tab: string | number ], options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: shareTab.url(args, options),
+    method: 'get',
+})
+
+/**
+* @see \App\Http\Controllers\Sharing\SharingPagesController::shareTab
+* @see Http/Controllers/Sharing/SharingPagesController.php:42
+* @route '/sharing/shares/{share}/{tab}'
+*/
+shareTab.head = (args: { share: string | number, tab: string | number } | [share: string | number, tab: string | number ], options?: RouteQueryOptions): RouteDefinition<'head'> => ({
+    url: shareTab.url(args, options),
+    method: 'head',
+})
+
+/**
+* @see \App\Http\Controllers\Sharing\SharingPagesController::shareTab
+* @see Http/Controllers/Sharing/SharingPagesController.php:42
+* @route '/sharing/shares/{share}/{tab}'
+*/
+const shareTabForm = (args: { share: string | number, tab: string | number } | [share: string | number, tab: string | number ], options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+    action: shareTab.url(args, options),
+    method: 'get',
+})
+
+/**
+* @see \App\Http\Controllers\Sharing\SharingPagesController::shareTab
+* @see Http/Controllers/Sharing/SharingPagesController.php:42
+* @route '/sharing/shares/{share}/{tab}'
+*/
+shareTabForm.get = (args: { share: string | number, tab: string | number } | [share: string | number, tab: string | number ], options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+    action: shareTab.url(args, options),
+    method: 'get',
+})
+
+/**
+* @see \App\Http\Controllers\Sharing\SharingPagesController::shareTab
+* @see Http/Controllers/Sharing/SharingPagesController.php:42
+* @route '/sharing/shares/{share}/{tab}'
+*/
+shareTabForm.head = (args: { share: string | number, tab: string | number } | [share: string | number, tab: string | number ], options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+    action: shareTab.url(args, {
+        [options?.mergeQuery ? 'mergeQuery' : 'query']: {
+            _method: 'HEAD',
+            ...(options?.query ?? options?.mergeQuery ?? {}),
+        }
+    }),
+    method: 'get',
+})
+
+shareTab.form = shareTabForm
+
+/**
 * @see \App\Http\Controllers\Sharing\SharingPagesController::gateways
 * @see Http/Controllers/Sharing/SharingPagesController.php:37
 * @route '/sharing/gateways'
@@ -1104,6 +1202,7 @@ refreshShareScope.form = refreshShareScopeForm
 const sharing = {
     shares: Object.assign(shares, shares),
     share: Object.assign(share, share),
+    shareTab: Object.assign(shareTab, shareTab),
     gateways: Object.assign(gateways, gateways),
     sharePreview: Object.assign(sharePreview, sharePreview),
     revealShareLink: Object.assign(revealShareLink, revealShareLink),

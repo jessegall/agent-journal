@@ -41,6 +41,12 @@ Route::middleware(['web', 'auth', 'journal.user', 'journal.domain:Chat'])->group
         ->name('chat.conversation')
         ->defaults(DeclaredPages::PAGE_MARK, true);
 
+    // A chat with one of its agents' panels open beside it, such as the Agents page's Terminal.
+    Route::get('chat/{conversation}/agents/{agent}/{beside}', [ChatController::class, 'conversation'])
+        ->name('chat.agent-panel')
+        ->whereIn('beside', ['terminal', 'activity'])
+        ->defaults(DeclaredPages::PAGE_MARK, true);
+
     Route::post('chat/messages', SendMessageController::class)
         ->name('chat.send');
 

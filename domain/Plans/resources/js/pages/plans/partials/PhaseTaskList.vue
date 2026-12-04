@@ -61,7 +61,7 @@ watch(
                     <StateBadge :label="task.stateLabel" outlined />
                     <template v-if="task.hasWaits">
                         <Link
-                            :href="`${task.url}?section=waits`"
+                            :href="task.url"
                             class="text-small text-text-2 underline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-text"
                             >View prerequisites for task {{ task.number }}</Link
                         >

@@ -81,6 +81,186 @@ accountsForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> =>
 accounts.form = accountsForm
 
 /**
+* @see \App\Http\Controllers\AccountsController::__invoke
+* @see Http/Controllers/AccountsController.php:16
+* @route '/accounts/new'
+*/
+export const newMethod = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: newMethod.url(options),
+    method: 'get',
+})
+
+newMethod.definition = {
+    methods: ["get","head"],
+    url: '/accounts/new',
+} satisfies RouteDefinition<["get","head"]>
+
+/**
+* @see \App\Http\Controllers\AccountsController::__invoke
+* @see Http/Controllers/AccountsController.php:16
+* @route '/accounts/new'
+*/
+newMethod.url = (options?: RouteQueryOptions) => {
+    return newMethod.definition.url + queryParams(options)
+}
+
+/**
+* @see \App\Http\Controllers\AccountsController::__invoke
+* @see Http/Controllers/AccountsController.php:16
+* @route '/accounts/new'
+*/
+newMethod.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: newMethod.url(options),
+    method: 'get',
+})
+
+/**
+* @see \App\Http\Controllers\AccountsController::__invoke
+* @see Http/Controllers/AccountsController.php:16
+* @route '/accounts/new'
+*/
+newMethod.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
+    url: newMethod.url(options),
+    method: 'head',
+})
+
+/**
+* @see \App\Http\Controllers\AccountsController::__invoke
+* @see Http/Controllers/AccountsController.php:16
+* @route '/accounts/new'
+*/
+const newMethodForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+    action: newMethod.url(options),
+    method: 'get',
+})
+
+/**
+* @see \App\Http\Controllers\AccountsController::__invoke
+* @see Http/Controllers/AccountsController.php:16
+* @route '/accounts/new'
+*/
+newMethodForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+    action: newMethod.url(options),
+    method: 'get',
+})
+
+/**
+* @see \App\Http\Controllers\AccountsController::__invoke
+* @see Http/Controllers/AccountsController.php:16
+* @route '/accounts/new'
+*/
+newMethodForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+    action: newMethod.url({
+        [options?.mergeQuery ? 'mergeQuery' : 'query']: {
+            _method: 'HEAD',
+            ...(options?.query ?? options?.mergeQuery ?? {}),
+        }
+    }),
+    method: 'get',
+})
+
+newMethod.form = newMethodForm
+
+/**
+* @see \App\Http\Controllers\AccountsController::__invoke
+* @see Http/Controllers/AccountsController.php:16
+* @route '/accounts/{account}/sign-in-again'
+*/
+export const renewal = (args: { account: string | number } | [account: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: renewal.url(args, options),
+    method: 'get',
+})
+
+renewal.definition = {
+    methods: ["get","head"],
+    url: '/accounts/{account}/sign-in-again',
+} satisfies RouteDefinition<["get","head"]>
+
+/**
+* @see \App\Http\Controllers\AccountsController::__invoke
+* @see Http/Controllers/AccountsController.php:16
+* @route '/accounts/{account}/sign-in-again'
+*/
+renewal.url = (args: { account: string | number } | [account: string | number ] | string | number, options?: RouteQueryOptions) => {
+    if (typeof args === 'string' || typeof args === 'number') {
+        args = { account: args }
+    }
+
+    if (Array.isArray(args)) {
+        args = {
+            account: args[0],
+        }
+    }
+
+    args = applyUrlDefaults(args)
+
+    const parsedArgs = {
+        account: args.account,
+    }
+
+    return renewal.definition.url
+            .replace('{account}', parsedArgs.account.toString())
+            .replace(/\/+$/, '') + queryParams(options)
+}
+
+/**
+* @see \App\Http\Controllers\AccountsController::__invoke
+* @see Http/Controllers/AccountsController.php:16
+* @route '/accounts/{account}/sign-in-again'
+*/
+renewal.get = (args: { account: string | number } | [account: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: renewal.url(args, options),
+    method: 'get',
+})
+
+/**
+* @see \App\Http\Controllers\AccountsController::__invoke
+* @see Http/Controllers/AccountsController.php:16
+* @route '/accounts/{account}/sign-in-again'
+*/
+renewal.head = (args: { account: string | number } | [account: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
+    url: renewal.url(args, options),
+    method: 'head',
+})
+
+/**
+* @see \App\Http\Controllers\AccountsController::__invoke
+* @see Http/Controllers/AccountsController.php:16
+* @route '/accounts/{account}/sign-in-again'
+*/
+const renewalForm = (args: { account: string | number } | [account: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+    action: renewal.url(args, options),
+    method: 'get',
+})
+
+/**
+* @see \App\Http\Controllers\AccountsController::__invoke
+* @see Http/Controllers/AccountsController.php:16
+* @route '/accounts/{account}/sign-in-again'
+*/
+renewalForm.get = (args: { account: string | number } | [account: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+    action: renewal.url(args, options),
+    method: 'get',
+})
+
+/**
+* @see \App\Http\Controllers\AccountsController::__invoke
+* @see Http/Controllers/AccountsController.php:16
+* @route '/accounts/{account}/sign-in-again'
+*/
+renewalForm.head = (args: { account: string | number } | [account: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+    action: renewal.url(args, {
+        [options?.mergeQuery ? 'mergeQuery' : 'query']: {
+            _method: 'HEAD',
+            ...(options?.query ?? options?.mergeQuery ?? {}),
+        }
+    }),
+    method: 'get',
+})
+
+renewal.form = renewalForm
+
+/**
 * @see \App\Http\Controllers\ProfilesController::__invoke
 * @see Http/Controllers/ProfilesController.php:16
 * @route '/accounts/profiles'
@@ -1504,6 +1684,8 @@ cancelSignIn.form = cancelSignInForm
 
 const accountsNamespace = {
     accounts: Object.assign(accounts, accounts),
+    new: Object.assign(newMethod, newMethod),
+    renewal: Object.assign(renewal, renewal),
     profiles: Object.assign(profiles, profiles),
     profile: Object.assign(profile, profile),
     profileStage: Object.assign(profileStage, profileStage),

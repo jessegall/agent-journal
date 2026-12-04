@@ -15,12 +15,13 @@ final readonly class Loader
     /**
      * @param  class-string  $reader
      * @param  class-string<VisibilityCheck>|null  $visibility  null when everyone signed in may call it
+     * @param  list<string>  $pageRoutes  the routes of the one page it answers on; none for every page
      */
     private function __construct(
         public string $name,
         public string $reader,
         public string|null $visibility = null,
-        public string|null $pageRoute = null,
+        public array $pageRoutes = [],
     ) {}
 
     /**
@@ -39,8 +40,11 @@ final readonly class Loader
         return clone ($this, ['visibility' => $check]);
     }
 
-    public function onPage(string $route): self
+    /**
+     * Answers only on the page these routes show, such as each section of Settings.
+     */
+    public function onPage(string ...$routes): self
     {
-        return clone ($this, ['pageRoute' => $route]);
+        return clone ($this, ['pageRoutes' => array_values($routes)]);
     }
 }

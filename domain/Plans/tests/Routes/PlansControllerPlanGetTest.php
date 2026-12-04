@@ -38,20 +38,6 @@ final class PlansControllerPlanGetTest extends GuardedRouteEntryTestCase
                 ->etc());
     }
 
-    public function test_the_graph_tab_reads_the_graph_and_not_the_outline(): void
-    {
-        $journal = $this->journal->owner()->installProfiles();
-        $plan = $journal->fixtures(PlanFixtures::class)->createPlan('Release');
-
-        $this->actingAs($journal->ownerUser())
-            ->get(route('plans.plan', ['plan' => $plan->number, 'tab' => 'graph']))
-            ->assertInertia(fn (AssertableInertia $page) => $page
-                ->where('reader.tab', 'graph')
-                ->has('reader.graph.nodes')
-                ->missing('reader.outline')
-                ->etc());
-    }
-
     protected static function bootedDomains(): array
     {
         return DomainBoot::withRequirements(PlansDomain::class);

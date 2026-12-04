@@ -13,7 +13,7 @@ defineProps<AccountsPage>();
 
 <template>
     <ListPageLayout :layout="layout" :is-reader-shown="Boolean(addForm || reader)" data-accounts>
-        <template v-if="addForm" #reader><AddAccountPart v-bind="addForm" /></template>
+        <template v-if="addForm" #reader><AddAccountPart v-bind="addForm" :renewed="renewed" /></template>
         <template v-else-if="reader" #reader><AccountReader :reader="reader" /></template>
     </ListPageLayout>
 </template>

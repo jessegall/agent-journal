@@ -14,7 +14,7 @@ import UsageMeterRow from "./UsageMeterRow.vue";
 import { useAppContext } from "@shared/appContext";
 import { keyedPost } from "@shared/keyedPost";
 import { newRequestId } from "@shared/requestId";
-import { accounts, remove, startDefaults } from "@generated/routes/accounts";
+import { remove, renewal, startDefaults } from "@generated/routes/accounts";
 import type { AccountReader } from "@shared/CoreTypes";
 import { accountTypeOf, dayOf, hasExpired, resetTimeOf, stateToneOf, stateWordOf, windowLabelOf } from "./accountWords";
 
@@ -158,7 +158,7 @@ const effortOptions = computed(() => [
             </template>
             <SettingRow title="Sign-in" :hint="signInHelp">
                 <template v-if="account.status === 'unauthenticated'">
-                    <Button size="small" :href="accounts({ query: { add: 1, again: account.id } })"
+                    <Button size="small" :href="renewal(account.id)"
                         >Sign in again</Button
                     >
                 </template>

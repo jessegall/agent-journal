@@ -98,7 +98,7 @@ final readonly class ChatReader
             return Optional::create();
         }
 
-        return route('accounts.accounts', ['add' => '1'], false);
+        return route('accounts.new', [], false);
     }
 
     /**

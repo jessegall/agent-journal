@@ -45,18 +45,13 @@ final readonly class TaskSearchAccess extends ReadToolSearchAccess
 
     /**
      * A brief excerpt opens the inspector on its Brief tab at that excerpt.
-     *
-     * @return array<string, string>
      */
-    public function pageQuery(RecordLocation|null $location): array
+    public function pagePath(RecordLocation|null $location): string
     {
         if ($location === null) {
-            return [];
+            return '';
         }
 
-        return [
-            'tab' => 'brief',
-            'passage' => $location->id,
-        ];
+        return "/brief/{$location->id}";
     }
 }

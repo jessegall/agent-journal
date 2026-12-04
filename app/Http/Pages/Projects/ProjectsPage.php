@@ -46,6 +46,8 @@ final class ProjectsPage extends PageObject
 
     private const string ROUTE = 'connections.projects';
 
+    private const string PROJECT_ROUTE = 'connections.project';
+
     public ListPageLayoutData $layout;
 
     /**
@@ -175,7 +177,7 @@ final class ProjectsPage extends PageObject
 
     private function projectRow(string $id, string $label, string|null $folderPath): ListPageRowData
     {
-        $href = route(self::ROUTE, ['shown' => $id], false);
+        $href = route(self::PROJECT_ROUTE, ['project' => $id], false);
 
         return ProjectListItem::of($id, $label, $folderPath, $href);
     }

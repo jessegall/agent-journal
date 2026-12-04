@@ -20,7 +20,7 @@ final readonly class MenuItem
      * @param  string  $menu  the full key of the menu it joins, such as documents.document-actions
      * @param  string|null  $route  the name of the route it opens or sends, which takes the menu's record parameter;
      *                              null for an item its choice resolver builds from the menu's subject
-     * @param  array<string, string>  $query
+     * @param  array<string, string>  $routeValues  the values the route takes beside the menu's record
      * @param  class-string<VisibilityCheck>|null  $visibility  null when everyone who may use its route sees it
      * @param  class-string<Resolver<mixed>>|null  $choice  the resolver that makes the item's choice from the menu's subject
      * @param  string|null  $optionalOwner  the domain that must be installed for the item to exist
@@ -30,7 +30,7 @@ final readonly class MenuItem
         public string $label,
         public string $menu,
         public string|null $route,
-        public array $query = [],
+        public array $routeValues = [],
         public string $group = 'main',
         public int $position = 0,
         public Icon|Optional $icon = new Optional(),
@@ -40,13 +40,13 @@ final readonly class MenuItem
     ) {}
 
     /**
-     * An item that opens the page of the named route on the menu's record, with these query values.
+     * An item that opens the page of the named route on the menu's record, with these other route values.
      *
-     * @param  array<string, string>  $query
+     * @param  array<string, string>  $routeValues
      */
-    public static function opens(string $key, string $label, string $menu, string $route, array $query = []): self
+    public static function opens(string $key, string $label, string $menu, string $route, array $routeValues = []): self
     {
-        return new self($key, $label, $menu, $route, $query);
+        return new self($key, $label, $menu, $route, $routeValues);
     }
 
     /**

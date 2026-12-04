@@ -24,6 +24,17 @@ Route::middleware(['web', 'auth', 'journal.user', 'journal.domain:Documents'])->
         ->name('documents.document')
         ->defaults(DeclaredPages::PAGE_MARK, true);
 
+    // Each tab of a document or report beside its text has its own address.
+    Route::get('documents/docs/{document}/{tab}', [DocumentsController::class, 'document'])
+        ->name('documents.document-tab')
+        ->whereIn('tab', ['history', 'links', 'details'])
+        ->defaults(DeclaredPages::PAGE_MARK, true);
+
+    Route::get('documents/reports/{report}/{tab}', [DocumentsController::class, 'report'])
+        ->name('documents.report-tab')
+        ->whereIn('tab', ['links', 'details'])
+        ->defaults(DeclaredPages::PAGE_MARK, true);
+
     Route::get('documents/docs/{document}/revisions/{revision}', [DocumentsController::class, 'revision'])
         ->name('documents.revision')
         ->defaults(DeclaredPages::PAGE_MARK, true);

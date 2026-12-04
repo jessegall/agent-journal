@@ -18,7 +18,10 @@ use App\Http\Pages\PageObject;
 use App\Http\Pages\Settings\Resolvers\SettingsGroupsResolver;
 use App\Http\Pages\Settings\Resolvers\SettingsLayoutResolver;
 use App\Http\Pages\Settings\Resolvers\SettingsSectionResolver;
+use App\Http\Pages\Settings\Resolvers\SettingsServiceGroupResolver;
+use App\Http\Pages\Settings\Resolvers\SettingsServiceResolver;
 use App\Http\Pages\Settings\Resolvers\SettingsSetupResolver;
+use App\Http\Requests\Services\Enums\ServiceGroup;
 use App\Http\View\Settings\ServiceListLabels;
 use App\Http\View\Settings\SettingsGroupView;
 use App\Settings\SettingsOwnerCheck;
@@ -35,6 +38,18 @@ final class SettingsPage extends PageObject
     public const string COMPONENT = 'settings/Index';
 
     public const string ROUTE = 'settings.settings';
+
+    public const string SECTION_ROUTE = 'settings.section';
+
+    /**
+     * Every address of the Settings page: its first section, a section, a group of services and a service's log.
+     */
+    public const array ROUTES = [
+        self::ROUTE,
+        self::SECTION_ROUTE,
+        'settings.service-group',
+        'settings.service',
+    ];
 
     public const string TITLE = 'Settings';
 
@@ -54,6 +69,10 @@ final class SettingsPage extends PageObject
     public function __construct(
         #[Resolver(SettingsSectionResolver::class)]
         public readonly string $section,
+        #[Resolver(SettingsServiceGroupResolver::class)]
+        public readonly ServiceGroup $serviceGroup,
+        #[Resolver(SettingsServiceResolver::class)]
+        public readonly string $service,
         #[Resolver(SettingsSetupResolver::class)]
         public readonly bool $isSetupRequired,
         #[DataCollectionOf(SettingsGroupView::class), Resolver(SettingsGroupsResolver::class, isLazy: true)]
@@ -83,13 +102,13 @@ final class SettingsPage extends PageObject
     {
         return [
             Loader::make('request-log', RequestLogPageLoader::class)
-                ->visibleWhen(SettingsOwnerCheck::class)->onPage(self::ROUTE),
+                ->visibleWhen(SettingsOwnerCheck::class)->onPage(...self::ROUTES),
             Loader::make('request-log-entry', RequestLogEntryLoader::class)
-                ->visibleWhen(SettingsOwnerCheck::class)->onPage(self::ROUTE),
+                ->visibleWhen(SettingsOwnerCheck::class)->onPage(...self::ROUTES),
             Loader::make('services', ServicesLoader::class)
-                ->visibleWhen(SettingsOwnerCheck::class)->onPage(self::ROUTE),
+                ->visibleWhen(SettingsOwnerCheck::class)->onPage(...self::ROUTES),
             Loader::make('service-log', ServiceLogLoader::class)
-                ->visibleWhen(SettingsOwnerCheck::class)->onPage(self::ROUTE),
+                ->visibleWhen(SettingsOwnerCheck::class)->onPage(...self::ROUTES),
         ];
     }
 

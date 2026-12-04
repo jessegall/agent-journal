@@ -262,6 +262,107 @@ conversationForm.head = (args: { conversation: string | number } | [conversation
 conversation.form = conversationForm
 
 /**
+* @see \Domain\Chat\Http\Controllers\ChatController::agentPanel
+* @see domain/Chat/src/Http/Controllers/ChatController.php:39
+* @route '/chat/{conversation}/agents/{agent}/{beside}'
+*/
+export const agentPanel = (args: { conversation: string | number, agent: string | number, beside: string | number } | [conversation: string | number, agent: string | number, beside: string | number ], options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: agentPanel.url(args, options),
+    method: 'get',
+})
+
+agentPanel.definition = {
+    methods: ["get","head"],
+    url: '/chat/{conversation}/agents/{agent}/{beside}',
+} satisfies RouteDefinition<["get","head"]>
+
+/**
+* @see \Domain\Chat\Http\Controllers\ChatController::agentPanel
+* @see domain/Chat/src/Http/Controllers/ChatController.php:39
+* @route '/chat/{conversation}/agents/{agent}/{beside}'
+*/
+agentPanel.url = (args: { conversation: string | number, agent: string | number, beside: string | number } | [conversation: string | number, agent: string | number, beside: string | number ], options?: RouteQueryOptions) => {
+    if (Array.isArray(args)) {
+        args = {
+            conversation: args[0],
+            agent: args[1],
+            beside: args[2],
+        }
+    }
+
+    args = applyUrlDefaults(args)
+
+    const parsedArgs = {
+        conversation: args.conversation,
+        agent: args.agent,
+        beside: args.beside,
+    }
+
+    return agentPanel.definition.url
+            .replace('{conversation}', parsedArgs.conversation.toString())
+            .replace('{agent}', parsedArgs.agent.toString())
+            .replace('{beside}', parsedArgs.beside.toString())
+            .replace(/\/+$/, '') + queryParams(options)
+}
+
+/**
+* @see \Domain\Chat\Http\Controllers\ChatController::agentPanel
+* @see domain/Chat/src/Http/Controllers/ChatController.php:39
+* @route '/chat/{conversation}/agents/{agent}/{beside}'
+*/
+agentPanel.get = (args: { conversation: string | number, agent: string | number, beside: string | number } | [conversation: string | number, agent: string | number, beside: string | number ], options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: agentPanel.url(args, options),
+    method: 'get',
+})
+
+/**
+* @see \Domain\Chat\Http\Controllers\ChatController::agentPanel
+* @see domain/Chat/src/Http/Controllers/ChatController.php:39
+* @route '/chat/{conversation}/agents/{agent}/{beside}'
+*/
+agentPanel.head = (args: { conversation: string | number, agent: string | number, beside: string | number } | [conversation: string | number, agent: string | number, beside: string | number ], options?: RouteQueryOptions): RouteDefinition<'head'> => ({
+    url: agentPanel.url(args, options),
+    method: 'head',
+})
+
+/**
+* @see \Domain\Chat\Http\Controllers\ChatController::agentPanel
+* @see domain/Chat/src/Http/Controllers/ChatController.php:39
+* @route '/chat/{conversation}/agents/{agent}/{beside}'
+*/
+const agentPanelForm = (args: { conversation: string | number, agent: string | number, beside: string | number } | [conversation: string | number, agent: string | number, beside: string | number ], options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+    action: agentPanel.url(args, options),
+    method: 'get',
+})
+
+/**
+* @see \Domain\Chat\Http\Controllers\ChatController::agentPanel
+* @see domain/Chat/src/Http/Controllers/ChatController.php:39
+* @route '/chat/{conversation}/agents/{agent}/{beside}'
+*/
+agentPanelForm.get = (args: { conversation: string | number, agent: string | number, beside: string | number } | [conversation: string | number, agent: string | number, beside: string | number ], options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+    action: agentPanel.url(args, options),
+    method: 'get',
+})
+
+/**
+* @see \Domain\Chat\Http\Controllers\ChatController::agentPanel
+* @see domain/Chat/src/Http/Controllers/ChatController.php:39
+* @route '/chat/{conversation}/agents/{agent}/{beside}'
+*/
+agentPanelForm.head = (args: { conversation: string | number, agent: string | number, beside: string | number } | [conversation: string | number, agent: string | number, beside: string | number ], options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+    action: agentPanel.url(args, {
+        [options?.mergeQuery ? 'mergeQuery' : 'query']: {
+            _method: 'HEAD',
+            ...(options?.query ?? options?.mergeQuery ?? {}),
+        }
+    }),
+    method: 'get',
+})
+
+agentPanel.form = agentPanelForm
+
+/**
 * @see \Domain\Chat\Http\Controllers\SendMessageController::__invoke
 * @see domain/Chat/src/Http/Controllers/SendMessageController.php:21
 * @route '/chat/messages'
@@ -1235,6 +1336,7 @@ const chat = {
     home: Object.assign(home, home),
     newChat: Object.assign(newChat, newChat),
     conversation: Object.assign(conversation, conversation),
+    agentPanel: Object.assign(agentPanel, agentPanel),
     send: Object.assign(send, send),
     startAgent: Object.assign(startAgent, startAgent),
     changeProjects: Object.assign(changeProjects, changeProjects),

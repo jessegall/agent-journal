@@ -13,6 +13,8 @@ vi.mock("@inertiajs/vue3", () => ({
     Link: { props: ["href"], template: "<a :href='href'><slot /></a>" },
     router: {
         get: () => undefined,
+        replace: () => undefined,
+        visit: () => undefined,
         post: (url: string, body: Record<string, unknown>) => posts.push({ url, body }),
         on: () => () => undefined,
     },
@@ -84,6 +86,8 @@ function mountSettings(input: { props: { section: string; groups: SettingsGroupV
     return mount(Settings, {
         props: {
             ...input.props,
+            serviceGroup: "engine",
+            service: "",
             unavailableLabel: "Not shown",
             saveForm: form("save", "Save setting"),
             switchForm: form("switch", "Switch group"),

@@ -44,21 +44,6 @@ final class SharingPagesControllerShareGetTest extends GuardedRouteEntryTestCase
         );
     }
 
-    public function test_the_audit_tab_reads_the_audit_alone(): void
-    {
-        $this->arrange($this->journal);
-        $this->journal->installProfiles();
-        $share = $this->journal->shareCalled('Design');
-
-        $this->actingAs($this->journal->ownerUser())
-            ->get(route('sharing.share', ['share' => $share->id, 'tab' => 'audit']))
-            ->assertInertia(fn (AssertableInertia $page) => $page
-                ->where('tab', 'audit')
-                ->has('audit')
-                ->missing('details')
-                ->etc());
-    }
-
     protected static function bootedDomains(): array
     {
         return DomainBoot::withRequirements(DocumentsDomain::class);

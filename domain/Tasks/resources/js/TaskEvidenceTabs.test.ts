@@ -37,7 +37,7 @@ beforeEach(() => {
 describe("TaskLogsTab", () => {
     it("reads its first page when opened and shows the entries in order with their runs, markup as text", async () => {
         const view = mount(TaskLogsTab, { props: { logs: undefined } });
-        expect(reloads[0].data).toEqual({ section: "logs" });
+        expect(reloads[0].data).toEqual({});
 
         await view.setProps({
             logs: {
@@ -65,7 +65,7 @@ describe("TaskLogsTab", () => {
             .findAll("button")
             .find((button) => button.text() === "Show older")
             ?.trigger("click");
-        expect(reloads.at(-1)?.data).toEqual({ section: "logs", logs_before: "2,0" });
+        expect(reloads.at(-1)?.data).toEqual({ logs_before: "2,0" });
         await view.setProps({
             logs: {
                 newest,

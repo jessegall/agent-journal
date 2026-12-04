@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\Search;
 
+use App\Actors\ActorReference;
 use App\Search\Contracts\SearchAccess;
-use App\Search\Dtos\AdmittedConstraints;
 use App\Search\Data\OpenAction;
 use App\Search\Data\RecordLocation;
+use App\Search\Dtos\AdmittedConstraints;
 use App\Search\Dtos\SearchReader;
-use App\Actors\ActorReference;
 use App\Support\Reads\Data\ReadRequest;
 
 /**
@@ -42,8 +42,8 @@ final class OpenSearchAccess implements SearchAccess
         return new OpenAction('tasks_read', ['task_id' => $recordId]);
     }
 
-    public function pageQuery(RecordLocation|null $location): array
+    public function pagePath(RecordLocation|null $location): string
     {
-        return [];
+        return '';
     }
 }

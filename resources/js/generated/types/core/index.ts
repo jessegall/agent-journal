@@ -3,6 +3,7 @@ import { RequestPauseReason, RequestStatus, ClassificationStatus, EvidenceSource
 import { RepositoryImportData } from '../connections';
 import { SignInMethod, SignInStatus, AccountRowData, AccountListData, CommandDirectory } from '../accounts';
 import { RecordMenuTargetData } from '../shell';
+import { ServiceGroup } from '../settings';
 import { AgentRecordListData } from '../agents';
 import { ProfileScriptData, FlowGraphData, ProfileRunStatus, StepStatus } from '../scripts';
 import { LoginInput } from '../web';
@@ -44,6 +45,7 @@ readonly chosen: string | null,
 readonly back: string | null,
 readonly reader?: AccountReader,
 readonly addForm?: AccountListData,
+readonly renewed: string | null,
 layout: ListPageLayoutData,
 };
 export type ActionMethod = 'GET' | 'POST' | 'PATCH' | 'DELETE';
@@ -207,6 +209,7 @@ readonly updatedAt: string,
 };
 export type AgentsPage = {
 readonly shown?: AgentReader,
+readonly tab: string,
 layout: ListPageLayoutData,
 };
 export type Alignment = 'start' | 'center' | 'end' | 'between';
@@ -1593,6 +1596,8 @@ switchForm: FormData,
 resetForm: FormData,
 serviceLabels: ServiceListLabels,
 readonly section: string,
+readonly serviceGroup: ServiceGroup,
+readonly service: string,
 readonly isSetupRequired: boolean,
 readonly groups?: SettingsGroupView[],
 readonly layout?: ListPageLayoutData,
@@ -1679,6 +1684,7 @@ readonly isProposal: boolean,
 readonly number: number,
 readonly status: ShareStatus,
 readonly recordType: string,
+readonly shareId: string,
 readonly tab: string,
 readonly controls: ShareControlsPartData,
 readonly runtime: ShareRuntimeData,

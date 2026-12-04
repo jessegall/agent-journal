@@ -27,7 +27,8 @@ function closeOnEscape(event: KeyboardEvent): void {
 }
 
 let stopFollowing: () => void = () => undefined;
-let shownPath = window.location.pathname;
+// The path of the page the panels belong to, known once the stack is in the browser.
+let shownPath = "";
 
 // A partial reload, such as a loader's read, stays on the page; only another page closes the panels.
 function closeOnAnotherPage(url: string): void {
@@ -37,6 +38,7 @@ function closeOnAnotherPage(url: string): void {
 }
 
 onMounted(() => {
+    shownPath = window.location.pathname;
     document.addEventListener("keydown", closeOnEscape);
     stopFollowing = router.on("navigate", (event) => closeOnAnotherPage(event.detail.page.url));
 });

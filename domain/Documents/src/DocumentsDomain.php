@@ -334,13 +334,13 @@ final class DocumentsDomain extends Domain implements
     public function menuItems(): array
     {
         return [
-            MenuItem::opens('document-links', 'Links', self::DOCUMENT_ACTIONS, 'documents.document', ['tab' => 'links'])
+            MenuItem::opens('document-links', 'Links', self::DOCUMENT_ACTIONS, 'documents.document-tab', ['tab' => 'links'])
                 ->inGroup('open', 10),
             MenuItem::opens(
                 'document-history',
                 'History',
                 self::DOCUMENT_ACTIONS,
-                'documents.document',
+                'documents.document-tab',
                 ['tab' => 'history'],
             )
                 ->inGroup('open', 20),

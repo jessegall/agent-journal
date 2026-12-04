@@ -49,12 +49,12 @@ const work: AccountRowData = {
 
 const row = { key: "acc-1", label: "Work", line: null, href: "/accounts/acc-1", icon: null, mark: null, markLabel: null, account: work };
 const rowComponent = { owner: null, path: "pages/accounts/partials/AccountRow" };
-const addAccount = { label: "Add account", icon: null, href: "/accounts?add=1", dialog: null, options: [], isDrafted: false, optionsLabel: null };
+const addAccount = { label: "Add account", icon: null, href: "/accounts/new", dialog: null, options: [], isDrafted: false, optionsLabel: null };
 const actions = { primary: addAccount, secondary: [], menu: [], menuLabel: "More actions" };
 const empty = { icon: "accounts", title: "No accounts yet", text: "Add one." } as const;
 const start = { icon: "accounts", title: "Accounts", text: "Choose one." } as const;
 const layout = listPageLayout({ rows: [row], rowComponent, actions, empty, start });
-const base = { chosen: null, back: null, layout, reader: undefined, addForm: undefined };
+const base = { chosen: null, back: null, renewed: null, layout, reader: undefined, addForm: undefined };
 
 describe("the Accounts page", () => {
     it("draws each account through the account row with its kind and sign-in state, and asks to choose one", async () => {

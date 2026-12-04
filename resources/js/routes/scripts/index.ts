@@ -139,6 +139,285 @@ templatesForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> =
 templates.form = templatesForm
 
 /**
+* @see \App\Http\Controllers\Pages\ScriptTemplatesController::__invoke
+* @see Http/Controllers/Pages/ScriptTemplatesController.php:14
+* @route '/scripts/examples'
+*/
+export const examples = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: examples.url(options),
+    method: 'get',
+})
+
+examples.definition = {
+    methods: ["get","head"],
+    url: '/scripts/examples',
+} satisfies RouteDefinition<["get","head"]>
+
+/**
+* @see \App\Http\Controllers\Pages\ScriptTemplatesController::__invoke
+* @see Http/Controllers/Pages/ScriptTemplatesController.php:14
+* @route '/scripts/examples'
+*/
+examples.url = (options?: RouteQueryOptions) => {
+    return examples.definition.url + queryParams(options)
+}
+
+/**
+* @see \App\Http\Controllers\Pages\ScriptTemplatesController::__invoke
+* @see Http/Controllers/Pages/ScriptTemplatesController.php:14
+* @route '/scripts/examples'
+*/
+examples.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: examples.url(options),
+    method: 'get',
+})
+
+/**
+* @see \App\Http\Controllers\Pages\ScriptTemplatesController::__invoke
+* @see Http/Controllers/Pages/ScriptTemplatesController.php:14
+* @route '/scripts/examples'
+*/
+examples.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
+    url: examples.url(options),
+    method: 'head',
+})
+
+/**
+* @see \App\Http\Controllers\Pages\ScriptTemplatesController::__invoke
+* @see Http/Controllers/Pages/ScriptTemplatesController.php:14
+* @route '/scripts/examples'
+*/
+const examplesForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+    action: examples.url(options),
+    method: 'get',
+})
+
+/**
+* @see \App\Http\Controllers\Pages\ScriptTemplatesController::__invoke
+* @see Http/Controllers/Pages/ScriptTemplatesController.php:14
+* @route '/scripts/examples'
+*/
+examplesForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+    action: examples.url(options),
+    method: 'get',
+})
+
+/**
+* @see \App\Http\Controllers\Pages\ScriptTemplatesController::__invoke
+* @see Http/Controllers/Pages/ScriptTemplatesController.php:14
+* @route '/scripts/examples'
+*/
+examplesForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+    action: examples.url({
+        [options?.mergeQuery ? 'mergeQuery' : 'query']: {
+            _method: 'HEAD',
+            ...(options?.query ?? options?.mergeQuery ?? {}),
+        }
+    }),
+    method: 'get',
+})
+
+examples.form = examplesForm
+
+/**
+* @see \App\Http\Controllers\Pages\ScriptTemplatesController::__invoke
+* @see Http/Controllers/Pages/ScriptTemplatesController.php:14
+* @route '/scripts/examples/{example}'
+*/
+export const example = (args: { example: string | number } | [example: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: example.url(args, options),
+    method: 'get',
+})
+
+example.definition = {
+    methods: ["get","head"],
+    url: '/scripts/examples/{example}',
+} satisfies RouteDefinition<["get","head"]>
+
+/**
+* @see \App\Http\Controllers\Pages\ScriptTemplatesController::__invoke
+* @see Http/Controllers/Pages/ScriptTemplatesController.php:14
+* @route '/scripts/examples/{example}'
+*/
+example.url = (args: { example: string | number } | [example: string | number ] | string | number, options?: RouteQueryOptions) => {
+    if (typeof args === 'string' || typeof args === 'number') {
+        args = { example: args }
+    }
+
+    if (Array.isArray(args)) {
+        args = {
+            example: args[0],
+        }
+    }
+
+    args = applyUrlDefaults(args)
+
+    const parsedArgs = {
+        example: args.example,
+    }
+
+    return example.definition.url
+            .replace('{example}', parsedArgs.example.toString())
+            .replace(/\/+$/, '') + queryParams(options)
+}
+
+/**
+* @see \App\Http\Controllers\Pages\ScriptTemplatesController::__invoke
+* @see Http/Controllers/Pages/ScriptTemplatesController.php:14
+* @route '/scripts/examples/{example}'
+*/
+example.get = (args: { example: string | number } | [example: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: example.url(args, options),
+    method: 'get',
+})
+
+/**
+* @see \App\Http\Controllers\Pages\ScriptTemplatesController::__invoke
+* @see Http/Controllers/Pages/ScriptTemplatesController.php:14
+* @route '/scripts/examples/{example}'
+*/
+example.head = (args: { example: string | number } | [example: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
+    url: example.url(args, options),
+    method: 'head',
+})
+
+/**
+* @see \App\Http\Controllers\Pages\ScriptTemplatesController::__invoke
+* @see Http/Controllers/Pages/ScriptTemplatesController.php:14
+* @route '/scripts/examples/{example}'
+*/
+const exampleForm = (args: { example: string | number } | [example: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+    action: example.url(args, options),
+    method: 'get',
+})
+
+/**
+* @see \App\Http\Controllers\Pages\ScriptTemplatesController::__invoke
+* @see Http/Controllers/Pages/ScriptTemplatesController.php:14
+* @route '/scripts/examples/{example}'
+*/
+exampleForm.get = (args: { example: string | number } | [example: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+    action: example.url(args, options),
+    method: 'get',
+})
+
+/**
+* @see \App\Http\Controllers\Pages\ScriptTemplatesController::__invoke
+* @see Http/Controllers/Pages/ScriptTemplatesController.php:14
+* @route '/scripts/examples/{example}'
+*/
+exampleForm.head = (args: { example: string | number } | [example: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+    action: example.url(args, {
+        [options?.mergeQuery ? 'mergeQuery' : 'query']: {
+            _method: 'HEAD',
+            ...(options?.query ?? options?.mergeQuery ?? {}),
+        }
+    }),
+    method: 'get',
+})
+
+example.form = exampleForm
+
+/**
+* @see \App\Http\Controllers\Pages\ScriptTemplatesController::__invoke
+* @see Http/Controllers/Pages/ScriptTemplatesController.php:14
+* @route '/scripts/templates/{template}'
+*/
+export const template = (args: { template: string | number } | [template: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: template.url(args, options),
+    method: 'get',
+})
+
+template.definition = {
+    methods: ["get","head"],
+    url: '/scripts/templates/{template}',
+} satisfies RouteDefinition<["get","head"]>
+
+/**
+* @see \App\Http\Controllers\Pages\ScriptTemplatesController::__invoke
+* @see Http/Controllers/Pages/ScriptTemplatesController.php:14
+* @route '/scripts/templates/{template}'
+*/
+template.url = (args: { template: string | number } | [template: string | number ] | string | number, options?: RouteQueryOptions) => {
+    if (typeof args === 'string' || typeof args === 'number') {
+        args = { template: args }
+    }
+
+    if (Array.isArray(args)) {
+        args = {
+            template: args[0],
+        }
+    }
+
+    args = applyUrlDefaults(args)
+
+    const parsedArgs = {
+        template: args.template,
+    }
+
+    return template.definition.url
+            .replace('{template}', parsedArgs.template.toString())
+            .replace(/\/+$/, '') + queryParams(options)
+}
+
+/**
+* @see \App\Http\Controllers\Pages\ScriptTemplatesController::__invoke
+* @see Http/Controllers/Pages/ScriptTemplatesController.php:14
+* @route '/scripts/templates/{template}'
+*/
+template.get = (args: { template: string | number } | [template: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: template.url(args, options),
+    method: 'get',
+})
+
+/**
+* @see \App\Http\Controllers\Pages\ScriptTemplatesController::__invoke
+* @see Http/Controllers/Pages/ScriptTemplatesController.php:14
+* @route '/scripts/templates/{template}'
+*/
+template.head = (args: { template: string | number } | [template: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
+    url: template.url(args, options),
+    method: 'head',
+})
+
+/**
+* @see \App\Http\Controllers\Pages\ScriptTemplatesController::__invoke
+* @see Http/Controllers/Pages/ScriptTemplatesController.php:14
+* @route '/scripts/templates/{template}'
+*/
+const templateForm = (args: { template: string | number } | [template: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+    action: template.url(args, options),
+    method: 'get',
+})
+
+/**
+* @see \App\Http\Controllers\Pages\ScriptTemplatesController::__invoke
+* @see Http/Controllers/Pages/ScriptTemplatesController.php:14
+* @route '/scripts/templates/{template}'
+*/
+templateForm.get = (args: { template: string | number } | [template: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+    action: template.url(args, options),
+    method: 'get',
+})
+
+/**
+* @see \App\Http\Controllers\Pages\ScriptTemplatesController::__invoke
+* @see Http/Controllers/Pages/ScriptTemplatesController.php:14
+* @route '/scripts/templates/{template}'
+*/
+templateForm.head = (args: { template: string | number } | [template: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+    action: template.url(args, {
+        [options?.mergeQuery ? 'mergeQuery' : 'query']: {
+            _method: 'HEAD',
+            ...(options?.query ?? options?.mergeQuery ?? {}),
+        }
+    }),
+    method: 'get',
+})
+
+template.form = templateForm
+
+/**
 * @see \App\Http\Controllers\Pages\SaveScriptTemplateController::__invoke
 * @see Http/Controllers/Pages/SaveScriptTemplateController.php:17
 * @route '/scripts/templates'
@@ -973,6 +1252,9 @@ const scripts = {
     language: Object.assign(language, language),
     runs: Object.assign(runs, runs),
     templates: Object.assign(templates, templates),
+    examples: Object.assign(examples, examples),
+    example: Object.assign(example, example),
+    template: Object.assign(template, template),
     saveTemplate: Object.assign(saveTemplate, saveTemplate),
     renameTemplate: Object.assign(renameTemplate, renameTemplate),
     removeTemplate: Object.assign(removeTemplate, removeTemplate),

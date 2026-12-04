@@ -307,7 +307,7 @@ describe("ChatPane", () => {
         revealedProps.value = new Set(["window_chat_conversation"]);
         const pane = mount(ChatPane, {
             props: {
-                chat: { ...chatWith("conversation-1"), addAccountAddress: "/accounts?add=1" },
+                chat: { ...chatWith("conversation-1"), addAccountAddress: "/accounts/new" },
                 agentUrl: () => "/chat",
                 questionUrl: () => "/chat?question=1",
                 loadMore: () => undefined,
@@ -319,7 +319,7 @@ describe("ChatPane", () => {
         const region = pane.get('[aria-label="No accounts yet"]');
         expect(region.text()).toContain("Agents run on an account.");
         expect(region.text()).toContain("Add account");
-        expect(region.find('a[href="/accounts?add=1"]').exists()).toBe(true);
+        expect(region.find('a[href="/accounts/new"]').exists()).toBe(true);
         expect(pane.find('[aria-label="Composer"]').exists()).toBe(false);
     });
 

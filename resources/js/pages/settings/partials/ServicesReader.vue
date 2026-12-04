@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import type { ServiceGroup, ServiceLogData, ServiceRowData, ServicesPageData } from "@generated/types/settings";
+import { router } from "@inertiajs/vue3";
 import { computed, ref, watch } from "vue";
+import { service as serviceRoute, serviceGroup } from "@generated/routes/settings";
 import Button from "@components/button/Button.vue";
 import EmptyState from "@components/feedback/EmptyState.vue";
 import SkeletonLines from "@components/feedback/SkeletonLines.vue";
@@ -9,7 +11,6 @@ import TabPanel from "@components/tabs/TabPanel.vue";
 import Tabs from "@components/tabs/Tabs.vue";
 import { timeOfDayToTheSecond } from "@shared/format";
 import { load, settingsServiceLog } from "@shared/loaders";
-import { UPDATER_SERVICE } from "../../../settings/services";
 import ServiceLogPanel from "./ServiceLogPanel.vue";
 import ServiceRows from "./ServiceRows.vue";
 import UpdaterSilentNote from "./UpdaterSilentNote.vue";
@@ -20,6 +21,7 @@ const props = defineProps<{
     engineRows: ServiceRowData[];
     isUpdating: boolean;
     lastObserved: string | null;
+    requestedGroup: ServiceGroup;
     requestedService?: string;
 }>();
 const emit = defineEmits<{ refresh: [] }>();
@@ -27,7 +29,7 @@ const groups = [
     { key: "engine", label: "Engine" },
     { key: "agents", label: "Agent containers" },
 ] as const;
-const selectedGroup = ref<ServiceGroup>("engine");
+const selectedGroup = ref<ServiceGroup>(props.requestedGroup);
 const opened = ref<ServiceRowData>();
 const log = ref<ServiceLogData | null>(null);
 const failed = ref(false);
@@ -41,6 +43,11 @@ const logRow = computed(() => {
     return selected === undefined ? undefined : rows.value.find((row) => row.name === selected.name) ?? selected;
 });
 
+/** The group shown and the service whose log is open each have their own address. */
+function showAddress(url: string): void {
+    router.replace({ url, preserveState: true, preserveScroll: true });
+}
+
 function chooseGroup(group: string): void {
     selectedGroup.value = group === "agents" ? "agents" : "engine";
     close();
@@ -51,11 +58,13 @@ function close(): void {
     opened.value = undefined;
     log.value = null;
     failed.value = false;
+    showAddress(serviceGroup.url(selectedGroup.value));
 }
 
 async function open(row: ServiceRowData): Promise<void> {
     const reading = ++request;
     opened.value = row;
+    showAddress(serviceRoute.url({ group: selectedGroup.value, service: row.name }));
     log.value = null;
     failed.value = false;
 
@@ -72,10 +81,10 @@ async function open(row: ServiceRowData): Promise<void> {
 watch(() => props.requestedService, (name) => {
     if (!name) return;
 
-    chooseGroup("engine");
-    const row = props.engineRows.find((candidate) => candidate.name === name);
-    if (row !== undefined) void open(row);
-    else if (name === UPDATER_SERVICE) void open({ name, state: "unknown", isRunning: false, detail: null, role: null, health: "", startedAt: null, restarts: 0 });
+    selectedGroup.value = props.requestedGroup;
+    const row = rows.value.find((candidate) => candidate.name === name);
+    // A service not listed yet, such as the updater between runs, still opens its log by name.
+    void open(row ?? { name, state: "unknown", isRunning: false, detail: null, role: null, health: "", startedAt: null, restarts: 0 });
 }, { immediate: true });
 </script>
 

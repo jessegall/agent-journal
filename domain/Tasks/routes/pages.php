@@ -23,6 +23,22 @@ Route::middleware(['web', 'auth', 'journal.user', 'journal.domain:Tasks'])->grou
         ->name('tasks.task')
         ->defaults(DeclaredPages::PAGE_MARK, true);
 
+    // Each tab of a task has its own address, and a search opens the Brief at an excerpt or the Logs at a line.
+    Route::get('tasks/{task}/{tab}', [TasksController::class, 'task'])
+        ->name('tasks.task-tab')
+        ->whereIn('tab', ['waits', 'logs', 'proofs', 'comments', 'brief'])
+        ->defaults(DeclaredPages::PAGE_MARK, true);
+
+    Route::get('tasks/{task}/brief/{excerpt}', [TasksController::class, 'task'])
+        ->name('tasks.task-excerpt')
+        ->defaults('tab', 'brief')
+        ->defaults(DeclaredPages::PAGE_MARK, true);
+
+    Route::get('tasks/{task}/logs/{entry}', [TasksController::class, 'task'])
+        ->name('tasks.task-entry')
+        ->defaults('tab', 'logs')
+        ->defaults(DeclaredPages::PAGE_MARK, true);
+
     Route::post('tasks/create', CreateTaskPageController::class)
         ->name('tasks.create-task');
 

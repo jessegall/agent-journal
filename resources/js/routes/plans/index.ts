@@ -280,6 +280,203 @@ plan.form = planForm
 /**
 * @see \Domain\Plans\Http\Controllers\PlansController::__invoke
 * @see domain/Plans/src/Http/Controllers/PlansController.php:16
+* @route '/plans/{plan}/graph'
+*/
+export const planGraph = (args: { plan: string | number } | [plan: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: planGraph.url(args, options),
+    method: 'get',
+})
+
+planGraph.definition = {
+    methods: ["get","head"],
+    url: '/plans/{plan}/graph',
+} satisfies RouteDefinition<["get","head"]>
+
+/**
+* @see \Domain\Plans\Http\Controllers\PlansController::__invoke
+* @see domain/Plans/src/Http/Controllers/PlansController.php:16
+* @route '/plans/{plan}/graph'
+*/
+planGraph.url = (args: { plan: string | number } | [plan: string | number ] | string | number, options?: RouteQueryOptions) => {
+    if (typeof args === 'string' || typeof args === 'number') {
+        args = { plan: args }
+    }
+
+    if (Array.isArray(args)) {
+        args = {
+            plan: args[0],
+        }
+    }
+
+    args = applyUrlDefaults(args)
+
+    const parsedArgs = {
+        plan: args.plan,
+    }
+
+    return planGraph.definition.url
+            .replace('{plan}', parsedArgs.plan.toString())
+            .replace(/\/+$/, '') + queryParams(options)
+}
+
+/**
+* @see \Domain\Plans\Http\Controllers\PlansController::__invoke
+* @see domain/Plans/src/Http/Controllers/PlansController.php:16
+* @route '/plans/{plan}/graph'
+*/
+planGraph.get = (args: { plan: string | number } | [plan: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: planGraph.url(args, options),
+    method: 'get',
+})
+
+/**
+* @see \Domain\Plans\Http\Controllers\PlansController::__invoke
+* @see domain/Plans/src/Http/Controllers/PlansController.php:16
+* @route '/plans/{plan}/graph'
+*/
+planGraph.head = (args: { plan: string | number } | [plan: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
+    url: planGraph.url(args, options),
+    method: 'head',
+})
+
+/**
+* @see \Domain\Plans\Http\Controllers\PlansController::__invoke
+* @see domain/Plans/src/Http/Controllers/PlansController.php:16
+* @route '/plans/{plan}/graph'
+*/
+const planGraphForm = (args: { plan: string | number } | [plan: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+    action: planGraph.url(args, options),
+    method: 'get',
+})
+
+/**
+* @see \Domain\Plans\Http\Controllers\PlansController::__invoke
+* @see domain/Plans/src/Http/Controllers/PlansController.php:16
+* @route '/plans/{plan}/graph'
+*/
+planGraphForm.get = (args: { plan: string | number } | [plan: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+    action: planGraph.url(args, options),
+    method: 'get',
+})
+
+/**
+* @see \Domain\Plans\Http\Controllers\PlansController::__invoke
+* @see domain/Plans/src/Http/Controllers/PlansController.php:16
+* @route '/plans/{plan}/graph'
+*/
+planGraphForm.head = (args: { plan: string | number } | [plan: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+    action: planGraph.url(args, {
+        [options?.mergeQuery ? 'mergeQuery' : 'query']: {
+            _method: 'HEAD',
+            ...(options?.query ?? options?.mergeQuery ?? {}),
+        }
+    }),
+    method: 'get',
+})
+
+planGraph.form = planGraphForm
+
+/**
+* @see \Domain\Plans\Http\Controllers\PlansController::__invoke
+* @see domain/Plans/src/Http/Controllers/PlansController.php:16
+* @route '/plans/{plan}/graph/{node}'
+*/
+export const planGraphNode = (args: { plan: string | number, node: string | number } | [plan: string | number, node: string | number ], options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: planGraphNode.url(args, options),
+    method: 'get',
+})
+
+planGraphNode.definition = {
+    methods: ["get","head"],
+    url: '/plans/{plan}/graph/{node}',
+} satisfies RouteDefinition<["get","head"]>
+
+/**
+* @see \Domain\Plans\Http\Controllers\PlansController::__invoke
+* @see domain/Plans/src/Http/Controllers/PlansController.php:16
+* @route '/plans/{plan}/graph/{node}'
+*/
+planGraphNode.url = (args: { plan: string | number, node: string | number } | [plan: string | number, node: string | number ], options?: RouteQueryOptions) => {
+    if (Array.isArray(args)) {
+        args = {
+            plan: args[0],
+            node: args[1],
+        }
+    }
+
+    args = applyUrlDefaults(args)
+
+    const parsedArgs = {
+        plan: args.plan,
+        node: args.node,
+    }
+
+    return planGraphNode.definition.url
+            .replace('{plan}', parsedArgs.plan.toString())
+            .replace('{node}', parsedArgs.node.toString())
+            .replace(/\/+$/, '') + queryParams(options)
+}
+
+/**
+* @see \Domain\Plans\Http\Controllers\PlansController::__invoke
+* @see domain/Plans/src/Http/Controllers/PlansController.php:16
+* @route '/plans/{plan}/graph/{node}'
+*/
+planGraphNode.get = (args: { plan: string | number, node: string | number } | [plan: string | number, node: string | number ], options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: planGraphNode.url(args, options),
+    method: 'get',
+})
+
+/**
+* @see \Domain\Plans\Http\Controllers\PlansController::__invoke
+* @see domain/Plans/src/Http/Controllers/PlansController.php:16
+* @route '/plans/{plan}/graph/{node}'
+*/
+planGraphNode.head = (args: { plan: string | number, node: string | number } | [plan: string | number, node: string | number ], options?: RouteQueryOptions): RouteDefinition<'head'> => ({
+    url: planGraphNode.url(args, options),
+    method: 'head',
+})
+
+/**
+* @see \Domain\Plans\Http\Controllers\PlansController::__invoke
+* @see domain/Plans/src/Http/Controllers/PlansController.php:16
+* @route '/plans/{plan}/graph/{node}'
+*/
+const planGraphNodeForm = (args: { plan: string | number, node: string | number } | [plan: string | number, node: string | number ], options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+    action: planGraphNode.url(args, options),
+    method: 'get',
+})
+
+/**
+* @see \Domain\Plans\Http\Controllers\PlansController::__invoke
+* @see domain/Plans/src/Http/Controllers/PlansController.php:16
+* @route '/plans/{plan}/graph/{node}'
+*/
+planGraphNodeForm.get = (args: { plan: string | number, node: string | number } | [plan: string | number, node: string | number ], options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+    action: planGraphNode.url(args, options),
+    method: 'get',
+})
+
+/**
+* @see \Domain\Plans\Http\Controllers\PlansController::__invoke
+* @see domain/Plans/src/Http/Controllers/PlansController.php:16
+* @route '/plans/{plan}/graph/{node}'
+*/
+planGraphNodeForm.head = (args: { plan: string | number, node: string | number } | [plan: string | number, node: string | number ], options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+    action: planGraphNode.url(args, {
+        [options?.mergeQuery ? 'mergeQuery' : 'query']: {
+            _method: 'HEAD',
+            ...(options?.query ?? options?.mergeQuery ?? {}),
+        }
+    }),
+    method: 'get',
+})
+
+planGraphNode.form = planGraphNodeForm
+
+/**
+* @see \Domain\Plans\Http\Controllers\PlansController::__invoke
+* @see domain/Plans/src/Http/Controllers/PlansController.php:16
 * @route '/plans/{plan}/phases/{phase}'
 */
 export const phase = (args: { plan: string | number, phase: string | number } | [plan: string | number, phase: string | number ], options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -1323,6 +1520,8 @@ const plans = {
     list: Object.assign(list, list),
     planTask: Object.assign(planTask, planTask),
     plan: Object.assign(plan, plan),
+    planGraph: Object.assign(planGraph, planGraph),
+    planGraphNode: Object.assign(planGraphNode, planGraphNode),
     phase: Object.assign(phase, phase),
     start: Object.assign(start, start),
     createPlan: Object.assign(createPlan, createPlan),

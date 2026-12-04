@@ -13,6 +13,10 @@ Route::middleware(['web', 'auth', 'journal.user', 'journal.domain:Rules'])->grou
         ->name('rules.list')
         ->defaults(DeclaredPages::PAGE_MARK, true);
 
+    Route::get('rules/{rule}', RulesController::class)
+        ->name('rules.rule')
+        ->defaults(DeclaredPages::PAGE_MARK, true);
+
     Route::patch('rules/{rule}/approve', ApproveRuleController::class)
         ->name('rules.approve');
 

@@ -75,15 +75,15 @@ const holdsUp = computed(() =>
         .filter((node) => node !== undefined),
 );
 
-function openHref(address: string, id: string): string {
-    const separator = props.returnAddress.includes("?") ? "&" : "?";
-    const back = `${props.returnAddress}${separator}node=${id}`;
-
-    return `${address}?return=${encodeURIComponent(back)}`;
-}
-
+/**
+ * Chooses a task in the graph; on a plan's page the address names it, so coming back to the graph chooses it again.
+ */
 function select(id: string): void {
     selectedId.value = id;
+
+    if (props.returnAddress !== "") {
+        router.replace({ url: `${props.returnAddress}/${id}`, preserveState: true, preserveScroll: true });
+    }
 }
 
 async function clear(): Promise<void> {
@@ -92,6 +92,10 @@ async function clear(): Promise<void> {
 
     if (id === null) {
         return;
+    }
+
+    if (props.returnAddress !== "") {
+        router.replace({ url: props.returnAddress, preserveState: true, preserveScroll: true });
     }
 
     await nextTick();
@@ -309,7 +313,7 @@ function undo(): void {
                                     <template v-if="waitsFor.length === 0">nothing</template>
                                     <template v-for="(other, index) in waitsFor" :key="other.id">
                                         <template v-if="index > 0">, </template>
-                                        <TextLink :href="openHref(other.address, other.id)">{{
+                                        <TextLink :href="other.address">{{
                                             other.number
                                         }}</TextLink>
                                     </template>
@@ -318,14 +322,14 @@ function undo(): void {
                                     <template v-if="holdsUp.length === 0">nothing</template>
                                     <template v-for="(other, index) in holdsUp" :key="other.id">
                                         <template v-if="index > 0">, </template>
-                                        <TextLink :href="openHref(other.address, other.id)">{{
+                                        <TextLink :href="other.address">{{
                                             other.number
                                         }}</TextLink>
                                     </template>
                                 </FactItem>
                             </FactList>
                             <div class="flex flex-wrap items-center gap-2">
-                                <Button variant="bordered" :href="openHref(selected.address, selected.id)"
+                                <Button variant="bordered" :href="selected.address"
                                     >Open task</Button
                                 >
                                 <Button variant="ghost" @click="clear">Close</Button>

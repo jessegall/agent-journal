@@ -33,10 +33,10 @@ final class ChatOfAgentTest extends TestCase
         $opening = $this->app->make(ChatOfAgent::class)->openingOf($agent->id);
 
         $chatAddress = route('chat.conversation', ['conversation' => $inbox->id], false);
-        $terminalQuery = ['conversation' => $inbox->id, 'beside' => 'terminal', 'agent' => $agent->id];
-        $activityQuery = ['conversation' => $inbox->id, 'beside' => 'activity', 'agent' => $agent->id];
-        $terminalAddress = route('chat.conversation', $terminalQuery, false);
-        $activityAddress = route('chat.conversation', $activityQuery, false);
+        $terminalValues = ['conversation' => $inbox->id, 'agent' => $agent->id, 'beside' => 'terminal'];
+        $activityValues = ['conversation' => $inbox->id, 'agent' => $agent->id, 'beside' => 'activity'];
+        $terminalAddress = route('chat.agent-panel', $terminalValues, false);
+        $activityAddress = route('chat.agent-panel', $activityValues, false);
         $optionAddresses = array_map($this->addressOf(...), $opening->options ?? []);
         $this->assertSame($chatAddress, $opening?->href);
         $this->assertSame([$terminalAddress, $activityAddress], $optionAddresses);

@@ -1,8 +1,8 @@
 <script setup lang="ts">
+import { router } from "@inertiajs/vue3";
 import { ref } from "vue";
 import Tabs from "@components/tabs/Tabs.vue";
 import type { TabItem } from "@components/display/tabs";
-import { useRecordQuery } from "@shared/useRecordQuery";
 import type { RecordLinksPartData } from "@generated/types/documents";
 import RecordLinks from "../RecordLinks.vue";
 
@@ -16,14 +16,14 @@ const props = defineProps<{
     label: string;
     source: string;
     links: RecordLinksPartData["links"] | null;
+    addresses: Record<string, string>;
 }>();
 const slots = defineSlots<Record<string, () => unknown>>();
 const chosen = ref(props.tab);
-const ask = useRecordQuery();
-
+/** Each tab has its own address, and choosing one reads the record at it. */
 function choose(tab: string): void {
     chosen.value = tab;
-    ask({ tab });
+    router.visit(props.addresses[tab], { only: ["record"], preserveState: true, preserveScroll: true, preserveErrors: true });
 }
 </script>
 

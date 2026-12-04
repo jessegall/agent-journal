@@ -27,19 +27,17 @@ abstract readonly class PublicationSearchAccess extends ReadToolSearchAccess
     }
 
     /**
-     * An excerpt opens the page at the revision it was found in, when it names one.
-     *
-     * @return array<string, string>
+     * An excerpt opens the revision it was found in, when it names one.
      */
-    public function pageQuery(RecordLocation|null $location): array
+    public function pagePath(RecordLocation|null $location): string
     {
         $revision = self::excerptAt($location)?->revision;
 
         if ($revision === null) {
-            return [];
+            return '';
         }
 
-        return ['revision' => (string) $revision];
+        return "/revisions/{$revision}";
     }
 
     /**

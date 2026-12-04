@@ -5,7 +5,7 @@ import ReadReceipt from "@components/record/ReadReceipt.vue";
 import Reader from "@components/reader/Reader.vue";
 import RichText from "@components/Text/RichText.vue";
 import RecordComments from "@domain/comments/exports/RecordComments";
-import { settleReport } from "@generated/routes/documents";
+import { report as reportRoute, reportTab, settleReport } from "@generated/routes/documents";
 import type { ReportRecordView } from "@generated/types/documents";
 import RecordDetails from "./RecordDetails.vue";
 import RecordTabs from "./RecordTabs.vue";
@@ -22,6 +22,17 @@ const TABS = [
     { key: "links", label: "Links" },
     { key: "details", label: "Details" },
 ];
+
+// The address of each tab: Text is the report's own, the others follow it.
+const tabAddresses = computed(() => {
+    const report = props.view.report.number;
+
+    return {
+        text: reportRoute.url({ report }),
+        links: reportTab.url({ report, tab: "links" }),
+        details: reportTab.url({ report, tab: "details" }),
+    };
+});
 </script>
 
 <template>
@@ -30,7 +41,7 @@ const TABS = [
             <span class="font-mono">{{ label }}</span>
             <ReadReceipt target-key="report" :target-id="view.report.number" />
         </template>
-        <RecordTabs :tab="view.tab" :tabs="TABS" label="Report" :source="label" :links="view.links">
+        <RecordTabs :tab="view.tab" :tabs="TABS" label="Report" :source="label" :links="view.links" :addresses="tabAddresses">
             <template #text>
                 <div class="flex flex-col gap-3">
                     <RichText :html="view.bodyHtml" />

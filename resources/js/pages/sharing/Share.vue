@@ -5,6 +5,7 @@ import PageHeader from "@components/reader/PageHeader.vue";
 import StateBadge from "@components/feedback/StateBadge.vue";
 import Tabs from "@components/tabs/Tabs.vue";
 import { provideRecordQuery } from "@shared/useRecordQuery";
+import { share, shareTab } from "@generated/routes/sharing";
 import type { SharePage } from "@shared/CoreTypes";
 import AuditSection from "./partials/AuditSection.vue";
 import RuntimeSection from "./partials/RuntimeSection.vue";
@@ -20,6 +21,7 @@ const props = defineProps<{
     number: SharePage["number"];
     status: SharePage["status"];
     recordType: SharePage["recordType"];
+    shareId: SharePage["shareId"];
     tab: SharePage["tab"];
     controls: NonNullable<SharePage["controls"]>;
     runtime: NonNullable<SharePage["runtime"]>;
@@ -36,9 +38,12 @@ const TABS = [
     { key: "audit", label: "Audit" },
 ];
 
+/** Each tab has its own address: the first is the share's own, the others follow it. */
 function choose(tab: string): void {
     chosen.value = tab;
-    router.reload({ data: { tab }, only: ["tab", "details", "audit"], preserveErrors: true });
+    const address = tab === TABS[0].key ? share(props.shareId).url : shareTab({ share: props.shareId, tab }).url;
+
+    router.visit(address, { only: ["tab", "details", "audit"], preserveState: true, preserveScroll: true });
 }
 </script>
 

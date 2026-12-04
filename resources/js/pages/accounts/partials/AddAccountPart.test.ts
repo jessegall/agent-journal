@@ -24,7 +24,7 @@ const { default: AddAccountPart } = await import("./AddAccountPart.vue");
 
 function part() {
     return mount(AddAccountPart, {
-        props: { rows: [], methods: [], attempts: [] } as never,
+        props: { rows: [], methods: [], attempts: [], renewed: null } as never,
     });
 }
 
@@ -33,17 +33,14 @@ describe("AddAccountPart", () => {
         expect(part().find("[data-wizard]").attributes("data-wizard")).toBe("new");
     });
 
-    it("opens on the renewal of the account its address names, and on a new account for one it does not hold", () => {
-        window.history.replaceState(null, "", "/accounts?add=1&again=account-1");
+    it("opens on the renewal of the account its page names, and on a new account for one it does not hold", () => {
         const rows = [{ id: "account-1", driver: "claude-code" }];
         const renewing = mount(AddAccountPart, {
-            props: { rows, methods: [], attempts: [] } as never,
+            props: { rows, methods: [], attempts: [], renewed: "account-1" } as never,
         });
-        window.history.replaceState(null, "", "/accounts?add=1&again=elsewhere");
         const unknown = mount(AddAccountPart, {
-            props: { rows, methods: [], attempts: [] } as never,
+            props: { rows, methods: [], attempts: [], renewed: "elsewhere" } as never,
         });
-        window.history.replaceState(null, "", "/accounts?add=1");
 
         expect([
             renewing.find("[data-wizard]").attributes("data-wizard"),

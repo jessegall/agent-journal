@@ -3,12 +3,12 @@ import ToolbarRegion from "./partials/ToolbarRegion.vue";
 import FocusModeBar from "@components/shell/FocusModeBar.vue";
 import { useFocusMode } from "@shared/focusMode";
 import { computed, onBeforeUnmount, onMounted, ref, useTemplateRef } from "vue";
-import type { ChatWindowData } from "@generated/types/chat";
+import type { ChatBesidePanel, ChatWindowData } from "@generated/types/chat";
 import PanelContent from "@components/reader/PanelContent.vue";
 import Splitter from "./partials/Splitter.vue";
 import { provideHostProp } from "@shared/hostProp";
 import { offerBeside, provideSidePanel } from "@shared/sidePanels";
-import { requestedAgentPanel, useChatSplit } from "../../composables/useChatSplit";
+import { agentPanelRecord, useChatSplit } from "../../composables/useChatSplit";
 import ChatPart from "./ChatPart.vue";
 import ChosenAgent from "./ChosenAgent.vue";
 
@@ -16,7 +16,7 @@ import ChosenAgent from "./ChosenAgent.vue";
  * One chat as its own page: the chat tabs in the bar on top, each a link to its chat's page, and the shown chat below;
  * a document opened from the chat splits the page, the chat on the left and the document on the right.
  */
-defineProps<{ chat: ChatWindowData }>();
+const props = defineProps<{ chat: ChatWindowData; beside: ChatBesidePanel | null }>();
 
 // The chat reads and reloads its own prop of this page, and shows once that prop was read for the viewer.
 provideHostProp("chat");
@@ -46,11 +46,9 @@ onBeforeUnmount(split.close);
 // Focus mode belongs to the chat: another page shows its bars again.
 onBeforeUnmount(useFocusMode().leave);
 
-// An address that asks for an agent's panel, such as the Agents page's Terminal, opens it beside the chat.
+// An address that names an agent's panel, such as the Agents page's Terminal, opens it beside the chat.
 onMounted(() => {
-    const requested = requestedAgentPanel(window.location.search);
-
-    if (requested !== null) split.open(requested);
+    if (props.beside !== null) split.open(agentPanelRecord(props.beside));
 });
 </script>
 

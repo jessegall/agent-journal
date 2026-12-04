@@ -21,10 +21,6 @@ final class AccountsRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'add' => [
-                'nullable',
-                'in:0,1',
-            ],
             'page' => [
                 'nullable',
                 'integer',
@@ -51,9 +47,24 @@ final class AccountsRequest extends FormRequest
         return null;
     }
 
+    /**
+     * Whether the address opens the add-account sign-in, for a new account or one signed in again.
+     */
     public function isAdding(): bool
     {
-        return $this->string('add')->toString() === '1';
+        return $this->routeIs('accounts.new', 'accounts.renewal');
+    }
+
+    /**
+     * The account the address signs in again, or none.
+     */
+    public function renewedAccount(): string|null
+    {
+        if (! $this->routeIs('accounts.renewal')) {
+            return null;
+        }
+
+        return $this->account();
     }
 
     public function page(): int

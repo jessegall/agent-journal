@@ -22,6 +22,7 @@ final readonly class RegisteredLoader
      * @param  class-string<Data|Dto>  $inputClass
      * @param  class-string<Data|resource>  $outputClass
      * @param  class-string<VisibilityCheck>|null  $visibility  null when only the member gate guards it
+     * @param  list<string>  $pageRoutes  the routes of the one page it answers on; none for every page
      */
     private function __construct(
         public DomainClient $owner,
@@ -31,7 +32,7 @@ final readonly class RegisteredLoader
         public string $inputClass,
         public string $outputClass,
         public string|null $visibility,
-        public string|null $pageRoute,
+        public array $pageRoutes,
     ) {}
 
     public static function of(DomainClient $owner, Loader $loader): self
@@ -49,7 +50,7 @@ final readonly class RegisteredLoader
             inputClass: $types->input,
             outputClass: $types->output,
             visibility: $loader->visibility,
-            pageRoute: $loader->pageRoute,
+            pageRoutes: $loader->pageRoutes,
         );
     }
 }

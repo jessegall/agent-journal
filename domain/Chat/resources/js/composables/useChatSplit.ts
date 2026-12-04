@@ -1,7 +1,7 @@
 import { computed, ref } from "vue";
 import type { ComputedRef } from "vue";
 import { useSidePanels } from "@shared/sidePanels";
-import type { AgentPanel } from "@generated/types/chat";
+import type { AgentPanel, ChatBesidePanel } from "@generated/types/chat";
 
 /**
  * A record shown beside the chat: its record type and key, as a side panel would show it.
@@ -17,16 +17,12 @@ export const AGENT_PANELS: Record<AgentPanel, { recordType: string; label: strin
 };
 
 /**
- * The agent panel the page's address asks for (beside and agent in its query), such as the Agents page's Terminal.
+ * The record of the agent's panel the page's address opens beside the chat, such as the Agents page's Terminal.
  */
-export function requestedAgentPanel(search: string): SplitRecord | null {
-    const query = new URLSearchParams(search);
-    const panel = AGENT_PANELS[query.get("beside") as AgentPanel] ?? null;
-    const agentId = query.get("agent");
+export function agentPanelRecord(beside: ChatBesidePanel): SplitRecord {
+    const panel = AGENT_PANELS[beside.panel];
 
-    if (panel === null || agentId === null) return null;
-
-    return { recordType: panel.recordType, recordKey: agentId, label: panel.label };
+    return { recordType: panel.recordType, recordKey: beside.agentId, label: panel.label };
 }
 
 const NARROWEST_SPLIT = 760;

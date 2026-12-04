@@ -44,10 +44,8 @@ interface SearchAccess
     public function openAction(string $recordId, RecordLocation|null $location): OpenAction;
 
     /**
-     * The query the record's page takes to open at this location, such as tab=logs and the line; none for the
-     * record itself.
-     *
-     * @return array<string, string>
+     * The path after the record's own address that opens its page at this location, such as /logs/<line>; '' for
+     * the record itself.
      */
-    public function pageQuery(RecordLocation|null $location): array;
+    public function pagePath(RecordLocation|null $location): string;
 }

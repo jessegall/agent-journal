@@ -32,6 +32,17 @@ Route::middleware(['web', 'auth', 'journal.user', 'journal.domain:Plans'])->grou
         ->name('plans.plan')
         ->defaults(DeclaredPages::PAGE_MARK, true);
 
+    // The Graph tab and a task chosen in it have their own addresses; the Tasks tab is the plan's own.
+    Route::get('plans/{plan}/graph', PlansController::class)
+        ->name('plans.plan-graph')
+        ->defaults('tab', 'graph')
+        ->defaults(DeclaredPages::PAGE_MARK, true);
+
+    Route::get('plans/{plan}/graph/{node}', PlansController::class)
+        ->name('plans.plan-graph-node')
+        ->defaults('tab', 'graph')
+        ->defaults(DeclaredPages::PAGE_MARK, true);
+
     Route::get('plans/{plan}/phases/{phase}', PlansController::class)
         ->name('plans.phase')
         ->defaults(DeclaredPages::PAGE_MARK, true);

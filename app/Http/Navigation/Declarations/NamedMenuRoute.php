@@ -12,6 +12,7 @@ final readonly class NamedMenuRoute
 {
     /**
      * @param  array<string, string>  $query
+     * @param  array<string, string>  $routeValues  the values the route takes beside the menu's record
      */
-    public function __construct(public string $name, public array $query = []) {}
+    public function __construct(public string $name, public array $query = [], public array $routeValues = []) {}
 }

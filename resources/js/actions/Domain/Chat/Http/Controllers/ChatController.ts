@@ -166,12 +166,12 @@ newChat.form = newChatForm
 * @see domain/Chat/src/Http/Controllers/ChatController.php:39
 * @route '/chat/{conversation}'
 */
-export const conversation = (args: { conversation: string | number } | [conversation: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
-    url: conversation.url(args, options),
+const conversationcc4e93483eddbccb6e7b926afdc341bf = (args: { conversation: string | number } | [conversation: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: conversationcc4e93483eddbccb6e7b926afdc341bf.url(args, options),
     method: 'get',
 })
 
-conversation.definition = {
+conversationcc4e93483eddbccb6e7b926afdc341bf.definition = {
     methods: ["get","head"],
     url: '/chat/{conversation}',
 } satisfies RouteDefinition<["get","head"]>
@@ -181,7 +181,7 @@ conversation.definition = {
 * @see domain/Chat/src/Http/Controllers/ChatController.php:39
 * @route '/chat/{conversation}'
 */
-conversation.url = (args: { conversation: string | number } | [conversation: string | number ] | string | number, options?: RouteQueryOptions) => {
+conversationcc4e93483eddbccb6e7b926afdc341bf.url = (args: { conversation: string | number } | [conversation: string | number ] | string | number, options?: RouteQueryOptions) => {
     if (typeof args === 'string' || typeof args === 'number') {
         args = { conversation: args }
     }
@@ -198,7 +198,7 @@ conversation.url = (args: { conversation: string | number } | [conversation: str
         conversation: args.conversation,
     }
 
-    return conversation.definition.url
+    return conversationcc4e93483eddbccb6e7b926afdc341bf.definition.url
             .replace('{conversation}', parsedArgs.conversation.toString())
             .replace(/\/+$/, '') + queryParams(options)
 }
@@ -208,8 +208,8 @@ conversation.url = (args: { conversation: string | number } | [conversation: str
 * @see domain/Chat/src/Http/Controllers/ChatController.php:39
 * @route '/chat/{conversation}'
 */
-conversation.get = (args: { conversation: string | number } | [conversation: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
-    url: conversation.url(args, options),
+conversationcc4e93483eddbccb6e7b926afdc341bf.get = (args: { conversation: string | number } | [conversation: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: conversationcc4e93483eddbccb6e7b926afdc341bf.url(args, options),
     method: 'get',
 })
 
@@ -218,8 +218,8 @@ conversation.get = (args: { conversation: string | number } | [conversation: str
 * @see domain/Chat/src/Http/Controllers/ChatController.php:39
 * @route '/chat/{conversation}'
 */
-conversation.head = (args: { conversation: string | number } | [conversation: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
-    url: conversation.url(args, options),
+conversationcc4e93483eddbccb6e7b926afdc341bf.head = (args: { conversation: string | number } | [conversation: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
+    url: conversationcc4e93483eddbccb6e7b926afdc341bf.url(args, options),
     method: 'head',
 })
 
@@ -228,8 +228,8 @@ conversation.head = (args: { conversation: string | number } | [conversation: st
 * @see domain/Chat/src/Http/Controllers/ChatController.php:39
 * @route '/chat/{conversation}'
 */
-const conversationForm = (args: { conversation: string | number } | [conversation: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
-    action: conversation.url(args, options),
+const conversationcc4e93483eddbccb6e7b926afdc341bfForm = (args: { conversation: string | number } | [conversation: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+    action: conversationcc4e93483eddbccb6e7b926afdc341bf.url(args, options),
     method: 'get',
 })
 
@@ -238,8 +238,8 @@ const conversationForm = (args: { conversation: string | number } | [conversatio
 * @see domain/Chat/src/Http/Controllers/ChatController.php:39
 * @route '/chat/{conversation}'
 */
-conversationForm.get = (args: { conversation: string | number } | [conversation: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
-    action: conversation.url(args, options),
+conversationcc4e93483eddbccb6e7b926afdc341bfForm.get = (args: { conversation: string | number } | [conversation: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+    action: conversationcc4e93483eddbccb6e7b926afdc341bf.url(args, options),
     method: 'get',
 })
 
@@ -248,8 +248,8 @@ conversationForm.get = (args: { conversation: string | number } | [conversation:
 * @see domain/Chat/src/Http/Controllers/ChatController.php:39
 * @route '/chat/{conversation}'
 */
-conversationForm.head = (args: { conversation: string | number } | [conversation: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
-    action: conversation.url(args, {
+conversationcc4e93483eddbccb6e7b926afdc341bfForm.head = (args: { conversation: string | number } | [conversation: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+    action: conversationcc4e93483eddbccb6e7b926afdc341bf.url(args, {
         [options?.mergeQuery ? 'mergeQuery' : 'query']: {
             _method: 'HEAD',
             ...(options?.query ?? options?.mergeQuery ?? {}),
@@ -258,7 +258,118 @@ conversationForm.head = (args: { conversation: string | number } | [conversation
     method: 'get',
 })
 
-conversation.form = conversationForm
+conversationcc4e93483eddbccb6e7b926afdc341bf.form = conversationcc4e93483eddbccb6e7b926afdc341bfForm
+/**
+* @see \Domain\Chat\Http\Controllers\ChatController::conversation
+* @see domain/Chat/src/Http/Controllers/ChatController.php:39
+* @route '/chat/{conversation}/agents/{agent}/{beside}'
+*/
+const conversation15519f424fea7b7be0f0b60d785ad7b7 = (args: { conversation: string | number, agent: string | number, beside: string | number } | [conversation: string | number, agent: string | number, beside: string | number ], options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: conversation15519f424fea7b7be0f0b60d785ad7b7.url(args, options),
+    method: 'get',
+})
+
+conversation15519f424fea7b7be0f0b60d785ad7b7.definition = {
+    methods: ["get","head"],
+    url: '/chat/{conversation}/agents/{agent}/{beside}',
+} satisfies RouteDefinition<["get","head"]>
+
+/**
+* @see \Domain\Chat\Http\Controllers\ChatController::conversation
+* @see domain/Chat/src/Http/Controllers/ChatController.php:39
+* @route '/chat/{conversation}/agents/{agent}/{beside}'
+*/
+conversation15519f424fea7b7be0f0b60d785ad7b7.url = (args: { conversation: string | number, agent: string | number, beside: string | number } | [conversation: string | number, agent: string | number, beside: string | number ], options?: RouteQueryOptions) => {
+    if (Array.isArray(args)) {
+        args = {
+            conversation: args[0],
+            agent: args[1],
+            beside: args[2],
+        }
+    }
+
+    args = applyUrlDefaults(args)
+
+    const parsedArgs = {
+        conversation: args.conversation,
+        agent: args.agent,
+        beside: args.beside,
+    }
+
+    return conversation15519f424fea7b7be0f0b60d785ad7b7.definition.url
+            .replace('{conversation}', parsedArgs.conversation.toString())
+            .replace('{agent}', parsedArgs.agent.toString())
+            .replace('{beside}', parsedArgs.beside.toString())
+            .replace(/\/+$/, '') + queryParams(options)
+}
+
+/**
+* @see \Domain\Chat\Http\Controllers\ChatController::conversation
+* @see domain/Chat/src/Http/Controllers/ChatController.php:39
+* @route '/chat/{conversation}/agents/{agent}/{beside}'
+*/
+conversation15519f424fea7b7be0f0b60d785ad7b7.get = (args: { conversation: string | number, agent: string | number, beside: string | number } | [conversation: string | number, agent: string | number, beside: string | number ], options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: conversation15519f424fea7b7be0f0b60d785ad7b7.url(args, options),
+    method: 'get',
+})
+
+/**
+* @see \Domain\Chat\Http\Controllers\ChatController::conversation
+* @see domain/Chat/src/Http/Controllers/ChatController.php:39
+* @route '/chat/{conversation}/agents/{agent}/{beside}'
+*/
+conversation15519f424fea7b7be0f0b60d785ad7b7.head = (args: { conversation: string | number, agent: string | number, beside: string | number } | [conversation: string | number, agent: string | number, beside: string | number ], options?: RouteQueryOptions): RouteDefinition<'head'> => ({
+    url: conversation15519f424fea7b7be0f0b60d785ad7b7.url(args, options),
+    method: 'head',
+})
+
+/**
+* @see \Domain\Chat\Http\Controllers\ChatController::conversation
+* @see domain/Chat/src/Http/Controllers/ChatController.php:39
+* @route '/chat/{conversation}/agents/{agent}/{beside}'
+*/
+const conversation15519f424fea7b7be0f0b60d785ad7b7Form = (args: { conversation: string | number, agent: string | number, beside: string | number } | [conversation: string | number, agent: string | number, beside: string | number ], options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+    action: conversation15519f424fea7b7be0f0b60d785ad7b7.url(args, options),
+    method: 'get',
+})
+
+/**
+* @see \Domain\Chat\Http\Controllers\ChatController::conversation
+* @see domain/Chat/src/Http/Controllers/ChatController.php:39
+* @route '/chat/{conversation}/agents/{agent}/{beside}'
+*/
+conversation15519f424fea7b7be0f0b60d785ad7b7Form.get = (args: { conversation: string | number, agent: string | number, beside: string | number } | [conversation: string | number, agent: string | number, beside: string | number ], options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+    action: conversation15519f424fea7b7be0f0b60d785ad7b7.url(args, options),
+    method: 'get',
+})
+
+/**
+* @see \Domain\Chat\Http\Controllers\ChatController::conversation
+* @see domain/Chat/src/Http/Controllers/ChatController.php:39
+* @route '/chat/{conversation}/agents/{agent}/{beside}'
+*/
+conversation15519f424fea7b7be0f0b60d785ad7b7Form.head = (args: { conversation: string | number, agent: string | number, beside: string | number } | [conversation: string | number, agent: string | number, beside: string | number ], options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+    action: conversation15519f424fea7b7be0f0b60d785ad7b7.url(args, {
+        [options?.mergeQuery ? 'mergeQuery' : 'query']: {
+            _method: 'HEAD',
+            ...(options?.query ?? options?.mergeQuery ?? {}),
+        }
+    }),
+    method: 'get',
+})
+
+conversation15519f424fea7b7be0f0b60d785ad7b7.form = conversation15519f424fea7b7be0f0b60d785ad7b7Form
+
+/**
+* Multiple routes resolve to \Domain\Chat\Http\Controllers\ChatController::conversation, so this export is a
+* dictionary keyed by URI rather than a callable, with the verbs prefixed where two routes share a URI.
+* Call a specific route with `conversation['<key>'](...)`, or import the route by name from your
+* generated `routes/` directory.
+*/
+export const conversation = {
+    '/chat/{conversation}': conversationcc4e93483eddbccb6e7b926afdc341bf,
+    '/chat/{conversation}/agents/{agent}/{beside}': conversation15519f424fea7b7be0f0b60d785ad7b7,
+}
 
 const ChatController = { home, newChat, conversation }
 

@@ -12,6 +12,6 @@ defineProps<AgentsPage>();
 
 <template>
     <ListPageLayout :layout="layout" :is-reader-shown="Boolean(shown)" data-agents>
-        <template v-if="shown" #reader><AgentReader :agent="shown" /></template>
+        <template v-if="shown" #reader><AgentReader :agent="shown" :tab="tab" /></template>
     </ListPageLayout>
 </template>

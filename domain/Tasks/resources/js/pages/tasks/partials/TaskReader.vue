@@ -1,14 +1,15 @@
 <script setup lang="ts">
 import RichText from "@components/Text/RichText.vue";
-import { Link } from "@inertiajs/vue3";
-import { computed, ref } from "vue";
+import { Link, router } from "@inertiajs/vue3";
+import { computed, ref, watch } from "vue";
 import FactItem from "@components/list/FactItem.vue";
 import FactList from "@components/list/FactList.vue";
 import Reader from "@components/reader/Reader.vue";
 import StateBadge from "@components/feedback/StateBadge.vue";
 import Tabs from "@components/tabs/Tabs.vue";
 import RecordComments from "@domain/comments/exports/RecordComments";
-import { task as taskRoute } from "@generated/routes/tasks";
+import { task as taskRoute, taskTab } from "@generated/routes/tasks";
+import { provideRecordQuery } from "@shared/useRecordQuery";
 import type { TaskReaderView, TaskWaitItemData } from "@generated/types/tasks";
 import TaskLogsTab from "../TaskLogsTab.vue";
 import TaskProofsTab from "../TaskProofsTab.vue";
@@ -35,6 +36,14 @@ const waitSides = computed(() => {
 });
 const excerpt = computed(() => props.view.excerpt);
 const tab = ref(props.view.tab);
+
+/** Each tab has its own address: switching shows it in the address bar, and a tab reads its part from there. */
+function tabAddress(): string {
+    return taskTab.url({ task: task.value.number, tab: tab.value });
+}
+
+provideRecordQuery(["reader"], tabAddress);
+watch(tab, () => router.replace({ url: tabAddress(), preserveState: true, preserveScroll: true }));
 
 const TABS = [
     { key: "waits", label: "Waits" },

@@ -4,24 +4,22 @@ declare(strict_types=1);
 
 namespace App\Http\Requests\Connections;
 
+use App\Http\Requests\Web\Concerns\ReadsRouteValue;
 use Illuminate\Foundation\Http\FormRequest;
 
 /**
- * The Projects page's query: the project shown, and the page of its assigned agents and of the others.
+ * The Projects page's request: the project its address shows, and the page of its assigned agents and of the others.
  */
 final class ProjectsRequest extends FormRequest
 {
+    use ReadsRouteValue;
+
     /**
      * @return array<string, list<string>>
      */
     public function rules(): array
     {
         return [
-            'shown' => [
-                'nullable',
-                'string',
-                'ulid',
-            ],
             'assignedPage' => [
                 'nullable',
                 'integer',
@@ -42,8 +40,8 @@ final class ProjectsRequest extends FormRequest
 
     public function shown(): string|null
     {
-        if ($this->filled('shown')) {
-            return $this->string('shown')->toString();
+        if ($this->hasRouteValue('project')) {
+            return $this->routeText('project');
         }
 
         return null;

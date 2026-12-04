@@ -36,6 +36,7 @@ final class AgentsControllerAgentGetTest extends GuardedRouteEntryTestCase
                 ->has('shown.lists')
                 ->has('shown.actions')
                 ->where('layout.selectedKey', $writer->id)
+                ->where('tab', 'general')
                 ->etc(),
         );
     }

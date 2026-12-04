@@ -9,6 +9,7 @@ use App\Http\Pages\PageObject;
 use App\Http\Pages\Share\Resolvers\ShareAuditResolver;
 use App\Http\Pages\Share\Resolvers\ShareControlsResolver;
 use App\Http\Pages\Share\Resolvers\ShareDetailsResolver;
+use App\Http\Pages\Share\Resolvers\ShareIdResolver;
 use App\Http\Pages\Share\Resolvers\ShareIsProposalResolver;
 use App\Http\Pages\Share\Resolvers\ShareNumberResolver;
 use App\Http\Pages\Share\Resolvers\ShareRecordTypeResolver;
@@ -20,6 +21,7 @@ use App\Sharing\Data\ShareAuditData;
 use App\Sharing\Data\ShareControlsPartData;
 use App\Sharing\Data\ShareRuntimeData;
 use App\Sharing\Enums\ShareStatus;
+use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Optional;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
@@ -41,6 +43,8 @@ final class SharePage extends PageObject
         public readonly ShareStatus $status,
         #[Resolver(ShareRecordTypeResolver::class)]
         public readonly string $recordType,
+        #[Resolver(ShareIdResolver::class), Ulid]
+        public readonly string $shareId,
         #[Resolver(ShareTabResolver::class)]
         public readonly string $tab,
         #[Resolver(ShareControlsResolver::class)]

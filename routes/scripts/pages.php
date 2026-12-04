@@ -23,6 +23,17 @@ Route::middleware(['web', 'auth', 'journal.user'])->group(function (): void {
         Route::get('scripts', ScriptTemplatesController::class)
             ->name('scripts.templates')
             ->defaults(DeclaredPages::PAGE_MARK, true);
+        // The examples view and each open template have their own address, declared before scripts/{profile}.
+        Route::get('scripts/examples', ScriptTemplatesController::class)
+            ->name('scripts.examples')
+            ->defaults(DeclaredPages::PAGE_MARK, true);
+        Route::get('scripts/examples/{example}', ScriptTemplatesController::class)
+            ->name('scripts.example')
+            ->defaults(DeclaredPages::PAGE_MARK, true);
+        Route::get('scripts/templates/{template}', ScriptTemplatesController::class)
+            ->whereUlid('template')
+            ->name('scripts.template')
+            ->defaults(DeclaredPages::PAGE_MARK, true);
         Route::post('scripts/templates', SaveScriptTemplateController::class)
             ->name('scripts.save-template');
         Route::post('scripts/templates/{template}/rename', RenameScriptTemplateController::class)

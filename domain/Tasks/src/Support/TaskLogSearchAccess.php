@@ -40,18 +40,13 @@ final readonly class TaskLogSearchAccess extends ReadToolSearchAccess
 
     /**
      * A log line opens the inspector on its Logs tab at that line.
-     *
-     * @return array<string, string>
      */
-    public function pageQuery(RecordLocation|null $location): array
+    public function pagePath(RecordLocation|null $location): string
     {
         if ($location === null) {
-            return [];
+            return '';
         }
 
-        return [
-            'tab' => 'logs',
-            'entry' => $location->id,
-        ];
+        return "/logs/{$location->id}";
     }
 }

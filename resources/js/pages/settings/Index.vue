@@ -10,7 +10,6 @@ import SettingGroup from "@components/display/SettingGroup.vue";
 import SettingRow from "@components/display/SettingRow.vue";
 import StateBadge from "@components/feedback/StateBadge.vue";
 import Toggle from "@components/form/Toggle.vue";
-import { useListQuery } from "@shared/useListQuery";
 import type { ListPageRowData, SettingRowView, SettingsGroupView, SettingsPage } from "@shared/CoreTypes";
 import { useAppContext } from "@shared/appContext";
 import { load, settingsServices } from "@shared/loaders";
@@ -26,6 +25,8 @@ import ReaderHeader from "./partials/ReaderHeader.vue";
  */
 const props = defineProps<{
     section: SettingsPage["section"];
+    serviceGroup: SettingsPage["serviceGroup"];
+    service: SettingsPage["service"];
     layout: NonNullable<SettingsPage["layout"]>;
     groups: NonNullable<SettingsPage["groups"]>;
     isSetupRequired: SettingsPage["isSetupRequired"];
@@ -35,30 +36,23 @@ const props = defineProps<{
     resetForm: SettingsPage["resetForm"];
     serviceLabels: SettingsPage["serviceLabels"];
 }>();
-const { visit } = useListQuery();
 
 
 // The request log is no settings group: its section reads the log beside the list.
 const REQUEST_LOG = "request-log";
 const isRequestLog = computed(() => props.section === REQUEST_LOG);
 const isServices = computed(() => props.section === SERVICES_SECTION);
-// Setups is a page of its own: its row opens it instead of a section beside the list.
-const SETUPS_ROW = "setups";
-
+/** Each section has its own address, and Setups is a page of its own: a row opens its address. */
 function open(item: ListPageRowData): void {
-    if (item.key === SETUPS_ROW && item.href !== null) {
-        router.visit(item.href);
-
-        return;
+    if (item.href !== null) {
+        router.visit(item.href, { preserveState: true, preserveScroll: true });
     }
-
-    visit({ section: item.key, service: null });
 }
 const isDiagnostic = computed(() => isRequestLog.value || isServices.value);
 const page = usePage();
 const { update } = useAppContext();
 const isUpdating = computed(() => update.value !== undefined && updateProgress[update.value.step].step !== undefined);
-const requestedService = computed(() => new URLSearchParams(page.url.split("?")[1]).get("service") ?? undefined);
+const requestedService = computed(() => props.service || undefined);
 const reports = reactive<Partial<Record<ServiceGroup, ServicesPageData>>>({});
 const engineRows = ref<ServiceRowData[]>([]);
 const lastObserved = ref<string | null>(null);
@@ -144,7 +138,7 @@ function switchGroup(group: SettingsGroupView, isOn: boolean): void {
         <template #reader>
             <template v-if="isServices">
                 <ServicesReader :reports="reports" :engine-rows="engineRows" :is-updating="isUpdating"
-                    :requested-service="requestedService" :last-observed="lastObserved" @refresh="readServices" />
+                    :requested-group="serviceGroup" :requested-service="requestedService" :last-observed="lastObserved" @refresh="readServices" />
             </template>
             <template v-else-if="isRequestLog"><RequestLogReader /></template>
             <template v-else-if="chosen">

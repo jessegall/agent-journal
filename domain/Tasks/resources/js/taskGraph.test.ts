@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 import { router } from "@inertiajs/vue3";
 import { mount } from "@vue/test-utils";
-import { describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { TaskGraph as TaskGraphProps } from "@generated/types/tasks";
 import TaskGraph from "./pages/tasks/TaskGraph.vue";
 
@@ -29,6 +29,10 @@ function graph(overrides: Partial<TaskGraphProps> = {}): TaskGraphProps {
 }
 
 describe("the task graph", () => {
+    beforeEach(() => {
+        vi.spyOn(router, "replace").mockImplementation(() => {});
+    });
+
     it("draws one arrow from the prerequisite to the dependent", () => {
         const view = mount(TaskGraph, { props: graph() });
 
@@ -50,13 +54,14 @@ describe("the task graph", () => {
         view.unmount();
     });
 
-    it("opens a task with a return address that selects its node again", async () => {
+    it("names the chosen task in the address, so coming back to the graph chooses it again, and opens its page", async () => {
         const view = mount(TaskGraph, { props: graph() });
 
         await view.get('[data-node="a"]').trigger("click");
         const open = view.findAll("a").find((link) => link.text() === "Open task");
 
-        expect(open?.attributes("href")).toBe(`/tasks/1?return=${encodeURIComponent("/plans/1?node=a")}`);
+        expect(router.replace).toHaveBeenLastCalledWith(expect.objectContaining({ url: "/plans/1/a" }));
+        expect(open?.attributes("href")).toBe("/tasks/1");
     });
 
     it("keeps the facts of a task whose waits the caller may not change and disables the change with its reason", async () => {
@@ -118,7 +123,7 @@ describe("the task graph", () => {
         expect(view.find("[data-compare]").exists()).toBe(false);
     });
 
-    it("offers Apply only with an address, and keeps the comparison on a conflict with Reload and recompute", async () => {
+    it("offers Apply only with an address, and keeps the comparison on a conflict with Refresh suggestion", async () => {
         const post = vi.spyOn(router, "post").mockImplementation((_url, _data, options) => {
             options?.onHttpException?.({ status: 409 } as never);
         });
@@ -133,7 +138,7 @@ describe("the task graph", () => {
         await view.get("[data-action-bar]").findAll("button")[0].trigger("click");
 
         expect(view.find("[data-compare]").exists()).toBe(true);
-        expect(view.get('[role="alert"]').text()).toContain("Reload and recompute");
+        expect(view.get('[role="alert"]').text()).toContain("Refresh suggestion");
         post.mockRestore();
     });
 });

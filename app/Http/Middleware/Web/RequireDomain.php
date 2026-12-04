@@ -34,7 +34,7 @@ final readonly class RequireDomain
             throw new NotFoundHttpException();
         }
 
-        $url = route('settings.settings', ['section' => DomainRegistry::switchKeyOf($domain)], false);
+        $url = route('settings.section', ['section' => DomainRegistry::switchKeyOf($domain)], false);
 
         return $this->responses->toWithNotice(
             $url,

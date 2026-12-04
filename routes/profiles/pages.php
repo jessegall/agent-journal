@@ -28,6 +28,15 @@ Route::middleware(['web', 'auth', 'journal.user'])->group(function (): void {
         ->name('accounts.accounts')
         ->middleware('journal.check:'.AccountOwnerCheck::class)
         ->defaults(DeclaredPages::PAGE_MARK, true);
+    // Adding an account and signing one in again have their own addresses, declared before accounts/{account}.
+    Route::get('accounts/new', AccountsController::class)
+        ->name('accounts.new')
+        ->middleware('journal.check:'.AccountOwnerCheck::class)
+        ->defaults(DeclaredPages::PAGE_MARK, true);
+    Route::get('accounts/{account}/sign-in-again', AccountsController::class)
+        ->name('accounts.renewal')
+        ->middleware('journal.check:'.AccountOwnerCheck::class)
+        ->defaults(DeclaredPages::PAGE_MARK, true);
     Route::get('accounts/profiles', ProfilesController::class)
         ->name('accounts.profiles')
         ->middleware('journal.check:'.AccountOwnerCheck::class)

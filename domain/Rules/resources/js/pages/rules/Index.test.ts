@@ -13,14 +13,14 @@ vi.mock("@inertiajs/vue3", () => ({
 }));
 
 const proposed: RuleView = { reader: readerPage("Rule 4"), id: "r1", number: 4, text: "Keep the desk tidy", status: "proposed", canReview: true };
-const row = { key: "r1", label: "Keep the desk tidy", line: "Rule 4 · Proposed", href: "/rules?rule=r1", icon: null, mark: null, markLabel: null };
+const row = { key: "r1", label: "Keep the desk tidy", line: "Rule 4 · Proposed", href: "/rules/r1", icon: null, mark: null, markLabel: null };
 const start = { icon: "rules", title: "Rules", text: "Choose one to read it." } as const;
 
 describe("the Rules page", () => {
     it("draws the rules its page object lays out, the reader start while none is chosen", () => {
         const view = mount(Index, { props: { layout: listPageLayout({ rows: [row], start }), selected: undefined, missing: undefined } });
 
-        expect(view.get("[data-list-page-row]").attributes("href")).toBe("/rules?rule=r1");
+        expect(view.get("[data-list-page-row]").attributes("href")).toBe("/rules/r1");
         expect(view.find("[data-reader-start]").exists()).toBe(true);
     });
 

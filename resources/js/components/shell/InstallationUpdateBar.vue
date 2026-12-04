@@ -1,13 +1,13 @@
 <script setup lang="ts">
 import { computed, onMounted, onUnmounted, ref, watch } from "vue";
-import { settings } from "@generated/routes/settings";
+import { service } from "@generated/routes/settings";
 import Icon from "@components/icon/Icon.vue";
 import IconButton from "@components/button/IconButton.vue";
 import Spinner from "@components/feedback/Spinner.vue";
 import StepBars from "@components/feedback/StepBars.vue";
 import TextLink from "@components/Text/TextLink.vue";
 import { useAppContext } from "@shared/appContext";
-import { SERVICES_SECTION, UPDATER_SERVICE, updateProgress } from "@/settings/services";
+import { UPDATER_SERVICE, updateProgress } from "@/settings/services";
 import TopBand from "@components/shell/TopBand.vue";
 
 const DONE_DURATION = 10_000;
@@ -52,7 +52,7 @@ const elapsed = computed(() => {
 
     return `${Math.floor(seconds / 60)} min ${seconds % 60} s`;
 });
-const updaterLog = settings.url({ query: { section: SERVICES_SECTION, service: UPDATER_SERVICE } });
+const updaterLog = service({ group: "engine", service: UPDATER_SERVICE }).url;
 
 function hide(commit: string): void {
     dismissed.value = commit;

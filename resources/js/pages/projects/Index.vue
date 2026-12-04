@@ -2,7 +2,8 @@
 import ListPageLayout from "@layouts/ListPageLayout.vue";
 import ListPageRow from "@components/list/ListPageRow.vue";
 import LinkedFolderRow from "./partials/LinkedFolderRow.vue";
-import { useListQuery } from "@shared/useListQuery";
+import { router } from "@inertiajs/vue3";
+import { project } from "@/routes/connections";
 import { computed, ref, useTemplateRef } from "vue";
 import type { FolderSearchData } from "@generated/types/connections";
 import type { ProjectsPage } from "@shared/CoreTypes";
@@ -23,7 +24,6 @@ const props = defineProps<{
     githubAccount: ProjectsPage["githubAccount"];
     machineFolders: NonNullable<ProjectsPage["machineFolders"]>;
 }>();
-const { visit } = useListQuery();
 const addProject = useTemplateRef("addProject");
 
 /** The folder that is no project yet shown in the reader, chosen in the list on this page alone. */
@@ -33,7 +33,7 @@ const shownProjectFolder = computed(() => props.exports.find((folder) => folder.
 
 function openProject(projectId: string): void {
     shownFolderId.value = null;
-    visit({ shown: projectId, assignedPage: null, otherPage: null });
+    router.visit(project(projectId).url, { preserveState: true, preserveScroll: true });
 }
 
 const exportedRows = computed(() => new Map(

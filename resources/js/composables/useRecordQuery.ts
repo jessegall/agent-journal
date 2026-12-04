@@ -35,11 +35,29 @@ export function provideRecordProps(only: string[]): void {
 }
 
 /**
- * Names the props a record's view reloads on this page, such as the reader beside a list.
+ * Names the props a record's view reloads on this page, such as the reader beside a list. With an address, every
+ * part asked for is read from the address of the part shown now, such as a task's open tab.
  */
-export function provideRecordQuery(only: string[]): void {
+export function provideRecordQuery(only: string[], address?: () => string): void {
     provideRecordProps(only);
+
+    if (address === undefined) {
+        provide(RECORD_QUERY, (values, options = {}) =>
+            router.reload({ data: values, only, preserveErrors: true, ...options }),
+        );
+
+        return;
+    }
+
     provide(RECORD_QUERY, (values, options = {}) =>
-        router.reload({ data: values, only, preserveErrors: true, ...options }),
+        router.visit(address(), {
+            data: values,
+            only,
+            preserveState: true,
+            preserveScroll: true,
+            replace: true,
+            preserveErrors: true,
+            ...options,
+        }),
     );
 }

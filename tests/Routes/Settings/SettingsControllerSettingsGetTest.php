@@ -18,13 +18,13 @@ use Tests\Support\Seeding\TestJournal;
 #[TestsRoute('GET', 'settings.settings')]
 final class SettingsControllerSettingsGetTest extends GuardedRouteEntryTestCase
 {
-    public function test_settings_sends_every_group_in_order_with_the_section_asked_for(): void
+    public function test_settings_sends_every_group_in_order_with_no_section_chosen(): void
     {
         $journal = $this->journal->owner()->installProfiles();
 
-        $this->actingAs($journal->ownerUser())->get(route('settings.settings', ['section' => 'general']))->assertInertia(
+        $this->actingAs($journal->ownerUser())->get(route('settings.settings'))->assertInertia(
             fn (AssertableInertia $page) => $page->component(SettingsController::PAGE)
-                ->where('section', 'general')
+                ->where('section', '')
                 ->where('groups.0.key', 'general')
                 ->where('groups.0.rows', fn ($rows) => collect($rows)->contains('key', 'display_name'))
                 ->etc(),
