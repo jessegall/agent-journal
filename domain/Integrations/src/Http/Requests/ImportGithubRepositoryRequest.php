@@ -17,8 +17,17 @@ final class ImportGithubRepositoryRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'repositoryId' => ['required', 'string', 'regex:/^[0-9]{1,20}$/'],
-            'fullName' => ['required', 'string', 'max:200', 'regex:/^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/'],
+            'repositoryId' => [
+                'required',
+                'string',
+                'regex:/^[0-9]{1,20}$/',
+            ],
+            'fullName' => [
+                'required',
+                'string',
+                'max:200',
+                'regex:/^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/',
+            ],
         ];
     }
 

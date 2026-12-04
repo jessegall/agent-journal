@@ -3,8 +3,10 @@
 declare(strict_types=1);
 
 use App\Agents\Events\ActivityRecorded;
+use App\Agents\Events\AgentDispatchChanged;
 use App\Agents\Events\AgentFocusCleared;
 use App\Agents\Events\AgentFocusMoved;
+use App\Agents\Events\AgentHidden;
 use App\Agents\Events\AgentProjectKept;
 use App\Agents\Events\AgentProjectLeft;
 use App\Agents\Events\AgentProjectsChanged;
@@ -12,7 +14,6 @@ use App\Agents\Events\AgentRestartApplied;
 use App\Agents\Events\AgentRestartAsked;
 use App\Agents\Events\AgentRestartFailed;
 use App\Agents\Events\AgentRestartWidened;
-use App\Agents\Events\AgentHidden;
 use App\Agents\Events\AgentRetired;
 use App\Agents\Events\AgentRunKillAsked;
 use App\Agents\Events\AgentRuntimeAdopted;
@@ -21,6 +22,7 @@ use App\Agents\Events\AgentStopped;
 use App\Agents\Events\AgentToolCallDropped;
 use App\Agents\Events\PendingAgentMessageDelivered;
 use App\Agents\Events\SessionDepartureRequested;
+use App\Sessions\Data\SessionProjectVersion;
 use App\Sessions\Enums\SessionTurnStatus;
 use App\Sessions\Enums\StopCheckStatus;
 use App\Sessions\Enums\TurnStatus;
@@ -35,20 +37,25 @@ use App\Sessions\Events\SessionProjectReleased;
 use App\Sessions\Events\SessionSettingsChanged;
 use App\Sessions\Events\SessionSkillsHanded;
 use App\Sessions\Events\SessionTokenIssued;
-use App\Sessions\Events\TerminalSessionRegistered;
 use App\Sessions\Events\SessionTokenRevoked;
 use App\Sessions\Events\SessionTokenRotated;
 use App\Sessions\Events\SessionTurnChanged;
+use App\Sessions\Events\SessionTurnContainerReserved;
 use App\Sessions\Events\SessionTurnPromptAccepted;
 use App\Sessions\Events\SessionTurnRecorded;
+use App\Sessions\Events\SessionTurnStartClaimed;
+use App\Sessions\Events\SessionTurnWatched;
 use App\Sessions\Events\StartSettingsRequested;
 use App\Sessions\Events\StopCheckCertified;
 use App\Sessions\Events\StopCheckOpened;
 use App\Sessions\Events\StopCheckSettled;
 use App\Sessions\Events\StopHoldReleased;
+use App\Sessions\Events\TerminalSessionRegistered;
 use App\Sessions\Events\TurnWorkArrived;
+use App\Support\Data\RecordIdentity;
 use Carbon\CarbonImmutable;
 use Tests\Architecture\Support\EventRole;
+use Tests\Support\TestIds;
 
 /**
  * The events of Agents with their role, owning transition or the files that send them.
@@ -137,14 +144,14 @@ return [
         'owner' => 'AgentFocus::clear',
         'migrated' => true,
         'producers' => [],
-        'sample' => fn () => new AgentFocusCleared('agent', 'tasks.task', 'task'),
+        'sample' => fn () => new AgentFocusCleared('agent', new RecordIdentity('tasks.task', TestIds::of(1))),
     ],
     AgentFocusMoved::class => [
         'role' => EventRole::RowFact,
         'owner' => 'AgentFocus::moveTo',
         'migrated' => true,
         'producers' => [],
-        'sample' => fn () => new AgentFocusMoved('agent', 'tasks.task', 'task'),
+        'sample' => fn () => new AgentFocusMoved('agent', new RecordIdentity('tasks.task', TestIds::of(1))),
     ],
     AgentStopped::class => [
         'role' => EventRole::RowFact,
@@ -213,6 +220,7 @@ return [
         'producers' => [
             'app/Actors/ActorAttention.php',
             'app/Agents/AgentNotices.php',
+            'app/Scripts/States/ProfileScriptState.php',
         ],
     ],
     StopHoldReleased::class => [
@@ -339,20 +347,48 @@ return [
         'owner' => 'SessionProject::admit',
         'migrated' => true,
         'producers' => [],
-        'sample' => fn () => new SessionProjectAdmitted('session', 'project'),
+        'sample' => fn () => new SessionProjectAdmitted(new SessionProjectVersion('row', 'session', 'project', 1), '/project'),
     ],
     SessionProjectChanged::class => [
         'role' => EventRole::RowFact,
         'owner' => 'SessionProject::changeTo',
         'migrated' => true,
         'producers' => [],
-        'sample' => fn () => new SessionProjectChanged('session', 'project'),
+        'sample' => fn () => new SessionProjectChanged(new SessionProjectVersion('row', 'session', 'project', 2), '/project'),
     ],
     SessionProjectReleased::class => [
         'role' => EventRole::RowFact,
         'owner' => 'SessionProject::release',
         'migrated' => true,
         'producers' => [],
-        'sample' => fn () => new SessionProjectReleased('session', 'project'),
+        'sample' => fn () => new SessionProjectReleased(new SessionProjectVersion('row', 'session', 'project', 3)),
+    ],
+    AgentDispatchChanged::class => [
+        'role' => EventRole::RowFact,
+        'owner' => 'Agent::setDispatch',
+        'migrated' => true,
+        'producers' => [],
+        'sample' => fn () => new AgentDispatchChanged('agent'),
+    ],
+    SessionTurnContainerReserved::class => [
+        'role' => EventRole::RowFact,
+        'owner' => 'SessionTurn::reserveContainerStart',
+        'migrated' => true,
+        'producers' => [],
+        'sample' => fn () => new SessionTurnContainerReserved('turn', 'session'),
+    ],
+    SessionTurnStartClaimed::class => [
+        'role' => EventRole::RowFact,
+        'owner' => 'SessionTurn::claimStart',
+        'migrated' => true,
+        'producers' => [],
+        'sample' => fn () => new SessionTurnStartClaimed('turn', 'session'),
+    ],
+    SessionTurnWatched::class => [
+        'role' => EventRole::RowFact,
+        'owner' => 'SessionTurn::recordWatch',
+        'migrated' => true,
+        'producers' => [],
+        'sample' => fn () => new SessionTurnWatched('turn', 'session'),
     ],
 ];

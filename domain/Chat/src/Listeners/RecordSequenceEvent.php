@@ -27,8 +27,7 @@ final readonly class RecordSequenceEvent implements Listener
 
         $this->commands->run(new CreateChatMessageCommand(
             $inboxId,
-            $run->type,
-            $run->id,
+            $run,
             ChatMessageType::Event,
         ));
     }

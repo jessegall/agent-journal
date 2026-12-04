@@ -34,7 +34,7 @@ final readonly class AgentCreationAccess implements CommandCreationAccess
 
         $agent = Agent::findWithId($caller->id)->get();
 
-        return $agent->isDispatchSetOn($this->profiles->authorizationOf($agent));
+        return $agent->isDispatchSetOn($this->profiles->profileAuthorizationOf($agent));
     }
 
     /**

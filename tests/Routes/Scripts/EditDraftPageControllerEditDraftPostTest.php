@@ -5,6 +5,9 @@ declare(strict_types=1);
 namespace Tests\Routes\Scripts;
 
 use App\Profiles\Commands\EditScriptDraft\EditScriptDraftCommand;
+use App\Profiles\Data\ProfileDraftData;
+use App\Scripts\Data\ScriptSource;
+use App\Scripts\Dtos\ScriptCheck;
 use Tests\Support\Entries\Attributes\TestsRoute;
 use Tests\Support\Entries\Caller;
 use Tests\Support\Entries\GuardedRouteEntryTestCase;
@@ -18,10 +21,14 @@ final class EditDraftPageControllerEditDraftPostTest extends GuardedRouteEntryTe
     {
         $journal->owner()->installProfiles()->user('Member');
 
+        $check = new ScriptCheck([], [], null, '', '');
+        $draft = ProfileDraftData::fromCheck('agent', 0, ScriptSource::none(), $check, 1);
+
         return RouteCall::as(Caller::User)
             ->parameters(['profile' => 'agent'])
-            ->payload(['version' => 0, 'start' => 0, 'before' => '', 'after' => 'example'])
+            ->payload(['working_version' => 0, 'start' => 0, 'before' => '', 'after' => 'example'])
             ->expects(EditScriptDraftCommand::class)
+            ->reply(EditScriptDraftCommand::class, $draft)
             ->hiddenFrom('Member');
     }
 }

@@ -15,10 +15,10 @@ use App\Records\LinkRemoval;
 use App\Support\Files\Contracts\Files;
 use App\Support\Files\Dtos\FilePath;
 use App\Support\Files\Enums\Place;
+use Domain\Chat\Exceptions\ChatRemovalUnfinished;
 use Illuminate\Contracts\Queue\ShouldQueueAfterCommit;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Foundation\Queue\Queueable;
-use LogicException;
 
 final class FinishChatRemoval implements ShouldQueueAfterCommit
 {
@@ -38,7 +38,7 @@ final class FinishChatRemoval implements ShouldQueueAfterCommit
         );
 
         if (AgentSession::query()->ofAgents($this->agentIds)->running()->exists()) {
-            throw new LogicException('A chat agent still has a running session.');
+            throw ChatRemovalUnfinished::sessionStillRunning();
         }
 
         $transaction->run(fn () => $this->purge($links, $files), TransactionOptions::plain());

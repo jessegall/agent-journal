@@ -28,6 +28,10 @@ final class ProfileScriptControllerProfileScriptGetTest extends GuardedRouteEntr
                 ->where('profile', 'draft-test')
                 ->missing('script')
                 ->has('texts.loading')
+                ->has('saveForm.sendLabel')
+                ->has('saveTemplateForm.sendLabel')
+                ->has('loadTemplateForm.sendLabel')
+                ->has('editorPanelLabel')
                 ->loadDeferredProps(fn (AssertableInertia $loaded) => $loaded
                     ->where('script.draft.profile', 'draft-test')
                     ->has('script.language')));

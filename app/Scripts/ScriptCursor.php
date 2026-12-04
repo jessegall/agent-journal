@@ -12,7 +12,7 @@ use App\Scripts\Exceptions\ScriptSyntaxError;
 
 final class ScriptCursor
 {
-    private const int STATEMENT_LIMIT = 64;
+    public const int STATEMENT_LIMIT = 64;
 
     private int $position = 0;
 

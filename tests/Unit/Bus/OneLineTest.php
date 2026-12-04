@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Bus;
 
-use App\Data\Validation\OneLine;
+use App\Data\Attributes\Rules\OneLine;
 use Illuminate\Validation\ValidationException;
 use Tests\Fixtures\Bus\OneLineTitle;
 use Tests\TestCase;

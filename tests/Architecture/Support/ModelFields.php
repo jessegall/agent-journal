@@ -66,6 +66,10 @@ final class ModelFields
             return true;
         }
 
+        if (! class_exists($resource)) {
+            return false;
+        }
+
         $properties = new ReflectionClass($resource);
 
         return $properties->hasProperty($field) || $properties->hasProperty(Str::camel($field));
@@ -76,7 +80,7 @@ final class ModelFields
      *
      * @param  class-string  $model
      */
-    private static function resourceOf(string $model): ?string
+    private static function resourceOf(string $model): string|null
     {
         $type = new ReflectionMethod($model, 'asResource')->getReturnType();
 

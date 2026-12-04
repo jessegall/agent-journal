@@ -6,10 +6,10 @@ namespace Tests\Commands\Projects;
 
 use App\Agents\Dtos\AgentProjectChoice;
 use App\Agents\Dtos\AgentProjectSet;
-use App\Agents\Exceptions\AgentProjectsStale;
 use App\Agents\Models\AgentProject;
 use App\Projects\Commands\ChangeAgentProjects\ChangeAgentProjectsCommand;
 use App\Projects\Enums\WorkspaceMode;
+use App\Projects\Exceptions\AgentProjectsStale;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\RefreshHookDatabase;
 use Tests\TestCase;

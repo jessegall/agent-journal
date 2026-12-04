@@ -27,6 +27,7 @@ use App\Processes\Resources\PartRunResource;
 use App\Records\Contracts\ReadableModel;
 use App\Shell\Enums\EvidenceSource;
 use App\Support\Eloquent\Accessor;
+use App\Support\Eloquent\Concerns\FindsForUpdate;
 use App\Support\Eloquent\JournalModel;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
@@ -52,7 +53,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property string|null $host
  * @property PartEndType $end_type
  * @property int $end_code
- * @property string $end_reason
+ * @property string|null $end_reason
  * @property bool $streams_drained
  * @property string $skip_reason
  * @property string $stop_reason
@@ -72,6 +73,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 final class PartRun extends JournalModel implements ReadableModel
 {
     use BoundedReads;
+    use FindsForUpdate;
     use Linkable;
 
     /**
@@ -303,12 +305,7 @@ final class PartRun extends JournalModel implements ReadableModel
      */
     protected function end(): Attribute
     {
-        return Accessor::get(fn () => match ($this->end_type) {
-            PartEndType::NotYet => PartEnd::notYet(),
-            PartEndType::Exited => PartEnd::exited($this->end_code),
-            PartEndType::Signalled => PartEnd::signalled($this->end_code),
-            PartEndType::Unavailable => PartEnd::unavailable($this->end_reason),
-        });
+        return Accessor::get($this->endOfRow(...));
     }
 
     // ----------[ Relations ]----------
@@ -363,7 +360,35 @@ final class PartRun extends JournalModel implements ReadableModel
         }
     }
 
+    /**
+     * @throws PartTransitionRefused when a part ended unavailable keeps no reason
+     */
+    private function assertEndReasonKept(): void
+    {
+        if ($this->end_reason === null) {
+            throw PartTransitionRefused::unavailableWithoutReason();
+        }
+    }
+
     // ----------[ Internals ]----------
+
+    /**
+     * @throws PartTransitionRefused when an unavailable end was stored without its reason
+     */
+    private function endOfRow(): PartEnd
+    {
+        if ($this->end_type !== PartEndType::Unavailable) {
+            return match ($this->end_type) {
+                PartEndType::NotYet => PartEnd::notYet(),
+                PartEndType::Exited => PartEnd::exited($this->end_code),
+                PartEndType::Signalled => PartEnd::signalled($this->end_code),
+            };
+        }
+
+        $this->assertEndReasonKept();
+
+        return PartEnd::unavailable((string) $this->end_reason);
+    }
 
     private function shownRangeOf(OutputStream $stream): EvidenceRange
     {

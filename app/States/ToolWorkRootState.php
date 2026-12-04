@@ -5,9 +5,8 @@ declare(strict_types=1);
 namespace App\States;
 
 use App\Agents\Inputs\SkillLoaded;
-use App\Processes\Events\ProcessOutputMoved;
+use App\Processes\Events\ProcessOutputNumbered;
 use App\Processes\Events\UnknownShellCommandAdmitted;
-use App\Processes\Models\ProcessRun;
 use App\Skills\Commands\RecordSkillRead\RecordSkillReadCommand;
 use App\Skills\Events\SkillReadAsked;
 use App\States\Attributes\StateType;
@@ -22,7 +21,9 @@ final class ToolWorkRootState extends SessionRootState
 {
     private const int REMEMBERED_REQUEST_LIMIT = 50;
 
-    /** @var list<string> */
+    /**
+     * @var list<string>
+     */
     private array $skillReadRequestIds = [];
 
     // ----------[ Hooks ]----------
@@ -35,14 +36,16 @@ final class ToolWorkRootState extends SessionRootState
      */
     public function onSkillLoaded(SkillLoaded $input): Generator
     {
-        yield new RecordSkillReadCommand($this->target->sessionId, $input->skillKey, $input->evidence);
+        yield new RecordSkillReadCommand($this->target->sessionId, $input->skillKey, $input->evidence, null);
 
         yield Decision::delegate();
     }
 
     // ----------[ Events ]----------
 
-    /** @return Generator<int, AgentState> */
+    /**
+     * @return Generator<int, AgentState>
+     */
     public function onSkillReadAsked(SkillReadAsked $event): Generator
     {
         if ($event->sessionId !== $this->target->sessionId
@@ -54,6 +57,7 @@ final class ToolWorkRootState extends SessionRootState
             [...$this->skillReadRequestIds, $event->askId],
             -self::REMEMBERED_REQUEST_LIMIT,
         );
+
         $reading = new ReadSkillState(new SessionStart($this->target));
         $reading->onSkillReadAsked($event);
 
@@ -73,14 +77,13 @@ final class ToolWorkRootState extends SessionRootState
         }
     }
 
-    /** @return Generator<int, AgentState> */
-    public function onProcessOutputMoved(ProcessOutputMoved $event): Generator
+    /**
+     * @return Generator<int, AgentState>
+     */
+    public function onProcessOutputNumbered(ProcessOutputNumbered $event): Generator
     {
-        $run = ProcessRun::findForAnyActor($event->runId);
-        $owner = $run->owningActor();
-
-        if ($owner->isAgentOf($this->target->agentId)) {
-            yield new OutputState(new OutputStart($event->runId, $owner->id, $event->number));
+        if ($event->owner->isAgentOf($this->target->agentId)) {
+            yield new OutputState(new OutputStart($event->runId, $event->owner->id, $event->number));
         }
     }
 }

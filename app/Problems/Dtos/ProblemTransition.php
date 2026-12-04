@@ -23,6 +23,6 @@ final class ProblemTransition extends Dto
         #[Ulid]
         public readonly string|null $problemId,
         public readonly ProblemTransitionType $type,
-        public readonly string $label,
+        public readonly string|null $label,
     ) {}
 }

@@ -36,6 +36,7 @@ final readonly class ProfileSettingsService
         $draft = ProfileDraft::createForProfile($key);
         $draftResource = $draft->asResource();
         $active = $this->activeSnapshot($profile);
+
         $activeSettings = ProfileSettingsData::from([
             'label' => $resource->label,
             'description' => $resource->description,
@@ -45,12 +46,14 @@ final readonly class ProfileSettingsService
             'preferredTier' => $active->preferredTier,
             'preferredDriver' => ['driver' => $active->start->preferredDriver],
         ]);
+
         $settings = $draftResource->settingsDraft ?? $activeSettings;
         $tiers = [];
 
         foreach (ModelTier::cases() as $tier) {
             $tiers[$tier->value] = $tier->label();
         }
+
         $parameters = ['profile' => $key->key];
         $availableDrivers = $this->drivers->containerDrivers();
         $grants = $this->grantChoices($active);
@@ -124,7 +127,9 @@ final readonly class ProfileSettingsService
         return $revision->snapshot($key);
     }
 
-    /** @return list<PolicyGrant> */
+    /**
+     * @return list<PolicyGrant>
+     */
     private function grantChoices(ProfileSnapshot $active): array
     {
         $choices = BuiltInAuthorizations::for($active->base, $this->policies->grantable())->grants;

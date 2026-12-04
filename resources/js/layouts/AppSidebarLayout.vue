@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import TextLink from "@components/Text/TextLink.vue";
 import { Head, usePage } from "@inertiajs/vue3";
 import { computed } from "vue";
 import GuidedChatDialog from "@components/creation/GuidedChatDialog.vue";
@@ -7,11 +6,13 @@ import CommandPalette from "@components/shell/CommandPalette.vue";
 import KeyboardHelp from "@components/shell/KeyboardHelp.vue";
 import AppSidebar from "@components/shell/AppSidebar.vue";
 import AppTopbar from "@components/shell/AppTopbar.vue";
-import ProblemConsole from "@components/Problems/ProblemConsole.vue";
+import ProblemConsole from "@components/problems/ProblemConsole.vue";
 import InstallationUpdateBar from "@components/shell/InstallationUpdateBar.vue";
+import ReconnectingBand from "@components/shell/ReconnectingBand.vue";
+import ContextMenu from "@components/menu/ContextMenu.vue";
 import ToastRegion from "@components/shell/ToastRegion.vue";
 import SidePanelStack from "@components/shell/SidePanelStack.vue";
-import { liveStage, retryLiveConnection, useLiveConnection } from "@/composables/useLiveConnection";
+import { useLiveConnection } from "@/composables/useLiveConnection";
 import { useDocumentTitle } from "@/framework/documentTitle";
 import { usePresenceHeartbeat } from "@/composables/usePresenceHeartbeat";
 import { isRevealed } from "@/composables/protectedView";
@@ -29,7 +30,7 @@ const page = usePage<{
     problemSummary?: ProblemSummaryData;
 }>();
 const { isProblemsOpen } = useShellOverlays();
-// Problems is the admitted owner's alone: the summary must name the viewer and still be revealed in this tab.
+// problems is the admitted owner's alone: the summary must name the viewer and still be revealed in this tab.
 const canOpenProblems = computed(
     () =>
         page.props.viewer.type === "owner" &&
@@ -52,20 +53,12 @@ const documentTitle = useDocumentTitle(() => tabTitle.value);
     </template>
     <div class="flex h-dvh w-full flex-col overflow-hidden bg-bg text-text">
         <InstallationUpdateBar />
+        <ReconnectingBand />
         <div class="flex min-h-0 flex-1">
             <AppSidebar />
             <div class="relative flex min-w-0 flex-1 flex-col">
                 <template v-if="page.props.shell">
                     <AppTopbar :title="title" :shell="page.props.shell" />
-                </template>
-                <template v-if="page.props.shell && liveStage === 'refused'">
-                    <p
-                        role="status"
-                        class="flex items-center gap-2 border-b border-border px-4 py-1 text-small text-text-3"
-                    >
-                        {{ page.props.shell.reconnecting }}
-                        <TextLink @click="retryLiveConnection()">{{ page.props.shell.retry }}</TextLink>
-                    </p>
                 </template>
                 <main class="min-h-0 flex-1 overflow-hidden"><slot /></main>
                 <SidePanelStack />
@@ -78,6 +71,7 @@ const documentTitle = useDocumentTitle(() => tabTitle.value);
         <GuidedChatDialog />
         <CommandPalette :can-open-problems="canOpenProblems" @show-problems="isProblemsOpen = true" />
         <KeyboardHelp :can-open-problems="canOpenProblems" />
+        <ContextMenu />
         <div id="overlay-layer" class="contents"></div>
     </div>
 </template>

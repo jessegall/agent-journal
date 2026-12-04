@@ -289,7 +289,6 @@ final class ProjectFolder extends JournalModel implements ReadableModel
         return self::query()->ofProject($projectId)->sole();
     }
 
-
     /**
      * The project's folder, locked while an agent is given it, whatever its state; none for a project without one.
      */

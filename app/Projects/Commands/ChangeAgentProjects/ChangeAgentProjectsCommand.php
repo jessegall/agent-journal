@@ -11,9 +11,11 @@ use App\Bus\Attributes\Authorize;
 use App\Bus\Attributes\RetainedActorRequestKey;
 use App\Bus\Command;
 
-/** @extends Command<null> */
-#[Authorize(AgentPolicy::class, AccessType::Edit)]
+/**
+ * @extends Command<null>
+ */
 #[RetainedActorRequestKey]
+#[Authorize(AgentPolicy::class, AccessType::Edit)]
 final readonly class ChangeAgentProjectsCommand extends Command
 {
     public function __construct(

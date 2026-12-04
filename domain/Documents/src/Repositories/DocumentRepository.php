@@ -64,13 +64,12 @@ final readonly class DocumentRepository implements DocumentResolverContract
 
         $rows = $this->rowsOf($page, $filters, $searched);
 
-        return PublicationList::from([
-            'rows' => array_values($rows->all()),
-            'page' => $filters->page,
-            'hasNextPage' => $documents->count() > $size,
-            'next' => $documents->count() > $size ? $page->last()?->id : null,
-            'total' => $matches->count(),
-        ]);
+        $listed = array_values($rows->all());
+        $lastId = $page->last()?->id;
+        $fetchedCount = $documents->count();
+        $total = $matches->count();
+
+        return PublicationList::ofPage($listed, $filters->page, $fetchedCount, $size, $lastId, $total);
     }
 
     /**

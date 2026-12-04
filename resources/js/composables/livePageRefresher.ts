@@ -27,16 +27,20 @@ export class LivePageRefresher {
         const now = Date.now();
 
         for (const prop of this.readAt.keys()) {
-            if (!held.has(prop)) {
-                this.readAt.delete(prop);
-                this.awaiting.delete(prop);
+            if (held.has(prop)) {
+                continue;
             }
+
+            this.readAt.delete(prop);
+            this.awaiting.delete(prop);
         }
 
         for (const prop of held) {
-            if (!this.readAt.has(prop)) {
-                this.readAt.set(prop, now);
+            if (this.readAt.has(prop)) {
+                continue;
             }
+
+            this.readAt.set(prop, now);
         }
 
         this.arm();
@@ -53,11 +57,13 @@ export class LivePageRefresher {
         const now = Date.now();
 
         for (const prop of props) {
-            if (this.readAt.has(prop)) {
-                this.readAt.set(prop, now);
-                this.awaiting.delete(prop);
-                this.lastRead = now;
+            if (!this.readAt.has(prop)) {
+                continue;
             }
+
+            this.readAt.set(prop, now);
+            this.awaiting.delete(prop);
+            this.lastRead = now;
         }
 
         this.arm();

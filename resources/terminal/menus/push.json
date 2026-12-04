@@ -1,0 +1,12 @@
+{
+  "id": "push",
+  "panel": {"width": 70, "height": 17, "at": {"from": "center"}, "title": "Push a public repository"},
+  "components": [
+    {"type": "text", "id": "server", "at": {"from": "top-left", "x": 2, "y": 1}, "text": "Journal    {state.journal}", "tone": "dim"},
+    {"type": "field", "id": "repository", "at": {"from": "top-left", "x": 2, "y": 3}, "width": "panel", "label": "HTTPS repository", "value": "", "selectable": true, "maxLength": 2048},
+    {"type": "field", "id": "volume", "at": {"from": "top-left", "x": 2, "y": 6}, "width": "panel", "label": "Absolute server volume path", "value": "", "selectable": true, "maxLength": 2048},
+    {"type": "field", "id": "host", "at": {"from": "top-left", "x": 2, "y": 9}, "width": "panel", "label": "SSH host (blank for a mounted volume)", "value": "", "selectable": true},
+    {"type": "button", "id": "run", "at": {"from": "bottom-left", "x": 27, "y": -2}, "text": "Continue", "selectable": true},
+    {"type": "hints", "id": "keys", "actions": ["next", "choose", "start-on-button", "leave"]}
+  ]
+}

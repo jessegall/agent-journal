@@ -29,6 +29,7 @@ final class ProjectDestinationTest extends TestCase
         $destination = $this->destination(ProjectSelection::of(self::PROJECT));
 
         $this->assertSame(self::PROJECT, $destination->projectFor(None::create()));
+        $this->assertSame(self::PROJECT, $destination->selectedProject());
         $this->assertEquals(ProjectOwner::ofProject(self::PROJECT), $destination->ownerFor(None::create()));
     }
 
@@ -45,6 +46,13 @@ final class ProjectDestinationTest extends TestCase
         $this->expectException(ProjectNotChosen::class);
 
         $this->destination(ProjectSelection::all())->projectFor(None::create());
+    }
+
+    public function test_the_selected_project_is_refused_under_all_projects(): void
+    {
+        $this->expectException(ProjectNotChosen::class);
+
+        $this->destination(ProjectSelection::all())->selectedProject();
     }
 
     public function test_a_projectless_agent_defaults_to_global_for_a_record_that_can_be_global(): void

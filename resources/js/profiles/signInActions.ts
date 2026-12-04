@@ -9,20 +9,16 @@ import type { ReceiptTarget } from "./signIn";
 import type { SignInChallenge } from "./signIn";
 
 /**
- * How each wizard request reloads after it: only the page's own data, keeping the page and the open wizard as they are.
- */
-const KEEP_THE_WIZARD = {
-    only: ["accounts"],
-    preserveScroll: true,
-    preserveState: true,
-};
-
-/**
  * What the add-account wizard does with a sign-in: start one, send the code or secret it waits for, and cancel it;
  * when it is ready, its challenge is read separately. A typed code or secret lives only here and is cleared once sent,
  * cancelled or left.
  */
-export function signInActions(followed: Ref<SignInAttemptData | undefined>) {
+export function signInActions(followed: Ref<SignInAttemptData | undefined>, accountFormProp = "accounts") {
+    const keepWizard = {
+        only: [accountFormProp],
+        preserveScroll: true,
+        preserveState: true,
+    };
     const start = useForm({ method: "" });
     const again = useForm({});
     const cancelling = useForm({});
@@ -186,7 +182,7 @@ export function signInActions(followed: Ref<SignInAttemptData | undefined>) {
         let isAnswered = false;
 
         return {
-            ...KEEP_THE_WIZARD,
+            ...keepWizard,
             headers: { "Idempotency-Key": key },
             ...sending,
             onSuccess: () => (isAnswered = true),
@@ -236,7 +232,7 @@ export function signInActions(followed: Ref<SignInAttemptData | undefined>) {
 
         // A sent code or secret is never kept: it clears on success, on a refusal and on a lost reply alike.
         answer.submit(submitCode({ attempt: attemptId }), {
-            ...KEEP_THE_WIZARD,
+            ...keepWizard,
             headers: { "Idempotency-Key": crypto.randomUUID() },
             ...sending,
             onSuccess: () => {
@@ -253,7 +249,7 @@ export function signInActions(followed: Ref<SignInAttemptData | undefined>) {
                 if (!isAnswered) {
                     answer.reset("code");
                     isAnswerLost.value = true;
-                    router.reload(KEEP_THE_WIZARD);
+                    router.reload(keepWizard);
                 }
             },
         });
@@ -268,7 +264,7 @@ export function signInActions(followed: Ref<SignInAttemptData | undefined>) {
         let isCancelled = false;
 
         cancelling.submit(cancelSignIn({ attempt: attemptId }), {
-            ...KEEP_THE_WIZARD,
+            ...keepWizard,
             ...sending,
             onSuccess: () => {
                 isCancelled = true;

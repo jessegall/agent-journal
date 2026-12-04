@@ -13,7 +13,9 @@ use Closure;
  */
 final class CurrentSettingsResolver extends Resolver
 {
-    /** @param Closure(): SettingsRepository $settings */
+    /**
+     * @param  Closure(): SettingsRepository  $settings
+     */
     public function __construct(private readonly Closure $settings) {}
 
     public function resolve(): SettingsRepository

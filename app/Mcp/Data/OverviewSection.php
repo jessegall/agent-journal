@@ -21,6 +21,16 @@ final class OverviewSection extends Data
     ) {}
 
     /**
+     * How many open records the caller holds, and the call that lists them by their open states.
+     *
+     * @param  list<string>  $openStates
+     */
+    public static function held(string $title, int $held, string $listTool, array $openStates): self
+    {
+        return new self($title, ['held' => $held], new NextAction($listTool, ['states' => $openStates]));
+    }
+
+    /**
      * @return array{
      *   title: string,
      *   counts: array<string, int>,

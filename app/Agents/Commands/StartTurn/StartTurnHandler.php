@@ -30,7 +30,7 @@ final readonly class StartTurnHandler implements CommandHandler
             return TurnAdmission::Busy;
         }
 
-        if (! $session->isActive() || $session->isDeparting()) {
+        if (! $session->isTakingTurns()) {
             return TurnAdmission::Closed;
         }
 

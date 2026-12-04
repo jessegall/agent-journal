@@ -298,6 +298,7 @@ describe("the Projects page", () => {
             fullName: "octo-owner/shop",
             folder: "clone-shop",
             status: "cloning",
+            hasEnded: false,
             failure: null,
             failureOutput: [],
             progress: { percent: 42, received: "8 MiB" },

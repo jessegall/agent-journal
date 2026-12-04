@@ -6,14 +6,35 @@ use App\Accounts\AccountOwnerCheck;
 use App\Http\Controllers\Pages\CancelScriptTestController;
 use App\Http\Controllers\Pages\CheckDraftPageController;
 use App\Http\Controllers\Pages\EditDraftPageController;
+use App\Http\Controllers\Pages\LoadScriptTemplateController;
+use App\Http\Controllers\Pages\RemoveScriptTemplateController;
+use App\Http\Controllers\Pages\RenameScriptTemplateController;
 use App\Http\Controllers\Pages\RunScriptTestController;
 use App\Http\Controllers\Pages\SaveDraftPageController;
 use App\Http\Controllers\Pages\SaveScriptRevisionPageController;
+use App\Http\Controllers\Pages\SaveScriptTemplateController;
+use App\Http\Controllers\Pages\ScriptTemplatesController;
 use App\Http\Controllers\ProfileScriptController;
 use App\Http\Navigation\DeclaredPages;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware(['web', 'auth', 'journal.user'])->group(function (): void {
+    Route::middleware('journal.check:'.AccountOwnerCheck::class)->group(function (): void {
+        Route::get('scripts', ScriptTemplatesController::class)
+            ->name('scripts.templates')
+            ->defaults(DeclaredPages::PAGE_MARK, true);
+        Route::post('scripts/templates', SaveScriptTemplateController::class)
+            ->name('scripts.save-template');
+        Route::post('scripts/templates/{template}/rename', RenameScriptTemplateController::class)
+            ->whereUlid('template')
+            ->name('scripts.rename-template');
+        Route::delete('scripts/templates/{template}', RemoveScriptTemplateController::class)
+            ->whereUlid('template')
+            ->name('scripts.remove-template');
+        Route::post('scripts/{profile}/draft/template', LoadScriptTemplateController::class)
+            ->name('scripts.load-template');
+    });
+
     Route::get('scripts/{profile}', ProfileScriptController::class)
         ->name('scripts.profile-script')
         ->middleware('journal.check:'.AccountOwnerCheck::class)

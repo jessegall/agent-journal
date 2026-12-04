@@ -15,9 +15,8 @@ use App\Problems\Policies\ProblemPolicy;
 
 /**
  * The owner hands the problem they saw to an agent, an existing one or a new one, with an optional note; answers the
- * route of the pair conversation the message went to, the same route for a retry of the same request.
- *
- * The target inbox's memberships and the readers of the handoff message are read without row locks.
+ * route of the pair conversation the message went to, the same route for a retry of the same request. The target
+ * inbox's memberships and the readers of the handoff message are read without row locks.
  *
  * @extends Command<string>
  */

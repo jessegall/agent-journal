@@ -11,6 +11,7 @@ use Domain\Documents\Data\RecordInspection;
 use Domain\Documents\Data\ReportView;
 use Domain\Documents\Models\LibraryEntry;
 use Spatie\LaravelData\Data;
+use Spatie\LaravelData\Optional;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
@@ -20,7 +21,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[TypeScript]
 final class ReportRecordView extends Data
 {
-    public readonly ReaderPage $reader;
+    public ReaderPage $reader;
 
     /**
      * @param  list<RecordCard>|null  $links
@@ -30,9 +31,9 @@ final class ReportRecordView extends Data
         public readonly string $bodyHtml,
         public readonly string $tab,
         public readonly bool|null $isPublic,
-        public readonly RecordCommentsPartData|null $comments,
+        public readonly RecordCommentsPartData|Optional $comments,
         public readonly array|null $links,
-        public readonly RecordInspection|null $details,
+        public readonly RecordInspection|Optional $details,
     ) {
         $this->reader = ReaderPage::forRecord($this->report->title, $this->report->abstract);
     }

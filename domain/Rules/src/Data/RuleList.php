@@ -6,6 +6,7 @@ namespace Domain\Rules\Data;
 
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Data;
+use Spatie\LaravelData\Optional;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
@@ -24,7 +25,7 @@ final class RuleList extends Data
         public readonly int $page,
         public readonly int $lastPage,
         public readonly int $total,
-        public readonly RuleView|null $selected,
+        public readonly RuleView|Optional $selected,
         public readonly bool $isSelectionMissing,
     ) {}
 }

@@ -23,6 +23,30 @@ use Tests\Fixtures\Modules\Notes\Exceptions\NoteWorkFailed;
 #[StateType('notes.writing', schemaVersion: 1)]
 final class WriteNoteState extends AgentState implements DurableState
 {
+    private bool $watchesRemovals = false;
+
+    private int $removedNotes = 0;
+
+    public function watchRemovals(): void
+    {
+        $this->watchesRemovals = true;
+    }
+
+    public function noteRemoved(): void
+    {
+        $this->removedNotes++;
+        $this->watchesRemovals = false;
+    }
+
+    public function behaviors(): array
+    {
+        if (! $this->watchesRemovals) {
+            return [];
+        }
+
+        return [new WatchesRemovedNotes($this)];
+    }
+
     public function onStopRequested(StopRequested $input): Decision
     {
         return Decision::deny(AgentText::of('tests.said', ['text' => 'Finish the note first.']));

@@ -19,6 +19,7 @@ final readonly class WriteShellCommandReaderHandler implements CommandHandler
     {
         $classification = ShellCommandClassification::findOfProgram($command->program)
             ?? throw ShellCommandUnclassified::program($command->program);
+
         $classification->writeReader($command->reader, $command->dispatchedBy());
 
         return $classification->id;

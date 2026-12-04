@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Unit\Events;
 
 use App\Accounts\Events\ProfileRevisionRevoked;
+use App\Actors\Contracts\ActorIdentity;
 use App\Agents\Events\ContextStarted;
 use App\Agents\Events\StateTypesRequested;
 use App\Assignments\Events\AssignmentsChanged;
@@ -133,8 +134,7 @@ final class EventPayloads
                 'fields' => [
                     'resultId' => 'string',
                     'partRunId' => 'string',
-                    'actorType' => 'string',
-                    'actorId' => 'string',
+                    'actor' => ActorIdentity::class,
                     'codes' => 'array',
                 ],
             ],
@@ -158,8 +158,7 @@ final class EventPayloads
             ProposedRuleRefused::class => [
                 'fields' => [
                     'proposalId' => 'string',
-                    'authorType' => 'string',
-                    'authorId' => 'string',
+                    'author' => ActorIdentity::class,
                     'reason' => 'string',
                 ],
             ],

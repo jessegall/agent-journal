@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Drivers\Inputs\Data;
 
-use App\Data\Validation\ExternalId;
+use App\Data\Attributes\Rules\ExternalId;
 use App\Drivers\Hooks\Enums\ContextStartType;
 use Spatie\LaravelData\Data;
 

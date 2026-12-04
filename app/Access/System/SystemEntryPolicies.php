@@ -6,6 +6,7 @@ namespace App\Access\System;
 
 use App\Access\Contracts\Policy;
 use App\Access\Contracts\SystemEntryPolicies as SystemEntryPoliciesContract;
+use App\Accounts\Policies\AccountPolicy;
 
 /**
  * The policies the system may act on through each trusted entry: every entry starts with none, and the area whose
@@ -18,6 +19,7 @@ final class SystemEntryPolicies implements SystemEntryPoliciesContract
      */
     private array $policies = [
         'host request' => [],
+        'fact delivery' => [],
         'host enrolment' => [],
         'host revocation' => [],
         'process reconcile' => [],
@@ -29,6 +31,7 @@ final class SystemEntryPolicies implements SystemEntryPoliciesContract
         'built-in profiles' => [],
         'number install' => [],
         'installation owner' => [],
+        'scenario account' => [AccountPolicy::class],
         'driver switch' => [],
         'account reconciliation' => [],
         'claim reserved turn' => [],

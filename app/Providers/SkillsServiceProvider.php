@@ -8,6 +8,7 @@ use App\Access\Contracts\FileAccessPolicy as FileAccessPolicyContract;
 use App\Access\Contracts\PolicyCatalogue;
 use App\Access\Dtos\PolicyDefinition;
 use App\Agents\Enums\AccessType;
+use App\Bus\FactCodecs;
 use App\Skills\CanonicalRenderer;
 use App\Skills\ConditionTree;
 use App\Skills\Contracts\SkillRepository as SkillRepositoryContract;
@@ -24,6 +25,7 @@ use App\Skills\SkillRegistry;
 use App\Skills\SkillTables;
 use App\Skills\StoredSkillSource;
 use App\Skills\Support\Reads\Contracts\MarkdownPartReader;
+use App\Skills\Support\SkillReadCodec;
 use App\Support\Reads\ReadOnlyStretch;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Contracts\Foundation\Application;
@@ -54,8 +56,10 @@ final class SkillsServiceProvider extends ServiceProvider
         $this->app->scoped(SkillRepositoryContract::class, $this->skillRepository(...));
     }
 
-    public function boot(PolicyCatalogue $policies): void
+    public function boot(PolicyCatalogue $policies, FactCodecs $codecs): void
     {
+        $codecs->register(SkillReadCodec::class);
+
         // A fresh install and an edited skill reach new sessions without a hand-run refresh; an unchanged catalogue
         // reuses its generation.
         $this->callAfterResolving(
@@ -96,8 +100,13 @@ final class SkillsServiceProvider extends ServiceProvider
         return new SkillTables(
             $schema,
             [
-                'skills', 'skill_revisions', 'skill_requests', 'skill_generations',
-                'skill_refresh_requests', 'disabled_skills', 'profile_skills',
+                'skills',
+                'skill_revisions',
+                'skill_requests',
+                'skill_generations',
+                'skill_refresh_requests',
+                'disabled_skills',
+                'profile_skills',
             ],
         );
     }

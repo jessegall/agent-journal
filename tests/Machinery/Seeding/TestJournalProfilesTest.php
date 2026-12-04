@@ -53,14 +53,12 @@ final class TestJournalProfilesTest extends TestCase
         $draft = ProfileKey::fromString('draft-test');
         $reviewer = TestProposals::profile('journal-reviewer', ProfileBase::readOnlySubagent(), 'Review the change.');
 
-        $this->journal->savedProfileDraft($draft, new ScriptSource('first'))->savedProfileDraft(
-            $draft,
-            new ScriptSource('second'),
-        );
+        $second = new ScriptSource('# Second');
+        $this->journal->savedProfileDraft($draft, new ScriptSource('# First'))->savedProfileDraft($draft, $second);
         $this->journal->activatedProfile(TestProposals::of($reviewer))->assertProfileActive($reviewer->key);
 
         $this->assertSame(2, $this->journal->profileDraftOf($draft)->revision);
-        $this->assertSame('second', $this->journal->profileDraftOf($draft)->currentRevision?->script_source->text);
+        $this->assertSame($second->text, $this->journal->profileDraftOf($draft)->currentRevision?->script_source->text);
         $this->assertSame($reviewer->key->key, $this->journal->profileCalled($reviewer->key)->key);
     }
 

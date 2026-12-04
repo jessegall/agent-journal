@@ -19,6 +19,7 @@ use App\Records\Models\AutoAssignment;
 use App\Support\AutoAssignmentFact;
 use App\Support\AutoAssignmentInput;
 use App\Support\AutoAssignmentKey;
+use App\Support\Data\CandidatesReference;
 use App\Support\IdListPage;
 use PhpOption\None;
 use PhpOption\Option;
@@ -85,21 +86,15 @@ final readonly class AutoAssignmentRepository implements AutoAssignmentRepositor
             return $this->enableFirst($input, $expectedRevision);
         }
 
-        $row = $existing->get();
-        $this->assertAtRevision($row, $expectedRevision);
-        $changed = $row->configure(true, $input->candidates, $input->size);
-
-        return new AutoAssignmentChange($changed, $row->configuration_revision);
+        return $this->reconfigure($existing->get(), $expectedRevision, true, $input->candidates, $input->size);
     }
 
     public function configure(AutoAssignmentInput $input, int $expectedRevision): AutoAssignmentChange
     {
         $this->transaction->assertOpen();
         $row = AutoAssignment::findLockedFor($input->key)->getOrThrow(AutoAssignmentMissing::forKey($input->key));
-        $this->assertAtRevision($row, $expectedRevision);
-        $changed = $row->configure($row->enabled, $input->candidates, $input->size);
 
-        return new AutoAssignmentChange($changed, $row->configuration_revision);
+        return $this->reconfigure($row, $expectedRevision, $row->enabled, $input->candidates, $input->size);
     }
 
     public function disable(AutoAssignmentKey $key, int $expectedRevision): AutoAssignmentChange
@@ -112,8 +107,22 @@ final readonly class AutoAssignmentRepository implements AutoAssignmentRepositor
         }
 
         $row = $existing->get();
+
+        return $this->reconfigure($row, $expectedRevision, false, $row->pool, $row->size);
+    }
+
+    /**
+     * @throws AutoAssignmentRevisionChanged
+     */
+    private function reconfigure(
+        AutoAssignment $row,
+        int $expectedRevision,
+        bool $isEnabled,
+        CandidatesReference $candidates,
+        int $size,
+    ): AutoAssignmentChange {
         $this->assertAtRevision($row, $expectedRevision);
-        $changed = $row->configure(false, $row->pool, $row->size);
+        $changed = $row->configure($isEnabled, $candidates, $size);
 
         return new AutoAssignmentChange($changed, $row->configuration_revision);
     }

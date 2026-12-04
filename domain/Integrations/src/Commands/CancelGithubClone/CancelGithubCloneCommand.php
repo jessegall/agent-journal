@@ -9,7 +9,9 @@ use App\Bus\Attributes\Authorize;
 use App\Bus\Command;
 use Domain\Integrations\Policies\IntegrationPolicy;
 
-/** @extends Command<null> */
+/**
+ * @extends Command<null>
+ */
 #[Authorize(IntegrationPolicy::class, AccessType::Delete)]
 final readonly class CancelGithubCloneCommand extends Command
 {

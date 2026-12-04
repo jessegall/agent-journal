@@ -33,7 +33,10 @@ final class SaveProfileSettingsDraftTest extends TestCase
         $this->assertSame(1, $this->journal->asOwner($command));
         $this->assertSame(0, ProfileDraft::createForProfile($key)->working_version);
         $stale = new SaveProfileSettingsDraftCommand(
-            $key, 0, $active, new ProfileSettingsData('Editor', '', new ProfileDriverDefaults(), [], []),
+            $key,
+            0,
+            $active,
+            new ProfileSettingsData('Editor', '', new ProfileDriverDefaults(), [], []),
         );
         $this->assertThrows(fn () => $this->journal->asOwner($stale), ProfileDraftRefused::class);
     }

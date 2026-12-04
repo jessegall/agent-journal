@@ -53,6 +53,10 @@ final readonly class RetryProcessRunHandler implements CommandHandler
 
         $outcome = $result->outcome;
 
-        return $outcome instanceof ProcessRefusalData ? $outcome : $outcome->runId;
+        if ($outcome instanceof ProcessRefusalData) {
+            return $outcome;
+        }
+
+        return $outcome->runId;
     }
 }

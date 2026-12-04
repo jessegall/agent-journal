@@ -10,6 +10,7 @@ use App\Http\Pages\Run\Resolvers\RunPageRunIdResolver;
 use App\Http\Pages\Run\Resolvers\RunWindowResolver;
 use App\Processes\Data\RunWindowData;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
+use Spatie\LaravelData\Optional;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
@@ -26,7 +27,7 @@ final class RunPage extends PageObject
         #[Resolver(RunPageRunIdResolver::class)]
         public readonly string $runId,
         #[Resolver(RunWindowResolver::class)]
-        public readonly RunWindowData|null $run,
+        public readonly RunWindowData|Optional $run,
     ) {}
 
     public function title(): string

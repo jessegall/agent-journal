@@ -6,9 +6,9 @@ namespace App\Http\Controllers\Connections;
 
 use App\Bus\Attributes\Dispatches;
 use App\Bus\Contracts\CommandBus;
+use App\Http\Responses\PageActionResponses;
 use App\Projects\Commands\CancelProjectExportAttempt\CancelProjectExportAttemptCommand;
 use Illuminate\Http\RedirectResponse;
-use Illuminate\Routing\Redirector;
 
 /**
  * Gives up a request to add a folder by its script and returns to the Projects page.
@@ -16,10 +16,10 @@ use Illuminate\Routing\Redirector;
 final readonly class CancelProjectExportAttemptController
 {
     #[Dispatches(CancelProjectExportAttemptCommand::class)]
-    public function __invoke(string $attempt, CommandBus $commands, Redirector $redirect): RedirectResponse
+    public function __invoke(string $attempt, CommandBus $commands, PageActionResponses $responses): RedirectResponse
     {
         $commands->run(new CancelProjectExportAttemptCommand($attempt));
 
-        return $redirect->back(303);
+        return $responses->back();
     }
 }

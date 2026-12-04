@@ -48,7 +48,7 @@ final class AccountsPage extends ListPage
         #[Resolver(AccountReaderResolver::class)]
         public readonly AccountReader|Optional $reader,
         #[Resolver(AccountAddFormResolver::class)]
-        public readonly AccountListData|null $addForm,
+        public readonly AccountListData|Optional $addForm,
         #[Hidden, FromContainer(AccountList::class)]
         public readonly AccountList $accounts,
     ) {}
@@ -66,7 +66,10 @@ final class AccountsPage extends ListPage
      */
     protected function liveProps(): array
     {
-        return ['accounts', 'reader'];
+        return [
+            'accounts',
+            'reader',
+        ];
     }
 
     /**

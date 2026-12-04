@@ -6,6 +6,7 @@ namespace Domain\Rules\Data;
 
 use App\Http\Pages\ReaderPage\ReaderPage;
 use Domain\Rules\Enums\RuleStatus;
+use Spatie\LaravelData\Attributes\Computed;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Data;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
@@ -16,7 +17,13 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[TypeScript]
 final class RuleView extends Data
 {
-    public readonly ReaderPage $reader;
+    /**
+     * The reader that opens this rule.
+     */
+    #[Computed]
+    public ReaderPage $reader {
+        get => ReaderPage::forRecord("Rule {$this->number}");
+    }
 
     public function __construct(
         #[Ulid]
@@ -25,7 +32,5 @@ final class RuleView extends Data
         public readonly string $text,
         public readonly RuleStatus $status,
         public readonly bool $canReview,
-    ) {
-        $this->reader = ReaderPage::forRecord("Rule {$this->number}");
-    }
+    ) {}
 }

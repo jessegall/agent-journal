@@ -12,6 +12,9 @@ namespace App\Http\Pages\ListPage\Contracts;
  */
 interface ItemFilter
 {
+    /**
+     * The filter's name as the list shows it.
+     */
     public function label(): string;
 
     /**

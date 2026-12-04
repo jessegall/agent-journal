@@ -185,9 +185,6 @@ final class RunEvents implements RunEventsContract
     }
 
     /**
-     * Keeps the event under its number and reports whether it is new: a repeat or a conflicting event changes nothing.
-     */
-    /**
      * Records a part's start once: a process with its pid, or one started inside another with none of its own.
      */
     private function recordStart(ProcessEventFacts $facts, PartKey $part, string $host, int|null $pid): void

@@ -1,6 +1,6 @@
 import { ProfileStepData, NamedCommand } from '../core';
 import { ScriptDiagnostic } from '../accounts';
-export type DiagnosticCode = 'unknown_keyword' | 'invalid_form' | 'unknown_trigger' | 'unclosed_block' | 'unexpected_end' | 'unknown_object' | 'unknown_member' | 'non_boolean_member' | 'unknown_command' | 'unavailable_definition' | 'duplicate_handler' | 'statement_limit' | 'nesting_limit' | 'command_not_allowed' | 'invalid_command' | 'execution_budget';
+export type DiagnosticCode = 'unknown_keyword' | 'invalid_form' | 'unknown_trigger' | 'unclosed_block' | 'unexpected_end' | 'unknown_object' | 'unknown_member' | 'non_boolean_member' | 'type_mismatch' | 'unknown_command' | 'unavailable_definition' | 'duplicate_handler' | 'statement_limit' | 'nesting_limit' | 'command_not_allowed' | 'invalid_command' | 'execution_budget';
 export type FlowEdgeData = {
 readonly from: string,
 readonly to: string,

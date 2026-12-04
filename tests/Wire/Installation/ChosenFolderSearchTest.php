@@ -19,9 +19,13 @@ final class ChosenFolderSearchTest extends TestCase
     public static function folderCounts(): iterable
     {
         yield 'one match' => [1, '/selected/shop', 1];
+
         yield 'five matches' => [5, '/selected/shop', 5];
+
         yield 'two with the same name' => [2, '/selected/shop', 2];
+
         yield 'more than twenty, then narrowed' => [22, '/selected/shop', 21];
+
         yield 'none' => [0, '/selected', 0];
     }
 

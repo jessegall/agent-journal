@@ -29,6 +29,7 @@ final class StartableProfilesResolver extends Resolver
     private function startable(Profile $profile): ProfileResource|null
     {
         $snapshot = $this->profiles->snapshotFor(ProfileKey::fromString($profile->key));
+
         if (! $snapshot->isAttachable() || $snapshot->base->isScriptEditor()) {
             return null;
         }

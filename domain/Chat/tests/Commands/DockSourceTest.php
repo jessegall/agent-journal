@@ -11,7 +11,6 @@ use App\Bus\Command;
 use App\Bus\Contracts\CommandBus;
 use App\Bus\RequestKey;
 use App\Inboxes\Models\Inbox;
-use App\Messages\Models\Message;
 use Domain\Chat\ChatDomain;
 use Domain\Chat\Commands\DockSource\DockSourceCommand;
 use Domain\Chat\Commands\UndockSource\UndockSourceCommand;
@@ -161,7 +160,7 @@ final class DockSourceTest extends TestCase
         $this->expectException(ChatUnavailable::class);
 
         $this->runKeyed(
-            new DockSourceCommand($strangers->id, Note::linkType(), $this->note->id),
+            new DockSourceCommand($strangers->id, $this->note),
             (string) Str::ulid(),
         );
     }
@@ -185,7 +184,7 @@ final class DockSourceTest extends TestCase
             ActorReference::ofClass(Agent::class, $session->agent_id),
         )->id;
 
-        $dock = new DockSourceCommand($inboxId, Message::linkType(), $message->id);
+        $dock = new DockSourceCommand($inboxId, $message);
         $this->owner = $owner;
         $this->assertSame(DockOutcome::Added, $this->runKeyed($dock, (string) Str::ulid())->outcome);
         $this->assertSame(DockOutcome::Present, $this->runKeyed($dock, (string) Str::ulid())->outcome);
@@ -211,14 +210,14 @@ final class DockSourceTest extends TestCase
         $agentsNote->saveFor($this->agent->agent->id);
 
         $this->runKeyed(
-            new DockSourceCommand($this->chatInboxId, Note::linkType(), $ownersNote->id),
+            new DockSourceCommand($this->chatInboxId, $ownersNote),
             (string) Str::ulid(),
         );
 
         $this->journal->keyed(
             fn () => $this->journal->runAsStart(
                 $this->agent,
-                new DockSourceCommand($this->chatInboxId, Note::linkType(), $agentsNote->id),
+                new DockSourceCommand($this->chatInboxId, $agentsNote),
             ),
         );
 
@@ -242,7 +241,7 @@ final class DockSourceTest extends TestCase
 
         $this->journal->keyed(fn () => $this->journal->runAsStart(
             $this->agent,
-            new UndockSourceCommand($this->chatInboxId, $placement->id, Note::linkType(), $agentsNote->id),
+            new UndockSourceCommand($this->chatInboxId, $placement->id, $agentsNote),
         ));
 
         $dockPlacement = DockPlacement::query()->count();
@@ -259,7 +258,7 @@ final class DockSourceTest extends TestCase
 
     private function dockNote(): DockSourceCommand
     {
-        return new DockSourceCommand($this->conversationId, Note::linkType(), $this->note->id);
+        return new DockSourceCommand($this->conversationId, $this->note);
     }
 
     /**

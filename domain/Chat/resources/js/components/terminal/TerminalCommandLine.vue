@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import RowAction from "@components/button/RowAction.vue";
 import InlineLoading from "@components/feedback/InlineLoading.vue";
+import SwitchCase from "@components/tabs/SwitchCase.vue";
 import { load, LoaderCancelled, chatTerminalOutput } from "@shared/loaders";
 import type { TerminalCommandData, TerminalOutputData } from "@generated/types/chat";
 import { computed, ref } from "vue";
@@ -14,6 +15,12 @@ const props = defineProps<{ command: TerminalCommandData }>();
 const isOpen = ref(false);
 const printed = ref<TerminalOutputData | "reading" | "unreadable">("reading");
 const outputId = computed(() => `terminal-output-${props.command.runId}`);
+const output = computed(() => (typeof printed.value === "string" ? null : printed.value));
+const outputState = computed(() => {
+    if (typeof printed.value === "string") return printed.value;
+
+    return printed.value.lines.length === 0 ? "empty" : "printed";
+});
 const ending = computed(() => {
     if (props.command.isRunning) return "running";
     if (props.command.exitCode === null || props.command.exitCode === 0) return "";
@@ -39,32 +46,42 @@ function toggle(): void {
     <li data-terminal-command>
         <RowAction
             appearance="log"
-            class="flex w-full items-baseline gap-2 px-3 py-0.5 text-left hover:bg-hover focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus"
+            class="flex w-full items-baseline gap-2 px-3 py-0.5 text-left text-term-text hover:bg-term-dim/15 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus"
             :expanded="isOpen"
             :aria-controls="outputId"
             @click="toggle"
         >
-            <span class="flex-none text-text-3">$</span>
-            <span class="min-w-0 flex-1" :class="isOpen ? 'break-all whitespace-pre-wrap' : 'truncate'">{{ command.line }}</span>
-            <span v-if="ending !== ''" class="flex-none" :class="command.isRunning ? 'text-text-3' : 'text-danger'">
-                {{ ending }}
-            </span>
+            <span class="flex-none text-term-dim">$</span>
+            <span class="min-w-0 flex-1" :class="isOpen ? 'break-all whitespace-pre-wrap' : 'truncate'">{{
+                command.line
+            }}</span>
+            <template v-if="ending !== ''">
+                <span class="flex-none" :class="command.isRunning ? 'text-term-dim' : 'text-term-error'">
+                    {{ ending }}
+                </span>
+            </template>
         </RowAction>
         <template v-if="isOpen">
-            <div :id="outputId" class="px-3 pb-1.5 pl-6.5 text-text-2" data-terminal-output>
-                <template v-if="printed === 'reading'">
-                    <InlineLoading>Reading the output</InlineLoading>
-                </template>
-                <template v-else-if="printed === 'unreadable'">
-                    <p class="text-text-3">The output could not be read.</p>
-                </template>
-                <template v-else-if="printed.lines.length === 0">
-                    <p class="text-text-3">It printed nothing.</p>
-                </template>
-                <template v-else>
-                    <p v-if="printed.isTruncated" class="text-text-3">…</p>
-                    <pre class="font-mono whitespace-pre-wrap">{{ printed.lines.join("\n") }}</pre>
-                </template>
+            <div :id="outputId" class="px-3 pb-1.5 pl-6.5 text-term-out" data-terminal-output>
+                <SwitchCase :value="outputState">
+                    <template #reading>
+                        <InlineLoading>Reading the output</InlineLoading>
+                    </template>
+                    <template #unreadable>
+                        <p class="text-term-dim">The output could not be read.</p>
+                    </template>
+                    <template #empty>
+                        <p class="text-term-dim">It printed nothing.</p>
+                    </template>
+                    <template #printed>
+                        <template v-if="output !== null">
+                            <template v-if="output.isTruncated">
+                                <p class="text-term-dim">…</p>
+                            </template>
+                            <pre class="font-mono whitespace-pre-wrap">{{ output.lines.join("\n") }}</pre>
+                        </template>
+                    </template>
+                </SwitchCase>
             </div>
         </template>
     </li>

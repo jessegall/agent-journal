@@ -16,6 +16,7 @@ use Domain\Chat\Data\ChatData;
 use Domain\Chat\Data\ScriptEditorChatData;
 use Domain\Chat\Repositories\Support\ChatWindowReader;
 use Illuminate\Contracts\Routing\UrlGenerator;
+use Spatie\LaravelData\Optional;
 
 final readonly class ScriptEditorChat implements ScriptEditorConversationContribution
 {
@@ -43,15 +44,20 @@ final readonly class ScriptEditorChat implements ScriptEditorConversationContrib
         $start = $this->urls->route('chat.script-editor.start', ['profile' => $profile->key], false);
 
         if ($binding === null || ! InboxMember::isAttached($binding->inbox_id, $owner)) {
-            return new ScriptEditorChatData($start, null, null, false, null);
+            return new ScriptEditorChatData($start, null, null, false, Optional::create());
         }
 
-        $placement = ['profile' => $profile->key, 'placement' => $binding->id];
+        $placement = [
+            'profile' => $profile->key,
+            'placement' => $binding->id,
+        ];
+
         $agent = $this->agents->visibleAgent($binding->agent_id);
         $inbox = Inbox::findById($binding->inbox_id);
         $activity = new AgentChatSummary($inbox->id, 0, null, false);
         $option = AgentOptionData::fromAgentOption($agent, $activity, '', false, false, []);
         $conversation = $this->pages->pageFor($agent, $inbox, null);
+
         $chat = ChatData::build()->agents([$option])
             ->selectedAgentId($agent->agentId)
             ->selectedInboxId($inbox->id)

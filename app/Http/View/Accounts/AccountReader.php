@@ -17,7 +17,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[TypeScript]
 final class AccountReader extends Data
 {
-    public readonly FormData $rename;
+    public FormData $rename;
 
     public function __construct(
         public readonly AccountRowData $account,

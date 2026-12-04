@@ -35,7 +35,7 @@ final class DocumentsControllerReportGetTest extends GuardedRouteEntryTestCase
                 ->where('record.tab', 'text')
                 ->where('record.bodyHtml', fn (string $html) => str_contains($html, 'Found it.'))
                 ->has('record.comments')
-                ->where('record.details', null)
+                ->missing('record.details')
                 ->etc());
     }
 

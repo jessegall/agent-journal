@@ -6,11 +6,13 @@ namespace App\States;
 
 use App\Bus\ListenerOwnership;
 use App\States\Contracts\Events\Event;
+use App\States\Declarations\BehaviorTypes;
 use App\States\Declarations\StateEventDeclaration;
 use App\States\Declarations\StateEvents;
 use App\States\Declarations\StateMethod;
 use App\States\Declarations\StateMethods;
 use App\States\StateCatalog\StateTypeRegistry;
+use App\States\StateLoading\RegisteredStateType;
 use App\Support\Reflection\Contracts\ReflectorFactory;
 
 /**
@@ -18,19 +20,29 @@ use App\Support\Reflection\Contracts\ReflectorFactory;
  */
 final readonly class StateListenerDeclarations
 {
-    public function __construct(private ListenerOwnership $ownership, private ReflectorFactory $reflectors) {}
+    public function __construct(
+        private ListenerOwnership $ownership,
+        private ReflectorFactory $reflectors,
+        private BehaviorTypes $behaviors,
+    ) {}
 
     public function declarations(StateTypeRegistry $types, StateMethods $methods): StateEvents
     {
         $declarations = [];
 
         foreach ($types->types() as $type) {
-            foreach ($methods->eventsOf($type->stateClass) as $received => $method) {
-                $events = $this->events($received);
+            $receivers = [
+                $type->stateClass,
+                ...$this->behaviors->of($type->stateClass),
+            ];
 
-                foreach ($events as $event) {
-                    $declaration = new StateEventDeclaration($event, $method, $this->ownerOf($event, $method));
-                    $declarations[$declaration->cacheEntry()] = $declaration;
+            foreach ($receivers as $receiver) {
+                foreach ($methods->eventsOf($receiver) as $received => $method) {
+                    foreach ($this->events($received) as $event) {
+                        $owner = $this->ownerOf($event, $method, $type);
+                        $declaration = new StateEventDeclaration($event, $method, $owner, $type->key);
+                        $declarations[$declaration->cacheEntry()] = $declaration;
+                    }
                 }
             }
         }
@@ -38,7 +50,7 @@ final readonly class StateListenerDeclarations
         return new StateEvents(array_values($declarations));
     }
 
-    public function ownerOf(string $event, StateMethod $method): string
+    private function ownerOf(string $event, StateMethod $method, RegisteredStateType $type): string
     {
         $listener = $method->stateClass.'@'.$method->name;
         $listenerDomain = $this->ownership->stateDomain($method->stateClass, $listener, $event);
@@ -56,6 +68,12 @@ final readonly class StateListenerDeclarations
         }
 
         $this->ownership->assertOwnership($event, $listener, $method->name, $listenerDomain);
+
+        $stateDomain = $this->ownership->stateDomain($type->stateClass, $listener, $event);
+
+        if ($stateDomain !== $listenerDomain) {
+            $this->ownership->assertOwnership($event, $listener, $method->name, $stateDomain);
+        }
 
         return $listenerDomain->name ?? ListenerOwnership::CORE;
     }

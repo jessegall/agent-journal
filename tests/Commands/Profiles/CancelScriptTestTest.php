@@ -28,11 +28,12 @@ final class CancelScriptTestTest extends TestCase
         $profile = ProfileKey::fromString('agent');
         $scenario = new ScriptScenario('claude-code', [new ScriptScenarioStep('stop')]);
         $run = $this->journal->asOwner(new RunScriptTestCommand($profile, 0, $scenario));
+        $started = ScriptTestRun::findLockedById($run->id)->asResource();
 
         $this->journal->asOwner(new CancelScriptTestCommand($profile, $run->id));
 
         $cancelled = ScriptTestRun::findLockedById($run->id)->asResource();
         $this->assertTrue($cancelled->isCancelled);
-        $this->assertSame($run->source, $cancelled->source);
+        $this->assertSame($started->source, $cancelled->source);
     }
 }

@@ -46,16 +46,15 @@ function change(setting: "model" | "effort", value: string | null): void {
 
 <template>
     <template v-if="agent.sessionId !== null && look">
-        <div
-            class="flex flex-col gap-1.5 border-b border-line px-3 py-2"
-            data-agent-run-settings
-        >
+        <div class="flex flex-col gap-1.5 border-b border-line px-3 py-2" data-agent-run-settings>
             <div class="flex items-center justify-between gap-1.5 text-small text-text-3">
                 <span aria-hidden="true">Model</span>
-                <span v-if="agent.pendingRestart?.includes('model')" title="Restarting on the new model">
-                    <Spinner />
-                    <span class="sr-only">Restarting on the new model</span>
-                </span>
+                <template v-if="agent.pendingRestart?.includes('model')">
+                    <span title="Restarting on the new model">
+                        <Spinner />
+                        <span class="sr-only">Restarting on the new model</span>
+                    </span>
+                </template>
                 <Select
                     :model-value="agent.sessionModel"
                     :options="models"
@@ -66,10 +65,12 @@ function change(setting: "model" | "effort", value: string | null): void {
             </div>
             <div class="flex items-center justify-between gap-1.5 text-small text-text-3">
                 <span aria-hidden="true">Effort</span>
-                <span v-if="agent.pendingRestart?.includes('effort')" title="Restarting on the new effort">
-                    <Spinner />
-                    <span class="sr-only">Restarting on the new effort</span>
-                </span>
+                <template v-if="agent.pendingRestart?.includes('effort')">
+                    <span title="Restarting on the new effort">
+                        <Spinner />
+                        <span class="sr-only">Restarting on the new effort</span>
+                    </span>
+                </template>
                 <Select
                     :model-value="agent.sessionEffort"
                     :options="efforts"

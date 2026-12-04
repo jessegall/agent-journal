@@ -11,7 +11,6 @@ use App\Agents\Models\AgentStackRow;
 use App\Bus\Contracts\Command;
 use App\Bus\Contracts\Events\Listener;
 use App\Bus\Contracts\GuardedCommandBus;
-use App\Bus\Enums\CommandEntry;
 use App\Bus\RequestKey;
 use App\States\Engine\Enums\CommandOriginStatus;
 use App\States\Exceptions\StateReplyRefused;
@@ -41,7 +40,7 @@ final readonly class RunStateCommand implements Listener
     {
         $command = $replied->command;
 
-        if ($this->commands->entryOf($command::class) !== CommandEntry::Application) {
+        if (! $this->commands->isApplicationCommand($command::class)) {
             throw StateReplyRefused::notApplicationCommand($command::class);
         }
 

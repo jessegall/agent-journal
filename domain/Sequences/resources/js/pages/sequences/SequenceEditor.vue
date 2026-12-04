@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import GrabHandle from "./partials/GrabHandle.vue";
+import IconButton from "@components/button/IconButton.vue";
 import { router } from "@inertiajs/vue3";
 import { computed, nextTick, ref, useTemplateRef } from "vue";
 import Button from "@components/button/Button.vue";
@@ -144,10 +144,10 @@ function save(): void {
                     class="flex gap-2 rounded-card border border-line p-2"
                     :class="dragging === step.id && 'bg-sel'"
                 >
-                    <GrabHandle
+                    <IconButton
                         icon="dots-vertical"
                         :label="`Drag step ${index + 1}`"
-                        class="self-start"
+                        class="self-start cursor-grab active:cursor-grabbing"
                         @pointerdown="startDrag($event, step.id)"
                     />
                     <div class="grid min-w-0 flex-1 grid-cols-1 gap-2 @2xl:grid-cols-3">

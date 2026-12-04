@@ -24,8 +24,7 @@ function menuOn(record: string): LayoutMenuData {
                     {
                         key: "documents.document-history",
                         label: "History",
-                        href: `/documents/docs/${record}?tab=history`,
-                        method: "GET",
+                        operation: { type: "route", href: `/documents/docs/${record}?tab=history`, method: "GET" },
                     },
                 ],
             },
@@ -35,8 +34,7 @@ function menuOn(record: string): LayoutMenuData {
                     {
                         key: "documents.document-edit",
                         label: "Edit",
-                        href: `/documents/docs/${record}/open`,
-                        method: "POST",
+                        operation: { type: "route", href: `/documents/docs/${record}/open`, method: "POST" },
                     },
                 ],
             },

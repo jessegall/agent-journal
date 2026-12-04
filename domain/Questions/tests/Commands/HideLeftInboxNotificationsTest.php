@@ -45,8 +45,7 @@ final class HideLeftInboxNotificationsTest extends TestCase
             CommandEntry::EngineCleanup,
             self::TRUSTED_ENTRY,
             new HideLeftInboxNotificationsCommand(
-                $owner->type,
-                $owner->id,
+                $owner,
                 $this->journal->sharedInboxOf('Owner', 'Planner')->id,
             ),
         );

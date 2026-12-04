@@ -18,6 +18,11 @@ interface Reflector
     public function hasMethod(string $name): bool;
 
     /**
+     * Whether the type has a public method of that name that is called on an instance, not statically.
+     */
+    public function hasPublicInstanceMethod(string $name): bool;
+
+    /**
      * Calls the named method on the target and answers what it returns.
      */
     public function invokeMethod(string $name, object $target, mixed ...$arguments): mixed;

@@ -5,16 +5,18 @@ declare(strict_types=1);
 namespace App\Scripts;
 
 use App\Agents\Contracts\HookInput;
-use App\Drivers\Hooks\NativeHookObservation;
 use App\Bus\Contracts\Command;
 use App\Domains\Contracts\DomainAvailability;
 use App\Domains\DomainEntry;
 use App\Domains\DomainRegistry;
+use App\Drivers\Hooks\NativeHookObservation;
+use App\Scripts\Contracts\ScriptAvailable;
 use App\States\Contracts\Events\Event;
 use App\States\Inputs\Contracts\HookHandler;
 use App\Support\CommandRegistry;
-use App\Support\Reflection\DeclaredType;
 use App\Support\Reflection\Contracts\ReflectorFactory;
+use App\Support\Reflection\DeclaredType;
+use App\Support\Reflection\ReflectedProperty;
 
 final readonly class ScriptCatalogue
 {
@@ -28,10 +30,17 @@ final readonly class ScriptCatalogue
         private ReflectorFactory $reflectors,
     ) {}
 
-    /** @return array<string, class-string<Event>> */
+    /**
+     * @return array<string, class-string<Event>>
+     */
     public function events(): array
     {
         return array_filter($this->events->events, $this->isEventEnabled(...));
+    }
+
+    public function acceptsEvent(Event $event): bool
+    {
+        return isset($this->events()[self::nameOf($event::class)]);
     }
 
     private function isEventEnabled(string $event): bool
@@ -41,12 +50,67 @@ final readonly class ScriptCatalogue
         return $owner === null || $this->availability->isEnabled($owner->name);
     }
 
+    /**
+     * Whether a script may name the event group: core's, or one its enabled owner exports.
+     */
+    private function isOfferedGroup(string $group): bool
+    {
+        $owner = $this->ownerOf($group);
+
+        return $owner === null || ($owner->exportsName($group) && $this->availability->isEnabled($owner->name));
+    }
+
+    /**
+     * Whether the command is one a script may run: an application command marked for scripts, with its own policy.
+     *
+     * @phpstan-assert-if-true class-string<Command<mixed>> $command
+     */
+    private function isScriptCommand(string $command): bool
+    {
+        return $this->reflectors->isSubclassOf($command, Command::class)
+            && $this->reflectors->is($command, ScriptAvailable::class)
+            && $this->commands->isApplicationCommand($command)
+            && $this->commands->applicationAuthorizeOf($command)->isDefined();
+    }
+
+    /**
+     * Whether a script may name the command: core's, or one its enabled owner exports.
+     */
+    private function isOfferedCommand(string $command): bool
+    {
+        $owner = $this->ownerOf($command);
+
+        if ($owner === null) {
+            return true;
+        }
+
+        return $this->availability->isEnabled($owner->name) && $owner->exports->hasCommand($command);
+    }
+
+    /**
+     * Whether a field of this type has fields of its own a script reaches through: a known class that is always there.
+     */
+    private function opensFields(DeclaredType $type): bool
+    {
+        return $type->namesClass() && ! $type->allowsNull && $this->reflectors->find($type->name())->isDefined();
+    }
+
+    /**
+     * Whether the property is a field a script reads: public, of the instance, read-only and without hooks.
+     */
+    private static function isPlainField(ReflectedProperty $property): bool
+    {
+        return $property->isPublic() && ! $property->isStatic() && $property->isReadOnly() && ! $property->hasHooks();
+    }
+
     private function ownerOf(string $class): DomainEntry|null
     {
         return array_find($this->domains->all(), fn (DomainEntry $domain) => $domain->ownsName($class));
     }
 
-    /** @return array<string, class-string<Event>> */
+    /**
+     * @return array<string, class-string<Event>>
+     */
     public function eventGroups(): array
     {
         $groups = [];
@@ -61,9 +125,7 @@ final readonly class ScriptCatalogue
                     continue;
                 }
 
-                $owner = $this->ownerOf($group);
-
-                if ($owner === null || ($owner->exportsName($group) && $this->availability->isEnabled($owner->name))) {
+                if ($this->isOfferedGroup($group)) {
                     $groups[self::nameOf($group)] = $group;
                 }
             }
@@ -74,27 +136,26 @@ final readonly class ScriptCatalogue
         return $groups;
     }
 
-    /** @return array<string, class-string<Event>> */
+    /**
+     * @return array<string, class-string<Event>>
+     */
     public function eventTriggers(): array
     {
-        return [...$this->events(), ...$this->eventGroups()];
+        return [
+            ...$this->events(),
+            ...$this->eventGroups(),
+        ];
     }
 
-    /** @return array<string, class-string<Command<mixed>>> */
+    /**
+     * @return array<string, class-string<Command<mixed>>>
+     */
     public function commands(): array
     {
         $commands = [];
 
         foreach (array_keys($this->commands->handlerMap()) as $command) {
-            if (! $this->reflectors->isSubclassOf($command, Command::class)
-                || $this->commands->applicationAuthorizeOf($command)->isEmpty()) {
-                continue;
-            }
-
-            $owner = $this->ownerOf($command);
-
-            if ($owner === null || ($this->availability->isEnabled($owner->name)
-                && $owner->exports->hasCommand($command))) {
+            if ($this->isScriptCommand($command) && $this->isOfferedCommand($command)) {
                 $commands[self::nameOf($command)] = $command;
             }
         }
@@ -104,7 +165,9 @@ final readonly class ScriptCatalogue
         return $commands;
     }
 
-    /** @return array<string, class-string<HookInput>> */
+    /**
+     * @return array<string, class-string<HookInput>>
+     */
     public function hooks(): array
     {
         $hooks = [NativeHookObservation::TRIGGER => NativeHookObservation::class];
@@ -120,6 +183,17 @@ final readonly class ScriptCatalogue
         }
 
         return $hooks;
+    }
+
+    public static function field(object $input, string $path): mixed
+    {
+        $members = explode('.', $path);
+
+        return array_reduce(
+            $members,
+            static fn (mixed $value, string $member): mixed => $value->$member,
+            $input,
+        );
     }
 
     public static function nameOf(string $class): string
@@ -157,15 +231,15 @@ final readonly class ScriptCatalogue
         $object = $this->reflectors->make($class);
 
         foreach ($object->properties() as $property) {
-            if (! $property->isPublic() || $property->isStatic() || ! $property->isReadOnly() || $property->hasHooks()) {
+            if (! self::isPlainField($property)) {
                 continue;
             }
 
-            foreach ($property->type()->filter(fn (DeclaredType $type) => $type->isNamed()) as $type) {
+            foreach ($property->type() as $type) {
                 $name = $property->name();
                 $fields[$name] = $type;
 
-                if ($type->namesClass() && ! $type->allowsNull && $this->reflectors->find($type->name())->isDefined()) {
+                if ($this->opensFields($type)) {
                     foreach ($this->fieldTypes($type->className(), $depth - 1) as $path => $member) {
                         $fields["{$name}.{$path}"] = $member;
                     }

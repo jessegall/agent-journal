@@ -1,0 +1,27 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Commands\Scripts;
+
+use App\Scripts\Commands\SaveScriptTemplate\SaveScriptTemplateCommand;
+use App\Scripts\Data\ScriptSource;
+use App\Support\Data\RecordIdentity;
+use Tests\Support\CommitsHookRows;
+use Tests\TestCase;
+
+abstract class ScriptTemplateTestCase extends TestCase
+{
+    protected const string TEMPLATE_NAME = 'Review';
+
+    protected const string TEMPLATE_DESCRIPTION = 'Review the working tree.';
+
+    use CommitsHookRows;
+
+    protected const array TABLES = ['script_templates', 'profile_draft_edits', 'profile_drafts', 'profile_draft_revisions'];
+
+    protected function saveTemplate(ScriptSource $source): RecordIdentity
+    {
+        return $this->journal->run(new SaveScriptTemplateCommand(self::TEMPLATE_NAME, self::TEMPLATE_DESCRIPTION, $source));
+    }
+}

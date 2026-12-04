@@ -8,8 +8,12 @@ use App\Http\Pages\Resolver;
 use Domain\Plans\Http\Requests\PlanTaskRequest;
 use Domain\Plans\Http\View\PlanTaskRead;
 use Domain\Plans\Http\View\PlanTaskView;
+use Spatie\LaravelData\Lazy;
+use Spatie\LaravelData\Optional;
 
-/** @extends Resolver<PlanTaskView|null> */
+/**
+ * @extends Resolver<Lazy|Optional>
+ */
 final class PlanTaskResolver extends Resolver
 {
     public function __construct(
@@ -17,12 +21,17 @@ final class PlanTaskResolver extends Resolver
         private readonly PlanTaskRead $reader,
     ) {}
 
-    public function resolve(): PlanTaskView|null
+    public function resolve(): Lazy|Optional
     {
         if (! $this->request->routeIs('plans.plan-task')) {
-            return null;
+            return Optional::create();
         }
 
+        return Lazy::closure($this->read(...));
+    }
+
+    private function read(): PlanTaskView
+    {
         return $this->reader->read($this->request);
     }
 }

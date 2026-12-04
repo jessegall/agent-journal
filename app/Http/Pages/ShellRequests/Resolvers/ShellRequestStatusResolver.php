@@ -8,7 +8,9 @@ use App\Http\Pages\Resolver;
 use App\Http\Requests\Processes\ShellRequestsRequest;
 use App\Shell\Enums\RequestStatus;
 
-/** @extends Resolver<RequestStatus|null> */
+/**
+ * @extends Resolver<RequestStatus|null>
+ */
 final class ShellRequestStatusResolver extends Resolver
 {
     public function __construct(private readonly ShellRequestsRequest $request) {}

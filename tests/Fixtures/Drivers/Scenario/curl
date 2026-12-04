@@ -1,0 +1,41 @@
+#!/usr/bin/env php
+<?php
+
+declare(strict_types=1);
+
+// Relay the subprocess request to the Laravel test and return its actual route response.
+$exchange = getenv('SCENARIO_WIRE_EXCHANGE');
+$body = $argv[array_search('--data-binary', $argv, true) + 1];
+$url = end($argv);
+$config = stream_get_contents(STDIN);
+
+$request = json_encode([
+    'path' => parse_url($url, PHP_URL_PATH),
+    'body' => str_starts_with($body, '@') ? file_get_contents(substr($body, 1)) : $body,
+    'authenticated' => $config === 'header = "Authorization: Bearer '.getenv('JOURNAL_TOKEN').'"'."\n",
+], JSON_THROW_ON_ERROR);
+file_put_contents($exchange.'/request.tmp', $request);
+rename($exchange.'/request.tmp', $exchange.'/request');
+
+$replyFile = $exchange.'/response';
+$deadline = microtime(true) + 15;
+while (! is_file($replyFile)) {
+    if (microtime(true) > $deadline) {
+        exit(28);
+    }
+    usleep(10000);
+    clearstatcache(true, $replyFile);
+}
+
+$reply = json_decode(file_get_contents($replyFile), true, flags: JSON_THROW_ON_ERROR);
+unlink($replyFile);
+$output = array_search('--output', $argv, true);
+if ($output !== false) {
+    file_put_contents($argv[$output + 1], $reply['body']);
+    echo $reply['status'];
+    exit;
+}
+if ($reply['status'] >= 400) {
+    exit(22);
+}
+echo $reply['body'];

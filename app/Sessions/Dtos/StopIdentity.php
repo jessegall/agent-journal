@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Sessions\Dtos;
 
-use App\Data\Validation\ExternalId;
-use App\Support\Inputs\Dtos\HookIdentity;
+use App\Data\Attributes\Rules\ExternalId;
+use App\Support\Inputs\Data\HookIdentity;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Dto;
 

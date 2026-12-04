@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Documents\Mcp\Tools;
 
 use App\Bus\Attributes\Dispatches;
+use App\Mcp\Concerns\CreatesInSelectedProject;
 use App\Mcp\Data\ToolResult;
 use App\Mcp\Support\ToolArguments;
 use App\Mcp\Tools\JournalWriteTool;
@@ -16,7 +17,6 @@ use Laravel\Mcp\Server\Attributes\Description;
 use Laravel\Mcp\Server\Attributes\Name;
 use Laravel\Mcp\Server\Tools\Annotations\IsDestructive;
 use Laravel\Mcp\Server\Tools\Annotations\IsIdempotent;
-use PhpOption\None;
 
 #[IsIdempotent]
 #[IsDestructive(false)]
@@ -25,6 +25,8 @@ use PhpOption\None;
 #[Description('Start a private text upload with its size and SHA-256 digest.')]
 final class BeginUploadTool extends JournalWriteTool
 {
+    use CreatesInSelectedProject;
+
     public function __construct(private readonly ProjectDestination $destination) {}
 
     protected function writeSchema(JsonSchema $schema): array
@@ -46,7 +48,7 @@ final class BeginUploadTool extends JournalWriteTool
             $type,
             $bytes,
             $digest,
-            $this->projectId(),
+            $this->selectedProject(),
         );
     }
 
@@ -58,8 +60,4 @@ final class BeginUploadTool extends JournalWriteTool
     /**
      * The calling agent's project, where the upload's document will belong.
      */
-    private function projectId(): string
-    {
-        return $this->destination->projectFor(None::create());
-    }
 }

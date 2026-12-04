@@ -1,0 +1,29 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Data\Validation\Rules;
+
+use Closure;
+use Illuminate\Contracts\Validation\ValidationRule;
+use Illuminate\Support\Str;
+
+/**
+ * Fails a value that is not a list of ULIDs.
+ */
+final readonly class UlidListRule implements ValidationRule
+{
+    public function validate(string $attribute, mixed $value, Closure $fail): void
+    {
+        if (is_array($value) && array_is_list($value) && array_all($value, self::isUlid(...))) {
+            return;
+        }
+
+        $fail('The :attribute must be a list of ULIDs.');
+    }
+
+    private static function isUlid(mixed $item): bool
+    {
+        return is_string($item) && Str::isUlid($item);
+    }
+}

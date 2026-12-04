@@ -11,7 +11,7 @@ use App\Agents\Dtos\CommandPart;
 use App\Drivers\Contracts\DriverCall;
 use App\Processes\Dtos\ShellCommand;
 use App\Support\Files\Enums\FileAccess;
-use App\Support\Inputs\Dtos\HookIdentity;
+use App\Support\Inputs\Data\HookIdentity;
 use Closure;
 use PhpOption\None;
 use PhpOption\Option;

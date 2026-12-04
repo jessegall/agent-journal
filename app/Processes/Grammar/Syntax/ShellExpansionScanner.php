@@ -205,6 +205,7 @@ final readonly class ShellExpansionScanner
         $length = strlen($cursor->source);
 
         while ($index < $length) {
+            $cursor->assertWithinBudget();
             $character = $cursor->source[$index];
 
             if ($character === '\\') {

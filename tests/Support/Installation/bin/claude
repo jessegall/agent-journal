@@ -4,11 +4,13 @@
 set -eu
 
 main() {
-    local digest
+    local digest arguments
     [ -n "${STAND_IN:-}" ] || return 0
     digest=$(printf '%s' "${JOURNAL_TOKEN:-}" | sha256sum | cut -c1-64)
+    arguments=$(jq -cn '$ARGS.positional' --args -- "$@")
     {
-        printf 'arguments %s\n' "$*"
+        printf 'arguments %s\n' "$arguments"
+        printf 'directory %s\n' "$(pwd -P)"
         printf 'config %s\n' "${CLAUDE_CONFIG_DIR:-}"
         printf 'origin %s\n' "${JOURNAL_ORIGIN_FILE:-}"
         printf 'token %s\n' "$digest"

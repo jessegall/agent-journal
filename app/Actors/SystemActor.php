@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Actors;
 
+use App\Actors\Concerns\IdentifiesActor;
 use App\Actors\Contracts\StoredActor;
 
 /**
@@ -11,6 +12,8 @@ use App\Actors\Contracts\StoredActor;
  */
 final readonly class SystemActor implements StoredActor
 {
+    use IdentifiesActor;
+
     /**
      * The journal's one id, shaped as a ULID so it fits every column that stores an actor id.
      */

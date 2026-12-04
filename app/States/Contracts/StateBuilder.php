@@ -18,4 +18,12 @@ interface StateBuilder
      * @throws StartPayloadRefused when no state, or more than one, takes the payload
      */
     public function make(StartPayload $payload): AgentState;
+
+    /**
+     * @template TState of AgentState
+     *
+     * @param  class-string<TState>  $class
+     * @return TState
+     */
+    public function makeAs(string $class, StartPayload $payload): AgentState;
 }

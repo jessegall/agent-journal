@@ -9,6 +9,7 @@ use App\Mcp\Concerns\Linkable;
 use App\Records\Concerns\CountsPivotLoads;
 use App\Records\Contracts\ReadableModel;
 use App\Records\Dtos\ReadOrder;
+use App\Support\Eloquent\Contracts\Identifiable;
 use App\Support\Eloquent\HasUlidKey;
 use Closure;
 use Illuminate\Database\Eloquent\Attributes\Scope;
@@ -26,7 +27,7 @@ use Illuminate\Database\Eloquent\Relations\Pivot;
  * @mixin \Eloquent
  */
 #[Table('phase_tasks')]
-final class PhaseTask extends Pivot implements ReadableModel
+final class PhaseTask extends Pivot implements Identifiable, ReadableModel
 {
     use BoundedReads;
     use CountsPivotLoads;

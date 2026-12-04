@@ -30,6 +30,6 @@ trait ChatProperties
         // yet in place of the conversation.
         public readonly string|Optional $addAccountAddress = new Optional(),
         // Where the chat list's next page starts; none when the agents shown are all there are.
-        public readonly AgentPageCursorData|null $nextAgents = null,
+        public readonly AgentPageCursorData|Optional $nextAgents = new Optional(),
     ) {}
 }

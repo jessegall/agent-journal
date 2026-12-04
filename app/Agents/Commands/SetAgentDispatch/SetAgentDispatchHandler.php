@@ -28,7 +28,6 @@ final readonly class SetAgentDispatchHandler implements CommandHandler
         }
 
         $agent = Agent::findLockedForSettings($command->agentId);
-        $agent->setDispatch($command->setting, $command->isEnabled, $this->profiles->authorizationOf($agent));
+        $agent->setDispatch($command->setting, $command->isEnabled, $this->profiles->profileAuthorizationOf($agent));
     }
-
 }

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Projects\Data;
 
+use App\Data\Attributes\Rules\ExternalId;
 use Spatie\LaravelData\Data;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
@@ -14,6 +15,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 final class RepositoryData extends Data
 {
     public function __construct(
+        #[ExternalId('GitHub')]
         public readonly string $id,
         public readonly string $fullName,
         public readonly bool $isPrivate,

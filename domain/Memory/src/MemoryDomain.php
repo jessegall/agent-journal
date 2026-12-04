@@ -46,7 +46,10 @@ final class MemoryDomain extends Domain implements
      */
     public function baseStates(): array
     {
-        return [MemoryState::class, MemoryReviewState::class];
+        return [
+            MemoryState::class,
+            MemoryReviewState::class,
+        ];
     }
 
     /**
@@ -54,7 +57,10 @@ final class MemoryDomain extends Domain implements
      */
     public function states(): array
     {
-        return [MemoryState::class, MemoryReviewState::class];
+        return [
+            MemoryState::class,
+            MemoryReviewState::class,
+        ];
     }
 
     public function description(): string

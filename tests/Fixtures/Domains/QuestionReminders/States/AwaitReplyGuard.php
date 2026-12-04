@@ -16,7 +16,7 @@ final class AwaitReplyGuard implements WorkOccurrenceGuard
 {
     public function lockAndRequireLive(WorkOccurrence $occurrence): void
     {
-        $question = Question::query()->whereKey($occurrence->subjectId)->lockForUpdate()->first();
+        $question = Question::query()->whereKey($occurrence->subjectId())->lockForUpdate()->first();
 
         if ($question === null || ! $question->isWaiting()) {
             throw WorkOccurrenceStale::for($occurrence);

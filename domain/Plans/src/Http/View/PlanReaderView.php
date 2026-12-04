@@ -8,6 +8,7 @@ use Domain\Plans\Data\PlanCardData;
 use Domain\Plans\Data\PlanReaderData;
 use Domain\Tasks\Data\TaskGraph;
 use Spatie\LaravelData\Data;
+use Spatie\LaravelData\Optional;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
@@ -20,7 +21,7 @@ final class PlanReaderView extends Data
     public function __construct(
         public readonly PlanCardData $card,
         public readonly string $tab,
-        public readonly PlanReaderData|null $outline,
-        public readonly TaskGraph|null $graph,
+        public readonly PlanReaderData|Optional $outline,
+        public readonly TaskGraph|Optional $graph,
     ) {}
 }

@@ -14,6 +14,9 @@ use SensitiveParameter;
  */
 interface ProjectCheckouts
 {
+    /**
+     * Whether the checkout is bound to a project.
+     */
     public function isBound(string $exportId): bool;
 
     /**

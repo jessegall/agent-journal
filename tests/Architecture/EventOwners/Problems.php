@@ -9,7 +9,7 @@ use App\Problems\Events\ProblemPreferencesChanged;
 use Tests\Architecture\Support\EventRole;
 
 /**
- * The events of Problems with their role, owning transition or the files that send them.
+ * The events of problems with their role, owning transition or the files that send them.
  * Each row fact names its owning transition and a sample; every other event names the files that send it.
  * EventProducerTest fails on any producer not listed here.
  */

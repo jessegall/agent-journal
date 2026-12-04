@@ -21,42 +21,51 @@ const modes: readonly { value: WorkspaceMode; label: string }[] = [
     { value: "worktree", label: "Worktree" },
 ];
 
-const rows = computed(() => props.projects.map((project) => ({
-    ...project,
-    choice: props.choices.chosen.value.find((choice) => choice.projectId === project.id),
-})));
+const rows = computed(() =>
+    props.projects.map((project) => ({
+        ...project,
+        choice: props.choices.chosen.value.find((choice) => choice.projectId === project.id),
+    })),
+);
 </script>
 
 <template>
     <ChoiceFieldset legend="Projects" data-project-choices>
-        <div v-for="project in rows" :key="project.id" class="flex flex-wrap items-center gap-2" data-project-choice>
-            <Toggle
-                :label="project.label"
-                :model-value="project.choice !== undefined"
-                :disabled="disabled || (!project.isReady && project.choice === undefined)"
-                @update:model-value="(isOn) => choices.toggle(project.id, isOn)"
-            />
-            <span class="flex-1 text-body">{{ project.label }}</span>
-            <StateBadge v-if="!project.isReady" label="Not ready" tone="warn" />
-            <template v-if="project.choice !== undefined">
-                <SegmentedControl
-                    v-if="project.isReady && project.allowsWorktrees"
-                    :label="`Where in ${project.label}`"
-                    :items="modes"
-                    :model-value="project.choice.mode"
-                    :disabled="disabled"
-                    @update:model-value="(mode) => choices.setMode(project.id, mode)"
+        <template v-for="project in rows" :key="project.id">
+            <div class="flex flex-wrap items-center gap-2" data-project-choice>
+                <Toggle
+                    :label="project.label"
+                    :model-value="project.choice !== undefined"
+                    :disabled="disabled || (!project.isReady && project.choice === undefined)"
+                    @update:model-value="(isOn) => choices.toggle(project.id, isOn)"
                 />
-                <ChipButton
-                    :pressed="choices.body.value.mainProjectId === project.id"
-                    :disabled="disabled"
-                    data-starts-here
-                    @click="choices.makeMain(project.id)"
-                >
-                    Starts here
-                </ChipButton>
-            </template>
-        </div>
-        <HintText v-if="choices.chosen.value.length === 0" data-works-in-scratch>Works in scratch.</HintText>
+                <span class="flex-1 text-body">{{ project.label }}</span>
+                <template v-if="!project.isReady">
+                    <StateBadge label="Not ready" tone="warn" />
+                </template>
+                <template v-if="project.choice !== undefined">
+                    <template v-if="project.isReady && project.allowsWorktrees">
+                        <SegmentedControl
+                            :label="`Where in ${project.label}`"
+                            :items="modes"
+                            :model-value="project.choice.mode"
+                            :disabled="disabled"
+                            @update:model-value="(mode) => choices.setMode(project.id, mode)"
+                        />
+                    </template>
+                    <ChipButton
+                        :pressed="choices.body.value.mainProjectId === project.id"
+                        :disabled="disabled"
+                        data-starts-here
+                        @click="choices.makeMain(project.id)"
+                    >
+                        Starts here
+                    </ChipButton>
+                </template>
+            </div>
+        </template>
+        <template v-if="choices.chosen.value.length === 0">
+            <HintText data-works-in-scratch>Works in scratch.</HintText>
+        </template>
     </ChoiceFieldset>
 </template>

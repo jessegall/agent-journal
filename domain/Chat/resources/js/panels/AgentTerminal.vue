@@ -4,14 +4,15 @@ import Button from "@components/button/Button.vue";
 import SkeletonLines from "@components/feedback/SkeletonLines.vue";
 import EmptyState from "@components/feedback/EmptyState.vue";
 import SidePanelHeader from "@components/reader/SidePanelHeader.vue";
+import TerminalScreen from "@components/display/TerminalScreen.vue";
 import { load, LoaderCancelled, chatAgentTerminal } from "@shared/loaders";
 import type { AgentTerminalData } from "@generated/types/chat";
 import { computed, ref, watch } from "vue";
 import TerminalCommandLine from "../components/terminal/TerminalCommandLine.vue";
 
 /**
- * An agent's terminal beside the chat, as version 5 drew it: each command it ran on one monospace line, oldest
- * first, opening to what it printed; it reads again as the chat changes.
+ * An agent's terminal beside the chat, in the library's terminal: each command it ran on one line, oldest first,
+ * opening to what it printed; it reads again as the chat changes.
  */
 const props = defineProps<{ recordKey: string }>();
 const emit = defineEmits<{ close: [] }>();
@@ -47,25 +48,29 @@ watch(() => page.props.chat, read);
 <template>
     <div class="flex min-h-0 flex-1 flex-col" :data-agent-terminal="recordKey">
         <SidePanelHeader icon="term" title="Terminal" :subline="subline" @close="emit('close')" />
-        <div class="min-h-0 flex-1 overflow-y-auto bg-code-bg font-mono text-small leading-[1.45]" data-terminal-log>
-            <template v-if="isUnreadable">
-                <EmptyState role="alert" density="panel" title="The terminal could not be read" text="Please try again.">
-                    <Button size="small" @click="read">Try again</Button>
-                </EmptyState>
-            </template>
-            <template v-else-if="terminal === null">
-                <SkeletonLines :count="6" label="Reading the terminal" />
-            </template>
-            <template v-else-if="terminal.commands.length === 0">
-                <EmptyState density="panel" title="No commands yet" :text="`Commands ${terminal.agentName} runs will appear here.`" />
-            </template>
-            <template v-else>
+        <template v-if="isUnreadable">
+            <EmptyState role="alert" density="panel" title="The terminal could not be read" text="Please try again.">
+                <Button size="small" @click="read">Try again</Button>
+            </EmptyState>
+        </template>
+        <template v-else-if="terminal === null">
+            <SkeletonLines :count="6" label="Reading the terminal" />
+        </template>
+        <template v-else-if="terminal.commands.length === 0">
+            <EmptyState
+                density="panel"
+                title="No commands yet"
+                :text="`Commands ${terminal.agentName} runs will appear here.`"
+            />
+        </template>
+        <template v-else>
+            <TerminalScreen data-terminal-log>
                 <ul class="py-2">
                     <template v-for="command in terminal.commands" :key="command.runId">
                         <TerminalCommandLine :command="command" />
                     </template>
                 </ul>
-            </template>
-        </div>
+            </TerminalScreen>
+        </template>
     </div>
 </template>

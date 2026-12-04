@@ -11,6 +11,7 @@ use App\Mcp\Tools\JournalWriteTool;
 use Domain\Chat\Commands\DockSource\DockSourceCommand;
 use Domain\Chat\Data\DockReplyData;
 use Domain\Chat\Data\DockResult;
+use Domain\Chat\Support\Cards\DockIdentity;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Server\Attributes\Description;
 use Laravel\Mcp\Server\Attributes\Name;
@@ -37,11 +38,7 @@ final class DockAddTool extends JournalWriteTool
         $type = $arguments->text('type');
         $id = $arguments->text('id');
 
-        return new DockSourceCommand(
-            $chat,
-            $type,
-            $id
-        );
+        return new DockSourceCommand($chat, new DockIdentity($type, $id));
     }
 
     /**

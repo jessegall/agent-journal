@@ -79,9 +79,11 @@ final readonly class FileWriter
         $handle = $this->opened($real, 'ab', $mode, $label);
 
         try {
-            if (! flock($handle, LOCK_EX) || fwrite($handle, $line) !== strlen($line) || ! fflush($handle)) {
+            if (! flock($handle, LOCK_EX)) {
                 throw FileUnwritable::at($label);
             }
+
+            $this->writeFlushed($handle, $line, $label);
         } finally {
             flock($handle, LOCK_UN);
             fclose($handle);
@@ -91,15 +93,16 @@ final readonly class FileWriter
     /**
      * Opens the lock file and holds it, making it with the requested mode when missing.
      *
+     * @param  LOCK_SH|LOCK_EX  $operation
      * @return resource
      */
     public function lockOpened(
-        #[SensitiveParameter] string $real,
+        #[SensitiveParameter]
+        string $real,
         int $mode,
         string $label,
         int $operation = LOCK_EX,
-    )
-    {
+    ) {
         $openMode = 'cb';
 
         if ($operation === LOCK_SH && file_exists($real)) {
@@ -249,11 +252,25 @@ final readonly class FileWriter
         $handle = $this->opened($real, 'xb', $mode, $label);
 
         try {
-            if (fwrite($handle, $bytes) !== strlen($bytes) || ! fflush($handle) || ! fsync($handle)) {
+            $this->writeFlushed($handle, $bytes, $label);
+
+            if (! fsync($handle)) {
                 throw FileUnwritable::at($label);
             }
         } finally {
             fclose($handle);
+        }
+    }
+
+    /**
+     * Writes every byte to the open file and flushes them, or refuses.
+     *
+     * @param  resource  $handle
+     */
+    private function writeFlushed($handle, string $bytes, string $label): void
+    {
+        if (fwrite($handle, $bytes) !== strlen($bytes) || ! fflush($handle)) {
+            throw FileUnwritable::at($label);
         }
     }
 

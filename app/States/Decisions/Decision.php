@@ -21,7 +21,7 @@ final readonly class Decision implements ReplyPart
     private function __construct(public Reply $reply) {}
 
     /**
-     * What the walk answers when every state passed: only the caller answers it, never a state.
+     * An explicit permission, or the default answer when the walk ends without a decision.
      */
     public static function allow(): self
     {

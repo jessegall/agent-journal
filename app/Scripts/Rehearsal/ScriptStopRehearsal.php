@@ -5,7 +5,10 @@ declare(strict_types=1);
 namespace App\Scripts\Rehearsal;
 
 use App\Scripts\Data\CompiledScript;
+use App\Scripts\Data\NamedCommand;
+use App\Scripts\Data\ScriptStageEffect;
 use App\Scripts\Dtos\RunContext;
+use App\Scripts\Enums\ScriptEffectType;
 use App\Scripts\ScriptKeywordRegistry;
 use App\States\Engine\Dtos\StepOutcome;
 
@@ -15,15 +18,17 @@ final readonly class ScriptStopRehearsal
 
     public function __construct(private ScriptKeywordRegistry $keywords) {}
 
-    public function prepare(CompiledScript $script, RecordedScriptExecution $execution): StepOutcome
+    public function prepare(CompiledScript $script, RecordedScriptExecution $execution, ScriptTrace $trace): StepOutcome
     {
         $passed = StepOutcome::completed('passed');
         $handler = $script->handlers['STOP'] ?? null;
+
         if ($handler === null) {
             return $passed;
         }
 
         $next = $handler->entry;
+        $trace->start('STOP', $next);
         $outcome = $passed;
         $context = new RunContext($execution);
 
@@ -33,11 +38,23 @@ final readonly class ScriptStopRehearsal
             }
 
             $instruction = $script->instructions[$next] ?? null;
+
             if ($instruction === null) {
                 return $outcome;
             }
 
             $outcome = $this->keywords->statementFor($instruction->keyword)->execute($instruction, $context);
+            $operand = $instruction->operand;
+
+            if ($outcome->port === 'returned' && $outcome->evidence !== null) {
+                $trace->guidance($next, $instruction, $outcome->evidence);
+            } elseif ($operand instanceof NamedCommand) {
+                $effect = new ScriptStageEffect(ScriptEffectType::Command, $operand->key);
+                $trace->take($next, $instruction, $outcome->port, [$effect]);
+            } else {
+                $trace->take($next, $instruction, $outcome->port);
+            }
+
             if ($outcome->status->isUnresolved()) {
                 return $outcome;
             }

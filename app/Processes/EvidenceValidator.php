@@ -109,9 +109,7 @@ final readonly class EvidenceValidator
             $problems[] = $this->problem(ProblemCode::ExitUnavailable, 'The part did not end with its own exit.');
         }
 
-        $manifest = $this->manifests->stateOf($part);
-
-        if (! $part->capture_state->isComplete() || ! $manifest->isComplete()) {
+        if (! $this->manifests->isCaptureComplete($part)) {
             $problems[] = $this->problem(ProblemCode::OutputIncomplete, 'The captured output is not complete.');
         }
 

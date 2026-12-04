@@ -54,7 +54,7 @@ final class TextVersion extends Dto
      */
     public function lines(int $first, int $last): string
     {
-        return implode("\n", array_slice(explode("\n", $this->text), $first - 1, $last - $first + 1));
+        return MarkdownText::linesOf($this->text, $first, $last);
     }
 
     public function lineCount(): int

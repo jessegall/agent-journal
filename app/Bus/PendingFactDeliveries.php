@@ -1,0 +1,111 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Bus;
+
+use App\Bus\Contracts\Events\DurableListener;
+use App\Bus\Dtos\TransactionOptions;
+use App\Bus\Enums\CommandEntry;
+use App\Records\Enums\FactDeliveryStatus;
+use App\Records\Models\PendingFactDelivery;
+use Throwable;
+
+/**
+ * Hands the recorded changes written for durable listeners to them after the commit: a delivery is claimed for a short
+ * while, its listener's commands run as the journal itself, and it is closed as taken, or put back with a growing wait
+ * until it fails for good. A listener no installed domain declares has its deliveries cancelled.
+ */
+final readonly class PendingFactDeliveries
+{
+    /**
+     * The trusted entry a delivery's commands run under: an area grants it the policies those commands use.
+     */
+    public const string TRUSTED_ENTRY = 'fact delivery';
+
+    public function __construct(
+        private Transaction $transaction,
+        private DurableSubscribers $subscribers,
+        private FactCodecs $codecs,
+        private JournalCommands $journal,
+    ) {}
+
+    /**
+     * Hands over the deliveries a commit just wrote; one that fails waits for the due scan.
+     *
+     * @param  list<string>  $ids
+     */
+    public function deliver(array $ids): void
+    {
+        if ($ids === []) {
+            return;
+        }
+
+        $this->handOverClaimed($ids, count($ids));
+    }
+
+    /**
+     * Hands over the deliveries that are due: new ones a commit could not hand over, retries, and claims that ran out.
+     */
+    public function deliverDue(int $limit): void
+    {
+        $this->handOverClaimed(null, $limit);
+    }
+
+    /**
+     * @param  list<string>|null  $ids
+     */
+    private function handOverClaimed(array|null $ids, int $limit): void
+    {
+        $claimed = $this->transaction->run(fn () => $this->claim($ids, $limit), TransactionOptions::plain());
+
+        array_map($this->handOver(...), $claimed);
+    }
+
+    /**
+     * @param  list<string>|null  $ids
+     * @return list<PendingFactDelivery>
+     */
+    private function claim(array|null $ids, int $limit): array
+    {
+        $due = PendingFactDelivery::findLockedDue($ids, $limit);
+
+        foreach ($due as $delivery) {
+            $delivery->claim();
+        }
+
+        return $due;
+    }
+
+    private function handOver(PendingFactDelivery $delivery): void
+    {
+        $listener = $this->subscribers->listenerOf($delivery->subscriber);
+
+        if ($listener === null) {
+            $delivery->close(FactDeliveryStatus::Cancelled);
+
+            return;
+        }
+
+        try {
+            $this->take($listener, $delivery);
+            $delivery->close(FactDeliveryStatus::Delivered);
+        } catch (Throwable $failure) {
+            report($failure);
+            $delivery->retryAfter($failure);
+        }
+    }
+
+    /**
+     * The listener takes the change: each command it answers runs as the journal itself, under the trusted entry.
+     */
+    private function take(DurableListener $listener, PendingFactDelivery $delivery): void
+    {
+        $values = $delivery->fields->values ?? [];
+        $event = $this->codecs->forKey($delivery->fact_type)->decode($values, $delivery->fact_version);
+
+        foreach ($listener->handle($event) as $command) {
+            $this->journal->runAsJournal(CommandEntry::Application, self::TRUSTED_ENTRY, $command);
+        }
+    }
+}

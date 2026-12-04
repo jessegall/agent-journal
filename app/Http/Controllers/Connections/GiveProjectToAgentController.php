@@ -7,9 +7,9 @@ namespace App\Http\Controllers\Connections;
 use App\Bus\Attributes\Dispatches;
 use App\Bus\Contracts\CommandBus;
 use App\Http\Requests\Connections\GiveProjectToAgentRequest;
+use App\Http\Responses\PageActionResponses;
 use App\Projects\Commands\GiveProjectToAgent\GiveProjectToAgentCommand;
 use Illuminate\Http\RedirectResponse;
-use Illuminate\Routing\Redirector;
 
 /**
  * Gives an agent a project's folder to work in through the bus, and returns to the Projects page.
@@ -22,10 +22,10 @@ final readonly class GiveProjectToAgentController
         string $agent,
         GiveProjectToAgentRequest $request,
         CommandBus $commands,
-        Redirector $redirect,
+        PageActionResponses $responses,
     ): RedirectResponse {
         $commands->run(new GiveProjectToAgentCommand($project, $agent, $request->mode()));
 
-        return $redirect->back(303);
+        return $responses->back();
     }
 }

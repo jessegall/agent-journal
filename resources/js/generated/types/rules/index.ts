@@ -4,7 +4,7 @@ readonly rules: RuleView[],
 readonly page: number,
 readonly lastPage: number,
 readonly total: number,
-readonly selected: RuleView | null,
+readonly selected?: RuleView,
 readonly isSelectionMissing: boolean,
 };
 export type RuleResource = {
@@ -22,7 +22,7 @@ readonly updatedAt: string | null,
 };
 export type RuleStatus = 'proposed' | 'active' | 'denied' | 'removed';
 export type RuleView = {
-readonly reader: ReaderPage,
+reader: ReaderPage,
 readonly id: string,
 readonly number: number,
 readonly text: string,
@@ -30,7 +30,7 @@ readonly status: RuleStatus,
 readonly canReview: boolean,
 };
 export type RulesPage = {
-readonly selected: RuleView | null,
-readonly missing: PageNoticeData | null,
+readonly selected?: RuleView,
+readonly missing?: PageNoticeData,
 layout: ListPageLayoutData,
 };

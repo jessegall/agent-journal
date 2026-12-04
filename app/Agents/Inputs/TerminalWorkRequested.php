@@ -1,0 +1,65 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Agents\Inputs;
+
+use App\Agents\Contracts\HookInput;
+use App\Agents\Contracts\RunningTools;
+use App\Bus\Contracts\Command;
+use App\Drivers\Hooks\Enums\ReplyType;
+use App\States\AgentState;
+use App\States\Contracts\Events\Event;
+use App\States\Data\StackTarget;
+use App\States\Decisions\Contracts\ReplyPart;
+use App\States\Decisions\Decision;
+use App\States\Inputs\Contracts\HookHandler;
+use App\Support\Inputs\Data\HookIdentity;
+use Generator;
+use PhpOption\None;
+use PhpOption\Option;
+
+/**
+ * The terminal is ready to accept the next waiting work.
+ */
+final readonly class TerminalWorkRequested implements HookInput
+{
+    public function __construct(
+        public HookIdentity $hook,
+    ) {}
+
+    public function identity(): HookIdentity
+    {
+        return $this->hook;
+    }
+
+    public function methodName(): string
+    {
+        return 'onTerminalWorkRequested';
+    }
+
+    public function accepts(ReplyType $type): bool
+    {
+        return $type->fitsWithoutRewrite();
+    }
+
+    /**
+     * @return ReplyPart|Command<mixed>|Event|AgentState|Generator<int, ReplyPart|Command<mixed>|Event|AgentState>|null
+     */
+    public function replyBy(HookHandler $state): ReplyPart|Command|Event|AgentState|Generator|null
+    {
+        return $state->onTerminalWorkRequested($this);
+    }
+
+    public function leavesAgentIdle(ReplyType $type): bool
+    {
+        return false;
+    }
+
+    public function contextStart(): Option
+    {
+        return None::create();
+    }
+
+    public function recordTool(RunningTools $tools, StackTarget $target, Decision $decision): void {}
+}

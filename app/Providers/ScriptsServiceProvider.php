@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace App\Providers;
 
+use App\Access\Contracts\PolicyCatalogue;
+use App\Access\Dtos\PolicyDefinition;
+use App\Agents\Enums\AccessType;
 use App\Processes\Contracts\StopPreparer;
 use App\Processes\Readers\ProfileLanguage;
 use App\Providers\Concerns\LoadsCoreRoutes;
@@ -18,6 +21,7 @@ use App\Scripts\Keywords\DispatchKeyword;
 use App\Scripts\Keywords\RunKeyword;
 use App\Scripts\Keywords\ScriptTrigger;
 use App\Scripts\Keywords\YieldKeyword;
+use App\Scripts\Policies\ScriptTemplatePolicy;
 use App\Scripts\ScriptChecker;
 use App\Scripts\ScriptCompilation;
 use App\Scripts\ScriptKeywordRegistry;
@@ -45,8 +49,16 @@ final class ScriptsServiceProvider extends ServiceProvider
         $this->app->bind(ProfileLanguageContract::class, ProfileLanguage::class);
     }
 
-    public function boot(ScriptObjectRegistry $objects, ScriptKeywordRegistry $keywords): void
-    {
+    public function boot(
+        ScriptObjectRegistry $objects,
+        ScriptKeywordRegistry $keywords,
+        PolicyCatalogue $policies,
+    ): void {
+        $policies->register('Core', new PolicyDefinition(
+            ScriptTemplatePolicy::class,
+            [AccessType::Create, AccessType::Edit, AccessType::Delete],
+        ));
+
         $this->loadCoreRoutes('scripts/agent.php');
         $this->loadCoreRoutes('scripts/web.php');
 

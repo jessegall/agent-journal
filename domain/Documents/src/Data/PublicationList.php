@@ -25,4 +25,22 @@ final class PublicationList extends Data
         public readonly string|null $next,
         public readonly int $total,
     ) {}
+
+    /**
+     * One page of rows read with one row more than the page holds, so the extra row says whether a next page follows.
+     *
+     * @param  list<PublicationCard>  $rows
+     */
+    public static function ofPage(
+        array $rows,
+        int $page,
+        int $fetchedCount,
+        int $size,
+        string|null $lastId,
+        int $total,
+    ): self {
+        $hasNextPage = $fetchedCount > $size;
+
+        return new self($rows, $page, $hasNextPage, $hasNextPage ? $lastId : null, $total);
+    }
 }

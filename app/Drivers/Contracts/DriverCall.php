@@ -15,6 +15,9 @@ use Closure;
  */
 interface DriverCall
 {
+    /**
+     * Whether the call is answered by walking the agent's stack.
+     */
     public function walksStack(): bool;
 
     /**

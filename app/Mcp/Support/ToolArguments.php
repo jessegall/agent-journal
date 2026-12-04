@@ -125,11 +125,7 @@ final readonly class ToolArguments implements Arrayable
      */
     public function object(string $name, array $fields): self
     {
-        $argument = $this->arguments[$name] ?? null;
-
-        if (! is_array($argument) || array_is_list($argument)) {
-            throw ToolArgumentInvalid::for($name, 'an object');
-        }
+        $argument = $this->objectArgument($name);
 
         return self::within($name, $argument, $fields);
     }
@@ -147,7 +143,7 @@ final readonly class ToolArguments implements Arrayable
     }
 
     /**
-     * A data value given as an object, such as a reader definition, built as its class builds itself.
+     * A data value given as an object, such as a reader definition, validated by its attributes and built.
      *
      * @template T of Data
      *
@@ -158,15 +154,11 @@ final readonly class ToolArguments implements Arrayable
      */
     public function data(string $name, string $type): Data
     {
-        $argument = $this->arguments[$name] ?? null;
-
-        if (! is_array($argument) || array_is_list($argument)) {
-            throw ToolArgumentInvalid::for($name, 'an object');
-        }
+        $argument = $this->objectArgument($name);
 
         try {
-            return $type::from($argument);
-        } catch (CannotCreateData $unreadable) {
+            return $type::validateAndCreate($argument);
+        } catch (CannotCreateData|ValidationException $unreadable) {
             throw ToolArgumentInvalid::for($name, "an object of {$type}'s fields", $unreadable);
         }
     }
@@ -407,11 +399,6 @@ final readonly class ToolArguments implements Arrayable
     }
 
     /**
-     * The text of an argument the caller may leave out, or null when it did or sent null.
-     *
-     * @throws ToolArgumentInvalid
-     */
-    /**
      * A data value given as an object, or none when the argument was left out.
      *
      * @template T of Data
@@ -568,5 +555,23 @@ final readonly class ToolArguments implements Arrayable
         }
 
         return "a whole number from 1 to {$largest}";
+    }
+
+    /**
+     * The argument as the fields of an object, refused when it is anything else.
+     *
+     * @return array<string, mixed>
+     *
+     * @throws ToolArgumentInvalid
+     */
+    private function objectArgument(string $name): array
+    {
+        $argument = $this->arguments[$name] ?? null;
+
+        if (! is_array($argument) || array_is_list($argument)) {
+            throw ToolArgumentInvalid::for($name, 'an object');
+        }
+
+        return $argument;
     }
 }

@@ -8,6 +8,7 @@ use Domain\Chat\ChatDomain;
 use Domain\Chat\Commands\DockSource\DockSourceCommand;
 use Domain\Chat\Data\DockResult;
 use Domain\Chat\Enums\DockOutcome;
+use Domain\Chat\Support\Cards\DockIdentity;
 use Illuminate\Support\Str;
 use Tests\Support\DomainBoot;
 use Tests\Support\Entries\Attributes\TestsRoute;
@@ -35,6 +36,6 @@ final class DockControllerDockPostTest extends GuardedRouteEntryTestCase
         return RouteCall::as(Caller::User)
             ->payload(['inboxId' => $inbox->id, 'type' => 'tasks.task', 'id' => $taskId])
             ->reply(DockSourceCommand::class, DockResult::of(DockOutcome::Added, strtolower((string) Str::ulid())))
-            ->expects(DockSourceCommand::class, ['chat' => $inbox->id, 'type' => 'tasks.task', 'id' => $taskId]);
+            ->expects(DockSourceCommand::class, ['chat' => $inbox->id, 'source' => new DockIdentity('tasks.task', $taskId)]);
     }
 }

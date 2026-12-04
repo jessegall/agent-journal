@@ -1,0 +1,39 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Scripts\Commands\LoadScriptTemplate;
+
+use App\Bus\Contracts\CommandHandler;
+use App\Processes\Readers\ProfileDraftReader;
+use App\Profiles\Data\ProfileDraftData;
+use App\Profiles\Dtos\DraftReplacement;
+use App\Profiles\Models\ProfileDraft;
+use App\Profiles\Models\ProfileDraftEdit;
+use App\Scripts\Enums\TemplateInsertion;
+use App\Scripts\ScriptTemplates;
+
+final readonly class LoadScriptTemplateHandler implements CommandHandler
+{
+    public function __construct(private ScriptTemplates $templates, private ProfileDraftReader $drafts) {}
+
+    public function handle(LoadScriptTemplateCommand $command): ProfileDraftData
+    {
+        $draft = ProfileDraft::findLockedForProfile($command->profile);
+        $load = $command->load;
+        $draft->assertWorkingVersion($load->version);
+        $working = $draft->workingSource();
+        $template = $this->templates->sourceFor($load->template);
+
+        $source = match ($load->insertion) {
+            TemplateInsertion::Replace => $template,
+            TemplateInsertion::Append => $working->appending($template),
+        };
+
+        $change = new DraftReplacement($load->version, 0, $working->text, $source->text);
+        $draft->replaceWorkingSource($source);
+        ProfileDraftEdit::create($draft, $change, $command->dispatchedBy());
+
+        return $this->drafts->workingCopy($draft);
+    }
+}

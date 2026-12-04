@@ -12,9 +12,11 @@ use App\Profiles\Data\ProfileKey;
 use App\Profiles\Data\ProfileSettingsData;
 use App\Profiles\Policies\ProfileAdministrationPolicy;
 
-/** @extends Command<int> */
-#[Authorize(ProfileAdministrationPolicy::class, AccessType::Edit)]
+/**
+ * @extends Command<int>
+ */
 #[RetainedActorRequestKey]
+#[Authorize(ProfileAdministrationPolicy::class, AccessType::Edit)]
 final readonly class SaveProfileSettingsDraftCommand extends Command
 {
     public function __construct(

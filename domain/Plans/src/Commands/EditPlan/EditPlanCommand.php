@@ -7,7 +7,7 @@ namespace Domain\Plans\Commands\EditPlan;
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
 use App\Bus\Command;
-use App\Data\Validation\OneLine;
+use App\Data\Attributes\Rules\OneLine;
 use Domain\Plans\Enums\PlanType;
 use Domain\Plans\Models\Plan;
 use Domain\Plans\Policies\PlanPolicy;

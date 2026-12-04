@@ -7,7 +7,7 @@ namespace App\Problems\Enums;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
- * What one change of the Problems console was: a problem opened, its details changed, it was fixed or cleared, it was
+ * What one change of the problems console was: a problem opened, its details changed, it was fixed or cleared, it was
  * handed to an agent, or an owner's preferences changed.
  */
 #[TypeScript]

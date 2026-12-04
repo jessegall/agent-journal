@@ -18,6 +18,7 @@ use Illuminate\Database\Eloquent\Builder;
 use PhpOption\None;
 use PhpOption\Option;
 use PhpOption\Some;
+use Spatie\LaravelData\Optional;
 
 /**
  * The named reads of rules, newest first, for whoever acts in this request; every agent and the user read every rule.
@@ -55,7 +56,7 @@ final readonly class RuleRepository implements RuleResolverContract
             'page' => $page,
             'lastPage' => $lastPage,
             'total' => $total,
-            'selected' => $selected->map(self::viewOf(...))->getOrElse(null),
+            'selected' => $selected->map(self::viewOf(...))->getOrElse(Optional::create()),
             'isSelectionMissing' => $filters->selectedRuleId !== null && $selected->isEmpty(),
         ]);
     }

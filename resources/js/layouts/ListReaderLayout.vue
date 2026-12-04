@@ -41,30 +41,31 @@ withDefaults(
             >
                 <slot name="list" />
             </section>
-            <section
-                v-if="$slots.reader"
-                scroll-region
-                class="relative min-w-0 flex-1 overflow-y-auto @2xl:block"
-                :class="{ hidden: narrowShows === 'list' }"
-            >
-                <template v-if="back && narrowShows === 'reader'">
-                    <div class="px-3 pt-3 @2xl:hidden">
-                        <Button :href="back.href" size="small" preserve-scroll>
-                            <Icon name="arrow" :size="12" class="rotate-180" />
-                            <span>{{ back.label }}</span>
-                        </Button>
-                    </div>
-                </template>
-                <div
-                    class="mx-auto h-full w-full"
-                    :class="{
-                        'max-w-190': readerWidth === 'standard',
-                        'max-w-180': readerWidth === 'settings',
-                    }"
+            <template v-if="$slots.reader">
+                <section
+                    scroll-region
+                    class="relative min-w-0 flex-1 overflow-y-auto @2xl:block"
+                    :class="{ hidden: narrowShows === 'list' }"
                 >
-                    <slot name="reader" />
-                </div>
-            </section>
+                    <template v-if="back && narrowShows === 'reader'">
+                        <div class="px-3 pt-3 @2xl:hidden">
+                            <Button :href="back.href" size="small" preserve-scroll>
+                                <Icon name="arrow" :size="12" class="rotate-180" />
+                                <span>{{ back.label }}</span>
+                            </Button>
+                        </div>
+                    </template>
+                    <div
+                        class="mx-auto h-full w-full"
+                        :class="{
+                            'max-w-190': readerWidth === 'standard',
+                            'max-w-180': readerWidth === 'settings',
+                        }"
+                    >
+                        <slot name="reader" />
+                    </div>
+                </section>
+            </template>
         </div>
     </div>
 </template>

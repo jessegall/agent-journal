@@ -6,7 +6,6 @@ namespace App\Scripts;
 
 use App\Profiles\Enums\DiagnosticCode;
 use App\Profiles\Enums\KeywordCategory;
-use App\Scripts\Data\BooleanOperand;
 use App\Scripts\Data\TextOperand;
 use App\Scripts\Dtos\BlockOperand;
 use App\Scripts\Dtos\CommandOperand;
@@ -133,7 +132,7 @@ final readonly class ScriptParser
 
             $operand = match ($keyword->form) {
                 SyntaxForm::Block => $this->block($cursor, $line, $depth + 1),
-                SyntaxForm::Expression => $this->expression($line),
+                SyntaxForm::Expression => ConditionParser::parse($line),
                 SyntaxForm::CommandKey => $this->command($line),
                 SyntaxForm::Text => $this->text($line),
                 SyntaxForm::Dispatch => $this->dispatch->parse($line),
@@ -146,7 +145,9 @@ final readonly class ScriptParser
         return $statements;
     }
 
-    /** @return class-string|null */
+    /**
+     * @return class-string|null
+     */
     private function typedInput(string $name): string|null
     {
         if (str_starts_with($name, 'EVENT ')) {
@@ -162,7 +163,7 @@ final readonly class ScriptParser
             throw ScriptSyntaxError::at(DiagnosticCode::NestingLimit, $line->source, 'At most four nested blocks.');
         }
 
-        $condition = $this->expression($line);
+        $condition = ConditionParser::parse($line);
         $whenTrue = $this->body($cursor, $depth);
         $whenFalse = [];
 
@@ -208,15 +209,6 @@ final readonly class ScriptParser
         }
 
         return $word->definition;
-    }
-
-    private function expression(ScriptLine $line): BooleanOperand
-    {
-        if (preg_match('/^(?:(NOT)\h+)?([a-z][a-z0-9_]*)\.([a-zA-Z_]\w*)$/D', $line->operand, $parts) !== 1) {
-            throw self::formError($line, 'object.member or NOT object.member');
-        }
-
-        return new BooleanOperand($parts[2], $parts[3], $parts[1] !== '');
     }
 
     private function command(ScriptLine $line): CommandOperand

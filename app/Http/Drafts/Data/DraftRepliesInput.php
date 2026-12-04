@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace App\Http\Drafts\Data;
 
+use App\Data\Attributes\Rules\TextList;
+use Spatie\LaravelData\Attributes\Validation\Max;
+use Spatie\LaravelData\Attributes\Validation\Size;
 use Spatie\LaravelData\Data;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
@@ -26,30 +29,10 @@ final class DraftRepliesInput extends Data
     /**
      * @param  list<string>  $replies
      */
-    public function __construct(public readonly string $noun, public readonly array $replies) {}
-
-    /**
-     * @return array<string, list<string>>
-     */
-    public static function rules(): array
-    {
-        return [
-            'noun' => [
-                'required',
-                'string',
-                'max:64',
-            ],
-            'replies' => [
-                'required',
-                'array',
-                'list',
-                'size:'.self::REPLY_COUNT,
-            ],
-            'replies.*' => [
-                'required',
-                'string',
-                'max:'.self::REPLY_CHARACTER_LIMIT,
-            ],
-        ];
-    }
+    public function __construct(
+        #[Max(64)]
+        public readonly string $noun,
+        #[Size(self::REPLY_COUNT), TextList(self::REPLY_CHARACTER_LIMIT)]
+        public readonly array $replies,
+    ) {}
 }

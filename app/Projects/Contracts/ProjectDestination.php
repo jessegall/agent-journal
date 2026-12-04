@@ -28,6 +28,13 @@ interface ProjectDestination
     public function projectFor(Option $chosen): string;
 
     /**
+     * The id of the project a create goes to when its sender chose none: the one selected.
+     *
+     * @throws ProjectNotChosen when no single project is selected
+     */
+    public function selectedProject(): string;
+
+    /**
      * The owner of a may-be-global create: the named or selected owner. With no choice an unassigned agent writes
      * Global.
      *

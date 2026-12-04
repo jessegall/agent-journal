@@ -148,6 +148,20 @@ final readonly class ClientDeclarations
     }
 
     /**
+     * The installed record menu with the given full key, or none for a key no domain declares or a menu of no record.
+     */
+    public function findRecordMenu(string $key): RegisteredMenu|null
+    {
+        $menu = $this->menus[$key] ?? null;
+
+        if ($menu?->recordParameter === null) {
+            return null;
+        }
+
+        return $menu;
+    }
+
+    /**
      * Every menu the installed domains declare, as checked at start-up.
      *
      * @return list<RegisteredMenu>
@@ -214,12 +228,17 @@ final readonly class ClientDeclarations
     private static function menuItemsOf(array $domains, array $menus): array
     {
         $items = [];
+        $installed = array_map(fn (DomainClient $owner) => $owner->name, $domains);
 
         foreach ($domains as $owner) {
             $itemKeys = array_map(fn (MenuItem $item) => $item->key, $owner->menuItems);
             self::assertUniqueKeys($owner, 'menu item', $itemKeys);
 
             foreach ($owner->menuItems as $item) {
+                if ($item->optionalOwner !== null && ! in_array($item->optionalOwner, $installed, true)) {
+                    continue;
+                }
+
                 $registered = RegisteredMenuItem::of($owner, $item, $menus);
                 $items[$registered->menu->key][] = $registered;
             }

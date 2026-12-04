@@ -15,9 +15,8 @@ use Domain\Tasks\Models\TaskRun;
 use Domain\Tasks\Policies\TaskRunPolicy;
 
 /**
- * Takes up an unfinished run whose claim ended, such as after a seat change, keeping its number and its history.
- *
- * The run claim reads unlocked inbox membership and the current claim's authorization.
+ * Takes up an unfinished run whose claim ended, such as after a seat change, keeping its number and its history. The
+ * run claim reads unlocked inbox membership and the current claim's authorization.
  *
  * @extends Command<int>
  */

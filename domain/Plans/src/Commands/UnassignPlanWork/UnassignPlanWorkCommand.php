@@ -16,7 +16,6 @@ use Domain\Plans\Policies\PlanPolicy;
 
 /**
  * Releases a plan or phase and its unfinished work from the holder the caller saw, in one repeatable-read transaction.
- *
  * The plan's unfinished descendants are read without locking all of their phase and task rows.
  *
  * @extends Command<AssignmentResult>

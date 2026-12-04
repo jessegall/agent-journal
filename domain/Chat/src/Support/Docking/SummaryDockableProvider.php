@@ -26,7 +26,9 @@ final readonly class SummaryDockableProvider implements DockableProvider
     public function requireReadable(DockDefinition $definition, string $id): Dockable
     {
         try {
-            return new SummaryDockable($this->summaries->providerOf($definition->type)->requireReadable($id));
+            $provider = $this->summaries->providerOf($definition->type);
+
+            return new SummaryDockable($provider->requireReadable($id), $provider->icon());
         } catch (RecordUnavailable $unavailable) {
             throw DockSourceUnavailable::unreadable($definition->type, $id, $unavailable);
         }
@@ -43,11 +45,13 @@ final readonly class SummaryDockableProvider implements DockableProvider
 
     public function cardsFor(DockDefinition $definition, array $ids, CardContext $context): array
     {
-        $visibleSummaries = $this->summaries->providerOf($definition->type)->visibleSummaries($ids);
+        $provider = $this->summaries->providerOf($definition->type);
+        $visibleSummaries = $provider->visibleSummaries($ids);
+        $icon = $provider->icon();
 
         return array_map(
-            function (RecordSummary $summary) use ($definition, $context) {
-                $dockable = new SummaryDockable($summary);
+            function (RecordSummary $summary) use ($definition, $context, $icon) {
+                $dockable = new SummaryDockable($summary, $icon);
 
                 return new ComposedCard($dockable->identifyFor($definition), $dockable->composeDockCard($context));
             },

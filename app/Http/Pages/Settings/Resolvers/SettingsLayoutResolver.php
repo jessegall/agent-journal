@@ -15,7 +15,9 @@ use App\Http\View\Settings\SettingRowView;
 use App\Http\View\Settings\SettingsGroupView;
 use App\Settings\Setting\SettingRegistry;
 
-/** @extends Resolver<ListPageLayoutData> */
+/**
+ * @extends Resolver<ListPageLayoutData>
+ */
 final class SettingsLayoutResolver extends Resolver
 {
     private const string DOMAIN_SWITCH = 'domain_';
@@ -52,7 +54,7 @@ final class SettingsLayoutResolver extends Resolver
     private function emptyNotice(): PageNoticeData
     {
         if ($this->setup->resolve()) {
-            return new PageNoticeData(Icon::Settings, 'Settings are being set up', '');
+            return new PageNoticeData(Icon::Settings, 'Settings are being set up', 'They show here once the journal has set them up.');
         }
 
         return new PageNoticeData(Icon::Settings, 'No settings', 'There are no settings available.');
@@ -61,7 +63,7 @@ final class SettingsLayoutResolver extends Resolver
     private function rowOf(SettingsGroupView $group): ListPageRowData
     {
         $name = array_find($group->rows, fn (SettingRowView $row) => $row->key === 'display_name');
-        $line = $group->isSwitched ? null : ($name?->text ?? $group->description);
+        $line = $group->isSwitched ? null : ($name->text ?? $group->description);
 
         $heading = $group->owner === SettingRegistry::CORE && ! str_starts_with($group->key, self::DOMAIN_SWITCH)
             ? 'This journal'

@@ -6,7 +6,9 @@ namespace App\States\Attributes;
 
 use Attribute;
 
-/** The key a renamed state property keeps in saved frames. */
+/**
+ * The key a renamed state property keeps in saved frames.
+ */
 #[Attribute(Attribute::TARGET_PROPERTY)]
 final readonly class StoredStateName
 {

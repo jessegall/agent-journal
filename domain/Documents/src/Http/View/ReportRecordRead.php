@@ -16,6 +16,7 @@ use Domain\Documents\Contracts\Reports\ReportRepository;
 use Domain\Documents\Data\RecordInspection;
 use Domain\Documents\Http\Requests\RecordPageRequest;
 use Domain\Documents\Support\RecordPageQuery;
+use Spatie\LaravelData\Optional;
 
 /**
  * One report read for its own page: the report and its text, and only the tab the page was opened at.
@@ -70,9 +71,9 @@ final readonly class ReportRecordRead
         RecordIdentity $identity,
         RecordPageRequest $input,
         int $number,
-    ): RecordCommentsPartData|null {
+    ): RecordCommentsPartData|Optional {
         if ($tab !== 'text') {
-            return null;
+            return Optional::create();
         }
 
         return RecordCommentsPartData::from([
@@ -95,10 +96,10 @@ final readonly class ReportRecordRead
         return $this->reports->links($number);
     }
 
-    private function details(string $tab, int $number): RecordInspection|null
+    private function details(string $tab, int $number): RecordInspection|Optional
     {
         if ($tab !== 'details') {
-            return null;
+            return Optional::create();
         }
 
         return $this->reports->inspect($number);

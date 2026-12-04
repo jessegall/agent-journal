@@ -6,7 +6,9 @@ namespace App\Actors;
 
 use App\Access\Models\User;
 use App\Actors\Concerns\ComparesTypeAndId;
+use App\Actors\Concerns\IdentifiesActor;
 use App\Actors\Contracts\Actor;
+use App\Actors\Contracts\ActorIdentity;
 use App\Actors\Contracts\StoredActor;
 use App\Actors\Exceptions\InvalidActorText;
 use App\Agents\Models\Agent;
@@ -17,13 +19,14 @@ use App\Agents\Models\Agent;
 final readonly class ActorReference implements Actor
 {
     use ComparesTypeAndId;
+    use IdentifiesActor;
 
     private function __construct(
         public string $type,
         public string $id,
     ) {}
 
-    public static function of(Actor $actor): self
+    public static function of(ActorIdentity $actor): self
     {
         return new self($actor->actorType(), $actor->actorId());
     }

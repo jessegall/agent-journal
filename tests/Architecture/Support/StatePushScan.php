@@ -4,89 +4,181 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Support;
 
+use App\Agents\Models\AgentStackRow;
 use App\Agents\States\Delivery\StateEventDelivery;
+use App\Bus\Contracts\StatePushes;
+use App\Bus\EventUnitLifecycle;
+use App\Bus\Results\ResultWork;
+use App\Drivers\Hooks\Pipes\Answer\SaveCall;
+use App\Providers\HooksServiceProvider;
 use App\Sessions\States\Support\SessionStateLifecycle;
 use App\States\AddressedStackPush;
 use App\States\AgentStack;
-use App\States\AgentStacks;
-use App\States\AgentState;
-use App\States\Contracts\Work\AgentStacks as AgentStacksContract;
 use App\States\Contracts\Work\StackEditor;
+use App\States\Contracts\Work\UserStack as UserStackContract;
 use App\States\EngineStacks;
 use App\States\Mutations\StatePush;
+use App\States\StackStatePushService;
+use App\States\UserStack;
 use PhpParser\Node;
-use PhpParser\Node\Expr\MethodCall;
-use PhpParser\Node\Expr\NullsafeMethodCall;
+use PhpParser\Node\Expr;
 use PhpParser\Node\Identifier;
 use PhpParser\Node\Name;
-use PhpParser\Node\Stmt\ClassLike;
+use PhpParser\Node\Stmt;
 use PhpParser\NodeFinder;
 use Tests\Support\ScanCache\FileScan;
 
-/** @implements FileScan<int> */
+/**
+ * @implements FileScan<string>
+ */
 final readonly class StatePushScan implements FileScan
 {
+    private const array WRITERS = [
+        AgentStack::class => ['withStateOnTop', 'withLiveFrameLifted'],
+        AgentStackRow::class => ['create', 'saveFrames'],
+        AddressedStackPush::class => ['push'],
+        EngineStacks::class => ['push', 'keepValues'],
+        StackEditor::class => ['pushOverReplyState'],
+        StatePush::class => ['push', 'prepare', 'settle', 'persist'],
+        StatePushes::class => ['prepare', 'persistNext'],
+        StackStatePushService::class => ['prepare', 'persistNext'],
+        UserStack::class => ['push'],
+        UserStackContract::class => ['push'],
+    ];
+
     private const array ENGINE = [
-        AgentStack::class,
-        AgentStacks::class,
-        EngineStacks::class,
-        AddressedStackPush::class,
-        StateEventDelivery::class,
-        StatePush::class,
-        SessionStateLifecycle::class,
+        AddressedStackPush::class => ['push'],
+        AgentStack::class => ['reply'],
+        EngineStacks::class => ['push', 'popExposed', 'keepValues'],
+        EventUnitLifecycle::class => ['finish', 'pushes'],
+        HooksServiceProvider::class => ['register'],
+        ResultWork::class => ['prepareNextPush', 'persistNextPreparedPush'],
+        SaveCall::class => ['handle'],
+        SessionStateLifecycle::class => ['open'],
+        StackStatePushService::class => ['prepare', 'persistNext'],
+        StateEventDelivery::class => ['evaluate', 'place', 'recover'],
+        StatePush::class => ['push', 'prepare', 'settle', 'persist'],
+        UserStack::class => ['push'],
     ];
 
-    private const array STACK_TYPES = [AgentStacks::class, AgentStacksContract::class, StackEditor::class, StatePush::class];
+    private DeclaredTypes $types;
 
-    private const array METHODS = [
-        'activateForCaller', 'liftForCaller', 'offerFor', 'pushFor', 'pushForSession', 'pushOnceFor',
-        'pushOnceForSession', 'pushOverReplyState', 'withLiveFrameLifted', 'withStateOnTop',
-    ];
+    public function __construct()
+    {
+        $this->types = new DeclaredTypes(self::replyTypes(...));
+    }
 
     public function key(): string
     {
-        return 'state-pushes-1';
+        return 'state-pushes-3';
     }
 
     public function resultsIn(ParsedFile $file): array
     {
         $finder = new NodeFinder();
-        $classes = $finder->findInstanceOf($file->statements, ClassLike::class);
         $findings = [];
 
-        foreach ($classes as $class) {
-            $name = $class->namespacedName?->toString();
-
-            if ($name !== null && (in_array($name, self::ENGINE, true) || is_a($name, AgentState::class, true))) {
+        foreach ($finder->find($file->statements, self::isCall(...)) as $call) {
+            if (! $call instanceof Expr\MethodCall && ! $call instanceof Expr\NullsafeMethodCall
+                && ! $call instanceof Expr\StaticCall && ! $call instanceof Expr\FuncCall) {
                 continue;
             }
 
-            $stackTypes = $finder->find($class->stmts, self::isStackType(...));
+            $finding = $this->finding($call);
 
-            foreach ($finder->find($class->stmts, self::isMethodCall(...)) as $call) {
-                if (! $call->name instanceof Identifier) {
-                    continue;
-                }
-
-                $method = $call->name->toString();
-
-                if (in_array($method, self::METHODS, true)
-                    || ($stackTypes !== [] && in_array($method, ['push', 'lift', 'activate'], true))) {
-                    $findings[] = $call->getStartLine();
-                }
+            if ($finding !== null) {
+                $findings[] = $finding;
             }
         }
 
         return $findings;
     }
 
-    private static function isStackType(Node $node): bool
+    private static function isCall(Node $node): bool
     {
-        return $node instanceof Name && in_array($node->toString(), self::STACK_TYPES, true);
+        return $node instanceof Expr\MethodCall || $node instanceof Expr\NullsafeMethodCall
+            || $node instanceof Expr\StaticCall || $node instanceof Expr\FuncCall;
     }
 
-    private static function isMethodCall(Node $node): bool
+    private function finding(Expr\MethodCall|Expr\NullsafeMethodCall|Expr\StaticCall|Expr\FuncCall $call): string|null
     {
-        return $node instanceof MethodCall || $node instanceof NullsafeMethodCall;
+        $owner = DeclaredTypes::enclosing($call, Stmt\ClassLike::class);
+        $method = DeclaredTypes::enclosing($call, Stmt\ClassMethod::class);
+        $class = $owner?->namespacedName?->toString();
+        $caller = $method?->name->toString();
+
+        if ($class !== null && in_array($caller, self::ENGINE[$class] ?? [], true)) {
+            return null;
+        }
+
+        $write = $this->writerCalled($call, $class) ?? $this->capabilityPassed($call);
+
+        return $write === null ? null : $call->getStartLine().": {$class}::{$caller} calls {$write}";
+    }
+
+    private function writerCalled(
+        Expr\MethodCall|Expr\NullsafeMethodCall|Expr\StaticCall|Expr\FuncCall $call,
+        string|null $class,
+    ): string|null {
+        if (! $call->name instanceof Identifier || $call instanceof Expr\FuncCall) {
+            return null;
+        }
+
+        $method = $call->name->toString();
+        $receivers = $call instanceof Expr\StaticCall
+            ? ($call->class instanceof Name ? [$call->class->toString()] : $this->types->typesOf($call->class))
+            : $this->receiversOf($call->var, $class);
+
+        foreach ($receivers as $receiver) {
+            if (in_array($method, self::WRITERS[$receiver] ?? [], true)) {
+                return "{$receiver}::{$method}";
+            }
+        }
+
+        return null;
+    }
+
+    private function capabilityPassed(Expr\MethodCall|Expr\NullsafeMethodCall|Expr\StaticCall|Expr\FuncCall $call): string|null
+    {
+        if ($call->isFirstClassCallable()) {
+            return null;
+        }
+
+        foreach ($call->getArgs() as $argument) {
+            $types = $this->types->typesOf($argument->value);
+
+            foreach ($types as $type) {
+                if (isset(self::WRITERS[$type]) && ! in_array($type, [AgentStack::class, AgentStackRow::class], true)) {
+                    return "with the {$type} writing capability";
+                }
+            }
+        }
+
+        return null;
+    }
+
+    /**
+     * @return list<string>
+     */
+    private function receiversOf(Expr $receiver, string|null $class): array
+    {
+        if ($receiver instanceof Expr\Variable && $receiver->name === 'this' && $class !== null) {
+            return [$class];
+        }
+
+        return $this->types->typesOf($receiver);
+    }
+
+    /**
+     * @param  list<string>  $receivers
+     * @return list<string>|null
+     */
+    private static function replyTypes(array $receivers, string $method): array|null
+    {
+        if (in_array(AgentStack::class, $receivers, true) && $method === 'withoutexposedinactive') {
+            return [AgentStack::class];
+        }
+
+        return null;
     }
 }

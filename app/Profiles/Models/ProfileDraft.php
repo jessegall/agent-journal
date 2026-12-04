@@ -107,7 +107,9 @@ final class ProfileDraft extends JournalModel implements ReadableModel
 
     // ----------[ Mutations ]----------
 
-    /** Stores the owner's pending settings against the specified active revision. */
+    /**
+     * Stores the owner's pending settings against the specified active revision.
+     */
     public function stageSettings(ProfileSettingsData $settings, int $version, int $activeRevision): int
     {
         $this->assertSettingsVersion($version);
@@ -115,11 +117,14 @@ final class ProfileDraft extends JournalModel implements ReadableModel
         $this->base_active_revision = $activeRevision;
         $this->settings_version++;
         $this->saveAndAssert();
+        $this->raise(new ProfileDraftChanged($this->profile_key, $this->working_version, $this->revision));
 
         return $this->settings_version;
     }
 
-    /** Reads the pending settings only at the requested draft and active revisions. */
+    /**
+     * Reads the pending settings only at the requested draft and active revisions.
+     */
     public function settingsAt(int $version, int $activeRevision): ProfileSettingsData
     {
         $this->assertSettingsVersion($version);
@@ -128,30 +133,46 @@ final class ProfileDraft extends JournalModel implements ReadableModel
         return $this->settings_draft;
     }
 
-    /** Clears the pending settings after their activation. */
+    /**
+     * Clears the pending settings after their activation.
+     */
     public function finishSettings(): int
     {
         $this->settings_draft = null;
         $this->base_active_revision = null;
         $this->settings_version++;
         $this->saveAndAssert();
+        $this->raise(new ProfileDraftChanged($this->profile_key, $this->working_version, $this->revision));
 
         return $this->settings_version;
     }
 
-    /** Applies one versioned byte replacement to the shared working copy. */
+    /**
+     * Applies one versioned byte replacement to the shared working copy.
+     */
     public function edit(DraftReplacement $change): void
     {
         $source = $this->workingSource();
         $change->assertMatches($source->text);
         $text = substr_replace($source->text, $change->after, $change->start, strlen($change->before));
-        $this->working_source = new ScriptSource($text, $source->commands);
+        $changed = $source->withText($text);
+        $this->replaceWorkingSource($changed);
+    }
+
+    /**
+     * Puts the source in place of the draft's working source, as one new working version.
+     */
+    public function replaceWorkingSource(ScriptSource $source): void
+    {
+        $this->working_source = $source;
         $this->working_version++;
         $this->saveAndAssert();
         $this->raise(new ProfileDraftChanged($this->profile_key, $this->working_version, $this->revision));
     }
 
-    /** Keeps the saved revision and synchronizes its working source. */
+    /**
+     * Keeps the saved revision and synchronizes its working source.
+     */
     public function keepRevision(ProfileDraftRevision $revision): void
     {
         $source = $revision->script_source;
@@ -211,7 +232,9 @@ final class ProfileDraft extends JournalModel implements ReadableModel
         }
     }
 
-    /** @phpstan-assert ProfileSettingsData $this->settings_draft */
+    /**
+     * @phpstan-assert ProfileSettingsData $this->settings_draft
+     */
     private function assertStagedSettings(int $activeRevision): void
     {
         if ($this->settings_draft === null) {

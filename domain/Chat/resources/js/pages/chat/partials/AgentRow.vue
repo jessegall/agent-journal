@@ -17,7 +17,7 @@ import RunningCommand from "./RunningCommand.vue";
 const props = defineProps<{
     agent: AgentOptionData;
     inboxId: string;
-    seed: RunningCommandData | null;
+    seed?: RunningCommandData;
     isMenuOnly?: boolean;
     removal?: { inboxId: string; agentIds: string[] } | null;
 }>();

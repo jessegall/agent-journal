@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Domain\Sequences\Http\Pages\Sequences\Resolvers;
 
-use Spatie\LaravelData\Optional;
 use App\Http\Pages\Resolver;
 use Domain\Sequences\Http\Requests\NewSequenceRequest;
 use Domain\Sequences\Http\View\SequenceDetail;
+use Spatie\LaravelData\Optional;
 
 /**
  * The sequence the Sequences page shows beside the list; none while an editor is open or none is named.

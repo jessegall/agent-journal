@@ -164,11 +164,11 @@ function accountRow(id: string, label: string): AccountRowData {
     };
 }
 
-function openWizard() {
+function openWizard(accountFormProp?: string) {
     return mount(AddAccountWizard, {
         attachTo: document.body,
         global: { stubs: { teleport: true } },
-        props: { request: { kind: "new" }, methods, attempts: [], rows: [] },
+        props: { request: { kind: "new" }, methods, attempts: [], rows: [], accountFormProp },
     });
 }
 
@@ -201,6 +201,30 @@ afterEach(() => {
 });
 
 describe("AddAccountWizard", () => {
+    it.each(["claude-code", "codex"])("shows the %s challenge on New chat without reopening", async (driver) => {
+        const view = openWizard("addAccountForm");
+        if (driver === "codex") {
+            await button(view, "Codex").trigger("click");
+        }
+        vi.mocked(fetch).mockResolvedValue(
+            new Response(JSON.stringify({ address: "https://example.test/sign-in", code: "CODE" })),
+        );
+
+        await view.findAll('[role="radio"]')
+            .find((card) => card.text().includes("Sign in with Claude"))!
+            .trigger("click");
+        await button(view, "Continue").trigger("click");
+        expect(forms[0].submit).toHaveBeenCalledWith(
+            expect.anything(),
+            expect.objectContaining({ only: ["addAccountForm"] }),
+        );
+        await view.setProps({ attempts: [attempt("starting", { method: "oauth", driver })] });
+        expect(view.find('a[target="_blank"]').exists()).toBe(false);
+        await view.setProps({ attempts: [attempt("waiting", { method: "oauth", driver })] });
+        await flushPromises();
+        expect(view.get('a[target="_blank"]').attributes("href")).toBe("https://example.test/sign-in");
+    });
+
     it("starts one sign-in however often Continue is pressed", async () => {
         const view = openWizard();
         await flushPromises();
@@ -713,7 +737,7 @@ describe("AddAccountWizard", () => {
         expect(view.find('[data-mark="done"]').exists()).toBe(true);
 
         await button(view, "Done").trigger("click");
-        expect(view.emitted("close")).toHaveLength(1);
+        expect(view.emitted("close")).toEqual([["closed", "account-1"]]);
         view.unmount();
     });
 

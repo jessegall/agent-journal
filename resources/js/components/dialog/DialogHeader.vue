@@ -6,9 +6,7 @@ import IconButton from "@components/button/IconButton.vue";
  * The top of a Dialog, 48 high with padding 0 8 0 16 and a --line border below: a leading slot (an Avatar), the
  * DialogTitle that takes the free width, a trailing slot (guide dots) and a close IconButton that emits close.
  */
-withDefaults(defineProps<{ title: string; closeLabel?: string }>(), {
-    closeLabel: "Close",
-});
+defineProps<{ title: string }>();
 
 const emit = defineEmits<{ close: [] }>();
 </script>
@@ -18,6 +16,6 @@ const emit = defineEmits<{ close: [] }>();
         <slot name="leading" />
         <DialogTitle>{{ title }}</DialogTitle>
         <slot name="trailing" />
-        <IconButton icon="close" :label="closeLabel" :tooltip="false" @click="emit('close')" />
+        <IconButton icon="close" label="Close" :tooltip="false" @click="emit('close')" />
     </div>
 </template>

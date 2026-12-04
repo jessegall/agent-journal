@@ -9,6 +9,8 @@ use App\Agents\Models\AgentSession;
 use App\Docker\Exceptions\ImageBuildFailed;
 use App\Docker\Exceptions\MountsRefused;
 use App\Drivers\AgentContainerService;
+use App\Drivers\Contracts\AgentDriver;
+use App\Drivers\Contracts\ContainerDriver;
 use App\Drivers\Dtos\RunExit;
 use App\Drivers\Enums\WorkAdmission;
 use App\Sessions\Models\SessionTurn;
@@ -17,8 +19,8 @@ use PhpOption\Option;
 /**
  * A driver whose turns the journal runs, each in a container of its image.
  *
- * @phpstan-require-implements \App\Drivers\Contracts\AgentDriver
- * @phpstan-require-implements \App\Drivers\Contracts\ContainerDriver
+ * @phpstan-require-implements AgentDriver
+ * @phpstan-require-implements ContainerDriver
  */
 trait RunsInContainers
 {

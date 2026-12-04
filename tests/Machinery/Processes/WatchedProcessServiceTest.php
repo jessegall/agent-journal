@@ -8,7 +8,10 @@ use App\Processes\Commands\StartProcess\StartProcessCommand;
 use App\Processes\Commands\StopProcessRun\StopProcessRunCommand;
 use App\Processes\Enums\LifecycleStatus;
 use App\Processes\Events\ProcessRunConsumed;
+use App\Processes\Models\ProcessRun;
 use App\Processes\Watched\WatchedProcessService;
+use App\Projects\CurrentProject;
+use App\Projects\Dtos\ProjectSelection;
 use App\Shell\Enums\ShellCommandGroup;
 use Tests\Support\Entries\Attributes\TestsMachinery;
 use Tests\Support\RefreshHookDatabase;
@@ -32,7 +35,7 @@ final class WatchedProcessServiceTest extends TestCase
         config(['journal.processes.runner' => true]);
         $this->journal->owner()->agent('Builder')->holdSupervisorStarts();
         $this->journal->sessionOf('Builder')->runIn('container-1');
-        $this->number = $this->journal->runAs('Builder', new StartProcessCommand('sleep 300', ShellCommandGroup::Tool));
+        $this->number = $this->journal->runAs('Builder', new StartProcessCommand('sleep 300', 'wait five minutes', ShellCommandGroup::Tool));
     }
 
     public function test_a_run_stopped_before_its_claim_is_left_alone(): void
@@ -53,5 +56,16 @@ final class WatchedProcessServiceTest extends TestCase
 
         $this->assertSame([LifecycleStatus::Stopped, null], [$run->lifecycle, $run->exec_id]);
         $this->assertSame(LifecycleStatus::Stopped, $run->parts()->sole()->lifecycle);
+    }
+
+    public function test_a_supervisor_with_no_project_chosen_claims_its_run_of_a_project(): void
+    {
+        $runId = $this->journal->runOfOutput($this->number)->id;
+        $this->journal->stopOutputAt($this->number, ProcessRunConsumed::class, 'owner-stop');
+        $this->app->make(CurrentProject::class)->select(ProjectSelection::none());
+
+        $this->app->make(WatchedProcessService::class)->supervise($runId);
+
+        $this->assertSame(LifecycleStatus::Stopped, ProcessRun::findForAnyActor($runId)->lifecycle);
     }
 }

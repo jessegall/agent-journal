@@ -21,13 +21,16 @@ final readonly class DispatchKeyword implements ScriptStatement
     public static function definition(): ScriptKeywordDefinition
     {
         return ScriptKeywordDefinition::statement(
-            'DISPATCH', SyntaxForm::Dispatch, self::class, 'Dispatch an application command.',
+            'DISPATCH',
+            SyntaxForm::Dispatch,
+            self::class,
+            'Dispatch an application command.',
         );
     }
 
     public function compile(ParsedStatement $statement, CompileContext $context): Instruction
     {
-        throw ScriptSyntaxError::at(DiagnosticCode::InvalidForm, $statement->source, 'Expected a typed trigger.');
+        return $context->dispatch($statement);
     }
 
     public function execute(Instruction $instruction, RunContext $context): StepOutcome

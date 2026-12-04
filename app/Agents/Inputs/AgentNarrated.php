@@ -14,7 +14,7 @@ use App\States\Data\StackTarget;
 use App\States\Decisions\Contracts\ReplyPart;
 use App\States\Decisions\Decision;
 use App\States\Inputs\Contracts\HookHandler;
-use App\Support\Inputs\Dtos\HookIdentity;
+use App\Support\Inputs\Data\HookIdentity;
 use Generator;
 use PhpOption\None;
 use PhpOption\Option;
@@ -45,9 +45,9 @@ final readonly class AgentNarrated implements HookInput
     }
 
     /**
-     * @return ReplyPart|Command<mixed>|Event|AgentState|Generator<int, ReplyPart|Command<mixed>|Event|AgentState>
+     * @return ReplyPart|Command<mixed>|Event|AgentState|Generator<int, ReplyPart|Command<mixed>|Event|AgentState>|null
      */
-    public function replyBy(HookHandler $state): ReplyPart|Command|Event|AgentState|Generator
+    public function replyBy(HookHandler $state): ReplyPart|Command|Event|AgentState|Generator|null
     {
         return $state->onAgentNarrated($this);
     }
@@ -62,7 +62,5 @@ final readonly class AgentNarrated implements HookInput
         return None::create();
     }
 
-    public function recordTool(RunningTools $tools, StackTarget $target, Decision $decision): void
-    {
-    }
+    public function recordTool(RunningTools $tools, StackTarget $target, Decision $decision): void {}
 }

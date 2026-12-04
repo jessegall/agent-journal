@@ -54,7 +54,7 @@ const actions = { primary: addAccount, secondary: [], menu: [], menuLabel: "More
 const empty = { icon: "accounts", title: "No accounts yet", text: "Add one." } as const;
 const start = { icon: "accounts", title: "Accounts", text: "Choose one." } as const;
 const layout = listPageLayout({ rows: [row], rowComponent, actions, empty, start });
-const base = { chosen: null, back: null, layout, reader: undefined, addForm: null };
+const base = { chosen: null, back: null, layout, reader: undefined, addForm: undefined };
 
 describe("the Accounts page", () => {
     it("draws each account through the account row with its kind and sign-in state, and asks to choose one", async () => {
@@ -92,6 +92,29 @@ describe("the Accounts page", () => {
         expect(view.get("[data-account-reader]").text()).toContain("New starts run on Home, the default.");
         expect((view.get("[data-account-name]").element as HTMLInputElement).value).toBe("Work");
         expect(view.get("[data-account-reader]").text()).toContain("Remove account");
+    });
+
+    it("shows a meter of each usage window of the chosen account", () => {
+        const window = {
+            limitId: "claude",
+            slot: "five_hour",
+            usedPercent: 42,
+            windowMinutes: 300,
+            resetsAt: null,
+            observedAt: "2026-12-04T10:00:00Z",
+        } as const;
+        const view = mount(Accounts, {
+            props: {
+                ...base,
+                chosen: "acc-1",
+                reader: {
+                    rename: { name: "rename", title: "Name", url: "/accounts/acc-1", fields: [], sendLabel: "Name",
+                        confirmation: "", draftNoun: null, guidedWay: "", allowsGlobal: false },
+                    account: { ...work, usage: { windows: [window] } }, startAccountId: "acc-1", startAccountLabel: "Work", hasStartDefault: true },
+            },
+        });
+
+        expect(view.get("[data-account-reader] [aria-valuenow]").attributes("aria-valuenow")).toBe("42");
     });
 
     it("opens the sign-in beside the list while an account is being added", () => {

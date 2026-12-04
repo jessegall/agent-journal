@@ -7,6 +7,7 @@ namespace Domain\Tasks\Support;
 use App\Access\Contracts\CurrentAuthorizer;
 use App\Agents\Enums\AccessType;
 use App\Assignments\Contracts\AssigneeRepository;
+use App\Http\Navigation\Enums\Icon;
 use App\Projects\Dtos\ProjectOwner;
 use App\Records\Contracts\SummaryProvider;
 use App\Records\Dtos\RecordSummary;
@@ -25,6 +26,11 @@ use Illuminate\Database\Eloquent\Collection;
 final readonly class TaskSummaries implements SummaryProvider
 {
     public function __construct(private AssigneeRepository $assignees, private CurrentAuthorizer $authorizer) {}
+
+    public function icon(): Icon
+    {
+        return Icon::Tasks;
+    }
 
     public function requireReadable(string $id): RecordSummary
     {

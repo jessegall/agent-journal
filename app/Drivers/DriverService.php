@@ -8,8 +8,8 @@ use App\Accounts\Enums\SignInMethod;
 use App\Accounts\Exceptions\SignInRefused;
 use App\Drivers\Contracts\AgentDriver;
 use App\Drivers\Contracts\ContainerDriver;
-use App\Drivers\Contracts\TerminalDriver;
 use App\Drivers\Contracts\SignInProtocol;
+use App\Drivers\Contracts\TerminalDriver;
 use App\Drivers\Exceptions\DriverUnknown;
 use Illuminate\Container\Attributes\Config;
 use Illuminate\Contracts\Container\Container;
@@ -38,7 +38,10 @@ final readonly class DriverService
      */
     public function all(): array
     {
-        return [...$this->containerDrivers(), ...$this->terminalDrivers()];
+        return [
+            ...$this->containerDrivers(),
+            ...$this->terminalDrivers(),
+        ];
     }
 
     /**
@@ -57,6 +60,14 @@ final readonly class DriverService
     public function terminalDrivers(): array
     {
         return array_map(fn (string $driver) => $this->container->make($driver), $this->terminalDrivers);
+    }
+
+    /**
+     * Whether a container driver has the key, as one that runs only in local development may not.
+     */
+    public function hasContainerDriver(string $key): bool
+    {
+        return array_any($this->containerDrivers(), fn (ContainerDriver $driver) => $driver->key() === $key);
     }
 
     /**

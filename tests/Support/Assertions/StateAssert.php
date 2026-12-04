@@ -142,7 +142,7 @@ final class StateAssert extends Assert
     }
 
     /**
-     * What the state itself answered the last hook, before any frame under it had a say.
+     * What the frame and its receivers answered before any frame below it had a say.
      */
     public function replies(ReplyType $expected): static
     {
@@ -151,7 +151,11 @@ final class StateAssert extends Assert
         );
 
         PHPUnit::assertNotSame([], $own, "The state {$this->typeKeyOfState()} was not asked the last hook.");
-        PHPUnit::assertSame($expected, $own[0]->reply);
+        $terminal = array_find($own, static fn (WalkStep $step) => $step->reply->endsFrameWalk());
+        $rewrite = array_find($own, static fn (WalkStep $step) => $step->reply === ReplyType::Rewrite);
+        $reply = $terminal ?? $rewrite ?? $own[0];
+
+        PHPUnit::assertSame($expected, $reply->reply);
 
         return $this;
     }

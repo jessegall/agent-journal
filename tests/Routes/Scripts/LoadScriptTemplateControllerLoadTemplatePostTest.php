@@ -1,0 +1,57 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Routes\Scripts;
+
+use App\Scripts\Commands\SaveScriptTemplate\SaveScriptTemplateCommand;
+use App\Scripts\Data\ScriptSource;
+use Illuminate\Support\Str;
+use Inertia\Testing\AssertableInertia;
+use Tests\Support\CommitsHookRows;
+use Tests\Support\Entries\Attributes\TestsRoute;
+use Tests\TestCase;
+
+#[TestsRoute('POST', 'scripts.load-template')]
+final class LoadScriptTemplateControllerLoadTemplatePostTest extends TestCase
+{
+    use CommitsHookRows;
+
+    protected const array TABLES = ['script_templates', 'profile_draft_edits', 'profile_drafts'];
+
+    public function test_the_profile_editor_lists_and_loads_a_built_in_template(): void
+    {
+        $journal = $this->journal->owner()->installProfiles();
+        $profile = ['profile' => 'agent'];
+        $source = new ScriptSource('# Review the branch');
+        $saved = $journal->run(new SaveScriptTemplateCommand('Branch review', 'Ask for the diff.', $source));
+        $journal->get('scripts.profile-script', $profile)
+            ->assertInertia(fn (AssertableInertia $page) => $page
+                ->missing('templates')
+                ->reloadOnly('templates', fn (AssertableInertia $picker) => $picker
+                    ->where('templates.examples.0.key', 'review-a-working-tree')
+                    ->where('templates.saved.0.key', $saved->id)
+                    ->missing('templates.saved.0.source')));
+
+        $journal->post('scripts.load-template', $profile, payload: [
+            'template' => 'review-a-working-tree',
+            'insertion' => 'replace',
+            'version' => 0,
+        ], headers: $this->requestKey())->assertRedirect();
+
+        $journal->get('scripts.profile-script', $profile)
+            ->assertInertia(fn (AssertableInertia $page) => $page
+                ->loadDeferredProps(fn (AssertableInertia $loaded) => $loaded
+                    ->where('script.draft.workingVersion', 1)
+                    ->where('script.draft.revision', 0)
+                    ->where('script.draft.source', fn (string $source): bool => str_contains($source, 'Read the diff'))));
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    private function requestKey(): array
+    {
+        return ['Idempotency-Key' => (string) Str::ulid()];
+    }
+}

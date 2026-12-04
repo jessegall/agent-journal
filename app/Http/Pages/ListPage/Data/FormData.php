@@ -6,9 +6,12 @@ namespace App\Http\Pages\ListPage\Data;
 
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Data;
+use Spatie\LaravelData\Optional;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
-/** The fields, labels and destination of a page action that submits a form. */
+/**
+ * The fields, labels and destination of a page action that submits a form.
+ */
 #[TypeScript]
 final class FormData extends Data
 {
@@ -26,6 +29,7 @@ final class FormData extends Data
         public readonly string|null $draftNoun = null,
         public readonly string $guidedWay = 'Write it with an agent',
         public readonly bool $allowsGlobal = false,
+        public readonly bool|Optional $usesProject = new Optional(),
     ) {}
 
     /**
@@ -70,5 +74,10 @@ final class FormData extends Data
     public function allowingGlobal(): self
     {
         return clone ($this, ['allowsGlobal' => true]);
+    }
+
+    public function outsideProjects(): self
+    {
+        return clone ($this, ['usesProject' => false]);
     }
 }

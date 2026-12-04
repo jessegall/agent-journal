@@ -73,7 +73,8 @@ function save(): void {
                 }
             },
             onUncertain: () => {
-                localRefusal.value = "We could not confirm the change. Open the dialog again to see the current projects.";
+                localRefusal.value =
+                    "We could not confirm the change. Open the dialog again to see the current projects.";
             },
             onFinish: () => (isSending.value = false),
         },
@@ -83,37 +84,30 @@ function save(): void {
 </script>
 
 <template>
-    <Dialog
-        :open="true"
-        :title="`${agent.name}'s projects`"
-        :return-focus="returnFocus"
-        @close="emit('close')"
-    >
+    <Dialog :open="true" :title="`${agent.name}'s projects`" :return-focus="returnFocus" @close="emit('close')">
         <div class="flex min-h-48 flex-col gap-3" data-agent-projects>
             <template v-if="projects === undefined && !shownRefusal">
                 <SkeletonLines :count="4" label="Loading projects" />
             </template>
             <template v-else-if="projects?.isTerminal">
-                <p v-if="projects.terminalPath !== null">{{ projects.terminalPath }}</p>
+                <template v-if="projects.terminalPath !== null">
+                    <p>{{ projects.terminalPath }}</p>
+                </template>
                 <HintText>The folder of a terminal chat is fixed by the host machine where it started.</HintText>
             </template>
             <template v-else-if="projects !== undefined">
                 <ProjectChoices :projects="projects.choices" :choices="choices" :disabled="isSending" />
                 <HintText>{{ outcome }}</HintText>
             </template>
-            <p v-if="shownRefusal" class="text-small text-danger" role="alert">{{ shownRefusal }}</p>
+            <template v-if="shownRefusal">
+                <p class="text-small text-danger" role="alert">{{ shownRefusal }}</p>
+            </template>
         </div>
         <template #footer>
             <Button variant="ghost" @click="emit('close')">{{ projects?.isTerminal ? "Close" : "Cancel" }}</Button>
-            <Button
-                v-if="projects !== undefined && !projects.isTerminal"
-                variant="primary"
-                :pending="isSending"
-                data-save-projects
-                @click="save"
-            >
-                Save
-            </Button>
+            <template v-if="projects !== undefined && !projects.isTerminal">
+                <Button variant="primary" :pending="isSending" data-save-projects @click="save"> Save </Button>
+            </template>
         </template>
     </Dialog>
 </template>

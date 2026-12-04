@@ -4,13 +4,14 @@ declare(strict_types=1);
 
 namespace Domain\Documents\Models\Concerns;
 
+use App\Records\Contracts\Shareable;
 use App\Records\Dtos\ShareRelationSet;
 use App\Support\Data\RecordIdentity;
 
 /**
  * For a Documents record that can be shared with its comments, which its provider reads live as owned children.
  *
- * @phpstan-require-implements \App\Records\Contracts\Shareable
+ * @phpstan-require-implements Shareable
  */
 trait SharedWithComments
 {

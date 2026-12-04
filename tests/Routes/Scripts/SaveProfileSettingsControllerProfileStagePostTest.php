@@ -22,6 +22,7 @@ final class SaveProfileSettingsControllerProfileStagePostTest extends GuardedRou
             ->parameters(['profile' => 'agent'])
             ->payload(['version' => ['settingsVersion' => 0, 'activeRevision' => 1], 'settings' => ['label' => 'Writer', 'description' => 'Draft', 'defaults' => ['drivers' => []], 'grants' => [], 'skills' => []]])
             ->expects(SaveProfileSettingsDraftCommand::class)
+            ->reply(SaveProfileSettingsDraftCommand::class, 1)
             ->hiddenFrom('Member');
     }
 }

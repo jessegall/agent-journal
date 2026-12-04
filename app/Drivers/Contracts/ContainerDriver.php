@@ -19,7 +19,13 @@ interface ContainerDriver extends AgentDriver, DockerImage
      */
     public function command(AgentRun $run): array;
 
+    /**
+     * The file in the container where the driver keeps its account credentials.
+     */
     public function credentialsFile(): string;
 
+    /**
+     * The folder in the container where the driver reads its skills.
+     */
     public function skillsFolder(): string;
 }

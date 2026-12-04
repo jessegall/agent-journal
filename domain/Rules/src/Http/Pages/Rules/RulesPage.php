@@ -20,6 +20,7 @@ use Domain\Rules\Repositories\RuleRepository;
 use Illuminate\Database\Eloquent\Builder;
 use Spatie\LaravelData\Attributes\FromContainer;
 use Spatie\LaravelData\Attributes\Hidden;
+use Spatie\LaravelData\Optional;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
@@ -36,9 +37,9 @@ final class RulesPage extends ListPage
 
     public function __construct(
         #[Resolver(RuleViewResolver::class)]
-        public readonly RuleView|null $selected,
+        public readonly RuleView|Optional $selected,
         #[Resolver(MissingRuleResolver::class)]
-        public readonly PageNoticeData|null $missing,
+        public readonly PageNoticeData|Optional $missing,
         #[Hidden, FromContainer(RulesRequest::class)]
         public readonly RulesRequest $request,
         #[Hidden, FromContainer(RuleRepository::class)]
@@ -81,12 +82,20 @@ final class RulesPage extends ListPage
 
     protected function note(): string|null
     {
-        return $this->rules->isAwaitingReview() ? null : 'No rules awaiting review';
+        if ($this->rules->isAwaitingReview()) {
+            return null;
+        }
+
+        return 'No rules awaiting review';
     }
 
     protected function selectedKey(): string|null
     {
-        return $this->selected?->id;
+        if (! $this->selected instanceof RuleView) {
+            return null;
+        }
+
+        return $this->selected->id;
     }
 
     protected function clearedOnSearch(): array

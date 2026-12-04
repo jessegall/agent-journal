@@ -60,6 +60,24 @@ final class TreeDraft
         $this->nodes[$parent]->children[] = $child;
     }
 
+    /**
+     * A new node that adopts the children in order and spans from the first child's start to the last child's end.
+     *
+     * @param  non-empty-list<int>  $children
+     */
+    public function addAround(NodeType $type, array $children): int
+    {
+        $lastChild = $children[array_key_last($children)];
+        $end = $this->range($lastChild)->end;
+        $node = $this->add($type, $this->rangeTo($children[0], $end), null);
+
+        foreach ($children as $child) {
+            $this->adopt($node, $child);
+        }
+
+        return $node;
+    }
+
     public function remove(int $node): void
     {
         unset($this->nodes[$node]);

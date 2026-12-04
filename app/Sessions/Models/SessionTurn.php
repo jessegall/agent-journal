@@ -11,8 +11,11 @@ use App\Mcp\Concerns\Linkable;
 use App\Records\Contracts\ReadableModel;
 use App\Sessions\Data\TurnRequest;
 use App\Sessions\Enums\SessionTurnStatus;
+use App\Sessions\Events\SessionTurnContainerReserved;
 use App\Sessions\Events\SessionTurnPromptAccepted;
 use App\Sessions\Events\SessionTurnRecorded;
+use App\Sessions\Events\SessionTurnStartClaimed;
+use App\Sessions\Events\SessionTurnWatched;
 use App\Sessions\Resources\SessionTurnResource;
 use App\Support\Eloquent\Concerns\InsertsAbsentRows;
 use App\Support\Eloquent\JournalModel;
@@ -101,11 +104,14 @@ final class SessionTurn extends JournalModel implements ReadableModel
 
     // ----------[ Mutations ]----------
 
-    /** Records the immutable start descriptor before the turn's container is created. */
+    /**
+     * Records the immutable start descriptor before the turn's container is created.
+     */
     public function reserveContainerStart(string $digest): void
     {
         $this->container_start_digest = $digest;
         $this->saveAndAssert();
+        $this->raise(new SessionTurnContainerReserved($this->id, $this->session_id));
     }
 
     /**
@@ -120,6 +126,7 @@ final class SessionTurn extends JournalModel implements ReadableModel
         $this->credential_folder = $credentialFolder;
         $this->launch_claimed_at = CarbonImmutable::now();
         $this->saveAndAssert();
+        $this->raise(new SessionTurnStartClaimed($this->id, $this->session_id));
     }
 
     /**
@@ -129,6 +136,7 @@ final class SessionTurn extends JournalModel implements ReadableModel
     {
         $this->last_watched_at = CarbonImmutable::now();
         $this->saveAndAssert();
+        $this->raise(new SessionTurnWatched($this->id, $this->session_id));
     }
 
     /**
@@ -259,7 +267,9 @@ final class SessionTurn extends JournalModel implements ReadableModel
         return self::query()->whereKey($turnId)->reserved()->lockForUpdate()->first();
     }
 
-    /** @return list<string> */
+    /**
+     * @return list<string>
+     */
     public static function resolveReservedIds(): array
     {
         $ids = self::query()->reserved()->oldestFirst()->limit(100)->pluck('id');
@@ -267,7 +277,9 @@ final class SessionTurn extends JournalModel implements ReadableModel
         return array_values($ids->all());
     }
 
-    /** @return list<string> */
+    /**
+     * @return list<string>
+     */
     public static function resolveUnwatchedIds(): array
     {
         $before = CarbonImmutable::now()->subMinute();
@@ -279,6 +291,14 @@ final class SessionTurn extends JournalModel implements ReadableModel
     public static function findOfRequest(string $requestId): self|null
     {
         return self::query()->whereKey($requestId)->first();
+    }
+
+    /**
+     * The turn of the request when it is a turn of this session, or null.
+     */
+    public static function findOfRequestIn(string $requestId, string $sessionId): self|null
+    {
+        return self::query()->whereKey($requestId)->ofSession($sessionId)->first();
     }
 
     /**
@@ -310,6 +330,14 @@ final class SessionTurn extends JournalModel implements ReadableModel
     }
 
     /**
+     * Whether any turn of the session ran in a container, which is when the session has a work container to end.
+     */
+    public static function hasContainerInSession(string $sessionId): bool
+    {
+        return self::query()->ofSession($sessionId)->ranInContainer()->exists();
+    }
+
+    /**
      * The turns of these sessions, oldest first, at most the limit.
      *
      * @param  list<string>  $ids
@@ -321,6 +349,17 @@ final class SessionTurn extends JournalModel implements ReadableModel
     }
 
     // ----------[ Scopes ]----------
+
+    /**
+     * The turns that started a container.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function ranInContainer(Builder $query): void
+    {
+        $query->whereNotNull('container_id');
+    }
 
     /**
      * @param  Builder<self>  $query

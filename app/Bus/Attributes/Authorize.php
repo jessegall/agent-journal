@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Bus\Attributes;
 
-use App\Bus\Contracts\CommandCreationAccess;
 use App\Access\Contracts\Policy;
 use App\Agents\Enums\AccessType;
+use App\Bus\Contracts\CommandCreationAccess;
 use Attribute;
 
 /**

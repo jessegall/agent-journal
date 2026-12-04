@@ -11,6 +11,9 @@ use App\Http\Loaders\Shell\SearchSourcesLoader;
 use App\Http\Navigation\Contracts\LoaderProvider;
 use App\Http\Navigation\Declarations\DomainClient;
 use App\Http\Navigation\Declarations\Loader;
+use App\Http\Navigation\Layout\Data\RecordMenuReplyData;
+use App\Http\Navigation\Layout\Data\RecordMenuTargetData;
+use App\Http\Navigation\Support\RecordMenuLoader;
 use App\Http\Palette\Data\PaletteSearchData;
 use App\Http\Palette\Data\PaletteSourcesData;
 use App\Http\Palette\Data\SearchInput;
@@ -33,6 +36,7 @@ final class ShellLoaders implements LoaderProvider, TypeProvider
             Loader::make('search-sources', SearchSourcesLoader::class),
             Loader::make('notifications', NotificationsLoader::class),
             Loader::make('notification-changes', NotificationChangesLoader::class),
+            Loader::make('context-menu', RecordMenuLoader::class),
         ];
     }
 
@@ -48,6 +52,8 @@ final class ShellLoaders implements LoaderProvider, TypeProvider
             NotificationPageInput::class,
             PaletteSearchData::class,
             PaletteSourcesData::class,
+            RecordMenuReplyData::class,
+            RecordMenuTargetData::class,
             SearchInput::class,
             SearchSourcesInput::class,
         ];

@@ -33,7 +33,7 @@ final class PartRunResource extends Resource
         public readonly string|null $host,
         public readonly PartEndType $endType,
         public readonly int $endCode,
-        public readonly string $endReason,
+        public readonly string|null $endReason,
         public readonly bool $streamsDrained,
         public readonly string $skipReason,
         public readonly string $stopReason,

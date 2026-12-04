@@ -37,7 +37,10 @@ const hasText = computed(() => body.value.trim() !== "");
 // The files attached to the message being written, sent with it; they are not kept with the draft.
 const files = ref<File[]>([]);
 const isSaveRequested = ref(false);
-watch(() => props.editorWorkingVersion, () => (isSaveRequested.value = false));
+watch(
+    () => props.editorWorkingVersion,
+    () => (isSaveRequested.value = false),
+);
 const picker = useTemplateRef<InstanceType<typeof FilePicker>>("picker");
 // The field names whom the message goes to, as the design's composer does: Message Ada, or the whole chat.
 const placeholder = computed(() => `Message ${props.addresseeName ?? "everyone in this chat"}`);
@@ -142,11 +145,13 @@ function focusTextarea(event: MouseEvent): void {
                 <IconButton icon="close" label="Stop replying" size="sm" @click="emit('cancelReply')" />
             </p>
         </template>
-        <label v-if="editorWorkingVersion !== undefined" class="flex items-center gap-2">
-        <Input choice="checkbox" :checked="isSaveRequested" @change="isSaveRequested = !isSaveRequested" />
-        Allow one revision save for working version {{ editorWorkingVersion }}
-    </label>
-    <Textarea
+        <template v-if="editorWorkingVersion !== undefined">
+            <label class="flex items-center gap-2">
+                <Input choice="checkbox" :checked="isSaveRequested" @change="isSaveRequested = !isSaveRequested" />
+                Allow one revision save for working version {{ editorWorkingVersion }}
+            </label>
+        </template>
+        <Textarea
             ref="field"
             v-model="body"
             bare
@@ -160,15 +165,15 @@ function focusTextarea(event: MouseEvent): void {
         />
         <template v-if="files.length > 0">
             <ul aria-label="Attached files" class="mt-2 flex flex-wrap gap-1.5" data-attached-files>
-                <li
-                    v-for="(file, index) in files"
-                    :key="`${file.name}-${index}`"
-                    class="flex items-center gap-1 rounded-md border border-border-3 py-0.5 pr-0.5 pl-2 text-small text-text-3"
-                >
-                    <Icon name="attach" :size="12" />
-                    <span class="max-w-48 truncate">{{ file.name }}</span>
-                    <IconButton icon="close" :label="`Remove ${file.name}`" size="sm" @click="removeFile(index)" />
-                </li>
+                <template v-for="(file, index) in files" :key="`${file.name}-${index}`">
+                    <li
+                        class="flex items-center gap-1 rounded-md border border-border-3 py-0.5 pr-0.5 pl-2 text-small text-text-3"
+                    >
+                        <Icon name="attach" :size="12" />
+                        <span class="max-w-48 truncate">{{ file.name }}</span>
+                        <IconButton icon="close" :label="`Remove ${file.name}`" size="sm" @click="removeFile(index)" />
+                    </li>
+                </template>
             </ul>
         </template>
         <div class="mt-2 flex items-center gap-1.5">

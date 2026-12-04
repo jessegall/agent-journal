@@ -11,7 +11,9 @@ use Spatie\LaravelData\Attributes\DataCollectionOf;
 
 final class DispatchOperand extends ScriptOperand
 {
-    /** @param list<DispatchArgument> $arguments */
+    /**
+     * @param  list<DispatchArgument>  $arguments
+     */
     public function __construct(
         public readonly string $command,
         #[DataCollectionOf(DispatchArgument::class)]

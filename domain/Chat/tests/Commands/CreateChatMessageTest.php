@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Chat\Tests\Commands;
 
 use App\Inboxes\Models\Inbox;
+use App\Support\Data\RecordIdentity;
 use Domain\Chat\Commands\CreateChatMessage\CreateChatMessageCommand;
 use Domain\Chat\Enums\ChatMessageType;
 use Domain\Chat\Exceptions\ChatSourceRefused;
@@ -43,14 +44,10 @@ final class CreateChatMessageTest extends TestCase
     {
         $source = $this->journal->postMessage('Planner', $this->chat, 'The build is green.');
 
-        $chatMessageId = $this->journal->run(
-            new CreateChatMessageCommand(
-                $this->chat->id,
-                $source->getMorphClass(),
-                $source->id,
-                ChatMessageType::Message,
-            ),
-        );
+        $command = new CreateChatMessageCommand($this->chat->id, $source, ChatMessageType::Message);
+
+        $this->assertEquals(RecordIdentity::of($source), $command->source);
+        $chatMessageId = $this->journal->run($command);
 
         $chatMessage = ChatMessage::query()->withoutGlobalScopes()->findOrFail($chatMessageId);
 
@@ -63,10 +60,11 @@ final class CreateChatMessageTest extends TestCase
     public function test_an_unknown_source_type_and_a_record_without_an_author_are_refused(): void
     {
         $before = ChatMessage::query()->withoutGlobalScopes()->count();
+        $unknown = new RecordIdentity('nowhere.thing', $this->chat->id);
 
         $this->assertThrows(
             fn () => $this->journal->run(
-                new CreateChatMessageCommand($this->chat->id, 'nowhere.thing', 'x', ChatMessageType::Event),
+                new CreateChatMessageCommand($this->chat->id, $unknown, ChatMessageType::Event),
             ),
             ChatSourceRefused::class,
         );
@@ -75,8 +73,7 @@ final class CreateChatMessageTest extends TestCase
             fn () => $this->journal->run(
                 new CreateChatMessageCommand(
                     $this->chat->id,
-                    $this->chat->getMorphClass(),
-                    $this->chat->id,
+                    $this->chat,
                     ChatMessageType::Event,
                 ),
             ),

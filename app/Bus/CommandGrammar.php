@@ -4,11 +4,14 @@ declare(strict_types=1);
 
 namespace App\Bus;
 
+use App\Bus\Contracts\Command;
 use App\Bus\Results\HandlerResult;
 use App\States\Engine\Enums\TypeShape;
+use App\Support\Eloquent\Contracts\Identifiable;
 use App\Support\ProjectCode;
 use App\Support\Reflection\DeclaredType;
 use App\Support\Reflection\ReflectedMethod;
+use App\Support\Reflection\ReflectedParameter;
 use App\Support\Reflection\ReflectedProperty;
 use App\Support\Reflection\Reflector;
 use BackedEnum;
@@ -60,7 +63,7 @@ final readonly class CommandGrammar
                 continue;
             }
 
-            if (! $property->isPublic() || ! $property->isPromoted()) {
+            if (! $property->isPublic() || ! $this->isConstructorValue($property)) {
                 return "{$property->name()} is not a public constructor property";
             }
 
@@ -72,6 +75,42 @@ final readonly class CommandGrammar
         }
 
         return null;
+    }
+
+    private function isConstructorValue(ReflectedProperty $property): bool
+    {
+        if ($property->isPromoted()) {
+            return true;
+        }
+
+        $owner = $property->declaringClass();
+
+        if (! $owner->implements(Command::class) || ! $this->isIdentity($property->type())) {
+            return false;
+        }
+
+        foreach ($owner->constructor() as $constructor) {
+            return array_any(
+                $constructor->parameters(),
+                fn (ReflectedParameter $parameter) => $parameter->name() === $property->name()
+                    && $this->isIdentity($parameter->type()),
+            );
+        }
+
+        return false;
+    }
+
+    /**
+     * @param  Option<DeclaredType>  $type
+     */
+    private function isIdentity(Option $type): bool
+    {
+        return $type->filter($this->namesIdentity(...))->isDefined();
+    }
+
+    private function namesIdentity(DeclaredType $type): bool
+    {
+        return $type->namesClass() && Reflector::find($type->name())->filter(fn (Reflector $named) => $named->is(Identifiable::class))->isDefined();
     }
 
     /**

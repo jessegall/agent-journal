@@ -8,6 +8,7 @@ use App\Projects\Contracts\CurrentProject;
 use App\Projects\Contracts\ProjectDestination as ProjectDestinationContract;
 use App\Projects\Dtos\ProjectOwner;
 use App\Projects\Exceptions\ProjectNotChosen;
+use PhpOption\None;
 use PhpOption\Option;
 
 /**
@@ -26,6 +27,11 @@ final readonly class ProjectDestination implements ProjectDestinationContract
         }
 
         return $chosen->getOrCall($selection->projectId(...));
+    }
+
+    public function selectedProject(): string
+    {
+        return $this->projectFor(None::create());
     }
 
     public function ownerFor(Option $chosen): ProjectOwner

@@ -111,11 +111,13 @@ final class PermissionRevocation extends JournalModel implements ReadableModel
             array_push($revocations, ...$chunk->all());
         });
 
+        $narrowed = $permissions;
+
         foreach ($revocations as $revocation) {
-            $permissions = $revocation->narrowing($permissions);
+            $narrowed = $revocation->narrowing($narrowed);
         }
 
-        return $permissions;
+        return $narrowed;
     }
 
     // ----------[ Scopes ]----------

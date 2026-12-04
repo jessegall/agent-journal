@@ -53,6 +53,13 @@ final class FlowGraphData extends Data
             $edges[] = new FlowEdgeData($trigger, $handler->entry, 'start');
             $fallthrough = $handler->policy->fallthrough;
             $returnToActor = $handler->policy->returnToActor;
+
+            if ($fallthrough === $returnToActor) {
+                $nodes[$fallthrough] = new FlowNodeData($fallthrough, 'done', FlowNodeType::Terminal, null);
+
+                continue;
+            }
+
             $nodes[$fallthrough] = new FlowNodeData($fallthrough, 'final checks', FlowNodeType::Policy, null);
             $nodes[$returnToActor] = new FlowNodeData($returnToActor, 'return policy', FlowNodeType::Policy, null);
             $nodes['certified'] = new FlowNodeData('certified', 'certified', FlowNodeType::Terminal, null);

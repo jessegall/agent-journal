@@ -28,6 +28,8 @@ final readonly class ProblemChanged implements ProblemTransitionEvent
      */
     public function transition(): ProblemTransition
     {
-        return new ProblemTransition($this->problemId, $this->type, $this->type->isAnnounced() ? $this->title : '');
+        $label = $this->type->isAnnounced() ? $this->title : null;
+
+        return new ProblemTransition($this->problemId, $this->type, $label);
     }
 }

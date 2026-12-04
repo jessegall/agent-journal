@@ -106,7 +106,10 @@ final readonly class ProjectFolderService
         array $environment,
         Closure $observe,
     ): ProjectCloneReceiptData {
-        $command = [self::MANAGER_FOLDER.'/clone.php', $operationId];
+        $command = [
+            self::MANAGER_FOLDER.'/clone.php',
+            $operationId,
+        ];
 
         $hosts = [AgentContainerService::JOURNAL_HOST => $this->journalAddress];
 
@@ -216,7 +219,9 @@ final readonly class ProjectFolderService
         return $receipt::from($line[1]);
     }
 
-    /** @param Closure(string): bool $observe */
+    /**
+     * @param  Closure(string): bool  $observe
+     */
     private function observeClone(string $containerId, Closure $observe): void
     {
         $deadline = time() + $this->seconds;

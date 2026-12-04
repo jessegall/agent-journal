@@ -1,0 +1,215 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Sequences\Http\Pages\Sequences\Runs;
+
+use App\Actors\ActorReference;
+use App\Actors\Contracts\ActorLabels;
+use App\Actors\Contracts\ActorVisibility;
+use App\Actors\Exceptions\InvalidActorText;
+use App\Http\Navigation\Enums\Icon;
+use App\Http\Pages\Attributes\Resolver;
+use App\Http\Pages\ListPage\Concerns\MakesRowsOneByOne;
+use App\Http\Pages\ListPage\Data\ListPageRowData;
+use App\Http\Pages\ListPage\Data\PageLinkData;
+use App\Http\Pages\ListPage\Data\PageNoticeData;
+use App\Http\Pages\ListPage\ListPage;
+use App\Support\ActorNames;
+use Domain\Sequences\Enums\SequenceRunStatus;
+use Domain\Sequences\Http\Pages\Sequences\Runs\Resolvers\SequenceRunResolver;
+use Domain\Sequences\Http\Pages\Sequences\Runs\Resolvers\SequenceRunRowResolver;
+use Domain\Sequences\Http\Requests\SequenceRunsRequest;
+use Domain\Sequences\Http\View\SequenceRunRow;
+use Domain\Sequences\Http\View\SequenceViews;
+use Domain\Sequences\Models\SequenceRun;
+use Domain\Sequences\Repositories\Support\SequenceRunReader;
+use Illuminate\Database\Eloquent\Builder;
+use Spatie\LaravelData\Attributes\FromContainer;
+use Spatie\LaravelData\Attributes\Hidden;
+use Spatie\LaravelData\Optional;
+use Spatie\TypeScriptTransformer\Attributes\TypeScript;
+use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
+
+/**
+ * The Runs page: the runs one follower follows, newest first, with a chip for each follower to choose whose, and the
+ * run asked for beside them; a caller who reads only its own runs sees that run alone.
+ *
+ * @extends ListPage<SequenceRun>
+ */
+#[TypeScript]
+final class SequenceRunsPage extends ListPage
+{
+    use MakesRowsOneByOne;
+
+    public const string COMPONENT = 'sequences/Runs';
+
+    private const string FOLLOWER_PARAMETER = 'actor';
+
+    public function __construct(
+        #[Resolver(SequenceRunRowResolver::class)]
+        public readonly SequenceRunRow|Optional $run,
+        #[Hidden, FromContainer(SequenceRunsRequest::class)]
+        public readonly SequenceRunsRequest $request,
+        #[Hidden, FromContainer(SequenceRunReader::class)]
+        public readonly SequenceRunReader $runs,
+        #[Hidden, FromContainer(ActorVisibility::class)]
+        public readonly ActorVisibility $visibility,
+        #[Hidden, FromContainer(ActorLabels::class)]
+        public readonly ActorLabels $labels,
+        #[Hidden, FromContainer(SequenceRunResolver::class)]
+        public readonly SequenceRunResolver $asked,
+    ) {}
+
+    public function component(): string
+    {
+        return self::COMPONENT;
+    }
+
+    protected function title(): string
+    {
+        return 'Runs';
+    }
+
+    protected function query(): Builder
+    {
+        $follower = $this->follower();
+
+        if ($follower === null) {
+            return SequenceRun::query()->whereKey([]);
+        }
+
+        return $this->runs->runsOf($follower);
+    }
+
+    protected function emptyNotice(): PageNoticeData
+    {
+        return new PageNoticeData(Icon::Sequence, 'No sequence runs', 'No sequences have run here yet.');
+    }
+
+    protected function startNotice(): PageNoticeData
+    {
+        return new PageNoticeData(
+            Icon::Sequence,
+            'Runs',
+            'Each run is one agent following a sequence. Choose one to see where it stands.',
+        );
+    }
+
+    protected function views(): array
+    {
+        return SequenceViews::of(true, SequenceViews::RUNS);
+    }
+
+    protected function selectedKey(): string|null
+    {
+        if ($this->run instanceof SequenceRunRow) {
+            return $this->run->id;
+        }
+
+        return null;
+    }
+
+    /**
+     * Whose runs the list shows, one chip a follower, when there is more than one to choose from.
+     *
+     * @return list<PageLinkData>
+     */
+    protected function filters(): array
+    {
+        $followers = $this->followers();
+
+        if (count($followers) < 2) {
+            return [];
+        }
+
+        $names = $this->labels->labelsFor($followers);
+
+        return array_map(fn (ActorReference $each) => $this->followerLinkOf($each, $names), $followers);
+    }
+
+    /**
+     * Every actor that follows a run, for a caller who may read across owners; none for one who may not.
+     *
+     * @return list<ActorReference>
+     */
+    private function followers(): array
+    {
+        if ($this->visibility->canReadAcrossOwners()) {
+            return $this->runs->followers();
+        }
+
+        return [];
+    }
+
+    /**
+     * The follower whose runs show: the one the address names, the asked run's, or else the first.
+     */
+    private function follower(): ActorReference|null
+    {
+        if (! $this->visibility->canReadAcrossOwners()) {
+            return null;
+        }
+
+        $asked = $this->asked->resolve();
+
+        try {
+            return match (true) {
+                $this->request->hasFollower() => $this->request->follower(),
+                $asked !== null => $asked->owningActor(),
+                default => $this->followers()[0] ?? null,
+            };
+        } catch (InvalidActorText $unknown) {
+            throw new NotFoundHttpException(previous: $unknown);
+        }
+    }
+
+    private function followerLinkOf(ActorReference $each, ActorNames $names): PageLinkData
+    {
+        $name = $names->nameOf($each) ?? $each->text();
+        $href = route('sequences.runs', [self::FOLLOWER_PARAMETER => $each->text()], false);
+
+        return new PageLinkData($name, $href, $this->followerText() === $each->text());
+    }
+
+    /**
+     * The shown follower as the address names it; null while there is none.
+     */
+    private function followerText(): string|null
+    {
+        $follower = $this->follower();
+
+        if ($follower === null) {
+            return null;
+        }
+
+        return $follower->text();
+    }
+
+    private function rowOf(SequenceRun $model): ListPageRowData
+    {
+        $run = SequenceRunRow::fromSequenceRun($model);
+
+        $href = route('sequences.run', [
+            'run' => $run->number,
+            self::FOLLOWER_PARAMETER => $this->followerText(),
+        ], false);
+
+        return new ListPageRowData(key: $run->id, label: "Run {$run->number}", line: $this->standingOf($run), href: $href);
+    }
+
+    /**
+     * Where a run stands: its sequence, and the step it is on or how it ended.
+     */
+    private function standingOf(SequenceRunRow $run): string
+    {
+        if ($run->status !== SequenceRunStatus::Running) {
+            return "{$run->name} · ".ucfirst($run->status->value);
+        }
+
+        $stepCount = count($run->steps);
+        $stepTitle = $run->steps[$run->currentStep - 1] ?? '';
+
+        return "{$run->name} · step {$run->currentStep} of {$stepCount} · {$stepTitle}";
+    }
+}

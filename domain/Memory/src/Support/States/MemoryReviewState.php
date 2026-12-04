@@ -15,7 +15,7 @@ use App\Agents\Inputs\ToolFinished;
 use App\Agents\Inputs\ToolRequested;
 use App\States\AgentState;
 use App\States\Attributes\StateType;
-use App\States\Concerns\ToolBudgetDecisions;
+use App\States\Behaviors\PreventsToolUse;
 use App\States\Contracts\Events\Event;
 use App\States\Contracts\Work\BaseState;
 use App\States\Contracts\Work\InstructingState;
@@ -26,7 +26,7 @@ use App\States\Decisions\ContextLine;
 use App\States\Decisions\Decision;
 use App\States\References\SubjectReference;
 use App\States\StartPayloads\SessionStart;
-use App\Support\Inputs\Dtos\HookIdentity;
+use App\Support\Inputs\Data\HookIdentity;
 use Domain\Memory\Events\MemoryWeighed;
 use Domain\Memory\Models\Memory;
 use Generator;
@@ -39,16 +39,14 @@ use Generator;
 #[StateType('memory.review', schemaVersion: 1)]
 final class MemoryReviewState extends AgentState implements BaseState, InstructingState, SubjectState, UniqueState, WaitingState
 {
-    use ToolBudgetDecisions {
-        onToolRequested as private budgetedToolRequested;
-        onShellCommandRequested as private budgetedShellCommandRequested;
-        onFileEditRequested as private budgetedFileEditRequested;
-    }
-
     /**
      * Each mark, in percent of the context, with the tools the agent may still use after crossing it.
      */
-    private const array TOOLS_AFTER_MARK = [50 => 10, 80 => 5, 90 => 2];
+    private const array TOOLS_AFTER_MARK = [
+        50 => 10,
+        80 => 5,
+        90 => 2,
+    ];
 
     private const string WEIGH_TOOL = 'memories_weigh';
 
@@ -93,7 +91,11 @@ final class MemoryReviewState extends AgentState implements BaseState, Instructi
 
     public function instruction(): AgentText
     {
-        return $this->mustActNow() ? $this->actNowText() : $this->weighText();
+        if ($this->mustActNow()) {
+            return $this->actNowText();
+        }
+
+        return $this->weighText();
     }
 
     public function listensTo(Event $event): bool
@@ -101,31 +103,26 @@ final class MemoryReviewState extends AgentState implements BaseState, Instructi
         return ! $event instanceof MemoryWeighed || $event->owner->isSameAs(ActorReference::forAgent($this->agentId));
     }
 
+    public function behaviors(): array
+    {
+        return [new PreventsToolUse(fn (): int => $this->toolsLeft, $this->actNowText(...), $this->passesTool(...))];
+    }
+
     // ----------[ Hooks ]----------
 
-    public function onToolRequested(ToolRequested $input): Decision
+    public function onToolRequested(ToolRequested $input): void
     {
         $this->observe($input->identity());
-
-        if ($input->operation->name === self::WEIGH_TOOL) {
-            return Decision::delegate();
-        }
-
-        return $this->budgetedToolRequested($input);
     }
 
-    public function onShellCommandRequested(ShellCommandRequested $input): Decision
+    public function onShellCommandRequested(ShellCommandRequested $input): void
     {
         $this->observe($input->identity());
-
-        return $this->budgetedShellCommandRequested($input);
     }
 
-    public function onFileEditRequested(FileEditRequested $input): Decision
+    public function onFileEditRequested(FileEditRequested $input): void
     {
         $this->observe($input->identity());
-
-        return $this->budgetedFileEditRequested($input);
     }
 
     /**
@@ -258,6 +255,12 @@ final class MemoryReviewState extends AgentState implements BaseState, Instructi
     private function needsAnnouncing(): bool
     {
         return $this->isWaitingOnAgent() && ! $this->isAnnounced;
+    }
+
+    private function passesTool(FileEditRequested|ShellCommandRequested|ToolRequested $input): bool
+    {
+        return ! $this->isWaitingOnAgent() || PreventsToolUse::isReadOnly($input)
+            || ($input instanceof ToolRequested && $input->operation->name === self::WEIGH_TOOL);
     }
 
     private function mustActNow(): bool

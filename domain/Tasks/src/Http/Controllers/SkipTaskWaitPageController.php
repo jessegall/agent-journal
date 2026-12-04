@@ -6,15 +6,15 @@ namespace Domain\Tasks\Http\Controllers;
 
 use App\Bus\Attributes\Dispatches;
 use App\Bus\Contracts\CommandBus;
+use App\Http\Responses\PageActionResponses;
 use Domain\Tasks\Commands\SkipTaskWait\SkipTaskWaitCommand;
 use Domain\Tasks\Http\Requests\TaskWaitRequest;
 use Illuminate\Http\RedirectResponse;
-use Illuminate\Routing\Redirector;
 
 final readonly class SkipTaskWaitPageController
 {
     #[Dispatches(SkipTaskWaitCommand::class)]
-    public function __invoke(TaskWaitRequest $request, CommandBus $commands, Redirector $redirect): RedirectResponse
+    public function __invoke(TaskWaitRequest $request, CommandBus $commands, PageActionResponses $responses): RedirectResponse
     {
         $commands->run(new SkipTaskWaitCommand(
             $request->taskId(),
@@ -22,6 +22,6 @@ final readonly class SkipTaskWaitPageController
             $request->reason(),
         ));
 
-        return $redirect->back(303);
+        return $responses->back();
     }
 }

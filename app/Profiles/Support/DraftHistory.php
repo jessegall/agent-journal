@@ -43,13 +43,15 @@ final readonly class DraftHistory
             $source = substr_replace($source, $edit->before, $edit->start, strlen($edit->after));
         }
 
+        $rebased = $change;
+
         foreach ($edits as $edit) {
-            $change->assertMatches($source);
-            $incoming = DraftLines::touchedBy($source, $change);
+            $rebased->assertMatches($source);
+            $incoming = DraftLines::touchedBy($source, $rebased);
             $committed = DraftLines::touchedBy($source, $edit);
 
             if ($committed->isBefore($incoming)) {
-                $change = $change->shiftedBy(strlen($edit->after) - strlen($edit->before));
+                $rebased = $rebased->shiftedBy(strlen($edit->after) - strlen($edit->before));
             } elseif (! $incoming->isBefore($committed)) {
                 throw ProfileDraftRefused::changedText();
             }
@@ -57,8 +59,8 @@ final readonly class DraftHistory
             $source = substr_replace($source, $edit->after, $edit->start, strlen($edit->before));
         }
 
-        $change->assertMatches($source);
+        $rebased->assertMatches($source);
 
-        return $change;
+        return $rebased;
     }
 }

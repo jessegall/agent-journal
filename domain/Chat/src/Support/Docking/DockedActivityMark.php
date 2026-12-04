@@ -9,8 +9,8 @@ use Domain\Chat\Contracts\Docking\Dockable;
 use Domain\Chat\Dtos\DockDefinition;
 use Domain\Chat\Models\ActivityMark;
 use Domain\Chat\Support\Cards\DockCard;
+use Domain\Chat\Support\Cards\DockHeader;
 use Domain\Chat\Support\Cards\DockIdentity;
-use Domain\Chat\Support\Cards\Subtitle;
 
 /**
  * An agent's activity mark as its chat shows it: one quiet line saying what it did.
@@ -26,8 +26,6 @@ final readonly class DockedActivityMark implements Dockable
 
     public function composeDockCard(CardContext $context): DockCard
     {
-        $line = $this->mark->line;
-
-        return DockCard::ofParts($line, new Subtitle('line', $line));
+        return DockCard::ofParts(new DockHeader($this->mark->line, $this->mark->icon));
     }
 }

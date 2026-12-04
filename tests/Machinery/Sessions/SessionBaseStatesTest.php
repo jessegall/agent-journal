@@ -53,16 +53,15 @@ final class SessionBaseStatesTest extends TestCase
         $upgraded = $baseStates->rooted(new FrameRecords($withoutRoot), $session->target);
 
         $this->assertSame(
-            [
-                'core.root',
-                'memory.memories',
-                'rules.rules',
-                ...array_map(fn (FrameRecord $record) => $record->typeKey, $withoutRoot),
-            ],
+            array_map(fn (FrameRecord $record) => $record->typeKey, $opened),
             array_map(fn (FrameRecord $record) => $record->typeKey, $upgraded->all()),
         );
-        $this->assertSame($withoutRoot[0]->id, $upgraded->all()[3]->id);
-        $this->assertFalse($upgraded->all()[3]->isBottom);
+        $kept = array_values(array_filter(
+            $upgraded->all(),
+            fn (FrameRecord $record) => ! in_array($record->typeKey, ['core.root', 'rules.rules', 'memory.memories'], true),
+        ));
+        $this->assertEquals($withoutRoot[0]->aboveTheBottom(), $kept[0]);
+        $this->assertSame(array_slice($withoutRoot, 1), array_slice($kept, 1));
         $this->assertSame($upgraded, $baseStates->rooted($upgraded, $session->target));
     }
 }

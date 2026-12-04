@@ -25,12 +25,37 @@ final class RegisterTerminalSessionRequest extends FormRequest
         $commands = array_map(fn (TerminalDriver $driver) => $driver->hostCommand(), $drivers->terminalDrivers());
 
         return [
-            'command' => ['required', 'string', Rule::in($commands)],
-            'name' => ['required', 'string', 'max:80', 'regex:/^[^\x00-\x1f\x7f]+$/'],
-            'terminal' => ['required', 'string', 'regex:/^[a-z0-9-]{4,40}$/'],
-            'token_digest' => ['required', 'string', 'regex:/^[0-9a-f]{64}$/'],
-            'model' => ['required', 'string', 'max:80'],
-            'effort' => ['required', 'string', 'max:40'],
+            'command' => [
+                'required',
+                'string',
+                Rule::in($commands),
+            ],
+            'name' => [
+                'required',
+                'string',
+                'max:80',
+                'regex:/^[^\x00-\x1f\x7f]+$/',
+            ],
+            'terminal' => [
+                'required',
+                'string',
+                'regex:/^[a-z0-9-]{4,40}$/',
+            ],
+            'token_digest' => [
+                'required',
+                'string',
+                'regex:/^[0-9a-f]{64}$/',
+            ],
+            'model' => [
+                'required',
+                'string',
+                'max:80',
+            ],
+            'effort' => [
+                'required',
+                'string',
+                'max:40',
+            ],
         ];
     }
 

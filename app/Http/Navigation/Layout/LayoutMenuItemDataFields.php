@@ -7,7 +7,10 @@ namespace App\Http\Navigation\Layout;
 use App\Http\Creation\Exceptions\MissingFields;
 use App\Http\Navigation\Enums\Icon;
 use App\Http\Navigation\Layout\Data\LayoutMenuItemData;
-use App\Settings\Enums\ActionMethod;
+use App\Http\Navigation\Layout\Data\MenuConfirmationData;
+use App\Http\Navigation\Layout\Data\MenuCopyData;
+use App\Http\Navigation\Layout\Data\MenuDialogData;
+use App\Http\Navigation\Layout\Data\MenuRouteData;
 use Spatie\LaravelData\Optional;
 
 final class LayoutMenuItemDataFields
@@ -16,15 +19,19 @@ final class LayoutMenuItemDataFields
 
     private string $label;
 
-    private string $href;
-
-    private ActionMethod $method;
+    private MenuRouteData|MenuDialogData|MenuCopyData $operation;
 
     private Icon|Optional $icon;
+
+    private string|Optional $disabledReason;
+
+    private MenuConfirmationData|Optional $confirmation;
 
     public function __construct()
     {
         $this->icon = Optional::create();
+        $this->disabledReason = Optional::create();
+        $this->confirmation = Optional::create();
     }
 
     public function key(string $key): self
@@ -41,16 +48,23 @@ final class LayoutMenuItemDataFields
         return $this;
     }
 
-    public function href(string $href): self
+    public function operation(MenuRouteData|MenuDialogData|MenuCopyData $operation): self
     {
-        $this->href = $href;
+        $this->operation = $operation;
 
         return $this;
     }
 
-    public function method(ActionMethod $method): self
+    public function disabledReason(string|Optional $reason): self
     {
-        $this->method = $method;
+        $this->disabledReason = $reason;
+
+        return $this;
+    }
+
+    public function confirmation(MenuConfirmationData|Optional $confirmation): self
+    {
+        $this->confirmation = $confirmation;
 
         return $this;
     }
@@ -72,20 +86,17 @@ final class LayoutMenuItemDataFields
             throw MissingFields::forType(LayoutMenuItemData::class, 'label');
         }
 
-        if (! isset($this->href)) {
-            throw MissingFields::forType(LayoutMenuItemData::class, 'href');
+        if (! isset($this->operation)) {
+            throw MissingFields::forType(LayoutMenuItemData::class, 'operation');
         }
 
-        if (! isset($this->method)) {
-            throw MissingFields::forType(LayoutMenuItemData::class, 'method');
-        }
-
-        return new LayoutMenuItemData(
-            key: $this->key,
-            label: $this->label,
-            href: $this->href,
-            method: $this->method,
-            icon: $this->icon,
-        );
+        return LayoutMenuItemData::from([
+            'key' => $this->key,
+            'label' => $this->label,
+            'operation' => $this->operation,
+            'icon' => $this->icon,
+            'disabledReason' => $this->disabledReason,
+            'confirmation' => $this->confirmation,
+        ]);
     }
 }

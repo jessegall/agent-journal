@@ -11,7 +11,6 @@ use App\Sharing\Models\SharePreview;
 use App\Sharing\Support\SavedSharePreview;
 use App\Sharing\Support\Share\ShareBudget;
 use App\Sharing\Support\Share\ShareScopeFinder;
-use App\Support\Data\RecordIdentity;
 use App\Support\Reads\Contracts\ReadMeter;
 
 final readonly class SaveSharePreviewHandler extends SharingCommandHandler
@@ -26,7 +25,7 @@ final readonly class SaveSharePreviewHandler extends SharingCommandHandler
     {
         $owner = $command->dispatchedBy();
         $this->policy->assertManager($owner);
-        $root = new RecordIdentity($command->rootType, $command->rootId);
+        $root = $command->root;
 
         $configuration = $this->configuration($command);
 

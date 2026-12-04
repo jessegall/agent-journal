@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Commands\IssueGithubHandover;
 
-use App\Bus\Contracts\CommandHandler;
+use Domain\Integrations\Commands\Support\IntegrationCommandHandler;
 use Domain\Integrations\Models\GithubHandover;
 
-final readonly class IssueGithubHandoverHandler implements CommandHandler
+final readonly class IssueGithubHandoverHandler extends IntegrationCommandHandler
 {
     public function handle(IssueGithubHandoverCommand $command): string
     {

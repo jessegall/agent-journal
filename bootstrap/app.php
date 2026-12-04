@@ -51,11 +51,11 @@ return Application::configure(basePath: dirname(__DIR__))
         // trailing spaces and newlines included.
         $middleware->trimStrings(except: [
             'body',
-            fn (Request $request) => $request->is('host/reports/project-reads/*', 'scripts/*/draft/*'),
+            fn (Request $request) => $request->is('host/reports/project-reads/*', 'scripts/*/draft/*', 'scripts/templates'),
         ]);
         // Host and hook calls keep empty strings such as the response from a silent shell command.
         $middleware->convertEmptyStringsToNull(except: [
-            fn (Request $request) => $request->is('host/*', 'scripts/*/draft/*', 'accounts/profiles/*/settings/*')
+            fn (Request $request) => $request->is('host/*', 'scripts/*/draft/*', 'scripts/templates', 'accounts/profiles/*/settings/*')
                 || ($request->isMethod('POST') && $request->is('hooks/*')),
         ]);
         // A user's write is receipted under the Idempotency-Key header it carries.

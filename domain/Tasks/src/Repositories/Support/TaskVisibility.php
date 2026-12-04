@@ -11,6 +11,7 @@ use Domain\Tasks\Dtos\TaskSummary;
 use Domain\Tasks\Exceptions\TaskMissing;
 use Domain\Tasks\Models\Task;
 use Illuminate\Container\Attributes\Scoped;
+use Illuminate\Database\Eloquent\Collection;
 
 /**
  * Checks tasks for the actor of this request, all ids in one read. Every agent and the user read every task.
@@ -41,12 +42,7 @@ final readonly class TaskVisibility implements TaskVisibilityContract
 
     public function requireAllVisibleBeside(array $ids, ProjectOwned $joined): void
     {
-        $this->actors->actor();
-        $requestedTaskIds = array_values(array_unique($ids));
-        $tasks = Task::query()->whereKey($requestedTaskIds)->get();
-        $this->assertAllFound($requestedTaskIds, array_values(array_map(strval(...), $tasks->modelKeys())));
-
-        foreach ($tasks as $task) {
+        foreach ($this->foundTasks($ids) as $task) {
             $task->assertSameProjectAs($joined);
         }
     }
@@ -57,12 +53,26 @@ final readonly class TaskVisibility implements TaskVisibilityContract
      */
     public function summaries(array $ids): array
     {
+        $tasks = $this->foundTasks($ids);
+
+        return array_map(fn (string $taskId) => $tasks[$taskId]->summary, $ids);
+    }
+
+    /**
+     * Every task of the ids, keyed by id, read once for the actor of this request; refused when one is missing.
+     *
+     * @param  list<string>  $ids
+     * @return Collection<string, Task>
+     */
+    private function foundTasks(array $ids): Collection
+    {
         $this->actors->actor();
         $requestedTaskIds = array_values(array_unique($ids));
         $tasks = Task::query()->whereKey($requestedTaskIds)->get()->keyBy('id');
-        $this->assertAllFound($requestedTaskIds, array_values(array_map(strval(...), $tasks->keys()->all())));
+        $foundIds = array_map(strval(...), $tasks->keys()->all());
+        $this->assertAllFound($requestedTaskIds, array_values($foundIds));
 
-        return array_map(fn (string $taskId) => $tasks[$taskId]->summary, $ids);
+        return $tasks;
     }
 
     /**

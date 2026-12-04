@@ -14,6 +14,6 @@ final readonly class TerminalBundleVersionController
 {
     public function __invoke(TerminalBundle $bundle): JsonResponse
     {
-        return new JsonResponse($bundle->version()->toArray(), 200, ['Cache-Control' => 'no-store']);
+        return new JsonResponse($bundle->version(), 200, ['Cache-Control' => 'no-store']);
     }
 }

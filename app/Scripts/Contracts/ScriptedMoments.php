@@ -8,13 +8,18 @@ use App\Agents\Contracts\HookInput;
 use App\Bus\Contracts\Command;
 use App\Drivers\Hooks\NativeHookObservation;
 use App\States\Contracts\Events\Event;
+use App\States\Decisions\ContextLine;
 use Generator;
 
 interface ScriptedMoments
 {
-    /** @return Generator<int, Command<mixed>> */
+    /**
+     * @return Generator<int, Command<mixed>|ContextLine>
+     */
     public function handleHook(HookInput $input, NativeHookObservation|null $observation = null): Generator;
 
-    /** @return Generator<int, Command<mixed>> */
+    /**
+     * @return Generator<int, Command<mixed>|Event>
+     */
     public function handleFact(Event $event): Generator;
 }

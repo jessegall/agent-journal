@@ -43,7 +43,7 @@ final class ProcessRunsControllerRunOutcomeGetTest extends GuardedRouteEntryTest
     public function test_a_run_with_no_outcome_yet_sends_none(): void
     {
         $this->send($this->arrangedCall(), Caller::User)->assertInertia(
-            fn (AssertableInertia $page) => $page->component(ProcessRunsController::OUTCOME_PAGE)->where('summary', null)->etc(),
+            fn (AssertableInertia $page) => $page->component(ProcessRunsController::OUTCOME_PAGE)->missing('summary')->etc(),
         );
     }
 

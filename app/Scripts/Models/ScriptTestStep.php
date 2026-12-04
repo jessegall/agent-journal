@@ -24,7 +24,10 @@ final class ScriptTestStep extends JournalModel implements ReadableModel
 
     protected function casts(): array
     {
-        return ['ordinal' => 'integer', 'result' => ScriptTestResult::class];
+        return [
+            'ordinal' => 'integer',
+            'result' => ScriptTestResult::class,
+        ];
     }
 
     // ----------[ Constructors ]----------

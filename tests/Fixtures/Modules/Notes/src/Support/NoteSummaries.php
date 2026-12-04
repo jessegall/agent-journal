@@ -4,11 +4,12 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\Modules\Notes\Support;
 
-use App\Records\Exceptions\RecordUnavailable;
+use App\Http\Navigation\Enums\Icon;
+use App\Projects\Dtos\ProjectOwner;
 use App\Records\Contracts\SummaryProvider;
 use App\Records\Dtos\RecordSummary;
 use App\Records\Dtos\SummaryLine;
-use App\Projects\Dtos\ProjectOwner;
+use App\Records\Exceptions\RecordUnavailable;
 use Tests\Fixtures\Modules\Notes\Models\Note;
 
 /**
@@ -17,6 +18,11 @@ use Tests\Fixtures\Modules\Notes\Models\Note;
  */
 final readonly class NoteSummaries implements SummaryProvider
 {
+
+    public function icon(): Icon
+    {
+        return Icon::File;
+    }
     public function requireReadable(string $id): RecordSummary
     {
         return self::summary(

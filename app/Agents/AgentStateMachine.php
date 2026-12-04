@@ -49,6 +49,7 @@ final readonly class AgentStateMachine
         if (! $input instanceof NativeHookObservation) {
             $capabilities->assertSupports($input->methodName());
         }
+
         $identity = $this->access->hookIdentity();
 
         if ($deadline->hasRunOut()) {

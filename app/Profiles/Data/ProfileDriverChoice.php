@@ -12,7 +12,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 final class ProfileDriverChoice extends Data
 {
     /** @param list<string> $models
-     *  @param list<string> $efforts
+     * @param  list<string>  $efforts
      */
     public function __construct(
         public readonly string $key,

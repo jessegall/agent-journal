@@ -20,6 +20,7 @@ use App\Sharing\Data\ShareAuditData;
 use App\Sharing\Data\ShareControlsPartData;
 use App\Sharing\Data\ShareRuntimeData;
 use App\Sharing\Enums\ShareStatus;
+use Spatie\LaravelData\Optional;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
@@ -47,9 +48,9 @@ final class SharePage extends PageObject
         #[Resolver(ShareRuntimeResolver::class)]
         public readonly ShareRuntimeData $runtime,
         #[Resolver(ShareDetailsResolver::class)]
-        public readonly ShareDetailsView|null $details,
+        public readonly ShareDetailsView|Optional $details,
         #[Resolver(ShareAuditResolver::class)]
-        public readonly ShareAuditData|null $audit,
+        public readonly ShareAuditData|Optional $audit,
     ) {}
 
     public function title(): string

@@ -15,7 +15,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[TypeScript]
 final class SkillReader extends Data
 {
-    public readonly ReaderPage $reader;
+    public ReaderPage $reader;
 
     /**
      * @param  list<SkillProfileAccess>  $profiles

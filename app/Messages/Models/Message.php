@@ -11,6 +11,7 @@ use App\Inboxes\Models\Inbox;
 use App\Mcp\Concerns\BoundedReads;
 use App\Mcp\Concerns\Linkable;
 use App\Messages\Contracts\MessageParticipant;
+use App\Messages\Data\ReplyRecoveryCursor;
 use App\Messages\Enums\MessagePurpose;
 use App\Messages\Events\MessageDeliveryChanged;
 use App\Messages\Events\MessageHandlingAdvanced;
@@ -269,7 +270,9 @@ final class Message extends JournalModel implements AuthoredModel, ReadableModel
         return self::query()->whereKey($id)->firstOrFail();
     }
 
-    /** @param Builder<*> $inboxes */
+    /**
+     * @param Builder<*> $inboxes
+     */
     public static function isInInboxQuery(string $id, Builder $inboxes): bool
     {
         return self::query()->whereKey($id)->inInboxQuery($inboxes)->exists();
@@ -334,7 +337,9 @@ final class Message extends JournalModel implements AuthoredModel, ReadableModel
             ->all();
     }
 
-    /** @return list<string> */
+    /**
+     * @return list<string>
+     */
     public static function resolveUnreadInboxIds(MessageParticipant $reader, string|null $after, int $limit): array
     {
         $inboxes = self::query()->unreadBy($reader)->unreadInboxPage($after)->limit($limit)
@@ -348,16 +353,38 @@ final class Message extends JournalModel implements AuthoredModel, ReadableModel
         return self::query()->inInbox($inboxId)->grantedUnansweredBy($reader)->whereKey($messageId)->first();
     }
 
-    /** @return list<self> */
-    public static function findGrantedReplyPage(MessageParticipant $reader, string|null $after, int $limit): array
-    {
+    /**
+     * @return list<self>
+     */
+    public static function findGrantedReplyPage(
+        MessageParticipant $reader,
+        ReplyRecoveryCursor|null $after,
+        int $limit,
+    ): array {
         return array_values(self::query()->grantedUnansweredBy($reader)->replyPage($after)->limit($limit)->get()->all());
     }
 
-    /** @return Collection<int, self> */
+    /**
+     * @return Collection<int, self>
+     */
     public static function findUnreadIn(string $inboxId, MessageParticipant $reader, int $limit): Collection
     {
         return self::query()->inInbox($inboxId)->unreadBy($reader)->limit($limit)->get();
+    }
+
+    public static function countUnreadIn(string $inboxId, MessageParticipant $reader): int
+    {
+        return self::query()->inInbox($inboxId)->unreadBy($reader)->count();
+    }
+
+    /**
+     * @param  list<string>  $ids
+     * @return Collection<int, self>
+     */
+    public static function findLockedUnreadPage(string $inboxId, MessageParticipant $reader, array $ids): Collection
+    {
+        return self::query()->inInbox($inboxId)->unreadBy($reader)->whereKey($ids)
+            ->reorder('id')->lockForUpdate()->get();
     }
 
     /**
@@ -454,7 +481,9 @@ final class Message extends JournalModel implements AuthoredModel, ReadableModel
             ->orderBy('number');
     }
 
-    /** @param Builder<self> $query */
+    /**
+     * @param  Builder<self>  $query
+     */
     #[Scope]
     protected function grantedUnansweredBy(Builder $query, MessageParticipant $reader): void
     {
@@ -463,7 +492,9 @@ final class Message extends JournalModel implements AuthoredModel, ReadableModel
         $query->unansweredBy($reader)->whereIn('messages.id', $grant);
     }
 
-    /** @param Builder<self> $query */
+    /**
+     * @param  Builder<self>  $query
+     */
     #[Scope]
     protected function unreadInboxPage(Builder $query, string|null $after): void
     {
@@ -474,14 +505,22 @@ final class Message extends JournalModel implements AuthoredModel, ReadableModel
         }
     }
 
-    /** @param Builder<self> $query */
+    /**
+     * @param  Builder<self>  $query
+     */
     #[Scope]
-    protected function replyPage(Builder $query, string|null $after): void
+    protected function replyPage(Builder $query, ReplyRecoveryCursor|null $after): void
     {
-        $query->reorder('id');
+        $columns = [
+            'inbox_id',
+            'number',
+            'id',
+        ];
+
+        $query->reorder('inbox_id')->orderBy('number')->orderBy('id');
 
         if ($after !== null) {
-            $query->where('id', '>', $after);
+            $query->whereRowValues($columns, '>', [$after->inboxId, $after->number, $after->messageId]);
         }
     }
 
@@ -541,7 +580,7 @@ final class Message extends JournalModel implements AuthoredModel, ReadableModel
     }
 
     /**
-     * @param Builder<self> $query
+     * @param  Builder<self>  $query
      * @param Builder<*> $inboxes
      */
     #[Scope]
@@ -551,7 +590,7 @@ final class Message extends JournalModel implements AuthoredModel, ReadableModel
     }
 
     /**
-     * @param Builder<self> $query
+     * @param  Builder<self>  $query
      * @param Builder<*> $inboxes
      */
     #[Scope]

@@ -18,7 +18,7 @@ export function useShellOverlays() {
 /**
  * The shortcuts that open them, for the shell to keep while it is mounted: Control or Command with K opens the command
  * palette, a question mark outside a field opens the help, and for the owner Alt, Shift and I outside a field opens or
- * closes Problems. A shortcut never opens a second dialog over an open one.
+ * closes problems. A shortcut never opens a second dialog over an open one.
  */
 export function useShellShortcuts(canToggleProblems: () => boolean): void {
     function press(event: KeyboardEvent): void {

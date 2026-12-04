@@ -196,7 +196,7 @@ final class RequestShareTest extends SharingTestCase
         $this->app->make(RequestKey::class)->set($key);
 
         return $this->app->make(CommandBus::class)->run(
-            new RequestShareCommand($this->root->type, $this->root->id, $key),
+            new RequestShareCommand($this->root, $key),
         );
     }
 

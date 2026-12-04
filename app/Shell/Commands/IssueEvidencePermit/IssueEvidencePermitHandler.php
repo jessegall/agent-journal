@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Shell\Commands\IssueEvidencePermit;
 
-use App\Actors\ActorReference;
 use App\Bus\Contracts\CommandHandler;
 use App\Processes\EvidenceRuns;
 use App\Shell\Dtos\PermitLimits;
@@ -15,7 +14,7 @@ final readonly class IssueEvidencePermitHandler implements CommandHandler
 
     public function handle(IssueEvidencePermitCommand $command): string
     {
-        $runner = ActorReference::fromStored($command->runnerType, $command->runnerId);
+        $runner = $command->runner;
 
         $limits = new PermitLimits($command->byteCap, $command->secondsCap, $command->minutesValid);
 

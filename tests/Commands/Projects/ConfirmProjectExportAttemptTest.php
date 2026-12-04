@@ -15,6 +15,7 @@ use App\Projects\Models\HostMachineFolder;
 use App\Projects\Models\Project;
 use App\Projects\Models\ProjectExportAttempt;
 use App\Projects\Project\ProjectExportCatalogue;
+use App\Support\Handover\OneTimeCode;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\RefreshHookDatabase;
 use Tests\TestCase;
@@ -40,8 +41,9 @@ final class ConfirmProjectExportAttemptTest extends TestCase
     {
         $attemptId = $this->reported('/home/lee/My Shop');
 
-        $this->journal->asOwner(new ConfirmProjectExportAttemptCommand($attemptId));
+        $export = $this->journal->asOwner(new ConfirmProjectExportAttemptCommand($attemptId));
 
+        $this->assertSame('my-shop-2', $export);
         $waiting = array_map(
             fn (ProjectExport $export) => [$export->id, $export->hostPath],
             $this->app->make(ProjectExportCatalogue::class)->waiting(),
@@ -57,9 +59,10 @@ final class ConfirmProjectExportAttemptTest extends TestCase
     {
         $attemptId = $this->reported('/Users/lee/tunler', 'lees-mac');
 
-        $this->journal->asOwner(new ConfirmProjectExportAttemptCommand($attemptId));
+        $project = $this->journal->asOwner(new ConfirmProjectExportAttemptCommand($attemptId));
 
         $folder = HostMachineFolder::query()->acrossActors()->sole();
+        $this->assertSame($folder->project_id, $project);
         $this->assertSame(['lees-mac', '/Users/lee/tunler'], [$folder->host_machine_name, $folder->path]);
         $this->assertSame('tunler', Project::query()->findOrFail($folder->project_id)->label);
         $waiting = $this->app->make(ProjectExportCatalogue::class)->waiting();
@@ -84,10 +87,25 @@ final class ConfirmProjectExportAttemptTest extends TestCase
         $this->journal->asOwner(new ConfirmProjectExportAttemptCommand($attemptId));
     }
 
-    private function reported(string $path, string|null $hostMachineName = null): string
+    public function test_a_link_key_cannot_be_used_to_confirm_another_folder(): void
     {
+        $key = 'existing-host-folder-key';
+        $this->journal->linkedFolder('/Users/lee/original', 'lees-mac', $key);
+        $digest = $this->app->make(OneTimeCode::class)->digestOf($key);
+        $attempt = $this->reported('/Users/lee/different', 'lees-mac', $digest);
+
+        $this->expectExceptionObject(ProjectFolderRefused::keyBelongsToAnotherFolder());
+
+        $this->journal->asOwner(new ConfirmProjectExportAttemptCommand($attempt));
+    }
+
+    private function reported(
+        string $path,
+        string|null $hostMachineName = null,
+        string|null $folderKeyDigest = null,
+    ): string {
         $attemptId = $this->journal->asOwner(new IssueProjectExportAttemptCommand('digest-1', null));
-        $report = new RecordProjectExportPathCommand('digest-1', $path, $hostMachineName, null);
+        $report = new RecordProjectExportPathCommand('digest-1', $path, $hostMachineName, $folderKeyDigest);
         $this->journal->runAsJournal(CommandEntry::FolderReport, 'folder report', $report);
 
         return $attemptId;

@@ -34,7 +34,7 @@ trait Settles
 
         $this->attention = AttentionStatus::Settled;
         $this->saveAndAssert();
-        $this->raise(new RecordSettled(static::linkType(), $this->id));
+        $this->raise(new RecordSettled($this));
 
         return true;
     }

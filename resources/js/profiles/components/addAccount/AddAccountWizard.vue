@@ -38,6 +38,7 @@ const props = defineProps<{
     methods: DriverMethodsData[];
     attempts: SignInAttemptData[];
     rows: AccountRowData[];
+    accountFormProp?: string;
 }>();
 
 /**
@@ -54,7 +55,7 @@ const followedId = ref<string | null>(null);
 const awaited = ref<{ driver: string; accountId: string | null } | null>(null);
 const isAskingToClose = ref(false);
 const followed = computed(() => props.attempts.find((attempt) => attempt.id === followedId.value));
-const actions = signInActions(followed);
+const actions = signInActions(followed, props.accountFormProp);
 const { cancelling: cancellingForm, start: startForm, answer: replyForm, again: againForm } = actions;
 const formId = `add-account-step-${useId()}`;
 
@@ -308,7 +309,8 @@ function close(): void {
         return;
     }
 
-    emit("close", "closed");
+    const accountId = ended?.status === "complete" ? ended.resultAccountId : null;
+    emit("close", "closed", accountId ?? undefined);
 }
 
 /**

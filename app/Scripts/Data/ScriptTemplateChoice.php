@@ -1,0 +1,25 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Scripts\Data;
+
+use Spatie\LaravelData\Attributes\MapInputName;
+use Spatie\LaravelData\Data;
+use Spatie\TypeScriptTransformer\Attributes\TypeScript;
+
+#[TypeScript]
+final class ScriptTemplateChoice extends Data
+{
+    public function __construct(
+        #[MapInputName('id')]
+        public readonly string $key,
+        public readonly string $name,
+        public readonly string $description,
+    ) {}
+
+    public static function ofExample(ScriptExample $example): self
+    {
+        return new self($example->key, $example->title, $example->group);
+    }
+}

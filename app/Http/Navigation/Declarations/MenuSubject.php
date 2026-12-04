@@ -1,0 +1,21 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Http\Navigation\Declarations;
+
+use App\Http\Navigation\Contracts\MenuRecord;
+use App\Http\Pages\Resolver;
+
+/**
+ * What a record menu opens on: the record type its target names, the exported subject value its owner hands to every
+ * contributed item, and the resolver that reads that subject for the viewer from the target.
+ */
+final readonly class MenuSubject
+{
+    /**
+     * @param  class-string  $subjectClass
+     * @param  class-string<Resolver<MenuRecord>>  $resolver
+     */
+    public function __construct(public string $type, public string $subjectClass, public string $resolver) {}
+}

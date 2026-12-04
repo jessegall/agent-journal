@@ -8,7 +8,9 @@ use Illuminate\Foundation\Http\FormRequest;
 
 final class ShellRequestRequest extends FormRequest
 {
-    /** @return array<string, list<string>> */
+    /**
+     * @return array<string, list<string>>
+     */
     public function rules(): array
     {
         return [];

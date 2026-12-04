@@ -4,11 +4,14 @@ declare(strict_types=1);
 
 namespace App\Processes\Watched;
 
+use App\Agents\Models\AgentSession;
 use App\Bus\JournalCommands;
 use App\Docker\Contracts\DockerService as Docker;
 use App\Docker\Dtos\ExecStart;
 use App\Docker\Dtos\ExecState;
 use App\Docker\Exceptions\ExecStreamFailed;
+use App\Drivers\AgentContainerService;
+use App\Drivers\DriverService;
 use App\Processes\Dtos\PartKey;
 use App\Processes\Enums\OutputStream;
 use App\Processes\Exceptions\WatchedStartFailed;
@@ -54,6 +57,8 @@ final readonly class WatchedProcessService
         private JournalCommands $commands,
         private ProcessFactory $processes,
         private StackTransaction $transaction,
+        private AgentContainerService $containers,
+        private DriverService $drivers,
         #[Config('app.key')]
         private string $appKey,
     ) {}
@@ -93,9 +98,8 @@ final readonly class WatchedProcessService
         $run = ProcessRun::findForAnyActor($runId);
 
         $command = $run->plan->watchedCommand();
-        $containerId = $run->watchedContainerId();
         $part = new PartKey($command->node, 1, $command->operation);
-        $report = new WatchedRunReport($this->commands, $run->id, $part, $containerId);
+        $report = new WatchedRunReport($this->commands, $run->id, $part);
         $report->queued();
 
         if ($run->refresh()->isStopRequested()) {
@@ -104,12 +108,13 @@ final readonly class WatchedProcessService
             return;
         }
 
+        $containerId = $this->workContainerIdOf($run);
         $execId = $this->docker->createExec($containerId, ExecStart::watched($command->literalArguments()));
-        $this->transaction->run(fn () => $run->recordExec($execId));
+        $this->transaction->run(fn () => $run->recordExec($containerId, $execId));
 
         try {
             $stop = new WatchedStop($this->docker, $run, $containerId, $execId);
-            $isDrained = $this->follow($run, $execId, $report, $stop);
+            $isDrained = $this->follow($run, $containerId, $execId, $report, $stop);
         } catch (WatchedStartFailed|ExecStreamFailed $failure) {
             $report->failedToStart($failure->getMessage());
 
@@ -117,6 +122,18 @@ final readonly class WatchedProcessService
         }
 
         $report->ended($this->endOf($execId), $isDrained);
+    }
+
+    /**
+     * The work container of the session that started the run, started when it has none, so the command outlives the
+     * agent's turn.
+     */
+    private function workContainerIdOf(ProcessRun $run): string
+    {
+        $session = AgentSession::findById($run->watchingSessionId());
+        $driver = $this->drivers->containerDriver($session->driver_key);
+
+        return $this->containers->workContainerOf($driver, $session)->id;
     }
 
     /**
@@ -141,8 +158,13 @@ final readonly class WatchedProcessService
      * @throws WatchedStartFailed
      * @throws ExecStreamFailed
      */
-    private function follow(ProcessRun $run, string $execId, WatchedRunReport $report, WatchedStop $stop): bool
-    {
+    private function follow(
+        ProcessRun $run,
+        string $containerId,
+        string $execId,
+        WatchedRunReport $report,
+        WatchedStop $stop,
+    ): bool {
         $output = $this->docker->streamExec($execId);
         $frames = new ExecFrames();
         $handshake = new WatchedHandshake();
@@ -150,7 +172,7 @@ final readonly class WatchedProcessService
 
         while (! $output->hasEnded()) {
             foreach ($frames->add($output->read(self::READ_BYTE_LIMIT)) as $frame) {
-                $this->pass($frame, $handshake, $run, $report);
+                $this->pass($frame, $handshake, $run, $report, $containerId);
             }
 
             if (hrtime(true) - $lastHeartbeat >= self::HEARTBEAT_SECONDS * 1_000_000_000) {
@@ -173,6 +195,7 @@ final readonly class WatchedProcessService
         WatchedHandshake $handshake,
         ProcessRun $run,
         WatchedRunReport $report,
+        string $host,
     ): void {
         if ($frame->isStandardError()) {
             $report->output(OutputStream::Stderr, $frame->bytes);
@@ -180,7 +203,7 @@ final readonly class WatchedProcessService
             return;
         }
 
-        $bytes = $handshake->read($frame->bytes, fn (int $group) => $this->recordProcessGroup($group, $run, $report));
+        $bytes = $handshake->read($frame->bytes, fn (int $group) => $this->recordStart($group, $run, $report, $host));
 
         if ($bytes !== '') {
             $report->output(OutputStream::Stdout, $bytes);
@@ -202,9 +225,12 @@ final readonly class WatchedProcessService
         return $state;
     }
 
-    private function recordProcessGroup(int $group, ProcessRun $run, WatchedRunReport $report): void
+    /**
+     * The command started at the head of its process group, inside the host container.
+     */
+    private function recordStart(int $group, ProcessRun $run, WatchedRunReport $report, string $host): void
     {
         $this->transaction->run(fn () => $run->recordProcessGroup($group));
-        $report->started();
+        $report->started($host);
     }
 }

@@ -78,6 +78,7 @@ final class CloneGithubRepository implements ShouldQueueAfterCommit
 
         $credential = bin2hex(random_bytes(32));
         $digest = hash('sha256', $credential);
+
         if (! $this->settle($commands, new StartGithubCloneCommand($import->id, $digest))) {
             return;
         }
@@ -85,6 +86,7 @@ final class CloneGithubRepository implements ShouldQueueAfterCommit
         $relayPath = "/integrations/github/clones/{$import->id}/repository.git";
         $origin = "https://github.com/{$repository->fullName}.git";
         $authorization = "Authorization: Bearer {$credential}";
+
         try {
             $receipt = $checkouts->cloneInto(
                 $import->export_id,

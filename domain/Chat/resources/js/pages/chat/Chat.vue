@@ -32,7 +32,7 @@ provideSidePanel({
     backLabel: null,
     back: split.close,
     close: split.close,
-    move: { label: "Open", run: split.toPanel },
+    move: { label: "Open in the side panel", icon: "pop-out", run: split.toPanel },
 });
 onBeforeUnmount(
     offerBeside({

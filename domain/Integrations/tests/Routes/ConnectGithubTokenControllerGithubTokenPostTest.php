@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Tests\Routes;
 
-use Domain\Integrations\Support\GithubRepositories;
 use App\Support\Files\Enums\Place;
 use Domain\Integrations\Commands\ConnectGithubAccount\ConnectGithubAccountCommand;
 use Domain\Integrations\IntegrationsDomain;
 use Domain\Integrations\Models\IntegrationAccount;
+use Domain\Integrations\Support\GithubRepositories;
 use Illuminate\Support\Facades\Http;
 use Tests\Support\DomainBoot;
 use Tests\Support\Entries\Attributes\TestsRoute;

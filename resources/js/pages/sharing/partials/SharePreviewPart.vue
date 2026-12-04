@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { approveShareRequest, createShare, saveSharePreview } from "@generated/routes/sharing";
 import type { SharePreviewData } from "@generated/types/sharing";
 import { useForm } from "@inertiajs/vue3";
 import Button from "@components/button/Button.vue";
@@ -33,7 +34,7 @@ function choose(id: string, isChosen: boolean): void {
 }
 
 function save(): void {
-    form.post(`/sharing/${encodeURIComponent(data.value.rootReference)}/previews`, {
+    form.post(saveSharePreview.url({ reference: encodeURIComponent(data.value.rootReference) }), {
         preserveScroll: true,
         ...formSendingHooks(),
     });
@@ -116,7 +117,7 @@ function confirmTo(url: string): void {
                         <Button
                             type="button"
                             :disabled="confirm.processing"
-                            @click="confirmTo(`/sharing/${encodeURIComponent(data.rootReference)}/shares`)"
+                            @click="confirmTo(createShare.url({ reference: encodeURIComponent(data.rootReference) }))"
                             >Share</Button
                         >
                     </template>
@@ -131,7 +132,7 @@ function confirmTo(url: string): void {
                         <Button
                             type="button"
                             :disabled="confirm.processing"
-                            @click="confirmTo(`/sharing/shares/${proposal.id}/approval`)"
+                            @click="confirmTo(approveShareRequest.url({ share: proposal.id }))"
                             >Approve proposal {{ proposal.number }}</Button
                         >
                     </template>

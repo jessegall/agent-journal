@@ -36,7 +36,7 @@ final class SequencesControllerIndexGetTest extends GuardedRouteEntryTestCase
                 ->where('layout.rows.0.key', $sequenceId)
                 ->where('layout.rows.0.line', '1 step')
                 ->missing('chosen')
-                ->where('editor', null)
+                ->missing('editor')
                 ->etc(),
         );
     }

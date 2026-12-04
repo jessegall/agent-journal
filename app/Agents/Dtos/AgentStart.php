@@ -25,7 +25,9 @@ final class AgentStart extends Dto
      */
     public const int NAME_CHARACTER_LIMIT = 80;
 
-    /** @param list<AgentProjectChoice> $projects */
+    /**
+     * @param  list<AgentProjectChoice>  $projects
+     */
     public function __construct(
         #[Required, Max(self::NAME_CHARACTER_LIMIT)]
         public readonly string $name,

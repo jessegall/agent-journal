@@ -6,9 +6,9 @@ namespace App\Http\Controllers\Connections;
 
 use App\Bus\Attributes\Dispatches;
 use App\Bus\Contracts\CommandBus;
+use App\Http\Responses\PageActionResponses;
 use App\Projects\Commands\ConfirmProjectExportAttempt\ConfirmProjectExportAttemptCommand;
 use Illuminate\Http\RedirectResponse;
-use Illuminate\Routing\Redirector;
 
 /**
  * Confirms the folder a script reported and returns to the Projects page.
@@ -16,10 +16,10 @@ use Illuminate\Routing\Redirector;
 final readonly class ConfirmProjectExportAttemptController
 {
     #[Dispatches(ConfirmProjectExportAttemptCommand::class)]
-    public function __invoke(string $attempt, CommandBus $commands, Redirector $redirect): RedirectResponse
+    public function __invoke(string $attempt, CommandBus $commands, PageActionResponses $responses): RedirectResponse
     {
-        $commands->run(new ConfirmProjectExportAttemptCommand($attempt));
+        $id = $commands->run(new ConfirmProjectExportAttemptCommand($attempt));
 
-        return $redirect->back(303);
+        return $responses->backWith('linkedFolderId', $id);
     }
 }

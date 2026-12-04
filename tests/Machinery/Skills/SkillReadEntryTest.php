@@ -25,7 +25,7 @@ final class SkillReadEntryTest extends TestCase
         $this->journal->owner()->agent('Writer');
         $session = $this->journal->sessionOf('Writer');
 
-        $entry = SkillReadEntry::create($session, 'journal', ReadEvidence::FullFileRead);
+        $entry = SkillReadEntry::create($session, 'journal', ReadEvidence::FullFileRead, null);
 
         $stored = SkillReadEntry::query()->whereKey($entry->id)->sole();
         $this->assertSame($session->agent_id, $stored->agent_id);
@@ -44,8 +44,8 @@ final class SkillReadEntryTest extends TestCase
         $this->journal->owner()->agent('Writer');
         $session = $this->journal->sessionOf('Writer');
 
-        SkillReadEntry::create($session, 'journal', ReadEvidence::FullFileRead);
-        $second = SkillReadEntry::create($session, 'journal', ReadEvidence::ClaudeSkillTool);
+        SkillReadEntry::create($session, 'journal', ReadEvidence::FullFileRead, null);
+        $second = SkillReadEntry::create($session, 'journal', ReadEvidence::ClaudeSkillTool, null);
 
         $entries = SkillReadEntry::findLatestOfSession($session->id, 10);
         $this->assertCount(2, $entries);
@@ -57,9 +57,9 @@ final class SkillReadEntryTest extends TestCase
         $this->journal->owner()->agent('Writer')->agent('Reader');
         $writer = $this->journal->sessionOf('Writer');
         $reader = $this->journal->sessionOf('Reader');
-        SkillReadEntry::create($writer, 'journal', ReadEvidence::FullFileRead);
-        SkillReadEntry::create($writer, 'journal-plans', ReadEvidence::FullFileRead);
-        SkillReadEntry::create($reader, 'journal', ReadEvidence::FullFileRead);
+        SkillReadEntry::create($writer, 'journal', ReadEvidence::FullFileRead, null);
+        SkillReadEntry::create($writer, 'journal-plans', ReadEvidence::FullFileRead, null);
+        SkillReadEntry::create($reader, 'journal', ReadEvidence::FullFileRead, null);
 
         foreach (SkillReadEntry::findBatchOfAgent($writer->agent_id) as $entry) {
             $entry->forget();

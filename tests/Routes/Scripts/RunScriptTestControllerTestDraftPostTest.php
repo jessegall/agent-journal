@@ -5,9 +5,7 @@ declare(strict_types=1);
 namespace Tests\Routes\Scripts;
 
 use App\Scripts\Commands\RunScriptTest\RunScriptTestCommand;
-use App\Scripts\Data\ScriptScenario;
-use App\Scripts\Data\ScriptScenarioStep;
-use App\Scripts\Resources\ScriptTestRunResource;
+use App\Scripts\Data\ScriptTestRunReceipt;
 use Illuminate\Support\Str;
 use Tests\Support\Entries\Attributes\TestsRoute;
 use Tests\Support\Entries\Caller;
@@ -21,8 +19,7 @@ final class RunScriptTestControllerTestDraftPostTest extends GuardedRouteEntryTe
     protected function arrange(TestJournal $journal): RouteCall
     {
         $journal->owner()->installProfiles()->user('Member');
-        $scenario = new ScriptScenario('claude-code', [new ScriptScenarioStep('prompt')]);
-        $run = new ScriptTestRunResource((string) Str::ulid(), 0, 1, '', 'owner', false, $scenario, '/unused', []);
+        $run = new ScriptTestRunReceipt((string) Str::ulid(), 0, false, []);
 
         return RouteCall::as(Caller::User)
             ->parameters(['profile' => 'agent'])

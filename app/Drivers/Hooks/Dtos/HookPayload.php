@@ -7,16 +7,16 @@ namespace App\Drivers\Hooks\Dtos;
 use App\Agents\Exceptions\UnreadablePayload;
 use App\Agents\Inputs\ContextCompacted;
 use App\Agents\Inputs\SessionStarted;
-use App\Data\Validation\ExternalId;
+use App\Data\Attributes\Rules\ExternalId;
+use App\Data\Attributes\Rules\TextOrArray;
 use App\Drivers\Hooks\Enums\ContextStartType;
 use App\Drivers\Hooks\Enums\HookEvent;
 use App\Drivers\Hooks\Enums\ToolOutcome;
-use App\Drivers\Hooks\TextOrArrayRule;
 use App\Drivers\Inputs\Data\SessionStartDetails;
 use App\Drivers\Inputs\Dtos\CompactionDetails;
 use App\Sessions\Enums\SessionEndReason;
 use App\Support\Inputs\Data\DriverToolInput;
-use App\Support\Inputs\Dtos\HookIdentity;
+use App\Support\Inputs\Data\HookIdentity;
 use PhpOption\Option;
 use Spatie\LaravelData\Attributes\MapInputName;
 use Spatie\LaravelData\Attributes\Validation\Max;
@@ -43,6 +43,7 @@ final class HookPayload extends Dto
         public readonly string|Optional $prompt = new Optional(),
         public readonly string|Optional $toolName = new Optional(),
         public readonly array|Optional $toolInput = new Optional(),
+        #[TextOrArray]
         public readonly array|string|Optional|null $toolResponse = new Optional(),
         public readonly bool|Optional $stopHookActive = new Optional(),
         public readonly string|Optional $reason = new Optional(),
@@ -66,17 +67,6 @@ final class HookPayload extends Dto
         #[ExternalId('the driver')]
         public readonly string|Optional|null $toolUseId = new Optional(),
     ) {}
-
-    /**
-     * Claude Code sends the tool's response as an object and Codex as the text the tool printed, so it is checked as
-     * one or the other: the rules inferred from its two types would ask it to be both.
-     *
-     * @return array<string, list<mixed>>
-     */
-    public static function rules(): array
-    {
-        return ['tool_response' => ['sometimes', 'nullable', new TextOrArrayRule()]];
-    }
 
     /**
      * The agent's last words in the turn that stops, as its driver sends them with the stop; empty when it wrote
@@ -103,9 +93,6 @@ final class HookPayload extends Dto
         };
     }
 
-    /**
-     * Whether the call comes from inside a driver's own native child, which carries the child's agent id.
-     */
     /**
      * The hook with how full the context is, when the relay read the tokens it holds: measured on the window the
      * reader found, or on the driver's own window when it found none.
@@ -202,7 +189,11 @@ final class HookPayload extends Dto
 
     public function errorText(): string
     {
-        return is_string($this->error) ? $this->error : '';
+        if (is_string($this->error)) {
+            return $this->error;
+        }
+
+        return '';
     }
 
     public function reasonText(): string
@@ -304,7 +295,11 @@ final class HookPayload extends Dto
         $response = is_array($this->toolResponse) ? $this->toolResponse : [];
         $stdout = $response['stdout'] ?? '';
 
-        return is_string($stdout) ? $stdout : '';
+        if (is_string($stdout)) {
+            return $stdout;
+        }
+
+        return '';
     }
 
     private function required(string|Optional $hookField, string $field): string

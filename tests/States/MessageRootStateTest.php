@@ -6,21 +6,32 @@ namespace Tests\States;
 
 use App\Messages\Commands\ReadMessage\ReadMessageCommand;
 use App\Messages\Commands\SendMessage\SendMessageCommand;
+use App\Messages\Events\MessageHandlingDelivered;
 use App\Messages\Models\Message;
+use App\Messages\Models\MessageHandling;
+use App\Sessions\Events\SessionOpened;
+use App\Sessions\Events\TurnWorkArrived;
+use App\States\AgentStack;
 use App\States\MessageRootState;
 use App\States\StartPayloads\InboxReading;
 use App\States\StartPayloads\ReplyMessageStart;
+use App\States\StartPayloads\SessionStart;
 use App\States\StateBuilder;
+use Tests\Fixtures\Hooks\ScriptedState;
 use Tests\Support\Assertions\StateAssert;
 use Tests\Support\CommitsHookRows;
 use Tests\Support\Entries\Attributes\TestsState;
+use Tests\Support\RegistersTestStates;
 use Tests\Support\Seeding\StateHandle;
+use Tests\Support\Seeding\StateStack;
+use Tests\Support\TimeLimits\TimeLimit;
 use Tests\TestCase;
 
 #[TestsState(MessageRootState::class)]
 final class MessageRootStateTest extends TestCase
 {
     use CommitsHookRows;
+    use RegistersTestStates;
 
     private const array TABLES = ['agent_stacks', 'messages', 'message_reads', 'message_handlings', 'inbox_members'];
 
@@ -44,5 +55,82 @@ final class MessageRootStateTest extends TestCase
         $this->journal->stateOn('Planner', $replying, fn (StateHandle $state) => $state);
         $this->journal->run(new SendMessageCommand($inbox->id, 'The release is planned.', $message->number));
         $this->journal->stateOn('Planner', $replying, fn (StateHandle $state) => $state->steps([], fn (StateAssert $reply) => $reply->isFinished()));
+    }
+
+    public function test_reading_a_granted_message_records_delivery_when_its_reply_frame_is_already_live(): void
+    {
+        $this->journal->owner()->agent('Planner')->sharedInbox('Owner', 'Planner');
+        $inbox = $this->journal->sharedInboxOf('Owner', 'Planner');
+        $agent = $this->journal->agentCalled('Planner');
+        $states = $this->app->make(StateBuilder::class);
+        $message = $this->journal->postMessage('Owner', $inbox, 'Plan the release.');
+        $replying = $states->make(new ReplyMessageStart($message, $agent->id));
+        $this->journal->pushState('Planner', $replying)->observeEvents(MessageHandlingDelivered::class);
+
+        $this->journal->actAs('Planner')->run(new ReadMessageCommand($message->id));
+
+        $this->journal->stateOn('Planner', $replying, fn (StateHandle $state) => $state->steps(
+            [],
+            fn (StateAssert $reply) => $reply->isLive(),
+        ));
+        $this->journal->assertEventCount(MessageHandlingDelivered::class, 1);
+        $this->assertNotNull(MessageHandling::query()->sole()->delivered_at);
+    }
+
+    #[TimeLimit(seconds: 10, reason: 'Fills a persisted stack to one frame short of its depth limit.')]
+    public function test_recovery_keeps_the_first_reader_and_leaves_the_next_inbox_pending_at_capacity(): void
+    {
+        $this->registerTestState('test.recovery.blocker', ScriptedState::class);
+        $this->journal->owner()->user('Guest')->agent('Planner')
+            ->sharedInbox('Owner', 'Planner')->sharedInbox('Guest', 'Planner');
+        $session = $this->journal->sessionCalled('Planner');
+        $stack = new StateStack($this->app, $session->target);
+        $states = $this->app->make(StateBuilder::class);
+        $root = $states->makeAs(MessageRootState::class, new SessionStart($session->target));
+
+        $depth = count($stack->stack()->frameIds());
+
+        for ($position = $depth; $position < AgentStack::DEPTH_LIMIT - 1; $position++) {
+            $this->journal->pushState($session, ScriptedState::passing());
+        }
+
+        $ownerInbox = $this->journal->sharedInboxOf('Owner', 'Planner');
+        $guestInbox = $this->journal->sharedInboxOf('Guest', 'Planner');
+        $this->journal->postMessage('Owner', $ownerInbox, 'Plan the release.');
+        $this->journal->postMessage('Guest', $guestInbox, 'Read the release notes.');
+        $firstId = min($ownerInbox->id, $guestInbox->id);
+        $otherId = max($ownerInbox->id, $guestInbox->id);
+        $first = $states->make(new InboxReading($firstId, $session->agent_id));
+        $other = $states->make(new InboxReading($otherId, $session->agent_id));
+
+        $opened = new SessionOpened($session->agent_id, $session->id);
+        $this->journal->stateOn($session, $root, fn (StateHandle $state) => $state->event(
+            $opened,
+            fn (StateAssert $reply) => $reply->pushed($first)->where('lastInboxId', $firstId),
+        ))->assertNoFrame($session, $other);
+
+        $sender = $otherId === $ownerInbox->id ? 'Owner' : 'Guest';
+        $this->journal->observeEvents(TurnWorkArrived::class)
+            ->actAs($sender)->run(new SendMessageCommand($otherId, 'More release work.'));
+        $this->journal->assertEventCount(TurnWorkArrived::class, 0)->assertNoFrame($session, $other);
+    }
+
+    public function test_open_recovery_places_reading_work_only_in_the_session_that_opened(): void
+    {
+        $this->journal->owner()->idleAgent('Planner')->sharedInbox('Owner', 'Planner')
+            ->startSession('Planner', 'First')->startSession('Planner', 'Second');
+        $first = $this->journal->sessionCalled('First');
+        $other = $this->journal->sessionCalled('Second');
+        $inbox = $this->journal->sharedInboxOf('Owner', 'Planner');
+        $this->journal->postMessage('Owner', $inbox, 'Plan the release.');
+        $states = $this->app->make(StateBuilder::class);
+        $root = $states->makeAs(MessageRootState::class, new SessionStart($first->target));
+        $reading = $states->make(new InboxReading($inbox->id, $first->agent_id));
+
+        $opened = new SessionOpened($first->agent_id, $first->id);
+        $this->journal->stateOn($first, $root, fn (StateHandle $state) => $state->event(
+            $opened,
+            fn (StateAssert $reply) => $reply->pushed($reading),
+        ))->assertNoFrame($other, $reading);
     }
 }

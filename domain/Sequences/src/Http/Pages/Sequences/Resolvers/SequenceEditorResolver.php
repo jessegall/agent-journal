@@ -10,20 +10,21 @@ use Domain\Sequences\Data\SequenceStepData;
 use Domain\Sequences\Http\Requests\NewSequenceRequest;
 use Domain\Sequences\Models\Sequence;
 use Illuminate\Support\Str;
+use Spatie\LaravelData\Optional;
 
 /**
  * The editor the Sequences page opens: of a new sequence, from what the request asks it to hold, or of the named one's steps; none while no editor is open.
  *
- * @extends Resolver<SequenceEditorPartData|null>
+ * @extends Resolver<SequenceEditorPartData|Optional>
  */
 final class SequenceEditorResolver extends Resolver
 {
     public function __construct(private readonly NamedSequenceResolver $named, private readonly NewSequenceRequest $request) {}
 
-    public function resolve(): SequenceEditorPartData|null
+    public function resolve(): SequenceEditorPartData|Optional
     {
         if (! $this->request->isEditing()) {
-            return null;
+            return Optional::create();
         }
 
         $sequence = $this->named->resolve();

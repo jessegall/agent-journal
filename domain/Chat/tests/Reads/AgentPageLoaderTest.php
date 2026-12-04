@@ -8,6 +8,7 @@ use Domain\Chat\Data\AgentOptionData;
 use Domain\Chat\Data\AgentPageCursorData;
 use Domain\Chat\Http\Loaders\AgentPageLoader;
 use Domain\Chat\Tests\TestCase;
+use Spatie\LaravelData\Optional;
 use Tests\Support\Entries\Attributes\TestsRead;
 use Tests\Support\RefreshHookDatabase;
 
@@ -39,8 +40,8 @@ final class AgentPageLoaderTest extends TestCase
         $listed = array_map(fn (AgentOptionData $agent) => $agent->id, $page->agents);
 
         $this->assertSame(
-            [true, false, null],
-            [in_array($ids[1], $listed, true), in_array($ids[0], $listed, true), $page->next],
+            [true, false, true],
+            [in_array($ids[1], $listed, true), in_array($ids[0], $listed, true), $page->next instanceof Optional],
         );
     }
 }

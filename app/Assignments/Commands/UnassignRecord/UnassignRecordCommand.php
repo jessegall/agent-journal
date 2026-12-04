@@ -15,9 +15,8 @@ use App\Support\AssignmentResult;
 use App\Support\Data\RecordIdentity;
 
 /**
- * Releases one record from the holder the caller saw, in one repeatable-read transaction.
- *
- * The assignable record is read without a lock before the command checks and removes its holding.
+ * Releases one record from the holder the caller saw, in one repeatable-read transaction. The assignable record is read
+ * without a lock before the command checks and removes its holding.
  *
  * @extends Command<AssignmentResult>
  */

@@ -40,7 +40,7 @@ final class RulesControllerListGetTest extends GuardedRouteEntryTestCase
                 ->where('layout.note', null)
                 ->where('selected.id', $id)
                 ->where('selected.status', RuleStatus::Proposed->value)
-                ->where('missing', null)
+                ->missing('missing')
                 ->missing('request')
                 ->missing('rules'),
         );
@@ -51,7 +51,7 @@ final class RulesControllerListGetTest extends GuardedRouteEntryTestCase
         $journal = $this->journal->owner()->installProfiles();
 
         $this->actingAs($journal->ownerUser())->get(route('rules.list', ['rule' => 'gone']))->assertInertia(
-            fn (AssertableInertia $page) => $page->where('selected', null)->has('missing.title'),
+            fn (AssertableInertia $page) => $page->missing('selected')->has('missing.title'),
         );
     }
 

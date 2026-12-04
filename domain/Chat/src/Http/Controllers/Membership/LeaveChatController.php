@@ -7,11 +7,11 @@ namespace Domain\Chat\Http\Controllers\Membership;
 use App\Actors\Contracts\CurrentActor;
 use App\Bus\Attributes\Dispatches;
 use App\Bus\Contracts\CommandBus;
+use App\Http\Responses\PageActionResponses;
 use App\Inboxes\Commands\LeaveInbox\LeaveInboxCommand;
 use Domain\Chat\Data\ChatInput;
 use Domain\Chat\Support\ChatDirectory;
 use Illuminate\Http\RedirectResponse;
-use Illuminate\Routing\Redirector;
 
 /**
  * The viewer leaves a group chat.
@@ -24,11 +24,11 @@ final readonly class LeaveChatController
         ChatDirectory $chats,
         CurrentActor $actors,
         CommandBus $commands,
-        Redirector $redirect,
+        PageActionResponses $responses,
     ): RedirectResponse {
         $chats->attached($input->inboxId);
         $commands->run(new LeaveInboxCommand($input->inboxId, [$actors->actor()]));
 
-        return $redirect->back(303);
+        return $responses->back();
     }
 }

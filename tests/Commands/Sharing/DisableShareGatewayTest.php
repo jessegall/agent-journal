@@ -155,7 +155,7 @@ final class DisableShareGatewayTest extends SharingTestCase
 
     private function preview(): SavedSharePreview
     {
-        return $this->asOwner(new SaveSharePreviewCommand($this->root->type, $this->root->id, []));
+        return $this->asOwner(new SaveSharePreviewCommand($this->root, []));
     }
 
     /**

@@ -14,6 +14,7 @@ use App\Agents\Inputs\ShellCommandRequested;
 use App\Agents\Inputs\SkillLoaded;
 use App\Agents\Inputs\StopFailed;
 use App\Agents\Inputs\StopRequested;
+use App\Agents\Inputs\TerminalWorkRequested;
 use App\Agents\Inputs\ToolFinished;
 use App\Agents\Inputs\ToolRequested;
 use App\Bus\Contracts\Command;
@@ -112,4 +113,9 @@ interface HookHandler
      * @return ReplyPart|Command<mixed>|Event|AgentState|Generator<int, ReplyPart|Command<mixed>|Event|AgentState>|void
      */
     public function onSessionEnded(SessionEnded $input);
+
+    /**
+     * @return ReplyPart|Command<mixed>|Event|AgentState|Generator<int, ReplyPart|Command<mixed>|Event|AgentState>|void
+     */
+    public function onTerminalWorkRequested(TerminalWorkRequested $input);
 }

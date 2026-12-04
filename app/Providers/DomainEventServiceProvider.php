@@ -13,6 +13,7 @@ use App\Bus\ListenerRegistry;
 use App\Domains\DomainRegistry;
 use App\Scripts\ScriptEventExports;
 use App\Scripts\States\ProfileScriptState;
+use App\States\Declarations\BehaviorTypes;
 use App\States\Declarations\StateEventDeclaration;
 use App\States\Declarations\StateEvents;
 use App\States\Declarations\StateMethod;
@@ -21,6 +22,7 @@ use App\States\Engine\Enums\ListenerLane;
 use App\States\StateListenerDeclarations;
 use App\States\StateTypes;
 use App\Support\Bootstrap\CoreListenerFolders;
+use App\Support\Files\Contracts\Files;
 use App\Support\Reflection\Contracts\ReflectorFactory;
 use App\Support\Registration\ListenerRegistration;
 use Illuminate\Contracts\Events\Dispatcher;
@@ -156,7 +158,9 @@ final class DomainEventServiceProvider extends EventServiceProvider
         $ownership = $this->listenerOwnership();
         $reflectors = $this->app->make(ReflectorFactory::class);
 
-        $declarations = new StateListenerDeclarations($ownership, $reflectors);
+        $files = $this->app->make(Files::class);
+        $behaviors = new BehaviorTypes($reflectors, $files);
+        $declarations = new StateListenerDeclarations($ownership, $reflectors, $behaviors);
         $snapshot = $this->app->make(StateTypes::class)->registrationSnapshot();
 
         $native = $declarations->declarations($snapshot, $this->app->make(StateMethods::class));
@@ -164,8 +168,10 @@ final class DomainEventServiceProvider extends EventServiceProvider
         $events = $this->app->make(ScriptEventExports::class)->events;
 
         $classes = array_values($events);
+        $scriptType = StateTypes::keyOf(ProfileScriptState::class);
+
         $scriptDeclarations = array_map(
-            fn (string $event) => new StateEventDeclaration($event, $scripted, ListenerOwnership::CORE),
+            fn (string $event) => new StateEventDeclaration($event, $scripted, ListenerOwnership::CORE, $scriptType),
             $classes,
         );
 

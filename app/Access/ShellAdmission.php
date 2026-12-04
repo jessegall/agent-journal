@@ -45,6 +45,8 @@ use App\Shell\Enums\RequestPauseReason;
 use App\Shell\Exceptions\ShellRuleConflict;
 use App\Shell\Models\RuleRevision;
 use App\Shell\Models\ShellCommandClassification;
+use App\States\ConversationOfWork;
+use App\States\Data\FactAddress;
 use App\States\StackAccess;
 use App\States\StackTransaction;
 use App\Support\Syntax\TreeParser;
@@ -80,6 +82,7 @@ final readonly class ShellAdmission implements ShellAdmissionContract
         private ForegroundDeadline $deadline,
         private StackAccess $stack,
         private SessionPolicyReader $sessionPolicies,
+        private ConversationOfWork $conversations,
     ) {}
 
     public function admit(
@@ -126,7 +129,7 @@ final readonly class ShellAdmission implements ShellAdmissionContract
             // Made here, inside the try: making the classifier reads the project rules, and an unreadable rule store
             // refuses the line instead of failing the admission itself.
             $classification = ($this->classifier)()->classify($tree, $admitting);
-            $refusal = $this->firstRefusal($tree, $classification, $admitting, $actor);
+            $refusal = $this->firstRefusal($tree, $classification, $actor);
         } catch (ClassificationUnavailable $unavailable) {
             return $this->failed(AdmissionRefusalCode::ClassificationUnavailable, $tree, $unavailable);
         } catch (ShellRuleConflict $conflict) {
@@ -152,7 +155,6 @@ final readonly class ShellAdmission implements ShellAdmissionContract
     private function firstRefusal(
         ShellTree $tree,
         Classification $classification,
-        ExecutionContext $context,
         ActorReference $actor,
     ): AdmissionRefusal|null {
         $unknown = $this->unknownRefusal($tree, $classification);
@@ -348,6 +350,7 @@ final readonly class ShellAdmission implements ShellAdmissionContract
         $projectId = $this->currentProject->selection()->isForUnassignedAgent() ? null : $this->selected->find()->id;
         $sourceDigest = hash('sha256', $tree->source);
         $unclassified = $this->unclassifiedPrograms($classification);
+        $conversation = $this->conversationOf($actor);
 
         return ProcessRun::create($actor, new RunAdmission(
             $requestKey,
@@ -362,7 +365,20 @@ final readonly class ShellAdmission implements ShellAdmissionContract
             $classification->waitDecision(),
             $this->deadline->seconds(),
             unclassifiedPrograms: $unclassified,
+            conversation: $conversation,
         ));
+    }
+
+    /**
+     * The conversation an agent works in as it asks for the run, where the run is shown; none for anyone else.
+     */
+    private function conversationOf(ActorReference $actor): FactAddress|null
+    {
+        if (! $actor->isAgent()) {
+            return null;
+        }
+
+        return $this->conversations->addressOf($this->stack->target());
     }
 
     /**

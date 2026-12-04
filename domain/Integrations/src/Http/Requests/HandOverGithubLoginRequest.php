@@ -20,7 +20,11 @@ final class HandOverGithubLoginRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'token' => ['required', 'string', 'max:'.self::TOKEN_CHARACTER_LIMIT],
+            'token' => [
+                'required',
+                'string',
+                'max:'.self::TOKEN_CHARACTER_LIMIT,
+            ],
         ];
     }
 

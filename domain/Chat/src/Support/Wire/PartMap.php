@@ -27,7 +27,6 @@ use Domain\Chat\Support\Cards\Row;
 use Domain\Chat\Support\Cards\Stack;
 use Domain\Chat\Support\Cards\StateLabel;
 use Domain\Chat\Support\Cards\Subtitle;
-use Domain\Chat\Support\Cards\Title;
 use Domain\Chat\Support\Wire\Fields\DestinationField;
 use Domain\Chat\Support\Wire\Fields\EnumField;
 use Domain\Chat\Support\Wire\Fields\ExcerptField;
@@ -77,7 +76,6 @@ final class PartMap
             EnumField::named('initial', DisclosureStatus::class),
         );
 
-        $map->part(Title::class, PartType::Title, $textField);
         $map->part(Subtitle::class, PartType::Subtitle, $textField);
 
         $map->part(

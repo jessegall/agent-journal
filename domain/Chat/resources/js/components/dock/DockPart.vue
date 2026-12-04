@@ -13,7 +13,6 @@ import RowPart from "./RowPart.vue";
 import StackPart from "./StackPart.vue";
 import StateLabelPart from "./StateLabelPart.vue";
 import SubtitlePart from "./SubtitlePart.vue";
-import TitlePart from "./TitlePart.vue";
 
 /**
  * One part of a docked card, drawn by the renderer of its type. The map names a renderer for every type the part map
@@ -26,7 +25,6 @@ const renderers: Record<DockNode["type"], Component> = {
     row: RowPart,
     group: GroupPart,
     disclosure: DisclosurePart,
-    title: TitlePart,
     subtitle: SubtitlePart,
     "state-label": StateLabelPart,
     "counted-progress": CountedProgressPart,

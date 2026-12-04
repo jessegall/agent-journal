@@ -100,8 +100,10 @@ Route::middleware(['web', 'auth', 'journal.user', 'journal.domain:Chat', 'journa
     ->name('chat.script-editor.')
     ->group(function (): void {
         Route::post('start', StartScriptEditorChatController::class)->name('start');
+
         Route::post('{placement}/replace', ReplaceScriptEditorChatController::class)
             ->whereUlid('placement')->name('replace');
+
         Route::post('{placement}/remove', RemoveScriptEditorChatController::class)
             ->whereUlid('placement')->name('remove');
     });

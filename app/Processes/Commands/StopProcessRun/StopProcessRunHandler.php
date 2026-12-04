@@ -25,7 +25,7 @@ final readonly class StopProcessRunHandler implements CommandHandler
      */
     public function handle(StopProcessRunCommand $command): string
     {
-        $run = ProcessRun::query()->acrossActors()->whereKey($command->runId)->lockForUpdate()->sole();
+        $run = ProcessRun::findLockedAcrossActors($command->runId);
         $actor = $command->dispatchedBy();
 
         if (! $this->administration->isGrantedToCaller() && ! $run->isByActor($actor)) {

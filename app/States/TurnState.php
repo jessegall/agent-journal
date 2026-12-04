@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\States;
 
+use App\Actors\ActorReference;
+use App\Actors\AttentionOrigin;
 use App\Agents\Commands\AcceptTurnPrompt\AcceptTurnPromptCommand;
 use App\Agents\Commands\CloseTerminalTurn\CloseTerminalTurnCommand;
 use App\Agents\Commands\OfferTurnWork\OfferTurnWorkCommand;
@@ -17,6 +19,8 @@ use App\Agents\Events\AgentRestartAsked;
 use App\Agents\Events\AgentRestartFailed;
 use App\Agents\Inputs\PromptSubmitted;
 use App\Agents\Inputs\StopRequested;
+use App\Agents\Inputs\TerminalWorkRequested;
+use App\Messages\Events\MessageRead;
 use App\Sessions\Contracts\SessionFact;
 use App\Sessions\Data\TurnRequest;
 use App\Sessions\Enums\SessionTurnStatus;
@@ -112,6 +116,14 @@ final class TurnState extends AgentState implements BaseState, SubjectState, Uni
         return ! $event instanceof SessionFact || $event->sessionId === $this->sessionId;
     }
 
+    public function hasWaitingTerminalWork(): bool
+    {
+        return $this->isTerminalSession
+            && ! $this->isHeldForRestart
+            && $this->attempt === null
+            && $this->pending !== [];
+    }
+
     // ----------[ Hooks ]----------
 
     /**
@@ -129,6 +141,31 @@ final class TurnState extends AgentState implements BaseState, SubjectState, Uni
         }
 
         yield Decision::delegate();
+    }
+
+    /**
+     * @return Generator<int, OpenObservedTurnCommand|OfferTurnWorkCommand|Decision>
+     */
+    public function onTerminalWorkRequested(TerminalWorkRequested $input): Generator
+    {
+        if (! $this->hasWaitingTerminalWork()) {
+            yield Decision::delegate();
+
+            return;
+        }
+
+        $offered = $this->pending;
+        $work = $this->promptFor($offered);
+        $turn = $this->observedTurnOf($work);
+        $this->attemptTexts = $offered;
+        $this->pending = [];
+        $originKeys = array_keys($offered);
+
+        yield $turn;
+
+        yield new OfferTurnWorkCommand($this->agentId, $this->sessionId, $turn->request->id, $originKeys);
+
+        yield Decision::deny(AgentText::of('core.messages.terminal_wake', ['work' => $work]));
     }
 
     /**
@@ -156,19 +193,25 @@ final class TurnState extends AgentState implements BaseState, SubjectState, Uni
 
         if ($this->pending === []) {
             yield new CloseTerminalTurnCommand($this->agentId, $this->sessionId, $this->attempt->id);
+
             yield Decision::delegate();
 
             return;
         }
 
         $offered = $this->pending;
-        $this->attemptTexts = [...$this->attemptTexts, ...$offered];
+
+        $this->attemptTexts = [
+            ...$this->attemptTexts,
+            ...$offered,
+        ];
+
         $this->pending = [];
         $this->isClosingShared = false;
         $originKeys = array_keys($offered);
 
         yield new OfferTurnWorkCommand($this->agentId, $this->sessionId, $this->attempt->id, $originKeys);
-        $work = implode("\n\n", array_values(array_unique($offered)));
+        $work = $this->promptFor($offered);
 
         yield Decision::deny(AgentText::of('core.stop.work_waiting', ['work' => $work]));
     }
@@ -194,6 +237,16 @@ final class TurnState extends AgentState implements BaseState, SubjectState, Uni
 
         if ($queued !== null) {
             yield $queued;
+        }
+    }
+
+    public function onMessageRead(MessageRead $event): void
+    {
+        $actor = ActorReference::forAgent($this->agentId);
+
+        if ($this->isTerminalSession && $event->reader->isSameAs($actor)) {
+            $origin = AttentionOrigin::message($event->messageId);
+            unset($this->pending[$origin->keyFor($actor)]);
         }
     }
 
@@ -324,7 +377,7 @@ final class TurnState extends AgentState implements BaseState, SubjectState, Uni
         }
 
         $id = strtolower((string) Str::ulid());
-        $prompt = implode("\n\n", array_values(array_unique($this->pending)));
+        $prompt = $this->promptFor($this->pending);
         $originKeys = array_keys($this->pending);
         $this->attempt = new TurnRequest($id, $this->agentId, $this->sessionId, 1, null, $prompt, $originKeys);
 
@@ -332,6 +385,14 @@ final class TurnState extends AgentState implements BaseState, SubjectState, Uni
         $this->pending = [];
 
         return new QueueTurnCommand($this->attempt);
+    }
+
+    /**
+     * @param  array<string, string>  $work
+     */
+    private function promptFor(array $work): string
+    {
+        return implode("\n\n", array_unique($work));
     }
 
     private function putBack(): void

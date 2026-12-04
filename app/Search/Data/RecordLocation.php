@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Search\Data;
 
 use App\Search\Exceptions\SearchValueInvalid;
+use App\Search\SearchText;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Data;
 
@@ -34,12 +35,6 @@ final class RecordLocation extends Data
             throw SearchValueInvalid::tooLong('location id', self::ID_BYTE_LIMIT);
         }
 
-        if (trim($label) === '') {
-            throw SearchValueInvalid::blank('location label');
-        }
-
-        if (mb_strlen($label) > self::LABEL_CHARACTER_LIMIT) {
-            throw SearchValueInvalid::tooLong('location label', self::LABEL_CHARACTER_LIMIT);
-        }
+        SearchText::assertFilledWithin($label, 'location label', self::LABEL_CHARACTER_LIMIT);
     }
 }

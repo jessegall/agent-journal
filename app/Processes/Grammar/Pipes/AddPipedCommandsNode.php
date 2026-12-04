@@ -42,14 +42,6 @@ final readonly class AddPipedCommandsNode implements Pipe
             return $commands[0];
         }
 
-        $first = $draft->range($commands[0]);
-        $last = $draft->range($commands[array_key_last($commands)]);
-        $pipeline = $draft->add(NodeType::Pipeline, new SourceRange($first->start, $last->end), null);
-
-        foreach ($commands as $command) {
-            $draft->adopt($pipeline, $command);
-        }
-
-        return $pipeline;
+        return $draft->addAround(NodeType::Pipeline, $commands);
     }
 }

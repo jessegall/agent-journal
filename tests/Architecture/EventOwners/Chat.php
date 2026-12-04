@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use Domain\Chat\Events\ActivityMarkShown;
 use Domain\Chat\Events\ChatMessageChanged;
 use Domain\Chat\Events\DockChanged;
 use Domain\Chat\Events\DockedSourceChanged;
@@ -33,5 +34,12 @@ return [
         'producers' => [
             'domain/Chat/src/Listeners/BroadcastDockedSourceChange.php',
         ],
+    ],
+    ActivityMarkShown::class => [
+        'role' => EventRole::RowFact,
+        'owner' => 'ActivityMark::show',
+        'migrated' => true,
+        'producers' => [],
+        'sample' => fn () => new ActivityMarkShown('inbox', 'mark'),
     ],
 ];

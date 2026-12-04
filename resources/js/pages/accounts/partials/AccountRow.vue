@@ -2,7 +2,7 @@
 import DriverMark from "@components/icon/DriverMark.vue";
 import ListPageRow from "@components/list/ListPageRow.vue";
 import StateBadge from "@components/feedback/StateBadge.vue";
-import UsageMeter from "./UsageMeter.vue";
+import UsageMeterRow from "./UsageMeterRow.vue";
 import { useAppContext } from "@shared/appContext";
 import type { AccountListRowData } from "@shared/CoreTypes";
 import { accountTypeOf, measuredWindowsOf, stateToneOf, stateWordOf, windowLabelOf } from "./accountWords";
@@ -26,7 +26,9 @@ function usage(): { value: number; tip: string } | null {
 
     return {
         value: Math.max(...windows.map((window) => window.usedPercent ?? 0)),
-        tip: windows.map((window) => `${windowLabelOf(window)} ${Math.round(window.usedPercent ?? 0)}% used`).join(" · "),
+        tip: windows
+            .map((window) => `${windowLabelOf(window)} ${Math.round(window.usedPercent ?? 0)}% used`)
+            .join(" · "),
     };
 }
 </script>
@@ -37,7 +39,7 @@ function usage(): { value: number; tip: string } | null {
         <template #subline>{{ detail() }}</template>
         <template #trail>
             <template v-if="usage()">
-                <UsageMeter variant="row" :value="usage()?.value" :tip="usage()?.tip" />
+                <UsageMeterRow :value="usage()?.value" :tip="usage()?.tip" />
             </template>
             <StateBadge :label="stateWordOf(item.account)" :tone="stateToneOf(item.account)" />
         </template>

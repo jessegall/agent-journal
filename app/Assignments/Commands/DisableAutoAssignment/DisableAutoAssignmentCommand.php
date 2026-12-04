@@ -13,9 +13,8 @@ use App\Bus\Command;
 use App\Support\AutoAssignmentKey;
 
 /**
- * Turns an actor's auto-assignment of one type off against the revision the caller read, keeping its candidates and size.
- *
- * The holder's eligibility and the caller's access are read before locking the configuration.
+ * Turns an actor's auto-assignment of one type off against the revision the caller read, keeping its candidates and
+ * size. The holder's eligibility and the caller's access are read before locking the configuration.
  *
  * @extends Command<AutoAssignmentChange>
  */

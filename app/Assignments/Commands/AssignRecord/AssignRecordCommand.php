@@ -17,9 +17,8 @@ use App\Support\AssignmentResult;
 use App\Support\Data\RecordIdentity;
 
 /**
- * Gives one record to a holder, in one repeatable-read transaction.
- *
- * Admission reads the assignable record and resolves the destination before the assignment row is locked.
+ * Gives one record to a holder, in one repeatable-read transaction. Admission reads the assignable record and resolves
+ * the destination before the assignment row is locked.
  *
  * @extends Command<AssignmentResult>
  */

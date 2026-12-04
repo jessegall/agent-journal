@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Docker\Dtos;
 
-use App\Data\Validation\ExternalId;
+use App\Data\Attributes\Rules\ExternalId;
 use Spatie\LaravelData\Attributes\MapInputName;
 use Spatie\LaravelData\Dto;
 

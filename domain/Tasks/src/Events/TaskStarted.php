@@ -7,6 +7,7 @@ namespace Domain\Tasks\Events;
 use App\Actors\ActorReference;
 use App\Bus\Attributes\Listeners\TransactionListenerConsent;
 use App\Bus\Results\DefersUntilCommit;
+use App\Scripts\Contracts\ScriptAvailable;
 use Domain\Tasks\Contracts\TaskStateEvent;
 use Domain\Tasks\Enums\TaskStatus;
 
@@ -16,7 +17,7 @@ use Domain\Tasks\Enums\TaskStatus;
  * listeners are named as text so Tasks does not depend on Plans. It names the id of its entry in the task's history.
  */
 #[TransactionListenerConsent]
-final readonly class TaskStarted implements TaskEvent, TaskStateEvent
+final readonly class TaskStarted implements ScriptAvailable, TaskEvent, TaskStateEvent
 {
     use DefersUntilCommit;
 

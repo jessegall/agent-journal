@@ -25,7 +25,7 @@ final readonly class CheckCommandStart implements Pipe
         $toParse->draft()->assertWithinBudget($cursor->position());
 
         if ($cursor->isAtEnd()) {
-            throw ShellGrammarStopped::invalid(AgentText::of('core.shell.command_missing_at_end'), $cursor->position());
+            throw $cursor->stoppedWith(AgentText::of('core.shell.command_missing_at_end'));
         }
 
         if ($this->timesCompound($cursor)) {

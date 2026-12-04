@@ -6,12 +6,13 @@ namespace Domain\Chat\Http\Controllers;
 
 use App\Bus\Attributes\Dispatches;
 use App\Bus\Contracts\CommandBus;
+use App\Http\Responses\PageActionResponses;
 use Domain\Chat\Commands\DockSource\DockSourceCommand;
 use Domain\Chat\Data\DockInput;
 use Domain\Chat\Data\DockReplyData;
+use Domain\Chat\Support\Cards\DockIdentity;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Routing\Redirector;
 use Inertia\ResponseFactory;
 
 final readonly class DockController
@@ -32,10 +33,12 @@ final readonly class DockController
         Request $request,
         CommandBus $commands,
         ResponseFactory $inertia,
-        Redirector $redirect,
+        PageActionResponses $responses,
     ): DockReplyData|RedirectResponse {
+        $source = new DockIdentity($input->type, $input->id);
+
         $reply = DockReplyData::from(
-            $commands->run(new DockSourceCommand($input->inboxId, $input->type, $input->id, $input->presentation)),
+            $commands->run(new DockSourceCommand($input->inboxId, $source, $input->presentation)),
         );
 
         if ($request->expectsJson()) {
@@ -44,6 +47,6 @@ final readonly class DockController
 
         $inertia->flash(self::DOCK_OUTCOME, $reply->outcome->value);
 
-        return $redirect->back(303);
+        return $responses->back();
     }
 }

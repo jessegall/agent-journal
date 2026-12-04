@@ -8,6 +8,7 @@ use App\Bus\Attributes\Dispatches;
 use App\Bus\Contracts\CommandBus;
 use Domain\Chat\Commands\UndockSource\UndockSourceCommand;
 use Domain\Chat\Data\UndockInput;
+use Domain\Chat\Support\Cards\DockIdentity;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Routing\Redirector;
 
@@ -22,7 +23,8 @@ final readonly class UndockController
         CommandBus $commands,
         Redirector $redirect,
     ): RedirectResponse {
-        $commands->run(new UndockSourceCommand($input->inboxId, $input->placementId, $input->type, $input->id));
+        $source = new DockIdentity($input->type, $input->id);
+        $commands->run(new UndockSourceCommand($input->inboxId, $input->placementId, $source));
 
         $home = $redirect->getUrlGenerator()->route('home', absolute: false);
 

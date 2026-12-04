@@ -84,13 +84,17 @@ vi.mock("./AgentSessionActions.vue", () => ({
 
 const { default: ChatPane } = await import("../ChatPane.vue");
 
-function chatWith(inboxId: string, runningCommand: RunningCommandData | null = null, hasEntries = true): ChatData {
+function chatWith(
+    inboxId: string,
+    runningCommand: RunningCommandData | undefined = undefined,
+    hasEntries = true,
+): ChatData {
     const messageId = `${inboxId}-unread`;
 
     return {
         agents: [chatAgent("agent-1", "Main agent", { status: chatAgentStatus("working", "Working") })],
         selectedAgentId: "agent-1",
-        nextAgents: null,
+        nextAgents: undefined,
         chats: [],
         canCreateChats: false,
         conversation: {
@@ -142,7 +146,7 @@ function chatWith(inboxId: string, runningCommand: RunningCommandData | null = n
     };
 }
 
-function mountPane(inboxId = "conversation-1", runningCommand: RunningCommandData | null = null) {
+function mountPane(inboxId = "conversation-1", runningCommand: RunningCommandData | undefined = undefined) {
     return mount(ChatPane, {
         props: {
             chat: chatWith(inboxId, runningCommand),
@@ -219,7 +223,12 @@ describe("ChatPane", () => {
         await flushPromises();
 
         expect(pane.findAll("button").map((button) => button.text())).not.toContain("Reconnect");
-        expect(pane.findAll("[role='status']").map((status) => status.text()).join(" ")).not.toContain("Disconnected");
+        expect(
+            pane
+                .findAll("[role='status']")
+                .map((status) => status.text())
+                .join(" "),
+        ).not.toContain("Disconnected");
     });
 
     it("shows the agent's running command under the composer from the page's seed", async () => {
@@ -263,7 +272,7 @@ describe("ChatPane", () => {
         const mountWith = (hasEntries: boolean) =>
             mount(ChatPane, {
                 props: {
-                    chat: chatWith("conversation-1", null, hasEntries),
+                    chat: chatWith("conversation-1", undefined, hasEntries),
                     loadMore: () => undefined,
                     protectedProp: "window_chat_conversation",
                 },
@@ -357,8 +366,32 @@ describe("ChatPane", () => {
         revealedProps.value = new Set(["window_chat_conversation"]);
         const pane = mount(ChatPane, {
             attachTo: document.body,
-            props: { chat: chatWith("conversation-1", null, false), loadMore: () => undefined, protectedProp: "window_chat_conversation" },
+            props: {
+                chat: chatWith("conversation-1", undefined, false),
+                loadMore: () => undefined,
+                protectedProp: "window_chat_conversation",
+            },
         });
+        await flushPromises();
+
+        expect(document.activeElement).toBe(pane.get('[aria-label="Composer"] textarea').element);
+        pane.unmount();
+    });
+
+    it("puts the focus in the composer when the user replies to a message", async () => {
+        revealedProps.value = new Set(["window_chat_conversation"]);
+        const pane = mount(ChatPane, {
+            attachTo: document.body,
+            props: {
+                chat: chatWith("conversation-1"),
+                loadMore: () => undefined,
+                protectedProp: "window_chat_conversation",
+            },
+        });
+        await flushPromises();
+        (document.activeElement as HTMLElement | null)?.blur();
+
+        pane.findComponent({ name: "MessageList" }).vm.$emit("reply", { id: "m1", number: 1, body: "Build it" });
         await flushPromises();
 
         expect(document.activeElement).toBe(pane.get('[aria-label="Composer"] textarea').element);
@@ -367,7 +400,7 @@ describe("ChatPane", () => {
 
     it("unfolds a new chat’s steps alone, with no composer, and shows and focuses the composer when ready", async () => {
         revealedProps.value = new Set(["window_chat_conversation"]);
-        const chat = chatWith("conversation-1", null, false);
+        const chat = chatWith("conversation-1", undefined, false);
         chat.agents[0] = { ...chat.agents[0], status: chatAgentStatus("starting", "Starting the session") };
         const pane = mount(ChatPane, {
             attachTo: document.body,

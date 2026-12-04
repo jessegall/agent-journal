@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Agents;
 
+use App\Actors\Concerns\IdentifiesActor;
 use App\Actors\Contracts\Actor;
 use App\Agents\Models\Agent;
 use App\Agents\Models\AgentSession;
@@ -16,6 +17,8 @@ use Carbon\CarbonImmutable;
  */
 final readonly class AgentContext implements Actor
 {
+    use IdentifiesActor;
+
     public function __construct(
         public string $agentId,
         public string $sessionId,

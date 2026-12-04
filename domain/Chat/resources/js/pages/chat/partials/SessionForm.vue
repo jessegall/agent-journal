@@ -124,7 +124,6 @@ function submit(): void {
                 <template v-else>
                     <p>A new session starts on {{ picker.driverLabel.value }}, and the chat stays here to read.</p>
                 </template>
-                <p class="text-text-3">The chat never changes: every message stays, and one line marks the switch.</p>
             </div>
             <template v-if="!hasSession">
                 <p class="text-small text-text-3" data-no-session>{{ agent.name }} is idle.</p>

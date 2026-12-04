@@ -314,7 +314,7 @@ final class InboxMember extends JournalModel implements ReadableModel
      * @param  Builder<self>  $query
      */
     #[Scope]
-    protected function agentInboxIds(Builder $query): void
+    protected function actorInboxIds(Builder $query): void
     {
         $query->select(['actor_id', 'inbox_id']);
     }

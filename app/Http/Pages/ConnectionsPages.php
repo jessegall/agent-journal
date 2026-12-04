@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Http\Pages;
 
+use App\Http\Loaders\Projects\GithubRepositoriesLoader;
 use App\Http\Navigation\Contracts\LoaderProvider;
 use App\Http\Navigation\Contracts\NavigationProvider;
-use App\Http\Loaders\Projects\GithubRepositoriesLoader;
 use App\Http\Navigation\Declarations\DomainClient;
 use App\Http\Navigation\Declarations\Loader;
 use App\Http\Navigation\Declarations\NavigationItem;

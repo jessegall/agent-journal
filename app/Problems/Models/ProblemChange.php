@@ -16,14 +16,14 @@ use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
 
 /**
- * One numbered change of the Problems console the browser replays after its cursor; pruned after a day, while the
+ * One numbered change of the problems console the browser replays after its cursor; pruned after a day, while the
  * occurrences stay.
  *
  * @property string $id
  * @property int $sequence
  * @property string|null $problem_id
  * @property ProblemTransitionType $transition
- * @property string $label
+ * @property string|null $label
  * @property CarbonImmutable|null $created_at
  *
  * @mixin \Eloquent
@@ -57,7 +57,7 @@ final class ProblemChange extends JournalModel implements ReadableModel
         $change->sequence = $sequence;
         $change->problem_id = $transition->problemId;
         $change->transition = $transition->type;
-        $change->label = mb_strimwidth($transition->label, 0, ProblemTransition::LABEL_MAXIMUM, '…');
+        $change->label = self::labelWithin($transition->label);
         $change->save();
 
         return $change;
@@ -114,5 +114,17 @@ final class ProblemChange extends JournalModel implements ReadableModel
     protected function madeBefore(Builder $query, CarbonImmutable $time): void
     {
         $query->where('created_at', '<', $time);
+    }
+
+    /**
+     * The transition's label cut to the most a change keeps, or none.
+     */
+    private static function labelWithin(string|null $label): string|null
+    {
+        if ($label === null) {
+            return null;
+        }
+
+        return mb_strimwidth($label, 0, ProblemTransition::LABEL_MAXIMUM, '…');
     }
 }

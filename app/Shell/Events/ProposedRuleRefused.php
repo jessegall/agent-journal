@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Shell\Events;
 
+use App\Actors\ActorReference;
+use App\Actors\Contracts\ActorIdentity;
 use App\Bus\Results\DefersUntilCommit;
 use App\Shell\Models\RuleProposal;
 
@@ -14,15 +16,20 @@ final readonly class ProposedRuleRefused implements ShellEvent
 {
     use DefersUntilCommit;
 
+    public ActorReference $author;
+
     public function __construct(
         public string $proposalId,
-        public string $authorType,
-        public string $authorId,
+        ActorIdentity $author,
         public string $reason,
-    ) {}
+    ) {
+        $this->author = ActorReference::of($author);
+    }
 
     public static function forProposal(RuleProposal $proposal, string $reason): self
     {
-        return new self($proposal->id, $proposal->author_type, $proposal->author_id, $reason);
+        $author = ActorReference::fromStored($proposal->author_type, $proposal->author_id);
+
+        return new self($proposal->id, $author, $reason);
     }
 }

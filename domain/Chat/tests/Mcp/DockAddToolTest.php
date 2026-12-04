@@ -5,11 +5,15 @@ declare(strict_types=1);
 namespace Domain\Chat\Tests\Mcp;
 
 use App\Actors\ActorReference;
+use App\Processes\Enums\OutputStream;
 use Domain\Chat\ChatDomain;
 use Domain\Chat\Commands\DockSource\DockSourceCommand;
 use Domain\Chat\Data\DockResult;
+use Domain\Chat\Dtos\DockedOutput;
 use Domain\Chat\Enums\DockOutcome;
 use Domain\Chat\Mcp\Tools\DockAddTool;
+use Domain\Chat\Support\Cards\DockIdentity;
+use Domain\Chat\Support\Docking\OutputDockableProvider;
 use Domain\Chat\Tests\Fixtures\ChatFixtures;
 use Illuminate\Support\Str;
 use Tests\Support\DomainBoot;
@@ -24,11 +28,6 @@ use Tests\Support\Seeding\TestJournal;
 #[TestsMcpTool(DockAddTool::class)]
 final class DockAddToolTest extends McpToolEntryTestCase
 {
-    /**
-     * A dockable record's type; the command the tool dispatches is not run, so no such record is made.
-     */
-    private const string SOURCE_TYPE = 'notes.note';
-
     protected static function bootedDomains(): array
     {
         return DomainBoot::withRequirements(ChatDomain::class);
@@ -43,11 +42,13 @@ final class DockAddToolTest extends McpToolEntryTestCase
             ActorReference::of($start->agent),
         );
 
-        $sourceId = strtolower((string) Str::ulid());
+        $run = strtolower((string) Str::ulid());
+        $sourceId = DockedOutput::keyOf($run, 1, OutputStream::Stdout);
+        $source = new DockIdentity(OutputDockableProvider::DOCK_TYPE, $sourceId);
 
         return ToolCall::by($start)
-            ->arguments(['type' => self::SOURCE_TYPE, 'id' => $sourceId, 'request_key' => 'dock-add-1'])
+            ->arguments(['type' => $source->type, 'id' => $source->id, 'request_key' => 'dock-add-1'])
             ->reply(DockSourceCommand::class, DockResult::of(DockOutcome::Added, 'placement-1'))
-            ->expects(DockSourceCommand::class, ['type' => self::SOURCE_TYPE, 'id' => $sourceId]);
+            ->expects(DockSourceCommand::class, ['source' => $source]);
     }
 }

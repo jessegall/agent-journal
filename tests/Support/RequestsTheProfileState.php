@@ -17,7 +17,7 @@ use App\States\Decisions\MessageLine;
 use App\States\HookReplyOrigin;
 use App\States\StartPayloads\SessionStart;
 use App\States\StateBuilder;
-use App\Support\Inputs\Dtos\HookIdentity;
+use App\Support\Inputs\Data\HookIdentity;
 use Illuminate\Support\Facades\Event;
 use Tests\Fixtures\Agents\TestStart;
 

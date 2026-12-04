@@ -51,7 +51,6 @@ final class UserPresence extends JournalModel implements ReadableModel
         $presence = new self();
         $presence->user_id = $userId;
         $presence->last_heartbeat_at = $time;
-        $presence->setAttribute($presence->getKeyName(), $presence->newUniqueId());
         $presence->insertIfAbsent();
 
         return self::findLockedOfUser($userId);

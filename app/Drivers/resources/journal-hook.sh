@@ -58,7 +58,7 @@ add_context_usage() {
     [ -f "$reader" ] || return 0
     transcript=$(jq -r '.transcript_path // empty' "$1" 2> /dev/null) || return 0
     [ -n "$transcript" ] && [ -f "$transcript" ] || return 0
-    tokens=$(tail -n 100 "$transcript" | jq -cR 'fromjson? // empty' | jq -s -f "$reader" 2> /dev/null) || return 0
+    tokens=$(tail -c 262144 "$transcript" | tail -n 100 | jq -cR 'fromjson? // empty' | jq -s -f "$reader" 2> /dev/null) || return 0
     [ -n "$tokens" ] || return 0
     jq --argjson usage "$tokens" "$CONTEXT_MERGE" "$1" > "$1.measured" && mv "$1.measured" "$1"
 }

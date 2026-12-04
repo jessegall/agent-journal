@@ -17,8 +17,8 @@ final class StatePushesTest extends TestCase
         $findings = [];
 
         foreach (ScanCache::findingsInFolders(new StatePushScan(), [app_path(), ...DomainFiles::domainCode()]) as $file => $lines) {
-            foreach ($lines as $line) {
-                $findings[] = "{$file}:{$line}";
+            foreach ($lines as $finding) {
+                $findings[] = "{$file}:{$finding}";
             }
         }
 
@@ -30,9 +30,15 @@ final class StatePushesTest extends TestCase
         $fixture = base_path('tests/Fixtures/StatePushes/WritesStack.php');
         $engine = app_path('States/Mutations/StatePush.php');
 
-        $this->assertSame(
-            [$fixture => [17, 18], $engine => []],
-            ScanCache::findingsByFile(new StatePushScan(), [$fixture, $engine]),
-        );
+        $findings = ScanCache::findingsByFile(new StatePushScan(), [$fixture, $engine]);
+        $reported = implode("\n", $findings[$fixture]);
+
+        $this->assertCount(5, $findings[$fixture]);
+        $this->assertStringContainsString('::prepare', $reported);
+        $this->assertStringContainsString('::persistNext', $reported);
+        $this->assertStringContainsString('::create', $reported);
+        $this->assertStringContainsString('::withStateOnTop', $reported);
+        $this->assertStringContainsString('capability', $reported);
+        $this->assertSame([], $findings[$engine]);
     }
 }

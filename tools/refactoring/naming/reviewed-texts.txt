@@ -209,7 +209,6 @@ Keyboard shortcuts
 KiB
 Last
 Leave blank to keep the stored one
-Left to spend
 Link a folder already on this machine.
 Link a folder from your machine instead.
 Linked
@@ -217,6 +216,7 @@ Linked records
 Listener port
 Load more
 Load older
+Loading
 Loading more…
 Loading notifications…
 Log lines
@@ -238,6 +238,7 @@ Module bundles waiting
 More
 More agents
 More pages
+NOT
 Name
 Name this account
 Narrow to a folder
@@ -249,6 +250,7 @@ Newest lines
 Next
 Next step
 No access
+No actions here
 No agent containers
 No agent works in this project.
 No connected host runs agents in this place.
@@ -329,7 +331,6 @@ Paste it below and send it.
 Path
 Path or route
 Payload
-Period
 Pool empty
 Pool too large
 Preview saved; it can be confirmed until
@@ -350,6 +351,7 @@ Reaching the repository…
 Read
 Read before acting on who may use the journal.
 Read before dispatching a subagent, working as one, or acting on news of one.
+Read before editing or rehearsing a profile script.
 Read before running a command the user may want to watch, such as a test, build or download.
 Read before running shell commands or reading their output.
 Read before working with agent profiles.
@@ -383,6 +385,7 @@ Remove
 Remove account
 Remove from project
 Remove stored output ({{ storedBytes }} bytes)
+Remove {{ reader.template.name }} from your saved templates?
 Removed
 Removed, branch kept
 Reported {{ timeOfDayToTheSecond(lastObserved) }}
@@ -416,6 +419,8 @@ Samples
 Save
 Save gateway
 Save preview
+Scenario replay
+Scripts
 Search
 Search again
 Search all
@@ -460,7 +465,6 @@ Skills
 Slow only
 Slow: {{ milliseconds(slowBy) }} over the slow mark
 Sorting a command into kinds does not allow it to run, and a sample run only shows what the command does.
-Spent
 Start again
 Start from a repository on GitHub.
 Start it on the machine with
@@ -619,7 +623,6 @@ warnings
 {{ runtime.isHealthy ? "Running" : "Not answering: no sign of life in the last 45 seconds" }}. Version {{ runtime.endpointVersion }}, last seen {{ runtime.lastHealthAt ?? "never" }}.
 {{ service }} checks the token first. The journal stores it sealed.
 {{ summary.length }} more outcomes
-{{ window.value }}% used
 · device sign-in
 · sign-in page
 ← Stay

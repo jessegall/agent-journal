@@ -21,13 +21,17 @@ use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Lazy;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
-/** The command requests waiting for review and the rules of the selected project. */
+/**
+ * The command requests waiting for review and the rules of the selected project.
+ */
 #[TypeScript]
 final class ShellRequestsPage extends PageObject
 {
     public const string COMPONENT = 'processes/ShellRequests';
 
-    /** @param Lazy|list<ClassificationRuleRowData> $rules */
+    /**
+     * @param  Lazy|list<ClassificationRuleRowData>  $rules
+     */
     public function __construct(
         #[Resolver(ShellRequestSearchResolver::class)]
         public readonly string|null $search,

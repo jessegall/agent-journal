@@ -12,6 +12,8 @@ use App\Bus\Results\HandlerResult;
 use App\Bus\Results\ResultFrame;
 use App\Bus\Results\ResultWork;
 use App\Drivers\Hooks\Enums\ReplyType;
+use App\States\Behaviors\Behavior;
+use App\States\Concerns\NamesReplyMethod;
 use App\States\Contracts\Events\Event;
 use App\States\Data\StackTarget;
 use App\States\Decisions\ContextLine;
@@ -27,12 +29,18 @@ use Closure;
  */
 final class KeptReplyOrigin implements ResultOrigin
 {
+    use NamesReplyMethod;
+
     /**
      * @var list<Command<mixed>|Event|AgentState>
      */
     private array $effects = [];
 
-    private function __construct(private readonly string $method, private readonly int $mostEffects) {}
+    private function __construct(
+        private readonly StateParticipant $receiver,
+        private readonly string $method,
+        private readonly int $mostEffects,
+    ) {}
 
     /**
      * The origin of the method after its answer was driven through the answer frame, keeping at most the limit.
@@ -40,17 +48,12 @@ final class KeptReplyOrigin implements ResultOrigin
      * @throws StateReplyRefused
      * @throws HandlerResultRefused when it answered an array
      */
-    public static function replying(mixed $reply, string $method, int $mostEffects): self
+    public static function replying(mixed $reply, StateParticipant $receiver, string $method, int $mostEffects): self
     {
-        $origin = new self($method, $mostEffects);
+        $origin = new self($receiver, $method, $mostEffects);
         HandlerResult::drive(new ResultFrame($origin, ResultWork::keptByOrigin()), $reply);
 
         return $origin;
-    }
-
-    public function method(): string
-    {
-        return $this->method;
     }
 
     public function isCommand(): bool
@@ -72,6 +75,8 @@ final class KeptReplyOrigin implements ResultOrigin
 
     public function assertEffectAllowed(Event|AgentState $effect): void
     {
+        Behavior::assertEffectAllowed($this->receiver, $effect, $this->method());
+
         $this->keep($effect);
     }
 
@@ -80,7 +85,7 @@ final class KeptReplyOrigin implements ResultOrigin
      */
     public function pushTarget(): StackTarget
     {
-        throw HandlerResultRefused::at($this->method, null, 'a kept answer queues no push');
+        throw HandlerResultRefused::at($this->method(), null, 'a kept answer queues no push');
     }
 
     /**
@@ -92,7 +97,7 @@ final class KeptReplyOrigin implements ResultOrigin
             return;
         }
 
-        throw StateReplyRefused::notAnEffect($this->method, $control);
+        throw StateReplyRefused::notAnEffect($this->method(), $control);
     }
 
     /**
@@ -101,7 +106,7 @@ final class KeptReplyOrigin implements ResultOrigin
     public function result(mixed $value): mixed
     {
         if ($value !== null) {
-            throw StateReplyRefused::notAnEffect($this->method, $value);
+            throw StateReplyRefused::notAnEffect($this->method(), $value);
         }
 
         return null;
@@ -137,7 +142,7 @@ final class KeptReplyOrigin implements ResultOrigin
         $this->effects[] = $effect;
 
         if (count($this->effects) > $this->mostEffects) {
-            throw StateReplyRefused::tooMany($this->method, count($this->effects), $this->mostEffects);
+            throw StateReplyRefused::tooMany($this->method(), count($this->effects), $this->mostEffects);
         }
     }
 }

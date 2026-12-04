@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Documents\Http\Pages\Documents;
 
 use App\Http\Navigation\Enums\Icon;
+use App\Http\Navigation\Layout\Data\RecordMenuTargetData;
 use App\Http\Pages\Attributes\Resolver;
 use App\Http\Pages\ListPage\Data\CreationFieldData;
 use App\Http\Pages\ListPage\Data\FormData;
@@ -18,6 +19,7 @@ use App\Projects\Dtos\ProjectOwner;
 use Domain\Documents\Contracts\Documents\DocumentRepository;
 use Domain\Documents\Contracts\Reports\ReportRepository;
 use Domain\Documents\Data\PublicationCard;
+use Domain\Documents\DocumentsDomain;
 use Domain\Documents\Enums\AttentionFilter;
 use Domain\Documents\Http\Pages\Documents\Resolvers\DocumentDraftOfferResolver;
 use Domain\Documents\Http\Pages\Documents\Resolvers\RecordViewResolver;
@@ -25,6 +27,7 @@ use Domain\Documents\Http\View\Document\DocumentRecordView;
 use Domain\Documents\Http\View\LibrarySearch;
 use Domain\Documents\Http\View\ReportRecordView;
 use Domain\Documents\Models\LibraryEntry;
+use Domain\Documents\Support\DocumentType;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Str;
@@ -128,6 +131,7 @@ final class DocumentsPage extends ListPage
             CreationFieldData::line('abstract', 'One line about it'),
             CreationFieldData::text('body', 'Text'),
         ];
+
         $documentUrl = route('documents.create-document', absolute: false);
         $reportUrl = route('documents.create-report', absolute: false);
         $noun = $this->canDraft ? 'document' : null;
@@ -140,9 +144,13 @@ final class DocumentsPage extends ListPage
             'Create document',
             'Document filed',
         );
+
         $report = FormData::forRecord(self::NEW_REPORT, 'New report', $reportUrl, $fields, 'Create report', 'Report filed');
 
-        return [$document->draftedAs($noun, 'Write it with an agent')->allowingGlobal(), $report];
+        return [
+            $document->draftedAs($noun, 'Write it with an agent')->allowingGlobal(),
+            $report,
+        ];
     }
 
     protected function selectedKey(): string|null
@@ -178,10 +186,12 @@ final class DocumentsPage extends ListPage
     private function newDocumentAction(): PageActionData
     {
         $newDocument = PageActionData::dialog('New document', self::NEW_DOCUMENT);
+
         $ways = [
             PageActionData::dialog('Write it yourself', self::NEW_DOCUMENT),
             PageActionData::draft('Write it with an agent', self::NEW_DOCUMENT),
         ];
+
         $offered = $this->canDraft ? $ways : [];
 
         return $newDocument->withOptions($offered, 'More ways to make a document');
@@ -200,27 +210,34 @@ final class DocumentsPage extends ListPage
 
     private function documentRow(PublicationCard $card): ListPageRowData
     {
-        return $this->rowOf($card, LibraryEntry::DOCUMENT, 'documents.document', Icon::Docs);
+        $menu = new RecordMenuTargetData(DocumentsDomain::DOCUMENT_ACTIONS, DocumentType::linkType(), $card->id);
+
+        return $this->rowOf($card, LibraryEntry::DOCUMENT, 'documents.document', Icon::Docs, $menu);
     }
 
     private function reportRow(PublicationCard $card): ListPageRowData
     {
-        return $this->rowOf($card, LibraryEntry::REPORT, 'documents.report', Icon::File);
+        return $this->rowOf($card, LibraryEntry::REPORT, 'documents.report', Icon::File, Optional::create());
     }
 
     /**
      * A record's row, opening on its own page: the route names the record by its number under the parameter named
-     * after its page (document or report).
+     * after its page (document or report); a right click opens the record's context menu, when it has one.
      */
-    private function rowOf(PublicationCard $card, string $type, string $route, Icon $icon): ListPageRowData
-    {
+    private function rowOf(
+        PublicationCard $card,
+        string $type,
+        string $route,
+        Icon $icon,
+        RecordMenuTargetData|Optional $menu,
+    ): ListPageRowData {
         $parameter = Str::afterLast($route, '.');
         $address = route($route, [$parameter => $card->number], false);
         $key = "{$type}-{$card->number}";
         $label = "{$type} {$card->number} · {$card->title}";
         $href = $this->keepingListQuery($address);
 
-        return new ListPageRowData($key, $label, $this->summaryOf($card), $href, $icon);
+        return new ListPageRowData($key, $label, $this->summaryOf($card), $href, $icon, contextMenu: $menu);
     }
 
     /**
@@ -232,6 +249,8 @@ final class DocumentsPage extends ListPage
             return "{$card->foundIn}: {$card->excerpt}";
         }
 
-        return $this->projectLabels->labelFor(ProjectOwner::fromKey($card->ownerKey)) ?? 'Global';
+        $owner = ProjectOwner::fromKey($card->ownerKey);
+
+        return $this->projectLabels->lineFor($owner, '');
     }
 }

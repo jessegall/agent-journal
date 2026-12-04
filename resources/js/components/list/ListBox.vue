@@ -3,9 +3,9 @@ import { nextTick, onMounted, onUpdated, provide, useTemplateRef, watch } from "
 import { listBoxActiveKey } from "@components/display/listBoxActive";
 
 /**
- * A list with one active option, driven from a field that keeps the focus: the field passes its keydown to controlKeys,
- * where Down, Up, Home and End move and wrap and Enter chooses, and names the list and the active option (the activeId
- * model) in its aria attributes.
+ * A list with one active option, driven from a field that keeps the focus: the field passes its keydown to controlKeys
+ * (Down, Up, Home and End move and wrap, Enter chooses) or calls moveActive and chooseActive, and names the list and
+ * the active option (the activeId model) in its aria attributes.
  */
 withDefaults(defineProps<{ label: string; size?: "popover" | "palette" | "bare" }>(), { size: "popover" });
 
@@ -76,7 +76,21 @@ watch(activeId, async (id) => {
         ?.scrollIntoView({ block: "nearest" });
 });
 
-defineExpose({ controlKeys });
+/**
+ * Moves the active option one step down or up, wrapping at the ends.
+ */
+function moveActive(step: 1 | -1): void {
+    controlKeys(new KeyboardEvent("keydown", { key: step === 1 ? "ArrowDown" : "ArrowUp" }));
+}
+
+/**
+ * Chooses the active option, as Enter does.
+ */
+function chooseActive(): void {
+    controlKeys(new KeyboardEvent("keydown", { key: "Enter" }));
+}
+
+defineExpose({ controlKeys, moveActive, chooseActive });
 </script>
 
 <template>

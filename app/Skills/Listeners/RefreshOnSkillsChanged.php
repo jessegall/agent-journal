@@ -9,7 +9,9 @@ use App\Skills\Events\SkillsChanged;
 use App\Skills\Jobs\PublishSkillCatalogue;
 use Illuminate\Contracts\Bus\Dispatcher;
 
-/** Wakes catalogue publication after an edit commits. */
+/**
+ * Wakes catalogue publication after an edit commits.
+ */
 final readonly class RefreshOnSkillsChanged implements Listener
 {
     public function __construct(
@@ -18,6 +20,6 @@ final readonly class RefreshOnSkillsChanged implements Listener
 
     public function handle(SkillsChanged $event): void
     {
-        $this->jobs->dispatch(new PublishSkillCatalogue);
+        $this->jobs->dispatch(new PublishSkillCatalogue());
     }
 }

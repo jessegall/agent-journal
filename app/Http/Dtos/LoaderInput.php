@@ -6,6 +6,8 @@ namespace App\Http\Dtos;
 
 use App\Http\Exceptions\LoaderInputUnreadable;
 use Illuminate\Validation\ValidationException;
+use Spatie\LaravelData\Attributes\Validation\Present;
+use Spatie\LaravelData\Attributes\Validation\Regex;
 use Spatie\LaravelData\Dto;
 use Spatie\LaravelData\Exceptions\CannotCreateData;
 
@@ -31,25 +33,12 @@ final class LoaderInput extends Dto
     /**
      * @param  array<array-key, mixed>  $input
      */
-    public function __construct(public readonly string $token, public readonly array $input) {}
-
-    /**
-     * @return array<string, list<string>>
-     */
-    public static function rules(): array
-    {
-        return [
-            'token' => [
-                'required',
-                'string',
-                'regex:'.self::TOKEN,
-            ],
-            'input' => [
-                'present',
-                'array',
-            ],
-        ];
-    }
+    public function __construct(
+        #[Regex(self::TOKEN)]
+        public readonly string $token,
+        #[Present]
+        public readonly array $input,
+    ) {}
 
     /**
      * @throws LoaderInputUnreadable when the header is too large, not base64url, not UTF-8 JSON of a token and an input

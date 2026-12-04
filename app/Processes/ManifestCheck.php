@@ -21,6 +21,14 @@ final readonly class ManifestCheck
 {
     public function __construct(private Files $files) {}
 
+    /**
+     * Whether the part captured its whole output and every stored piece of it still holds.
+     */
+    public function isCaptureComplete(PartRun $part): bool
+    {
+        return $part->capture_state->isComplete() && $this->stateOf($part)->isComplete();
+    }
+
     public function stateOf(PartRun $part): CaptureStatus
     {
         $next = [];

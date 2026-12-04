@@ -4,24 +4,18 @@ declare(strict_types=1);
 
 namespace App\States\Frames;
 
-use App\Agents\Contracts\HookInput;
-use App\Bus\Contracts\Command;
 use App\States\AgentState;
-use App\States\Contracts\Events\Event;
+use App\States\Behaviors\Behavior;
 use App\States\Contracts\Work\ConditionalState;
 use App\States\Contracts\Work\FinishingState;
 use App\States\Contracts\Work\SubjectState;
 use App\States\Contracts\Work\UniqueState;
 use App\States\Contracts\Work\UniqueSubjectState;
-use App\States\Decisions\Contracts\ReplyPart;
-use App\States\Declarations\StateMethod;
 use App\States\Engine\Enums\NoSubject;
-use App\States\Engine\Enums\StackMoment;
-use App\States\Exceptions\StateReplyRefused;
-use App\States\KeptReplyOrigin;
+use App\States\Exceptions\InvalidBehaviorList;
 use App\States\References\SubjectReference;
 use App\States\StateLoading\StateValues;
-use App\Support\Reflection\Reflector;
+use App\States\StateParticipant;
 use App\Support\Storage\FrameRecord;
 use Carbon\CarbonImmutable;
 
@@ -154,62 +148,32 @@ final readonly class Frame
     }
 
     /**
-     * What the state's method for the hook returns, which its one caller reads.
-     *
-     * @return ReplyPart|Command<mixed>|Event|AgentState|iterable<ReplyPart|Command<mixed>|Event|AgentState>
+     * @return list<StateParticipant>
      */
-    public function reply(HookInput $input): ReplyPart|Command|Event|AgentState|iterable
+    public function participants(): array
     {
-        return $input->replyBy($this->state);
+        $behaviors = $this->state->behaviors();
+        $this->assertBehaviorList($behaviors);
+
+        return [
+            $this->state,
+            ...$behaviors,
+        ];
     }
 
     /**
-     * The state's method that answers a moment of its frame's life.
+     * @param  array<array-key, mixed>  $behaviors
      */
-    public function momentMethod(StackMoment $moment): StateMethod
+    private function assertBehaviorList(array $behaviors): void
     {
-        return StateMethod::fromMethod($this->state::class, Reflector::of($this->state)->method($moment->value));
-    }
-
-    /**
-     * The commands and events the state answers a moment of its frame's life with: nothing, one returned straight, or
-     * each it yielded.
-     *
-     * @return list<Command<mixed>|Event>
-     *
-     * @throws StateReplyRefused when it answered an array or anything but a command or an event
-     */
-    public function replyMoment(StackMoment $moment): array
-    {
-        $method = $this->state::class.'::'.$moment->value;
-        $effects = KeptReplyOrigin::replying($this->momentReturn($moment), $method, PHP_INT_MAX)->effects();
-
-        foreach ($effects as $effect) {
-            if ($effect instanceof AgentState) {
-                throw StateReplyRefused::notAnEffect($method, $effect);
-            }
+        if (! array_is_list($behaviors)) {
+            throw InvalidBehaviorList::for($this->state::class);
         }
 
-        return $effects;
-    }
-
-    /**
-     * What the state's method for a moment of its frame's life returned, as it returned it, for the answer driver.
-     */
-    public function momentReturn(StackMoment $moment): mixed
-    {
-        return match ($moment) {
-            StackMoment::Enter => $this->state->onEnter(),
-            StackMoment::Resume => $this->state->onResume(),
-            StackMoment::Exit => $this->state->onExit(),
-        };
-    }
-
-    /**
-     * What the state's listener for the fact returns: nothing, a command or several, which its one caller checks.
-     */
-    public function replyEvent(Event $event, string $method): mixed
-    {
-        return $this->state->{$method}($event);
+        foreach ($behaviors as $behavior) {
+            if (! $behavior instanceof Behavior) {
+                throw InvalidBehaviorList::for($this->state::class);
+            }
+        }
     }
 }

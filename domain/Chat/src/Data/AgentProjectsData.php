@@ -7,6 +7,7 @@ namespace Domain\Chat\Data;
 use App\Agents\Resources\AgentProjectResource;
 use App\Projects\Data\ProjectChoiceData;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
+use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Data;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
@@ -18,6 +19,7 @@ final class AgentProjectsData extends Data
      * @param  list<ProjectChoiceData>  $choices
      */
     public function __construct(
+        #[Ulid]
         public readonly string $agentId,
         public readonly int $revision,
         #[DataCollectionOf(AgentProjectResource::class)]

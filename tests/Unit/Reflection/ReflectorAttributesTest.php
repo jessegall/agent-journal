@@ -7,7 +7,6 @@ namespace Tests\Unit\Reflection;
 use App\Support\Reflection\Exceptions\AttributeBuiltRecursively;
 use App\Support\Reflection\Exceptions\AttributeMissing;
 use App\Support\Reflection\Reflector;
-use PHPUnit\Framework\TestCase;
 use RuntimeException;
 use Tests\Fixtures\Reflection\Attributes\BaseMarker;
 use Tests\Fixtures\Reflection\Attributes\DerivedMarker;
@@ -20,12 +19,13 @@ use Tests\Fixtures\Reflection\MarkedParcel;
 use Tests\Fixtures\Reflection\Parcel;
 use Tests\Fixtures\Reflection\SelfReadingParcel;
 use Tests\Fixtures\Reflection\TwiceMarkedParcel;
+use Tests\Support\ReflectionTestCase;
 
 /**
  * A Reflector selects a type's attributes by class, in declaration order, builds each only when it is read and keeps
  * every answer, an empty one too.
  */
-final class ReflectorAttributesTest extends TestCase
+final class ReflectorAttributesTest extends ReflectionTestCase
 {
     public function test_counting_and_asking_for_presence_build_nothing(): void
     {

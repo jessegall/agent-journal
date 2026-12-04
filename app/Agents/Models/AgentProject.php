@@ -41,7 +41,6 @@ final class AgentProject extends JournalModel implements ReadableModel
         return [
             'mode' => WorkspaceMode::class,
             'is_main' => 'boolean',
-            'created_at' => 'immutable_datetime',
         ];
     }
 

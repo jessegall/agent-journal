@@ -19,7 +19,7 @@ final readonly class AgentToolCallLoader
     public function __invoke(AgentToolCallInput $input): AgentToolCallDetailData
     {
         $agent = ActorReference::of(
-            Agent::findWithId($input->agentId)->getOrThrow(ModelMissing::for(Agent::class, $input->agentId)),
+            Agent::findRequired($input->agentId),
         );
 
         $orThrow = AgentToolCall::findOf($agent, $input->callId)

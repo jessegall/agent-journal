@@ -4,21 +4,23 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Support\Docking;
 
+use App\Http\Navigation\Enums\Icon;
 use App\Processes\Enums\PartEndType;
 use App\Processes\Enums\Tone;
+use App\Processes\Models\PartRun;
 use App\Processes\Models\ProcessRun;
 use Domain\Chat\Contracts\Docking\CardContext;
 use Domain\Chat\Contracts\Docking\Dockable;
 use Domain\Chat\Data\TerminalOutputData;
 use Domain\Chat\Dtos\DockDefinition;
-use Domain\Chat\Enums\ConsoleStream;
+use Domain\Chat\Enums\StateMark;
 use Domain\Chat\Support\Cards\ConsoleOutput;
 use Domain\Chat\Support\Cards\DockCard;
+use Domain\Chat\Support\Cards\DockHeader;
 use Domain\Chat\Support\Cards\DockIdentity;
 use Domain\Chat\Support\Cards\Duration;
 use Domain\Chat\Support\Cards\StateLabel;
 use Domain\Chat\Support\Cards\Subtitle;
-use Domain\Chat\Support\Cards\Title;
 
 /**
  * A process run as a dock shows it, from the parts it was read with: the operation it runs, never its arguments,
@@ -39,29 +41,47 @@ final readonly class DockedRun implements Dockable
 
         $last = $parts->last();
         $title = $this->titleOf($last?->operation);
-        $ended = $this->run->areLoadedPartsFinal();
+        $hasEnded = $this->run->areLoadedPartsFinal();
         $startedAt = $parts->first()?->started_at;
 
-        $cardParts = [
-            new Title('title', $title),
-            new StateLabel('state', $ended ? 'Ended' : 'Running', $ended ? Tone::Muted : Tone::Note),
-        ];
+        $state = $this->stateOf($hasEnded, $last);
+        $details = [];
 
         if ($startedAt !== null) {
-            $cardParts[] = new Duration('duration', $startedAt, $ended ? $last?->ended_at : null);
+            $details[] = new Duration('duration', $startedAt, $hasEnded ? $last?->ended_at : null);
         }
 
-        if ($ended && $last !== null) {
+        if ($hasEnded && $last !== null) {
             $exit = $last->end_type === PartEndType::Exited ? "Exit {$last->end_code}" : 'Did not exit';
-            $cardParts[] = new Subtitle('exit', $exit);
+            $details[] = new Subtitle('exit', $exit);
         }
+
+        $header = new DockHeader($title, Icon::Terminal, $state, $details);
+        $cardParts = [];
 
         if ($this->printed->lines !== []) {
             $printed = $this->printed;
-            $cardParts[] = new ConsoleOutput('output', ConsoleStream::Stdout, $printed->lines, $printed->isTruncated);
+            $cardParts[] = new ConsoleOutput('output', $printed->stream, $printed->lines, $printed->isTruncated);
         }
 
-        return DockCard::ofParts($title, ...$cardParts);
+        return DockCard::ofParts($header, ...$cardParts);
+    }
+
+    /**
+     * Where the run stands: busy while it runs, done once its last part exited cleanly, failed when it exited with an
+     * error or did not exit.
+     */
+    private function stateOf(bool $hasEnded, PartRun|null $last): StateLabel
+    {
+        if (! $hasEnded) {
+            return new StateLabel('state', 'Running', Tone::Note, StateMark::Busy);
+        }
+
+        if ($last?->end_type === PartEndType::Exited && $last->end_code === 0) {
+            return new StateLabel('state', 'Finished', Tone::Good, StateMark::Done);
+        }
+
+        return new StateLabel('state', 'Failed', Tone::Danger, StateMark::Failed);
     }
 
     /**

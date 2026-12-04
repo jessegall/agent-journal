@@ -6,10 +6,10 @@ namespace Domain\Plans\Http\Controllers;
 
 use App\Bus\Attributes\Dispatches;
 use App\Bus\Contracts\CommandBus;
+use App\Http\Responses\PageActionResponses;
 use Domain\Plans\Commands\StartPlan\StartPlanCommand;
 use Domain\Plans\Http\Requests\StartPlanRequest;
 use Illuminate\Http\RedirectResponse;
-use Illuminate\Routing\Redirector;
 
 /**
  * Starts the plan with StartPlanCommand, then returns to the page the start came from with every window's query (303).
@@ -19,10 +19,10 @@ use Illuminate\Routing\Redirector;
 final readonly class StartPlanController
 {
     #[Dispatches(StartPlanCommand::class)]
-    public function __invoke(StartPlanRequest $request, CommandBus $commands, Redirector $redirect): RedirectResponse
+    public function __invoke(StartPlanRequest $request, CommandBus $commands, PageActionResponses $responses): RedirectResponse
     {
         $commands->run(new StartPlanCommand($request->planId()));
 
-        return $redirect->back(303);
+        return $responses->back();
     }
 }

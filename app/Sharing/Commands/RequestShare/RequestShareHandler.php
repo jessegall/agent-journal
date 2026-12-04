@@ -14,7 +14,6 @@ use App\Sharing\Models\ShareInstallation;
 use App\Sharing\Support\Share\ShareRecordRegistry;
 use App\Sharing\Support\ShareProposal;
 use App\Sharing\Support\ShareProposalStatus;
-use App\Support\Data\RecordIdentity;
 use Carbon\CarbonImmutable;
 
 /**
@@ -31,7 +30,7 @@ final readonly class RequestShareHandler extends SharingCommandHandler
     public function handle(RequestShareCommand $command): ShareProposalStatus
     {
         $agent = $command->dispatchedBy();
-        $root = new RecordIdentity($command->rootType, $command->rootId);
+        $root = $command->root;
         $this->shareable->requireShareable($root->type);
         $this->records->requireReadable($root);
         $rootOwner = $this->shareable->ownerOf($root);

@@ -11,7 +11,9 @@ use App\Skills\Models\SkillRefreshRequest;
 use Illuminate\Contracts\Queue\ShouldQueueAfterCommit;
 use Illuminate\Foundation\Queue\Queueable;
 
-/** Publishes edits saved in the catalogue's pending requests. */
+/**
+ * Publishes edits saved in the catalogue's pending requests.
+ */
 final class PublishSkillCatalogue implements ShouldQueueAfterCommit
 {
     use Queueable;

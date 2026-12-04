@@ -58,7 +58,7 @@ final class RecordProblemChangeTest extends TestCase
         $this->record(new ProblemPreferencesChanged(ActorReference::forUser('01JOWNER000000000000000001')));
 
         $this->assertSame(
-            [[1, 'build-2 runs 6.1.4', self::PROBLEM], [2, '', self::PROBLEM], [3, '', null]],
+            [[1, 'build-2 runs 6.1.4', self::PROBLEM], [2, null, self::PROBLEM], [3, null, null]],
             ProblemChange::query()->afterSequence(0)->get()
                 ->map(fn (ProblemChange $change) => [$change->sequence, $change->label, $change->problem_id])
                 ->all(),

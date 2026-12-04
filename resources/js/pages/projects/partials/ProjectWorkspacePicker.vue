@@ -53,14 +53,17 @@ function removeFolder(): void {
                         @update:model-value="giveFolder"
                     />
                 </template>
-                <span v-if="agent.isMain" class="text-small text-text-3">Main project</span>
-                <ConfirmAction
-                    v-if="agent.worksHere"
-                    label="Remove from project"
-                    :question="`${agent.name} will stop working in ${projectLabel} and keep its other projects.`"
-                    confirm-label="Remove"
-                    @confirm="removeFolder"
-                />
+                <template v-if="agent.isMain">
+                    <span class="text-small text-text-3">Main project</span>
+                </template>
+                <template v-if="agent.worksHere">
+                    <ConfirmAction
+                        label="Remove from project"
+                        :question="`${agent.name} will stop working in ${projectLabel} and keep its other projects.`"
+                        confirm-label="Remove"
+                        @confirm="removeFolder"
+                    />
+                </template>
             </div>
             <template v-if="isReady && allowsWorktrees">
                 <p class="text-small text-text-3" data-worktree-note>

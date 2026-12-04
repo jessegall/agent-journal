@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Access\Dtos;
 
 use App\Actors\ActorReference;
-use App\Data\Validation\ExternalId;
+use App\Data\Attributes\Rules\ExternalId;
 use App\Processes\Data\ExecutionPlan;
 use App\Processes\Enums\RunMode;
 use Spatie\LaravelData\Dto;

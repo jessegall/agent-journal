@@ -7,9 +7,10 @@ namespace Domain\Documents\Commands\CreateReport;
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
 use App\Bus\Command;
-use App\Data\Validation\OneLine;
+use App\Data\Attributes\Rules\OneLine;
 use App\Projects\Contracts\ProjectCommand;
 use App\Projects\Dtos\ProjectOwner;
+use App\Scripts\Contracts\ScriptAvailable;
 use App\Support\Data\RecordIdentity;
 use Domain\Documents\Data\CreatedRecord;
 use Domain\Documents\Models\Document;
@@ -24,7 +25,7 @@ use Spatie\LaravelData\Attributes\Validation\Required;
  * @extends Command<CreatedRecord>
  */
 #[Authorize(ReportPolicy::class, AccessType::Create)]
-final readonly class CreateReportCommand extends Command implements ProjectCommand
+final readonly class CreateReportCommand extends Command implements ProjectCommand, ScriptAvailable
 {
     public const int MOST_LINKS = 50;
 

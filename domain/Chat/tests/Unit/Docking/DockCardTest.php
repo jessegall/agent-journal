@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Tests\Unit\Docking;
 
+use App\Http\Navigation\Enums\Icon;
 use App\Processes\Enums\DisclosureStatus;
 use Domain\Chat\Contracts\Docking\DockPart;
 use Domain\Chat\Enums\ConsoleStream;
@@ -12,9 +13,9 @@ use Domain\Chat\Support\Cards\ConsoleOutput;
 use Domain\Chat\Support\Cards\CountedProgress;
 use Domain\Chat\Support\Cards\Disclosure;
 use Domain\Chat\Support\Cards\DockCard;
+use Domain\Chat\Support\Cards\DockHeader;
 use Domain\Chat\Support\Cards\Stack;
 use Domain\Chat\Support\Cards\Subtitle;
-use Domain\Chat\Support\Cards\Title;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -23,22 +24,31 @@ use PHPUnit\Framework\TestCase;
  */
 final class DockCardTest extends TestCase
 {
-    public function test_a_card_of_a_title_and_a_subtitle_is_built_within_its_budget(): void
+    public function test_a_card_of_a_header_and_two_lines_is_built_within_its_budget(): void
     {
+        $header = new DockHeader('Release review', Icon::Plan);
         $card = DockCard::named(
-            'Release review',
-            Stack::of('root', new Title('title', 'x'), new Subtitle('state', 'y')),
+            $header,
+            Stack::of('root', new Subtitle('holder', 'x'), new Subtitle('state', 'y')),
         );
 
-        $this->assertSame(['title', 'state'], array_map(fn (DockPart $part) => $part->key(), $card->root->children()));
+        $this->assertSame($header->title, $card->header->title);
+        $this->assertSame(['holder', 'state'], array_map(fn (DockPart $part) => $part->key(), $card->root->children()));
         $this->assertFalse($card->isOverBudget);
+    }
+
+    public function test_a_header_without_a_title_is_refused(): void
+    {
+        $this->expectExceptionObject(DockCardInvalid::blankName());
+
+        new DockHeader(' ', Icon::Plan);
     }
 
     public function test_two_siblings_with_one_key_are_refused(): void
     {
         $this->expectExceptionObject(DockCardInvalid::repeatedKey('title'));
 
-        DockCard::named('Twice', Stack::of('root', new Title('title', 'x'), new Subtitle('title', 'y')));
+        DockCard::named(new DockHeader('Twice', Icon::Plan), Stack::of('root', new Subtitle('title', 'x'), new Subtitle('title', 'y')));
     }
 
     public function test_progress_past_its_total_is_refused(): void
@@ -57,9 +67,9 @@ final class DockCardTest extends TestCase
 
     public function test_a_card_of_more_than_128_parts_is_over_its_budget(): void
     {
-        $titles = array_map(fn (int $index) => new Title("title-{$index}", 'x'), range(1, DockCard::NODE_LIMIT));
+        $lines = array_map(fn (int $index) => new Subtitle("line-{$index}", 'x'), range(1, DockCard::NODE_LIMIT));
 
-        $this->assertTrue(DockCard::named('Many', Stack::of('root', ...$titles))->isOverBudget);
+        $this->assertTrue(DockCard::named(new DockHeader('Many', Icon::Plan), Stack::of('root', ...$lines))->isOverBudget);
     }
 
     public function test_console_lines_lose_their_terminal_controls(): void

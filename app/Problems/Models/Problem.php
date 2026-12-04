@@ -19,6 +19,7 @@ use App\Problems\Exceptions\ProblemRefused;
 use App\Problems\Resources\ProblemResource;
 use App\Records\Contracts\ReadableModel;
 use App\Records\Models\Link;
+use App\Support\Data\RecordIdentity;
 use App\Support\Eloquent\JournalModel;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
@@ -83,7 +84,6 @@ final class Problem extends JournalModel implements ReadableModel
         $problem->since = $observation->since;
         $problem->status = ProblemStatus::Open;
         $problem->version = 1;
-        $problem->setAttribute($problem->getKeyName(), $problem->newUniqueId());
 
         if (! $problem->insertIfAbsent()) {
             return self::query()->activeFor($observation->subject)->lockForUpdate()->firstOrFail();
@@ -377,17 +377,28 @@ final class Problem extends JournalModel implements ReadableModel
     #[Scope]
     protected function withMessage(Builder $query, string $messageId): void
     {
-        $query->where($this->handoffMessage(), '=', $messageId);
+        $message = new RecordIdentity(Message::linkType(), $messageId);
+
+        $handoffs = Link::query()
+            ->fromSourceType(self::linkType())
+            ->toTargets([Message::linkType() => [$message]])
+            ->sourceIds();
+
+        $query->whereIn($this->getQualifiedKeyName(), $handoffs);
     }
 
-    /** @param Builder<self> $query */
+    /**
+     * @param  Builder<self>  $query
+     */
     #[Scope]
     protected function withHandoffMessage(Builder $query): void
     {
         $query->addSelect($this->qualifyColumn('*'))->selectSub($this->handoffMessage(), 'handoff_message');
     }
 
-    /** @return Builder<Link> */
+    /**
+     * @return Builder<Link>
+     */
     private function handoffMessage(): Builder
     {
         return Link::query()

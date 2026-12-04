@@ -28,13 +28,14 @@ final readonly class ReconcileProblemHandler implements CommandHandler
             return;
         }
 
-        if ($check->observation !== null) {
-            $current = $problem ?? Problem::create($check->observation);
-            $current->recordObservation($check->observation);
+        if ($check->type === ProblemCheckType::Present) {
+            $observation = $check->observed();
+            $current = $problem ?? Problem::create($observation);
+            $current->recordObservation($observation);
 
             return;
         }
 
-        $problem?->close(ProblemStatus::Cleared, $check->explanation, $command->scan->now());
+        $problem?->close(ProblemStatus::Cleared, $check->clearedBecause(), $command->scan->now());
     }
 }

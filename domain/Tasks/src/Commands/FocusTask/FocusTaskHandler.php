@@ -4,13 +4,16 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Commands\FocusTask;
 
-use App\States\CallerStackTargets;
+use App\Agents\Exceptions\FrameNotHeld;
 use App\States\Contracts\Work\AgentFocusStore;
-use App\States\Exceptions\FrameNotHeld;
+use App\States\Contracts\Work\CallerStackTargets;
+use App\States\Contracts\Work\CurrentState;
+use App\States\Frames\Frame;
 use Domain\Tasks\Commands\Support\TaskCommandHandler;
 use Domain\Tasks\Events\TaskFocusChanged;
 use Domain\Tasks\Exceptions\TaskChangedSinceRead;
 use Domain\Tasks\Models\Task;
+use Domain\Tasks\Support\States\WorkOnTaskState;
 use Illuminate\Contracts\Events\Dispatcher;
 
 final readonly class FocusTaskHandler extends TaskCommandHandler
@@ -18,6 +21,7 @@ final readonly class FocusTaskHandler extends TaskCommandHandler
     public function __construct(
         private CallerStackTargets $targets,
         private AgentFocusStore $focuses,
+        private CurrentState $states,
         private Dispatcher $events,
     ) {}
 
@@ -31,7 +35,17 @@ final readonly class FocusTaskHandler extends TaskCommandHandler
     public function handle(FocusTaskCommand $command, Task $task): void
     {
         $this->focuses->focus($command->dispatchedBy(), $task);
+
         foreach ($this->targets->ofCaller() as $target) {
+            $alreadyCurrent = $this->states->top($target)->filter(
+                fn (Frame $frame) => $frame->state instanceof WorkOnTaskState
+                    && $frame->state->stateSubject()->id === $task->id,
+            );
+
+            if ($alreadyCurrent->isDefined()) {
+                continue;
+            }
+
             $this->events->dispatch(new TaskFocusChanged($target, $task->id));
         }
     }

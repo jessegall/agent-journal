@@ -113,7 +113,7 @@ describe("MessageList", () => {
                 placementId: "p1",
                 source: { type: "process_run", id: "r1" },
                 accessibleName: "Build runs",
-                safeSummary: "Build runs",
+                header: { title: "Build runs", icon: "term", state: null, details: [] },
                 open: null,
                 root: null,
             },
@@ -123,6 +123,16 @@ describe("MessageList", () => {
 
         expect(time.attributes("datetime")).toBe("2026-11-22T13:04:00Z");
         expect(time.text()).not.toBe("");
+    });
+
+    it("answers Reply from a message's context menu as the message's own Reply", () => {
+        const list = listOf({ entries: [message(1, "agent:agent-3", "Agent 3")] });
+        const id = list.get("article").attributes("id")!.replace("message-", "");
+        const target = { target: { key: "chat.message", type: "message", id }, element: list.get("article").element };
+
+        window.dispatchEvent(new CustomEvent("journal:context-dialog", { detail: { key: "chat.reply", target } }));
+
+        expect(list.emitted("reply")).toHaveLength(1);
     });
 
     it("marks each reply with the driver it was written on, not the agent's driver now", () => {

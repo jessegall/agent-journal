@@ -1,3 +1,4 @@
+import type { ActionMethod } from "@shared/CoreTypes";
 import type { RequestPayload, VisitOptions } from "@inertiajs/core";
 import { router } from "@inertiajs/vue3";
 import type { RouteDefinition } from "@/wayfinder";
@@ -43,4 +44,19 @@ export function sendPageAction(
             options.onFinish?.(visit);
         },
     });
+}
+
+/** The method Inertia sends for each method a registered action answers. */
+const INERTIA_METHODS: Record<ActionMethod, "get" | "post" | "patch" | "delete"> = {
+    GET: "get",
+    POST: "post",
+    PATCH: "patch",
+    DELETE: "delete",
+};
+
+/**
+ * The method Inertia sends for a registered action's method.
+ */
+export function inertiaMethodOf(method: ActionMethod): "get" | "post" | "patch" | "delete" {
+    return INERTIA_METHODS[method];
 }

@@ -92,7 +92,7 @@ final readonly class TestNames
             || ! array_any($machinery, fn (string $subject): bool => str_starts_with($name, $subject));
     }
 
-    private function expectedEntryName(object $entry): ?string
+    private function expectedEntryName(object $entry): string|null
     {
         return match (true) {
             $entry instanceof TestsCommand => Str::replaceEnd('Command', '', class_basename($entry->command))
@@ -106,7 +106,7 @@ final readonly class TestNames
         };
     }
 
-    private function hookTestName(TestsHook $hook): ?string
+    private function hookTestName(TestsHook $hook): string|null
     {
         if (! $this->adapters->supports($hook->protocol)) {
             return null;

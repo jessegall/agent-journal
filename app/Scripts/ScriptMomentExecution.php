@@ -9,11 +9,14 @@ use App\Bus\Contracts\Command;
 use App\Bus\Contracts\CommandAdmission;
 use App\Drivers\Hooks\NativeHookObservation;
 use App\Profiles\Data\ProfileKey;
+use App\Profiles\Enums\ScriptOperandType;
 use App\Scripts\Contracts\ProfileScripts;
 use App\Scripts\Data\CompiledScript;
-use App\Scripts\Data\DispatchOperand;
+use App\Scripts\Data\Instruction;
+use App\Scripts\Rehearsal\ScriptTrace;
 use App\Sessions\Contracts\SessionPolicyReader;
 use App\States\Contracts\Events\Event;
+use App\States\Engine\Dtos\StepOutcome;
 use App\Support\Reflection\Contracts\ReflectorFactory;
 use Generator;
 
@@ -45,24 +48,27 @@ final readonly class ScriptMomentExecution
         return $this->scripts->scriptAt(ProfileKey::fromString($policy->profileKey), $policy->profileRevision)->compiled;
     }
 
-    /** @return Generator<int, Command<mixed>> */
+    /**
+     * @return Generator<int, Command<mixed>, mixed, string|null>
+     */
     public function forEvent(string $sessionId, Event $event): Generator
     {
-        $class = ScriptCatalogue::nameOf($event::class);
-
-        if (! isset($this->catalogue->events()[$class])) {
-            return;
-        }
-
         $script = $this->compiledFor($sessionId);
         $trigger = $this->eventTrigger($script, $event);
-        if ($trigger !== null) {
-            yield from $this->admittedDispatches($script, $trigger, $event);
+
+        if ($trigger === null) {
+            return null;
         }
+
+        return yield from $this->admittedDispatches($script, $trigger, $event);
     }
 
     public function eventTrigger(CompiledScript $script, Event $event): string|null
     {
+        if (! $this->catalogue->acceptsEvent($event)) {
+            return null;
+        }
+
         $class = ScriptCatalogue::nameOf($event::class);
         $trigger = 'EVENT '.$class;
 
@@ -79,13 +85,16 @@ final readonly class ScriptMomentExecution
         return null;
     }
 
-    /** @return Generator<int, Command<mixed>> */
+    /**
+     * @return Generator<int, Command<mixed>, mixed, string|null> the guidance the script gives, if any
+     */
     public function forHook(string $sessionId, HookInput $input, NativeHookObservation|null $observation): Generator
     {
         $script = $this->compiledFor($sessionId);
         $input = $this->hookInput($script, $input, $observation);
 
-        yield from $this->admittedDispatches($script, substr($input->methodName(), 2), $input);
+        $trigger = substr($input->methodName(), 2);
+        return yield from $this->admittedDispatches($script, $trigger, $input);
     }
 
     public function hookInput(
@@ -100,49 +109,117 @@ final readonly class ScriptMomentExecution
         return $observation ?? $input;
     }
 
-    /** @return Generator<int, Command<mixed>> */
+    /**
+     * @return Generator<int, Command<mixed>, mixed, string|null>
+     */
     private function admittedDispatches(CompiledScript $script, string $trigger, object $input): Generator
     {
-        foreach ($this->dispatches($script, $trigger, $input) as $command) {
+        $effects = $this->dispatches($script, $trigger, $input);
+
+        foreach ($effects as $command) {
             if ($this->admission->admits($command::class)->isAllowed) {
                 yield $command;
             }
         }
+
+        return $effects->getReturn();
     }
 
-    /** @return Generator<int, Command<mixed>> */
-    public function dispatches(CompiledScript $script, string $trigger, object $input): Generator
-    {
+    /**
+     * @return Generator<int, Command<mixed>, mixed, string|null>
+     */
+    public function dispatches(
+        CompiledScript $script,
+        string $trigger,
+        object $input,
+        ScriptTrace|null $trace = null,
+    ): Generator {
+        if ($input instanceof Event && ! $this->catalogue->acceptsEvent($input)) {
+            return null;
+        }
+
         $declared = $this->inputClass($trigger);
 
         if ($declared === null || ! $this->reflectors->make($declared)->isInstance($input)) {
-            return;
+            return null;
         }
 
         $handler = $script->handlers[$trigger] ?? null;
 
         if ($handler === null) {
-            return;
+            return null;
         }
 
         $next = $handler->entry;
+        $trace?->start($trigger, $next);
         $commands = $this->catalogue->commands();
+        $fields = $this->catalogue->fieldTypes($declared);
+        $reader = new TriggerFieldReader($input, $fields);
+        $dispatches = 0;
 
-        for ($count = 0; $count < self::DISPATCH_LIMIT; $count++) {
+        for ($count = 0; $count < ScriptCursor::STATEMENT_LIMIT; $count++) {
             $instruction = $script->instructions[$next] ?? null;
 
-            if ($instruction === null || ! $instruction->operand instanceof DispatchOperand) {
-                return;
+            if ($instruction === null) {
+                return null;
             }
 
-            if (isset($commands[$instruction->operand->command])) {
-                yield $this->dispatch->command($instruction->operand, $input, $instruction->source);
-            }
+            switch ($instruction->operand->type) {
+                case ScriptOperandType::Condition:
+                case ScriptOperandType::Logic:
+                    $outcome = $this->condition($instruction, $reader);
+                    $port = $outcome->port ?? 'failure';
+                    $trace?->take($next, $instruction, $port);
+                    $next = $instruction->successors[$port];
 
-            $next = $instruction->successors['passed'];
+                    break;
+                case ScriptOperandType::Text:
+                    $text = $instruction->text();
+                    $trace?->guidance($next, $instruction, $text);
+
+                    return $text;
+                case ScriptOperandType::Dispatch:
+                    if ($dispatches >= self::DISPATCH_LIMIT) {
+                        return null;
+                    }
+
+                    $operand = $instruction->dispatchCall();
+
+                    if (isset($commands[$operand->command])) {
+                        $command = $this->dispatch->command($operand, $input, $instruction->source);
+                        $trace?->dispatch($next, $instruction, $command);
+
+                        yield $command;
+                    } else {
+                        $trace?->take($next, $instruction, 'passed');
+                    }
+
+                    $dispatches++;
+                    $next = $instruction->successors['passed'];
+
+                    break;
+                case ScriptOperandType::Command:
+                    return null;
+            }
         }
+
+        return null;
     }
-    /** @return class-string|null */
+
+    private function condition(Instruction $instruction, TriggerFieldReader $reader): StepOutcome
+    {
+        $condition = $instruction->condition();
+
+        if (isset($instruction->successors['passed'])) {
+            return $condition->check($reader->read(...));
+        }
+
+        return $condition->branch($reader->read(...));
+    }
+
+    /**
+     * @return class-string|null
+     */
     private function inputClass(string $trigger): string|null
     {
         if (str_starts_with($trigger, 'EVENT ')) {
@@ -153,5 +230,4 @@ final readonly class ScriptMomentExecution
 
         return $this->catalogue->hooks()[$trigger] ?? null;
     }
-
 }

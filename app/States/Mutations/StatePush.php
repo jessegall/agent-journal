@@ -8,7 +8,6 @@ use App\Agents\Models\AgentStackRow;
 use App\States\AgentStack;
 use App\States\AgentState;
 use App\States\Data\StackTarget;
-use App\States\Exceptions\FrameNotHeld;
 use App\States\MomentReplies;
 use App\States\StackRestorer;
 use App\States\StateTypes;
@@ -33,44 +32,6 @@ final readonly class StatePush
     {
         $before = $this->restorer->restore($row->frames, $row->target);
         $after = $this->prepare($before, $state);
-        $this->settle($target, $row, $before, $after);
-
-        return $after;
-    }
-
-    /**
-     * Lifts the live frame of the state to the top with its own values and answers the stack as it was saved.
-     *
-     * @throws FrameNotHeld when the stack holds no live frame of the state
-     */
-    public function lift(StackTarget $target, AgentStackRow $row, AgentState $state): AgentStack
-    {
-        $before = $this->restorer->restore($row->frames, $row->target);
-
-        if (! $before->holdsLive($state)) {
-            throw FrameNotHeld::for($state, $target);
-        }
-
-        $after = $before->withLiveFrameLifted($state);
-        $this->settle($target, $row, $before, $after);
-
-        return $after;
-    }
-
-    /**
-     * Takes the live frame of the state off the stack as done and answers the stack as it was saved.
-     *
-     * @throws FrameNotHeld when the stack holds no live frame of the state
-     */
-    public function release(StackTarget $target, AgentStackRow $row, AgentState $state): AgentStack
-    {
-        $before = $this->restorer->restore($row->frames, $row->target);
-
-        if (! $before->holdsLive($state)) {
-            throw FrameNotHeld::for($state, $target);
-        }
-
-        $after = $before->withLiveFrameReleased($state);
         $this->settle($target, $row, $before, $after);
 
         return $after;

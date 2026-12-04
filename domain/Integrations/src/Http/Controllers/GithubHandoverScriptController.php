@@ -27,6 +27,9 @@ final readonly class GithubHandoverScriptController
 
         $text = $script->text($code);
 
-        return new Response($text, headers: ['Content-Type' => 'text/plain; charset=utf-8', 'Cache-Control' => 'no-store']);
+        return new Response($text, headers: [
+            'Content-Type' => 'text/plain; charset=utf-8',
+            'Cache-Control' => 'no-store',
+        ]);
     }
 }

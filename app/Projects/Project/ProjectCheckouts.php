@@ -39,7 +39,12 @@ final readonly class ProjectCheckouts implements ProjectCheckoutsContract
     ): ProjectCloneReceiptData {
         $export = $this->exports->find($exportId)->getOrThrow(ProjectFolderRefused::unknownExport($exportId));
         $cloneUrl = AgentContainerService::JOURNAL_URL.$journalPath;
-        $environment = ['CLONE_URL' => $cloneUrl, 'CLONE_AUTHORIZATION' => $authorization, 'ORIGIN_URL' => $originUrl];
+
+        $environment = [
+            'CLONE_URL' => $cloneUrl,
+            'CLONE_AUTHORIZATION' => $authorization,
+            'ORIGIN_URL' => $originUrl,
+        ];
 
         return $this->folders->cloneInto($export->daemonPath, $operationId, $environment, $observe);
     }

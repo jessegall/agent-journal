@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Pages\ListPage\Data;
 
 use App\Http\Navigation\Enums\Icon;
+use App\Http\Navigation\Layout\Data\RecordMenuTargetData;
 use App\Http\Pages\ListPage\Enums\RowMark;
 use Spatie\LaravelData\Data;
 use Spatie\LaravelData\Optional;
@@ -26,5 +27,6 @@ class ListPageRowData extends Data
         public readonly RowMark|null $mark = null,
         public readonly string|null $markLabel = null,
         public readonly string|Optional $groupLabel = new Optional(),
+        public readonly RecordMenuTargetData|Optional $contextMenu = new Optional(),
     ) {}
 }

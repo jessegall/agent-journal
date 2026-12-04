@@ -10,18 +10,23 @@ use App\Bus\Contracts\CommandBus;
 use App\Bus\RequestKey;
 use App\Processes\Contracts\RunClaims;
 use App\Records\Models\AssignmentRecord;
+use App\States\Contracts\StateBuilder;
 use App\Support\Assign\AssigneeIdentity;
 use Domain\Tasks\Commands\BlockTask\BlockTaskCommand;
 use Domain\Tasks\Commands\ResumeTaskRun\ResumeTaskRunCommand;
 use Domain\Tasks\Commands\StartTask\StartTaskCommand;
-use Domain\Tasks\Exceptions\TaskResumeCovered;
 use Domain\Tasks\Exceptions\TaskRunStale;
 use Domain\Tasks\Models\TaskRun;
+use Domain\Tasks\Repositories\Support\TaskFinder;
+use Domain\Tasks\Support\States\StartPayloads\TaskWorkStart;
 use Domain\Tasks\Tests\Fixtures\TaskFixtures;
 use Domain\Tasks\Tests\TestCase;
 use Illuminate\Support\Str;
+use Tests\Support\Assertions\StateAssert;
 use Tests\Support\CommitsHookRows;
 use Tests\Support\Entries\Attributes\TestsCommand;
+use Tests\Support\Seeding\StateHandle;
+use Tests\Support\Seeding\StateStack;
 
 /**
  * A released run is resumed explicitly: a direct holder that lost and regained the task cannot use its old claim but
@@ -80,7 +85,7 @@ final class ResumeTaskRunTest extends TestCase
         $this->assertTrue($holder !== null && $holder->isSameAs(ActorReference::of($agent)));
     }
 
-    public function test_a_resume_under_another_current_task_is_refused_and_changes_nothing(): void
+    public function test_a_resume_lifts_the_held_task_above_another_current_task(): void
     {
         $worker = $this->started('Fourth');
         $holder = AssigneeIdentity::of($worker->agent()->firstOrFail());
@@ -93,11 +98,23 @@ final class ResumeTaskRunTest extends TestCase
 
         $run = TaskRun::query()->where('task_id', $first->id)->sole();
 
-        $this->assertThrows(
-            fn () => $this->runAs($worker, new ResumeTaskRunCommand($run->id)),
-            TaskResumeCovered::class,
-            TaskResumeCovered::by($second->number, $first->number)->getMessage(),
-        );
+        $work = new TaskWorkStart($this->app->make(TaskFinder::class)->get($first->id));
+        $working = $this->app->make(StateBuilder::class)->make($work);
+        $held = new StateStack($this->app, $worker->target);
+        $before = $held->onlyFrameOf($working)->record();
+        $this->journal->stateOn($worker, $working, fn (StateHandle $state) => $state->steps(
+            [],
+            fn (StateAssert $stack) => $stack->isCovered(),
+        ));
+
+        $this->assertSame(1, $this->runAs($worker, new ResumeTaskRunCommand($run->id)));
+        $after = $held->onlyFrameOf($working)->record();
+        $this->assertSame($before->id, $after->id);
+        $this->assertSame($before->values, $after->values);
+        $this->journal->stateOn($worker, $working, fn (StateHandle $state) => $state->steps(
+            [],
+            fn (StateAssert $stack) => $stack->isOnTop(),
+        ));
     }
 
     public function test_a_resume_of_a_run_left_behind_by_a_restart_is_refused_as_stale(): void

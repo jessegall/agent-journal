@@ -20,9 +20,11 @@ prev_page_url: string | null,
 };
 export type CursorPaginatorInterface<TKey, TValue> = CursorPaginator<TKey, TValue>;
 export type DisclosureNode = {type: 'disclosure'; key: string; title: string; initial: 'open' | 'closed'; children: DockNode[]};
-export type DockCardEnvelope = {version: 1; placementId: string; source: {type: string; id: string}; accessibleName: string; safeSummary: string; open: DockLink | null; root: DockNode | null};
+export type DockCardEnvelope = {version: 1; placementId: string; source: {type: string; id: string}; accessibleName: string; header: DockHeader; open: DockLink | null; root: DockNode | null};
+export type DockHeader = {title: string; icon: DockIcon; state: StateLabelNode | null; details: DockNode[]};
+export type DockIcon = 'home' | 'speech' | 'plan' | 'todos' | 'rules' | 'docs' | 'activity' | 'accounts' | 'connections' | 'sequence' | 'clock' | 'settings' | 'agents' | 'skill' | 'folder' | 'file' | 'term' | 'refresh' | 'back' | 'plus';
 export type DockLink = {page: string; href: string};
-export type DockNode = StackNode | RowNode | GroupNode | DisclosureNode | TitleNode | SubtitleNode | StateLabelNode | CountedProgressNode | IndeterminateProgressNode | DurationNode | ConsoleOutputNode | MessagesExcerptNode | ButtonNode;
+export type DockNode = StackNode | RowNode | GroupNode | DisclosureNode | SubtitleNode | StateLabelNode | CountedProgressNode | IndeterminateProgressNode | DurationNode | ConsoleOutputNode | MessagesExcerptNode | ButtonNode;
 export type DurationNode = {type: 'duration'; key: string; startedAt: string; finishedAt: string | null};
 export type GroupNode = {type: 'group'; key: string; label: string; children: DockNode[]};
 export type IndeterminateProgressNode = {type: 'indeterminate-progress'; key: string; label: string};
@@ -54,4 +56,3 @@ export type RowNode = {type: 'row'; key: string; alignment: 'start' | 'center' |
 export type StackNode = {type: 'stack'; key: string; children: DockNode[]};
 export type StateLabelNode = {type: 'state-label'; key: string; text: string; tone: 'neutral' | 'good' | 'warn' | 'danger' | 'note' | 'muted'; mark: 'busy' | 'done' | 'failed' | null};
 export type SubtitleNode = {type: 'subtitle'; key: string; text: string};
-export type TitleNode = {type: 'title'; key: string; text: string};

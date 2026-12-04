@@ -97,5 +97,11 @@
     },
     "reminders.list": {
         "noDesign": "The design draws no Reminders page yet."
+    },
+    "scripts.templates": {
+        "noDesign": "The design draws no Script templates page yet."
+    },
+    "integrations.list": {
+        "noDesign": "The design draws no Integrations page yet."
     }
 }

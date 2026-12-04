@@ -11,7 +11,9 @@ use App\Http\Responses\PageActionResponses;
 use App\Notifications\Commands\MarkAllNotificationsRead\MarkAllNotificationsReadCommand;
 use Illuminate\Http\RedirectResponse;
 
-/** Marks the first batch and returns while the remaining receipts are marked. */
+/**
+ * Marks the first batch and returns while the remaining receipts are marked.
+ */
 final readonly class MarkAllNotificationsReadController
 {
     #[Dispatches(MarkAllNotificationsReadCommand::class)]

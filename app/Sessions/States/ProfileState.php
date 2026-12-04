@@ -42,7 +42,7 @@ use App\States\References\SubjectReference;
 use App\States\StartPayloads\SessionStart;
 use App\States\StartPayloads\StopHoldStart;
 use App\States\StopHoldState;
-use App\Support\Inputs\Dtos\HookIdentity;
+use App\Support\Inputs\Data\HookIdentity;
 use Generator;
 
 /**
@@ -92,14 +92,17 @@ final class ProfileState extends AgentState implements BaseState, SubjectState, 
         return ! $event instanceof SessionFact || $event->sessionId === $this->sessionId;
     }
 
-    /** @return Generator<int, AgentState> */
+    /**
+     * @return Generator<int, AgentState>
+     */
     public function initialChildren(): Generator
     {
         $compiled = $this->scripts->compiledFor($this->sessionId);
 
         if (array_diff(array_keys($compiled->handlers), ['STOP']) !== []) {
             yield new ProfileScriptState(
-                new SessionStart(new StackTarget($this->agentId, $this->sessionId)), $this->scripts,
+                new SessionStart(new StackTarget($this->agentId, $this->sessionId)),
+                $this->scripts,
             );
         }
     }
@@ -151,7 +154,6 @@ final class ProfileState extends AgentState implements BaseState, SubjectState, 
     }
 
     // ----------[ Events ]----------
-
 
     /**
      * The revision this session started from was retired: from now on it uses no more tools.

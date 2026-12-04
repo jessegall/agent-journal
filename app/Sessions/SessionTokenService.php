@@ -11,6 +11,7 @@ use App\Sessions\Models\SessionTurn;
 use Carbon\CarbonImmutable;
 use Illuminate\Contracts\Encryption\Encrypter;
 use Illuminate\Support\Str;
+use SensitiveParameter;
 
 /**
  * Issues and revokes the credential of a start. The token is handed out once and only its hash is stored.
@@ -27,19 +28,23 @@ final readonly class SessionTokenService
     public function newTokenFor(AgentSession $session): string
     {
         $token = Str::random(64);
-        $this->replaceDigest($session, self::digestOf($token));
+        $this->replaceTokenOf($session, $token);
 
         return $token;
     }
 
-    /** Makes the turn's credential usable before Docker can start it. */
+    /**
+     * Makes the turn's credential usable before Docker can start it.
+     */
     public function admitTurn(AgentSession $session, SessionTurn $turn): void
     {
         $token = $this->tokenForTurn($turn);
-        $this->replaceDigest($session, self::digestOf($token));
+        $this->replaceTokenOf($session, $token);
     }
 
-    /** The same turn recovers its credential without storing it in plaintext. */
+    /**
+     * The same turn recovers its credential without storing it in plaintext.
+     */
     public function tokenForTurn(SessionTurn $turn): string
     {
         $purpose = "journal-turn-token:{$turn->session_id}:{$turn->id}";
@@ -47,8 +52,9 @@ final readonly class SessionTokenService
         return hash_hmac('sha256', $purpose, $this->encryption->getKey());
     }
 
-    private function replaceDigest(AgentSession $session, string $digest): void
+    private function replaceTokenOf(AgentSession $session, #[SensitiveParameter] string $token): void
     {
+        $digest = self::digestOf($token);
         $credential = $session->loadMissing('sessionToken')->sessionToken;
 
         if ($credential === null) {

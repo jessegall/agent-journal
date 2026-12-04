@@ -10,7 +10,9 @@ use App\Notifications\Commands\ContinueNotificationRead\ContinueNotificationRead
 use Illuminate\Contracts\Queue\ShouldQueueAfterCommit;
 use Illuminate\Foundation\Queue\Queueable;
 
-/** Marks one batch from the recipient's saved watermark. */
+/**
+ * Marks one batch from the recipient's saved watermark.
+ */
 final class ContinueNotificationReads implements ShouldQueueAfterCommit
 {
     use Queueable;

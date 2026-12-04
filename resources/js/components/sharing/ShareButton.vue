@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { sharePreview } from "@generated/routes/sharing";
 import { computed } from "vue";
 import Button from "@components/button/Button.vue";
 import { useAppContext } from "@/framework/appContext";
@@ -14,6 +15,6 @@ const canShare = computed(() => viewer.value.canShare);
 
 <template>
     <template v-if="canShare">
-        <Button variant="bordered" :href="`/sharing/${encodeURIComponent(props.reference)}`">Share</Button>
+        <Button variant="bordered" :href="sharePreview.url({ reference: encodeURIComponent(props.reference) })">Share</Button>
     </template>
 </template>

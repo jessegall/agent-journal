@@ -15,8 +15,8 @@ use App\Drivers\Exceptions\UnsupportedHook;
 use App\Drivers\Hooks\Data\HookFailure;
 use App\Drivers\Hooks\Data\HookResponse;
 use App\Drivers\Hooks\DriverReplies;
-use App\Drivers\Hooks\NativeHookObservation;
 use App\Drivers\Hooks\Exceptions\HookDigestChanged;
+use App\Drivers\Hooks\NativeHookObservation;
 use App\Http\Requests\Hooks\HookRequest;
 use App\Scripts\ScriptMomentExecution;
 use App\States\Exceptions\HookIdentityExpired;
@@ -76,7 +76,11 @@ final readonly class HookController
 
             $reply = $call->replyWith(
                 fn (HookInput $input, Closure $render) => $machine->reply(
-                    $input, $capabilities, $deadline, $render, $observation,
+                    $input,
+                    $capabilities,
+                    $deadline,
+                    $render,
+                    $observation,
                 ),
             );
 

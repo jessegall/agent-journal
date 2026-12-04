@@ -9,7 +9,9 @@ use App\Scripts\Contracts\ScriptedMoments;
 use App\States\Contracts\Events\Event;
 use App\States\Declarations\StateMethod;
 use App\States\Declarations\StateMethods;
-use Closure;
+use App\States\Frames\Frame;
+use Generator;
+use PhpOption\None;
 use PhpOption\Option;
 use PhpOption\Some;
 
@@ -21,23 +23,35 @@ final readonly class StateMethodSelector
     public function __construct(private StateMethods $methods) {}
 
     /**
-     * @return list<SelectedStateMethod>
+     * @return Generator<int, list<SelectedStateMethod>>
      */
-    public function forHook(AgentStack $stack, HookInput $input): array
+    public function forHook(AgentStack $stack, HookInput $input): Generator
     {
-        return $this->select($stack, fn (AgentState $state) => $this->hookMethodOf($state, $input));
+        $frames = array_filter(array_reverse($stack->frames()), static fn ($frame) => $frame->isLive());
+
+        foreach ($frames as $frame) {
+            $selected = [];
+
+            foreach ($frame->participants() as $slot => $receiver) {
+                foreach ($this->hookMethodOf($receiver, $input) as $method) {
+                    $selected[] = new SelectedStateMethod($frame, $method, $receiver, $slot);
+                }
+            }
+
+            yield $selected;
+        }
     }
 
     /**
      * @return Option<StateMethod>
      */
-    private function hookMethodOf(AgentState $state, HookInput $input): Option
+    private function hookMethodOf(StateParticipant $receiver, HookInput $input): Option
     {
-        if ($state instanceof ScriptedMoments) {
-            return new Some(StateMethod::scripted($state::class, 'handleHook'));
+        if ($this->isScripted($receiver)) {
+            return new Some(StateMethod::scripted($receiver::class, 'handleHook'));
         }
 
-        return Option::fromArraysValue($this->methods->forState($state::class), $input->methodName());
+        return Option::fromArraysValue($this->methods->forState($receiver::class), $input->methodName());
     }
 
     /**
@@ -45,27 +59,17 @@ final readonly class StateMethodSelector
      */
     public function forEvent(AgentStack $stack, Event $event): array
     {
-        return $this->select(
-            $stack,
-            fn (AgentState $state) => $this->listeningMethod($state, $event),
-        );
-    }
-
-    /**
-     * @param  Closure(AgentState): Option<StateMethod>  $methodOf
-     * @return list<SelectedStateMethod>
-     */
-    private function select(AgentStack $stack, Closure $methodOf): array
-    {
         $selected = [];
 
         foreach (array_reverse($stack->frames()) as $frame) {
-            if (! $frame->isLive()) {
+            if (! $this->frameListens($frame, $event)) {
                 continue;
             }
 
-            foreach ($methodOf($frame->state) as $method) {
-                $selected[] = new SelectedStateMethod($frame, $method);
+            foreach ($frame->participants() as $slot => $receiver) {
+                foreach ($this->listeningMethod($receiver, $event) as $method) {
+                    $selected[] = new SelectedStateMethod($frame, $method, $receiver, $slot);
+                }
             }
         }
 
@@ -73,15 +77,41 @@ final readonly class StateMethodSelector
     }
 
     /**
-     * @return Option<StateMethod>
+     * @return Option<SelectedStateMethod>
      */
-    private function listeningMethod(AgentState $state, Event $event): Option
+    public function stateEvent(Frame $frame, Event $event): Option
     {
-        if ($state instanceof ScriptedMoments && $state->listensTo($event)) {
-            return new Some(StateMethod::scripted($state::class, 'handleFact'));
+        if (! $this->frameListens($frame, $event)) {
+            return None::create();
         }
 
-        return $this->methods->methodFor($state::class, $event)
-            ->filter(fn () => $state->listensTo($event));
+        return $this->listeningMethod($frame->state, $event)
+            ->map(fn (StateMethod $method) => new SelectedStateMethod($frame, $method, $frame->state, 0));
+    }
+
+    /**
+     * @phpstan-assert-if-true AgentState&ScriptedMoments $receiver
+     */
+    private function isScripted(StateParticipant $receiver): bool
+    {
+        return $receiver instanceof AgentState && $receiver instanceof ScriptedMoments;
+    }
+
+    private function frameListens(Frame $frame, Event $event): bool
+    {
+        return $frame->isLive() && $frame->state->listensTo($event);
+    }
+
+    /**
+     * @return Option<StateMethod>
+     */
+    private function listeningMethod(StateParticipant $receiver, Event $event): Option
+    {
+        if ($this->isScripted($receiver)) {
+            return new Some(StateMethod::scripted($receiver::class, 'handleFact'));
+        }
+
+        return $this->methods->methodFor($receiver::class, $event)
+            ->filter(fn () => $receiver instanceof AgentState || $receiver->listensTo($event));
     }
 }

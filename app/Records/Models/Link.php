@@ -16,6 +16,7 @@ use App\Records\Events\LinkRemoved;
 use App\Support\Concerns\OrdersById;
 use App\Support\Data\RecordIdentity;
 use App\Support\Eloquent\Contracts\EventSource;
+use App\Support\Eloquent\Contracts\Identifiable;
 use App\Support\Eloquent\HasUlidKey;
 use App\Support\Eloquent\Project\ProjectOrGlobalMembership;
 use Carbon\CarbonImmutable;
@@ -41,7 +42,7 @@ use Illuminate\Database\Eloquent\Relations\MorphTo;
  * @mixin \Eloquent
  */
 #[Table('links')]
-final class Link extends MorphPivot implements EventSource, ProjectOwned, ReadableModel
+final class Link extends MorphPivot implements EventSource, Identifiable, ProjectOwned, ReadableModel
 {
     use BoundedReads;
     use CountsPivotLoads;
@@ -210,11 +211,13 @@ final class Link extends MorphPivot implements EventSource, ProjectOwned, Readab
             $target->assertSameProjectAs($source);
         }
 
-        if (self::ownerOf($source)->isGlobal()) {
+        $sourceOwner = self::ownerOf($source);
+
+        if ($sourceOwner->isGlobal()) {
             return self::ownerOf($target);
         }
 
-        return self::ownerOf($source);
+        return $sourceOwner;
     }
 
     /**
@@ -370,7 +373,9 @@ final class Link extends MorphPivot implements EventSource, ProjectOwned, Readab
         $query->where('source_type', $type);
     }
 
-    /** @param Builder<self> $query */
+    /**
+     * @param  Builder<self>  $query
+     */
     #[Scope]
     protected function fromSourceColumn(Builder $query, string $column): void
     {

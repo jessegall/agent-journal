@@ -8,6 +8,7 @@ use App\Actors\ActorReference;
 use App\Actors\Contracts\ActorTypes;
 use App\Bus\Attributes\Dispatches;
 use App\Bus\Contracts\Command;
+use App\Mcp\Concerns\CreatesInSelectedProject;
 use App\Mcp\Support\ToolArguments;
 use App\Mcp\Tools\MessageWriteTool;
 use App\Projects\Contracts\ProjectDestination;
@@ -18,7 +19,6 @@ use Laravel\Mcp\Server\Attributes\Description;
 use Laravel\Mcp\Server\Attributes\Name;
 use Laravel\Mcp\Server\Tools\Annotations\IsDestructive;
 use Laravel\Mcp\Server\Tools\Annotations\IsIdempotent;
-use PhpOption\None;
 
 #[IsIdempotent]
 #[IsDestructive(false)]
@@ -27,6 +27,8 @@ use PhpOption\None;
 #[Description('Ask an actor attached to an inbox a question: open, or a choice between two or more options.')]
 final class QuestionAskTool extends MessageWriteTool
 {
+    use CreatesInSelectedProject;
+
     public function __construct(
         private readonly ActorTypes $actorTypes,
         private readonly ProjectDestination $destination,
@@ -51,7 +53,7 @@ final class QuestionAskTool extends MessageWriteTool
         $text = $arguments->text('text');
         $type = $arguments->enum('type', QuestionType::class);
 
-        $projectId = $this->projectId();
+        $projectId = $this->selectedProject();
         $options = $arguments->optionalList('options');
 
         return new AskQuestionCommand(
@@ -82,8 +84,4 @@ final class QuestionAskTool extends MessageWriteTool
     /**
      * The calling agent's project, which the question belongs to.
      */
-    private function projectId(): string
-    {
-        return $this->destination->projectFor(None::create());
-    }
 }

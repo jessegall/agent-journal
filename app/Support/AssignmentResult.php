@@ -9,6 +9,8 @@ use App\Assignments\AssignmentOutcome;
 use App\Assignments\AssignmentRequest;
 use App\Assignments\AssignmentSet;
 use App\Assignments\Enums\AssignmentOutcomeType;
+use App\Support\Assign\Assignment;
+use App\Support\Data\RecordIdentity;
 
 /**
  * What a command did: one outcome for every record it was asked about, and only the actual changes.
@@ -25,6 +27,25 @@ final readonly class AssignmentResult
         public array $changes,
         public array $requests = [],
     ) {}
+
+    /**
+     * The record moved from one holder, or none, to another, or none.
+     */
+    public static function changed(RecordIdentity $record, Assignment|null $before, Assignment|null $after): self
+    {
+        return new self(
+            [new AssignmentOutcome($record, $after, AssignmentOutcomeType::Changed)],
+            [new AssignmentChange($record, $before, $after)],
+        );
+    }
+
+    /**
+     * The record kept the holder it had, or stayed unheld.
+     */
+    public static function unchanged(RecordIdentity $record, Assignment|null $current): self
+    {
+        return new self([new AssignmentOutcome($record, $current, AssignmentOutcomeType::Unchanged)], []);
+    }
 
     /**
      * The same result, naming who the request asked for and who holds the work.

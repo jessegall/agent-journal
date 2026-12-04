@@ -20,5 +20,6 @@ class DatabaseSeeder extends Seeder
         $this->call(ProfilesSeeder::class);
         $this->call(OwnerSeeder::class);
         $this->call(LocalProjectSeeder::class);
+        $this->call(ScenarioAccountSeeder::class);
     }
 }

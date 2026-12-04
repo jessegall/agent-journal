@@ -6,6 +6,7 @@ namespace App\Scripts;
 
 use App\Profiles\Enums\DiagnosticCode;
 use App\Scripts\Data\CompiledScript;
+use App\Scripts\Data\DispatchOperand;
 use App\Scripts\Data\Instruction;
 use App\Scripts\Data\ScriptHandler;
 use App\Scripts\Exceptions\ScriptSyntaxError;
@@ -23,6 +24,11 @@ final class ScriptGraph
      * @var array<string, int>
      */
     private array $seconds = [];
+
+    /**
+     * @var array<string, int>
+     */
+    private array $dispatchCounts = [];
 
     /**
      * @var array<string, mixed>
@@ -52,9 +58,17 @@ final class ScriptGraph
             );
         }
 
+        $counts = array_map(fn (string $successor): int => $this->dispatchCounts[$successor], $instruction->successors);
+        $dispatches = ($instruction->operand instanceof DispatchOperand ? 1 : 0) + max([0, ...array_values($counts)]);
+
+        if ($dispatches > ScriptMomentExecution::DISPATCH_LIMIT) {
+            throw ScriptSyntaxError::at(DiagnosticCode::ExecutionBudget, $instruction->source, 'Too many dispatches.');
+        }
+
         $id = 'line-'.$instruction->source->line;
         $this->instructions[$id] = $instruction;
         $this->seconds[$id] = $seconds;
+        $this->dispatchCounts[$id] = $dispatches;
 
         return $id;
     }
@@ -67,6 +81,7 @@ final class ScriptGraph
     public function addTerminal(string $terminal): void
     {
         $this->seconds[$terminal] = 0;
+        $this->dispatchCounts[$terminal] = 0;
     }
 
     /**

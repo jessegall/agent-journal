@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Documents\Http\View\Document;
 
-use App\Http\Pages\ReaderPage\ReaderPage;
 use App\Http\Navigation\Layout\Data\LayoutMenuData;
+use App\Http\Pages\ReaderPage\ReaderPage;
 use App\Records\Pages\Data\RecordCard;
 use Domain\Documents\Data\DocumentFeedbackPartData;
 use Domain\Documents\Data\DocumentView;
@@ -14,6 +14,7 @@ use Domain\Documents\Data\RecordInspection;
 use Domain\Documents\Data\RevisionCard;
 use Domain\Documents\Models\LibraryEntry;
 use Spatie\LaravelData\Data;
+use Spatie\LaravelData\Optional;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
@@ -23,7 +24,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[TypeScript]
 final class DocumentRecordView extends Data
 {
-    public readonly ReaderPage $reader;
+    public ReaderPage $reader;
 
     /**
      * @param  list<RevisionCard>|null  $history
@@ -35,10 +36,10 @@ final class DocumentRecordView extends Data
         public readonly LayoutMenuData $actions,
         public readonly DocumentFeedbackPartData $feedback,
         public readonly string $tab,
-        public readonly DocumentTextView|null $text,
+        public readonly DocumentTextView|Optional $text,
         public readonly array|null $history,
         public readonly array|null $links,
-        public readonly RecordInspection|null $details,
+        public readonly RecordInspection|Optional $details,
     ) {
         $this->reader = ReaderPage::forRecord($this->document->title, $this->document->abstract);
     }

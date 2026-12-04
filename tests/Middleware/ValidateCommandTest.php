@@ -13,7 +13,7 @@ use App\Bus\Exceptions\CommandInputInvalid;
 use App\Bus\Exceptions\CommandNotRegistered;
 use App\Bus\RefusalMapper;
 use App\Bus\RequestKey;
-use App\Data\Validation\OneLineRule;
+use App\Data\Validation\Rules\OneLineRule;
 use App\States\Engine\Enums\RefusalCode;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Validator;

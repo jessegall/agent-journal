@@ -13,6 +13,8 @@ use App\Accounts\Enums\SignInMethod;
 use App\Accounts\Enums\SignInStatus;
 use App\Accounts\Models\Account;
 use App\Accounts\Models\SignInAttempt;
+use App\Docker\Contracts\DockerService;
+use App\Drivers\AgentImageService;
 use App\Drivers\DriverService;
 use App\Support\Files\Contracts\Files;
 use App\Support\Files\Dtos\FilePath;
@@ -20,6 +22,7 @@ use App\Support\Files\Enums\Place;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Queue;
 use PHPUnit\Framework\Attributes\Test;
+use Psr\Http\Message\RequestInterface;
 use Tests\Docker\Fixtures\TestBrowserSignIn;
 use Tests\Docker\Fixtures\TestDriver;
 use Tests\Support\RefreshHookDatabase;
@@ -30,7 +33,7 @@ use Tests\TestCase;
  * A browser sign-in runs the driver's login in a container on the agent daemon: its page and code show, the code the
  * user pastes back reaches the login, and the login it saves becomes a new account's and outlives the cleanup.
  */
-#[TimeLimit(seconds: 600, reason: 'A first sign-in builds the driver image; later sign-ins reuse its cache.')]
+#[TimeLimit(seconds: 600, reason: 'The test prepares the driver image before the sign-in starts.')]
 final class AccountSignInServiceTest extends TestCase
 {
     use RefreshHookDatabase;
@@ -43,6 +46,9 @@ final class AccountSignInServiceTest extends TestCase
     private const int LOOK_LIMIT = 300;
 
     private string|null $attemptId = null;
+
+    /** @var list<string> */
+    private array $dockerPaths = [];
 
     protected function setUp(): void
     {
@@ -72,9 +78,16 @@ final class AccountSignInServiceTest extends TestCase
             $this->journal->asOwner(new StartSignInCommand('test-driver', SignInMethod::OAuth)),
         );
 
+        $driver = $this->app->make(TestDriver::class);
+        $image = $this->app->make(AgentImageService::class)->prepare($driver);
+        $this->app->make(DockerService::class)->buildImage($image);
+        Http::globalRequestMiddleware($this->rememberDockerPath(...));
+
         $signIns = $this->app->make(AccountSignInService::class);
         $container = $signIns->prepareContainer($attempt->id);
         $this->assertNotNull($container);
+        $this->assertContains('/images/'.$image->name().'/json', $this->dockerPaths);
+        $this->assertNotContains('/build', $this->dockerPaths);
         $this->assertSame($container, $signIns->prepareContainer($attempt->id));
         $this->journal->asSystem(new WatchSignInCommand($attempt->id, $container));
         $attempt->refresh();
@@ -95,6 +108,13 @@ final class AccountSignInServiceTest extends TestCase
         $this->app->make(AccountSignInService::class)->cleanup($attempt->id);
 
         $this->assertSame(self::LOGIN, $this->app->make(Files::class)->read($directory->child($file)));
+    }
+
+    private function rememberDockerPath(RequestInterface $request): RequestInterface
+    {
+        $this->dockerPaths[] = $request->getUri()->getPath();
+
+        return $request;
     }
 
     /**

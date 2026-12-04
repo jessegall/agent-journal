@@ -117,7 +117,6 @@ final class ReaderPosition extends JournalModel implements ReadableModel
         $position->checkpoint = $checkpoint;
         $position->interpretation = InterpretationStatus::Provisional;
 
-        $position->setAttribute($position->getKeyName(), $position->newUniqueId());
         $position->insertIfAbsent();
 
         return self::query()->forPurpose($part, $revision, $purpose)->sole();

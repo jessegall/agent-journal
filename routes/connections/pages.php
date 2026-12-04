@@ -2,13 +2,9 @@
 
 declare(strict_types=1);
 
-use App\Http\Controllers\Terminal\RegisterTerminalSessionController;
-use App\Http\Controllers\Terminal\TerminalBundleController;
-use App\Http\Controllers\Terminal\TerminalBundleVersionController;
-use App\Http\Middleware\Terminal\AuthenticateHostMachineFolder;
 use App\Http\Controllers\Connections\CancelProjectExportAttemptController;
-use App\Http\Controllers\Connections\ConfirmProjectExportAttemptController;
 use App\Http\Controllers\Connections\ConfirmLocalFolderController;
+use App\Http\Controllers\Connections\ConfirmProjectExportAttemptController;
 use App\Http\Controllers\Connections\ConnectProjectFolderController;
 use App\Http\Controllers\Connections\FolderReportScriptController;
 use App\Http\Controllers\Connections\FolderReportStatusController;
@@ -21,6 +17,10 @@ use App\Http\Controllers\Connections\RecordProjectExportPathController;
 use App\Http\Controllers\Connections\RemoveProjectController;
 use App\Http\Controllers\Connections\RemoveProjectWorktreeController;
 use App\Http\Controllers\Connections\TakeProjectFromAgentController;
+use App\Http\Controllers\Terminal\RegisterTerminalSessionController;
+use App\Http\Controllers\Terminal\TerminalBundleController;
+use App\Http\Controllers\Terminal\TerminalBundleVersionController;
+use App\Http\Middleware\Terminal\AuthenticateHostMachineFolder;
 use App\Http\Navigation\DeclaredPages;
 use App\Projects\ConnectionsOwnerCheck;
 use App\Support\Handover\OneTimeCode;

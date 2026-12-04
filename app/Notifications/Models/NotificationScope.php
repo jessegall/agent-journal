@@ -212,7 +212,9 @@ final class NotificationScope extends JournalModel implements ReadableModel
         return self::query()->ofRecipient($key, $recipient)->lockForUpdate()->firstOrFail();
     }
 
-    /** @return list<string> */
+    /**
+     * @return list<string>
+     */
     public static function resolvePendingMarkAllIds(): array
     {
         $ids = self::query()->pendingMarkAll()

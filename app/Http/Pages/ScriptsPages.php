@@ -4,7 +4,11 @@ declare(strict_types=1);
 
 namespace App\Http\Pages;
 
+use App\Accounts\AccountOwnerCheck;
+use App\Http\Navigation\Contracts\NavigationProvider;
 use App\Http\Navigation\Declarations\DomainClient;
+use App\Http\Navigation\Declarations\NavigationItem;
+use App\Http\Navigation\Enums\Icon;
 use App\Profiles\Data\Flows\FlowEdgeData;
 use App\Profiles\Data\Flows\FlowGraphData;
 use App\Profiles\Data\Flows\FlowNodeData;
@@ -26,8 +30,16 @@ use App\Shell\Enums\SyntaxForm;
 /**
  * The pages Core's Scripts declares, for the owner alone, under /scripts: the script editor of one profile.
  */
-final class ScriptsPages implements TypeProvider
+final class ScriptsPages implements NavigationProvider, TypeProvider
 {
+    public function navigation(): array
+    {
+        return [
+            NavigationItem::link('library', 'Scripts', 'scripts.templates', Icon::File, position: 52)
+                ->visibleWhen(AccountOwnerCheck::class),
+        ];
+    }
+
     /**
      * The data classes and enums these pages own, generated in the scripts module.
      */

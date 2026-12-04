@@ -54,6 +54,7 @@ final readonly class PostChatMessageHandler extends ChatCommandHandler
             if ($command->editorSaveVersion !== null) {
                 $binding->allowSave($command->editorSaveVersion, $messageId);
             }
+
             $this->jobs->dispatch(new StopIdleScriptEditor($binding->id, $binding->generation)->delay($binding->due_at));
         }
 

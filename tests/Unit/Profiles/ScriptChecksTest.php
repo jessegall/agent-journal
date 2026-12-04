@@ -4,11 +4,20 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Profiles;
 
+use App\Actors\ActorReference;
 use App\Domains\Contracts\DomainAvailability;
+use App\Messages\Events\MessageDeliveryChanged;
+use App\Messages\Events\MessageRead;
+use App\Profiles\Exceptions\ProfileDraftRefused;
 use App\Scripts\Contracts\ScriptChecker as ScriptCheckerContract;
+use App\Scripts\Data\CompiledScript;
+use App\Scripts\Data\ScriptScenarioStep;
 use App\Scripts\Data\ScriptSource;
 use App\Scripts\Data\TextOperand;
+use App\Scripts\Rehearsal\ScriptEventFactory;
+use App\Scripts\ScriptCatalogue;
 use App\Scripts\ScriptKeywordRegistry;
+use App\Scripts\ScriptMomentExecution;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Fixtures\Scripts\ExampleScriptKeyword;
 use Tests\TestCase;
@@ -46,6 +55,74 @@ SCRIPT, ['tests' => [
         $this->assertSame(['returned' => 'return-policy'], $compiled->instructions['line-4']->successors);
     }
 
+    public function test_conditions_compile_with_separate_handlers_and_keep_their_flow(): void
+    {
+        $source = new ScriptSource(<<<'SCRIPT'
+            ON EVENT Core.Processes.Events.ProcessOutputNumbered
+              IF EVENT.owner.id == "agent" AND (event.number != -1 OR NOT event.number == 2)
+                YIELD "Review."
+              ELSE
+                YIELD "Continue."
+              END
+            END
+
+            ON StopRequested
+              CHECK hook.stop.isAfterRefusedStop == true OR hook.stop.isAfterRefusedStop == false
+            END
+
+            ON PromptSubmitted
+              CHECK hook.prompt.nativePromptId != null
+            END
+            SCRIPT);
+
+        $compiled = $this->app->make(ScriptCheckerContract::class)->check($source)->compiled;
+        $this->assertInstanceOf(CompiledScript::class, $compiled);
+        $saved = CompiledScript::from($compiled->toArray());
+
+        $this->assertCount(3, $saved->handlers);
+        $this->assertSame('line-3', $saved->instructions['line-2']->successors['true']);
+        $this->assertSame('line-5', $saved->instructions['line-2']->successors['false']);
+        $this->assertSame($compiled->instructions['line-2']->label(), $saved->instructions['line-2']->label());
+    }
+
+    public function test_condition_precedence_and_check_select_the_rehearsed_branch(): void
+    {
+        $trigger = 'EVENT Core.Messages.Events.MessageRead';
+        $source = new ScriptSource(<<<'SCRIPT'
+            ON EVENT Core.Messages.Events.MessageRead
+              CHECK event.inboxId != "ignored"
+              IF event.reader.id == "first" OR event.reader.id == "second" AND NOT event.messageId == "blocked"
+                YIELD "match"
+              ELSE
+                YIELD "miss"
+              END
+            END
+            SCRIPT);
+
+        $compiled = $this->app->make(ScriptCheckerContract::class)->check($source)->compiled;
+        $this->assertInstanceOf(CompiledScript::class, $compiled);
+        $execution = $this->app->make(ScriptMomentExecution::class);
+        $factory = $this->app->make(ScriptEventFactory::class);
+
+        $cases = [
+            ['first', 'blocked', 'active', 'match'],
+            ['second', 'blocked', 'active', 'miss'],
+            ['second', 'other', 'active', 'match'],
+            ['first', 'other', 'ignored', null],
+        ];
+
+        foreach ($cases as [$reader, $message, $inbox, $guidance]) {
+            $step = new ScriptScenarioStep($trigger)->withPayloadFields([
+                'reader' => ['type' => 'agent', 'id' => $reader],
+                'messageId' => $message,
+                'inboxId' => $inbox,
+            ]);
+            $run = $execution->dispatches($compiled, $trigger, $factory->event($step));
+            $this->assertSame([], iterator_to_array($run));
+            $this->assertSame($guidance, $run->getReturn());
+        }
+    }
+
     #[DataProvider('invalidScripts')]
     public function test_invalid_scripts_have_named_diagnostics_and_no_graph(
         string $source,
@@ -64,11 +141,94 @@ SCRIPT, ['tests' => [
     public static function invalidScripts(): array
     {
         return [
+            ["ON PromptSubmitted\n  CHECK hook.prompt.missing != null\nEND", 'unknown_member', 2, 9],
+            ["ON PromptSubmitted\n  CHECK hook.prompt.text == 2.5\nEND", 'type_mismatch', 2, 9],
+            ["ON PromptSubmitted\n  CHECK event.prompt.text == \"review\"\nEND", 'unknown_member', 2, 9],
+            ["ON PromptSubmitted\n  CHECK hook.prompt.text\nEND", 'non_boolean_member', 2, 9],
+            ["ON STOP\n  CHECK NOT (workspace.dirty AND)\nEND", 'invalid_form', 2, 9],
+            ["ON PromptSubmitted\nEND\nON PromptSubmitted\nEND", 'duplicate_handler', 3, 1],
             ["\xFF", 'invalid_form', 1, 1],
             ['ON STOP'."\n".'  CHECK workspace.missing'."\n".'END', 'unknown_member', 2, 9],
             ['ON STOP'."\n".'IF workspace.dirty', 'unclosed_block', 2, 1],
             ['ON STOP'."\n".'RUN missing'."\n".'END', 'unknown_command', 2, 5],
+            [
+                "ON EVENT Core.Messages.Events.MessageRead\n"
+                .'DISPATCH Core.Messages.Commands.ReadMessage.ReadMessageCommand(messageId: event.messageId)'."\nEND",
+                'unknown_command',
+                2,
+                10,
+            ],
         ];
+    }
+
+    public function test_only_marked_commands_and_events_appear_in_the_script_catalogue(): void
+    {
+        $catalogue = $this->app->make(ScriptCatalogue::class);
+        $this->assertArrayHasKey('Core.Messages.Events.MessageRead', $catalogue->events());
+        $this->assertArrayNotHasKey('Core.Messages.Events.MessageDeliveryChanged', $catalogue->events());
+        $this->assertArrayHasKey('Core.Messages.Commands.SendMessage.SendMessageCommand', $catalogue->commands());
+        $this->assertArrayNotHasKey('Core.Messages.Commands.ReadMessage.ReadMessageCommand', $catalogue->commands());
+
+        $checker = $this->app->make(ScriptCheckerContract::class);
+        $source = new ScriptSource(<<<'SCRIPT'
+            ON EVENT Core.Messages.Events.MessageDeliveryChanged
+                DISPATCH Core.Messages.Commands.SendMessage.SendMessageCommand(inboxId: event.inboxId, body: "Read")
+            END
+            SCRIPT);
+        $this->assertNull($checker->check($source)->compiled);
+    }
+
+    public function test_an_unmarked_fact_is_ignored_even_by_a_previously_compiled_event_group(): void
+    {
+        $checker = $this->app->make(ScriptCheckerContract::class);
+        $source = new ScriptSource(<<<'SCRIPT'
+            ON EVENT Core.Messages.Events.MessageEvent
+                DISPATCH Core.Messages.Commands.SendMessage.SendMessageCommand(inboxId: "inbox", body: "Read")
+            END
+            SCRIPT);
+        $compiled = $checker->check($source)->compiled;
+        $this->assertInstanceOf(CompiledScript::class, $compiled);
+
+        $event = new MessageDeliveryChanged('message', 'inbox');
+        $execution = $this->app->make(ScriptMomentExecution::class);
+        $this->assertNull($execution->eventTrigger($compiled, $event));
+        $this->assertSame([], iterator_to_array($execution->dispatches(
+            $compiled,
+            'EVENT Core.Messages.Events.MessageEvent',
+            $event,
+        )));
+    }
+
+    public function test_rehearsal_cannot_construct_an_unmarked_fact(): void
+    {
+        $factory = $this->app->make(ScriptEventFactory::class);
+        $step = ScriptScenarioStep::from(['trigger' => 'EVENT Core.Messages.Events.MessageDeliveryChanged']);
+
+        $this->expectException(ProfileDraftRefused::class);
+        $factory->event($step);
+    }
+
+    public function test_live_execution_skips_an_unmarked_command_in_a_saved_graph(): void
+    {
+        $checker = $this->app->make(ScriptCheckerContract::class);
+        $source = new ScriptSource(<<<'SCRIPT'
+            ON EVENT Core.Messages.Events.MessageRead
+                DISPATCH Core.Messages.Commands.SendMessage.SendMessageCommand(inboxId: event.inboxId, body: "Read")
+            END
+            SCRIPT);
+        $compiled = $checker->check($source)->compiled;
+        $this->assertInstanceOf(CompiledScript::class, $compiled);
+        $saved = $compiled->toArray();
+        $saved['instructions']['line-2']['operand']['command'] = 'Core.Messages.Commands.ReadMessage.ReadMessageCommand';
+        $older = CompiledScript::from($saved);
+
+        $event = new MessageRead('message', 'inbox', ActorReference::forAgent('reader'));
+        $execution = $this->app->make(ScriptMomentExecution::class);
+        $this->assertSame([], iterator_to_array($execution->dispatches(
+            $older,
+            'EVENT Core.Messages.Events.MessageRead',
+            $event,
+        )));
     }
 
     public function test_an_external_text_statement_uses_the_same_parser(): void

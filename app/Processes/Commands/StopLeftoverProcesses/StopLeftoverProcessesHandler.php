@@ -15,7 +15,7 @@ final readonly class StopLeftoverProcessesHandler implements CommandHandler
      */
     public function handle(StopLeftoverProcessesCommand $command): string
     {
-        $run = ProcessRun::query()->acrossActors()->whereKey($command->runId)->lockForUpdate()->sole();
+        $run = ProcessRun::findLockedAcrossActors($command->runId);
         $run->stopLeftoverProcesses();
 
         return $run->getKey();

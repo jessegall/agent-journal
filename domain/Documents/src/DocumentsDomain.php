@@ -100,9 +100,12 @@ use Domain\Documents\Support\Document\DocumentSearchAccess;
 use Domain\Documents\Support\Document\DocumentSearchProvider;
 use Domain\Documents\Support\DocumentDraftProducer;
 use Domain\Documents\Support\DocumentShareProvider;
+use Domain\Documents\Support\DocumentType;
 use Domain\Documents\Support\Links\DocumentLinkRecords;
 use Domain\Documents\Support\Links\ReportLinkRecords;
 use Domain\Documents\Support\Mcp\OpenReportsOverview;
+use Domain\Documents\Support\Menus\DocumentMenuSubject;
+use Domain\Documents\Support\Menus\DocumentMenuSubjectResolver;
 use Domain\Documents\Support\Report\ReportReferenceRecognizer;
 use Domain\Documents\Support\Report\ReportSearchAccess;
 use Domain\Documents\Support\Report\ReportSearchProvider;
@@ -251,7 +254,10 @@ final class DocumentsDomain extends Domain implements
 
     public function states(): array
     {
-        return [DocumentRootState::class, EditDocumentState::class];
+        return [
+            DocumentRootState::class,
+            EditDocumentState::class,
+        ];
     }
 
     public function policies(): array
@@ -317,7 +323,10 @@ final class DocumentsDomain extends Domain implements
      */
     public function menus(): array
     {
-        return [Menu::record('document-actions', 'Document actions', 'document')];
+        return [
+            Menu::record('document-actions', 'Document actions', 'document')
+                ->forSubject(DocumentType::linkType(), DocumentMenuSubject::class, DocumentMenuSubjectResolver::class),
+        ];
     }
 
     public function menuItems(): array

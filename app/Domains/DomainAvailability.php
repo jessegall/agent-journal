@@ -8,12 +8,12 @@ use App\Domains\Bootstrap\Domain\DomainStatus;
 use App\Domains\Bootstrap\Domain\DomainSwitches;
 use App\Domains\Contracts\DomainAvailability as DomainAvailabilityContract;
 use App\Domains\Exceptions\DomainNotFound;
+use App\Http\Pages\Resolvers\CurrentSettingsResolver;
 use App\Settings\Contracts\SettingsSnapshot;
 use App\Settings\Declarations\ToggleGroup;
 use App\Settings\DisabledSettingsGroup;
 use App\Settings\Exceptions\SettingStorageInvalid;
 use App\Settings\Exceptions\SettingsUnavailable;
-use App\Http\Pages\Resolvers\CurrentSettingsResolver;
 use App\Settings\Setting\SettingRegistry;
 
 /**

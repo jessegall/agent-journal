@@ -30,13 +30,11 @@ final readonly class SharedPageResponses
             return $this->unavailable();
         }
 
-        $view = $this->views->make('sharing.page', [
+        return $this->rendered('sharing.page', 200, [
             'page' => $page,
             'bodyHtml' => MarkdownText::publicHtmlOf($page->body),
             'stylesheet' => $this->assets->stylesheet(),
         ]);
-
-        return new Response($view->render(), 200);
     }
 
     /**
@@ -49,17 +47,28 @@ final readonly class SharedPageResponses
             $failure instanceof ShareReadLimited => $this->refused(429),
             $failure instanceof HttpExceptionInterface => $this->refused($failure->getStatusCode()),
             $failure instanceof CommandRefusal => $this->unavailable(),
-            default => new Response($this->views->make('sharing.failed')->render(), 503),
+            default => $this->rendered('sharing.failed', 503),
         };
     }
 
     public function refused(int $status): Response
     {
-        return new Response($this->views->make('sharing.unavailable')->render(), $status);
+        return $this->rendered('sharing.unavailable', $status);
     }
 
     private function unavailable(): Response
     {
         return $this->refused(404);
+    }
+
+    /**
+     * @param  view-string  $view
+     * @param  array<string, mixed>  $data
+     */
+    private function rendered(string $view, int $status, array $data = []): Response
+    {
+        $html = $this->views->make($view, $data)->render();
+
+        return new Response($html, $status);
     }
 }

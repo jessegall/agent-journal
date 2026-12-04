@@ -8,7 +8,9 @@ use App\Http\Pages\Resolver;
 use App\Http\Requests\Processes\ShellRequestsRequest;
 use App\Processes\Enums\RequestSort;
 
-/** @extends Resolver<RequestSort> */
+/**
+ * @extends Resolver<RequestSort>
+ */
 final class ShellRequestSortResolver extends Resolver
 {
     public function __construct(private readonly ShellRequestsRequest $request) {}

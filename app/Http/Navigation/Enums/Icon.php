@@ -25,6 +25,8 @@ enum Icon: string
     case Skills = 'skill';
     case Project = 'folder';
     case File = 'file';
+    case Terminal = 'term';
+    case Restart = 'refresh';
     case Back = 'back';
     case Add = 'plus';
 }

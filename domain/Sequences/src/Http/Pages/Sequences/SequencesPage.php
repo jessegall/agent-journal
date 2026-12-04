@@ -46,7 +46,7 @@ final class SequencesPage extends ListPage
         #[Resolver(SequenceDetailResolver::class)]
         public readonly SequenceDetail|Optional $chosen,
         #[Resolver(SequenceEditorResolver::class)]
-        public readonly SequenceEditorPartData|null $editor,
+        public readonly SequenceEditorPartData|Optional $editor,
         #[Hidden, Resolver(SequenceDraftOfferResolver::class)]
         public readonly bool $canDraft,
         #[Hidden, Resolver(RunListOfferResolver::class)]
@@ -93,6 +93,7 @@ final class SequencesPage extends ListPage
     {
         $href = route('sequences.new', absolute: false);
         $newSequence = PageActionData::visit('New sequence', $href);
+
         $ways = [
             PageActionData::visit('Write the steps yourself', $href),
             PageActionData::draft('Build it with an agent', self::NEW_SEQUENCE),

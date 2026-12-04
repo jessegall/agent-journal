@@ -10,6 +10,7 @@ use App\Mcp\Concerns\Linkable;
 use App\Profiles\Dtos\DraftReplacement;
 use App\Profiles\Resources\ProfileDraftEditResource;
 use App\Records\Contracts\ReadableModel;
+use App\Records\Dtos\ReadOrder;
 use App\Support\Eloquent\Accessor;
 use App\Support\Eloquent\JournalModel;
 use Illuminate\Database\Eloquent\Attributes\Scope;
@@ -37,7 +38,10 @@ final class ProfileDraftEdit extends JournalModel implements ReadableModel
 
     protected function casts(): array
     {
-        return ['version' => 'integer', 'byte_start' => 'integer'];
+        return [
+            'version' => 'integer',
+            'byte_start' => 'integer',
+        ];
     }
 
     // ----------[ Constructors ]----------
@@ -66,7 +70,9 @@ final class ProfileDraftEdit extends JournalModel implements ReadableModel
 
     // ----------[ Accessors ]----------
 
-    /** @return Attribute<DraftReplacement, never> */
+    /**
+     * @return Attribute<DraftReplacement, never>
+     */
     protected function replacement(): Attribute
     {
         return Accessor::get(fn () => new DraftReplacement(
@@ -79,7 +85,9 @@ final class ProfileDraftEdit extends JournalModel implements ReadableModel
 
     // ----------[ Queries ]----------
 
-    /** @return Collection<int, self> */
+    /**
+     * @return Collection<int, self>
+     */
     public static function findAfter(ProfileDraft $draft, int $version, int $limit): Collection
     {
         return self::query()->afterVersion($draft, $version)->limit($limit)->get();
@@ -87,10 +95,20 @@ final class ProfileDraftEdit extends JournalModel implements ReadableModel
 
     // ----------[ Scopes ]----------
 
-    /** @param Builder<self> $query */
+    /**
+     * @param  Builder<self>  $query
+     */
     #[Scope]
     protected function afterVersion(Builder $query, ProfileDraft $draft, int $version): void
     {
         $query->where('draft_id', $draft->id)->where('version', '>', $version)->orderBy('version');
+    }
+
+    /**
+     * Edits have no timestamps, so they are read in the order of their keys.
+     */
+    public function defaultReadOrder(): ReadOrder
+    {
+        return ReadOrder::by([], $this->getKeyName());
     }
 }

@@ -6,15 +6,15 @@ namespace Domain\Plans\Http\Controllers;
 
 use App\Bus\Attributes\Dispatches;
 use App\Bus\Contracts\CommandBus;
+use App\Http\Responses\PageActionResponses;
 use Domain\Plans\Commands\CancelPlan\CancelPlanCommand;
 use Domain\Plans\Http\Requests\PlanEndRequest;
 use Illuminate\Http\RedirectResponse;
-use Illuminate\Routing\Redirector;
 
 final readonly class CancelPlanPageController
 {
     #[Dispatches(CancelPlanCommand::class)]
-    public function __invoke(PlanEndRequest $request, CommandBus $commands, Redirector $redirect): RedirectResponse
+    public function __invoke(PlanEndRequest $request, CommandBus $commands, PageActionResponses $responses): RedirectResponse
     {
         $commands->run(new CancelPlanCommand(
             $request->planId(),
@@ -23,6 +23,6 @@ final readonly class CancelPlanPageController
             $request->expectedState(),
         ));
 
-        return $redirect->back(303);
+        return $responses->back();
     }
 }

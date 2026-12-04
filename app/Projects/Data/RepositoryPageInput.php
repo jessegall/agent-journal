@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Projects\Data;
 
+use Spatie\LaravelData\Attributes\Validation\Between;
+use Spatie\LaravelData\Attributes\Validation\Max;
 use Spatie\LaravelData\Data;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
@@ -14,18 +16,9 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 final class RepositoryPageInput extends Data
 {
     public function __construct(
+        #[Between(1, 100)]
         public readonly int $page = 1,
+        #[Max(100)]
         public readonly string $words = '',
     ) {}
-
-    /**
-     * @return array<string, list<string>>
-     */
-    public static function rules(): array
-    {
-        return [
-            'page' => ['integer', 'between:1,100'],
-            'words' => ['string', 'max:100'],
-        ];
-    }
 }

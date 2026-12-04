@@ -12,6 +12,7 @@ use App\Assignments\CandidatesMembers;
 use App\Assignments\Contracts\AssignmentQuery;
 use App\Bus\Contracts\CommandBus;
 use App\Bus\ListenerRegistry;
+use App\States\Contracts\StateBuilder;
 use Carbon\CarbonImmutable;
 use Closure;
 use Domain\Tasks\Commands\AddTaskWait\AddTaskWaitCommand;
@@ -30,6 +31,8 @@ use Domain\Tasks\Exceptions\TaskRunTaken;
 use Domain\Tasks\Exceptions\TaskWaitsUnmet;
 use Domain\Tasks\Models\Task;
 use Domain\Tasks\Models\TaskRun;
+use Domain\Tasks\Repositories\Support\TaskFinder;
+use Domain\Tasks\Support\States\StartPayloads\TaskWorkStart;
 use Domain\Tasks\Support\TaskType;
 use Domain\Tasks\TasksDomain;
 use Domain\Tasks\Tests\Fixtures\StartNamedTask;
@@ -40,9 +43,11 @@ use Illuminate\Events\Dispatcher;
 use Illuminate\Support\Facades\Event;
 use RuntimeException;
 use Tests\Fixtures\Tasks\FailsInsideStart;
+use Tests\Support\Assertions\StateAssert;
 use Tests\Support\CommitsHookRows;
 use Tests\Support\DomainBoot;
 use Tests\Support\Entries\Attributes\TestsCommand;
+use Tests\Support\Seeding\StateHandle;
 
 /**
  * An agent starts a task: it opens the task's first run, claimed by the agent, and a retry under the same key gets
@@ -105,8 +110,15 @@ final class StartTaskTest extends TestCase
 
         $this->assertSame([1, 1], [$run, $retry]);
 
-        $this->tasks->assertStarted('Owned work', by: 'First')->withTask('Owned work', fn (TestTask $task) => $task
+        $this->tasks->assertStarted('Owned work', claimant: 'First')->withTask('Owned work', fn (TestTask $task) => $task
             ->assertRunCount(1));
+
+        $work = new TaskWorkStart($this->app->make(TaskFinder::class)->get($start->taskId));
+        $working = $this->app->make(StateBuilder::class)->make($work);
+        $this->journal->stateOn('First', $working, fn (StateHandle $state) => $state->steps(
+            [],
+            fn (StateAssert $stack) => $stack->isOnTop(),
+        ));
     }
 
     public function test_another_agent_is_refused_while_the_task_runs(): void
@@ -118,7 +130,7 @@ final class StartTaskTest extends TestCase
             fn () => $this->journal->run(new StartTaskCommand($work->task->id)),
         );
 
-        $this->tasks->assertStarted('Draft', by: 'First')->withTask('Draft', fn (TestTask $task) => $task
+        $this->tasks->assertStarted('Draft', claimant: 'First')->withTask('Draft', fn (TestTask $task) => $task
             ->assertRunCount(1));
     }
 

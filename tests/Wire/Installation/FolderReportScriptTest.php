@@ -4,23 +4,53 @@ declare(strict_types=1);
 
 namespace Tests\Wire\Installation;
 
+use App\Access\Dtos\OwnerAuthority;
+use App\Actors\ActorReference;
+use App\Actors\Contracts\CurrentActorSetter;
+use App\Agents\Models\Agent;
+use App\Agents\Models\AgentSession;
+use App\Agents\TerminalWake;
 use App\Drivers\Claude\ClaudeDriver;
 use App\Drivers\Claude\ClaudeTokenSignIn;
+use App\Drivers\Codex\CodexKeySignIn;
+use App\Inboxes\Dtos\InboxMembers;
+use App\Inboxes\Models\Inbox;
+use App\Messages\Commands\ReadMessage\ReadMessageCommand;
+use App\Messages\Commands\SendMessage\SendMessageCommand;
 use App\Projects\Commands\CancelProjectExportAttempt\CancelProjectExportAttemptCommand;
 use App\Projects\Commands\ConfirmProjectExportAttempt\ConfirmProjectExportAttemptCommand;
 use App\Projects\Commands\IssueProjectExportAttempt\IssueProjectExportAttemptCommand;
+use App\Sessions\SessionTokenService;
+use App\Skills\Commands\RefreshSkills\RefreshSkillsCommand;
 use App\Support\Handover\OneTimeCode;
 use Closure;
 use Illuminate\Support\Facades\File;
+use Illuminate\Support\Sleep;
+use Illuminate\Testing\TestResponse;
+use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Process\Process;
+use Tests\Support\CommitsHookRows;
 use Tests\Support\Entries\Attributes\OverTheWire;
 use Tests\Support\Installation\MockDocker;
-use Tests\Support\CommitsHookRows;
 use Tests\TestCase;
 
 #[OverTheWire]
 final class FolderReportScriptTest extends TestCase
 {
+    private const string NOT_LINKED = 'not linked';
+
+    private const string JOURNAL_SKILL_TEXT = '# Journal';
+
+    private const string TOKEN_SETTING = 'bearer_token_env_var = "JOURNAL_TOKEN"';
+
+    private const string IMPLICIT_INVOCATION_OFF = 'allow_implicit_invocation: false';
+
+    private const string BUILD_REQUEST = 'Send me the build output.';
+
+    private const string SECOND_BUILD_REQUEST = 'Send me the second build output.';
+
+    private const string SENT_DURING_WAIT = 'Sent during the wait.';
+
     use CommitsHookRows;
 
     /**
@@ -29,6 +59,8 @@ final class FolderReportScriptTest extends TestCase
     private const array TABLES = ['agent_stacks', 'shell_receipts', 'agent_stops'];
 
     private const string STATUS = 'connections.projects.folder-report-status';
+
+    private const string WAKE_ROUTE = 'hooks.journal.terminal-wake';
 
     /**
      * The folder key the journal's recorded replies were made with; the script's own key is made on the host.
@@ -52,9 +84,13 @@ final class FolderReportScriptTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
+        $this->journal->owner();
 
-        $this->folder = sys_get_temp_dir().'/journal-folder-report-'.bin2hex(random_bytes(6));
+        $this->folder = sys_get_temp_dir().'/journal folder & report-'.bin2hex(random_bytes(6));
         File::makeDirectory($this->folder);
+        File::ensureDirectoryExists("{$this->folder}/home/.local/bin", 0700, true);
+        $git = new Process(['git', 'init', '-q'], $this->folder);
+        $git->mustRun();
     }
 
     protected function tearDown(): void
@@ -95,7 +131,14 @@ final class FolderReportScriptTest extends TestCase
         $link = $this->linkFolder();
         $this->assertSame(0, $terminal->getExitCode(), $terminal->getErrorOutput());
         $this->assertMatchesRegularExpression('/^[0-9a-f]{64}$/', File::get("{$link}/key"));
-        $this->assertFileDoesNotExist("{$link}/.key.pending");
+        $this->assertSame(0600, fileperms("{$link}/key") & 0777);
+        $this->assertSame(0600, fileperms("{$link}/origin") & 0777);
+        $this->assertSame([], glob("{$link}/.key.pending.*"));
+        $this->assertFileExists("{$this->folder}/.journal/journal");
+        $this->assertTrue(is_executable($this->launcherPath()));
+        $this->assertContains('/.journal/', File::lines("{$this->folder}/.git/info/exclude")->all());
+        $this->assertFileDoesNotExist("{$this->folder}/home/.zshrc");
+        $this->assertFileDoesNotExist("{$this->folder}/home/.bashrc");
         $this->assertStringNotContainsString(File::get("{$link}/key"), File::get("{$this->folder}/requests.log"));
     }
 
@@ -109,9 +152,17 @@ final class FolderReportScriptTest extends TestCase
         $state = File::json("{$config}/.claude.json");
         $workspace = (string) realpath($this->folder);
         $this->assertTrue($state['hasCompletedOnboarding']);
-        $this->assertSame([$workspace], array_keys($state['projects']));
+        $this->assertSame([$config, $workspace], array_keys($state['projects']));
         $this->assertTrue($state['projects'][$workspace]['hasTrustDialogAccepted']);
         $this->assertTrue($state['projects'][$workspace]['hasCompletedProjectOnboarding']);
+        $this->assertProjectCommands($config.'/commands');
+        $hooks = File::json("{$config}/settings.json")['hooks'];
+
+        foreach (['SessionStart', 'Stop'] as $moment) {
+            $wake = $hooks[$moment][0]['hooks'][1];
+            $this->assertTrue($wake['asyncRewake']);
+            $this->assertStringContainsString('wait-for-work.sh', $wake['command']);
+        }
     }
 
     public function test_a_mac_starts_claude_with_the_default_keychain_login(): void
@@ -125,9 +176,323 @@ final class FolderReportScriptTest extends TestCase
         $this->assertClaudeLogin($config, $login, 'local-keychain');
     }
 
+    public function test_relinking_moves_home_links_and_keeps_the_existing_project(): void
+    {
+        $this->markAnotherMachine();
+        $folder = $this->journal->linkedFolder($this->folder, 'folder-reporter', self::HOST_KEY);
+        $origin = rtrim(url('/'), '/');
+        $other = 'https://other.example.test';
+        $first = $this->homeLink($origin);
+        $second = $this->homeLink($other);
+        $version = $this->get(route('terminal.bundle'), ['Authorization' => 'Bearer '.self::HOST_KEY])->assertOk();
+        File::put("{$this->folder}/bundle-version", (string) $version->getContent());
+        $digest = $version->json('digest');
+        $bundle = $this->get(route('terminal.bundle-content', ['digest' => $digest]), [
+            'Authorization' => 'Bearer '.self::HOST_KEY,
+        ])->assertOk();
+        File::put("{$this->folder}/bundle.tar", (string) $bundle->getContent());
+        $profile = "{$this->folder}/home/.zshrc";
+        $previousProfile = "# existing settings\n";
+        File::put($profile, $previousProfile);
+
+        $terminal = $this->terminalAfter(function (string $attempt) use ($folder): void {
+            $linked = $this->journal->asOwner(new ConfirmProjectExportAttemptCommand($attempt));
+            $this->assertSame($folder->project_id, $linked);
+        });
+
+        $this->assertSame(0, $terminal->getExitCode(), $terminal->getErrorOutput());
+        $this->assertSame(self::HOST_KEY, File::get($this->linkFolder().'/key'));
+        $this->assertSame(self::HOST_KEY, File::get("{$this->folder}/.journal/other.example.test/key"));
+        $this->assertSame($previousProfile, File::get($profile));
+        $this->assertFileDoesNotExist("{$first}/key");
+        $this->assertFileDoesNotExist("{$second}/key");
+
+        $choose = new Process([$this->launcherPath(), 'claude'], $this->folder, $this->environment(), null, 5);
+        $choose->run();
+        $this->assertSame(1, $choose->getExitCode());
+        $this->assertStringContainsString('other.example.test', $choose->getErrorOutput());
+
+        $selected = new Process(
+            [$this->launcherPath(), '--server', 'other.example.test', 'unsupported'],
+            $this->folder,
+            $this->environment(),
+            null,
+            5,
+        );
+        $selected->run();
+        $this->assertSame(2, $selected->getExitCode(), $selected->getErrorOutput());
+        $requests = File::get("{$this->folder}/requests.log");
+        $this->assertStringContainsString($other.'/terminal/bundle', $requests);
+        $this->assertStringNotContainsString(self::HOST_KEY, $requests);
+    }
+
+    public function test_the_path_launcher_refuses_folders_outside_the_link(): void
+    {
+        $this->markAnotherMachine();
+        $this->terminalAfter(
+            fn (string $attempt) => $this->journal->asOwner(new ConfirmProjectExportAttemptCommand($attempt)),
+        );
+        $outside = new Process([$this->launcherPath()], dirname($this->folder), $this->environment(), null, 5);
+        $outside->run();
+
+        $this->assertSame(1, $outside->getExitCode());
+        $this->assertStringContainsString(self::NOT_LINKED, $outside->getErrorOutput());
+    }
+
+    public function test_the_skill_layout_links_codex_project_skills_and_keeps_journal_skills_private(): void
+    {
+        $projectSkill = "{$this->folder}/.agents/skills/codex-review";
+        $claudeSkill = "{$this->folder}/.claude/skills/claude-review";
+        $target = "{$this->folder}/.journal/journal.test/chat/skills";
+
+        foreach ([$projectSkill, $claudeSkill] as $entry) {
+            File::ensureDirectoryExists($entry, 0700, true);
+            File::put("{$entry}/SKILL.md", "# Review\n");
+        }
+
+        $library = base_path('resources/terminal/lib/skills.sh');
+        $reply = json_encode(['skills' => ['journal/SKILL.md' => self::JOURNAL_SKILL_TEXT]], JSON_THROW_ON_ERROR);
+        $write = new Process(
+            ['sh', '-c', '. "$1"; write_chat_skills "$2" "$3" "$4"', 'skills', $library, $target, $this->folder.'/.agents/skills', $reply],
+            $this->folder,
+            $this->environment(),
+        );
+        $write->mustRun();
+
+        $this->assertSame($projectSkill, readlink("{$target}/codex-review"));
+        $this->assertFileDoesNotExist("{$target}/claude-review/SKILL.md");
+        $this->assertSame(self::JOURNAL_SKILL_TEXT, trim(File::get("{$target}/journal/SKILL.md")));
+    }
+
+    private function homeLink(string $origin): string
+    {
+        $journal = "{$this->folder}/home/.agent-journal/journals/".hash('sha256', $origin);
+        $folder = $journal.'/folders/'.hash('sha256', (string) realpath($this->folder));
+        File::ensureDirectoryExists($folder, 0700, true);
+        File::put("{$journal}/origin", $origin."\n");
+        File::put("{$folder}/key", self::HOST_KEY);
+
+        return $folder;
+    }
+
+    public function test_a_linked_folder_starts_codex_in_its_own_home_and_relays_a_recorded_hook(): void
+    {
+        $this->markAnotherMachine();
+        $this->terminalAfter(
+            fn (string $attempt) => $this->journal->asOwner(new ConfirmProjectExportAttemptCommand($attempt)),
+        );
+        $this->journal->installProfiles();
+        $this->journal->throughEntry(new RefreshSkillsCommand());
+        $projectSkill = "{$this->folder}/.agents/skills/codex-review";
+        File::ensureDirectoryExists($projectSkill, 0700, true);
+        File::put("{$projectSkill}/SKILL.md", "# Review\n");
+        File::ensureDirectoryExists("{$this->folder}/.codex");
+        File::put("{$this->folder}/.codex/hooks.json", '{"hooks":{"SessionStart":[{"hooks":[{"command":"project-hook"}]}]}}');
+        $login = new CodexKeySignIn()->loginFilesOf('codex-local-fixture');
+        $home = "{$this->folder}/issuer";
+        File::ensureDirectoryExists($home);
+        File::put("{$home}/auth.json", $login['auth.json']);
+
+        $token = 'registered-codex-test-session';
+        $request = [
+            ...self::REGISTRATION,
+            'command' => 'codex',
+            'model' => 'gpt-6.2-sol',
+            'effort' => 'high',
+            'token_digest' => SessionTokenService::digestOf($token),
+        ];
+        $registration = $this->recordTerminal($request);
+        $recording = File::json(base_path('app/Drivers/ScriptTest/recordings/codex.json'));
+        $hook = $recording['session start'];
+        $response = $this->postJson(route('hooks.answer', ['driver' => 'codex']), $hook, [
+            'Authorization' => 'Bearer '.$token,
+        ])->assertOk();
+        File::put("{$this->folder}/codex-start-hook", json_encode($hook, JSON_THROW_ON_ERROR));
+        File::put("{$this->folder}/hook-reply", (string) $response->getContent());
+        File::put("{$this->folder}/hook-status", (string) $response->getStatusCode());
+
+        $environment = [...$this->environment(), 'CODEX_HOME' => $home];
+        $start = new Process([$this->launcherPath(), 'codex', '--effort', 'high'], $this->folder, $environment, null, 10);
+        $start->mustRun();
+
+        $config = $this->linkFolder().'/'.$registration['session'];
+        $started = $this->programStart('codex');
+        $arguments = json_decode($started['arguments'], true, flags: JSON_THROW_ON_ERROR);
+        $this->assertSame($config, $started['config']);
+        $this->assertSame($config, $started['directory']);
+        $this->assertContains('model_reasoning_effort="high"', $arguments);
+        $this->assertContains('gpt-6.2-sol', $arguments);
+        $this->assertNotContains('--effort', $arguments);
+        $this->assertFileExists("{$config}/.journal-chat");
+        $this->assertStringContainsString(self::TOKEN_SETTING, File::get("{$config}/config.toml"));
+        $this->assertStringNotContainsString('project-hook', File::get("{$config}/hooks.json"));
+        $this->assertSame($projectSkill, readlink("{$config}/.agents/skills/codex-review"));
+        $this->assertSame($registration['skills']['journal/SKILL.md'], File::get("{$config}/.agents/skills/journal/SKILL.md"));
+        $this->assertSame($login['auth.json'], File::get("{$config}/auth.json"));
+        $this->assertSame(0600, fileperms("{$config}/auth.json") & 0777);
+        $this->assertProjectCommands($config.'/prompts');
+
+        foreach (['push', 'clone', 'worktree'] as $tool) {
+            $skill = "{$config}/.agents/skills/journal-{$tool}";
+            $nameLine = "name: journal-{$tool}";
+            $toolCommand = "project-tools.sh\" {$tool}";
+            $this->assertStringContainsString($nameLine, File::get($skill.'/SKILL.md'));
+            $this->assertStringContainsString($toolCommand, File::get($skill.'/SKILL.md'));
+            $this->assertStringContainsString(self::IMPLICIT_INVOCATION_OFF, File::get($skill.'/agents/openai.yaml'));
+        }
+
+        $this->assertSame($hook, File::json("{$this->folder}/hook-payload"));
+        $requests = File::get("{$this->folder}/requests.log");
+        $this->assertStringContainsString('/hooks/codex', $requests);
+        $this->assertStringContainsString("token_digest={$started['token']}", $requests);
+        $this->assertStringNotContainsString('codex-local-fixture', $requests);
+    }
+
+    private function assertProjectCommands(string $directory): void
+    {
+        foreach (['push', 'clone', 'worktree'] as $tool) {
+            $command = File::get("{$directory}/journal-{$tool}.md");
+            $this->assertStringContainsString('description: ', $command);
+            $toolCommand = "project-tools.sh\" {$tool}";
+            $this->assertStringContainsString($toolCommand, $command);
+            $this->assertStringContainsString('$ARGUMENTS', $command);
+        }
+    }
+
+    public function test_terminal_wake_requires_a_session_token(): void
+    {
+        $this->post(route(self::WAKE_ROUTE))->assertUnauthorized();
+    }
+
+    public function test_terminal_wake_delivers_the_page_message_once_before_a_prompt(): void
+    {
+        [$headers] = $this->terminalWithWaitingMessage(self::BUILD_REQUEST);
+        $wake = $this->post(route(self::WAKE_ROUTE), [], $headers)
+            ->assertOk()->assertSeeText(self::BUILD_REQUEST);
+        $hook = $this->playClaudeWake((string) $wake->getContent(), $headers);
+        $this->assertSame(2, $hook->getExitCode());
+        $this->assertSame('', $hook->getOutput());
+        $this->assertSame($wake->getContent(), $hook->getErrorOutput());
+
+        $this->recordedClaudeHook('prompt', $headers)->assertOk()
+            ->assertDontSee(self::BUILD_REQUEST);
+        $this->recordedClaudeHook('stop', $headers)->assertOk()
+            ->assertDontSee(self::BUILD_REQUEST);
+        $quiet = $this->post(route(self::WAKE_ROUTE), [], $headers)->assertNoContent();
+        $hook = $this->playClaudeWake((string) $quiet->getContent(), $headers);
+        $this->assertSame(0, $hook->getExitCode());
+        $this->assertSame('', $hook->getErrorOutput());
+    }
+
+    /**
+     * @param  array<string, string>  $headers
+     */
+    private function playClaudeWake(string $work, array $headers): Process
+    {
+        $origin = "{$this->folder}/origin";
+        $token = str($headers['Authorization'])->after('Bearer ')->value();
+        File::put($origin, url('/')."\n");
+        File::put("{$this->folder}/wake-reply", $work);
+        $script = base_path('resources/terminal/wait-for-work.sh');
+        $hook = new Process(['sh', $script, 'hook'], $this->folder, [
+            ...$this->environment(),
+            'JOURNAL_ORIGIN_FILE' => $origin,
+            'JOURNAL_TOKEN' => $token,
+        ]);
+        $hook->run();
+        $this->assertStringContainsString($headers['Authorization'], File::get("{$this->folder}/wake-config"));
+        $this->assertStringNotContainsString($token, File::get("{$this->folder}/requests.log"));
+
+        return $hook;
+    }
+
+    public function test_a_prompt_that_arrives_first_can_read_the_message_without_a_second_delivery(): void
+    {
+        [$headers, $agent, $message] = $this->terminalWithWaitingMessage(self::SECOND_BUILD_REQUEST);
+        $this->recordedClaudeHook('prompt', $headers)->assertOk();
+        $this->post(route(self::WAKE_ROUTE), [], $headers)->assertNoContent();
+        $this->journal->runAsAgentId($agent, new ReadMessageCommand($message));
+        $this->recordedClaudeHook('stop', $headers)->assertOk()
+            ->assertDontSee(self::SECOND_BUILD_REQUEST);
+        $this->post(route(self::WAKE_ROUTE), [], $headers)->assertNoContent();
+    }
+
+    public function test_an_open_terminal_poll_returns_a_message_sent_during_the_wait(): void
+    {
+        [$headers, , $inbox] = $this->terminalForWake(2);
+        Sleep::fake();
+        Sleep::whenFakingSleep(fn () => $this->sendWhilePolling($inbox));
+
+        try {
+            $this->post(route(self::WAKE_ROUTE), [], $headers)->assertOk()->assertSeeText(self::SENT_DURING_WAIT);
+            Sleep::assertSleptTimes(1);
+        } finally {
+            Sleep::fake(false);
+        }
+    }
+
+    private function sendWhilePolling(string $inbox): void
+    {
+        $owner = ActorReference::of($this->journal->ownerUser());
+        $authority = new OwnerAuthority('test');
+        $actors = $this->app->make(CurrentActorSetter::class);
+        $send = new SendMessageCommand($inbox, self::SENT_DURING_WAIT);
+        $actors->within($owner, $authority, fn () => $this->journal->run($send));
+    }
+
+    /**
+     * @return array{array<string, string>, string, string}
+     */
+    private function terminalWithWaitingMessage(string $body): array
+    {
+        [$headers, $agent, $inbox] = $this->terminalForWake(0);
+        $message = $this->journal->asOwner(new SendMessageCommand($inbox, $body));
+
+        return [$headers, $agent, $message];
+    }
+
+    /**
+     * @return array{array<string, string>, string, string}
+     */
+    private function terminalForWake(int $waitSeconds): array
+    {
+        $this->app->when(TerminalWake::class)->needs('$waitSeconds')->give(static fn () => $waitSeconds);
+        $this->markAnotherMachine();
+        $this->terminalAfter(
+            fn (string $attempt) => $this->journal->asOwner(new ConfirmProjectExportAttemptCommand($attempt)),
+        );
+        $this->journal->installProfiles();
+
+        $token = 'registered-claude-wake-session';
+        $registration = $this->recordTerminal([
+            ...self::REGISTRATION,
+            'token_digest' => SessionTokenService::digestOf($token),
+        ]);
+        $headers = ['Authorization' => 'Bearer '.$token];
+        $this->recordedClaudeHook('session start', $headers)->assertOk();
+        $session = AgentSession::findById($registration['session']);
+        $agent = Agent::findExisting($session->agent_id);
+        $members = new InboxMembers([ActorReference::of($agent), ActorReference::of($this->journal->ownerUser())]);
+        $inbox = Inbox::findAddressedTo($members);
+        $this->assertNotNull($inbox);
+
+        return [$headers, $agent->id, $inbox->id];
+    }
+
+    /**
+     * @param  array<string, string>  $headers
+     * @return TestResponse<Response>
+     */
+    private function recordedClaudeHook(string $moment, array $headers): TestResponse
+    {
+        $recording = File::json(base_path('app/Drivers/ScriptTest/recordings/claude-code.json'));
+
+        return $this->postJson(route('hooks.answer', ['driver' => 'claude-code']), $recording[$moment], $headers);
+    }
+
     private function fakeLogin(string $token): string
     {
-        $signIn = new ClaudeTokenSignIn;
+        $signIn = new ClaudeTokenSignIn();
 
         return $signIn->loginFilesOf($token)[ClaudeDriver::CREDENTIALS_FILE];
     }
@@ -156,47 +521,73 @@ final class FolderReportScriptTest extends TestCase
             fn (string $attempt) => $this->journal->asOwner(new ConfirmProjectExportAttemptCommand($attempt)),
         );
         $this->journal->installProfiles();
-        $headers = ['Authorization' => 'Bearer '.self::HOST_KEY];
-        $version = $this->get(route('terminal.bundle'), $headers)->assertOk();
-        $bundle = $this->get(route('terminal.bundle-content', ['digest' => $version->json('digest')]), $headers);
-        File::put("{$this->folder}/bundle-version", (string) $version->getContent());
-        File::put("{$this->folder}/bundle.tar", (string) $bundle->assertOk()->getContent());
-        $registration = $this->postJson(route('terminal.sessions'), self::REGISTRATION, $headers)->assertOk();
-        File::put("{$this->folder}/terminal-session", (string) $registration->getContent());
+        $this->journal->throughEntry(new RefreshSkillsCommand());
+        $projectSkill = "{$this->folder}/.claude/skills/local-review";
+        File::ensureDirectoryExists($projectSkill, 0700, true);
+        File::put("{$projectSkill}/SKILL.md", "# Local review\n");
+        File::put("{$this->folder}/.claude/settings.json", '{"hooks":{"SessionStart":[{"hooks":[{"command":"project-hook"}]}]}}');
+        $registration = $this->recordTerminal(self::REGISTRATION);
 
         File::put("{$this->folder}/platform", $platform);
-        $home = "{$this->folder}/home";
-        $environment = [...new MockDocker($this->folder)->environment(), 'HOME' => $home];
-        $journal = new Process(['sh', "{$home}/.agent-journal/stub/journal", 'claude'], $this->folder, $environment, null, 10);
+        $child = "{$this->folder}/child";
+        File::ensureDirectoryExists($child);
+        $journal = new Process([$this->launcherPath(), 'claude'], $child, $this->environment(), null, 10);
         $journal->run();
 
         $this->assertSame(0, $journal->getExitCode(), $journal->getErrorOutput());
-        $start = $this->claudeStart();
+        $start = $this->programStart('claude');
         $config = $start['config'];
-        $this->assertStringStartsWith("{$home}/.agent-journal/journals/", $config);
-        $arguments = explode(' ', $start['arguments']);
+        $this->assertSame($this->linkFolder().'/'.$registration['session'], $config);
+        $this->assertSame($config, $start['directory']);
+        $this->assertSame($this->linkFolder().'/origin', $start['origin']);
+        $this->assertSame($projectSkill, readlink("{$config}/skills/local-review"));
+        $skills = $registration['skills'];
+        $this->assertArrayHasKey('journal/SKILL.md', $skills);
+        $this->assertSame($skills['journal/SKILL.md'], File::get("{$config}/skills/journal/SKILL.md"));
+        $arguments = json_decode($start['arguments'], true, flags: JSON_THROW_ON_ERROR);
+        $this->assertSame('user', $arguments[array_search('--setting-sources', $arguments, true) + 1]);
+        $this->assertContains('--add-dir', $arguments);
+        $this->assertStringNotContainsString('project-hook', File::get("{$config}/settings.json"));
         $this->assertSame("{$config}/journal-mcp.json", $arguments[array_search('--mcp-config', $arguments, true) + 1]);
         $this->assertStringContainsString('/journal-hook.sh', File::get("{$config}/settings.json"));
         $this->assertStringContainsString("token_digest={$start['token']}", File::get("{$this->folder}/requests.log"));
-        $installed = "{$home}/.agent-journal/bundles/{$version->json('digest')}";
+        $version = File::json("{$this->folder}/bundle-version");
+        $installed = $this->linkFolder()."/bundles/{$version['digest']}";
         $this->assertFileExists("{$installed}/launcher.sh");
         $this->assertFileExists("{$installed}/lib/menu.sh");
         $this->assertFileExists("{$installed}/menus/new-chat.json");
-        $this->assertDirectoryDoesNotExist("{$home}/.agent-journal/bundles/.lock.{$version->json('digest')}");
-        $this->assertStringContainsString('.agent-journal/stub/journal', File::get("{$home}/.zshrc"));
+        $this->assertDirectoryDoesNotExist($this->linkFolder()."/bundles/.lock.{$version['digest']}");
+        $this->assertDirectoryDoesNotExist("{$this->folder}/home/.agent-journal/bundles");
 
         return $config;
     }
 
     /**
-     * What the Claude Code mock was started with: its arguments, its config folder, its origin file and its token's
+     * @param  array<string, string>  $request
+     * @return array{session: string, skills: array<string, string>}
+     */
+    private function recordTerminal(array $request): array
+    {
+        $headers = ['Authorization' => 'Bearer '.self::HOST_KEY];
+        $version = $this->get(route('terminal.bundle'), $headers)->assertOk();
+        $bundle = $this->get(route('terminal.bundle-content', ['digest' => $version->json('digest')]), $headers);
+        File::put("{$this->folder}/bundle-version", (string) $version->getContent());
+        File::put("{$this->folder}/bundle.tar", (string) $bundle->assertOk()->getContent());
+        $registration = $this->postJson(route('terminal.sessions'), $request, $headers)->assertOk();
+        File::put("{$this->folder}/terminal-session", (string) $registration->getContent());
+
+        return $registration->json();
+    }
+
+    /**
+     * What the terminal program was started with: its arguments, its config folder, its origin file and its token's
      * digest.
      *
      * @return array<string, string>
      */
-    private function claudeStart(): array
+    private function programStart(string $program): array
     {
-        $lines = File::lines("{$this->folder}/claude-start")->filter()->values()->all();
+        $lines = File::lines("{$this->folder}/{$program}-start")->filter()->values()->all();
         $pairs = array_map(fn (string $line) => explode(' ', $line, 2), $lines);
 
         return array_column($pairs, 1, 0);
@@ -211,7 +602,8 @@ final class FolderReportScriptTest extends TestCase
         );
 
         $this->assertFileDoesNotExist("{$this->linkFolder()}/key");
-        $this->assertFileDoesNotExist("{$this->linkFolder()}/.key.pending");
+        $this->assertSame([], glob("{$this->linkFolder()}/.key.pending.*"));
+        $this->assertFileDoesNotExist($this->launcherPath());
     }
 
     /**
@@ -230,9 +622,28 @@ final class FolderReportScriptTest extends TestCase
     private function linkFolder(): string
     {
         $origin = rtrim(url('/'), '/');
-        $journal = "{$this->folder}/home/.agent-journal/journals/".hash('sha256', $origin);
+        $server = preg_replace('#^https?://#', '', $origin);
 
-        return "{$journal}/folders/".hash('sha256', (string) realpath($this->folder));
+        return "{$this->folder}/.journal/{$server}";
+    }
+
+    private function launcherPath(): string
+    {
+        return "{$this->folder}/home/.local/bin/journal";
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    private function environment(): array
+    {
+        $docker = new MockDocker($this->folder);
+        $environment = $docker->environment();
+        $home = "{$this->folder}/home";
+        $environment['HOME'] = $home;
+        $environment['PATH'] = "{$home}/.local/bin:".$environment['PATH'];
+
+        return $environment;
     }
 
     /** @param Closure(string): mixed $decide */
@@ -241,7 +652,7 @@ final class FolderReportScriptTest extends TestCase
         $codes = $this->app->make(OneTimeCode::class);
         $code = $codes->make();
         $digest = $codes->digestOf($code);
-        $attempt = $this->journal->owner()->asOwner(new IssueProjectExportAttemptCommand($digest, null));
+        $attempt = $this->journal->asOwner(new IssueProjectExportAttemptCommand($digest, null));
         $script = $this->get(route('connections.projects.folder-script', ['code' => $code]))->assertOk();
         $headers = ['Authorization' => "Bearer {$code}"];
 
@@ -258,9 +669,7 @@ final class FolderReportScriptTest extends TestCase
         File::put("{$this->folder}/folder-waiting", (string) $waiting->getContent());
         File::put("{$this->folder}/folder-decision", (string) $decision->getContent());
 
-        $docker = new MockDocker($this->folder);
-        $environment = [...$docker->environment(), 'HOME' => "{$this->folder}/home"];
-        $terminal = new Process(['sh'], $this->folder, $environment, (string) $script->getContent(), 5);
+        $terminal = new Process(['sh'], $this->folder, $this->environment(), (string) $script->getContent(), 5);
         $terminal->run();
         $log = File::get("{$this->folder}/requests.log");
 

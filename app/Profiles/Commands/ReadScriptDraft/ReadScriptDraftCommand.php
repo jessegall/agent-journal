@@ -12,9 +12,11 @@ use App\Profiles\Data\ProfileDraftData;
 use App\Profiles\Data\ProfileKey;
 use App\Profiles\Policies\ProfileDraftPolicy;
 
-/** @extends Command<ProfileDraftData> */
-#[Authorize(ProfileDraftPolicy::class, AccessType::Read)]
+/**
+ * @extends Command<ProfileDraftData>
+ */
 #[RetainedActorRequestKey]
+#[Authorize(ProfileDraftPolicy::class, AccessType::Read)]
 final readonly class ReadScriptDraftCommand extends Command
 {
     public function __construct(public ProfileKey $profile) {}

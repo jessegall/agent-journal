@@ -17,7 +17,9 @@ final readonly class StopIdleScriptEditorHandler implements CommandHandler
 {
     public function __construct(private ServerClock $clock) {}
 
-    /** @return Generator<int, StopAgentCommand, null, null> */
+    /**
+     * @return Generator<int, StopAgentCommand, null, null>
+     */
     public function handle(StopIdleScriptEditorCommand $command): Generator
     {
         $binding = ScriptEditorBinding::findLockedById($command->bindingId);

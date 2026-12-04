@@ -1,0 +1,27 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Http\Controllers\Pages;
+
+use App\Bus\Attributes\Dispatches;
+use App\Bus\Contracts\CommandBus;
+use App\Http\Requests\Scripts\SaveScriptTemplateRequest;
+use App\Http\Responses\PageActionResponses;
+use App\Scripts\Commands\SaveScriptTemplate\SaveScriptTemplateCommand;
+use Illuminate\Http\RedirectResponse;
+
+final readonly class SaveScriptTemplateController
+{
+    #[Dispatches(SaveScriptTemplateCommand::class)]
+    public function __invoke(
+        SaveScriptTemplateRequest $request,
+        CommandBus $commands,
+        PageActionResponses $responses,
+    ): RedirectResponse {
+        $input = $request->toData();
+        $commands->run(new SaveScriptTemplateCommand($input->name, $input->description, $input->scriptSource()));
+
+        return $responses->backWithNotice('Template saved.');
+    }
+}

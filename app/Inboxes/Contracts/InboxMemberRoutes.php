@@ -15,6 +15,11 @@ interface InboxMemberRoutes
     public function open(string $namePrefix): void;
 
     /**
+     * Opens the one route of exactly this name to inbox members, and no other that shares its start.
+     */
+    public function openExact(string $name): void;
+
+    /**
      * Whether an inbox member may open the route of this name.
      */
     public function admits(string $routeName): bool;

@@ -14,7 +14,7 @@ final readonly class ReadPartLiveHandler implements CommandHandler
 
     public function handle(ReadPartLiveCommand $command): string
     {
-        $part = PartRun::query()->whereKey($command->partRunId)->lockForUpdate()->sole();
+        $part = PartRun::ownForUpdate($command->partRunId);
 
         return $this->reader->read($part);
     }

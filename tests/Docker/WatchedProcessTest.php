@@ -4,16 +4,21 @@ declare(strict_types=1);
 
 namespace Tests\Docker;
 
+use App\Agents\Commands\StopAgent\StopAgentCommand;
 use App\Docker\Contracts\DockerService as Docker;
 use App\Docker\Dtos\ContainerStart;
+use App\Drivers\AgentContainerService;
 use App\Drivers\AgentImageService;
 use App\Processes\Commands\StartProcess\StartProcessCommand;
 use App\Processes\Enums\LifecycleStatus;
 use App\Processes\Enums\OutputStream;
 use App\Processes\Events\ProcessRunSpawned;
 use App\Processes\StoredOutput;
+use App\Sessions\Commands\FinishSessionStop\FinishSessionStopCommand;
+use App\Sessions\Jobs\StopDepartingSession;
 use App\Shell\Enums\ShellCommandGroup;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Str;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Docker\Fixtures\TestDriver;
@@ -22,8 +27,9 @@ use Tests\Support\TimeLimits\TimeLimit;
 use Tests\TestCase;
 
 /**
- * A start_process command runs as one exec in the agent's container: the handshake stays out of its output, standard
- * output and error are kept apart, Docker's exit code ends the run, and a stop ends its group and the run stopped.
+ * A start_process command runs as one exec in its session's work container, beside the agent's turn, so it outlives
+ * the turn: the handshake stays out of its output, standard output and error are kept apart, Docker's exit code ends
+ * the run, and a stop ends its group and the run stopped.
  */
 #[TimeLimit(seconds: 600, reason: 'A first run builds the test driver image; later runs reuse its cache.')]
 final class WatchedProcessTest extends TestCase
@@ -44,6 +50,7 @@ final class WatchedProcessTest extends TestCase
         // The command runs on the real agent daemon, which is reached over its socket.
         Http::allowStrayRequests(['http://docker/*']);
         config(['journal.processes.runner' => true]);
+        config(['journal.drivers' => [TestDriver::class, ...config('journal.drivers')]]);
     }
 
     protected function tearDown(): void
@@ -52,13 +59,16 @@ final class WatchedProcessTest extends TestCase
             $this->app->make(Docker::class)->removeContainer($this->containerId);
         }
 
+        $this->app->make(AgentContainerService::class)->endWork($this->journal->sessionOf('Builder'));
+
         parent::tearDown();
     }
 
     #[Test]
     public function the_command_runs_in_the_agents_container_and_its_output_and_exit_are_kept(): void
     {
-        $this->journal->owner()->agent('Builder')->holdSupervisorStarts();
+        $this->journal->owner()->idleAgent('Builder')->startSession('Builder', 'Builder', TestDriver::KEY)
+            ->holdSupervisorStarts();
         $this->journal->sessionOf('Builder')->runIn($this->startedContainer());
 
         $number = $this->journal->runAs('Builder', new StartProcessCommand('ls / /journal-missing', 'list two folders', ShellCommandGroup::Tool));
@@ -76,7 +86,8 @@ final class WatchedProcessTest extends TestCase
     #[Test]
     public function a_stop_ends_the_running_commands_group_and_the_run_ends_stopped(): void
     {
-        $this->journal->owner()->agent('Builder')->holdSupervisorStarts();
+        $this->journal->owner()->idleAgent('Builder')->startSession('Builder', 'Builder', TestDriver::KEY)
+            ->holdSupervisorStarts();
         $this->journal->sessionOf('Builder')->runIn($this->startedContainer());
         $number = $this->journal->runAs('Builder', new StartProcessCommand('sleep 300', 'wait five minutes', ShellCommandGroup::Tool));
         $startedAt = microtime(true);
@@ -87,6 +98,32 @@ final class WatchedProcessTest extends TestCase
 
         $this->assertSame(LifecycleStatus::Stopped, $run->lifecycle);
         $this->assertLessThan(self::STOP_SECOND_LIMIT, microtime(true) - $startedAt);
+    }
+
+    #[Test]
+    public function the_command_runs_in_the_sessions_work_container_outlives_its_turn_and_goes_with_the_session(): void
+    {
+        $this->journal->owner()->idleAgent('Builder')->startSession('Builder', 'Builder', TestDriver::KEY)
+            ->holdSupervisorStarts();
+        $turnContainer = $this->startedContainer();
+        $this->journal->sessionOf('Builder')->runIn($turnContainer);
+        $number = $this->journal->runAs('Builder', new StartProcessCommand('sleep 3', 'wait three seconds', ShellCommandGroup::Tool));
+        $this->app->make(Docker::class)->removeContainer($turnContainer);
+        $this->containerId = null;
+
+        $run = $this->journal->superviseOutput($number)->runOfOutput($number);
+        $part = $run->parts()->sole();
+        $work = $this->app->make(Docker::class)->inspectNamed("journal-work-{$run->initiating_session_id}");
+
+        $this->assertSame([LifecycleStatus::Ended, 0], [$run->lifecycle, $part->end_code]);
+        $this->assertSame($work?->id, $run->container_id);
+        $this->assertNotSame($turnContainer, $run->container_id);
+
+        Queue::fake([StopDepartingSession::class]);
+        $this->journal->asOwner(new StopAgentCommand($this->journal->sessionOf('Builder')->agent_id));
+        $this->journal->asSystem(new FinishSessionStopCommand($run->watchingSessionId()));
+
+        $this->assertNull($this->app->make(Docker::class)->inspectNamed("journal-work-{$run->initiating_session_id}"));
     }
 
     private function startedContainer(): string

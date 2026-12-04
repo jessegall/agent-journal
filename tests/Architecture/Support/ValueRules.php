@@ -1,0 +1,42 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Architecture\Support;
+
+use Spatie\LaravelData\Contracts\BaseData;
+use Tests\Support\ScanCache\ScanCache;
+
+/**
+ * A value class says how its fields are checked with validation attributes on them, never with a rules() array; a
+ * Data, Dto or Resource that declares rules() is listed.
+ */
+final class ValueRules
+{
+    /**
+     * Each value class under these folders that declares rules(), as path:line.
+     *
+     * @param  list<string>  $folders
+     * @return list<string>
+     */
+    public static function in(array $folders): array
+    {
+        $findings = ScanCache::findings(new RulesMethods(), DomainFiles::in($folders));
+        $places = array_values(array_map(self::placeOf(...), array_filter($findings, self::isValueClass(...))));
+        sort($places);
+
+        return $places;
+    }
+
+    private static function isValueClass(string $finding): bool
+    {
+        $class = explode('|', $finding, 2)[0];
+
+        return class_exists($class) && is_subclass_of($class, BaseData::class);
+    }
+
+    private static function placeOf(string $finding): string
+    {
+        return explode('|', $finding, 2)[1];
+    }
+}

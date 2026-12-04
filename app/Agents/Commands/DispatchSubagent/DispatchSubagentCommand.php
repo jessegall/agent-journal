@@ -16,9 +16,8 @@ use App\Bus\Command;
 
 /**
  * An agent dispatches a child agent: the child starts as any agent does, the two share an inbox and the brief is the
- * first message in it, all in one transaction.
- *
- * Starting the agent reads its parent's live session. Opening the pair inbox reads existing memberships.
+ * first message in it, all in one transaction. Starting the agent reads its parent's live session. Opening the pair
+ * inbox reads existing memberships.
  *
  * @extends Command<DispatchedAgentData>
  */

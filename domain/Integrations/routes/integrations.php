@@ -62,10 +62,16 @@ Route::post('integrations/github/handover', HandOverGithubLoginController::class
     ->middleware(['journal.domain:Integrations', 'throttle:20,1']);
 
 // A clone reads its repository through the journal with its one-clone credential alone: the two Git reads, nothing else.
-Route::get('integrations/github/clones/{import}/repository.git/info/refs', [GithubCloneRelayController::class, 'advertisement'])
+Route::get('integrations/github/clones/{import}/repository.git/info/refs', [
+    GithubCloneRelayController::class,
+    'advertisement',
+])
     ->name('integrations.github-clone-advertisement')
     ->middleware(['journal.domain:Integrations', 'throttle:60,1']);
 
-Route::post('integrations/github/clones/{import}/repository.git/git-upload-pack', [GithubCloneRelayController::class, 'pack'])
+Route::post('integrations/github/clones/{import}/repository.git/git-upload-pack', [
+    GithubCloneRelayController::class,
+    'pack',
+])
     ->name('integrations.github-clone-pack')
     ->middleware(['journal.domain:Integrations', 'throttle:60,1']);

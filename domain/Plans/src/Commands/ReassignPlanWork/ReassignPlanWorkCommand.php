@@ -17,9 +17,7 @@ use Domain\Plans\Policies\PlanPolicy;
 
 /**
  * Moves a plan or phase and its unfinished work from the holder the caller saw to another, in one repeatable-read
- * transaction.
- *
- * The plan's unfinished descendants are read without locking all of their phase and task rows.
+ * transaction. The plan's unfinished descendants are read without locking all of their phase and task rows.
  *
  * @extends Command<AssignmentResult>
  */

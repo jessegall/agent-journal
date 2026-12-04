@@ -14,6 +14,7 @@ enum DiagnosticCode: string
     case UnknownObject = 'unknown_object';
     case UnknownMember = 'unknown_member';
     case NonBooleanMember = 'non_boolean_member';
+    case TypeMismatch = 'type_mismatch';
     case UnknownCommand = 'unknown_command';
     case UnavailableDefinition = 'unavailable_definition';
     case DuplicateHandler = 'duplicate_handler';

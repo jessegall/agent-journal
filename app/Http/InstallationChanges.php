@@ -43,7 +43,11 @@ final readonly class InstallationChanges
             $rows = array_map($this->serviceState(...), $report->rows);
             sort($rows);
 
-            $serviceStates[$group->value] = [$report->isAvailable, $report->observedAt, $rows];
+            $serviceStates[$group->value] = [
+                $report->isAvailable,
+                $report->observedAt,
+                $rows,
+            ];
         }
 
         $this->publishWhenChanged(PageData::Services, $serviceStates);
@@ -54,7 +58,14 @@ final readonly class InstallationChanges
      */
     private function serviceState(ServiceRowData $row): array
     {
-        return [$row->name, $row->state, $row->health, $row->startedAt, $row->restarts, $row->role];
+        return [
+            $row->name,
+            $row->state,
+            $row->health,
+            $row->startedAt,
+            $row->restarts,
+            $row->role,
+        ];
     }
 
     /**

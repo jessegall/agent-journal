@@ -1,0 +1,10 @@
+{
+  "id": "worktree",
+  "panel": {"width": 70, "height": 12, "at": {"from": "center"}, "title": "Make a workspace worktree"},
+  "components": [
+    {"type": "field", "id": "environment", "at": {"from": "top-left", "x": 2, "y": 2}, "width": "panel", "label": "Environment", "value": "", "selectable": true},
+    {"type": "field", "id": "agent", "at": {"from": "top-left", "x": 2, "y": 5}, "width": "panel", "label": "Agent name", "value": "", "selectable": true},
+    {"type": "button", "id": "run", "at": {"from": "bottom-left", "x": 27, "y": -2}, "text": "Continue", "selectable": true},
+    {"type": "hints", "id": "keys", "actions": ["next", "choose", "start-on-button", "leave"]}
+  ]
+}

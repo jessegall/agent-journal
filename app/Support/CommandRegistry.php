@@ -118,6 +118,14 @@ final readonly class CommandRegistry
         return $this->entry($command)->entry;
     }
 
+    /**
+     * Whether the command is an application command, the kind a user or an agent may ask for.
+     */
+    public function isApplicationCommand(string $command): bool
+    {
+        return $this->entryOf($command) === CommandEntry::Application;
+    }
+
     public function ownerOf(string $command): string
     {
         return $this->entry($command)->owner;

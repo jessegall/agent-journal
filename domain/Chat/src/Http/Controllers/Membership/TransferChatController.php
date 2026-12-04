@@ -8,11 +8,11 @@ use App\Actors\ActorReference;
 use App\Actors\Contracts\CurrentActor;
 use App\Bus\Attributes\Dispatches;
 use App\Bus\Contracts\CommandBus;
+use App\Http\Responses\PageActionResponses;
 use App\Inboxes\Commands\HandOverInbox\HandOverInboxCommand;
 use Domain\Chat\Data\ParticipantInput;
 use Domain\Chat\Support\ChatDirectory;
 use Illuminate\Http\RedirectResponse;
-use Illuminate\Routing\Redirector;
 
 /**
  * Hands the viewer's place in a group chat to another actor.
@@ -25,7 +25,7 @@ final readonly class TransferChatController
         ChatDirectory $chats,
         CurrentActor $actors,
         CommandBus $commands,
-        Redirector $redirect,
+        PageActionResponses $responses,
     ): RedirectResponse {
         $chats->attached($input->inboxId);
 
@@ -38,6 +38,6 @@ final readonly class TransferChatController
             $to,
         ));
 
-        return $redirect->back(303);
+        return $responses->back();
     }
 }

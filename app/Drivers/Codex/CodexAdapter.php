@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Drivers\Codex;
 
 use App\Actors\Contracts\AgentTextRenderer;
-use App\Agents\Contracts\HookInput;
 use App\Agents\Inputs\Dtos\FileChanges;
 use App\Agents\Inputs\FileEditRequested;
 use App\Agents\Inputs\PromptSubmitted;
@@ -40,7 +39,7 @@ use App\Skills\SkillFileReads;
 use App\States\HookReply;
 use App\Support\Files\Enums\FileAccess;
 use App\Support\Inputs\Data\DriverToolInput;
-use App\Support\Inputs\Dtos\HookIdentity;
+use App\Support\Inputs\Data\HookIdentity;
 
 /**
  * Reads Codex's hook payloads into the journal's inputs and renders its answers as Codex replies. Codex takes a
@@ -156,36 +155,37 @@ final readonly class CodexAdapter implements DriverAdapter
 
     public function callFor(HookPayload $hookInput, HookIdentity $hook): DriverCall
     {
-        $hook = $hookInput->measured($hook, self::CONTEXT_WINDOW_TOKENS);
+        $measuredHook = $hookInput->measured($hook, self::CONTEXT_WINDOW_TOKENS);
+
         $event = $hookInput->event()->getOrCall(
             UnsupportedHook::throwing()->for(self::DRIVER, $hookInput->hookEventName),
         );
 
         return match ($event) {
-            HookEvent::SessionStart => GuardedCall::sessionStart($hookInput, $hook),
+            HookEvent::SessionStart => GuardedCall::sessionStart($hookInput, $measuredHook),
             HookEvent::UserPromptSubmit => new GuardedCall(
                 new PromptSubmitted(
-                    $hook,
+                    $measuredHook,
                     new PromptDetails(
-                        $hookInput->nativePromptId() ?? $hook->hookId,
+                        $hookInput->nativePromptId() ?? $measuredHook->hookId,
                         $hookInput->promptText(),
                         $hookInput->nativePromptId(),
                     ),
                 ),
                 fn (HookReply $reply, AgentTextRenderer $texts) => DriverReplies::prompt($reply, $texts),
             ),
-            HookEvent::PreToolUse => $this->toolCall($hookInput, $hook),
-            HookEvent::PostToolUse => $this->finishedCall($hookInput, $hook),
+            HookEvent::PreToolUse => $this->toolCall($hookInput, $measuredHook),
+            HookEvent::PostToolUse => $this->finishedCall($hookInput, $measuredHook),
             HookEvent::Stop => new GuardedCall(
-                new StopRequested($hook, new StopDetails(
-                    $hook->hookId,
+                new StopRequested($measuredHook, new StopDetails(
+                    $measuredHook->hookId,
                     $hookInput->isAfterRefusedStop(),
                     $hookInput->closingWords(),
                 )),
                 fn (HookReply $reply, AgentTextRenderer $texts) => DriverReplies::stop($reply, $texts),
             ),
             HookEvent::SessionEnd => new GuardedCall(
-                new SessionEnded($hook, new SessionEndDetails($hookInput->endReason())),
+                new SessionEnded($measuredHook, new SessionEndDetails($hookInput->endReason())),
                 fn (HookReply $reply, AgentTextRenderer $texts) => DriverReplies::observation(
                     HookEvent::SessionEnd,
                     $reply,
@@ -286,7 +286,7 @@ final readonly class CodexAdapter implements DriverAdapter
 
             $requested = new ShellCommandRequested($hook, $command, $hookInput->workFolder());
 
-            return $this->files->guardShell($hook, $command, fn () => $this->guardedCall($requested, $original));
+            return $this->files->guardShell($hook, $command, fn () => GuardedCall::forShell($requested, $original, $this));
         }
 
         $changes = FileChanges::fromPatch($hookInput->argument('command'));
@@ -297,18 +297,11 @@ final readonly class CodexAdapter implements DriverAdapter
             $hook,
             FileAccess::Write,
             $changes->paths(),
-            fn () => $this->guardedCall($edit, $original),
+            fn () => GuardedCall::forShell($edit, $original, $this),
         );
     }
 
     /**
      * The tool call the journal guards, its reply drawn back as the driver's own shell or edit answer.
      */
-    private function guardedCall(HookInput $requested, DriverToolInput $original): GuardedCall
-    {
-        return new GuardedCall(
-            $requested,
-            fn (HookReply $reply, AgentTextRenderer $texts) => $this->renderShell($reply, $original, $texts),
-        );
-    }
 }

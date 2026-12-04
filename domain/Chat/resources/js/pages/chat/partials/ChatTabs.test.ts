@@ -53,7 +53,7 @@ function tabsFor(selectedAgentId: string) {
     return mount(ChatTabs, {
         props: {
             agents,
-            nextAgents: null,
+            nextAgents: undefined,
             selectedAgentId,
         },
     });
@@ -113,7 +113,7 @@ describe("ChatTabs", () => {
         const tabs = mount(ChatTabs, {
             props: {
                 agents: [...agents, { ...agentWithChat("agent-5", "Agent 5"), inboxId: null }],
-                nextAgents: null,
+                nextAgents: undefined,
                 selectedAgentId: "agent-2",
             },
         });
@@ -173,7 +173,7 @@ describe("ChatTabs", () => {
         store.close("agent-1", "Agent 1");
         loader.load.mockResolvedValue({
             status: "ok",
-            value: { agents: [agentWithChat("agent-1", "Agent 1", "working")], next: null },
+            value: { agents: [agentWithChat("agent-1", "Agent 1", "working")] },
         });
         const tabs = tabsFor("agent-2");
 

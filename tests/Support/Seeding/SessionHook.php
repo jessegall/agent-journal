@@ -27,8 +27,8 @@ use App\Skills\Enums\ReadEvidence;
 use App\States\Data\StackTarget;
 use App\Support\Files\Enums\FileOperation;
 use App\Support\Inputs\Data\DriverToolInput;
+use App\Support\Inputs\Data\HookIdentity;
 use App\Support\Inputs\Data\ToolResult;
-use App\Support\Inputs\Dtos\HookIdentity;
 use Closure;
 use Tests\Fixtures\Hooks\ListedCommandParser;
 

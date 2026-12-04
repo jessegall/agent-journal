@@ -6,6 +6,7 @@ namespace Domain\Chat\Support\Docking;
 
 use App\Http\Enums\Alignment;
 use App\Http\Enums\Emphasis;
+use App\Http\Navigation\Enums\Icon;
 use App\Records\Dtos\RecordStanding;
 use App\Records\Dtos\RecordSummary;
 use App\Records\Dtos\SummaryLine;
@@ -18,12 +19,12 @@ use Domain\Chat\Support\Cards\CountedProgress;
 use Domain\Chat\Support\Cards\DestinationArgument;
 use Domain\Chat\Support\Cards\DockCard;
 use Domain\Chat\Support\Cards\DockDestination;
+use Domain\Chat\Support\Cards\DockHeader;
 use Domain\Chat\Support\Cards\DockIdentity;
 use Domain\Chat\Support\Cards\Duration;
 use Domain\Chat\Support\Cards\Row;
 use Domain\Chat\Support\Cards\StateLabel;
 use Domain\Chat\Support\Cards\Subtitle;
-use Domain\Chat\Support\Cards\Title;
 use PhpOption\None;
 use PhpOption\Option;
 
@@ -33,7 +34,7 @@ use PhpOption\Option;
  */
 final readonly class SummaryDockable implements Dockable
 {
-    public function __construct(private RecordSummary $summary) {}
+    public function __construct(private RecordSummary $summary, private Icon $icon) {}
 
     public function identifyFor(DockDefinition $definition): DockIdentity
     {
@@ -42,15 +43,8 @@ final readonly class SummaryDockable implements Dockable
 
     public function composeDockCard(CardContext $context): DockCard
     {
-        $parts = [new Title('title', $this->summary->title)];
-
-        if ($this->summary->standing !== null) {
-            $parts[] = self::label('state', $this->summary->standing);
-        }
-
-        if ($this->summary->period !== null) {
-            $parts[] = new Duration('duration', $this->summary->period->startedAt, $this->summary->period->finishedAt);
-        }
+        $header = new DockHeader($this->summary->title, $this->icon, $this->state(), $this->details());
+        $parts = [];
 
         foreach ($this->summary->lines as $line) {
             $parts[] = self::line($line);
@@ -66,7 +60,35 @@ final readonly class SummaryDockable implements Dockable
             $parts[] = new Button('open', 'Open', Emphasis::Primary, $permitted);
         }
 
-        return DockCard::ofParts($this->summary->title, ...$parts);
+        return DockCard::ofParts($header, ...$parts);
+    }
+
+    /**
+     * How long the record ran, when it has a period.
+     *
+     * @return list<DockPart>
+     */
+    private function details(): array
+    {
+        $period = $this->summary->period;
+
+        if ($period === null) {
+            return [];
+        }
+
+        return [new Duration('duration', $period->startedAt, $period->finishedAt)];
+    }
+
+    /**
+     * Where the record stands, when its owner says.
+     */
+    private function state(): StateLabel|null
+    {
+        if ($this->summary->standing === null) {
+            return null;
+        }
+
+        return self::label('state', $this->summary->standing);
     }
 
     /**

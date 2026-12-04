@@ -1,13 +1,10 @@
 # Prepares Claude Code's private state on the host that runs the chat.
 
 write_claude_state() {
-    local config=$1 folder linked account
-    folder=$(pwd -P) || return 1
-    linked="$JOURNAL_LINK_FOLDER/folder.json"
+    local config=$1 account
     account="$HOME/.claude.json"
-    if [ ! -r "$linked" ]; then linked=/dev/null; fi
     if [ ! -r "$account" ]; then account=/dev/null; fi
-    jq -n --arg folder "$folder" --rawfile link "$linked" --rawfile account "$account" \
+    jq -n --arg folder "$config" --arg linked "$JOURNAL_PROJECT_ROOT" --rawfile account "$account" \
         -f "$JOURNAL_BUNDLE/claude-state.jq" > "$config/.claude.json"
 }
 

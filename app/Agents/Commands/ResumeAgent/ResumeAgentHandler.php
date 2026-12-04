@@ -7,7 +7,6 @@ namespace App\Agents\Commands\ResumeAgent;
 use App\Agents\Models\Agent;
 use App\Agents\Models\AgentSession;
 use App\Bus\Contracts\CommandHandler;
-use App\Projects\Exceptions\ModelMissing;
 use App\Sessions\AgentSessions;
 use App\Sessions\Data\TurnRequest;
 
@@ -29,7 +28,7 @@ final readonly class ResumeAgentHandler implements CommandHandler
         }
 
         $latest = AgentSession::findLatestOf($request->agentId);
-        $agent = Agent::findWithId($request->agentId)->getOrThrow(ModelMissing::for(Agent::class, $request->agentId));
+        $agent = Agent::findRequired($request->agentId);
 
         if ($latest === null || $agent->isRetired()) {
             return $request;

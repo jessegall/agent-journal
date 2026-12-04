@@ -16,7 +16,6 @@ use Domain\Plans\Policies\PlanPolicy;
 
 /**
  * Gives a plan or phase and every unfinished phase and task under it to one holder, in one repeatable-read transaction.
- *
  * The unfinished phases and tasks under the plan are read without locking every row.
  *
  * @extends Command<AssignmentResult>

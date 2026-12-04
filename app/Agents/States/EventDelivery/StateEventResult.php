@@ -7,9 +7,10 @@ namespace App\Agents\States\EventDelivery;
 use App\Bus\Contracts\Command;
 use App\States\AgentState;
 use App\States\Contracts\Events\Event;
+use App\States\Contracts\Work\StackWork;
 use App\States\Declarations\StateMethod;
 use App\States\Engine\Enums\StackMoment;
-use App\States\FrameMoment;
+use App\States\Frames\Frame;
 use App\States\SelectedStateMethod;
 use App\Support\Storage\FrameRecord;
 
@@ -25,8 +26,10 @@ final readonly class StateEventResult
     private function __construct(
         public FrameRecord $frame,
         public StateMethod $method,
+        public int $slot,
         public array $effects,
         public array $pushes = [],
+        public StackWork|null $work = null,
     ) {}
 
     /**
@@ -47,22 +50,23 @@ final readonly class StateEventResult
             $effects[] = $part;
         }
 
-        return new self($selection->frame->record(), $selection->method, $effects, $pushes);
+        return new self($selection->frame->record(), $selection->method, $selection->slot, $effects, $pushes);
+    }
+
+    public static function forWork(SelectedStateMethod $selection, StackWork $work): self
+    {
+        return new self($selection->frame->record(), $selection->method, $selection->slot, [], work: $work);
     }
 
     /**
      * The commands a state answered a moment of its frame's life with, which run as the frame's own answer.
      */
-    public static function fromMoment(FrameMoment $moment): self
+    public static function fromMoment(SelectedStateMethod $selection): self
     {
-        $frame = $moment->frame->record();
-        $method = $moment->frame->momentMethod($moment->moment);
+        $effects = $selection->momentEffects();
+        $frame = $selection->frame->record();
 
-        return new self(
-            $frame,
-            $method,
-            $moment->effects(),
-        );
+        return new self($frame, $selection->method, $selection->slot, $effects);
     }
 
     /**
@@ -78,8 +82,20 @@ final readonly class StateEventResult
         return $this->frame->id;
     }
 
+    public function isFromBehavior(): bool
+    {
+        return $this->slot > 0;
+    }
+
+    public function isFromFrame(Frame $frame): bool
+    {
+        return $this->frame->isSameOccurrenceAs($frame->record());
+    }
+
     public function matches(SelectedStateMethod $selection): bool
     {
-        return $this->method == $selection->method && $this->frame->isSameOccurrenceAs($selection->frame->record());
+        return $this->slot === $selection->slot
+            && $this->method == $selection->method
+            && $this->isFromFrame($selection->frame);
     }
 }

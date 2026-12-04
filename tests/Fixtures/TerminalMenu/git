@@ -1,0 +1,14 @@
+#!/bin/sh
+# Routes one test HTTPS address to the temporary local repository and uses real Git for the clone.
+set -eu
+
+for argument do
+    shift
+    if [ "$argument" = https://example.test/workspace.git ]; then
+        set -- "$@" "$JOURNAL_TEST_REPOSITORY"
+    else
+        set -- "$@" "$argument"
+    fi
+done
+
+exec /usr/bin/git "$@"

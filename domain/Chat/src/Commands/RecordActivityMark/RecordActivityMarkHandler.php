@@ -27,7 +27,7 @@ final readonly class RecordActivityMarkHandler extends ChatCommandHandler
         $mark = ActivityMark::create($command->agent, $command->kind, $command->subject);
 
         foreach ($this->chats->chatIdsOf($command->agent) as $chat) {
-            yield new CreateChatMessageCommand($chat, ActivityMark::linkType(), $mark->id, ChatMessageType::Event);
+            yield new CreateChatMessageCommand($chat, $mark, ChatMessageType::Event);
         }
 
         return $mark->id;

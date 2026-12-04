@@ -35,7 +35,7 @@ final readonly class ListenerRegistration
             ListenerDeclarations::class,
         );
 
-        return array_merge_recursive($declarations->events, $declarations->inCommandTransaction);
+        return array_merge_recursive($declarations->events, $declarations->inCommandTransaction, $declarations->durable);
     }
 
     /**

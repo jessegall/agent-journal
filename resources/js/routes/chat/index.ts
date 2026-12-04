@@ -673,7 +673,7 @@ answer.form = answerForm
 
 /**
 * @see \Domain\Chat\Http\Controllers\DockController::__invoke
-* @see domain/Chat/src/Http/Controllers/DockController.php:30
+* @see domain/Chat/src/Http/Controllers/DockController.php:31
 * @route '/chat/dock'
 */
 export const dock = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -688,7 +688,7 @@ dock.definition = {
 
 /**
 * @see \Domain\Chat\Http\Controllers\DockController::__invoke
-* @see domain/Chat/src/Http/Controllers/DockController.php:30
+* @see domain/Chat/src/Http/Controllers/DockController.php:31
 * @route '/chat/dock'
 */
 dock.url = (options?: RouteQueryOptions) => {
@@ -697,7 +697,7 @@ dock.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \Domain\Chat\Http\Controllers\DockController::__invoke
-* @see domain/Chat/src/Http/Controllers/DockController.php:30
+* @see domain/Chat/src/Http/Controllers/DockController.php:31
 * @route '/chat/dock'
 */
 dock.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -707,7 +707,7 @@ dock.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
 
 /**
 * @see \Domain\Chat\Http\Controllers\DockController::__invoke
-* @see domain/Chat/src/Http/Controllers/DockController.php:30
+* @see domain/Chat/src/Http/Controllers/DockController.php:31
 * @route '/chat/dock'
 */
 const dockForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -717,7 +717,7 @@ const dockForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => (
 
 /**
 * @see \Domain\Chat\Http\Controllers\DockController::__invoke
-* @see domain/Chat/src/Http/Controllers/DockController.php:30
+* @see domain/Chat/src/Http/Controllers/DockController.php:31
 * @route '/chat/dock'
 */
 dockForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -729,7 +729,7 @@ dock.form = dockForm
 
 /**
 * @see \Domain\Chat\Http\Controllers\UndockController::__invoke
-* @see domain/Chat/src/Http/Controllers/UndockController.php:20
+* @see domain/Chat/src/Http/Controllers/UndockController.php:21
 * @route '/chat/dock/remove'
 */
 export const undock = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -744,7 +744,7 @@ undock.definition = {
 
 /**
 * @see \Domain\Chat\Http\Controllers\UndockController::__invoke
-* @see domain/Chat/src/Http/Controllers/UndockController.php:20
+* @see domain/Chat/src/Http/Controllers/UndockController.php:21
 * @route '/chat/dock/remove'
 */
 undock.url = (options?: RouteQueryOptions) => {
@@ -753,7 +753,7 @@ undock.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \Domain\Chat\Http\Controllers\UndockController::__invoke
-* @see domain/Chat/src/Http/Controllers/UndockController.php:20
+* @see domain/Chat/src/Http/Controllers/UndockController.php:21
 * @route '/chat/dock/remove'
 */
 undock.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -763,7 +763,7 @@ undock.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
 
 /**
 * @see \Domain\Chat\Http\Controllers\UndockController::__invoke
-* @see domain/Chat/src/Http/Controllers/UndockController.php:20
+* @see domain/Chat/src/Http/Controllers/UndockController.php:21
 * @route '/chat/dock/remove'
 */
 const undockForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -773,7 +773,7 @@ const undockForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> =>
 
 /**
 * @see \Domain\Chat\Http\Controllers\UndockController::__invoke
-* @see domain/Chat/src/Http/Controllers/UndockController.php:20
+* @see domain/Chat/src/Http/Controllers/UndockController.php:21
 * @route '/chat/dock/remove'
 */
 undockForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -1121,7 +1121,7 @@ leave.form = leaveForm
 
 /**
 * @see \Domain\Chat\Http\Controllers\Membership\CloseChatController::__invoke
-* @see domain/Chat/src/Http/Controllers/Membership/CloseChatController.php:25
+* @see domain/Chat/src/Http/Controllers/Membership/CloseChatController.php:24
 * @route '/chat/chats/close'
 */
 export const close = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -1136,7 +1136,7 @@ close.definition = {
 
 /**
 * @see \Domain\Chat\Http\Controllers\Membership\CloseChatController::__invoke
-* @see domain/Chat/src/Http/Controllers/Membership/CloseChatController.php:25
+* @see domain/Chat/src/Http/Controllers/Membership/CloseChatController.php:24
 * @route '/chat/chats/close'
 */
 close.url = (options?: RouteQueryOptions) => {
@@ -1145,7 +1145,7 @@ close.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \Domain\Chat\Http\Controllers\Membership\CloseChatController::__invoke
-* @see domain/Chat/src/Http/Controllers/Membership/CloseChatController.php:25
+* @see domain/Chat/src/Http/Controllers/Membership/CloseChatController.php:24
 * @route '/chat/chats/close'
 */
 close.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -1155,7 +1155,7 @@ close.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
 
 /**
 * @see \Domain\Chat\Http\Controllers\Membership\CloseChatController::__invoke
-* @see domain/Chat/src/Http/Controllers/Membership/CloseChatController.php:25
+* @see domain/Chat/src/Http/Controllers/Membership/CloseChatController.php:24
 * @route '/chat/chats/close'
 */
 const closeForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -1165,7 +1165,7 @@ const closeForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => 
 
 /**
 * @see \Domain\Chat\Http\Controllers\Membership\CloseChatController::__invoke
-* @see domain/Chat/src/Http/Controllers/Membership/CloseChatController.php:25
+* @see domain/Chat/src/Http/Controllers/Membership/CloseChatController.php:24
 * @route '/chat/chats/close'
 */
 closeForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({

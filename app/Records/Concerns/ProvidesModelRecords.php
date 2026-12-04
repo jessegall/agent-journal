@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Records\Concerns;
 
+use App\Records\Contracts\RecordProvider;
 use App\Records\Exceptions\RecordUnavailable;
 use App\Records\Pages\Data\RecordCard;
 use App\Support\BoundedReadBuilder;
@@ -15,7 +16,8 @@ use Illuminate\Database\Eloquent\Model;
  * looks as a card, and whether the actor may change it; reads, numbers and batches follow from those.
  *
  * @template TRecord of Model
- * @phpstan-require-implements \App\Records\Contracts\RecordProvider
+ *
+ * @phpstan-require-implements RecordProvider
  */
 trait ProvidesModelRecords
 {

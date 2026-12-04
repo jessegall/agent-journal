@@ -29,7 +29,7 @@ final readonly class ClaimTurnStartHandler implements CommandHandler
 
         $locked = SessionTurn::findLockedReservation($turn->id);
 
-        if ($locked === null || ! $session->isActive() || $session->isDeparting()) {
+        if ($locked === null || ! $session->isTakingTurns()) {
             return false;
         }
 

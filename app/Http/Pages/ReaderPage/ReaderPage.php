@@ -10,11 +10,15 @@ use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Data;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
-/** The layout of a record reader, with article content supplied by the page. */
+/**
+ * The layout of a record reader, with article content supplied by the page.
+ */
 #[TypeScript]
 final class ReaderPage extends Data
 {
-    /** @param list<PageLinkData> $tabs */
+    /**
+     * @param  list<PageLinkData>  $tabs
+     */
     public function __construct(
         public readonly string $title,
         public readonly string|null $subtitle,

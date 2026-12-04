@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { refreshShareScope } from "@generated/routes/sharing";
 import type { SharePreviewData } from "@generated/types/sharing";
 import Button from "@components/button/Button.vue";
 
@@ -13,7 +14,7 @@ defineEmits<{ confirmTo: [url: string] }>();
 </script>
 
 <template>
-    <Button type="button" :disabled="processing" @click="$emit('confirmTo', `/sharing/shares/${liveShare.id}/scope`)"
+    <Button type="button" :disabled="processing" @click="$emit('confirmTo', refreshShareScope.url({ share: liveShare.id }))"
         >Update share {{ liveShare.number }}</Button
     >
 </template>

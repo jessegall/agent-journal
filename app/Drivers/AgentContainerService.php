@@ -11,6 +11,8 @@ use App\Docker\Dtos\Container;
 use App\Docker\Dtos\ContainerInspection;
 use App\Docker\Dtos\ContainerStart;
 use App\Docker\Dtos\Mount;
+use App\Docker\Exceptions\ImageBuildFailed;
+use App\Docker\Exceptions\MountsRefused;
 use App\Drivers\Contracts\ContainerDriver;
 use App\Drivers\Dtos\AgentRun;
 use App\Drivers\Dtos\RunExit;
@@ -48,9 +50,22 @@ final readonly class AgentContainerService
     public const string SESSION_LABEL = 'journal.session';
 
     /**
+     * Marks a session's work container, the one its watched processes run in.
+     */
+    public const string WORK_LABEL = 'journal.work';
+
+    /**
      * The home folder of the agent's user in every agent image.
      */
     private const string HOME = '/home/agent';
+
+    /**
+     * What a work container runs: nothing but waiting, so the processes started in it keep a container to live in.
+     */
+    private const array WAITING_COMMAND = [
+        'sleep',
+        'infinity',
+    ];
 
     public function __construct(
         private Docker $docker,
@@ -71,6 +86,8 @@ final readonly class AgentContainerService
      * is taken over instead of starting another, so a prompt is never sent twice; one of anything else is never touched.
      *
      * @throws StartRefused when the container under the turn's name belongs to something else
+     * @throws ImageBuildFailed when the driver's image cannot be built
+     * @throws MountsRefused when Docker refuses the container's mounts
      */
     public function run(ContainerDriver $driver, AgentSession $session, SessionTurn $turn): string
     {
@@ -130,6 +147,48 @@ final readonly class AgentContainerService
     }
 
     /**
+     * The container the session's watched processes run in, beside its turns: the driver's image with the agent's home
+     * and the session's projects mounted, holding no token and waiting until the session ends, so a process outlives
+     * the turn that started it. One left running is used again; one that stopped is replaced.
+     */
+    public function workContainerOf(ContainerDriver $driver, AgentSession $session): Container
+    {
+        $name = self::workContainerName($session);
+        $found = $this->docker->inspectNamed($name);
+
+        if ($found !== null && $this->docker->isRunning($found->id)) {
+            return new Container($found->id, $name);
+        }
+
+        if ($found !== null) {
+            $this->docker->removeContainer($found->id);
+        }
+
+        $image = $this->images->prepare($driver);
+        $this->docker->buildImage($image);
+
+        return $this->docker->startContainer($this->workStartOf($driver, $session, $name));
+    }
+
+    /**
+     * Stops and removes the session's work container, with every watched process still running in it, when it has one.
+     */
+    public function endWork(AgentSession $session): void
+    {
+        if (! SessionTurn::hasContainerInSession($session->id)) {
+            return;
+        }
+
+        $found = $this->docker->inspectNamed(self::workContainerName($session));
+
+        if ($found === null || ! $found->hasLabel(self::WORK_LABEL, $session->id)) {
+            return;
+        }
+
+        $this->docker->removeContainer($found->id);
+    }
+
+    /**
      * Kills the turn's container at once; a turn that started none has no run to end.
      */
     public function endRun(SessionTurn $turn): void
@@ -170,7 +229,9 @@ final readonly class AgentContainerService
         return $this->files->sharedLocked($fence, fn () => $this->plannedStart($driver, $session, $turn, '')->digest());
     }
 
-    /** @param list<ProjectMounts> $projects */
+    /**
+     * @param  list<ProjectMounts>  $projects
+     */
     private function startOf(
         ContainerDriver $driver,
         AgentRun $run,
@@ -183,15 +244,19 @@ final readonly class AgentContainerService
         $command = $driver->command($run);
 
         $mounts = [
-            $this->homeOf($driver, $run),
+            $this->homeOf($driver, $run->agent),
             $this->credentialsOf($driver, $run),
             $this->accountOf($run),
             $this->skillsOf($driver, $run),
-            ...$this->workspaceMountsOf($projects, $run),
+            ...$this->workspaceMountsOf($projects, $run->session),
         ];
 
-        $workingFolder = ($projects[0] ?? null)?->workingFolder() ?? ExecutionPolicy::SCRATCH_FOLDER;
-        $labels = [self::TURN_LABEL => $turnId, self::SESSION_LABEL => $run->session];
+        $workingFolder = $this->workingFolderOf($projects);
+
+        $labels = [
+            self::TURN_LABEL => $turnId,
+            self::SESSION_LABEL => $run->session,
+        ];
 
         if ($projects !== []) {
             $placements = array_map(fn (ProjectMounts $project): string => $project->placementDigest(), $projects);
@@ -214,9 +279,9 @@ final readonly class AgentContainerService
      * The agent's home folder under its driver, a volume that outlives each run, so the next run continues its
      * conversation; a volume per driver is filled from that driver's own image, so a switched driver owns its home.
      */
-    private function homeOf(ContainerDriver $driver, AgentRun $run): Mount
+    private function homeOf(ContainerDriver $driver, string $agentId): Mount
     {
-        return new Mount("journal-agent-home-{$run->agent}-{$driver->key()}", self::HOME, false);
+        return new Mount("journal-agent-home-{$agentId}-{$driver->key()}", self::HOME, false);
     }
 
     /**
@@ -225,10 +290,10 @@ final readonly class AgentContainerService
      * @param  list<ProjectMounts>  $projects
      * @return list<Mount>
      */
-    private function workspaceMountsOf(array $projects, AgentRun $run): array
+    private function workspaceMountsOf(array $projects, string $sessionId): array
     {
         if ($projects === []) {
-            return [$this->scratchOf($run)];
+            return [$this->scratchOf($sessionId)];
         }
 
         return array_merge(...array_map(fn (ProjectMounts $project) => $project->mounts(), $projects));
@@ -237,9 +302,9 @@ final readonly class AgentContainerService
     /**
      * The scratch folder a session in no project works in, a volume of its own session that outlives each run.
      */
-    private function scratchOf(AgentRun $run): Mount
+    private function scratchOf(string $sessionId): Mount
     {
-        return new Mount("journal-scratch-{$run->session}", ExecutionPolicy::SCRATCH_FOLDER, false);
+        return new Mount("journal-scratch-{$sessionId}", ExecutionPolicy::SCRATCH_FOLDER, false);
     }
 
     /**
@@ -378,6 +443,47 @@ final readonly class AgentContainerService
         $projects = $this->projects->mountsOf($session);
 
         return $this->startOf($driver, $run, $turn->id, $turn->container_name, $token, $projects);
+    }
+
+    private static function workContainerName(AgentSession $session): string
+    {
+        return "journal-work-{$session->id}";
+    }
+
+    private function workStartOf(ContainerDriver $driver, AgentSession $session, string $name): ContainerStart
+    {
+        $projects = $this->projects->mountsOf($session);
+
+        $mounts = [
+            $this->homeOf($driver, $session->agent_id),
+            ...$this->workspaceMountsOf($projects, $session->id),
+        ];
+
+        $workingFolder = $this->workingFolderOf($projects);
+
+        $labels = [
+            self::SESSION_LABEL => $session->id,
+            self::WORK_LABEL => $session->id,
+        ];
+
+        return new ContainerStart(
+            $driver->name(),
+            $name,
+            self::WAITING_COMMAND,
+            mounts: $mounts,
+            labels: $labels,
+            workingFolder: $workingFolder,
+        );
+    }
+
+    /**
+     * Where a container starts: the first project's folder, or scratch when the session has no project.
+     *
+     * @param  list<ProjectMounts>  $projects
+     */
+    private function workingFolderOf(array $projects): string
+    {
+        return ($projects[0] ?? null)?->workingFolder() ?? ExecutionPolicy::SCRATCH_FOLDER;
     }
 
     /**

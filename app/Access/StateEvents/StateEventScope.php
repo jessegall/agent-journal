@@ -91,7 +91,9 @@ final class StateEventScope
         return new StateEventDispatch($event, $current, scriptAudience: $this->scriptAudience());
     }
 
-    /** @return Option<StateEventAudience> */
+    /**
+     * @return Option<StateEventAudience>
+     */
     private function scriptAudience(): Option
     {
         if (! $this->actors->hasActor()) {

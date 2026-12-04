@@ -18,16 +18,4 @@ final class RequestLogEntryInput extends Data
         #[Ulid]
         public readonly string $id,
     ) {}
-
-    /**
-     * @return array<string, list<string>>
-     */
-    public static function rules(): array
-    {
-        return ['id' => [
-            'required',
-            'string',
-            'max:64',
-        ]];
-    }
 }

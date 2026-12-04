@@ -16,8 +16,13 @@ final readonly class ListenerRegistry
     /**
      * @param  array<string, list<string|AvailableListener>>  $inCommandTransaction
      * @param  array<string, list<string|AvailableListener>>  $afterCommit
+     * @param  array<string, list<string|AvailableListener>>  $durable  the listeners a fact is written for, by event
      */
-    public function __construct(private array $inCommandTransaction = [], private array $afterCommit = []) {}
+    public function __construct(
+        private array $inCommandTransaction = [],
+        private array $afterCommit = [],
+        private array $durable = [],
+    ) {}
 
     /**
      * The event's listeners of the lane, in their order; none when the lane holds none for it.
@@ -30,6 +35,18 @@ final readonly class ListenerRegistry
     }
 
     /**
+     * The event's listeners of the lane whose domain is on now, each as the event map names it, in their order.
+     *
+     * @return list<string|callable(object): mixed>
+     */
+    public function availableListenersOf(string $event, ListenerLane $lane): array
+    {
+        $available = array_filter($this->listenersOf($event, $lane), self::isOn(...));
+
+        return array_values(array_map(self::nameOf(...), $available));
+    }
+
+    /**
      * Every listener of the lane, by event.
      *
      * @return array<string, list<string|AvailableListener>>
@@ -39,6 +56,27 @@ final readonly class ListenerRegistry
         return match ($lane) {
             ListenerLane::InCommandTransaction => $this->inCommandTransaction,
             ListenerLane::AfterCommit => $this->afterCommit,
+            ListenerLane::Durable => $this->durable,
         };
+    }
+
+    /**
+     * Whether the listener runs now: a domain's listener only while its domain is on.
+     */
+    private static function isOn(mixed $registered): bool
+    {
+        return ! $registered instanceof AvailableListener || $registered->isAvailable();
+    }
+
+    /**
+     * @return string|callable(object): mixed
+     */
+    private static function nameOf(mixed $registered): mixed
+    {
+        if ($registered instanceof AvailableListener) {
+            return $registered->listener;
+        }
+
+        return $registered;
     }
 }

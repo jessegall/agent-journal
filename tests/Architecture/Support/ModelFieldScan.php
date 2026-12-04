@@ -90,7 +90,7 @@ final readonly class ModelFieldScan implements FileScan
         return $models;
     }
 
-    private static function nameOf(Param $parameter): ?string
+    private static function nameOf(Param $parameter): string|null
     {
         return $parameter->var instanceof Variable && is_string($parameter->var->name) ? $parameter->var->name : null;
     }
@@ -185,7 +185,7 @@ final readonly class ModelFieldScan implements FileScan
      *
      * @param  array<string, string>  $models
      */
-    private static function modelOf(Expr $value, array $models): ?string
+    private static function modelOf(Expr $value, array $models): string|null
     {
         return $value instanceof Variable && is_string($value->name) ? $models[$value->name] ?? null : null;
     }

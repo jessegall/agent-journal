@@ -16,9 +16,8 @@ use App\Support\AssignmentResult;
 use App\Support\Data\RecordIdentity;
 
 /**
- * Moves one record from the holder the caller saw to another, in one repeatable-read transaction.
- *
- * Admission reads the assignable record and resolves the next holder before locking the assignment.
+ * Moves one record from the holder the caller saw to another, in one repeatable-read transaction. Admission reads the
+ * assignable record and resolves the next holder before locking the assignment.
  *
  * @extends Command<AssignmentResult>
  */

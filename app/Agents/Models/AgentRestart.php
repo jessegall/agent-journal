@@ -88,6 +88,7 @@ final class AgentRestart extends JournalModel implements AuthoredModel, Readable
         $restart->asked_at = CarbonImmutable::now();
         $restart->kill_due_at = $restart->asked_at->addSeconds(self::KILL_SECOND_LIMIT);
         $restart->saveAndAssert();
+
         $asked = new AgentRestartAsked(
             $restart->id,
             $restart->agent_id,
@@ -95,6 +96,7 @@ final class AgentRestart extends JournalModel implements AuthoredModel, Readable
             $restart->turn_id,
             $restart->kill_due_at,
         );
+
         $restart->raise($asked);
 
         return $restart;

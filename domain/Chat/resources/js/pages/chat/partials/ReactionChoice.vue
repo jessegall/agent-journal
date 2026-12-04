@@ -23,6 +23,8 @@ function choose(emoji: string): void {
     isChoosing.value = false;
     emit("choose", emoji);
 }
+
+defineExpose({ open: () => (isChoosing.value = true) });
 </script>
 
 <template>

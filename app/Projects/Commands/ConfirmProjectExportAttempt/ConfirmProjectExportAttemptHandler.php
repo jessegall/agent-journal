@@ -20,7 +20,7 @@ final readonly class ConfirmProjectExportAttemptHandler implements CommandHandle
     public function __construct(private ProjectExportCatalogue $exports) {}
 
     /**
-     * @return Generator<int, AskProjectExportCommand, mixed, null>
+     * @return Generator<int, AskProjectExportCommand, mixed, string>
      *
      * @throws ProjectFolderRefused when the request ended or reported nothing
      */
@@ -30,9 +30,7 @@ final readonly class ConfirmProjectExportAttemptHandler implements CommandHandle
             ?? throw ProjectFolderRefused::attemptEnded();
 
         if ($attempt->isFromHostMachine()) {
-            $this->linkFromHostMachine($attempt);
-
-            return null;
+            return $this->linkFromHostMachine($attempt);
         }
 
         $path = (string) $attempt->reported_path;
@@ -42,7 +40,7 @@ final readonly class ConfirmProjectExportAttemptHandler implements CommandHandle
 
         $attempt->confirm($exportId);
 
-        return null;
+        return $exportId;
     }
 
     /**
@@ -51,11 +49,31 @@ final readonly class ConfirmProjectExportAttemptHandler implements CommandHandle
      *
      * @throws ProjectFolderRefused when nothing was reported, or the request ended
      */
-    private function linkFromHostMachine(ProjectExportAttempt $attempt): void
+    private function linkFromHostMachine(ProjectExportAttempt $attempt): string
     {
         $attempt->confirmLink();
         $path = (string) $attempt->reported_path;
+
+        if ($attempt->folder_key_digest !== null) {
+            $folder = HostMachineFolder::findLinkedByKeyDigest($attempt->folder_key_digest);
+
+            if ($folder !== null) {
+                $this->assertMatchesLink($attempt, $folder);
+
+                return $folder->project_id;
+            }
+        }
+
         $project = Project::create("host-machine-folder:{$attempt->id}", basename($path));
         HostMachineFolder::create($attempt, $project);
+
+        return $project->id;
+    }
+
+    private function assertMatchesLink(ProjectExportAttempt $attempt, HostMachineFolder $folder): void
+    {
+        if (! $folder->owningActor()->isSameAs($attempt->actor()) || $folder->path !== $attempt->reported_path) {
+            throw ProjectFolderRefused::keyBelongsToAnotherFolder();
+        }
     }
 }

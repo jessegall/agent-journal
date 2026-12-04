@@ -1,0 +1,123 @@
+{
+    "protocol": "claude-code",
+    "recordings": {
+        "session start": {
+            "session_id": "session-redacted",
+            "transcript_path": "/redacted/transcript.jsonl",
+            "cwd": "/redacted",
+            "hook_event_name": "SessionStart",
+            "source": "startup"
+        },
+        "prompt": {
+            "session_id": "session-redacted",
+            "transcript_path": "/redacted/transcript.jsonl",
+            "cwd": "/redacted",
+            "prompt_id": "prompt-redacted",
+            "permission_mode": "acceptEdits",
+            "hook_event_name": "UserPromptSubmit",
+            "prompt": "Do these steps in order and nothing else: 1) run the shell command 'echo hello' with the Bash tool; 2) read notes.txt with the Read tool; 3) change 'one' to 'two' in notes.txt with the Edit tool; 4) create new.txt containing 'new' with the Write tool. Then reply 'done'."
+        },
+        "skill load": {
+            "session_id": "session-redacted",
+            "transcript_path": "/redacted/transcript.jsonl",
+            "cwd": "/redacted",
+            "prompt_id": "prompt-redacted",
+            "permission_mode": "bypassPermissions",
+            "effort": {
+                "level": "medium"
+            },
+            "hook_event_name": "PreToolUse",
+            "tool_name": "Skill",
+            "tool_input": {
+                "skill": "journal"
+            },
+            "tool_use_id": "toolu-redacted"
+        },
+        "skill loaded": {
+            "session_id": "session-redacted",
+            "transcript_path": "/redacted/transcript.jsonl",
+            "cwd": "/redacted",
+            "prompt_id": "prompt-redacted",
+            "permission_mode": "bypassPermissions",
+            "effort": {
+                "level": "medium"
+            },
+            "hook_event_name": "PostToolUse",
+            "tool_name": "Skill",
+            "tool_input": {
+                "skill": "journal-plans"
+            },
+            "tool_response": {
+                "success": true,
+                "commandName": "journal-plans"
+            },
+            "tool_use_id": "toolu-redacted",
+            "duration_ms": 9
+        },
+        "shell command": {
+            "session_id": "session-redacted",
+            "transcript_path": "/redacted/transcript.jsonl",
+            "cwd": "/redacted",
+            "prompt_id": "prompt-redacted",
+            "permission_mode": "acceptEdits",
+            "effort": {
+                "level": "medium"
+            },
+            "hook_event_name": "PreToolUse",
+            "tool_name": "Bash",
+            "tool_input": {
+                "command": "echo hello",
+                "description": "Run echo hello"
+            },
+            "tool_use_id": "toolu-redacted"
+        },
+        "tool finished": {
+            "session_id": "session-redacted",
+            "transcript_path": "/redacted/transcript.jsonl",
+            "cwd": "/redacted",
+            "prompt_id": "prompt-redacted",
+            "permission_mode": "acceptEdits",
+            "effort": {
+                "level": "medium"
+            },
+            "hook_event_name": "PostToolUse",
+            "tool_name": "Bash",
+            "tool_input": {
+                "command": "echo hello",
+                "description": "Run echo hello"
+            },
+            "tool_response": {
+                "stdout": "hello",
+                "stderr": "",
+                "interrupted": false,
+                "isImage": false,
+                "noOutputExpected": false
+            },
+            "tool_use_id": "toolu-redacted",
+            "duration_ms": 923
+        },
+        "stop": {
+            "session_id": "session-redacted",
+            "transcript_path": "/redacted/transcript.jsonl",
+            "cwd": "/redacted",
+            "prompt_id": "prompt-redacted",
+            "permission_mode": "acceptEdits",
+            "effort": {
+                "level": "medium"
+            },
+            "hook_event_name": "Stop",
+            "stop_hook_active": false,
+            "last_assistant_message": "done",
+            "background_tasks": [],
+            "session_crons": []
+        },
+        "session end": {
+            "session_id": "session-redacted",
+            "transcript_path": "/redacted/transcript.jsonl",
+            "cwd": "/redacted",
+            "prompt_id": "prompt-redacted",
+            "hook_event_name": "SessionEnd",
+            "reason": "other"
+        }
+    }
+}

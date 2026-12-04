@@ -8,15 +8,28 @@ use App\Agents\Commands\RestartAgent\RestartAgentCommand;
 use App\Agents\Commands\StartTurn\StartTurnCommand;
 use App\Agents\Enums\RestartSetting;
 use App\Agents\Enums\RestartStage;
+use App\Agents\Inputs\ShellCommandRequested;
+use App\Agents\Inputs\ToolFinished;
 use App\Agents\Models\AgentRestart;
 use App\Bus\Enums\CommandEntry;
 use App\Drivers\Hooks\Enums\ReplyType;
+use App\Drivers\Hooks\Enums\ToolOutcome;
+use App\Processes\Dtos\ShellCommand;
+use App\Processes\Enums\ShellDialect;
 use App\Sessions\Data\TurnRequest;
 use App\Sessions\Enums\SessionTurnStatus;
 use App\Sessions\Events\AgentSessionEnded;
 use App\Sessions\Events\SessionTurnRecorded;
+use App\Shell\Enums\ParseOutcome;
+use App\States\Behaviors\PreventsToolUse;
 use App\States\RestartState;
 use App\States\StartPayloads\RestartStart;
+use App\States\StateLoading\RegisteredStateType;
+use App\States\StateLoading\StateValues;
+use App\States\Support\StateLoading\StateBuilder;
+use App\Support\Inputs\Data\DriverToolInput;
+use App\Support\Inputs\Data\HookIdentity;
+use App\Support\Inputs\Data\ToolResult;
 use Carbon\CarbonImmutable;
 use Tests\Support\Assertions\StateAssert;
 use Tests\Support\CommitsHookRows;
@@ -70,6 +83,37 @@ final class RestartStateTest extends TestCase
             ->toolFinished('ls -la', fn (StateAssert $state) => $state->isLive())
             ->toolFinished('pwd', fn (StateAssert $state) => $state->isLive())
             ->shell('composer update', fn (StateAssert $state) => $state->replies(ReplyType::Deny)));
+    }
+
+    public function test_a_version_one_restart_remembers_admission_and_counts_each_finished_pair_once(): void
+    {
+        $session = $this->journal->sessionCalled('Writer')->target;
+        $first = new HookIdentity($session->agentId, $session->sessionId, 'same-id', 'first-digest');
+        $different = new HookIdentity($session->agentId, $session->sessionId, 'same-id', 'new-digest');
+        $shell = new ShellCommand('pwd', ShellDialect::Sh, ParseOutcome::Complete, []);
+        $replay = new ShellCommandRequested($first, $shell, '/');
+        $newInput = new ShellCommandRequested($different, $shell, '/');
+        $arguments = new DriverToolInput(['command' => 'pwd']);
+        $tool = new ToolResult('shell', ToolOutcome::Succeeded, $arguments);
+        $finished = new ToolFinished($first, $tool);
+        $type = RegisteredStateType::named(RestartState::TYPE, RestartState::class, 1);
+        $builder = $this->app->make(StateBuilder::class);
+        $stored = StateValues::of($this->restartState());
+        $stored['passedCalls'] = ['same-id:first-digest'];
+        $stored['ranCalls'] = ['same-id:first-digest', 'second:input', 'third:input', 'fourth:input'];
+
+        $restored = $builder->restore($type, $stored);
+        self::assertInstanceOf(RestartState::class, $restored);
+        $restored->onToolFinished($finished);
+        $belowLimit = $restored->behaviors()[0];
+        self::assertInstanceOf(PreventsToolUse::class, $belowLimit);
+        self::assertSame(ReplyType::Delegate, $belowLimit->onShellCommandRequested($newInput)->replyType());
+
+        $stored['ranCalls'][] = 'fifth:input';
+        $atLimit = $builder->restore($type, $stored)->behaviors()[0];
+        self::assertInstanceOf(PreventsToolUse::class, $atLimit);
+        self::assertSame(ReplyType::Delegate, $atLimit->onShellCommandRequested($replay)->replyType());
+        self::assertSame(ReplyType::Deny, $atLimit->onShellCommandRequested($newInput)->replyType());
     }
 
     public function test_the_turns_run_is_ended_once_its_time_is_up(): void

@@ -20,6 +20,8 @@ final class TranscriptWatcherScriptTest extends TestCase
 {
     private const string WATCHER = 'resources/terminal/watch-transcript.sh';
 
+    private const string CODEX_TRANSCRIPT = 'tests/Fixtures/Drivers/codex-transcript.jsonl';
+
     private const string TRANSCRIPT = 'tests/Fixtures/Drivers/claude-code-transcript.jsonl';
 
     /**
@@ -69,14 +71,31 @@ final class TranscriptWatcherScriptTest extends TestCase
         $this->assertSame($this->textsOfFixture(), $this->postedTexts());
     }
 
-    private function watch(): Process
+    public function test_codex_posts_recorded_commentary_from_the_last_hundred_lines_only(): void
+    {
+        $fixture = File::lines(base_path(self::CODEX_TRANSCRIPT))->filter()->values()->all();
+        $transcript = "{$this->folder}/config/sessions/2026/12/01";
+        File::ensureDirectoryExists($transcript);
+        $sample = implode("\n", $fixture)."\n";
+        $earlierCommentary = str_replace('Checking the output.', 'An earlier comment.', $sample);
+        $unrelatedRecords = str_repeat($fixture[0]."\n", 105);
+        File::put("{$transcript}/rollout-recorded.jsonl", $earlierCommentary.$unrelatedRecords.$sample);
+
+        $this->watch('codex')->mustRun();
+
+        $commentary = array_map(fn (string $line) => json_decode($line, true, flags: JSON_THROW_ON_ERROR), $fixture);
+        $row = array_find($commentary, fn (array $row) => ($row['payload']['phase'] ?? '') === 'commentary');
+        $this->assertSame([$row['payload']['content'][0]['text']], $this->postedTexts());
+    }
+
+    private function watch(string $program = 'claude'): Process
     {
         $environment = [
             ...new MockDocker($this->folder)->environment(),
             'JOURNAL_ORIGIN_FILE' => "{$this->folder}/origin",
             'JOURNAL_TOKEN' => 'watcher-token',
         ];
-        $command = ['/bin/sh', base_path(self::WATCHER), "{$this->folder}/config", self::ENDED_OWNER];
+        $command = ['/bin/sh', base_path(self::WATCHER), "{$this->folder}/config", self::ENDED_OWNER, $program];
 
         return new Process($command, $this->folder, $environment, null, 10);
     }

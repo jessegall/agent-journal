@@ -14,7 +14,9 @@ use Generator;
 #[AtomicChildren('A failed reservation and its waiting deliveries settle together.')]
 final readonly class FailTurnHandler implements CommandHandler
 {
-    /** @return Generator<int, FailDeliveriesCommand, null, void> */
+    /**
+     * @return Generator<int, FailDeliveriesCommand, null, void>
+     */
     public function handle(FailTurnCommand $command): Generator
     {
         $turn = SessionTurn::findOfRequest($command->turnId);

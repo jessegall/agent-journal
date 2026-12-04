@@ -9,6 +9,7 @@ use App\Bus\Exceptions\InvalidListener;
 use App\Domains\Domain;
 use App\Domains\DomainRegistry;
 use App\Providers\DomainEventServiceProvider;
+use App\States\StateTypes;
 use Illuminate\Events\Dispatcher;
 use Tests\Fixtures\Modules\Notes\Events\NoteWritten;
 use Tests\Fixtures\Modules\Notes\WriteNoteState;
@@ -37,6 +38,7 @@ final class StateEventRegistrationTest extends TestCase
         $events = $provider->discoverEvents();
         $expected = implode('|', [
             NoteWritten::class,
+            StateTypes::keyOf(WriteNoteState::class),
             WriteNoteState::class,
             WriteNoteState::class,
             'onNoteWritten',
@@ -44,8 +46,8 @@ final class StateEventRegistrationTest extends TestCase
         ]);
 
         $this->assertContains($expected, $events['@state-events']);
-        // Installed domains declare state events of their own; the Notes fixture declares four.
-        $this->assertCount(4, array_filter(
+        // Installed domains declare state events of their own; the Notes fixture declares five.
+        $this->assertCount(5, array_filter(
             $events[DomainEventServiceProvider::STATE_EVENTS],
             fn (string $entry) => str_ends_with($entry, '|Notes'),
         ));

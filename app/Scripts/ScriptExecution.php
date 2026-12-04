@@ -11,6 +11,7 @@ use App\Actors\Contracts\AgentTextRenderer;
 use App\Scripts\Contracts\ScriptExecution as ScriptExecutionContract;
 use App\Scripts\Data\BooleanOperand;
 use App\Scripts\Data\NamedCommand;
+use App\Scripts\Data\ScriptCondition;
 use App\Scripts\Dtos\ObjectRead;
 use App\Scripts\Dtos\ScriptContext;
 use App\States\Engine\Dtos\StepOutcome;
@@ -56,30 +57,14 @@ final readonly class ScriptExecution implements ScriptExecutionContract
         ], [], 1);
     }
 
-    public function check(BooleanOperand $condition): StepOutcome
+    public function check(ScriptCondition $condition): StepOutcome
     {
-        $read = $this->read($condition);
-
-        if ($read->unread !== null) {
-            return $read->unread;
-        }
-
-        if ($this->holds($condition, $read)) {
-            return StepOutcome::completed('passed');
-        }
-
-        return StepOutcome::failed("CHECK {$this->subject($condition)} does not hold.");
+        return $condition->check($this->read(...));
     }
 
-    public function branch(BooleanOperand $condition): StepOutcome
+    public function branch(ScriptCondition $condition): StepOutcome
     {
-        $read = $this->read($condition);
-
-        if ($read->unread !== null) {
-            return $read->unread;
-        }
-
-        return StepOutcome::completed($this->holds($condition, $read) ? 'true' : 'false');
+        return $condition->branch($this->read(...));
     }
 
     public function yieldToActor(string $guidance): StepOutcome
@@ -95,15 +80,5 @@ final readonly class ScriptExecution implements ScriptExecutionContract
     private function read(BooleanOperand $condition): ObjectRead
     {
         return $this->reader->member($condition->object, $condition->member, $this->context);
-    }
-
-    private function holds(BooleanOperand $condition, ObjectRead $read): bool
-    {
-        return ($read->value === true) !== $condition->isNegated;
-    }
-
-    private function subject(BooleanOperand $condition): string
-    {
-        return ($condition->isNegated ? 'NOT ' : '')."{$condition->object}.{$condition->member}";
     }
 }

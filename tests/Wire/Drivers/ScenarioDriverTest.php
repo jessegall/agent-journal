@@ -1,0 +1,140 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Wire\Drivers;
+
+use App\Agents\Commands\ChangeAgentEffort\ChangeAgentEffortCommand;
+use App\Agents\Commands\ChangeAgentModel\ChangeAgentModelCommand;
+use App\Drivers\Dtos\AgentRun;
+use App\Drivers\Scenario\ScenarioDriver;
+use App\Messages\Models\Message;
+use App\Processes\Enums\LifecycleStatus;
+use App\Skills\Models\SkillReadEntry;
+use App\Skills\SessionSkillService;
+use App\Support\Files\Enums\Place;
+use Illuminate\Http\Client\Request;
+use Illuminate\Support\Facades\File;
+use Illuminate\Support\Facades\Http;
+use Tests\Fixtures\Agents\TestStart;
+use Tests\Support\CommitsHookRows;
+use Tests\Support\Entries\Attributes\OverTheWire;
+use Tests\Support\Files\UsesTemporaryPlaces;
+use Tests\Support\TimeLimits\TimeLimit;
+use Tests\Support\Wire\ScenarioWire;
+use Tests\TestCase;
+
+#[OverTheWire]
+#[TimeLimit(seconds: 45, reason: 'Two replay turns send native hooks and MCP calls through the application.')]
+final class ScenarioDriverTest extends TestCase
+{
+    use CommitsHookRows;
+    use UsesTemporaryPlaces;
+
+    private const array TABLES = ['agent_stacks', 'skill_reads', 'messages', 'chat_messages', 'dock_placements'];
+
+    private const string OUTPUT = 'journal-scenario-output';
+
+    private const string SKILL = 'journal';
+
+    private int $number;
+
+    private string $skills;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $this->skills = $this->placeInTemporaryFolder(Place::SessionSkills);
+        $this->useRecordedDockerExec();
+    }
+
+    public function test_replay_opens_and_continues_the_chat_and_delivers_output_and_a_tagged_reply(): void
+    {
+        config(['journal.processes.runner' => true]);
+        $drivers = [...config('journal.drivers'), ScenarioDriver::class];
+        config(['journal.drivers' => $drivers]);
+        $this->journal->owner()->holdSupervisorStarts()->idleAgent('Scenario')->startSession('Scenario', 'Scenario', 'scenario');
+        $start = $this->journal->testStartCalled('Scenario');
+        $sessionId = $start->session->id;
+        $agentId = $start->agent->id;
+        $this->journal->asOwner(new ChangeAgentModelCommand($agentId, $sessionId, 'scenario-standard'));
+        $this->journal->refreshSkills();
+        $this->app->make(SessionSkillService::class)->hand($start->session);
+        self::assertTrue($start->session->hasSkill(self::SKILL));
+        $start->session->runIn('recorded-container');
+        $inbox = $this->journal->sharedInbox('Owner', 'Scenario')->sharedInboxOf('Owner', 'Scenario');
+        $message = $this->journal->postMessage('Owner', $inbox, 'Check the scenario');
+
+        $first = $this->replay($start, 'scenario-standard', 'low', continues: false);
+        $this->journal->asOwner(new ChangeAgentModelCommand($agentId, $sessionId, 'scenario-detailed'));
+        $this->journal->asOwner(new ChangeAgentEffortCommand($agentId, $sessionId, 'high'));
+        $settings = $start->session->refresh();
+        $followUp = $this->journal->postMessage('Owner', $inbox, 'Check the resumed scenario');
+        $second = $this->replay($start, $settings->model, $settings->effort, continues: true);
+        $reply = Message::query()->where('target_message_id', $message->id)->sole();
+        $secondReply = Message::query()->where('target_message_id', $followUp->id)->sole();
+        $latest = $this->journal->runOfOutput($this->number);
+
+        self::assertStringContainsString('scenario-standard', $first);
+        self::assertStringContainsString('scenario-detailed', $second);
+        self::assertStringContainsString('high', $second);
+        self::assertStringContainsString('scenario-standard', $reply->body);
+        self::assertStringContainsString('scenario-detailed', $secondReply->body);
+        self::assertStringContainsString('high', $secondReply->body);
+        self::assertSame(LifecycleStatus::Ended, $latest->lifecycle);
+        self::assertTrue(SkillReadEntry::query()->where('session_id', $start->session->id)->exists());
+    }
+
+    private function replay(TestStart $start, string $model, string $effort, bool $continues): string
+    {
+        $driver = $this->app->make(ScenarioDriver::class);
+        $native = new AgentRun($model, $effort, 'Check the chat', 'scenario', $start->agent->id, $continues, $start->session->id);
+        $arguments = array_slice($driver->command($native), 1);
+        $wire = new ScenarioWire($this->journal, $start);
+
+        return $wire->run(
+            $arguments,
+            ['JOURNAL_SCENARIO_SKILLS' => $this->skills.'/'.$start->session->id],
+            $this->superviseWatchedOutput(...),
+        );
+    }
+
+    private function superviseWatchedOutput(string $path, string $body, string $response): void
+    {
+        if ($path !== '/agent/mcp/v1' || json_decode($body, true)['params']['name'] !== 'start_process') {
+            return;
+        }
+
+        $this->number = json_decode($response, true)['result']['structuredContent']['output'];
+        $this->journal->assertSupervisorStarted($this->number)->superviseOutput($this->number);
+    }
+
+    private function useRecordedDockerExec(): void
+    {
+        $recording = base_path('tests/Fixtures/Docker');
+        $output = File::get($recording.'/scenario-exec-output.bin');
+        $state = File::get($recording.'/scenario-exec-state.json');
+        Http::fake(function (Request $request, array $options) use ($output, $state) {
+            $url = $request->url();
+
+            if ($url === 'http://docker/containers/recorded-container/exec') {
+                self::assertSame(['/bin/echo', self::OUTPUT], array_slice($request['Cmd'], -2));
+
+                return Http::response(['Id' => 'recorded-exec'], 201);
+            }
+
+            if ($url === 'http://docker/exec/recorded-exec/start') {
+                $options['sink']->write($output);
+
+                return Http::response('');
+            }
+
+            if ($url === 'http://docker/exec/recorded-exec/json') {
+                return Http::response($state);
+            }
+
+            return null;
+        });
+    }
+}

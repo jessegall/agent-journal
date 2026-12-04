@@ -4,18 +4,18 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Connections;
 
-use App\Projects\Project\LocalFolderSearch;
 use App\Http\Pages\Projects\Resolvers\InstallationIsLocalResolver;
+use App\Http\Responses\PageActionResponses;
+use App\Projects\Project\LocalFolderSearch;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Routing\Redirector;
 
 final readonly class LocalFolderSearchController
 {
     public function __construct(
         private InstallationIsLocalResolver $installation,
         private LocalFolderSearch $search,
-        private Redirector $redirect,
+        private PageActionResponses $responses,
     ) {}
 
     public function __invoke(Request $request): RedirectResponse
@@ -29,6 +29,6 @@ final readonly class LocalFolderSearchController
 
         $this->search->start($request->string('name')->value(), $request->string('within')->value());
 
-        return $this->redirect->back(303);
+        return $this->responses->back();
     }
 }

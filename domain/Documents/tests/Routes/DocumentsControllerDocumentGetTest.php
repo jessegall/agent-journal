@@ -36,7 +36,7 @@ final class DocumentsControllerDocumentGetTest extends GuardedRouteEntryTestCase
                 ->has('record.text.lines')
                 ->has('record.actions')
                 ->where('record.history', null)
-                ->where('record.details', null)
+                ->missing('record.details')
                 ->etc());
     }
 
@@ -50,7 +50,7 @@ final class DocumentsControllerDocumentGetTest extends GuardedRouteEntryTestCase
             ->assertInertia(fn (AssertableInertia $page) => $page
                 ->where('record.tab', 'history')
                 ->has('record.history')
-                ->where('record.text', null)
+                ->missing('record.text')
                 ->etc());
     }
 

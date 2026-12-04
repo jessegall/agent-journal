@@ -267,6 +267,7 @@ final class Files implements FilesContract
      * @template T
      *
      * @param  Closure(): T  $work
+     * @param  LOCK_SH|LOCK_EX  $operation
      * @return T
      */
     private function underLock(FilePath $lock, Closure $work, int $operation): mixed
@@ -491,7 +492,7 @@ final class Files implements FilesContract
      */
     private function readJsonFresh(FilePath $file): array
     {
-        $stat = FileStat::of($file, $this->confinement->resolved($file));
+        $stat = $this->stat($file);
 
         if ($file->place->isPrivate()) {
             $bytes = $this->contents->fresh($stat, fn () => $this->loaded($file, $stat, null));
@@ -508,7 +509,7 @@ final class Files implements FilesContract
 
     private function digestFresh(FilePath $file): string
     {
-        $stat = FileStat::of($file, $this->confinement->resolved($file));
+        $stat = $this->stat($file);
 
         if ($file->place->isPrivate()) {
             return $this->contents->fresh($stat, fn () => $this->hashed($file, $stat));
@@ -519,7 +520,7 @@ final class Files implements FilesContract
 
     private function readFresh(FilePath $file): string
     {
-        $stat = FileStat::of($file, $this->confinement->resolved($file));
+        $stat = $this->stat($file);
 
         if ($file->place->isPrivate()) {
             return $this->contents->fresh($stat, fn () => $this->loaded($file, $stat, null));
@@ -530,7 +531,7 @@ final class Files implements FilesContract
 
     private function readAtMostFresh(FilePath $file, int $bytes): string
     {
-        $stat = FileStat::of($file, $this->confinement->resolved($file));
+        $stat = $this->stat($file);
 
         return $this->contents->fresh($stat, fn () => $this->loaded($file, $stat, $bytes));
     }

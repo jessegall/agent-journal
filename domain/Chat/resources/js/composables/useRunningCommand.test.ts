@@ -17,10 +17,10 @@ function change(atMs: number, line: string | null, isRunning = true, agentId = "
 
 let scope: EffectScope;
 
-function follow(seed: RunningCommandData | null = null) {
+function follow(seed: RunningCommandData | undefined = undefined) {
     const agentId = ref("planner");
     const inboxId = ref("chat-1");
-    const seeded = ref<RunningCommandData | null>(seed);
+    const seeded = ref<RunningCommandData | undefined>(seed);
     scope = effectScope();
     const shown = scope.run(() => useRunningCommand(agentId, inboxId, seeded));
 

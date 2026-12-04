@@ -17,7 +17,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[TypeScript]
 final class PlanReaderData extends Data
 {
-    public readonly ReaderPage $reader;
+    public ReaderPage $reader;
 
     public function __construct(
         public readonly PlanCardData $card,

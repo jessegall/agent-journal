@@ -20,7 +20,7 @@ final readonly class DataClassScan implements FileScan
 {
     private const array FOLDERS = ['Data', 'Values'];
 
-    private const array SUPPORT_FOLDERS = ['Casts', 'Transformers', 'Validation', 'Normalizers', 'Mappers'];
+    private const array SUPPORT_FOLDERS = ['Attributes', 'Casts', 'Transformers', 'Validation', 'Normalizers', 'Mappers'];
 
     public function key(): string
     {

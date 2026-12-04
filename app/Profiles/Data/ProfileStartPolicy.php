@@ -117,7 +117,7 @@ final class ProfileStartPolicy extends Data
         return $this->access->decide($operation);
     }
 
-    public function freeze(string|null $profileKey, int|null $revision): StartPolicy
+    public function startPolicyOf(string|null $profileKey, int|null $revision): StartPolicy
     {
         return new StartPolicy(
             $this->access,

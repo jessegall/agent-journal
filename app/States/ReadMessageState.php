@@ -6,30 +6,33 @@ namespace App\States;
 
 use App\Actors\ActorReference;
 use App\Agents\Data\AgentText;
-use App\Agents\Inputs\StopRequested;
+use App\Agents\Inputs\SkillLoaded;
 use App\Agents\Inputs\ToolFinished;
 use App\Agents\Models\Agent;
 use App\Inboxes\Events\InboxLeft;
 use App\Inboxes\Models\Inbox;
+use App\Messages\Commands\RecordInboxDelivery\RecordInboxDeliveryCommand;
 use App\Messages\Events\MessageRead;
-use App\Messages\Events\MessageReadWorkFound;
 use App\Messages\Events\MessageSent;
 use App\Messages\Models\Message;
+use App\Skills\Commands\RecordSkillRead\RecordSkillReadCommand;
 use App\States\Attributes\StateType;
-use App\States\Concerns\ToolBudgetDecisions;
+use App\States\Behaviors\PreventsToolUse;
+use App\States\Behaviors\RefusesStop;
+use App\States\Contracts\ConversationFrame;
 use App\States\Contracts\Work\DurableState;
 use App\States\Contracts\Work\FinishingState;
 use App\States\Contracts\Work\InstructingState;
 use App\States\Contracts\Work\SubjectState;
 use App\States\Contracts\Work\UniqueSubjectState;
 use App\States\Contracts\Work\WaitingState;
+use App\States\Data\FactAddress;
 use App\States\Data\ReplyBudget;
 use App\States\Decisions\Decision;
 use App\States\References\SubjectReference;
 use App\States\StartPayloads\InboxReading;
 use App\States\StartPayloads\ReplyMessageStart;
 use App\Support\Data\RecordIdentity;
-use Carbon\CarbonImmutable;
 use Generator;
 
 /**
@@ -38,9 +41,9 @@ use Generator;
  * the answering state for that message; it finishes when nothing is unread.
  */
 #[StateType('core.messages.read', schemaVersion: 1)]
-final class ReadMessageState extends AgentState implements DurableState, FinishingState, InstructingState, SubjectState, UniqueSubjectState, WaitingState
+final class ReadMessageState extends AgentState implements ConversationFrame, DurableState, FinishingState, InstructingState, SubjectState, UniqueSubjectState, WaitingState
 {
-    use ToolBudgetDecisions;
+    private const int UNREAD_PAGE_LIMIT = 20;
 
     /**
      * The messages of this inbox the agent has not read, oldest first.
@@ -49,16 +52,12 @@ final class ReadMessageState extends AgentState implements DurableState, Finishi
      */
     private array $unreadIds = [];
 
-    private const int UNREAD_PAGE_LIMIT = 20;
-
     private int $toolUses = 0;
 
     /**
      * Whether the state has read the inbox's unread messages on entering; before that it is never finished.
      */
     private bool $hasEntered = false;
-
-    private bool $isRecovering = false;
 
     private readonly string $inboxId;
 
@@ -70,7 +69,6 @@ final class ReadMessageState extends AgentState implements DurableState, Finishi
     ) {
         $this->inboxId = $start->inboxId;
         $this->agentId = $start->agentId;
-        $this->isRecovering = $start->isRecovering;
     }
 
     public function subject(): SubjectReference
@@ -85,7 +83,7 @@ final class ReadMessageState extends AgentState implements DurableState, Finishi
 
     public function isFinished(): bool
     {
-        return $this->hasEntered && ! $this->isRecovering && ! $this->hasUnreadMessages();
+        return $this->hasEntered && ! $this->hasUnreadMessages();
     }
 
     public function isWaitingOnAgent(): bool
@@ -95,7 +93,27 @@ final class ReadMessageState extends AgentState implements DurableState, Finishi
 
     public function instruction(): AgentText
     {
-        return $this->mustActNow() ? $this->actNowText() : $this->unreadText();
+        if ($this->mustActNow()) {
+            return $this->actNowText();
+        }
+
+        return $this->unreadText();
+    }
+
+    public function behaviors(): array
+    {
+        return [
+            new PreventsToolUse($this->toolsRemaining(...), $this->actNowText(...), PreventsToolUse::isReadOnly(...)),
+            new RefusesStop($this->actNowText(), RefusesStop::afterRefusal(...)),
+        ];
+    }
+
+    /**
+     * The agent itself in this inbox: where what it does while this frame is on its stack is addressed.
+     */
+    public function conversationAddress(): FactAddress
+    {
+        return FactAddress::agentIn($this->agentId, $this->inboxId);
     }
 
     // ----------[ Lifecycle ]----------
@@ -104,21 +122,28 @@ final class ReadMessageState extends AgentState implements DurableState, Finishi
      * The state starts with every message of the inbox the agent has not read yet, oldest first; each has arrived in
      * the agent's session now.
      */
-    public function onEnter(): void
+    public function onEnter(): RecordInboxDeliveryCommand
     {
-        $this->readUnreadPage();
         $this->hasEntered = true;
+
+        return $this->readUnreadPage();
     }
 
     // ----------[ Hooks ]----------
 
-    public function onStopRequested(StopRequested $input): Decision
+    /**
+     * The agent read a skill while working in this inbox: the read is recorded with this conversation as where it came
+     * from, and no state below records it again.
+     *
+     * @return Generator<int, RecordSkillReadCommand|Decision>
+     */
+    public function onSkillLoaded(SkillLoaded $input): Generator
     {
-        if ($this->isFinished() || $input->stop->isAfterRefusedStop) {
-            return Decision::delegate();
-        }
+        $address = $this->conversationAddress();
 
-        return Decision::deny($this->actNowText());
+        yield new RecordSkillReadCommand($input->hook->sessionId, $input->skillKey, $input->evidence, $address);
+
+        yield Decision::allow();
     }
 
     public function onToolFinished(ToolFinished $input): Decision
@@ -132,18 +157,20 @@ final class ReadMessageState extends AgentState implements DurableState, Finishi
 
     /**
      * A message someone else sent into this inbox waits to be read, and has arrived in the agent's session.
+     *
+     * @return Generator<int, RecordInboxDeliveryCommand>
      */
-    public function onMessageSent(MessageSent $event): void
+    public function onMessageSent(MessageSent $event): Generator
     {
         if ($event->inboxId === $this->inboxId && ! $this->isOwnAgent($event->sender)) {
-            $this->readUnreadPage();
+            yield $this->readUnreadPage();
         }
     }
 
     /**
      * Reads the next page and starts reply work when the reader holds the grant.
      *
-     * @return Generator<int, ReplyMessageState>
+     * @return Generator<int, RecordInboxDeliveryCommand|ReplyMessageState>
      */
     public function onMessageRead(MessageRead $event): Generator
     {
@@ -151,26 +178,8 @@ final class ReadMessageState extends AgentState implements DurableState, Finishi
             return;
         }
 
-        $this->readUnreadPage();
+        yield $this->readUnreadPage();
         $this->toolUses = 0;
-
-        $reply = $this->replyFor($event->messageId);
-
-        if ($reply !== null) {
-            yield $reply;
-        }
-    }
-
-    /**
-     * @return Generator<int, ReplyMessageState>
-     */
-    public function onMessageReadWorkFound(MessageReadWorkFound $event): Generator
-    {
-        if ($event->inboxId !== $this->inboxId || $event->target->agentId !== $this->agentId) {
-            return;
-        }
-
-        $this->isRecovering = false;
 
         $reply = $this->replyFor($event->messageId);
 
@@ -191,12 +200,14 @@ final class ReadMessageState extends AgentState implements DurableState, Finishi
 
     // ----------[ Internals ]----------
 
-    private function readUnreadPage(): void
+    private function readUnreadPage(): RecordInboxDeliveryCommand
     {
         $agent = Agent::findExisting($this->agentId);
         $unread = Message::findUnreadIn($this->inboxId, $agent, self::UNREAD_PAGE_LIMIT);
-        $unread->each(fn (Message $message) => $message->markDelivered(CarbonImmutable::now()));
         $this->unreadIds = array_values($unread->modelKeys());
+        $reader = ActorReference::of($agent);
+
+        return new RecordInboxDeliveryCommand($this->inboxId, $reader, $this->unreadIds);
     }
 
     private function replyFor(string $messageId): ReplyMessageState|null
@@ -223,21 +234,33 @@ final class ReadMessageState extends AgentState implements DurableState, Finishi
         return $actor->isAgentOf($this->agentId);
     }
 
+    private function toolsRemaining(): int
+    {
+        return $this->budget->leftAfter($this->toolUses);
+    }
+
     private function mustActNow(): bool
     {
-        return ! $this->isFinished() && $this->budget->leftAfter($this->toolUses) === 0;
+        return $this->toolsRemaining() === 0;
     }
 
     private function unreadText(): AgentText
     {
         return AgentText::of('core.messages.unread', [
-            'count' => count($this->unreadIds),
-            'left' => $this->budget->leftAfter($this->toolUses),
+            'count' => $this->unreadCount(),
+            'left' => $this->toolsRemaining(),
         ]);
     }
 
     private function actNowText(): AgentText
     {
-        return AgentText::of('core.messages.read_now', ['count' => count($this->unreadIds)]);
+        return AgentText::of('core.messages.read_now', ['count' => $this->unreadCount()]);
+    }
+
+    private function unreadCount(): int
+    {
+        $agent = Agent::findExisting($this->agentId);
+
+        return Message::countUnreadIn($this->inboxId, $agent);
     }
 }

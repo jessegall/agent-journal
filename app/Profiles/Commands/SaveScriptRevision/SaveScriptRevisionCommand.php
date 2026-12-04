@@ -11,9 +11,11 @@ use App\Bus\Command;
 use App\Profiles\Data\ProfileKey;
 use App\Profiles\Policies\ProfileDraftPolicy;
 
-/** @extends Command<int> */
-#[Authorize(ProfileDraftPolicy::class, AccessType::Create)]
+/**
+ * @extends Command<int>
+ */
 #[RetainedActorRequestKey]
+#[Authorize(ProfileDraftPolicy::class, AccessType::Create)]
 final readonly class SaveScriptRevisionCommand extends Command
 {
     public function __construct(public ProfileKey $profile, public int $workingVersion, public int $savedRevision) {}

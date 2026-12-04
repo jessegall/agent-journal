@@ -204,7 +204,9 @@ final class Inbox extends JournalModel implements Assignee, LabelledInbox, Reada
 
     // ----------[ Scopes ]----------
 
-    /** @param Builder<self> $query */
+    /**
+     * @param  Builder<self>  $query
+     */
     #[Scope]
     protected function notRemoving(Builder $query): void
     {

@@ -42,6 +42,14 @@ const choice = useStartDriverChoice(
     (driver) => props.profiles.find((profile) => profile.key === profileKey.value)
         ?.driverDefaults?.drivers.find((entry) => entry.driver === driver),
 );
+const addedAccountId = ref<string | null>(null);
+watch([choice.accounts, addedAccountId], ([accounts, accountId]) => {
+    const account = accounts.find((entry) => entry.account.id === accountId);
+    if (account !== undefined) {
+        choice.chooseAccount(account);
+        addedAccountId.value = null;
+    }
+});
 watch(profileKey, () => {
     const account = choice.chosenAccount.value;
     if (account !== undefined) choice.chooseAccount(account);
@@ -163,10 +171,12 @@ function startFromAnywhere(event: KeyboardEvent): void {
                 </SettingRow>
                 <NewChatProjectPicker :projects="readyProjects" :choices="projects" :disabled="isStarting" />
                 <SettingRow compact title="Agent" class="py-2.5" data-new-chat-row="agent">
-                    <template v-if="choice.startable.value.length === 0">
-                        <NewChatAccountSetup :disabled="isStarting" />
-                    </template>
-                    <template v-else>
+                    <NewChatAccountSetup
+                        :show-trigger="choice.startable.value.length === 0"
+                        :disabled="isStarting"
+                        @added="addedAccountId = $event"
+                    />
+                    <template v-if="choice.startable.value.length > 0">
                         <AgentChoiceCard :choice="choice" :disabled="isStarting" @change-defaults="changeDefaults" />
                     </template>
                 </SettingRow>

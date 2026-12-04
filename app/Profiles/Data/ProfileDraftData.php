@@ -48,6 +48,7 @@ final class ProfileDraftData extends Data
         int $workingVersion = 0,
     ): self {
         $flowchart = null;
+
         if ($check->compiled !== null) {
             $flowchart = FlowGraphData::fromCompiled($check->compiled);
         }

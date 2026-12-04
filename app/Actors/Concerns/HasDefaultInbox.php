@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Actors\Concerns;
 
+use App\Actors\Contracts\DefaultInboxHolder;
 use App\Messages\Exceptions\InboxUnavailable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
@@ -11,9 +12,9 @@ use Illuminate\Database\Eloquent\Builder;
 /**
  * An actor model's default inbox, kept in its own default_inbox_id column.
  *
- * @phpstan-require-implements \App\Actors\Contracts\DefaultInboxHolder
- *
  * @property string|null $default_inbox_id
+ *
+ * @phpstan-require-implements DefaultInboxHolder
  */
 trait HasDefaultInbox
 {
@@ -41,14 +42,18 @@ trait HasDefaultInbox
         return $this->default_inbox_id !== null;
     }
 
-    /** Names the plain inbox on this locked actor row. */
+    /**
+     * Names the plain inbox on this locked actor row.
+     */
     public function nameDefaultInbox(string $inboxId): void
     {
         $this->default_inbox_id = $inboxId;
         $this->save();
     }
 
-    /** Takes the saved inbox into this already loaded model. */
+    /**
+     * Takes the saved inbox into this already loaded model.
+     */
     public function rememberDefaultInbox(string $inboxId): void
     {
         $this->default_inbox_id = $inboxId;

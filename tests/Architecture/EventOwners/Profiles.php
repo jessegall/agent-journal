@@ -18,8 +18,12 @@ use App\Profiles\Events\ProfileDraftChanged;
 use App\Profiles\Events\ProfileRunFinished;
 use App\Profiles\Events\ProfileRunStarted;
 use App\Profiles\Events\ProfileRunSuspended;
+use App\Profiles\Events\ScriptEditorBindingChanged;
+use App\Scripts\Events\ScriptTemplateChanged;
 use App\Scripts\Events\ScriptTestProgressed;
 use App\Scripts\Events\ScriptTestQueued;
+use App\Scripts\Models\ScriptTemplate;
+use App\Support\Data\RecordIdentity;
 use Tests\Architecture\Support\EventRole;
 
 /**
@@ -27,6 +31,13 @@ use Tests\Architecture\Support\EventRole;
  * listed.
  */
 return [
+    ScriptTemplateChanged::class => [
+        'role' => EventRole::RowFact,
+        'owner' => ['ScriptTemplate::create', 'ScriptTemplate::rename', 'ScriptTemplate::remove'],
+        'migrated' => true,
+        'producers' => [],
+        'sample' => fn () => new ScriptTemplateChanged(new RecordIdentity(ScriptTemplate::linkType(), '01arz3ndektsv4rrffq69g5fav')),
+    ],
     ScriptTestQueued::class => [
         'role' => EventRole::RowFact,
         'owner' => 'ScriptTestRun::create',
@@ -43,7 +54,12 @@ return [
     ],
     ProfileDraftChanged::class => [
         'role' => EventRole::RowFact,
-        'owner' => ['ProfileDraft::edit', 'ProfileDraft::keepRevision'],
+        'owner' => [
+            'ProfileDraft::replaceWorkingSource',
+            'ProfileDraft::keepRevision',
+            'ProfileDraft::stageSettings',
+            'ProfileDraft::finishSettings',
+        ],
         'migrated' => true,
         'producers' => [],
         'sample' => fn () => new ProfileDraftChanged('agent', 1, 0),
@@ -92,6 +108,8 @@ return [
             'SignInAttempt::takeReply',
             'SignInAttempt::complete',
             'SignInAttempt::end',
+            'SignInAttempt::recordCleanup',
+            'SignInAttempt::recordCredentialsPruned',
         ],
         'migrated' => true,
         'producers' => [],
@@ -138,5 +156,12 @@ return [
         'migrated' => true,
         'producers' => [],
         'sample' => fn () => new ProfileRunFinished('run', ProfileRunStatus::cases()[0]),
+    ],
+    ScriptEditorBindingChanged::class => [
+        'role' => EventRole::RowFact,
+        'owner' => 'ScriptEditorBinding::saveChange',
+        'migrated' => true,
+        'producers' => [],
+        'sample' => fn () => new ScriptEditorBindingChanged('binding', 'agent'),
     ],
 ];

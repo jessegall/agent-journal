@@ -1,68 +1,85 @@
 #!/bin/sh
-# Runs journal claude in a folder linked to a journal: it registers a new chat, writes its settings and runs the
-# program with the journal's hooks and tools. The stub passes JOURNAL_ORIGIN_FOLDER, JOURNAL_LINK_FOLDER, JOURNAL_BUNDLE.
+# Registers a terminal chat with the chosen server and starts it from its private home in .journal/<server>/<chat>.
+set +x
 set -u
 
 . "$JOURNAL_BUNDLE/lib/menu.sh"
-. "$JOURNAL_BUNDLE/lib/claude-login.sh"
+. "$JOURNAL_BUNDLE/lib/skills.sh"
+. "$JOURNAL_BUNDLE/lib/project-tools-menu.sh"
 
 main() {
-    local origin key program token session config name model effort fixed_model fixed_effort values
-    origin=$(cat "$JOURNAL_ORIGIN_FOLDER/origin")
-    key=$(cat "$JOURNAL_LINK_FOLDER/key")
+    local origin key program token reply session config name model effort fixed_model fixed_effort values
+    origin=$(cat "$JOURNAL_SERVER_FOLDER/origin")
+    if [ "${1:-}" = tools ]; then
+        shift
+        project_tools_menu "$origin" "$@"
+        exit $?
+    fi
+
+    key=$(cat "$JOURNAL_SERVER_FOLDER/key")
     program=$(choose_program "$origin" "${1:-}") || exit $?
     [ "$#" -eq 0 ] || shift
+    if [ "$program" = tools ]; then
+        project_tools_menu "$origin"
+        exit $?
+    fi
+
+    . "$JOURNAL_BUNDLE/lib/programs/$program.sh"
 
     name="$(basename "$PWD") $(date '+%d %b %H:%M')"
     fixed_model=$(option_value --model "$@")
     fixed_effort=$(option_value --effort "$@")
     values=$(choose_chat "$origin" "$program" "$name" "$fixed_model" "$fixed_effort" "$@") || exit $?
-    name=$(menu_value "$values" name)
-    model=$(menu_value "$values" model)
-    effort=$(menu_value "$values" effort)
+    name=$(menu_value "$values" name) || exit 1
+    model=$(menu_value "$values" model) || exit 1
+    effort=$(menu_value "$values" effort) || exit 1
 
     token=$(make_secret)
-    session=$(register_chat "$origin" "$key" "$program" "$token" "$name" "$model" "$effort") || stop_unregistered
-    [ -n "$session" ] || stop_unregistered
-    if menu_has_terminal && ! has_continue "$@"; then
-        if [ -z "$fixed_model" ]; then set -- --model "$model" "$@"; fi
-        if [ -z "$fixed_effort" ]; then set -- --effort "$effort" "$@"; fi
-    fi
-
-    config=$(write_chat_config "$origin" "$session" "$program") || stop_unconfigured
-    run_program "$program" "$config" "$token" "$@"
+    reply=$(register_chat "$origin" "$key" "$program" "$token" "$name" "$model" "$effort") || stop_unregistered
+    session=$(printf '%s' "$reply" | jq -er '.session | select(type == "string" and test("^[0-9a-z]+$"))') ||
+        stop_unregistered
+    config=$(write_chat_config "$origin" "$session" "$reply") || stop_unconfigured
+    run_program "$program" "$config" "$token" "$model" "$effort" "$@"
 }
 
 choose_program() {
-    local origin=$1 requested=$2 values name
-    case "$requested" in
-        claude) printf 'claude\n' ;;
-        '')
-            if ! menu_has_terminal; then
-                printf 'claude\n'
-                return
-            fi
-            name="$(basename "$PWD")"
-            values=$(show_chat_menu program "$origin" claude "$name" '' '') || return $?
-            menu_value "$values" program
-            ;;
-        *)
-            printf 'journal: start a chat here with: journal claude\n' >&2
-            return 2
-            ;;
-    esac
+    local origin=$1 requested=$2 values name first
+    if [ -n "$requested" ]; then
+        case "$requested" in
+            *[!a-z0-9-]*) ;;
+            *)
+                if jq -e --arg command "$requested" 'any(.[]; .command == $command)' "$JOURNAL_BUNDLE/drivers.json" >/dev/null
+                then
+                    printf '%s\n' "$requested"
+                    return
+                fi
+                ;;
+        esac
+        printf '%s\n' 'journal: choose a program from the journal menu.' >&2
+        return 2
+    fi
+
+    first=$(jq -er '.[0].command' "$JOURNAL_BUNDLE/drivers.json") || return 1
+    if ! menu_has_terminal; then
+        printf '%s\n' "$first"
+        return
+    fi
+
+    name=$(basename "$JOURNAL_PROJECT_ROOT")
+    values=$(show_menu program chat_state "$origin" "$first" "$name" '' '') || return $?
+    menu_value "$values" program
 }
 
 choose_chat() {
     local origin=$1 program=$2 name=$3 model=$4 effort=$5
     shift 5
     if menu_has_terminal && ! has_continue "$@"; then
-        show_chat_menu new-chat "$origin" "$program" "$name" "$model" "$effort"
+        show_menu new-chat chat_state "$origin" "$program" "$name" "$model" "$effort"
         return $?
     fi
 
     chat_state "$origin" "$program" "$name" "$model" "$effort" |
-        jq -r 'to_entries[] | select(.key == "defaultName" or .key == "model" or .key == "effort")
+        jq -er 'to_entries[] | select(.key == "defaultName" or .key == "model" or .key == "effort")
                | (if .key == "defaultName" then "name" else .key end) + "=" + (.value | tojson)'
 }
 
@@ -81,28 +98,31 @@ option_value() {
         argument=$1
         shift
         case "$argument" in
+            --) return ;;
+            -m) if [ "$option" = --model ]; then printf '%s' "${1:-}"; return; fi ;;
             "$option") printf '%s' "${1:-}"; return ;;
             "$option"=*) printf '%s' "${argument#*=}"; return ;;
         esac
     done
 }
 
-show_chat_menu() (
+show_menu() (
     local menu=$1 state
     shift
     state=$(mktemp "${TMPDIR:-/tmp}/journal-menu-state.XXXXXXXX") || return 1
     trap 'rm -f -- "$state"' 0
-    chat_state "$@" > "$state" || return 1
+    "$@" > "$state" || return 1
     menu_run "$JOURNAL_BUNDLE/menus/$menu.json" "$state"
 )
 
 chat_state() {
     local project folder
-    project=$(basename "$PWD")
-    folder="$JOURNAL_LINK_FOLDER/folder.json"
+    project=$(basename "$JOURNAL_PROJECT_ROOT")
+    folder="$JOURNAL_SERVER_FOLDER/folder.json"
     if [ ! -r "$folder" ]; then folder=/dev/null; fi
     jq -n --arg journal "$1" --arg program "$2" --arg name "$3" --arg model "$4" --arg effort "$5" \
-        --arg path "$PWD" --arg project "$project" --slurpfile folders "$folder" -f "$JOURNAL_BUNDLE/launcher-state.jq"
+        --arg path "$JOURNAL_PROJECT_ROOT" --arg project "$project" --slurpfile folders "$folder" \
+        --slurpfile programs "$JOURNAL_BUNDLE/drivers.json" -f "$JOURNAL_BUNDLE/launcher-state.jq"
 }
 
 make_secret() {
@@ -126,7 +146,7 @@ register_chat() {
         --data-urlencode "command=$3" --data-urlencode "name=$name" --data-urlencode "terminal=$terminal" \
         --data-urlencode "token_digest=$digest" --data-urlencode "model=$model" --data-urlencode "effort=$effort" \
         --header 'Accept: application/json' "$1/terminal/sessions") || return 1
-    printf '%s' "$reply" | sed -n 's/.*"session":"\([0-9a-z]*\)".*/\1/p'
+    printf '%s' "$reply"
 }
 
 stop_unregistered() {
@@ -138,36 +158,57 @@ stop_unregistered() {
     exit 1
 }
 
-# Each chat keeps its own program folder, with the journal's hooks and tools written from the bundle's templates.
 write_chat_config() (
-    local origin=$1 session=$2 program=$3 config
-    config="$JOURNAL_ORIGIN_FOLDER/agents/$session/$program"
+    local origin=$1 session=$2 reply=$3 config
+    config="$JOURNAL_SERVER_FOLDER/$session"
     umask 077
-    mkdir -p "$config" && chmod 700 "$config" || return 1
-    sed "s#__BUNDLE__#$JOURNAL_BUNDLE#g" "$JOURNAL_BUNDLE/claude-settings.json" > "$config/settings.json" || return 1
-    sed "s#__ORIGIN__#$origin#g" "$JOURNAL_BUNDLE/claude-mcp.json" > "$config/journal-mcp.json" || return 1
-    write_claude_state "$config" || return 1
-    copy_claude_login "$config" || return 1
+    mkdir "$config" || return 1
+    prepare_program "$config" "$origin" "$reply" || return 1
     printf '%s\n' "$config"
 )
 
 stop_unconfigured() {
-    printf 'journal: the chat configuration could not be written. Claude Code was not started.\n' >&2
+    printf 'journal: the chat configuration could not be written. No program was started.\n' >&2
     exit 1
 }
 
-# The token travels in the program's environment, never in an argument a process listing shows.
 run_program() {
-    local program CLAUDE_CONFIG_DIR JOURNAL_TOKEN JOURNAL_ORIGIN_FILE
-    program=$1
-    CLAUDE_CONFIG_DIR=$2
+    local program=$1 config=$2 model=$4 effort=$5 remaining argument
+    local JOURNAL_TOKEN JOURNAL_ORIGIN_FILE JOURNAL_CONTEXT_USAGE_READER
     JOURNAL_TOKEN=$3
-    JOURNAL_ORIGIN_FILE="$JOURNAL_ORIGIN_FOLDER/origin"
-    shift 3
-    export CLAUDE_CONFIG_DIR JOURNAL_TOKEN JOURNAL_ORIGIN_FILE
-    # The watcher follows the transcript for as long as this process, which becomes the program, lives.
-    sh "$JOURNAL_BUNDLE/watch-transcript.sh" "$CLAUDE_CONFIG_DIR" "$$" > /dev/null 2>&1 &
-    exec "$program" --setting-sources user --strict-mcp-config --mcp-config "$CLAUDE_CONFIG_DIR/journal-mcp.json" "$@"
+    JOURNAL_ORIGIN_FILE="$JOURNAL_SERVER_FOLDER/origin"
+    JOURNAL_CONTEXT_USAGE_READER="$JOURNAL_BUNDLE/$program-context-usage.jq"
+    shift 5
+    export JOURNAL_TOKEN JOURNAL_ORIGIN_FILE JOURNAL_CONTEXT_USAGE_READER
+
+    remaining=$#
+    while [ "$remaining" -gt 0 ]; do
+        argument=$1
+        shift
+        remaining=$((remaining - 1))
+        case "$argument" in
+            --model|-m|--effort)
+                [ "$remaining" -gt 0 ] || stop_unconfigured
+                shift
+                remaining=$((remaining - 1))
+                ;;
+            --model=*|--effort=*) ;;
+            --)
+                set -- "$@" "$argument"
+                while [ "$remaining" -gt 0 ]; do
+                    argument=$1
+                    shift
+                    set -- "$@" "$argument"
+                    remaining=$((remaining - 1))
+                done
+                ;;
+            *) set -- "$@" "$argument" ;;
+        esac
+    done
+
+    cd "$config" || stop_unconfigured
+    sh "$JOURNAL_BUNDLE/watch-transcript.sh" "$config" "$$" "$program" >/dev/null 2>&1 &
+    launch_program "$config" "$model" "$effort" "$@"
 }
 
 main "$@"

@@ -94,7 +94,9 @@ final readonly class AgentSessions
         return $session;
     }
 
-    /** Opens the session with its frozen policy before its stack becomes available. */
+    /**
+     * Opens the session with its frozen policy before its stack becomes available.
+     */
     public function reserve(
         Agent $agent,
         string $driver,
@@ -110,7 +112,7 @@ final readonly class AgentSessions
         }
 
         $pin = new StartProfilePin($profile->key, $revision->revision);
-        $policy = $revision->start_policy->freeze($profile->key, $revision->revision);
+        $policy = $revision->start_policy->startPolicyOf($profile->key, $revision->revision);
 
         return $this->lockForStart(
             $agent,

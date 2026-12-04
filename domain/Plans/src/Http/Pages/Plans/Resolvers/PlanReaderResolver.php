@@ -12,14 +12,18 @@ use Domain\Plans\Http\Requests\PlanRequest;
 use Domain\Plans\Http\View\PlanReaderView;
 use Domain\Plans\Models\Plan;
 use Domain\Plans\Repositories\PlanRepository as PlanCardResolver;
+use Domain\Plans\Support\Plan\PlanGraphEditor;
 use Domain\Plans\Support\PlanOutline;
 use Domain\Plans\Support\PlanReviewView;
-use Domain\Plans\Support\Plan\PlanGraphEditor;
 use Domain\Tasks\Contracts\TaskGraphQuery;
 use Domain\Tasks\Data\TaskGraph;
+use Spatie\LaravelData\Lazy;
+use Spatie\LaravelData\Optional;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
-/** @extends Resolver<PlanReaderView|null> */
+/**
+ * @extends Resolver<Lazy|Optional>
+ */
 final class PlanReaderResolver extends Resolver
 {
     public function __construct(
@@ -31,12 +35,17 @@ final class PlanReaderResolver extends Resolver
         private readonly PlanGraphEditor $editing,
     ) {}
 
-    public function resolve(): PlanReaderView|null
+    public function resolve(): Lazy|Optional
     {
         if (! $this->planRequest->routeIs('plans.plan')) {
-            return null;
+            return Optional::create();
         }
 
+        return Lazy::closure($this->read(...));
+    }
+
+    private function read(): PlanReaderView
+    {
         $id = $this->planRequest->planId();
         $plan = Plan::query()->findOr($id, fn () => throw new NotFoundHttpException());
         $card = $this->cards->cardOf($plan);
@@ -72,19 +81,19 @@ final class PlanReaderResolver extends Resolver
         return $this->editing->offered($graph, $number);
     }
 
-    private function outline(string $tab, Plan $plan, PlanCard $card): PlanReaderData|null
+    private function outline(string $tab, Plan $plan, PlanCard $card): PlanReaderData|Optional
     {
         if ($tab !== 'tasks') {
-            return null;
+            return Optional::create();
         }
 
         return $this->readerData($plan, $card);
     }
 
-    private function graph(string $tab, Plan $plan, string $number): TaskGraph|null
+    private function graph(string $tab, Plan $plan, string $number): TaskGraph|Optional
     {
         if ($tab !== 'graph') {
-            return null;
+            return Optional::create();
         }
 
         return $this->offeredGraph($plan, $number);

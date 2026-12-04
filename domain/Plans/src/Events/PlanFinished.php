@@ -7,11 +7,12 @@ namespace Domain\Plans\Events;
 use App\Actors\ActorReference;
 use App\Bus\Results\DefersUntilCommit;
 use App\Http\Navigation\Contracts\ClientUpdate;
+use App\Scripts\Contracts\ScriptAvailable;
 
 /**
  * A plan was finished, and who finished it. Raised only once the change has committed.
  */
-final readonly class PlanFinished implements ClientUpdate, PlanEvent
+final readonly class PlanFinished implements ClientUpdate, PlanEvent, ScriptAvailable
 {
     use DefersUntilCommit;
 

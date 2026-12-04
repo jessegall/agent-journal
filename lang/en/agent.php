@@ -136,6 +136,7 @@ return [
 
     'scripts' => [
         'rehearsal_stop' => '{reason}',
+        'guidance' => '{text}',
         'owner_request' => <<<'TEXT'
             Work on the script for profile {profile}. Use the script tools available to you.
             Reply to the owner by beginning your final words with [reply:{inbox}:{number}].
@@ -144,6 +145,8 @@ return [
             TEXT,
     ],
     'messages' => [
+        'terminal_wake' => "New work from the Journal:\n{work}",
+        'terminal_prompt' => "A message arrived in the Journal. Read it with messages_read_unread and reply there.\n\n{body}",
         'attention' => 'Something new waits for you in the journal: read your new messages with messages_read_unread '
             .'and answer them with messages_send',
         'unread' => 'You have {count} new message(s): read them with messages_read_unread within {left} tool uses',

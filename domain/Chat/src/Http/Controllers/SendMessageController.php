@@ -6,10 +6,10 @@ namespace Domain\Chat\Http\Controllers;
 
 use App\Bus\Attributes\Dispatches;
 use App\Bus\Contracts\CommandBus;
+use App\Http\Responses\PageActionResponses;
 use Domain\Chat\Commands\PostChatMessage\PostChatMessageCommand;
 use Domain\Chat\Data\MessageInput;
 use Illuminate\Http\RedirectResponse;
-use Illuminate\Routing\Redirector;
 
 /**
  * Sends the composer's message into the chat the window showed, with the files attached to it, as a reply when it
@@ -18,7 +18,7 @@ use Illuminate\Routing\Redirector;
 final readonly class SendMessageController
 {
     #[Dispatches(PostChatMessageCommand::class)]
-    public function __invoke(MessageInput $input, CommandBus $commands, Redirector $redirect): RedirectResponse
+    public function __invoke(MessageInput $input, CommandBus $commands, PageActionResponses $responses): RedirectResponse
     {
         $commands->run(new PostChatMessageCommand(
             $input->inboxId,
@@ -28,6 +28,6 @@ final readonly class SendMessageController
             $input->editorSaveVersion,
         ));
 
-        return $redirect->back(303);
+        return $responses->back();
     }
 }

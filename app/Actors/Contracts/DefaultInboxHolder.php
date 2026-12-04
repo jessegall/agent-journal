@@ -17,6 +17,9 @@ interface DefaultInboxHolder
      */
     public static function findHolder(string $id): static;
 
+    /**
+     * The actor of this id under its row lock, whatever it may do now.
+     */
     public static function findLockedHolder(string $id): static;
 
     /**
@@ -24,11 +27,18 @@ interface DefaultInboxHolder
      */
     public function defaultInboxId(): string;
 
+    /**
+     * Whether the actor names a default inbox yet.
+     */
     public function hasDefaultInbox(): bool;
 
-    /** Names the plain inbox on this locked actor row. */
+    /**
+     * Names the plain inbox on this locked actor row.
+     */
     public function nameDefaultInbox(string $inboxId): void;
 
-    /** Takes the saved inbox into this already loaded model. */
+    /**
+     * Takes the saved inbox into this already loaded model.
+     */
     public function rememberDefaultInbox(string $inboxId): void;
 }

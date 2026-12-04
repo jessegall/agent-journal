@@ -15,6 +15,8 @@ interface CommandAdmission
      */
     public function assess(EffectiveCommand $command): CommandDecision;
 
-    /** @param class-string<Command<mixed>> $command */
+    /**
+     * @param  class-string<Command<mixed>>  $command
+     */
     public function admits(string $command): AccessDecision;
 }

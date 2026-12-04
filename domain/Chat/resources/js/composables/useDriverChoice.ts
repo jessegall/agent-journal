@@ -13,23 +13,25 @@ export type DriverChoice = {
 };
 
 /**
- * The driver, account and model choices for an agent: the drivers the journal has, the accounts of the chosen driver
- * (only a signed-in one can be picked) and that driver's models. It starts from the given choice, such as the one the
- * agent runs on now.
+ * The account and model choices for an agent: every account of every driver (only a signed-in one can be picked), each
+ * named with its driver, and the chosen account's driver's models; the driver follows from the account. It starts
+ * from the given choice, such as the one the agent runs on now.
  */
 export function useDriverChoice(start: () => Partial<DriverChoice>) {
     const { drivers, startAccounts } = useAppContext();
-    const family = ref<string | null>(start().family ?? drivers.value[0]?.family ?? null);
     const accountId = ref<string | null>(start().accountId ?? null);
     const model = ref<string | null>(start().model ?? null);
 
-    const driverOptions = computed(() => drivers.value.map((look) => ({ value: look.family, label: look.label })));
-    const driverLabel = computed(
-        () => driverOptions.value.find((option) => option.value === family.value)?.label ?? "this driver",
+    const accounts = computed(() =>
+        startAccounts.value.flatMap((each) => each.accounts.map((account) => ({ ...account, driver: each.driver }))),
     );
-    const driverAccounts = computed(() => startAccounts.value.find((each) => each.driver === family.value));
-    const accounts = computed(() => driverAccounts.value?.accounts ?? []);
-    const defaultModel = computed(() => driverAccounts.value?.defaultModel ?? null);
+    const signedIn = computed(() => accounts.value.filter((choice) => choice.unavailableReason === null));
+    const account = computed(() => signedIn.value.find((choice) => choice.id === accountId.value));
+    const family = computed(() => account.value?.driver ?? start().family ?? null);
+    const driverLabel = computed(() => labelOf(family.value) ?? "this driver");
+    const defaultModel = computed(
+        () => startAccounts.value.find((each) => each.driver === family.value)?.defaultModel ?? null,
+    );
     const modelOptions = computed(() =>
         (drivers.value.find((look) => look.family === family.value)?.models ?? []).map((choice) => ({
             value: choice,
@@ -39,35 +41,46 @@ export function useDriverChoice(start: () => Partial<DriverChoice>) {
     const accountOptions = computed(() =>
         accounts.value.map((choice) => ({
             value: choice.id,
-            label: choice.unavailableReason === null ? choice.label : `${choice.label} · needs sign-in`,
+            label: accountLabelOf(choice.label, choice.driver, choice.unavailableReason !== null),
             disabled: choice.unavailableReason !== null,
         })),
     );
-    const signedIn = computed(() => accounts.value.filter((choice) => choice.unavailableReason === null));
-    const account = computed(() => signedIn.value.find((choice) => choice.id === accountId.value));
-    // A choice is whole once a driver, one of its signed-in accounts and a model are chosen.
+    // A choice is whole once one of the signed-in accounts and a model of its driver are chosen.
     const choice = computed<DriverChoice | null>(() => {
         const chosenAccount = account.value;
 
-        if (family.value === null) return null;
         if (chosenAccount === undefined) return null;
         if (model.value === null) return null;
 
         return {
-            family: family.value,
+            family: chosenAccount.driver,
             accountId: chosenAccount.id,
             accountRevision: chosenAccount.signInRevision,
             model: model.value,
         };
     });
 
-    // A driver chosen keeps the account and model it can, else its default account and default model.
+    function labelOf(driver: string | null): string | undefined {
+        return drivers.value.find((look) => look.family === driver)?.label;
+    }
+
+    function accountLabelOf(label: string, driver: string, needsSignIn: boolean): string {
+        const named = `${label} · ${labelOf(driver) ?? driver}`;
+
+        return needsSignIn ? `${named} · needs sign-in` : named;
+    }
+
+    // With no account given, the current driver's default account is chosen, else the first signed-in one.
+    if (account.value === undefined) {
+        const ofCurrent = signedIn.value.filter((option) => option.driver === start().family);
+        accountId.value =
+            (ofCurrent.find((option) => option.isDefault) ?? ofCurrent[0] ?? signedIn.value[0])?.id ?? null;
+    }
+
+    // An account of another driver keeps the model only when that driver has it, else takes the default model.
     watch(
         family,
         () => {
-            const kept = signedIn.value.find((option) => option.id === accountId.value);
-            accountId.value =
-                (kept ?? signedIn.value.find((option) => option.isDefault) ?? signedIn.value[0])?.id ?? null;
             const models = modelOptions.value.map((option) => option.value);
             model.value = model.value !== null && models.includes(model.value) ? model.value : defaultModel.value;
         },
@@ -78,7 +91,6 @@ export function useDriverChoice(start: () => Partial<DriverChoice>) {
         family,
         accountId,
         model,
-        driverOptions,
         driverLabel,
         accountOptions,
         modelOptions,

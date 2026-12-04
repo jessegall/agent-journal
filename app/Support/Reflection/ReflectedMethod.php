@@ -64,6 +64,14 @@ final class ReflectedMethod
         return $this->method->isStatic();
     }
 
+    /**
+     * Whether the method is public and called on an instance, not statically.
+     */
+    public function isPublicInstance(): bool
+    {
+        return $this->method->isPublic() && ! $this->method->isStatic();
+    }
+
     public function isAbstract(): bool
     {
         return $this->method->isAbstract();

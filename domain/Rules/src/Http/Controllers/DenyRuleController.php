@@ -6,10 +6,10 @@ namespace Domain\Rules\Http\Controllers;
 
 use App\Bus\Attributes\Dispatches;
 use App\Bus\Contracts\CommandBus;
+use App\Http\Responses\PageActionResponses;
 use Domain\Rules\Commands\DenyRule\DenyRuleCommand;
 use Domain\Rules\Http\Requests\ReviewRuleRequest;
 use Illuminate\Http\RedirectResponse;
-use Illuminate\Routing\Redirector;
 
 /**
  * Denies a proposed rule by running the DenyRuleCommand command, then returns to the page the review came from (303). A
@@ -19,10 +19,10 @@ use Illuminate\Routing\Redirector;
 final readonly class DenyRuleController
 {
     #[Dispatches(DenyRuleCommand::class)]
-    public function __invoke(ReviewRuleRequest $request, CommandBus $commands, Redirector $redirect): RedirectResponse
+    public function __invoke(ReviewRuleRequest $request, CommandBus $commands, PageActionResponses $responses): RedirectResponse
     {
         $commands->run(new DenyRuleCommand($request->ruleId()));
 
-        return $redirect->back(303);
+        return $responses->back();
     }
 }

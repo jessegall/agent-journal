@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Shell\Commands\IssueEvidencePermit;
 
+use App\Actors\ActorReference;
+use App\Actors\Contracts\ActorIdentity;
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
 use App\Bus\Command;
@@ -17,13 +19,16 @@ use App\Shell\Policies\ProcessAdministrationPolicy;
 #[Authorize(ProcessAdministrationPolicy::class, AccessType::Create)]
 final readonly class IssueEvidencePermitCommand extends Command
 {
+    public ActorReference $runner;
+
     public function __construct(
         public string $line,
         public string $workingFolder,
-        public string $runnerType,
-        public string $runnerId,
+        ActorIdentity $runner,
         public int $byteCap = 104_857_600,
         public int $secondsCap = 600,
         public int $minutesValid = 60,
-    ) {}
+    ) {
+        $this->runner = ActorReference::of($runner);
+    }
 }

@@ -14,7 +14,9 @@ use App\Profiles\Policies\ProfileAdministrationPolicy;
 use App\Profiles\ProfileSettingsService;
 use Spatie\LaravelData\Optional;
 
-/** @extends Resolver<ProfileSettingsEditorData|Optional> */
+/**
+ * @extends Resolver<ProfileSettingsEditorData|Optional>
+ */
 final class ProfileSettingsEditorResolver extends Resolver
 {
     public function __construct(

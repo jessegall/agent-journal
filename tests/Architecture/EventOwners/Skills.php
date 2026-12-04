@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Actors\ActorReference;
 use App\Skills\Enums\ReadEvidence;
 use App\Skills\Enums\SkillAccess;
 use App\Skills\Events\ProfileSkillAccessChanged;
@@ -11,7 +12,12 @@ use App\Skills\Events\SkillGenerationRetired;
 use App\Skills\Events\SkillRead;
 use App\Skills\Events\SkillReadAsked;
 use App\Skills\Events\SkillReadForgotten;
+use App\Skills\Events\SkillRefreshPublished;
 use App\Skills\Events\SkillsChanged;
+use App\Skills\Models\SkillReadEntry;
+use App\States\Data\ChangeOrigin;
+use App\Support\Data\RecordIdentity;
+use Carbon\CarbonImmutable;
 use Tests\Architecture\Support\EventRole;
 
 /**
@@ -19,6 +25,14 @@ use Tests\Architecture\Support\EventRole;
  * Each row fact names its owning transition and a sample; every other event names the files that send it.
  * EventProducerTest fails on any producer not listed here.
  */
+$sampleOrigin = fn () => ChangeOrigin::of(
+    '01jzzzzzzzzzzzzzzzzzzzzzzz',
+    new RecordIdentity(SkillReadEntry::linkType(), '01jzzzzzzzzzzzzzzzzzzzzzzz'),
+    CarbonImmutable::now(),
+    ActorReference::forAgent('agent'),
+    null,
+);
+
 return [
     SkillsChanged::class => [
         'role' => EventRole::RowFact,
@@ -32,7 +46,7 @@ return [
         'owner' => 'SkillReadEntry::create',
         'migrated' => true,
         'producers' => [],
-        'sample' => fn () => new SkillRead('session', 'journal', ReadEvidence::FullFileRead, 1),
+        'sample' => fn () => new SkillRead('session', 'journal', ReadEvidence::FullFileRead, 1, $sampleOrigin()),
     ],
     SkillReadForgotten::class => [
         'role' => EventRole::RowFact,
@@ -75,5 +89,12 @@ return [
         'migrated' => true,
         'producers' => [],
         'sample' => fn () => new ProfileSkillAccessChanged('profile', 'journal-shell', SkillAccess::Mandatory),
+    ],
+    SkillRefreshPublished::class => [
+        'role' => EventRole::RowFact,
+        'owner' => 'SkillRefreshRequest::publish',
+        'migrated' => true,
+        'producers' => [],
+        'sample' => fn () => new SkillRefreshPublished('request'),
     ],
 ];

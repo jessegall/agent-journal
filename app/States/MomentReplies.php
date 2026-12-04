@@ -27,8 +27,16 @@ final readonly class MomentReplies
     {
         $this->projects->forTarget($target, function () use ($target, $before, $after): void {
             foreach ($before->momentsOf($after) as $moment) {
-                $origin = new MomentReplyOrigin($moment->method(), $target, $this->children);
-                HandlerResult::drive($this->frames->forOrigin($origin), $moment->reply());
+                foreach ($moment->selections() as $selection) {
+                    $origin = new MomentReplyOrigin(
+                        $selection->receiver,
+                        $selection->method->name,
+                        $target,
+                        $this->children,
+                    );
+
+                    HandlerResult::drive($this->frames->forOrigin($origin), $selection->replyMoment());
+                }
             }
         });
     }

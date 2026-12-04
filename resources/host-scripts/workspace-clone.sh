@@ -1,29 +1,29 @@
 #!/bin/sh
-# Fills an empty workspace volume with a self-contained clone at the revision, with the deploy key read from input.
+# Fills an empty workspace with a self-contained clone, using a deploy key from input when supplied.
 # Usage: workspace-clone.sh <repository> <revision> <branch> <folder>
 set -eu
 
 main() {
     local repository="$1" revision="$2" branch="$3" folder="$4"
-    local GIT_SSH_COMMAND='ssh -i /tmp/deploy_key -o IdentitiesOnly=yes -o BatchMode=yes -o StrictHostKeyChecking=accept-new -o UserKnownHostsFile=/tmp/known_hosts'
-    export GIT_SSH_COMMAND
     [ -d "$folder/.git" ] && exit 0
-    keep_key
-    clone "$repository" "$revision" "$branch" "$folder" || { empty_folder "$folder"; exit 1; }
-    rm -f /tmp/deploy_key
-}
+    credentials=$(mktemp -d) || exit 1
+    trap 'rm -rf -- "$credentials"' EXIT
+    (umask 077; cat > "$credentials/deploy_key")
+    if [ -s "$credentials/deploy_key" ]; then
+        JOURNAL_GIT_CREDENTIALS=$credentials
+        GIT_SSH_COMMAND='ssh -i "$JOURNAL_GIT_CREDENTIALS/deploy_key" -o IdentitiesOnly=yes -o BatchMode=yes -o StrictHostKeyChecking=accept-new -o UserKnownHostsFile="$JOURNAL_GIT_CREDENTIALS/known_hosts"'
+        export JOURNAL_GIT_CREDENTIALS GIT_SSH_COMMAND
+    fi
 
-# The key lives in the private memory folder for this one clone.
-keep_key() {
-    umask 077
-    cat > /tmp/deploy_key
+    clone "$repository" "$revision" "$branch" "$folder" || { empty_folder "$folder"; exit 1; }
 }
 
 clone() {
     local repository="$1" revision="$2" branch="$3" folder="$4"
-    git clone --quiet --no-local --no-hardlinks --no-checkout --config core.hooksPath=/dev/null "$repository" "$folder"
-    git -C "$folder" checkout --quiet -B "$branch" "$revision"
-    git -C "$folder" remote remove origin
+    git clone --quiet --no-local --no-hardlinks --no-checkout --config core.hooksPath=/dev/null -- "$repository" "$folder" ||
+        return 1
+    git -C "$folder" checkout --quiet -B "$branch" "$revision" -- || return 1
+    git -C "$folder" remote remove origin || return 1
     rm -rf "$folder/.git/hooks"
 }
 

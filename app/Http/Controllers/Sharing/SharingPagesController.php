@@ -6,7 +6,7 @@ namespace App\Http\Controllers\Sharing;
 
 use App\Http\Pages\Gateways\GatewaysPage;
 use App\Http\Pages\Share\SharePage;
-use App\Http\Pages\SharePreview\SharePreviewPage;
+use App\Http\Pages\Shares\Preview\SharePreviewPage;
 use App\Http\Pages\Shares\SharesPage;
 use App\Http\Requests\Sharing\ShareRequest;
 

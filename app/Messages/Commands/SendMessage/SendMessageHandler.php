@@ -6,6 +6,7 @@ namespace App\Messages\Commands\SendMessage;
 
 use App\Actors\ActorReference;
 use App\Agents\Models\Agent;
+use App\Agents\Models\AgentSession;
 use App\Bus\Contracts\CommandHandler;
 use App\Bus\Results\AfterCommit;
 use App\Inboxes\Models\Inbox;
@@ -51,8 +52,11 @@ final readonly class SendMessageHandler implements CommandHandler
             return $messageId;
         }
 
-        foreach (InboxMember::resolveAttachedTo([$inbox->id], Agent::class) as $agent) {
-            if (! $sender->isSameAs($agent)) {
+        $recipients = InboxMember::resolveAttachedTo([$inbox->id], Agent::class);
+        $running = AgentSession::resolveRunningAgentIds(array_column($recipients, 'id'));
+
+        foreach ($recipients as $agent) {
+            if (! $sender->isSameAs($agent) && ! in_array($agent->id, $running, true)) {
                 yield new RequestMessageAttentionCommand($agent, $messageId)->afterCommit();
             }
         }

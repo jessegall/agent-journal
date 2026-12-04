@@ -49,6 +49,7 @@ final readonly class DataExits
     public static function basesIn(array $folders): array
     {
         $holds = [];
+        $subclasses = [];
         $crossing = [];
         $stored = [];
         $values = [];
@@ -59,6 +60,10 @@ final readonly class DataExits
                 array_push($crossing, ...$shape['sends'], ...$shape['stores']);
                 array_push($stored, ...$shape['stores']);
                 $returns[$shape['type']] = $shape['returns'];
+
+                if ($shape['parent'] !== null) {
+                    $subclasses[$shape['parent']][$shape['type']] = $shape['holds'];
+                }
 
                 // Only a value carries what it holds across the edge; a service's fields stay behind.
                 if ($shape['base'] !== null || $shape['isTyped']) {
@@ -75,13 +80,7 @@ final readonly class DataExits
             }
         }
 
-        // A parent and its subclasses cross together: a list of the parent holds the subclasses' values.
-        foreach ($values as $type => $shape) {
-            if ($shape['parent'] !== null && isset($values[$shape['parent']])) {
-                $holds[$type][] = $shape['parent'];
-                $holds[$shape['parent']][] = $type;
-            }
-        }
+        $holds = self::includeSubclasses($holds, $subclasses, array_keys($values));
 
         $reached = self::reachedFrom(self::resolvedCalls($crossing, $returns), $holds);
         $kept = self::reachedFrom(self::resolvedCalls($stored, $returns), $holds);
@@ -90,15 +89,38 @@ final readonly class DataExits
 
         foreach ($values as $type => $shape) {
             $needed = match (true) {
-                ! isset($reached[$type]) => 'Dto',
-                // A Resource only goes out; a value that is stored and read back stays Data.
+                // A model's asResource() is the only way its fields leave, so it is a Resource, unless stored and read back.
                 isset($modelResources[$type]) && ! isset($kept[$type]) => 'Resource',
+                ! isset($reached[$type]) => 'Dto',
                 default => 'Data',
             };
             $bases[$type] = ['base' => (string) $shape['base'], 'needed' => $needed];
         }
 
         return $bases;
+    }
+
+    /**
+     * @param  array<string, list<string>>  $holds
+     * @param  array<string, array<string, list<string>>>  $subclasses
+     * @param  list<string>  $parents
+     * @return array<string, list<string>>
+     */
+    private static function includeSubclasses(array $holds, array $subclasses, array $parents): array
+    {
+        $pending = $parents;
+
+        while ($pending !== []) {
+            $parent = array_pop($pending);
+
+            foreach ($subclasses[$parent] ?? [] as $type => $fields) {
+                $holds[$parent][] = $type;
+                $holds[$type] = [...$fields, $parent];
+                $pending[] = $type;
+            }
+        }
+
+        return $holds;
     }
 
     /**

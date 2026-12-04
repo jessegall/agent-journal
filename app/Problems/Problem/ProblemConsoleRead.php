@@ -29,7 +29,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
 
 /**
- * What the owner reads of the Problems console: the pill's counts, one page of Open or Ignored, one history group,
+ * What the owner reads of the problems console: the pill's counts, one page of Open or Ignored, one history group,
  * and the changes after a cursor. The owner check runs before any query; totals are SQL counts and the hidden split
  * is an anti-join on the exact fingerprint, so no row is loaded to count it.
  */

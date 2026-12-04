@@ -72,6 +72,18 @@ final readonly class DockerClient
         return self::stepsOf($response);
     }
 
+    public function hasImage(string $name): bool
+    {
+        $image = rawurlencode($name);
+        $response = $this->endpoint()->get("images/{$image}/json");
+
+        if ($response->notFound()) {
+            return false;
+        }
+
+        return $response->throw()->successful();
+    }
+
     /**
      * The steps a build answered with: one JSON object per line rather than one document, so each line is decoded on
      * its own; a failed step says so in its error field.

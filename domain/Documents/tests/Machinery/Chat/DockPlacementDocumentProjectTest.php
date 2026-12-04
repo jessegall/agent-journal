@@ -90,7 +90,9 @@ final class DockPlacementDocumentProjectTest extends TestCase
 
     private function dockOf(CreatedRecord $document): DockSourceCommand
     {
-        return new DockSourceCommand($this->conversationId, Document::linkType(), $document->id);
+        $source = Document::query()->withoutGlobalScopes()->findOrFail($document->id);
+
+        return new DockSourceCommand($this->conversationId, $source);
     }
 
     /**

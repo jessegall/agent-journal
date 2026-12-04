@@ -7,6 +7,7 @@ namespace App\Access\Models;
 use App\Mcp\Concerns\BoundedReads;
 use App\Mcp\Concerns\Linkable;
 use App\Records\Contracts\ReadableModel;
+use App\Support\Eloquent\Contracts\Identifiable;
 use App\Support\Eloquent\HasUlidKey;
 use Carbon\CarbonImmutable;
 use Laravel\Passkeys\Passkey as PackagePasskey;
@@ -25,7 +26,7 @@ use Laravel\Passkeys\Passkey as PackagePasskey;
  *
  * @mixin \Eloquent
  */
-final class Passkey extends PackagePasskey implements ReadableModel
+final class Passkey extends PackagePasskey implements Identifiable, ReadableModel
 {
     use BoundedReads;
     use HasUlidKey;

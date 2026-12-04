@@ -4,10 +4,6 @@ declare(strict_types=1);
 
 namespace App\Problems\Repositories\Support;
 
-use App\Sessions\Contracts\ProfileRepository;
-use App\Profiles\Data\ProfileKey;
-use App\Profiles\Data\ProfileSnapshot;
-use App\Profiles\Data\ProfileAuthorization;
 use App\Actors\Contracts\CurrentActor;
 use App\Agents\AgentInspection;
 use App\Agents\Enums\AgentAction;
@@ -17,7 +13,11 @@ use App\Agents\Models\Agent;
 use App\Agents\Models\AgentSession;
 use App\Agents\Models\AgentStartChoice;
 use App\Drivers\DriverService;
+use App\Profiles\Data\ProfileAuthorization;
+use App\Profiles\Data\ProfileKey;
+use App\Profiles\Data\ProfileSnapshot;
 use App\Sessions\Contracts\AgentDirectory as AgentDirectoryContract;
+use App\Sessions\Contracts\ProfileRepository;
 use App\Sessions\Enums\SessionActivityStatus;
 use App\States\Exceptions\StackTargetRefused;
 use App\Support\AgentStatus;

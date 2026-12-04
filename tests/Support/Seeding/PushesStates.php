@@ -6,15 +6,17 @@ namespace Tests\Support\Seeding;
 
 use App\Agents\Contracts\HookInput;
 use App\Agents\Models\AgentSession;
+use App\Agents\Models\AgentStackRow;
 use App\Drivers\Hooks\DriverCapabilities;
 use App\Drivers\Hooks\Enums\RewriteSupport;
 use App\Projects\Contracts\Work\StackTransaction;
-use App\States\AgentStacks;
 use App\States\AgentState;
 use App\States\Contracts\FrameFactory;
 use App\States\Data\StackTarget;
 use App\States\Frames\Frame;
 use App\States\HookReply;
+use App\States\Mutations\StatePush;
+use App\States\StackAccess;
 use Closure;
 use PHPUnit\Framework\Assert;
 
@@ -36,11 +38,18 @@ trait PushesStates
         $this->requests->during(
             fn () => $this->requests->asAgent($target->agentId, $target->sessionId),
             fn () => $this->app->make(StackTransaction::class)->run(
-                fn () => $this->app->make(AgentStacks::class)->push($target, $state),
+                fn () => $this->putFixtureStateOn($target, $state),
             ),
         );
 
         return $this;
+    }
+
+    private function putFixtureStateOn(StackTarget $target, AgentState $state): void
+    {
+        $this->app->make(StackAccess::class)->assertTargetGranted($target);
+        $row = AgentStackRow::findLockedFor($target);
+        $this->app->make(StatePush::class)->push($target, $row, $state);
     }
 
     /**

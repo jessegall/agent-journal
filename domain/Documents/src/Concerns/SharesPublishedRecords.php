@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Documents\Concerns;
 
 use App\Records\Contracts\ShareBudget;
+use App\Records\Contracts\ShareRecordProvider;
 use App\Records\Exceptions\RecordUnavailable;
 use App\Support\Data\RecordIdentity;
 use App\Support\ShareContentRequest;
@@ -21,7 +22,7 @@ use Domain\Documents\Models\Document;
  * linked targets, read only among the published records of that type, and the parent's live comments a page at a
  * time; any other target is ineligible.
  *
- * @phpstan-require-implements \App\Records\Contracts\ShareRecordProvider
+ * @phpstan-require-implements ShareRecordProvider
  */
 trait SharesPublishedRecords
 {

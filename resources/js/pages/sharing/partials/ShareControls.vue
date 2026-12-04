@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { retryShare, revokeShare } from "@generated/routes/sharing";
 import type { ShareControlsPartData } from "@generated/types/sharing";
 import { keyedPost } from "@shared/keyedPost";
 import { revealShareLink } from "@generated/routes/sharing";
@@ -45,7 +46,7 @@ function reveal(): void {
 
 function retry(): void {
     router.post(
-        `/sharing/shares/${props.id}/retry`,
+        retryShare.url({ share: props.id }),
         {},
         {
             headers: { "Idempotency-Key": crypto.randomUUID() },
@@ -56,7 +57,7 @@ function retry(): void {
 
 function revoke(): void {
     revealed.value = null;
-    router.delete(`/sharing/shares/${props.id}`, {
+    router.delete(revokeShare.url({ share: props.id }), {
         headers: { "Idempotency-Key": crypto.randomUUID() },
         preserveScroll: true,
     });

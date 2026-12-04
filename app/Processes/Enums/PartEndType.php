@@ -13,4 +13,12 @@ enum PartEndType: string
     case Exited = 'exited';
     case Signalled = 'signalled';
     case Unavailable = 'unavailable';
+
+    /**
+     * Whether a part that ended this way left an exit status.
+     */
+    public function hasStatus(): bool
+    {
+        return $this === self::Exited;
+    }
 }

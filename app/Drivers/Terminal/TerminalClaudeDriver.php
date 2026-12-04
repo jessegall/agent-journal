@@ -31,6 +31,11 @@ final readonly class TerminalClaudeDriver implements TerminalDriver
         return 'claude';
     }
 
+    public function defaultModel(): string
+    {
+        return 'sonnet';
+    }
+
     private function containerDriver(): ContainerDriver
     {
         return $this->containerDriver;

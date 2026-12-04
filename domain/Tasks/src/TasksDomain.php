@@ -35,6 +35,7 @@ use App\Support\SearchSource;
 use Domain\Comments\CommentsDomain;
 use Domain\Tasks\CommandMiddleware\RememberRefusedTaskStart;
 use Domain\Tasks\Commands\ApplyTaskWaits\ApplyTaskWaitsCommand;
+use Domain\Tasks\Commands\CreateTask\CreateTaskCommand;
 use Domain\Tasks\Commands\StartTask\StartTaskCommand;
 use Domain\Tasks\Contracts\TaskActivityRepository;
 use Domain\Tasks\Contracts\TaskAssignmentRepository;
@@ -112,9 +113,9 @@ use Domain\Tasks\Support\TaskLogSearchProvider;
 use Domain\Tasks\Support\TaskType;
 
 final class TasksDomain extends Domain implements
-    BaseStateProvider,
     AssignableContributor,
     AutoAssignmentProvider,
+    BaseStateProvider,
     CommandMiddlewareProvider,
     DraftProducerProvider,
     InternalAssignableContributor,
@@ -206,7 +207,7 @@ final class TasksDomain extends Domain implements
                 TaskText::class,
                 TaskType::class,
             )
-            ->commands(ApplyTaskWaitsCommand::class)
+            ->commands(ApplyTaskWaitsCommand::class, CreateTaskCommand::class)
             ->values(TaskWaitPair::class)
             ->exceptions(TaskMissing::class, TaskGraphChanged::class, TaskWaitRefused::class)
             ->build();

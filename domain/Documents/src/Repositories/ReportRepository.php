@@ -51,13 +51,12 @@ final readonly class ReportRepository implements ReportResolverContract
 
         $rows = $this->rowsOf($page, $filters);
 
-        return PublicationList::from([
-            'rows' => array_values($rows->all()),
-            'page' => $filters->page,
-            'hasNextPage' => $reports->count() > $size,
-            'next' => $reports->count() > $size ? $page->last()?->id : null,
-            'total' => $matches->count(),
-        ]);
+        $listed = array_values($rows->all());
+        $lastId = $page->last()?->id;
+        $fetchedCount = $reports->count();
+        $total = $matches->count();
+
+        return PublicationList::ofPage($listed, $filters->page, $fetchedCount, $size, $lastId, $total);
     }
 
     /**

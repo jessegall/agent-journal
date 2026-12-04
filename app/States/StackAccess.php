@@ -11,7 +11,7 @@ use App\Sessions\Exceptions\AgentContextMissing;
 use App\States\Data\StackTarget;
 use App\States\Exceptions\HookIdentityExpired;
 use App\States\Exceptions\StackTargetRefused;
-use App\Support\Inputs\Dtos\HookIdentity;
+use App\Support\Inputs\Data\HookIdentity;
 use Carbon\CarbonImmutable;
 
 /**

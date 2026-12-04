@@ -39,7 +39,7 @@ final class RefreshShareScopeControllerRefreshShareScopePostTest extends Guarded
         $configuration = ShareGatewayConfiguration::create(FakeShareGateway::settings());
         $journal->shareForADay('Design', $root, $configuration);
         $share = $journal->shareCalled('Design');
-        $preview = $journal->run(new SaveSharePreviewCommand($root->type, $root->id, [], $configuration->id));
+        $preview = $journal->run(new SaveSharePreviewCommand($root, [], $configuration->id));
 
         return RouteCall::as(Caller::User)
             ->parameters(['share' => $share->id])

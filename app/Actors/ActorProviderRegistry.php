@@ -167,7 +167,7 @@ final class ActorProviderRegistry implements
      */
     public function ownRead(Builder $query, string $ownerScope): void
     {
-        $actors = Container::getInstance()->make(CurrentActor::class);
+        $actors = $this->currentActors();
 
         if (! $actors->hasActor()) {
             return;
@@ -190,7 +190,7 @@ final class ActorProviderRegistry implements
      */
     public function readAcrossOwners(Builder $query, string $scope): void
     {
-        $type = Container::getInstance()->make(CurrentActor::class)->actor()->actorType();
+        $type = $this->currentActors()->actor()->actorType();
         $providerClass = $this->visibilityProviders->get($type);
 
         Container::getInstance()->make($providerClass)->readAcrossOwners($query, $scope);
@@ -198,7 +198,7 @@ final class ActorProviderRegistry implements
 
     public function canReadAcrossOwners(): bool
     {
-        $type = Container::getInstance()->make(CurrentActor::class)->actor()->actorType();
+        $type = $this->currentActors()->actor()->actorType();
 
         return Container::getInstance()->make($this->visibilityProviders->get($type))->canReadAcrossOwners();
     }
@@ -212,7 +212,7 @@ final class ActorProviderRegistry implements
      */
     public function ownRows(Builder $query, Closure $scope): void
     {
-        $actors = Container::getInstance()->make(CurrentActor::class);
+        $actors = $this->currentActors();
 
         if (! $actors->hasActor()) {
             $scope($query);
@@ -247,7 +247,7 @@ final class ActorProviderRegistry implements
      */
     public function admittableSessions(): array
     {
-        $actors = Container::getInstance()->make(CurrentActor::class);
+        $actors = $this->currentActors();
 
         if (! $actors->hasActor()) {
             return [];
@@ -286,5 +286,13 @@ final class ActorProviderRegistry implements
     {
         return $this->stackSessionProviders->find($type)
             ->map(fn (string $providerClass) => Container::getInstance()->make($providerClass));
+    }
+
+    /**
+     * The request's current actor, read when asked: the registry outlives a request, so it never keeps one.
+     */
+    private function currentActors(): CurrentActor
+    {
+        return Container::getInstance()->make(CurrentActor::class);
     }
 }

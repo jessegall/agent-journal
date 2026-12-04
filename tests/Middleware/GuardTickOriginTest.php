@@ -107,7 +107,7 @@ final class GuardTickOriginTest extends TestCase
         $this->passAt(0.0);
 
         $this->assertSame([], EngineFrameTime::resolveSettledAtFor(['effect-of-a']));
-        $this->assertSame(['a'], array_map(fn ($subject) => $subject->subjectId, $this->guard->checked));
+        $this->assertSame(['a'], array_map(fn ($subject) => $subject->subjectId(), $this->guard->checked));
         $this->assertTrue($this->app->make(FrameBaselines::class)->has('a'));
     }
 

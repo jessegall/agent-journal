@@ -32,8 +32,7 @@ final readonly class RecordChatMessage implements Listener
 
         $this->commands->run(new CreateChatMessageCommand(
             $event->inboxId,
-            Message::linkType(),
-            $event->messageId,
+            $message,
             $type,
         ));
     }

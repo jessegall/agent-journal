@@ -11,5 +11,5 @@ use App\Docker\Contracts\DockerService;
  */
 final readonly class StartsContainer
 {
-    public function __construct(private DockerService $docker) {}
+    public function __construct(public DockerService $docker) {}
 }

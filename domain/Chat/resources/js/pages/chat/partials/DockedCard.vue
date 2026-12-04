@@ -1,28 +1,19 @@
 <script setup lang="ts">
+import { ref } from "vue";
+import IconButton from "@components/button/IconButton.vue";
 import Icon from "@components/icon/Icon.vue";
 import type { IconName } from "@components/icon/Icon.vue";
-import IconButton from "@components/button/IconButton.vue";
+import HeaderBar from "@components/layout/HeaderBar.vue";
 
 /**
- * A card pinned to a chat, focusable and labelled with its title, docked: Enter opens the item. It shows its icon,
- * title and subline or the default slot, the trail slot's state, and Open and Undock at the end; it enters with a short
- * rise, none under reduced motion.
+ * A card docked beside a chat, focusable and labelled with its title: the header bar every docked card shares above
+ * its content, which sits flush and folds away. Enter opens it; it rises in, still under reduced motion.
  */
-withDefaults(
-    defineProps<{
-        title: string;
-        icon?: IconName;
-        subline?: string;
-        canOpen?: boolean;
-    }>(),
-    {
-        icon: undefined,
-        subline: undefined,
-        canOpen: true,
-    },
-);
+withDefaults(defineProps<{ title: string; icon: IconName; canOpen?: boolean }>(), { canOpen: true });
 
 defineEmits<{ open: []; undock: [] }>();
+
+const isFolded = ref(false);
 </script>
 
 <template>
@@ -30,25 +21,41 @@ defineEmits<{ open: []; undock: [] }>();
         role="group"
         tabindex="0"
         :aria-label="`${title}, docked`"
-        class="docked-card-enter relative flex items-center gap-2.5 overflow-hidden rounded-card border border-border-3 bg-raised py-2 pr-2 pl-3 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-focus"
+        class="docked-card-enter relative overflow-hidden rounded-card border border-border-3 bg-raised focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-focus"
+        data-docked-card
         @keydown.enter.self="canOpen && $emit('open')"
     >
-        <template v-if="icon">
-            <Icon :name="icon" :size="16" class="flex-none text-text-3" />
-        </template>
-        <div class="min-w-0 flex-1">
-            <slot>
-                <b class="block truncate font-medium text-text">{{ title }}</b>
-                <template v-if="subline">
-                    <small class="block text-badge text-text-3">{{ subline }}</small>
+        <HeaderBar :title="title" density="card">
+            <template #icon="{ size }">
+                <Icon :name="icon" :size="size" />
+            </template>
+            <template v-if="$slots.state" #status>
+                <slot name="state" />
+            </template>
+            <template #end>
+                <slot name="details" />
+                <template v-if="$slots.default">
+                    <IconButton
+                        icon="chevron"
+                        :label="isFolded ? `Unfold ${title}` : `Fold ${title}`"
+                        :expanded="!isFolded"
+                        size="sm"
+                        :class="{ 'rotate-90': !isFolded }"
+                        data-docked-card-fold
+                        @click="isFolded = !isFolded"
+                    />
                 </template>
-            </slot>
-        </div>
-        <slot name="trail" />
-        <template v-if="canOpen">
-            <IconButton icon="arrow" :label="`Open ${title}`" size="sm" @click="$emit('open')" />
+                <template v-if="canOpen">
+                    <IconButton icon="arrow" :label="`Open ${title}`" size="sm" @click="$emit('open')" />
+                </template>
+                <IconButton icon="close" :label="`Undock ${title}`" size="sm" @click="$emit('undock')" />
+            </template>
+        </HeaderBar>
+        <template v-if="$slots.default && !isFolded">
+            <div data-docked-card-content>
+                <slot />
+            </div>
         </template>
-        <IconButton icon="close" :label="`Undock ${title}`" size="sm" @click="$emit('undock')" />
     </div>
 </template>
 

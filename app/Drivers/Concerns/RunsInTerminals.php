@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace App\Drivers\Concerns;
 
 use App\Agents\Models\AgentSession;
+use App\Drivers\Contracts\AgentDriver;
+use App\Drivers\Contracts\TerminalDriver;
 use App\Drivers\Dtos\RunExit;
 use App\Drivers\Enums\WorkAdmission;
 use App\Drivers\Exceptions\TerminalDriverFixed;
@@ -17,8 +19,8 @@ use PhpOption\Option;
  * A terminal driver's runs: its own terminal on the host machine runs them, so the journal starts, ends and changes
  * nothing.
  *
- * @phpstan-require-implements \App\Drivers\Contracts\AgentDriver
- * @phpstan-require-implements \App\Drivers\Contracts\TerminalDriver
+ * @phpstan-require-implements AgentDriver
+ * @phpstan-require-implements TerminalDriver
  */
 trait RunsInTerminals
 {

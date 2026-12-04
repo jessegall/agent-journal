@@ -8,6 +8,7 @@ use App\Profiles\Data\ProfileAuthorization;
 use App\Scripts\Data\CompiledScript;
 use App\Scripts\Data\ScriptScenarioStep;
 use App\Scripts\Data\ScriptTestReceipt;
+use App\Scripts\Dtos\RehearsedEffects;
 use App\Scripts\ScriptCatalogue;
 use App\Scripts\ScriptMomentExecution;
 use App\Support\CommandRegistry;
@@ -16,20 +17,20 @@ final readonly class ScriptRehearsal
 {
     public function __construct(private ScriptMomentExecution $moments, private CommandRegistry $commands) {}
 
-    /**
-     * @return array{list<string>, list<string>, list<ScriptTestReceipt>}
-     */
     public function effects(
         CompiledScript $compiled,
         string $trigger,
         object $input,
         ProfileAuthorization $authorization,
         ScriptScenarioStep $step,
-    ): array {
+        ScriptTrace $trace,
+    ): RehearsedEffects {
         $allowed = [];
         $refused = [];
         $receipts = [];
-        foreach ($this->moments->dispatches($compiled, $trigger, $input) as $command) {
+        $run = $this->moments->dispatches($compiled, $trigger, $input, $trace);
+
+        foreach ($run as $command) {
             $key = ScriptCatalogue::nameOf($command::class);
             $grant = $this->commands->applicationAuthorizeOf($command::class);
 
@@ -44,6 +45,6 @@ final readonly class ScriptRehearsal
             }
         }
 
-        return [$allowed, $refused, $receipts];
+        return new RehearsedEffects($allowed, $refused, $receipts, $run->getReturn());
     }
 }

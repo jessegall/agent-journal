@@ -6,6 +6,7 @@ namespace Domain\Sequences\Events;
 
 use App\Actors\ActorReference;
 use App\Bus\Results\DefersUntilCommit;
+use App\Scripts\Contracts\ScriptAvailable;
 use App\States\Data\StackTarget;
 use App\Support\Data\RecordIdentity;
 use Domain\Sequences\Contracts\ChatLineSource;
@@ -15,7 +16,7 @@ use Domain\Sequences\Models\SequenceRun;
 /**
  * A sequence run started for an agent and session, raised inside the transaction that started it.
  */
-final readonly class SequenceStarted implements ChatLineSource, SequenceEvent, SequenceRunEvent
+final readonly class SequenceStarted implements ChatLineSource, ScriptAvailable, SequenceEvent, SequenceRunEvent
 {
     use DefersUntilCommit;
 

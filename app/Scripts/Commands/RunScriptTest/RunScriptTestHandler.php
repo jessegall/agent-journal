@@ -10,9 +10,11 @@ use App\Profiles\Exceptions\ProfileDraftRefused;
 use App\Profiles\Models\ProfileDraft;
 use App\Profiles\Models\ScriptEditorBinding;
 use App\Scripts\Contracts\ScriptChecker;
+use App\Scripts\Data\ScriptSource;
+use App\Scripts\Data\ScriptTestRunReceipt;
 use App\Scripts\Models\ScriptTestRun;
 use App\Scripts\Rehearsal\ScriptEventFactory;
-use App\Scripts\Resources\ScriptTestRunResource;
+use App\Scripts\ScriptExampleLibrary;
 use App\Sessions\Contracts\ProfileRepository;
 
 final readonly class RunScriptTestHandler implements CommandHandler
@@ -22,15 +24,23 @@ final readonly class RunScriptTestHandler implements CommandHandler
         private ScriptChecker $checks,
         private ScriptEventFactory $events,
         private ScriptRecordings $recordings,
+        private ScriptExampleLibrary $examples,
     ) {}
 
-    public function handle(RunScriptTestCommand $command): ScriptTestRunResource
+    public function handle(RunScriptTestCommand $command): ScriptTestRunReceipt
     {
         ScriptEditorBinding::assertAccessTo($command->profile, $command->dispatchedBy());
         $draft = ProfileDraft::findLockedForProfile($command->profile);
         $draft->assertWorkingVersion($command->workingVersion);
         $snapshot = $this->profiles->snapshotFor($command->profile);
-        $check = $this->checks->check($draft->workingSource());
+        $source = $draft->workingSource();
+
+        if ($command->scenario->example !== null) {
+            $example = $this->examples->find($command->scenario->example);
+            $source = ScriptSource::from(['text' => $example->source]);
+        }
+
+        $check = $this->checks->check($source);
         $compiled = $check->compiled ?? throw ProfileDraftRefused::invalidScript($command->profile);
         $scenario = $this->recordings->pin($command->scenario);
 
@@ -41,9 +51,17 @@ final readonly class RunScriptTestHandler implements CommandHandler
         }
 
         $run = ScriptTestRun::create(
-            $draft, $snapshot, $compiled, $scenario, $command->dispatchedBy(), $check->catalogueDigest,
+            $draft,
+            $snapshot,
+            $compiled,
+            $scenario,
+            $command->dispatchedBy(),
+            $check->catalogueDigest,
+            $source,
         );
 
-        return $run->asResource();
+        $resource = $run->asResource();
+
+        return ScriptTestRunReceipt::from($resource);
     }
 }

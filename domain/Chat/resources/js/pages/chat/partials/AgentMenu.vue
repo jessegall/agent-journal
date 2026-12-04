@@ -229,7 +229,9 @@ function endSession(): void {
                 <div class="flex items-center gap-2 border-b border-line py-2.5 pr-2 pl-3">
                     <DriverMark :driver="driverOf(agent) ?? ''" :size="16" />
                     <NameBlock tight>
-                        <template #title><b class="font-medium">{{ agent.name }}</b></template>
+                        <template #title
+                            ><b class="font-medium">{{ agent.name }}</b></template
+                        >
                         <template v-if="driverLine !== ''" #subline>
                             <span data-agent-driver-line>{{ driverLine }}</span>
                         </template>
@@ -269,10 +271,12 @@ function endSession(): void {
                                 <template #title>Projects</template>
                                 <template #subline>The folders it works in</template>
                             </NameBlock>
-                            <span v-if="agent.pendingRestart?.includes('projects')" title="Restarting">
-                                <Spinner />
-                                <span class="sr-only">Restarting</span>
-                            </span>
+                            <template v-if="agent.pendingRestart?.includes('projects')">
+                                <span title="Restarting">
+                                    <Spinner />
+                                    <span class="sr-only">Restarting</span>
+                                </span>
+                            </template>
                             <Icon name="chevron" :size="14" class="text-text-3" />
                         </Button>
                     </div>
@@ -294,42 +298,45 @@ function endSession(): void {
                     </Button>
                 </div>
                 <div class="border-t border-line px-1.5 py-1">
-                    <Button
-                        v-if="canRemove"
-                        variant="bare"
-                        type="button"
-                        class="flex w-full items-center gap-2 rounded-field px-1.5 py-1 text-left text-body text-danger hover:bg-danger/10 focus-visible:bg-danger/10"
-                        aria-haspopup="dialog"
-                        data-remove-chat
-                        @click="askRemove"
-                    >
-                        <Icon name="trash" :size="14" />
-                        Remove chat
-                    </Button>
-                    <Button
-                        v-else
-                        variant="bare"
-                        type="button"
-                        class="flex w-full items-center gap-2 rounded-field px-1.5 py-1 text-left text-body text-danger hover:bg-danger/10 focus-visible:bg-danger/10 disabled:text-text-4 disabled:hover:bg-transparent"
-                        :disabled="!canEnd"
-                        data-end-session
-                        @click="askEnd"
-                    >
-                        <Icon name="power" :size="14" />
-                        End session
-                    </Button>
+                    <template v-if="canRemove">
+                        <Button
+                            variant="bare"
+                            type="button"
+                            class="flex w-full items-center gap-2 rounded-field px-1.5 py-1 text-left text-body text-danger hover:bg-danger/10 focus-visible:bg-danger/10"
+                            aria-haspopup="dialog"
+                            data-remove-chat
+                            @click="askRemove"
+                        >
+                            <Icon name="trash" :size="14" />
+                            Remove chat
+                        </Button>
+                    </template>
+                    <template v-else>
+                        <Button
+                            variant="bare"
+                            type="button"
+                            class="flex w-full items-center gap-2 rounded-field px-1.5 py-1 text-left text-body text-danger hover:bg-danger/10 focus-visible:bg-danger/10 disabled:text-text-4 disabled:hover:bg-transparent"
+                            :disabled="!canEnd"
+                            data-end-session
+                            @click="askEnd"
+                        >
+                            <Icon name="power" :size="14" />
+                            End session
+                        </Button>
+                    </template>
                 </div>
             </div>
         </Popover>
-        <AgentProjectsDialog
-            v-if="isProjectsAsked"
-            :agent="agent"
-            :projects="projects"
-            :return-focus="anchor ?? undefined"
-            :refusal="projectRefusal"
-            @close="closeProjects"
-            @reopen="openProjects"
-        />
+        <template v-if="isProjectsAsked">
+            <AgentProjectsDialog
+                :agent="agent"
+                :projects="projects"
+                :return-focus="anchor ?? undefined"
+                :refusal="projectRefusal"
+                @close="closeProjects"
+                @reopen="openProjects"
+            />
+        </template>
         <template v-if="isRemoveAsked && removal">
             <RemoveChatDialog :inbox-id="removal.inboxId" :agent-ids="removal.agentIds" @close="closeRemove" />
         </template>

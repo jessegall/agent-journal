@@ -61,7 +61,6 @@ final class PhaseCheck extends JournalModel implements ReadableModel
         $check->actor_type = $recorder->type;
         $check->actor_id = $recorder->id;
 
-        $check->setAttribute($check->getKeyName(), $check->newUniqueId());
         $check->insertIfAbsent();
 
         return self::findOfReceipt($phase, $receipt->receiptId);

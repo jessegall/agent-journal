@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Docker\Concerns;
 
+use App\Docker\Contracts\DockerService;
 use App\Docker\Dtos\Container;
 use App\Docker\Dtos\ContainerStart;
 use Closure;
@@ -11,7 +12,7 @@ use Closure;
 /**
  * Removes a temporary Docker container after its caller finishes with it.
  *
- * @phpstan-require-implements \App\Docker\Contracts\DockerService
+ * @phpstan-require-implements DockerService
  */
 trait RunsTemporaryContainers
 {

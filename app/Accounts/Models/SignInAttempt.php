@@ -151,6 +151,7 @@ final class SignInAttempt extends JournalModel implements EventSource, ReadableM
     {
         $this->cleaned_at = CarbonImmutable::now();
         $this->saveAndAssert();
+        $this->raise(new SignInAttemptChanged($this->id, $this->driver, $this->status));
     }
 
     /**
@@ -160,6 +161,7 @@ final class SignInAttempt extends JournalModel implements EventSource, ReadableM
     {
         $this->credentials_pruned_at = CarbonImmutable::now();
         $this->saveAndAssert();
+        $this->raise(new SignInAttemptChanged($this->id, $this->driver, $this->status));
     }
 
     // ----------[ Predicates ]----------
@@ -241,7 +243,9 @@ final class SignInAttempt extends JournalModel implements EventSource, ReadableM
         return self::query()->live()->ofAccount($accountId)->newestFirst()->first();
     }
 
-    /** @return list<string> */
+    /**
+     * @return list<string>
+     */
     public static function resolveWatchIds(): array
     {
         $before = CarbonImmutable::now()->subMinute();
@@ -250,7 +254,9 @@ final class SignInAttempt extends JournalModel implements EventSource, ReadableM
         return array_values($attempts->all());
     }
 
-    /** @return list<string> */
+    /**
+     * @return list<string>
+     */
     public static function resolveCleanupIds(): array
     {
         $attempts = self::query()->needsCleanup()->oldestFirst()->limit(100)->pluck('id');
@@ -258,7 +264,9 @@ final class SignInAttempt extends JournalModel implements EventSource, ReadableM
         return array_values($attempts->all());
     }
 
-    /** @return list<string> */
+    /**
+     * @return list<string>
+     */
     public static function resolveOrphanedGenerationIds(): array
     {
         $attempts = self::query()->orphanedGeneration()->oldestFirst()->limit(100)->pluck('id');

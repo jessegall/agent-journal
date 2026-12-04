@@ -11,6 +11,7 @@ main() {
     printf '%s\n' "$*" >> "$STAND_IN/requests.log"
     case "$*" in
         *"/hooks/journal/agent-narrated") record_narration "$@" ;;
+        *"/hooks/journal/terminal-wake") terminal_wake ;;
         *"/hooks/"*) hook_reply "$@" ;;
         *"/terminal/sessions") cat "$STAND_IN/terminal-session" ;;
         *"/terminal/bundle/"*) cp "$STAND_IN/bundle.tar" "$(read_option --output "$@")" ;;
@@ -21,6 +22,11 @@ main() {
         *"/.docker/updater/update.sh -o "*) cp "$project/.docker/updater/update.sh" "$(read_option -o "$@")" ;;
         *"/archive/refs/heads/"*) tar -cz -C "$project" --transform 's,^,agent-journal-branch/,' .env.example scripts/lib ;;
     esac
+}
+
+terminal_wake() {
+    cat > "$STAND_IN/wake-config"
+    cat "$STAND_IN/wake-reply"
 }
 
 # A narration post's payload, one a line.

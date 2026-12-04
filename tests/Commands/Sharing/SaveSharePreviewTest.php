@@ -107,7 +107,7 @@ final class SaveSharePreviewTest extends SharingTestCase
         $this->expectException(SharingNotAllowed::class);
 
         $this->app->make(CommandBus::class)->run(
-            new SaveSharePreviewCommand($this->root->type, $this->root->id, [], $this->configuration->id),
+            new SaveSharePreviewCommand($this->root, [], $this->configuration->id),
         );
     }
 
@@ -117,7 +117,7 @@ final class SaveSharePreviewTest extends SharingTestCase
 
         $this->expectExceptionObject(ShareGatewayUnavailable::noDefault());
 
-        $this->app->make(CommandBus::class)->run(new SaveSharePreviewCommand($this->root->type, $this->root->id, []));
+        $this->app->make(CommandBus::class)->run(new SaveSharePreviewCommand($this->root, []));
     }
 
     public function test_a_preview_is_consumed_once_while_its_selection_is_unchanged(): void
@@ -172,7 +172,7 @@ final class SaveSharePreviewTest extends SharingTestCase
         $this->journal->actAsUserId($this->journal->ownerUser()->id);
 
         return $this->app->make(CommandBus::class)->run(
-            new SaveSharePreviewCommand($this->root->type, $this->root->id, $selectedIds, $this->configuration->id),
+            new SaveSharePreviewCommand($this->root, $selectedIds, $this->configuration->id),
         );
     }
 

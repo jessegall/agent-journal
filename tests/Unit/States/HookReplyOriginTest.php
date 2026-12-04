@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace Tests\Unit\States;
 
 use App\Bus\Exceptions\HandlerResultRefused;
-use App\Bus\Results\AfterCommit;
 use App\Drivers\Hooks\Enums\ReplyType;
 use App\Inboxes\Events\InboxOpened;
 use App\States\AgentState;
+use App\States\Behaviors\Behavior;
 use App\States\Data\StackTarget;
 use App\States\Decisions\ContextLine;
 use App\States\Decisions\Decision;
@@ -22,13 +22,10 @@ use Throwable;
 
 /**
  * A hook's answer is the same whether a part is returned or yielded: one decision, delegate unless given, lines and
- * effects in order, a plain fact and an AfterCommit alike, and a push may follow a denial. A second decision, an allow
- * and an array are refused, and a traversable that is no generator is read as one.
+ * effects in order. A state may push and a behavior may explicitly allow.
  */
 final class HookReplyOriginTest extends TestCase
 {
-    private const string STATE = 'TestState';
-
     private const string HOOK = 'onPreToolUse';
 
     public function test_a_returned_and_a_yielded_decision_give_the_same_reply(): void
@@ -86,14 +83,24 @@ final class HookReplyOriginTest extends TestCase
         );
     }
 
-    public function test_a_second_decision_and_an_allow_are_refused(): void
+    public function test_a_second_decision_is_refused(): void
     {
         $this->assertThrows(fn () => $this->reply((function (): Generator {
             yield Decision::delegate();
 
             yield Decision::deny('no');
         })()), HookReplyRefused::class);
-        $this->assertThrows(fn () => $this->reply(Decision::allow()), HookReplyRefused::class);
+    }
+
+    public function test_a_behavior_cannot_push_a_state(): void
+    {
+        $behavior = new class extends Behavior {};
+        $state = $this->createStub(AgentState::class);
+        $target = new StackTarget('agent', 'session');
+
+        $this->expectException(HandlerResultRefused::class);
+
+        HookReplyOrigin::replying($state, $behavior, self::HOOK, $target);
     }
 
     public function test_an_array_is_refused_returned_or_yielded(): void
@@ -114,7 +121,10 @@ final class HookReplyOriginTest extends TestCase
 
     private function reply(mixed $returned): HookReplyOrigin
     {
-        return HookReplyOrigin::replying($returned, self::STATE, self::HOOK, new StackTarget('agent', 'session'));
+        $state = new class extends AgentState {};
+        $target = new StackTarget('agent', 'session');
+
+        return HookReplyOrigin::replying($returned, $state, self::HOOK, $target);
     }
 
     /**

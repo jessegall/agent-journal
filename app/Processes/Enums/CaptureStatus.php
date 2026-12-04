@@ -19,4 +19,15 @@ enum CaptureStatus: string
     {
         return $this === self::Complete;
     }
+
+    /**
+     * Whether some of the output is gone for good: never fully stored, changed on disk, or removed.
+     */
+    public function isLost(): bool
+    {
+        return match ($this) {
+            self::Incomplete, self::Corrupt, self::Removed => true,
+            self::Recording, self::Complete => false,
+        };
+    }
 }

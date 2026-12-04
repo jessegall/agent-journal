@@ -8,20 +8,28 @@ use App\Access\Data\AccessPolicy;
 use App\Scripts\Contracts\ScriptExecution;
 use App\Scripts\Data\BooleanOperand;
 use App\Scripts\Data\NamedCommand;
+use App\Scripts\Data\ScriptCondition;
 use App\Scripts\Data\ScriptScenarioStep;
 use App\Scripts\Data\ScriptTestReceipt;
+use App\Scripts\Dtos\ObjectRead;
 use App\Scripts\ScriptExecution as ProductionExecution;
 use App\States\Engine\Dtos\StepOutcome;
 
 final class RecordedScriptExecution implements ScriptExecution
 {
-    /** @var list<string> */
+    /**
+     * @var list<string>
+     */
     public private(set) array $commands = [];
 
-    /** @var list<string> */
+    /**
+     * @var list<string>
+     */
     public private(set) array $refused = [];
 
-    /** @var list<ScriptTestReceipt> */
+    /**
+     * @var list<ScriptTestReceipt>
+     */
     public private(set) array $receipts = [];
 
     public function __construct(private readonly ScriptScenarioStep $step, private readonly AccessPolicy $access) {}
@@ -39,6 +47,7 @@ final class RecordedScriptExecution implements ScriptExecution
         }
 
         $this->commands[] = $command->key;
+
         if ($response === null) {
             return StepOutcome::uncertain("The scenario supplies no result for {$command->key}.");
         }
@@ -50,30 +59,26 @@ final class RecordedScriptExecution implements ScriptExecution
         return StepOutcome::failed("The recorded command {$command->key} failed.");
     }
 
-    public function check(BooleanOperand $condition): StepOutcome
+    public function check(ScriptCondition $condition): StepOutcome
     {
-        $key = "{$condition->object}.{$condition->member}";
-        $response = $this->step->readResponse($key);
-        if ($response === null) {
-            return StepOutcome::uncertain("The scenario supplies no value for {$key}.");
-        }
-
-        if ($response !== $condition->isNegated) {
-            return StepOutcome::completed('passed');
-        }
-
-        return StepOutcome::failed("{$key} did not pass.");
+        return $condition->check($this->read(...));
     }
 
-    public function branch(BooleanOperand $condition): StepOutcome
+    public function branch(ScriptCondition $condition): StepOutcome
+    {
+        return $condition->branch($this->read(...));
+    }
+
+    private function read(BooleanOperand $condition): ObjectRead
     {
         $key = "{$condition->object}.{$condition->member}";
         $response = $this->step->readResponse($key);
+
         if ($response === null) {
-            return StepOutcome::uncertain("The scenario supplies no value for {$key}.");
+            return ObjectRead::uncertain("The scenario supplies no value for {$key}.");
         }
 
-        return StepOutcome::completed($response !== $condition->isNegated ? 'true' : 'false');
+        return ObjectRead::value($response);
     }
 
     public function yieldToActor(string $guidance): StepOutcome

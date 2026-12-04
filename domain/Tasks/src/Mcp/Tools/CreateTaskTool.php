@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Tasks\Mcp\Tools;
 
 use App\Bus\Attributes\Dispatches;
+use App\Mcp\Concerns\CreatesInSelectedProject;
 use App\Mcp\Data\ToolResult;
 use App\Mcp\Support\ToolArguments;
 use App\Projects\Contracts\ProjectDestination;
@@ -16,7 +17,6 @@ use Laravel\Mcp\Server\Attributes\Description;
 use Laravel\Mcp\Server\Attributes\Name;
 use Laravel\Mcp\Server\Tools\Annotations\IsDestructive;
 use Laravel\Mcp\Server\Tools\Annotations\IsIdempotent;
-use PhpOption\None;
 
 #[IsIdempotent]
 #[IsDestructive(false)]
@@ -25,6 +25,8 @@ use PhpOption\None;
 #[Description('Open a task with its title and brief.')]
 final class CreateTaskTool extends TaskWriteTool
 {
+    use CreatesInSelectedProject;
+
     public function __construct(private readonly ProjectDestination $destination) {}
 
     protected function writeSchema(JsonSchema $schema): array
@@ -43,7 +45,7 @@ final class CreateTaskTool extends TaskWriteTool
         return new CreateTaskCommand(
             $title,
             $brief,
-            $this->projectId(),
+            $this->selectedProject(),
         );
     }
 
@@ -55,8 +57,4 @@ final class CreateTaskTool extends TaskWriteTool
     /**
      * The calling agent's project, which the task belongs to.
      */
-    private function projectId(): string
-    {
-        return $this->destination->projectFor(None::create());
-    }
 }

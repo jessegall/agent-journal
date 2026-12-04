@@ -14,7 +14,6 @@ use App\Support\AutoAssignmentInput;
 
 /**
  * Turns an actor's auto-assignment of one type on with candidates and size, against the revision the caller read.
- *
  * Admission reads holder eligibility and the candidate pool's target before locking the configuration.
  *
  * @extends Command<AutoAssignmentChange>

@@ -4,22 +4,46 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\StatePushes;
 
+use App\Agents\Models\AgentStackRow;
+use App\Bus\Contracts\StatePushes as Pushes;
+use App\States\AgentStack;
 use App\States\AgentState;
-use App\States\Contracts\Work\AgentStacks;
 use App\States\Data\StackTarget;
+use App\Support\Storage\FrameRecords;
+use App\Support\Ticks\TickingTypes;
+use Illuminate\Support\Collection;
 
 final readonly class WritesStack
 {
-    public function __construct(private AgentStacks $stacks) {}
+    public function __construct(private Pushes $stacks) {}
 
     public function start(StackTarget $target, AgentState $state): void
     {
-        $this->stacks->push($target, $state);
-        $this->stacks->pushForSession($target, $state);
+        $this->stacks->prepare('attempt', $target, $state);
+        $writer = $this->stacks->persistNext(...);
+        $writer('attempt');
     }
 
-    public function normalCollection(\Illuminate\Support\Collection $items): void
+    /**
+     * @param Collection<int, AgentState> $items
+     */
+    public function normalCollection(Collection $items, AgentState $state): void
     {
-        $items->count();
+        $items->push($state);
+    }
+
+    public function store(StackTarget $target, FrameRecords $records, TickingTypes $ticking): void
+    {
+        AgentStackRow::create($target, $records, $ticking);
+    }
+
+    public function edit(AgentStack $stack, AgentState $state): AgentStack
+    {
+        return $stack->withStateOnTop($state);
+    }
+
+    public function handOff(callable $accept): void
+    {
+        $accept($this->stacks);
     }
 }

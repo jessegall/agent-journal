@@ -5,16 +5,15 @@ declare(strict_types=1);
 namespace Domain\Chat\Http\Controllers\Membership;
 
 use App\Access\Models\User;
-use App\Actors\Contracts\CurrentActor;
 use App\Agents\Models\Agent;
 use App\Bus\Attributes\Dispatches;
 use App\Bus\Contracts\CommandBus;
+use App\Http\Responses\PageActionResponses;
 use App\Inboxes\Commands\LeaveInbox\LeaveInboxCommand;
 use App\Inboxes\Models\InboxMember;
 use Domain\Chat\Data\ChatInput;
 use Domain\Chat\Support\ChatDirectory;
 use Illuminate\Http\RedirectResponse;
-use Illuminate\Routing\Redirector;
 
 /**
  * Closes a group chat: every member leaves it; the viewer must manage its members.
@@ -25,9 +24,8 @@ final readonly class CloseChatController
     public function __invoke(
         ChatInput $input,
         ChatDirectory $chats,
-        CurrentActor $actors,
         CommandBus $commands,
-        Redirector $redirect,
+        PageActionResponses $responses,
     ): RedirectResponse {
         $chats->assertManages($input->inboxId);
 
@@ -36,6 +34,6 @@ final readonly class CloseChatController
             ...InboxMember::resolveAttachedTo([$input->inboxId], Agent::class),
         ]));
 
-        return $redirect->back(303);
+        return $responses->back();
     }
 }

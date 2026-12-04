@@ -55,6 +55,7 @@ final readonly class ProfileProposal
      * Reads a serialized proposal and refuses unknown fields.
      *
      * @param  array<string, mixed>  $configuration
+     *
      * @throws ProfileProposalRefused
      */
     public static function fromConfiguration(array $configuration): self

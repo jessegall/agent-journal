@@ -8,7 +8,6 @@ use App\Bus\CommandCall;
 use App\Bus\CommandNesting;
 use App\Bus\Contracts\CommandAdmission;
 use App\Bus\Contracts\CommandMiddleware;
-use App\Bus\Enums\CommandEntry;
 use App\States\Engine\Enums\CommandAdmissionStage;
 use App\Support\CommandRegistry;
 use Closure;
@@ -23,7 +22,7 @@ final readonly class CheckJobGrant implements CommandMiddleware
 
     public function handle(CommandCall $call, Closure $next): mixed
     {
-        if ($this->nesting->isNested() || $this->registry->entryOf($call->name()) !== CommandEntry::Application) {
+        if ($this->nesting->isNested() || ! $this->registry->isApplicationCommand($call->name())) {
             return $next($call);
         }
 

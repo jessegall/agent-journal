@@ -6,6 +6,7 @@ namespace App\Support\Data;
 
 use App\Actors\Concerns\ComparesTypeAndId;
 use App\Sharing\Exceptions\InvalidRecordIdentity;
+use App\Support\Eloquent\Contracts\Identifiable;
 use Illuminate\Support\Str;
 use Spatie\LaravelData\Data;
 
@@ -13,7 +14,7 @@ use Spatie\LaravelData\Data;
  * A record by its link alias, such as tasks.task, and its ULID. Whether the alias is registered is checked when
  * the record is resolved, not here.
  */
-final class RecordIdentity extends Data
+final class RecordIdentity extends Data implements Identifiable
 {
     use ComparesTypeAndId;
 
@@ -31,6 +32,25 @@ final class RecordIdentity extends Data
         if (! Str::isUlid($id)) {
             throw InvalidRecordIdentity::forId($type, $id);
         }
+    }
+
+    public static function of(Identifiable $record): self
+    {
+        if ($record instanceof self) {
+            return $record;
+        }
+
+        return new self($record->identityType(), $record->identityId());
+    }
+
+    public function identityType(): string
+    {
+        return $this->type;
+    }
+
+    public function identityId(): string
+    {
+        return $this->id;
     }
 
     /**

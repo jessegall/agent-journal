@@ -5,28 +5,45 @@ declare(strict_types=1);
 namespace Domain\Chat\Models;
 
 use App\Actors\ActorReference;
+use App\Http\Navigation\Enums\Icon;
 use App\Mcp\Concerns\BoundedReads;
 use App\Mcp\Concerns\Linkable;
 use App\Records\Contracts\AuthoredModel;
 use App\Records\Contracts\ReadableModel;
+use App\Support\Data\RecordIdentity;
 use App\Support\Eloquent\Accessor;
 use App\Support\Eloquent\JournalModel;
 use Carbon\CarbonImmutable;
+use Domain\Chat\Data\MarkSnapshot;
+use Domain\Chat\Dtos\MarkChange;
 use Domain\Chat\Enums\ActivityMarkKind;
+use Domain\Chat\Events\ActivityMarkShown;
 use Domain\Chat\Resources\ActivityMarkResource;
+use Illuminate\Database\Eloquent\Attributes\Scope;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 
 /**
- * Something an agent did beside talking, marked in its chat: a skill it read or a memory it kept or weighed.
+ * Something that happened beside the talk, marked in a chat: a skill an agent read, a memory it kept or weighed. A mark
+ * projected from a committed fact keeps the chat, the source it stands for, its version and the snapshot it shows; an
+ * older mark keeps its kind and subject.
  *
  * @property string $id
  * @property string $actor_type
  * @property string $actor_id
- * @property ActivityMarkKind $kind
- * @property string $subject
+ * @property ActivityMarkKind|null $kind
+ * @property string|null $subject
+ * @property string|null $chat_id
+ * @property string|null $source_type
+ * @property string|null $source_id
+ * @property int|null $version
+ * @property CarbonImmutable|null $occurred_at
+ * @property CarbonImmutable|null $first_visible_at
+ * @property MarkSnapshot|null $snapshot
  * @property CarbonImmutable|null $created_at
  * @property CarbonImmutable|null $updated_at
  * @property-read string $line
+ * @property-read Icon $icon
  *
  * @mixin \Eloquent
  */
@@ -42,7 +59,13 @@ final class ActivityMark extends JournalModel implements AuthoredModel, Readable
      */
     protected function casts(): array
     {
-        return ['kind' => ActivityMarkKind::class];
+        return [
+            'kind' => ActivityMarkKind::class,
+            'version' => 'integer',
+            'occurred_at' => 'immutable_datetime',
+            'first_visible_at' => 'immutable_datetime',
+            'snapshot' => MarkSnapshot::class,
+        ];
     }
 
     // ----------[ Constructors ]----------
@@ -60,6 +83,44 @@ final class ActivityMark extends JournalModel implements AuthoredModel, Readable
         $mark->save();
 
         return $mark;
+    }
+
+    /**
+     * The mark a source's first change makes, attributed to who acted and shown from when it first showed; it is kept
+     * once it shows the change.
+     */
+    public static function createForChange(MarkChange $change): self
+    {
+        $mark = new self();
+        $mark->chat_id = $change->address->inbox->id;
+        $mark->source_type = $change->source->type;
+        $mark->source_id = $change->source->id;
+        $mark->actor_type = $change->origin->actor->actorType();
+        $mark->actor_id = $change->origin->actor->actorId();
+        $mark->first_visible_at = CarbonImmutable::parse($change->firstVisibleAt);
+
+        return $mark;
+    }
+
+    // ----------[ Mutations ]----------
+
+    /**
+     * Shows the change's version of the source, when it is newer than the one shown: when it happened and its
+     * snapshot. Answers whether it changed.
+     */
+    public function show(MarkChange $change): bool
+    {
+        if ($this->version !== null && $this->version >= $change->version) {
+            return false;
+        }
+
+        $this->occurred_at = $change->origin->occurredAt();
+        $this->snapshot = $change->snapshot;
+        $this->version = $change->version;
+        $this->saveAndAssert();
+        $this->raise(new ActivityMarkShown($this->chat_id, $this->id));
+
+        return true;
     }
 
     // ----------[ Transformers ]----------
@@ -81,10 +142,28 @@ final class ActivityMark extends JournalModel implements AuthoredModel, Readable
      */
     protected function line(): Attribute
     {
-        return Accessor::get(fn () => $this->kind->line($this->subject));
+        return Accessor::get(fn () => $this->snapshot->line ?? $this->kind?->line((string) $this->subject) ?? '');
+    }
+
+    /**
+     * The icon the mark shows: its snapshot's, or the activity icon of an older mark.
+     *
+     * @return Attribute<Icon, never>
+     */
+    protected function icon(): Attribute
+    {
+        return Accessor::get(fn () => $this->snapshot->icon ?? Icon::Activity);
     }
 
     // ----------[ Queries ]----------
+
+    /**
+     * The mark already kept for the change's source in its chat, locked for this write; none before its first change.
+     */
+    public static function findLockedForChange(MarkChange $change): self|null
+    {
+        return self::query()->inChat($change->address->inbox->id)->forSource($change->source)->lockForUpdate()->first();
+    }
 
     /**
      * The agent that did what the mark says.
@@ -92,5 +171,27 @@ final class ActivityMark extends JournalModel implements AuthoredModel, Readable
     public function author(): ActorReference
     {
         return ActorReference::fromStored($this->actor_type, $this->actor_id);
+    }
+
+    // ----------[ Scopes ]----------
+
+    /**
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function inChat(Builder $query, string $chatId): void
+    {
+        $query->where('chat_id', $chatId);
+    }
+
+    /**
+     * The marks that stand for the source.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function forSource(Builder $query, RecordIdentity $source): void
+    {
+        $query->where('source_type', $source->type)->where('source_id', $source->id);
     }
 }

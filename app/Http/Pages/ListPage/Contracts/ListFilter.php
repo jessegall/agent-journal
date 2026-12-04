@@ -13,6 +13,9 @@ use Illuminate\Database\Eloquent\Model;
  */
 interface ListFilter
 {
+    /**
+     * The filter's name as the list shows it.
+     */
     public function label(): string;
 
     /**

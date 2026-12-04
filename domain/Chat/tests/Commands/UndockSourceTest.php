@@ -108,7 +108,7 @@ final class UndockSourceTest extends TestCase
         $added = $this->runKeyed($this->dockNote(), $key);
 
         $this->runKeyed(
-            new UndockSourceCommand($this->conversationId, (string) $added->placementId, Note::linkType(), $this->note->id),
+            new UndockSourceCommand($this->conversationId, (string) $added->placementId, $this->note),
             (string) Str::ulid(),
         );
 
@@ -127,8 +127,7 @@ final class UndockSourceTest extends TestCase
             new UndockSourceCommand(
                 $this->conversationId,
                 strtolower((string) Str::ulid()),
-                Note::linkType(),
-                $this->note->id,
+                $this->note,
             ),
             (string) Str::ulid(),
         );
@@ -140,7 +139,7 @@ final class UndockSourceTest extends TestCase
 
     private function dockNote(): DockSourceCommand
     {
-        return new DockSourceCommand($this->conversationId, Note::linkType(), $this->note->id);
+        return new DockSourceCommand($this->conversationId, $this->note);
     }
 
     /**

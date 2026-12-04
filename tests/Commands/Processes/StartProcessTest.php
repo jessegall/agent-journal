@@ -37,7 +37,7 @@ final class StartProcessTest extends TestCase
         $this->journal->owner()->agent('Builder')->holdSupervisorStarts();
     }
 
-    public function test_the_run_is_bound_to_the_agents_container_and_its_supervisor_started(): void
+    public function test_the_run_is_bound_to_the_agents_session_and_its_supervisor_started_with_no_container_yet(): void
     {
         $session = $this->journal->sessionOf('Builder');
         $session->runIn('container-1');
@@ -46,7 +46,7 @@ final class StartProcessTest extends TestCase
         $run = $this->journal->assertSupervisorStarted($number)->runOfOutput($number);
 
         $this->assertSame(
-            [RunOrigin::Watched, $session->id, 'container-1', 'read the composer file'],
+            [RunOrigin::Watched, $session->id, null, 'read the composer file'],
             [$run->origin, $run->initiating_session_id, $run->container_id, $run->name],
         );
     }

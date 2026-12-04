@@ -11,7 +11,7 @@ use App\Bus\Exceptions\HandlerResultRefused;
 use App\Bus\Results\HandlerResult;
 use App\Bus\Results\ResultFrame;
 use App\Bus\Results\ResultWork;
-use App\Drivers\Hooks\Enums\ReplyType;
+use App\States\Behaviors\Behavior;
 use App\States\Contracts\Events\Event;
 use App\States\Data\StackTarget;
 use App\States\Decisions\ContextLine;
@@ -25,7 +25,7 @@ use PhpOption\Option;
 /**
  * One state's hook method as an answer origin and its answer: it keeps its one decision, if it gave one,
  * its lines, the commands and facts it answered with and the states it pushes, in their order, for the walk to answer
- * with. A second decision, an allow and any plain value are refused.
+ * with. A second decision and any plain value are refused.
  */
 final class HookReplyOrigin implements ResultOrigin
 {
@@ -47,14 +47,16 @@ final class HookReplyOrigin implements ResultOrigin
     private array $pushes = [];
 
     private function __construct(
-        private readonly string $state,
+        private readonly StateParticipant $receiver,
         private readonly string $hook,
         private readonly StackTarget $target,
     ) {}
 
     public function method(): string
     {
-        return "{$this->state}::{$this->hook}";
+        $class = $this->receiver::class;
+
+        return "{$class}::{$this->hook}";
     }
 
     public function isCommand(): bool
@@ -76,6 +78,8 @@ final class HookReplyOrigin implements ResultOrigin
 
     public function assertEffectAllowed(Event|AgentState $effect): void
     {
+        Behavior::assertEffectAllowed($this->receiver, $effect, $this->method());
+
         if ($effect instanceof AgentState) {
             $this->pushes[] = $effect;
 
@@ -102,11 +106,7 @@ final class HookReplyOrigin implements ResultOrigin
         }
 
         if ($this->decision !== null) {
-            throw HookReplyRefused::secondDecision($this->state, $this->hook);
-        }
-
-        if ($control->replyType() === ReplyType::Allow) {
-            throw HookReplyRefused::allowIsPassing($this->state, $this->hook);
+            throw HookReplyRefused::secondDecision($this->receiver::class, $this->hook);
         }
 
         $this->decision = $control;
@@ -118,7 +118,7 @@ final class HookReplyOrigin implements ResultOrigin
     public function result(mixed $value): mixed
     {
         if ($value !== null) {
-            throw HookReplyRefused::notAnReply($this->state, $this->hook, $value);
+            throw HookReplyRefused::notAnReply($this->receiver::class, $this->hook, $value);
         }
 
         return null;
@@ -142,13 +142,17 @@ final class HookReplyOrigin implements ResultOrigin
      * @throws HookReplyRefused
      * @throws HandlerResultRefused when it answered an array, another iterable or a part no hook gives
      */
-    public static function replying(mixed $returned, string $state, string $hook, StackTarget $target): self
-    {
+    public static function replying(
+        mixed $returned,
+        StateParticipant $receiver,
+        string $hook,
+        StackTarget $target,
+    ): self {
         if (is_iterable($returned) && ! $returned instanceof Generator) {
-            throw HookReplyRefused::notAnReply($state, $hook, $returned);
+            throw HookReplyRefused::notAnReply($receiver::class, $hook, $returned);
         }
 
-        $origin = new self($state, $hook, $target);
+        $origin = new self($receiver, $hook, $target);
 
         HandlerResult::drive(new ResultFrame($origin, ResultWork::keptByOrigin()), $returned);
 

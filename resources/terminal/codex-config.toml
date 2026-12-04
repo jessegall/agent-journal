@@ -1,0 +1,13 @@
+project_root_markers = [".journal-chat"]
+cli_auth_credentials_store = "file"
+sandbox_mode = "workspace-write"
+
+[features]
+codex_hooks = true
+
+[mcp_servers.journal]
+url = __MCP_URL__
+bearer_token_env_var = "JOURNAL_TOKEN"
+
+[projects.__CHAT_HOME__]
+trust_level = "trusted"

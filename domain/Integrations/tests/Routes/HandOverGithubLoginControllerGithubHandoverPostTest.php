@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Tests\Routes;
 
-use Domain\Integrations\Support\GithubRepositories;
 use App\Support\Files\Enums\Place;
 use Domain\Integrations\Commands\HandOverGithubLogin\HandOverGithubLoginCommand;
 use Domain\Integrations\Enums\CredentialSource;
 use Domain\Integrations\Exceptions\GithubHandoverRefused;
 use Domain\Integrations\IntegrationsDomain;
 use Domain\Integrations\Models\IntegrationAccount;
+use Domain\Integrations\Support\GithubRepositories;
 use Domain\Integrations\Tests\Fixtures\IntegrationFixtures;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Testing\TestResponse;

@@ -45,7 +45,10 @@ final class GithubImport extends JournalModel implements ReadableModel
      */
     protected function casts(): array
     {
-        return ['status' => GithubImportStatus::class, 'failure_output' => GithubCloneOutputData::class];
+        return [
+            'status' => GithubImportStatus::class,
+            'failure_output' => GithubCloneOutputData::class,
+        ];
     }
 
     // ----------[ Constructors ]----------
@@ -113,7 +116,9 @@ final class GithubImport extends JournalModel implements ReadableModel
         $this->raise(new GithubImportChanged($this->id, $this->status));
     }
 
-    /** Stops an active import and revokes its relay credential. */
+    /**
+     * Stops an active import and revokes its relay credential.
+     */
     public function cancel(): void
     {
         if ($this->status->hasEnded()) {
@@ -126,7 +131,9 @@ final class GithubImport extends JournalModel implements ReadableModel
         $this->raise(new GithubImportChanged($this->id, $this->status));
     }
 
-    /** Saves new transfer progress and says whether the clone is still running. */
+    /**
+     * Saves new transfer progress and says whether the clone is still running.
+     */
     public function recordProgress(CloneProgressData $progress): bool
     {
         if ($this->status !== GithubImportStatus::Cloning) {
@@ -162,7 +169,9 @@ final class GithubImport extends JournalModel implements ReadableModel
         }
     }
 
-    /** @throws GithubImportRefused */
+    /**
+     * @throws GithubImportRefused
+     */
     private function assertWaiting(): void
     {
         if ($this->status !== GithubImportStatus::Waiting) {
@@ -218,14 +227,18 @@ final class GithubImport extends JournalModel implements ReadableModel
 
     // ----------[ Scopes ]----------
 
-    /** @param Builder<self> $query */
+    /**
+     * @param  Builder<self>  $query
+     */
     #[Scope]
     protected function newestFirst(Builder $query): void
     {
         $query->latest('id');
     }
 
-    /** @param Builder<self> $query */
+    /**
+     * @param  Builder<self>  $query
+     */
     #[Scope]
     protected function locked(Builder $query): void
     {

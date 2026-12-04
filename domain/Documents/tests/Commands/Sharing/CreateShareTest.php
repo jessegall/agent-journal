@@ -373,8 +373,7 @@ final class CreateShareTest extends SharingTestCase
 
         $this->journal->asOwner(
             new SaveSharePreviewCommand(
-                $this->document->shareIdentity()->type,
-                $this->document->id,
+                $this->document,
                 [],
                 $this->configuration->id,
             ),
@@ -428,7 +427,7 @@ final class CreateShareTest extends SharingTestCase
         $this->journal->actAsUserId($this->journal->ownerUser()->id);
 
         $saved = $this->app->make(CommandBus::class)->run(
-            new SaveSharePreviewCommand('binders.binder', TestIds::of(1), [], $second->id),
+            new SaveSharePreviewCommand(new RecordIdentity('binders.binder', TestIds::of(1)), [], $second->id),
         );
 
         config(['database.connections.second_creator' => config('database.connections.'.config('database.default'))]);
@@ -470,7 +469,7 @@ final class CreateShareTest extends SharingTestCase
     private function preview(array $selectedIds): SavedSharePreview
     {
         return $this->app->make(CommandBus::class)->run(
-            new SaveSharePreviewCommand($this->root->type, $this->root->id, $selectedIds, $this->configuration->id),
+            new SaveSharePreviewCommand($this->root, $selectedIds, $this->configuration->id),
         );
     }
 

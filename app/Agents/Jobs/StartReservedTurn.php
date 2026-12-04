@@ -8,7 +8,9 @@ use App\Agents\TurnStartService;
 use Illuminate\Contracts\Queue\ShouldQueueAfterCommit;
 use Illuminate\Foundation\Queue\Queueable;
 
-/** Starts a committed turn reservation. */
+/**
+ * Starts a committed turn reservation.
+ */
 final class StartReservedTurn implements ShouldQueueAfterCommit
 {
     use Queueable;

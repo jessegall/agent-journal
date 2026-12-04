@@ -37,6 +37,7 @@ final class RunSession implements ShouldQueueAfterCommit
     public function handle(JournalCommands $commands, Dispatcher $jobs, TurnStartService $turns): void
     {
         $request = $this->request;
+
         $admission = $commands->runAsJournal(
             CommandEntry::DriverWorker,
             'turn preparation',

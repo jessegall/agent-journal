@@ -45,4 +45,8 @@ return [
     'AgentSession::recordHeartbeatAt',
     'StopCheck::settle',
     'StopCheck::certify',
+    'Agent::setDispatch',
+    'SessionTurn::reserveContainerStart',
+    'SessionTurn::claimStart',
+    'SessionTurn::recordWatch',
 ];

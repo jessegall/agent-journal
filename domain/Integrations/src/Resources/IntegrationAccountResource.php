@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Resources;
 
+use App\Data\Attributes\Rules\ExternalId;
 use Carbon\CarbonImmutable;
 use Domain\Integrations\Enums\CredentialSource;
 use Domain\Integrations\Enums\IntegrationProvider;
@@ -25,6 +26,7 @@ final class IntegrationAccountResource extends Resource
         #[Ulid]
         public readonly string $actorId,
         public readonly IntegrationProvider $provider,
+        #[ExternalId('GitHub')]
         public readonly string $remoteId,
         public readonly string $login,
         public readonly CredentialSource $source,

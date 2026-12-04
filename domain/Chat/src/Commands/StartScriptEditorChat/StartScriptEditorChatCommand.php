@@ -12,10 +12,12 @@ use App\Bus\Command;
 use App\Profiles\Data\ProfileKey;
 use App\Profiles\Policies\ProfileAdministrationPolicy;
 
-/** @extends Command<string> */
-#[Authorize(ProfileAdministrationPolicy::class, AccessType::Edit)]
+/**
+ * @extends Command<string>
+ */
 #[ReadsOneSnapshot]
 #[RetainedActorRequestKey]
+#[Authorize(ProfileAdministrationPolicy::class, AccessType::Edit)]
 final readonly class StartScriptEditorChatCommand extends Command
 {
     public function __construct(public ProfileKey $profile) {}

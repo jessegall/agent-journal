@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Mcp\Dtos;
 
-use App\Data\Validation\ExternalId;
+use App\Data\Attributes\Rules\ExternalId;
 use JsonException;
 use Spatie\LaravelData\Dto;
 use Spatie\LaravelData\Exceptions\CannotCreateData;

@@ -6,17 +6,19 @@ namespace App\Mcp\Concerns;
 
 use App\Mcp\Support\Exceptions\LazyLoadRefused;
 use App\Mcp\Support\Exceptions\ModelReadAllRefused;
+use App\Records\Contracts\ReadableModel;
 use App\Records\Dtos\ReadOrder;
 use App\Support\BoundedReadBuilder;
 use App\Support\Reads\ReadMeter;
+use Illuminate\Contracts\Support\Arrayable;
 use Illuminate\Database\Query\Builder as QueryBuilder;
 
 /**
  * Guards the reads of a model: newest first unless the read names an order, no lazy load, no query in an accessor
  * and no read of every row. A model without a creation time overrides defaultReadOrder().
  *
- * @phpstan-require-implements \App\Records\Contracts\ReadableModel
- * @phpstan-require-implements \Illuminate\Contracts\Support\Arrayable<string, mixed>
+ * @phpstan-require-implements ReadableModel
+ * @phpstan-require-implements Arrayable<string, mixed>
  */
 trait BoundedReads
 {

@@ -13,19 +13,21 @@ use App\Drivers\Hooks\Enums\ReplyType;
 use App\States\Data\StackTarget;
 use App\States\Decisions\Decision;
 use App\States\Inputs\Contracts\HookHandler;
-use App\Support\Inputs\Dtos\HookIdentity;
+use App\Support\Inputs\Data\HookIdentity;
 use PhpOption\None;
 use PhpOption\Option;
 use Spatie\LaravelData\Optional;
 
-/** An accepted native arrival whose existing driver reply does not need a decision. */
-final readonly class NativeHookObservation implements HookInput, HookDecider
+/**
+ * An accepted native arrival whose existing driver reply does not need a decision.
+ */
+final readonly class NativeHookObservation implements HookDecider, HookInput
 {
     public const string TRIGGER = 'NativeHookObserved';
 
     /**
-     * @param array<string, mixed>|Optional $arguments
-     * @param array<string, mixed>|string|Optional|null $response
+     * @param  array<string, mixed>|Optional  $arguments
+     * @param  array<string, mixed>|string|Optional|null  $response
      */
     public function __construct(
         private HookIdentity $hook,
@@ -83,7 +85,9 @@ final readonly class NativeHookObservation implements HookInput, HookDecider
         return false;
     }
 
-    /** @return Option<ContextStartType> */
+    /**
+     * @return Option<ContextStartType>
+     */
     public function contextStart(): Option
     {
         return None::create();

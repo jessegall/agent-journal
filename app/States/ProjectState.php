@@ -9,27 +9,33 @@ use App\Agents\Inputs\ContextCompacted;
 use App\Agents\Inputs\PromptSubmitted;
 use App\Agents\Inputs\SessionStarted;
 use App\Projects\Events\ProjectRemovalRequested;
+use App\Projects\Models\Project;
+use App\Sessions\Data\SessionProjectVersion;
+use App\Sessions\Events\SessionProjectAdmitted;
 use App\Sessions\Events\SessionProjectChanged;
 use App\Sessions\Events\SessionProjectReleased;
+use App\Sessions\Models\SessionProject;
 use App\States\Attributes\StateType;
 use App\States\Attributes\StoredStateName;
 use App\States\Contracts\AcknowledgesContextLines;
 use App\States\Contracts\Work\FinishingState;
 use App\States\Contracts\Work\PassiveState;
 use App\States\Contracts\Work\SubjectState;
-use App\States\Contracts\Work\UniqueState;
+use App\States\Contracts\Work\UniqueSubjectState;
+use App\States\Data\ProjectAdmission;
 use App\States\Data\StackTarget;
 use App\States\Decisions\ContextLine;
 use App\States\Decisions\Decision;
 use App\States\References\SubjectReference;
 use App\States\StartPayloads\ProjectStart;
+use App\Support\Data\RecordIdentity;
 
 /**
  * The project a session works in, from its first admitted turn until it leaves: it notifies the agent its folder as a
  * context line until a reply held it, and refuses every request to remove the project while the session holds it. It never wakes the agent and leaves it resting.
  */
 #[StateType('core.projects.project', schemaVersion: 1)]
-final class ProjectState extends AgentState implements AcknowledgesContextLines, FinishingState, PassiveState, SubjectState, UniqueState
+final class ProjectState extends AgentState implements AcknowledgesContextLines, FinishingState, PassiveState, SubjectState, UniqueSubjectState
 {
     private const string RECEIPT_KEY = 'core.projects.arrived';
 
@@ -45,6 +51,8 @@ final class ProjectState extends AgentState implements AcknowledgesContextLines,
 
     private int $assignmentRevision;
 
+    private ProjectAdmission|null $admission = null;
+
     #[StoredStateName('released')]
     private bool $isReleased = false;
 
@@ -55,11 +63,24 @@ final class ProjectState extends AgentState implements AcknowledgesContextLines,
         $this->projectId = $start->projectId;
         $this->folder = $start->folder;
         $this->assignmentRevision = $start->assignmentRevision;
+
+        if ($start->admissionId !== null) {
+            $this->admission = ProjectAdmission::from([
+                'id' => $start->admissionId,
+                'revision' => $start->assignmentRevision,
+                'folder' => $start->folder,
+            ]);
+        }
     }
 
     public function subject(): SubjectReference
     {
         return new SubjectReference($this->projectId, 0);
+    }
+
+    public function stateSubject(): RecordIdentity
+    {
+        return new RecordIdentity(Project::linkType(), $this->projectId);
     }
 
     public function isFinished(): bool
@@ -70,7 +91,7 @@ final class ProjectState extends AgentState implements AcknowledgesContextLines,
     public function acknowledgeContextLine(string $receiptKey): void
     {
         if ($receiptKey === self::RECEIPT_KEY) {
-            $this->lastToldRevision = $this->assignmentRevision;
+            $this->lastToldRevision = $this->revision();
         }
     }
 
@@ -103,23 +124,54 @@ final class ProjectState extends AgentState implements AcknowledgesContextLines,
         $this->reply($event->projectId === $this->projectId, $event);
     }
 
+    public function onSessionProjectAdmitted(SessionProjectAdmitted $event): void
+    {
+        $this->applySnapshot($event->version, $event->folder);
+    }
+
     public function onSessionProjectChanged(SessionProjectChanged $event): void
     {
-        if ($event->sessionId === $this->sessionId && $event->projectId === $this->projectId) {
-            $start = ProjectRootState::startFor($this->target(), $this->projectId);
-            $this->folder = $start->folder;
-            $this->assignmentRevision = $start->assignmentRevision;
-        }
+        $this->applySnapshot($event->version, $event->folder);
     }
 
     public function onSessionProjectReleased(SessionProjectReleased $event): void
     {
-        if ($event->sessionId === $this->sessionId && $event->projectId === $this->projectId) {
-            $this->isReleased = true;
+        $version = $event->version;
+
+        $held = $this->admission;
+        $isRetiringOlderWork = $held !== null && ($version->rowId !== $held->id || $version->revision <= $held->revision);
+
+        if (! $this->matches($version) || $isRetiringOlderWork) {
+            return;
         }
+
+        $this->isReleased = ! SessionProject::hasProject($this->sessionId, $this->projectId);
     }
 
     // ----------[ Internals ]----------
+
+    private function applySnapshot(SessionProjectVersion $version, string $folder): void
+    {
+        $held = $this->admission;
+        $isSeen = $held !== null && $version->rowId === $held->id && $version->revision <= $held->revision;
+
+        if ($isSeen || ! $this->matches($version) || ! SessionProject::hasVersion($version)) {
+            return;
+        }
+
+        $this->admission = ProjectAdmission::from([
+            'id' => $version->rowId,
+            'revision' => $version->revision,
+            'folder' => $folder,
+        ]);
+
+        $this->lastToldRevision = null;
+    }
+
+    private function matches(SessionProjectVersion $version): bool
+    {
+        return $version->sessionId === $this->sessionId && $version->projectId === $this->projectId;
+    }
 
     private function target(): StackTarget
     {
@@ -142,12 +194,22 @@ final class ProjectState extends AgentState implements AcknowledgesContextLines,
      */
     private function arrival(): ContextLine|Decision
     {
-        if ($this->lastToldRevision === $this->assignmentRevision) {
+        if ($this->lastToldRevision === $this->revision()) {
             return Decision::delegate();
         }
 
-        $agentText = AgentText::of('core.projects.arrived', ['folder' => $this->folder]);
+        $folder = $this->admission === null ? $this->folder : $this->admission->folder;
+        $agentText = AgentText::of('core.projects.arrived', ['folder' => $folder]);
 
         return new ContextLine($agentText, self::RECEIPT_KEY);
+    }
+
+    private function revision(): int
+    {
+        if ($this->admission === null) {
+            return $this->assignmentRevision;
+        }
+
+        return $this->admission->revision;
     }
 }

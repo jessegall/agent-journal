@@ -44,9 +44,7 @@ const isSubmitting = ref(false);
 const readFailed = ref(false);
 const notice = ref("");
 const agent = computed(() => editor.value?.chat?.agents.find(({ id }) => id === editor.value?.chat?.selectedAgentId));
-const capabilities = computed(() => [
-    words.reads, words.writes, words.checks, words.tests, words.saves,
-]);
+const capabilities = computed(() => [words.reads, words.writes, words.checks, words.tests, words.saves]);
 
 function load(): void {
     readFailed.value = false;
@@ -68,11 +66,17 @@ onMounted(load);
 function change(address: string): void {
     notice.value = "";
     isSubmitting.value = true;
-    keyedPost(address, {}, crypto.randomUUID(), {
-        onRefused: (reason) => (notice.value = reason ?? words.refused),
-        onUncertain: () => (notice.value = props.texts.noAnswer),
-        onFinish: () => (isSubmitting.value = false),
-    }, ["editorConversation"]);
+    keyedPost(
+        address,
+        {},
+        crypto.randomUUID(),
+        {
+            onRefused: (reason) => (notice.value = reason ?? words.refused),
+            onUncertain: () => (notice.value = props.texts.noAnswer),
+            onFinish: () => (isSubmitting.value = false),
+        },
+        ["editorConversation"],
+    );
 }
 
 function loadDock(token: string): void {
@@ -81,60 +85,101 @@ function loadDock(token: string): void {
 </script>
 
 <template>
-    <div v-if="editor" class="flex min-h-full flex-col">
-        <StatusBanner v-if="notice" :title="notice" tone="danger" class="mx-4 mb-2" />
-        <template v-if="editor.chat">
-            <header class="flex flex-wrap items-center gap-2 border-b border-line px-4 pb-2.5">
-                <div class="mr-auto flex min-w-0 flex-col">
-                    <h2 class="text-body font-semibold">{{ words.agent }}</h2>
-                    <StateBadge v-if="agent" :label="agent.status.label" :tone="agent.status.sessionStatus === 'working' ? 'busy' : 'quiet'" />
-                </div>
-                <Button v-if="editor.replaceAddress" size="sm" variant="bordered" :disabled="isSubmitting" @click="change(editor.replaceAddress)">
-                    {{ words.newChat }}
-                </Button>
-                <Button v-if="editor.removeAddress" size="sm" variant="bordered" :disabled="isSubmitting" @click="change(editor.removeAddress)">
-                    {{ words.remove }}
-                </Button>
-            </header>
-            <StatusBanner v-if="editor.isStopped" :title="words.stopped" :detail="words.wake" class="m-4" />
-            <ChatPane
-                :chat="editor.chat"
-                :load-more="loadDock"
-                protected-prop="editorConversation"
-                :editor-working-version="workingVersion"
-                :editor-placement="editor.placement ?? undefined"
-            />
-            <div v-if="hasTests" class="flex justify-end border-t border-line px-4 py-2">
-                <Button size="sm" variant="bordered" @click="emit('showTests')">{{ words.testResults }}</Button>
-            </div>
-        </template>
-        <section v-else class="space-y-2 px-4 pb-4">
-            <h2 class="text-body font-semibold">{{ words.title }}</h2>
-            <p class="text-small text-text-3">{{ words.detail }}</p>
-            <SettingGroup :label="words.agent">
-                <div class="space-y-2 p-3">
-                    <div class="flex items-center justify-between gap-2">
-                        <p class="text-field font-semibold">{{ words.agent }}</p>
-                        <Chip><code>{{ words.profile }}</code></Chip>
+    <template v-if="editor">
+        <div class="flex min-h-full flex-col">
+            <template v-if="notice">
+                <StatusBanner :title="notice" tone="danger" class="mx-4 mb-2" />
+            </template>
+            <template v-if="editor.chat">
+                <header class="flex flex-wrap items-center gap-2 border-b border-line px-4 pb-2.5">
+                    <div class="mr-auto flex min-w-0 flex-col">
+                        <h2 class="text-body font-semibold">{{ words.agent }}</h2>
+                        <template v-if="agent">
+                            <StateBadge
+                                :label="agent.status.label"
+                                :tone="agent.status.sessionStatus === 'working' ? 'busy' : 'quiet'"
+                            />
+                        </template>
                     </div>
-                    <p class="text-small text-text-2">{{ words.knowledge }}</p>
-                    <ul class="space-y-1 text-small">
-                        <li v-for="capability in capabilities" :key="capability" class="flex items-start gap-2">
-                            <Icon name="tick" :size="13" class="text-tone-good" /> {{ capability }}
-                        </li>
-                        <li class="flex items-start gap-2 text-text-3">
-                            <Icon name="lock" :size="13" /> {{ words.limits }}
-                        </li>
-                    </ul>
-                </div>
-            </SettingGroup>
-            <div class="flex justify-end">
-                <Button variant="primary" :pending="isSubmitting" @click="change(editor.startAddress)">{{ words.start }}</Button>
-            </div>
-        </section>
-    </div>
-    <StatusBanner v-else-if="readFailed" :title="words.readFailed" tone="danger" class="mx-4">
-        <template #actions><Button size="sm" variant="bordered" @click="load">{{ texts.retry }}</Button></template>
-    </StatusBanner>
-    <SkeletonLines v-else :count="4" :label="words.loading" />
+                    <template v-if="editor.replaceAddress">
+                        <Button
+                            size="sm"
+                            variant="bordered"
+                            :disabled="isSubmitting"
+                            @click="change(editor.replaceAddress)"
+                        >
+                            {{ words.newChat }}
+                        </Button>
+                    </template>
+                    <template v-if="editor.removeAddress">
+                        <Button
+                            size="sm"
+                            variant="bordered"
+                            :disabled="isSubmitting"
+                            @click="change(editor.removeAddress)"
+                        >
+                            {{ words.remove }}
+                        </Button>
+                    </template>
+                </header>
+                <template v-if="editor.isStopped">
+                    <StatusBanner :title="words.stopped" :detail="words.wake" class="m-4" />
+                </template>
+                <ChatPane
+                    :chat="editor.chat"
+                    :load-more="loadDock"
+                    protected-prop="editorConversation"
+                    :editor-working-version="workingVersion"
+                    :editor-placement="editor.placement ?? undefined"
+                />
+                <template v-if="hasTests">
+                    <div class="flex justify-end border-t border-line px-4 py-2">
+                        <Button size="sm" variant="bordered" @click="emit('showTests')">{{ words.testResults }}</Button>
+                    </div>
+                </template>
+            </template>
+            <template v-else>
+                <section class="space-y-2 px-4 pb-4">
+                    <h2 class="text-body font-semibold">{{ words.title }}</h2>
+                    <p class="text-small text-text-3">{{ words.detail }}</p>
+                    <SettingGroup :label="words.agent">
+                        <div class="space-y-2 p-3">
+                            <div class="flex items-center justify-between gap-2">
+                                <p class="text-field font-semibold">{{ words.agent }}</p>
+                                <Chip
+                                    ><code>{{ words.profile }}</code></Chip
+                                >
+                            </div>
+                            <p class="text-small text-text-2">{{ words.knowledge }}</p>
+                            <ul class="space-y-1 text-small">
+                                <template v-for="capability in capabilities" :key="capability">
+                                    <li class="flex items-start gap-2">
+                                        <Icon name="tick" :size="13" class="text-tone-good" /> {{ capability }}
+                                    </li>
+                                </template>
+                                <li class="flex items-start gap-2 text-text-3">
+                                    <Icon name="lock" :size="13" /> {{ words.limits }}
+                                </li>
+                            </ul>
+                        </div>
+                    </SettingGroup>
+                    <div class="flex justify-end">
+                        <Button variant="primary" :pending="isSubmitting" @click="change(editor.startAddress)">{{
+                            words.start
+                        }}</Button>
+                    </div>
+                </section>
+            </template>
+        </div>
+    </template>
+    <template v-else-if="readFailed">
+        <StatusBanner :title="words.readFailed" tone="danger" class="mx-4">
+            <template #actions
+                ><Button size="sm" variant="bordered" @click="load">{{ texts.retry }}</Button></template
+            >
+        </StatusBanner>
+    </template>
+    <template v-else>
+        <SkeletonLines :count="4" :label="words.loading" />
+    </template>
 </template>

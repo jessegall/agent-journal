@@ -172,7 +172,9 @@ final class ProjectExportAttempt extends JournalModel implements ReadableModel
 
     // ----------[ Asserts ]----------
 
-    /** @phpstan-assert string $this->code_digest */
+    /**
+     * @phpstan-assert string $this->code_digest
+     */
     private function assertCanReport(): void
     {
         if ($this->code_digest === null || ! $this->isLive() || $this->status !== ProjectExportAttemptStatus::Waiting) {
@@ -268,7 +270,9 @@ final class ProjectExportAttempt extends JournalModel implements ReadableModel
         return $attempt?->reportStatus() ?? FolderReportStatus::Unavailable;
     }
 
-    /** @param Builder<self> $query */
+    /**
+     * @param  Builder<self>  $query
+     */
     #[Scope]
     protected function reportedWith(Builder $query, string $digest): void
     {

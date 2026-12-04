@@ -47,7 +47,10 @@ final class ProjectExportsResolver extends Resolver
 
         $waiting = array_map(ProjectExportRowData::fromWaiting(...), $waitingExports);
 
-        return [...$bound, ...$waiting];
+        return [
+            ...$bound,
+            ...$waiting,
+        ];
     }
 
     /**

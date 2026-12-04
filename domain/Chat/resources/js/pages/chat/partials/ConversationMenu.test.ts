@@ -24,7 +24,7 @@ vi.mock("@shared/loaders", () => ({
     load: (_loader: unknown, cursor: unknown) => {
         pageReads.push(cursor);
 
-        return Promise.resolve({ status: "ok", value: { agents: laterAgents, next: null } });
+        return Promise.resolve({ status: "ok", value: { agents: laterAgents } });
     },
 }));
 

@@ -1,9 +1,11 @@
 // @vitest-environment happy-dom
 import Select from "@components/form/Select.vue";
+import AddProjectDialog from "@components/projects/AddProjectDialog.vue";
 import { enableAutoUnmount, flushPromises, mount } from "@vue/test-utils";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { shallowRef } from "vue";
 import type { ProjectsPage } from "@shared/CoreTypes";
+import NewChatAccountSetup from "./NewChatAccountSetup.vue";
 
 type Outcome = {
     onAccepted: (flash: Record<string, unknown>) => void;
@@ -206,7 +208,7 @@ describe("the New chat form", () => {
         });
     });
 
-    it("opens the shared Add project dialog while there is no project, and a new project joins the dropdown", async () => {
+    it("selects the project linked by the dialog once that project is ready", async () => {
         const view = form();
         await view.setProps({ projectChoices: [] });
 
@@ -224,11 +226,29 @@ describe("the New chat form", () => {
         await flushPromises();
         expect(document.body.querySelector("[data-add-project-dialog]")).not.toBeNull();
 
+        view.getComponent(AddProjectDialog).vm.$emit("linked", "new-export");
+        projectDialogProps.value = {
+            ...projectDialogProps.value,
+            exports: [
+                {
+                    id: "new-export",
+                    name: "New folder",
+                    machinePath: "/tmp/new-folder",
+                    projectId: "project-new",
+                    status: null,
+                    diagnostic: null,
+                    isBound: true,
+                },
+            ],
+        };
         await view.setProps({
-            projectChoices: [{ id: "project-new", label: "New folder", isReady: true, allowsWorktrees: false }],
+            projectChoices: [
+                { id: "project-other", label: "Other folder", isReady: true, allowsWorktrees: false },
+                { id: "project-new", label: "New folder", isReady: true, allowsWorktrees: false },
+            ],
         });
-        const options = (projectSelect(view).props() as SelectProps).options;
-        expect(options).toEqual([{ value: "project-new", label: "New folder" }]);
+        await view.get("form").trigger("submit");
+        expect(posts[0].body.mainProjectId).toBe("project-new");
     });
 
     it("starts on another account with that account's own model and effort once it is chosen", async () => {
@@ -308,6 +328,16 @@ describe("the New chat form", () => {
 
         expect(reloads.at(-1)?.only).toEqual(["addAccountForm"]);
         expect(view.get("[data-new-chat-start]").attributes("disabled")).toBeDefined();
+    });
+
+    it("selects the account just added instead of the default account", async () => {
+        const view = form();
+
+        view.getComponent(NewChatAccountSetup).vm.$emit("added", "acc-2");
+        await flushPromises();
+        await view.get("form").trigger("submit");
+
+        expect(posts[0].body.accountId).toBe("acc-2");
     });
 
     it("cannot start before the agent profile is installed, and says why on Start", async () => {

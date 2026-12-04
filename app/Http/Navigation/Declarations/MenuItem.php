@@ -6,6 +6,8 @@ namespace App\Http\Navigation\Declarations;
 
 use App\Access\Contracts\VisibilityCheck;
 use App\Http\Navigation\Enums\Icon;
+use App\Http\Pages\Resolver;
+use Spatie\LaravelData\Optional;
 
 /**
  * An item a domain puts in a menu, keyed within that domain: it opens a page of its own domain or sends one of its own
@@ -16,20 +18,25 @@ final readonly class MenuItem
 {
     /**
      * @param  string  $menu  the full key of the menu it joins, such as documents.document-actions
-     * @param  string  $route  the name of the route it opens or sends, which takes the menu's record parameter
+     * @param  string|null  $route  the name of the route it opens or sends, which takes the menu's record parameter;
+     *                              null for an item its choice resolver builds from the menu's subject
      * @param  array<string, string>  $query
      * @param  class-string<VisibilityCheck>|null  $visibility  null when everyone who may use its route sees it
+     * @param  class-string<Resolver<mixed>>|null  $choice  the resolver that makes the item's choice from the menu's subject
+     * @param  string|null  $optionalOwner  the domain that must be installed for the item to exist
      */
     private function __construct(
         public string $key,
         public string $label,
         public string $menu,
-        public string $route,
+        public string|null $route,
         public array $query = [],
         public string $group = 'main',
         public int $position = 0,
-        public Icon|null $icon = null,
+        public Icon|Optional $icon = new Optional(),
         public string|null $visibility = null,
+        public string|null $choice = null,
+        public string|null $optionalOwner = null,
     ) {}
 
     /**
@@ -48,6 +55,25 @@ final readonly class MenuItem
     public static function sends(string $key, string $label, string $menu, string $route): self
     {
         return new self($key, $label, $menu, $route);
+    }
+
+    /**
+     * An item whose choice the resolver makes from the menu's subject: what it does, whether it is disabled and why,
+     * and any confirmation; it may refuse, and then the item is left out.
+     *
+     * @param  class-string<Resolver<mixed>>  $choice
+     */
+    public static function fromSubject(string $key, string $label, string $menu, string $choice): self
+    {
+        return new self($key, $label, $menu, null, choice: $choice);
+    }
+
+    /**
+     * The item exists only while the named domain is installed.
+     */
+    public function whenOwnerInstalled(string $owner): self
+    {
+        return clone ($this, ['optionalOwner' => $owner]);
     }
 
     /**

@@ -14,8 +14,8 @@ use App\States\Data\StackTarget;
 use App\States\Decisions\Contracts\ReplyPart;
 use App\States\Decisions\Decision;
 use App\States\Inputs\Contracts\HookHandler;
+use App\Support\Inputs\Data\HookIdentity;
 use App\Support\Inputs\Data\ToolResult;
-use App\Support\Inputs\Dtos\HookIdentity;
 use Generator;
 use PhpOption\None;
 use PhpOption\Option;
@@ -43,9 +43,9 @@ final readonly class ToolFinished implements HookInput
     }
 
     /**
-     * @return ReplyPart|Command<mixed>|Event|AgentState|Generator<int, ReplyPart|Command<mixed>|Event|AgentState>
+     * @return ReplyPart|Command<mixed>|Event|AgentState|Generator<int, ReplyPart|Command<mixed>|Event|AgentState>|null
      */
-    public function replyBy(HookHandler $state): ReplyPart|Command|Event|AgentState|Generator
+    public function replyBy(HookHandler $state): ReplyPart|Command|Event|AgentState|Generator|null
     {
         return $state->onToolFinished($this);
     }

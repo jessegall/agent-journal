@@ -1,0 +1,80 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Commands\Scripts;
+
+use App\Profiles\Data\ProfileKey;
+use App\Profiles\Exceptions\ProfileDraftRefused;
+use App\Profiles\Models\ProfileDraft;
+use App\Scripts\Commands\LoadScriptTemplate\LoadScriptTemplateCommand;
+use App\Scripts\Data\ScriptSource;
+use App\Scripts\Dtos\ScriptTemplateLoad;
+use App\Scripts\Enums\TemplateInsertion;
+use Tests\Support\Entries\Attributes\TestsCommand;
+
+#[TestsCommand(LoadScriptTemplateCommand::class)]
+final class LoadScriptTemplateTest extends ScriptTemplateTestCase
+{
+    public function test_replacing_and_appending_copy_the_source_and_keep_the_saved_revision(): void
+    {
+        $profile = ProfileKey::fromString('agent');
+        $oldText = '# Existing';
+        $newText = '# Review';
+        $old = $this->sourceWithCommand('existing', $oldText);
+        $new = $this->sourceWithCommand('review', $newText);
+        $this->journal->owner()->installProfiles()->savedProfileDraft($profile, $old);
+        $template = $this->saveTemplate($new);
+
+        $append = new ScriptTemplateLoad($template->id, TemplateInsertion::Append, 1);
+        $appended = $this->journal->run(new LoadScriptTemplateCommand($profile, $append));
+
+        $joined = "{$oldText}\n\n{$newText}";
+        $this->assertSame($joined, $appended->source);
+        $this->assertSame(['existing', 'review'], array_column($appended->commands, 'key'));
+        $this->assertSame(1, $appended->revision);
+
+        $replace = new ScriptTemplateLoad($template->id, TemplateInsertion::Replace, $appended->workingVersion);
+        $replaced = $this->journal->run(new LoadScriptTemplateCommand($profile, $replace));
+
+        $this->assertSame($newText, $replaced->source);
+        $this->assertSame(['review'], array_column($replaced->commands, 'key'));
+        $this->assertSame($oldText, ProfileDraft::findOfProfile($profile)?->sourceAt(1)->text);
+    }
+
+    public function test_loading_refuses_a_stale_working_copy_and_conflicting_named_commands(): void
+    {
+        $profile = ProfileKey::fromString('agent');
+        $oldText = '# Existing';
+        $old = $this->sourceWithCommand('review', $oldText);
+        $new = $this->sourceWithCommand('review', '# Review', '/bin/cat');
+        $this->journal->owner()->installProfiles()->savedProfileDraft($profile, $old);
+        $template = $this->saveTemplate($new);
+        $stale = new ScriptTemplateLoad($template->id, TemplateInsertion::Replace, 0);
+        $conflict = new ScriptTemplateLoad($template->id, TemplateInsertion::Append, 1);
+
+        $this->journal->assertRefused(
+            ProfileDraftRefused::class,
+            fn () => $this->journal->run(new LoadScriptTemplateCommand($profile, $stale)),
+        );
+        $this->journal->assertRefused(
+            ProfileDraftRefused::class,
+            fn () => $this->journal->run(new LoadScriptTemplateCommand($profile, $conflict)),
+        );
+
+        $this->assertSame($oldText, ProfileDraft::findOfProfile($profile)?->workingSource()->text);
+    }
+
+    private function sourceWithCommand(string $key, string $text, string $executable = '/bin/echo'): ScriptSource
+    {
+        return ScriptSource::fromDefinitions($text, [
+            $key => [
+                'executable' => $executable,
+                'arguments' => [],
+                'directory' => 'workspace',
+                'effects' => ['read'],
+                'timeout_seconds' => 1,
+            ],
+        ]);
+    }
+}

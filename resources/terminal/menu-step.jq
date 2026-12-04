@@ -51,7 +51,8 @@ def move($focus; $direction):
       end;
 
 def edit($focus; $text):
-    .components[$focus].value |= (. + $text | .[:80]);
+    (.components[$focus].maxLength // 80) as $limit
+    | .components[$focus].value |= (. + $text | .[:$limit]);
 
 def start:
     .components |= map(

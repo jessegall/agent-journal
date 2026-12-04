@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Commands\HoldGithubCredential;
 
-use App\Bus\Contracts\CommandHandler;
+use Domain\Integrations\Commands\Support\IntegrationCommandHandler;
 use Domain\Integrations\Models\IntegrationAccount;
 use Domain\Integrations\Support\IntegrationCredentialStore;
 
-final readonly class HoldGithubCredentialHandler implements CommandHandler
+final readonly class HoldGithubCredentialHandler extends IntegrationCommandHandler
 {
     public function __construct(private IntegrationCredentialStore $credentials) {}
 

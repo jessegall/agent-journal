@@ -7,12 +7,14 @@ namespace App\Drivers\Hooks;
 use App\Actors\Contracts\AgentTextRenderer;
 use App\Agents\Contracts\HookInput;
 use App\Agents\Inputs\ToolFinished;
+use App\Drivers\Contracts\DriverAdapter;
 use App\Drivers\Contracts\DriverCall;
 use App\Drivers\Hooks\Dtos\HookPayload;
 use App\Drivers\Hooks\Enums\HookEvent;
 use App\States\HookReply;
+use App\Support\Inputs\Data\DriverToolInput;
+use App\Support\Inputs\Data\HookIdentity;
 use App\Support\Inputs\Data\ToolResult;
-use App\Support\Inputs\Dtos\HookIdentity;
 use Closure;
 
 /**
@@ -41,6 +43,17 @@ final readonly class GuardedCall implements DriverCall
     private static function observation(HookReply $reply, AgentTextRenderer $texts): DriverReply
     {
         return DriverReplies::observation(HookEvent::SessionStart, $reply, $texts);
+    }
+
+    /**
+     * A requested shell or edit call the journal guards, its reply drawn by the driver as a shell answer.
+     */
+    public static function forShell(HookInput $requested, DriverToolInput $original, DriverAdapter $adapter): self
+    {
+        return new self(
+            $requested,
+            fn (HookReply $reply, AgentTextRenderer $texts) => $adapter->renderShell($reply, $original, $texts),
+        );
     }
 
     /**

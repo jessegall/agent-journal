@@ -65,6 +65,7 @@ final readonly class ProjectWorktreeService
         }
 
         $tree->startRemoving();
+
         if ($tree->status === ProjectWorktreeStatus::Removing) {
             $this->jobs->dispatch(new RemoveProjectCheckout($tree->id, $tree->operation_id));
         }

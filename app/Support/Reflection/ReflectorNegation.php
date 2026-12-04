@@ -49,8 +49,7 @@ final readonly class ReflectorNegation
 
         $question = $reflector->method($method);
 
-        return $question->isPublic()
-            && ! $question->isStatic()
+        return $question->isPublicInstance()
             && $question->returnType()->filter(fn (DeclaredType $type) => $type->isNamedAs('bool'))->isDefined();
     }
 }

@@ -11,9 +11,11 @@ use App\Bus\Command;
 use App\Profiles\Data\ProfileKey;
 use App\Profiles\Policies\ProfileAdministrationPolicy;
 
-/** @extends Command<null> */
-#[Authorize(ProfileAdministrationPolicy::class, AccessType::Edit)]
+/**
+ * @extends Command<null>
+ */
 #[RetainedActorRequestKey]
+#[Authorize(ProfileAdministrationPolicy::class, AccessType::Edit)]
 final readonly class RemoveScriptEditorChatCommand extends Command
 {
     public function __construct(public ProfileKey $profile, public string $placement) {}

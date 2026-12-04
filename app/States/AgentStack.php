@@ -9,8 +9,8 @@ use App\Agents\Contracts\HookInput;
 use App\Agents\Data\AgentText;
 use App\Bus\Contracts\Command;
 use App\Drivers\Hooks\Contracts\HookDecider;
-use App\Drivers\Hooks\NativeHookObservation;
 use App\Drivers\Hooks\Enums\ReplyType;
+use App\Drivers\Hooks\NativeHookObservation;
 use App\States\Contracts\AcknowledgesContextLines;
 use App\States\Contracts\Events\Event;
 use App\States\Contracts\FrameFactory;
@@ -56,8 +56,7 @@ final readonly class AgentStack implements HookDecider
     ) {}
 
     /**
-     * Asks the live states that answer the hook from the top down: the first deny answers and nothing below it is
-     * asked; otherwise the highest rewrite counts, and the hook is allowed when every state passed or none answers it.
+     * Asks live frames from the top down until a frame's decision stops the walk.
      */
     public function reply(
         HookInput $input,
@@ -82,64 +81,78 @@ final readonly class AgentStack implements HookDecider
         $stack = $this;
         $highest = null;
 
-        foreach ($selected as $handler) {
-            $returned = $handler->replyHook($input, $observation);
+        foreach ($selected as $handlers) {
+            $winner = null;
+            $rewrite = null;
 
-            $replied = HookReplyOrigin::replying(
-                $returned,
-                $handler->method->stateClass,
-                $input->methodName(),
-                $this->target,
-            );
+            foreach ($handlers as $handler) {
+                $returned = $handler->replyHook($input, $observation);
 
-            $decision = $replied->decision()->getOrCall(Decision::delegate(...));
-            $steps[] = $handler->walkStep($decision, count($replied->lines()), $texts);
+                $replied = HookReplyOrigin::replying(
+                    $returned,
+                    $handler->receiver,
+                    $input->methodName(),
+                    $this->target,
+                );
 
-            $effects = [
-                ...$effects,
-                ...$replied->effects(),
-            ];
+                $decision = $replied->decision()->getOrCall(Decision::delegate(...));
+                $type = $decision->replyType();
 
-            foreach ($replied->pushes() as $push) {
-                $stack = $stack->withStateOnTop($push);
+                if (! $input->accepts($type)) {
+                    throw InvalidHookReply::for($input->methodName(), $type->value);
+                }
+
+                $steps[] = $handler->walkStep($decision, count($replied->lines()), $texts);
+
+                $effects = [
+                    ...$effects,
+                    ...$replied->effects(),
+                ];
+
+                foreach ($replied->pushes() as $push) {
+                    $stack = $stack->withStateOnTop($push);
+                }
+
+                foreach ($replied->lines() as $line) {
+                    $words = $texts->render($line->text);
+
+                    if ($line instanceof ContextLine && $line->isOptional) {
+                        $optional[] = $words;
+
+                        continue;
+                    }
+
+                    $context[] = $words;
+
+                    if ($line instanceof MessageLine) {
+                        $messages[] = $words;
+                    }
+
+                    if ($line instanceof ContextLine && $line->receiptKey !== null) {
+                        $receipts[] = new ContextReceipt($words, $line->receiptKey);
+                    }
+                }
+
+                if ($type->endsFrameWalk()) {
+                    $winner ??= $decision;
+                }
+
+                if ($type === ReplyType::Rewrite) {
+                    $rewrite ??= $decision;
+                }
             }
 
-            foreach ($replied->lines() as $line) {
-                $words = $texts->render($line->text);
+            if ($winner === null) {
+                $highest ??= $rewrite;
 
-                if ($line instanceof ContextLine && $line->isOptional) {
-                    $optional[] = $words;
-
-                    continue;
-                }
-
-                $context[] = $words;
-
-                if ($line instanceof MessageLine) {
-                    $messages[] = $words;
-                }
-
-                if ($line instanceof ContextLine && $line->receiptKey !== null) {
-                    $receipts[] = new ContextReceipt($words, $line->receiptKey);
-                }
-            }
-
-            if ($decision->replyType() === ReplyType::Delegate) {
                 continue;
             }
 
-            if (! $input->accepts($decision->replyType())) {
-                throw InvalidHookReply::for($input->methodName(), $decision->replyType()->value);
+            if ($winner->replyType() === ReplyType::Deny) {
+                $highest = $winner;
             }
 
-            if ($decision->replyType() === ReplyType::Deny) {
-                return new HookReply($decision, $context, $steps, $stack, $messages, [
-                    ...$effects,
-                    ...$stack->lifecycleEffectsSince($before),
-                ], $receipts, $optional);
-            }
-
-            $highest ??= $decision;
+            break;
         }
 
         return new HookReply($highest ?? Decision::allow(), $context, $steps, $stack, $messages, [
@@ -160,6 +173,17 @@ final readonly class AgentStack implements HookDecider
         }
 
         return true;
+    }
+
+    public function hasWaitingTerminalWork(): bool
+    {
+        foreach ($this->frames as $frame) {
+            if ($frame->state instanceof TurnState && $frame->isLive()) {
+                return $frame->state->hasWaitingTerminalWork();
+            }
+        }
+
+        return false;
     }
 
     /**
@@ -242,15 +266,19 @@ final readonly class AgentStack implements HookDecider
      */
     public function holdsLive(AgentState $state): bool
     {
+        return $this->liveFrameFor($state) !== null;
+    }
+
+    public function hasRoom(): bool
+    {
+        return count($this->frames) < self::DEPTH_LIMIT;
+    }
+
+    public function liveFrameFor(AgentState $state): Frame|null
+    {
         $sought = $this->factory->frameOf($state);
 
-        foreach ($this->frames as $frame) {
-            if ($frame->isFor($sought)) {
-                return $frame->isLive();
-            }
-        }
-
-        return false;
+        return array_find($this->frames, fn (Frame $frame) => $frame->isFor($sought) && $frame->isLive());
     }
 
     /**
@@ -271,25 +299,6 @@ final readonly class AgentStack implements HookDecider
         }
 
         return clone ($this, ['frames' => [...$this->withoutFrame($lifted)->frames, $lifted]]);
-    }
-
-    /**
-     * The stack without the live frame of the state, taken off as done; a stack without one is left as it is.
-     */
-    public function withLiveFrameReleased(AgentState $state): self
-    {
-        $sought = $this->factory->frameOf($state);
-
-        $released = array_find(
-            $this->frames,
-            fn (Frame $frame) => ! $frame->isBottom() && $frame->isLive() && $frame->isFor($sought),
-        );
-
-        if ($released === null) {
-            return $this;
-        }
-
-        return $this->withoutFrame($released);
     }
 
     /**
@@ -320,7 +329,7 @@ final readonly class AgentStack implements HookDecider
             return $this;
         }
 
-        if (count($this->frames) >= self::DEPTH_LIMIT) {
+        if (! $this->hasRoom()) {
             throw StackTooDeep::for($this->target->description(), self::DEPTH_LIMIT);
         }
 

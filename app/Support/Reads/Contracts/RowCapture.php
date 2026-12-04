@@ -12,6 +12,9 @@ use Illuminate\Database\Eloquent\Model;
  */
 interface RowCapture
 {
+    /**
+     * Notes a row the unit inserted, so a read of it in the same unit is known.
+     */
     public function inserted(Model&EventSource $row): void;
 
     /**

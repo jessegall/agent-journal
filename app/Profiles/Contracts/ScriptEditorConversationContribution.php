@@ -10,6 +10,9 @@ use Spatie\LaravelData\Optional;
 
 interface ScriptEditorConversationContribution
 {
+    /**
+     * The panel the script editor page shows beside the conversation.
+     */
     public function panel(): string|Optional;
 
     /**
@@ -17,5 +20,8 @@ interface ScriptEditorConversationContribution
      */
     public function panelLabel(): string;
 
+    /**
+     * The conversation of the script editor for the profile, when it has one.
+     */
     public function conversation(ProfileKey $profile): Data|Optional;
 }

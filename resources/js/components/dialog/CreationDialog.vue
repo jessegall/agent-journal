@@ -60,7 +60,7 @@ defineExpose({ open, startGuided });
 function send(): void {
     isSending.value = true;
     errors.value = {};
-    const body = choice.withProject(values.value);
+    const body = props.form.usesProject === false ? values.value : choice.withProject(values.value);
     keyedPost(props.form.url, body, requestId, {
         onAccepted: () => {
             toasts.show({ key: requestId, type: "success", title: props.form.confirmation, href: null });
@@ -100,7 +100,7 @@ function send(): void {
                     />
                 </template>
             </template>
-            <template v-if="isProjectAsked">
+            <template v-if="form.usesProject !== false && isProjectAsked">
                 <Select v-model="project" :options="projectOptions" placeholder="Choose a project" />
             </template>
             <template v-if="errors.command || errors.project">

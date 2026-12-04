@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Records\Contracts;
 
+use App\Http\Navigation\Enums\Icon;
 use App\Projects\Dtos\ProjectOwner;
 use App\Records\Dtos\RecordSummary;
 use App\Records\Exceptions\RecordUnavailable;
@@ -14,6 +15,11 @@ use App\Records\Exceptions\RecordUnavailable;
  */
 interface SummaryProvider
 {
+    /**
+     * The icon a record of this type shows with wherever its summary is drawn.
+     */
+    public function icon(): Icon;
+
     /**
      * The summary of the record, when the actor may read it.
      *

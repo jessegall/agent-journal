@@ -8,6 +8,7 @@ use Domain\Chat\ChatDomain;
 use Domain\Chat\Commands\UndockSource\UndockSourceCommand;
 use Domain\Chat\Data\DockResult;
 use Domain\Chat\Enums\DockOutcome;
+use Domain\Chat\Support\Cards\DockIdentity;
 use Illuminate\Support\Str;
 use Tests\Support\DomainBoot;
 use Tests\Support\Entries\Attributes\TestsRoute;
@@ -49,8 +50,7 @@ final class UndockControllerUndockPostTest extends GuardedRouteEntryTestCase
             ->expects(UndockSourceCommand::class, [
                 'chat' => $inbox->id,
                 'placementId' => $placementId,
-                'type' => 'tasks.task',
-                'id' => $taskId,
+                'source' => new DockIdentity('tasks.task', $taskId),
             ]);
     }
 }

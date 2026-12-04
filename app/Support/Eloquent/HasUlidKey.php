@@ -4,10 +4,13 @@ declare(strict_types=1);
 
 namespace App\Support\Eloquent;
 
+use App\Support\Eloquent\Contracts\Identifiable;
 use Illuminate\Database\Eloquent\Concerns\HasUlids;
 
 /**
  * A model keyed by a ULID: its key is always a string, made the first time it is asked for when the row is new.
+ *
+ * @phpstan-require-implements Identifiable
  */
 trait HasUlidKey
 {
@@ -20,5 +23,15 @@ trait HasUlidKey
         }
 
         return strval($this->getAttribute($this->getKeyName()));
+    }
+
+    public function identityType(): string
+    {
+        return $this->getMorphClass();
+    }
+
+    public function identityId(): string
+    {
+        return $this->getKey();
     }
 }

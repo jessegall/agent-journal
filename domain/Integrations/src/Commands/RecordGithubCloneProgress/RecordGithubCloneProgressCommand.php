@@ -9,7 +9,9 @@ use App\Bus\Command;
 use App\Bus\Enums\CommandEntry;
 use App\Projects\Data\CloneProgressData;
 
-/** @extends Command<bool> */
+/**
+ * @extends Command<bool>
+ */
 #[Entry(CommandEntry::DriverWorker)]
 final readonly class RecordGithubCloneProgressCommand extends Command
 {

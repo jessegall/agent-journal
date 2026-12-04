@@ -17,6 +17,30 @@ and the owner's sign-in. A server names its own settings in the same line, such 
 the Reverb and daemon settings and `AGENT_DAEMON_APPARMOR` are taken this way. Agents run in the journal's own Docker daemon (`AGENTS_ARRANGEMENT=contained`). On Ubuntu
 24.04 and later, load `.docker/helper/apparmor-agent-daemon` and set `AGENT_DAEMON_APPARMOR=journal-agent-daemon` first.
 
+## Terminal chats in a linked project
+
+Get a folder link from **Projects**, run it in the project directory, and confirm the link on the page. Run
+`journal claude` or `journal codex` from the directory or any of its subdirectories. With several linked servers, `journal` asks which
+one to use. You can also pass a server explicitly with `journal --server journal.example.com claude`.
+
+The project keeps its launcher in `.journal/journal`. Each server's origin, key and verified launcher bundles live
+in `.journal/<server>/`, and each chat has a private configuration home in `.journal/<server>/<chat>/`. The chat
+loads the skills its Journal profile was given and links the project's skills for that program. The launcher installs
+in a writable directory already on `PATH` and the link adds a Git exclude for the project's `.journal/` directory.
+Rerunning the folder link moves the project's older home-directory links into this layout.
+
+Choose **Project tools** in the `journal` menu, or run `journal tools`. **Workspace worktree** creates a checkout of
+committed HEAD in `.journal/worktrees/<environment>/<agent>`. Worktrees are shared by the project's linked
+servers. **Workspace clone** creates a new folder in the linked project and checks out the requested revision.
+
+**Project push** clones a public HTTPS repository into a Journal server volume. Enter the absolute volume path and
+an SSH host you can already access, or leave the SSH host blank if the volume is mounted locally. The helper
+publishes the clone as `project/` inside that volume.
+
+Claude Code adds `/journal-push`, `/journal-clone` and `/journal-worktree` to each chat. In current Codex, use
+`$journal-push`, `$journal-clone` or `$journal-worktree`. Older versions that support custom prompts can use
+`/prompts:journal-worktree` and its counterparts. Both clients use the same helpers as the menu.
+
 ## Updating automatically
 
 An installation made with the line above updates itself already.

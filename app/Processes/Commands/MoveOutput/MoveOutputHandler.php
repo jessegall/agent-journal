@@ -21,7 +21,7 @@ final readonly class MoveOutputHandler implements CommandHandler
      */
     public function handle(MoveOutputCommand $command): int|null
     {
-        $run = ProcessRun::query()->acrossActors()->whereKey($command->runId)->lockForUpdate()->sole();
+        $run = ProcessRun::findLockedAcrossActors($command->runId);
 
         if (! $run->isByActor($command->dispatchedBy())) {
             throw MoveRefused::ofAnotherActor($run->id);
@@ -48,6 +48,7 @@ final readonly class MoveOutputHandler implements CommandHandler
 
         $output = $numbered ?? ProcessOutput::create($run);
         $output->moveOn($run->foreground_seconds);
+
         return $output->number;
     }
 }

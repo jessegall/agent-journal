@@ -21,6 +21,9 @@ interface RepositoryAccounts
      */
     public function reservedExports(ActorReference $owner, array $exports): array;
 
+    /**
+     * The GitHub account the repositories are reached through.
+     */
     public function github(ActorReference $owner): RepositoryAccountData;
 
     /**

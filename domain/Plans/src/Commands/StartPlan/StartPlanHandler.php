@@ -5,11 +5,12 @@ declare(strict_types=1);
 namespace Domain\Plans\Commands\StartPlan;
 
 use App\Bus\Attributes\AtomicChildren;
-use Domain\Plans\Commands\ActivatePlanWork\ActivatePlanWorkCommand;
+use App\States\Contracts\Work\CallerStackTargets;
 use Domain\Plans\Commands\Support\PlanCommandHandler;
+use Domain\Plans\Events\PlanWorkAccepted;
 use Domain\Plans\Exceptions\PlanMissing;
 use Domain\Plans\Models\Plan;
-use Generator;
+use Illuminate\Contracts\Events\Dispatcher;
 
 /**
  * Starts the plan once, under its row lock, by the same rule the plans read offers; a start that changed the plan
@@ -18,19 +19,20 @@ use Generator;
 #[AtomicChildren('The work frame belongs to the plan start.')]
 final readonly class StartPlanHandler extends PlanCommandHandler
 {
-    /**
-     * @return Generator<int, ActivatePlanWorkCommand, null, null>
-     */
-    public function handle(StartPlanCommand $command): Generator
+    public function __construct(private CallerStackTargets $targets, private Dispatcher $events) {}
+
+    public function handle(StartPlanCommand $command): void
     {
         $plan = Plan::query()->whereKey($command->planId)->lockForUpdate()->firstOr(
             PlanMissing::throwing()->withId($command->planId),
         );
 
-        if ($plan->startOnce($command->dispatchedBy())) {
-            yield new ActivatePlanWorkCommand($plan->id);
+        if (! $plan->startOnce($command->dispatchedBy())) {
+            return;
         }
 
-        return null;
+        foreach ($this->targets->ofCaller() as $target) {
+            $this->events->dispatch(new PlanWorkAccepted($target, $plan->id));
+        }
     }
 }

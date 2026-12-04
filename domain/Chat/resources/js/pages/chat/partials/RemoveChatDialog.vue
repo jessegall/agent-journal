@@ -61,9 +61,13 @@ function remove(): void {
             This permanently removes the chat, its messages and their private chats, and stops anything still running in
             it.
         </p>
-        <p v-if="refusal" class="text-small text-danger" role="alert">{{ refusal }}</p>
+        <template v-if="refusal">
+            <p class="text-small text-danger" role="alert">{{ refusal }}</p>
+        </template>
         <template #footer>
-            <Button variant="ghost" :disabled="isPending" data-cancel-chat-removal @click="emit('close')">Cancel</Button>
+            <Button variant="ghost" :disabled="isPending" data-cancel-chat-removal @click="emit('close')"
+                >Cancel</Button
+            >
             <Button variant="danger" :pending="isPending" data-confirm-chat-removal @click="remove">Remove chat</Button>
         </template>
     </Dialog>

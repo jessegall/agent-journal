@@ -8,6 +8,8 @@ use Spatie\LaravelData\Data;
 
 final class GithubCloneOutputData extends Data
 {
-    /** @param list<string> $lines */
+    /**
+     * @param  list<string>  $lines
+     */
     public function __construct(public readonly array $lines = []) {}
 }

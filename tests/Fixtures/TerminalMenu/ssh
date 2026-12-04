@@ -1,0 +1,5 @@
+#!/bin/sh
+# Runs the remote shell locally so only the transport is substituted.
+set -eu
+[ "$#" -eq 2 ] && [ "$1" = journal-host ]
+exec sh -c "$2"

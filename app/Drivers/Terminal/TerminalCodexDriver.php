@@ -31,6 +31,11 @@ final readonly class TerminalCodexDriver implements TerminalDriver
         return 'codex';
     }
 
+    public function defaultModel(): string
+    {
+        return 'gpt-6.2-sol';
+    }
+
     private function containerDriver(): ContainerDriver
     {
         return $this->containerDriver;

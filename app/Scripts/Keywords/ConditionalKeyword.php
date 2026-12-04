@@ -18,7 +18,7 @@ final readonly class ConditionalKeyword implements ScriptStatement
 {
     public static function definition(): ScriptKeywordDefinition
     {
-        return ScriptKeywordDefinition::statement('IF', SyntaxForm::Block, self::class, 'Branch on a boolean member.');
+        return ScriptKeywordDefinition::statement('IF', SyntaxForm::Block, self::class, 'Branch on a condition.');
     }
 
     public function compile(ParsedStatement $statement, CompileContext $context): Instruction

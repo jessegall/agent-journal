@@ -9,9 +9,13 @@ use App\Access\Dtos\PolicyDefinition;
 use App\Agents\Enums\AccessType;
 use App\Domains\Domain;
 use App\Http\Navigation\Contracts\LoaderProvider;
+use App\Http\Navigation\Contracts\MenuProvider;
 use App\Http\Navigation\Declarations\Loader;
+use App\Http\Navigation\Declarations\Menu;
+use App\Http\Navigation\Declarations\MenuItem;
 use App\Mcp\Contracts\McpToolProvider;
 use App\Messages\MessageSearchAccess;
+use App\Messages\Models\Message;
 use App\Projects\ConnectionsOwnerCheck;
 use App\Search\Contracts\MessageSearch;
 use App\Skills\Contracts\SkillProvider;
@@ -31,6 +35,11 @@ use Domain\Chat\Http\Loaders\SubagentsLoader;
 use Domain\Chat\Http\Loaders\TerminalOutputLoader;
 use Domain\Chat\Policies\DockPlacementPolicy;
 use Domain\Chat\Policies\MessagePinPolicy;
+use Domain\Chat\Support\Menus\ChatMenuSubject;
+use Domain\Chat\Support\Menus\ChatMenuSubjectResolver;
+use Domain\Chat\Support\Menus\MessageCopyChoiceResolver;
+use Domain\Chat\Support\Menus\MessageReactChoiceResolver;
+use Domain\Chat\Support\Menus\MessageReplyChoiceResolver;
 use Domain\Chat\Support\Skills\ChatSkill;
 use Domain\Memory\MemoryDomain;
 use Domain\Questions\QuestionsDomain;
@@ -39,12 +48,43 @@ use Domain\Sequences\SequencesDomain;
 final class ChatDomain extends Domain implements
     LoaderProvider,
     McpToolProvider,
+    MenuProvider,
     PolicyProvider,
     SkillProvider
 {
     public function description(): string
     {
         return 'The conversation product: the chat window, composer, chosen agent and the sources docked in a conversation, built on Core messaging.';
+    }
+
+    /**
+     * The full key of a chat message's context menu.
+     */
+    public const string MESSAGE_MENU = 'chat.message';
+
+    /**
+     * A chat message's context menu, which inbox members may open for Reply, React and Copy.
+     */
+    public function menus(): array
+    {
+        return [
+            Menu::record('message', 'Message actions', 'message')
+                ->forSubject(Message::linkType(), ChatMenuSubject::class, ChatMenuSubjectResolver::class)
+                ->admitInboxMembers()
+                ->allowMemberItems(['chat.reply', 'chat.react', 'chat.copy']),
+        ];
+    }
+
+    public function menuItems(): array
+    {
+        return [
+            MenuItem::fromSubject('reply', 'Reply', self::MESSAGE_MENU, MessageReplyChoiceResolver::class)
+                ->inGroup('work', 10),
+            MenuItem::fromSubject('react', 'React', self::MESSAGE_MENU, MessageReactChoiceResolver::class)
+                ->inGroup('work', 20),
+            MenuItem::fromSubject('copy', 'Copy message', self::MESSAGE_MENU, MessageCopyChoiceResolver::class)
+                ->inGroup('copy', 30),
+        ];
     }
 
     /**

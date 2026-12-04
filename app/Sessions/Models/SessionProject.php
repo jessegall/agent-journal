@@ -10,17 +10,21 @@ use App\Mcp\Concerns\Linkable;
 use App\Projects\Data\GitObservationReceiptData;
 use App\Projects\Dtos\ProjectWorkspace;
 use App\Projects\Enums\WorkspaceMode;
+use App\Projects\Models\Project;
 use App\Records\Contracts\ReadableModel;
+use App\Sessions\Data\SessionProjectVersion;
 use App\Sessions\Events\SessionGitStartRecorded;
 use App\Sessions\Events\SessionProjectAdmitted;
 use App\Sessions\Events\SessionProjectChanged;
 use App\Sessions\Events\SessionProjectReleased;
 use App\Sessions\Resources\SessionProjectResource;
+use App\Support\Eloquent\Accessor;
 use App\Support\Eloquent\JournalModel;
 use App\Support\Files\Dtos\RelativeWorkspacePath;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Casts\Attribute;
 
 /**
  * One project a session works in, fixed when the session opens: its folder and mode, the agent's own worktree folder
@@ -33,12 +37,14 @@ use Illuminate\Database\Eloquent\Builder;
  * @property string $folder_id
  * @property WorkspaceMode $mode
  * @property bool $is_main
+ * @property int $revision
  * @property string|null $worktree
  * @property CarbonImmutable|null $admitted_at
  * @property CarbonImmutable|null $released_at
  * @property string|null $start_commit
  * @property string|null $start_branch
  * @property CarbonImmutable $created_at
+ * @property-read SessionProjectVersion $version
  *
  * @mixin \Eloquent
  */
@@ -54,9 +60,9 @@ final class SessionProject extends JournalModel implements ReadableModel
         return [
             'mode' => WorkspaceMode::class,
             'is_main' => 'boolean',
+            'revision' => 'integer',
             'admitted_at' => 'immutable_datetime',
             'released_at' => 'immutable_datetime',
-            'created_at' => 'immutable_datetime',
         ];
     }
 
@@ -73,6 +79,7 @@ final class SessionProject extends JournalModel implements ReadableModel
         $row->folder_id = $workspace->folderId;
         $row->mode = $workspace->mode;
         $row->is_main = $isMain;
+        $row->revision = 0;
         $row->worktree = self::worktreeOf($workspace, $session->agent_id);
         $row->saveAndAssert();
 
@@ -87,14 +94,16 @@ final class SessionProject extends JournalModel implements ReadableModel
      */
     public function admit(): void
     {
-        if ($this->admitted_at !== null && $this->released_at === null) {
+        if ($this->isHolding()) {
             return;
         }
 
         $this->admitted_at = CarbonImmutable::now();
         $this->released_at = null;
+        $this->revision++;
         $this->saveAndAssert();
-        $this->raise(new SessionProjectAdmitted($this->session_id, $this->project_id));
+        $folder = Project::resolveContainerFolderOf($this->project_id);
+        $this->raise(new SessionProjectAdmitted($this->version, $folder));
     }
 
     /**
@@ -106,8 +115,10 @@ final class SessionProject extends JournalModel implements ReadableModel
         $this->mode = $workspace->mode;
         $this->is_main = $isMain;
         $this->worktree = self::worktreeOf($workspace, $agentId);
+        $this->revision++;
         $this->saveAndAssert();
-        $this->raise(new SessionProjectChanged($this->session_id, $this->project_id));
+        $folder = Project::resolveContainerFolderOf($this->project_id);
+        $this->raise(new SessionProjectChanged($this->version, $folder));
     }
 
     /**
@@ -124,9 +135,14 @@ final class SessionProject extends JournalModel implements ReadableModel
      */
     public function release(): void
     {
+        if (! $this->isHolding()) {
+            return;
+        }
+
         $this->released_at = CarbonImmutable::now();
+        $this->revision++;
         $this->saveAndAssert();
-        $this->raise(new SessionProjectReleased($this->session_id, $this->project_id));
+        $this->raise(new SessionProjectReleased($this->version));
     }
 
     /**
@@ -149,6 +165,21 @@ final class SessionProject extends JournalModel implements ReadableModel
     public function hasRecordedGitStart(): bool
     {
         return $this->start_commit !== null || $this->start_branch !== null;
+    }
+
+    public function isHolding(): bool
+    {
+        return $this->admitted_at !== null && $this->released_at === null;
+    }
+
+    // ----------[ Accessors ]----------
+
+    /**
+     * @return Attribute<SessionProjectVersion, never>
+     */
+    protected function version(): Attribute
+    {
+        return Accessor::get(fn () => new SessionProjectVersion($this->id, $this->session_id, $this->project_id, $this->revision));
     }
 
     // ----------[ Internals ]----------
@@ -187,6 +218,17 @@ final class SessionProject extends JournalModel implements ReadableModel
         return array_values(self::query()->holding($projectId)->pluck('session_id')->all());
     }
 
+    public static function hasVersion(SessionProjectVersion $version): bool
+    {
+        return self::query()->ofSession($version->sessionId)->holding($version->projectId)
+            ->whereKey($version->rowId)->atRevision($version->revision)->exists();
+    }
+
+    public static function hasProject(string $sessionId, string $projectId): bool
+    {
+        return self::query()->ofSession($sessionId)->holding($projectId)->exists();
+    }
+
     public function asResource(): SessionProjectResource
     {
         return SessionProjectResource::from($this);
@@ -219,5 +261,14 @@ final class SessionProject extends JournalModel implements ReadableModel
     protected function holding(Builder $query, string $projectId): void
     {
         $query->where('project_id', $projectId)->whereNotNull('admitted_at')->whereNull('released_at');
+    }
+
+    /**
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function atRevision(Builder $query, int $revision): void
+    {
+        $query->where('revision', $revision);
     }
 }

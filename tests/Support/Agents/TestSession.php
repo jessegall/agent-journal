@@ -18,8 +18,8 @@ use App\Drivers\Inputs\Dtos\CompactionDetails;
 use App\Sessions\SessionTokenService;
 use App\States\Data\StackTarget;
 use App\Support\Inputs\Data\DriverToolInput;
+use App\Support\Inputs\Data\HookIdentity;
 use App\Support\Inputs\Data\ToolResult;
-use App\Support\Inputs\Dtos\HookIdentity;
 use Carbon\CarbonImmutable;
 use Tests\Support\Seeding\TestJournal;
 

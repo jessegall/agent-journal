@@ -4,11 +4,12 @@ declare(strict_types=1);
 
 namespace App\Processes\Dtos;
 
-use App\Data\Validation\ExternalId;
+use App\Data\Attributes\Rules\ExternalId;
 use App\Processes\Data\ExecutionPlan;
 use App\Processes\Enums\RunMode;
 use App\Processes\Enums\RunRequestIntent;
 use App\Processes\Enums\ShellDialect;
+use App\States\Data\FactAddress;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Dto;
 
@@ -43,5 +44,7 @@ final class RunAdmission extends Dto
         public readonly string|null $outcomeUserId = null,
         // The programs of the parts no rule knows that the project has not classified, which the agent then classifies.
         public readonly array $unclassifiedPrograms = [],
+        // The conversation the agent was working in when it asked for the run, where the run is shown.
+        public readonly FactAddress|null $conversation = null,
     ) {}
 }

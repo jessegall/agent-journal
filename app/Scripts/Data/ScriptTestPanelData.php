@@ -12,12 +12,15 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[TypeScript]
 final class ScriptTestPanelData extends Data
 {
-    /** @param array<string, list<string>> $recordings
-     *  @param list<ScriptTestRunResource> $runs
+    /**
+     * @param  array<string, list<string>>  $recordings
+     * @param  list<ScriptTestRunResource>  $runs
+     * @param  array<string, array<string, string>>  $hookInputs
      */
     public function __construct(
         public readonly array $recordings,
         #[DataCollectionOf(ScriptTestRunResource::class)]
         public readonly array $runs,
+        public readonly array $hookInputs = [],
     ) {}
 }

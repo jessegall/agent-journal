@@ -31,7 +31,9 @@ use Illuminate\Foundation\Application;
  */
 final class ProjectCode
 {
-    /** @var array<string, list<class-string>> */
+    /**
+     * @var array<string, list<class-string>>
+     */
     private array $classes = [];
 
     /**
@@ -101,12 +103,15 @@ final class ProjectCode
     }
 
     /**
-     * The Artisan commands declared directly in the console command folder of a source root.
+     * The Artisan commands declared directly in the console command folder of the source root whose service
+     * providers live in this folder.
      *
      * @return list<class-string<Command>>
      */
-    public static function consoleCommandsIn(string $sourceRoot): array
+    public static function consoleCommandsBeside(string $providerFolder): array
     {
+        $sourceRoot = dirname($providerFolder);
+
         return self::in(self::consoleCommandFolder($sourceRoot), Command::class);
     }
 
@@ -169,11 +174,11 @@ final class ProjectCode
         $closed = new ClosedFolders($roots);
         $confinement = new PathConfinement($roots, $closed);
 
-        $root = rtrim($root, '/');
+        $projectRoot = rtrim($root, '/');
         $walker = new FolderWalker($roots, $closed, $confinement);
-        $names ??= Psr4ClassNames::fromComposer();
+        $classNames = $names ?? Psr4ClassNames::fromComposer();
 
-        return new self($root, $confinement, $walker, $names, $reflectors);
+        return new self($projectRoot, $confinement, $walker, $classNames, $reflectors);
     }
 
     /**

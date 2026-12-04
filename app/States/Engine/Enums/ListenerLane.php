@@ -12,4 +12,5 @@ enum ListenerLane: string
 {
     case InCommandTransaction = 'in-command-transaction';
     case AfterCommit = 'after-commit';
+    case Durable = 'durable';
 }

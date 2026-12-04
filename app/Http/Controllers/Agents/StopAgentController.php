@@ -7,8 +7,8 @@ namespace App\Http\Controllers\Agents;
 use App\Agents\Commands\StopAgent\StopAgentCommand;
 use App\Bus\Attributes\Dispatches;
 use App\Bus\Contracts\CommandBus;
+use App\Http\Responses\PageActionResponses;
 use Illuminate\Http\RedirectResponse;
-use Illuminate\Routing\Redirector;
 
 /**
  * Stops a running agent through the bus and returns to the page.
@@ -16,10 +16,10 @@ use Illuminate\Routing\Redirector;
 final readonly class StopAgentController
 {
     #[Dispatches(StopAgentCommand::class)]
-    public function __invoke(string $agent, CommandBus $commands, Redirector $redirect): RedirectResponse
+    public function __invoke(string $agent, CommandBus $commands, PageActionResponses $responses): RedirectResponse
     {
         $commands->run(new StopAgentCommand($agent));
 
-        return $redirect->back(303);
+        return $responses->back();
     }
 }

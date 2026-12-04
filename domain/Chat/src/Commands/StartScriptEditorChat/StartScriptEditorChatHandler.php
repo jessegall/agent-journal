@@ -9,7 +9,6 @@ use App\Actors\ActorReference;
 use App\Agents\Commands\StartAgent\StartAgentCommand;
 use App\Agents\Dtos\AgentStart;
 use App\Bus\Attributes\AtomicChildren;
-use App\Bus\Contracts\CommandHandler;
 use App\Drivers\DriverService;
 use App\Profiles\Data\ProfileBase;
 use App\Profiles\Data\ProfileKey;
@@ -19,11 +18,12 @@ use App\Profiles\Models\Profile;
 use App\Profiles\Models\ScriptEditorBinding;
 use App\Support\Time\Contracts\ServerClock;
 use Domain\Chat\Commands\StartChat\StartChatCommand;
+use Domain\Chat\Commands\Support\ChatCommandHandler;
 use Generator;
 use Illuminate\Contracts\Bus\Dispatcher;
 
 #[AtomicChildren('An editor agent and its private chat are recorded together.')]
-final readonly class StartScriptEditorChatHandler implements CommandHandler
+final readonly class StartScriptEditorChatHandler extends ChatCommandHandler
 {
     public function __construct(
         private AccountList $accounts,
@@ -32,7 +32,9 @@ final readonly class StartScriptEditorChatHandler implements CommandHandler
         private Dispatcher $jobs,
     ) {}
 
-    /** @return Generator<int, StartAgentCommand|StartChatCommand, string, string> */
+    /**
+     * @return Generator<int, StartAgentCommand|StartChatCommand, string, string>
+     */
     public function handle(StartScriptEditorChatCommand $command): Generator
     {
         $profile = Profile::findLockedByKey($command->profile);

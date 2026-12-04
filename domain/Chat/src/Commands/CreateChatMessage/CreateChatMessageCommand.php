@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Domain\Chat\Commands\CreateChatMessage;
 
 use App\Bus\Command;
+use App\Support\Data\RecordIdentity;
+use App\Support\Eloquent\Contracts\Identifiable;
 use Domain\Chat\Enums\ChatMessageType;
 
 /**
@@ -14,10 +16,13 @@ use Domain\Chat\Enums\ChatMessageType;
  */
 final readonly class CreateChatMessageCommand extends Command
 {
+    public RecordIdentity $source;
+
     public function __construct(
-        public string $inboxId,
-        public string $sourceType,
-        public string $sourceId,
+        public string $chatId,
+        Identifiable $source,
         public ChatMessageType $type,
-    ) {}
+    ) {
+        $this->source = RecordIdentity::of($source);
+    }
 }

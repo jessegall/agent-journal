@@ -9,11 +9,11 @@ use App\Actors\Contracts\CurrentActor;
 use App\Agents\Models\Agent;
 use App\Bus\Attributes\Dispatches;
 use App\Bus\Contracts\CommandBus;
+use App\Http\Responses\PageActionResponses;
 use App\Sessions\Contracts\AgentDirectory;
 use Domain\Chat\Commands\StartChat\StartChatCommand;
 use Domain\Documents\Http\Requests\DocumentFeedbackRequest;
 use Illuminate\Http\RedirectResponse;
-use Illuminate\Routing\Redirector;
 
 /**
  * Asks an agent the reader may see for feedback on a document, or on lines of it, with a message in their chat, opened
@@ -27,7 +27,7 @@ final readonly class AskDocumentFeedbackPageController
         AgentDirectory $agents,
         CurrentActor $actors,
         CommandBus $commands,
-        Redirector $redirect,
+        PageActionResponses $responses,
     ): RedirectResponse {
         $agent = $agents->visibleAgent($request->agentId());
 
@@ -41,6 +41,6 @@ final readonly class AskDocumentFeedbackPageController
             firstMessage: "Please give me feedback on {$request->subject()}.",
         ));
 
-        return $redirect->back(303);
+        return $responses->back();
     }
 }

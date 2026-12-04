@@ -23,9 +23,9 @@ final readonly class RequestShareController
         RecordRepository $records,
         CommandBus $commands,
     ): ShareProposalStatusData {
-        $reference = RecordReference::of($call->alias, RecordReference::number($call->number));
+        $reference = RecordReference::ofWrittenNumber($call->alias, $call->number);
         $root = $records->identify($reference);
-        $status = $commands->run(new RequestShareCommand($root->type, $root->id, $call->requestKey->value));
+        $status = $commands->run(new RequestShareCommand($root, $call->requestKey->value));
 
         return ShareProposalStatusData::from($status);
     }

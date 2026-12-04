@@ -1,6 +1,4 @@
 import ShowProfileDraftController from './ShowProfileDraftController'
-import SaveProfileDraftController from './SaveProfileDraftController'
-import CheckProfileScriptController from './CheckProfileScriptController'
 import ReadProfileLanguageController from './ReadProfileLanguageController'
 import ShowProfileRunController from './ShowProfileRunController'
 import Actors from './Actors'
@@ -45,8 +43,6 @@ import Sharing from './Sharing'
 
 const Controllers = {
     ShowProfileDraftController: Object.assign(ShowProfileDraftController, ShowProfileDraftController),
-    SaveProfileDraftController: Object.assign(SaveProfileDraftController, SaveProfileDraftController),
-    CheckProfileScriptController: Object.assign(CheckProfileScriptController, CheckProfileScriptController),
     ReadProfileLanguageController: Object.assign(ReadProfileLanguageController, ReadProfileLanguageController),
     ShowProfileRunController: Object.assign(ShowProfileRunController, ShowProfileRunController),
     Actors: Object.assign(Actors, Actors),

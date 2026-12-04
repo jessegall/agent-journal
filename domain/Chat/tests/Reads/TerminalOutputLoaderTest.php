@@ -9,6 +9,7 @@ use App\Processes\Dtos\PartKey;
 use App\Processes\Enums\OutputStream;
 use Domain\Chat\Data\RunInput;
 use Domain\Chat\Data\TerminalOutputData;
+use Domain\Chat\Enums\ConsoleStream;
 use Domain\Chat\Http\Loaders\TerminalOutputLoader;
 use Domain\Chat\Tests\TestCase;
 use Tests\Support\Entries\Attributes\TestsRead;
@@ -34,6 +35,39 @@ final class TerminalOutputLoaderTest extends TestCase
         $printed = $this->read($run->id);
 
         $this->assertSame(['1', '2'], $printed->lines);
+        $this->assertSame(ConsoleStream::Stdout, $printed->stream);
+    }
+
+    public function test_a_command_that_only_wrote_errors_shows_them(): void
+    {
+        $run = $this->journal->owner()->agent('Builder')->actAs('Builder')
+            ->processRun('Python', 'python count.py')
+            ->runningPart('Python', new PartKey(1, 1, 'python'))
+            ->processRunCalled('Python');
+        $missing = base64_encode("sh: python: not found\n");
+        $this->journal->run(new RecordRunChunkCommand($run->id, 1, 1, 'python', OutputStream::Stderr, 0, $missing));
+        $this->journal->actAs('Owner');
+
+        $printed = $this->read($run->id);
+
+        $this->assertSame(['sh: python: not found'], $printed->lines);
+        $this->assertSame(ConsoleStream::Stderr, $printed->stream);
+    }
+
+    public function test_a_command_that_wrote_to_both_streams_shows_its_output_then_its_errors(): void
+    {
+        $run = $this->journal->owner()->agent('Builder')->actAs('Builder')
+            ->processRun('Build', 'make')
+            ->runningPart('Build', new PartKey(1, 1, 'make'))
+            ->processRunCalled('Build');
+        $this->journal->run(new RecordRunChunkCommand($run->id, 1, 1, 'make', OutputStream::Stdout, 0, base64_encode("built\n")));
+        $this->journal->run(new RecordRunChunkCommand($run->id, 1, 1, 'make', OutputStream::Stderr, 0, base64_encode("warned\n")));
+        $this->journal->actAs('Owner');
+
+        $printed = $this->read($run->id);
+
+        $this->assertSame(['built', 'warned'], $printed->lines);
+        $this->assertSame(ConsoleStream::Combined, $printed->stream);
     }
 
     private function read(string $runId): TerminalOutputData

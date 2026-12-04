@@ -9,10 +9,10 @@ import { ref } from "vue";
 
 /**
  * The account row of a new chat while no account is signed in: a button in the account picker's own look that opens
- * the add-account wizard over the form, its form read only when it opens; closing it reads the page again, so a new
- * account shows in the picker.
+ * the add-account wizard over the form. The wizard stays open when the new account becomes available in the picker.
  */
-defineProps<{ disabled: boolean }>();
+defineProps<{ disabled: boolean; showTrigger: boolean }>();
+const emit = defineEmits<{ added: [accountId: string] }>();
 
 const page = usePage<{ addAccountForm?: AccountListData }>();
 const request = ref<WizardRequest | null>(null);
@@ -42,29 +42,35 @@ function open(): void {
     });
 }
 
-function close(): void {
+function close(ending: string, accountId?: string): void {
     request.value = null;
-    router.reload({ preserveErrors: true });
+
+    if (ending === "closed" && accountId !== undefined) {
+        emit("added", accountId);
+    }
 }
 </script>
 
 <template>
-    <RowAction
-        appearance="card"
-        aria-haspopup="dialog"
-        :disabled="disabled || isLoading"
-        class="gap-2.5 hover:border-border-3"
-        data-add-account
-        @click="open"
-    >
-        <Icon name="plus" :size="14" />
-        <span class="min-w-0 flex-1 truncate text-small text-text">Add an account</span>
-    </RowAction>
+    <template v-if="showTrigger">
+        <RowAction
+            appearance="card"
+            aria-haspopup="dialog"
+            :disabled="disabled || isLoading"
+            class="gap-2.5 hover:border-border-3"
+            data-add-account
+            @click="open"
+        >
+            <Icon name="plus" :size="14" />
+            <span class="min-w-0 flex-1 truncate text-small text-text">Add an account</span>
+        </RowAction>
+    </template>
     <template v-if="loadFailed">
         <HintText role="status">Could not open Add account. Try again.</HintText>
     </template>
     <template v-if="request && page.props.addAccountForm">
         <AddAccountWizard
+            account-form-prop="addAccountForm"
             :request="request"
             :methods="page.props.addAccountForm.methods"
             :attempts="page.props.addAccountForm.attempts"

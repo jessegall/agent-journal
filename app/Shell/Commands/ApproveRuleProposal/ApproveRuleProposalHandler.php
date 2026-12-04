@@ -15,10 +15,7 @@ final readonly class ApproveRuleProposalHandler implements CommandHandler
 
     public function handle(ApproveRuleProposalCommand $command): ApprovalReceipt
     {
-        $proposal = RuleProposal::query()
-            ->whereKey($command->proposalId)
-            ->lockForUpdate()
-            ->sole();
+        $proposal = RuleProposal::ownForUpdate($command->proposalId);
 
         return $this->approvals->approve($proposal, $command->approval, $command->dispatchedBy());
     }

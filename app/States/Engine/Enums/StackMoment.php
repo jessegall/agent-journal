@@ -12,4 +12,5 @@ enum StackMoment: string
     case Enter = 'onEnter';
     case Resume = 'onResume';
     case Exit = 'onExit';
+    case Accepted = 'onWorkAccepted';
 }

@@ -38,6 +38,6 @@ final class CoreServiceProvider extends ServiceProvider
     public function boot(): void
     {
         // Core's Artisan commands, app/Console/Commands, for the console and for the journal routes that list them.
-        $this->commands(ProjectCode::consoleCommandsIn(dirname(__DIR__)));
+        $this->commands(ProjectCode::consoleCommandsBeside(__DIR__));
     }
 }

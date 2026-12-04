@@ -21,6 +21,8 @@ final readonly class TestDriver implements ContainerDriver
     use NamesItsDockerfile;
     use RunsInContainers;
 
+    public const string KEY = 'test-driver';
+
     public const string FILE = '/etc/test-driver/greeting.txt';
 
     /**
@@ -30,7 +32,7 @@ final readonly class TestDriver implements ContainerDriver
 
     public function key(): string
     {
-        return 'test-driver';
+        return self::KEY;
     }
 
     public function label(): string

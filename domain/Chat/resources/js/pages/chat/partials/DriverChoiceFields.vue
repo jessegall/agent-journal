@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import SettingRow from "@components/display/SettingRow.vue";
 import { Link } from "@inertiajs/vue3";
-import SegmentedControl from "@components/tabs/SegmentedControl.vue";
 import Select from "@components/form/Select.vue";
 import { accountsPage } from "@shared/sessionStarts";
 import type { DriverChoiceState } from "../../../composables/useDriverChoice";
@@ -15,15 +14,6 @@ defineProps<{ picker: DriverChoiceState }>();
 
 <template>
     <div class="flex flex-col gap-2.5">
-        <SettingRow compact width="long" title="Driver">
-            <SegmentedControl
-                :model-value="picker.family.value ?? ''"
-                label="Driver"
-                :items="picker.driverOptions.value"
-                data-driver
-                @update:model-value="(family: string) => (picker.family.value = family)"
-            />
-        </SettingRow>
         <SettingRow compact width="long" title="Account" v-slot="{ titleId }">
             <template v-if="picker.signedIn.value.length > 0">
                 <Select
@@ -37,7 +27,7 @@ defineProps<{ picker: DriverChoiceState }>();
             </template>
             <template v-else>
                 <span class="text-small text-text-2" data-no-account
-                    >No {{ picker.driverLabel.value }} account is connected.
+                    >No account is connected.
                     <Link :href="accountsPage.url()" class="underline">Add one on Accounts</Link></span
                 >
             </template>

@@ -33,6 +33,7 @@ final readonly class NarrationController
     ): JsonResponse {
         try {
             $input = new AgentNarrated($access->hookIdentity(), $request->text());
+
             $capabilities = new DriverCapabilities(
                 self::PROTOCOL,
                 'journal/narration-v1',

@@ -11,9 +11,8 @@ use App\Bus\Command;
 use Domain\Sequences\Policies\SequenceRunPolicy;
 
 /**
- * Starts an existing sequence run for the agent of a session; the start and its state commit together.
- *
- * The target session's liveness and the run's follower are read without locking the session row.
+ * Starts an existing sequence run for the agent of a session; the start and its state commit together. The target
+ * session's liveness and the run's follower are read without locking the session row.
  *
  * @extends Command<null>
  */

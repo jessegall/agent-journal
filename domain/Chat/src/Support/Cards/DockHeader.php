@@ -1,0 +1,38 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Chat\Support\Cards;
+
+use App\Http\Navigation\Enums\Icon;
+use Domain\Chat\Contracts\Docking\DockPart;
+use Domain\Chat\Exceptions\DockCardInvalid;
+
+/**
+ * The bar every docked card shows above its parts: the icon of its kind, its title, which is also its accessible
+ * name, where it stands when it has a state, and small facts on a line under the title, such as how long it ran.
+ */
+final readonly class DockHeader
+{
+    /**
+     * @param  list<DockPart>  $details
+     *
+     * @throws DockCardInvalid
+     */
+    public function __construct(
+        public string $title,
+        public Icon $icon,
+        public StateLabel|null $state = null,
+        public array $details = [],
+    ) {
+        if (trim($title) === '') {
+            throw DockCardInvalid::blankName();
+        }
+
+        $keys = array_map(fn (DockPart $detail) => $detail->key(), $details);
+
+        foreach (array_diff_assoc($keys, array_unique($keys)) as $repeated) {
+            throw DockCardInvalid::repeatedKey($repeated);
+        }
+    }
+}

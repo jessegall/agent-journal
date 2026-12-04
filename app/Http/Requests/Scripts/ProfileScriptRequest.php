@@ -27,4 +27,14 @@ final class ProfileScriptRequest extends FormRequest
     {
         return ProfileKey::fromString($this->routeText('profile'));
     }
+
+    public function templateSearch(): string
+    {
+        return $this->string('template_search')->limit(120, '')->value();
+    }
+
+    public function templatePage(): int
+    {
+        return max(1, $this->integer('template_page', 1));
+    }
 }

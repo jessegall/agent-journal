@@ -44,6 +44,8 @@ final readonly class ShareOpener
     {
         $summary = $this->commands->run($command);
 
-        return $this->redirect->to("/sharing/shares/{$summary->shareId}", 303);
+        $address = route('sharing.share', ['share' => $summary->shareId], false);
+
+        return $this->redirect->to($address, 303);
     }
 }

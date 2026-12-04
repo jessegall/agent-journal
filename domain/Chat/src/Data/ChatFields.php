@@ -29,7 +29,7 @@ abstract class ChatFields
 
     private string|Optional $addAccountAddress;
 
-    private AgentPageCursorData|null $nextAgents = null;
+    private AgentPageCursorData|Optional $nextAgents;
 
     /**
      * Starts with optional selection and conversation data absent.
@@ -40,6 +40,7 @@ abstract class ChatFields
         $this->selectedAgentId = Optional::create();
         $this->conversation = Optional::create();
         $this->selectedInboxId = Optional::create();
+        $this->nextAgents = Optional::create();
     }
 
     /**
@@ -115,7 +116,7 @@ abstract class ChatFields
     /**
      * The cursor available when more agent choices remain.
      */
-    public function nextAgents(AgentPageCursorData|null $agents): static
+    public function nextAgents(AgentPageCursorData|Optional $agents): static
     {
         $this->nextAgents = $agents;
 

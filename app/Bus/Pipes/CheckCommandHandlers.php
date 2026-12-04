@@ -59,9 +59,7 @@ final readonly class CheckCommandHandlers implements Pipe
             static fn (string $problem) => CommandDeclarationInvalid::for($handler, $problem),
         );
 
-        if (! $declaration->hasMethod('handle')
-            || ! $declaration->method('handle')->isPublic()
-            || $declaration->method('handle')->isStatic()) {
+        if (! $declaration->hasPublicInstanceMethod('handle')) {
             throw CommandDeclarationInvalid::for($handler, 'it needs a public, non-static handle method');
         }
 
@@ -161,7 +159,7 @@ final readonly class CheckCommandHandlers implements Pipe
     {
         $declaration = Reflector::of($policy);
 
-        if (! $declaration->hasMethod('permits')) {
+        if (! $declaration->hasPublicInstanceMethod('permits')) {
             throw CommandAuthorizationInvalid::permitsMissing($command, $policy, $model);
         }
 
@@ -172,12 +170,11 @@ final readonly class CheckCommandHandlers implements Pipe
             $permits->parameters(),
         );
 
-        $fits = $permits->isPublic() && ! $permits->isStatic()
-            && $types === [
-                Actor::class,
-                $model,
-                AccessType::class,
-            ]
+        $fits = $types === [
+            Actor::class,
+            $model,
+            AccessType::class,
+        ]
             && self::textOf($permits->returnType()) === Response::class;
 
         if (! $fits) {

@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Processes\Events;
 
+use App\Actors\ActorReference;
+use App\Actors\Contracts\ActorIdentity;
 use App\Bus\Results\DefersUntilCommit;
 
 /**
@@ -14,14 +16,17 @@ final readonly class EvidenceFoundInvalid implements ProcessEvent
 {
     use DefersUntilCommit;
 
+    public ActorReference $actor;
+
     /**
      * @param  list<string>  $codes
      */
     public function __construct(
         public string $resultId,
         public string $partRunId,
-        public string $actorType,
-        public string $actorId,
+        ActorIdentity $actor,
         public array $codes,
-    ) {}
+    ) {
+        $this->actor = ActorReference::of($actor);
+    }
 }

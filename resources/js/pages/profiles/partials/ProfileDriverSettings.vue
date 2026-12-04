@@ -30,26 +30,61 @@ function choices(offered: readonly string[], selected: string) {
 
 <template>
     <SettingGroup :label="driver.label">
-        <SettingRow :title="texts.model" :hint="texts.modelHint"
-            :change-label="editing && model !== (active?.model ?? '') ? texts.changed : undefined">
+        <SettingRow
+            :title="texts.model"
+            :hint="texts.modelHint"
+            :change-label="editing && model !== (active?.model ?? '') ? texts.changed : undefined"
+        >
             <div class="flex flex-col items-end gap-1">
-                <Select v-if="editing" :options="choices(driver.models, model)" :model-value="model"
-                    :aria-label="texts.model" :invalid="badModel" :disabled="disabled"
-                    @update:model-value="defaults = { ...defaults, model: $event || null }" />
-                <span v-else>{{ model || texts.inherit }}</span>
-                <span v-if="editing && badModel" class="text-small text-danger">{{ texts.removedChoice }}</span>
+                <template v-if="editing">
+                    <Select
+                        :options="choices(driver.models, model)"
+                        :model-value="model"
+                        :aria-label="texts.model"
+                        :invalid="badModel"
+                        :disabled="disabled"
+                        @update:model-value="defaults = { ...defaults, model: $event || null }"
+                    />
+                </template>
+                <template v-else>
+                    <span>{{ model || texts.inherit }}</span>
+                </template>
+                <template v-if="editing && badModel">
+                    <span class="text-small text-danger">{{ texts.removedChoice }}</span>
+                </template>
             </div>
         </SettingRow>
-        <SettingRow :title="texts.effort" :hint="texts.effortHint"
-            :change-label="editing && effort !== (active?.effort ?? '') ? texts.changed : undefined">
+        <SettingRow
+            :title="texts.effort"
+            :hint="texts.effortHint"
+            :change-label="editing && effort !== (active?.effort ?? '') ? texts.changed : undefined"
+        >
             <div class="flex flex-col items-end gap-1">
-                <SegmentedControl v-if="editing && !badEffort" :label="texts.effort" :items="choices(driver.efforts, effort)"
-                    :model-value="effort" :disabled="disabled" @update:model-value="defaults = { ...defaults, effort: $event || null }" />
-                <Select v-else-if="editing" :options="choices(driver.efforts, effort)" :model-value="effort"
-                    :aria-label="texts.effort" invalid :disabled="disabled"
-                    @update:model-value="defaults = { ...defaults, effort: $event || null }" />
-                <span v-else>{{ effort || texts.inherit }}</span>
-                <span v-if="editing && badEffort" class="text-small text-danger">{{ texts.removedChoice }}</span>
+                <template v-if="editing && !badEffort">
+                    <SegmentedControl
+                        :label="texts.effort"
+                        :items="choices(driver.efforts, effort)"
+                        :model-value="effort"
+                        :disabled="disabled"
+                        @update:model-value="defaults = { ...defaults, effort: $event || null }"
+                    />
+                </template>
+                <template v-else-if="editing">
+                    <Select
+                        :options="choices(driver.efforts, effort)"
+                        :model-value="effort"
+                        :aria-label="texts.effort"
+                        invalid
+                        :disabled="disabled"
+                        @update:model-value="defaults = { ...defaults, effort: $event || null }"
+                    />
+                </template>
+                <template v-else>
+                    <span>{{ effort || texts.inherit }}</span>
+                </template>
+                <template v-if="editing && badEffort">
+                    <span class="text-small text-danger">{{ texts.removedChoice }}</span>
+                </template>
             </div>
         </SettingRow>
     </SettingGroup>

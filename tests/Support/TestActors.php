@@ -10,7 +10,7 @@ use App\Actors\ActorReference;
 use App\Agents\Models\Agent;
 use App\States\Data\StackTarget;
 use App\Support\Data\RecordIdentity;
-use App\Support\Inputs\Dtos\HookIdentity;
+use App\Support\Inputs\Data\HookIdentity;
 
 /**
  * Builds a test user's actor and a test record's identity from their plain numbers, so a test names the number and

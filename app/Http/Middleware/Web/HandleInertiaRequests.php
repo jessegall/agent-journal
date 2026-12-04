@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Http\Middleware\Web;
 
-use App\Http\Pages\Resolvers\CurrentUserResolver;
 use App\Http\AppContextFreshness;
 use App\Http\Pages\AppContext\AppContextData;
+use App\Http\Pages\Resolvers\CurrentUserResolver;
 use App\Http\Responses\LoaderProps;
 use Closure;
 use Illuminate\Http\Request;

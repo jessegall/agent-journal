@@ -12,5 +12,8 @@ use App\Agents\Data\AgentText;
  */
 interface InstructingState
 {
+    /**
+     * The instruction the state gives the agent now.
+     */
     public function instruction(): AgentText;
 }

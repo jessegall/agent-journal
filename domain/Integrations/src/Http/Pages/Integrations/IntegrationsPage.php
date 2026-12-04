@@ -56,7 +56,10 @@ final class IntegrationsPage extends ListPage
      */
     protected function liveProps(): array
     {
-        return ['layout', 'github'];
+        return [
+            'layout',
+            'github',
+        ];
     }
 
     protected function title(): string

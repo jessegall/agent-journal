@@ -77,9 +77,9 @@ use Domain\Tasks\Support\TaskType;
 use Domain\Tasks\TasksDomain;
 
 final class PlansDomain extends Domain implements
-    BaseStateProvider,
     AssignableContributor,
     AutoAssignmentProvider,
+    BaseStateProvider,
     DraftProducerProvider,
     LinkRecordProvider,
     McpToolProvider,

@@ -53368,10 +53368,10 @@
     {
         "revision": "bdce732c50505d415f2bec306606553eb3acdbeb",
         "blob": "fab136a907b9a028b6884b06acd08e8ca75d0445",
-        "old_path": "app/Support/Eloquent/AccountOwnerScope.php",
-        "old_class": "App\\Support\\Eloquent\\AccountOwnerScope",
-        "final_path": "app/Support/Eloquent/AccountOwnerScope.php",
-        "final_class": "App\\Support\\Eloquent\\AccountOwnerScope",
+        "old_path": "app/Accounts/Eloquent/AccountOwnerScope.php",
+        "old_class": "App\\Accounts\\Eloquent\\AccountOwnerScope",
+        "final_path": "app/Accounts/Eloquent/AccountOwnerScope.php",
+        "final_class": "App\\Accounts\\Eloquent\\AccountOwnerScope",
         "status": "stay",
         "kind": "class",
         "generator": {
@@ -81469,10 +81469,10 @@
     {
         "revision": "bdce732c50505d415f2bec306606553eb3acdbeb",
         "blob": "345383a111791297285a72a33a6b37c98cd8c793",
-        "old_path": "app/Support/Inputs/Dtos/HookIdentity.php",
-        "old_class": "App\\Support\\Inputs\\Dtos\\HookIdentity",
-        "final_path": "app/Support/Inputs/Dtos/HookIdentity.php",
-        "final_class": "App\\Support\\Inputs\\Dtos\\HookIdentity",
+        "old_path": "app/Support/Inputs/Data/HookIdentity.php",
+        "old_class": "App\\Support\\Inputs\\Data\\HookIdentity",
+        "final_path": "app/Support/Inputs/Data/HookIdentity.php",
+        "final_class": "App\\Support\\Inputs\\Data\\HookIdentity",
         "status": "stay",
         "kind": "class",
         "generator": {
@@ -86580,10 +86580,10 @@
     {
         "revision": "bdce732c50505d415f2bec306606553eb3acdbeb",
         "blob": "6c8bfdde3090c7e8be32a1d7a0fdc169f2354161",
-        "old_path": "app/States/References/Exceptions/ActivationRefused.php",
-        "old_class": "App\\States\\References\\Exceptions\\ActivationRefused",
-        "final_path": "app/States/References/Exceptions/ActivationRefused.php",
-        "final_class": "App\\States\\References\\Exceptions\\ActivationRefused",
+        "old_path": "app/Agents/References/Exceptions/ActivationRefused.php",
+        "old_class": "App\\Agents\\References\\Exceptions\\ActivationRefused",
+        "final_path": "app/Agents/References/Exceptions/ActivationRefused.php",
+        "final_class": "App\\Agents\\References\\Exceptions\\ActivationRefused",
         "status": "stay",
         "kind": "class",
         "generator": {

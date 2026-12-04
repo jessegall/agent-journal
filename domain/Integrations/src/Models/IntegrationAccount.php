@@ -15,7 +15,6 @@ use Domain\Integrations\Enums\CredentialSource;
 use Domain\Integrations\Enums\IntegrationProvider;
 use Domain\Integrations\Events\IntegrationAccountConnected;
 use Domain\Integrations\Events\IntegrationAccountDisconnected;
-use Domain\Integrations\Exceptions\IntegrationNotConnected;
 use Domain\Integrations\Resources\IntegrationAccountResource;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
@@ -110,7 +109,6 @@ final class IntegrationAccount extends JournalModel implements ReadableModel
     {
         return self::query()->ownedBy($owner)->of(IntegrationProvider::Github)->first();
     }
-
 
     // ----------[ Scopes ]----------
 

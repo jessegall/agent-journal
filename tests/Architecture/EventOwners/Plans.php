@@ -31,7 +31,7 @@ return [
         'role' => EventRole::Request,
         'migrated' => false,
         'producers' => [
-            'domain/Plans/src/Commands/ActivatePlanWork/ActivatePlanWorkHandler.php',
+            'domain/Plans/src/Commands/StartPlan/StartPlanHandler.php',
         ],
     ],
     PlanCancelled::class => [

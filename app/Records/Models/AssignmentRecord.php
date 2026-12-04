@@ -18,6 +18,7 @@ use App\Support\Concerns\OrdersById;
 use App\Support\Data\RecordIdentity;
 use App\Support\Eloquent\Accessor;
 use App\Support\Eloquent\Concerns\InsertsAbsentRows;
+use App\Support\Eloquent\Contracts\Identifiable;
 use App\Support\Eloquent\HasUlidKey;
 use Carbon\CarbonImmutable;
 use Illuminate\Container\Container;
@@ -40,7 +41,7 @@ use Illuminate\Database\Eloquent\Relations\MorphPivot;
  * @mixin \Eloquent
  */
 #[Table('assignments')]
-final class AssignmentRecord extends MorphPivot implements ReadableModel
+final class AssignmentRecord extends MorphPivot implements Identifiable, ReadableModel
 {
     use BoundedReads;
     use CountsPivotLoads;
@@ -80,7 +81,6 @@ final class AssignmentRecord extends MorphPivot implements ReadableModel
         $row->holder_type = $holder->type;
         $row->holder_id = $holder->id;
 
-        $row->setAttribute($row->getKeyName(), $row->newUniqueId());
         $row->insertIfAbsent();
     }
 

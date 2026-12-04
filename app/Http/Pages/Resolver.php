@@ -8,7 +8,7 @@ namespace App\Http\Pages;
  * A class that resolves exactly one value: resolve() takes no arguments and gets all it needs through the constructor,
  * so it can be injected anywhere, or named on a page object's property with the Resolver attribute.
  *
- * @template T
+ * @template-covariant T
  */
 abstract class Resolver
 {

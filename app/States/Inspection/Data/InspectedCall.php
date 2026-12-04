@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\States\Inspection\Data;
 
-use App\Data\Validation\ExternalId;
+use App\Data\Attributes\Rules\ExternalId;
 use App\Drivers\Hooks\Enums\ReplyType;
 use App\Drivers\Models\HookCall;
 use App\Sharing\Concerns\OptionalOrMissing;

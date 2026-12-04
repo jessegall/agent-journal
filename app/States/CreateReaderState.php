@@ -94,7 +94,10 @@ final class CreateReaderState extends AgentState implements FinishingState, Subj
     public function onShellCommandClassified(ShellCommandClassified $event): void
     {
         if (! in_array($event->program, $this->programs, true)) {
-            $this->programs = [...$this->programs, $event->program];
+            $this->programs = [
+                ...$this->programs,
+                $event->program,
+            ];
         }
     }
 

@@ -9,7 +9,6 @@ use App\Bus\Contracts\Command;
 use App\Bus\Contracts\CommandAdmission;
 use App\Bus\Contracts\CommandEnd as CommandEndContract;
 use App\Bus\Contracts\CommandMiddleware;
-use App\Bus\Enums\CommandEntry;
 use App\Bus\Exceptions\DomainDisabled;
 use App\Domains\Contracts\DomainAvailability;
 use App\States\Engine\Enums\CommandAdmissionStage;
@@ -59,7 +58,7 @@ final readonly class MiddlewareRunner
 
     private function authorize(CommandCall $call, Closure $next): mixed
     {
-        if ($this->registry->entryOf($call->name()) === CommandEntry::Application) {
+        if ($this->registry->isApplicationCommand($call->name())) {
             $this->admission->assess(
                 $this->registry->effective($call, CommandAdmissionStage::BeforeHandler),
             )->assertAllowed();

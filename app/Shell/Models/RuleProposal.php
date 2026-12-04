@@ -21,6 +21,7 @@ use App\Shell\Events\RuleProposalRefusedByOwner;
 use App\Shell\Exceptions\RuleProposalRefused;
 use App\Shell\Resources\RuleProposalResource;
 use App\Shell\Support\Casts\RuleScopeCast;
+use App\Support\Eloquent\Concerns\FindsForUpdate;
 use App\Support\Eloquent\JournalModel;
 use App\Support\Eloquent\Project\ProjectMembership;
 use Carbon\CarbonImmutable;
@@ -61,6 +62,7 @@ use Spatie\LaravelData\DataCollection;
 final class RuleProposal extends JournalModel implements ProjectOwned, ReadableModel
 {
     use BoundedReads;
+    use FindsForUpdate;
     use Linkable;
     use ProjectMembership;
 

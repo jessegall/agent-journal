@@ -8,7 +8,9 @@ use App\Bus\Attributes\Entry;
 use App\Bus\Command;
 use App\Bus\Enums\CommandEntry;
 
-/** @extends Command<null> */
+/**
+ * @extends Command<null>
+ */
 #[Entry(CommandEntry::DriverWorker)]
 final readonly class FinishSessionStopCommand extends Command
 {

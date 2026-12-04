@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Support;
 
+use App\States\AgentState;
+use App\States\Behaviors\Behavior;
 use PhpParser\Node;
 use PhpParser\Node\Expr;
 use PhpParser\Node\Scalar;
@@ -22,9 +24,11 @@ final readonly class StateReturnScan implements FileScan
 {
     private const string LISTENERS = '\\Listeners\\';
 
+    public const string BEHAVIOR_PUSH = 'pushes a state from a behavior';
+
     public function key(): string
     {
-        return 'state-returns-6';
+        return 'state-returns-8';
     }
 
     public function resultsIn(ParsedFile $file): array
@@ -32,12 +36,14 @@ final readonly class StateReturnScan implements FileScan
         $results = [];
 
         foreach (new NodeFinder()->findInstanceOf($file->statements, Stmt\Class_::class) as $class) {
-            $isState = $class->extends?->toString() === StateEffectScan::STATE;
+            $parent = $class->extends?->toString();
+            $isState = $parent !== null && is_a($parent, StateEffectScan::PARTICIPANT, true);
+            $isBehavior = $parent !== null && is_a($parent, Behavior::class, true);
             $isListener = str_contains((string) $class->namespacedName?->toString(), self::LISTENERS);
 
             foreach ($class->getMethods() as $method) {
                 if (self::isJudged($method, $isState, $isListener)) {
-                    array_push($results, ...self::faultsOf($method));
+                    array_push($results, ...self::faultsOf($method, $isBehavior));
                 }
             }
         }
@@ -59,7 +65,7 @@ final readonly class StateReturnScan implements FileScan
     /**
      * @return list<string>
      */
-    private static function faultsOf(Stmt\ClassMethod $method): array
+    private static function faultsOf(Stmt\ClassMethod $method, bool $isBehavior): array
     {
         $name = $method->name->toString();
         $faults = [];
@@ -95,6 +101,11 @@ final readonly class StateReturnScan implements FileScan
 
             if ($given instanceof Expr\Array_) {
                 $faults[] = "{$node->getStartLine()} {$name} gives an array";
+            }
+
+            if ($isBehavior && $given instanceof Expr\New_ && $given->class instanceof Node\Name
+                && is_subclass_of($given->class->toString(), AgentState::class)) {
+                $faults[] = "{$node->getStartLine()} {$name} ".self::BEHAVIOR_PUSH;
             }
 
             if ($given instanceof Scalar || self::isBoolean($given)) {

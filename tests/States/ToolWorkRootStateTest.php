@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\States;
 
-use App\Processes\Events\ProcessOutputMoved;
+use App\Processes\Events\ProcessOutputNumbered;
 use App\Processes\Models\ProcessOutput;
 use App\Processes\Models\ProcessRun;
 use App\Skills\Models\SkillReadEntry;
@@ -39,13 +39,13 @@ final class ToolWorkRootStateTest extends TestCase
     {
         $run = $this->journal->owner()->agent('Runner')->actAs('Runner')->createProcessRun('Read', 'cat composer.json');
         $output = ProcessOutput::create($run);
+        $work = $this->outputState($run, $output->number);
         $target = $this->journal->sessionCalled('Runner')->target;
         $root = new ToolWorkRootState(new SessionStart($target));
-        $work = $this->outputState($run, $output->number);
-        $moved = new ProcessOutputMoved($run->id, $output->number);
+        $numbered = new ProcessOutputNumbered($run->id, $output->number, $run->owningActor());
 
         $this->journal->stateOn('Runner', $root, fn (StateHandle $state) => $state
-            ->event($moved, fn (StateAssert $stack) => $stack->pushed($work)));
+            ->event($numbered, fn (StateAssert $stack) => $stack->pushed($work)));
     }
 
     public function test_a_skill_loaded_whole_is_recorded_as_read_though_nobody_asked(): void

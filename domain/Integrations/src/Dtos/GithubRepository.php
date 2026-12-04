@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Dtos;
 
+use App\Data\Attributes\Rules\ExternalId;
 use Spatie\LaravelData\Dto;
 
 /**
@@ -13,6 +14,7 @@ use Spatie\LaravelData\Dto;
 final class GithubRepository extends Dto
 {
     public function __construct(
+        #[ExternalId('GitHub')]
         public readonly string $id,
         public readonly string $fullName,
         public readonly bool $isPrivate,

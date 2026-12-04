@@ -7,6 +7,8 @@ namespace App\Scripts\Data;
 use App\Profiles\Exceptions\ProfileDraftRefused;
 use App\Scripts\Dtos\ScriptScenarioPayload;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
+use Spatie\LaravelData\Attributes\Validation\Present;
+use Spatie\LaravelData\Attributes\Validation\Sometimes;
 use Spatie\LaravelData\Data;
 use Spatie\LaravelData\Exceptions\CannotCreateData;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
@@ -16,23 +18,31 @@ use TypeError;
 final class ScriptScenarioStep extends Data
 {
     /**
-     * @param list<string> $expectedCommands
-     * @param list<ScriptScenarioResponse> $reads
-     * @param list<ScriptScenarioResponse> $commandResults
+     * @param  list<string>  $expectedCommands
+     * @param  list<ScriptScenarioResponse>  $reads
+     * @param  list<ScriptScenarioResponse>  $commandResults
      */
     public function __construct(
         public readonly string $trigger,
+        #[Sometimes]
         public readonly string $payload = '{}',
+        #[Sometimes, Present]
         public readonly array $expectedCommands = [],
+        #[Sometimes]
         public readonly int $expectedExit = 0,
-        #[DataCollectionOf(ScriptScenarioResponse::class)]
+        #[DataCollectionOf(ScriptScenarioResponse::class), Sometimes, Present]
         public readonly array $reads = [],
-        #[DataCollectionOf(ScriptScenarioResponse::class)]
+        #[DataCollectionOf(ScriptScenarioResponse::class), Sometimes, Present]
         public readonly array $commandResults = [],
+        #[Sometimes]
         public readonly bool $expectsRefusal = false,
+        #[Sometimes]
+        public readonly bool $expectsOutcome = true,
     ) {}
 
-    /** @return array<string, mixed> */
+    /**
+     * @return array<string, mixed>
+     */
     public function payloadFields(): array
     {
         if (! str_starts_with(ltrim($this->payload), '{') || ! json_validate($this->payload)) {
@@ -49,12 +59,14 @@ final class ScriptScenarioStep extends Data
             throw ProfileDraftRefused::invalidScenario();
         }
 
-        /** @var array<string, mixed> $fields */
+        /**
+         * @var array<string, mixed> $fields
+         */
         return $fields;
     }
 
     /**
-     * @param array<string, mixed> $fields
+     * @param  array<string, mixed>  $fields
      */
     public function withPayloadFields(array $fields): self
     {
@@ -71,7 +83,9 @@ final class ScriptScenarioStep extends Data
         return self::responseNamed($this->reads, $name);
     }
 
-    /** @param list<ScriptScenarioResponse> $responses */
+    /**
+     * @param  list<ScriptScenarioResponse>  $responses
+     */
     private static function responseNamed(array $responses, string $name): bool|null
     {
         return array_find($responses, fn (ScriptScenarioResponse $response) => $response->name === $name)?->isSuccessful;

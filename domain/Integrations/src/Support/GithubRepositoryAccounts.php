@@ -86,8 +86,9 @@ final readonly class GithubRepositoryAccounts implements RepositoryAccounts
             'fullName' => $import->fullName,
             'folder' => $import->exportId,
             'status' => $import->status->value,
+            'hasEnded' => $import->status->hasEnded(),
             'failure' => $import->failure,
-            'failureOutput' => $import->failureOutput?->lines ?? [],
+            'failureOutput' => $import->failureOutput->lines ?? [],
             'progress' => $progress,
             'stopAddress' => $stop,
         ]);

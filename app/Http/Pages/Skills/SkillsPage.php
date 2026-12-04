@@ -88,7 +88,11 @@ final class SkillsPage extends ListPage
 
     protected function selectedKey(): string|null
     {
-        return $this->shown instanceof SkillReader ? $this->shown->skill->key : null;
+        if ($this->shown instanceof SkillReader) {
+            return $this->shown->skill->key;
+        }
+
+        return null;
     }
 
     protected function searchLabel(): string

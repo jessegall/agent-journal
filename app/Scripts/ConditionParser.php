@@ -1,0 +1,192 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Scripts;
+
+use App\Profiles\Enums\DiagnosticCode;
+use App\Scripts\Data\BooleanOperand;
+use App\Scripts\Data\LogicalOperand;
+use App\Scripts\Data\ScriptCondition;
+use App\Scripts\Dtos\ScriptLine;
+use App\Scripts\Enums\ComparisonOperator;
+use App\Scripts\Enums\LogicOperator;
+use App\Scripts\Exceptions\ScriptSyntaxError;
+use App\Shell\Attributes\DecodesAnyJson;
+use ArrayIterator;
+
+final class ConditionParser
+{
+    private const int TOKEN_LIMIT = 128;
+
+    private const string TOKEN = <<<'REGEX'
+        ~"(?:[^"\\]|\\.)*"|==|!=|[()]|[^\s()!="]+|[^\s]~u
+        REGEX;
+
+    private const string LITERAL = <<<'REGEX'
+        ~^(?:"(?:[^"\\]|\\.)*"|true|false|null|-?(?:0|[1-9]\d*)(?:\.\d+)?(?:[eE][+-]?\d+)?)$~D
+        REGEX;
+
+    /**
+     * @param  ArrayIterator<int, string>  $tokens
+     */
+    private function __construct(private readonly ScriptLine $line, private readonly ArrayIterator $tokens) {}
+
+    public static function parse(ScriptLine $line): ScriptCondition
+    {
+        $count = preg_match_all(self::TOKEN, $line->operand, $parts);
+
+        if ($count === false || $count === 0 || $count > self::TOKEN_LIMIT) {
+            throw self::invalid($line);
+        }
+
+        $parser = new self($line, new ArrayIterator($parts[0]));
+        $condition = $parser->either();
+
+        if ($parser->current() !== null) {
+            throw self::invalid($line);
+        }
+
+        return $condition;
+    }
+
+    private function either(): ScriptCondition
+    {
+        $terms = [$this->both()];
+
+        while ($this->consume(LogicOperator::Or->value)) {
+            $terms[] = $this->both();
+        }
+
+        if (count($terms) === 1) {
+            return $terms[0];
+        }
+
+        return LogicalOperand::from(['operator' => LogicOperator::Or, 'terms' => $terms]);
+    }
+
+    private function both(): ScriptCondition
+    {
+        $terms = [$this->term()];
+
+        while ($this->consume(LogicOperator::And->value)) {
+            $terms[] = $this->term();
+        }
+
+        if (count($terms) === 1) {
+            return $terms[0];
+        }
+
+        return LogicalOperand::from(['operator' => LogicOperator::And, 'terms' => $terms]);
+    }
+
+    private function term(): ScriptCondition
+    {
+        if ($this->consume(LogicOperator::Not->value)) {
+            return LogicalOperand::from(['operator' => LogicOperator::Not, 'terms' => [$this->term()]]);
+        }
+
+        if ($this->consume('(')) {
+            $condition = $this->either();
+
+            if (! $this->consume(')')) {
+                throw self::invalid($this->line);
+            }
+
+            return $condition;
+        }
+
+        return $this->field();
+    }
+
+    private function field(): BooleanOperand
+    {
+        $field = $this->current();
+        $path = '/^([A-Za-z][A-Za-z0-9_]*)\.([A-Za-z_]\w*(?:\.[A-Za-z_]\w*)*)$/D';
+
+        if ($field === null || preg_match($path, $field, $parts) !== 1) {
+            throw self::invalid($this->line);
+        }
+
+        $this->tokens->next();
+        $object = strtolower($parts[1]);
+
+        $operand = [
+            'object' => $object,
+            'member' => $parts[2],
+            'isNegated' => false,
+        ];
+
+        $operator = $this->comparisonOperator();
+
+        if ($operator !== null) {
+            $this->tokens->next();
+
+            $operand['comparison'] = [
+                'operator' => $operator,
+                'literal' => $this->literal(),
+            ];
+        }
+
+        return BooleanOperand::from($operand);
+    }
+
+    /**
+     * The comparison the next symbol starts, or none when the operand stands alone.
+     */
+    private function comparisonOperator(): ComparisonOperator|null
+    {
+        $symbol = $this->current();
+
+        if ($symbol === null) {
+            return null;
+        }
+
+        return ComparisonOperator::tryFrom($symbol);
+    }
+
+    #[DecodesAnyJson]
+    private function literal(): bool|int|float|string|null
+    {
+        $token = $this->current();
+
+        if ($token === null || preg_match(self::LITERAL, $token) !== 1 || ! json_validate($token)) {
+            throw self::invalid($this->line);
+        }
+
+        $value = json_decode($token, flags: JSON_THROW_ON_ERROR);
+
+        if (is_float($value) && ! is_finite($value)) {
+            throw self::invalid($this->line);
+        }
+
+        $this->tokens->next();
+
+        return $value;
+    }
+
+    private function consume(string $token): bool
+    {
+        if ($this->current() !== $token) {
+            return false;
+        }
+
+        $this->tokens->next();
+
+        return true;
+    }
+
+    private function current(): string|null
+    {
+        if (! $this->tokens->valid()) {
+            return null;
+        }
+
+        return $this->tokens->current();
+    }
+
+    private static function invalid(ScriptLine $line): ScriptSyntaxError
+    {
+        return ScriptSyntaxError::at(DiagnosticCode::InvalidForm, $line->operandSource, 'Invalid condition.');
+    }
+}

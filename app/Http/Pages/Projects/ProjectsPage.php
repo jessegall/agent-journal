@@ -47,7 +47,7 @@ final class ProjectsPage extends PageObject
 
     private const string ROUTE = 'connections.projects';
 
-    public readonly ListPageLayoutData $layout;
+    public ListPageLayoutData $layout;
 
     /**
      * @param  list<ProjectData>  $projects
@@ -64,7 +64,7 @@ final class ProjectsPage extends PageObject
         #[Resolver(ProjectExportRefusalResolver::class)]
         public readonly string|null $exportRefusal,
         #[Resolver(ProjectExportAttemptResolver::class)]
-        public readonly ProjectExportAttemptData|null $exportAttempt,
+        public readonly ProjectExportAttemptData|Optional $exportAttempt,
         #[Resolver(InstallationIsLocalResolver::class)]
         public readonly bool $isLocalInstallation,
         #[Resolver(GithubAccountResolver::class)]
@@ -140,6 +140,7 @@ final class ProjectsPage extends PageObject
                 $labels[$export->projectId] ?? $export->name,
                 $export->machinePath,
             );
+
             $linked[] = $export->projectId;
         }
 
@@ -154,6 +155,7 @@ final class ProjectsPage extends PageObject
                 $folder->path,
                 Icon::Connections,
             );
+
             $linked[] = $folder->projectId;
         }
 
@@ -165,7 +167,7 @@ final class ProjectsPage extends PageObject
 
         $import = $this->githubAccount->latestImport;
 
-        if ($import instanceof RepositoryImportData && in_array($import->status, ['waiting', 'cloning'], true)) {
+        if ($import instanceof RepositoryImportData && ! $import->hasEnded) {
             $rows[] = new ListPageRowData(
                 "import:{$import->id}",
                 $import->fullName,

@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Agents\Commands\StartAgent;
 
-use App\Bus\Contracts\CommandRefusal;
 use App\Accounts\Models\Account;
 use App\Actors\ActorReference;
 use App\Actors\Commands\ProvisionActorInbox\ProvisionActorInboxCommand;
@@ -15,6 +14,7 @@ use App\Agents\Models\AgentSession;
 use App\Agents\Support\AgentProfiles;
 use App\Bus\Attributes\AtomicChildren;
 use App\Bus\Contracts\CommandHandler;
+use App\Bus\Contracts\CommandRefusal;
 use App\Drivers\Contracts\AgentDriver;
 use App\Drivers\DriverService;
 use App\Profiles\Data\ProfileKey;
@@ -106,7 +106,7 @@ final readonly class StartAgentHandler implements CommandHandler
 
         $agent = Agent::query()->findOrFail($starter->id);
 
-        if ($agent->isDispatchSetOff($this->agentProfiles->authorizationOf($agent))) {
+        if ($agent->isDispatchSetOff($this->agentProfiles->profileAuthorizationOf($agent))) {
             throw StartRefused::dispatchSetOff($agent->name);
         }
     }

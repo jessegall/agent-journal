@@ -9,7 +9,7 @@ use Domain\Chat\Exceptions\ChatUnavailable;
 use Illuminate\Contracts\Routing\UrlGenerator;
 
 /**
- * The Problems console's pair chats as Chat answers for them: whether the owner may open chats, and the route of a chat
+ * The problems console's pair chats as Chat answers for them: whether the owner may open chats, and the route of a chat
  * given only when the owner is attached to it.
  */
 final readonly class ProblemConversation implements ProblemConversationContract

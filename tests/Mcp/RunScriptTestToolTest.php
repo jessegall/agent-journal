@@ -6,9 +6,7 @@ namespace Tests\Mcp;
 
 use App\Mcp\Tools\RunScriptTestTool;
 use App\Scripts\Commands\RunScriptTest\RunScriptTestCommand;
-use App\Scripts\Data\ScriptScenario;
-use App\Scripts\Data\ScriptScenarioStep;
-use App\Scripts\Resources\ScriptTestRunResource;
+use App\Scripts\Data\ScriptTestRunReceipt;
 use Illuminate\Support\Str;
 use Tests\Support\Entries\Attributes\TestsMcpTool;
 use Tests\Support\Entries\McpToolEntryTestCase;
@@ -29,10 +27,7 @@ final class RunScriptTestToolTest extends McpToolEntryTestCase
                 'working_version' => 0,
                 'scenario' => ['protocol' => 'claude-code', 'steps' => [['trigger' => 'prompt', 'payload' => '{}']]],
             ])
-            ->reply(RunScriptTestCommand::class, new ScriptTestRunResource(
-                (string) Str::ulid(), 0, 1, '', 'owner', false,
-                new ScriptScenario('claude-code', [new ScriptScenarioStep('prompt')]), '/unused', [],
-            ))
+            ->reply(RunScriptTestCommand::class, new ScriptTestRunReceipt((string) Str::ulid(), 0, false, []))
             ->expects(RunScriptTestCommand::class);
     }
 }

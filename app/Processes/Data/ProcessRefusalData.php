@@ -9,7 +9,9 @@ use App\Actors\Contracts\AgentTextRenderer;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Data;
 
-/** The committed shell admission denial returned before a run can start. */
+/**
+ * The committed shell admission denial returned before a run can start.
+ */
 final class ProcessRefusalData extends Data
 {
     public function __construct(

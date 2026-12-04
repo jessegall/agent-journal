@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Support;
 
 use App\Domains\Bootstrappers\StatesBootstrapper;
+use App\Domains\DomainEntry;
 use App\Domains\DomainRegistry;
 use App\Providers\DomainEventServiceProvider;
 use Tests\Fixtures\Modules\Cards\CardsDomain;
@@ -20,7 +21,7 @@ trait RegistersNoteStates
         $registry = $this->app->make(DomainRegistry::class);
 
         if (! $registry->has('Notes')) {
-            $classes = DomainRegistry::installedClasses(base_path());
+            $classes = array_map(fn (DomainEntry $entry) => $entry->className(), $registry->all());
             $registry = DomainRegistry::from([...$classes, CardsDomain::class, NotesDomain::class]);
             $this->app->instance(DomainRegistry::class, $registry);
         }

@@ -636,6 +636,42 @@
         "module": "generated/types/core/index.ts"
     },
     {
+        "class": "App\\Http\\Navigation\\Layout\\Data\\MenuConfirmationData",
+        "owner": "core",
+        "symbol": "MenuConfirmationData",
+        "module": "generated/types/core/index.ts"
+    },
+    {
+        "class": "App\\Http\\Navigation\\Layout\\Data\\MenuCopyData",
+        "owner": "core",
+        "symbol": "MenuCopyData",
+        "module": "generated/types/core/index.ts"
+    },
+    {
+        "class": "App\\Http\\Navigation\\Layout\\Data\\MenuDialogData",
+        "owner": "core",
+        "symbol": "MenuDialogData",
+        "module": "generated/types/core/index.ts"
+    },
+    {
+        "class": "App\\Http\\Navigation\\Layout\\Data\\MenuRouteData",
+        "owner": "core",
+        "symbol": "MenuRouteData",
+        "module": "generated/types/core/index.ts"
+    },
+    {
+        "class": "App\\Http\\Navigation\\Layout\\Data\\RecordMenuReplyData",
+        "owner": "shell",
+        "symbol": "RecordMenuReplyData",
+        "module": "generated/types/shell/index.ts"
+    },
+    {
+        "class": "App\\Http\\Navigation\\Layout\\Data\\RecordMenuTargetData",
+        "owner": "shell",
+        "symbol": "RecordMenuTargetData",
+        "module": "generated/types/shell/index.ts"
+    },
+    {
         "class": "App\\Http\\Pages\\Accounts\\AccountsPage",
         "owner": "core",
         "symbol": "AccountsPage",
@@ -768,15 +804,15 @@
         "module": "generated/types/core/index.ts"
     },
     {
-        "class": "App\\Http\\Pages\\ProfileScript\\ProfileScriptPage",
-        "owner": "core",
-        "symbol": "ProfileScriptPage",
-        "module": "generated/types/core/index.ts"
-    },
-    {
         "class": "App\\Http\\Pages\\Profiles\\ProfilesPage",
         "owner": "core",
         "symbol": "ProfilesPage",
+        "module": "generated/types/core/index.ts"
+    },
+    {
+        "class": "App\\Http\\Pages\\Profiles\\Script\\ProfileScriptPage",
+        "owner": "core",
+        "symbol": "ProfileScriptPage",
         "module": "generated/types/core/index.ts"
     },
     {
@@ -810,21 +846,33 @@
         "module": "generated/types/core/index.ts"
     },
     {
+        "class": "App\\Http\\Pages\\ScriptTemplates\\ScriptTemplateReader",
+        "owner": "core",
+        "symbol": "ScriptTemplateReader",
+        "module": "generated/types/core/index.ts"
+    },
+    {
+        "class": "App\\Http\\Pages\\ScriptTemplates\\ScriptTemplatesPage",
+        "owner": "core",
+        "symbol": "ScriptTemplatesPage",
+        "module": "generated/types/core/index.ts"
+    },
+    {
         "class": "App\\Http\\Pages\\Settings\\SettingsPage",
         "owner": "core",
         "symbol": "SettingsPage",
         "module": "generated/types/core/index.ts"
     },
     {
-        "class": "App\\Http\\Pages\\SharePreview\\SharePreviewPage",
-        "owner": "core",
-        "symbol": "SharePreviewPage",
-        "module": "generated/types/core/index.ts"
-    },
-    {
         "class": "App\\Http\\Pages\\Share\\SharePage",
         "owner": "core",
         "symbol": "SharePage",
+        "module": "generated/types/core/index.ts"
+    },
+    {
+        "class": "App\\Http\\Pages\\Shares\\Preview\\SharePreviewPage",
+        "owner": "core",
+        "symbol": "SharePreviewPage",
         "module": "generated/types/core/index.ts"
     },
     {
@@ -1596,6 +1644,12 @@
         "module": "generated/types/core/index.ts"
     },
     {
+        "class": "App\\Processes\\Enums\\RunPresentation",
+        "owner": "core",
+        "symbol": "RunPresentation",
+        "module": "generated/types/core/index.ts"
+    },
+    {
         "class": "App\\Processes\\Enums\\RunRequestIntent",
         "owner": "processes",
         "symbol": "RunRequestIntent",
@@ -2130,6 +2184,12 @@
         "module": "generated/types/core/index.ts"
     },
     {
+        "class": "App\\Records\\Enums\\FactDeliveryStatus",
+        "owner": "core",
+        "symbol": "FactDeliveryStatus",
+        "module": "generated/types/core/index.ts"
+    },
+    {
         "class": "App\\Records\\Enums\\RecordRole",
         "owner": "processes",
         "symbol": "RecordRole",
@@ -2190,6 +2250,12 @@
         "module": "generated/types/core/index.ts"
     },
     {
+        "class": "App\\Scripts\\Data\\ScriptExample",
+        "owner": "core",
+        "symbol": "ScriptExample",
+        "module": "generated/types/core/index.ts"
+    },
+    {
         "class": "App\\Scripts\\Data\\ScriptScenario",
         "owner": "core",
         "symbol": "ScriptScenario",
@@ -2205,6 +2271,24 @@
         "class": "App\\Scripts\\Data\\ScriptScenarioStep",
         "owner": "core",
         "symbol": "ScriptScenarioStep",
+        "module": "generated/types/core/index.ts"
+    },
+    {
+        "class": "App\\Scripts\\Data\\ScriptStageEffect",
+        "owner": "core",
+        "symbol": "ScriptStageEffect",
+        "module": "generated/types/core/index.ts"
+    },
+    {
+        "class": "App\\Scripts\\Data\\ScriptTemplateChoice",
+        "owner": "core",
+        "symbol": "ScriptTemplateChoice",
+        "module": "generated/types/core/index.ts"
+    },
+    {
+        "class": "App\\Scripts\\Data\\ScriptTemplateChoices",
+        "owner": "core",
+        "symbol": "ScriptTemplateChoices",
         "module": "generated/types/core/index.ts"
     },
     {
@@ -2226,10 +2310,46 @@
         "module": "generated/types/core/index.ts"
     },
     {
+        "class": "App\\Scripts\\Data\\ScriptTraceStep",
+        "owner": "core",
+        "symbol": "ScriptTraceStep",
+        "module": "generated/types/core/index.ts"
+    },
+    {
+        "class": "App\\Scripts\\Enums\\ComparisonOperator",
+        "owner": "core",
+        "symbol": "ComparisonOperator",
+        "module": "generated/types/core/index.ts"
+    },
+    {
+        "class": "App\\Scripts\\Enums\\LogicOperator",
+        "owner": "core",
+        "symbol": "LogicOperator",
+        "module": "generated/types/core/index.ts"
+    },
+    {
+        "class": "App\\Scripts\\Enums\\ScriptEffectType",
+        "owner": "core",
+        "symbol": "ScriptEffectType",
+        "module": "generated/types/core/index.ts"
+    },
+    {
         "class": "App\\Scripts\\Enums\\StepStatus",
         "owner": "scripts",
         "symbol": "StepStatus",
         "module": "generated/types/scripts/index.ts"
+    },
+    {
+        "class": "App\\Scripts\\Enums\\TemplateInsertion",
+        "owner": "core",
+        "symbol": "TemplateInsertion",
+        "module": "generated/types/core/index.ts"
+    },
+    {
+        "class": "App\\Scripts\\Resources\\ScriptTemplateResource",
+        "owner": "core",
+        "symbol": "ScriptTemplateResource",
+        "module": "generated/types/core/index.ts"
     },
     {
         "class": "App\\Scripts\\Resources\\ScriptTestRunResource",
@@ -3594,6 +3714,12 @@
         "module": "generated/types/chat/index.ts"
     },
     {
+        "class": "Domain\\Chat\\Enums\\MarkPlacement",
+        "owner": "chat",
+        "symbol": "MarkPlacement",
+        "module": "generated/types/chat/index.ts"
+    },
+    {
         "class": "Domain\\Chat\\Enums\\PartType",
         "owner": "chat",
         "symbol": "PartType",
@@ -4308,7 +4434,7 @@
         "module": "generated/types/sequences/index.ts"
     },
     {
-        "class": "Domain\\Sequences\\Http\\Pages\\SequenceRuns\\SequenceRunsPage",
+        "class": "Domain\\Sequences\\Http\\Pages\\Sequences\\Runs\\SequenceRunsPage",
         "owner": "sequences",
         "symbol": "SequenceRunsPage",
         "module": "generated/types/sequences/index.ts"

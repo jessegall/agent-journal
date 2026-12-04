@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Shell\Data;
 
+use App\Bus\Support\Validation\ValidationOnRead;
+use App\Data\Attributes\Rules\TextList;
 use App\Records\Enums\RecordRole;
 use App\Shell\Exceptions\ReaderDefinitionInvalid;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
@@ -16,7 +18,7 @@ use Spatie\LaravelData\Mappers\SnakeCaseMapper;
  * the summary fields that count results and the one that holds their total, the field that counts failures, and its
  * limits per record and per read.
  */
-#[MapName(SnakeCaseMapper::class)]
+#[MapName(SnakeCaseMapper::class), ValidationOnRead]
 final class ReaderDefinition extends Data
 {
     /**
@@ -28,6 +30,7 @@ final class ReaderDefinition extends Data
     public function __construct(
         #[DataCollectionOf(RecordRule::class)]
         public readonly array $rules,
+        #[TextList]
         public readonly array $countFields = [],
         public readonly string|null $totalField = null,
         public readonly string|null $failureField = null,
@@ -41,22 +44,6 @@ final class ReaderDefinition extends Data
         if ($millisecondBudget < 1) {
             throw ReaderDefinitionInvalid::limit('millisecondBudget', $millisecondBudget);
         }
-    }
-
-    /**
-     * The count fields may be left out or empty: a reader that only counts failures names none.
-     *
-     * @return array<string, list<string>>
-     */
-    public static function rules(): array
-    {
-        return [
-            'count_fields' => [
-                'sometimes',
-                'array',
-            ],
-            'count_fields.*' => ['string'],
-        ];
     }
 
     /**

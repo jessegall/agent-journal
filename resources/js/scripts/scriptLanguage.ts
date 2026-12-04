@@ -24,11 +24,36 @@ export type ScriptDiagnosticRange = {
     length: number;
 };
 
+const logicalWords = ["AND", "OR", "NOT"];
+const literals = ["true", "false", "null"];
+const comparisonOperators = ["==", "!="];
+
+function enclosingTrigger(source: string): RegExpMatchArray | undefined {
+    let handler: RegExpMatchArray | undefined;
+    let depth = 0;
+
+    for (const line of source.split("\n")) {
+        const opening = line.match(/^\s*ON\s+(?:(EVENT)\s+)?([\w.]+)\s*$/);
+
+        if (opening) {
+            handler = opening;
+            depth = 1;
+        } else if (handler && /^\s*IF\s+/.test(line)) {
+            depth++;
+        } else if (handler && /^\s*END\s*$/.test(line)) {
+            depth--;
+            if (depth === 0) handler = undefined;
+        }
+    }
+
+    return handler;
+}
+
 /**
  * Highlights the keywords, object members, strings and comments of a script.
  */
 export function scriptHighlighting(vocabulary: ScriptVocabulary): StreamLanguage<unknown> {
-    const keywords = new Set(vocabulary.keywords);
+    const keywords = new Set([...vocabulary.keywords, ...logicalWords, "EVENT"]);
     const parser: StreamParser<unknown> = {
         token(stream) {
             if (stream.eatSpace()) {
@@ -45,6 +70,14 @@ export function scriptHighlighting(vocabulary: ScriptVocabulary): StreamLanguage
                 return "string";
             }
 
+            if (comparisonOperators.some((operator) => stream.match(operator))) {
+                return "operator";
+            }
+
+            if (stream.match(/^-?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?\b/)) {
+                return "number";
+            }
+
             const word = stream.match(/^[A-Za-z_][A-Za-z0-9_.-]*/);
 
             if (typeof word !== "object" || word === null) {
@@ -54,6 +87,10 @@ export function scriptHighlighting(vocabulary: ScriptVocabulary): StreamLanguage
             }
 
             const text = word[0];
+
+            if (literals.includes(text)) {
+                return "atom";
+            }
 
             if (keywords.has(text)) {
                 return "keyword";
@@ -117,13 +154,14 @@ export function scriptCompletion(vocabulary: ScriptVocabulary) {
             };
         }
 
-        const field = /\b(event|hook)\.([\w.]*)$/.exec(before);
+        const condition = /^(IF|CHECK)\s+/.test(before);
+        const handler = enclosingTrigger(context.state.doc.sliceString(0, line.from));
+        const hookHandler = handler !== undefined && handler[2] !== "STOP";
+        const sourceName = handler?.[1] === "EVENT" ? "event" : "hook";
+        const field = /\b(event|hook)\.([\w.]*)$/i.exec(before);
 
-        if (field !== null) {
-            const source = context.state.doc.sliceString(0, line.from);
-            const handlers = Array.from(source.matchAll(/^\s*ON\s+(?:(EVENT)\s+)?([\w.]+)\s*$/gm));
-            const handler = handlers.at(-1);
-            const properties = handler?.[1] === "EVENT" ? vocabulary.events : vocabulary.hooks;
+        if (field !== null && hookHandler && field[1].toLowerCase() === sourceName) {
+            const properties = sourceName === "event" ? vocabulary.events : vocabulary.hooks;
 
             return {
                 from: context.pos - field[2].length,
@@ -140,6 +178,34 @@ export function scriptCompletion(vocabulary: ScriptVocabulary) {
             return {
                 from: member.from + object.length + 1,
                 options: members.map((name) => ({ label: name, type: "property" })),
+            };
+        }
+
+        if (condition) {
+            const literal = /(?:==|!=)\s*([a-z]*)$/.exec(before);
+            if (literal !== null) {
+                return {
+                    from: context.pos - literal[1].length,
+                    options: literals.map((label) => ({ label, type: "constant" })),
+                };
+            }
+
+            const operator = /(?:[\w.)]|")\s+([A-Z!=]*)$/.exec(before);
+            if (operator !== null && !/(?:IF|CHECK|AND|OR|NOT)\s+$/.test(before)) {
+                return {
+                    from: context.pos - operator[1].length,
+                    options: [...comparisonOperators, "AND", "OR"].map((label) => ({ label, type: "keyword" })),
+                };
+            }
+
+            const start = context.matchBefore(/[A-Za-z_]\w*/);
+            const roots = hookHandler ? [sourceName] : Object.keys(vocabulary.members);
+            return {
+                from: start?.from ?? context.pos,
+                options: [
+                    { label: "NOT", type: "keyword" },
+                    ...roots.map((label) => ({ label, apply: label + ".", type: "variable" })),
+                ],
             };
         }
 

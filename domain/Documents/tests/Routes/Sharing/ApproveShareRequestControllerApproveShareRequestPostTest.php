@@ -42,11 +42,11 @@ final class ApproveShareRequestControllerApproveShareRequestPostTest extends Gua
         $start = $journal->signedStart('Writer');
 
         $journal->actAsAgentIds($start->agent->id, $start->session->id)
-            ->run(new RequestShareCommand($root->type, $root->id, 'request-1'));
+            ->run(new RequestShareCommand($root, 'request-1'));
 
         $journal->actAs('Owner');
         $share = Share::query()->sole();
-        $preview = $journal->run(new SaveSharePreviewCommand($root->type, $root->id, [], $configuration->id));
+        $preview = $journal->run(new SaveSharePreviewCommand($root, [], $configuration->id));
 
         return RouteCall::as(Caller::User)
             ->parameters(['share' => $share->id])

@@ -131,8 +131,9 @@ final class Upload extends JournalModel implements ReadableModel
 
     /**
      * The uploads attached to messages selected by this query.
-     * @param Builder<self> $query
-     * @param Builder<Message> $messages
+     *
+     * @param  Builder<self>  $query
+     * @param  Builder<Message>  $messages
      */
     #[Scope]
     protected function ofMessages(Builder $query, Builder $messages): void

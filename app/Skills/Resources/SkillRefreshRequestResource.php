@@ -8,7 +8,9 @@ use Carbon\CarbonImmutable;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Resource;
 
-/** The catalogue publication requested by one saved skill change. */
+/**
+ * The catalogue publication requested by one saved skill change.
+ */
 final class SkillRefreshRequestResource extends Resource
 {
     public function __construct(

@@ -38,7 +38,7 @@ final class TasksControllerTaskGetTest extends GuardedRouteEntryTestCase
                 ->has('reader.task.waitActions')
                 ->missing('reader.task.logs')
                 ->missing('reader.task.proofs')
-                ->where('reader.excerpt', null)
+                ->missing('reader.excerpt')
                 ->etc());
     }
 

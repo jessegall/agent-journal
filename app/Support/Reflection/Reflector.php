@@ -630,6 +630,15 @@ final class Reflector implements ReflectorContract
         return $this->type->hasMethod($name);
     }
 
+    public function hasPublicInstanceMethod(string $name): bool
+    {
+        if (! $this->hasMethod($name)) {
+            return false;
+        }
+
+        return $this->method($name)->isPublicInstance();
+    }
+
     public function invokeMethod(string $name, object $target, mixed ...$arguments): mixed
     {
         return $this->method($name)->invokeOn($target, ...$arguments);

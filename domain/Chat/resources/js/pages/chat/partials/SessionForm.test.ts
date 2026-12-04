@@ -110,6 +110,15 @@ async function chooseModel(form: VueWrapper, label: string) {
         .trigger("click");
 }
 
+async function chooseAccount(form: VueWrapper, label: string) {
+    await form.get("[data-account] button, button[data-account]").trigger("click");
+    await form
+        .findAll('[role="option"]')
+        .find((option) => option.text().startsWith(label))!
+        .trigger("click");
+    await flushPromises();
+}
+
 beforeEach(() => {
     posted.length = 0;
     window.sessionStorage.clear();
@@ -128,6 +137,19 @@ describe("the Switch driver dialog", () => {
         expect(form.get("[data-now]").text()).toContain("Claude Code · opus");
         expect(switchButton(form).attributes("disabled")).toBeDefined();
         expect(form.find("[data-no-account]").exists()).toBe(false);
+        expect(form.find(`[aria-label="Driver"]`).exists()).toBe(false);
+    });
+
+    it("offers every driver's accounts, each named with its driver, and never the driver itself", async () => {
+        const form = mount(SessionForm, { props: { agent: agentOn() } });
+        await flushPromises();
+        await form.get("[data-account] button, button[data-account]").trigger("click");
+
+        const labels = form.findAll('[role="option"]').map((option) => option.text());
+
+        expect(labels).toContain("Work account · Claude Code");
+        expect(labels).toContain("Work account · Codex");
+        expect(form.text()).not.toContain("one line marks the switch");
     });
 
     it("keeps the session and conversation for the same driver, its next turn on the new model", async () => {
@@ -145,12 +167,11 @@ describe("the Switch driver dialog", () => {
         });
     });
 
-    it("starts a new session on another driver, on its default account and model", async () => {
+    it("starts a new session on the chosen account's driver, on that driver's default model", async () => {
         const form = mount(SessionForm, { props: { agent: agentOn() } });
         await flushPromises();
 
-        await form.get('[data-segment="codex"]').trigger("click");
-        await flushPromises();
+        await chooseAccount(form, "Work account · Codex");
         expect(switchButton(form).text()).toBe("Switch to Codex");
         await switchButton(form).trigger("click");
 
@@ -164,8 +185,7 @@ describe("the Switch driver dialog", () => {
         await flushPromises();
 
         expect(form.get("[data-no-session]").text()).toBe("Agent 1 is idle.");
-        await form.get('[data-segment="codex"]').trigger("click");
-        await flushPromises();
+        await chooseAccount(form, "Work account · Codex");
         await switchButton(form).trigger("click");
 
         expect(posted.at(-1)?.body).toMatchObject({ driver: "codex", model: "gpt-6.2-sol" });

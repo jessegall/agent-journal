@@ -3,6 +3,8 @@
 declare(strict_types=1);
 
 use App\Data\Normalizers\PublicPropertiesNormalizer;
+use App\Data\Validation\DefaultValueRuleInferrer;
+use App\Data\Validation\TextOrArrayRuleInferrer;
 use Illuminate\Contracts\Support\Arrayable;
 use Spatie\LaravelData\Casts\DateTimeInterfaceCast;
 use Spatie\LaravelData\Casts\EnumCast;
@@ -81,7 +83,9 @@ return [
         SometimesRuleInferrer::class,
         NullableRuleInferrer::class,
         RequiredRuleInferrer::class,
+        DefaultValueRuleInferrer::class,
         BuiltInTypesRuleInferrer::class,
+        TextOrArrayRuleInferrer::class,
         AttributesRuleInferrer::class,
     ],
 

@@ -7,10 +7,10 @@ namespace App\Http\Controllers\Links;
 use App\Bus\Attributes\Dispatches;
 use App\Bus\Contracts\CommandBus;
 use App\Http\Requests\Links\LinkRecordsRequest;
+use App\Http\Responses\PageActionResponses;
 use App\Records\Commands\LinkRecords\LinkRecordsCommand;
 use App\Records\Contracts\RecordRepository;
 use Illuminate\Http\RedirectResponse;
-use Illuminate\Routing\Redirector;
 
 final readonly class LinkRecordsController
 {
@@ -19,10 +19,10 @@ final readonly class LinkRecordsController
         LinkRecordsRequest $request,
         CommandBus $commands,
         RecordRepository $records,
-        Redirector $redirect,
+        PageActionResponses $responses,
     ): RedirectResponse {
         $commands->run(new LinkRecordsCommand($request->source($records), $request->target($records)));
 
-        return $redirect->back(303);
+        return $responses->back();
     }
 }

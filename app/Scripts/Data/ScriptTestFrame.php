@@ -8,7 +8,9 @@ use App\States\Data\StackTarget;
 use Illuminate\Support\Str;
 use Spatie\LaravelData\Data;
 
-/** The isolated script frame and its last committed position in a rehearsal. */
+/**
+ * The isolated script frame and its last committed position in a rehearsal.
+ */
 final class ScriptTestFrame extends Data
 {
     public function __construct(

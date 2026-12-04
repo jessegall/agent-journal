@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace Domain\Documents\Http\Pages\Documents\Resolvers;
 
-use Spatie\LaravelData\Optional;
 use App\Http\Pages\Resolver;
 use Domain\Documents\Http\Requests\RecordPageRequest;
 use Domain\Documents\Http\View\Document\DocumentRecordRead;
 use Domain\Documents\Http\View\Document\DocumentRecordView;
 use Domain\Documents\Http\View\ReportRecordRead;
 use Domain\Documents\Http\View\ReportRecordView;
+use Spatie\LaravelData\Optional;
 
 /**
  * The document or report the Documents page's address opens beside the list; none on the list alone.

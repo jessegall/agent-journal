@@ -86,7 +86,10 @@ final class SequencesDomain extends Domain implements
 
     public function states(): array
     {
-        return [SequenceRootState::class, FollowSequenceState::class];
+        return [
+            SequenceRootState::class,
+            FollowSequenceState::class,
+        ];
     }
 
     public function skills(): array

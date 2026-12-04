@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Documents\Support;
 
+use App\Http\Navigation\Enums\Icon;
 use App\Projects\Dtos\ProjectOwner;
 use App\Records\Contracts\SummaryProvider;
 use App\Records\Dtos\RecordSummary;
@@ -18,6 +19,11 @@ use Domain\Documents\Models\Report;
  */
 final readonly class ReportSummaries implements SummaryProvider
 {
+    public function icon(): Icon
+    {
+        return Icon::Docs;
+    }
+
     /**
      * The most characters of a report's abstract its short card shows.
      */

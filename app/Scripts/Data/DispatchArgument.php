@@ -8,7 +8,9 @@ use Spatie\LaravelData\Data;
 
 final class DispatchArgument extends Data
 {
-    /** @param list<string> $path */
+    /**
+     * @param  list<string>  $path
+     */
     public function __construct(
         public readonly string $name,
         public readonly array $path,

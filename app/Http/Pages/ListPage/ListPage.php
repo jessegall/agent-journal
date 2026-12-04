@@ -49,6 +49,9 @@ abstract class ListPage extends PageObject
         get => $this->layout ??= $this->layoutOf();
     }
 
+    /**
+     * The page's title.
+     */
     abstract protected function title(): string;
 
     /**
@@ -75,6 +78,9 @@ abstract class ListPage extends PageObject
      */
     abstract protected function rowsOf(Collection $items): array;
 
+    /**
+     * The notice the page shows while its list holds nothing.
+     */
     abstract protected function emptyNotice(): PageNoticeData;
 
     /**
@@ -85,6 +91,9 @@ abstract class ListPage extends PageObject
         return Optional::create();
     }
 
+    /**
+     * The actions the page offers above its list.
+     */
     protected function actions(): PageActionSetData
     {
         return PageActionSetData::from([]);
@@ -108,11 +117,17 @@ abstract class ListPage extends PageObject
         return [];
     }
 
+    /**
+     * A line the page shows under its title, or none.
+     */
     protected function note(): string|null
     {
         return null;
     }
 
+    /**
+     * The key of the row the reader shows, or none.
+     */
     protected function selectedKey(): string|null
     {
         return null;
@@ -266,6 +281,9 @@ abstract class ListPage extends PageObject
         }
     }
 
+    /**
+     * The words the list is searched for now.
+     */
     protected function searchWords(): string
     {
         return trim($this->request()->string(self::SEARCH_PARAMETER)->toString());
@@ -303,7 +321,11 @@ abstract class ListPage extends PageObject
             return Optional::create();
         }
 
-        $clears = [self::PAGE_PARAMETER, ...$this->clearedOnSearch()];
+        $clears = [
+            self::PAGE_PARAMETER,
+            ...$this->clearedOnSearch(),
+        ];
+
         $label = $this->searchLabel();
         $words = $this->searchWords();
 
@@ -386,6 +408,10 @@ abstract class ListPage extends PageObject
     {
         $parts = explode('\\', static::class);
 
-        return $parts[0] === 'Domain' ? $parts[1] : null;
+        if ($parts[0] === 'Domain') {
+            return $parts[1];
+        }
+
+        return null;
     }
 }

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\States\Declarations;
 
 use App\States\AgentState;
+use App\States\StateParticipant;
 use App\Support\Reflection\ReflectedMethod;
 
 /**
@@ -13,7 +14,7 @@ use App\Support\Reflection\ReflectedMethod;
 final readonly class StateMethod
 {
     /**
-     * @param  class-string<AgentState>  $stateClass
+     * @param  class-string<StateParticipant>  $stateClass
      * @param  class-string  $declaringClass
      */
     private function __construct(
@@ -22,14 +23,16 @@ final readonly class StateMethod
         public string $name,
     ) {}
 
-    /** @param class-string<AgentState> $class */
+    /**
+     * @param  class-string<AgentState>  $class
+     */
     public static function scripted(string $class, string $name): self
     {
         return new self($class, $class, $name);
     }
 
     /**
-     * @param  class-string<AgentState>  $class
+     * @param  class-string<StateParticipant>  $class
      */
     public static function fromMethod(string $class, ReflectedMethod $method): self
     {

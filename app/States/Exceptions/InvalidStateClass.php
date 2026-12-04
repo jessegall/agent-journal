@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace App\States\Exceptions;
 
-use App\States\AgentState;
+use App\States\StateParticipant;
 use LogicException;
 
 final class InvalidStateClass extends LogicException
 {
     public static function for(string $class): self
     {
-        return new self($class.' must be a concrete subclass of '.AgentState::class.'.');
+        return new self($class.' must be a concrete subclass of '.StateParticipant::class.'.');
     }
 }

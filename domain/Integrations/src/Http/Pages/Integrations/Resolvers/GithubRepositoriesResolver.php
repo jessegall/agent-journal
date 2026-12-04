@@ -13,7 +13,9 @@ use Domain\Integrations\Support\GithubRepositories;
 use Spatie\LaravelData\Lazy;
 use Spatie\LaravelData\Optional;
 
-/** @extends Resolver<Lazy|Optional> */
+/**
+ * @extends Resolver<Lazy|Optional>
+ */
 final class GithubRepositoriesResolver extends Resolver
 {
     public function __construct(

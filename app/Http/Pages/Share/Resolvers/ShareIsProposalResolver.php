@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Http\Pages\Share\Resolvers;
 
 use App\Http\Pages\Resolver;
-use App\Sharing\Enums\ShareStatus;
 use App\Http\Pages\Resolvers\ShareResolver;
+use App\Sharing\Enums\ShareStatus;
 
 /**
  * Whether the share is a proposal still waiting for its approval.

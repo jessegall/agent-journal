@@ -9,8 +9,8 @@ use App\Bus\Attributes\Dispatches;
 use App\Bus\Contracts\CommandBus;
 use App\Http\Attributes\RefreshesAppContext;
 use App\Http\Requests\Profiles\SubmitSignInCodeRequest;
+use App\Http\Responses\PageActionResponses;
 use Illuminate\Http\RedirectResponse;
-use Illuminate\Routing\Redirector;
 
 /**
  * Passes the code the owner typed to the running sign-in through the bus.
@@ -23,10 +23,10 @@ final readonly class SubmitSignInCodeController
         SubmitSignInCodeRequest $request,
         string $attempt,
         CommandBus $commands,
-        Redirector $redirect,
+        PageActionResponses $responses,
     ): RedirectResponse {
         $commands->run(new SubmitSignInCodeCommand($attempt, $request->toData()->code));
 
-        return $redirect->back(303);
+        return $responses->back();
     }
 }

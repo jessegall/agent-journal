@@ -45,22 +45,40 @@ final readonly class SessionSkillService
             return $folder;
         }
 
-        $keys = $this->selectedKeys($session, $generation);
-
-        if ($session->skill_generation_id !== $generation->id || $session->skill_keys !== $keys) {
-            $session->handSkills($generation, $keys, $this->mandatoryAmong($keys, $session));
-        }
+        $selected = $this->selectFor($session, $generation);
 
         $this->files->deleteFolder($folder, Depth::levels(2));
         $this->files->makeFolder($folder, Permissions::Shared);
 
-        foreach (SessionSkillFiles::of($session, $generation)->files as $path => $bytes) {
+        foreach ($selected->files as $path => $bytes) {
             $file = $folder->child($path);
             $this->files->makeFolder($file->parent(), Permissions::Shared);
             $this->files->write($file, $bytes);
         }
 
         return $folder;
+    }
+
+    public function handToTerminal(AgentSession $session): SessionSkillFiles
+    {
+        $generation = SkillGeneration::findLatestReady();
+
+        if ($generation === null) {
+            return SessionSkillFiles::none();
+        }
+
+        return $this->selectFor($session, $generation);
+    }
+
+    private function selectFor(AgentSession $session, SkillGeneration $generation): SessionSkillFiles
+    {
+        $keys = $this->selectedKeys($session, $generation);
+
+        if ($session->skill_generation_id !== $generation->id || $session->skill_keys !== $keys) {
+            $session->handSkills($generation, $keys, $this->mandatoryAmong($keys, $session));
+        }
+
+        return SessionSkillFiles::of($session, $generation);
     }
 
     /**

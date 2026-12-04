@@ -24,19 +24,19 @@ final class TextRange extends Dto
         public readonly int $sectionNumber,
         public readonly int $firstLine,
         public readonly int $lastLine,
-        public readonly string $quote,
+        public readonly string|null $quote,
         public readonly int $startOffset,
         public readonly int $endOffset,
     ) {}
 
     public static function section(string $version, int $number): self
     {
-        return new self($version, TextAnchorType::Section, $number, 0, 0, '', 0, 0);
+        return new self($version, TextAnchorType::Section, $number, 0, 0, null, 0, 0);
     }
 
     public static function lines(string $version, int $firstLine, int $lastLine): self
     {
-        return new self($version, TextAnchorType::Lines, 0, $firstLine, $lastLine, '', 0, 0);
+        return new self($version, TextAnchorType::Lines, 0, $firstLine, $lastLine, null, 0, 0);
     }
 
     public static function quote(
@@ -100,7 +100,9 @@ final class TextRange extends Dto
         [$first, $last] = $this->checkedLines($version);
         $window = $version->lines($first, $last);
 
-        if ($this->quote === '' || strlen($this->quote) > self::QUOTE_BYTES) {
+        $quote = $this->quote ?? throw InvalidTextRange::badQuoteLength(self::QUOTE_BYTES);
+
+        if ($quote === '' || strlen($quote) > self::QUOTE_BYTES) {
             throw InvalidTextRange::badQuoteLength(self::QUOTE_BYTES);
         }
 
@@ -114,10 +116,10 @@ final class TextRange extends Dto
             throw InvalidTextRange::splitCharacter();
         }
 
-        if ($quoted !== $this->quote) {
+        if ($quoted !== $quote) {
             throw AnchorMismatch::inVersion($version->label, $first, $last);
         }
 
-        return TextAnchor::quote($version, $first, $last, $this->quote, $this->startOffset, $this->endOffset);
+        return TextAnchor::quote($version, $first, $last, $quote, $this->startOffset, $this->endOffset);
     }
 }

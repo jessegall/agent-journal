@@ -14,9 +14,7 @@ use App\States\Data\StackTarget;
 
 /**
  * A session's turn state records that its agent stopped after this turn with no work left: the stop is recorded once,
- * and the agent's parent is told.
- *
- * Notifying the parent reads its default inbox and the members who receive the notice.
+ * and the agent's parent is told. Notifying the parent reads its default inbox and the members who receive the notice.
  *
  * @extends Command<null>
  */

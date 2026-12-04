@@ -35,7 +35,7 @@ function agentWith(facts: Partial<AgentOptionData> = {}): AgentOptionData {
 }
 
 function rowOf(agent: AgentOptionData) {
-    return mount(AgentRow, { props: { agent, inboxId: "chat-1", seed: null } });
+    return mount(AgentRow, { props: { agent, inboxId: "chat-1", seed: undefined } });
 }
 
 describe("AgentRow", () => {
@@ -52,7 +52,7 @@ describe("AgentRow", () => {
 
     it("shows only the agent's menu above an empty chat's composer: no status and no session actions", () => {
         const row = mount(AgentRow, {
-            props: { agent: agentWith(), inboxId: "inbox-1", seed: null, isMenuOnly: true },
+            props: { agent: agentWith(), inboxId: "inbox-1", seed: undefined, isMenuOnly: true },
         });
 
         expect(row.find("[data-running-strip]").exists()).toBe(false);

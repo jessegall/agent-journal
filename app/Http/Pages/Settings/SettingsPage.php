@@ -38,17 +38,19 @@ final class SettingsPage extends PageObject
 
     public const string TITLE = 'Settings';
 
-    public readonly string $unavailableLabel;
+    public string $unavailableLabel;
 
-    public readonly FormData $saveForm;
+    public FormData $saveForm;
 
-    public readonly FormData $switchForm;
+    public FormData $switchForm;
 
-    public readonly FormData $resetForm;
+    public FormData $resetForm;
 
-    public readonly ServiceListLabels $serviceLabels;
+    public ServiceListLabels $serviceLabels;
 
-    /** @param Lazy|list<SettingsGroupView> $groups */
+    /**
+     * @param  Lazy|list<SettingsGroupView>  $groups
+     */
     public function __construct(
         #[Resolver(SettingsSectionResolver::class)]
         public readonly string $section,
@@ -63,6 +65,7 @@ final class SettingsPage extends PageObject
         $this->saveForm = FormData::forAction('save', 'Save setting', route('settings.save', absolute: false));
         $this->switchForm = FormData::forAction('switch', 'Switch group', route('settings.switch', absolute: false));
         $this->resetForm = FormData::forAction('reset', 'Reset to defaults', route('settings.reset', absolute: false));
+
         $this->serviceLabels = ServiceListLabels::from([
             'engine' => 'engine services',
             'agents' => 'agent containers',
@@ -73,7 +76,9 @@ final class SettingsPage extends PageObject
         ]);
     }
 
-    /** @return list<Loader> */
+    /**
+     * @return list<Loader>
+     */
     public static function loaders(): array
     {
         return [

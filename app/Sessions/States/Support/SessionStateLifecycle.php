@@ -52,7 +52,9 @@ final readonly class SessionStateLifecycle
     {
         $this->transaction->assertOpen($target);
 
-        $agentStack = AgentStackRow::findLockedAuthorizedFor($target);
-        $agentStack->closeAt(CarbonImmutable::now());
+        $closedAt = CarbonImmutable::now();
+
+        // A session reserved but never started has no stack yet.
+        AgentStackRow::findLockedActiveAuthorizedFor($target)->forAll(fn (AgentStackRow $row) => $row->closeAt($closedAt));
     }
 }

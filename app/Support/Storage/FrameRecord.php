@@ -61,7 +61,9 @@ final readonly class FrameRecord
     {
         $work = WorkOccurrence::of($this->typeKey, $this->subject);
 
-        return new WorkReference($work->lockKey().'/'.$work->occurrence);
+        $reference = $work->lockKey().'/'.$work->occurrenceNumber();
+
+        return new WorkReference($reference);
     }
 
     /**

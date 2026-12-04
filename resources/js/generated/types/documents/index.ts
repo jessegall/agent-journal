@@ -93,16 +93,16 @@ readonly id: string,
 readonly name: string,
 };
 export type DocumentRecordView = {
-readonly reader: ReaderPage,
+reader: ReaderPage,
 readonly document: DocumentView,
 readonly editing: DraftState,
 readonly actions: LayoutMenuData,
 readonly feedback: DocumentFeedbackPartData,
 readonly tab: string,
-readonly text: DocumentTextView | null,
+readonly text?: DocumentTextView,
 readonly history: RevisionCard[] | null,
 readonly links: RecordCard[] | null,
-readonly details: RecordInspection | null,
+readonly details?: RecordInspection,
 };
 export type DocumentResource = {
 readonly id: string,
@@ -246,14 +246,14 @@ readonly holder: string,
 readonly held: DraftView,
 };
 export type ReportRecordView = {
-readonly reader: ReaderPage,
+reader: ReaderPage,
 readonly report: ReportView,
 readonly bodyHtml: string,
 readonly tab: string,
 readonly isPublic: boolean | null,
-readonly comments: RecordCommentsPartData | null,
+readonly comments?: RecordCommentsPartData,
 readonly links: RecordCard[] | null,
-readonly details: RecordInspection | null,
+readonly details?: RecordInspection,
 };
 export type ReportResource = {
 readonly id: string,
@@ -302,10 +302,10 @@ readonly authorId: string,
 readonly closedAt: string,
 };
 export type RevisionPage = {
-readonly reader: ReaderPage,
-readonly savedLabel: string,
-readonly historicalLabel: string,
-readonly emptyLabel: string,
+reader: ReaderPage,
+savedLabel: string,
+historicalLabel: string,
+emptyLabel: string,
 readonly revision: RevisionView,
 readonly bodyHtml: string,
 };

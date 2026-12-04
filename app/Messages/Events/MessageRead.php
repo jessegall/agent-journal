@@ -7,12 +7,13 @@ namespace App\Messages\Events;
 use App\Actors\ActorReference;
 use App\Bus\Attributes\Listeners\TransactionListenerConsent;
 use App\Bus\Results\DefersUntilCommit;
+use App\Scripts\Contracts\ScriptAvailable;
 
 /**
  * An actor read a message for the first time.
  */
 #[TransactionListenerConsent]
-final readonly class MessageRead implements MessageEvent
+final readonly class MessageRead implements MessageEvent, ScriptAvailable
 {
     use DefersUntilCommit;
 

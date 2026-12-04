@@ -2,12 +2,15 @@
 import DockedCard from "./DockedCard.vue";
 import type { DockCardEnvelope } from "@shared/dockCards";
 import { startHanding } from "../../../composables/useHandOver";
-import DockPart from "../../../components/dock/DockPart.vue";
+import HeaderDetails from "./HeaderDetails.vue";
+import IconStatusMark from "@components/icon/IconStatusMark.vue";
 import { visitLink } from "../../../dockLinks";
+import { hasContent, iconStatusOf } from "../../../recordPanel";
+import RecordCard from "./RecordCard.vue";
 
 /**
- * One docked card on the kit's DockedCard: its owner's parts, or only its summary when nothing more may be shown, with
- * Open when its owner gives a page to open and Undock. Any card can be dragged onto an agent to hand it over.
+ * One docked card on the library's DockedCard: its owner's header and parts, with Open when its owner gives a page to
+ * open and Undock. Any card can be dragged onto an agent to hand it over.
  */
 const props = defineProps<{ card: DockCardEnvelope }>();
 
@@ -28,18 +31,22 @@ function open(): void {
 
 <template>
     <DockedCard
-        :title="card.accessibleName"
+        :title="card.header.title"
+        :icon="card.header.icon"
         :can-open="card.open !== null"
         draggable="true"
         @dragstart="hand"
         @open="open"
         @undock="emit('undock')"
     >
-        <template v-if="card.root">
-            <DockPart :node="card.root" :path="`${card.placementId}/${card.root.key}`" />
+        <template v-if="card.header.details.length > 0" #details>
+            <HeaderDetails :header="card.header" :path="`${card.placementId}/header`" />
         </template>
-        <template v-else>
-            <p class="truncate text-small text-text-2">{{ card.safeSummary }}</p>
+        <template v-if="card.header.state" #state>
+            <IconStatusMark :status="iconStatusOf(card.header.state)" :label="card.header.state.text" />
+        </template>
+        <template v-if="hasContent(card)" #default>
+            <RecordCard :card="card" />
         </template>
     </DockedCard>
 </template>

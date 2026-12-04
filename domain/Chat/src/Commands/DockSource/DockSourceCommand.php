@@ -9,15 +9,15 @@ use App\Bus\Attributes\Authorize;
 use App\Bus\Attributes\ReadsOneSnapshot;
 use App\Bus\Attributes\RetainedActorRequestKey;
 use App\Bus\Command;
+use App\Support\Eloquent\Contracts\Identifiable;
 use Domain\Chat\Data\DockResult;
 use Domain\Chat\Dtos\DockDefinition;
 use Domain\Chat\Policies\DockPlacementPolicy;
+use Domain\Chat\Support\Cards\DockIdentity;
 
 /**
- * Docks one readable source in a conversation the actor takes part in, for both sides of it: the one named, or the
- * only one it has.
- *
- * Source visibility and project ownership are read separately without locking the source.
+ * Docks one readable source in a conversation the actor takes part in, for both sides of it: the one named, or the only
+ * one it has. Source visibility and project ownership are read separately without locking the source.
  *
  * @extends Command<DockResult>
  */
@@ -26,11 +26,14 @@ use Domain\Chat\Policies\DockPlacementPolicy;
 #[Authorize(DockPlacementPolicy::class, AccessType::Edit)]
 final readonly class DockSourceCommand extends Command
 {
+    public DockIdentity $source;
+
     public function __construct(
         public string|null $chat,
-        public string $type,
-        public string $id,
+        Identifiable $source,
         public string $presentation = DockDefinition::DEFAULT_PRESENTATION,
-    ) {}
+    ) {
+        $this->source = DockIdentity::of($source);
+    }
 
 }

@@ -13,7 +13,9 @@ use Domain\Documents\Models\Report;
 use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Database\Eloquent\Model;
 
-/** Published reports are readable link targets and can be linked from when first published. */
+/**
+ * Published reports are readable link targets and can be linked from when first published.
+ */
 #[Scoped]
 final readonly class ReportLinkRecords implements RecordProvider
 {

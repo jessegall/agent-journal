@@ -22,10 +22,7 @@ final readonly class RefuseRuleProposalHandler implements CommandHandler
      */
     public function handle(RefuseRuleProposalCommand $command): Generator
     {
-        $proposal = RuleProposal::query()
-            ->whereKey($command->proposalId)
-            ->lockForUpdate()
-            ->sole();
+        $proposal = RuleProposal::ownForUpdate($command->proposalId);
 
         $proposal->markRefused();
         $request = $proposal->shellRequest()->lockForUpdate()->first();

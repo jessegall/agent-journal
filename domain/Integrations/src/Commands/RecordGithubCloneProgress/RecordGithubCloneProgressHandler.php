@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Commands\RecordGithubCloneProgress;
 
-use App\Bus\Contracts\CommandHandler;
+use Domain\Integrations\Commands\Support\IntegrationCommandHandler;
 use Domain\Integrations\Models\GithubImport;
 
-final readonly class RecordGithubCloneProgressHandler implements CommandHandler
+final readonly class RecordGithubCloneProgressHandler extends IntegrationCommandHandler
 {
     public function handle(RecordGithubCloneProgressCommand $command): bool
     {

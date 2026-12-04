@@ -31,12 +31,7 @@ final class EditScriptDraftTool extends ScriptTool
 
     protected function command(ToolArguments $arguments): Command
     {
-        $change = DraftReplacement::validateAndCreate([
-            'version' => $arguments->wholeNumber('working_version'),
-            'start' => $arguments->wholeNumber('start'),
-            'before' => $arguments->text('before'),
-            'after' => $arguments->text('after'),
-        ]);
+        $change = DraftReplacement::validateAndCreate($arguments);
 
         return new EditScriptDraftCommand($arguments->profileKey('profile'), $change);
     }

@@ -4,19 +4,25 @@ declare(strict_types=1);
 
 namespace Tests\States;
 
+use App\Actors\ActorReference;
 use App\Agents\Models\AgentSession;
 use App\Drivers\Hooks\Enums\ReplyType;
 use App\Processes\Contracts\ShellCommandParser;
 use App\Skills\Enums\ReadEvidence;
 use App\Skills\Events\SkillRead;
 use App\Skills\Events\SkillReadAsked;
+use App\Skills\Models\SkillReadEntry;
 use App\Skills\SessionSkillService;
 use App\States\AgentState;
+use App\States\Data\ChangeOrigin;
 use App\States\ReadSkillState;
 use App\States\StartPayloads\SessionStart;
 use App\States\StateBuilder;
 use App\States\ToolWorkRootState;
+use App\Support\Data\RecordIdentity;
 use App\Support\Files\Enums\Place;
+use Carbon\CarbonImmutable;
+use Illuminate\Support\Str;
 use Tests\Fixtures\Hooks\ListedCommandParser;
 use Tests\Support\Assertions\StateAssert;
 use Tests\Support\CommitsHookRows;
@@ -65,7 +71,7 @@ final class ReadSkillStateTest extends TestCase
     public function test_a_late_copy_of_a_fulfilled_ask_requests_nothing_and_a_new_ask_needs_its_own_read(): void
     {
         $first = $this->asked('alpha');
-        $late = new SkillRead($this->session->id, 'alpha', ReadEvidence::FullFileRead, 0);
+        $late = $this->readOf($this->session->id, 'alpha', 0);
 
         $this->journal->stateOn('Writer', $this->reading, fn (StateHandle $reading) => $reading
             ->event($first, fn (StateAssert $state) => $state->where('skillKeys', ['alpha']))
@@ -143,7 +149,7 @@ final class ReadSkillStateTest extends TestCase
         $this->journal->stateOn('Writer', $this->reading, fn (StateHandle $reading) => $reading->steps(
             [
                 new SkillReadAsked('another-session', ['alpha'], 'ask-other', 1),
-                new SkillRead('another-session', 'alpha', ReadEvidence::FullFileRead, 2),
+                $this->readOf('another-session', 'alpha', 2),
             ],
             fn (StateAssert $state) => $state->where('skillKeys', []),
         ));
@@ -204,6 +210,15 @@ final class ReadSkillStateTest extends TestCase
 
     private function read(string $key): SkillRead
     {
-        return new SkillRead($this->session->id, $key, ReadEvidence::FullFileRead, ++$this->moment);
+        return $this->readOf($this->session->id, $key, ++$this->moment);
+    }
+
+    private function readOf(string $sessionId, string $key, int $moment): SkillRead
+    {
+        $entry = new RecordIdentity(SkillReadEntry::linkType(), (string) Str::ulid());
+        $agent = ActorReference::forAgent($this->session->agent_id);
+        $origin = ChangeOrigin::of($entry->id, $entry, CarbonImmutable::now(), $agent, null);
+
+        return new SkillRead($sessionId, $key, ReadEvidence::FullFileRead, $moment, $origin);
     }
 }

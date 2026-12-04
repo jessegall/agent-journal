@@ -3,6 +3,7 @@ import Stack from "@components/layout/Stack.vue";
 import Button from "@components/button/Button.vue";
 import Textarea from "@components/form/Textarea.vue";
 import { newRequestId } from "@shared/requestId";
+import { restoreRule, retireRule } from "@generated/routes/processes";
 import type { RequestWindowData } from "@generated/types/processes";
 import type { RequestPayload } from "@inertiajs/core";
 import { router } from "@inertiajs/vue3";
@@ -25,14 +26,14 @@ function post(path: string, body: RequestPayload): void {
 }
 
 function retire(): void {
-    post(`/processes/rules/${props.ruleId}/retirement`, {
+    post(retireRule.url({ rule: props.ruleId }), {
         expected_revision: props.data.activeRevision,
         reason: reason.value,
     });
 }
 
 function restore(revision: number): void {
-    post(`/processes/rules/${props.ruleId}/restoration`, {
+    post(restoreRule.url({ rule: props.ruleId }), {
         from_revision: revision,
         expected_revision: props.data.activeRevision,
         request_id: newRequestId(),

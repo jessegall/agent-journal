@@ -20,9 +20,10 @@ final class ActivityMarkResource extends Resource
         #[Ulid]
         public readonly string $id,
         public readonly string $actorType,
+        #[Ulid]
         public readonly string $actorId,
-        public readonly ActivityMarkKind $kind,
-        public readonly string $subject,
+        public readonly ActivityMarkKind|null $kind,
+        public readonly string|null $subject,
         public readonly CarbonImmutable|null $createdAt,
         public readonly CarbonImmutable|null $updatedAt,
     ) {}

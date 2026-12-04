@@ -1,11 +1,9 @@
 <script setup lang="ts">
 import { computed } from "vue";
 import type { ProjectExportRowData } from "@shared/CoreTypes";
-import Icon from "@components/icon/Icon.vue";
+import IconStatusMark, { type IconStatus } from "@components/icon/IconStatusMark.vue";
 import ListRow from "@components/list/ListRow.vue";
-import Spinner from "@components/feedback/Spinner.vue";
 import ProjectIcon from "./ProjectIcon.vue";
-import SwitchCase from "@components/tabs/SwitchCase.vue";
 
 /**
  * A folder linked on this machine as the list shows it: its name, then its path, or why it failed. Its state is the
@@ -15,17 +13,19 @@ import SwitchCase from "@components/tabs/SwitchCase.vue";
 const props = defineProps<{ folder: ProjectExportRowData; label?: string; selected?: boolean }>();
 const emit = defineEmits<{ open: [projectId: string]; openFolder: [folderId: string] }>();
 
-const states: Record<NonNullable<ProjectExportRowData["status"]>, { label: string; mark: string }> = {
+type FolderState = { label: string; mark: IconStatus | null };
+
+const states: Record<NonNullable<ProjectExportRowData["status"]>, FolderState> = {
     preparing: { label: "Connecting", mark: "busy" },
     ready: { label: "Connected", mark: "done" },
     failed: { label: "Failed", mark: "failed" },
-    removed: { label: "Removed", mark: "none" },
+    removed: { label: "Removed", mark: null },
 };
 
-const state = computed(() => {
+const state = computed((): FolderState => {
     if (!props.folder.isBound) return { label: "Waiting for the updater", mark: "busy" };
 
-    return props.folder.status === null ? { label: "Ready to connect", mark: "none" } : states[props.folder.status];
+    return props.folder.status === null ? { label: "Ready to connect", mark: null } : states[props.folder.status];
 });
 const failure = computed(() => (props.folder.status === "failed" ? props.folder.diagnostic : null));
 
@@ -42,24 +42,22 @@ function openProject(): void {
 </script>
 
 <template>
-    <ListRow opens :selected="selected" variant="two" data-exported-folder
-        @click="openProject">
+    <ListRow opens :selected="selected" variant="two" data-exported-folder @click="openProject">
         <template #lead>
             <ProjectIcon name="folder-link">
-                <span class="absolute -right-1 -bottom-1 grid size-3.5 place-items-center rounded-full bg-bg" role="img" :aria-label="state.label"
-                    :title="state.label" data-exported-folder-status>
-                    <SwitchCase :value="state.mark">
-                        <template #done><Icon name="tick" :size="11" class="text-tone-good" /></template>
-                        <template #failed><Icon name="alert" :size="11" class="text-danger" /></template>
-                        <template #busy><Spinner /></template>
-                    </SwitchCase>
-                </span>
+                <template v-if="state.mark !== null">
+                    <IconStatusMark :status="state.mark" :label="state.label" data-exported-folder-status />
+                </template>
             </ProjectIcon>
         </template>
         <template #title>{{ label ?? folder.name }}</template>
         <template #subline>
-            <template v-if="failure"><span class="text-danger" role="alert">{{ failure }}</span></template>
-            <template v-else><span class="font-mono [overflow-wrap:anywhere]">{{ folder.machinePath }}</span></template>
+            <template v-if="failure"
+                ><span class="text-danger" role="alert">{{ failure }}</span></template
+            >
+            <template v-else
+                ><span class="font-mono [overflow-wrap:anywhere]">{{ folder.machinePath }}</span></template
+            >
         </template>
     </ListRow>
 </template>

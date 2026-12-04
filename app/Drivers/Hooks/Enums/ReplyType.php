@@ -14,6 +14,11 @@ enum ReplyType: string
     case Deny = 'deny';
     case Rewrite = 'rewrite';
 
+    public function endsFrameWalk(): bool
+    {
+        return $this === self::Allow || $this === self::Deny;
+    }
+
     /**
      * Whether a hook that only reports what happened can take this answer.
      */

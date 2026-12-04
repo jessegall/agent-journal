@@ -10,12 +10,24 @@ projects_address={!! $projectsAddress !!}
 confirmation_seconds={!! $confirmationSeconds !!}
 terminal_library=
 spinner=
-link_folder=
+project_journal=
+server_name=
+server_folder=
+staged_key=
+launcher_path=
+linked_path=
+
+
+{!! $terminalLink !!}
 
 cleanup() {
     if [ -n "$spinner" ]; then
         stop_terminal_spinner "$spinner"
         spinner=
+    fi
+    if [ -n "$staged_key" ]; then
+        rm -f -- "$staged_key"
+        staged_key=
     fi
     if [ -n "$terminal_library" ]; then
         rm -f "$terminal_library"
@@ -43,66 +55,57 @@ report_folder() {
     path=${path%?}
     set --
     if [ -n "$m" ]; then
-        stage_folder_key "$path" || return 1
+        project_journal="$path/.journal"
+        server_name=$(server_name_of "$origin") || return 1
+        server_folder="$project_journal/$server_name"
+        launcher_path=$(find_launcher_path) || {
+            printf '%s\n' 'journal: put a writable ~/.local/bin, /opt/homebrew/bin or /usr/local/bin on PATH, without an existing journal command ahead of it.' >&2
+            return 1
+        }
+        staged_key=$(stage_folder_key "$path" "$server_folder") || return 1
+        linked_path=$path
         # curl reads the key from its file, so no process listing shows it.
-        set -- --data-urlencode "folder_key@$link_folder/.key.pending"
+        set -- --data-urlencode "folder_key@$staged_key"
     fi
 
     request --fail --max-time 20 --request POST --header 'Accept: application/json' \
         --data-urlencode "path=$path" --data-urlencode "machine=$m" "$@" "$report_address" >/dev/null
 }
 
-sha256_of() {
-    if command -v sha256sum >/dev/null 2>&1; then
-        printf '%s' "$1" | sha256sum | cut -c1-64
-    else
-        printf '%s' "$1" | shasum -a 256 | cut -c1-64
-    fi
-}
-
-# A folder on another machine gets a key made here, staged until the owner confirms; only its digest is kept there.
-stage_folder_key() {
-    journal_folder="$HOME/.agent-journal/journals/$(sha256_of "$origin")"
-    link_folder="$journal_folder/folders/$(sha256_of "$1")"
-    (umask 077 && mkdir -p "$link_folder" && printf '%s\n' "$origin" > "$journal_folder/origin") || return 1
-    (umask 077 && od -An -N32 -tx1 /dev/urandom | tr -d ' \n' > "$link_folder/.key.pending") || return 1
-    printf '{"path":"%s"}\n' "$(printf '%s' "$1" | sed 's/\\/\\\\/g; s/"/\\"/g')" > "$link_folder/folder.json"
-}
-
-# The confirmed folder keeps its key and gets the journal command; a refused or expired one drops its key.
+# The link and both launchers are published only after the owner confirms.
 settle_folder_key() {
-    [ -n "$link_folder" ] || return 0
-    if [ "$1" = confirmed ]; then
-        mv "$link_folder/.key.pending" "$link_folder/key" && install_stub
-    else
-        rm -f "$link_folder/.key.pending"
+    [ -n "$linked_path" ] && [ "$1" = confirmed ] || return 0
+    local home_link
+    home_link=$(home_link_of "$origin" "$linked_path")
+    write_server_link "$origin" "$server_folder" "$staged_key" "$home_link" || return 1
+    install_launchers || return 1
+    migrate_other_servers "$linked_path"
+}
+
+install_launchers() (
+    local script="$project_journal/journal" staged
+    [ ! -L "$script" ] || return 1
+    if [ -e "$script" ] && ! grep -q '^# Journal linked project script\.' "$script"; then
+        return 1
     fi
-}
-
-# The stub is the journal command of a linked folder; each shell runs it through a block between markers.
-install_stub() {
-    mkdir -p "$HOME/.agent-journal/stub" || return 1
-    cat > "$HOME/.agent-journal/stub/journal" <<'JOURNAL_STUB'
+    umask 077
+    staged=$(mktemp "$script.XXXXXXXX") || return 1
+    trap 'rm -f -- "$staged"' EXIT
+    cat > "$staged" <<'JOURNAL_PROJECT_SCRIPT'
 {!! $stub !!}
-JOURNAL_STUB
-    chmod 0755 "$HOME/.agent-journal/stub/journal"
-    add_shell_block "${ZDOTDIR:-$HOME}/.zshrc"
-    add_shell_block "$HOME/.bashrc"
-    [ ! -d "${XDG_CONFIG_HOME:-$HOME/.config}/fish" ] || add_fish_function
-}
+JOURNAL_PROJECT_SCRIPT
+    chmod 0700 "$staged" && mv -f "$staged" "$script" || return 1
 
-add_shell_block() {
-    ! grep -q '^# >>> agent journal >>>$' "$1" 2>/dev/null || return 0
-    printf '%s\n' '# >>> agent journal >>>' \
-        'journal() { "$HOME/.agent-journal/stub/journal" "$@"; }' \
-        '# <<< agent journal <<<' >> "$1"
-}
-
-add_fish_function() {
-    mkdir -p "${XDG_CONFIG_HOME:-$HOME/.config}/fish/conf.d"
-    printf '%s\n' 'function journal; $HOME/.agent-journal/stub/journal $argv; end' \
-        > "${XDG_CONFIG_HOME:-$HOME/.config}/fish/conf.d/agent-journal.fish"
-}
+    if is_project_launcher "$launcher_path"; then
+        return 0
+    fi
+    staged=$(mktemp "$launcher_path.XXXXXXXX") || return 1
+    cat > "$staged" <<'JOURNAL_PROJECT_LAUNCHER'
+{!! $launcher !!}
+JOURNAL_PROJECT_LAUNCHER
+    chmod 0755 "$staged" || return 1
+    ln "$staged" "$launcher_path" 2>/dev/null || is_project_launcher "$launcher_path"
+)
 
 wait_for_decision() {
     failures=0
@@ -128,8 +131,8 @@ wait_for_decision() {
 show_decision() {
     case "$1" in
         confirmed)
-            if [ -n "$link_folder" ]; then
-                draw_terminal_card success 'Folder linked' 'Open a new terminal in this folder and run journal.'
+            if [ -n "$linked_path" ]; then
+                draw_terminal_card success 'Folder linked' 'Run journal in this folder to start a chat.'
             else
                 draw_terminal_card success 'Folder confirmed' 'You can follow the connection on the Projects page.'
             fi
@@ -170,8 +173,10 @@ main() {
     fi
 
     decision=$(wait_for_decision) || decision=interrupted
-    cleanup
-    settle_folder_key "$decision"
+    if ! settle_folder_key "$decision"; then
+        draw_terminal_card error 'Folder link could not be saved' 'Check that this folder and the launcher location are writable.'
+        return 1
+    fi
     show_decision "$decision"
 }
 

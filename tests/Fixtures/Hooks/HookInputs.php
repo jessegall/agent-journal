@@ -33,7 +33,7 @@ use App\Shell\Enums\ShellEffect;
 use App\Shell\Enums\ShellType;
 use App\Support\Files\Enums\FileOperation;
 use App\Support\Inputs\Data\DriverToolInput;
-use App\Support\Inputs\Dtos\HookIdentity;
+use App\Support\Inputs\Data\HookIdentity;
 use App\Support\Inputs\Data\ToolResult;
 
 /**

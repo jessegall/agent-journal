@@ -445,6 +445,26 @@
         animation: chat-working-glimmer 2.8s linear infinite;
     }
 
+    /* A skeleton waiting for its content: a soft light sweeps across it; reduced motion keeps it still. */
+    .skeleton-shimmer {
+        background: linear-gradient(90deg, var(--skel) 30%, var(--hover) 50%, var(--skel) 70%);
+        background-size: 300% 100%;
+        animation: skeleton-shimmer 1.6s ease-in-out infinite;
+    }
+
+    .menu-items-arrive {
+        animation: menu-items-arrive 140ms ease-out;
+    }
+
+    @keyframes menu-items-arrive {
+        from { opacity: 0; }
+    }
+
+    @keyframes skeleton-shimmer {
+        from { background-position: 100% 0; }
+        to { background-position: 0 0; }
+    }
+
     @keyframes chat-working-glimmer {
         from { background-position: 100% 0; }
         to { background-position: 0 0; }

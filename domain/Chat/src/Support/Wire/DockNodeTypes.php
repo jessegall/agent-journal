@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Support\Wire;
 
+use App\Http\Navigation\Enums\Icon;
 use Spatie\TypeScriptTransformer\References\CustomReference;
 use Spatie\TypeScriptTransformer\Transformed\Transformed;
 use Spatie\TypeScriptTransformer\TransformedProviders\TransformedProvider;
@@ -34,12 +35,28 @@ final readonly class DockNodeTypes implements TransformedProvider
             ...$nodes,
             $this->alias('DockNode', $union),
             $this->alias('DockLink', '{page: string; href: string}'),
+            $this->alias('DockIcon', $this->iconUnion()),
+            $this->alias(
+                'DockHeader',
+                '{title: string; icon: DockIcon; state: StateLabelNode | null; details: DockNode[]}',
+            ),
             $this->alias(
                 'DockCardEnvelope',
                 "{version: {$version}; placementId: string; source: {type: string; id: string}; "
-                .'accessibleName: string; safeSummary: string; open: DockLink | null; root: DockNode | null}',
+                .'accessibleName: string; header: DockHeader; open: DockLink | null; '
+                .'root: DockNode | null}',
             ),
         ];
+    }
+
+    /**
+     * Every icon a card header may name, as the literal values of the host's icons.
+     */
+    private function iconUnion(): string
+    {
+        $values = array_map(fn (Icon $icon) => "'{$icon->value}'", Icon::cases());
+
+        return implode(' | ', $values);
     }
 
     private function alias(string $name, string $script): Transformed

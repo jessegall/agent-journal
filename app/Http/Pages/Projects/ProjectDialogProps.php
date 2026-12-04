@@ -14,7 +14,9 @@ use App\Projects\ConnectionsOwnerAccess;
 use App\Projects\Project\LocalFolderSearch;
 use Inertia\ResponseFactory;
 
-/** Supplies the Add project dialog to pages that do not already list projects and folders. */
+/**
+ * Supplies the Add project dialog to pages that do not already list projects and folders.
+ */
 final readonly class ProjectDialogProps
 {
     public function __construct(
@@ -28,7 +30,9 @@ final readonly class ProjectDialogProps
         private LocalFolderSearch $search,
     ) {}
 
-    /** @return array<string, mixed> */
+    /**
+     * @return array<string, mixed>
+     */
     public function onRequest(): array
     {
         if (! $this->access->isGranted()) {
@@ -44,7 +48,9 @@ final readonly class ProjectDialogProps
         ];
     }
 
-    /** @return array<string, mixed> */
+    /**
+     * @return array<string, mixed>
+     */
     public function folderSearch(): array
     {
         if (! $this->installation->resolve()) {

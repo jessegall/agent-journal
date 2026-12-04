@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Assignments\Support;
 
-use App\Assignments\AssignmentChange;
 use App\Assignments\AssignmentGroup;
 use App\Assignments\AssignmentOutcome;
 use App\Assignments\Contracts\AssignmentProviders;
@@ -73,25 +72,16 @@ final readonly class AssignmentBatch
         if ($current->isEmpty()) {
             $after = $this->store->assignIfUnheld($record, $recipient);
 
-            return new AssignmentResult(
-                [new AssignmentOutcome($record, $after, AssignmentOutcomeType::Changed)],
-                [new AssignmentChange($record, null, $after)],
-            );
+            return AssignmentResult::changed($record, null, $after);
         }
 
         if ($current->get()->holder()->isSameAs($recipient)) {
-            return new AssignmentResult(
-                [new AssignmentOutcome($record, $current->get(), AssignmentOutcomeType::Unchanged)],
-                [],
-            );
+            return AssignmentResult::unchanged($record, $current->get());
         }
 
         $after = $this->store->replace($current->get(), $recipient);
 
-        return new AssignmentResult(
-            [new AssignmentOutcome($record, $after, AssignmentOutcomeType::Changed)],
-            [new AssignmentChange($record, $current->get(), $after)],
-        );
+        return AssignmentResult::changed($record, $current->get(), $after);
     }
 
     public function clear(RecordIdentity $record): AssignmentResult
@@ -99,15 +89,12 @@ final readonly class AssignmentBatch
         $current = $this->store->lockCurrent($record);
 
         if ($current->isEmpty()) {
-            return new AssignmentResult([new AssignmentOutcome($record, null, AssignmentOutcomeType::Unchanged)], []);
+            return AssignmentResult::unchanged($record, null);
         }
 
         $this->store->remove($current->get());
 
-        return new AssignmentResult(
-            [new AssignmentOutcome($record, null, AssignmentOutcomeType::Changed)],
-            [new AssignmentChange($record, $current->get(), null)],
-        );
+        return AssignmentResult::changed($record, $current->get(), null);
     }
 
     public function skip(RecordIdentity $record): AssignmentResult

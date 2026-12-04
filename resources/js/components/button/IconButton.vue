@@ -15,8 +15,8 @@ const PlainSlot = (
 ) => slots.default?.({ describedBy: undefined })[0];
 
 /**
- * An icon-only action: its required label is the aria-label and the tooltip's text, unless `tooltip` is off for an icon
- * that says it all, such as a close. md, sm and xs sizes, `dense` for the topbar's smaller icon, a badge slot, and
+ * An icon-only action: its required label is the aria-label and the tooltip's text; a close icon says it all and shows
+ * no tooltip unless `tooltip` asks for one, and `tooltip` off hides any other's. md, sm and xs sizes, `dense` for the topbar's smaller icon, a badge slot, and
  * haspopup for a menu or dialog trigger. Given an href it is a link to that journal page.
  */
 const props = withDefaults(
@@ -39,17 +39,18 @@ const props = withDefaults(
         disabled: false,
         haspopup: undefined,
         expanded: undefined,
-        tooltip: true,
+        tooltip: undefined,
     },
 );
 
 defineOptions({ inheritAttrs: false });
 
+const hasTooltip = computed(() => props.tooltip ?? props.icon !== "close");
 const iconSize = computed(() => (props.size === "xs" || props.dense ? "sm" : "md"));
 </script>
 
 <template>
-    <component :is="tooltip ? Tooltip : PlainSlot" :text="label">
+    <component :is="hasTooltip ? Tooltip : PlainSlot" :text="label">
         <template #default="{ describedBy }">
             <component
                 :is="href === undefined ? 'button' : Link"

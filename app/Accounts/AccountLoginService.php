@@ -38,7 +38,9 @@ final readonly class AccountLoginService
         $this->writeFiles($folder, $signIn->loginFilesOf($secret));
     }
 
-    /** @param array<string, string> $files */
+    /**
+     * @param  array<string, string>  $files
+     */
     private function writeFiles(FilePath $folder, #[SensitiveParameter] array $files): void
     {
         $owner = $this->agentUser->onVolume();
@@ -52,13 +54,16 @@ final readonly class AccountLoginService
         }
     }
 
-    /** @param array<string, string> $files */
+    /**
+     * @param  array<string, string>  $files
+     */
     public function stage(string $attemptId, #[SensitiveParameter] array $files): void
     {
         $root = FilePath::in(Place::Accounts, self::GENERATIONS);
         $this->files->makeFolder($root, Permissions::PassThrough);
 
         $lock = $root->child($attemptId.'.lock');
+
         $this->files->locked(
             $lock,
             fn () => $this->writeGeneration($root, $attemptId, $files),
@@ -82,6 +87,9 @@ final readonly class AccountLoginService
         $this->files->deleteFolder($draft, $depth);
     }
 
+    /**
+     * @param  array<string, string>  $files
+     */
     private function writeGeneration(
         FilePath $root,
         string $attemptId,

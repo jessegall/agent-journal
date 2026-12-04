@@ -7,7 +7,9 @@ namespace App\Sessions;
 use App\Bus\AdvisoryLock;
 use Closure;
 
-/** Serializes external driver work for the same session. */
+/**
+ * Serializes external driver work for the same session.
+ */
 final readonly class SessionDriverLock
 {
     public function __construct(private AdvisoryLock $lock) {}

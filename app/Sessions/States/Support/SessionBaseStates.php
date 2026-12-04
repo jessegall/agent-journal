@@ -6,7 +6,9 @@ namespace App\Sessions\States\Support;
 
 use App\Domains\Contracts\DomainAvailability;
 use App\Domains\DomainRegistry;
+use App\Sessions\Exceptions\InvalidBaseState;
 use App\States\AgentState;
+use App\States\Contracts\Work\BaseState;
 use App\States\Data\StackTarget;
 use App\States\Frames\Frame;
 use App\States\RootState;
@@ -14,15 +16,20 @@ use App\States\StartPayloads\SessionStart;
 use App\States\StateBuilder;
 use App\States\StateLoading\StateValues;
 use App\States\StateTypes;
+use App\Support\Reflection\Contracts\ReflectorFactory;
 use App\Support\Storage\FrameRecord;
 use App\Support\Storage\FrameRecords;
 use App\Support\Time\Contracts\ServerClock;
 use Illuminate\Support\Str;
 
-/** Constructs and upgrades base frames without starting or changing a session. */
+/**
+ * Constructs and upgrades base frames without starting or changing a session.
+ */
 final readonly class SessionBaseStates
 {
-    /** @param list<class-string<AgentState>> $baseStates */
+    /**
+     * @param  list<class-string<AgentState>>  $baseStates
+     */
     public function __construct(
         private ServerClock $clock,
         private StateTypes $types,
@@ -30,9 +37,12 @@ final readonly class SessionBaseStates
         private DomainRegistry $domains,
         private DomainAvailability $availability,
         private array $baseStates,
+        private ReflectorFactory $reflectors,
     ) {}
 
-    /** @return list<AgentState> */
+    /**
+     * @return list<AgentState>
+     */
     public function statesFor(StackTarget $target): array
     {
         $start = new SessionStart($target);
@@ -40,10 +50,13 @@ final readonly class SessionBaseStates
         return array_map(fn (string $class) => $this->states->makeAs($class, $start), $this->baseStateClasses());
     }
 
-    /** @param list<AgentState> $states */
+    /**
+     * @param  list<AgentState>  $states
+     */
     public function framesFor(array $states): FrameRecords
     {
         $places = array_keys($states);
+
         $frames = array_map(
             fn (AgentState $state, int $place) => $this->baseFrameOf($state, $place === 0),
             $states,
@@ -62,18 +75,27 @@ final readonly class SessionBaseStates
 
         $rooted = $this->rootedRecords($records, $start);
 
-        $missing = array_filter(
-            array_slice($this->baseStateClasses(), 1),
-            fn (string $baseState) => ! $rooted->holdAnyOf([StateTypes::keyOf($baseState)]),
-        );
+        $stored = $rooted->all();
+        $bases = [];
 
-        if ($missing === []) {
+        foreach ($this->baseStateClasses() as $position => $class) {
+            $key = StateTypes::keyOf($class);
+            $base = array_find($stored, fn (FrameRecord $record) => $record->typeKey === $key);
+            $bases[$key] = $base ?? $this->baseFrameOfClass($class, $start, $position === 0);
+        }
+
+        $work = array_filter($stored, fn (FrameRecord $record) => ! isset($bases[$record->typeKey]));
+
+        $ordered = [
+            ...array_values($bases),
+            ...array_values($work),
+        ];
+
+        if ($ordered === $stored) {
             return $rooted;
         }
 
-        $frames = array_map(fn (string $baseState) => $this->baseFrameOfClass($baseState, $start, false), $missing);
-
-        return $rooted->withAboveBottom(array_values($frames));
+        return new FrameRecords($ordered);
     }
 
     /**
@@ -83,11 +105,29 @@ final readonly class SessionBaseStates
      */
     private function baseStateClasses(): array
     {
-        return [
+        $classes = [
             $this->baseStates[0],
             ...$this->contributedBaseStates(),
             ...array_slice($this->baseStates, 1),
         ];
+
+        $keys = [];
+
+        foreach ($classes as $class) {
+            if (! $this->reflectors->is($class, BaseState::class) || ! StateBuilder::startsFrom($class, SessionStart::class)) {
+                throw InvalidBaseState::for($class);
+            }
+
+            $key = StateTypes::keyOf($class);
+
+            if (isset($keys[$key])) {
+                throw InvalidBaseState::repeated($key);
+            }
+
+            $keys[$key] = true;
+        }
+
+        return $classes;
     }
 
     /**
@@ -109,7 +149,9 @@ final readonly class SessionBaseStates
         return $contributed;
     }
 
-    /** @param class-string<AgentState> $state */
+    /**
+     * @param  class-string<AgentState>  $state
+     */
     private function baseFrameOfClass(string $state, SessionStart $start, bool $isBottom): FrameRecord
     {
         return $this->baseFrameOf($this->states->makeAs($state, $start), $isBottom);

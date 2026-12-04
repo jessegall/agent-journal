@@ -15,7 +15,7 @@ final readonly class CancelRuleProposalHandler implements CommandHandler
      */
     public function handle(CancelRuleProposalCommand $command): string
     {
-        $proposal = RuleProposal::query()->whereKey($command->proposalId)->lockForUpdate()->sole();
+        $proposal = RuleProposal::ownForUpdate($command->proposalId);
         $proposal->cancelEdition($command->dispatchedBy());
 
         return $proposal->getKey();

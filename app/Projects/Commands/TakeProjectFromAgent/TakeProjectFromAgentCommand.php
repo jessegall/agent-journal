@@ -9,7 +9,9 @@ use App\Bus\Attributes\Authorize;
 use App\Bus\Command;
 use App\Projects\Policies\ConnectionsPolicy;
 
-/** @extends Command<null> */
+/**
+ * @extends Command<null>
+ */
 #[Authorize(ConnectionsPolicy::class, AccessType::Edit)]
 final readonly class TakeProjectFromAgentCommand extends Command
 {

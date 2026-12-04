@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Documents\Tests\Unit\Events;
 
+use App\Support\Eloquent\Contracts\Identifiable;
 use Domain\Documents\Events\DocumentClosed;
 use Domain\Documents\Events\DocumentCreated;
 use Domain\Documents\Events\DocumentDraftSaved;
@@ -89,8 +90,7 @@ final class DocumentsEventPayloadTest extends TestCase
         yield 'RecordSettled' => [
             RecordSettled::class,
             [
-                'recordType' => 'string',
-                'recordId' => 'string',
+                'record' => Identifiable::class,
             ],
         ];
 

@@ -18,7 +18,7 @@ const start = { icon: "rules", title: "Rules", text: "Choose one to read it." } 
 
 describe("the Rules page", () => {
     it("draws the rules its page object lays out, the reader start while none is chosen", () => {
-        const view = mount(Index, { props: { layout: listPageLayout({ rows: [row], start }), selected: null, missing: null } });
+        const view = mount(Index, { props: { layout: listPageLayout({ rows: [row], start }), selected: undefined, missing: undefined } });
 
         expect(view.get("[data-list-page-row]").attributes("href")).toBe("/rules?rule=r1");
         expect(view.find("[data-reader-start]").exists()).toBe(true);
@@ -26,7 +26,7 @@ describe("the Rules page", () => {
 
     it("reads the chosen rule with Deny and Approve while it waits for review", () => {
         const layout = listPageLayout({ rows: [row], selectedKey: "r1", start });
-        const view = mount(Index, { props: { layout, selected: proposed, missing: null } });
+        const view = mount(Index, { props: { layout, selected: proposed, missing: undefined } });
 
         expect(view.get("[data-rule-reader]").text()).toContain("Rule 4");
         expect(view.get("[data-rule-review]").text()).toContain("Approve");
@@ -34,7 +34,7 @@ describe("the Rules page", () => {
 
     it("says so when the chosen rule is gone", () => {
         const missing = { icon: "rules", title: "This rule does not exist.", text: "Choose another." } as const;
-        const view = mount(Index, { props: { layout: listPageLayout({ start }), selected: null, missing } });
+        const view = mount(Index, { props: { layout: listPageLayout({ start }), selected: undefined, missing } });
 
         expect(view.text()).toContain(missing.title);
     });

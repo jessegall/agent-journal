@@ -16,22 +16,22 @@ final class PartEnd extends Dto
     private function __construct(
         public readonly PartEndType $type,
         public readonly int $code,
-        public readonly string $reason,
+        public readonly string|null $reason,
     ) {}
 
     public static function notYet(): self
     {
-        return new self(PartEndType::NotYet, 0, '');
+        return new self(PartEndType::NotYet, 0, null);
     }
 
     public static function exited(int $status): self
     {
-        return new self(PartEndType::Exited, $status, '');
+        return new self(PartEndType::Exited, $status, null);
     }
 
     public static function signalled(int $signal): self
     {
-        return new self(PartEndType::Signalled, $signal, '');
+        return new self(PartEndType::Signalled, $signal, null);
     }
 
     public static function unavailable(string $reason): self
@@ -49,6 +49,6 @@ final class PartEnd extends Dto
      */
     public function hasStatus(): bool
     {
-        return $this->type === PartEndType::Exited;
+        return $this->type->hasStatus();
     }
 }

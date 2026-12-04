@@ -6,16 +6,19 @@ namespace App\Agents\States\Delivery;
 
 use App\Access\StateEvents\StateEventDispatch;
 use App\Access\StateEvents\StateEventScope;
+use App\Agents\Contracts\Events\PlacesWork;
+use App\Agents\Exceptions\FrameNotHeld;
 use App\Agents\Exceptions\StateEventAfterCommitFailed;
 use App\Agents\Exceptions\StateEventCommandRefused;
 use App\Agents\Exceptions\StateEventMethodUnregistered;
+use App\Agents\References\Exceptions\ActivationRefused;
+use App\Agents\States\EventDelivery\RecoveredWork;
 use App\Agents\States\EventDelivery\StateEventEffects;
 use App\Agents\States\EventDelivery\StateEventResult;
 use App\Agents\States\EventDelivery\StateEventResults;
 use App\Agents\States\EventDelivery\StateEventStacks;
 use App\Bus\Contracts\Command;
 use App\Bus\Dtos\ListenerRun;
-use App\Bus\Enums\CommandEntry;
 use App\Bus\Exceptions\CommandNotRegistered;
 use App\Bus\Exceptions\CommittedFactListenerFailed;
 use App\Bus\Exceptions\HandlerResultRefused;
@@ -24,19 +27,23 @@ use App\Drivers\Hooks\StateEvents\StateEventActivity;
 use App\Scripts\Contracts\ScriptedMoments;
 use App\States\AgentStack;
 use App\States\AgentState;
+use App\States\Behaviors\Behavior;
 use App\States\Contracts\Events\Event;
-use App\States\Contracts\Events\LiftsWork;
-use App\States\Contracts\Events\PlacesWork;
+use App\States\Contracts\Work\RecordsWorkAcceptance;
+use App\States\Contracts\Work\StackWork;
 use App\States\Data\StackTarget;
+use App\States\Decisions\RecoveryOffer;
+use App\States\Decisions\RecoveryOffers;
+use App\States\Decisions\WorkPlacement;
 use App\States\Declarations\StateEvents;
-use App\States\Declarations\StateMethod;
+use App\States\Engine\Enums\StackMoment;
 use App\States\Engine\Enums\StateEventStage;
 use App\States\EngineStacks;
-use App\States\Exceptions\FrameNotHeld;
+use App\States\Enums\PlacementMode;
 use App\States\Exceptions\StackTargetRefused;
 use App\States\Exceptions\StateReplyRefused;
+use App\States\FrameMoment;
 use App\States\KeptReplyOrigin;
-use App\States\References\Exceptions\ActivationRefused;
 use App\States\SelectedStateMethod;
 use App\States\StackTransaction;
 use App\States\StateMethodSelector;
@@ -53,6 +60,8 @@ final readonly class StateEventDelivery
      * The most commands and events one listener may return for one fact.
      */
     public const int EFFECT_LIMIT = 10;
+
+    private const int RECOVERY_STEP_LIMIT = 40;
 
     public const array LISTENER = [
         self::class,
@@ -95,6 +104,12 @@ final readonly class StateEventDelivery
         $targets = $this->targetsFor($admitted);
 
         if ($targets === []) {
+            if ($event instanceof PlacesWork) {
+                $this->stacks->assertOpen($event->target);
+
+                throw StackTargetRefused::forTarget($event->target->description());
+            }
+
             return;
         }
 
@@ -109,13 +124,21 @@ final readonly class StateEventDelivery
         }
     }
 
-    /** @return list<StackTarget> */
+    /**
+     * @return list<StackTarget>
+     */
     private function targetsFor(StateEventDispatch $dispatch): array
     {
         $event = $dispatch->event;
 
         if ($event instanceof PlacesWork) {
-            return [$event->target];
+            $listening = $this->stacks->listeningTo($event);
+
+            if ($this->hasTarget($listening, $event->target)) {
+                return [$event->target];
+            }
+
+            return [];
         }
 
         $targets = [];
@@ -138,13 +161,17 @@ final readonly class StateEventDelivery
         return $targets;
     }
 
-    /** @param list<StackTarget> $targets */
+    /**
+     * @param  list<StackTarget>  $targets
+     */
     private function hasTarget(array $targets, StackTarget $target): bool
     {
         return array_any($targets, fn (StackTarget $already) => $already->isSameAs($target));
     }
 
-    /** @param list<StackTarget> $targets */
+    /**
+     * @param  list<StackTarget>  $targets
+     */
     private function deliverToAudience(StateEventDispatch $dispatch, array $targets, DeliveryProgress $progress): void
     {
         $this->activity->prepareFor($targets);
@@ -169,10 +196,10 @@ final readonly class StateEventDelivery
     {
         $stack = $this->stacks->restoreActive($dispatch, $target);
 
-        $requiresWork = $dispatch->event instanceof PlacesWork;
+        $event = $dispatch->event;
 
         if ($stack->isEmpty()) {
-            if ($requiresWork) {
+            if ($event instanceof PlacesWork) {
                 throw StackTargetRefused::forTarget($target->description());
             }
 
@@ -180,13 +207,13 @@ final readonly class StateEventDelivery
         }
 
         $listenerResults = [];
-        $hasPlacedWork = false;
+        $placement = null;
 
         $stackAfter = $stack->get();
         $before = $stackAfter->snapshot();
 
         foreach ($this->selector->forEvent($stackAfter, $dispatch->event) as $selection) {
-            if ($selection->frame->state instanceof ScriptedMoments
+            if ($selection->receiver instanceof ScriptedMoments
                 && ! $this->canScriptHear($dispatch, $target, $selection)) {
                 continue;
             }
@@ -195,17 +222,46 @@ final readonly class StateEventDelivery
             $listenerResults[] = $result;
 
             foreach ($result->pushes as $push) {
-                $stackAfter = $this->place($stackAfter, $push, $dispatch->event, $target);
-                $hasPlacedWork = true;
+                $stackAfter = $stackAfter->withoutExposedInactive()->withStateOnTop($push);
+
+                $receipt = $this->receiptFor($stackAfter, $push);
+
+                if ($receipt !== null) {
+                    $listenerResults[] = $receipt;
+                }
+            }
+
+            if ($result->work instanceof RecoveryOffers) {
+                $recovered = $this->recover($stackAfter, $result->work, $selection);
+                $stackAfter = $recovered->stack;
+
+                $listenerResults = [
+                    ...$listenerResults,
+                    ...$recovered->receipts,
+                ];
+            }
+
+            if (! $event instanceof PlacesWork || ! $result->work instanceof WorkPlacement) {
+                continue;
+            }
+
+            if ($result->work->matches($event->requiredSubject())) {
+                $placement = $result->work;
             }
         }
 
-        if ($requiresWork && ! $hasPlacedWork) {
-            throw StackTargetRefused::forTarget($target->description());
+        if ($event instanceof PlacesWork) {
+            if ($placement === null) {
+                throw StackTargetRefused::forTarget($target->description());
+            }
+
+            $stackAfter = $this->place($stackAfter, $placement, $target);
         }
 
         foreach ($before->momentsOf($stackAfter) as $moment) {
-            $listenerResults[] = StateEventResult::fromMoment($moment);
+            foreach ($moment->selections() as $selection) {
+                $listenerResults[] = StateEventResult::fromMoment($selection);
+            }
         }
 
         $this->engineStacks->keepValues($target, $stackAfter);
@@ -218,23 +274,80 @@ final readonly class StateEventDelivery
         StackTarget $target,
         SelectedStateMethod $selection,
     ): bool {
+        $stateType = $selection->frame->typeKey;
+
         return $dispatch->scriptAudienceFor($target)->isDefined()
-            && $this->declarations->contains($dispatch->event, $selection->method);
+            && $this->declarations->contains($dispatch->event, $stateType, $selection->method);
     }
 
-    private function place(AgentStack $stack, AgentState $state, Event $event, StackTarget $target): AgentStack
-    {
-        if ($event instanceof LiftsWork) {
-            if (! $stack->holdsLive($state)) {
-                throw FrameNotHeld::for($state, $target);
+    private function recover(
+        AgentStack $stack,
+        RecoveryOffers $offers,
+        SelectedStateMethod $selection,
+    ): RecoveredWork {
+        $candidate = $offers->steps;
+        $recovered = $stack;
+        $receipts = [];
+
+        for ($step = 0; $step < self::RECOVERY_STEP_LIMIT && $candidate->valid(); $step++) {
+            $offer = $candidate->current();
+            $state = $offer instanceof RecoveryOffer ? $offer->state : $offer;
+            $ready = $recovered->withoutExposedInactive();
+
+            if ($ready->hasRoom() || $ready->holdsLive($state)) {
+                $recovered = $ready->withStateOnTop($state);
             }
 
+            $accepted = $recovered->holdsLive($state);
+            $candidate->send($accepted);
+
+            if ($accepted && $offer instanceof RecoveryOffer) {
+                $receipts[] = StateEventResult::fromSelection($selection, [$offer->whenAccepted]);
+            }
+
+            $receipt = $this->receiptFor($recovered, $state);
+
+            if ($receipt !== null) {
+                $receipts[] = $receipt;
+            }
+        }
+
+        return new RecoveredWork($recovered, $receipts);
+    }
+
+    private function receiptFor(AgentStack $stack, AgentState $state): StateEventResult|null
+    {
+        if (! $state instanceof RecordsWorkAcceptance) {
+            return null;
+        }
+
+        $frame = $stack->liveFrameFor($state);
+
+        if ($frame === null) {
+            return null;
+        }
+
+        $moment = new FrameMoment($frame, StackMoment::Accepted);
+
+        return StateEventResult::fromMoment($moment->ownerSelection());
+    }
+
+    private function place(AgentStack $stack, WorkPlacement $placement, StackTarget $target): AgentStack
+    {
+        $state = $placement->state;
+        $held = $stack->holdsLive($state);
+
+        if ($placement->mode === PlacementMode::Focus && ! $held) {
+            throw FrameNotHeld::for($state, $target);
+        }
+
+        if ($held && $placement->mode !== PlacementMode::Activate) {
             return $stack->withLiveFrameLifted($state);
         }
 
         $placed = $stack->withoutExposedInactive()->withStateOnTop($state);
 
-        if ($event instanceof PlacesWork && ! $placed->holdsLive($state)) {
+        if (! $placed->holdsLive($state)) {
             throw ActivationRefused::for($state, $target);
         }
 
@@ -249,7 +362,7 @@ final readonly class StateEventDelivery
         $event = $dispatch->event;
         $method = $selection->method;
 
-        if (! $this->declarations->contains($event, $method)) {
+        if (! $this->declarations->contains($event, $selection->frame->typeKey, $method)) {
             throw StateEventMethodUnregistered::for($event::class, $method);
         }
 
@@ -264,7 +377,17 @@ final readonly class StateEventDelivery
             'target' => $target->description(),
         ]);
 
-        $replied = $this->effectsOf($selection->replyEvent($event), $method);
+        $reply = $selection->replyEvent($event);
+
+        if ($reply instanceof StackWork) {
+            if ($selection->receiver instanceof Behavior) {
+                throw StateReplyRefused::notAnEffect($selection->method->name, $reply);
+            }
+
+            return StateEventResult::forWork($selection, $reply);
+        }
+
+        $replied = $this->effectsOf($reply, $selection);
         $result = StateEventResult::fromSelection($selection, $replied);
 
         foreach (array_filter($result->effects, fn (Command|Event $effect) => $effect instanceof Command) as $command) {
@@ -272,7 +395,7 @@ final readonly class StateEventDelivery
                 throw CommandNotRegistered::for($command::class);
             }
 
-            if ($this->commands->entryOf($command::class) !== CommandEntry::Application) {
+            if (! $this->commands->isApplicationCommand($command::class)) {
                 throw StateEventCommandRefused::for($command::class);
             }
         }
@@ -289,9 +412,11 @@ final readonly class StateEventDelivery
      * @throws StateReplyRefused
      * @throws HandlerResultRefused when it answered an array
      */
-    private function effectsOf(mixed $reply, StateMethod $method): array
+    private function effectsOf(mixed $reply, SelectedStateMethod $selection): array
     {
-        return KeptReplyOrigin::replying($reply, "{$method->stateClass}::{$method->name}", self::EFFECT_LIMIT)
+        $method = $selection->method->name;
+
+        return KeptReplyOrigin::replying($reply, $selection->receiver, $method, self::EFFECT_LIMIT)
             ->effects();
     }
 

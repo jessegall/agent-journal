@@ -1,0 +1,59 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Bus;
+
+use App\Records\Models\PendingFactDelivery;
+use App\States\Contracts\Events\Event;
+use App\States\Contracts\Events\RecordedChange;
+
+/**
+ * Writes each recorded change a durable listener takes into the pending deliveries, inside the transaction that raised
+ * it, so the delivery commits and rolls back with the change. Keeps the ids it wrote.
+ */
+final class PendingFactWriter
+{
+    /**
+     * @var list<string>
+     */
+    private array $written = [];
+
+    public function __construct(private readonly DurableSubscribers $subscribers, private readonly FactCodecs $codecs) {}
+
+    public function record(Event $event): void
+    {
+        if (! $event instanceof RecordedChange) {
+            return;
+        }
+
+        foreach ($this->subscribers->keysTaking($event) as $key) {
+            $this->write($key, $event);
+        }
+    }
+
+    /**
+     * The deliveries written since the last take, for the commit to hand over at once.
+     *
+     * @return list<string>
+     */
+    public function takeWritten(): array
+    {
+        $written = $this->written;
+        $this->written = [];
+
+        return $written;
+    }
+
+    private function write(string $subscriber, RecordedChange $event): void
+    {
+        $codec = $this->codecs->forEvent($event);
+        $fields = $codec->encode($event);
+        $occurrence = $event->origin->occurrenceId;
+        $delivery = PendingFactDelivery::create($subscriber, $codec->key(), $codec->version(), $occurrence, $fields);
+
+        if ($delivery->wasRecentlyCreated) {
+            $this->written[] = $delivery->id;
+        }
+    }
+}

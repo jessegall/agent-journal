@@ -28,7 +28,7 @@ import { newChat } from "@generated/routes/chat";
 const props = defineProps<{
     agents: AgentOptionData[];
     // Where the chat list's next page starts; none when the agents given are all there are.
-    nextAgents: AgentPageCursorData | null;
+    nextAgents?: AgentPageCursorData;
     selectedAgentId: string | undefined;
     // The chats that have a column side by side, which their tabs underline.
 }>();
@@ -44,11 +44,14 @@ const otherFolded = ref<AgentOptionData[]>([]);
 const foldedMissing = computed(() =>
     openChats.chats.foldedAgentIds.filter((id) => !props.agents.some((agent) => agent.id === id)),
 );
-const folded = computed(() => openChats.chats.foldedAgentIds.flatMap((id) => {
-    const agent = props.agents.find((entry) => entry.id === id) ?? otherFolded.value.find((entry) => entry.id === id);
+const folded = computed(() =>
+    openChats.chats.foldedAgentIds.flatMap((id) => {
+        const agent =
+            props.agents.find((entry) => entry.id === id) ?? otherFolded.value.find((entry) => entry.id === id);
 
-    return agent && !agent.isRetired && agent.sessionId !== null ? [agent] : [];
-}));
+        return agent && !agent.isRetired && agent.sessionId !== null ? [agent] : [];
+    }),
+);
 const isReadingFolded = ref(false);
 const foldedReadFailed = ref(false);
 const FOLDED_BATCH_SIZE = 20;
@@ -174,33 +177,33 @@ onBeforeUnmount(() => window.removeEventListener("keydown", openOnShortcut));
         >
             <template #tabs>
                 <template v-for="agent in tabs" :key="agent.id">
-                        <Tab
-                            bare
-                            strip
-                            closable
-                            :value="agent.id"
-                            :label="agent.name"
-                            :id="tabId(agent)"
-                            :data-chat-tab="agent.id"
-                            class="flex min-w-0 items-center gap-1.5 whitespace-nowrap"
-                        >
-                            <DriverMark :driver="driverOf(agent) ?? ''" :size="12" :state="agentStateOf(agent)" />
-                            <span class="min-w-0 truncate">{{ agent.name }}</span>
-                            <template v-if="agent.unreadCount > 0">
-                                <TabCount :count="agent.unreadCount" :aria-label="`${agent.unreadCount} unread`" />
-                            </template>
-                        <template #close="{ close: closeCurrent }">
-                        <IconButton
-                            icon="close"
-                            size="xs"
-                            :tooltip="false"
-                            :label="`Close the tab of ${agent.name}`"
-                            class="opacity-0 group-hover/tab:opacity-100 focus-visible:opacity-100"
-                            :data-close-tab="agent.id"
-                            @click="closeCurrent()"
-                        />
+                    <Tab
+                        bare
+                        strip
+                        closable
+                        :value="agent.id"
+                        :label="agent.name"
+                        :id="tabId(agent)"
+                        :data-chat-tab="agent.id"
+                        class="flex min-w-0 items-center gap-1.5 whitespace-nowrap"
+                    >
+                        <DriverMark :driver="driverOf(agent) ?? ''" :size="12" :state="agentStateOf(agent)" />
+                        <span class="min-w-0 truncate">{{ agent.name }}</span>
+                        <template v-if="agent.unreadCount > 0">
+                            <TabCount :count="agent.unreadCount" :aria-label="`${agent.unreadCount} unread`" />
                         </template>
-                        </Tab>
+                        <template #close="{ close: closeCurrent }">
+                            <IconButton
+                                icon="close"
+                                size="xs"
+                                :tooltip="false"
+                                :label="`Close the tab of ${agent.name}`"
+                                class="opacity-0 group-hover/tab:opacity-100 focus-visible:opacity-100"
+                                :data-close-tab="agent.id"
+                                @click="closeCurrent()"
+                            />
+                        </template>
+                    </Tab>
                 </template>
             </template>
         </Tabs>
@@ -217,25 +220,34 @@ onBeforeUnmount(() => window.removeEventListener("keydown", openOnShortcut));
         </Button>
         <span class="flex-1"></span>
         <span class="flex flex-none items-center gap-0.5 pr-1">
-            <Menu
-                v-if="folded.length > 0 || foldedMissing.length > 0"
-                label="Folded chats"
-                align="right"
-                keeps-open-without-items
-                class="flex flex-none items-center"
-                @opened="readFolded"
-            >
-                <template #trigger><Icon name="tab" :size="14" /></template>
-                <MenuItem v-for="agent in folded" :key="agent.id" :data-folded-chat="agent.id" @click="reopen(agent)">
-                    <template #leading>
-                        <DriverMark :driver="driverOf(agent) ?? ''" :size="12" :state="agentStateOf(agent)" />
+            <template v-if="folded.length > 0 || foldedMissing.length > 0">
+                <Menu
+                    label="Folded chats"
+                    align="right"
+                    keeps-open-without-items
+                    class="flex flex-none items-center"
+                    @opened="readFolded"
+                >
+                    <template #trigger><Icon name="tab" :size="14" /></template>
+                    <template v-for="agent in folded" :key="agent.id">
+                        <MenuItem :data-folded-chat="agent.id" @click="reopen(agent)">
+                            <template #leading>
+                                <DriverMark :driver="driverOf(agent) ?? ''" :size="12" :state="agentStateOf(agent)" />
+                            </template>
+                            {{ agent.name }}
+                        </MenuItem>
                     </template>
-                    {{ agent.name }}
-                </MenuItem>
-                <p v-if="isReadingFolded" role="status" class="px-2 py-1 text-small text-text-3">Loading folded chats…</p>
-                <p v-else-if="foldedReadFailed" role="status" class="px-2 py-1 text-small text-text-3">Could not load folded chats.</p>
-                <p v-else-if="folded.length === 0" role="status" class="px-2 py-1 text-small text-text-3">No active folded chats.</p>
-            </Menu>
+                    <template v-if="isReadingFolded">
+                        <p role="status" class="px-2 py-1 text-small text-text-3">Loading folded chats…</p>
+                    </template>
+                    <template v-else-if="foldedReadFailed">
+                        <p role="status" class="px-2 py-1 text-small text-text-3">Could not load folded chats.</p>
+                    </template>
+                    <template v-else-if="folded.length === 0">
+                        <p role="status" class="px-2 py-1 text-small text-text-3">No active folded chats.</p>
+                    </template>
+                </Menu>
+            </template>
             <ConversationMenu
                 :agents="agents"
                 :next-agents="nextAgents"

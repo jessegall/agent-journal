@@ -54,7 +54,6 @@ final class SettingsRecord extends JournalModel implements ReadableModel
     public static function create(string $owner): void
     {
         $record = new self();
-        $record->setAttribute($record->getKeyName(), $record->newUniqueId());
         $record->owner = $owner;
         $record->revision = 0;
         $record->document = SettingsDocument::empty();

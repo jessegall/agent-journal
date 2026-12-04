@@ -17,7 +17,7 @@ use Illuminate\Database\Eloquent\Model;
  * returned true. A recording model writes only what the capture sees: a counter as an attribute and its save, one
  * delete at a time, and an insert that may meet its row through insertIfAbsent.
  *
- * @phpstan-require-implements \App\Support\Eloquent\Contracts\EventSource
+ * @phpstan-require-implements EventSource
  */
 trait RaisesEvents
 {

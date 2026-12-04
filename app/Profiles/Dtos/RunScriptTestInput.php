@@ -10,5 +10,6 @@ use Spatie\LaravelData\Dto;
 
 final class RunScriptTestInput extends Dto
 {
-    public function __construct(#[Min(0)] public readonly int $workingVersion, public readonly ScriptScenario $scenario) {}
+    public function __construct(#[Min(0)]
+        public readonly int $workingVersion, public readonly ScriptScenario $scenario) {}
 }

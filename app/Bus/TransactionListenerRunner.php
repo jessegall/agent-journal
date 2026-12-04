@@ -43,14 +43,8 @@ final readonly class TransactionListenerRunner
 
     private function runListenersOf(Event $event, EventUnit $unit): void
     {
-        foreach ($this->registry->listenersOf($event::class, ListenerLane::InCommandTransaction) as $registered) {
-            // A domain's listener runs as its own class once its domain is on, so an answering one is driven too.
-            $listener = $registered instanceof AvailableListener ? $registered->listener : $registered;
-
-            if ($registered instanceof AvailableListener && ! $registered->isAvailable()) {
-                continue;
-            }
-
+        // A domain's listener runs as its own class once its domain is on, so an answering one is driven too.
+        foreach ($this->registry->availableListenersOf($event::class, ListenerLane::InCommandTransaction) as $listener) {
             if (is_callable($listener)) {
                 $listener($event);
 

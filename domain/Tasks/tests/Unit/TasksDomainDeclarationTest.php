@@ -20,6 +20,7 @@ final class TasksDomainDeclarationTest extends TestCase
     {
         $this->assertDeclares(new TasksDomain(), [CommentsDomain::class], [
             'ApplyTaskWaitsCommand',
+            'CreateTaskCommand',
             'TaskActivityRepository',
             'TaskAssignmentCompletion',
             'TaskAssignmentRepository',

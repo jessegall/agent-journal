@@ -24,9 +24,14 @@ final readonly class SaveProfileSettingsController
         $input = $request->toData();
         $version = $input->version;
         $key = ProfileKey::fromString($profile);
+
         $command = new SaveProfileSettingsDraftCommand(
-            $key, $version->settingsVersion, $version->activeRevision, $input->settings,
+            $key,
+            $version->settingsVersion,
+            $version->activeRevision,
+            $input->settings,
         );
+
         $next = $commands->run($command);
 
         return $responses->backWith('settingsVersion', $next);

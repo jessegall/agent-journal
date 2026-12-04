@@ -7,6 +7,7 @@ namespace App\Support\Declarations;
 use App\Access\Contracts\VisibilityCheck;
 use App\Http\Navigation\Declarations\DomainClient;
 use App\Http\Navigation\Declarations\MenuItem;
+use App\Http\Pages\Resolver;
 use App\Support\Declarations\Exceptions\InvalidMenuDeclaration;
 
 /**
@@ -36,7 +37,29 @@ final readonly class RegisteredMenuItem
             $owner->assertImplements($key, $item->visibility, VisibilityCheck::class);
         }
 
+        if ($item->choice !== null) {
+            self::assertSubjectChoice($owner, $key, $item->choice, $menus[$item->menu]);
+        }
+
         return new self($owner, $item, $key, $menus[$item->menu]);
+    }
+
+    /**
+     * A subject item joins only a menu that opens on a subject, and its choice is made by a resolver.
+     *
+     * @param  class-string  $choice
+     */
+    private static function assertSubjectChoice(
+        DomainClient $owner,
+        string $key,
+        string $choice,
+        RegisteredMenu $menu,
+    ): void {
+        if ($menu->subject === null) {
+            throw InvalidMenuDeclaration::subjectMissing($owner->name, $key, $menu->key);
+        }
+
+        $owner->assertImplements($key, $choice, Resolver::class);
     }
 
     /**

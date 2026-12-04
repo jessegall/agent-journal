@@ -5,13 +5,17 @@ declare(strict_types=1);
 namespace App\States;
 
 use App\Agents\Data\AgentText;
+use App\Agents\Inputs\FileEditRequested;
+use App\Agents\Inputs\ShellCommandRequested;
 use App\Agents\Inputs\StopRequested;
 use App\Agents\Inputs\ToolFinished;
+use App\Agents\Inputs\ToolRequested;
 use App\Skills\Contracts\SkillSessionEvent;
 use App\Skills\Events\SkillRead;
 use App\Skills\Events\SkillReadAsked;
 use App\States\Attributes\StateType;
-use App\States\Concerns\ToolBudgetDecisions;
+use App\States\Behaviors\PreventsToolUse;
+use App\States\Behaviors\RefusesStop;
 use App\States\Contracts\Events\Event;
 use App\States\Contracts\Work\FinishingState;
 use App\States\Contracts\Work\InstructingState;
@@ -31,8 +35,6 @@ use App\States\StartPayloads\SessionStart;
 #[StateType('core.skills.read', schemaVersion: 1)]
 final class ReadSkillState extends AgentState implements FinishingState, InstructingState, SubjectState, UniqueState, WaitingState
 {
-    use ToolBudgetDecisions;
-
     private const int MOST_TOOL_USES = 5;
 
     /**
@@ -91,7 +93,11 @@ final class ReadSkillState extends AgentState implements FinishingState, Instruc
 
     public function instruction(): AgentText
     {
-        return $this->mustActNow() ? $this->actNowText() : $this->readText();
+        if ($this->mustActNow()) {
+            return $this->actNowText();
+        }
+
+        return $this->readText();
     }
 
     public function listensTo(Event $event): bool
@@ -99,16 +105,15 @@ final class ReadSkillState extends AgentState implements FinishingState, Instruc
         return ! $event instanceof SkillSessionEvent || $event->sessionId === $this->sessionId;
     }
 
-    // ----------[ Hooks ]----------
-
-    public function onStopRequested(StopRequested $input): Decision
+    public function behaviors(): array
     {
-        if (! $this->isWaitingOnAgent() || $input->stop->isAfterRefusedStop) {
-            return Decision::delegate();
-        }
-
-        return Decision::deny($this->actNowText());
+        return [
+            new PreventsToolUse($this->toolsRemaining(...), $this->actNowText(...), $this->passesTool(...)),
+            new RefusesStop($this->actNowText(), $this->releasesStop(...)),
+        ];
     }
+
+    // ----------[ Hooks ]----------
 
     public function onToolFinished(ToolFinished $input): Decision
     {
@@ -168,16 +173,31 @@ final class ReadSkillState extends AgentState implements FinishingState, Instruc
 
     // ----------[ Internals ]----------
 
+    private function passesTool(FileEditRequested|ShellCommandRequested|ToolRequested $input): bool
+    {
+        return ! $this->isWaitingOnAgent() || PreventsToolUse::isReadOnly($input);
+    }
+
+    private function releasesStop(StopRequested $input): bool
+    {
+        return ! $this->isWaitingOnAgent() || RefusesStop::afterRefusal($input);
+    }
+
+    private function toolsRemaining(): int
+    {
+        return max(0, self::MOST_TOOL_USES - $this->toolUses);
+    }
+
     private function mustActNow(): bool
     {
-        return $this->isWaitingOnAgent() && $this->toolUses >= self::MOST_TOOL_USES;
+        return $this->isWaitingOnAgent() && $this->toolsRemaining() === 0;
     }
 
     private function readText(): AgentText
     {
         return AgentText::of('core.skills.read', [
             'skills' => implode(', ', $this->skillKeys),
-            'left' => max(0, self::MOST_TOOL_USES - $this->toolUses),
+            'left' => $this->toolsRemaining(),
         ]);
     }
 

@@ -8,7 +8,9 @@ use App\Bus\Attributes\Entry;
 use App\Bus\Command;
 use App\Bus\Enums\CommandEntry;
 
-/** @extends Command<bool> */
+/**
+ * @extends Command<bool>
+ */
 #[Entry(CommandEntry::DriverWorker)]
 final readonly class AdvanceScriptTestStepCommand extends Command
 {

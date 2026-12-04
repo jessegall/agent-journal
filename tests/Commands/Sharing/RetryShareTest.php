@@ -154,7 +154,7 @@ final class RetryShareTest extends SharingTestCase
         $this->journal->actAsUserId($this->journal->ownerUser()->id);
 
         return $this->app->make(CommandBus::class)->run(
-            new SaveSharePreviewCommand($root->type, $root->id, $selectedIds, $this->configuration->id),
+            new SaveSharePreviewCommand($root, $selectedIds, $this->configuration->id),
         );
     }
 

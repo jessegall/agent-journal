@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Accounts\Data;
 
 use App\Accounts\Enums\UsageWindowSlot;
-use App\Data\Validation\ExternalId;
+use App\Data\Attributes\Rules\ExternalId;
 use Spatie\LaravelData\Data;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 

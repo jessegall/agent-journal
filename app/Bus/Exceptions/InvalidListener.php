@@ -38,6 +38,11 @@ final class InvalidListener extends DomainDeclarationError
         );
     }
 
+    public static function durableInTransaction(string $listener, string $event): self
+    {
+        return new self("{$listener} on {$event} is Durable, so it takes its facts after the commit, never inside it.");
+    }
+
     public static function notAConcreteEvent(string $listener, string $event): self
     {
         return new self(

@@ -35,6 +35,7 @@ use Illuminate\Support\Collection;
 use Spatie\LaravelData\Attributes\FromContainer;
 use Spatie\LaravelData\Attributes\Hidden;
 use Spatie\LaravelData\Lazy;
+use Spatie\LaravelData\Optional;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
@@ -59,12 +60,12 @@ final class PlansPage extends ListPage
         public readonly Request $request,
         #[Hidden, FromContainer(PlanCardResolver::class)]
         public readonly PlanCardResolver $cards,
-        #[Resolver(PlanReaderResolver::class, isLazy: true)]
-        public readonly Lazy|PlanReaderView|null $reader,
-        #[Resolver(PlanPhaseResolver::class, isLazy: true)]
-        public readonly Lazy|PhaseReaderData|null $phase,
-        #[Resolver(PlanTaskResolver::class, isLazy: true)]
-        public readonly Lazy|PlanTaskView|null $planTask,
+        #[Resolver(PlanReaderResolver::class)]
+        public readonly Lazy|PlanReaderView|Optional $reader,
+        #[Resolver(PlanPhaseResolver::class)]
+        public readonly Lazy|PhaseReaderData|Optional $phase,
+        #[Resolver(PlanTaskResolver::class)]
+        public readonly Lazy|PlanTaskView|Optional $planTask,
     ) {}
 
     // ----------[ Resolvers ]----------
@@ -108,6 +109,7 @@ final class PlansPage extends ListPage
     protected function actions(): PageActionSetData
     {
         $newPlan = PageActionData::dialog('New plan', self::NEW_PLAN);
+
         $ways = [
             PageActionData::dialog('Write it yourself', self::NEW_PLAN),
             PageActionData::draft('Plan it with an agent', self::NEW_PLAN),
@@ -121,11 +123,13 @@ final class PlansPage extends ListPage
     protected function creationForms(): array
     {
         $types = array_map(fn (PlanType $type) => CreationOptionData::named($type->value), PlanType::cases());
+
         $fields = [
             CreationFieldData::line('title', 'Title'),
             CreationFieldData::line('brief', 'Goal'),
             CreationFieldData::choice('type', 'Type', $types),
         ];
+
         $url = route('plans.create-plan', absolute: false);
         $noun = $this->canDraft() ? 'plan' : null;
 
@@ -138,7 +142,11 @@ final class PlansPage extends ListPage
     {
         $plan = $this->request->route('plan');
 
-        return is_string($plan) ? $plan : null;
+        if (is_string($plan)) {
+            return $plan;
+        }
+
+        return null;
     }
 
     protected function searchLabel(): string
@@ -161,11 +169,11 @@ final class PlansPage extends ListPage
 
     private function rowOf(PlanCard $card): ListPageRowData
     {
-        $project = $this->projectLabels->labelFor($card->owner) ?? 'Global';
         $address = route('plans.plan', ['plan' => $card->number], false);
         $href = $this->keepingListQuery($address);
 
-        $line = "{$project} · {$this->progressOf($card)}";
+        $progress = $this->progressOf($card);
+        $line = $this->projectLabels->lineFor($card->owner, $progress);
 
         return new ListPageRowData(
             key: (string) $card->number,

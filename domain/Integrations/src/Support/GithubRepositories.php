@@ -112,7 +112,11 @@ final readonly class GithubRepositories
         for ($githubPage = 1; $githubPage <= self::SEARCHED_PAGE_LIMIT; $githubPage++) {
             $listed = $this->github->repositoriesPage($token, $githubPage, self::GITHUB_PAGE_LIMIT);
             $named = array_filter($listed->repositories, fn (GithubRepository $one) => $one->isNamedBy($words));
-            $matching = [...$matching, ...array_values($named)];
+
+            $matching = [
+                ...$matching,
+                ...array_values($named),
+            ];
 
             if (! $listed->hasNextPage || count($matching) >= self::PAGE_SIZE) {
                 break;
@@ -131,7 +135,12 @@ final readonly class GithubRepositories
     {
         $rows = array_map($this->rowOf(...), $repositories);
 
-        return RepositoryPageData::from(['repositories' => $rows, 'words' => $words, 'page' => $page, 'hasNextPage' => $hasNextPage]);
+        return RepositoryPageData::from([
+            'repositories' => $rows,
+            'words' => $words,
+            'page' => $page,
+            'hasNextPage' => $hasNextPage,
+        ]);
     }
 
     /**

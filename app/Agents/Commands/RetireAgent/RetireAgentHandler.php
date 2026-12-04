@@ -19,11 +19,11 @@ use App\Bus\Attributes\AtomicChildren;
 use App\Bus\Contracts\CommandHandler;
 use App\Bus\Results\AfterCommit;
 use App\Inboxes\Commands\EndActorInboxParticipation\EndActorInboxParticipationCommand;
+use App\Sessions\AgentSessions;
+use App\Sessions\Models\SessionSwitch;
 use App\Support\Assign\AssigneeIdentity;
 use App\Support\AssignmentResult;
 use App\Support\Lifecycle\AgentLocks;
-use App\Sessions\AgentSessions;
-use App\Sessions\Models\SessionSwitch;
 use Carbon\CarbonImmutable;
 use Generator;
 

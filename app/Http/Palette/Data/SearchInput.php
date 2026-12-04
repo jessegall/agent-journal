@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Palette\Data;
 
+use Spatie\LaravelData\Attributes\Validation\Min;
 use Spatie\LaravelData\Data;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
@@ -17,19 +18,8 @@ final class SearchInput extends Data
     public function __construct(
         public readonly string $query,
         public readonly string|null $within = null,
+        #[Min(1)]
         public readonly int|null $limit = null,
         public readonly string|null $continuation = null,
     ) {}
-
-    /**
-     * @return array<string, list<string>>
-     */
-    public static function rules(): array
-    {
-        return ['limit' => [
-            'nullable',
-            'integer',
-            'min:1',
-        ]];
-    }
 }

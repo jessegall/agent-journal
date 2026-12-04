@@ -11,9 +11,8 @@ use App\Bus\Command;
 
 /**
  * Opens the inbox of exactly these members, or finds the one they already have; returns its id. A title is only what a
- * new inbox is shown as: it never makes a second inbox, never renames one and never parts the receipt.
- *
- * When the exact address is absent, the choice of an existing inbox reads its unlocked membership rows.
+ * new inbox is shown as: it never makes a second inbox, never renames one and never parts the receipt. When the exact
+ * address is absent, the choice of an existing inbox reads its unlocked membership rows.
  *
  * @extends Command<string>
  */

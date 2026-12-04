@@ -198,11 +198,27 @@ final class ChatMessage extends JournalModel implements ReadableModel
     // ----------[ Queries ]----------
 
     /**
+     * Whether the entry is an ordinary message, not a reaction, a question or an event.
+     */
+    public function isOrdinaryMessage(): bool
+    {
+        return $this->type === ChatMessageType::Message;
+    }
+
+    /**
      * The entry that shows the source, or none while it is not recorded yet.
      */
     public static function findForSource(AuthoredModel $source): self|null
     {
         return self::query()->forSource($source)->first();
+    }
+
+    /**
+     * The entry that shows the record of this type and id, or none while it is not recorded yet.
+     */
+    public static function findForSourceKey(string $sourceType, string $sourceId): self|null
+    {
+        return self::query()->forSourceKey($sourceType, $sourceId)->first();
     }
 
     /**

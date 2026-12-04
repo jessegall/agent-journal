@@ -37,13 +37,17 @@ final class TraitInterfaces
         $required = [];
 
         foreach ($interfacesByTrait as $trait => $interfaces) {
+            if (! trait_exists($trait)) {
+                continue;
+            }
+
             $reflection = new ReflectionClass($trait);
             $methods = self::ownPublicMethods($reflection);
             $pairs = [];
 
-            foreach ($interfaces as $name => $interface) {
+            foreach ($interfaces as $interface) {
                 if (array_intersect_key($methods, self::ownPublicMethods($interface)) !== []) {
-                    $pairs[] = $name;
+                    $pairs[] = $interface->getName();
                 }
             }
 

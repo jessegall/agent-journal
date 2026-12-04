@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Projects\Project;
 
 use App\Projects\Data\FolderSearchData;
-use App\Projects\Data\FolderSearchRequestData;
-use App\Projects\Data\FolderSearchResultData;
+use App\Projects\Dtos\FolderSearchRequest;
+use App\Projects\Dtos\FolderSearchResult;
 use App\Support\Files\Contracts\Files;
 use App\Support\Files\Dtos\FilePath;
 use App\Support\Files\Enums\Place;
@@ -88,23 +88,23 @@ final readonly class LocalFolderSearch
             && in_array($path, $search->paths, true);
     }
 
-    private function request(): FolderSearchRequestData|null
+    private function request(): FolderSearchRequest|null
     {
         $bytes = $this->read(self::REQUEST);
 
         try {
-            return FolderSearchRequestData::from(json_decode($bytes, true, flags: JSON_THROW_ON_ERROR));
+            return FolderSearchRequest::from(json_decode($bytes, true, flags: JSON_THROW_ON_ERROR));
         } catch (JsonException|CannotCreateData|TypeError) {
             return null;
         }
     }
 
-    private function result(): FolderSearchResultData|null
+    private function result(): FolderSearchResult|null
     {
         $bytes = $this->read(self::RESULT);
 
         try {
-            return FolderSearchResultData::from(json_decode($bytes, true, flags: JSON_THROW_ON_ERROR));
+            return FolderSearchResult::from(json_decode($bytes, true, flags: JSON_THROW_ON_ERROR));
         } catch (JsonException|CannotCreateData|TypeError) {
             return null;
         }

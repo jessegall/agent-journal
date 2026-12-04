@@ -7,6 +7,7 @@ namespace App\Skills\Models;
 use App\Mcp\Concerns\BoundedReads;
 use App\Mcp\Concerns\Linkable;
 use App\Records\Contracts\ReadableModel;
+use App\Skills\Events\SkillRefreshPublished;
 use App\Skills\Resources\SkillRefreshRequestResource;
 use App\Support\Eloquent\JournalModel;
 use Carbon\CarbonImmutable;
@@ -28,10 +29,15 @@ final class SkillRefreshRequest extends JournalModel implements ReadableModel
 
     private const int PUBLICATION_BATCH_LIMIT = 500;
 
-    /** @return array<string, string> */
+    /**
+     * @return array<string, string>
+     */
     protected function casts(): array
     {
-        return ['is_retirement' => 'boolean', 'published_at' => 'immutable_datetime'];
+        return [
+            'is_retirement' => 'boolean',
+            'published_at' => 'immutable_datetime',
+        ];
     }
 
     // ----------[ Constructors ]----------
@@ -46,14 +52,6 @@ final class SkillRefreshRequest extends JournalModel implements ReadableModel
         self::record($revision, true);
     }
 
-    private static function record(SkillRevision $revision, bool $isRetirement): void
-    {
-        $request = new self();
-        $request->skill_revision_id = $revision->id;
-        $request->is_retirement = $isRetirement;
-        $request->saveAndAssert();
-    }
-
     // ----------[ Mutations ]----------
 
     /**
@@ -63,6 +61,7 @@ final class SkillRefreshRequest extends JournalModel implements ReadableModel
     {
         $this->published_at = $at;
         $this->saveAndAssert();
+        $this->raise(new SkillRefreshPublished($this->id));
     }
 
     // ----------[ Transformers ]----------
@@ -73,6 +72,14 @@ final class SkillRefreshRequest extends JournalModel implements ReadableModel
     }
 
     // ----------[ Queries ]----------
+
+    private static function record(SkillRevision $revision, bool $isRetirement): void
+    {
+        $request = new self();
+        $request->skill_revision_id = $revision->id;
+        $request->is_retirement = $isRetirement;
+        $request->saveAndAssert();
+    }
 
     /**
      * @return list<self>

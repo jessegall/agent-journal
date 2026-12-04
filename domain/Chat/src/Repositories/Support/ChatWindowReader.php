@@ -12,6 +12,7 @@ use App\Agents\Contracts\AgentDrivers;
 use App\Agents\Models\Agent;
 use App\Agents\Models\AgentRunningTool;
 use App\Http\Data\RunningCommandData;
+use App\Http\Navigation\Layout\Data\RecordMenuTargetData;
 use App\Inboxes\Contracts\InboxEligibility;
 use App\Inboxes\Models\Inbox;
 use App\Inboxes\Models\InboxMember;
@@ -24,6 +25,7 @@ use App\Support\HomeAgent;
 use App\Support\MarkdownText;
 use App\Support\Reads\Dtos\RelationRead;
 use Closure;
+use Domain\Chat\ChatDomain;
 use Domain\Chat\Data\ChatCapabilitiesData;
 use Domain\Chat\Data\ChatEntryData;
 use Domain\Chat\Data\ChatRowsPageData;
@@ -43,6 +45,7 @@ use Domain\Questions\Support\ShownQuestion;
 use Illuminate\Database\Eloquent\Collection as ModelCollection;
 use Illuminate\Database\Eloquent\Relations\MorphTo;
 use Illuminate\Support\Collection;
+use Spatie\LaravelData\Optional;
 
 /**
  * What a chat window reads: one chat's members, capabilities and newest entries, a page of older entries, and the
@@ -101,7 +104,7 @@ final readonly class ChatWindowReader
     /**
      * The tool call the agent's chat line names now, the seed the pushed changes follow; none before its first call.
      */
-    private function runningCommandOf(HomeAgent $agent): RunningCommandData|null
+    private function runningCommandOf(HomeAgent $agent): RunningCommandData|Optional
     {
         return AgentRunningTool::findShownOf($agent->agentId)
             ->map(function (AgentRunningTool $tool) {
@@ -116,7 +119,7 @@ final readonly class ChatWindowReader
                     'changedAt' => $tool->changed_at_text,
                 ]);
             })
-            ->getOrElse(null);
+            ->getOrElse(Optional::create());
     }
 
     /**
@@ -262,7 +265,20 @@ final readonly class ChatWindowReader
             'deliveryFailure' => $message->delivery_failure,
             'driverKey' => $message->driver_key,
             'attachments' => $message->uploads,
+            'contextMenu' => $this->contextMenuOf($row, $message),
         ])];
+    }
+
+    /**
+     * The message's context menu, on an ordinary message only: a reaction or another entry has none.
+     */
+    private function contextMenuOf(ChatMessage $row, Message $message): RecordMenuTargetData|Optional
+    {
+        if (! $row->isOrdinaryMessage()) {
+            return Optional::create();
+        }
+
+        return new RecordMenuTargetData(ChatDomain::MESSAGE_MENU, Message::linkType(), $message->id);
     }
 
     /**
@@ -357,10 +373,10 @@ final readonly class ChatWindowReader
         return $this->participants->reader($this->actors->actor());
     }
 
-    private function runningCommand(HomeAgent|null $agent): RunningCommandData|null
+    private function runningCommand(HomeAgent|null $agent): RunningCommandData|Optional
     {
         if ($agent === null) {
-            return null;
+            return Optional::create();
         }
 
         return $this->runningCommandOf($agent);

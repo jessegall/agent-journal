@@ -13,7 +13,7 @@ use App\Projects\Policies\ConnectionsPolicy;
  * The owner confirms the folder the script reported: it is asked for under an id its name gives, for the updater to
  * check and bind, and the request ends confirmed.
  *
- * @extends Command<null>
+ * @extends Command<string>
  */
 #[Authorize(ConnectionsPolicy::class, AccessType::Create)]
 final readonly class ConfirmProjectExportAttemptCommand extends Command

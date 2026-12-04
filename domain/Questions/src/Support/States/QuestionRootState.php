@@ -21,7 +21,9 @@ final class QuestionRootState extends SessionRootState
         parent::__construct($start);
     }
 
-    /** @return Generator<int, AgentState> */
+    /**
+     * @return Generator<int, AgentState>
+     */
     public function onQuestionAnswerNoticeWritten(QuestionAnswerNoticeWritten $event): Generator
     {
         if ($event->recipient->isAgentOf($this->target->agentId)) {

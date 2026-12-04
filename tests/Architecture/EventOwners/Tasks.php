@@ -16,6 +16,7 @@ use Domain\Tasks\Events\TaskFocusChanged;
 use Domain\Tasks\Events\TaskLogged;
 use Domain\Tasks\Events\TaskRunClaimed;
 use Domain\Tasks\Events\TaskRunEnded;
+use Domain\Tasks\Events\TaskRunResumeRequested;
 use Domain\Tasks\Events\TaskStartCommitted;
 use Domain\Tasks\Events\TaskStarted;
 use Domain\Tasks\Events\TaskWaitChanged;
@@ -39,7 +40,13 @@ return [
         'role' => EventRole::Request,
         'migrated' => false,
         'producers' => [
-            'domain/Tasks/src/Commands/ActivateTaskWork/ActivateTaskWorkHandler.php',
+            'domain/Tasks/src/Commands/StartTask/StartTaskHandler.php',
+        ],
+    ],
+    TaskRunResumeRequested::class => [
+        'role' => EventRole::Request,
+        'migrated' => false,
+        'producers' => [
             'domain/Tasks/src/Commands/ResumeTaskRun/ResumeTaskRunHandler.php',
         ],
     ],

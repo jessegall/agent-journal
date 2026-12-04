@@ -85,7 +85,6 @@ final class StopCheck extends JournalModel implements ReadableModel
     public static function create(StopIdentity $stop, StartPolicy $policy): self
     {
         $attempt = new self();
-        $attempt->setAttribute($attempt->getKeyName(), $attempt->newUniqueId());
         $attempt->agent_id = $stop->agentId;
         $attempt->session_id = $stop->sessionId;
         $attempt->stop_id = $stop->stopId;

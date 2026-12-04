@@ -39,7 +39,7 @@ final class SharingPagesControllerShareGetTest extends GuardedRouteEntryTestCase
                 ->has('controls')
                 ->has('runtime')
                 ->has('details.members')
-                ->where('audit', null)
+                ->missing('audit')
                 ->etc(),
         );
     }
@@ -55,7 +55,7 @@ final class SharingPagesControllerShareGetTest extends GuardedRouteEntryTestCase
             ->assertInertia(fn (AssertableInertia $page) => $page
                 ->where('tab', 'audit')
                 ->has('audit')
-                ->where('details', null)
+                ->missing('details')
                 ->etc());
     }
 

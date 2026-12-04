@@ -11,5 +11,8 @@ use App\Bus\Results\AfterCommit;
  */
 interface Event
 {
+    /**
+     * This event, to be raised once the transaction that raises it commits.
+     */
     public function afterCommit(): AfterCommit;
 }

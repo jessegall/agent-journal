@@ -71,10 +71,14 @@ final readonly class StateBuilder implements StateBuilderContract
     /**
      * Whether the state class starts from the payload: the first parameter of its constructor takes it.
      *
-     * @param  class-string<AgentState>  $class
+     * @param  class-string  $class
      */
     public static function takes(string $class, StartPayload $payload): bool
     {
+        if (! Reflector::factory()->isSubclassOf($class, AgentState::class)) {
+            return false;
+        }
+
         return self::startParameterOf($class)
             ->flatMap(fn (ReflectedParameter $start) => $start->type())
             ->map(fn ($type) => $type->accepts($payload))

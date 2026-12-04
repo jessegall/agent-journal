@@ -13,12 +13,11 @@ use App\States\Contracts\Events\Event;
 use App\States\Contracts\StateTypes;
 use App\States\Contracts\Work\BaseState;
 use App\States\Data\StackTarget;
-use App\States\Declarations\StateMethods;
+use App\States\Declarations\StateEvents;
 use App\States\RootState;
 use App\States\StackRestorer;
-use App\States\StateLoading\RegisteredStateType;
 use App\States\StateTypes as StateTypeKeys;
-use App\Support\Reflection\Reflector;
+use App\Support\Reflection\Contracts\ReflectorFactory;
 use PhpOption\None;
 use PhpOption\Option;
 
@@ -30,7 +29,8 @@ final readonly class StateEventStacks
     public function __construct(
         private StackRestorer $restorer,
         private StateTypes $types,
-        private StateMethods $methods,
+        private StateEvents $declarations,
+        private ReflectorFactory $reflectors,
     ) {}
 
     /**
@@ -38,22 +38,28 @@ final readonly class StateEventStacks
      */
     public function listeningTo(Event $event): array
     {
-        $listening = array_filter(
-            $this->types->registry()->types(),
-            fn (RegisteredStateType $type) => $this->methods->methodFor($type->stateClass, $event)->isDefined(),
-        );
-
-        $typeKeys = array_values(array_map(fn (RegisteredStateType $type) => $type->key, $listening));
+        $typeKeys = $this->declarations->nativeTypesFor($event);
 
         if ($typeKeys === []) {
             return [];
         }
 
-        if (array_any($listening, fn (RegisteredStateType $type) => Reflector::extendsType($type->stateClass, BaseState::class))) {
-            $typeKeys[] = StateTypeKeys::keyOf(RootState::class);
+        $types = $this->types->registry();
+
+        foreach ($typeKeys as $key) {
+            if ($this->reflectors->isSubclassOf($types->get($key)->stateClass, BaseState::class)) {
+                $typeKeys[] = StateTypeKeys::keyOf(RootState::class);
+
+                break;
+            }
         }
 
         return AgentStackRow::targetsHolding(array_values(array_unique($typeKeys)));
+    }
+
+    public function assertOpen(StackTarget $target): void
+    {
+        AgentStackRow::findLockedAuthorizedFor($target);
     }
 
     public function holdsScript(StackTarget $target): bool

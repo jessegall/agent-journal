@@ -11,7 +11,6 @@ use App\Assignments\Contracts\AssignmentProviders;
 use App\Assignments\Contracts\AssignmentTransaction;
 use App\Assignments\Contracts\AssignmentWriter;
 use App\Assignments\Contracts\CleanupAssignmentWriter;
-use App\Assignments\Enums\AssignmentOutcomeType;
 use App\Assignments\Enums\AssignmentReason;
 use App\Assignments\Events\AssignmentsChanged;
 use App\Assignments\Exceptions\AssignmentConflict;
@@ -112,7 +111,7 @@ final readonly class StoredAssignmentWriter implements
         $this->providers->recordProvider($record->type)->requireAssignable($record);
 
         if ($this->store->lockCurrent($record)->isEmpty()) {
-            return new AssignmentResult([new AssignmentOutcome($record, null, AssignmentOutcomeType::Unchanged)], []);
+            return AssignmentResult::unchanged($record, null);
         }
 
         $current = $this->store->lockExpected($record, $expected);
@@ -255,10 +254,7 @@ final readonly class StoredAssignmentWriter implements
 
     private function unchanged(Assignment $current): AssignmentResult
     {
-        return new AssignmentResult(
-            [new AssignmentOutcome($current->record, $current, AssignmentOutcomeType::Unchanged)],
-            [],
-        );
+        return AssignmentResult::unchanged($current->record, $current);
     }
 
     private function changed(
@@ -267,10 +263,7 @@ final readonly class StoredAssignmentWriter implements
         Assignment|null $before,
         Assignment|null $after,
     ): AssignmentResult {
-        $assignmentChange = new AssignmentResult(
-            [new AssignmentOutcome($record, $after, AssignmentOutcomeType::Changed)],
-            [new AssignmentChange($record, $before, $after)],
-        );
+        $assignmentChange = AssignmentResult::changed($record, $before, $after);
 
         if ($assignmentChange->hasChanges()) {
             $this->replies->afterCommit(

@@ -4,8 +4,7 @@ def trusted:
 def saved_object:
     (try fromjson catch {}) | if type == "object" then . else {} end;
 
-(($link | saved_object | .path) // $folder) as $linked
-| ($account | saved_object | .oauthAccount) as $login
+($account | saved_object | .oauthAccount) as $login
 | {hasCompletedOnboarding: true, projects: {($folder): trusted}}
 | if ($linked | type) == "string" and ($linked == $folder or ($folder | startswith($linked + "/"))) then
       .projects[$linked] = trusted

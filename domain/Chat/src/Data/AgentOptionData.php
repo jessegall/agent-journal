@@ -60,7 +60,9 @@ final class AgentOptionData extends Data
         public readonly array $pendingRestart,
     ) {}
 
-    /** @param list<RestartSetting> $pendingRestart */
+    /**
+     * @param  list<RestartSetting>  $pendingRestart
+     */
     public static function fromAgentOption(
         HomeAgent $agent,
         AgentChatSummary $activity,

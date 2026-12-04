@@ -45,8 +45,6 @@ final readonly class DockPageReader
 
     private const string UNOPENED_CHAT = 'unopened';
 
-    private const int SUMMARY_CHARACTER_LIMIT = 200;
-
     public function __construct(
         private CurrentActor $actors,
         private DockRegistry $registry,
@@ -137,8 +135,7 @@ final readonly class DockPageReader
 
         foreach ($sources as $key => $source) {
             foreach ($composed->find($source) as $card) {
-                $summary = mb_substr($card->accessibleName, 0, self::SUMMARY_CHARACTER_LIMIT);
-                $cards[$key] = $this->encoder->encode($card, $key, $source, $summary);
+                $cards[$key] = $this->encoder->encode($card, $key, $source);
             }
         }
 
@@ -229,12 +226,10 @@ final readonly class DockPageReader
 
     private function encoded(DockCard $card, DockPlacement $placement): EncodedCard
     {
-        $summary = mb_substr($card->accessibleName, 0, self::SUMMARY_CHARACTER_LIMIT);
-
         try {
-            return $this->encoder->encode($card, $placement->id, $placement->source, $summary);
+            return $this->encoder->encode($card, $placement->id, $placement->source);
         } catch (PartMapInvalid) {
-            return new EncodedCard($placement->id, $placement->source, $summary, $summary, null, null);
+            return EncodedCard::headerOnly($placement->id, $placement->source, $card->header);
         }
     }
 

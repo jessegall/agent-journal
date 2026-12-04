@@ -10,7 +10,7 @@ use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
- * Lets only the journal's owner reach a Problems route; anyone else gets a bare 403 that says nothing about a problem.
+ * Lets only the journal's owner reach a problems route; anyone else gets a bare 403 that says nothing about a problem.
  */
 final readonly class CheckProblemOwner
 {

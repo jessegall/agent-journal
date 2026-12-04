@@ -33,9 +33,18 @@ final class Instruction extends Data
         return $this->operand;
     }
 
-    public function condition(): BooleanOperand
+    public function condition(): ScriptCondition
     {
-        if (! $this->operand instanceof BooleanOperand) {
+        if (! $this->operand instanceof ScriptCondition) {
+            throw $this->wrongOperand();
+        }
+
+        return $this->operand;
+    }
+
+    public function dispatchCall(): DispatchOperand
+    {
+        if (! $this->operand instanceof DispatchOperand) {
             throw $this->wrongOperand();
         }
 

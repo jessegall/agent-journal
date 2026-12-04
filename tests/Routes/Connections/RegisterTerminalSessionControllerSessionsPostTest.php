@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Routes\Connections;
 
 use App\Agents\Commands\RegisterTerminalSession\RegisterTerminalSessionCommand;
+use App\Agents\Data\TerminalRegistration;
 use App\Projects\Models\HostMachineFolder;
 use Tests\Support\Entries\Attributes\TestsRoute;
 use Tests\Support\Entries\Caller;
@@ -32,7 +33,7 @@ final class RegisterTerminalSessionControllerSessionsPostTest extends RouteEntry
         return RouteCall::as(Caller::Public)
             ->headers(['Authorization' => 'Bearer '.self::FOLDER_KEY])
             ->payload($this->payload('claude'))
-            ->reply(RegisterTerminalSessionCommand::class, 'session-1')
+            ->reply(RegisterTerminalSessionCommand::class, new TerminalRegistration('session-1', []))
             ->expects(RegisterTerminalSessionCommand::class, [
                 'hostMachineFolderId' => $this->folder->id,
                 'hostCommand' => 'claude',

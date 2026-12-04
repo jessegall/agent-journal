@@ -42,9 +42,12 @@ final class ProfileScriptStateTest extends TestCase
         $inbox = $this->journal->sharedInboxOf('Owner', 'Writer');
         $source = new ScriptSource(<<<SCRIPT
             ON EVENT Core.Messages.Events.MessageRead
-                DISPATCH Core.Messages.Commands.SendMessage.SendMessageCommand(inboxId: event.inboxId, body: "Read")
+                IF event.reader.type == "agent"
+                    DISPATCH Core.Messages.Commands.SendMessage.SendMessageCommand(inboxId: event.inboxId, body: "Read")
+                END
             END
             ON AgentNarrated
+                CHECK hook.text != ""
                 DISPATCH Core.Messages.Commands.SendMessage.SendMessageCommand(inboxId: "{$inbox->id}", body: hook.text)
             END
             SCRIPT);
@@ -61,13 +64,15 @@ final class ProfileScriptStateTest extends TestCase
         $script = $this->app->make(StateBuilder::class)->makeAs(ProfileScriptState::class, new SessionStart($session->target));
 
         $this->journal->runAsStart($start, new ReadMessageCommand($original->id));
-        $this->assertTrue(Message::query()->inInbox($inbox->id)->where('body', 'Read')->exists());
+        $other = $this->journal->postMessage('Writer', $inbox, 'For the owner');
+        $this->journal->asOwner(new ReadMessageCommand($other->id));
+        $this->assertSame(1, Message::query()->inInbox($inbox->id)->where('body', 'Read')->count());
         $driver = new DriverCapabilities('journal', 'journal/narration-v1', ['onAgentNarrated'], RewriteSupport::NeedsApproval);
 
         $this->journal->stateOn('Writer', $script, fn (StateHandle $state) => $state
             ->repliedFor($driver)
             ->steps([SessionHook::narrated('Working')], fn (StateAssert $script) => $script->isLive()));
 
-        $this->assertTrue(Message::query()->inInbox($inbox->id)->where('body', 'Working')->exists());
+        $this->assertSame(1, Message::query()->inInbox($inbox->id)->where('body', 'Working')->count());
     }
 }

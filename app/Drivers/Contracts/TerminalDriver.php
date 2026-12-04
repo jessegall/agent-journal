@@ -14,4 +14,9 @@ interface TerminalDriver extends AgentDriver
      * journal claude.
      */
     public function hostCommand(): string;
+
+    /**
+     * The model preselected for a new conversation in the terminal.
+     */
+    public function defaultModel(): string;
 }

@@ -310,6 +310,14 @@ final class AgentSession extends JournalModel implements ReadableModel
         return $this->status->isRunning();
     }
 
+    /**
+     * Whether the session runs and is not leaving, so it may start and take turns.
+     */
+    public function isTakingTurns(): bool
+    {
+        return $this->isActive() && ! $this->isDeparting();
+    }
+
     public function hasSkill(string $key): bool
     {
         return in_array($key, $this->skill_keys, true);
@@ -436,7 +444,9 @@ final class AgentSession extends JournalModel implements ReadableModel
         return self::query()->whereKey($sessionId)->firstOrFail();
     }
 
-    /** @return list<string> */
+    /**
+     * @return list<string>
+     */
     public static function resolveDepartingIds(): array
     {
         $ids = self::query()->running()->departing()->limit(100)->pluck('id');
@@ -450,6 +460,20 @@ final class AgentSession extends JournalModel implements ReadableModel
     public static function findLiveOf(string $agentId): self|null
     {
         return self::query()->runningFor($agentId)->newestFirst()->first();
+    }
+
+    /**
+     * The agent's most recent running session when it is this session, or null.
+     */
+    public static function findLiveSession(string $agentId, string $sessionId): self|null
+    {
+        $live = self::findLiveOf($agentId);
+
+        if ($live?->id === $sessionId) {
+            return $live;
+        }
+
+        return null;
     }
 
     /**
@@ -469,6 +493,17 @@ final class AgentSession extends JournalModel implements ReadableModel
     public static function findLatestOfAgents(array $ids): array
     {
         return self::query()->newestOfEach($ids)->limit(count($ids))->get()->keyBy('agent_id')->all();
+    }
+
+    /**
+     * @param  list<string>  $ids
+     * @return list<string>
+     */
+    public static function resolveRunningAgentIds(array $ids): array
+    {
+        $identities = self::query()->ofAgents($ids)->running()->oncePerAgent()->limit(count($ids))->get(['agent_id']);
+
+        return array_values($identities->map(fn (self $session) => $session->agent_id)->all());
     }
 
     /**
@@ -552,6 +587,17 @@ final class AgentSession extends JournalModel implements ReadableModel
     }
 
     // ----------[ Scopes ]----------
+
+    /**
+     * One row for each agent.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function oncePerAgent(Builder $query): void
+    {
+        $query->groupBy('agent_id');
+    }
 
     /**
      * @param  Builder<self>  $query

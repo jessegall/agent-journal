@@ -1,0 +1,14 @@
+#!/bin/sh
+# Records the terminal arguments and plays a captured native Codex hook through the private settings.
+set -eu
+
+arguments=$(jq -cn '$ARGS.positional' --args -- "$@")
+digest=$(printf '%s' "$JOURNAL_TOKEN" | sha256sum | cut -c1-64)
+{
+    printf 'arguments %s\n' "$arguments"
+    printf 'config %s\n' "$CODEX_HOME"
+    printf 'directory %s\n' "$(pwd -P)"
+    printf 'token %s\n' "$digest"
+} > "$STAND_IN/codex-start"
+hook=$(jq -er '.hooks.SessionStart[0].hooks[0].command' "$CODEX_HOME/hooks.json")
+sh -c "$hook" < "$STAND_IN/codex-start-hook"

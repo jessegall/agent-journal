@@ -30,6 +30,7 @@ final class PartSnapshotData extends Data
         public readonly string $lifecycle,
         public readonly string $end,
         public readonly string $capture,
+        public readonly bool $isOutputLost,
         public readonly int $elapsedSeconds,
         public readonly array $bytes,
         public readonly string|null $latestLine,
@@ -57,7 +58,8 @@ final class PartSnapshotData extends Data
     ): self {
         $partResource = $part->asResource();
 
-        $end = $part->end->hasStatus() ? "{$part->end_type->value} {$part->end_code}" : $part->end_type->value;
+        $endType = $partResource->endType;
+        $end = $endType->hasStatus() ? "{$endType->value} {$partResource->endCode}" : $endType->value;
         $problems = $result === null ? [] : $result->problems->items();
 
         $readerRevisionId = $position?->reader_revision_id;
@@ -72,6 +74,7 @@ final class PartSnapshotData extends Data
             $activity->lifecycle,
             $end,
             $partResource->captureState->value,
+            $partResource->captureState->isLost(),
             $activity->elapsedSeconds,
             $activity->bytes,
             $activity->latestLine,

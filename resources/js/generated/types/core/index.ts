@@ -1,8 +1,9 @@
-import { GatewayOperationType, GatewayOutcome, ShareAuditType, ShareStatus, GatewayEndpointStatus, ShareMemberData, ShareRowData, SharePreviewData, GatewayRevisionData, GatewayConfigurePartData, ShareFiltersData, ShareControlsPartData, ShareRuntimeData, ShareAuditData } from '../sharing';
+import { GatewayOperationType, GatewayOutcome, ShareAuditType, ShareStatus, GatewayEndpointStatus, ShareMemberData, ShareRowData, GatewayRevisionData, GatewayConfigurePartData, ShareFiltersData, SharePreviewData, ShareControlsPartData, ShareRuntimeData, ShareAuditData } from '../sharing';
 import { RequestPauseReason, RequestStatus, ClassificationStatus, EvidenceSource, ProposalStatus, ResultOutcome, OutputStream, PositionPurpose, InterpretationStatus, RunLogicalResult, RunResultSource, LifecycleStatus, PartEndType, CaptureStatus, RunMode, ShellDialect, RunRequestIntent, RunOutcomeSummaryData, RequestWindowData, RequestSort, RequestList, ClassificationRuleRowData, BundleListPartData, RunRowData, RunWindowData } from '../processes';
 import { RepositoryImportData } from '../connections';
 import { SignInMethod, SignInStatus, AccountRowData, AccountListData, CommandDirectory } from '../accounts';
-import { ProfileScriptData, ProfileRunStatus, StepStatus } from '../scripts';
+import { RecordMenuTargetData } from '../shell';
+import { ProfileScriptData, FlowGraphData, ProfileRunStatus, StepStatus } from '../scripts';
 import { LoginInput } from '../web';
 export type AccessRuleType = 'explicit_denial' | 'protected_path' | 'unclassified' | 'operation_grant' | 'scope_grant' | 'not_granted';
 export type AccessType = 'read' | 'search' | 'create' | 'edit' | 'delete' | 'execute' | 'test' | 'build' | 'network' | 'publish' | 'delegate' | 'admin';
@@ -16,9 +17,10 @@ readonly icon: Icon | null,
 readonly mark: RowMark | null,
 readonly markLabel: string | null,
 readonly groupLabel?: string,
+readonly contextMenu?: RecordMenuTargetData,
 };
 export type AccountReader = {
-readonly rename: FormData,
+rename: FormData,
 readonly account: AccountRowData,
 readonly startAccountId: string | null,
 readonly startAccountLabel: string | null,
@@ -40,7 +42,7 @@ export type AccountsPage = {
 readonly chosen: string | null,
 readonly back: string | null,
 readonly reader?: AccountReader,
-readonly addForm: AccountListData | null,
+readonly addForm?: AccountListData,
 layout: ListPageLayoutData,
 };
 export type ActionMethod = 'GET' | 'POST' | 'PATCH' | 'DELETE';
@@ -230,6 +232,7 @@ export type CommandEffectType = 'recovery' | 'state_change' | 'assignment_change
 export type CommandEntry = 'application' | 'host_control' | 'share_gateway' | 'skill_refresh' | 'engine_maintenance' | 'account_maintenance' | 'driver_worker' | 'folder_report' | 'terminal_link' | 'github_handover';
 export type CommandOriginStatus = 'eligible' | 'stale' | 'target_unavailable';
 export type CommandScopeType = 'all' | 'command' | 'owner';
+export type ComparisonOperator = '==' | '!=';
 export type ConditionOutcome = 'match' | 'no_match' | 'unavailable';
 export type ContextStartType = 'start' | 'clear' | 'resume' | 'compact';
 export type CoreToolName = 'outputs_read';
@@ -308,6 +311,7 @@ readonly endByte: number,
 readonly readAt: string,
 };
 export type ExecutionModeType = 'protected_host' | 'required_container';
+export type FactDeliveryStatus = 'pending' | 'claimed' | 'delivered' | 'failed' | 'cancelled';
 export type FailureReason = 'source_unavailable' | 'storage_failed' | 'position_rejected' | 'batch_invalid';
 export type FileAccess = 'read' | 'write';
 export type FileOperation = 'create' | 'edit' | 'delete' | 'write';
@@ -322,6 +326,7 @@ readonly confirmation: string,
 readonly draftNoun: string | null,
 readonly guidedWay: string,
 readonly allowsGlobal: boolean,
+readonly usesProject?: boolean,
 };
 export type FrameLiveness = 'live' | 'finished' | 'disabled';
 export type GatewaysPage = {
@@ -356,7 +361,7 @@ readonly hostMachineName: string,
 readonly path: string,
 readonly createdAt: string | null,
 };
-export type Icon = 'home' | 'speech' | 'plan' | 'todos' | 'rules' | 'docs' | 'activity' | 'accounts' | 'connections' | 'sequence' | 'clock' | 'settings' | 'agents' | 'skill' | 'folder' | 'file' | 'back' | 'plus';
+export type Icon = 'home' | 'speech' | 'plan' | 'todos' | 'rules' | 'docs' | 'activity' | 'accounts' | 'connections' | 'sequence' | 'clock' | 'settings' | 'agents' | 'skill' | 'folder' | 'file' | 'term' | 'refresh' | 'back' | 'plus';
 export type InboxMemberResource = {
 readonly id: string,
 readonly inboxId: string,
@@ -394,9 +399,10 @@ readonly items: LayoutMenuItemData[],
 export type LayoutMenuItemData = {
 readonly key: string,
 readonly label: string,
-readonly href: string,
-readonly method: ActionMethod,
+readonly operation: MenuRouteData | MenuDialogData | MenuCopyData,
 readonly icon?: Icon,
+readonly disabledReason?: string,
+readonly confirmation?: MenuConfirmationData,
 };
 export type LinkedFolderSection = {
 readonly hostMachineName: string,
@@ -435,6 +441,7 @@ readonly icon: Icon | null,
 readonly mark: RowMark | null,
 readonly markLabel: string | null,
 readonly groupLabel?: string,
+readonly contextMenu?: RecordMenuTargetData,
 };
 export type ListPageSearchData = {
 readonly label: string | null,
@@ -444,11 +451,28 @@ readonly clears: string[],
 readonly noMatch: string,
 readonly clearLabel: string,
 };
-export type ListenerLane = 'in-command-transaction' | 'after-commit';
+export type ListenerLane = 'in-command-transaction' | 'after-commit' | 'durable';
+export type LogicOperator = 'AND' | 'OR' | 'NOT';
 export type LoginPage = {
 readonly form: LoginInput,
 };
 export type MarkTone = 'own' | 'current-color';
+export type MenuConfirmationData = {
+readonly question: string,
+readonly confirmLabel: string,
+};
+export type MenuCopyData = {
+readonly type: 'copy',
+};
+export type MenuDialogData = {
+readonly key: string,
+readonly type: 'dialog',
+};
+export type MenuRouteData = {
+readonly href: string,
+readonly method: ActionMethod,
+readonly type: 'route',
+};
 export type MessageHandlingResource = {
 readonly id: string,
 readonly messageId: string,
@@ -655,7 +679,7 @@ readonly pid: number | null,
 readonly host: string | null,
 readonly endType: PartEndType,
 readonly endCode: number,
-readonly endReason: string,
+readonly endReason: string | null,
 readonly streamsDrained: boolean,
 readonly skipReason: string,
 readonly stopReason: string,
@@ -696,7 +720,7 @@ readonly id: string,
 readonly sequence: number,
 readonly problemId: string | null,
 readonly transition: ProblemTransitionType,
-readonly label: string,
+readonly label: string | null,
 readonly createdAt: string | null,
 };
 export type ProblemConsoleData = {
@@ -783,7 +807,7 @@ export type ProblemTransitionData = {
 readonly sequence: number,
 readonly problemId: string | null,
 readonly type: ProblemTransitionType,
-readonly label: string,
+readonly label: string | null,
 };
 export type ProblemTransitionType = 'new' | 'changed' | 'fixed' | 'cleared' | 'handed-off' | 'preferences';
 export type ProblemTransitionsData = {
@@ -857,7 +881,7 @@ readonly type: string | null,
 readonly tier: string | null,
 readonly tierDescription: string | null,
 readonly preferredDriver: string | null,
-readonly rules: ProfileRuleGroups | null,
+readonly rules?: ProfileRuleGroups,
 readonly script: string | null,
 };
 export type ProfileDraftResource = {
@@ -954,13 +978,17 @@ readonly createdAt: string | null,
 readonly updatedAt: string | null,
 };
 export type ProfileScriptPage = {
-readonly checkForm: FormData,
-readonly editForm: FormData,
-readonly saveForm: FormData,
-readonly testForm: FormData,
-readonly texts: Record<string, string>,
+checkForm: FormData,
+editForm: FormData,
+saveForm: FormData,
+testForm: FormData,
+saveTemplateForm: FormData,
+loadTemplateForm: FormData,
+texts: Record<string, string>,
 readonly profile: string,
 readonly script?: ProfileScriptData,
+readonly examples: import("@generated/types/core").ScriptExample[] | undefined,
+readonly templates?: ScriptTemplateChoices,
 readonly tests: ScriptTestPanelData,
 readonly editorPanelLabel: string,
 readonly editorPanel?: string,
@@ -1025,7 +1053,7 @@ readonly createdAt: string | null,
 readonly updatedAt: string | null,
 };
 export type ProfilesPage = {
-readonly texts: Record<string, string>,
+texts: Record<string, string>,
 readonly shown?: ProfileDetail,
 readonly skills?: ProfileSkills,
 readonly editor?: ProfileSettingsEditorData,
@@ -1152,12 +1180,12 @@ readonly diagnostic: string | null,
 };
 export type ProjectWorktreeStatus = 'preparing' | 'ready' | 'failed' | 'removing' | 'removed';
 export type ProjectsPage = {
-readonly layout: ListPageLayoutData,
+layout: ListPageLayoutData,
 readonly projects: ProjectData[],
 readonly shown?: ProjectReader,
 readonly exports: ProjectExportRowData[],
 readonly exportRefusal: string | null,
-readonly exportAttempt: ProjectExportAttemptData | null,
+readonly exportAttempt?: ProjectExportAttemptData,
 readonly isLocalInstallation: boolean,
 readonly githubAccount: RepositoryAccountData,
 readonly machineFolders: HostMachineFolderResource[],
@@ -1315,7 +1343,7 @@ readonly runs: RunRowData[],
 export type RunOrigin = 'host' | 'watched';
 export type RunOutcomePage = {
 readonly runId: string,
-readonly summary: RunOutcomeSummaryData | null,
+readonly summary?: RunOutcomeSummaryData,
 };
 export type RunOutcomeResource = {
 readonly id: string,
@@ -1327,8 +1355,9 @@ readonly updatedAt: string | null,
 };
 export type RunPage = {
 readonly runId: string,
-readonly run: RunWindowData | null,
+readonly run?: RunWindowData,
 };
+export type RunPresentation = 'running' | 'finished' | 'stopped' | 'failed' | 'lost';
 export type RunResultConflictResource = {
 readonly id: string,
 readonly keptResult: RunLogicalResult,
@@ -1343,10 +1372,20 @@ readonly changedAt: string,
 };
 export type ScopeOutput = 'everywhere' | 'resolved' | 'ambiguous' | 'unknown';
 export type ScoreTier = 500 | 400 | 300 | 200 | 100;
-export type ScriptOperandType = 'command' | 'condition' | 'dispatch' | 'text';
+export type ScriptEffectType = 'guidance' | 'command' | 'message';
+export type ScriptExample = {
+readonly key: string,
+readonly group: string,
+readonly level: string,
+readonly title: string,
+readonly source: string,
+readonly scenario: ScriptScenario,
+};
+export type ScriptOperandType = 'command' | 'condition' | 'logic' | 'dispatch' | 'text';
 export type ScriptScenario = {
 readonly protocol: string,
 readonly steps: ScriptScenarioStep[],
+readonly example: string | null,
 };
 export type ScriptScenarioResponse = {
 readonly name: string,
@@ -1360,10 +1399,44 @@ readonly expectedExit: number,
 readonly reads: ScriptScenarioResponse[],
 readonly commandResults: ScriptScenarioResponse[],
 readonly expectsRefusal: boolean,
+readonly expectsOutcome: boolean,
+};
+export type ScriptStageEffect = {
+readonly type: ScriptEffectType,
+readonly text: string,
+readonly inbox: string | null,
+};
+export type ScriptTemplateChoice = {
+readonly key: string,
+readonly name: string,
+readonly description: string,
+};
+export type ScriptTemplateChoices = {
+readonly saved: ScriptTemplateChoice[],
+readonly examples: ScriptTemplateChoice[],
+readonly page: number,
+readonly hasMore: boolean,
+};
+export type ScriptTemplateReader = {
+readonly key: string,
+readonly template: ScriptTemplateChoice | ScriptTemplateResource,
+readonly source: string,
+readonly rename?: FormData,
+readonly remove?: FormData,
+};
+export type ScriptTemplateResource = {
+readonly id: string,
+readonly name: string,
+readonly description: string,
+};
+export type ScriptTemplatesPage = {
+readonly selected?: ScriptTemplateReader,
+layout: ListPageLayoutData,
 };
 export type ScriptTestPanelData = {
 readonly recordings: Record<string, string[]>,
 readonly runs: ScriptTestRunResource[],
+readonly hookInputs: Record<string, Record<string, string>>,
 };
 export type ScriptTestReceipt = {
 readonly command: string,
@@ -1382,6 +1455,7 @@ readonly exitCode: number,
 readonly matches: boolean,
 readonly line: number | null,
 readonly receipts: ScriptTestReceipt[],
+readonly trace: ScriptTraceStep[],
 };
 export type ScriptTestRunResource = {
 readonly id: string,
@@ -1393,6 +1467,14 @@ readonly isCancelled: boolean,
 readonly scenario: ScriptScenario,
 readonly cancelAddress: string,
 readonly results: ScriptTestResult[],
+readonly flow: FlowGraphData | null,
+};
+export type ScriptTraceStep = {
+readonly node: string,
+readonly label: string,
+readonly port: string | null,
+readonly next: string | null,
+readonly effects: ScriptStageEffect[],
 };
 export type SearchRequestType = 'fresh' | 'continuation' | 'discovery';
 export type SearchStatus = 'complete' | 'more' | 'pending' | 'retryable' | 'incomplete' | 'no_sources' | 'restart' | 'unknown_scope' | 'ambiguous_scope' | 'result_too_large';
@@ -1479,11 +1561,11 @@ readonly isOn: boolean,
 readonly rows: SettingRowView[],
 };
 export type SettingsPage = {
-readonly unavailableLabel: string,
-readonly saveForm: FormData,
-readonly switchForm: FormData,
-readonly resetForm: FormData,
-readonly serviceLabels: ServiceListLabels,
+unavailableLabel: string,
+saveForm: FormData,
+switchForm: FormData,
+resetForm: FormData,
+serviceLabels: ServiceListLabels,
 readonly section: string,
 readonly isSetupRequired: boolean,
 readonly groups?: SettingsGroupView[],
@@ -1574,8 +1656,8 @@ readonly recordType: string,
 readonly tab: string,
 readonly controls: ShareControlsPartData,
 readonly runtime: ShareRuntimeData,
-readonly details: ShareDetailsView | null,
-readonly audit: ShareAuditData | null,
+readonly details?: ShareDetailsView,
+readonly audit?: ShareAuditData,
 };
 export type SharePreviewPage = {
 readonly preview: SharePreviewData,
@@ -1710,7 +1792,7 @@ readonly evidence: ReadEvidence,
 readonly readAt: string,
 };
 export type SkillReader = {
-readonly reader: ReaderPage,
+reader: ReaderPage,
 readonly skill: SkillRow,
 readonly frontMatter: string,
 readonly bodyHtml: string,
@@ -1762,7 +1844,7 @@ export type SkillsPage = {
 readonly shown?: SkillReader,
 layout: ListPageLayoutData,
 };
-export type StackMoment = 'onEnter' | 'onResume' | 'onExit';
+export type StackMoment = 'onEnter' | 'onResume' | 'onExit' | 'onWorkAccepted';
 export type StackStatus = 'active' | 'closed';
 export type StartPreflightRefusal = 'driver-not-containable' | 'no-host';
 export type StartRefusalType = 'model-required' | 'default-unavailable' | 'driver-required' | 'driver-unsupported' | 'account-container-unsupported' | 'capability-unsupported' | 'context-failed' | 'container-unavailable' | 'image-unverified';
@@ -1797,6 +1879,7 @@ readonly updatedAt: string | null,
 };
 export type StopConditionResultType = 'passed' | 'failed' | 'timed_out' | 'failed_to_start' | 'cancelled' | 'unknown' | 'not_run';
 export type StopPreparationStatus = 'preparing' | 'final_checks' | 'return_to_actor' | 'held';
+export type TemplateInsertion = 'replace' | 'append';
 export type TextAnchor = {
 readonly versionId: string,
 readonly versionLabel: string,

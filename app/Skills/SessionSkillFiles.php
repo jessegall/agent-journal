@@ -20,6 +20,11 @@ final readonly class SessionSkillFiles
         public array $files,
     ) {}
 
+    public static function none(): self
+    {
+        return new self([]);
+    }
+
     public static function of(AgentSession $session, SkillGeneration $generation): self
     {
         $files = [];

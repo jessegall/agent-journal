@@ -8,27 +8,32 @@ use App\Actors\ActorReference;
 use App\Agents\Commands\ShareClosingWords\ShareClosingWordsCommand;
 use App\Agents\Data\AgentText;
 use App\Agents\Dtos\TaggedReply;
+use App\Agents\Inputs\SkillLoaded;
 use App\Agents\Inputs\StopRequested;
 use App\Agents\Inputs\ToolFinished;
 use App\Inboxes\Events\InboxLeft;
+use App\Messages\Commands\RecordReplyDelivery\RecordReplyDeliveryCommand;
 use App\Messages\Events\MessageSent;
 use App\Messages\Models\Message;
-use App\Messages\Models\MessageHandling;
+use App\Skills\Commands\RecordSkillRead\RecordSkillReadCommand;
 use App\States\Attributes\StateType;
-use App\States\Concerns\ToolBudgetDecisions;
+use App\States\Behaviors\PreventsToolUse;
+use App\States\Behaviors\RefusesStop;
+use App\States\Contracts\ConversationFrame;
 use App\States\Contracts\Work\DurableState;
 use App\States\Contracts\Work\FinishingState;
 use App\States\Contracts\Work\InstructingState;
+use App\States\Contracts\Work\RecordsWorkAcceptance;
 use App\States\Contracts\Work\SubjectState;
 use App\States\Contracts\Work\UniqueSubjectState;
 use App\States\Contracts\Work\WaitingState;
+use App\States\Data\FactAddress;
 use App\States\Data\ReplyBudget;
 use App\States\Data\StackTarget;
 use App\States\Decisions\Decision;
 use App\States\References\SubjectReference;
 use App\States\StartPayloads\ReplyMessageStart;
 use App\Support\Data\RecordIdentity;
-use Carbon\CarbonImmutable;
 use Generator;
 
 /**
@@ -37,10 +42,8 @@ use Generator;
  * until the agent answers. Its agent's reply or reaction targeting the message finishes it.
  */
 #[StateType('core.messages.answer', schemaVersion: 1)]
-final class ReplyMessageState extends AgentState implements DurableState, FinishingState, InstructingState, SubjectState, UniqueSubjectState, WaitingState
+final class ReplyMessageState extends AgentState implements ConversationFrame, DurableState, FinishingState, InstructingState, RecordsWorkAcceptance, SubjectState, UniqueSubjectState, WaitingState
 {
-    use ToolBudgetDecisions;
-
     private bool $isReplied = false;
 
     private int $toolUses = 0;
@@ -83,28 +86,42 @@ final class ReplyMessageState extends AgentState implements DurableState, Finish
 
     public function instruction(): AgentText
     {
-        return $this->mustActNow() ? $this->actNowText() : $this->replyText();
+        if ($this->mustActNow()) {
+            return $this->actNowText();
+        }
+
+        return $this->replyText();
     }
 
-    // ----------[ Lifecycle ]----------
-
-    public function onEnter(): void
+    public function behaviors(): array
     {
-        $grant = MessageHandling::findLockedOfReader($this->messageId, ActorReference::forAgent($this->agentId));
+        return [
+            new PreventsToolUse($this->toolsRemaining(...), $this->actNowText(...), PreventsToolUse::isReadOnly(...)),
+            new RefusesStop($this->actNowText(), $this->releasesStop(...)),
+        ];
+    }
 
-        if ($grant !== null && $grant->delivered_at === null) {
-            $grant->markDelivered(CarbonImmutable::now());
-        }
+    /**
+     * The agent itself in this inbox: where what it does while this frame is on its stack is addressed.
+     */
+    public function conversationAddress(): FactAddress
+    {
+        return FactAddress::agentIn($this->agentId, $this->inboxId);
+    }
+
+    public function onWorkAccepted(): RecordReplyDeliveryCommand
+    {
+        $reader = ActorReference::forAgent($this->agentId);
+
+        return new RecordReplyDeliveryCommand($this->messageId, $reader);
     }
 
     // ----------[ Hooks ]----------
 
     /**
-     * A stop passes once the message is replied to, right after a refused stop, or when its closing words reply to this
-     * message by tag. Tagged closing words are sent before any refusal, so a stop refused for another message never
-     * loses them; a repeat of the same reply is dropped by the share.
+     * Tagged closing words are shared before a sibling receiver decides whether the stop may go through.
      *
-     * @return Generator<int, ShareClosingWordsCommand|Decision>
+     * @return Generator<int, ShareClosingWordsCommand>
      */
     public function onStopRequested(StopRequested $input): Generator
     {
@@ -115,16 +132,21 @@ final class ReplyMessageState extends AgentState implements DurableState, Finish
 
             yield new ShareClosingWordsCommand($stack, $closingWords);
         }
+    }
 
-        $isTaggedReply = TaggedReply::isWrittenTo($closingWords, $this->inboxId, $this->messageNumber);
+    /**
+     * The agent read a skill while working in this inbox: the read is recorded with this conversation as where it came
+     * from, and no state below records it again.
+     *
+     * @return Generator<int, RecordSkillReadCommand|Decision>
+     */
+    public function onSkillLoaded(SkillLoaded $input): Generator
+    {
+        $address = $this->conversationAddress();
 
-        if ($this->isReplied || $input->stop->isAfterRefusedStop || $isTaggedReply) {
-            yield Decision::delegate();
+        yield new RecordSkillReadCommand($input->hook->sessionId, $input->skillKey, $input->evidence, $address);
 
-            return;
-        }
-
-        yield Decision::deny($this->actNowText());
+        yield Decision::allow();
     }
 
     public function onToolFinished(ToolFinished $input): Decision
@@ -169,9 +191,20 @@ final class ReplyMessageState extends AgentState implements DurableState, Finish
         return $actor->isAgentOf($this->agentId);
     }
 
+    private function releasesStop(StopRequested $input): bool
+    {
+        return RefusesStop::afterRefusal($input)
+            || TaggedReply::isWrittenTo($input->stop->closingWords, $this->inboxId, $this->messageNumber);
+    }
+
+    private function toolsRemaining(): int
+    {
+        return $this->budget->leftAfter($this->toolUses);
+    }
+
     private function mustActNow(): bool
     {
-        return ! $this->isReplied && $this->budget->leftAfter($this->toolUses) === 0;
+        return ! $this->isReplied && $this->toolsRemaining() === 0;
     }
 
     private function replyText(): AgentText
@@ -179,7 +212,7 @@ final class ReplyMessageState extends AgentState implements DurableState, Finish
         return AgentText::of('core.messages.reply', [
             'message' => $this->messageNumber,
             'inbox' => $this->inboxId,
-            'left' => $this->budget->leftAfter($this->toolUses),
+            'left' => $this->toolsRemaining(),
         ]);
     }
 

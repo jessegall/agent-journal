@@ -1,0 +1,23 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Scripts\Dtos;
+
+use App\Bus\Support\Validation\ValidationOnRead;
+use App\Scripts\Enums\TemplateInsertion;
+use Spatie\LaravelData\Attributes\Validation\Max;
+use Spatie\LaravelData\Attributes\Validation\Min;
+use Spatie\LaravelData\Dto;
+
+#[ValidationOnRead]
+final class ScriptTemplateLoad extends Dto
+{
+    public function __construct(
+        #[Max(120)]
+        public readonly string $template,
+        public readonly TemplateInsertion $insertion,
+        #[Min(0)]
+        public readonly int $version,
+    ) {}
+}

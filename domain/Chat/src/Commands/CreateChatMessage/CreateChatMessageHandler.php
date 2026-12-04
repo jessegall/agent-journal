@@ -24,15 +24,15 @@ final readonly class CreateChatMessageHandler extends ChatCommandHandler
     public function handle(CreateChatMessageCommand $command): string
     {
         $model = Relation::getMorphedModel(
-            $command->sourceType,
-        ) ?? throw ChatSourceRefused::unknownType($command->sourceType);
+            $command->source->type,
+        ) ?? throw ChatSourceRefused::unknownType($command->source->type);
 
-        $source = $model::query()->findOrFail($command->sourceId);
+        $source = $model::query()->findOrFail($command->source->id);
 
         if (! $source instanceof AuthoredModel) {
-            throw ChatSourceRefused::notAuthored($command->sourceType);
+            throw ChatSourceRefused::notAuthored($command->source->type);
         }
 
-        return ChatMessage::create($command->inboxId, $source, $command->type, $this->clock->now())->getKey();
+        return ChatMessage::create($command->chatId, $source, $command->type, $this->clock->now())->getKey();
     }
 }

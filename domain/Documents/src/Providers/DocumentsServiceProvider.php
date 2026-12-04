@@ -82,7 +82,7 @@ final class DocumentsServiceProvider extends ServiceProvider
         );
 
         $this->loadRoutesFrom(dirname(__DIR__, 2).'/routes/pages.php');
-        $this->commands(ProjectCode::consoleCommandsIn(dirname(__DIR__)));
+        $this->commands(ProjectCode::consoleCommandsBeside(__DIR__));
     }
 
     /**

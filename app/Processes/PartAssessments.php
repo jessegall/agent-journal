@@ -67,12 +67,9 @@ final readonly class PartAssessments
         if (! $validation->isValid()) {
             $codes = array_map(fn (OutputProblem $problem) => $problem->code->value, $validation->problems);
 
-            $actor = [
-                (string) $run->actor_type,
-                (string) $run->actor_id,
-            ];
+            $actor = $run->author();
 
-            $invalid = new EvidenceFoundInvalid($result->id, $part->id, $actor[0], $actor[1], $codes);
+            $invalid = new EvidenceFoundInvalid($result->id, $part->id, $actor, $codes);
             $this->replies->afterCommit($invalid);
 
             return '';

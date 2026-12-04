@@ -63,7 +63,7 @@ final class IssueEvidencePermitTest extends TestCase
         $agent = $this->agent();
         $this->journal->owner();
 
-        return $this->journal->run(new IssueEvidencePermitCommand($line, $this->folder, $agent->type, $agent->id));
+        return $this->journal->run(new IssueEvidencePermitCommand($line, $this->folder, $agent));
     }
 
     private function agent(): ActorReference

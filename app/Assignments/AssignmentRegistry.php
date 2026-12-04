@@ -140,9 +140,8 @@ final class AssignmentRegistry implements AssignmentProviders, AssignmentRegistr
         RecordIdentity::assertKnownType($type);
         $this->requireOwner($owner);
 
-        if (! Reflector::factory()->isSubclassOf($providerClass, AssignableProvider::class)) {
-            throw AssignmentProviderInvalid::forRecords($type, $providerClass);
-        }
+        $refusal = AssignmentProviderInvalid::forRecords($type, $providerClass);
+        $this->assertSubclass($providerClass, AssignableProvider::class, $refusal);
 
         $this->recordProviders->put($type, $providerClass);
         $this->recordOwners->put($type, $owner);
@@ -169,13 +168,11 @@ final class AssignmentRegistry implements AssignmentProviders, AssignmentRegistr
             throw AutoAssignmentDeclarationRefused::assignerOfAnotherOwner($type, $owner, $recordOwner);
         }
 
-        if (! Reflector::factory()->isSubclassOf($assignerClass, AutoAssigner::class)) {
-            throw AssignmentProviderInvalid::forAutoAssigner($type, $assignerClass);
-        }
+        $refusal = AssignmentProviderInvalid::forAutoAssigner($type, $assignerClass);
+        $this->assertSubclass($assignerClass, AutoAssigner::class, $refusal);
 
-        if (! Reflector::factory()->isSubclassOf($workProviderClass, AssignedWorkProvider::class)) {
-            throw AssignmentProviderInvalid::forAssignedWork($type, $workProviderClass);
-        }
+        $refusal = AssignmentProviderInvalid::forAssignedWork($type, $workProviderClass);
+        $this->assertSubclass($workProviderClass, AssignedWorkProvider::class, $refusal);
 
         $this->autoAssigners->put($type, new AutoAssignerDefinition($type, $assignerClass, $workProviderClass));
     }
@@ -191,9 +188,8 @@ final class AssignmentRegistry implements AssignmentProviders, AssignmentRegistr
     {
         $this->requireOwner($owner);
 
-        if (! Reflector::factory()->isSubclassOf($candidates->factoryClass, AssignmentCandidatesFactory::class)) {
-            throw AssignmentProviderInvalid::forCandidatesFactory($candidates->key, $candidates->factoryClass);
-        }
+        $refusal = AssignmentProviderInvalid::forCandidatesFactory($candidates->key, $candidates->factoryClass);
+        $this->assertSubclass($candidates->factoryClass, AssignmentCandidatesFactory::class, $refusal);
 
         $this->candidates->put($candidates->key, $candidates);
         $this->candidatesOwners->put($candidates->key, $owner);
@@ -205,9 +201,8 @@ final class AssignmentRegistry implements AssignmentProviders, AssignmentRegistr
      */
     public function registerAssignees(AssigneeDefinition $definition): void
     {
-        if (! Reflector::factory()->isSubclassOf($definition->providerClass, AssigneeProvider::class)) {
-            throw AssignmentProviderInvalid::forAssignees($definition->type, $definition->providerClass);
-        }
+        $refusal = AssignmentProviderInvalid::forAssignees($definition->type, $definition->providerClass);
+        $this->assertSubclass($definition->providerClass, AssigneeProvider::class, $refusal);
 
         $this->assigneeProviders->put($definition->type, $definition->providerClass);
     }
@@ -220,9 +215,8 @@ final class AssignmentRegistry implements AssignmentProviders, AssignmentRegistr
     {
         $type = $definition->type;
 
-        if (! Reflector::factory()->isSubclassOf($definition->activityClass, AutoAssignmentActivity::class)) {
-            throw AssignmentProviderInvalid::forActivity($type, $definition->activityClass);
-        }
+        $refusal = AssignmentProviderInvalid::forActivity($type, $definition->activityClass);
+        $this->assertSubclass($definition->activityClass, AutoAssignmentActivity::class, $refusal);
 
         $this->activities->put($type, $definition->activityClass);
     }
@@ -347,9 +341,8 @@ final class AssignmentRegistry implements AssignmentProviders, AssignmentRegistr
         foreach ($this->recordProviders->keys() as $type) {
             $model = $links->modelFor($type);
 
-            if (! Reflector::factory()->isSubclassOf($model, Assignable::class)) {
-                throw AssignmentProviderInvalid::forModel($type, $model);
-            }
+            $refusal = AssignmentProviderInvalid::forModel($type, $model);
+            $this->assertSubclass($model, Assignable::class, $refusal);
         }
     }
 
@@ -379,6 +372,20 @@ final class AssignmentRegistry implements AssignmentProviders, AssignmentRegistr
     private function requireOwner(string $owner): void
     {
         $this->owners->get($owner);
+    }
+
+    /**
+     * Refuses a registered class that does not extend or implement the class it is registered as.
+     *
+     * @param  class-string  $parent
+     *
+     * @throws AssignmentProviderInvalid
+     */
+    private function assertSubclass(string $registeredClass, string $parent, AssignmentProviderInvalid $refusal): void
+    {
+        if (! Reflector::factory()->isSubclassOf($registeredClass, $parent)) {
+            throw $refusal;
+        }
     }
 
     /**

@@ -21,10 +21,12 @@ final class FilesServiceProvider extends ServiceProvider
     public function register(): void
     {
         $this->app->singleton(Psr4ClassNames::class, Psr4ClassNames::fromComposer(...));
+
         $this->app->singleton(
             ProjectCode::class,
             fn (Application $app) => $this->projectCode($app),
         );
+
         $this->app->singleton(FilesContract::class, Files::class);
     }
 

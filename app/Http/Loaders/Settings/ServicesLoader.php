@@ -110,6 +110,10 @@ final readonly class ServicesLoader
      */
     private function purposeOf(ContainerSummary $container): string|null
     {
-        return isset($container->labels[AgentContainerService::TURN_LABEL]) ? self::TURN_PURPOSE : null;
+        if (isset($container->labels[AgentContainerService::TURN_LABEL])) {
+            return self::TURN_PURPOSE;
+        }
+
+        return null;
     }
 }

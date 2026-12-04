@@ -1,0 +1,27 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Commands\Scripts;
+
+use App\Scripts\Commands\SaveScriptTemplate\SaveScriptTemplateCommand;
+use App\Scripts\Data\ScriptSource;
+use App\Scripts\Models\ScriptTemplate;
+use Tests\Support\Entries\Attributes\TestsCommand;
+
+#[TestsCommand(SaveScriptTemplateCommand::class)]
+final class SaveScriptTemplateTest extends ScriptTemplateTestCase
+{
+    public function test_a_template_is_saved_for_its_actor(): void
+    {
+        $this->journal->owner();
+        $source = new ScriptSource("# Run review\n");
+        $template = $this->saveTemplate($source);
+        $saved = ScriptTemplate::query()->findOrFail($template->id);
+
+        $this->assertSame(self::TEMPLATE_NAME, $saved->name);
+        $this->assertSame(self::TEMPLATE_DESCRIPTION, $saved->description);
+        $this->assertSame($source->text, $saved->script_source->text);
+        $this->assertSame($this->journal->ownerUser()->id, $saved->owningActor()->id);
+    }
+}

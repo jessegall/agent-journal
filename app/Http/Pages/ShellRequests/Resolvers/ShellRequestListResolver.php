@@ -11,7 +11,9 @@ use App\Processes\Data\RequestRowData;
 use App\Shell\Enums\RequestStatus;
 use App\Shell\Models\ShellRequest;
 
-/** @extends Resolver<RequestList> */
+/**
+ * @extends Resolver<RequestList>
+ */
 final class ShellRequestListResolver extends Resolver
 {
     private const int PAGE_SIZE = 25;

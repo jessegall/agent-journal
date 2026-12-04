@@ -25,6 +25,6 @@ final class CommentsServiceProvider extends ServiceProvider
     public function boot(): void
     {
         $this->loadRoutesFrom(dirname(__DIR__, 2).'/routes/comments.php');
-        $this->commands(ProjectCode::consoleCommandsIn(dirname(__DIR__)));
+        $this->commands(ProjectCode::consoleCommandsBeside(__DIR__));
     }
 }

@@ -57,6 +57,6 @@ readonly doneWhen: string,
 };
 export type SequencesPage = {
 readonly chosen?: SequenceDetail,
-readonly editor: SequenceEditorPartData | null,
+readonly editor?: SequenceEditorPartData,
 layout: ListPageLayoutData,
 };

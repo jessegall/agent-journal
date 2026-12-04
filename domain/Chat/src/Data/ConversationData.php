@@ -8,6 +8,7 @@ use App\Http\Data\RunningCommandData;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Data;
+use Spatie\LaravelData\Optional;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
@@ -41,7 +42,7 @@ final class ConversationData extends Data
         public readonly array $entries,
         public readonly DockPageData $dock,
         // The tool call the chat's agent runs or ran last, as its line above the composer; none before its first call.
-        public readonly RunningCommandData|null $runningCommand,
+        public readonly RunningCommandData|Optional $runningCommand,
         // What happened around the chat's agent in its newest start, oldest first, as quiet lines in the chat.
         #[DataCollectionOf(AgentLogLineData::class)]
         public readonly array $debugLines = [],

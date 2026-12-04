@@ -21,16 +21,18 @@ final class SequenceRootState extends SessionRootState
         SessionStart $start,
         private readonly StateBuilder $states,
         private readonly SequenceRunReader $runs,
-    )
-    {
+    ) {
         parent::__construct($start);
     }
 
-    /** @return Generator<int, AgentState> */
+    /**
+     * @return Generator<int, AgentState>
+     */
     public function onSequenceStarted(SequenceStarted $event): Generator
     {
         if ($event->target->isSameAs($this->target)) {
             $run = $this->runs->followedBy($this->target, $event->runId);
+
             yield $this->states->make(new SequenceRunStart($run));
         }
     }

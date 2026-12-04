@@ -38,7 +38,7 @@ final class CreateShareControllerCreateSharePostTest extends GuardedRouteEntryTe
         $document = $journal->owner()->run(new CreateDocumentCommand('Design', 'The plan.', "# Design\nText.", TestProjects::local()->id));
         $root = Document::query()->findOrFail($document->id)->shareIdentity();
         $configuration = ShareGatewayConfiguration::create(FakeShareGateway::settings());
-        $preview = $journal->run(new SaveSharePreviewCommand($root->type, $root->id, [], $configuration->id));
+        $preview = $journal->run(new SaveSharePreviewCommand($root, [], $configuration->id));
 
         return RouteCall::as(Caller::User)
             ->parameters(['reference' => "doc {$document->number}"])

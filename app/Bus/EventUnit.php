@@ -56,10 +56,14 @@ final class EventUnit
      */
     private array $batch = [];
 
-    /** @var list<ChildOperation> */
+    /**
+     * @var list<ChildOperation>
+     */
     private array $deferredCommands = [];
 
-    /** @var array<string, true> */
+    /**
+     * @var array<string, true>
+     */
     private array $insertedRecords = [];
 
     /**
@@ -75,8 +79,10 @@ final class EventUnit
 
     private bool $isReady = false;
 
-    public function __construct(FactStaging|null $staging = null)
-    {
+    public function __construct(
+        FactStaging|null $staging = null,
+        private readonly PendingFactWriter|null $pendingFacts = null,
+    ) {
         $this->staging = $staging;
     }
 
@@ -112,6 +118,7 @@ final class EventUnit
 
         foreach ($this->open->takeRaisedEvents() as $event) {
             $occurrence = new Occurrence($event, $this->cause, $this->staging?->stage($event));
+            $this->pendingFacts?->record($event);
 
             if (array_key_exists($this->openDepth, $this->held)) {
                 $this->held[$this->openDepth][] = $occurrence;
@@ -130,6 +137,7 @@ final class EventUnit
     {
         $this->closeSlot();
         $this->pending[] = new Occurrence($event, $this->cause, $this->staging?->stage($event));
+        $this->pendingFacts?->record($event);
     }
 
     /**
@@ -269,13 +277,25 @@ final class EventUnit
         $this->deferredCommands[] = $child;
     }
 
-    /** @return list<ChildOperation> */
+    /**
+     * @return list<ChildOperation>
+     */
     public function takeDeferredCommands(): array
     {
         $commands = $this->deferredCommands;
         $this->deferredCommands = [];
 
         return $commands;
+    }
+
+    /**
+     * The durable deliveries this unit's transaction wrote, for its commit to hand over.
+     *
+     * @return list<string>
+     */
+    public function takePendingDeliveries(): array
+    {
+        return $this->pendingFacts?->takeWritten() ?? [];
     }
 
     public function hasFailed(): bool

@@ -15,11 +15,11 @@ use Spatie\LaravelData\Dto;
 final class ObjectRead extends Dto
 {
     private function __construct(
-        public readonly bool|int|string|null $value,
+        public readonly mixed $value,
         public readonly StepOutcome|null $unread,
     ) {}
 
-    public static function value(bool|int|string $value): self
+    public static function value(mixed $value): self
     {
         return new self($value, null);
     }
@@ -27,6 +27,11 @@ final class ObjectRead extends Dto
     public static function pending(string $reference): self
     {
         return new self(null, StepOutcome::pending($reference));
+    }
+
+    public static function uncertain(string $diagnostic): self
+    {
+        return new self(null, StepOutcome::uncertain($diagnostic));
     }
 
     public static function failed(string $diagnostic): self

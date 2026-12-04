@@ -4,14 +4,19 @@ declare(strict_types=1);
 
 namespace App\Skills\Events;
 
+use App\Actors\ActorReference;
 use App\Bus\Results\DefersUntilCommit;
 use App\Skills\Contracts\SkillSessionEvent;
 use App\Skills\Enums\ReadEvidence;
+use App\Skills\Models\SkillReadEntry;
+use App\States\Contracts\Events\RecordedChange;
+use App\States\Data\ChangeOrigin;
 
 /**
- * A session's agent read a whole skill its start handed it, and the evidence that proved it.
+ * A session's agent read a whole skill its start handed it, the evidence that proved it, and where the read came from:
+ * the saved read, the agent, and the conversation it was working in when it had one.
  */
-final readonly class SkillRead implements SkillEvent, SkillSessionEvent
+final readonly class SkillRead implements RecordedChange, SkillEvent, SkillSessionEvent
 {
     use DefersUntilCommit;
 
@@ -20,5 +25,14 @@ final readonly class SkillRead implements SkillEvent, SkillSessionEvent
         public string $skillKey,
         public ReadEvidence $evidence,
         public int $readAtMicroseconds,
+        public ChangeOrigin $origin,
     ) {}
+
+    /**
+     * Whether the recipient may be shown this read: it is still kept, and it is the recipient's own.
+     */
+    public function admitsRecipient(ActorReference $recipient): bool
+    {
+        return SkillReadEntry::isOwnedByRecipient($this->origin->permissionSubject, $recipient);
+    }
 }

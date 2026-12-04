@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Data;
 
+use App\Data\Attributes\Rules\FileList;
 use App\Messages\Dtos\IncomingFile;
 use Illuminate\Http\UploadedFile;
+use Spatie\LaravelData\Attributes\Validation\Max;
 use Spatie\LaravelData\Attributes\Validation\Regex;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Data;
@@ -20,10 +22,14 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[TypeScript]
 final class MessageInput extends Data
 {
-    /** The most files one message carries. */
+    /**
+     * The most files one message carries.
+     */
     public const int FILE_COUNT_LIMIT = 5;
 
-    /** The most kilobytes one file holds: PHP's own upload limit. */
+    /**
+     * The most kilobytes one file holds: PHP's own upload limit.
+     */
     public const int FILE_KILOBYTE_LIMIT = 2048;
 
     /**
@@ -40,26 +46,10 @@ final class MessageInput extends Data
         public readonly string|null $expectedSessionId = null,
         public readonly int|null $targetMessageNumber = null,
         #[LiteralTypeScriptType('File[]')]
+        #[Max(self::FILE_COUNT_LIMIT), FileList(self::FILE_KILOBYTE_LIMIT)]
         public readonly array $attachments = [],
         public readonly int|null $editorSaveVersion = null,
     ) {}
-
-    /**
-     * @return array<string, list<string>>
-     */
-    public static function rules(): array
-    {
-        return [
-            'attachments' => [
-                'array',
-                'max:'.self::FILE_COUNT_LIMIT,
-            ],
-            'attachments.*' => [
-                'file',
-                'max:'.self::FILE_KILOBYTE_LIMIT,
-            ],
-        ];
-    }
 
     /**
      * The attached files, as the message post keeps them.

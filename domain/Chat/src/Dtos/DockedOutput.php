@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Dtos;
 
+use App\Http\Navigation\Enums\Icon;
 use App\Processes\Enums\OutputStream;
 use App\Processes\Enums\Tone;
 use Domain\Chat\Contracts\Docking\CardContext;
@@ -11,10 +12,9 @@ use Domain\Chat\Contracts\Docking\Dockable;
 use Domain\Chat\Enums\ConsoleStream;
 use Domain\Chat\Support\Cards\ConsoleOutput;
 use Domain\Chat\Support\Cards\DockCard;
+use Domain\Chat\Support\Cards\DockHeader;
 use Domain\Chat\Support\Cards\DockIdentity;
-use Domain\Chat\Support\Cards\Stack;
 use Domain\Chat\Support\Cards\StateLabel;
-use Domain\Chat\Support\Cards\Title;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Dto;
 
@@ -52,22 +52,14 @@ final class DockedOutput extends Dto implements Dockable
         $attempt = $this->attempt > 1 ? " (attempt {$this->attempt})" : '';
         $label = "Part {$this->part} · {$this->stream->value}{$attempt}";
 
-        return DockCard::named($label, $this->bodyOf($label));
-    }
-
-    /**
-     * The card's body under its title: a waiting note until the part printed something, then its last lines.
-     */
-    private function bodyOf(string $label): Stack
-    {
-        $title = new Title('title', $label);
-
         if ($this->lines === []) {
-            return Stack::root($title, new StateLabel('state', 'Waiting for output', Tone::Muted));
+            $waiting = new StateLabel('state', 'Waiting for output', Tone::Muted);
+
+            return DockCard::ofParts(new DockHeader($label, Icon::Terminal, $waiting));
         }
 
         $output = new ConsoleOutput('output', ConsoleStream::of($this->stream), $this->lines, $this->isTruncated);
 
-        return Stack::root($title, $output);
+        return DockCard::ofParts(new DockHeader($label, Icon::Terminal), $output);
     }
 }

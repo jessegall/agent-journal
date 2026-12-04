@@ -7,6 +7,9 @@ namespace App\Accounts\Data;
 use App\Accounts\Commands\SignInAgain\SignInAgainCommand;
 use App\Accounts\Commands\StartSignIn\StartSignInCommand;
 use App\Accounts\Exceptions\SignInReceiptUnnamed;
+use Spatie\LaravelData\Attributes\Validation\Max;
+use Spatie\LaravelData\Attributes\Validation\Prohibits;
+use Spatie\LaravelData\Attributes\Validation\RequiredWithout;
 use Spatie\LaravelData\Data;
 use Spatie\LaravelData\Optional;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
@@ -19,35 +22,13 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 final class SignInReceiptInput extends Data
 {
     public function __construct(
+        #[Max(128)]
         public readonly string $key,
+        #[RequiredWithout('account'), Prohibits('account'), Max(64)]
         public readonly string|Optional $driver,
+        #[RequiredWithout('driver'), Max(64)]
         public readonly string|Optional $account,
     ) {}
-
-    /**
-     * @return array<string, list<string>>
-     */
-    public static function rules(): array
-    {
-        return [
-            'key' => [
-                'required',
-                'string',
-                'max:128',
-            ],
-            'driver' => [
-                'required_without:account',
-                'prohibits:account',
-                'string',
-                'max:64',
-            ],
-            'account' => [
-                'required_without:driver',
-                'string',
-                'max:64',
-            ],
-        ];
-    }
 
     public function isRenewal(): bool
     {

@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use App\Actors\ActorReference;
+use App\Support\Data\RecordIdentity;
 use Domain\Documents\Events\DocumentClosed;
 use Domain\Documents\Events\DocumentCreated;
 use Domain\Documents\Events\DocumentDraftSaved;
@@ -16,6 +17,7 @@ use Domain\Documents\Events\TextUploadChunkCounted;
 use Domain\Documents\Events\TextUploadConsumed;
 use Domain\Documents\Events\TextUploadSealed;
 use Tests\Architecture\Support\EventRole;
+use Tests\Support\TestIds;
 
 /**
  * The events of Documents with their role, owning transition or the files that send them.
@@ -70,7 +72,7 @@ return [
         'owner' => 'Settles::settle',
         'migrated' => true,
         'producers' => [],
-        'sample' => fn () => new RecordSettled('documents.document', 'document'),
+        'sample' => fn () => new RecordSettled(new RecordIdentity('documents.document', TestIds::of(1))),
     ],
     ReportFiled::class => [
         'role' => EventRole::RowFact,

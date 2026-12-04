@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Support\Eloquent\Concerns;
 
+use App\Records\Contracts\Numbered;
 use App\Records\Models\GlobalGroup;
 use App\Records\Models\NumberGroup;
 use App\Records\Observers\NumberObserver;
@@ -18,7 +19,8 @@ use Illuminate\Database\Eloquent\Model;
  *
  * @property string $number_group_id
  * @property int $number
- * @phpstan-require-implements \App\Records\Contracts\Numbered
+ *
+ * @phpstan-require-implements Numbered
  */
 trait HasNumber
 {

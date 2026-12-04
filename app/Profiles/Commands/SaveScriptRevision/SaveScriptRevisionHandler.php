@@ -14,7 +14,9 @@ use Generator;
 #[AtomicChildren('A numbered revision must match the locked working copy.')]
 final readonly class SaveScriptRevisionHandler implements CommandHandler
 {
-    /** @return Generator<int, SaveProfileDraftCommand, int, int> */
+    /**
+     * @return Generator<int, SaveProfileDraftCommand, int, int>
+     */
     public function handle(SaveScriptRevisionCommand $command): Generator
     {
         ScriptEditorBinding::assertAccessTo($command->profile, $command->dispatchedBy());

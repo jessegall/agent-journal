@@ -4,20 +4,31 @@ declare(strict_types=1);
 
 namespace App\Http\Navigation\Support;
 
+use App\Access\Dtos\InboxMemberAuthority;
+use App\Actors\Contracts\CurrentActor;
+use App\Http\Navigation\Contracts\MenuRecord;
 use App\Http\Navigation\Contracts\RecordMenus as RecordMenusContract;
+use App\Http\Navigation\Declarations\NamedMenuRoute;
+use App\Http\Navigation\Declarations\RecordMenuChoice;
 use App\Http\Navigation\Layout\Data\LayoutMenuData;
 use App\Http\Navigation\Layout\Data\LayoutMenuGroupData;
 use App\Http\Navigation\Layout\Data\LayoutMenuItemData;
+use App\Http\Navigation\Layout\Data\MenuCopyData;
+use App\Http\Navigation\Layout\Data\MenuDialogData;
+use App\Http\Navigation\Layout\Data\MenuRouteData;
+use App\Http\Navigation\Layout\Data\RecordMenuTargetData;
+use App\Inboxes\Contracts\InboxMemberRoutes;
 use App\Settings\Enums\ActionMethod;
 use App\Support\ClientDeclarations;
+use App\Support\Declarations\Exceptions\InvalidMenuDeclaration;
 use App\Support\Declarations\RegisteredMenu;
 use App\Support\Declarations\RegisteredMenuItem;
 use App\Support\VisibilityCheckRunner;
+use Illuminate\Contracts\Container\Container;
 use Illuminate\Contracts\Routing\UrlGenerator;
 use Illuminate\Routing\Route;
 use Illuminate\Routing\Router;
-use Spatie\LaravelData\Optional;
-use Symfony\Component\Routing\Exception\RouteNotFoundException;
+use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 /**
  * Builds a menu for the actor of this request: the items of every installed domain whose domain and target are on and
@@ -32,30 +43,49 @@ final readonly class RecordMenus implements RecordMenusContract
         private ClientOwnerAvailability $owners,
         private UrlGenerator $urls,
         private Router $router,
+        private CurrentActor $actors,
+        private Container $container,
+        private InboxMemberRoutes $memberRoutes,
     ) {}
 
     public function onRecord(string $menuKey, string $record): LayoutMenuData
     {
         $menu = $this->declarations->menu($menuKey);
 
-        return $this->menuOf($menu, [(string) $menu->recordParameter => $record]);
+        return $this->menuOf($menu, [(string) $menu->recordParameter => $record], null);
+    }
+
+    public function forViewer(RecordMenuTargetData $target): LayoutMenuData
+    {
+        $menu = $this->declarations->findRecordMenu($target->key);
+
+        if ($menu === null || ! $this->opensFor($menu, $target)) {
+            throw new NotFoundHttpException();
+        }
+
+        $record = $this->subjectOf($menu, $target);
+
+        return $this->menuOf($menu, [(string) $menu->recordParameter => $record->routeValue()], $record);
     }
 
     public function general(string $menuKey): LayoutMenuData
     {
-        return $this->menuOf($this->declarations->menu($menuKey), []);
+        return $this->menuOf($this->declarations->menu($menuKey), [], null);
     }
 
     /**
+     * The menu of the items its owners chose to show, grouped; a group with none left out, groups by their first
+     * item's position, items by position then key.
+     *
      * @param  array<string, string>  $routeValues
      */
-    private function menuOf(RegisteredMenu $menu, array $routeValues): LayoutMenuData
+    private function menuOf(RegisteredMenu $menu, array $routeValues, MenuRecord|null $record): LayoutMenuData
     {
         $grouped = [];
 
         foreach ($this->declarations->menuItems($menu->key) as $item) {
-            if ($this->isVisible($item)) {
-                $grouped[$item->menuItem->group][] = $item;
+            foreach ($this->chosen($menu, $item, $record) as $chosen) {
+                $grouped[$item->menuItem->group][] = $chosen;
             }
         }
 
@@ -63,10 +93,10 @@ final readonly class RecordMenus implements RecordMenusContract
         $itemsByGroup = $grouped;
 
         uksort($grouped, fn (int|string $one, int|string $other) => [
-            $itemsByGroup[$one][0]->menuItem->position,
+            $itemsByGroup[$one][0]->item->menuItem->position,
             (string) $one,
         ] <=> [
-            $itemsByGroup[$other][0]->menuItem->position,
+            $itemsByGroup[$other][0]->item->menuItem->position,
             (string) $other,
         ]);
 
@@ -85,12 +115,69 @@ final readonly class RecordMenus implements RecordMenusContract
     }
 
     /**
-     * @param  list<RegisteredMenuItem>  $items
+     * The item with its choice, when the viewer may see it and its owner chose to show it on the record.
+     *
+     * @return list<ChosenMenuItem>
+     */
+    private function chosen(RegisteredMenu $menu, RegisteredMenuItem $item, MenuRecord|null $record): array
+    {
+        if (! $this->isVisible($menu, $item)) {
+            return [];
+        }
+
+        $choice = $this->choiceOf($item, $record);
+
+        if ($choice === null || ! $this->isRouteOpen($choice)) {
+            return [];
+        }
+
+        return [new ChosenMenuItem($item, $choice)];
+    }
+
+    /**
+     * What the item does: its declared route, or the choice its resolver makes from the record, none when it refuses
+     * or no record was read.
+     */
+    private function choiceOf(RegisteredMenuItem $item, MenuRecord|null $record): RecordMenuChoice|null
+    {
+        $declared = $item->menuItem;
+
+        if ($declared->route !== null) {
+            return new RecordMenuChoice(new NamedMenuRoute($declared->route, $declared->query));
+        }
+
+        if ($record === null || $declared->choice === null) {
+            return null;
+        }
+
+        $made = $this->container->make($declared->choice, ['subject' => $record])->resolve();
+
+        if ($made instanceof RecordMenuChoice) {
+            return $made;
+        }
+
+        return null;
+    }
+
+    /**
+     * Whether an inbox member may use the route the choice opens or sends; the owner may use every route.
+     */
+    private function isRouteOpen(RecordMenuChoice $choice): bool
+    {
+        if (! $choice->operation instanceof NamedMenuRoute || ! $this->isMember()) {
+            return true;
+        }
+
+        return $this->memberRoutes->admits($choice->operation->name);
+    }
+
+    /**
+     * @param  list<ChosenMenuItem>  $items
      * @param  array<string, string>  $routeValues
      */
     private function groupData(int|string $group, array $items, array $routeValues): LayoutMenuGroupData
     {
-        $itemData = array_map(fn (RegisteredMenuItem $item) => $this->itemData($item, $routeValues), $items);
+        $itemData = array_map(fn (ChosenMenuItem $item) => $this->itemData($item, $routeValues), $items);
 
         return LayoutMenuGroupData::build()->key((string) $group)->items($itemData)->finish();
     }
@@ -98,17 +185,17 @@ final readonly class RecordMenus implements RecordMenusContract
     /**
      * The items of one group by their position, then their key.
      *
-     * @param  list<RegisteredMenuItem>  $items
-     * @return list<RegisteredMenuItem>
+     * @param  list<ChosenMenuItem>  $items
+     * @return list<ChosenMenuItem>
      */
     private static function inOrder(array $items): array
     {
-        usort($items, fn (RegisteredMenuItem $one, RegisteredMenuItem $other) => [
-            $one->menuItem->position,
-            $one->key,
+        usort($items, fn (ChosenMenuItem $one, ChosenMenuItem $other) => [
+            $one->item->menuItem->position,
+            $one->item->key,
         ] <=> [
-            $other->menuItem->position,
-            $other->key,
+            $other->item->menuItem->position,
+            $other->item->key,
         ]);
 
         return $items;
@@ -117,19 +204,41 @@ final readonly class RecordMenus implements RecordMenusContract
     /**
      * @param  array<string, string>  $routeValues
      */
-    private function itemData(RegisteredMenuItem $item, array $routeValues): LayoutMenuItemData
+    private function itemData(ChosenMenuItem $chosen, array $routeValues): LayoutMenuItemData
     {
-        $route = $this->routeNamed($item->menuItem->route);
-        $url = $this->urls->toRoute($route, $routeValues, false);
-        $query = $item->menuItem->query;
+        $choice = $chosen->choice;
 
         return LayoutMenuItemData::build()
-            ->key($item->key)
-            ->label($item->menuItem->label)
-            ->href($this->urlWithQuery($query, $url))
-            ->method(ActionMethod::from($route->methods()[0]))
-            ->icon($item->menuItem->icon ?? Optional::create())
+            ->key($chosen->item->key)
+            ->label($chosen->item->menuItem->label)
+            ->operation($this->operationOf($choice, $routeValues))
+            ->icon($chosen->item->menuItem->icon)
+            ->disabledReason($choice->disabledReason)
+            ->confirmation($choice->confirmation)
             ->finish();
+    }
+
+    /**
+     * The operation as the browser takes it: a route becomes its address with its query, and the method of the
+     * registered route, GET for a page.
+     *
+     * @param  array<string, string>  $routeValues
+     */
+    private function operationOf(
+        RecordMenuChoice $choice,
+        array $routeValues,
+    ): MenuRouteData|MenuDialogData|MenuCopyData {
+        $operation = $choice->operation;
+
+        if (! $operation instanceof NamedMenuRoute) {
+            return $operation;
+        }
+
+        $route = $this->routeNamed($operation->name);
+        $url = $this->urls->toRoute($route, $routeValues, false);
+        $method = ActionMethod::from($route->methods()[0]);
+
+        return new MenuRouteData($this->urlWithQuery($operation->query, $url), $method);
     }
 
     /**
@@ -138,14 +247,55 @@ final readonly class RecordMenus implements RecordMenusContract
     private function routeNamed(string $name): Route
     {
         return $this->router->getRoutes()->getByName($name)
-            ?? throw new RouteNotFoundException("Route [{$name}] not defined.");
+            ?? throw InvalidMenuDeclaration::routeMissing($name);
     }
 
-    private function isVisible(RegisteredMenuItem $item): bool
+    /**
+     * Whether the viewer may see the item: both owners are on, it passes its visibility checks, and an inbox member
+     * sees only the items the menu names for members.
+     */
+    private function isVisible(RegisteredMenu $menu, RegisteredMenuItem $item): bool
     {
-        return $this->owners->isAvailable($item->owner)
+        $isForMember = ! $this->isMember() || in_array($item->key, $menu->memberItems, true);
+
+        return $isForMember
+            && $this->owners->isAvailable($item->owner)
             && $this->owners->isAvailable($item->menu->owner)
             && $this->visibility->allow($item->visibilityChecks());
+    }
+
+    private function isMember(): bool
+    {
+        return $this->actors->authority() instanceof InboxMemberAuthority;
+    }
+
+    /**
+     * Whether the menu may open on the target for this viewer: its owner is on, it opens on the target's record type,
+     * and an inbox member is admitted only to a menu that admits members.
+     */
+    private function opensFor(RegisteredMenu $menu, RecordMenuTargetData $target): bool
+    {
+        return $this->owners->isAvailable($menu->owner)
+            && $menu->subject?->type === $target->type
+            && (! $this->isMember() || $menu->admitsMembers);
+    }
+
+    /**
+     * The record the menu opens on, read by its owner's resolver for the viewer; a record the viewer may not read is
+     * not found.
+     *
+     * @throws NotFoundHttpException
+     */
+    private function subjectOf(RegisteredMenu $menu, RecordMenuTargetData $target): MenuRecord
+    {
+        $resolver = $this->container->make((string) $menu->subject?->resolver, ['target' => $target]);
+        $record = $resolver->resolve();
+
+        if ($record instanceof MenuRecord) {
+            return $record;
+        }
+
+        throw new NotFoundHttpException();
     }
 
     /**

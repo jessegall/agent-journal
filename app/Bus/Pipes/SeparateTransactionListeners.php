@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Bus\Pipes;
 
+use App\Bus\Attributes\Listeners\Durable;
 use App\Bus\Attributes\Listeners\InCommandTransaction;
 use App\Bus\Attributes\Listeners\TransactionListenerConsent;
 use App\Bus\Contracts\Pipe;
@@ -37,10 +38,18 @@ final readonly class SeparateTransactionListeners implements Pipe
     {
         $ordinary = [];
         $inTransaction = [];
+        $durable = [];
 
         foreach ($declarations->events as $event => $listeners) {
             foreach ($listeners as $listener) {
                 $transactionClass = self::transactionClassOf($listener);
+
+                if (self::isDurable($listener)) {
+                    $this->assertDurableOnly($event, $listener, $transactionClass);
+                    $durable[$event][] = $listener;
+
+                    continue;
+                }
 
                 if ($transactionClass === null) {
                     $ordinary[$event][] = $listener;
@@ -66,7 +75,32 @@ final readonly class SeparateTransactionListeners implements Pipe
             $ordinary,
             $declarations->ownership,
             $inCommandTransaction,
+            [...$declarations->durable, ...$durable],
         );
+    }
+
+    /**
+     * Whether the listener's class carries Durable: each fact is written for it, never handed to it after the commit.
+     */
+    private static function isDurable(string $listener): bool
+    {
+        $class = explode('@', $listener, 2)[0];
+
+        return Reflector::find($class)->map(fn (Reflector $type) => $type->hasAttribute(Durable::class))->getOrElse(false);
+    }
+
+    /**
+     * A durable listener takes its facts after the commit, so it cannot also run inside the transaction.
+     *
+     * @param  Reflector<object>|null  $class
+     *
+     * @throws InvalidListener
+     */
+    private function assertDurableOnly(string $event, string $listener, Reflector|null $class): void
+    {
+        if ($class !== null) {
+            throw InvalidListener::durableInTransaction($listener, $event);
+        }
     }
 
     /**

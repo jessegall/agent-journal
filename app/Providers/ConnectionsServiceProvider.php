@@ -8,6 +8,7 @@ use App\Access\Contracts\PolicyCatalogue;
 use App\Access\Contracts\SystemEntryPolicies;
 use App\Access\Dtos\PolicyDefinition;
 use App\Agents\Enums\AccessType;
+use App\Http\Pages\Projects\Resolvers\ListedProjectsResolver;
 use App\Projects\AgentProjectService;
 use App\Projects\Contracts\AgentProjectService as AgentProjects;
 use App\Projects\Contracts\CurrentProject as CurrentProjectContract;
@@ -26,7 +27,6 @@ use App\Projects\ProjectDestination;
 use App\Projects\ProjectDirectory;
 use App\Projects\ProjectJoinValidator;
 use App\Projects\ProjectRowLabel;
-use App\Http\Pages\Projects\Resolvers\ListedProjectsResolver;
 use App\Projects\Support\NoRepositoryAccounts;
 use App\Projects\Support\ProjectExportAttemptRetention;
 use App\Providers\Concerns\LoadsCoreRoutes;
@@ -59,6 +59,7 @@ final class ConnectionsServiceProvider extends ServiceProvider
     private function scheduleAttemptPruning(Schedule $schedule): void
     {
         $schedule->call(fn (ProjectWorktreeService $worktrees) => $worktrees->queuePendingRemovals())->everyMinute();
+
         $schedule->call(fn (ProjectExportAttemptRetention $pruning) => $pruning->prune(CarbonImmutable::now()))
             ->everyMinute();
     }
@@ -66,6 +67,7 @@ final class ConnectionsServiceProvider extends ServiceProvider
     public function boot(PolicyCatalogue $policies, SystemEntryPolicies $entries): void
     {
         $entries->allow(ConnectFoundFolder::ENTRY, ConnectionsPolicy::class);
+
         $policies->register('Core', new PolicyDefinition(
             ConnectionsPolicy::class,
             [AccessType::Read, AccessType::Create, AccessType::Edit, AccessType::Delete],

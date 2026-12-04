@@ -93,9 +93,7 @@ final readonly class ReaderProofCheck
             return ['the run has not ended with its own exit status'];
         }
 
-        $manifest = $this->manifests->stateOf($part);
-
-        if (! $part->capture_state->isComplete() || ! $manifest->isComplete()) {
+        if (! $this->manifests->isCaptureComplete($part)) {
             return ['its captured output is not complete'];
         }
 
@@ -143,7 +141,7 @@ final readonly class ReaderProofCheck
     {
         $partResource = $part->asResource();
 
-        $outcome = $contract->exits->outcomeOf($part->end_code);
+        $outcome = $contract->exits->outcomeOf($partResource->endCode);
 
         return new ProvenBranch(
             $partResource->endCode,

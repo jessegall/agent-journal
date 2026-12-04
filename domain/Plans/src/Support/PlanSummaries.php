@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Plans\Support;
 
+use App\Http\Navigation\Enums\Icon;
 use App\Projects\Dtos\ProjectOwner;
 use App\Records\Contracts\SummaryProvider;
 use App\Records\Dtos\RecordSummary;
@@ -25,6 +26,11 @@ use Illuminate\Database\Eloquent\Collection;
 final readonly class PlanSummaries implements SummaryProvider
 {
     public function __construct(private PlanRepository $plans) {}
+
+    public function icon(): Icon
+    {
+        return Icon::Plan;
+    }
 
     public function requireReadable(string $id): RecordSummary
     {

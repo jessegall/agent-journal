@@ -1,0 +1,10 @@
+{
+  "id": "tools",
+  "panel": {"width": 70, "height": 13, "at": {"from": "center"}, "title": "Project tools"},
+  "components": [
+    {"type": "text", "id": "server", "at": {"from": "top-left", "x": 2, "y": 1}, "text": "Journal    {state.journal}", "tone": "dim"},
+    {"type": "list", "id": "tool", "at": {"from": "top-left", "x": 2, "y": 3}, "width": "panel", "rows": 3, "items": [{"label": "Project push", "value": "push"}, {"label": "Workspace clone", "value": "clone"}, {"label": "Workspace worktree", "value": "worktree"}], "selectable": true},
+    {"type": "button", "id": "run", "at": {"from": "bottom-left", "x": 27, "y": -2}, "text": "Continue", "selectable": true},
+    {"type": "hints", "id": "keys", "actions": ["next", "choose", "start-on-button", "leave"]}
+  ]
+}

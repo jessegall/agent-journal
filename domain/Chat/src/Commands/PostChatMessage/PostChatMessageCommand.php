@@ -15,9 +15,8 @@ use Spatie\LaravelData\Attributes\Validation\Required;
 
 /**
  * Posts the composer's message into a chat with the files attached to it, as a reply when it names the message it
- * answers; the answer is the new message's id.
- *
- * Sending the message reads the sender's membership, reply target and recipients without locking them.
+ * answers; the answer is the new message's id. Sending the message reads the sender's membership, reply target and
+ * recipients without locking them.
  *
  * @extends Command<string>
  */

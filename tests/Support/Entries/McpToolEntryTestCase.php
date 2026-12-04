@@ -11,6 +11,7 @@ use App\Support\Reflection\Reflector;
 use Tests\Support\CommitsHookRows;
 use Tests\Support\Entries\Attributes\TestsMcpTool;
 use Tests\Support\Seeding\TestJournal;
+use Tests\Support\Wire\ScenarioWire;
 use Tests\TestCase;
 
 /**
@@ -37,14 +38,24 @@ abstract class McpToolEntryTestCase extends TestCase
         $call = $this->arrange($this->journal);
         $this->journal->heartbeatOf($call->start)->recordCommands()->recorderReplies($call->replies);
 
-        $response = $this->journal->mcpTool($call->start, $this->toolName(), $call->arguments);
+        $tool = $this->toolName();
 
-        $this->assertSame(200, $response->getStatusCode(), (string) $response->getContent());
-        $this->assertFalse($response->json('result.isError'), (string) $response->getContent());
+        if (getenv('JOURNAL_SCENARIO_WIRE') === '1') {
+            $wire = new ScenarioWire($this->journal, $call->start);
+            $arguments = json_encode((object) $call->arguments, JSON_THROW_ON_ERROR);
+            $result = json_decode($wire->run(['--tool', $tool, $arguments]), true, flags: JSON_THROW_ON_ERROR)['result'];
+        } else {
+            $response = $this->journal->mcpTool($call->start, $tool, $call->arguments);
+            $this->assertSame(200, $response->getStatusCode(), (string) $response->getContent());
+            $result = $response->json('result');
+        }
+
+        $this->assertIsArray($result);
+        $this->assertFalse($result['isError'], json_encode($result, JSON_THROW_ON_ERROR));
 
         $this->journal->assertDispatchedOnlyDeclared(DeclaredCommands::ofTool($this->tool()), $this->tool())
             ->assertDispatchedExactly($call->expected);
-        $this->assertNotSame('', (string) $response->json('result.content.0.text'), 'The tool answered no text.');
+        $this->assertNotSame('', (string) $result['content'][0]['text'], 'The tool answered no text.');
     }
 
     public function test_an_unsigned_frame_and_a_profile_without_the_tool_are_refused(): void

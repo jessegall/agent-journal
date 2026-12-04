@@ -21,7 +21,9 @@ final readonly class ApplyProfileSettingsHandler implements CommandHandler
 {
     public function __construct(private ProfileSettingsService $settings) {}
 
-    /** @return Generator<int, ActivateProfilesCommand|SetProfileSkillAccessCommand, ProfileActivation|null, int> */
+    /**
+     * @return Generator<int, ActivateProfilesCommand|SetProfileSkillAccessCommand, ProfileActivation|null, int>
+     */
     public function handle(ApplyProfileSettingsCommand $command): Generator
     {
         $draft = ProfileDraft::findLockedForProfile($command->profile);
@@ -30,12 +32,16 @@ final readonly class ApplyProfileSettingsHandler implements CommandHandler
         $this->settings->assertCanSave($profile, $command->activeRevision, $settings);
 
         $proposal = ProfileProposal::amendSettings(new ProfileSettingsAmendment(
-            $command->profile, $command->activeRevision, $settings,
+            $command->profile,
+            $command->activeRevision,
+            $settings,
         ));
+
         yield new ActivateProfilesCommand($proposal);
 
         $skills = $settings->skills;
         usort($skills, fn ($left, $right) => $left->skill <=> $right->skill);
+
         foreach ($skills as $change) {
             yield new SetProfileSkillAccessCommand($command->profile->key, $change->skill, $change->access);
         }

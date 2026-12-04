@@ -10,10 +10,12 @@ use App\Agents\Models\AgentSession;
 use App\Messages\Commands\SendMessage\SendMessageCommand;
 use Carbon\CarbonImmutable;
 use Domain\Chat\Data\AgentOptionData;
+use Domain\Chat\Data\AgentPageCursorData;
 use Domain\Chat\Support\AgentList;
 use Domain\Chat\Tests\Fixtures\ChatFixtures;
 use Domain\Chat\Tests\TestCase;
 use Illuminate\Support\Facades\DB;
+use Spatie\LaravelData\Optional;
 use Tests\Support\CommitsHookRows;
 use Tests\Support\Entries\Attributes\TestsMachinery;
 
@@ -113,7 +115,7 @@ final class AgentListingTest extends TestCase
         DB::enableQueryLog();
         $first = $listing->firstPageWith([]);
         $firstReads = count(DB::getQueryLog());
-        $this->assertNotNull($first->next, 'The first page names no next page.');
+        $this->assertInstanceOf(AgentPageCursorData::class, $first->next);
         DB::flushQueryLog();
         $second = $listing->pageAfter($first->next);
         $secondReads = count(DB::getQueryLog());
@@ -132,7 +134,7 @@ final class AgentListingTest extends TestCase
                 AgentList::PAGE_SIZE,
                 [],
                 Agent::query()->count(),
-                null,
+                true,
                 $firstReads,
                 [AgentList::PAGE_SIZE + 1, $secondIds[0]],
             ],
@@ -141,7 +143,7 @@ final class AgentListingTest extends TestCase
                 count($firstIds),
                 array_values(array_intersect($firstIds, $secondIds)),
                 count($firstIds) + count($secondIds),
-                $second->next,
+                $second->next instanceof Optional,
                 $secondReads,
                 [count($withChosen), $withChosen[array_key_last($withChosen)]],
             ],

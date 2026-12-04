@@ -10,12 +10,9 @@ use App\Mcp\Data\ToolResult;
 use App\Mcp\Support\Continuation;
 use App\Mcp\Support\ToolArguments;
 use App\Shell\Enums\ReadView;
-use App\Support\Assign\AssignmentHolder;
-use App\Support\Assign\Data\AssignmentData;
 use App\Support\Reads\Data\ReadRequest;
 use Domain\Tasks\Contracts\TaskRepository;
 use Domain\Tasks\Data\TaskDetails;
-use Domain\Tasks\Data\TaskExecutionData;
 use Domain\Tasks\Data\TaskText;
 use Domain\Tasks\Dtos\TaskBriefLocation;
 use Domain\Tasks\Exceptions\TaskLocationUnavailable;
@@ -57,7 +54,7 @@ final readonly class TaskReadResult
         $cursor = $arguments->continuation();
         $view = $this->view($cursor, $arguments);
         $task = $this->tasks->details($taskId, $view);
-        $summary = $this->summary($task);
+        $summary = $task->summaryFields();
         $text = $this->text($task);
         $encoded = json_encode($text, JSON_THROW_ON_ERROR);
 
@@ -98,25 +95,7 @@ final readonly class TaskReadResult
         $read = new Continuation(self::TOOL, $taskId, [], 1, revision: $task->revision);
         $position = $this->fields->startAt($read, $text, TaskBriefLocation::FIELD, $line, $character);
 
-        return $this->fields->page($this->summary($task), $text, $position, 'task_id');
-    }
-
-    /**
-     * @return array<string, mixed>
-     */
-    private function summary(TaskDetails $task): array
-    {
-        return [
-            'task_id' => $task->id,
-            'number' => $task->number,
-            'title' => $task->title,
-            'state' => $task->status->value,
-            'revision' => $task->revision,
-            'holder' => $task->holder->map(
-                fn (AssignmentHolder $holder) => AssignmentData::ofHolder($holder)->toArray(),
-            )->getOrElse(null),
-            'execution' => TaskExecutionData::fieldsOf($task->execution),
-        ];
+        return $this->fields->page($task->summaryFields(), $text, $position, 'task_id');
     }
 
     /**

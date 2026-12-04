@@ -67,19 +67,7 @@ final readonly class MarkdownText
 
     private static function parseBody(string $text, bool $isClosedFence): self
     {
-        if (! mb_check_encoding($text, 'UTF-8')) {
-            throw MarkdownInvalid::encoding();
-        }
-
-        $normalised = str_replace(["\r\n", "\r"], "\n", $text);
-
-        if (trim($normalised) === '') {
-            throw ContentMissing::field('body');
-        }
-
-        if (strlen($normalised) > self::BODY_BYTES) {
-            throw ContentTooLarge::field('body', self::BODY_BYTES.' bytes');
-        }
+        $normalised = self::checkedText($text, 'body', self::BODY_BYTES);
 
         return new self($normalised, self::outlineOf($normalised, $isClosedFence));
     }
@@ -91,19 +79,29 @@ final readonly class MarkdownText
      */
     public static function comment(string $text): string
     {
+        return self::checkedText($text, 'comment', self::COMMENT_BYTES);
+    }
+
+    /**
+     * The text with its line ends made \n, refused when it is not UTF-8, blank, or larger than the byte limit.
+     */
+    private static function checkedText(string $text, string $field, int $byteLimit): string
+    {
         if (! mb_check_encoding($text, 'UTF-8')) {
             throw MarkdownInvalid::encoding();
         }
 
-        if (trim($text) === '') {
-            throw ContentMissing::field('comment');
+        $normalised = str_replace(["\r\n", "\r"], "\n", $text);
+
+        if (trim($normalised) === '') {
+            throw ContentMissing::field($field);
         }
 
-        if (strlen($text) > self::COMMENT_BYTES) {
-            throw ContentTooLarge::field('comment', self::COMMENT_BYTES.' bytes');
+        if (strlen($normalised) > $byteLimit) {
+            throw ContentTooLarge::field($field, $byteLimit.' bytes');
         }
 
-        return str_replace(["\r\n", "\r"], "\n", $text);
+        return $normalised;
     }
 
     /**
@@ -351,7 +349,18 @@ final readonly class MarkdownText
      */
     public function lines(int $first, int $last): string
     {
-        return implode("\n", array_slice(explode("\n", $this->text), $first - 1, $last - $first + 1));
+        return self::linesOf($this->text, $first, $last);
+    }
+
+    /**
+     * The lines of a text from first to last, counted from 1.
+     */
+    public static function linesOf(string $text, int $first, int $last): string
+    {
+        $count = $last - $first + 1;
+        $lines = array_slice(explode("\n", $text), $first - 1, $count);
+
+        return implode("\n", $lines);
     }
 
     /**

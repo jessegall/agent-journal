@@ -42,7 +42,7 @@ enum UnsupportedKeyword: string
             }
         }
 
-        throw ShellGrammarStopped::invalid(AgentText::of('core.shell.keyword_missing'), $cursor->position());
+        throw $cursor->stoppedWith(AgentText::of('core.shell.keyword_missing'));
     }
 
     /**

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Resources;
 
+use App\Data\Attributes\Rules\ExternalId;
 use Carbon\CarbonImmutable;
 use Domain\Integrations\Data\GithubCloneOutputData;
 use Domain\Integrations\Enums\GithubImportStatus;
@@ -21,8 +22,10 @@ final class GithubImportResource extends Resource
     public function __construct(
         #[Ulid]
         public readonly string $id,
+        #[ExternalId('GitHub')]
         public readonly string $repositoryId,
         public readonly string $fullName,
+        #[ExternalId('Host')]
         public readonly string $exportId,
         public readonly GithubImportStatus $status,
         public readonly string|null $failure,

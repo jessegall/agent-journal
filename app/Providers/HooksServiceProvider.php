@@ -34,25 +34,25 @@ use App\Projects\Contracts\Work\StackTransaction as StackTransactionContract;
 use App\Providers\Concerns\LoadsCoreRoutes;
 use App\Scripts\NoStopPreparation;
 use App\Sessions\Contracts\StartTransaction;
+use App\Sessions\Exceptions\InvalidBaseState;
 use App\Sessions\Models\StopCheck;
 use App\Sessions\States\Support\SessionBaseStates;
 use App\Skills\Contracts\Work\StackTransactionRunner;
 use App\States\ActorStackSessionProvider;
 use App\States\AgentFocusStore;
-use App\States\AgentStacks;
 use App\States\AgentState;
+use App\States\CallerStackTargets;
 use App\States\Contracts\FrameFactory as FrameFactoryContract;
 use App\States\Contracts\StackInspectionQuery as StackInspectionQueryContract;
 use App\States\Contracts\StateBuilder as StateBuilderContract;
 use App\States\Contracts\StateTypes as StateTypesContract;
 use App\States\Contracts\Work\AgentFocusStore as AgentFocusStoreContract;
-use App\States\Contracts\Work\AgentStacks as AgentStacksContract;
+use App\States\Contracts\Work\CallerStackTargets as CallerStackTargetsContract;
 use App\States\Contracts\Work\CurrentState as CurrentStateContract;
 use App\States\Contracts\Work\IncomingWorkRegistry as IncomingWorkRegistryContract;
 use App\States\Contracts\Work\UserStack as UserStackContract;
 use App\States\CurrentState;
 use App\States\Declarations\StateMethods;
-use App\States\Exceptions\InvalidBaseState;
 use App\States\FrameFactory;
 use App\States\IncomingWorkRegistry;
 use App\States\RootState;
@@ -88,7 +88,7 @@ final class HooksServiceProvider extends ServiceProvider
 
         Event::clearResolvedInstance('events');
 
-        $this->app->bind(AgentStacksContract::class, AgentStacks::class);
+        $this->app->bind(CallerStackTargetsContract::class, CallerStackTargets::class);
         $this->app->bind(StateBuilderContract::class, StateBuilder::class);
         $this->app->scoped(StatePushes::class, StackStatePushService::class);
         $this->app->bind(AgentFocusStoreContract::class, AgentFocusStore::class);

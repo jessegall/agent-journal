@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Skills\Enums;
 
 use App\Http\Pages\ListPage\Contracts\ItemFilter;
+use App\Http\View\Skills\SkillRow;
 
 /**
  * The Skills page's filters: every skill, which it shows when none is chosen, the ones on, or the ones off.

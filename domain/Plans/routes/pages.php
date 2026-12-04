@@ -20,19 +20,19 @@ use Domain\Plans\Http\Controllers\UndoPlanGraphPageController;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware(['web', 'auth', 'journal.user', 'journal.domain:Plans'])->group(function (): void {
-    Route::get('plans', [PlansController::class, 'index'])
+    Route::get('plans', PlansController::class)
         ->name('plans.list')
         ->defaults(DeclaredPages::PAGE_MARK, true);
 
-    Route::get('plans/{plan}/tasks/{task}', [PlansController::class, 'planTask'])
+    Route::get('plans/{plan}/tasks/{task}', PlansController::class)
         ->name('plans.plan-task')
         ->defaults(DeclaredPages::PAGE_MARK, true);
 
-    Route::get('plans/{plan}', [PlansController::class, 'plan'])
+    Route::get('plans/{plan}', PlansController::class)
         ->name('plans.plan')
         ->defaults(DeclaredPages::PAGE_MARK, true);
 
-    Route::get('plans/{plan}/phases/{phase}', [PlansController::class, 'phase'])
+    Route::get('plans/{plan}/phases/{phase}', PlansController::class)
         ->name('plans.phase')
         ->defaults(DeclaredPages::PAGE_MARK, true);
 

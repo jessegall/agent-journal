@@ -45,9 +45,9 @@ describe("the Plans page", () => {
             attachTo: document.body,
             props: {
                 layout: listPageLayout({ rows: [row], actions: { primary: newPlan, secondary: [], menu: [], menuLabel: "More" }, forms: [planForm] }),
-                reader: null,
-                phase: null,
-                planTask: null,
+                reader: undefined,
+                phase: undefined,
+                planTask: undefined,
             },
         });
 

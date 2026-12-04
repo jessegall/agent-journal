@@ -11,7 +11,9 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[TypeScript]
 final class ShellData extends Data
 {
-    /** @param array<string, string> $schemes */
+    /**
+     * @param  array<string, string>  $schemes
+     */
     public function __construct(
         public readonly string $breadcrumbLabel,
         public readonly string $actionsLabel,

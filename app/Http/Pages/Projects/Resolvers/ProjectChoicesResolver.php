@@ -9,12 +9,16 @@ use App\Projects\Data\ProjectChoiceData;
 use App\Projects\Data\ProjectData;
 use App\Projects\Models\ProjectFolder;
 
-/** @extends Resolver<list<ProjectChoiceData>> */
+/**
+ * @extends Resolver<list<ProjectChoiceData>>
+ */
 final class ProjectChoicesResolver extends Resolver
 {
     public function __construct(private readonly ListedProjectsResolver $projects) {}
 
-    /** @return list<ProjectChoiceData> */
+    /**
+     * @return list<ProjectChoiceData>
+     */
     public function resolve(): array
     {
         $projects = $this->projects->resolve();

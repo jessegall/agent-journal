@@ -4,16 +4,17 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Support\Docking;
 
+use App\Http\Navigation\Enums\Icon;
 use App\Records\Pages\Data\RecordCard;
 use Domain\Chat\Contracts\Docking\CardContext;
 use Domain\Chat\Contracts\Docking\Dockable;
 use Domain\Chat\Dtos\DockDefinition;
 use Domain\Chat\Support\Cards\DockCard;
 use Domain\Chat\Support\Cards\DockDestination;
+use Domain\Chat\Support\Cards\DockHeader;
 use Domain\Chat\Support\Cards\DockIdentity;
 use Domain\Chat\Support\Cards\Stack;
 use Domain\Chat\Support\Cards\Subtitle;
-use Domain\Chat\Support\Cards\Title;
 
 /**
  * A record whose owner composes no card of its own, docked as its link card shows it: its title, its abstract when it
@@ -30,13 +31,11 @@ final readonly class LinkCardDockable implements Dockable
 
     public function composeDockCard(CardContext $context): DockCard
     {
-        $title = new Title('title', $this->record->title);
-
-        $root = $this->root($title);
+        $header = new DockHeader($this->record->title, Icon::File);
 
         $open = $this->open($context);
 
-        return DockCard::named($this->record->title, $root, $open);
+        return DockCard::named($header, $this->root(), $open);
     }
 
     private function open(CardContext $context): DockDestination|null
@@ -48,12 +47,12 @@ final readonly class LinkCardDockable implements Dockable
         return $context->permittedDestination($this->page)->getOrElse(null);
     }
 
-    private function root(Title $title): Stack
+    private function root(): Stack
     {
         if ($this->record->abstract === null) {
-            return Stack::root($title);
+            return Stack::root();
         }
 
-        return Stack::root($title, new Subtitle('abstract', $this->record->abstract));
+        return Stack::root(new Subtitle('abstract', $this->record->abstract));
     }
 }

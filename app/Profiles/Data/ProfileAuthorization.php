@@ -106,7 +106,9 @@ final class ProfileAuthorization extends Data
         return clone ($this, ['refusedCommands' => $refused]);
     }
 
-    /** @param list<PolicyGrant> $grants */
+    /**
+     * @param  list<PolicyGrant>  $grants
+     */
     public function withGrants(array $grants): self
     {
         return clone ($this, ['grants' => $grants]);
@@ -120,7 +122,11 @@ final class ProfileAuthorization extends Data
      */
     public function withDispatch(ProfileKey $key, bool|null $canDispatch, bool $canDispatchNative): self
     {
-        $settings = ['canDispatchSubagents' => $canDispatch, 'canDispatchNativeSubagents' => $canDispatchNative];
+        $settings = [
+            'canDispatchSubagents' => $canDispatch,
+            'canDispatchNativeSubagents' => $canDispatchNative,
+        ];
+
         $authorization = clone ($this, $settings);
 
         if ($canDispatch === true && in_array(DispatchSubagentCommand::class, $this->refusedCommands, true)) {

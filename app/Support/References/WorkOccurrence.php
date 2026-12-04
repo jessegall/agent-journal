@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Support\References;
 
 use App\States\Engine\Enums\NoSubject;
+use App\States\Engine\References\Exceptions\WorkOccurrenceStale;
 use App\States\References\SubjectReference;
 
 /**
@@ -15,8 +16,7 @@ final readonly class WorkOccurrence
 {
     public function __construct(
         public string $typeKey,
-        public string $subjectId,
-        public int $occurrence,
+        public SubjectReference|NoSubject $subject,
     ) {}
 
     /**
@@ -24,11 +24,33 @@ final readonly class WorkOccurrence
      */
     public static function of(string $typeKey, SubjectReference|NoSubject $subject): self
     {
-        if ($subject instanceof SubjectReference) {
-            return new self($typeKey, $subject->id, $subject->runNumber);
+        return new self($typeKey, $subject);
+    }
+
+    /**
+     * The id of the subject the work is about.
+     *
+     * @throws WorkOccurrenceStale when the work is about no subject
+     */
+    public function subjectId(): string
+    {
+        if (! $this->subject instanceof SubjectReference) {
+            throw WorkOccurrenceStale::withoutSubject($this->typeKey);
         }
 
-        return new self($typeKey, '', 0);
+        return $this->subject->id;
+    }
+
+    /**
+     * The run of the subject this occurrence is; the only one, 0, for work about no subject.
+     */
+    public function occurrenceNumber(): int
+    {
+        if ($this->subject instanceof SubjectReference) {
+            return $this->subject->runNumber;
+        }
+
+        return 0;
     }
 
     /**
@@ -36,7 +58,9 @@ final readonly class WorkOccurrence
      */
     public function lockKey(): string
     {
-        return "{$this->typeKey}/{$this->subjectId}";
+        $subjectId = $this->subject instanceof SubjectReference ? $this->subject->id : '';
+
+        return "{$this->typeKey}/{$subjectId}";
     }
 
     public function isSameWorkAs(self $other): bool
@@ -46,6 +70,9 @@ final readonly class WorkOccurrence
 
     public function description(): string
     {
-        return "{$this->typeKey} {$this->subjectId} occurrence {$this->occurrence}";
+        $subjectId = $this->subject instanceof SubjectReference ? $this->subject->id : '';
+        $number = $this->occurrenceNumber();
+
+        return "{$this->typeKey} {$subjectId} occurrence {$number}";
     }
 }

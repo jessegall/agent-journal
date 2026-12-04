@@ -21,7 +21,9 @@ final class DocumentRootState extends SessionRootState
         parent::__construct($start);
     }
 
-    /** @return Generator<int, AgentState> */
+    /**
+     * @return Generator<int, AgentState>
+     */
     public function onDocumentOpened(DocumentOpened $event): Generator
     {
         if ($event->author->isAgentOf($this->target->agentId)) {

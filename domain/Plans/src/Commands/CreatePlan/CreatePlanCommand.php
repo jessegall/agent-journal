@@ -7,7 +7,7 @@ namespace Domain\Plans\Commands\CreatePlan;
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
 use App\Bus\Command;
-use App\Data\Validation\OneLine;
+use App\Data\Attributes\Rules\OneLine;
 use App\Projects\Contracts\ProjectCommand;
 use App\Projects\Dtos\ProjectOwner;
 use Domain\Plans\Enums\PlanType;

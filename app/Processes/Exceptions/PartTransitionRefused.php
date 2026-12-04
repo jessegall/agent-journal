@@ -21,4 +21,9 @@ final class PartTransitionRefused extends LogicException
     {
         return new self('A part ends only once its process ended and its streams are drained.');
     }
+
+    public static function unavailableWithoutReason(): self
+    {
+        return new self('A part whose exit is unavailable was stored without its reason.');
+    }
 }

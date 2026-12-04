@@ -19,7 +19,7 @@ const views = [
     { label: "Sequences", href: "/sequences", isCurrent: true },
     { label: "Runs", href: "/sequences/runs", isCurrent: false },
 ];
-const base = { layout: listPageLayout({ rows: [release], views }), chosen: undefined, editor: null };
+const base = { layout: listPageLayout({ rows: [release], views }), chosen: undefined, editor: undefined };
 
 describe("the Sequences page", () => {
     it("lists the sequences with their step count and offers the runs view", () => {

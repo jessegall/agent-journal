@@ -111,10 +111,7 @@ class User extends Authenticatable implements
      */
     public static function create(string $name, string $email, string $password): self
     {
-        $user = new self();
-        $user->name = $name;
-        $user->email = $email;
-        $user->password = $password;
+        $user = self::unsavedWith($name, $email, $password);
         $user->save();
 
         return $user;
@@ -125,11 +122,7 @@ class User extends Authenticatable implements
      */
     public static function createForInstallation(string $name, string $email, string $password): self
     {
-        $owner = new self();
-        $owner->name = $name;
-        $owner->email = $email;
-        $owner->password = $password;
-        $owner->setAttribute($owner->getKeyName(), $owner->newUniqueId());
+        $owner = self::unsavedWith($name, $email, $password);
 
         // The inserted row is returned as it is, so its caller sees wasRecentlyCreated; an owner already there is read.
         if ($owner->insertIfAbsent()) {
@@ -196,6 +189,19 @@ class User extends Authenticatable implements
 
     // ----------[ Queries ]----------
 
+    /**
+     * A user with its name, email and password, not saved yet.
+     */
+    private static function unsavedWith(string $name, string $email, string $password): self
+    {
+        $user = new self();
+        $user->name = $name;
+        $user->email = $email;
+        $user->password = $password;
+
+        return $user;
+    }
+
     #[Override]
     public static function storedType(): string
     {
@@ -212,6 +218,7 @@ class User extends Authenticatable implements
         if (is_string($id)) {
             return $id;
         }
+
         return null;
     }
 

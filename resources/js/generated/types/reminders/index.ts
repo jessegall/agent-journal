@@ -1,4 +1,5 @@
 import { Icon, RowMark, ListPageLayoutData } from '../core';
+import { RecordMenuTargetData } from '../shell';
 export type ReminderResource = {
 readonly id: string,
 readonly actorType: string,
@@ -20,6 +21,7 @@ readonly icon: Icon | null,
 readonly mark: RowMark | null,
 readonly markLabel: string | null,
 readonly groupLabel?: string,
+readonly contextMenu?: RecordMenuTargetData,
 };
 export type ReminderStatus = 'open' | 'done' | 'cancelled';
 export type RemindersPage = {

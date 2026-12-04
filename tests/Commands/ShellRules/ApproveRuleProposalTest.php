@@ -7,6 +7,7 @@ namespace Tests\Commands\ShellRules;
 use App\Bus\Exceptions\CommandAdmissionRefused;
 use App\Projects\CurrentProject;
 use App\Projects\Dtos\ProjectSelection;
+use App\Records\Exceptions\RecordUnavailable;
 use App\Shell\Commands\ApproveRuleProposal\ApproveRuleProposalCommand;
 use App\Shell\Commands\ProveReader\ProveReaderCommand;
 use App\Shell\Commands\SaveShellRule\SaveShellRuleCommand;
@@ -26,7 +27,6 @@ use App\Shell\Exceptions\ApprovalRefused;
 use App\Shell\Models\ClassificationRule;
 use App\Shell\Models\RuleProposal;
 use App\Shell\Models\RuleRevision;
-use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Support\Facades\Event;
 use Tests\Fixtures\Processes\AcmeDeclarations;
 use Tests\Support\Entries\Attributes\TestsCommand;
@@ -116,7 +116,7 @@ final class ApproveRuleProposalTest extends TestCase
             fn () => $this->app->make(CurrentProject::class)->within($shop, fn () => $this->journal->runUnkeyed(
                 new ApproveRuleProposalCommand($proposal->id, new OwnerApproval(1, 0, [], 'b')),
             )),
-            ModelNotFoundException::class,
+            RecordUnavailable::class,
         );
     }
 

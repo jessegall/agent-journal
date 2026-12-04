@@ -8,8 +8,8 @@ use Domain\Chat\Contracts\Docking\DockPart;
 use Domain\Chat\Exceptions\DockCardInvalid;
 
 /**
- * A docked source as its owner composed it: an accessible name, the page it opens when the viewer may open one, and
- * one root part. A card past the node or byte budget is marked to show only its safe summary.
+ * A docked source as its owner composed it: the header every card shows, the page it opens when the viewer may open
+ * one, and one root part under the header. A card past the node or byte budget is marked to show only its summary.
  */
 final readonly class DockCard
 {
@@ -18,37 +18,33 @@ final readonly class DockCard
     public const int BYTE_LIMIT = 32 * 1024;
 
     private function __construct(
-        public string $accessibleName,
+        public DockHeader $header,
         public DockPart $root,
         public DockDestination|null $open,
         public bool $isOverBudget,
     ) {}
 
     /**
-     * A card whose parts stand one under another at its root.
+     * A card whose parts stand one under another under its header.
      *
      * @throws DockCardInvalid
      */
-    public static function ofParts(string $accessibleName, DockPart ...$parts): self
+    public static function ofParts(DockHeader $header, DockPart ...$parts): self
     {
-        return self::named($accessibleName, Stack::root(...$parts));
+        return self::named($header, Stack::root(...$parts));
     }
 
     /**
      * @throws DockCardInvalid
      */
-    public static function named(string $accessibleName, DockPart $root, DockDestination|null $open = null): self
+    public static function named(DockHeader $header, DockPart $root, DockDestination|null $open = null): self
     {
-        if (trim($accessibleName) === '') {
-            throw DockCardInvalid::blankName();
-        }
-
         $nodes = self::checkedNodeCount($root);
 
         $isOverBudget = $nodes > self::NODE_LIMIT || strlen((string) json_encode($root)) > self::BYTE_LIMIT;
 
         return new self(
-            $accessibleName,
+            $header,
             $root,
             $open,
             $isOverBudget,

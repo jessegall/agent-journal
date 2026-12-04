@@ -1,0 +1,37 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Accounts\Commands\EnsureScenarioAccount;
+
+use App\Accounts\Commands\StartSignIn\StartSignInCommand;
+use App\Accounts\Commands\SubmitSignInCode\SubmitSignInCodeCommand;
+use App\Accounts\Enums\SignInMethod;
+use App\Accounts\Models\Account;
+use App\Bus\Attributes\AtomicChildren;
+use App\Bus\Contracts\CommandHandler;
+use App\Drivers\Scenario\ScenarioDriver;
+use Generator;
+
+#[AtomicChildren('the replay account is signed in whole or not at all')]
+final readonly class EnsureScenarioAccountHandler implements CommandHandler
+{
+    /**
+     * The word the scenario sign-in takes in place of a key.
+     */
+    private const string PASTED_WORD = 'scenario';
+
+    /**
+     * @return Generator<int, StartSignInCommand|SubmitSignInCodeCommand, mixed, void>
+     */
+    public function handle(EnsureScenarioAccountCommand $command): Generator
+    {
+        if (Account::hasAnyOf(ScenarioDriver::KEY)) {
+            return;
+        }
+
+        $attemptId = yield new StartSignInCommand(ScenarioDriver::KEY, SignInMethod::ApiKey);
+
+        yield new SubmitSignInCodeCommand($attemptId, self::PASTED_WORD);
+    }
+}

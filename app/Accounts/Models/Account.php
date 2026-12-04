@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Accounts\Models;
 
 use App\Accounts\AccountLoginService;
+use App\Accounts\Eloquent\AccountOwnerScope;
 use App\Accounts\Enums\SignInMethod;
 use App\Accounts\Events\AccountAdded;
 use App\Accounts\Events\AccountRemoved;
@@ -17,7 +18,6 @@ use App\Mcp\Concerns\BoundedReads;
 use App\Mcp\Concerns\Linkable;
 use App\Records\Contracts\ReadableModel;
 use App\Support\Eloquent\Accessor;
-use App\Support\Eloquent\AccountOwnerScope;
 use App\Support\Eloquent\Contracts\EventSource;
 use App\Support\Eloquent\JournalModel;
 use Carbon\CarbonImmutable;
@@ -204,6 +204,14 @@ final class Account extends JournalModel implements EventSource, ReadableModel
     public static function findListedPage(int $page, int $size): LengthAwarePaginator
     {
         return self::query()->byLabel()->paginate($size, ['*'], 'page', $page);
+    }
+
+    /**
+     * Whether the driver has an account, asked by the journal's own seeding, which acts for nobody.
+     */
+    public static function hasAnyOf(string $driver): bool
+    {
+        return self::query()->withoutGlobalScope(AccountOwnerScope::class)->ofDriver($driver)->exists();
     }
 
     /**

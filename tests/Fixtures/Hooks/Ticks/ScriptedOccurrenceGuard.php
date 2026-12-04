@@ -27,7 +27,7 @@ final class ScriptedOccurrenceGuard implements WorkOccurrenceGuard
     {
         $this->checked[] = $occurrence;
 
-        if (in_array($occurrence->subjectId, $this->finishedSubjects, true)) {
+        if (in_array($occurrence->subjectId(), $this->finishedSubjects, true)) {
             throw WorkOccurrenceStale::for($occurrence);
         }
     }

@@ -7,6 +7,7 @@ namespace App\Support\Eloquent;
 use App\Actors\Contracts\ActorVisibility;
 use App\Actors\Contracts\CurrentActor;
 use Illuminate\Container\Container;
+use Illuminate\Contracts\Routing\UrlRoutable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
@@ -15,7 +16,7 @@ use Illuminate\Database\Eloquent\Model;
  * The read for whoever acts in this request, for a model whose owner scope gives each actor its own rows: the
  * visibility provider of the actor's type decides which rows that is.
  *
- * @phpstan-require-implements \Illuminate\Contracts\Routing\UrlRoutable
+ * @phpstan-require-implements UrlRoutable
  */
 trait ReadsForActor
 {

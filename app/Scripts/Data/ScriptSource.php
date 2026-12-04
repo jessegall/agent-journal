@@ -55,6 +55,28 @@ final class ScriptSource extends Data
         return $this->text === '' && $this->commands === [];
     }
 
+    public function appending(self $template): self
+    {
+        $commands = $this->definitions();
+
+        foreach ($template->commands as $command) {
+            if (isset($commands[$command->key]) && $commands[$command->key]->toArray() !== $command->toArray()) {
+                throw ProfileDraftRefused::templateCommandConflict($command->key);
+            }
+
+            $commands[$command->key] = $command;
+        }
+
+        $separator = $this->text === '' || $template->text === '' ? '' : "\n\n";
+
+        return new self($this->text.$separator.$template->text, array_values($commands));
+    }
+
+    public function withText(string $text): self
+    {
+        return new self($text, $this->commands);
+    }
+
     public function digest(): string
     {
         return hash('sha256', $this->text);

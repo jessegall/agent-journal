@@ -10,10 +10,14 @@ use App\Scripts\Contracts\ScriptedMoments;
 use App\States\AgentState;
 use App\States\Contracts\Events\Event;
 use App\States\Decisions\Contracts\ReplyPart;
+use App\States\Decisions\RecoveryOffers;
+use App\States\Decisions\WorkPlacement;
 use App\States\Engine\Contracts\Work\TickableState;
+use App\States\Engine\Enums\StackMoment;
 use App\States\Exceptions\InvalidStateClass;
 use App\States\Exceptions\InvalidStateMethod;
 use App\States\Inputs\Contracts\HookHandler;
+use App\States\StateParticipant;
 use App\Support\Reflection\DeclaredType;
 use App\Support\Reflection\ReflectedMethod;
 use App\Support\Reflection\Reflector;
@@ -43,7 +47,7 @@ final class StateMethods
     ];
 
     /**
-     * @var array<class-string<AgentState>, array{
+     * @var array<class-string<StateParticipant>, array{
      *     methods: array<string, StateMethod>, events: array<class-string<Event>, StateMethod>
      * }>
      */
@@ -52,7 +56,7 @@ final class StateMethods
     /**
      * The event listeners the state class declares, by event.
      *
-     * @param  class-string<AgentState>  $class
+     * @param  class-string<StateParticipant>  $class
      * @return array<class-string<Event>, StateMethod>
      */
     public function eventsOf(string $class): array
@@ -64,7 +68,7 @@ final class StateMethods
      * The state's method that listens to the event: the one typed on its class, or else the one typed on a group it
      * belongs to.
      *
-     * @param  class-string<AgentState>  $class
+     * @param  class-string<StateParticipant>  $class
      * @return Option<StateMethod>
      */
     public function methodFor(string $class, Event $event): Option
@@ -110,10 +114,12 @@ final class StateMethods
             && Reflector::factory()->is($parameterClass, Event::class);
 
         if (Reflector::of(AgentState::class)->hasMethod($name)
-            || Reflector::of(TickableState::class)->hasMethod($name)) {
+            || Reflector::of(TickableState::class)->hasMethod($name)
+            || StackMoment::tryFrom($name) !== null) {
             if ($takesEvent && $name !== self::LISTENS_TO) {
                 throw InvalidStateMethod::for($method, 'uses a reserved state method name for an event listener.');
             }
+
             return null;
         }
 
@@ -141,7 +147,12 @@ final class StateMethods
             throw InvalidStateMethod::for($method, "must be named {$expected}.");
         }
 
-        if (! $this->repliesAsHooksDo($method)) {
+        $returnsStackWork = $method->returnType()
+            ->map(fn (DeclaredType $type) => $type->isNamedAs(WorkPlacement::class)
+                || $type->isNamedAs(RecoveryOffers::class))
+            ->getOrElse(false);
+
+        if (! $returnsStackWork && ! $this->repliesAsHooksDo($method)) {
             throw InvalidStateMethod::for($method, 'must return void or what a hook returns: an AnswerPart, a Command, an Event, an AgentState to push or a Generator of them, never null, an array or an iterable.');
         }
 
@@ -194,7 +205,7 @@ final class StateMethods
      */
     private function declarationsFor(string $class): array
     {
-        if (! Reflector::factory()->isSubclassOf($class, AgentState::class)) {
+        if (! Reflector::factory()->isSubclassOf($class, StateParticipant::class)) {
             throw InvalidStateClass::for($class);
         }
 
@@ -202,7 +213,7 @@ final class StateMethods
     }
 
     /**
-     * @param  Reflector<AgentState>  $state
+     * @param  Reflector<StateParticipant>  $state
      * @return array{methods: array<string, StateMethod>, events: array<class-string<Event>, StateMethod>}
      */
     private function discover(Reflector $state): array
@@ -273,7 +284,7 @@ final class StateMethods
 
     private function isHookOverride(ReflectedMethod $method, ReflectedMethod $hook): bool
     {
-        if ($method->declaringClass()->name() === AgentState::class) {
+        if ($method->declaringClass()->name() === StateParticipant::class) {
             return false;
         }
 

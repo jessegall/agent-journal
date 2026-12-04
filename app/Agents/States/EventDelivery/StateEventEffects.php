@@ -132,10 +132,15 @@ final readonly class StateEventEffects
             return $this->requestKey->within($key, fn () => $this->runGuarded($replied, $origin));
         }
 
-        return $this->runGuarded($replied, $origin);
+        // A state's effect is a part of the request of its own, so it never takes the receipt of the request's command.
+        $part = "state-{$origin->dispatch->id}-{$position}";
+
+        return $this->requestKey->forPart($part, fn () => $this->runGuarded($replied, $origin));
     }
 
-    /** @param Command<mixed> $replied */
+    /**
+     * @param  Command<mixed>  $replied
+     */
     private function runGuarded(Command $replied, StateEventOrigin $origin): CommandOriginStatus
     {
         return $this->bus->runGuarded($replied, fn () => $this->guard->check($origin));

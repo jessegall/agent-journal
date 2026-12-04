@@ -10,7 +10,9 @@ use Domain\Integrations\Enums\IntegrationProvider;
 use Domain\Integrations\Http\Requests\IntegrationsRequest;
 use Spatie\LaravelData\Optional;
 
-/** @extends Resolver<GithubConnectionData|Optional> */
+/**
+ * @extends Resolver<GithubConnectionData|Optional>
+ */
 final class GithubConnectionResolver extends Resolver
 {
     public function __construct(

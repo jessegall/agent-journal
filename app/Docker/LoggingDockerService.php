@@ -30,6 +30,11 @@ final readonly class LoggingDockerService implements DockerServiceContract
         $this->logged('build image', $image->name(), fn () => $this->docker->buildImage($image));
     }
 
+    public function hasImage(string $name): bool
+    {
+        return $this->logged('find image', $name, fn () => $this->docker->hasImage($name));
+    }
+
     public function startContainer(ContainerStart $start): Container
     {
         return $this->logged('start container', $start->name, fn () => $this->docker->startContainer($start));

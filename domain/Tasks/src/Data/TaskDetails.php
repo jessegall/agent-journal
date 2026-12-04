@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Tasks\Data;
 
 use App\Support\Assign\AssignmentHolder;
+use App\Support\Assign\Data\AssignmentData;
 use Domain\Tasks\Enums\TaskStatus;
 use PhpOption\Option;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
@@ -31,4 +32,30 @@ final class TaskDetails extends Data
         public readonly TaskExecution|null $execution,
         public readonly TaskText|Optional $text,
     ) {}
+
+    /**
+     * The task's short fields as a tool's result names them, without its long texts.
+     *
+     * @return array<string, mixed>
+     */
+    public function summaryFields(): array
+    {
+        return [
+            'task_id' => $this->id,
+            'number' => $this->number,
+            'title' => $this->title,
+            'state' => $this->status->value,
+            'revision' => $this->revision,
+            'holder' => $this->holder->map($this->holderFields(...))->getOrElse(null),
+            'execution' => TaskExecutionData::fieldsOf($this->execution),
+        ];
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function holderFields(AssignmentHolder $holder): array
+    {
+        return AssignmentData::ofHolder($holder)->toArray();
+    }
 }

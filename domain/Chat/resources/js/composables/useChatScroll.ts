@@ -109,7 +109,9 @@ export function useChatScroll(
         place();
         log.value?.addEventListener("scroll", scrolled, { passive: true });
 
-        if (typeof ResizeObserver !== "undefined" && content.value !== null && log.value !== null) {
+        const canWatchSizes = typeof ResizeObserver !== "undefined" && content.value !== null && log.value !== null;
+
+        if (canWatchSizes) {
             observer = new ResizeObserver(place);
             observer.observe(content.value);
             observer.observe(log.value);

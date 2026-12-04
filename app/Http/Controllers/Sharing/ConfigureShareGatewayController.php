@@ -7,10 +7,10 @@ namespace App\Http\Controllers\Sharing;
 use App\Bus\Attributes\Dispatches;
 use App\Bus\Contracts\CommandBus;
 use App\Http\Requests\Sharing\ConfigureShareGatewayRequest;
+use App\Http\Responses\PageActionResponses;
 use App\Sharing\Commands\ConfigureShareGateway\ConfigureShareGatewayCommand;
 use App\Sharing\Support\Gateways\GatewaySecrets;
 use Illuminate\Http\RedirectResponse;
-use Illuminate\Routing\Redirector;
 
 /**
  * Keeps the secrets the owner typed in the credential store, then writes the gateway's next settings revision through
@@ -23,11 +23,11 @@ final readonly class ConfigureShareGatewayController
         ConfigureShareGatewayRequest $request,
         GatewaySecrets $secrets,
         CommandBus $commands,
-        Redirector $redirect,
+        PageActionResponses $responses,
     ): RedirectResponse {
         $request->storeTypedSecrets($secrets);
         $commands->run($request->command());
 
-        return $redirect->back(303);
+        return $responses->back();
     }
 }

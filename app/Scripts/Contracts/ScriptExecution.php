@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Scripts\Contracts;
 
-use App\Scripts\Data\BooleanOperand;
 use App\Scripts\Data\NamedCommand;
+use App\Scripts\Data\ScriptCondition;
 use App\States\Engine\Dtos\StepOutcome;
 
 interface ScriptExecution
@@ -18,12 +18,12 @@ interface ScriptExecution
     /**
      * Evaluates the condition the script requires, and stops the run when it does not hold.
      */
-    public function check(BooleanOperand $condition): StepOutcome;
+    public function check(ScriptCondition $condition): StepOutcome;
 
     /**
      * Evaluates the condition so the script takes one of its branches.
      */
-    public function branch(BooleanOperand $condition): StepOutcome;
+    public function branch(ScriptCondition $condition): StepOutcome;
 
     /**
      * Hands the run to the actor with the guidance, and waits for it to go on.

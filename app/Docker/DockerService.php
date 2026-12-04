@@ -35,6 +35,11 @@ final readonly class DockerService implements DockerServiceContract
         }
     }
 
+    public function hasImage(string $name): bool
+    {
+        return $this->client->hasImage($name);
+    }
+
     public function startContainer(ContainerStart $start): Container
     {
         $container = new Container($this->client->createContainer($start->described()), $start->name);

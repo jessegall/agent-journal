@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Questions\Commands\HideLeftInboxNotifications;
 
-use App\Actors\ActorReference;
 use App\Notifications\Contracts\NotificationService as NotificationServiceContract;
 use Domain\Questions\Commands\Support\QuestionCommandHandler;
 use Domain\Questions\Dtos\QuestionNotificationKeys;
@@ -16,7 +15,7 @@ final readonly class HideLeftInboxNotificationsHandler extends QuestionCommandHa
 
     public function handle(HideLeftInboxNotificationsCommand $command): int
     {
-        $recipient = ActorReference::fromStored($command->recipientType, $command->recipientId);
+        $recipient = $command->recipient;
 
         $questions = Question::query()->ofInbox($command->inboxId)->withTargetType($recipient->type)
             ->ofTarget($recipient->id)->keys();

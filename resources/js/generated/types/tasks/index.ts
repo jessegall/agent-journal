@@ -149,10 +149,10 @@ readonly resultNote?: string,
 readonly cancelReason?: string,
 };
 export type TaskReaderView = {
-readonly reader: ReaderPage,
+reader: ReaderPage,
 readonly task: TaskReaderData,
 readonly tab: string,
-readonly excerpt: TaskBriefExcerpt | null,
+readonly excerpt?: TaskBriefExcerpt,
 };
 export type TaskResource = {
 readonly id: string,

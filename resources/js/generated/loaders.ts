@@ -5,7 +5,7 @@ import type { ChatRowsInput, ChatRowsPageData, ChatInput, ChatCandidatesData, Ag
 import type { RepositoryPageInput, RepositoryPageData } from './types/connections';
 import type { DocumentPanelInput, DocumentPanelData } from './types/documents';
 import type { RequestLogPageInput, RequestLogPageData, RequestLogEntryInput, RequestLogEntryData, ServicesInput, ServicesPageData, ServiceLogInput, ServiceLogData } from './types/settings';
-import type { SearchInput, PaletteSearchData, SearchSourcesInput, PaletteSourcesData, NotificationPageInput, NotificationPage, NotificationChangesInput, NotificationChangePage } from './types/shell';
+import type { SearchInput, PaletteSearchData, SearchSourcesInput, PaletteSourcesData, NotificationPageInput, NotificationPage, NotificationChangesInput, NotificationChangePage, RecordMenuTargetData, RecordMenuReplyData } from './types/shell';
 import type { AgentTasksInput, TaskListView } from './types/tasks';
 import type { DraftQuestionsInput, DraftQuestionsData, DraftRepliesInput, DraftedRecordData, AgentToolCallsInput, AgentToolCallsData, AgentToolCallInput, AgentToolCallDetailData } from './types/web';
 
@@ -77,6 +77,11 @@ export const shellNotifications: Loader<NotificationPageInput, NotificationPage>
 export const shellNotificationChanges: Loader<NotificationChangesInput, NotificationChangePage> = {
     key: 'shell.notification-changes',
     prop: 'load_shell_notification_changes',
+};
+
+export const shellContextMenu: Loader<RecordMenuTargetData, RecordMenuReplyData> = {
+    key: 'shell.context-menu',
+    prop: 'load_shell_context_menu',
 };
 
 export const tasksAgentTasks: Loader<AgentTasksInput, TaskListView> = {

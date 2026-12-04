@@ -32,6 +32,16 @@ final class IntegrationFixturesTest extends TestCase
         $this->assertSame(IntegrationFixtures::TOKEN, $opened);
     }
 
+    public function test_a_sealed_credential_opens_for_its_owner_alone(): void
+    {
+        $credential = $this->journal->owner()->fixtures(IntegrationFixtures::class)->sealed('Owner');
+
+        $store = $this->journal->service(IntegrationCredentialStore::class);
+        $opened = $store->open($credential->reference, $this->journal->actorCalled('Owner'), IntegrationProvider::Github);
+
+        $this->assertSame(IntegrationFixtures::TOKEN, $opened);
+    }
+
     public function test_an_arranged_github_handover_waits_for_its_code(): void
     {
         $this->journal->owner()->fixtures(IntegrationFixtures::class)->githubHandover('Owner');

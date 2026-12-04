@@ -12,7 +12,7 @@ use App\Drivers\Hooks\Enums\HookEvent;
 use App\Drivers\Hooks\GuardedFiles;
 use App\States\HookReply;
 use App\Support\Inputs\Data\DriverToolInput;
-use App\Support\Inputs\Dtos\HookIdentity;
+use App\Support\Inputs\Data\HookIdentity;
 
 /**
  * Turns the journal's final answer into one driver's native reply. An adapter maps only the hooks its capabilities
@@ -73,6 +73,9 @@ interface DriverAdapter
      */
     public function callFor(HookPayload $hookInput, HookIdentity $hook): DriverCall;
 
+    /**
+     * The adapter with the guard that checks the files the driver writes.
+     */
     public function withFileGuard(GuardedFiles $files): self;
 
     /**

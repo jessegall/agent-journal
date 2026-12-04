@@ -10,7 +10,7 @@ import SettingGroup from "@components/display/SettingGroup.vue";
 import SettingRow from "@components/display/SettingRow.vue";
 import StateBadge from "@components/feedback/StateBadge.vue";
 import Toggle from "@components/form/Toggle.vue";
-import UsageMeter from "./UsageMeter.vue";
+import UsageMeterRow from "./UsageMeterRow.vue";
 import { useAppContext } from "@shared/appContext";
 import { keyedPost } from "@shared/keyedPost";
 import { newRequestId } from "@shared/requestId";
@@ -119,13 +119,16 @@ const effortOptions = computed(() => [
     <Reader compact :title="account.label" :abstract="summary" data-account-reader>
         <SettingGroup label="Account">
             <SettingRow :title="reader.rename.title" hint="Shown in the account list and the agent bar.">
-                <Input v-model="name" :aria-label="reader.rename.title" data-account-name @blur="saveName" @keydown.enter="saveName" />
+                <Input
+                    v-model="name"
+                    :aria-label="reader.rename.title"
+                    data-account-name
+                    @blur="saveName"
+                    @keydown.enter="saveName"
+                />
             </SettingRow>
             <template v-if="account.status === 'authenticated'">
-                <SettingRow
-                    title="Default account for new agents"
-                    :hint="startDefaultHint"
-                >
+                <SettingRow title="Default account for new agents" :hint="startDefaultHint">
                     <Toggle
                         :model-value="account.isStartDefault"
                         label="Default account for new agents"
@@ -155,7 +158,9 @@ const effortOptions = computed(() => [
             </template>
             <SettingRow title="Sign-in" :hint="signInHelp">
                 <template v-if="account.status === 'unauthenticated'">
-                    <Button size="small" :href="accounts({ query: { add: 1, again: account.id } })">Sign in again</Button>
+                    <Button size="small" :href="accounts({ query: { add: 1, again: account.id } })"
+                        >Sign in again</Button
+                    >
                 </template>
                 <template v-else>
                     <StateBadge :label="stateWordOf(account)" :tone="stateToneOf(account)" />
@@ -175,11 +180,7 @@ const effortOptions = computed(() => [
                     >
                         <template v-if="window.usedPercent === null">Usage unavailable</template>
                         <template v-else>
-                            <UsageMeter
-                                variant="group"
-                                :value="window.usedPercent"
-                                :tip="`${windowLabelOf(window)} used`"
-                            />
+                            <UsageMeterRow :value="window.usedPercent" :tip="`${windowLabelOf(window)} used`" />
                         </template>
                     </SettingRow>
                 </template>

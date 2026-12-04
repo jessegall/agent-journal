@@ -11,12 +11,12 @@ use App\Bus\Attributes\RetainedActorRequestKey;
 use App\Bus\Command;
 use App\Messages\Enums\MessagePurpose;
 use App\Messages\Policies\MessagePolicy;
+use App\Scripts\Contracts\ScriptAvailable;
 use Spatie\LaravelData\Attributes\Validation\Required;
 
 /**
  * Sends a message into an inbox the actor is attached to, or as the journal into any inbox, as a reply to the target
  * message when one is given; a message wakes its readers, a reaction wakes no one. The answer is the new message's id.
- *
  * Sender membership, the target message and the recipients are read without locking those rows.
  *
  * @extends Command<string>
@@ -24,7 +24,7 @@ use Spatie\LaravelData\Attributes\Validation\Required;
 #[ReadsOneSnapshot]
 #[RetainedActorRequestKey]
 #[Authorize(MessagePolicy::class, AccessType::Create)]
-final readonly class SendMessageCommand extends Command
+final readonly class SendMessageCommand extends Command implements ScriptAvailable
 {
     public function __construct(
         public string $inboxId,

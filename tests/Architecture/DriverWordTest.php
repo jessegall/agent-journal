@@ -55,6 +55,7 @@ final class DriverWordTest extends TestCase
         'app/Shell/Commands/WriteShellCommandReader/WriteShellCommandReaderCommand.php',
         'app/Shell/Commands/WriteShellCommandReader/WriteShellCommandReaderHandler.php',
         'app/Shell/Events/ShellCommandReaderWritten.php',
+        'app/Shell/Contracts/ShellCommandEvent.php',
         'app/Shell/Exceptions/ShellCommandUnclassified.php',
         'app/Skills/Shipped/ShellReadersSkill.php',
         'app/States/CreateReaderState.php',

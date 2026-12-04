@@ -11,8 +11,11 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[TypeScript]
 final class ProfileDriverDefaults extends Data
 {
-    /** @param list<ProfileDriverDefault> $drivers */
-    public function __construct(#[DataCollectionOf(ProfileDriverDefault::class)] public readonly array $drivers = []) {}
+    /**
+     * @param  list<ProfileDriverDefault>  $drivers
+     */
+    public function __construct(#[DataCollectionOf(ProfileDriverDefault::class)]
+        public readonly array $drivers = []) {}
 
     public function of(string $key): ProfileDriverDefault
     {

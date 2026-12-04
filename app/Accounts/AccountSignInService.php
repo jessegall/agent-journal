@@ -138,7 +138,10 @@ final readonly class AccountSignInService
             $this->jobs->dispatch(new WatchSignIn($attemptId));
         }
 
-        foreach ([...SignInAttempt::resolveCleanupIds(), ...SignInAttempt::resolveOrphanedGenerationIds()] as $attemptId) {
+        foreach ([
+            ...SignInAttempt::resolveCleanupIds(),
+            ...SignInAttempt::resolveOrphanedGenerationIds(),
+        ] as $attemptId) {
             $this->jobs->dispatch(new CleanSignIn($attemptId));
         }
     }
@@ -287,11 +290,15 @@ final readonly class AccountSignInService
         $this->files->changeOwner($config, $this->agentUser->onVolume());
         $this->files->makeFolder($replies, Permissions::Shared);
 
-        $image = $this->images->prepare($driver);
-        $this->docker->buildImage($image);
+        $imageName = $driver->name();
+
+        if (! $this->docker->hasImage($imageName)) {
+            $image = $this->images->prepare($driver);
+            $this->docker->buildImage($image);
+        }
 
         return $this->docker->startContainer(new ContainerStart(
-            $image->name(),
+            $imageName,
             $containerName,
             $protocol->command(),
             [],

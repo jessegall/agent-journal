@@ -8,6 +8,8 @@ use App\Actors\ActorReference;
 use App\States\AgentState;
 use App\States\Attributes\StateType;
 use App\States\Contracts\StateBuilder;
+use App\States\Decisions\WorkPlacement;
+use App\States\Enums\PlacementMode;
 use App\States\SessionRootState;
 use App\States\StartPayloads\SessionStart;
 use Domain\Plans\Events\PlanReviewRequested;
@@ -24,7 +26,9 @@ final class PlanRootState extends SessionRootState
         parent::__construct($start);
     }
 
-    /** @return Generator<int, AgentState> */
+    /**
+     * @return Generator<int, AgentState>
+     */
     public function onPlanReviewRequested(PlanReviewRequested $event): Generator
     {
         if (array_any($event->reviewers, fn (ActorReference $reader) => $reader->isAgentOf($this->target->agentId))) {
@@ -32,8 +36,11 @@ final class PlanRootState extends SessionRootState
         }
     }
 
-    public function onPlanWorkAccepted(PlanWorkAccepted $event): AgentState
+    public function onPlanWorkAccepted(PlanWorkAccepted $event): WorkPlacement
     {
-        return $this->states->make(new PlanWorkStart($event->planId));
+        $start = new PlanWorkStart($event->planId);
+        $work = $this->states->makeAs(WorkOnPlanState::class, $start);
+
+        return new WorkPlacement($work, PlacementMode::Activate);
     }
 }

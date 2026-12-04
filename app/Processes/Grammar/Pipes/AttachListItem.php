@@ -41,10 +41,7 @@ final readonly class AttachListItem implements Pipe
 
             $agentText = AgentText::of('core.shell.unexpected_after_command', ['token' => $unexpected]);
 
-            throw ShellGrammarStopped::invalid(
-                $agentText,
-                $cursor->position(),
-            );
+            throw $cursor->stoppedWith($agentText);
         }
 
         return new ListItems($toParse, true);

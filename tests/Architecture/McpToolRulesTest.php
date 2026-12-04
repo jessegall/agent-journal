@@ -10,7 +10,6 @@ use App\Mcp\Resources\JournalResource;
 use App\Mcp\Tools\JournalReadTool;
 use App\Mcp\Tools\JournalWriteTool;
 use App\Skills\Contracts\Work\StackTransactionRunner;
-use App\States\Contracts\Work\AgentStacks;
 use App\States\Contracts\Work\StackEditor;
 use App\Support\Reflection\Reflector;
 use Illuminate\Contracts\Events\Dispatcher;
@@ -61,7 +60,6 @@ final class McpToolRulesTest extends TestCase
         ConnectionInterface::class,
         Dispatcher::class,
         Event::class,
-        AgentStacks::class,
         StackEditor::class,
         StackTransactionRunner::class,
     ];

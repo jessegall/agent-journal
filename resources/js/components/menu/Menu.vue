@@ -8,7 +8,8 @@ import { isFocusLeaving } from "@shared/focus";
 
 /**
  * A button that opens a labelled menu: the keys open, move, jump and close it as a menu's do, choosing closes it, its
- * items stay mounted so a form keeps its state, and its panel is fixed to the window so no bar clips it.
+ * items stay mounted so a form keeps its state, and its panel is fixed to the window so no bar clips it. An external
+ * menu draws no button: its owner opens it at a point, such as a right click, and focus goes back to what opened it.
  */
 const props = withDefaults(
     defineProps<{
@@ -17,8 +18,10 @@ const props = withDefaults(
         triggerClass?: string;
         disabled?: boolean;
         keepsOpenWithoutItems?: boolean;
+        external?: boolean;
     }>(),
     {
+        external: false,
         align: "right",
         disabled: false,
         keepsOpenWithoutItems: false,
@@ -35,9 +38,11 @@ const panel = useTemplateRef<HTMLElement>("panel");
 const panelId = useId();
 const { items, focusAt, onKeydown } = useMenuKeys(panel);
 const place = ref({ left: 0, top: 0 });
+const point = ref<DOMRect | null>(null);
+let invoker: HTMLElement | null = null;
 
 function placePanel(): void {
-    const box = trigger.value?.getBoundingClientRect();
+    const box = point.value ?? trigger.value?.getBoundingClientRect();
     const element = panel.value;
 
     if (box === undefined || element === null) {
@@ -70,7 +75,16 @@ function toggleFromButton(): void {
 
 function closeToButton(): void {
     close();
-    trigger.value?.focus();
+    (invoker ?? trigger.value)?.focus();
+}
+
+/**
+ * Opens the menu at a point of the window, such as where a right click fell, its focus to go back to the invoker.
+ */
+async function openAtPoint(left: number, top: number, from: HTMLElement): Promise<void> {
+    point.value = new DOMRect(left, top, 0, 0);
+    invoker = from;
+    await openAt("first");
 }
 
 function closeAfterChoice(event: MouseEvent): void {
@@ -107,30 +121,32 @@ onUpdated(() => {
     }
 });
 
-defineExpose({ open: () => openAt("first") });
+defineExpose({ open: () => openAt("first"), openAtPoint, close: closeToButton });
 </script>
 
 <template>
     <div ref="root" class="relative" @focusout="closeWhenFocusLeaves">
-        <button
-            ref="trigger"
-            type="button"
-            aria-haspopup="menu"
-            :aria-expanded="isOpen"
-            :aria-controls="panelId"
-            :aria-label="label"
-            :title="label"
-            :disabled="disabled"
-            class="inline-flex items-center transition-colors duration-(--duration-hover) motion-reduce:transition-none disabled:cursor-default disabled:opacity-45"
-            :class="triggerClass"
-            @click="toggleFromButton"
-            @keydown.down.prevent="openAt('first')"
-            @keydown.up.prevent="openAt('last')"
-        >
-            <slot name="trigger">
-                <Icon name="dots-vertical" />
-            </slot>
-        </button>
+        <template v-if="!external">
+            <button
+                ref="trigger"
+                type="button"
+                aria-haspopup="menu"
+                :aria-expanded="isOpen"
+                :aria-controls="panelId"
+                :aria-label="label"
+                :title="label"
+                :disabled="disabled"
+                class="inline-flex items-center transition-colors duration-(--duration-hover) motion-reduce:transition-none disabled:cursor-default disabled:opacity-45"
+                :class="triggerClass"
+                @click="toggleFromButton"
+                @keydown.down.prevent="openAt('first')"
+                @keydown.up.prevent="openAt('last')"
+            >
+                <slot name="trigger">
+                    <Icon name="dots-vertical" />
+                </slot>
+            </button>
+        </template>
         <Transition
             enter-active-class="transition duration-(--duration-pop) ease-journal motion-reduce:transition-none"
             enter-from-class="translate-y-1 opacity-0 motion-reduce:translate-y-0 motion-reduce:opacity-100"
@@ -141,7 +157,7 @@ defineExpose({ open: () => openAt("first") });
                 ref="panel"
                 role="menu"
                 :aria-label="label"
-                class="fixed z-(--z-menu) flex max-w-82.5 min-w-55 flex-col rounded-menu border border-border-2 bg-raised p-1.5 shadow-(--shadow-pop)"
+                class="fixed z-(--z-menu) flex max-h-[min(24rem,calc(100vh-2rem))] max-w-82.5 min-w-55 flex-col overflow-y-auto rounded-menu border border-border-2 bg-raised p-1.5 shadow-(--shadow-pop)"
                 :style="{ left: `${place.left}px`, top: `${place.top}px` }"
                 @keydown="onKeydown"
                 @keydown.tab="close"

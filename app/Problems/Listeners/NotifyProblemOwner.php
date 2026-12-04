@@ -11,7 +11,7 @@ use App\Problems\Contracts\ProblemTransitionEvent;
 use Illuminate\Contracts\Events\Dispatcher;
 
 /**
- * Once a problem or a preference change commits, notifies the owner's pages to read their Problems props again; the
+ * Once a problem or a preference change commits, notifies the owner's pages to read their problems props again; the
  * signal is empty, so no problem's words travel with it.
  */
 final readonly class NotifyProblemOwner implements Listener

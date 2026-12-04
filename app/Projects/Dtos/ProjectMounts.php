@@ -45,7 +45,12 @@ final class ProjectMounts extends Dto
 
     public function placementDigest(): string
     {
-        $placement = [$this->projectId, $this->export->hostPath, $this->folderGeneration];
+        $placement = [
+            $this->projectId,
+            $this->export->hostPath,
+            $this->folderGeneration,
+        ];
+
         $description = json_encode($placement, JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES);
 
         return hash('sha256', $description);

@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import Input from "@components/form/Input.vue";
+import { configureShareGateway } from "@generated/routes/sharing";
 import type { GatewayConfigurePartData } from "@generated/types/sharing";
 import { useForm } from "@inertiajs/vue3";
 import Button from "@components/button/Button.vue";
@@ -28,7 +29,7 @@ function configure(): void {
     form.transform((data) => ({
         ...data,
         secrets: data.secrets.filter((secret) => secret.name !== ""),
-    })).post("/sharing/gateways", {
+    })).post(configureShareGateway.url(), {
         headers: { "Idempotency-Key": crypto.randomUUID() },
         preserveScroll: true,
         onSuccess: () => form.secrets.forEach((secret) => (secret.value = "")),

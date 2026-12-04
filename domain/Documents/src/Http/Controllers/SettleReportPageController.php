@@ -6,18 +6,18 @@ namespace Domain\Documents\Http\Controllers;
 
 use App\Bus\Attributes\Dispatches;
 use App\Bus\Contracts\CommandBus;
+use App\Http\Responses\PageActionResponses;
 use Domain\Documents\Commands\CloseReport\CloseReportCommand;
 use Domain\Documents\Http\Requests\SettleRecordRequest;
 use Illuminate\Http\RedirectResponse;
-use Illuminate\Routing\Redirector;
 
 final readonly class SettleReportPageController
 {
     #[Dispatches(CloseReportCommand::class)]
-    public function __invoke(SettleRecordRequest $request, CommandBus $commands, Redirector $redirect): RedirectResponse
+    public function __invoke(SettleRecordRequest $request, CommandBus $commands, PageActionResponses $responses): RedirectResponse
     {
         $commands->run(new CloseReportCommand((string) $request->reportNumber(), $request->reason()));
 
-        return $redirect->back(303);
+        return $responses->back();
     }
 }

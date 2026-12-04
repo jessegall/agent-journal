@@ -6,6 +6,7 @@ namespace App\Problems\Dtos;
 
 use App\Problems\Data\ProblemObservation;
 use App\Problems\Enums\ProblemCheckType;
+use App\Problems\Exceptions\ProblemCheckMisread;
 use Spatie\LaravelData\Dto;
 
 /**
@@ -15,13 +16,13 @@ final class ProblemCheck extends Dto
 {
     private function __construct(
         public readonly ProblemCheckType $type,
-        public readonly ProblemObservation|null $observation,
-        public readonly string $explanation,
+        private readonly ProblemObservation|null $observation,
+        private readonly string|null $explanation,
     ) {}
 
     public static function present(ProblemObservation $observation): self
     {
-        return new self(ProblemCheckType::Present, $observation, '');
+        return new self(ProblemCheckType::Present, $observation, null);
     }
 
     public static function absent(string $explanation): self
@@ -31,6 +32,26 @@ final class ProblemCheck extends Dto
 
     public static function unavailable(): self
     {
-        return new self(ProblemCheckType::Unavailable, null, '');
+        return new self(ProblemCheckType::Unavailable, null, null);
+    }
+
+    /**
+     * What a present check observed.
+     *
+     * @throws ProblemCheckMisread
+     */
+    public function observed(): ProblemObservation
+    {
+        return $this->observation ?? throw ProblemCheckMisread::asCase(ProblemCheckType::Present, $this->type);
+    }
+
+    /**
+     * Why an absent check cleared its subject.
+     *
+     * @throws ProblemCheckMisread
+     */
+    public function clearedBecause(): string
+    {
+        return $this->explanation ?? throw ProblemCheckMisread::asCase(ProblemCheckType::Absent, $this->type);
     }
 }

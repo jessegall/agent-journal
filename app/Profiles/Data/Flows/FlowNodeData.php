@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Profiles\Data\Flows;
 
-use App\Data\Validation\ExternalId;
+use App\Data\Attributes\Rules\ExternalId;
 use App\Profiles\Enums\FlowNodeType;
 use Spatie\LaravelData\Data;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;

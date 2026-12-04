@@ -15,4 +15,5 @@ return [
     'Skill::retireBy',
     'SkillGeneration::retire',
     'SkillReadEntry::create',
+    'SkillRefreshRequest::publish',
 ];

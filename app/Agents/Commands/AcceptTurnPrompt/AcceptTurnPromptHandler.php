@@ -22,7 +22,9 @@ final readonly class AcceptTurnPromptHandler implements CommandHandler
 {
     private const int EDITOR_MESSAGE_LIMIT = 20;
 
-    /** @return Generator<int, ReadMessageCommand, ShownMessage, null> */
+    /**
+     * @return Generator<int, ReadMessageCommand, ShownMessage, null>
+     */
     public function handle(AcceptTurnPromptCommand $command): Generator
     {
         $turn = SessionTurn::findOfRequest($command->turnId);
@@ -41,10 +43,13 @@ final readonly class AcceptTurnPromptHandler implements CommandHandler
         return null;
     }
 
-    /** @return Generator<int, ReadMessageCommand, ShownMessage, void> */
+    /**
+     * @return Generator<int, ReadMessageCommand, ShownMessage, void>
+     */
     private function acknowledgeEditorMessages(SessionTurn $turn, ActorReference $actor): Generator
     {
         $binding = ScriptEditorBinding::findCurrentForAgent($actor->id);
+
         if ($binding === null) {
             return;
         }

@@ -56,14 +56,14 @@ vi.mock("@components/shell/AppTopbar.vue", () => ({
 vi.mock("@components/shell/ToastRegion.vue", () => ({
     default: stub("ToastRegion"),
 }));
-vi.mock("@components/Problems/ProblemConsole.vue", () => ({
+vi.mock("@components/problems/ProblemConsole.vue", () => ({
     default: stub("ProblemConsole"),
 }));
 
 const { default: AppSidebarLayout } = await import("@layouts/AppSidebarLayout.vue");
 
 describe("the shell layout", () => {
-    it("gives the owner the Problems console in the content column and no alert lines", () => {
+    it("gives the owner the problems console in the content column and no alert lines", () => {
         Object.assign(props, {
             viewer: { type: "owner", id: "owner" },
             problemSummary: { ownerId: "owner" },
@@ -75,7 +75,7 @@ describe("the shell layout", () => {
         expect(view.find('[role="alert"]').exists()).toBe(false);
     });
 
-    it("gives an inbox member no Problems console", () => {
+    it("gives an inbox member no problems console", () => {
         Object.assign(props, {
             viewer: { type: "inbox-member", id: "sam" },
             problemSummary: undefined,

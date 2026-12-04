@@ -7,22 +7,24 @@ namespace App\Profiles\Dtos;
 use App\Bus\Support\Validation\ValidationOnRead;
 use App\Profiles\Exceptions\ProfileDraftRefused;
 use App\Scripts\Data\ScriptSource;
+use Spatie\LaravelData\Attributes\MapInputName;
 use Spatie\LaravelData\Attributes\Validation\Max;
 use Spatie\LaravelData\Attributes\Validation\Min;
+use Spatie\LaravelData\Attributes\Validation\Present;
 use Spatie\LaravelData\Dto;
 
 #[ValidationOnRead]
 final class DraftReplacement extends Dto
 {
     public function __construct(
-        #[Min(0)]
+        #[Min(0), MapInputName('working_version')]
         public readonly int $version,
         #[Min(0)]
         public readonly int $start,
-        #[Max(ScriptSource::BYTE_LIMIT)]
-        public readonly string $before = '',
-        #[Max(ScriptSource::BYTE_LIMIT)]
-        public readonly string $after = '',
+        #[Present, Max(ScriptSource::BYTE_LIMIT)]
+        public readonly string $before,
+        #[Present, Max(ScriptSource::BYTE_LIMIT)]
+        public readonly string $after,
     ) {}
 
     public function assertMatches(string $source): void

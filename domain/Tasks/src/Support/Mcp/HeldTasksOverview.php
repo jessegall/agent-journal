@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Domain\Tasks\Support\Mcp;
 
 use App\Mcp\Contracts\OverviewContribution;
-use App\Mcp\Data\NextAction;
 use App\Mcp\Data\OverviewSection;
 use App\Support\NumberedPage;
 use Domain\Tasks\Contracts\TaskRepository;
@@ -33,10 +32,6 @@ final readonly class HeldTasksOverview implements OverviewContribution
         $held = $this->tasks->assignedToCaller(new TaskFilters(states: $states, page: new NumberedPage(1, 1)))->total;
         $stateNames = array_map(fn (TaskStatus $status) => $status->value, $states);
 
-        return OverviewSection::from([
-            'title' => 'Tasks you hold',
-            'counts' => ['held' => $held],
-            'nextAction' => new NextAction('tasks_assigned', ['states' => $stateNames]),
-        ]);
+        return OverviewSection::held('Tasks you hold', $held, 'tasks_assigned', $stateNames);
     }
 }

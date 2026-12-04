@@ -22,7 +22,9 @@ use App\Sessions\Models\SessionTurn;
 use App\Sessions\SessionDriverLock;
 use Illuminate\Contracts\Bus\Dispatcher;
 
-/** Starts and settles a turn using its reserved identity. */
+/**
+ * Starts and settles a turn using its reserved identity.
+ */
 final readonly class TurnStartService
 {
     /**

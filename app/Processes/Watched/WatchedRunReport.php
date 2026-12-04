@@ -50,7 +50,6 @@ final class WatchedRunReport
         private readonly JournalCommands $commands,
         private readonly string $runId,
         private readonly PartKey $part,
-        private readonly string $containerId,
     ) {}
 
     public function queued(): void
@@ -58,9 +57,12 @@ final class WatchedRunReport
         $this->send([$this->event(RunEventType::PartQueued)]);
     }
 
-    public function started(): void
+    /**
+     * The part's command started inside the container named.
+     */
+    public function started(string $containerId): void
     {
-        $this->send([$this->event(RunEventType::PartStartedInside, ['host' => $this->containerId])]);
+        $this->send([$this->event(RunEventType::PartStartedInside, ['host' => $containerId])]);
     }
 
     public function output(OutputStream $stream, string $bytes): void

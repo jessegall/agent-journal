@@ -6,6 +6,7 @@ namespace App\Http\View\Profiles;
 
 use App\Sessions\Data\ProfileRuleGroups;
 use Spatie\LaravelData\Data;
+use Spatie\LaravelData\Optional;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
@@ -24,12 +25,12 @@ final class ProfileDetail extends Data
         public readonly string|null $tier,
         public readonly string|null $tierDescription,
         public readonly string|null $preferredDriver,
-        public readonly ProfileRuleGroups|null $rules,
+        public readonly ProfileRuleGroups|Optional $rules,
         public readonly string|null $script,
     ) {}
 
     public static function retired(string $key, string $label, string $description): self
     {
-        return new self($key, $label, $description, true, null, null, null, null, null, null);
+        return new self($key, $label, $description, true, null, null, null, null, Optional::create(), null);
     }
 }

@@ -1,3 +1,4 @@
+import { run } from "@generated/routes/processes";
 import type { NotificationItem } from "@/generated/types/core";
 import type { ToastOutcome } from "./toastStore";
 
@@ -25,7 +26,7 @@ export function toastOf(item: NotificationItem, currentUrl: string): ToastOutcom
         return null;
     }
 
-    if (currentUrl.startsWith(`/processes/runs/${target.id}`)) {
+    if (currentUrl.startsWith(run.url({ run: target.id }))) {
         return null;
     }
 

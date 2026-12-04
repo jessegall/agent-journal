@@ -10,6 +10,8 @@ use App\Bus\Attributes\Commands\RequiresRequestKey;
 use App\Bus\Command;
 use App\Sharing\Policies\ShareRequestPolicy;
 use App\Sharing\Support\ShareProposalStatus;
+use App\Support\Data\RecordIdentity;
+use App\Support\Eloquent\Contracts\Identifiable;
 
 /**
  * An agent proposes sharing a record it may read: the proposal waits seven days for the owner, holds no token and
@@ -21,9 +23,12 @@ use App\Sharing\Support\ShareProposalStatus;
 #[Authorize(ShareRequestPolicy::class, AccessType::Create)]
 final readonly class RequestShareCommand extends Command
 {
+    public RecordIdentity $root;
+
     public function __construct(
-        public string $rootType,
-        public string $rootId,
+        Identifiable $root,
         public string $requestKey,
-    ) {}
+    ) {
+        $this->root = RecordIdentity::of($root);
+    }
 }

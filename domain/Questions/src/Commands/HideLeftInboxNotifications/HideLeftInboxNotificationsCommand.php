@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Questions\Commands\HideLeftInboxNotifications;
 
+use App\Actors\ActorReference;
+use App\Actors\Contracts\ActorIdentity;
 use App\Bus\Attributes\Entry;
 use App\Bus\Command;
 use App\Bus\Enums\CommandEntry;
@@ -18,9 +20,12 @@ final readonly class HideLeftInboxNotificationsCommand extends Command
 {
     public const int BATCH = 200;
 
+    public ActorReference $recipient;
+
     public function __construct(
-        public string $recipientType,
-        public string $recipientId,
+        ActorIdentity $recipient,
         public string $inboxId,
-    ) {}
+    ) {
+        $this->recipient = ActorReference::of($recipient);
+    }
 }

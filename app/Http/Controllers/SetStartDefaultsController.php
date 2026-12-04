@@ -9,8 +9,8 @@ use App\Bus\Attributes\Dispatches;
 use App\Bus\Contracts\CommandBus;
 use App\Http\Attributes\RefreshesAppContext;
 use App\Http\Requests\Profiles\SetStartDefaultsRequest;
+use App\Http\Responses\PageActionResponses;
 use Illuminate\Http\RedirectResponse;
-use Illuminate\Routing\Redirector;
 
 /**
  * Sets what new agents start with on one account through the bus and returns to the Accounts page.
@@ -22,7 +22,7 @@ final readonly class SetStartDefaultsController
     public function __invoke(
         SetStartDefaultsRequest $request,
         CommandBus $commands,
-        Redirector $redirect,
+        PageActionResponses $responses,
     ): RedirectResponse {
         $commands->run(new SetStartDefaultsCommand(
             $request->accountId(),
@@ -31,6 +31,6 @@ final readonly class SetStartDefaultsController
             $request->isDefault(),
         ));
 
-        return $redirect->back(303);
+        return $responses->back();
     }
 }

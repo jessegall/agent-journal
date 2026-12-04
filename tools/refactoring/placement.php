@@ -46,6 +46,14 @@ const NO_SUBJECTS = [
 // A folder with more loose classes than this is grouped.
 const GROUP_FOLDER_MINIMUM = 8;
 
+/**
+ * Folders whose classes stay where they are whoever uses them: core's validation rules and their attributes.
+ */
+const FIXED_HOMES = [
+    'App\\Data\\Validation\\Rules',
+    'App\\Data\\Attributes\\Rules',
+];
+
 // These folders already group classes by their architectural role.
 const ROLE_FOLDERS = [
     'Attributes',
@@ -153,7 +161,8 @@ foreach (array_keys($declared) as $class) {
         $users[$class] ?? [],
     )), NO_SUBJECTS));
 
-    if (! $isFree || count($subjects) !== 1 || $subjects[0] === $parts[1] || isUsedInItsSubject($class, $texts, $root)) {
+    if (! $isFree || count($subjects) !== 1 || $subjects[0] === $parts[1] || hasFixedHome($class)
+        || isUsedInItsSubject($class, $texts, $root)) {
         continue;
     }
 
@@ -193,7 +202,7 @@ function misplacedDataSupport(array $codeRoots, array $texts, string $root, bool
         $kind = dataSupportKind($type);
         $parts = explode('\\', $class);
 
-        if ($kind === null || $parts[0] !== 'App') {
+        if ($kind === null || $parts[0] !== 'App' || hasFixedHome($class)) {
             continue;
         }
 
@@ -488,6 +497,16 @@ function usingSubjects(string $class, array $texts, string $root): array
  *
  * @param  array<string, string>  $texts
  */
+/**
+ * Whether the class sits in a folder whose classes stay where they are.
+ */
+function hasFixedHome(string $class): bool
+{
+    $namespace = substr($class, 0, (int) strrpos($class, '\\'));
+
+    return in_array($namespace, FIXED_HOMES, true);
+}
+
 function isUsedInItsSubject(string $class, array $texts, string $root): bool
 {
     $parts = explode('\\', $class);

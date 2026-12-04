@@ -6,9 +6,9 @@ namespace App\Http\Pages\Share\Resolvers;
 
 use App\Actors\Contracts\CurrentActor;
 use App\Http\Pages\Resolver;
+use App\Http\Pages\Resolvers\ShareResolver;
 use App\Sharing\Data\ShareControlsPartData;
 use App\Sharing\Support\ShareLinkReader;
-use App\Http\Pages\Resolvers\ShareResolver;
 
 /**
  * What the viewer may do with the share: reveal its link, retry it while it may, revoke it while it runs.

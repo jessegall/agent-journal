@@ -97,7 +97,7 @@ readonly nextPhasesAfter?: string,
 readonly phaseTasks?: PhaseTaskPageData,
 };
 export type PlanReaderData = {
-readonly reader: ReaderPage,
+reader: ReaderPage,
 readonly card: PlanCardData,
 readonly isInsideResults: boolean,
 readonly brief: string,
@@ -107,8 +107,8 @@ readonly review?: PlanReviewData,
 export type PlanReaderView = {
 readonly card: PlanCardData,
 readonly tab: string,
-readonly outline: PlanReaderData | null,
-readonly graph: TaskGraph | null,
+readonly outline?: PlanReaderData,
+readonly graph?: TaskGraph,
 };
 export type PlanResource = {
 readonly id: string,
@@ -198,9 +198,9 @@ readonly id: string,
 readonly name: string,
 };
 export type PlansPage = {
-readonly reader?: PlanReaderView | null,
-readonly phase?: PhaseReaderData | null,
-readonly planTask?: PlanTaskView | null,
+readonly reader?: PlanReaderView,
+readonly phase?: PhaseReaderData,
+readonly planTask?: PlanTaskView,
 layout: ListPageLayoutData,
 };
 export type StartPlanData = {

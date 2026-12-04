@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { router, useHttp } from "@inertiajs/vue3";
+import type { Page } from "@inertiajs/core";
 import { computed, ref, watch } from "vue";
 import Button from "@components/button/Button.vue";
 import Card from "@components/layout/Card.vue";
@@ -18,7 +19,10 @@ import Stack from "@components/layout/Stack.vue";
 import { sendPageAction } from "@shared/pageActions";
 import type { ProjectExportAttemptData, ProjectExportRowData } from "@shared/CoreTypes";
 import { connect, folderAttempts, folderSearch } from "@generated/routes/connections/projects";
-import { cancel as cancelAttempt, confirm as confirmAttempt } from "@generated/routes/connections/projects/folder-attempts";
+import {
+    cancel as cancelAttempt,
+    confirm as confirmAttempt,
+} from "@generated/routes/connections/projects/folder-attempts";
 import { confirm as confirmSearch } from "@generated/routes/connections/projects/folder-search";
 import FolderReportLine from "./FolderReportLine.vue";
 import GithubWay from "./GithubWay.vue";
@@ -33,17 +37,20 @@ import HintText from "@components/Text/HintText.vue";
  * which reports the folder's real path for the owner to confirm; on a journal of this machine Choose a folder opens
  * the browser's folder chooser first, to name the folder in the instructions.
  */
-const props = withDefaults(defineProps<{
-    exports: ProjectExportRowData[];
-    attempt: ProjectExportAttemptData | null;
-    isLocalInstallation: boolean;
-    githubAccount: RepositoryAccountData;
-    search?: FolderSearchData | null;
-    refreshProps?: string[];
-}>(), { refreshProps: () => [] });
+const props = withDefaults(
+    defineProps<{
+        exports: ProjectExportRowData[];
+        attempt: ProjectExportAttemptData | null;
+        isLocalInstallation: boolean;
+        githubAccount: RepositoryAccountData;
+        search?: FolderSearchData | null;
+        refreshProps?: string[];
+    }>(),
+    { refreshProps: () => [] },
+);
+const emit = defineEmits<{ linked: [folderId: string] }>();
 
 type IssuedCommand = { attemptId: string; codeLine: string; expiresAt: string };
-
 
 const isOpen = ref(false);
 const chosen = ref<LinkWay | null>(null);
@@ -60,11 +67,20 @@ const replacedImport = ref<string | null>(null);
 const clone = computed(() => {
     const attempt = props.githubAccount.latestImport;
 
-    if (!isImportShown.value || attempt?.repositoryId !== repository.value?.id || attempt?.id === replacedImport.value) {
+    if (
+        !isImportShown.value ||
+        attempt?.repositoryId !== repository.value?.id ||
+        attempt?.id === replacedImport.value
+    ) {
         return undefined;
     }
 
     return attempt;
+});
+watch(clone, (attempt) => {
+    if (attempt?.status === "cloned") {
+        emit("linked", attempt.folder);
+    }
 });
 const title = computed(() => {
     if (isImportShown.value) return `Adding ${repository.value?.fullName.split("/").at(-1) ?? "repository"}`;
@@ -77,9 +93,12 @@ const listed = computed(() => props.exports.filter((folder) => folder.isBound &&
 const isReported = computed(() => props.attempt?.status === "reported");
 const hasEnded = computed(() => issued.value !== null && sawAttempt.value && props.attempt === null);
 const isWaiting = computed(() => issued.value !== null && !isReported.value && !hasEnded.value);
-watch(() => props.attempt, (attempt) => {
-    if (attempt !== null && attempt.id === issued.value?.attemptId) sawAttempt.value = true;
-});
+watch(
+    () => props.attempt,
+    (attempt) => {
+        if (attempt !== null && attempt.id === issued.value?.attemptId) sawAttempt.value = true;
+    },
+);
 
 function open(): void {
     notice.value = null;
@@ -104,8 +123,8 @@ function continueWith(chosenWay: LinkWay | null): void {
 /** The browser's folder chooser, where the journal runs on this machine; it gives the folder's name alone. */
 async function chooseFolder(): Promise<void> {
     if (!("showDirectoryPicker" in window)) {
-        notice.value = "This browser cannot open a folder picker. Use Connect using CLI, or open the journal in a browser that can.";
-
+        notice.value =
+            "This browser cannot open a folder picker. Use Connect using CLI, or open the journal in a browser that can.";
 
         return;
     }
@@ -125,23 +144,31 @@ async function chooseFolder(): Promise<void> {
 function findFolder(within: string): void {
     notice.value = null;
     previousSearch.value = props.search?.id ?? null;
-    sendPageAction(folderSearch(), { name: searchName.value, within }, {
-        only: ["folderSearch"],
-        onError: (errors) => {
-            searchName.value = "";
-            showRefusal(errors);
+    sendPageAction(
+        folderSearch(),
+        { name: searchName.value, within },
+        {
+            only: ["folderSearch"],
+            onError: (errors) => {
+                searchName.value = "";
+                showRefusal(errors);
+            },
         },
-    });
+    );
 }
 
 function linkFoundFolder(path: string): void {
     if (!props.search) return;
 
-    sendPageAction(confirmSearch(), { id: props.search.id, path }, {
-        only: ["exports", "projects", "layout", "shown", ...props.refreshProps],
-        onSuccess: finish,
-        onError: showRefusal,
-    });
+    sendPageAction(
+        confirmSearch(),
+        { id: props.search.id, path },
+        {
+            only: ["exports", "projects", "layout", "shown", ...props.refreshProps],
+            onSuccess: finishLink,
+            onError: showRefusal,
+        },
+    );
 }
 
 function chooserNotice(error: unknown): string | null {
@@ -175,11 +202,23 @@ function takeCommand(command: unknown): void {
 function confirmFolder(): void {
     if (props.attempt !== null) {
         notice.value = null;
-        sendPageAction(confirmAttempt(props.attempt.id), {}, {
-            only: ["exports", "exportAttempt", "projects", "machineFolders", "layout", "shown", ...props.refreshProps],
-            onSuccess: finish,
-            onError: showRefusal,
-        });
+        sendPageAction(
+            confirmAttempt(props.attempt.id),
+            {},
+            {
+                only: [
+                    "exports",
+                    "exportAttempt",
+                    "projects",
+                    "machineFolders",
+                    "layout",
+                    "shown",
+                    ...props.refreshProps,
+                ],
+                onSuccess: finishLink,
+                onError: showRefusal,
+            },
+        );
     }
 }
 
@@ -195,7 +234,7 @@ function addRepository(): void {
 
     const data = { repositoryId: repository.value.id, fullName: repository.value.fullName };
     const last = props.githubAccount.latestImport;
-    replacedImport.value = last && ["failed", "cloned", "cancelled"].includes(last.status) ? last.id : null;
+    replacedImport.value = last && last.hasEnded ? last.id : null;
     isImportShown.value = true;
     router.post(address, data, {
         only: ["projects", "exports", "githubAccount", "layout", "shown", ...props.refreshProps],
@@ -211,10 +250,14 @@ function stopClone(): void {
     const address = clone.value?.stopAddress;
     if (!address) return;
 
-    sendPageAction({ url: address, method: "post" }, {}, {
-        only: ["githubAccount", "layout", "exports"],
-        onError: showRefusal,
-    });
+    sendPageAction(
+        { url: address, method: "post" },
+        {},
+        {
+            only: ["githubAccount", "layout", "exports"],
+            onError: showRefusal,
+        },
+    );
 }
 
 function chooseRepositoryAgain(): void {
@@ -235,7 +278,12 @@ function chooseAgain(): void {
     notice.value = null;
 }
 
-function finish(): void {
+function finishLink(page: Page): void {
+    const id = page.flash.linkedFolderId;
+    if (typeof id === "string") {
+        emit("linked", id);
+    }
+
     issued.value = null;
     sawAttempt.value = false;
     chosen.value = null;
@@ -246,7 +294,10 @@ function connectFolder(folder: ProjectExportRowData): void {
     const data = { exportId: folder.id, label: folder.id };
     sendPageAction(connect(), data, {
         only: ["projects", "exports", "layout", "shown", ...props.refreshProps],
-        onSuccess: close,
+        onSuccess: () => {
+            emit("linked", folder.id);
+            close();
+        },
     });
 }
 </script>
@@ -271,13 +322,17 @@ function connectFolder(folder: ProjectExportRowData): void {
                             <template #title>{{ attempt.folderName ?? "Reported folder" }}</template>
                             <template #subline>
                                 <span data-reported-path>
-                                    <template v-if="attempt.hostMachineName">{{ attempt.hostMachineName }} · </template>{{ attempt.reportedPath }}
+                                    <template v-if="attempt.hostMachineName">{{ attempt.hostMachineName }} · </template
+                                    >{{ attempt.reportedPath }}
                                 </span>
                             </template>
                         </NameBlock>
                     </Card>
                     <template v-if="attempt.hostMachineName">
-                        <HintText>Confirm the folder to link it from {{ attempt.hostMachineName }} as a project of its own.</HintText>
+                        <HintText
+                            >Confirm the folder to link it from {{ attempt.hostMachineName }} as a project of its
+                            own.</HintText
+                        >
                     </template>
                     <template v-else>
                         <HintText>
@@ -288,8 +343,12 @@ function connectFolder(folder: ProjectExportRowData): void {
                 </Stack>
             </template>
             <template v-else-if="isWaiting && issued !== null">
-                <FolderReportLine :key="issued.attemptId" :code-line="issued.codeLine" :expires-at="issued.expiresAt"
-                    :folder-name="attempt?.folderName ?? null" />
+                <FolderReportLine
+                    :key="issued.attemptId"
+                    :code-line="issued.codeLine"
+                    :expires-at="issued.expiresAt"
+                    :folder-name="attempt?.folderName ?? null"
+                />
             </template>
             <template v-else-if="hasEnded">
                 <CenteredState role="status" data-attempt-ended>
@@ -306,30 +365,43 @@ function connectFolder(folder: ProjectExportRowData): void {
             </template>
             <template v-else-if="chosen === 'folder'">
                 <template v-if="search && searchName && search.name === searchName && search.id !== previousSearch">
-                    <FolderSearchResults :search="search" @confirm="linkFoundFolder" @narrow="findFolder"
-                        @cli="continueWith('cli')" />
+                    <FolderSearchResults
+                        :search="search"
+                        @confirm="linkFoundFolder"
+                        @narrow="findFolder"
+                        @cli="continueWith('cli')"
+                    />
                 </template>
                 <template v-else-if="searchName">
                     <InlineLoading>Looking for {{ searchName }} on this machine…</InlineLoading>
                 </template>
                 <template v-else>
-                <CenteredState data-folder-chooser>
-                    <OutcomeMark tone="quiet"><Icon name="folder" :size="18" /></OutcomeMark>
-                    <h3 class="font-semibold">Choose the folder agents should work in</h3>
-                    <OutcomeText>The journal looks for the folder in the installation’s search folders.</OutcomeText>
-                    <Button variant="primary" data-open-folder-chooser @click="chooseFolder">Open folder chooser</Button>
-                </CenteredState>
+                    <CenteredState data-folder-chooser>
+                        <OutcomeMark tone="quiet"><Icon name="folder" :size="18" /></OutcomeMark>
+                        <h3 class="font-semibold">Choose the folder agents should work in</h3>
+                        <OutcomeText
+                            >The journal looks for the folder in the installation’s search folders.</OutcomeText
+                        >
+                        <Button variant="primary" data-open-folder-chooser @click="chooseFolder"
+                            >Open folder chooser</Button
+                        >
+                    </CenteredState>
                 </template>
             </template>
             <template v-else>
-                <LinkProjectWays :is-local-installation="isLocalInstallation" :github-account="githubAccount"
-                    @open="continueWith" />
+                <LinkProjectWays
+                    :is-local-installation="isLocalInstallation"
+                    :github-account="githubAccount"
+                    @open="continueWith"
+                />
                 <template v-if="isLocalInstallation && listed.length">
                     <Stack gap="tight" data-listed-folders>
                         <GroupLabel>Ready to add on this machine</GroupLabel>
                         <div class="flex flex-wrap gap-2">
                             <template v-for="folder in listed" :key="folder.id">
-                                <Button size="small" variant="bordered" @click="connectFolder(folder)">{{ folder.id }}</Button>
+                                <Button size="small" variant="bordered" @click="connectFolder(folder)">{{
+                                    folder.id
+                                }}</Button>
                             </template>
                         </div>
                     </Stack>
@@ -367,7 +439,9 @@ function connectFolder(folder: ProjectExportRowData): void {
                 </template>
                 <Button @click="close">Cancel</Button>
                 <template v-if="chosen === 'repository' && githubAccount.isConnected && githubAccount.importAddress">
-                    <Button variant="primary" data-add-repository :disabled="repository === null" @click="addRepository">Add project</Button>
+                    <Button variant="primary" data-add-repository :disabled="repository === null" @click="addRepository"
+                        >Add project</Button
+                    >
                 </template>
             </template>
         </template>

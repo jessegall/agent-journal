@@ -81,7 +81,7 @@ final class AgentFocus extends JournalModel implements ReadableModel
         $this->focused_id = $record->id;
         $this->focused_at = CarbonImmutable::now();
         $this->saveAndAssert();
-        $this->raise(new AgentFocusMoved($this->agent_id, $record->type, $record->id));
+        $this->raise(new AgentFocusMoved($this->agent_id, $record));
     }
 
     /**
@@ -94,7 +94,7 @@ final class AgentFocus extends JournalModel implements ReadableModel
         }
 
         $this->delete();
-        $this->raise(new AgentFocusCleared($this->agent_id, $record->type, $record->id));
+        $this->raise(new AgentFocusCleared($this->agent_id, $record));
     }
 
     // ----------[ Predicates ]----------

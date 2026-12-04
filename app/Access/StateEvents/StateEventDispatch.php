@@ -18,7 +18,9 @@ final readonly class StateEventDispatch
 {
     public string $id;
 
-    /** @var Option<StateEventAudience> */
+    /**
+     * @var Option<StateEventAudience>
+     */
     public Option $scriptAudience;
 
     /**
@@ -79,7 +81,9 @@ final readonly class StateEventDispatch
             ->isDefined();
     }
 
-    /** @return Option<StateEventAudience> */
+    /**
+     * @return Option<StateEventAudience>
+     */
     public function scriptAudienceFor(StackTarget $target): Option
     {
         return $this->scriptAudience->filter(fn (StateEventAudience $audience) => $audience->allowsTarget($target));

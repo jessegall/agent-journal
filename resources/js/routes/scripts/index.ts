@@ -58,6 +58,375 @@ languageForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> =
 language.form = languageForm
 
 /**
+* @see \App\Http\Controllers\Pages\ScriptTemplatesController::__invoke
+* @see Http/Controllers/Pages/ScriptTemplatesController.php:14
+* @route '/scripts'
+*/
+export const templates = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: templates.url(options),
+    method: 'get',
+})
+
+templates.definition = {
+    methods: ["get","head"],
+    url: '/scripts',
+} satisfies RouteDefinition<["get","head"]>
+
+/**
+* @see \App\Http\Controllers\Pages\ScriptTemplatesController::__invoke
+* @see Http/Controllers/Pages/ScriptTemplatesController.php:14
+* @route '/scripts'
+*/
+templates.url = (options?: RouteQueryOptions) => {
+    return templates.definition.url + queryParams(options)
+}
+
+/**
+* @see \App\Http\Controllers\Pages\ScriptTemplatesController::__invoke
+* @see Http/Controllers/Pages/ScriptTemplatesController.php:14
+* @route '/scripts'
+*/
+templates.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: templates.url(options),
+    method: 'get',
+})
+
+/**
+* @see \App\Http\Controllers\Pages\ScriptTemplatesController::__invoke
+* @see Http/Controllers/Pages/ScriptTemplatesController.php:14
+* @route '/scripts'
+*/
+templates.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
+    url: templates.url(options),
+    method: 'head',
+})
+
+/**
+* @see \App\Http\Controllers\Pages\ScriptTemplatesController::__invoke
+* @see Http/Controllers/Pages/ScriptTemplatesController.php:14
+* @route '/scripts'
+*/
+const templatesForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+    action: templates.url(options),
+    method: 'get',
+})
+
+/**
+* @see \App\Http\Controllers\Pages\ScriptTemplatesController::__invoke
+* @see Http/Controllers/Pages/ScriptTemplatesController.php:14
+* @route '/scripts'
+*/
+templatesForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+    action: templates.url(options),
+    method: 'get',
+})
+
+/**
+* @see \App\Http\Controllers\Pages\ScriptTemplatesController::__invoke
+* @see Http/Controllers/Pages/ScriptTemplatesController.php:14
+* @route '/scripts'
+*/
+templatesForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+    action: templates.url({
+        [options?.mergeQuery ? 'mergeQuery' : 'query']: {
+            _method: 'HEAD',
+            ...(options?.query ?? options?.mergeQuery ?? {}),
+        }
+    }),
+    method: 'get',
+})
+
+templates.form = templatesForm
+
+/**
+* @see \App\Http\Controllers\Pages\SaveScriptTemplateController::__invoke
+* @see Http/Controllers/Pages/SaveScriptTemplateController.php:17
+* @route '/scripts/templates'
+*/
+export const saveTemplate = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+    url: saveTemplate.url(options),
+    method: 'post',
+})
+
+saveTemplate.definition = {
+    methods: ["post"],
+    url: '/scripts/templates',
+} satisfies RouteDefinition<["post"]>
+
+/**
+* @see \App\Http\Controllers\Pages\SaveScriptTemplateController::__invoke
+* @see Http/Controllers/Pages/SaveScriptTemplateController.php:17
+* @route '/scripts/templates'
+*/
+saveTemplate.url = (options?: RouteQueryOptions) => {
+    return saveTemplate.definition.url + queryParams(options)
+}
+
+/**
+* @see \App\Http\Controllers\Pages\SaveScriptTemplateController::__invoke
+* @see Http/Controllers/Pages/SaveScriptTemplateController.php:17
+* @route '/scripts/templates'
+*/
+saveTemplate.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+    url: saveTemplate.url(options),
+    method: 'post',
+})
+
+/**
+* @see \App\Http\Controllers\Pages\SaveScriptTemplateController::__invoke
+* @see Http/Controllers/Pages/SaveScriptTemplateController.php:17
+* @route '/scripts/templates'
+*/
+const saveTemplateForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+    action: saveTemplate.url(options),
+    method: 'post',
+})
+
+/**
+* @see \App\Http\Controllers\Pages\SaveScriptTemplateController::__invoke
+* @see Http/Controllers/Pages/SaveScriptTemplateController.php:17
+* @route '/scripts/templates'
+*/
+saveTemplateForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+    action: saveTemplate.url(options),
+    method: 'post',
+})
+
+saveTemplate.form = saveTemplateForm
+
+/**
+* @see \App\Http\Controllers\Pages\RenameScriptTemplateController::__invoke
+* @see Http/Controllers/Pages/RenameScriptTemplateController.php:19
+* @route '/scripts/templates/{template}/rename'
+*/
+export const renameTemplate = (args: { template: string | number } | [template: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+    url: renameTemplate.url(args, options),
+    method: 'post',
+})
+
+renameTemplate.definition = {
+    methods: ["post"],
+    url: '/scripts/templates/{template}/rename',
+} satisfies RouteDefinition<["post"]>
+
+/**
+* @see \App\Http\Controllers\Pages\RenameScriptTemplateController::__invoke
+* @see Http/Controllers/Pages/RenameScriptTemplateController.php:19
+* @route '/scripts/templates/{template}/rename'
+*/
+renameTemplate.url = (args: { template: string | number } | [template: string | number ] | string | number, options?: RouteQueryOptions) => {
+    if (typeof args === 'string' || typeof args === 'number') {
+        args = { template: args }
+    }
+
+    if (Array.isArray(args)) {
+        args = {
+            template: args[0],
+        }
+    }
+
+    args = applyUrlDefaults(args)
+
+    const parsedArgs = {
+        template: args.template,
+    }
+
+    return renameTemplate.definition.url
+            .replace('{template}', parsedArgs.template.toString())
+            .replace(/\/+$/, '') + queryParams(options)
+}
+
+/**
+* @see \App\Http\Controllers\Pages\RenameScriptTemplateController::__invoke
+* @see Http/Controllers/Pages/RenameScriptTemplateController.php:19
+* @route '/scripts/templates/{template}/rename'
+*/
+renameTemplate.post = (args: { template: string | number } | [template: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+    url: renameTemplate.url(args, options),
+    method: 'post',
+})
+
+/**
+* @see \App\Http\Controllers\Pages\RenameScriptTemplateController::__invoke
+* @see Http/Controllers/Pages/RenameScriptTemplateController.php:19
+* @route '/scripts/templates/{template}/rename'
+*/
+const renameTemplateForm = (args: { template: string | number } | [template: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+    action: renameTemplate.url(args, options),
+    method: 'post',
+})
+
+/**
+* @see \App\Http\Controllers\Pages\RenameScriptTemplateController::__invoke
+* @see Http/Controllers/Pages/RenameScriptTemplateController.php:19
+* @route '/scripts/templates/{template}/rename'
+*/
+renameTemplateForm.post = (args: { template: string | number } | [template: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+    action: renameTemplate.url(args, options),
+    method: 'post',
+})
+
+renameTemplate.form = renameTemplateForm
+
+/**
+* @see \App\Http\Controllers\Pages\RemoveScriptTemplateController::__invoke
+* @see Http/Controllers/Pages/RemoveScriptTemplateController.php:18
+* @route '/scripts/templates/{template}'
+*/
+export const removeTemplate = (args: { template: string | number } | [template: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'delete'> => ({
+    url: removeTemplate.url(args, options),
+    method: 'delete',
+})
+
+removeTemplate.definition = {
+    methods: ["delete"],
+    url: '/scripts/templates/{template}',
+} satisfies RouteDefinition<["delete"]>
+
+/**
+* @see \App\Http\Controllers\Pages\RemoveScriptTemplateController::__invoke
+* @see Http/Controllers/Pages/RemoveScriptTemplateController.php:18
+* @route '/scripts/templates/{template}'
+*/
+removeTemplate.url = (args: { template: string | number } | [template: string | number ] | string | number, options?: RouteQueryOptions) => {
+    if (typeof args === 'string' || typeof args === 'number') {
+        args = { template: args }
+    }
+
+    if (Array.isArray(args)) {
+        args = {
+            template: args[0],
+        }
+    }
+
+    args = applyUrlDefaults(args)
+
+    const parsedArgs = {
+        template: args.template,
+    }
+
+    return removeTemplate.definition.url
+            .replace('{template}', parsedArgs.template.toString())
+            .replace(/\/+$/, '') + queryParams(options)
+}
+
+/**
+* @see \App\Http\Controllers\Pages\RemoveScriptTemplateController::__invoke
+* @see Http/Controllers/Pages/RemoveScriptTemplateController.php:18
+* @route '/scripts/templates/{template}'
+*/
+removeTemplate.delete = (args: { template: string | number } | [template: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'delete'> => ({
+    url: removeTemplate.url(args, options),
+    method: 'delete',
+})
+
+/**
+* @see \App\Http\Controllers\Pages\RemoveScriptTemplateController::__invoke
+* @see Http/Controllers/Pages/RemoveScriptTemplateController.php:18
+* @route '/scripts/templates/{template}'
+*/
+const removeTemplateForm = (args: { template: string | number } | [template: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+    action: removeTemplate.url(args, {
+        [options?.mergeQuery ? 'mergeQuery' : 'query']: {
+            _method: 'DELETE',
+            ...(options?.query ?? options?.mergeQuery ?? {}),
+        }
+    }),
+    method: 'post',
+})
+
+/**
+* @see \App\Http\Controllers\Pages\RemoveScriptTemplateController::__invoke
+* @see Http/Controllers/Pages/RemoveScriptTemplateController.php:18
+* @route '/scripts/templates/{template}'
+*/
+removeTemplateForm.delete = (args: { template: string | number } | [template: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+    action: removeTemplate.url(args, {
+        [options?.mergeQuery ? 'mergeQuery' : 'query']: {
+            _method: 'DELETE',
+            ...(options?.query ?? options?.mergeQuery ?? {}),
+        }
+    }),
+    method: 'post',
+})
+
+removeTemplate.form = removeTemplateForm
+
+/**
+* @see \App\Http\Controllers\Pages\LoadScriptTemplateController::__invoke
+* @see Http/Controllers/Pages/LoadScriptTemplateController.php:18
+* @route '/scripts/{profile}/draft/template'
+*/
+export const loadTemplate = (args: { profile: string | number } | [profile: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+    url: loadTemplate.url(args, options),
+    method: 'post',
+})
+
+loadTemplate.definition = {
+    methods: ["post"],
+    url: '/scripts/{profile}/draft/template',
+} satisfies RouteDefinition<["post"]>
+
+/**
+* @see \App\Http\Controllers\Pages\LoadScriptTemplateController::__invoke
+* @see Http/Controllers/Pages/LoadScriptTemplateController.php:18
+* @route '/scripts/{profile}/draft/template'
+*/
+loadTemplate.url = (args: { profile: string | number } | [profile: string | number ] | string | number, options?: RouteQueryOptions) => {
+    if (typeof args === 'string' || typeof args === 'number') {
+        args = { profile: args }
+    }
+
+    if (Array.isArray(args)) {
+        args = {
+            profile: args[0],
+        }
+    }
+
+    args = applyUrlDefaults(args)
+
+    const parsedArgs = {
+        profile: args.profile,
+    }
+
+    return loadTemplate.definition.url
+            .replace('{profile}', parsedArgs.profile.toString())
+            .replace(/\/+$/, '') + queryParams(options)
+}
+
+/**
+* @see \App\Http\Controllers\Pages\LoadScriptTemplateController::__invoke
+* @see Http/Controllers/Pages/LoadScriptTemplateController.php:18
+* @route '/scripts/{profile}/draft/template'
+*/
+loadTemplate.post = (args: { profile: string | number } | [profile: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+    url: loadTemplate.url(args, options),
+    method: 'post',
+})
+
+/**
+* @see \App\Http\Controllers\Pages\LoadScriptTemplateController::__invoke
+* @see Http/Controllers/Pages/LoadScriptTemplateController.php:18
+* @route '/scripts/{profile}/draft/template'
+*/
+const loadTemplateForm = (args: { profile: string | number } | [profile: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+    action: loadTemplate.url(args, options),
+    method: 'post',
+})
+
+/**
+* @see \App\Http\Controllers\Pages\LoadScriptTemplateController::__invoke
+* @see Http/Controllers/Pages/LoadScriptTemplateController.php:18
+* @route '/scripts/{profile}/draft/template'
+*/
+loadTemplateForm.post = (args: { profile: string | number } | [profile: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+    action: loadTemplate.url(args, options),
+    method: 'post',
+})
+
+loadTemplate.form = loadTemplateForm
+
+/**
 * @see \App\Http\Controllers\ProfileScriptController::__invoke
 * @see Http/Controllers/ProfileScriptController.php:16
 * @route '/scripts/{profile}'
@@ -603,6 +972,11 @@ const scripts = {
     draft: Object.assign(draft, draft),
     language: Object.assign(language, language),
     runs: Object.assign(runs, runs),
+    templates: Object.assign(templates, templates),
+    saveTemplate: Object.assign(saveTemplate, saveTemplate),
+    renameTemplate: Object.assign(renameTemplate, renameTemplate),
+    removeTemplate: Object.assign(removeTemplate, removeTemplate),
+    loadTemplate: Object.assign(loadTemplate, loadTemplate),
     profileScript: Object.assign(profileScript, profileScript),
     checkDraft: Object.assign(checkDraft, checkDraft),
     editDraft: Object.assign(editDraft, editDraft),

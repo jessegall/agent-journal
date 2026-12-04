@@ -6,6 +6,7 @@ namespace Domain\Plans\Tests\Commands;
 
 use App\Access\Models\User;
 use App\Actors\Exceptions\ActorContextMissing;
+use App\States\Contracts\StateBuilder;
 use App\States\StackTransaction;
 use Domain\Plans\Commands\StartPlan\StartPlanCommand;
 use Domain\Plans\Dtos\PlanFilters;
@@ -13,11 +14,14 @@ use Domain\Plans\Enums\PlanStatus;
 use Domain\Plans\Events\PlanStarted;
 use Domain\Plans\Exceptions\StartRefused;
 use Domain\Plans\Repositories\PlanRepository;
+use Domain\Plans\Support\States\StartPayloads\PlanWorkStart;
 use Domain\Plans\Tests\Fixtures\PlanFixtures;
 use Domain\Plans\Tests\TestCase;
 use Tests\Fixtures\Hooks\TestFailure;
+use Tests\Support\Assertions\StateAssert;
 use Tests\Support\CommitsHookRows;
 use Tests\Support\Entries\Attributes\TestsCommand;
+use Tests\Support\Seeding\StateHandle;
 
 /**
  * A planned plan starts once and says who started it; a paused plan, a start that rolls back and a request with no
@@ -41,6 +45,7 @@ final class StartPlanTest extends TestCase
         'users',
         'number_groups',
         'shell_receipts',
+        'agent_stacks',
     ];
 
     private PlanFixtures $plans;
@@ -75,6 +80,19 @@ final class StartPlanTest extends TestCase
         $this->journal->run(new StartPlanCommand($plan));
 
         $this->journal->assertEventCount(PlanStarted::class, 1);
+    }
+
+    public function test_the_plan_goes_on_the_starting_agents_stack(): void
+    {
+        $this->journal->agent('Planner');
+        $plan = $this->plans->planCalled('Release')->id;
+        $this->journal->actAs('Planner')->run(new StartPlanCommand($plan));
+
+        $working = $this->app->make(StateBuilder::class)->make(new PlanWorkStart($plan));
+        $this->journal->stateOn('Planner', $working, fn (StateHandle $state) => $state->steps(
+            [],
+            fn (StateAssert $stack) => $stack->isOnTop(),
+        ));
     }
 
     public function test_a_paused_plan_is_refused_and_stays_paused(): void

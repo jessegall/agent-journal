@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Agents\Dtos;
 
 use App\Agents\Exceptions\ReplyTagMissing;
+use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Dto;
 
 /**
@@ -16,6 +17,7 @@ final class TaggedReply extends Dto
     private const string TAG = '/^\[reply:(?<inbox>[^:\]\s]+):(?<number>[1-9]\d*)\]\s*(?<body>\S.*)$/s';
 
     private function __construct(
+        #[Ulid]
         public readonly string $inboxId,
         public readonly int $messageNumber,
         public readonly string $body,

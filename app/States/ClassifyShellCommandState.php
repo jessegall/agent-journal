@@ -6,14 +6,16 @@ namespace App\States;
 
 use App\Actors\ActorReference;
 use App\Agents\Data\AgentText;
+use App\Agents\Inputs\FileEditRequested;
 use App\Agents\Inputs\PromptSubmitted;
+use App\Agents\Inputs\ShellCommandRequested;
 use App\Agents\Inputs\ToolFinished;
 use App\Agents\Inputs\ToolRequested;
 use App\Mcp\Tools\ShellCommandClassifyTool;
 use App\Processes\Events\UnknownShellCommandAdmitted;
 use App\Shell\Events\ShellCommandClassified;
 use App\States\Attributes\StateType;
-use App\States\Concerns\ToolBudgetDecisions;
+use App\States\Behaviors\PreventsToolUse;
 use App\States\Contracts\Events\Event;
 use App\States\Contracts\Work\FinishingState;
 use App\States\Contracts\Work\InstructingState;
@@ -35,10 +37,6 @@ use Generator;
 #[StateType('core.processes.classify', schemaVersion: 1)]
 final class ClassifyShellCommandState extends AgentState implements FinishingState, InstructingState, SubjectState, UniqueState, WaitingState
 {
-    use ToolBudgetDecisions {
-        onToolRequested as private budgetedToolRequested;
-    }
-
     /**
      * The tools the agent may still use after running a program it must classify.
      */
@@ -81,7 +79,11 @@ final class ClassifyShellCommandState extends AgentState implements FinishingSta
 
     public function instruction(): AgentText
     {
-        return $this->mustActNow() ? $this->actNowText() : $this->classifyText();
+        if ($this->mustActNow()) {
+            return $this->actNowText();
+        }
+
+        return $this->classifyText();
     }
 
     public function listensTo(Event $event): bool
@@ -95,16 +97,12 @@ final class ClassifyShellCommandState extends AgentState implements FinishingSta
         };
     }
 
-    // ----------[ Hooks ]----------
-
-    public function onToolRequested(ToolRequested $input): Decision
+    public function behaviors(): array
     {
-        if ($input->operation->name === ShellCommandClassifyTool::NAME) {
-            return Decision::delegate();
-        }
-
-        return $this->budgetedToolRequested($input);
+        return [new PreventsToolUse(fn (): int => $this->toolsLeft, $this->actNowText(...), $this->passesTool(...))];
     }
+
+    // ----------[ Hooks ]----------
 
     /**
      * @return Generator<int, ContextLine|Decision>
@@ -146,7 +144,11 @@ final class ClassifyShellCommandState extends AgentState implements FinishingSta
         $added = array_diff($event->programs, $this->programs);
 
         if ($added !== []) {
-            $this->programs = [...$this->programs, ...$added];
+            $this->programs = [
+                ...$this->programs,
+                ...$added,
+            ];
+
             $this->toolsLeft = self::TOOL_BUDGET;
             $this->isAnnounced = false;
         }
@@ -169,6 +171,12 @@ final class ClassifyShellCommandState extends AgentState implements FinishingSta
         return $this->isWaitingOnAgent() && ! $this->isAnnounced;
     }
 
+    private function passesTool(FileEditRequested|ShellCommandRequested|ToolRequested $input): bool
+    {
+        return PreventsToolUse::isReadOnly($input)
+            || ($input instanceof ToolRequested && $input->operation->name === ShellCommandClassifyTool::NAME);
+    }
+
     private function mustActNow(): bool
     {
         return $this->isWaitingOnAgent() && $this->toolsLeft === 0;
@@ -176,7 +184,10 @@ final class ClassifyShellCommandState extends AgentState implements FinishingSta
 
     private function classifyText(): AgentText
     {
-        return AgentText::of('core.processes.classify', ['programs' => $this->programList(), 'left' => $this->toolsLeft]);
+        return AgentText::of('core.processes.classify', [
+            'programs' => $this->programList(),
+            'left' => $this->toolsLeft,
+        ]);
     }
 
     private function actNowText(): AgentText

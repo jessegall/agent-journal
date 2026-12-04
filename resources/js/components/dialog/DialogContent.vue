@@ -3,8 +3,11 @@ import DialogPanel from "@components/dialog/DialogPanel.vue";
 import DialogBody from "@components/dialog/DialogBody.vue";
 import DialogFooter from "@components/dialog/DialogFooter.vue";
 import DialogHeader from "@components/dialog/DialogHeader.vue";
-withDefaults(defineProps<{ title: string; size?: "sm" | "md" | "lg"; header?: boolean; flush?: boolean; closeLabel?: string }>(),
-    { size: "md", header: true, flush: false, closeLabel: "Close" });
+withDefaults(defineProps<{ title: string; size?: "sm" | "md" | "lg"; header?: boolean; flush?: boolean }>(), {
+    size: "md",
+    header: true,
+    flush: false,
+});
 const emit = defineEmits<{ close: [] }>();
 </script>
 <template>
@@ -12,7 +15,7 @@ const emit = defineEmits<{ close: [] }>();
         <template #header="{ titleId }">
             <slot name="header" :title-id="titleId">
                 <template v-if="header">
-                    <DialogHeader :title="title" :close-label="closeLabel" @close="emit('close')" />
+                    <DialogHeader :title="title" @close="emit('close')" />
                 </template>
             </slot>
         </template>

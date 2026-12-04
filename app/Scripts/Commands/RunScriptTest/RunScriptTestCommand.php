@@ -11,11 +11,13 @@ use App\Bus\Command;
 use App\Profiles\Data\ProfileKey;
 use App\Profiles\Policies\ProfileCheckPolicy;
 use App\Scripts\Data\ScriptScenario;
-use App\Scripts\Resources\ScriptTestRunResource;
+use App\Scripts\Data\ScriptTestRunReceipt;
 
-/** @extends Command<ScriptTestRunResource> */
-#[Authorize(ProfileCheckPolicy::class, AccessType::Test)]
+/**
+ * @extends Command<ScriptTestRunReceipt>
+ */
 #[RetainedActorRequestKey]
+#[Authorize(ProfileCheckPolicy::class, AccessType::Test)]
 final readonly class RunScriptTestCommand extends Command
 {
     public function __construct(

@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition } from './../../../../../wayfinder'
 /**
 * @see \Domain\Chat\Http\Controllers\DockController::__invoke
-* @see domain/Chat/src/Http/Controllers/DockController.php:30
+* @see domain/Chat/src/Http/Controllers/DockController.php:31
 * @route '/chat/dock'
 */
 const DockController = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -16,7 +16,7 @@ DockController.definition = {
 
 /**
 * @see \Domain\Chat\Http\Controllers\DockController::__invoke
-* @see domain/Chat/src/Http/Controllers/DockController.php:30
+* @see domain/Chat/src/Http/Controllers/DockController.php:31
 * @route '/chat/dock'
 */
 DockController.url = (options?: RouteQueryOptions) => {
@@ -25,7 +25,7 @@ DockController.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \Domain\Chat\Http\Controllers\DockController::__invoke
-* @see domain/Chat/src/Http/Controllers/DockController.php:30
+* @see domain/Chat/src/Http/Controllers/DockController.php:31
 * @route '/chat/dock'
 */
 DockController.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -35,7 +35,7 @@ DockController.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => 
 
 /**
 * @see \Domain\Chat\Http\Controllers\DockController::__invoke
-* @see domain/Chat/src/Http/Controllers/DockController.php:30
+* @see domain/Chat/src/Http/Controllers/DockController.php:31
 * @route '/chat/dock'
 */
 const DockControllerForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -45,7 +45,7 @@ const DockControllerForm = (options?: RouteQueryOptions): RouteFormDefinition<'p
 
 /**
 * @see \Domain\Chat\Http\Controllers\DockController::__invoke
-* @see domain/Chat/src/Http/Controllers/DockController.php:30
+* @see domain/Chat/src/Http/Controllers/DockController.php:31
 * @route '/chat/dock'
 */
 DockControllerForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({

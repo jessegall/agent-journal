@@ -14,7 +14,7 @@ use App\Drivers\Hooks\NativeHookObservation;
 use App\States\Data\StackTarget;
 use App\States\Decisions\Decision;
 use App\States\HookReply;
-use App\Support\Inputs\Dtos\HookIdentity;
+use App\Support\Inputs\Data\HookIdentity;
 use Closure;
 
 /**

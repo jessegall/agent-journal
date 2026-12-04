@@ -57,14 +57,6 @@ final class ShellCommandClassification extends JournalModel implements EventSour
         ];
     }
 
-    /**
-     * A program classified in scratch belongs to no project, and counts under every selection.
-     */
-    protected static function showsGlobalRows(): bool
-    {
-        return true;
-    }
-
     // ----------[ Constructors ]----------
 
     /**
@@ -118,6 +110,16 @@ final class ShellCommandClassification extends JournalModel implements EventSour
     public function asResource(): ShellCommandClassificationResource
     {
         return ShellCommandClassificationResource::from($this);
+    }
+
+    // ----------[ Internals ]----------
+
+    /**
+     * A program classified in scratch belongs to no project, and counts under every selection.
+     */
+    protected static function showsGlobalRows(): bool
+    {
+        return true;
     }
 
     // ----------[ Queries ]----------

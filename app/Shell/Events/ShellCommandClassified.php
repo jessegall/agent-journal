@@ -6,12 +6,13 @@ namespace App\Shell\Events;
 
 use App\Actors\ActorReference;
 use App\Bus\Results\DefersUntilCommit;
+use App\Shell\Contracts\ShellCommandEvent;
 use App\Shell\Enums\ShellCommandGroup;
 
 /**
  * An agent put a program no rule knows into a group, in one project.
  */
-final readonly class ShellCommandClassified implements ShellEvent
+final readonly class ShellCommandClassified implements ShellCommandEvent
 {
     use DefersUntilCommit;
 

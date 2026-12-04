@@ -30,12 +30,14 @@ use App\Bus\Contracts\Work\UnitOfWork;
 use App\Bus\CurrentTransaction;
 use App\Bus\DispatcherFactStaging;
 use App\Bus\EventUnitLifecycle;
+use App\Bus\FactCodecs;
 use App\Bus\JournalCommands;
 use App\Bus\LaravelCommandBus;
 use App\Bus\MiddlewareRunner;
 use App\Bus\OuterTransactionOwner;
 use App\Bus\OutsideCommandAllowance;
 use App\Bus\OwnerCommands;
+use App\Bus\PendingFactDeliveries;
 use App\Bus\Publication;
 use App\Bus\RefusalMapper;
 use App\Bus\RequestKey;
@@ -43,9 +45,11 @@ use App\Bus\RowCapture;
 use App\Bus\TrustedChildren;
 use App\Console\Commands\PruneReceiptsCommand;
 use App\CoreCommands;
+use App\Records\Models\PendingFactDelivery;
 use App\Support\ActiveEventUnits;
 use App\Support\CommandRegistry;
 use App\Support\Reads\Contracts\RowCapture as RowCaptureContract;
+use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Container\Container;
 use Illuminate\Contracts\Events\Dispatcher;
 use Illuminate\Database\Connection;
@@ -61,6 +65,8 @@ use Illuminate\Support\ServiceProvider;
  */
 final class CommandBusServiceProvider extends ServiceProvider
 {
+    private const int DUE_DELIVERIES = 100;
+
     public function register(): void
     {
         $this->app->alias(RequestKey::class, RequestKeyContract::class);
@@ -73,6 +79,7 @@ final class CommandBusServiceProvider extends ServiceProvider
         $this->app->bindIf(FactStaging::class, DispatcherFactStaging::class);
         $this->app->singleton(OutsideCommandAllowance::class);
         $this->app->singleton(OuterTransactionOwner::class);
+        $this->app->singleton(FactCodecs::class);
         $this->app->scoped(ActiveEventUnits::class);
         $this->app->bind(RowCaptureContract::class, RowCapture::class);
         $this->app->bind(CommandFacts::class, EventUnitLifecycle::class);
@@ -100,6 +107,7 @@ final class CommandBusServiceProvider extends ServiceProvider
      */
     public function boot(DatabaseManager $databases, Dispatcher $events): void
     {
+        $this->callAfterResolving(Schedule::class, $this->scheduleFactDeliveries(...));
         $this->commands([PruneReceiptsCommand::class]);
         self::refuseExplicitTransactionsOn($databases->connection());
 
@@ -127,5 +135,18 @@ final class CommandBusServiceProvider extends ServiceProvider
         $middleware = $app->make(MiddlewareRunner::class);
 
         return LaravelCommandBus::forRequest($app, $registry, $origins, $middleware);
+    }
+
+    /**
+     * Every minute the durable deliveries that are due are handed over again, and those no longer needed forgotten.
+     */
+    private function scheduleFactDeliveries(Schedule $schedule): void
+    {
+        $schedule->call(fn (PendingFactDeliveries $deliveries) => $deliveries->deliverDue(self::DUE_DELIVERIES))
+            ->everyMinute()
+            ->name('durable fact deliveries')
+            ->withoutOverlapping();
+
+        $schedule->command('model:prune', ['--model' => [PendingFactDelivery::class]])->daily();
     }
 }

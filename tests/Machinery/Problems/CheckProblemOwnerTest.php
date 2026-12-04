@@ -11,7 +11,7 @@ use Tests\Support\RefreshHookDatabase;
 use Tests\TestCase;
 
 /**
- * A Problems route lets the owner through and answers anyone else with a bare 403 that names no problem.
+ * A problems route lets the owner through and answers anyone else with a bare 403 that names no problem.
  */
 #[TestsMachinery(CheckProblemOwner::class)]
 final class CheckProblemOwnerTest extends TestCase

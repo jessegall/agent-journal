@@ -8,8 +8,8 @@ use App\Agents\Enums\AccessType;
 use App\Agents\Policies\AgentPolicy;
 use App\Bus\Attributes\Authorize;
 use App\Bus\Command;
+use App\Bus\Concerns\TargetsSessionStack;
 use App\Bus\Contracts\AgentStackCommand;
-use App\States\Data\StackTarget;
 
 /**
  * A terminal session's turn state offers waiting work at a stop of its running turn, which takes the work's origins: only
@@ -20,6 +20,8 @@ use App\States\Data\StackTarget;
 #[Authorize(AgentPolicy::class, AccessType::Edit)]
 final readonly class OfferTurnWorkCommand extends Command implements AgentStackCommand
 {
+    use TargetsSessionStack;
+
     /**
      * @param  list<string>  $originKeys
      */
@@ -29,9 +31,4 @@ final readonly class OfferTurnWorkCommand extends Command implements AgentStackC
         public string $turnId,
         public array $originKeys,
     ) {}
-
-    public function target(): StackTarget
-    {
-        return new StackTarget($this->agentId, $this->sessionId);
-    }
 }

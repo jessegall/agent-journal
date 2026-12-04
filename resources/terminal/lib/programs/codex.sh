@@ -1,0 +1,34 @@
+. "$JOURNAL_BUNDLE/lib/project-tools-commands.sh"
+
+prepare_program() {
+    local config=$1 origin=$2 reply=$3 mcp_url authentication
+    write_project_tool_skills "$config/.agents/skills" || return 1
+    write_chat_skills "$config/.agents/skills" "$JOURNAL_PROJECT_ROOT/.agents/skills" "$reply" || return 1
+    write_project_commands "$config/prompts" || return 1
+    touch "$config/.journal-chat" || return 1
+    mcp_url="$origin/agent/mcp/v1"
+    jq -Rr --arg url "$mcp_url" --arg home "$config" '
+        sub("__MCP_URL__"; ($url | @json)) | sub("__CHAT_HOME__"; ($home | @json))
+    ' "$JOURNAL_BUNDLE/codex-config.toml" > "$config/config.toml" || return 1
+    jq --arg hook "$JOURNAL_BUNDLE/journal-hook.sh" '
+        walk(if type == "object" and has("command")
+            then .command |= sub("^journal-hook "; ("sh " + ($hook | @sh) + " ")) else . end)
+    ' "$JOURNAL_BUNDLE/codex-hooks.json" > "$config/hooks.json" || return 1
+
+    authentication="${CODEX_HOME:-$HOME/.codex}/auth.json"
+    if [ -f "$authentication" ]; then
+        cp "$authentication" "$config/auth.json" && chmod 600 "$config/auth.json" || return 1
+    fi
+}
+
+launch_program() {
+    local config=$1 model=$2 effort=$3
+    shift 3
+    # The bundle supplies the hooks and the chat directory is the project root for config discovery.
+    set -- codex --no-daemon --dangerously-bypass-hook-trust --cd "$config" \
+        --add-dir "$JOURNAL_PROJECT_ROOT" --model "$model" --config "model_reasoning_effort=\"$effort\"" "$@"
+    if [ -t 0 ] && [ -t 1 ] && command -v python3 >/dev/null 2>&1; then
+        exec env CODEX_HOME="$config" python3 "$JOURNAL_BUNDLE/lib/programs/codex-pty.py" "$JOURNAL_BUNDLE/wait-for-work.sh" "$@"
+    fi
+    exec env CODEX_HOME="$config" "$@"
+}

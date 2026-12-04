@@ -76,7 +76,11 @@ final readonly class GithubCloneRelayController
         }
 
         $stream = $upstream->toPsrResponse()->getBody();
-        $headers = ['Content-Type' => $read->accepts(), 'Cache-Control' => 'no-store'];
+
+        $headers = [
+            'Content-Type' => $read->accepts(),
+            'Cache-Control' => 'no-store',
+        ];
 
         return new StreamedResponse(fn () => $this->pass($stream), 200, $headers);
     }

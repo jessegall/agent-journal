@@ -6,6 +6,7 @@ namespace Tests\Architecture\Support;
 
 use PhpParser\Node;
 use PhpParser\Node\Expr;
+use PhpParser\Node\Name;
 use PhpParser\Node\Stmt;
 use PhpParser\NodeFinder;
 use Tests\Support\ScanCache\FileScan;
@@ -20,6 +21,8 @@ use Tests\Support\ScanCache\FileScan;
 final readonly class StateEffectScan implements FileScan
 {
     public const string STATE = 'App\\States\\AgentState';
+
+    public const string PARTICIPANT = 'App\\States\\StateParticipant';
 
     /**
      * Method names that run, write, send or start, on any receiver.
@@ -45,7 +48,7 @@ final readonly class StateEffectScan implements FileScan
 
     public function key(): string
     {
-        return 'state-effects-2';
+        return 'state-effects-3';
     }
 
     public function resultsIn(ParsedFile $file): array
@@ -78,13 +81,15 @@ final readonly class StateEffectScan implements FileScan
             return $isInStates;
         }
 
-        return $node instanceof Stmt\Class_ && $node->extends?->toString() === self::STATE;
+        return $node instanceof Stmt\Class_
+            && $node->extends instanceof Name
+            && is_a($node->extends->toString(), self::PARTICIPANT, true);
     }
 
     private static function isEffect(Node $node): bool
     {
         if ($node instanceof Expr\FuncCall) {
-            return $node->name instanceof Node\Name && in_array($node->name->toLowerString(), self::FUNCTIONS, true);
+            return $node->name instanceof Name && in_array($node->name->toLowerString(), self::FUNCTIONS, true);
         }
 
         $isCall = $node instanceof Expr\MethodCall || $node instanceof Expr\NullsafeMethodCall
@@ -98,17 +103,17 @@ final readonly class StateEffectScan implements FileScan
      */
     private static function makesAValue(Expr\StaticCall $call): bool
     {
-        return $call->class instanceof Node\Name && in_array($call->class->toString(), self::VALUE_CLASSES, true);
+        return $call->class instanceof Name && in_array($call->class->toString(), self::VALUE_CLASSES, true);
     }
 
     private static function callOf(Node $call): string
     {
-        if ($call instanceof Expr\FuncCall && $call->name instanceof Node\Name) {
+        if ($call instanceof Expr\FuncCall && $call->name instanceof Name) {
             return 'calls '.$call->name->toString();
         }
 
         /** @var Expr\MethodCall|Expr\NullsafeMethodCall|Expr\StaticCall $call */
-        $class = $call instanceof Expr\StaticCall && $call->class instanceof Node\Name ? $call->class->toString().'::' : '';
+        $class = $call instanceof Expr\StaticCall && $call->class instanceof Name ? $call->class->toString().'::' : '';
 
         return 'calls '.$class.self::identifier($call->name);
     }

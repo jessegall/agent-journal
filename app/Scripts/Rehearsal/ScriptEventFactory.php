@@ -32,6 +32,7 @@ final readonly class ScriptEventFactory
             foreach ($this->reflectors->make($class)->constructor() as $constructor) {
                 foreach ($constructor->parameters() as $parameter) {
                     $name = $parameter->name();
+
                     if (! array_key_exists($name, $arguments)) {
                         continue;
                     }
@@ -43,6 +44,7 @@ final readonly class ScriptEventFactory
 
                         foreach ($type->classNames() as $field) {
                             $arguments[$name] = $this->field($field, $arguments[$name]);
+
                             if ($type->accepts($arguments[$name])) {
                                 break;
                             }
@@ -62,6 +64,7 @@ final readonly class ScriptEventFactory
         if (is_array($value) && $class === ActorReference::class) {
             $type = $value['type'] ?? null;
             $id = $value['id'] ?? null;
+
             if (! is_string($type) || ! is_string($id)) {
                 throw ProfileDraftRefused::invalidScenario();
             }

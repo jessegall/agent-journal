@@ -15,7 +15,7 @@ final class ProblemRefused extends RuntimeException implements CommandRefusal
 {
     public static function changed(): self
     {
-        return new self('This problem changed. Refresh Problems and try again.');
+        return new self('This problem changed. Refresh problems and try again.');
     }
 
     public static function recipientUnavailable(): self

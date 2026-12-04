@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Processes\Grammar;
 
-use App\Processes\Grammar\Data\SourceRange;
 use App\Shell\Enums\NodeType;
 
 /**
@@ -21,10 +20,7 @@ final readonly class AndOrLink
     {
         $left = $this->chain->node;
         $draft = $this->chain->toParse->draft();
-        $range = new SourceRange($draft->range($left)->start, $draft->range($pipeline)->end);
-        $joined = $draft->add($this->type, $range, null);
-        $draft->adopt($joined, $left);
-        $draft->adopt($joined, $pipeline);
+        $joined = $draft->addAround($this->type, [$left, $pipeline]);
 
         return new AndOrChain($this->chain->toParse, $joined);
     }

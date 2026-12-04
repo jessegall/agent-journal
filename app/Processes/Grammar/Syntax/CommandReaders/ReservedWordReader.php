@@ -40,6 +40,6 @@ final readonly class ReservedWordReader implements CommandReader, Pipe
         $cursor = $toParse->cursor();
         $reason = AgentText::of('core.shell.reserved_word', ['word' => $cursor->currentLiteral()]);
 
-        throw ShellGrammarStopped::invalid($reason, $cursor->position());
+        throw $cursor->stoppedWith($reason);
     }
 }

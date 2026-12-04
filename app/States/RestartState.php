@@ -18,11 +18,11 @@ use App\Agents\Inputs\ShellCommandRequested;
 use App\Agents\Inputs\SkillLoaded;
 use App\Agents\Inputs\ToolFinished;
 use App\Agents\Inputs\ToolRequested;
-use App\Agents\States\Support\RestartOccurrenceGuard;
 use App\Sessions\Events\AgentSessionEnded;
 use App\Sessions\Events\SessionTurnRecorded;
 use App\States\Attributes\StateType;
 use App\States\Attributes\Ticks;
+use App\States\Behaviors\PreventsToolUse;
 use App\States\Contracts\AcknowledgesContextLines;
 use App\States\Contracts\Work\FinishingState;
 use App\States\Contracts\Work\SubjectState;
@@ -34,7 +34,8 @@ use App\States\Engine\Support\Ticks\TickCommands;
 use App\States\Engine\Ticks\TickContext;
 use App\States\References\SubjectReference;
 use App\States\StartPayloads\RestartStart;
-use App\Support\Inputs\Dtos\HookIdentity;
+use App\States\Support\WorkOccurrenceGuard;
+use App\Support\Inputs\Data\HookIdentity;
 use Carbon\CarbonImmutable;
 use Generator;
 
@@ -43,8 +44,8 @@ use Generator;
  * run and refuses the rest, ends the turn's run once thirty seconds passed, and asks the restart to be applied as soon
  * as the turn ended. It finishes once the restart is applied or failed.
  */
+#[Ticks(WorkOccurrenceGuard::class)]
 #[StateType(self::TYPE, schemaVersion: 1)]
-#[Ticks(RestartOccurrenceGuard::class)]
 final class RestartState extends AgentState implements AcknowledgesContextLines, FinishingState, SubjectState, TickableState, UniqueState
 {
     public const string TYPE = 'core.agents.restart';
@@ -116,7 +117,16 @@ final class RestartState extends AgentState implements AcknowledgesContextLines,
         }
     }
 
-    // ----------[ Lifecycle ]----------
+    public function behaviors(): array
+    {
+        return [new PreventsToolUse(
+            $this->toolsRemaining(...),
+            static fn () => AgentText::of('core.restart.refused'),
+            $this->hasPassed(...),
+        )];
+    }
+
+    // ----------[ Hooks ]----------
 
     /**
      * Asks the apply again while it goes unanswered, and otherwise ends the turn's run once it is due, again every ten
@@ -135,23 +145,6 @@ final class RestartState extends AgentState implements AcknowledgesContextLines,
         $this->killAskedAt = $tick->now;
 
         return TickCommands::of(new KillAgentRunCommand($this->restartId));
-    }
-
-    // ----------[ Hooks ]----------
-
-    public function onToolRequested(ToolRequested $input): Decision
-    {
-        return $this->gate($input->identity());
-    }
-
-    public function onShellCommandRequested(ShellCommandRequested $input): Decision
-    {
-        return $this->gate($input->identity());
-    }
-
-    public function onFileEditRequested(FileEditRequested $input): Decision
-    {
-        return $this->gate($input->identity());
     }
 
     public function onToolFinished(ToolFinished $input): ContextLine|Decision
@@ -222,23 +215,24 @@ final class RestartState extends AgentState implements AcknowledgesContextLines,
 
     // ----------[ Internals ]----------
 
-    /**
-     * Lets a call through while fewer than the grace ran, and a call it let through before when it is delivered again.
-     */
-    private function gate(HookIdentity $hook): Decision
+    private function toolsRemaining(): int
     {
-        $call = self::callOf($hook);
-        $isPassedBefore = in_array($call, $this->passedCalls, true);
+        return self::GRACE_CALL_LIMIT - count($this->ranCalls);
+    }
 
-        if (count($this->ranCalls) >= self::GRACE_CALL_LIMIT && ! $isPassedBefore) {
-            return Decision::deny(AgentText::of('core.restart.refused'));
+    private function hasPassed(FileEditRequested|ShellCommandRequested|ToolRequested $input): bool
+    {
+        $call = self::callOf($input->identity());
+
+        if (in_array($call, $this->passedCalls, true)) {
+            return true;
         }
 
-        if (! $isPassedBefore) {
+        if ($this->toolsRemaining() > 0) {
             $this->passedCalls[] = $call;
         }
 
-        return Decision::delegate();
+        return false;
     }
 
     private function countRan(HookIdentity $hook): void

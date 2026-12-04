@@ -6,6 +6,7 @@ namespace Domain\Chat\Data;
 
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Data;
+use Spatie\LaravelData\Optional;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
@@ -21,6 +22,6 @@ final class AgentPageData extends Data
     public function __construct(
         #[DataCollectionOf(AgentOptionData::class)]
         public readonly array $agents,
-        public readonly AgentPageCursorData|null $next,
+        public readonly AgentPageCursorData|Optional $next,
     ) {}
 }

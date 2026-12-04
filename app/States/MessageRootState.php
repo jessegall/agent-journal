@@ -4,97 +4,143 @@ declare(strict_types=1);
 
 namespace App\States;
 
+use App\Actors\ActorReference;
 use App\Agents\Models\Agent;
+use App\Messages\Commands\RequestMessageAttention\RequestMessageAttentionCommand;
 use App\Messages\Contracts\MessageWorkGranted;
-use App\Messages\Events\MessageReadWorkFound;
+use App\Messages\Data\ReplyRecoveryCursor;
 use App\Messages\Events\MessageSent;
 use App\Messages\Models\Message;
 use App\Sessions\Enums\SessionTurnStatus;
 use App\Sessions\Events\SessionOpened;
 use App\Sessions\Events\SessionTurnRecorded;
 use App\States\Attributes\StateType;
+use App\States\Decisions\RecoveryOffer;
+use App\States\Decisions\RecoveryOffers;
 use App\States\StartPayloads\InboxReading;
+use App\States\StartPayloads\ReplyMessageStart;
 use App\States\StartPayloads\SessionStart;
 use Generator;
 
 #[StateType('core.messages.root', schemaVersion: 1)]
 final class MessageRootState extends SessionRootState
 {
-    private const int UNREAD_PAGE_LIMIT = 4;
+    private const int UNREAD_PAGE_LIMIT = 20;
 
-    private const int REPLY_PAGE_LIMIT = 1;
+    private const int REPLY_PAGE_LIMIT = 20;
 
     private string|null $lastInboxId = null;
 
-    private string|null $lastMessageId = null;
+    private ReplyRecoveryCursor|null $lastReply = null;
 
     public function __construct(SessionStart $start, private readonly StateBuilder $states)
     {
         parent::__construct($start);
     }
 
-    /** @return Generator<int, AgentState> */
-    public function onMessageSent(MessageSent $event): Generator
+    public function onMessageSent(MessageSent $event): RecoveryOffers
     {
         if ($event->sender->isAgentOf($this->target->agentId)) {
-            return;
+            return RecoveryOffers::none();
         }
 
+        return new RecoveryOffers($this->recoverSent($event->inboxId, $event->messageId));
+    }
+
+    /**
+     * @return Generator<int, RecoveryOffer, bool, void>
+     */
+    private function recoverSent(string $inboxId, string $messageId): Generator
+    {
         $agent = Agent::findExisting($this->target->agentId);
-        $unread = Message::query()->unreadBy($agent)->whereKey($event->messageId)->exists();
+        $unread = Message::query()->unreadBy($agent)->whereKey($messageId)->exists();
 
         if (! $unread) {
             return;
         }
 
-        yield $this->states->make(new InboxReading($event->inboxId, $agent->id));
+        $reader = $this->states->make(new InboxReading($inboxId, $agent->id));
+        $recipient = ActorReference::of($agent);
+        $attention = new RequestMessageAttentionCommand($recipient, $messageId);
+
+        yield new RecoveryOffer($reader, $attention);
     }
 
-    /** @return Generator<int, AgentState|MessageReadWorkFound> */
-    public function onMessageWorkGranted(MessageWorkGranted $event): Generator
+    public function onMessageWorkGranted(MessageWorkGranted $event): RecoveryOffers
     {
         if (! $event->reader->isAgentOf($this->target->agentId)) {
-            return;
+            return RecoveryOffers::none();
         }
 
+        return new RecoveryOffers($this->recoverGranted($event->inboxId, $event->messageId));
+    }
+
+    /**
+     * @return Generator<int, AgentState, bool, void>
+     */
+    private function recoverGranted(string $inboxId, string $messageId): Generator
+    {
         $agent = Agent::findExisting($this->target->agentId);
-        $read = Message::query()->grantedUnansweredBy($agent)->whereKey($event->messageId)->exists();
+        $read = Message::findGrantedReply($agent, $inboxId, $messageId);
 
-        if ($read) {
-            yield from $this->recoverReply($event->inboxId, $event->messageId);
+        if ($read !== null) {
+            yield $this->states->make(new ReplyMessageStart($read, $agent->id));
 
             return;
         }
 
-        if (Message::query()->unreadBy($agent)->whereKey($event->messageId)->exists()) {
-            yield $this->states->make(new InboxReading($event->inboxId, $agent->id));
+        if (Message::query()->unreadBy($agent)->whereKey($messageId)->exists()) {
+            yield $this->states->make(new InboxReading($inboxId, $agent->id));
         }
     }
 
-    /** @return Generator<int, AgentState|MessageReadWorkFound> */
-    public function onSessionOpened(SessionOpened $event): Generator
+    public function onSessionOpened(SessionOpened $event): RecoveryOffers
     {
-        if ($event->stackTarget()->isSameAs($this->target)) {
-            yield from $this->recoverWork();
+        if (! $event->stackTarget()->isSameAs($this->target)) {
+            return RecoveryOffers::none();
         }
+
+        return new RecoveryOffers($this->recoverWork());
     }
 
-    /** @return Generator<int, AgentState|MessageReadWorkFound> */
-    public function onSessionTurnRecorded(SessionTurnRecorded $event): Generator
+    public function onSessionTurnRecorded(SessionTurnRecorded $event): RecoveryOffers
     {
-        if ($event->sessionId === $this->target->sessionId && $event->status === SessionTurnStatus::Exited) {
-            yield from $this->recoverWork();
+        $isOwnExit = $event->sessionId === $this->target->sessionId && $event->status === SessionTurnStatus::Exited;
+
+        if (! $isOwnExit) {
+            return RecoveryOffers::none();
         }
+
+        return new RecoveryOffers($this->recoverWork());
     }
 
-    /** @return Generator<int, AgentState|MessageReadWorkFound> */
+    /**
+     * @return Generator<int, AgentState, bool, void>
+     */
     private function recoverWork(): Generator
     {
         $agent = Agent::findExisting($this->target->agentId);
+
+        yield from $this->recoverUnread($agent);
+
+        yield from $this->recoverReplies($agent);
+    }
+
+    /**
+     * @return Generator<int, AgentState, bool, void>
+     */
+    private function recoverUnread(Agent $agent): Generator
+    {
         $inboxes = Message::resolveUnreadInboxIds($agent, $this->lastInboxId, self::UNREAD_PAGE_LIMIT);
 
         foreach ($inboxes as $inboxId) {
-            yield $this->states->make(new InboxReading($inboxId, $agent->id));
+            $start = new InboxReading($inboxId, $agent->id);
+            $accepted = yield $this->states->make($start);
+
+            if (! $accepted) {
+                return;
+            }
+
             $this->lastInboxId = $inboxId;
         }
 
@@ -102,22 +148,28 @@ final class MessageRootState extends SessionRootState
             $this->lastInboxId = null;
         }
 
-        $messages = Message::findGrantedReplyPage($agent, $this->lastMessageId, self::REPLY_PAGE_LIMIT);
+    }
+
+    /**
+     * @return Generator<int, AgentState, bool, void>
+     */
+    private function recoverReplies(Agent $agent): Generator
+    {
+        $messages = Message::findGrantedReplyPage($agent, $this->lastReply, self::REPLY_PAGE_LIMIT);
 
         foreach ($messages as $message) {
-            yield from $this->recoverReply($message->inbox_id, $message->id);
-            $this->lastMessageId = $message->id;
+            $start = new ReplyMessageStart($message, $agent->id);
+            $accepted = yield $this->states->make($start);
+
+            if (! $accepted) {
+                return;
+            }
+
+            $this->lastReply = ReplyRecoveryCursor::from($message->asResource());
         }
 
         if (count($messages) < self::REPLY_PAGE_LIMIT) {
-            $this->lastMessageId = null;
+            $this->lastReply = null;
         }
-    }
-
-    /** @return Generator<int, AgentState|MessageReadWorkFound> */
-    private function recoverReply(string $inboxId, string $messageId): Generator
-    {
-        yield $this->states->make(new InboxReading($inboxId, $this->target->agentId, isRecovering: true));
-        yield new MessageReadWorkFound($this->target, $inboxId, $messageId);
     }
 }

@@ -1,0 +1,12 @@
+{
+  "id": "clone",
+  "panel": {"width": 70, "height": 19, "at": {"from": "center"}, "title": "Clone a workspace"},
+  "components": [
+    {"type": "field", "id": "repository", "at": {"from": "top-left", "x": 2, "y": 2}, "width": "panel", "label": "Repository", "value": "", "selectable": true, "maxLength": 2048},
+    {"type": "field", "id": "revision", "at": {"from": "top-left", "x": 2, "y": 5}, "width": "panel", "label": "Revision", "value": "HEAD", "selectable": true},
+    {"type": "field", "id": "branch", "at": {"from": "top-left", "x": 2, "y": 8}, "width": "panel", "label": "Branch", "value": "main", "selectable": true},
+    {"type": "field", "id": "folder", "at": {"from": "top-left", "x": 2, "y": 11}, "width": "panel", "label": "New workspace folder", "value": "", "selectable": true},
+    {"type": "button", "id": "run", "at": {"from": "bottom-left", "x": 27, "y": -2}, "text": "Continue", "selectable": true},
+    {"type": "hints", "id": "keys", "actions": ["next", "choose", "start-on-button", "leave"]}
+  ]
+}

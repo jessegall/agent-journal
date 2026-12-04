@@ -26,6 +26,8 @@ final class DataExitsTest extends TestCase
             'Tests\\Fixtures\\DataExits\\Data\\OrderSubmission: Dto -> Data',
             'Tests\\Fixtures\\DataExits\\Data\\OrderTotals: Data -> Dto',
             'Tests\\Fixtures\\DataExits\\Data\\Receipt: Dto -> Data',
+            'Tests\\Fixtures\\DataExits\\Data\\ReceiptLine: Dto -> Data',
+            'Tests\\Fixtures\\DataExits\\Data\\RefundRow: Dto -> Resource',
             'Tests\\Fixtures\\DataExits\\Data\\ShelfLine: Dto -> Data',
             'Tests\\Fixtures\\DataExits\\Data\\ShipmentReceipt: Dto -> Data',
             'Tests\\Fixtures\\DataExits\\Data\\SummaryData: named Data -> Tests\\Fixtures\\DataExits\\Data\\Summary',

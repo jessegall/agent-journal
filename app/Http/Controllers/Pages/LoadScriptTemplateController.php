@@ -1,0 +1,30 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Http\Controllers\Pages;
+
+use App\Bus\Attributes\Dispatches;
+use App\Bus\Contracts\CommandBus;
+use App\Http\Requests\Scripts\LoadScriptTemplateRequest;
+use App\Http\Responses\PageActionResponses;
+use App\Profiles\Data\ProfileKey;
+use App\Scripts\Commands\LoadScriptTemplate\LoadScriptTemplateCommand;
+use Illuminate\Http\RedirectResponse;
+
+final readonly class LoadScriptTemplateController
+{
+    #[Dispatches(LoadScriptTemplateCommand::class)]
+    public function __invoke(
+        string $profile,
+        LoadScriptTemplateRequest $request,
+        CommandBus $commands,
+        PageActionResponses $responses,
+    ): RedirectResponse {
+        $key = ProfileKey::fromString($profile);
+        $input = $request->toData();
+        $draft = $commands->run(new LoadScriptTemplateCommand($key, $input));
+
+        return $responses->backWith('editedDraft', $draft);
+    }
+}

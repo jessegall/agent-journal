@@ -1,4 +1,4 @@
-import { PaletteHitData, PaletteSourceData, NotificationChangeItem, NotificationItem } from '../core';
+import { LayoutMenuData, PaletteHitData, PaletteSourceData, NotificationChangeItem, NotificationItem } from '../core';
 export type NotificationChangePage = {
 readonly isReset: boolean,
 readonly version: string,
@@ -36,6 +36,14 @@ export type PaletteSourcesData = {
 readonly prefix: string,
 readonly sources: PaletteSourceData[],
 readonly nextAfter: string | null,
+};
+export type RecordMenuReplyData = {
+readonly menu: LayoutMenuData,
+};
+export type RecordMenuTargetData = {
+readonly key: string,
+readonly type: string,
+readonly id: string,
 };
 export type SearchInput = {
 readonly query: string,

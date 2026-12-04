@@ -7,21 +7,23 @@ namespace Domain\Chat\Commands\RemoveScriptEditorChat;
 use App\Actors\ActorReference;
 use App\Agents\Commands\RetireAgent\RetireAgentCommand;
 use App\Bus\Attributes\AtomicChildren;
-use App\Bus\Contracts\CommandHandler;
 use App\Inboxes\Commands\LeaveInbox\LeaveInboxCommand;
 use App\Profiles\Exceptions\ProfileDraftRefused;
 use App\Profiles\Models\Profile;
 use App\Profiles\Models\ScriptEditorBinding;
 use App\Support\AssignmentResult;
 use App\Support\Time\Contracts\ServerClock;
+use Domain\Chat\Commands\Support\ChatCommandHandler;
 use Generator;
 
 #[AtomicChildren('The old editor stops and closes as one action.')]
-final readonly class RemoveScriptEditorChatHandler implements CommandHandler
+final readonly class RemoveScriptEditorChatHandler extends ChatCommandHandler
 {
     public function __construct(private ServerClock $clock) {}
 
-    /** @return Generator<int, RetireAgentCommand|LeaveInboxCommand, AssignmentResult|null, null> */
+    /**
+     * @return Generator<int, RetireAgentCommand|LeaveInboxCommand, AssignmentResult|null, null>
+     */
     public function handle(RemoveScriptEditorChatCommand $command): Generator
     {
         Profile::findLockedByKey($command->profile);

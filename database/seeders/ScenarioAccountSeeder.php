@@ -1,0 +1,28 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Database\Seeders;
+
+use App\Accounts\Commands\EnsureScenarioAccount\EnsureScenarioAccountCommand;
+use App\Bus\Contracts\JournalCommands;
+use App\Bus\Enums\CommandEntry;
+use App\Drivers\DriverService;
+use App\Drivers\Scenario\ScenarioDriver;
+use Illuminate\Database\Seeder;
+
+/**
+ * Gives a local app the Scenario replay account, signed in, so it can always be chosen for testing; only where the
+ * scenario driver runs, and seeding again makes nothing twice.
+ */
+final class ScenarioAccountSeeder extends Seeder
+{
+    public function run(DriverService $drivers, JournalCommands $commands): void
+    {
+        if (! $drivers->hasContainerDriver(ScenarioDriver::KEY)) {
+            return;
+        }
+
+        $commands->runAsJournal(CommandEntry::HostControl, 'scenario account', new EnsureScenarioAccountCommand());
+    }
+}

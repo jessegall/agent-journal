@@ -8,7 +8,6 @@ use Domain\Chat\Commands\Support\ChatCommandHandler;
 use Domain\Chat\Data\DockResult;
 use Domain\Chat\Enums\DockOutcome;
 use Domain\Chat\Models\DockPlacement;
-use Domain\Chat\Support\Cards\DockIdentity;
 use Domain\Chat\Support\DockRequests;
 
 final readonly class UndockSourceHandler extends ChatCommandHandler
@@ -22,7 +21,7 @@ final readonly class UndockSourceHandler extends ChatCommandHandler
     public function handle(UndockSourceCommand $command): DockResult
     {
         $inbox = $this->requests->lockedInbox($command->chat);
-        $source = new DockIdentity($command->type, $command->id);
+        $source = $command->source;
         $this->requests->assertReadable($source);
         $placement = DockPlacement::findMatching($inbox, $command->placementId, $source);
 

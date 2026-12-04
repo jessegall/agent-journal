@@ -7,7 +7,9 @@ namespace App\Sessions\Resources;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Resource;
 
-/** A session's requested successor after the previous driver stops. */
+/**
+ * A session's requested successor after the previous driver stops.
+ */
 final class SessionSwitchResource extends Resource
 {
     public function __construct(

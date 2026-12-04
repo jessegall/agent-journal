@@ -1,38 +1,58 @@
 <script setup lang="ts" generic="Value extends string | number">
-import { computed, nextTick, onBeforeUnmount, ref, useId, useTemplateRef } from "vue";
+import { computed, nextTick, onBeforeUnmount, ref, useId, useTemplateRef, watch } from "vue";
 import { placeNearAnchor } from "@/composables/fixedPlacement";
 import { useDropdown } from "@/composables/useDropdown";
 import Icon from "@components/icon/Icon.vue";
 import ListBox from "@components/list/ListBox.vue";
 import MenuItem from "@components/menu/MenuItem.vue";
+import SearchField from "@components/form/SearchField.vue";
+import { optionIdIn } from "@components/list/optionIds";
 
 /**
- * A choice of one value from a short list: a button that opens a list box fixed beside it, so no scrolling panel clips
- * it; Enter, Space and the arrows open, move and choose, Escape and a scroll close. Its attributes go to the button,
- * and a disabled option is shown dimmed and passed by.
+ * A choice of one value: a button opening a list fixed beside it that scrolls in its panel, with a search field once
+ * it holds more than SEARCH_FROM options. Keys open, move and choose; Escape or a scroll outside the panel close it.
  */
 const props = withDefaults(
     defineProps<{
         options: readonly { value: Value; label: string; disabled?: boolean }[];
         placeholder?: string;
         invalid?: boolean;
+        searchLabel?: string;
     }>(),
-    { placeholder: "Choose one", invalid: false },
+    { placeholder: "Choose one", invalid: false, searchLabel: "Search" },
 );
 
 defineOptions({ inheritAttrs: false });
 
+/**
+ * The most options a list shows without a search field.
+ */
+const SEARCH_FROM = 8;
+
 const value = defineModel<Value | null>({ default: null });
 const { isOpen, toggle, close, root } = useDropdown("root");
+const button = useTemplateRef<HTMLButtonElement>("button");
 const list = useTemplateRef<InstanceType<typeof ListBox>>("list");
 const panel = useTemplateRef<HTMLElement>("panel");
+const search = useTemplateRef<InstanceType<typeof SearchField>>("search");
 const place = ref({ left: 0, top: 0, minWidth: 0 });
 const activeId = ref<string | null>(null);
+const words = ref("");
 const listId = `select-${useId()}`;
 const chosen = computed(() => props.options.find((option) => option.value === value.value));
+const isSearchable = computed(() => props.options.length > SEARCH_FROM);
+const shown = computed(() => {
+    const query = words.value.trim().toLowerCase();
 
-function optionId(place: number): string {
-    return `${listId}-${place}`;
+    if (query === "") {
+        return props.options;
+    }
+
+    return props.options.filter((option) => option.label.toLowerCase().includes(query));
+});
+
+function optionId(option: { value: Value }): string {
+    return optionIdIn(listId, props.options, option.value);
 }
 
 async function open(): Promise<void> {
@@ -40,11 +60,42 @@ async function open(): Promise<void> {
         toggle();
     }
 
-    const chosen = props.options.findIndex((option) => option.value === value.value);
     await nextTick();
     placeList();
-    window.addEventListener("scroll", close, { capture: true, once: true });
-    activeId.value = chosen === -1 ? null : optionId(chosen);
+    window.addEventListener("scroll", closeOnOutsideScroll, { capture: true });
+    activeId.value = chosen.value === undefined ? null : optionId(chosen.value);
+
+    if (isSearchable.value) {
+        search.value?.focus();
+    }
+}
+
+function shut(): void {
+    close();
+}
+
+// However the list closes, by a choice, a key or a click outside, it forgets its search and its scroll watch.
+watch(isOpen, (isNowOpen) => {
+    if (isNowOpen) {
+        return;
+    }
+
+    window.removeEventListener("scroll", closeOnOutsideScroll, { capture: true });
+    words.value = "";
+});
+
+function shutToButton(): void {
+    shut();
+    button.value?.focus();
+}
+
+// Scrolling the list itself keeps it open; scrolling anything else would leave the fixed panel behind.
+function closeOnOutsideScroll(event: Event): void {
+    if (panel.value?.contains(event.target as Node)) {
+        return;
+    }
+
+    shut();
 }
 
 function placeList(): void {
@@ -59,11 +110,11 @@ function placeList(): void {
     place.value = { ...near, minWidth: box.width };
 }
 
-onBeforeUnmount(() => window.removeEventListener("scroll", close, { capture: true }));
+onBeforeUnmount(() => window.removeEventListener("scroll", closeOnOutsideScroll, { capture: true }));
 
-function choose(chosen: Value): void {
-    value.value = chosen;
-    close();
+function choose(picked: Value): void {
+    value.value = picked;
+    shutToButton();
 }
 
 // A key of the list moves or chooses in it while it is open, and opens it while it is shut.
@@ -82,6 +133,7 @@ function passOrOpen(event: KeyboardEvent): void {
     <div ref="root" class="relative inline-flex min-w-0 flex-col">
         <button
             v-bind="$attrs"
+            ref="button"
             type="button"
             aria-haspopup="listbox"
             :aria-expanded="isOpen"
@@ -89,15 +141,15 @@ function passOrOpen(event: KeyboardEvent): void {
             :aria-activedescendant="isOpen ? (activeId ?? undefined) : undefined"
             :aria-invalid="invalid || undefined"
             class="input inline-flex h-7.5 items-center justify-between gap-2 text-left"
-            @click="isOpen ? close() : open()"
+            @click="isOpen ? shut() : open()"
             @keydown.down.prevent="passOrOpen"
             @keydown.up.prevent="passOrOpen"
             @keydown.home.prevent="passOrOpen"
             @keydown.end.prevent="passOrOpen"
             @keydown.enter.prevent="passOrOpen"
             @keydown.space.prevent="passOrOpen"
-            @keydown.esc="close"
-            @keydown.tab="close"
+            @keydown.esc="shut"
+            @keydown.tab="shut"
         >
             <span class="truncate" :class="{ 'text-text-4': chosen === undefined }">{{
                 chosen?.label ?? placeholder
@@ -107,21 +159,39 @@ function passOrOpen(event: KeyboardEvent): void {
         <div
             v-show="isOpen"
             ref="panel"
-            class="fixed z-(--z-menu) w-max rounded-menu border border-border-2 bg-raised whitespace-nowrap shadow-(--shadow-pop)"
+            class="fixed z-(--z-menu) flex max-h-80 w-max max-w-110 flex-col overflow-hidden rounded-menu border border-border-2 bg-raised whitespace-nowrap shadow-(--shadow-pop)"
             :style="{ left: `${place.left}px`, top: `${place.top}px`, minWidth: `${place.minWidth}px` }"
         >
-            <ListBox :id="listId" ref="list" v-model:active-id="activeId" label="Choices">
-                <template v-for="(option, place) in options" :key="option.value">
-                    <MenuItem
-                        option
-                        :id="optionId(place)"
-                        :checked="option.value === value"
-                        :disabled="option.disabled"
-                        @click="choose(option.value)"
-                        >{{ option.label }}</MenuItem
-                    >
+            <template v-if="isSearchable">
+                <SearchField
+                    ref="search"
+                    v-model="words"
+                    :label="searchLabel"
+                    :placeholder="searchLabel"
+                    :controls="listId"
+                    :active-descendant="activeId ?? undefined"
+                    @move="(step: 1 | -1) => list?.moveActive(step)"
+                    @run="list?.chooseActive()"
+                    @close="shutToButton"
+                />
+            </template>
+            <div class="min-h-0 flex-1 overflow-y-auto" data-select-options>
+                <ListBox :id="listId" ref="list" v-model:active-id="activeId" label="Choices">
+                    <template v-for="option in shown" :key="option.value">
+                        <MenuItem
+                            option
+                            :id="optionId(option)"
+                            :checked="option.value === value"
+                            :disabled="option.disabled"
+                            @click="choose(option.value)"
+                            >{{ option.label }}</MenuItem
+                        >
+                    </template>
+                </ListBox>
+                <template v-if="shown.length === 0">
+                    <p class="px-3 py-2 text-small text-text-3" data-select-no-match>Nothing matches</p>
                 </template>
-            </ListBox>
+            </div>
         </div>
     </div>
 </template>

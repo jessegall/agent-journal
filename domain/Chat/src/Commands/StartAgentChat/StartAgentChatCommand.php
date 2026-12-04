@@ -13,9 +13,8 @@ use App\Bus\Attributes\RetainedActorRequestKey;
 use App\Bus\Command;
 
 /**
- * The owner starts an agent and opens a chat with it in one action; returns the chat's inbox id.
- *
- * Starting the agent reads its account and profile, and opening its chat reads existing memberships.
+ * The owner starts an agent and opens a chat with it in one action; returns the chat's inbox id. Starting the agent
+ * reads its account and profile, and opening its chat reads existing memberships.
  *
  * @extends Command<string>
  */

@@ -14,12 +14,13 @@ use App\Processes\Models\PartRun;
 use App\Processes\Models\ProcessRun;
 use App\Processes\Repositories\Support\RunSnapshotReader;
 use App\Processes\StoredOutput;
+use Spatie\LaravelData\Optional;
 
 /**
  * The run the run page names: its live snapshot, the tail of every stream of every part and the problems of each
  * part's latest assessment; none when the viewer cannot see the run.
  *
- * @extends Resolver<RunWindowData|null>
+ * @extends Resolver<RunWindowData|Optional>
  */
 final class RunWindowResolver extends Resolver
 {
@@ -41,12 +42,12 @@ final class RunWindowResolver extends Resolver
         private readonly RunPageRequest $request,
     ) {}
 
-    public function resolve(): RunWindowData|null
+    public function resolve(): RunWindowData|Optional
     {
         $runId = $this->request->runId();
 
         if (! $this->snapshots->canSee($runId)) {
-            return null;
+            return Optional::create();
         }
 
         $snapshot = $this->snapshots->snapshot($runId);

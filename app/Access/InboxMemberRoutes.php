@@ -16,13 +16,27 @@ final class InboxMemberRoutes implements InboxMemberRoutesContract
      */
     private array $namePrefixes = [];
 
+    /**
+     * @var array<string, true>
+     */
+    private array $exactNames = [];
+
     public function open(string $namePrefix): void
     {
         $this->namePrefixes[] = $namePrefix;
     }
 
+    public function openExact(string $name): void
+    {
+        $this->exactNames[$name] = true;
+    }
+
     public function admits(string $routeName): bool
     {
+        if (isset($this->exactNames[$routeName])) {
+            return true;
+        }
+
         return array_any($this->namePrefixes, fn (string $prefix) => str_starts_with($routeName, $prefix));
     }
 }

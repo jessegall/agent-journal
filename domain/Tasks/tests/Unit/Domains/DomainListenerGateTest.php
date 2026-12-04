@@ -68,9 +68,9 @@ final class DomainListenerGateTest extends TestCase
         $kept = [];
 
         foreach (array_keys($discovered) as $event) {
-            $kept[$event] = count($gated[$event] ?? []) + count(
-                $registry->listenersOf($event, ListenerLane::InCommandTransaction),
-            );
+            $inTransaction = $registry->listenersOf($event, ListenerLane::InCommandTransaction);
+            $durable = $registry->listenersOf($event, ListenerLane::Durable);
+            $kept[$event] = count($gated[$event] ?? []) + count($inTransaction) + count($durable);
         }
 
         $this->assertSame(array_map('count', $discovered), $kept);

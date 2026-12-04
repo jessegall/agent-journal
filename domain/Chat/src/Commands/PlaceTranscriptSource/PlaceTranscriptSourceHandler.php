@@ -1,0 +1,36 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Chat\Commands\PlaceTranscriptSource;
+
+use App\Records\Contracts\AuthoredModel;
+use App\Support\Time\Contracts\ServerClock;
+use Domain\Chat\Commands\Support\ChatCommandHandler;
+use Domain\Chat\Exceptions\ChatSourceRefused;
+use Domain\Chat\Models\ChatMessage;
+use Illuminate\Database\Eloquent\Relations\Relation;
+
+final readonly class PlaceTranscriptSourceHandler extends ChatCommandHandler
+{
+    public function __construct(private ServerClock $clock) {}
+
+    /**
+     * Adds the row that shows the source, read without any viewer's scope since the projection admitted it; answers the
+     * row's id.
+     *
+     * @throws ChatSourceRefused
+     */
+    public function handle(PlaceTranscriptSourceCommand $command): string
+    {
+        $type = $command->source->type;
+        $model = Relation::getMorphedModel($type) ?? throw ChatSourceRefused::unknownType($type);
+        $source = $model::query()->withoutGlobalScopes()->findOrFail($command->source->id);
+
+        if (! $source instanceof AuthoredModel) {
+            throw ChatSourceRefused::notAuthored($type);
+        }
+
+        return ChatMessage::create($command->chatId, $source, $command->type, $this->clock->now())->getKey();
+    }
+}

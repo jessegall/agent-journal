@@ -24,6 +24,16 @@ final readonly class RecordReference
     }
 
     /**
+     * A record numbered across the journal, its number still written as text, such as task and "47".
+     *
+     * @throws InvalidRecordReference
+     */
+    public static function ofWrittenNumber(string $type, string $number): self
+    {
+        return self::of($type, self::number($number));
+    }
+
+    /**
      * A record numbered within its parent, such as phase 2 of plan 12.
      */
     public static function within(self $parent, string $type, int $number): self
@@ -42,7 +52,7 @@ final readonly class RecordReference
             throw InvalidRecordReference::unreadable($text);
         }
 
-        return self::of($parts[1], self::number($parts[2]));
+        return self::ofWrittenNumber($parts[1], $parts[2]);
     }
 
     /**

@@ -70,7 +70,7 @@ final class ProcessOutput extends JournalModel implements ProjectOwned, Readable
         $output->actor_type = $run->actor_type;
         $output->actor_id = $run->actor_id;
         $output->saveAndAssert();
-        $output->raise(new ProcessOutputNumbered($run->id, $output->number));
+        $output->raise(new ProcessOutputNumbered($run->id, $output->number, $run->owningActor()));
 
         return $output;
     }

@@ -7,6 +7,7 @@ namespace App\Search\Dtos;
 use App\Search\Data\RecordLocation;
 use App\Search\Enums\ScoreTier;
 use App\Search\Exceptions\SearchValueInvalid;
+use App\Search\SearchText;
 use App\Support\Data\RecordIdentity;
 use Spatie\LaravelData\Dto;
 
@@ -30,17 +31,8 @@ final class SearchResult extends Dto
         public readonly ScoreTier $score,
         public readonly RecordLocation|null $location = null,
     ) {
-        if (trim($title) === '') {
-            throw SearchValueInvalid::blank('title');
-        }
-
-        if (mb_strlen($title) > self::TITLE_CHARACTER_LIMIT) {
-            throw SearchValueInvalid::tooLong('title', self::TITLE_CHARACTER_LIMIT);
-        }
-
-        if (mb_strlen($excerpt) > self::EXCERPT_CHARACTER_LIMIT) {
-            throw SearchValueInvalid::tooLong('snippet', self::EXCERPT_CHARACTER_LIMIT);
-        }
+        SearchText::assertFilledWithin($title, 'title', self::TITLE_CHARACTER_LIMIT);
+        SearchText::assertWithin($excerpt, 'snippet', self::EXCERPT_CHARACTER_LIMIT);
     }
 
     /**

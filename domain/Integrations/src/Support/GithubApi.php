@@ -65,6 +65,7 @@ final readonly class GithubApi
             'sort' => 'updated',
             'affiliation' => 'owner,collaborator,organization_member',
         ];
+
         $response = $this->get($token, self::REPOSITORIES_ADDRESS, $query);
         $listed = $response->json();
         $repositories = array_values(array_map($this->repositoryOf(...), is_array($listed) ? $listed : []));

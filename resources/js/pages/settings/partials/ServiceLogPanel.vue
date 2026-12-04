@@ -7,6 +7,7 @@ import EmptyState from "@components/feedback/EmptyState.vue";
 import IconButton from "@components/button/IconButton.vue";
 import InlineLoading from "@components/feedback/InlineLoading.vue";
 import StateBadge from "@components/feedback/StateBadge.vue";
+import TerminalScreen from "@components/display/TerminalScreen.vue";
 import CopyButton from "@components/button/CopyButton.vue";
 import { serviceState } from "../../../settings/services";
 
@@ -19,14 +20,14 @@ const props = defineProps<{
     isUpdating: boolean;
 }>();
 const emit = defineEmits<{ close: []; retry: [] }>();
-const body = useTemplateRef<HTMLElement>("body");
+const screen = useTemplateRef<InstanceType<typeof TerminalScreen>>("screen");
 const state = computed(() => serviceState(props.service, props.isReported, props.isUpdating));
 const lines = computed(() => props.log?.text?.trimEnd().split("\n") ?? []);
 const origin = computed(() => props.group === "engine" ? "updater snapshot" : "agent daemon");
 const isFull = computed(() => props.log !== null && lines.value.length >= props.log.lineLimit);
 
 function newest(): void {
-    body.value?.scrollTo({ top: body.value.scrollHeight });
+    screen.value?.showNewestLines();
 }
 
 watch(() => props.log, async () => {
@@ -62,11 +63,11 @@ watch(() => props.log, async () => {
             <EmptyState title="No log lines available" density="panel" />
         </template>
         <template v-else>
-            <div ref="body" class="min-h-0 flex-1 overflow-y-auto bg-term" tabindex="0" aria-label="Log lines">
-                <CodeBlock wrap class="px-4 py-3 text-term-out"><template v-for="(line, index) in lines" :key="index"><span
+            <TerminalScreen ref="screen" tabindex="0" aria-label="Log lines">
+                <CodeBlock wrap class="px-4 py-3"><template v-for="(line, index) in lines" :key="index"><span
                     :class="{ 'text-term-error': /\b(error|fatal|panic|failed)\b/i.test(line) }"
                 >{{ line }}</span>{{ index < lines.length - 1 ? "\n" : "" }}</template></CodeBlock>
-            </div>
+            </TerminalScreen>
             <template v-if="isFull">
                 <div class="flex items-center justify-between gap-2 border-t border-line px-4 py-2 text-small text-text-3">
                     <template v-if="group === 'engine'">

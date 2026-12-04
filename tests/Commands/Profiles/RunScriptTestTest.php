@@ -4,17 +4,22 @@ declare(strict_types=1);
 
 namespace Tests\Commands\Profiles;
 
+use App\Drivers\ScriptTest\ScriptTestDriver;
 use App\Profiles\Data\ProfileKey;
 use App\Scripts\Commands\RunScriptTest\RunScriptTestCommand;
 use App\Scripts\Data\ScriptScenario;
 use App\Scripts\Data\ScriptScenarioResponse;
 use App\Scripts\Data\ScriptScenarioStep;
-use App\Scripts\Data\ScriptTestResult;
 use App\Scripts\Data\ScriptTestReceipt;
+use App\Scripts\Data\ScriptTestResult;
+use App\Scripts\Enums\ScriptEffectType;
 use App\Scripts\Jobs\AdvanceScriptTest;
+use App\Scripts\Models\ScriptTestRun;
+use App\Scripts\ScriptExampleLibrary;
 use Illuminate\Support\Facades\Queue;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\RefreshHookDatabase;
+use Tests\Support\TimeLimits\TimeLimit;
 use Tests\TestCase;
 
 #[TestsCommand(RunScriptTestCommand::class)]
@@ -33,12 +38,90 @@ final class RunScriptTestTest extends TestCase
             new ScriptScenarioStep('stop', commandResults: [new ScriptScenarioResponse('check-workspace', false)]),
         ]);
 
-        $run = $this->journal->asOwner(new RunScriptTestCommand(ProfileKey::fromString('agent'), 0, $scenario));
+        $receipt = $this->journal->asOwner(new RunScriptTestCommand(ProfileKey::fromString('agent'), 0, $scenario));
+        $run = ScriptTestRun::findLockedById($receipt->id)->asResource();
 
-        $this->assertSame(0, $run->workingVersion);
+        $this->assertSame(0, $receipt->workingVersion);
         $this->assertSame(2, $run->stepCount);
         $this->assertSame($prompt, $run->scenario->steps[0]->payloadFields()['prompt']);
         $this->assertFalse($run->scenario->steps[1]->responseToCommand('check-workspace'));
+    }
+
+    #[TimeLimit(seconds: 30, reason: 'It compiles and rehearses each of the hundred shipped examples.')]
+    public function test_every_shipped_example_compiles_and_rehearses_its_trace(): void
+    {
+        Queue::fake([AdvanceScriptTest::class]);
+        $this->journal->owner()->installProfiles();
+        $profile = ProfileKey::fromString('agent');
+        $examples = $this->app->make(ScriptExampleLibrary::class)->all();
+        $driver = $this->app->make(ScriptTestDriver::class);
+
+        $this->assertGreaterThanOrEqual(100, count($examples));
+        $this->assertCount(count($examples), array_unique(array_column($examples, 'key')));
+        $failures = [];
+
+        foreach ($examples as $example) {
+            $scenario = new ScriptScenario($example->scenario->protocol, $example->scenario->steps, $example->key);
+            $receipt = $this->journal->asOwner(new RunScriptTestCommand($profile, 0, $scenario));
+            $run = ScriptTestRun::findLockedById($receipt->id);
+            $this->assertSame($example->source, $run->script_source->text, $example->key);
+
+            foreach (array_keys($scenario->steps) as $index) {
+                $result = $driver->runStep($run, $index);
+
+                if (! $result->matches || $result->trace === []) {
+                    $failures[] = $example->key.' '.$result->trigger.' '.json_encode($result, JSON_THROW_ON_ERROR);
+
+                    continue;
+                }
+
+                $this->assertNotEmpty($result->trace, $example->key);
+                $this->assertSame($result->trigger, $result->trace[0]->node, $example->key);
+                $this->assertSame('start', $result->trace[0]->port, $example->key);
+                $this->assertTraceEdges($result, $run);
+            }
+        }
+
+        $this->assertSame([], $failures);
+    }
+
+    public function test_a_play_run_stages_an_inbox_message_without_requiring_a_simulated_reply(): void
+    {
+        Queue::fake([AdvanceScriptTest::class]);
+        $this->journal->owner()->installProfiles();
+        $profile = ProfileKey::fromString('agent');
+        $example = $this->app->make(ScriptExampleLibrary::class)->find('confirm-a-handover');
+        $fixture = $example->scenario->steps[0];
+        $step = new ScriptScenarioStep($fixture->trigger, $fixture->payload, expectsOutcome: false);
+        $scenario = new ScriptScenario($example->scenario->protocol, [$step], $example->key);
+        $receipt = $this->journal->asOwner(new RunScriptTestCommand($profile, 0, $scenario));
+        $run = ScriptTestRun::findLockedById($receipt->id);
+        $result = $this->app->make(ScriptTestDriver::class)->runStep($run, 0);
+        $stored = ScriptTestResult::from($result->toArray());
+
+        $this->assertTrue($stored->matches);
+        $this->assertNull($stored->receipts[0]->response);
+        $this->assertSame(ScriptEffectType::Message, $stored->trace[2]->effects[0]->type);
+        $this->assertSame('handover', $stored->trace[2]->effects[0]->inbox);
+    }
+
+    private function assertTraceEdges(ScriptTestResult $result, ScriptTestRun $run): void
+    {
+        foreach ($result->trace as $index => $step) {
+            if ($step->port === 'start') {
+                $this->assertSame($run->compiled->handlers[$step->node]->entry, $step->next);
+
+                continue;
+            }
+
+            $previous = $result->trace[$index - 1];
+            $this->assertSame($previous->next, $step->node);
+            $instruction = $run->compiled->instructions[$step->node];
+
+            if ($step->port !== null) {
+                $this->assertSame($instruction->successors[$step->port], $step->next);
+            }
+        }
     }
 
     public function test_a_stored_result_keeps_a_false_command_response(): void

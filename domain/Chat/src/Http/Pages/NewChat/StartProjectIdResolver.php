@@ -9,7 +9,9 @@ use App\Projects\Contracts\CurrentProject;
 use App\Projects\Enums\ProjectSelectionType;
 use App\Projects\Models\ProjectFolder;
 
-/** @extends Resolver<string|null> */
+/**
+ * @extends Resolver<string|null>
+ */
 final class StartProjectIdResolver extends Resolver
 {
     public function __construct(private readonly CurrentProject $project) {}

@@ -7,18 +7,23 @@ namespace App\Scripts;
 use App\Profiles\Enums\DiagnosticCode;
 use App\Scripts\Contracts\ScriptStatement;
 use App\Scripts\Data\BooleanOperand;
+use App\Scripts\Data\DispatchOperand;
 use App\Scripts\Data\Instruction;
 use App\Scripts\Data\NamedCommand;
+use App\Scripts\Data\ScriptCondition;
 use App\Scripts\Data\TextOperand;
 use App\Scripts\Data\TriggerPolicy;
 use App\Scripts\Dtos\BlockOperand;
 use App\Scripts\Dtos\ParsedStatement;
 use App\Scripts\Exceptions\ScriptSyntaxError;
+use App\Support\Reflection\DeclaredType;
 
 final readonly class CompileContext
 {
     /**
      * @param  array<string, NamedCommand>  $commands
+     * @param  class-string|null  $input
+     * @param  array<string, DeclaredType>  $fields
      */
     private function __construct(
         private ScriptKeywordRegistry $keywords,
@@ -27,6 +32,10 @@ final readonly class CompileContext
         private array $commands,
         public TriggerPolicy $policy,
         public string $next,
+        private ScriptDispatch $dispatch,
+        private string|null $input,
+        private string|null $inputName,
+        private array $fields,
     ) {}
 
     /**
@@ -38,8 +47,18 @@ final readonly class CompileContext
         ScriptGraph $graph,
         array $commands,
         TriggerPolicy $policy,
+        ScriptDispatch $dispatch,
     ): self {
-        return new self($keywords, $objects, $graph, $commands, $policy, $policy->fallthrough);
+        return new self($keywords, $objects, $graph, $commands, $policy, $policy->fallthrough, $dispatch, null, null, []);
+    }
+
+    /**
+     * @param  class-string  $input
+     * @param  array<string, DeclaredType>  $fields
+     */
+    public function withInput(string $input, string $inputName, array $fields): self
+    {
+        return clone ($this, ['input' => $input, 'inputName' => $inputName, 'fields' => $fields]);
     }
 
     /**
@@ -61,6 +80,7 @@ final readonly class CompileContext
 
     public function command(ParsedStatement $statement): Instruction
     {
+        $this->assertStopStatement($statement);
         $key = $statement->commandKey();
 
         if (! isset($this->commands[$key])) {
@@ -84,11 +104,11 @@ final readonly class CompileContext
     {
         $condition = $statement->operand;
 
-        if (! $condition instanceof BooleanOperand) {
+        if (! $condition instanceof ScriptCondition) {
             throw self::invalidOperand($statement);
         }
 
-        $this->assertReadable($statement, $condition);
+        $this->assertCondition($statement, $condition);
 
         return new Instruction($statement->keyword->token, $statement->source, $condition, [
             'passed' => $this->next,
@@ -104,13 +124,26 @@ final readonly class CompileContext
             throw self::invalidOperand($statement);
         }
 
-        $this->assertReadable($statement, $block->condition);
+        $this->assertCondition($statement, $block->condition);
 
         return new Instruction($statement->keyword->token, $statement->source, $block->condition, [
             'true' => $this->compileBlock($block->whenTrue),
             'false' => $this->compileBlock($block->whenFalse),
             'failure' => $this->policy->failure,
         ]);
+    }
+
+    public function dispatch(ParsedStatement $statement): Instruction
+    {
+        $operand = $statement->operand;
+
+        if ($this->input === null || ! $operand instanceof DispatchOperand) {
+            throw self::invalidOperand($statement);
+        }
+
+        $this->dispatch->validate($operand, $this->input, $statement->operandSource);
+
+        return new Instruction($statement->keyword->token, $statement->source, $operand, ['passed' => $this->next]);
     }
 
     public function yieldToActor(ParsedStatement $statement): Instruction
@@ -120,6 +153,8 @@ final readonly class CompileContext
 
     public function textAction(ParsedStatement $statement): Instruction
     {
+        $this->assertStopStatement($statement);
+
         return $this->textInstruction($statement, ['passed' => $this->next, 'failure' => $this->policy->failure]);
     }
 
@@ -137,7 +172,46 @@ final readonly class CompileContext
         return new Instruction($statement->keyword->token, $statement->source, $operand, $successors);
     }
 
-    private function assertReadable(ParsedStatement $statement, BooleanOperand $condition): void
+    private function assertCondition(ParsedStatement $statement, ScriptCondition $condition): void
+    {
+        foreach ($condition->reads() as $read) {
+            if ($read->isTriggerField()) {
+                $this->assertTriggerField($statement, $read);
+
+                continue;
+            }
+
+            $this->assertStopStatement($statement);
+            $this->assertObjectMember($statement, $read);
+        }
+    }
+
+    private function assertTriggerField(ParsedStatement $statement, BooleanOperand $read): void
+    {
+        $range = $statement->operandSource;
+
+        if ($read->object !== $this->inputName || ! isset($this->fields[$read->member])) {
+            throw ScriptSyntaxError::at(DiagnosticCode::UnknownMember, $range, "Unknown field {$read->label()}.");
+        }
+
+        $type = $this->fields[$read->member];
+
+        if ($read->comparison === null) {
+            if (! $type->isNamedAs('bool') || $type->allowsNull) {
+                throw ScriptSyntaxError::at(DiagnosticCode::NonBooleanMember, $range, 'Expected a boolean field.');
+            }
+        } elseif (! $type->accepts($read->comparison->literal)) {
+            throw ScriptSyntaxError::at(
+                DiagnosticCode::TypeMismatch,
+                $range,
+                "The field {$read->object}.{$read->member} expects {$type->text}.",
+            );
+        }
+
+        $this->graph->remember("field:{$this->input}.{$read->member}", $type->text);
+    }
+
+    private function assertObjectMember(ParsedStatement $statement, BooleanOperand $condition): void
     {
         $found = $this->objects->find($condition->object);
         $range = $statement->operandSource;
@@ -156,9 +230,24 @@ final readonly class CompileContext
             throw ScriptSyntaxError::at(DiagnosticCode::UnavailableDefinition, $range, 'Script object unavailable.');
         }
 
+        if ($condition->comparison !== null && ! is_bool($condition->comparison->literal)) {
+            throw ScriptSyntaxError::at(DiagnosticCode::TypeMismatch, $range, 'The object member expects a boolean.');
+        }
+
         $member = $object->members[$condition->member];
 
         $this->graph->remember("object:{$object->key}.{$member->name}", [$object->owner, $object->class, $member]);
+    }
+
+    private function assertStopStatement(ParsedStatement $statement): void
+    {
+        if ($this->input !== null) {
+            throw ScriptSyntaxError::at(
+                DiagnosticCode::InvalidForm,
+                $statement->source,
+                'Expected IF, CHECK, YIELD or DISPATCH in a typed handler.',
+            );
+        }
     }
 
     private function recordKeyword(ParsedStatement $statement, ScriptStatement $implementation): void

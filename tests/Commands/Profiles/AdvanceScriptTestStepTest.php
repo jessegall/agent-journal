@@ -11,6 +11,7 @@ use App\Scripts\Commands\AdvanceScriptTestStep\AdvanceScriptTestStepCommand;
 use App\Scripts\Commands\RunScriptTest\RunScriptTestCommand;
 use App\Scripts\Data\ScriptScenario;
 use App\Scripts\Data\ScriptScenarioStep;
+use App\Scripts\Data\ScriptSource;
 use App\Scripts\Jobs\AdvanceScriptTest;
 use App\Scripts\Models\ScriptTestRun;
 use Illuminate\Support\Facades\Queue;
@@ -43,5 +44,40 @@ final class AdvanceScriptTestStepTest extends TestCase
         $this->assertTrue($target->isSameAs($stored->frame->target()));
         $this->assertSame(2, $stored->frame->nextOrdinal);
         $this->assertCount(1, $stored->asResource()->results);
+    }
+
+    public function test_a_rehearsal_shows_the_branch_selected_by_event_data(): void
+    {
+        Queue::fake([AdvanceScriptTest::class]);
+        $this->journal->owner()->installProfiles();
+        $profile = ProfileKey::fromString('agent');
+        $source = new ScriptSource(<<<'SCRIPT'
+            ON EVENT Core.Messages.Events.MessageRead
+                IF event.reader.id == "target"
+                    YIELD "matched"
+                ELSE
+                    YIELD "missed"
+                END
+            END
+            SCRIPT);
+        $this->journal->actAs('Owner')->savedProfileDraft($profile, $source);
+
+        $trigger = 'EVENT Core.Messages.Events.MessageRead';
+        $first = new ScriptScenarioStep($trigger)->withPayloadFields([
+            'messageId' => 'message', 'inboxId' => 'inbox', 'reader' => ['type' => 'agent', 'id' => 'target'],
+        ]);
+        $second = $first->withPayloadFields([
+            'messageId' => 'message', 'inboxId' => 'inbox', 'reader' => ['type' => 'agent', 'id' => 'other'],
+        ]);
+        $scenario = new ScriptScenario('claude-code', [$first, $second]);
+        $run = $this->journal->asOwner(new RunScriptTestCommand($profile, 1, $scenario));
+        $journal = $this->app->make(JournalCommands::class);
+        $step = new AdvanceScriptTestStepCommand($run->id);
+
+        $this->assertTrue($journal->runAsJournal(CommandEntry::DriverWorker, 'script rehearsal', $step));
+        $this->assertTrue($journal->runAsJournal(CommandEntry::DriverWorker, 'script rehearsal', $step));
+
+        $results = ScriptTestRun::findLockedById($run->id)->asResource()->results;
+        $this->assertSame(['matched', 'missed'], array_column($results, 'stdout'));
     }
 }

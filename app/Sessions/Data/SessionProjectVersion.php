@@ -1,0 +1,21 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Sessions\Data;
+
+use Spatie\LaravelData\Attributes\Validation\Ulid;
+use Spatie\LaravelData\Data;
+
+final class SessionProjectVersion extends Data
+{
+    public function __construct(
+        #[Ulid]
+        public readonly string $rowId,
+        #[Ulid]
+        public readonly string $sessionId,
+        #[Ulid]
+        public readonly string $projectId,
+        public readonly int $revision,
+    ) {}
+}

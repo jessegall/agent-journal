@@ -56,6 +56,7 @@ final readonly class OpenDocumentHandler extends DocumentCommandHandler
 
         $draft = DocumentDraft::create($document, $baseRevision, $editor);
         $this->provenance->record($draft);
+
         return $draft->reference($document);
     }
 }

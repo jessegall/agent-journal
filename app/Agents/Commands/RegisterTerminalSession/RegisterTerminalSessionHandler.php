@@ -7,6 +7,7 @@ namespace App\Agents\Commands\RegisterTerminalSession;
 use App\Accounts\Models\Account;
 use App\Actors\ActorReference;
 use App\Actors\Commands\ProvisionActorInbox\ProvisionActorInboxCommand;
+use App\Agents\Data\TerminalRegistration;
 use App\Agents\Exceptions\SessionSettingRefused;
 use App\Agents\Models\Agent;
 use App\Bus\Attributes\AtomicChildren;
@@ -21,6 +22,7 @@ use App\Projects\Models\HostMachineFolder;
 use App\Projects\Models\Project;
 use App\Sessions\AgentSessions;
 use App\Sessions\SessionTokenService;
+use App\Skills\SessionSkillService;
 use Generator;
 
 #[AtomicChildren('A terminal agent, its inbox and its inbox shared with the owner are made in its folder together.')]
@@ -30,14 +32,15 @@ final readonly class RegisterTerminalSessionHandler implements CommandHandler
         private DriverService $drivers,
         private AgentSessions $sessions,
         private SessionTokenService $tokens,
+        private SessionSkillService $skills,
     ) {}
 
     /**
      * A new agent of the main agent's profile in the folder's project, its session on the command's terminal driver
      * under the host machine's terminal account, signed in with the token the launcher made, and an inbox shared with
-     * the folder's owner, so the owner can talk with it; answers the session id.
+     * the folder's owner, so the owner can talk with it; answers the session id and the skills it was handed.
      *
-     * @return Generator<int, ProvisionActorInboxCommand|OpenInboxCommand, string|null, string>
+     * @return Generator<int, ProvisionActorInboxCommand|OpenInboxCommand, string|null, TerminalRegistration>
      *
      * @throws ProjectFolderRefused when the folder is no longer linked
      * @throws DriverUnknown when no terminal driver runs the command
@@ -47,6 +50,7 @@ final readonly class RegisterTerminalSessionHandler implements CommandHandler
     {
         $folder = HostMachineFolder::findLinkedWithId($command->hostMachineFolderId)
             ?? throw ProjectFolderRefused::folderUnlinked();
+
         $driver = $this->drivers->terminalOfHostCommand($command->hostCommand);
         $this->assertOffered($driver, $command);
         $account = Account::createForTerminal($driver, $folder->host_machine_name);
@@ -63,7 +67,9 @@ final readonly class RegisterTerminalSessionHandler implements CommandHandler
         $session->placeOnHostMachine($folder->id, $command->terminalName);
         $this->tokens->issueDigest($session, $command->tokenDigest);
 
-        return $session->id;
+        $files = $this->skills->handToTerminal($session);
+
+        return new TerminalRegistration($session->id, $files->files);
     }
 
     /**

@@ -15,4 +15,14 @@ final class InvalidMenuDeclaration extends ClientDeclarationError
     {
         return new self("{$owner}'s menu item {$item} joins the menu {$menu}, which no installed domain declares.");
     }
+
+    public static function routeMissing(string $route): self
+    {
+        return new self("A menu item names the route {$route}, which is not registered.");
+    }
+
+    public static function subjectMissing(string $owner, string $item, string $menu): self
+    {
+        return new self("{$owner}'s menu item {$item} builds on the subject of {$menu}, which opens on no subject.");
+    }
 }

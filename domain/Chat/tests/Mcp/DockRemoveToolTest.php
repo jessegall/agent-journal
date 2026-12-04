@@ -9,6 +9,7 @@ use Domain\Chat\Commands\UndockSource\UndockSourceCommand;
 use Domain\Chat\Data\DockResult;
 use Domain\Chat\Enums\DockOutcome;
 use Domain\Chat\Mcp\Tools\DockRemoveTool;
+use Domain\Chat\Support\Cards\DockIdentity;
 use Domain\Chat\Tests\Fixtures\ChatFixtures;
 use Illuminate\Support\Str;
 use Tests\Support\DomainBoot;
@@ -34,14 +35,16 @@ final class DockRemoveToolTest extends McpToolEntryTestCase
         $chats = $journal->fixtures(ChatFixtures::class)->pairChatBetween('Owner', 'Builder');
         $placement = strtolower((string) Str::ulid());
 
+        $source = new DockIdentity('tasks.task', strtolower((string) Str::ulid()));
+
         return ToolCall::by($start)
             ->arguments([
                 'placement_id' => $placement,
                 'type' => 'tasks.task',
-                'source_id' => strtolower((string) Str::ulid()),
+                'source_id' => $source->id,
                 'request_key' => 'dock-remove-1',
             ])
             ->reply(UndockSourceCommand::class, DockResult::of(DockOutcome::Removed, $placement))
-            ->expects(UndockSourceCommand::class, ['placementId' => $placement, 'type' => 'tasks.task']);
+            ->expects(UndockSourceCommand::class, ['placementId' => $placement, 'source' => $source]);
     }
 }

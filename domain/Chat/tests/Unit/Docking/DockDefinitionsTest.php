@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Chat\Tests\Unit\Docking;
 
 use App\Actors\ActorReference;
+use App\Http\Navigation\Enums\Icon;
 use App\Messages\Models\Message;
 use App\Processes\Enums\Tone;
 use App\Records\Contracts\RecordRepository;
@@ -76,7 +77,7 @@ final class DockDefinitionsTest extends TestCase
         $definitions->register('fixtures.item', FixtureDockable::class, FixtureDockableProvider::class);
     }
 
-    public function test_a_message_fallback_card_is_its_title_alone(): void
+    public function test_a_message_fallback_card_is_its_header_alone(): void
     {
         $record = RecordCard::from([
             'type' => Message::linkType(),
@@ -92,7 +93,8 @@ final class DockDefinitionsTest extends TestCase
 
         $card = new LinkCardDockable($record, null)->composeDockCard($context);
 
-        $this->assertSame(['title'], array_map(fn ($part) => $part->key(), $card->root->children()));
+        $this->assertSame($record->title, $card->header->title);
+        $this->assertSame([], $card->root->children());
         $this->assertNull($card->open);
     }
 
@@ -107,7 +109,7 @@ final class DockDefinitionsTest extends TestCase
         $this->assertSame(SummaryDockableProvider::class, $definition->provider);
     }
 
-    public function test_a_summary_card_shows_its_title_standing_period_lines_progress_and_page_in_order(): void
+    public function test_a_summary_card_heads_with_its_title_icon_standing_and_period_then_shows_lines_progress_and_page(): void
     {
         $summary = new RecordSummary(
             'r1',
@@ -124,10 +126,13 @@ final class DockDefinitionsTest extends TestCase
 
         $context = new OpenGate()->contextFor(ActorReference::forUser(TestIds::of(1)));
 
-        $card = new SummaryDockable($summary)->composeDockCard($context);
+        $card = new SummaryDockable($summary, Icon::Plan)->composeDockCard($context);
 
+        $this->assertSame(Icon::Plan, $card->header->icon);
+        $this->assertSame('Working', $card->header->state?->text);
+        $this->assertSame(['duration'], array_map(fn ($part) => $part->key(), $card->header->details));
         $this->assertSame(
-            ['title', 'state', 'duration', 'holder', 'step-0', 'progress', 'open'],
+            ['holder', 'step-0', 'progress', 'open'],
             array_map(fn ($part) => $part->key(), $card->root->children()),
         );
     }
@@ -136,9 +141,9 @@ final class DockDefinitionsTest extends TestCase
     {
         $context = new OpenGate()->contextFor(ActorReference::forUser(TestIds::of(1)));
 
-        $card = new SummaryDockable(new RecordSummary('r1', 'Release'))->composeDockCard($context);
+        $card = new SummaryDockable(new RecordSummary('r1', 'Release'), Icon::Plan)->composeDockCard($context);
 
-        $this->assertSame(['title'], array_map(fn ($part) => $part->key(), $card->root->children()));
+        $this->assertSame([], $card->root->children());
     }
 
     private function definitions(): DockRegistrationContract

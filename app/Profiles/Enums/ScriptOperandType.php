@@ -6,6 +6,7 @@ namespace App\Profiles\Enums;
 
 use App\Scripts\Data\BooleanOperand;
 use App\Scripts\Data\DispatchOperand;
+use App\Scripts\Data\LogicalOperand;
 use App\Scripts\Data\NamedCommand;
 use App\Scripts\Data\ScriptOperand;
 use App\Scripts\Data\TextOperand;
@@ -17,6 +18,7 @@ enum ScriptOperandType: string
 {
     case Command = 'command';
     case Condition = 'condition';
+    case Logic = 'logic';
     case Dispatch = 'dispatch';
     case Text = 'text';
 
@@ -30,6 +32,7 @@ enum ScriptOperandType: string
         return match ($this) {
             self::Command => NamedCommand::class,
             self::Condition => BooleanOperand::class,
+            self::Logic => LogicalOperand::class,
             self::Dispatch => DispatchOperand::class,
             self::Text => TextOperand::class,
         };

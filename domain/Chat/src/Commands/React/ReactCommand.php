@@ -12,9 +12,8 @@ use App\Bus\Command;
 use App\Messages\Policies\MessagePolicy;
 
 /**
- * Reacts to a message with one emoji: an ordinary reply to it whose whole body is that emoji.
- *
- * The reacted-to message and the sender's membership of its inbox are read without locks.
+ * Reacts to a message with one emoji: an ordinary reply to it whose whole body is that emoji. The reacted-to message
+ * and the sender's membership of its inbox are read without locks.
  *
  * @extends Command<string>
  */

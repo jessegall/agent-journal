@@ -8,7 +8,9 @@ use App\Agents\AgentStopService;
 use Illuminate\Contracts\Queue\ShouldQueueAfterCommit;
 use Illuminate\Foundation\Queue\Queueable;
 
-/** Stops the driver after departure commits and settles the same session. */
+/**
+ * Stops the driver after departure commits and settles the same session.
+ */
 final class StopDepartingSession implements ShouldQueueAfterCommit
 {
     use Queueable;

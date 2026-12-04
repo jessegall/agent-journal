@@ -28,7 +28,8 @@ final readonly class WrappedTextKeyScan implements FileScan
         $results = [];
 
         foreach (new NodeFinder()->findInstanceOf($file->statements, MethodCall::class) as $call) {
-            $isRender = $call->name instanceof Node\Identifier && $call->name->toString() === 'render';
+            $isRender = $call->name instanceof Node\Identifier && $call->name->toString() === 'render'
+                && ! $call->isFirstClassCallable();
             $text = $isRender ? $call->getArgs()[0]->value ?? null : null;
 
             if ($text instanceof StaticCall && self::isBareKeyText($text)) {

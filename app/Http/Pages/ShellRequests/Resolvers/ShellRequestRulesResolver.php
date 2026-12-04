@@ -8,7 +8,9 @@ use App\Http\Pages\Resolver;
 use App\Processes\Data\ClassificationRuleRowData;
 use App\Shell\Models\ClassificationRule;
 
-/** @extends Resolver<list<ClassificationRuleRowData>> */
+/**
+ * @extends Resolver<list<ClassificationRuleRowData>>
+ */
 final class ShellRequestRulesResolver extends Resolver
 {
     private const int RULE_LIMIT = 200;

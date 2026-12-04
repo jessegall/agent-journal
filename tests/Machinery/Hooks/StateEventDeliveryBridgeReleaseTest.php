@@ -8,16 +8,24 @@ use App\Access\StateEvents\StateEventScope;
 use App\Agents\States\Delivery\StateEventDelivery;
 use App\Bus\EventUnitLifecycle;
 use App\Bus\ListenerRegistry;
+use App\Domains\DomainRegistry;
 use App\States\Data\StackTarget;
 use App\States\StackTransaction;
 use Illuminate\Database\ConnectionInterface;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Events\Dispatcher;
 use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Str;
 use Tests\Fixtures\Contracts\RaisingRow;
 use Tests\Fixtures\Contracts\RowRenamed;
+use Tests\Fixtures\Modules\Notes\Events\NotePublished;
+use Tests\Fixtures\Modules\Notes\Events\NoteRemoved;
+use Tests\Fixtures\Modules\Notes\WriteNoteState;
+use Tests\Support\Assertions\StateAssert;
 use Tests\Support\CommitsHookRows;
 use Tests\Support\Entries\Attributes\TestsMachinery;
+use Tests\Support\RegistersNoteStates;
+use Tests\Support\Seeding\StateHandle;
 use Tests\Support\TestActors;
 use Tests\TestCase;
 
@@ -29,6 +37,7 @@ use Tests\TestCase;
 final class StateEventDeliveryBridgeReleaseTest extends TestCase
 {
     use CommitsHookRows;
+    use RegistersNoteStates;
 
     private const array TABLES = [];
 
@@ -36,6 +45,11 @@ final class StateEventDeliveryBridgeReleaseTest extends TestCase
      * @var list<string>
      */
     private array $received = [];
+
+    protected static function bootedDomains(): array
+    {
+        return DomainRegistry::installedClasses(dirname(__DIR__, 3));
+    }
 
     protected function setUp(): void
     {
@@ -83,6 +97,27 @@ final class StateEventDeliveryBridgeReleaseTest extends TestCase
 
         $this->assertSame([], $receivedBeforeCommit);
         $this->assertSame(["first for {$first->sessionId}", "second for {$second->sessionId}"], $this->received);
+    }
+
+    public function test_a_fact_reaches_the_frame_whose_behavior_alone_subscribes(): void
+    {
+        $this->providerWithNotes()->boot();
+        $this->journal->owner()->agent('Writer');
+        $state = new WriteNoteState();
+        $state->watchRemovals();
+        $removed = new NoteRemoved((string) Str::ulid());
+
+        $published = 0;
+        $this->app->make(Dispatcher::class)->listen(NotePublished::class, function () use (&$published): void {
+            $published++;
+        });
+
+        $this->journal->pushState('Writer', $state)->stateOn('Writer', $state, fn (StateHandle $frame) => $frame
+            ->event($removed, fn (StateAssert $assert) => $assert
+                ->where('removedNotes', 1)
+                ->where('watchesRemovals', false)));
+
+        self::assertSame(1, $published);
     }
 
     private function renameAs(StackTarget $target, RaisingRow $row, string $name): void

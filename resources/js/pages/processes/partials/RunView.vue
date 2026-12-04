@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import Button from "@components/button/Button.vue";
 import type { RunWindowData } from "@generated/types/processes";
+import { cleanRun, stopRun, verifyRestoredOutput } from "@generated/routes/processes";
 import { router, usePage } from "@inertiajs/vue3";
 import { computed, ref } from "vue";
 import PartCard from "./PartCard.vue";
@@ -32,7 +33,7 @@ function clean(): void {
         return;
     }
     router.post(
-        `/processes/runs/${data.snapshot.runId}/clean`,
+        cleanRun.url({ run: data.snapshot.runId }),
         {},
         {
             headers: { "Idempotency-Key": crypto.randomUUID() },
@@ -41,13 +42,11 @@ function clean(): void {
     );
 }
 
-const isOutputMissing = computed(() =>
-    data.snapshot.parts.some((part) => ["incomplete", "corrupt", "removed"].includes(part.capture)),
-);
+const isOutputMissing = computed(() => data.snapshot.parts.some((part) => part.isOutputLost));
 
 function checkRestoredOutput(): void {
     router.post(
-        `/processes/runs/${data.snapshot.runId}/restored-output-check`,
+        verifyRestoredOutput.url({ run: data.snapshot.runId }),
         {},
         {
             headers: { "Idempotency-Key": crypto.randomUUID() },
@@ -58,7 +57,7 @@ function checkRestoredOutput(): void {
 
 function stop(): void {
     router.post(
-        `/processes/runs/${data.snapshot.runId}/stop`,
+        stopRun.url({ run: data.snapshot.runId }),
         {},
         {
             headers: { "Idempotency-Key": crypto.randomUUID() },

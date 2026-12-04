@@ -1,12 +1,13 @@
 import { ProfileResource, ProjectChoiceData, SessionActivityStatus, DispatchSetting, StatusActionType, AgentPresence, AgentAction, RestartSetting, AgentProjectResource, UploadResource, RunningCommandData } from '../core';
 import { DockCardEnvelope } from '../shared';
+import { RecordMenuTargetData } from '../shell';
 export type ActivityMarkKind = 'skill_read' | 'memory_saved' | 'memory_revised' | 'memory_weighed';
 export type ActivityMarkResource = {
 readonly id: string,
 readonly actorType: string,
 readonly actorId: string,
-readonly kind: ActivityMarkKind,
-readonly subject: string,
+readonly kind: ActivityMarkKind | null,
+readonly subject: string | null,
 readonly createdAt: string | null,
 readonly updatedAt: string | null,
 };
@@ -61,7 +62,7 @@ readonly afterActiveAt: string | null,
 };
 export type AgentPageData = {
 readonly agents: AgentOptionData[],
-readonly next: AgentPageCursorData | null,
+readonly next?: AgentPageCursorData,
 };
 export type AgentProjectsData = {
 readonly agentId: string,
@@ -105,7 +106,7 @@ readonly chats: ChatSummaryData[],
 readonly canCreateChats: boolean,
 readonly selectedInboxId?: string,
 readonly addAccountAddress?: string,
-readonly nextAgents: AgentPageCursorData | null,
+readonly nextAgents?: AgentPageCursorData,
 };
 export type ChatEntryData = {
 readonly id: string,
@@ -157,7 +158,7 @@ readonly chats: ChatSummaryData[],
 readonly canCreateChats: boolean,
 readonly selectedInboxId?: string,
 readonly addAccountAddress?: string,
-readonly nextAgents: AgentPageCursorData | null,
+readonly nextAgents?: AgentPageCursorData,
 };
 export type ConsoleStream = 'stdout' | 'stderr' | 'combined';
 export type ConversationData = {
@@ -173,7 +174,7 @@ readonly unreadCount: number,
 readonly hasOlder: boolean,
 readonly entries: ChatEntryData[],
 readonly dock: DockPageData,
-readonly runningCommand: RunningCommandData | null,
+readonly runningCommand?: RunningCommandData,
 readonly debugLines: AgentLogLineData[],
 };
 export type CreateGroupInput = {
@@ -214,6 +215,7 @@ export type DockedStatus = 'shown' | 'unavailable';
 export type FoldedChatsInput = {
 readonly agentIds: string[],
 };
+export type MarkPlacement = 'line' | 'docked';
 export type MessageEntryData = {
 readonly id: string,
 readonly number: number,
@@ -226,6 +228,7 @@ readonly delivery: DeliveryStatus,
 readonly deliveryFailure: string | null,
 readonly driverKey: string | null,
 readonly attachments: UploadResource[],
+readonly contextMenu?: RecordMenuTargetData,
 };
 export type MessageInput = {
 readonly body: string,
@@ -252,7 +255,7 @@ readonly selectedProfileKey: string,
 readonly projectChoices: ProjectChoiceData[],
 readonly selectedProjectId: string | null,
 };
-export type PartType = 'stack' | 'row' | 'group' | 'disclosure' | 'title' | 'subtitle' | 'state-label' | 'counted-progress' | 'indeterminate-progress' | 'duration' | 'console-output' | 'messages-excerpt' | 'button';
+export type PartType = 'stack' | 'row' | 'group' | 'disclosure' | 'subtitle' | 'state-label' | 'counted-progress' | 'indeterminate-progress' | 'duration' | 'console-output' | 'messages-excerpt' | 'button';
 export type ParticipantData = {
 readonly actor: string,
 readonly label: string,
@@ -289,7 +292,7 @@ readonly startAddress: string,
 readonly replaceAddress: string | null,
 readonly removeAddress: string | null,
 readonly isStopped: boolean,
-readonly chat: ChatData | null,
+readonly chat?: ChatData,
 readonly placement: string | null,
 };
 export type StartPairInput = {
@@ -327,6 +330,7 @@ export type TerminalOutputData = {
 readonly runId: string,
 readonly lines: string[],
 readonly isTruncated: boolean,
+readonly stream: ConsoleStream,
 };
 export type UndockInput = {
 readonly inboxId: string,

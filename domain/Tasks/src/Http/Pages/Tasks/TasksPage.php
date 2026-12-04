@@ -94,6 +94,7 @@ final class TasksPage extends ListPage
     protected function actions(): PageActionSetData
     {
         $newTask = PageActionData::dialog('New task', self::NEW_TASK);
+
         $ways = [
             PageActionData::dialog('Write it yourself', self::NEW_TASK),
             PageActionData::draft('Plan it with an agent', self::NEW_TASK),
@@ -106,7 +107,11 @@ final class TasksPage extends ListPage
 
     protected function creationForms(): array
     {
-        $fields = [CreationFieldData::line('title', 'Title'), CreationFieldData::text('brief', 'Done when')];
+        $fields = [
+            CreationFieldData::line('title', 'Title'),
+            CreationFieldData::text('brief', 'Done when'),
+        ];
+
         $url = route('tasks.create-task', absolute: false);
         $noun = $this->canDraft ? 'task' : null;
 
@@ -117,7 +122,11 @@ final class TasksPage extends ListPage
 
     protected function selectedKey(): string|null
     {
-        return $this->reader instanceof TaskReaderView ? $this->reader->task->number : null;
+        if ($this->reader instanceof TaskReaderView) {
+            return $this->reader->task->number;
+        }
+
+        return null;
     }
 
     protected function searchLabel(): string
@@ -137,16 +146,17 @@ final class TasksPage extends ListPage
 
     private function rowOf(TaskCard $card): ListPageRowData
     {
-        $project = $this->projectLabels->labelFor($card->owner) ?? 'Global';
         $focusedBy = $card->execution?->focusedBy->getOrElse(null);
         $focus = $focusedBy === null ? '' : " · In focus of {$focusedBy}";
         $address = route('tasks.task', ['task' => $card->number], false);
         $href = $this->keepingListQuery($address);
+        $standing = "{$card->status->standingWord()}{$focus}";
+        $line = $this->projectLabels->lineFor($card->owner, $standing);
 
         return new ListPageRowData(
             key: (string) $card->number,
             label: "Task {$card->number} · {$card->title}",
-            line: "{$project} · {$card->status->standingWord()}{$focus}",
+            line: $line,
             href: $href,
             icon: Icon::Tasks,
         );

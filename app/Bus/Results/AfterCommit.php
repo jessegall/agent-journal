@@ -12,6 +12,8 @@ use App\States\Contracts\Events\Event;
  */
 final readonly class AfterCommit
 {
-    /** @param Event|Command<mixed> $effect */
+    /**
+     * @param  Event|Command<mixed>  $effect
+     */
     public function __construct(public Event|Command $effect) {}
 }

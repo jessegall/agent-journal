@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\Modules\Notes\Models;
 
+use App\Support\Eloquent\Contracts\Identifiable;
 use App\Assignments\Contracts\Assignable;
 use App\Mcp\Concerns\BoundedReads;
 use App\Support\Eloquent\Concerns\HasNumber;
@@ -17,7 +18,7 @@ use App\Actors\ActorReference;
 use App\Support\Data\RecordIdentity;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Table;
-use Illuminate\Database\Eloquent\Concerns\HasUlids;
+use App\Support\Eloquent\HasUlidKey;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Carbon;
 
@@ -34,12 +35,12 @@ use Illuminate\Support\Carbon;
  */
 #[Fillable(['text'])]
 #[Table('module_notes')]
-final class Note extends Model implements Assignable, Commentable, Numbered, ReadableModel
+final class Note extends Model implements Assignable, Commentable, Numbered, ReadableModel, Identifiable
 {
     use BelongsToOneActor;
     use BoundedReads;
     use HasNumber;
-    use HasUlids;
+    use HasUlidKey;
     use Linkable;
 
     public function saveFor(string $agentId): void

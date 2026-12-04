@@ -23,7 +23,7 @@ describe("the keyboard help", () => {
         expect(isHelpOpen.value).toBe(false);
         view.unmount();
     });
-    it("lists the Problems shortcut for the owner only", async () => {
+    it("lists the problems shortcut for the owner only", async () => {
         const { isHelpOpen } = useShellOverlays();
         isHelpOpen.value = true;
         const owner = mount(KeyboardHelp, {
@@ -32,14 +32,14 @@ describe("the keyboard help", () => {
         });
         await owner.vm.$nextTick();
 
-        expect(document.body.textContent).toContain("Open or close Problems");
+        expect(document.body.textContent).toContain("Open or close problems");
         owner.unmount();
 
         isHelpOpen.value = true;
         const other = mount(KeyboardHelp, { attachTo: document.body });
         await other.vm.$nextTick();
 
-        expect(document.body.textContent).not.toContain("Open or close Problems");
+        expect(document.body.textContent).not.toContain("Open or close problems");
         other.unmount();
     });
 });

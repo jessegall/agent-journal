@@ -11,11 +11,6 @@ use LogicException;
  */
 final class HookReplyRefused extends LogicException
 {
-    public static function allowIsPassing(string $state, string $hook): self
-    {
-        return new self("{$state} answered {$hook} with allow. A state that lets the hook through returns nothing.");
-    }
-
     public static function notAnReply(string $state, string $hook, mixed $reply): self
     {
         $type = get_debug_type($reply);

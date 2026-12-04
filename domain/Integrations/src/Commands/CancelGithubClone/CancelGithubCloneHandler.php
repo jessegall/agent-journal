@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Commands\CancelGithubClone;
 
-use App\Bus\Contracts\CommandHandler;
+use Domain\Integrations\Commands\Support\IntegrationCommandHandler;
 use Domain\Integrations\Models\GithubImport;
 
-final readonly class CancelGithubCloneHandler implements CommandHandler
+final readonly class CancelGithubCloneHandler extends IntegrationCommandHandler
 {
     public function handle(CancelGithubCloneCommand $command): void
     {

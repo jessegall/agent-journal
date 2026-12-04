@@ -7,9 +7,9 @@ namespace App\Http\Controllers\Sharing;
 use App\Bus\Attributes\Dispatches;
 use App\Bus\Contracts\CommandBus;
 use App\Http\Requests\Sharing\GatewayActionRequest;
+use App\Http\Responses\PageActionResponses;
 use App\Sharing\Commands\DisableShareGateway\DisableShareGatewayCommand;
 use Illuminate\Http\RedirectResponse;
-use Illuminate\Routing\Redirector;
 
 /**
  * Disables a gateway revision through the bus, which revokes the shares it serves first, and returns to the gateway
@@ -21,10 +21,10 @@ final readonly class DisableShareGatewayController
     public function __invoke(
         GatewayActionRequest $request,
         CommandBus $commands,
-        Redirector $redirect,
+        PageActionResponses $responses,
     ): RedirectResponse {
         $commands->run(new DisableShareGatewayCommand($request->configurationId(), $request->requestKey()));
 
-        return $redirect->back(303);
+        return $responses->back();
     }
 }

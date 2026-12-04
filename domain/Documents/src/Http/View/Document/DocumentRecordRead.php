@@ -24,6 +24,7 @@ use Domain\Documents\Data\RevisionCard;
 use Domain\Documents\DocumentsDomain;
 use Domain\Documents\Http\Requests\RecordPageRequest;
 use Domain\Documents\Support\RecordPageQuery;
+use Spatie\LaravelData\Optional;
 
 /**
  * One document read for its own page: the document, its draft, actions and feedback recipients, and only the tab the
@@ -121,9 +122,9 @@ final readonly class DocumentRecordRead
         DocumentView $document,
         RecordPageRequest $input,
         DocumentFeedbackPartData $feedback,
-    ): DocumentTextView|null {
+    ): DocumentTextView|Optional {
         if ($tab !== 'text') {
-            return null;
+            return Optional::create();
         }
 
         return $this->textOf($document, $input, $feedback);
@@ -153,10 +154,10 @@ final readonly class DocumentRecordRead
         return $this->documents->links($number);
     }
 
-    private function shownDetails(string $tab, int $number): RecordInspection|null
+    private function shownDetails(string $tab, int $number): RecordInspection|Optional
     {
         if ($tab !== 'details') {
-            return null;
+            return Optional::create();
         }
 
         return $this->documents->inspect($number);

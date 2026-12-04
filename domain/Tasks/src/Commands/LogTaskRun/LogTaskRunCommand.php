@@ -8,6 +8,7 @@ use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
 use App\Bus\Command;
 use App\Bus\Contracts\RecordCommand;
+use App\Scripts\Contracts\ScriptAvailable;
 use Domain\Tasks\Models\Task;
 use Domain\Tasks\Policies\TaskRunPolicy;
 use Spatie\LaravelData\Attributes\Validation\Max;
@@ -18,7 +19,7 @@ use Spatie\LaravelData\Attributes\Validation\Max;
  * @extends Command<string>
  */
 #[Authorize(TaskRunPolicy::class, AccessType::Edit)]
-final readonly class LogTaskRunCommand extends Command implements RecordCommand
+final readonly class LogTaskRunCommand extends Command implements RecordCommand, ScriptAvailable
 {
     public function __construct(
         public string $taskId,

@@ -6,15 +6,15 @@ namespace App\Http\Controllers\Connections;
 
 use App\Bus\Attributes\Dispatches;
 use App\Bus\Contracts\CommandBus;
+use App\Http\Pages\Projects\Resolvers\InstallationIsLocalResolver;
+use App\Http\Responses\PageActionResponses;
 use App\Projects\Commands\AskProjectExport\AskProjectExportCommand;
 use App\Projects\Project\ConnectFoundFolder;
 use App\Projects\Project\LocalFolderSearch;
 use App\Projects\Project\ProjectExportCatalogue;
-use App\Http\Pages\Projects\Resolvers\InstallationIsLocalResolver;
 use Illuminate\Contracts\Bus\Dispatcher;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Routing\Redirector;
 use Illuminate\Validation\ValidationException;
 
 final readonly class ConfirmLocalFolderController
@@ -24,7 +24,7 @@ final readonly class ConfirmLocalFolderController
         private LocalFolderSearch $search,
         private ProjectExportCatalogue $exports,
         private Dispatcher $jobs,
-        private Redirector $redirect,
+        private PageActionResponses $responses,
     ) {}
 
     #[Dispatches(AskProjectExportCommand::class)]
@@ -43,6 +43,6 @@ final readonly class ConfirmLocalFolderController
         $commands->run(new AskProjectExportCommand($id, $path));
         $this->jobs->dispatch(new ConnectFoundFolder($id, basename($path)));
 
-        return $this->redirect->back(303);
+        return $this->responses->backWith('linkedFolderId', $id);
     }
 }

@@ -13,7 +13,7 @@ use App\States\Data\StackTarget;
 use App\States\Decisions\Contracts\ReplyPart;
 use App\States\Decisions\Decision;
 use App\States\Inputs\Contracts\HookHandler;
-use App\Support\Inputs\Dtos\HookIdentity;
+use App\Support\Inputs\Data\HookIdentity;
 use Generator;
 use PhpOption\Option;
 
@@ -40,9 +40,9 @@ interface HookInput
     /**
      * Asks the state for its answer to this hook, by the one method of the state that belongs to it.
      *
-     * @return ReplyPart|Command<mixed>|Event|AgentState|Generator<int, ReplyPart|Command<mixed>|Event|AgentState>
+     * @return ReplyPart|Command<mixed>|Event|AgentState|Generator<int, ReplyPart|Command<mixed>|Event|AgentState>|null
      */
-    public function replyBy(HookHandler $state): ReplyPart|Command|Event|AgentState|Generator;
+    public function replyBy(HookHandler $state): ReplyPart|Command|Event|AgentState|Generator|null;
 
     /**
      * Whether an answer of that type leaves the agent idle, so the reply's context reaches nobody: only an allowed stop

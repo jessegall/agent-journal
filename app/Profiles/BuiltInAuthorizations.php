@@ -27,9 +27,6 @@ use App\Profiles\Policies\ProfileDraftPolicy;
 final class BuiltInAuthorizations
 {
     /**
-     * The reads every built-in profile holds by name: the caller's own session and the operations it may run.
-     */
-    /**
      * The only tools the built-in script editor sees: its script tools, its overview and its messages.
      */
     public const array SCRIPT_EDITOR_TOOLS = [
@@ -74,7 +71,9 @@ final class BuiltInAuthorizations
         ]);
     }
 
-    /** @param list<PolicyDefinition> $definitions */
+    /**
+     * @param  list<PolicyDefinition>  $definitions
+     */
     private static function scriptEditor(array $definitions): ProfileAuthorization
     {
         $grants = [

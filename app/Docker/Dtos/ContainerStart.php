@@ -62,7 +62,10 @@ final class ContainerStart extends Dto
 
     public function withEnvironmentEntry(string $name, #[\SensitiveParameter] string $value): self
     {
-        $environment = [...$this->environment, $name => $value];
+        $environment = [
+            ...$this->environment,
+            $name => $value,
+        ];
 
         return clone ($this, ['environment' => $environment]);
     }

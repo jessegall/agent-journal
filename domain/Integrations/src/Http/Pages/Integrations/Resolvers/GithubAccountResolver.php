@@ -9,7 +9,9 @@ use App\Http\Pages\Resolver;
 use Domain\Integrations\Models\IntegrationAccount;
 use Illuminate\Container\Attributes\Scoped;
 
-/** @extends Resolver<IntegrationAccount|null> */
+/**
+ * @extends Resolver<IntegrationAccount|null>
+ */
 #[Scoped]
 final class GithubAccountResolver extends Resolver
 {

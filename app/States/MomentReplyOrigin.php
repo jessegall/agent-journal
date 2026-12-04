@@ -9,6 +9,8 @@ use App\Bus\Contracts\Command;
 use App\Bus\Contracts\ResultOrigin;
 use App\Bus\Exceptions\HandlerResultRefused;
 use App\Bus\Results\ChildCommands;
+use App\States\Behaviors\Behavior;
+use App\States\Concerns\NamesReplyMethod;
 use App\States\Contracts\Events\Event;
 use App\States\Data\StackTarget;
 use App\States\Decisions\ContextLine;
@@ -23,16 +25,14 @@ use Closure;
  */
 final readonly class MomentReplyOrigin implements ResultOrigin
 {
+    use NamesReplyMethod;
+
     public function __construct(
+        private StateParticipant $receiver,
         private string $method,
         private StackTarget $target,
         private ChildCommands $children,
     ) {}
-
-    public function method(): string
-    {
-        return $this->method;
-    }
 
     public function isCommand(): bool
     {
@@ -41,10 +41,13 @@ final readonly class MomentReplyOrigin implements ResultOrigin
 
     public function child(Command $command): ChildOperation
     {
-        return $this->children->declare($this->method, $command);
+        return $this->children->declare($this->method(), $command);
     }
 
-    public function assertEffectAllowed(Event|AgentState $effect): void {}
+    public function assertEffectAllowed(Event|AgentState $effect): void
+    {
+        Behavior::assertEffectAllowed($this->receiver, $effect, $this->method());
+    }
 
     public function pushTarget(): StackTarget
     {
@@ -53,13 +56,13 @@ final readonly class MomentReplyOrigin implements ResultOrigin
 
     public function recordControl(Decision|ContextLine|MessageLine $control): void
     {
-        throw HandlerResultRefused::at($this->method, $control, 'a lifecycle moment answers no hook');
+        throw HandlerResultRefused::at($this->method(), $control, 'a lifecycle moment answers no hook');
     }
 
     public function result(mixed $value): mixed
     {
         if ($value !== null) {
-            throw HandlerResultRefused::at($this->method, $value, 'a moment answers commands, facts or nothing');
+            throw HandlerResultRefused::at($this->method(), $value, 'a moment answers commands, facts or nothing');
         }
 
         return null;

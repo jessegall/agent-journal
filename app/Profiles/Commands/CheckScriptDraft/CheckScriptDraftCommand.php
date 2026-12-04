@@ -12,9 +12,11 @@ use App\Profiles\Data\ProfileDraftData;
 use App\Profiles\Data\ProfileKey;
 use App\Profiles\Policies\ProfileCheckPolicy;
 
-/** @extends Command<ProfileDraftData> */
-#[Authorize(ProfileCheckPolicy::class, AccessType::Execute)]
+/**
+ * @extends Command<ProfileDraftData>
+ */
 #[RetainedActorRequestKey]
+#[Authorize(ProfileCheckPolicy::class, AccessType::Execute)]
 final readonly class CheckScriptDraftCommand extends Command
 {
     public function __construct(public ProfileKey $profile, public int $workingVersion) {}

@@ -8,7 +8,9 @@ use App\Bus\Contracts\ChildOperation;
 use App\Bus\Contracts\CommittedListenerFailures;
 use App\Bus\Contracts\Events\FactStaging;
 use App\Bus\Exceptions\CommittedFactListenerFailed;
+use App\Bus\Jobs\DeliverPendingFacts;
 use App\States\Contracts\Events\Event;
+use Illuminate\Contracts\Bus\Dispatcher;
 use Throwable;
 
 /**
@@ -33,6 +35,7 @@ final class Publication
         private readonly CommandNesting $nesting,
         private readonly FactStaging $staging,
         private readonly CommittedListenerFailures $failed,
+        private readonly Dispatcher $jobs,
     ) {}
 
     /**
@@ -70,6 +73,8 @@ final class Publication
                 foreach ($unit->takeDeferredCommands() as $child) {
                     $this->runChild($child);
                 }
+
+                $this->handOverDeliveries($unit);
             }
         } finally {
             $this->isReleasing = false;
@@ -120,6 +125,24 @@ final class Publication
             $this->failures[] = $failure;
         } catch (Throwable $failure) {
             $this->failures[] = CommittedFactListenerFailed::for($event::class, $failure);
+        }
+    }
+
+    /**
+     * Sends the unit's durable deliveries on to be handed over; one that is not stays written for the due scan.
+     */
+    private function handOverDeliveries(EventUnit $unit): void
+    {
+        $written = $unit->takePendingDeliveries();
+
+        if ($written === []) {
+            return;
+        }
+
+        try {
+            $this->jobs->dispatch(new DeliverPendingFacts($written));
+        } catch (Throwable $failure) {
+            report($failure);
         }
     }
 

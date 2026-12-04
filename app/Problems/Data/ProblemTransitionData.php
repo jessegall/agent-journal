@@ -23,7 +23,7 @@ final class ProblemTransitionData extends Data
         public readonly string|null $problemId,
         #[MapInputName('transition')]
         public readonly ProblemTransitionType $type,
-        public readonly string $label,
+        public readonly string|null $label,
     ) {}
 
     /**

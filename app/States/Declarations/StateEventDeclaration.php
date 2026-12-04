@@ -18,12 +18,14 @@ final readonly class StateEventDeclaration
         public string $event,
         public StateMethod $method,
         public string $owner,
+        public string $stateType,
     ) {}
 
     public function cacheEntry(): string
     {
         return implode('|', [
             $this->event,
+            $this->stateType,
             $this->method->stateClass,
             $this->method->declaringClass,
             $this->method->name,

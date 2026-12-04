@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace App\Drivers\Concerns;
 
+use App\Drivers\Contracts\AgentDriver;
 use App\Drivers\Contracts\ContainerDriver;
+use App\Drivers\Contracts\TerminalDriver;
 use App\Drivers\Enums\MarkTone;
 use App\Drivers\Enums\SignInCodeDirection;
 
@@ -12,8 +14,8 @@ use App\Drivers\Enums\SignInCodeDirection;
  * A terminal driver shows the name, mark, models and efforts of the container driver that runs the same tool; it signs
  * in on its host machine, so the journal offers no sign-in of its own.
  *
- * @phpstan-require-implements \App\Drivers\Contracts\AgentDriver
- * @phpstan-require-implements \App\Drivers\Contracts\TerminalDriver
+ * @phpstan-require-implements AgentDriver
+ * @phpstan-require-implements TerminalDriver
  */
 trait MirrorsContainerDriver
 {

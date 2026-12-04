@@ -83,8 +83,8 @@ final class CheckJobGrantTest extends TestCase
             ->assertJsonPath('error.code', -32602);
 
         $this->assign($start, $this->journal->signedStart('Main agent', 'agent'), Task::factory()->create())
-            ->assertBadRequest()
-            ->assertJsonPath('error.code', -32602);
+            ->assertOk()
+            ->assertJsonPath('result.isError', true);
 
         $this->assertSame(0, AssignmentRecord::query()->count());
     }

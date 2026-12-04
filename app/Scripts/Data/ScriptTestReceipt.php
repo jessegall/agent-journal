@@ -7,7 +7,9 @@ namespace App\Scripts\Data;
 use Spatie\LaravelData\Data;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
-/** One command reached by a rehearsal, with its run-local response. */
+/**
+ * One command reached by a rehearsal, with its run-local response.
+ */
 #[TypeScript]
 final class ScriptTestReceipt extends Data
 {

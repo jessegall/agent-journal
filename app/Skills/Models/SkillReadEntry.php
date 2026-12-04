@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Skills\Models;
 
+use App\Actors\ActorReference;
 use App\Agents\Models\AgentSession;
 use App\Mcp\Concerns\BoundedReads;
 use App\Mcp\Concerns\Linkable;
@@ -12,7 +13,10 @@ use App\Skills\Enums\ReadEvidence;
 use App\Skills\Events\SkillRead;
 use App\Skills\Events\SkillReadForgotten;
 use App\Skills\Resources\SkillReadEntryResource;
+use App\States\Data\ChangeOrigin;
+use App\States\Data\FactAddress;
 use App\Support\Concerns\OrdersById;
+use App\Support\Data\RecordIdentity;
 use App\Support\Eloquent\JournalModel;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
@@ -60,18 +64,26 @@ final class SkillReadEntry extends JournalModel implements ReadableModel
     // ----------[ Constructors ]----------
 
     /**
-     * Records that the session's agent read the whole skill, with the evidence that proved it.
+     * Records that the session's agent read the whole skill, with the evidence that proved it and the conversation it
+     * was working in, when it was working in one.
      */
-    public static function create(AgentSession $session, string $skillKey, ReadEvidence $evidence): self
-    {
+    public static function create(
+        AgentSession $session,
+        string $skillKey,
+        ReadEvidence $evidence,
+        FactAddress|null $address,
+    ): self {
         $entry = new self();
         $entry->agent_id = $session->agent_id;
         $entry->session_id = $session->id;
         $entry->skill_key = $skillKey;
         $entry->evidence = $evidence;
         $entry->saveAndAssert();
-        $readAt = (int) CarbonImmutable::now()->format('Uu');
-        $entry->raise(new SkillRead($session->id, $skillKey, $evidence, $readAt));
+        $now = CarbonImmutable::now();
+        $readAt = (int) $now->format('Uu');
+        $agent = ActorReference::forAgent($session->agent_id);
+        $origin = ChangeOrigin::of($entry->id, RecordIdentity::of($entry), $now, $agent, $address);
+        $entry->raise(new SkillRead($session->id, $skillKey, $evidence, $readAt, $origin));
 
         return $entry;
     }
@@ -98,6 +110,18 @@ final class SkillReadEntry extends JournalModel implements ReadableModel
     }
 
     // ----------[ Queries ]----------
+
+    /**
+     * Whether this read, still kept, is the recipient's own: only the agent that read a skill is shown it.
+     */
+    public static function isOwnedByRecipient(RecordIdentity $entry, ActorReference $recipient): bool
+    {
+        if (! $recipient->isAgent() || $entry->type !== self::linkType()) {
+            return false;
+        }
+
+        return self::query()->whereKey($entry->id)->ofAgent($recipient->actorId())->exists();
+    }
 
     /**
      * The next batch of the agent's reads, oldest first; none once every read was forgotten.

@@ -7,12 +7,13 @@ namespace Domain\Documents\Events;
 use App\Bus\Results\DefersUntilCommit;
 use App\Http\Navigation\Contracts\ClientUpdate;
 use App\Records\Contracts\RecordChanged;
+use App\Scripts\Contracts\ScriptAvailable;
 use Domain\Documents\Support\DocumentType;
 
 /**
  * A close published a new revision of a document. It carries ids and numbers, never the text.
  */
-final readonly class DocumentPublished implements ClientUpdate, DocumentEvent, RecordChanged
+final readonly class DocumentPublished implements ClientUpdate, DocumentEvent, RecordChanged, ScriptAvailable
 {
     use DefersUntilCommit;
 

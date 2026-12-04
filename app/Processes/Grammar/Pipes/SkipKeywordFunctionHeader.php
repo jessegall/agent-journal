@@ -27,7 +27,7 @@ final readonly class SkipKeywordFunctionHeader implements Pipe
         $closesAtOnce = $cursor->isNext(3, TokenType::CloseParen);
 
         if ($hasParentheses && ! $closesAtOnce) {
-            throw ShellGrammarStopped::invalid(AgentText::of('core.shell.function_arguments'), $cursor->position());
+            throw $cursor->stoppedWith(AgentText::of('core.shell.function_arguments'));
         }
 
         return UnparsedFunction::afterHeader($toParse, $hasParentheses ? 4 : 2);

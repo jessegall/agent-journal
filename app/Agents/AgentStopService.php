@@ -14,7 +14,9 @@ use App\Sessions\SessionDriverLock;
 use Carbon\CarbonImmutable;
 use Illuminate\Contracts\Bus\Dispatcher;
 
-/** Records a session's departure and reconciles the driver's stop after commit. */
+/**
+ * Records a session's departure and reconciles the driver's stop after commit.
+ */
 final readonly class AgentStopService
 {
     public function __construct(
@@ -51,6 +53,7 @@ final readonly class AgentStopService
         }
 
         $this->drivers->get($session->driver_key)->stop($session);
+
         $this->commands->runAsJournal(
             CommandEntry::DriverWorker,
             'finish session stop',

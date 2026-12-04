@@ -14,7 +14,9 @@ use App\Settings\Enums\GroupAvailability;
 use App\Settings\Setting\SettingRegistry;
 use Illuminate\Container\Attributes\Scoped;
 
-/** @extends Resolver<list<SettingsGroupView>> */
+/**
+ * @extends Resolver<list<SettingsGroupView>>
+ */
 #[Scoped]
 final class SettingsGroupsResolver extends Resolver
 {
@@ -36,13 +38,17 @@ final class SettingsGroupsResolver extends Resolver
         private readonly SettingsSetupResolver $setup,
     ) {}
 
-    /** @return list<SettingsGroupView> */
+    /**
+     * @return list<SettingsGroupView>
+     */
     public function resolve(): array
     {
         return once($this->read(...));
     }
 
-    /** @return list<SettingsGroupView> */
+    /**
+     * @return list<SettingsGroupView>
+     */
     private function read(): array
     {
         if ($this->setup->resolve()) {

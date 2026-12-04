@@ -11,7 +11,9 @@ use App\Shell\Models\ModuleRuleBundle;
 use App\Shell\ProjectRules;
 use App\Shell\ShellRuleRegistry;
 
-/** @extends Resolver<BundleListPartData> */
+/**
+ * @extends Resolver<BundleListPartData>
+ */
 final class UnapprovedBundlesResolver extends Resolver
 {
     public function __construct(

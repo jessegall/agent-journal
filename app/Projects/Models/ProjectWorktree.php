@@ -225,7 +225,9 @@ final class ProjectWorktree extends JournalModel implements ReadableModel
         }
     }
 
-    /** @throws ProjectFolderRefused */
+    /**
+     * @throws ProjectFolderRefused
+     */
     public function assertNotRemoving(): void
     {
         if ($this->status === ProjectWorktreeStatus::Removing) {
@@ -285,7 +287,9 @@ final class ProjectWorktree extends JournalModel implements ReadableModel
         return self::query()->whereKey($treeId)->removing()->forOperation($operationId)->first();
     }
 
-    /** @return list<self> */
+    /**
+     * @return list<self>
+     */
     public static function findPendingRemovals(): array
     {
         $pending = self::query()->removing()->limit(self::REMOVAL_SWEEP_LIMIT)->get();
@@ -330,14 +334,19 @@ final class ProjectWorktree extends JournalModel implements ReadableModel
     {
         $query->where('project_id', $projectId)->where('agent_id', $agentId);
     }
-    /** @param Builder<self> $query */
+
+    /**
+     * @param  Builder<self>  $query
+     */
     #[Scope]
     protected function removing(Builder $query): void
     {
         $query->where('status', ProjectWorktreeStatus::Removing)->oldest('id');
     }
 
-    /** @param Builder<self> $query */
+    /**
+     * @param  Builder<self>  $query
+     */
     #[Scope]
     protected function forOperation(Builder $query, string $operationId): void
     {

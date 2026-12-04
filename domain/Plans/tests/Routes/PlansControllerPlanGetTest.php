@@ -34,7 +34,7 @@ final class PlansControllerPlanGetTest extends GuardedRouteEntryTestCase
                 ->where('reader.card.number', (string) $plan->number)
                 ->where('reader.tab', 'tasks')
                 ->has('reader.outline.outline')
-                ->where('reader.graph', null)
+                ->missing('reader.graph')
                 ->etc());
     }
 
@@ -48,7 +48,7 @@ final class PlansControllerPlanGetTest extends GuardedRouteEntryTestCase
             ->assertInertia(fn (AssertableInertia $page) => $page
                 ->where('reader.tab', 'graph')
                 ->has('reader.graph.nodes')
-                ->where('reader.outline', null)
+                ->missing('reader.outline')
                 ->etc());
     }
 

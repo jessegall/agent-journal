@@ -79,12 +79,13 @@ final class ScriptTestRun extends JournalModel implements ReadableModel
         ScriptScenario $scenario,
         ActorReference $author,
         string $catalogueDigest,
+        ScriptSource $source,
     ): self {
         $run = new self();
         $run->profile_key = $profile->key->key;
         $run->profile_revision = $profile->revision;
         $run->working_version = $draft->working_version;
-        $run->script_source = $draft->workingSource();
+        $run->script_source = $source;
         $run->compiled = $compiled;
         $run->authorization = $profile->authorization;
         $run->access = $profile->start->access;
@@ -103,7 +104,9 @@ final class ScriptTestRun extends JournalModel implements ReadableModel
 
     // ----------[ Mutations ]----------
 
-    /** Advances the run cursor past the step whose result was just saved. */
+    /**
+     * Advances the run cursor past the step whose result was just saved.
+     */
     public function advance(ScriptTestResult $result): void
     {
         $this->frame = $this->frame->after($result);
@@ -111,7 +114,9 @@ final class ScriptTestRun extends JournalModel implements ReadableModel
         $this->raise(new ScriptTestProgressed($this->id));
     }
 
-    /** Cancels a run with work remaining. */
+    /**
+     * Cancels a run with work remaining.
+     */
     public function cancel(): void
     {
         if ($this->cancelled || $this->frame->nextOrdinal > count($this->scenario->steps)) {
@@ -135,7 +140,9 @@ final class ScriptTestRun extends JournalModel implements ReadableModel
 
     // ----------[ Queries ]----------
 
-    /** @return list<ScriptTestRunResource> */
+    /**
+     * @return list<ScriptTestRunResource>
+     */
     public static function resolveRecentOf(ProfileKey $profile, int $limit): array
     {
         $steps = RelationRead::complete(max: self::STEP_LIMIT)->constraint();
@@ -154,14 +161,18 @@ final class ScriptTestRun extends JournalModel implements ReadableModel
 
     // ----------[ Scopes ]----------
 
-    /** @param Builder<self> $query */
+    /**
+     * @param  Builder<self>  $query
+     */
     #[Scope]
     protected function ofProfile(Builder $query, ProfileKey $profile): void
     {
         $query->where('profile_key', $profile->key);
     }
 
-    /** @param Builder<self> $query */
+    /**
+     * @param  Builder<self>  $query
+     */
     #[Scope]
     protected function newestFirst(Builder $query): void
     {

@@ -4,11 +4,13 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Data;
 
+use App\Http\Navigation\Layout\Data\RecordMenuTargetData;
 use App\Messages\Resources\UploadResource;
 use Domain\Chat\Enums\DeliveryStatus;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Data;
+use Spatie\LaravelData\Optional;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
@@ -39,5 +41,7 @@ final class MessageEntryData extends Data
         public readonly string|null $driverKey,
         #[DataCollectionOf(UploadResource::class)]
         public readonly array $attachments = [],
+        // The context menu a right click on the message opens; none on a message that has no menu.
+        public readonly RecordMenuTargetData|Optional $contextMenu = new Optional(),
     ) {}
 }

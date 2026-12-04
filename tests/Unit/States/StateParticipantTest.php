@@ -1,0 +1,48 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Unit\States;
+
+use App\Agents\Inputs\AgentNarrated;
+use App\Agents\Inputs\StopFailed;
+use App\States\Behaviors\Behavior;
+use App\States\Data\StackTarget;
+use App\States\Decisions\Decision;
+use App\States\Declarations\StateMethods;
+use App\States\RootState;
+use App\States\StartPayloads\SessionStart;
+use App\States\StateBuilder;
+use App\Support\Inputs\Data\HookIdentity;
+use PHPUnit\Framework\TestCase;
+
+final class StateParticipantTest extends TestCase
+{
+    public function test_a_plain_behavior_uses_the_shared_hook_defaults(): void
+    {
+        $behavior = new class extends Behavior {};
+        $hook = new HookIdentity('agent', 'session', 'hook', 'digest');
+
+        self::assertEquals(Decision::delegate(), $behavior->onAgentNarrated(new AgentNarrated($hook, 'A line')));
+        self::assertEquals(Decision::delegate(), $behavior->onStopFailed(new StopFailed($hook, 'A failure')));
+    }
+
+    public function test_only_overridden_hooks_are_selected_for_the_root(): void
+    {
+        $methods = new StateMethods()->forState(RootState::class);
+
+        self::assertArrayHasKey('onAgentNarrated', $methods);
+        self::assertArrayNotHasKey('onStopFailed', $methods);
+    }
+
+    public function test_a_behavior_cannot_start_a_frame(): void
+    {
+        $started = new SessionStart(new StackTarget('agent', 'session'));
+        $behavior = new class($started) extends Behavior
+        {
+            public function __construct(SessionStart $started) {}
+        };
+
+        self::assertFalse(StateBuilder::takes($behavior::class, $started));
+    }
+}

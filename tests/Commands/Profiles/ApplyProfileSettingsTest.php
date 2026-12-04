@@ -35,7 +35,7 @@ final class ApplyProfileSettingsTest extends TestCase
         $settings = ProfileSettingsData::from([
             'label' => 'Writer',
             'description' => '',
-            'defaults' => new ProfileDriverDefaults,
+            'defaults' => new ProfileDriverDefaults(),
             'grants' => $current->authorization->grants,
             'skills' => [],
             'preferredTier' => ModelTier::Exceptional,

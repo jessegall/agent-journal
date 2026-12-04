@@ -61,7 +61,6 @@ final class ModuleRuleBundle extends JournalModel implements ProjectOwned, Reada
         $approval->digest = $bundle->digest();
         $approval->approver_type = $approver->type;
         $approval->approver_id = $approver->id;
-        $approval->setAttribute($approval->getKeyName(), $approval->newUniqueId());
         $approval->insertIfAbsent();
 
         return self::findOfBundle($project, $bundle);

@@ -13,17 +13,21 @@ use Illuminate\Contracts\Queue\ShouldQueueAfterCommit;
 use Illuminate\Foundation\Queue\Queueable;
 use Illuminate\Queue\Middleware\WithoutOverlapping;
 
-/** Removes the checkout of one committed operation and settles it with the manager's receipt. */
+/**
+ * Removes the checkout of one committed operation and settles it with the manager's receipt.
+ */
 final class RemoveProjectCheckout implements ShouldQueueAfterCommit
 {
     use Queueable;
 
     public function __construct(public readonly string $treeId, public readonly string $operationId) {}
 
-    /** @return list<WithoutOverlapping> */
+    /**
+     * @return list<WithoutOverlapping>
+     */
     public function middleware(): array
     {
-        return [(new WithoutOverlapping($this->operationId))->dontRelease()->expireAfter(300)];
+        return [new WithoutOverlapping($this->operationId)->dontRelease()->expireAfter(300)];
     }
 
     public function handle(ProjectWorktreeService $worktrees, JournalCommands $commands): void
@@ -46,6 +50,7 @@ final class RemoveProjectCheckout implements ShouldQueueAfterCommit
             $receipt->isRemoved,
             $receipt->diagnostic,
         );
+
         $commands->runAsJournal(CommandEntry::DriverWorker, 'worktree removal', $command);
     }
 }

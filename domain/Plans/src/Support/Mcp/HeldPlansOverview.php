@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Domain\Plans\Support\Mcp;
 
 use App\Mcp\Contracts\OverviewContribution;
-use App\Mcp\Data\NextAction;
 use App\Mcp\Data\OverviewSection;
 use App\Support\NumberedPage;
 use Domain\Plans\Contracts\PlanRepository;
@@ -36,10 +35,6 @@ final readonly class HeldPlansOverview implements OverviewContribution
 
         $stateNames = array_map(fn (PlanStatus $status) => $status->value, $states);
 
-        return OverviewSection::from([
-            'title' => 'Plans you hold',
-            'counts' => ['held' => $held],
-            'nextAction' => new NextAction('plans_assigned', ['states' => $stateNames]),
-        ]);
+        return OverviewSection::held('Plans you hold', $held, 'plans_assigned', $stateNames);
     }
 }

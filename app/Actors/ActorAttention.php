@@ -43,7 +43,7 @@ final readonly class ActorAttention implements ActorAttentionContract
         $key = $origin->keyFor($actor);
 
         // A running session's turn state keeps the work until a turn answers it; an ended one is started again.
-        if ($session->isActive() && ! $session->isDeparting()) {
+        if ($session->isTakingTurns()) {
             $this->events->dispatch(new TurnWorkArrived($actor->id, $session->id, $key, $prompt));
         } else {
             $this->jobs->dispatch(new RunSession(TurnRequest::forSession($session, $prompt, [$key])));
@@ -54,12 +54,25 @@ final readonly class ActorAttention implements ActorAttentionContract
 
     private function promptFor(AgentSession $session, AttentionOrigin $origin): string
     {
-        if ($origin->type !== AttentionOrigin::MESSAGE || $session->profile_key !== ProfileBase::scriptEditor()->key) {
+        if ($origin->type !== AttentionOrigin::MESSAGE) {
             return $this->texts->render('core.messages.attention');
         }
 
-        $binding = ScriptEditorBinding::findCurrentForAgent($session->agent_id);
+        $isTerminal = $session->terminal_name !== null;
+
+        if (! $isTerminal && $session->profile_key !== ProfileBase::scriptEditor()->key) {
+            return $this->texts->render('core.messages.attention');
+        }
+
         $message = Message::findWithId($origin->id);
+
+        if ($isTerminal) {
+            $text = AgentText::of('core.messages.terminal_prompt', ['body' => $message->body]);
+
+            return $this->texts->render($text);
+        }
+
+        $binding = ScriptEditorBinding::findCurrentForAgent($session->agent_id);
 
         if ($binding === null || ! $binding->belongsToInbox($message->inbox_id)) {
             return $this->texts->render('core.messages.attention');

@@ -8,6 +8,7 @@ use App\Http\Attributes\Live;
 use App\Http\Enums\PageData;
 use Closure;
 use Inertia\LiveProp;
+use Inertia\SupportsLiveUpdates;
 use Spatie\LaravelData\Data;
 
 /**
@@ -21,9 +22,23 @@ interface LivePageProps
      */
     public function value(Closure $read, Live|null $live = null): LiveProp|Closure;
 
+    /**
+     * Marks the props live on the viewer's channel, read again when it reports a change.
+     */
     public function readOn(PageData $data, Closure $read): LiveProp|Closure;
 
+    /**
+     * The version of the live props the page was rendered with.
+     */
     public function version(PageData $data): LiveProp|Closure;
+
+    /**
+     * @template T of SupportsLiveUpdates
+     *
+     * @param  T  $prop
+     * @return T
+     */
+    public function mark(SupportsLiveUpdates $prop, Live|null $live = null): SupportsLiveUpdates;
 
     /**
      * A page object's props, those named read again whenever the viewer's page changes.

@@ -5,10 +5,14 @@ declare(strict_types=1);
 namespace Tests\Architecture;
 
 use App\Agents\Models\Agent;
+use App\Agents\Models\AgentProject;
+use App\Projects\Models\HostMachineFolder;
 use App\Projects\Models\ProjectFolder;
 use App\Projects\Models\ProjectWorktree;
+use App\Sessions\Models\SessionProject;
 use App\Support\Eloquent\Project\ProjectMembership;
 use App\Support\Eloquent\Project\ProjectOrGlobalMembership;
+use Domain\Documents\Models\LibraryEntry;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Schema;
 use Tests\Architecture\Support\DomainFiles;
@@ -38,6 +42,10 @@ final class ProjectOwnedModelsTest extends TestCase
         Agent::class => 'agent lists choose their agents with inSelection, and a call finds its own agent by id',
         ProjectFolder::class => 'project_id names the project the folder backs, read by its project and by the manager\'s jobs',
         ProjectWorktree::class => 'project_id names the project the worktree checks out, read by its agent and by the manager',
+        AgentProject::class => 'project_id names a project the agent works in, read by its agent across all of them',
+        SessionProject::class => 'project_id names a project the session works in, read by its session across all of them',
+        HostMachineFolder::class => 'project_id names the project a linked folder is, read by its owner and its computer',
+        LibraryEntry::class => 'its rows come from the document and report queries, which carry the project scope',
     ];
 
     /**
@@ -47,6 +55,7 @@ final class ProjectOwnedModelsTest extends TestCase
         'app/Support/Eloquent/Project/ProjectMembership.php' => 'assignment cleanup reads the owners of known records',
         'app/Sharing/Models/Share.php' => 'a token opens its share in any project; a public reader is in none',
         'app/Processes/Models/ProcessOutput.php' => 'an output number counts per actor across every project it ran in',
+        'app/Processes/Models/ProcessRun.php' => 'the journal\'s own work on a run, its supervisor among it, runs with no project chosen',
     ];
 
     /**

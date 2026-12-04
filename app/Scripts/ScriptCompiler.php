@@ -4,15 +4,11 @@ declare(strict_types=1);
 
 namespace App\Scripts;
 
-use App\Profiles\Enums\DiagnosticCode;
 use App\Scripts\Data\CompiledScript;
-use App\Scripts\Data\DispatchOperand;
-use App\Scripts\Data\Instruction;
 use App\Scripts\Data\ScriptHandler;
 use App\Scripts\Data\ScriptSource;
 use App\Scripts\Data\TriggerPolicy;
 use App\Scripts\Dtos\ParsedHandler;
-use App\Scripts\Exceptions\ScriptSyntaxError;
 
 final readonly class ScriptCompiler
 {
@@ -20,6 +16,7 @@ final readonly class ScriptCompiler
         private ScriptKeywordRegistry $keywords,
         private ScriptObjectRegistry $objects,
         private ScriptDispatch $dispatch,
+        private ScriptCatalogue $catalogue,
     ) {}
 
     /**
@@ -53,6 +50,7 @@ final readonly class ScriptCompiler
                 $graph,
                 $source->definitions(),
                 $policy,
+                $this->dispatch,
             );
 
             $entry = $context->compileBlock($handler->statements);
@@ -67,37 +65,28 @@ final readonly class ScriptCompiler
         return $graph->compiled($handlerEntries, $source->digest());
     }
 
-    /** @param class-string $input */
+    /**
+     * @param  class-string  $input
+     */
     private function typedHandler(ScriptGraph $graph, ParsedHandler $handler, string $input): ScriptHandler
     {
-        if (count($handler->statements) > ScriptMomentExecution::DISPATCH_LIMIT) {
-            throw ScriptSyntaxError::at(DiagnosticCode::ExecutionBudget, $handler->source, 'Too many dispatches.');
-        }
-
         $policy = new TriggerPolicy('delegate', 'delegate', 'delegate');
         $graph->addTerminal($policy->fallthrough);
-        $graph->remember('trigger:'.$handler->trigger->token, $input);
-        $next = $policy->fallthrough;
+        $token = $handler->trigger->token;
+        $graph->remember('trigger:'.$token, $input);
 
-        foreach (array_reverse($handler->statements) as $statement) {
-            $dispatch = $statement->operand;
+        $context = CompileContext::forHandler(
+            $this->keywords,
+            $this->objects,
+            $graph,
+            [],
+            $policy,
+            $this->dispatch,
+        );
 
-            if (! $dispatch instanceof DispatchOperand) {
-                throw ScriptSyntaxError::at(
-                    DiagnosticCode::InvalidForm,
-                    $statement->source,
-                    'Expected DISPATCH in a typed handler.',
-                );
-            }
+        $inputName = str_starts_with($token, 'EVENT ') ? 'event' : 'hook';
+        $context = $context->withInput($input, $inputName, $this->catalogue->fieldTypes($input));
 
-            $this->dispatch->validate($dispatch, $input, $statement->operandSource);
-            $instruction = new Instruction(
-                $statement->keyword->token, $statement->source, $dispatch, ['passed' => $next],
-            );
-            $next = $graph->add($instruction, ['passed']);
-        }
-
-        return new ScriptHandler($next, $policy, $handler->source);
+        return new ScriptHandler($context->compileBlock($handler->statements), $policy, $handler->source);
     }
-
 }

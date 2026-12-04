@@ -17,10 +17,8 @@ use Domain\Questions\Enums\QuestionType;
 use Spatie\LaravelData\Attributes\Validation\Required;
 
 /**
- * Asks an actor attached to the inbox a question of the asker's project, open or a choice between options; returns
- * the question's id.
- *
- * The sender and target memberships and the target's ability to answer are read without row locks.
+ * Asks an actor attached to the inbox a question of the asker's project, open or a choice between options; returns the
+ * question's id. The sender and target memberships and the target's ability to answer are read without row locks.
  *
  * @extends Command<string>
  */

@@ -59,7 +59,12 @@ final readonly class DriverReply implements JsonSerializable
 
     public static function emptyObject(): self
     {
-        return new self('{}', '', 0);
+        return new self('{}', self::NO_OUTPUT, 0);
+    }
+
+    public static function withOutput(string $output): self
+    {
+        return new self($output, self::NO_OUTPUT, 0);
     }
 
     public static function json(Data $body): self
@@ -69,11 +74,7 @@ final readonly class DriverReply implements JsonSerializable
             JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE,
         );
 
-        return new self(
-            $stdout,
-            '',
-            0,
-        );
+        return new self($stdout, self::NO_OUTPUT, 0);
     }
 
     /**

@@ -8,9 +8,9 @@ use App\Agents\Enums\AccessType;
 use App\Agents\Policies\AgentPolicy;
 use App\Bus\Attributes\Authorize;
 use App\Bus\Command;
+use App\Bus\Concerns\TargetsSessionStack;
 use App\Bus\Contracts\AgentStackCommand;
 use App\Sessions\Dtos\StopIdentity;
-use App\States\Data\StackTarget;
 
 /**
  * Certifies the work of a stop whose attempt passed its stop conditions.
@@ -20,16 +20,13 @@ use App\States\Data\StackTarget;
 #[Authorize(AgentPolicy::class, AccessType::Edit)]
 final readonly class CertifyStopCheckCommand extends Command implements AgentStackCommand
 {
+    use TargetsSessionStack;
+
     public function __construct(
         public string $agentId,
         public string $sessionId,
         public string $stopId,
     ) {}
-
-    public function target(): StackTarget
-    {
-        return new StackTarget($this->agentId, $this->sessionId);
-    }
 
     public function stop(): StopIdentity
     {

@@ -18,7 +18,7 @@ final readonly class AgentProfiles
 {
     public function __construct(private ProfileRepository $profiles) {}
 
-    public function authorizationOf(Agent $agent): ProfileAuthorization
+    public function profileAuthorizationOf(Agent $agent): ProfileAuthorization
     {
         $session = AgentSession::findLiveOf($agent->id);
 

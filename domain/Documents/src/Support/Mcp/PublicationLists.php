@@ -110,7 +110,7 @@ final readonly class PublicationLists
         return [new NextAction($position->tool, [
             'continuation' => $this->continuations->issue(new Continuation(
                 $position->tool,
-                '',
+                self::SELECTOR,
                 $position->filters,
                 $position->offset + 1,
             )),

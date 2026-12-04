@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Agents\States\EventDelivery;
 
 use App\Drivers\Hooks\StateEvents\StateEventActivity;
-use App\States\AgentStack;
 use App\States\Declarations\StateMethod;
 use App\States\Declarations\StateMethods;
 use App\States\Engine\Enums\CommandOriginStatus;
@@ -38,44 +37,48 @@ final readonly class StateEventOriginGuard
             return CommandOriginStatus::TargetUnavailable;
         }
 
-        if ($origin->listenerResult->repliesAMoment()) {
-            if (in_array($origin->frameId(), $stack->get()->frameIds(), true)) {
-                return CommandOriginStatus::Eligible;
-            }
+        $result = $origin->listenerResult;
+        $frame = array_find($stack->get()->frames(), fn (Frame $frame) => $frame->id === $result->frameId());
 
+        if ($frame === null || ! $result->isFromFrame($frame)) {
             return CommandOriginStatus::Stale;
         }
 
-        foreach ($this->selector->forEvent($stack->get(), $origin->dispatch->event) as $selection) {
-            if ($origin->listenerResult->matches($selection)) {
-                return CommandOriginStatus::Eligible;
-            }
+        if ($result->repliesAMoment()) {
+            return CommandOriginStatus::Eligible;
         }
 
-        if ($this->settledByItsReply($stack->get(), $origin)) {
+        if (! $frame->isEnabled()) {
+            return CommandOriginStatus::Stale;
+        }
+
+        if ($result->isFromBehavior()) {
+            return CommandOriginStatus::Eligible;
+        }
+
+        if ($frame->isFinished()) {
+            return $this->checkSettled($frame, $origin);
+        }
+
+        $selected = $this->selector->stateEvent($frame, $origin->dispatch->event);
+
+        if ($selected->filter($result->matches(...))->isDefined()) {
             return CommandOriginStatus::Eligible;
         }
 
         return CommandOriginStatus::Stale;
     }
 
-    /**
-     * Whether the frame that answered settled through that very answer, so it no longer receives facts but still issues
-     * the commands it answered with, such as an ask's frame asking for the next ask as its ask closes.
-     */
-    private function settledByItsReply(AgentStack $stack, StateEventOrigin $origin): bool
+    private function checkSettled(Frame $frame, StateEventOrigin $origin): CommandOriginStatus
     {
-        $settled = array_find(
-            $stack->frames(),
-            fn (Frame $frame) => $frame->id === $origin->frameId() && $frame->isEnabled() && $frame->isFinished(),
-        );
+        $retained = $this->methods->methodFor($frame->state::class, $origin->dispatch->event)
+            ->map(fn (StateMethod $method) => new SelectedStateMethod($frame, $method, $frame->state, 0))
+            ->filter($origin->listenerResult->matches(...));
 
-        if ($settled === null) {
-            return false;
+        if ($retained->isDefined()) {
+            return CommandOriginStatus::Eligible;
         }
 
-        return $this->methods->methodFor($settled->state::class, $origin->dispatch->event)
-            ->map(fn (StateMethod $method) => $origin->listenerResult->matches(new SelectedStateMethod($settled, $method)))
-            ->getOrElse(false);
+        return CommandOriginStatus::Stale;
     }
 }

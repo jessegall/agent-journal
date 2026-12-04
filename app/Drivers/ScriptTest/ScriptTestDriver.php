@@ -9,29 +9,31 @@ use App\Actors\Contracts\AgentTextRenderer;
 use App\Agents\Contracts\HookInput;
 use App\Agents\Data\AgentText;
 use App\Agents\Inputs\StopRequested;
+use App\Agents\SignedCall;
 use App\Drivers\Contracts\DriverAdapterRegistry;
 use App\Drivers\Hooks\Contracts\HookDecider;
 use App\Drivers\Hooks\DriverReply;
 use App\Drivers\Hooks\Dtos\HookPayload;
-use App\Drivers\Hooks\NativeHookObservation;
 use App\Drivers\Hooks\GuardedFiles;
+use App\Drivers\Hooks\NativeHookObservation;
 use App\Profiles\Data\ProfileAuthorization;
 use App\Scripts\Data\CompiledScript;
 use App\Scripts\Data\ScriptScenarioStep;
-use App\Scripts\Data\ScriptTestResult;
 use App\Scripts\Data\ScriptTestReceipt;
+use App\Scripts\Data\ScriptTestResult;
 use App\Scripts\Models\ScriptTestRun;
 use App\Scripts\Rehearsal\RecordedScriptExecution;
 use App\Scripts\Rehearsal\ScriptEventFactory;
 use App\Scripts\Rehearsal\ScriptRehearsal;
 use App\Scripts\Rehearsal\ScriptStopRehearsal;
+use App\Scripts\Rehearsal\ScriptTrace;
 use App\Scripts\ScriptMomentExecution;
 use App\States\AgentStack;
 use App\States\Contracts\FrameFactory;
 use App\States\Data\StackTarget;
 use App\States\Decisions\Decision;
 use App\States\HookReply;
-use App\Support\Inputs\Dtos\HookIdentity;
+use App\Support\Inputs\Data\HookIdentity;
 use Closure;
 
 final readonly class ScriptTestDriver implements HookDecider
@@ -71,18 +73,36 @@ final readonly class ScriptTestDriver implements HookDecider
     ): ScriptTestResult {
         $stopped = false;
         $hasMissingResponse = false;
+        $trace = new ScriptTrace();
 
         if (str_starts_with($step->trigger, 'EVENT ')) {
             $event = $this->events->event($step);
             $trigger = $this->moments->eventTrigger($compiled, $event) ?? $step->trigger;
-            [$effects, $refused, $receipts] = $this->rehearsal->effects(
-                $compiled, $trigger, $event, $authorization, $step,
+
+            $rehearsal = $this->rehearsal->effects(
+                $compiled,
+                $trigger,
+                $event,
+                $authorization,
+                $step,
+                $trace,
             );
+
+            $effects = $rehearsal->commands;
+            $refused = $rehearsal->refused;
+            $receipts = $rehearsal->receipts;
             $reply = DriverReply::emptyObject();
+
+            if ($rehearsal->guidance !== null) {
+                $reply = DriverReply::withOutput($rehearsal->guidance);
+            }
         } else {
             $adapter = $this->adapters->for($protocol)->withFileGuard(new GuardedFiles($this->files, $this->texts));
-            $payload = HookPayload::from($step->payloadFields());
-            $identity = new HookIdentity($target->agentId, $target->sessionId, (string) $ordinal, '');
+            $fields = $step->payloadFields();
+            $payload = HookPayload::from($fields);
+            $body = json_encode($fields, JSON_THROW_ON_ERROR);
+            $digest = SignedCall::digestOf($body);
+            $identity = new HookIdentity($target->agentId, $target->sessionId, (string) $ordinal, $digest);
             $observation = NativeHookObservation::fromPayload($protocol, $identity, $payload);
             $call = $adapter->callFor($payload, $identity);
             $trigger = $step->trigger;
@@ -91,24 +111,64 @@ final readonly class ScriptTestDriver implements HookDecider
             $receipts = [];
 
             $reply = $call->replyWith(function (HookInput $input, Closure $render) use (
-                $compiled, $target, $authorization, $access, $step, $observation,
-                &$effects, &$refused, &$receipts, &$trigger, &$stopped, &$hasMissingResponse,
+                $compiled,
+                $target,
+                $authorization,
+                $access,
+                $step,
+                $observation,
+                $trace,
+                &$effects,
+                &$refused,
+                &$receipts,
+                &$trigger,
+                &$stopped,
+                &$hasMissingResponse,
             ): DriverReply {
                 $scriptInput = $this->moments->hookInput($compiled, $input, $observation);
                 $trigger = substr($scriptInput->methodName(), 2);
-                [$effects, $refused, $receipts] = $this->rehearsal->effects(
-                    $compiled, $trigger, $scriptInput, $authorization, $step,
+
+                $rehearsal = $this->rehearsal->effects(
+                    $compiled,
+                    $trigger,
+                    $scriptInput,
+                    $authorization,
+                    $step,
+                    $trace,
                 );
+
+                $effects = $rehearsal->commands;
+                $refused = $rehearsal->refused;
+                $receipts = $rehearsal->receipts;
+                $context = [];
+
+                if ($rehearsal->guidance !== null) {
+                    $context[] = $rehearsal->guidance;
+                }
+
                 $stack = new AgentStack([], $this->frames, $target);
                 $decision = Decision::allow();
 
                 if ($input instanceof StopRequested && isset($compiled->handlers['STOP'])) {
                     $trigger = 'STOP';
                     $execution = new RecordedScriptExecution($step, $access);
-                    $result = $this->stops->prepare($compiled, $execution);
-                    $effects = [...$effects, ...$execution->commands];
-                    $refused = [...$refused, ...$execution->refused];
-                    $receipts = [...$receipts, ...$execution->receipts];
+                    $result = $this->stops->prepare($compiled, $execution, $trace);
+
+                    $effects = [
+                        ...$effects,
+                        ...$execution->commands,
+                    ];
+
+                    $refused = [
+                        ...$refused,
+                        ...$execution->refused,
+                    ];
+
+                    $receipts = [
+                        ...$receipts,
+                        ...$execution->receipts,
+                    ];
+
                     $stopped = $result->port !== 'passed';
                     $hasMissingResponse = $result->status->isUnresolved();
 
@@ -118,16 +178,26 @@ final readonly class ScriptTestDriver implements HookDecider
                     }
                 }
 
-                $result = new HookReply($decision, [], [], $stack);
+                $result = new HookReply($decision, $context, [], $stack);
 
                 return $render($result, $this->texts);
             });
 
             if (! $call->walksStack()) {
                 $trigger = NativeHookObservation::TRIGGER;
-                [$effects, $refused, $receipts] = $this->rehearsal->effects(
-                    $compiled, $trigger, $observation, $authorization, $step,
+
+                $rehearsal = $this->rehearsal->effects(
+                    $compiled,
+                    $trigger,
+                    $observation,
+                    $authorization,
+                    $step,
+                    $trace,
                 );
+
+                $effects = $rehearsal->commands;
+                $refused = $rehearsal->refused;
+                $receipts = $rehearsal->receipts;
             }
         }
 
@@ -136,12 +206,25 @@ final readonly class ScriptTestDriver implements HookDecider
             fn (ScriptTestReceipt $receipt) => $receipt->isAdmitted && $receipt->response === null,
         );
 
+        $matches = ! $hasMissingResponse && $refused === [];
+
+        if ($step->expectsOutcome) {
+            $matches = $matches && ! $unanswered && $stopped === $step->expectsRefusal
+                && $effects === $step->expectedCommands && $reply->exitCode === $step->expectedExit;
+        }
+
         return new ScriptTestResult(
-            $ordinal, $trigger, $effects, $refused, $reply->stdout, $reply->stderr, $reply->exitCode,
-            ! $unanswered && ! $hasMissingResponse && $stopped === $step->expectsRefusal && $refused === []
-                && $effects === $step->expectedCommands && $reply->exitCode === $step->expectedExit,
+            $ordinal,
+            $trigger,
+            $effects,
+            $refused,
+            $reply->stdout,
+            $reply->stderr,
+            $reply->exitCode,
+            $matches,
             $compiled->handlers[$trigger]->source->line ?? null,
             $receipts,
+            $trace->steps,
         );
     }
 }

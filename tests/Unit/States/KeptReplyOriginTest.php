@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Unit\States;
 
 use App\Inboxes\Events\InboxOpened;
+use App\States\AgentState;
 use App\States\Decisions\Decision;
 use App\States\Exceptions\StateReplyRefused;
 use App\States\KeptReplyOrigin;
@@ -52,6 +53,8 @@ final class KeptReplyOriginTest extends TestCase
      */
     private function drive(mixed $reply): array
     {
-        return KeptReplyOrigin::replying($reply, 'State::onFact', self::LIMIT)->effects();
+        $state = new class extends AgentState {};
+
+        return KeptReplyOrigin::replying($reply, $state, 'onFact', self::LIMIT)->effects();
     }
 }

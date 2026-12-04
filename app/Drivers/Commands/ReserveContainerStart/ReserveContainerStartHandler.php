@@ -26,6 +26,7 @@ final readonly class ReserveContainerStartHandler implements CommandHandler
     {
         $turn = SessionTurn::findOfRequest($command->turnId)
             ?? throw ModelMissing::for(SessionTurn::class, $command->turnId);
+
         $session = AgentSession::findLockedForUpdate($turn->session_id);
         $turn = SessionTurn::findLockedById($turn->id);
 

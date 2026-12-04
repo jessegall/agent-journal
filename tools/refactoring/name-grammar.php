@@ -497,7 +497,14 @@ function stateFault(DeclaredName $declared, array $happenings): string|null
 function resolverFault(DeclaredName $declared): string|null
 {
     $first = firstWordOf($declared->name);
-    $stateWords = ['shown', 'chosen', 'asked', 'open', 'own', 'selected'];
+    $stateWords = [
+        'shown',
+        'chosen',
+        'asked',
+        'open',
+        'own',
+        'selected',
+    ];
 
     if (str_ends_with($declared->name, 'Resolver') && in_array($first, $stateWords, true)) {
         return "a resolver is named for the value it resolves, not for a state of the page ({$first})";
@@ -642,7 +649,11 @@ function bareWordFault(DeclaredName $declared): string|null
     $isValue = in_array($declared->declarationType, ['variable', 'parameter', 'property'], true);
     $word = strtolower(ltrim((string) preg_replace('/^.*::/', '', $declared->name), '$'));
 
-    return $isValue && isset($bareWords[$word]) ? "is only the word {$word}: {$bareWords[$word]}" : null;
+    if ($isValue && isset($bareWords[$word])) {
+        return "is only the word {$word}: {$bareWords[$word]}";
+    }
+
+    return null;
 }
 
 /**

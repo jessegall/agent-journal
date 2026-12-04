@@ -7,9 +7,9 @@ namespace App\Http\Controllers\Connections;
 use App\Bus\Attributes\Dispatches;
 use App\Bus\Contracts\CommandBus;
 use App\Http\Requests\Connections\ConnectProjectFolderRequest;
+use App\Http\Responses\PageActionResponses;
 use App\Projects\Commands\ConnectProjectFolder\ConnectProjectFolderCommand;
 use Illuminate\Http\RedirectResponse;
-use Illuminate\Routing\Redirector;
 
 /**
  * Connects an exported folder as a project, or retries its preparation, through the bus and returns to the Projects
@@ -21,10 +21,10 @@ final readonly class ConnectProjectFolderController
     public function __invoke(
         ConnectProjectFolderRequest $request,
         CommandBus $commands,
-        Redirector $redirect,
+        PageActionResponses $responses,
     ): RedirectResponse {
         $commands->run(new ConnectProjectFolderCommand($request->exportId(), $request->label()));
 
-        return $redirect->back(303);
+        return $responses->back();
     }
 }

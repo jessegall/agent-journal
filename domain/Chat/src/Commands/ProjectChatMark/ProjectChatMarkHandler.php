@@ -1,0 +1,97 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Chat\Commands\ProjectChatMark;
+
+use App\Bus\Attributes\AtomicChildren;
+use App\Inboxes\Models\Inbox;
+use App\Inboxes\Models\InboxMember;
+use App\Support\Data\RecordIdentity;
+use Domain\Chat\Commands\PlaceDockSource\PlaceDockSourceCommand;
+use Domain\Chat\Commands\PlaceTranscriptSource\PlaceTranscriptSourceCommand;
+use Domain\Chat\Commands\Support\ChatCommandHandler;
+use Domain\Chat\Dtos\MarkChange;
+use Domain\Chat\Enums\ChatMessageType;
+use Domain\Chat\Models\ActivityMark;
+use Domain\Chat\Models\ChatMessage;
+use Domain\Chat\Support\Cards\DockIdentity;
+use Generator;
+
+#[AtomicChildren('A mark and the chat line that shows it commit together.')]
+final readonly class ProjectChatMarkHandler extends ChatCommandHandler
+{
+    /**
+     * Keeps the newer view of the mark in the chat its fact named and shows it there: a new line of its own, or the
+     * record it stands for docked once and its one row refreshed after; a chat that is gone, a recipient no longer in
+     * it, or a version already shown changes nothing. Answers the mark it changed.
+     *
+     * @return Generator<int, PlaceDockSourceCommand|PlaceTranscriptSourceCommand, mixed, RecordIdentity|null>
+     */
+    public function handle(ProjectChatMarkCommand $command): Generator
+    {
+        $change = $command->change;
+
+        if (! $this->admits($change)) {
+            return null;
+        }
+
+        $mark = ActivityMark::findLockedForChange($change) ?? ActivityMark::createForChange($change);
+
+        if (! $mark->show($change)) {
+            return null;
+        }
+
+        $shown = RecordIdentity::of($mark);
+
+        if ($change->docksSource()) {
+            yield from $this->placeCard($change);
+        } elseif ($mark->wasRecentlyCreated) {
+            yield new PlaceTranscriptSourceCommand($change->address->inbox->id, $shown, ChatMessageType::Event);
+        }
+
+        return $shown;
+    }
+
+    /**
+     * The record docks in the chat with its row on the first change; a later one refreshes that row in place. A row
+     * that shows the record in another chat is left where it is.
+     *
+     * @return Generator<int, PlaceDockSourceCommand|PlaceTranscriptSourceCommand, mixed, void>
+     */
+    private function placeCard(MarkChange $change): Generator
+    {
+        $chatId = $change->address->inbox->id;
+        $entry = ChatMessage::findForSourceKey($change->source->type, $change->source->id);
+
+        if ($entry === null) {
+            $source = DockIdentity::of($change->source);
+
+            yield new PlaceDockSourceCommand($chatId, $source, $change->address->recipient);
+
+            yield new PlaceTranscriptSourceCommand($chatId, $change->source, ChatMessageType::Event);
+
+            return;
+        }
+
+        if ($entry->inbox_id === $chatId) {
+            $entry->reload();
+        }
+    }
+
+    /**
+     * Whether the chat the fact named still stands, locked for this write, with its recipient still in it.
+     */
+    private function admits(MarkChange $change): bool
+    {
+        $address = $change->address;
+
+        if ($address->inbox->type !== Inbox::linkType()) {
+            return false;
+        }
+
+        $chat = Inbox::query()->notRemoving()->whereKey($address->inbox->id)->lockForUpdate()->first();
+
+        return $chat !== null && InboxMember::isAttached($chat->id, $address->recipient);
+    }
+}

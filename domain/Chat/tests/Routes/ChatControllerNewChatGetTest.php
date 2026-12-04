@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Tests\Routes;
 
+use App\Http\Events\PageChanged;
 use App\Inboxes\Models\Inbox;
 use App\Profiles\Data\ProfileBase;
 use Domain\Chat\ChatDomain;
@@ -37,6 +38,7 @@ final class ChatControllerNewChatGetTest extends GuardedRouteEntryTestCase
                 ->where('profiles.0.key', ProfileBase::agent()->key)
                 ->missing('exports')
                 ->missing('githubAccount')
+                ->missing('addAccountForm')
                 ->etc()
                 ->reloadOnly(
                     ['exports', 'exportAttempt', 'isLocalInstallation', 'githubAccount'],
@@ -46,6 +48,13 @@ final class ChatControllerNewChatGetTest extends GuardedRouteEntryTestCase
                         ->has('isLocalInstallation')
                         ->has('githubAccount'),
                 ),
+        )->assertViewHas(
+            'page',
+            fn (array $page) => in_array(
+                PageChanged::NAME,
+                $page['liveProps']['addAccountForm']['listeners'][0]['events'],
+                true,
+            ),
         );
 
         $this->assertSame($inboxes, Inbox::query()->count());

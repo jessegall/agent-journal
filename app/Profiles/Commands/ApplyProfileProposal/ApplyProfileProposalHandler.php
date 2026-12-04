@@ -52,6 +52,7 @@ final readonly class ApplyProfileProposalHandler implements CommandHandler
         if ($proposal->settings !== null) {
             return $this->amend($proposal->settings, $command->dispatchedBy());
         }
+
         $actor = $command->dispatchedBy();
         $expected = $command->drafts;
 
@@ -113,6 +114,7 @@ final readonly class ApplyProfileProposalHandler implements CommandHandler
         $profile = Profile::findLockedByKey($amendment->profile);
         $revision = ProfileRevision::findCurrentOf($profile);
         $active = $revision->snapshot($amendment->profile);
+
         if ($profile->isRetired() || $active->revision !== $amendment->expectedRevision) {
             throw ProfileDraftRefused::settingsChanged();
         }
@@ -182,6 +184,7 @@ final readonly class ApplyProfileProposalHandler implements CommandHandler
         }
 
         $profile = Profile::findByKey($definition->key);
+
         if ($profile->label !== $definition->label || (string) $profile->description !== $definition->description
             || $definition->differsFrom($this->profiles->snapshotFor($definition->key))) {
             return ProfileChangeType::Changed;

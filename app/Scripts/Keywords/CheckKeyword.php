@@ -22,7 +22,7 @@ final readonly class CheckKeyword implements ScriptStatement
             'CHECK',
             SyntaxForm::Expression,
             self::class,
-            'Require a true member.',
+            'Continue when a condition holds.',
         );
     }
 

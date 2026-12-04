@@ -6,12 +6,14 @@ namespace App\States;
 
 use App\Actors\Contracts\AgentTextRenderer;
 use App\Agents\Contracts\HookInput;
-use App\Drivers\Hooks\NativeHookObservation;
+use App\Bus\Contracts\Command;
 use App\Drivers\Hooks\Enums\ReplyType;
+use App\Drivers\Hooks\NativeHookObservation;
 use App\Scripts\Contracts\ScriptedMoments;
 use App\States\Contracts\Events\Event;
 use App\States\Decisions\Decision;
 use App\States\Declarations\StateMethod;
+use App\States\Exceptions\StateReplyRefused;
 use App\States\Frames\Frame;
 use App\Support\Storage\Data\WalkStep;
 
@@ -23,22 +25,50 @@ final readonly class SelectedStateMethod
     public function __construct(
         public Frame $frame,
         public StateMethod $method,
+        public StateParticipant $receiver,
+        public int $slot,
     ) {}
 
     public function replyHook(HookInput $input, NativeHookObservation|null $observation): mixed
     {
-        $state = $this->frame->state;
+        $state = $this->receiver;
 
-        if ($state instanceof ScriptedMoments) {
+        if ($this->method->name === 'handleHook' && $state instanceof ScriptedMoments) {
             return $state->handleHook($input, $observation);
         }
 
-        return $this->frame->reply($input);
+        return $input->replyBy($state);
     }
 
     public function replyEvent(Event $event): mixed
     {
-        return $this->frame->replyEvent($event, $this->method->name);
+        return $this->receiver->{$this->method->name}($event);
+    }
+
+    public function replyMoment(): mixed
+    {
+        return $this->receiver->{$this->method->name}();
+    }
+
+    /**
+     * @return list<Command<mixed>|Event>
+     */
+    public function momentEffects(): array
+    {
+        $reply = $this->replyMoment();
+        $method = $this->method->name;
+        $kept = KeptReplyOrigin::replying($reply, $this->receiver, $method, PHP_INT_MAX);
+        $effects = [];
+
+        foreach ($kept->effects() as $effect) {
+            if ($effect instanceof AgentState) {
+                throw StateReplyRefused::notAnEffect($kept->method(), $effect);
+            }
+
+            $effects[] = $effect;
+        }
+
+        return $effects;
     }
 
     /**

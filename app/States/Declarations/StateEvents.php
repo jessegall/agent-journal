@@ -12,7 +12,7 @@ use App\States\Contracts\Events\Event;
 final readonly class StateEvents
 {
     /**
-     * @var array<class-string<Event>, array<class-string, StateEventDeclaration>>
+     * @var array<class-string<Event>, array<string, StateEventDeclaration>>
      */
     private array $byEvent;
 
@@ -24,13 +24,15 @@ final readonly class StateEvents
         $byEvent = [];
 
         foreach ($declarations as $declaration) {
-            $byEvent[$declaration->event][$declaration->method->stateClass] = $declaration;
+            $byEvent[$declaration->event][$declaration->cacheEntry()] = $declaration;
         }
 
         $this->byEvent = $byEvent;
     }
 
-    /** @param list<StateEventDeclaration> $declarations */
+    /**
+     * @param  list<StateEventDeclaration>  $declarations
+     */
     public function with(array $declarations): self
     {
         $before = array_map(array_values(...), $this->byEvent);
@@ -38,11 +40,31 @@ final readonly class StateEvents
         return new self([...array_merge([], ...array_values($before)), ...$declarations]);
     }
 
-    public function contains(Event $event, StateMethod $method): bool
+    public function contains(Event $event, string $stateType, StateMethod $method): bool
     {
-        $declaration = $this->byEvent[$event::class][$method->stateClass] ?? null;
+        $listeners = $this->byEvent[$event::class] ?? [];
 
-        return $declaration !== null && $declaration->method == $method;
+        return array_any(
+            $listeners,
+            fn (StateEventDeclaration $listener) => $listener->stateType === $stateType && $listener->method == $method,
+        );
+    }
+
+    /**
+     * @return list<string>
+     */
+    public function nativeTypesFor(Event $event): array
+    {
+        $listeners = $this->byEvent[$event::class] ?? [];
+        $types = [];
+
+        foreach ($listeners as $listener) {
+            if ($listener->method->name !== 'handleFact') {
+                $types[$listener->stateType] = true;
+            }
+        }
+
+        return array_keys($types);
     }
 
     public function hasNativeListener(Event $event): bool

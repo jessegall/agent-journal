@@ -4,13 +4,14 @@ declare(strict_types=1);
 
 namespace App\Processes\Concerns;
 
+use App\Notifications\Contracts\NotificationTargetQuery;
 use App\Notifications\Dtos\NotificationLink;
 use PhpOption\Option;
 
 /**
  * A notification target whose page holds few of its targets, so each target's link is read on its own.
  *
- * @phpstan-require-implements \App\Notifications\Contracts\NotificationTargetQuery
+ * @phpstan-require-implements NotificationTargetQuery
  */
 trait LinksTargetsOneByOne
 {

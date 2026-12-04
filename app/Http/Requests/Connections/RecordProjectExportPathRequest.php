@@ -24,8 +24,18 @@ final class RecordProjectExportPathRequest extends FormRequest
                 'max:1000',
                 'regex:/^\/(?!.*(?:^|\/)\.\.?(?:\/|$))[^\x00-\x1f\x7f]*$/',
             ],
-            'machine' => ['nullable', 'string', 'max:120', 'regex:/^[^\x00-\x1f\x7f]*$/'],
-            'folder_key' => ['nullable', 'required_with:machine', 'string', 'regex:/^[0-9a-f]{64}$/'],
+            'machine' => [
+                'nullable',
+                'string',
+                'max:120',
+                'regex:/^[^\x00-\x1f\x7f]*$/',
+            ],
+            'folder_key' => [
+                'nullable',
+                'required_with:machine',
+                'string',
+                'regex:/^[0-9a-f]{64}$/',
+            ],
         ];
     }
 
@@ -46,7 +56,11 @@ final class RecordProjectExportPathRequest extends FormRequest
     {
         $key = $this->string('folder_key')->value();
 
-        return $key === '' ? null : $key;
+        if ($key === '') {
+            return null;
+        }
+
+        return $key;
     }
 
     /**
@@ -56,6 +70,10 @@ final class RecordProjectExportPathRequest extends FormRequest
     {
         $name = $this->string('machine')->trim()->value();
 
-        return $name === '' ? null : $name;
+        if ($name === '') {
+            return null;
+        }
+
+        return $name;
     }
 }

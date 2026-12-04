@@ -45,7 +45,11 @@ final readonly class ChatDirectory
     {
         $inbox = Inbox::findAddressedTo(new InboxMembers($members));
 
-        return $inbox !== null && ! ScriptEditorBinding::isEditorInbox($inbox->id) ? $inbox : null;
+        if ($inbox !== null && ! ScriptEditorBinding::isEditorInbox($inbox->id)) {
+            return $inbox;
+        }
+
+        return null;
     }
 
     /**

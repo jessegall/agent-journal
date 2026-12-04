@@ -6,18 +6,18 @@ namespace Domain\Plans\Http\Controllers;
 
 use App\Bus\Attributes\Dispatches;
 use App\Bus\Contracts\CommandBus;
+use App\Http\Responses\PageActionResponses;
 use Domain\Plans\Commands\CancelPlanReview\CancelPlanReviewCommand;
 use Domain\Plans\Http\Requests\PlanReviewRequest;
 use Illuminate\Http\RedirectResponse;
-use Illuminate\Routing\Redirector;
 
 final readonly class CancelPlanReviewPageController
 {
     #[Dispatches(CancelPlanReviewCommand::class)]
-    public function __invoke(PlanReviewRequest $request, CommandBus $commands, Redirector $redirect): RedirectResponse
+    public function __invoke(PlanReviewRequest $request, CommandBus $commands, PageActionResponses $responses): RedirectResponse
     {
         $commands->run(new CancelPlanReviewCommand($request->planId()));
 
-        return $redirect->back(303);
+        return $responses->back();
     }
 }

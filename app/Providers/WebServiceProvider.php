@@ -38,6 +38,7 @@ use App\Http\NoAgentConversationAddress;
 use App\Http\NoHomeDestination;
 use App\Http\ProtectedViews;
 use App\Http\UserChannel;
+use App\Inboxes\Contracts\InboxMemberRoutes;
 use App\Notifications\Contracts\Refusals\FieldRefusal;
 use App\Providers\Concerns\LoadsCoreRoutes;
 use App\Sessions\Policies\PresencePolicy;
@@ -117,11 +118,15 @@ final class WebServiceProvider extends ServiceProvider
         Router $router,
         ExceptionHandler $exceptions,
         PolicyCatalogue $policies,
+        InboxMemberRoutes $memberRoutes,
     ): void {
         $policies->register(
             'Core',
             new PolicyDefinition(PresencePolicy::class, [AccessType::Edit]),
         );
+
+        // An inbox member may open a record's context menu, which admits it again per menu; no other shell loader.
+        $memberRoutes->openExact('shell.context-menu');
 
         $this->renderRefusals($exceptions);
         $this->callAfterResolving(Schedule::class, $this->scheduleInstallationRead(...));

@@ -42,7 +42,11 @@ final readonly class SkillFileReads
         $lines = array_values(array_filter(explode("\n", $this->files->read($file)), $this->hasText(...)));
         $isWhole = $lines !== [] && str_contains($printed, $lines[0]) && str_contains($printed, end($lines));
 
-        return $isWhole ? $skillKey : null;
+        if ($isWhole) {
+            return $skillKey;
+        }
+
+        return null;
     }
 
     /**

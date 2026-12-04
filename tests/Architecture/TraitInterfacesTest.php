@@ -7,6 +7,7 @@ namespace Tests\Architecture;
 use ReflectionClass;
 use Tests\Architecture\Support\ClassesDeclared;
 use Tests\Architecture\Support\DomainFiles;
+use Tests\Architecture\Support\ImportedNames;
 use Tests\Architecture\Support\TraitInterfaces;
 use Tests\Fixtures\TraitInterfaces\Labelled;
 use Tests\Fixtures\TraitInterfaces\UnmarkedLabel;
@@ -64,13 +65,33 @@ final class TraitInterfacesTest extends TestCase
         return $findings;
     }
 
+    /**
+     * The classes the file imports, by the name they are used by.
+     *
+     * @return array<string, string>
+     */
+    private static function importedNamesOf(string $file): array
+    {
+        $imported = [];
+
+        foreach (ScanCache::findings(new ImportedNames(), [$file]) as $import) {
+            [$alias, $name] = explode('|', $import, 2);
+            $imported[$alias] = $name;
+        }
+
+        return $imported;
+    }
+
     /** @param ReflectionClass<object> $trait */
     private static function declaresRequirement(ReflectionClass $trait, string $comment, string $interface): bool
     {
         preg_match_all('/@phpstan-require-implements\s+([^\s<]+)/', $comment, $matches);
+        $imported = self::importedNamesOf((string) $trait->getFileName());
 
         foreach ($matches[1] as $required) {
-            if (ltrim($required, '\\') === $interface || $trait->getNamespaceName().'\\'.$required === $interface) {
+            $resolved = $imported[$required] ?? $trait->getNamespaceName().'\\'.$required;
+
+            if (ltrim($required, '\\') === $interface || $resolved === $interface) {
                 return true;
             }
         }

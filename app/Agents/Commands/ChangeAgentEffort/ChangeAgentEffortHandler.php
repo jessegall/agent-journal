@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace App\Agents\Commands\ChangeAgentEffort;
 
-use App\Bus\Contracts\CommandRefusal;
 use App\Agents\Commands\RestartAgent\RestartAgentCommand;
 use App\Agents\Enums\RestartSetting;
 use App\Agents\Exceptions\SessionSettingRefused;
 use App\Agents\Models\AgentSession;
 use App\Bus\Attributes\AtomicChildren;
 use App\Bus\Contracts\CommandHandler;
+use App\Bus\Contracts\CommandRefusal;
 use App\Drivers\DriverService;
 use Generator;
 
@@ -29,9 +29,9 @@ final readonly class ChangeAgentEffortHandler implements CommandHandler
      */
     public function handle(ChangeAgentEffortCommand $command): Generator
     {
-        $session = AgentSession::findLiveOf($command->agentId);
+        $session = AgentSession::findLiveSession($command->agentId, $command->sessionId);
 
-        if ($session === null || $session->id !== $command->sessionId) {
+        if ($session === null) {
             throw SessionSettingRefused::sessionEnded($command->sessionId);
         }
 

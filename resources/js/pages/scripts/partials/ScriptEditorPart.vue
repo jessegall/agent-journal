@@ -6,7 +6,12 @@ import { indentWithTab, undo } from "@codemirror/commands";
 import { Decoration, keymap, WidgetType } from "@codemirror/view";
 import { EditorView, basicSetup } from "codemirror";
 import type { ProfileDraftData, ProfileScriptData } from "@generated/types/scripts";
-import type { ScriptTestPanelData } from "@generated/types/core";
+import type {
+    ScriptExample,
+    ScriptTemplateChoices,
+    ScriptTestPanelData,
+    TemplateInsertion,
+} from "@generated/types/core";
 import Button from "@components/button/Button.vue";
 import EmptyState from "@components/feedback/EmptyState.vue";
 import StateBadge from "@components/feedback/StateBadge.vue";
@@ -16,6 +21,8 @@ import Icon from "@components/icon/Icon.vue";
 import PageHeader from "@components/reader/PageHeader.vue";
 import { router } from "@inertiajs/vue3";
 import ScriptCheckPanel from "./ScriptCheckPanel.vue";
+import ScriptTemplatePicker from "./ScriptTemplatePicker.vue";
+import SaveScriptTemplateDialog from "./SaveScriptTemplateDialog.vue";
 import { fillText } from "@shared/fillText";
 import { keyedPost } from "@shared/keyedPost";
 import { useIsStale } from "@shared/windowFreshness";
@@ -36,6 +43,10 @@ const props = defineProps<{
     editorPanelLabel: string;
     testForm: FormData;
     tests: ScriptTestPanelData;
+    examples?: ScriptExample[];
+    templates?: ScriptTemplateChoices;
+    loadTemplateForm: FormData;
+    saveTemplateForm: FormData;
     saveForm: FormData;
     texts: Record<string, string>;
     readFailed: boolean;
@@ -51,11 +62,13 @@ const isWriting = ref(false);
 const hasConflict = ref(false);
 let editTimer: ReturnType<typeof setTimeout> | undefined;
 let isApplying = false;
-let pendingEdit: {
-    key: string;
-    source: string;
-    body: { version: number; start: number; before: string; after: string };
-} | undefined;
+let pendingEdit:
+    | {
+          key: string;
+          source: string;
+          body: { working_version: number; start: number; before: string; after: string };
+      }
+    | undefined;
 let pendingSave: { key: string; workingVersion: number; savedRevision: number } | undefined;
 const notice = ref("");
 const saved = ref<number>();
@@ -65,6 +78,10 @@ const checkFailed = ref(false);
 const languageChanged = ref(false);
 const isChecked = ref(initial.catalogueDigest === props.script.language.catalogueDigest);
 const isStarting = ref(initial.source === "");
+const pickingTemplate = ref(false);
+const savingTemplate = ref(false);
+const templateSnapshot = ref("");
+const templateError = ref("");
 const highlighting = new Compartment();
 const showsShared = ref(false);
 const cursor = ref({ line: 1, column: 1 });
@@ -78,7 +95,7 @@ const chatPanel = computed(() => {
 
     return load === null ? null : defineAsyncComponent(load);
 });
-const diagnostics = computed(() => isChecked.value ? draft.value.diagnostics : []);
+const diagnostics = computed(() => (isChecked.value ? draft.value.diagnostics : []));
 const problemCount = computed(() => diagnostics.value.length);
 const newestRun = computed(() => props.tests.runs[0]);
 const testFailures = computed(() => newestRun.value?.results.filter((result) => !result.matches).length);
@@ -131,10 +148,16 @@ const problemLinesField = StateField.define({
             return transaction.docChanged ? Decoration.none : marks;
         }
 
-        return Decoration.set(effect.value
-            .filter((problem) => problem.line >= 1 && problem.line <= transaction.state.doc.lines)
-            .map((problem) => Decoration.widget({ widget: new ProblemLine(problem), block: true, side: 1 })
-                .range(transaction.state.doc.line(problem.line).to)), true);
+        return Decoration.set(
+            effect.value
+                .filter((problem) => problem.line >= 1 && problem.line <= transaction.state.doc.lines)
+                .map((problem) =>
+                    Decoration.widget({ widget: new ProblemLine(problem), block: true, side: 1 }).range(
+                        transaction.state.doc.line(problem.line).to,
+                    ),
+                ),
+            true,
+        );
     },
     provide: (field) => EditorView.decorations.from(field),
 });
@@ -193,42 +216,31 @@ function check(): Promise<void> {
         isChecked.value = false;
         checkFailed.value = true;
     };
-    const commands = Object.fromEntries(draft.value.commands.map((command) => [command.key, {
-        executable: command.executable,
-        arguments: command.arguments,
-        directory: command.directory,
-        effects: command.effects,
-        timeout_seconds: command.timeoutSeconds,
-    }]));
+    const commands = commandDefinitions();
 
     return new Promise((done) => {
-        keyedPost(
-            props.checkForm.url,
-            { profile: draft.value.profile, source, commands },
-            crypto.randomUUID(),
-            {
-                onAccepted: (flash) => {
-                    const checked = flash.checkedDraft as ProfileDraftData | undefined;
+        keyedPost(props.checkForm.url, { profile: draft.value.profile, source, commands }, crypto.randomUUID(), {
+            onAccepted: (flash) => {
+                const checked = flash.checkedDraft as ProfileDraftData | undefined;
 
-                    if (!isCurrent()) return;
-                    if (checked === undefined) {
-                        failed();
-                        return;
-                    }
+                if (!isCurrent()) return;
+                if (checked === undefined) {
+                    failed();
+                    return;
+                }
 
-                    languageChanged.value = checked.catalogueDigest !== props.script.language.catalogueDigest;
+                languageChanged.value = checked.catalogueDigest !== props.script.language.catalogueDigest;
 
-                    draft.value = { ...checked, source };
-                    isChecked.value = true;
-                },
-                onRefused: failed,
-                onUncertain: failed,
-                onFinish: () => {
-                    if (request === sentCheck) isChecking.value = false;
-                    done();
-                },
+                draft.value = { ...checked, source };
+                isChecked.value = true;
             },
-        );
+            onRefused: failed,
+            onUncertain: failed,
+            onFinish: () => {
+                if (request === sentCheck) isChecking.value = false;
+                done();
+            },
+        });
     });
 }
 
@@ -309,8 +321,13 @@ function receiveDraft(received: ProfileDraftData, sent: string): void {
 function receiveSharedDraft(): void {
     const received = props.script.draft;
     const current = working.value;
-    if (isWriting.value || hasConflict.value || received.workingVersion < current.workingVersion
-        || received.revision < current.revision) return;
+    if (
+        isWriting.value ||
+        hasConflict.value ||
+        received.workingVersion < current.workingVersion ||
+        received.revision < current.revision
+    )
+        return;
 
     if (text() !== current.source) {
         if (received.revision > current.revision) hasConflict.value = true;
@@ -355,48 +372,54 @@ function persist(onSaved?: () => void): void {
     const intent = pendingEdit ?? {
         key: crypto.randomUUID(),
         source,
-        body: { version: current.workingVersion, start: change.byteStart, before: change.before, after: change.after },
+        body: { working_version: current.workingVersion, start: change.byteStart, before: change.before, after: change.after },
     };
     pendingEdit = intent;
     isWriting.value = true;
     let accepted = false;
-    keyedPost(props.editForm.url, intent.body, intent.key, {
-        onAccepted: (flash) => {
-            const edited = flash.editedDraft as ProfileDraftData | undefined;
-            if (edited === undefined) {
-                notice.value = say("noDraft");
-                return;
-            }
+    keyedPost(
+        props.editForm.url,
+        intent.body,
+        intent.key,
+        {
+            onAccepted: (flash) => {
+                const edited = flash.editedDraft as ProfileDraftData | undefined;
+                if (edited === undefined) {
+                    notice.value = say("noDraft");
+                    return;
+                }
 
-            accepted = true;
-            pendingEdit = undefined;
-            receiveDraft(edited, intent.source);
-            if (edited.revision > current.revision) hasConflict.value = true;
-            draft.value = edited;
-            isChecked.value = text() === edited.source;
-        },
-        onRefused: (reason) => {
-            pendingEdit = undefined;
-            hasConflict.value = props.script.draft.workingVersion > current.workingVersion;
-            notice.value = reason ?? say("editRefused");
-        },
-        onUncertain: () => (notice.value = say("noAnswer")),
-        onFinish: () => {
-            isWriting.value = false;
-            if (!accepted || hasConflict.value) {
-                saveRequested = false;
-                return;
-            }
+                accepted = true;
+                pendingEdit = undefined;
+                receiveDraft(edited, intent.source);
+                if (edited.revision > current.revision) hasConflict.value = true;
+                draft.value = edited;
+                isChecked.value = text() === edited.source;
+            },
+            onRefused: (reason) => {
+                pendingEdit = undefined;
+                hasConflict.value = props.script.draft.workingVersion > current.workingVersion;
+                notice.value = reason ?? say("editRefused");
+            },
+            onUncertain: () => (notice.value = say("noAnswer")),
+            onFinish: () => {
+                isWriting.value = false;
+                if (!accepted || hasConflict.value) {
+                    saveRequested = false;
+                    return;
+                }
 
-            receiveSharedDraft();
-            if (text() !== working.value.source || editWaits) {
-                persist(onSaved);
-                return;
-            }
+                receiveSharedDraft();
+                if (text() !== working.value.source || editWaits) {
+                    persist(onSaved);
+                    return;
+                }
 
-            onSaved?.();
+                onSaved?.();
+            },
         },
-    }, ["script"]);
+        ["script"],
+    );
 }
 
 function useSharedDraft(): void {
@@ -437,11 +460,82 @@ function startWriting(): void {
     editor.value?.focus();
 }
 
-function startExample(): void {
+function commandDefinitions() {
+    return Object.fromEntries(
+        draft.value.commands.map((command) => [
+            command.key,
+            {
+                executable: command.executable,
+                arguments: command.arguments,
+                directory: command.directory,
+                effects: command.effects,
+                timeout_seconds: command.timeoutSeconds,
+            },
+        ]),
+    );
+}
+
+function openSaveTemplate(): void {
+    templateSnapshot.value = text();
+    savingTemplate.value = true;
+}
+
+function openTemplatePicker(): void {
+    templateError.value = "";
+    pickingTemplate.value = true;
+}
+
+function insertTemplate(template: string, insertion: TemplateInsertion): void {
+    if (isWriting.value) return;
+    persist(() => requestTemplate(template, insertion));
+}
+
+function requestTemplate(template: string, insertion: TemplateInsertion): void {
+    const before = text();
+    templateError.value = "";
+    isWriting.value = true;
+    keyedPost(
+        props.loadTemplateForm.url,
+        {
+            template,
+            insertion,
+            version: working.value.workingVersion,
+        },
+        crypto.randomUUID(),
+        {
+            onAccepted: (flash) => {
+                const edited = flash.editedDraft as ProfileDraftData | undefined;
+                if (edited === undefined) {
+                    templateError.value = say("templateFailed");
+                    return;
+                }
+
+                receiveDraft(edited, before);
+                draft.value = edited;
+                isChecked.value = text() === edited.source;
+                pickingTemplate.value = false;
+                startWriting();
+                notice.value = say("templateLoaded");
+            },
+            onRefused: (reason) => {
+                templateError.value = reason ?? say("templateFailed");
+            },
+            onUncertain: () => {
+                templateError.value = say("templateFailed");
+            },
+            onFinish: () => {
+                isWriting.value = false;
+            },
+        },
+        ["script"],
+    );
+}
+
+function useExample(source: string): void {
     startWriting();
     const view = editor.value;
     if (view === null) return;
-    view.dispatch({ changes: { from: 0, insert: say("exampleSource") } });
+    view.dispatch({ changes: { from: 0, to: view.state.doc.length, insert: source } });
 }
 
 function save(): void {
@@ -513,7 +607,10 @@ onMounted(() => {
                 if (change.docChanged || change.selectionSet) {
                     const position = change.state.selection.main.head;
                     const line = change.state.doc.lineAt(position);
-                    cursor.value = { line: line.number, column: Array.from(line.text.slice(0, position - line.from)).length + 1 };
+                    cursor.value = {
+                        line: line.number,
+                        column: Array.from(line.text.slice(0, position - line.from)).length + 1,
+                    };
                 }
                 if (!change.docChanged) return;
 
@@ -526,12 +623,17 @@ onMounted(() => {
             }),
             highlighting.of(scriptHighlighting(vocabulary.value)),
             autocompletion({
-                override: [(context) => scriptCompletions(context, props.script.language, vocabulary.value, props.texts)],
+                override: [
+                    (context) => scriptCompletions(context, props.script.language, vocabulary.value, props.texts),
+                ],
             }),
-            linter(async () => {
-                await check();
-                return editor.value === null ? [] : editorDiagnostics(editor.value.state.doc, diagnostics.value);
-            }, { delay: 400 }),
+            linter(
+                async () => {
+                    await check();
+                    return editor.value === null ? [] : editorDiagnostics(editor.value.state.doc, diagnostics.value);
+                },
+                { delay: 400 },
+            ),
         ],
     });
     showProblems();
@@ -582,65 +684,103 @@ onBeforeUnmount(() => {
         <template #actions>
             <StateBadge :label="statusLabel" :tone="statusTone" />
             <Button
+                variant="bordered"
+                :disabled="isStale || hasConflict || languageChanged"
+                @click="openTemplatePicker"
+            >
+                {{ loadTemplateForm.sendLabel }}
+            </Button>
+            <Button variant="bordered" :disabled="isStarting || isStale" @click="openSaveTemplate">
+                {{ saveTemplateForm.sendLabel }}
+            </Button>
+            <Button
                 variant="primary"
                 :pending="isSaving"
                 :disabled="isStarting || isStale || isWriting || hasConflict || languageChanged || checkFailed"
                 @click="save"
-            >{{ isSaving ? say("saving") : saveForm.sendLabel }}</Button>
+                >{{ isSaving ? say("saving") : saveForm.sendLabel }}</Button
+            >
         </template>
     </PageHeader>
 
-    <div v-if="readFailed || hasConflict || languageChanged || notice" class="px-4 pt-3">
-        <StatusBanner v-if="readFailed" :title="say('readError')" :detail="say('noAnswer')" tone="warning">
-            <template #actions>
-                <Button size="sm" variant="bordered" @click="emit('retryRead')">{{ say("retry") }}</Button>
+    <template v-if="readFailed || hasConflict || languageChanged || notice">
+        <div class="px-4 pt-3">
+            <template v-if="readFailed">
+                <StatusBanner :title="say('readError')" :detail="say('noAnswer')" tone="warning">
+                    <template #actions>
+                        <Button size="sm" variant="bordered" @click="emit('retryRead')">{{ say("retry") }}</Button>
+                    </template>
+                </StatusBanner>
             </template>
-        </StatusBanner>
-        <StatusBanner v-else-if="hasConflict" :title="say('conflict')" :detail="say('conflictDetail')" tone="warning">
-            <template #actions>
-                <Button size="sm" variant="bordered" @click="showsShared = !showsShared">
-                    {{ showsShared ? say("hideShared") : say("openShared", { revision: script.draft.revision }) }}
-                </Button>
-                <Button size="sm" variant="primary" :disabled="isStale" @click="saveOverShared">
-                    {{ say("saveOverShared", { revision: script.draft.revision + 1 }) }}
-                </Button>
+            <template v-else-if="hasConflict">
+                <StatusBanner :title="say('conflict')" :detail="say('conflictDetail')" tone="warning">
+                    <template #actions>
+                        <Button size="sm" variant="bordered" @click="showsShared = !showsShared">
+                            {{
+                                showsShared ? say("hideShared") : say("openShared", { revision: script.draft.revision })
+                            }}
+                        </Button>
+                        <Button size="sm" variant="primary" :disabled="isStale" @click="saveOverShared">
+                            {{ say("saveOverShared", { revision: script.draft.revision + 1 }) }}
+                        </Button>
+                    </template>
+                </StatusBanner>
             </template>
-        </StatusBanner>
-        <StatusBanner v-else-if="languageChanged" :title="say('languageChanged')" :detail="say('languageDetail')" tone="warning">
-            <template #actions>
-                <Button size="sm" variant="primary" @click="reloadLanguage">{{ say("reloadLanguage") }}</Button>
+            <template v-else-if="languageChanged">
+                <StatusBanner :title="say('languageChanged')" :detail="say('languageDetail')" tone="warning">
+                    <template #actions>
+                        <Button size="sm" variant="primary" @click="reloadLanguage">{{ say("reloadLanguage") }}</Button>
+                    </template>
+                </StatusBanner>
             </template>
-        </StatusBanner>
-        <StatusBanner v-else :title="say('saveRefused')" :detail="notice" tone="danger">
-            <template v-if="diagnostics.length" #actions>
-                <Button size="sm" variant="bordered" @click="selectLine(diagnostics[0].line)">{{ say("firstProblem") }}</Button>
+            <template v-else>
+                <StatusBanner :title="say('saveRefused')" :detail="notice" tone="danger">
+                    <template v-if="diagnostics.length" #actions>
+                        <Button size="sm" variant="bordered" @click="selectLine(diagnostics[0].line)">{{
+                            say("firstProblem")
+                        }}</Button>
+                    </template>
+                </StatusBanner>
             </template>
-        </StatusBanner>
-        <div v-if="hasConflict && showsShared" class="my-2 rounded-menu border border-line bg-bg-2 p-3">
-            <pre class="max-h-40 overflow-auto font-mono text-small">{{ script.draft.source }}</pre>
-            <Button size="sm" variant="bordered" @click="useSharedDraft">{{ say("useShared") }}</Button>
+            <template v-if="hasConflict && showsShared">
+                <div class="my-2 rounded-menu border border-line bg-bg-2 p-3">
+                    <pre class="max-h-40 overflow-auto font-mono text-small">{{ script.draft.source }}</pre>
+                    <Button size="sm" variant="bordered" @click="useSharedDraft">{{ say("useShared") }}</Button>
+                </div>
+            </template>
         </div>
-    </div>
+    </template>
 
     <div class="grid min-h-0 flex-1 md:grid-cols-[minmax(0,1fr)_min(40%,440px)]">
         <section :aria-label="say('source')" class="min-h-80 min-w-0 p-4 md:min-h-0">
             <div class="flex h-full flex-col overflow-hidden rounded-menu border border-border-2 bg-bg">
-                <div v-if="changedLine !== null" class="flex items-center gap-2 border-b border-line bg-tone-good/10 px-3 py-1.5 text-small" role="status">
-                    <Icon name="pencil" :size="13" class="text-tone-good" />
-                    <span class="flex-1">{{ say("sharedChange", { line: changedLine }) }}</span>
-                    <Button size="sm" variant="bordered" @click="selectLine(changedLine)">{{ say("show") }}</Button>
-                    <Button size="sm" variant="bordered" @click="undoSharedEdit">{{ say("undo") }}</Button>
-                </div>
+                <template v-if="changedLine !== null">
+                    <div
+                        class="flex items-center gap-2 border-b border-line bg-tone-good/10 px-3 py-1.5 text-small"
+                        role="status"
+                    >
+                        <Icon name="pencil" :size="13" class="text-tone-good" />
+                        <span class="flex-1">{{ say("sharedChange", { line: changedLine }) }}</span>
+                        <Button size="sm" variant="bordered" @click="selectLine(changedLine)">{{ say("show") }}</Button>
+                        <Button size="sm" variant="bordered" @click="undoSharedEdit">{{ say("undo") }}</Button>
+                    </div>
+                </template>
                 <div class="relative min-h-0 flex-1">
                     <div ref="host" class="script-source h-full" />
-                    <EmptyState v-if="isStarting" fill density="panel" :title="say('empty')" :text="say('emptyDetail')">
-                        <div class="flex flex-wrap justify-center gap-2">
-                            <Button variant="primary" @click="startExample">{{ say("example") }}</Button>
-                            <Button variant="bordered" @click="startWriting">{{ say("scratch") }}</Button>
-                        </div>
-                    </EmptyState>
+                    <template v-if="isStarting">
+                        <EmptyState fill density="panel" :title="say('empty')" :text="say('emptyDetail')">
+                            <div class="flex flex-wrap justify-center gap-2">
+                                <Button variant="primary" @click="openTemplatePicker">{{
+                                    loadTemplateForm.sendLabel
+                                }}</Button>
+                                <Button variant="bordered" @click="startWriting">{{ say("scratch") }}</Button>
+                            </div>
+                        </EmptyState>
+                    </template>
                 </div>
-                <footer class="flex flex-none items-center gap-3.5 border-t border-line bg-bg-2 px-3 py-1.5 text-small text-text-3">
+                <footer
+                    class="flex flex-none items-center gap-3.5 border-t border-line bg-bg-2 px-3 py-1.5 text-small text-text-3"
+                >
                     <span class="mr-auto tabular-nums">{{ say("cursor", cursor) }}</span>
                     <span>{{ say("complete") }}</span>
                     <span>{{ say("checksAsYouType") }}</span>
@@ -667,31 +807,59 @@ onBeforeUnmount(() => {
                     <ScriptTestPanel
                         :panel="tests"
                         :form="testForm"
+                        :examples="examples"
+                        :events="script.language.events"
                         :working-version="working.workingVersion"
                         :can-run="!isWriting && !hasConflict && !isStale && text() === working.source"
+                        :can-use-example="isStarting || text() === ''"
                         :source="text()"
                         :texts="texts"
+                        @use-example="useExample"
                         @select-line="selectLine"
                     />
                 </template>
                 <template #chat>
-                    <component
-                        :is="chatPanel"
-                        v-if="tab === 'chat' && chatPanel !== null"
-                        :working-version="working.workingVersion"
-                        :texts="texts"
-                        :has-tests="Boolean(newestRun)"
-                        @show-tests="tab = 'test'"
-                    />
+                    <template v-if="tab === 'chat' && chatPanel !== null">
+                        <component
+                            :is="chatPanel"
+                            :working-version="working.workingVersion"
+                            :texts="texts"
+                            :has-tests="Boolean(newestRun)"
+                            @show-tests="tab = 'test'"
+                        />
+                    </template>
                 </template>
             </Tabs>
         </aside>
     </div>
 
-    <ToastSurface v-if="saved !== undefined" class="fixed right-4 bottom-4 z-20" tone="success" role="status">
-        <template #leading><Icon name="tick" :size="14" /></template>
-        {{ say("saved", { revision: saved }) }}
-    </ToastSurface>
+    <template v-if="pickingTemplate">
+        <ScriptTemplatePicker
+            :choices="templates"
+            :busy="isWriting || isStale || hasConflict || languageChanged"
+            :texts="texts"
+            :error="templateError"
+            @close="pickingTemplate = false"
+            @insert="insertTemplate"
+        />
+    </template>
+    <template v-if="savingTemplate">
+        <SaveScriptTemplateDialog
+            :action="saveTemplateForm"
+            :name-label="say('templateName')"
+            :description-label="say('templateDescription')"
+            :source="templateSnapshot"
+            :commands="commandDefinitions()"
+            @close="savingTemplate = false"
+        />
+    </template>
+
+    <template v-if="saved !== undefined">
+        <ToastSurface class="fixed right-4 bottom-4 z-20" tone="success" role="status">
+            <template #leading><Icon name="tick" :size="14" /></template>
+            {{ say("saved", { revision: saved }) }}
+        </ToastSurface>
+    </template>
 </template>
 
 <style scoped>
@@ -701,18 +869,32 @@ onBeforeUnmount(() => {
     color: var(--color-text);
     font-size: 13px;
 }
-.script-source :deep(.cm-scroller) { font-family: var(--font-mono); line-height: 20px; }
-.script-source :deep(.cm-content) { padding-block: 10px; }
-.script-source :deep(.cm-line) { padding-inline: 12px; }
+.script-source :deep(.cm-scroller) {
+    font-family: var(--font-mono);
+    line-height: 20px;
+}
+.script-source :deep(.cm-content) {
+    padding-block: 10px;
+}
+.script-source :deep(.cm-line) {
+    padding-inline: 12px;
+}
 .script-source :deep(.cm-gutters) {
     min-width: 46px;
     background: var(--color-bg-2);
     color: var(--color-text-3);
     border-right: 1px solid var(--color-line);
 }
-.script-source :deep(.cm-activeLine), .script-source :deep(.cm-activeLineGutter) { background: var(--color-hover); }
-.script-source :deep(.cm-shared-line) { background: color-mix(in srgb, var(--color-tone-good) 12%, transparent); }
-.script-source :deep(.cm-cursor) { border-left-color: var(--color-text); }
+.script-source :deep(.cm-activeLine),
+.script-source :deep(.cm-activeLineGutter) {
+    background: var(--color-hover);
+}
+.script-source :deep(.cm-shared-line) {
+    background: color-mix(in srgb, var(--color-tone-good) 12%, transparent);
+}
+.script-source :deep(.cm-cursor) {
+    border-left-color: var(--color-text);
+}
 .script-source :deep(.cm-tooltip) {
     color: var(--color-text);
     background: var(--color-bg);
@@ -720,14 +902,26 @@ onBeforeUnmount(() => {
     border-radius: 8px;
     box-shadow: var(--shadow-pop);
 }
-.script-source :deep(.cm-tooltip-autocomplete ul) { min-width: 15rem; font-family: var(--font-mono); }
-.script-source :deep(.cm-tooltip-autocomplete li) { padding: 3px 8px; }
+.script-source :deep(.cm-tooltip-autocomplete ul) {
+    min-width: 15rem;
+    font-family: var(--font-mono);
+}
+.script-source :deep(.cm-tooltip-autocomplete li) {
+    padding: 3px 8px;
+}
 .script-source :deep(.cm-tooltip-autocomplete li[aria-selected="true"]) {
     color: var(--color-text);
     background: var(--color-sel);
 }
-.script-source :deep(.cm-completionDetail) { color: var(--color-text-3); font-style: normal; }
-.script-source :deep(.cm-completionInfo) { width: 14rem; padding: 10px 12px; font-family: var(--font-sans); }
+.script-source :deep(.cm-completionDetail) {
+    color: var(--color-text-3);
+    font-style: normal;
+}
+.script-source :deep(.cm-completionInfo) {
+    width: 14rem;
+    padding: 10px 12px;
+    font-family: var(--font-sans);
+}
 .script-source :deep(.cm-completionSection) {
     padding: 5px 8px 2px;
     color: var(--color-text-3);
@@ -737,9 +931,18 @@ onBeforeUnmount(() => {
     letter-spacing: 0.06em;
     text-transform: uppercase;
 }
-.script-source :deep(.cm-script-completion) { display: grid; gap: 6px; font-size: 12px; }
-.script-source :deep(.cm-script-completion code) { padding: 4px; background: var(--color-chip); }
-.script-source :deep(.cm-script-completion small) { color: var(--color-text-3); }
+.script-source :deep(.cm-script-completion) {
+    display: grid;
+    gap: 6px;
+    font-size: 12px;
+}
+.script-source :deep(.cm-script-completion code) {
+    padding: 4px;
+    background: var(--color-chip);
+}
+.script-source :deep(.cm-script-completion small) {
+    color: var(--color-text-3);
+}
 .script-source :deep(.cm-problem-detail) {
     display: flex;
     flex-wrap: wrap;
@@ -751,5 +954,7 @@ onBeforeUnmount(() => {
     font-family: var(--font-sans);
     font-size: 12px;
 }
-.script-source :deep(.cm-problem-detail code) { color: var(--color-danger); }
+.script-source :deep(.cm-problem-detail code) {
+    color: var(--color-danger);
+}
 </style>

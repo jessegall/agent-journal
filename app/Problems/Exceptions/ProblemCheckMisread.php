@@ -1,0 +1,19 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Problems\Exceptions;
+
+use App\Problems\Enums\ProblemCheckType;
+use LogicException;
+
+/**
+ * A check read for a case it is not: an observation of a check that found nothing, or a clearing of one that did.
+ */
+final class ProblemCheckMisread extends LogicException
+{
+    public static function asCase(ProblemCheckType $asked, ProblemCheckType $actual): self
+    {
+        return new self("A {$actual->name} problem check was read as {$asked->name}.");
+    }
+}

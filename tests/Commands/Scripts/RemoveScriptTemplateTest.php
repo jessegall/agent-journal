@@ -1,0 +1,23 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Commands\Scripts;
+
+use App\Scripts\Commands\RemoveScriptTemplate\RemoveScriptTemplateCommand;
+use App\Scripts\Data\ScriptSource;
+use App\Scripts\Models\ScriptTemplate;
+use Tests\Support\Entries\Attributes\TestsCommand;
+
+#[TestsCommand(RemoveScriptTemplateCommand::class)]
+final class RemoveScriptTemplateTest extends ScriptTemplateTestCase
+{
+    public function test_removing_a_template_takes_it_out_of_the_library(): void
+    {
+        $this->journal->owner();
+        $template = $this->saveTemplate(new ScriptSource('# Review the branch'));
+
+        $this->journal->run(new RemoveScriptTemplateCommand($template));
+        $this->assertNull(ScriptTemplate::query()->find($template->id));
+    }
+}

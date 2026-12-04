@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Support\Text\Data;
 
-use App\Data\Validation\ExternalId;
+use App\Data\Attributes\Rules\ExternalId;
 use App\Records\Enums\TextAnchorType;
 use App\Support\Text\Dtos\TextVersion;
 use Spatie\LaravelData\Data;

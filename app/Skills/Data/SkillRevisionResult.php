@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Skills\Data;
 
-use App\Data\Validation\ExternalId;
+use App\Data\Attributes\Rules\ExternalId;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Data;
 

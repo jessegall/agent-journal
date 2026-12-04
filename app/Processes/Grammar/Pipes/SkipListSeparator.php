@@ -39,14 +39,11 @@ final readonly class SkipListSeparator implements Pipe
     private function stepPastSemicolon(TokenCursor $cursor, bool $canTakeSemicolon): void
     {
         if ($cursor->isNext(1, TokenType::Semicolon)) {
-            throw ShellGrammarStopped::invalid(
-                AgentText::of('core.shell.case_terminator_outside'),
-                $cursor->position(),
-            );
+            throw $cursor->stoppedWith(AgentText::of('core.shell.case_terminator_outside'));
         }
 
         if (! $canTakeSemicolon) {
-            throw ShellGrammarStopped::invalid(AgentText::of('core.shell.separator_misplaced'), $cursor->position());
+            throw $cursor->stoppedWith(AgentText::of('core.shell.separator_misplaced'));
         }
 
         $cursor->advance();

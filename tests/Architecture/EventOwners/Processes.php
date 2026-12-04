@@ -6,6 +6,7 @@ use App\Actors\ActorReference;
 use App\Agents\Models\Agent;
 use App\Processes\Enums\CaptureStatus;
 use App\Processes\Enums\RunLogicalResult;
+use App\Processes\Enums\RunPresentation;
 use App\Processes\Events\EvidenceFoundInvalid;
 use App\Processes\Events\OutputChunkCommitted;
 use App\Processes\Events\OutputReadAcknowledged;
@@ -38,7 +39,9 @@ use App\Processes\Events\ReaderPositionRewound;
 use App\Processes\Events\ResultReceiptSuperseded;
 use App\Processes\Events\RunChanged;
 use App\Processes\Events\RunOutcomeRecorded;
+use App\Processes\Events\RunPresentationChanged;
 use App\Processes\Events\UnknownShellCommandAdmitted;
+use App\Processes\Models\ProcessRun;
 use App\Shell\Enums\ShellCommandGroup;
 use App\Shell\Events\BundleActivated;
 use App\Shell\Events\ClassificationRuleActivated;
@@ -55,6 +58,9 @@ use App\Shell\Events\RuleProposalRefusedByOwner;
 use App\Shell\Events\RuleRetired;
 use App\Shell\Events\ShellCommandClassified;
 use App\Shell\Events\ShellCommandReaderWritten;
+use App\States\Data\ChangeOrigin;
+use App\Support\Data\RecordIdentity;
+use Carbon\CarbonImmutable;
 use Tests\Architecture\Support\EventRole;
 
 /**
@@ -173,6 +179,25 @@ return [
         'producers' => [],
         'sample' => fn () => new ProcessRunConsumed('run'),
     ],
+    RunPresentationChanged::class => [
+        'role' => EventRole::RowFact,
+        'owner' => 'ProcessRun::present',
+        'migrated' => true,
+        'producers' => [],
+        'sample' => fn () => new RunPresentationChanged(
+            'run',
+            1,
+            RunPresentation::Running,
+            '2026-12-04T14:00:00.000000Z',
+            ChangeOrigin::of(
+                '01jzzzzzzzzzzzzzzzzzzzzzzz',
+                new RecordIdentity(ProcessRun::linkType(), '01jzzzzzzzzzzzzzzzzzzzzzzz'),
+                CarbonImmutable::now(),
+                ActorReference::forAgent('agent'),
+                null,
+            ),
+        ),
+    ],
     ProcessRunWatched::class => [
         'role' => EventRole::RowFact,
         'owner' => 'ProcessRun::watchIn',
@@ -227,7 +252,7 @@ return [
         'owner' => 'ProcessOutput::create',
         'migrated' => true,
         'producers' => [],
-        'sample' => fn () => new ProcessOutputNumbered('run', 1),
+        'sample' => fn () => new ProcessOutputNumbered('run', 1, ActorReference::forAgent('agent')),
     ],
     ProcessRunOutcomeUserRevoked::class => [
         'role' => EventRole::RowFact,

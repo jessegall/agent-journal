@@ -11,6 +11,7 @@ use App\Mcp\Tools\JournalWriteTool;
 use Domain\Chat\Commands\UndockSource\UndockSourceCommand;
 use Domain\Chat\Data\DockReplyData;
 use Domain\Chat\Data\DockResult;
+use Domain\Chat\Support\Cards\DockIdentity;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Server\Attributes\Description;
 use Laravel\Mcp\Server\Attributes\Name;
@@ -41,12 +42,7 @@ final class DockRemoveTool extends JournalWriteTool
         $type = $arguments->text('type');
         $sourceId = $arguments->text('source_id');
 
-        return new UndockSourceCommand(
-            $chat,
-            $placementId,
-            $type,
-            $sourceId,
-        );
+        return new UndockSourceCommand($chat, $placementId, new DockIdentity($type, $sourceId));
     }
 
     /**

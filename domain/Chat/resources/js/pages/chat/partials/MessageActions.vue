@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useTemplateRef } from "vue";
 import MessageAction from "./MessageAction.vue";
 import ReactionChoice from "./ReactionChoice.vue";
 
@@ -8,9 +9,13 @@ import ReactionChoice from "./ReactionChoice.vue";
 defineProps<{ authorLabel: string }>();
 
 const emit = defineEmits<{ react: [emoji: string]; reply: [] }>();
+
+const reactions = useTemplateRef<InstanceType<typeof ReactionChoice>>("reactions");
+
+defineExpose({ openReactions: () => reactions.value?.open() });
 </script>
 
 <template>
-    <ReactionChoice :speaker="authorLabel" @choose="(emoji) => emit('react', emoji)" />
+    <ReactionChoice ref="reactions" :speaker="authorLabel" @choose="(emoji) => emit('react', emoji)" />
     <MessageAction icon="reply" @click="emit('reply')">Reply</MessageAction>
 </template>

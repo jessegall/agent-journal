@@ -180,6 +180,7 @@ final class InstallationProblemSnapshot extends Dto
             'failing' => self::failureOf($name, $row),
             default => throw InvalidInstallationSnapshot::because("{$name} has an unknown state"),
         };
+
         $role = is_string($row['role'] ?? null) ? $row['role'] : null;
         $health = is_string($row['health'] ?? null) ? $row['health'] : '';
         $startedAt = is_string($row['startedAt'] ?? null) ? $row['startedAt'] : null;

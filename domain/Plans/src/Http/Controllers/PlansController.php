@@ -13,22 +13,7 @@ final readonly class PlansController
 {
     public const string PAGE = PlansPage::COMPONENT;
 
-    public function index(): PlansPage
-    {
-        return PlansPage::from();
-    }
-
-    public function plan(): PlansPage
-    {
-        return PlansPage::from();
-    }
-
-    public function phase(): PlansPage
-    {
-        return PlansPage::from();
-    }
-
-    public function planTask(): PlansPage
+    public function __invoke(): PlansPage
     {
         return PlansPage::from();
     }

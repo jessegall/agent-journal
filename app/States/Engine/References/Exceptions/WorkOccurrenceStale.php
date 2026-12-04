@@ -13,4 +13,9 @@ final class WorkOccurrenceStale extends RuntimeException
     {
         return new self("The work of {$occurrence->description()} is over, so a tick of it may change nothing.");
     }
+
+    public static function withoutSubject(string $typeKey): self
+    {
+        return new self("The work of {$typeKey} is about no subject, so it has no subject to lock.");
+    }
 }

@@ -4,9 +4,6 @@ declare(strict_types=1);
 
 namespace App\Agents\Models;
 
-use App\Profiles\Data\ProfileAuthorization;
-use App\Agents\Exceptions\DispatchSettingRefused;
-use App\Agents\Enums\DispatchSetting;
 use App\Actors\ActorReference;
 use App\Actors\Concerns\HasDefaultInbox;
 use App\Actors\Contracts\DefaultInboxHolder;
@@ -14,10 +11,13 @@ use App\Actors\Contracts\RecipientActor;
 use App\Agents\Concerns\HasProjectColumn;
 use App\Agents\Dtos\AgentProjectChoice;
 use App\Agents\Dtos\AgentProjectSet;
-use App\Agents\Events\AgentProjectsChanged;
+use App\Agents\Enums\DispatchSetting;
+use App\Agents\Events\AgentDispatchChanged;
 use App\Agents\Events\AgentHidden;
+use App\Agents\Events\AgentProjectsChanged;
 use App\Agents\Events\AgentRetired;
 use App\Agents\Events\AgentRuntimeAdopted;
+use App\Agents\Exceptions\DispatchSettingRefused;
 use App\Agents\Resources\AgentResource;
 use App\Assignments\Contracts\Assignee;
 use App\Inboxes\Dtos\InboxMembers;
@@ -27,6 +27,7 @@ use App\Mcp\Concerns\BoundedReads;
 use App\Mcp\Concerns\Linkable;
 use App\Messages\Contracts\MessageReceiver;
 use App\Messages\Contracts\MessageSender;
+use App\Profiles\Data\ProfileAuthorization;
 use App\Projects\Contracts\ProjectOwned;
 use App\Projects\Dtos\ProjectOwner;
 use App\Projects\Dtos\ProjectSelection;
@@ -232,6 +233,7 @@ final class Agent extends JournalModel implements
         }
 
         $this->saveAndAssert();
+        $this->raise(new AgentDispatchChanged($this->id));
     }
 
     // ----------[ Predicates ]----------
@@ -464,6 +466,16 @@ final class Agent extends JournalModel implements
     }
 
     /**
+     * The agent of this id, refused as missing when there is none.
+     *
+     * @throws ModelMissing
+     */
+    public static function findRequired(string $id): self
+    {
+        return self::findWithId($id)->getOrThrow(ModelMissing::for(self::class, $id));
+    }
+
+    /**
      * The agent with this id, if there is one.
      *
      * @return Option<self>
@@ -587,7 +599,7 @@ final class Agent extends JournalModel implements
     public static function findListedChildrenOf(self $parent): array
     {
         $children = self::query()->childrenOf([$parent->id])->shownInLists()
-            ->withCount(['children' => fn (Builder $query) => $query->shownInLists()])
+            ->withCount(['children' => self::shownChildren(...)])
             ->byCreatedAt()->limit(self::CHILD_LIMIT)->get();
 
         return array_values($children->all());
@@ -704,7 +716,19 @@ final class Agent extends JournalModel implements
         $query->whereIn('parent_agent_id', $parentIds);
     }
 
-    /** @param Builder<self> $query */
+    /**
+     * The children a list counts: those shown in lists.
+     *
+     * @param  Builder<self>  $query
+     */
+    private static function shownChildren(Builder $query): void
+    {
+        $query->shownInLists();
+    }
+
+    /**
+     * @param  Builder<self>  $query
+     */
     #[Scope]
     protected function shownInLists(Builder $query): void
     {

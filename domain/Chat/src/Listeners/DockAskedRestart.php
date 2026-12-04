@@ -7,7 +7,7 @@ namespace Domain\Chat\Listeners;
 use App\Agents\Events\AgentRestartAsked;
 use App\Bus\Contracts\CommandBus;
 use App\Bus\Contracts\Events\Listener;
-use Domain\Chat\Commands\PublishRestartToChat\PublishRestartToChatCommand;
+use Domain\Chat\Commands\DockRestart\DockRestartCommand;
 
 /**
  * A restart asked of an agent shows in its chat as a line that follows the restart to its end.
@@ -18,6 +18,6 @@ final readonly class DockAskedRestart implements Listener
 
     public function handle(AgentRestartAsked $event): void
     {
-        $this->commands->run(new PublishRestartToChatCommand($event->restartId));
+        $this->commands->run(new DockRestartCommand($event->restartId));
     }
 }

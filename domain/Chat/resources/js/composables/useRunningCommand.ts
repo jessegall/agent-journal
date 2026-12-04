@@ -26,7 +26,7 @@ export type RunningCommandLine = {
 export function useRunningCommand(
     agentId: MaybeRefOrGetter<string>,
     inboxId: MaybeRefOrGetter<string>,
-    seed: MaybeRefOrGetter<RunningCommandData | null>,
+    seed: MaybeRefOrGetter<RunningCommandData | undefined>,
 ): RunningCommandLine {
     const shown = ref<RunningCommandData | null>(null);
     const line = ref<string | null>(null);
@@ -114,7 +114,7 @@ export function useRunningCommand(
         line.value = null;
         const seeded = toValue(seed);
 
-        if (seeded !== null) {
+        if (seeded !== undefined) {
             accept(seeded);
         }
     }
@@ -123,7 +123,7 @@ export function useRunningCommand(
     watch(
         () => toValue(seed),
         (seeded) => {
-            if (seeded !== null) {
+            if (seeded !== undefined) {
                 accept(seeded);
             }
         },

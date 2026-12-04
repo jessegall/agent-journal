@@ -11,7 +11,6 @@ use App\Accounts\Data\EligibleAccountsData;
 use App\Actors\ActorReference;
 use App\Actors\Contracts\CurrentActor;
 use App\Actors\CurrentUser;
-use App\Http\Pages\Resolvers\CurrentUserResolver;
 use App\Bus\Contracts\CommandRefusal;
 use App\Drivers\Data\DriverLookData;
 use App\Drivers\DriverService;
@@ -31,6 +30,7 @@ use App\Http\Navigation\Data\NavigationCountsData;
 use App\Http\Navigation\Data\NavigationData;
 use App\Http\Pages\Attributes\Resolver;
 use App\Http\Pages\ListPage\Data\PageActionData;
+use App\Http\Pages\Resolvers\CurrentUserResolver;
 use App\Problems\Data\ProblemConsoleData;
 use App\Problems\Data\ProblemHelpData;
 use App\Problems\Data\ProblemSummaryData;
@@ -60,7 +60,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * What every page receives beside its own page object, by who views it: a guest sees the installation's name and
- * version, the owner its Problems, the driver looks, the navigation with its counts and the projects to choose, and an
+ * version, the owner its problems, the driver looks, the navigation with its counts and the projects to choose, and an
  * inbox member the driver looks and the navigation. Shared by the Inertia middleware for every page.
  */
 #[TypeScript]
@@ -68,11 +68,11 @@ final class AppContextData extends Data
 {
     private const string COUNTS_GROUP = 'navigation-counts';
 
-    public readonly Lazy|InstallationData $installation;
+    public Lazy|InstallationData $installation;
 
-    public readonly Lazy|ViewerData $viewer;
+    public Lazy|ViewerData $viewer;
 
-    public readonly Lazy|ShellData|Optional $shell;
+    public Lazy|ShellData|Optional $shell;
 
     /**
      * The updater's last update, for the update bar on every page; left out on a journal no updater installs.
@@ -84,48 +84,48 @@ final class AppContextData extends Data
     /**
      * @var Lazy|list<DriverLookData>
      */
-    public readonly Lazy|array $drivers;
+    public Lazy|array $drivers;
 
     /**
      * For the owner, each driver's accounts a new agent may start on, with the model and effort each starts at.
      *
      * @var Lazy|list<EligibleAccountsData>|Optional
      */
-    public readonly Lazy|array|Optional $startAccounts;
+    public Lazy|array|Optional $startAccounts;
 
     // The stable code of the refusal the last form was answered with, when it was refused.
-    public readonly string|Optional $refusalCode;
+    public string|Optional $refusalCode;
 
-    public readonly Lazy|NavigationData|Optional $navigation;
+    public Lazy|NavigationData|Optional $navigation;
 
-    public readonly Lazy|NavigationCountsData|Optional $navigationCounts;
+    public Lazy|NavigationCountsData|Optional $navigationCounts;
 
     /**
      * @var list<ProjectData>|Optional
      */
     #[DataCollectionOf(ProjectData::class)]
-    public readonly array|Optional $projects;
+    public array|Optional $projects;
 
     // The chosen project's id; null while All projects are shown.
-    public readonly string|Optional|null $selectedProject;
+    public string|Optional|null $selectedProject;
 
     /**
-     * For the owner, the Problems pill's counts, read again on every page change.
+     * For the owner, the problems pill's counts, read again on every page change.
      */
-    public readonly Lazy|ProblemSummaryData|Optional $problemSummary;
+    public Lazy|ProblemSummaryData|Optional $problemSummary;
 
-    public readonly Lazy|ProblemConsoleData|Optional $problemConsole;
+    public Lazy|ProblemConsoleData|Optional $problemConsole;
 
-    public readonly Lazy|ProblemHelpData|Optional $problemHelp;
+    public Lazy|ProblemHelpData|Optional $problemHelp;
 
-    public readonly Lazy|ProblemConsoleData|Optional $problemHistory;
+    public Lazy|ProblemConsoleData|Optional $problemHistory;
 
-    public readonly Lazy|ProblemTransitionsData|Optional $problemTransitions;
+    public Lazy|ProblemTransitionsData|Optional $problemTransitions;
 
-    private readonly ViewerType $type;
+    private ViewerType $type;
 
     // What rarely changes is sent with the first page and kept by the browser, sent again once a route changed it.
-    private readonly bool $isStale;
+    private bool $isStale;
 
     // Each viewer keeps its own copy: a sign-in or a sign-out never shows the one kept for another.
     private readonly string $viewerKey;
@@ -190,12 +190,15 @@ final class AppContextData extends Data
         );
 
         $this->viewer = ContextLazy::always(fn () => $this->resolveViewer());
+
         $this->shell = $this->user
             ->map(fn () => ContextLazy::once($this->resolveShell(...), $this->isStale, "shell.{$this->viewerKey}"))
             ->getOrElse(Optional::create());
+
         $this->update = $this->user
             ->map(fn (CurrentUser $signedIn) => $this->liveInstallationUpdate($signedIn))
             ->getOrElse(Optional::create());
+
         $this->toolCallsVersion = $this->ownerUser()
             ->map(fn () => ContextLazy::resolved($this->live->version(PageData::ToolCalls)))
             ->getOrElse(Optional::create());
@@ -380,7 +383,7 @@ final class AppContextData extends Data
     }
 
     /**
-     * One of the owner's Problems props, the summary live with every page and the rest only when a partial reload
+     * One of the owner's problems props, the summary live with every page and the rest only when a partial reload
      * asks; anyone else, an inbox member included, gets none, before any query is built.
      *
      * @param  callable(ActorReference): Lazy  $prop

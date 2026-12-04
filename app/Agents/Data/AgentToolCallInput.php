@@ -20,23 +20,4 @@ final class AgentToolCallInput extends Data
         #[Ulid]
         public readonly string $callId,
     ) {}
-
-    /**
-     * @return array<string, list<string>>
-     */
-    public static function rules(): array
-    {
-        return [
-            'agentId' => [
-                'required',
-                'string',
-                'max:64',
-            ],
-            'callId' => [
-                'required',
-                'string',
-                'max:64',
-            ],
-        ];
-    }
 }

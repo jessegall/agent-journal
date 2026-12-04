@@ -5,7 +5,10 @@ declare(strict_types=1);
 namespace App\Support;
 
 use App\Bus\Contracts\Events\FactStaging;
+use App\Bus\DurableSubscribers;
 use App\Bus\EventUnit;
+use App\Bus\FactCodecs;
+use App\Bus\PendingFactWriter;
 use App\Bus\Results\ResultWork;
 use App\Support\Exceptions\OverlappingTransactionOwner;
 use Closure;
@@ -32,7 +35,11 @@ final class ActiveEventUnits
      */
     private array $works = [];
 
-    public function __construct(private readonly FactStaging $staging) {}
+    public function __construct(
+        private readonly FactStaging $staging,
+        private readonly DurableSubscribers $subscribers,
+        private readonly FactCodecs $codecs,
+    ) {}
 
     /**
      * The unit open for the connection's transaction, if an owner opened one.
@@ -64,7 +71,8 @@ final class ActiveEventUnits
             throw OverlappingTransactionOwner::on($name, $open[0]);
         }
 
-        $unit = new EventUnit($this->staging);
+        $writer = new PendingFactWriter($this->subscribers, $this->codecs);
+        $unit = new EventUnit($this->staging, $writer);
         $replies = ResultWork::of($unit);
         $this->units[$name] = $unit;
         $this->works[$name] = $replies;

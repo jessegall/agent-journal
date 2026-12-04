@@ -24,6 +24,7 @@ use Domain\Chat\Contracts\Docking\DockedSourceQuery as DockedSourceQueryContract
 use Domain\Chat\Contracts\Docking\DockRegistry as DockRegistrationContract;
 use Domain\Chat\Contracts\Docking\FallbackDockFinder as FallbackDockFinderContract;
 use Domain\Chat\Dtos\DockedOutput;
+use Domain\Chat\Listeners\RecordChatMark;
 use Domain\Chat\Models\ActivityMark;
 use Domain\Chat\Policies\MessagePinPolicy;
 use Domain\Chat\Queries\QuestionNotificationTargetQuery;
@@ -41,6 +42,7 @@ use Domain\Chat\Support\Docking\FallbackDockFinder;
 use Domain\Chat\Support\Docking\OutputDockableProvider;
 use Domain\Chat\Support\Docking\RestartDockableProvider;
 use Domain\Chat\Support\Docking\RunDockableProvider;
+use Domain\Chat\Support\Marks\ChatMarkRegistry;
 use Domain\Chat\Support\ProblemConversation;
 use Domain\Chat\Support\ScriptEditorChat;
 use Domain\Chat\Support\Wire\CardEncoder;
@@ -64,6 +66,7 @@ final class ChatServiceProvider extends ServiceProvider
         $this->app->bind(CardEncoderContract::class, CardEncoder::class);
         $this->app->bind(FallbackDockFinderContract::class, FallbackDockFinder::class);
         $this->app->singleton(PartMap::class, PartMap::standard(...));
+        $this->app->singleton(ChatMarkRegistry::class);
         $this->app->tag([DockNodeTypes::class], TypeScriptServiceProvider::PROVIDER_TAG);
         $this->app->bind(ProblemConversationContract::class, ProblemConversation::class);
         $this->app->bind(HomeDestination::class, ChatHome::class);
@@ -78,7 +81,9 @@ final class ChatServiceProvider extends ServiceProvider
         InboxMemberRoutes $memberRoutes,
         NotificationTargetRegistryContract $notificationTargets,
         DockRegistrationContract $docks,
+        ChatMarkRegistry $marks,
     ): void {
+        RecordChatMark::registerMarks($marks);
         $docks->register(ProcessRun::linkType(), DockedRun::class, RunDockableProvider::class);
         $docks->register(AgentRestart::linkType(), DockedRestart::class, RestartDockableProvider::class);
         $docks->register(ActivityMark::linkType(), DockedActivityMark::class, ActivityMarkDockableProvider::class);
@@ -89,6 +94,6 @@ final class ChatServiceProvider extends ServiceProvider
 
         $reads->declare('dock_list', ReadEntitlement::resolver());
         $this->loadRoutesFrom(dirname(__DIR__, 2).'/routes/pages.php');
-        $this->commands(ProjectCode::consoleCommandsIn(dirname(__DIR__)));
+        $this->commands(ProjectCode::consoleCommandsBeside(__DIR__));
     }
 }

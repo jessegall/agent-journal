@@ -10,6 +10,7 @@ use App\Agents\Models\AgentSession;
 use App\Mcp\Concerns\BoundedReads;
 use App\Mcp\Concerns\Linkable;
 use App\Profiles\Data\ProfileKey;
+use App\Profiles\Events\ScriptEditorBindingChanged;
 use App\Profiles\Exceptions\ProfileDraftRefused;
 use App\Profiles\Resources\ScriptEditorBindingResource;
 use App\Records\Contracts\ReadableModel;
@@ -75,42 +76,58 @@ final class ScriptEditorBinding extends JournalModel implements ReadableModel
 
     // ----------[ Mutations ]----------
 
-    /** Restarts the idle deadline when a message is admitted. */
+    /**
+     * Restarts the idle deadline when a message is admitted.
+     */
     public function admitMessage(CarbonImmutable $now): void
     {
         $this->stopped_at = null;
         $this->advanceDeadline($now);
     }
 
-    /** Grants one save of the draft version named by the owner's message. */
+    /**
+     * Grants one save of the draft version named by the owner's message.
+     */
     public function allowSave(int $workingVersion, string $messageId): void
     {
         $this->save_version = $workingVersion;
         $this->save_message_id = $messageId;
-        $this->saveAndAssert();
+        $this->saveChange();
     }
 
-    /** Consumes the matching save grant after the editor has received the owner's message. */
+    /**
+     * Consumes the matching save grant after the editor has received the owner's message.
+     */
     public function consumeSave(int $workingVersion): void
     {
         $this->assertSavePermission($workingVersion);
         $this->clearSave();
-        $this->saveAndAssert();
+        $this->saveChange();
     }
 
-    /** Marks the editor stopped and clears its save grant. */
+    /**
+     * Marks the editor stopped and clears its save grant.
+     */
     public function stop(CarbonImmutable $now): void
     {
         $this->stopped_at = $now;
         $this->clearSave();
-        $this->saveAndAssert();
+        $this->saveChange();
     }
 
-    /** Retires the binding and marks the editor stopped. */
+    /**
+     * Retires the binding and marks the editor stopped.
+     */
     public function remove(CarbonImmutable $now): void
     {
         $this->removed_at = $now;
         $this->stop($now);
+    }
+
+    private function saveChange(): void
+    {
+        $this->saveAndAssert();
+        $this->raise(new ScriptEditorBindingChanged($this->id, $this->profile_key));
     }
 
     private function clearSave(): void
@@ -123,7 +140,7 @@ final class ScriptEditorBinding extends JournalModel implements ReadableModel
     {
         $this->generation++;
         $this->due_at = $now->addMinutes(self::IDLE_MINUTES);
-        $this->saveAndAssert();
+        $this->saveChange();
     }
 
     // ----------[ Predicates ]----------
@@ -233,13 +250,17 @@ final class ScriptEditorBinding extends JournalModel implements ReadableModel
         return array_values($due->all());
     }
 
-    /** @return Builder<self> */
+    /**
+     * @return Builder<self>
+     */
     public static function findInboxIds(): Builder
     {
         return self::query()->select('inbox_id');
     }
 
-    /** @return Builder<self> */
+    /**
+     * @return Builder<self>
+     */
     public static function findAgentIds(): Builder
     {
         return self::query()->select('agent_id');
@@ -247,56 +268,72 @@ final class ScriptEditorBinding extends JournalModel implements ReadableModel
 
     // ----------[ Scopes ]----------
 
-    /** @param Builder<self> $query */
+    /**
+     * @param  Builder<self>  $query
+     */
     #[Scope]
     protected function oldestDueFirst(Builder $query): void
     {
         $query->oldest('due_at');
     }
 
-    /** @param Builder<self> $query */
+    /**
+     * @param  Builder<self>  $query
+     */
     #[Scope]
     protected function current(Builder $query): void
     {
         $query->whereNull('removed_at');
     }
 
-    /** @param Builder<self> $query */
+    /**
+     * @param  Builder<self>  $query
+     */
     #[Scope]
     protected function forProfile(Builder $query, ProfileKey $profile): void
     {
         $query->where('profile_key', $profile->key);
     }
 
-    /** @param Builder<self> $query */
+    /**
+     * @param  Builder<self>  $query
+     */
     #[Scope]
     protected function ofOwner(Builder $query, string $owner): void
     {
         $query->where('owner_id', $owner);
     }
 
-    /** @param Builder<self> $query */
+    /**
+     * @param  Builder<self>  $query
+     */
     #[Scope]
     protected function ofAgent(Builder $query, string $agent): void
     {
         $query->where('agent_id', $agent);
     }
 
-    /** @param Builder<self> $query */
+    /**
+     * @param  Builder<self>  $query
+     */
     #[Scope]
     protected function ofInbox(Builder $query, string $inbox): void
     {
         $query->where('inbox_id', $inbox);
     }
 
-    /** @param Builder<self> $query */
+    /**
+     * @param  Builder<self>  $query
+     */
     #[Scope]
     protected function running(Builder $query): void
     {
         $query->whereNull('stopped_at');
     }
 
-    /** @param Builder<self> $query */
+    /**
+     * @param  Builder<self>  $query
+     */
     #[Scope]
     protected function dueAt(Builder $query, CarbonImmutable $now): void
     {

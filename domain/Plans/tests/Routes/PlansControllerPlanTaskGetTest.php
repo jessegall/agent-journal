@@ -36,7 +36,7 @@ final class PlansControllerPlanTaskGetTest extends GuardedRouteEntryTestCase
                 ->where('planTask.title', 'Ship the dock')
                 ->where('planTask.planUrl', route('plans.plan', ['plan' => $call->parameters['plan']], false))
                 ->where('planTask.taskUrl', route('tasks.task', ['task' => $call->parameters['task']], false))
-                ->where('reader', null)
+                ->missing('reader')
                 ->etc());
     }
 

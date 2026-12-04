@@ -7,10 +7,10 @@ namespace Domain\Plans\Http\Controllers;
 use App\Actors\Contracts\CurrentActor;
 use App\Bus\Attributes\Dispatches;
 use App\Bus\Contracts\CommandBus;
+use App\Http\Responses\PageActionResponses;
 use Domain\Plans\Commands\RequestPlanReview\RequestPlanReviewCommand;
 use Domain\Plans\Http\Requests\PlanReviewRequest;
 use Illuminate\Http\RedirectResponse;
-use Illuminate\Routing\Redirector;
 
 final readonly class RequestPlanReviewPageController
 {
@@ -22,10 +22,10 @@ final readonly class RequestPlanReviewPageController
         PlanReviewRequest $request,
         CommandBus $commands,
         CurrentActor $actors,
-        Redirector $redirect,
+        PageActionResponses $responses,
     ): RedirectResponse {
         $commands->run(new RequestPlanReviewCommand($request->planId(), [$actors->actor()]));
 
-        return $redirect->back(303);
+        return $responses->back();
     }
 }

@@ -96,7 +96,11 @@ final readonly class ProjectExportCatalogue
             ...$this->all(),
         ];
 
-        $taken = [...array_map(fn (ProjectExport $export) => $export->id, $known), ...$this->managedIds()];
+        $taken = [
+            ...array_map(fn (ProjectExport $export) => $export->id, $known),
+            ...$this->managedIds(),
+        ];
+
         $id = $base;
 
         for ($number = 2; in_array($id, $taken, true); $number++) {

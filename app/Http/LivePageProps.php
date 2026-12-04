@@ -57,8 +57,10 @@ final readonly class LivePageProps implements LivePagePropsContract
             }
 
             $value = $props[$name];
+
             if ($value instanceof SupportsLiveUpdates) {
                 $props[$name] = $this->mark($value);
+
                 continue;
             }
 

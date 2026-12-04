@@ -15,9 +15,8 @@ use Carbon\CarbonImmutable;
  */
 final readonly class AgentRestartAsked implements AgentRestartEvent
 {
-    use DefersUntilCommit;
-
     use ChangesAgentRestart;
+    use DefersUntilCommit;
 
     public function __construct(
         public string $restartId,

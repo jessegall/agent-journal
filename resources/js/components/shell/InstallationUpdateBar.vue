@@ -8,6 +8,7 @@ import StepBars from "@components/feedback/StepBars.vue";
 import TextLink from "@components/Text/TextLink.vue";
 import { useAppContext } from "@shared/appContext";
 import { SERVICES_SECTION, UPDATER_SERVICE, updateProgress } from "@/settings/services";
+import TopBand from "@components/shell/TopBand.vue";
 
 const DONE_DURATION = 10_000;
 const DISMISSED_UPDATE = "journal-dismissed-update";
@@ -17,7 +18,7 @@ const now = ref(Date.now());
 const dismissed = ref<string | null>(null);
 const completed = ref<string | null>(null);
 
-const progress = computed(() => update.value === undefined ? undefined : updateProgress[update.value.step]);
+const progress = computed(() => (update.value === undefined ? undefined : updateProgress[update.value.step]));
 const visible = computed(() => {
     const current = update.value;
     if (current === undefined || dismissed.value === current.commit) return false;
@@ -88,35 +89,35 @@ watch(
 
 <template>
     <template v-if="update && progress && visible">
-        <div
-            class="flex h-8 shrink-0 items-center gap-2.5 border-t-2 border-b border-b-line bg-raised px-3 text-small"
-            :class="progress.edge"
-            :data-update-bar="update.step"
-        >
-            <template v-if="progress.step">
-                <Spinner class="shrink-0 text-status-working" />
-            </template>
-            <template v-else>
-                <Icon :name="progress.failedAt ? 'alert' : 'tick'" :size="14" class="shrink-0"
-                    :class="progress.failedAt ? 'text-danger' : 'text-tone-good'" />
-            </template>
-            <div role="status" class="flex min-w-0 flex-1 items-baseline gap-2.5">
-                <strong class="shrink-0 font-semibold text-text">{{ headline }}</strong>
-                <span class="truncate text-text-2" :title="detail">{{ detail }}</span>
-            </div>
-            <template v-if="progress.step">
-                <StepBars class="hidden sm:flex" :count="3" :step="progress.step" />
-                <span class="hidden shrink-0 text-text-3 sm:inline">Step {{ progress.step }} of 3</span>
-                <span class="shrink-0 text-text-3 tabular-nums">{{ elapsed }}</span>
-            </template>
-            <template v-else>
-                <template v-if="progress.failedAt && viewer.type === 'owner'">
-                    <TextLink :href="updaterLog" class="shrink-0">
-                        Read the updater’s log
-                    </TextLink>
+        <TopBand :edge="progress.edge" :data-update-bar="update.step">
+            <template #lead>
+                <template v-if="progress.step">
+                    <Spinner class="shrink-0 text-status-working" />
                 </template>
-                <IconButton icon="close" size="xs" label="Hide this notice" @click="hide(update.commit)" />
+                <template v-else>
+                    <Icon
+                        :name="progress.failedAt ? 'alert' : 'tick'"
+                        :size="14"
+                        class="shrink-0"
+                        :class="progress.failedAt ? 'text-danger' : 'text-tone-good'"
+                    />
+                </template>
             </template>
-        </div>
+            <strong class="shrink-0 font-semibold text-text">{{ headline }}</strong>
+            <span class="truncate text-text-2" :title="detail">{{ detail }}</span>
+            <template #end>
+                <template v-if="progress.step">
+                    <StepBars class="hidden sm:flex" :count="3" :step="progress.step" />
+                    <span class="hidden shrink-0 text-text-3 sm:inline">Step {{ progress.step }} of 3</span>
+                    <span class="shrink-0 text-text-3 tabular-nums">{{ elapsed }}</span>
+                </template>
+                <template v-else>
+                    <template v-if="progress.failedAt && viewer.type === 'owner'">
+                        <TextLink :href="updaterLog" class="shrink-0"> Read the updater’s log </TextLink>
+                    </template>
+                    <IconButton icon="close" size="xs" label="Hide this notice" @click="hide(update.commit)" />
+                </template>
+            </template>
+        </TopBand>
     </template>
 </template>

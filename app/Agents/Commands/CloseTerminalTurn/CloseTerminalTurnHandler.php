@@ -15,9 +15,9 @@ final readonly class CloseTerminalTurnHandler implements CommandHandler
      */
     public function handle(CloseTerminalTurnCommand $command): void
     {
-        $turn = SessionTurn::findOfRequest($command->turnId);
+        $turn = SessionTurn::findOfRequestIn($command->turnId, $command->sessionId);
 
-        if ($turn === null || $turn->session_id !== $command->sessionId) {
+        if ($turn === null) {
             return;
         }
 

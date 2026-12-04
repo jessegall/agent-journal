@@ -7,7 +7,9 @@ namespace App\Http\Pages\ShellRequest\Resolvers;
 use App\Http\Pages\Resolver;
 use App\Http\Requests\Processes\ShellRequestRequest;
 
-/** @extends Resolver<string> */
+/**
+ * @extends Resolver<string>
+ */
 final class ShellRequestIdResolver extends Resolver
 {
     public function __construct(private readonly ShellRequestRequest $request) {}

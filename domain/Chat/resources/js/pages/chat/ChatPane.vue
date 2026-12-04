@@ -129,11 +129,22 @@ function closeSwitch(): void {
 /**
  * This view's own entries of the chat, merged by id in order, and paged back on request.
  */
-const timeline = useChatTimeline(conversation, chatTimelineFor(() => props.editorPlacement));
+const timeline = useChatTimeline(
+    conversation,
+    chatTimelineFor(() => props.editorPlacement),
+);
 
 const paneElement = useTemplateRef<HTMLElement>("paneElement");
 
 // After the user ended the agent's session, the keyboard continues in the composer.
+/**
+ * Answers a message: the composer quotes it and takes the focus, so the reply can be typed at once.
+ */
+function startReply(target: ReplyTarget): void {
+    replyingTo.value = target;
+    focusComposer();
+}
+
 function focusComposer(): void {
     void nextTick(() => paneElement.value?.querySelector<HTMLElement>('[aria-label="Composer"] textarea')?.focus());
 }
@@ -453,7 +464,7 @@ watch(isShown, readOnOpen);
                                 :inbox-id="conversation.inboxId"
                                 :start-wait="startWait"
                                 :addressee-name="selected?.name ?? 'the chat'"
-                                @reply="(target) => (replyingTo = target)"
+                                @reply="startReply"
                                 @older="timeline.loadOlder"
                                 @check-again="(intent) => owner?.retry(intent, protectedProp)"
                                 @restore="(intentKey) => owner?.restore(intentKey)"

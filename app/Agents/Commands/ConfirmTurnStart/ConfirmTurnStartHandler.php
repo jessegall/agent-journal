@@ -25,7 +25,7 @@ final readonly class ConfirmTurnStartHandler implements CommandHandler
         $session = AgentSession::findLockedForUpdate($reserved->session_id);
         $turn = SessionTurn::findLockedReservation($reserved->id);
 
-        if ($turn === null || ! $session->isActive() || $session->isDeparting()) {
+        if ($turn === null || ! $session->isTakingTurns()) {
             return;
         }
 

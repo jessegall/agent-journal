@@ -6,3 +6,10 @@
 - A state's methods are laid out in order: constructor, reference makers and own answers unmarked, then Lifecycle, Hooks, Events, Internals; `tools/refactoring/state-sections.php` lists every fault.
 - Nothing outside a state tells, reminds or steers an agent: text the journal gives an agent at a session start, after a compaction or at any hook moment is the answer of a state on its stack that hears that moment, never of a handler, pipe, listener or service.
 - An architecture test fails on a state handed a worked-out flag, count or list.
+
+## Behaviors belong to their state
+
+- A state declares its reusable receivers in `behaviors()`. Return a list of fresh named behaviors in call order. A state may choose a different list on each call.
+- A behavior may hold readonly settings and a reference back to its owner. Only the state keeps progress. Only the stack asks whether a state is finished.
+- A behavior may answer hooks, facts and lifecycle moments. Its effects belong to its owner's frame. Only an owning state can push a frame.
+- Each reached frame calls its state first, then its behaviors in list order. All selected receivers of the frame answer before the walk stops on its first allow or deny.

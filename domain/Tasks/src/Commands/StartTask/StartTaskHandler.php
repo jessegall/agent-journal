@@ -8,12 +8,13 @@ use App\Actors\ActorReference;
 use App\Bus\Attributes\AtomicChildren;
 use App\Bus\Contracts\CommandFacts;
 use App\Processes\Contracts\RunClaims;
-use Domain\Tasks\Commands\ActivateTaskWork\ActivateTaskWorkCommand;
+use App\States\Contracts\Work\CallerStackTargets;
 use Domain\Tasks\Commands\Support\TaskCommandHandler;
 use Domain\Tasks\Contracts\TaskWaitRepository;
 use Domain\Tasks\Dtos\TaskWaitLink;
 use Domain\Tasks\Enums\TaskStatus;
 use Domain\Tasks\Events\TaskRunClaimed;
+use Domain\Tasks\Events\TaskWorkAccepted;
 use Domain\Tasks\Exceptions\TaskRestartRefused;
 use Domain\Tasks\Exceptions\TaskRunTaken;
 use Domain\Tasks\Exceptions\TaskWaitsUnmet;
@@ -21,6 +22,7 @@ use Domain\Tasks\Models\Task;
 use Domain\Tasks\Models\TaskRun;
 use Domain\Tasks\Support\TaskGraphLock;
 use Generator;
+use Illuminate\Contracts\Events\Dispatcher;
 
 /**
  * Resolves the session after every middleware, then starts the task for it under the task's row lock and answers the
@@ -35,6 +37,8 @@ final readonly class StartTaskHandler extends TaskCommandHandler
         private RunClaims $claims,
         private TaskWaitRepository $waits,
         private TaskGraphLock $graphLock,
+        private CallerStackTargets $targets,
+        private Dispatcher $events,
     ) {}
 
     /**
@@ -42,13 +46,11 @@ final readonly class StartTaskHandler extends TaskCommandHandler
      * claim on a started task is not taken. A fresh start, of an open or a blocked task, waits until every task it
      * waits for is finished or skipped; a repeat start of a started task keeps its run.
      *
-     * @return Generator<int, ActivateTaskWorkCommand, null, int>
-     *
      * @throws TaskRestartRefused
      * @throws TaskRunTaken
      * @throws TaskWaitsUnmet
      */
-    public function handle(StartTaskCommand $command, Task $subject): Generator
+    public function handle(StartTaskCommand $command, Task $subject): int
     {
         $task = $this->graphLock->lockForStart($subject);
         $actor = $command->dispatchedBy();
@@ -68,7 +70,9 @@ final readonly class StartTaskHandler extends TaskCommandHandler
 
         $this->facts->runTransactionListeners();
 
-        yield new ActivateTaskWorkCommand($task->id);
+        foreach ($this->targets->ofCaller() as $target) {
+            $this->events->dispatch(new TaskWorkAccepted($target, $task->id));
+        }
 
         return $task->run_number;
     }

@@ -12,7 +12,9 @@ use Throwable;
 
 final class ProfileDraftRefused extends RuntimeException implements CommandRefusal
 {
-    /** @use ThrowsLater<ProfileDraftRefused> */
+    /**
+     * @use ThrowsLater<ProfileDraftRefused>
+     */
     use ThrowsLater;
 
     public static function scriptEditorNotBound(): self
@@ -53,6 +55,16 @@ final class ProfileDraftRefused extends RuntimeException implements CommandRefus
     public static function changedText(): self
     {
         return new self('The draft changed. Read the current working copy before editing again.');
+    }
+
+    public static function templateCommandConflict(string $name): self
+    {
+        return new self("The draft and template define different commands named {$name}.");
+    }
+
+    public static function templateMissing(): self
+    {
+        return new self('This script template is no longer available.');
     }
 
     public static function invalidScenario(): self

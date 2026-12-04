@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import type { ChatEntryData, MessageEntryData } from "@generated/types/chat";
+import { onBeforeUnmount, onMounted, useTemplateRef } from "vue";
 import RichText from "@components/Text/RichText.vue";
+import { CONTEXT_DIALOG_EVENT, type ContextDialogDetail } from "@shared/contextMenu";
 import type { ReactionCount } from "../../../chatEntries";
 import { sendReaction } from "../../../reactions";
 import MessageActions from "./MessageActions.vue";
@@ -38,6 +40,20 @@ const props = defineProps<{
 
 const emit = defineEmits<{ reply: []; retry: [] }>();
 
+const actions = useTemplateRef<InstanceType<typeof MessageActions>>("actions");
+
+/** The message's own context menu dialogs: Reply answers it, React opens the choice of an emoji for it. */
+function openContextDialog(event: Event): void {
+    const { key, target } = (event as CustomEvent<ContextDialogDetail>).detail;
+
+    if (target.target.id !== props.message.id) return;
+    if (key === "chat.reply") emit("reply");
+    if (key === "chat.react") actions.value?.openReactions();
+}
+
+onMounted(() => window.addEventListener(CONTEXT_DIALOG_EVENT, openContextDialog));
+onBeforeUnmount(() => window.removeEventListener(CONTEXT_DIALOG_EVENT, openContextDialog));
+
 function react(emoji: string): void {
     sendReaction(props.inboxId, props.message.id, emoji, props.conversationProp);
 }
@@ -47,6 +63,9 @@ function react(emoji: string): void {
     <article
         :id="`message-${message.id}`"
         tabindex="0"
+        :data-context-menu="message.contextMenu?.key"
+        :data-context-type="message.contextMenu?.type"
+        :data-context-id="message.contextMenu?.id"
         :aria-label="label"
         :class="[
             'group/message relative flex flex-col gap-0.5 px-3 py-2 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-focus',
@@ -64,13 +83,13 @@ function react(emoji: string): void {
                 <template v-if="continuesRun && !isOwn">
                     <span class="pr-1">{{ time }}</span>
                 </template>
-                <MessageActions :author-label="name" @react="react" @reply="emit('reply')" />
+                <MessageActions ref="actions" :author-label="name" @react="react" @reply="emit('reply')" />
             </span>
         </template>
         <template v-if="!isOwn && !continuesRun">
             <MessageHead :name="name" :driver="driver" :time="time">
                 <template #actions>
-                    <MessageActions :author-label="name" @react="react" @reply="emit('reply')" />
+                    <MessageActions ref="actions" :author-label="name" @react="react" @reply="emit('reply')" />
                 </template>
             </MessageHead>
         </template>
@@ -84,12 +103,12 @@ function react(emoji: string): void {
         </template>
         <!-- An agent writes Markdown and its reply is drawn so; your own text stays as you typed it. Long words break. -->
         <template v-if="isOwn">
-            <p class="text-body whitespace-pre-wrap text-text [overflow-wrap:anywhere]">
+            <p class="text-body whitespace-pre-wrap text-text [overflow-wrap:anywhere]" data-context-copy>
                 {{ message.body }}
             </p>
         </template>
         <template v-else>
-            <RichText class="text-body" :html="message.bodyHtml" />
+            <RichText class="text-body" :html="message.bodyHtml" data-context-copy />
         </template>
         <template v-if="message.attachments.length > 0">
             <MessageAttachments :attachments="message.attachments" />

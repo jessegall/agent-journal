@@ -34,7 +34,15 @@ final readonly class GateListenersByDomain implements Pipe
             }
         }
 
-        return new ListenerRegistry(inCommandTransaction: $inTransaction, afterCommit: $gated);
+        $durable = [];
+
+        foreach ($declarations->durable as $event => $listeners) {
+            foreach ($listeners as $listener) {
+                $durable[$event][] = $this->available($declarations, $event, $listener);
+            }
+        }
+
+        return new ListenerRegistry(inCommandTransaction: $inTransaction, afterCommit: $gated, durable: $durable);
     }
 
     /**

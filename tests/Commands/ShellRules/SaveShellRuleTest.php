@@ -8,6 +8,7 @@ use App\Bus\Contracts\CommandClassifier;
 use App\Bus\Exceptions\CommandAdmissionRefused;
 use App\Processes\Dtos\ExecutionContext;
 use App\Processes\Enums\ShellDialect;
+use App\Records\Exceptions\RecordUnavailable;
 use App\Shell\ActiveRules;
 use App\Shell\Commands\RefuseRuleProposal\RefuseRuleProposalCommand;
 use App\Shell\Commands\SaveShellRule\SaveShellRuleCommand;
@@ -23,7 +24,6 @@ use App\Shell\Exceptions\ApprovalRefused;
 use App\Shell\Exceptions\ClassificationRuleRefused;
 use App\Shell\Models\RuleProposal;
 use App\Support\Syntax\TreeParser;
-use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Tests\Fixtures\Processes\AcmeDeclarations;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\Processes\RunsAcmeRequests;
@@ -77,7 +77,7 @@ final class SaveShellRuleTest extends TestCase
             fn () => $this->journal->actAsUserId(TestIds::of(7))->runUnkeyed(
                 new RefuseRuleProposalCommand('no-such-proposal', 'none'),
             ),
-            ModelNotFoundException::class,
+            RecordUnavailable::class,
         );
         $this->assertThrows(
             fn () => $this->journal->runAsStart(

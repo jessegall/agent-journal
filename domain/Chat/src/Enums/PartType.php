@@ -13,7 +13,6 @@ enum PartType: string
     case Row = 'row';
     case Group = 'group';
     case Disclosure = 'disclosure';
-    case Title = 'title';
     case Subtitle = 'subtitle';
     case StateLabel = 'state-label';
     case CountedProgress = 'counted-progress';

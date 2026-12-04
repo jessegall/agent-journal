@@ -15,6 +15,9 @@ abstract class SessionRootState extends AgentState implements BaseState, Subject
 {
     protected readonly StackTarget $target;
 
+    /**
+     * The base state of the session the start opened.
+     */
     public function __construct(SessionStart $start)
     {
         $this->target = $start->target;

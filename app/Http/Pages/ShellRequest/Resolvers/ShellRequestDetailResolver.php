@@ -24,7 +24,9 @@ use App\Shell\Models\RuleProposalRevision;
 use App\Shell\Models\ShellRequest;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
-/** @extends Resolver<RequestWindowData> */
+/**
+ * @extends Resolver<RequestWindowData>
+ */
 final class ShellRequestDetailResolver extends Resolver
 {
     private const int PROPOSALS = 20;

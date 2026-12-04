@@ -82,7 +82,6 @@ final class AutoAssignment extends JournalModel implements ReadableModel
         $row->size = $input->size;
         $row->configuration_revision = 1;
 
-        $row->setAttribute($row->getKeyName(), $row->newUniqueId());
         $row->insertIfAbsent();
 
         return self::query()->forKey($input->key)->lockForUpdate()->firstOrFail();

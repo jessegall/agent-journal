@@ -14,7 +14,7 @@ import { agentStateOf } from "../../../sessionLooks";
 const props = defineProps<{
     agent: AgentOptionData;
     inboxId: string;
-    seed: RunningCommandData | null;
+    seed?: RunningCommandData;
 }>();
 
 const { line } = useRunningCommand(

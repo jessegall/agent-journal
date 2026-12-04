@@ -12,12 +12,19 @@ const tones = {
 </script>
 
 <template>
-    <div role="status" class="flex flex-wrap items-start gap-2.5 rounded-menu border border-border-2 bg-raised px-3 py-2.5">
+    <div
+        role="status"
+        class="flex flex-wrap items-start gap-2.5 rounded-menu border border-border-2 bg-raised px-3 py-2.5"
+    >
         <Icon name="info" :size="16" class="mt-0.5 shrink-0" :class="tones[tone ?? 'info']" />
         <div class="min-w-40 flex-1 text-small text-text-2">
             <p class="text-field font-semibold text-text">{{ title }}</p>
-            <p v-if="detail">{{ detail }}</p>
+            <template v-if="detail">
+                <p>{{ detail }}</p>
+            </template>
         </div>
-        <div v-if="$slots.actions" class="flex flex-wrap gap-2"><slot name="actions" /></div>
+        <template v-if="$slots.actions">
+            <div class="flex flex-wrap gap-2"><slot name="actions" /></div>
+        </template>
     </div>
 </template>

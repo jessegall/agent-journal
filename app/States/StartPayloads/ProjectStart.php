@@ -18,5 +18,6 @@ final readonly class ProjectStart implements StartPayload
         public string $projectId,
         public string $folder,
         public int $assignmentRevision,
+        public string|null $admissionId = null,
     ) {}
 }

@@ -7,9 +7,9 @@ namespace App\Http\Controllers\Sharing;
 use App\Bus\Attributes\Dispatches;
 use App\Bus\Contracts\CommandBus;
 use App\Http\Requests\Sharing\ShareActionRequest;
+use App\Http\Responses\PageActionResponses;
 use App\Sharing\Commands\RetryShare\RetryShareCommand;
 use Illuminate\Http\RedirectResponse;
-use Illuminate\Routing\Redirector;
 
 /**
  * Asks the gateway to open a pending or failed share again through the bus and returns to its page.
@@ -17,10 +17,10 @@ use Illuminate\Routing\Redirector;
 final readonly class RetryShareController
 {
     #[Dispatches(RetryShareCommand::class)]
-    public function __invoke(ShareActionRequest $request, CommandBus $commands, Redirector $redirect): RedirectResponse
+    public function __invoke(ShareActionRequest $request, CommandBus $commands, PageActionResponses $responses): RedirectResponse
     {
         $commands->run(new RetryShareCommand($request->shareId(), $request->requestKey()));
 
-        return $redirect->back(303);
+        return $responses->back();
     }
 }

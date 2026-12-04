@@ -6,7 +6,7 @@ use App\Http\Controllers\Problems\AskAboutProblemController;
 use App\Http\Controllers\Problems\ChangeProblemController;
 use Illuminate\Support\Facades\Route;
 
-// The owner's Problems actions: anyone else is refused before the route, with nothing about a problem.
+// The owner's problems actions: anyone else is refused before the route, with nothing about a problem.
 Route::middleware(['web', 'auth', 'journal.user', 'journal.problem-owner', 'throttle:30,1'])
     ->prefix('problems')
     ->name('problems.')

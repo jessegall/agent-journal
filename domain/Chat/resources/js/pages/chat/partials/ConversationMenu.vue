@@ -27,12 +27,12 @@ const props = withDefaults(
     defineProps<{
         agents: AgentOptionData[];
         // Where the list's next page starts; none when the agents given are all there are.
-        nextAgents?: AgentPageCursorData | null;
+        nextAgents?: AgentPageCursorData;
         selectedAgentId: string | undefined;
         // The chats Home shows now, listed first under On Home.
         openAgentIds: string[];
     }>(),
-    { nextAgents: null },
+    { nextAgents: undefined },
 );
 
 const emit = defineEmits<{

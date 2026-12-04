@@ -6,37 +6,53 @@ namespace App\States;
 
 use App\Bus\Contracts\Command;
 use App\States\Contracts\Events\Event;
+use App\States\Declarations\StateMethod;
 use App\States\Engine\Enums\StackMoment;
 use App\States\Frames\Frame;
+use App\Support\Reflection\Reflector;
 
-/**
- * One frame at one moment of its life on its stack, which its state answers with the commands to run.
- */
 final readonly class FrameMoment
 {
     public function __construct(public Frame $frame, public StackMoment $moment) {}
+
+    /**
+     * @return list<SelectedStateMethod>
+     */
+    public function selections(): array
+    {
+        if ($this->moment === StackMoment::Accepted) {
+            return [$this->ownerSelection()];
+        }
+
+        $selections = [];
+
+        foreach ($this->frame->participants() as $slot => $receiver) {
+            $selections[] = $this->select($receiver, $slot);
+        }
+
+        return $selections;
+    }
+
+    public function ownerSelection(): SelectedStateMethod
+    {
+        return $this->select($this->frame->state, 0);
+    }
 
     /**
      * @return list<Command<mixed>|Event>
      */
     public function effects(): array
     {
-        return $this->frame->replyMoment($this->moment);
+        $effects = array_map(fn (SelectedStateMethod $selection) => $selection->momentEffects(), $this->selections());
+
+        return array_merge([], ...$effects);
     }
 
-    /**
-     * The lifecycle method this moment calls, named for a refusal, such as WorkState::onEnter.
-     */
-    public function method(): string
+    private function select(StateParticipant $receiver, int $slot): SelectedStateMethod
     {
-        return $this->frame->state::class.'::'.$this->moment->value;
-    }
+        $method = Reflector::of($receiver)->method($this->moment->value);
+        $declaration = StateMethod::fromMethod($receiver::class, $method);
 
-    /**
-     * What the state's lifecycle method returned, as it returned it.
-     */
-    public function reply(): mixed
-    {
-        return $this->frame->momentReturn($this->moment);
+        return new SelectedStateMethod($this->frame, $declaration, $receiver, $slot);
     }
 }

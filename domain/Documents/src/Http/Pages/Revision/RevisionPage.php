@@ -21,13 +21,13 @@ final class RevisionPage extends PageObject
 {
     public const string COMPONENT = 'documents/Revision';
 
-    public readonly ReaderPage $reader;
+    public ReaderPage $reader;
 
-    public readonly string $savedLabel;
+    public string $savedLabel;
 
-    public readonly string $historicalLabel;
+    public string $historicalLabel;
 
-    public readonly string $emptyLabel;
+    public string $emptyLabel;
 
     public function __construct(
         #[Resolver(RevisionResolver::class)]
@@ -40,12 +40,15 @@ final class RevisionPage extends PageObject
             'subtitle' => $this->revision->abstract,
             'actions' => ['secondary' => $this->currentTextActions()],
         ]);
+
         $this->savedLabel = 'Saved';
         $this->historicalLabel = 'Historical';
         $this->emptyLabel = 'This revision has no text.';
     }
 
-    /** @return list<PageActionData> */
+    /**
+     * @return list<PageActionData>
+     */
     private function currentTextActions(): array
     {
         if (! $this->revision->isHistorical) {

@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Commands\Agents;
 
-use App\Drivers\Exceptions\TerminalDriverFixed;
 use App\Agents\Commands\ChangeAgentEffort\ChangeAgentEffortCommand;
 use App\Agents\Exceptions\SessionSettingRefused;
+use App\Drivers\Exceptions\TerminalDriverFixed;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\RefreshHookDatabase;
 use Tests\TestCase;

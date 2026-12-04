@@ -25,6 +25,7 @@ final class ShellCommandClassificationResource extends Resource
         public readonly string $program,
         public readonly ShellCommandGroup $group,
         public readonly string $actorType,
+        #[Ulid]
         public readonly string $actorId,
         public readonly ReaderDefinition|null $reader,
         public readonly CarbonImmutable|null $createdAt,

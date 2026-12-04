@@ -40,7 +40,6 @@ final class GlobalGroup extends JournalModel implements ReadableModel
     {
         $group = new self();
         $group->name = self::JOURNAL;
-        $group->setAttribute($group->getKeyName(), $group->newUniqueId());
         $group->insertIfAbsent();
 
         return self::findJournal();

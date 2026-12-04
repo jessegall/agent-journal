@@ -122,7 +122,7 @@ final class TokenCursor
         $word = $this->current()->word;
 
         if ($word === null) {
-            throw ShellGrammarStopped::invalid($missing, $this->position());
+            throw $this->stoppedWith($missing);
         }
 
         return $word->shiftedBy($this->offset);
@@ -136,5 +136,13 @@ final class TokenCursor
     public function takeHereDocumentBody(): Token|null
     {
         return array_shift($this->hereDocumentBodies);
+    }
+
+    /**
+     * The parse stopped here, for the reason given.
+     */
+    public function stoppedWith(AgentText $reason): ShellGrammarStopped
+    {
+        return ShellGrammarStopped::invalid($reason, $this->position());
     }
 }

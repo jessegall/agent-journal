@@ -13,9 +13,11 @@ use App\Profiles\Data\ProfileKey;
 use App\Profiles\Dtos\DraftReplacement;
 use App\Profiles\Policies\ProfileDraftPolicy;
 
-/** @extends Command<ProfileDraftData> */
-#[Authorize(ProfileDraftPolicy::class, AccessType::Edit)]
+/**
+ * @extends Command<ProfileDraftData>
+ */
 #[RetainedActorRequestKey]
+#[Authorize(ProfileDraftPolicy::class, AccessType::Edit)]
 final readonly class EditScriptDraftCommand extends Command
 {
     public function __construct(public ProfileKey $profile, public DraftReplacement $change) {}

@@ -1,7 +1,7 @@
 #!/bin/sh
-# Gives one agent its own Git worktree of the root's committed HEAD on journal/<environment>/<agent>, finishing an
-# interrupted preparation from its receipt and removing nothing; prints ready <base>, or one of not-git, no-commit,
-# unsafe-id, symlink, foreign, collision, missing, busy and exits 1. Usage: workspace-worktree.sh <root> <env> <agent>
+# Gives one agent its own Git worktree of the root's HEAD on journal/<env>/<agent> in .journal/worktrees, removing nothing.
+# Prints ready <base>, or not-git, no-commit, unsafe-id, symlink, foreign, collision, missing or busy and exits 1.
+# Usage: workspace-worktree.sh <root> <env> <agent>
 set -u
 
 main() {
@@ -20,10 +20,9 @@ main() {
     private_folder "$folder"
     ignore_journal_folder "$root"
 
-    local lock
     lock="$(lock_path "$root")"
     take_lock "$lock" || refuse busy
-    trap "rmdir '$lock' 2>/dev/null" EXIT
+    trap 'rmdir -- "$lock" 2>/dev/null || :' EXIT
     if [ -e "$receipt" ] || [ -L "$receipt" ]; then
         settle "$root" "$branch" "$checkout" "$receipt" "$agent"
     else

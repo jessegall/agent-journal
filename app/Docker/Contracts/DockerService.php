@@ -25,6 +25,11 @@ interface DockerService
     public function buildImage(DockerImage $image): void;
 
     /**
+     * Whether Docker holds an image of this name.
+     */
+    public function hasImage(string $name): bool;
+
+    /**
      * Starts a container from the image under the name, and returns the running container.
      */
     public function startContainer(ContainerStart $start): Container;

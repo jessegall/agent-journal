@@ -1,0 +1,37 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Scripts;
+
+use App\Profiles\Exceptions\ProfileDraftRefused;
+use App\Scripts\Data\ScriptExample;
+use App\Support\Files\Contracts\Files;
+use App\Support\Files\Dtos\FilePath;
+use App\Support\Files\Enums\Place;
+
+final readonly class ScriptExampleLibrary
+{
+    public function __construct(private Files $files) {}
+
+    /**
+     * @return list<ScriptExample>
+     */
+    public function all(): array
+    {
+        $path = FilePath::in(Place::Project, 'resources/scripts/examples.json');
+        $entries = $this->files->readJson($path);
+
+        return array_values(ScriptExample::collect($entries));
+    }
+
+    public function find(string $key): ScriptExample
+    {
+        return $this->findByKey($key) ?? throw ProfileDraftRefused::invalidScenario();
+    }
+
+    public function findByKey(string $key): ScriptExample|null
+    {
+        return array_find($this->all(), static fn (ScriptExample $entry): bool => $entry->key === $key);
+    }
+}

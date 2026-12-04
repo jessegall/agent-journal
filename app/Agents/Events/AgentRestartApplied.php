@@ -13,9 +13,8 @@ use App\Bus\Results\DefersUntilCommit;
  */
 final readonly class AgentRestartApplied implements AgentRestartEvent
 {
-    use DefersUntilCommit;
-
     use ChangesAgentRestart;
+    use DefersUntilCommit;
 
     public function __construct(public string $restartId, public string $agentId, public string $sessionId) {}
 }

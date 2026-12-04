@@ -41,6 +41,7 @@ final readonly class AnswerQuestionHandler extends QuestionCommandHandler
         $question->answer($answeredBy, trim($command->answer), $this->clock->now());
 
         yield new RecordQuestionAnswerNoticeCommand($question->id);
+
         return null;
     }
 }

@@ -163,6 +163,19 @@ final readonly class DeclaredTypes
             }
         }
 
+        $constructor = $class->getMethod('__construct');
+
+        if ($constructor === null) {
+            return [];
+        }
+
+        foreach ($constructor->params as $parameter) {
+            if ($parameter->flags !== 0 && $parameter->var instanceof Expr\Variable
+                && $parameter->var->name === $fetch->name->toString() && $parameter->type !== null) {
+                return self::namesIn($parameter->type);
+            }
+        }
+
         return [];
     }
 

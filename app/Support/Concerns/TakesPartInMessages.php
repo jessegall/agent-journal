@@ -8,6 +8,8 @@ use App\Actors\ActorReference;
 use App\Actors\Contracts\DefaultInboxHolder;
 use App\Inboxes\Models\Inbox;
 use App\Inboxes\Models\InboxMember;
+use App\Messages\Contracts\MessageParticipant;
+use App\Messages\Contracts\MessageReceiver;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 /**
@@ -15,9 +17,8 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * memberships, and receives in the forwarding inbox it is attached to, otherwise in its default inbox.
  *
  * @phpstan-require-implements DefaultInboxHolder
- *
- * @phpstan-require-implements \App\Messages\Contracts\MessageParticipant
- * @phpstan-require-implements \App\Messages\Contracts\MessageReceiver
+ * @phpstan-require-implements MessageParticipant
+ * @phpstan-require-implements MessageReceiver
  */
 trait TakesPartInMessages
 {

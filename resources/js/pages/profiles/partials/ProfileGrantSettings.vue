@@ -35,20 +35,38 @@ function change(choice: PolicyGrant, enabled: boolean): void {
     <section>
         <header class="mb-1 flex items-baseline justify-between gap-2">
             <h3 class="text-body font-medium">{{ texts.grants }}</h3>
-            <span class="text-small text-text-3">{{ fillText(texts.grantCount, { enabled: grants.length, total: choices.length }) }}</span>
+            <span class="text-small text-text-3">{{
+                fillText(texts.grantCount, { enabled: grants.length, total: choices.length })
+            }}</span>
         </header>
         <SettingGroup :label="texts.grants">
-            <SettingRow v-for="[policy, options] in policies" :key="policy" :title="policy">
-                <div class="flex flex-wrap justify-end gap-x-4 gap-y-2">
-                    <div v-for="grant in options" :key="grant.access" class="flex items-center gap-1.5 text-small"
-                        :class="editing && includes(grants, grant) !== includes(active, grant) ? 'text-tone-warn' : 'text-text-2'">
-                        <span>{{ grant.access }}</span>
-                        <Icon v-if="locked" name="lock" :size="12" :aria-label="texts.fromBase" />
-                        <Toggle :label="`${policy} · ${grant.access}`" :model-value="includes(grants, grant)" :disabled="!editing || locked"
-                            @update:model-value="change(grant, $event)" />
+            <template v-for="[policy, options] in policies" :key="policy">
+                <SettingRow :title="policy">
+                    <div class="flex flex-wrap justify-end gap-x-4 gap-y-2">
+                        <template v-for="grant in options" :key="grant.access">
+                            <div
+                                class="flex items-center gap-1.5 text-small"
+                                :class="
+                                    editing && includes(grants, grant) !== includes(active, grant)
+                                        ? 'text-tone-warn'
+                                        : 'text-text-2'
+                                "
+                            >
+                                <span>{{ grant.access }}</span>
+                                <template v-if="locked">
+                                    <Icon name="lock" :size="12" :aria-label="texts.fromBase" />
+                                </template>
+                                <Toggle
+                                    :label="`${policy} · ${grant.access}`"
+                                    :model-value="includes(grants, grant)"
+                                    :disabled="!editing || locked"
+                                    @update:model-value="change(grant, $event)"
+                                />
+                            </div>
+                        </template>
                     </div>
-                </div>
-            </SettingRow>
+                </SettingRow>
+            </template>
         </SettingGroup>
         <p class="text-small text-text-3">{{ texts.grantsHint }}</p>
     </section>

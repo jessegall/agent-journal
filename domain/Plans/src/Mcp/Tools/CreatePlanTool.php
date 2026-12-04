@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Plans\Mcp\Tools;
 
 use App\Bus\Attributes\Dispatches;
+use App\Mcp\Concerns\CreatesInSelectedProject;
 use App\Mcp\Data\ToolResult;
 use App\Mcp\Support\ToolArguments;
 use App\Projects\Contracts\ProjectDestination;
@@ -16,7 +17,6 @@ use Laravel\Mcp\Server\Attributes\Description;
 use Laravel\Mcp\Server\Attributes\Name;
 use Laravel\Mcp\Server\Tools\Annotations\IsDestructive;
 use Laravel\Mcp\Server\Tools\Annotations\IsIdempotent;
-use PhpOption\None;
 
 #[IsIdempotent]
 #[IsDestructive(false)]
@@ -25,6 +25,8 @@ use PhpOption\None;
 #[Description('Create a plan with a title, brief, and type.')]
 final class CreatePlanTool extends PlanWriteTool
 {
+    use CreatesInSelectedProject;
+
     public function __construct(private readonly ProjectDestination $destination) {}
 
     protected function writeSchema(JsonSchema $schema): array
@@ -46,7 +48,7 @@ final class CreatePlanTool extends PlanWriteTool
             $title,
             $brief,
             $type,
-            $this->projectId(),
+            $this->selectedProject(),
         );
     }
 
@@ -58,8 +60,4 @@ final class CreatePlanTool extends PlanWriteTool
     /**
      * The calling agent's project, which the plan belongs to.
      */
-    private function projectId(): string
-    {
-        return $this->destination->projectFor(None::create());
-    }
 }

@@ -12,9 +12,10 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 final class ScriptTestResult extends Data
 {
     /**
-     * @param list<string> $commands
-     * @param list<string> $refusedCommands
-     * @param list<ScriptTestReceipt> $receipts
+     * @param  list<string>  $commands
+     * @param  list<string>  $refusedCommands
+     * @param  list<ScriptTestReceipt>  $receipts
+     * @param  list<ScriptTraceStep>  $trace
      */
     public function __construct(
         public readonly int $ordinal,
@@ -28,5 +29,7 @@ final class ScriptTestResult extends Data
         public readonly int|null $line,
         #[DataCollectionOf(ScriptTestReceipt::class)]
         public readonly array $receipts = [],
+        #[DataCollectionOf(ScriptTraceStep::class)]
+        public readonly array $trace = [],
     ) {}
 }

@@ -29,7 +29,7 @@ function running(line: string | null, changedAt = new Date().toISOString()): Run
 
 function mountStrip(
     sessionStatus: SessionActivityStatus = "working",
-    seed: RunningCommandData | null = null,
+    seed: RunningCommandData | undefined = undefined,
     reason: string | null = null,
 ) {
     return mount(RunningCommand, {
@@ -67,7 +67,7 @@ describe("RunningCommand", () => {
     );
 
     it("names a failed agent's reason beside the failed dot", () => {
-        const strip = mountStrip("failed", null, "The host was unlinked from this journal.");
+        const strip = mountStrip("failed", undefined, "The host was unlinked from this journal.");
 
         expect(strip.get("[data-running-idle]").text()).toBe("The host was unlinked from this journal.");
         expect(strip.get("[data-running-dot]").attributes("data-dot-state")).toBe("failed");

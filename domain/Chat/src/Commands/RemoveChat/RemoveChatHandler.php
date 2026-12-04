@@ -27,7 +27,9 @@ final readonly class RemoveChatHandler extends ChatCommandHandler
         private Dispatcher $jobs,
     ) {}
 
-    /** @return Generator<int, RetireAgentCommand|LeaveInboxCommand, mixed, null> */
+    /**
+     * @return Generator<int, RetireAgentCommand|LeaveInboxCommand, mixed, null>
+     */
     public function handle(RemoveChatCommand $command): Generator
     {
         $inbox = $this->chats->lockForRemoval($command->inboxId);

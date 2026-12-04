@@ -9,7 +9,7 @@ use App\Access\Dtos\InboxMemberAuthority;
 use App\Actors\Contracts\CurrentActor;
 
 /**
- * The one check every Problems read, write and view uses: the actor is the journal's admitted owner, signed in
+ * The one check every problems read, write and view uses: the actor is the journal's admitted owner, signed in
  * with more than an inbox member's authority.
  */
 final readonly class ProblemAccess

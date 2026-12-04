@@ -6,10 +6,10 @@ namespace Domain\Plans\Http\Controllers;
 
 use App\Bus\Attributes\Dispatches;
 use App\Bus\Contracts\CommandBus;
+use App\Http\Responses\PageActionResponses;
 use Domain\Plans\Commands\ApplyPlanGraph\ApplyPlanGraphCommand;
 use Domain\Plans\Http\Requests\PlanGraphRequest;
 use Illuminate\Http\RedirectResponse;
-use Illuminate\Routing\Redirector;
 
 final readonly class ApplyPlanGraphPageController
 {
@@ -17,10 +17,10 @@ final readonly class ApplyPlanGraphPageController
     public function __invoke(
         PlanGraphRequest $request,
         CommandBus $commands,
-        Redirector $redirect,
+        PageActionResponses $responses,
     ): RedirectResponse {
         $commands->run(new ApplyPlanGraphCommand($request->plan()->id));
 
-        return $redirect->back(303);
+        return $responses->back();
     }
 }

@@ -6,6 +6,7 @@ namespace Domain\Chat\Http\Pages\NewChat;
 
 use App\Accounts\AccountList;
 use App\Http\Contracts\LivePageProps;
+use App\Http\Enums\PageData;
 use App\Http\Pages\Attributes\Resolver;
 use App\Http\Pages\PageObject;
 use App\Http\Pages\Projects\ProjectDialogProps;
@@ -20,6 +21,7 @@ use Inertia\ResponseFactory;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Attributes\FromContainer;
 use Spatie\LaravelData\Attributes\Hidden;
+use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
@@ -41,7 +43,7 @@ final class NewChatPage extends PageObject
         public readonly string $selectedProfileKey,
         #[DataCollectionOf(ProjectChoiceData::class), Resolver(ProjectChoicesResolver::class)]
         public readonly array $projectChoices,
-        #[Resolver(StartProjectIdResolver::class)]
+        #[Ulid, Resolver(StartProjectIdResolver::class)]
         public readonly string|null $selectedProjectId,
         #[Hidden, FromContainer(ChatWindowProp::class)]
         public readonly ChatWindowProp $window,
@@ -74,9 +76,13 @@ final class NewChatPage extends PageObject
      */
     protected function extraProps(LivePageProps $live): array
     {
+        $receipts = PageData::SignInReceipts;
+        $addAccountForm = $this->inertia->optional($this->accounts->addForm(...));
+
         return [
             ...$this->dialog->onRequest(),
-            'addAccountForm' => $this->inertia->optional($this->accounts->addForm(...)),
+            'addAccountForm' => $live->mark($addAccountForm),
+            $receipts->value => $live->version($receipts),
             'chat' => $this->window->live($live),
         ];
     }

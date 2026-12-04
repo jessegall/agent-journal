@@ -7,6 +7,7 @@ namespace Domain\Comments\Commands\PostComment;
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
 use App\Bus\Command;
+use App\Scripts\Contracts\ScriptAvailable;
 use App\Support\Data\RecordIdentity;
 use Domain\Comments\Policies\CommentPolicy;
 
@@ -17,7 +18,7 @@ use Domain\Comments\Policies\CommentPolicy;
  * @extends Command<string> the comment's id
  */
 #[Authorize(CommentPolicy::class, AccessType::Create)]
-final readonly class PostCommentCommand extends Command
+final readonly class PostCommentCommand extends Command implements ScriptAvailable
 {
     public function __construct(
         public RecordIdentity $target,

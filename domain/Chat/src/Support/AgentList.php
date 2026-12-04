@@ -26,6 +26,7 @@ use Domain\Questions\Contracts\QuestionSummaryReader;
 use Domain\Questions\Support\ShownQuestion;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
+use Spatie\LaravelData\Optional;
 
 /**
  * The chat list a page at a time: the agents the viewer may see, newest chat activity first, each with its status,
@@ -89,13 +90,15 @@ final readonly class AgentList
         return $this->pageOf($this->pageRows($ranked), []);
     }
 
-    /** @param list<string> $ids */
+    /**
+     * @param  list<string>  $ids
+     */
     public function folded(array $ids): AgentPageData
     {
         $agents = $this->optionsOf($this->extra($ids, $this->pairChatIds()));
         $active = array_filter($agents, fn (AgentOptionData $agent) => $agent->sessionId !== null && ! $agent->isRetired);
 
-        return AgentPageData::from(['agents' => array_values($active), 'next' => null]);
+        return AgentPageData::from(['agents' => array_values($active), 'next' => Optional::create()]);
     }
 
     /**
@@ -116,7 +119,7 @@ final readonly class AgentList
     private function pageOf(array $read, array $extra): AgentPageData
     {
         $shown = array_slice($read, 0, self::PAGE_SIZE);
-        $next = null;
+        $next = Optional::create();
 
         if (count($read) > self::PAGE_SIZE) {
             $last = $shown[self::PAGE_SIZE - 1];
@@ -191,7 +194,7 @@ final readonly class AgentList
     private function ranked(array $pairIds): Builder
     {
         $members = InboxMember::query()->ofInboxes($pairIds)->ofActorType(Agent::storedType())->active()
-            ->agentInboxIds()
+            ->actorInboxIds()
             ->limit(InboxMember::ATTACHED_LIMIT);
 
         $activity = ChatMessage::query()->ofInboxes($pairIds)

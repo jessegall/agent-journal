@@ -6,6 +6,8 @@ export type {
     CountedProgressNode,
     DisclosureNode,
     DockCardEnvelope,
+    DockHeader,
+    DockIcon,
     DockLink,
     DockNode,
     DurationNode,
@@ -15,5 +17,4 @@ export type {
     StackNode,
     StateLabelNode,
     SubtitleNode,
-    TitleNode,
 } from "@/generated/types/shared";

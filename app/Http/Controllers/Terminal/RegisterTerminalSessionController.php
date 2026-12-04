@@ -6,8 +6,8 @@ namespace App\Http\Controllers\Terminal;
 
 use App\Agents\Commands\RegisterTerminalSession\RegisterTerminalSessionCommand;
 use App\Bus\Attributes\Dispatches;
-use App\Bus\Enums\CommandEntry;
 use App\Bus\Contracts\JournalCommands;
+use App\Bus\Enums\CommandEntry;
 use App\Http\Requests\Terminal\RegisterTerminalSessionRequest;
 use App\Projects\Exceptions\ProjectFolderRefused;
 use Illuminate\Http\JsonResponse;
@@ -31,11 +31,11 @@ final readonly class RegisterTerminalSessionController
         );
 
         try {
-            $sessionId = $commands->runAsJournal(CommandEntry::TerminalLink, 'terminal registration', $registration);
+            $registered = $commands->runAsJournal(CommandEntry::TerminalLink, 'terminal registration', $registration);
         } catch (ProjectFolderRefused) {
             return new JsonResponse(['code' => 'folder_unlinked'], 410);
         }
 
-        return new JsonResponse(['session' => $sessionId], 200, ['Cache-Control' => 'no-store']);
+        return new JsonResponse($registered, 200, ['Cache-Control' => 'no-store']);
     }
 }

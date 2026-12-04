@@ -17,7 +17,9 @@ final readonly class TakeProjectFromAgentHandler implements CommandHandler
 {
     public function __construct(private AgentProjectAssignment $assignment) {}
 
-    /** @return Generator<int, RestartAgentCommand> */
+    /**
+     * @return Generator<int, RestartAgentCommand>
+     */
     public function handle(TakeProjectFromAgentCommand $command): Generator
     {
         $agent = Agent::findLockedForPlacement($command->agentId);

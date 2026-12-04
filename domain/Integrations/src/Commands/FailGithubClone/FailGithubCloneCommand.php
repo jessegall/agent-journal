@@ -16,7 +16,9 @@ use App\Bus\Enums\CommandEntry;
 #[Entry(CommandEntry::DriverWorker)]
 final readonly class FailGithubCloneCommand extends Command
 {
-    /** @param list<string> $details */
+    /**
+     * @param  list<string>  $details
+     */
     public function __construct(
         public string $importId,
         public string $failure,
