@@ -3522,6 +3522,12 @@
         "module": "generated/types/chat/index.ts"
     },
     {
+        "class": "Domain\\Chat\\Enums\\ActivityMarkKind",
+        "owner": "chat",
+        "symbol": "ActivityMarkKind",
+        "module": "generated/types/chat/index.ts"
+    },
+    {
         "class": "Domain\\Chat\\Enums\\AgentLogLineType",
         "owner": "chat",
         "symbol": "AgentLogLineType",
@@ -3579,6 +3585,12 @@
         "class": "Domain\\Chat\\Http\\Pages\\NewChat\\NewChatPage",
         "owner": "chat",
         "symbol": "NewChatPage",
+        "module": "generated/types/chat/index.ts"
+    },
+    {
+        "class": "Domain\\Chat\\Resources\\ActivityMarkResource",
+        "owner": "chat",
+        "symbol": "ActivityMarkResource",
         "module": "generated/types/chat/index.ts"
     },
     {

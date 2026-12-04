@@ -23,6 +23,14 @@ vi.mock("@inertiajs/vue3", async () => ({
         post: (url: string, data: unknown) => posts.push({ url, data }),
     },
 }));
+const projectReads: Array<{ input: unknown; answer: (reply: unknown) => void }> = [];
+
+vi.mock("@shared/loaders", () => ({
+    chatAgentProjects: { key: "chat.agent-projects", prop: "load_chat_agent_projects" },
+    LoaderCancelled: class LoaderCancelled extends Error {},
+    load: (_loader: unknown, input: unknown) =>
+        new Promise((answer) => projectReads.push({ input, answer })),
+}));
 vi.mock("@shared/sessionStarts", () => ({
     stopAgent: (agent: string) => ({ url: `/agents/${agent}/stop` }),
 }));
@@ -66,6 +74,7 @@ describe("AgentMenu", () => {
     beforeEach(() => {
         visits.length = 0;
         posts.length = 0;
+        projectReads.length = 0;
         document.body.innerHTML = "";
         useChatSplit().close();
     });
@@ -186,5 +195,31 @@ describe("AgentMenu", () => {
         const menu = await openMenu(agentWith({ canEditDispatch: false }));
 
         expect(menu.find("[data-dispatch-settings]").exists()).toBe(false);
+    });
+
+    it("shows each dispatch right as a switch, not a tick", async () => {
+        const menu = await openMenu(agentWith({ canEditDispatch: true, canDispatch: true, canDispatchNative: false }));
+
+        expect(menu.get("[data-dispatch-journal]").find("[data-switch-mark]").exists()).toBe(true);
+        expect(menu.get("[data-dispatch-native]").find("[data-switch-mark]").exists()).toBe(true);
+    });
+
+    it("reads the agent's projects through their loader and keeps the same dialog while they load", async () => {
+        const menu = await openMenu(agentWith({ canEditProjects: true }));
+
+        await menu.get("[data-agent-projects-menu]").trigger("click");
+        await flushPromises();
+        const loading = document.body.querySelector("[data-agent-projects]");
+
+        expect(projectReads.map((read) => read.input)).toEqual([{ agentId: "agent-1" }]);
+        projectReads[0]?.answer({
+            status: "ok",
+            value: { agentId: "agent-1", revision: 3, assigned: [], choices: [], isTerminal: true, terminalPath: "/work" },
+        });
+        await flushPromises();
+
+        expect(document.body.querySelector("[data-agent-projects]")).toBe(loading);
+        expect(loading?.textContent).toContain("/work");
+        menu.unmount();
     });
 });

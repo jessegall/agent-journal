@@ -12,7 +12,7 @@ import { ref } from "vue";
 
 /**
  * The agent's two dispatch rights in its menu, for the owner: journal subagents, and its driver's own, which is off
- * while the first is. Each is a checked menu item that sends its new value; the chat reads the committed one back.
+ * while the first is. Each is a switch in the menu that sends its new value; the chat reads the committed one back.
  */
 const props = defineProps<{ agent: AgentOptionData }>();
 
@@ -43,6 +43,7 @@ function toggle(setting: DispatchSetting, isEnabled: boolean): void {
         <Stack gap="none">
             <MenuItem
                 :checked="agent.canDispatch"
+                switch
                 :pending="pending === 'journal'"
                 data-dispatch-journal
                 @click="toggle('journal', !agent.canDispatch)"
@@ -52,6 +53,7 @@ function toggle(setting: DispatchSetting, isEnabled: boolean): void {
             </MenuItem>
             <MenuItem
                 :checked="agent.canDispatchNative"
+                switch
                 :pending="pending === 'native'"
                 :disabled="!agent.canDispatch"
                 data-dispatch-native

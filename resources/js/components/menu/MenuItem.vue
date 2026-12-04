@@ -5,11 +5,12 @@ import { computed, inject, ref } from "vue";
 import Icon from "@components/icon/Icon.vue";
 import { listBoxActiveKey } from "@components/display/listBoxActive";
 import Spinner from "@components/feedback/Spinner.vue";
+import SwitchMark from "@components/form/SwitchMark.vue";
 
 /**
  * One row of a Menu: a leading slot, the label and subline, and a trailing slot. It is a link with an href, else a
- * button; a ticked item is a menuitemcheckbox or menuitemradio, a pending item shows a spinner, and in a ListBox it is
- * an option with the active look.
+ * button; a ticked item is a menuitemcheckbox or menuitemradio, shown with a tick or, as a switch, with a switch; a
+ * pending item shows a spinner, and in a ListBox it is an option with the active look.
  */
 const props = withDefaults(
     defineProps<{
@@ -18,6 +19,7 @@ const props = withDefaults(
         href?: string | UrlMethodPair;
         type?: "button" | "submit";
         checked?: boolean;
+        switch?: boolean;
         radio?: boolean;
         pending?: boolean;
         disabled?: boolean;
@@ -29,6 +31,7 @@ const props = withDefaults(
         href: undefined,
         type: "button",
         checked: undefined,
+        switch: false,
         radio: false,
         pending: false,
         disabled: false,
@@ -86,7 +89,10 @@ function clickLinkOnSpace(event: KeyboardEvent): void {
         <span class="flex min-w-0 flex-1 flex-col">
             <slot />
         </span>
-        <template v-if="checked">
+        <template v-if="props.switch && checked !== undefined">
+            <SwitchMark :checked="checked" />
+        </template>
+        <template v-else-if="checked">
             <span class="flex shrink-0 items-center">
                 <Icon name="tick" :size="14" />
             </span>

@@ -2,11 +2,12 @@
 import Button from "@components/button/Button.vue";
 import Dialog from "@components/dialog/Dialog.vue";
 import HintText from "@components/Text/HintText.vue";
+import SkeletonLines from "@components/feedback/SkeletonLines.vue";
 import type { AgentOptionData, AgentProjectsData } from "@generated/types/chat";
 import { changeProjects } from "@generated/routes/chat";
 import { keyedPost } from "@shared/keyedPost";
 import { newRequestId } from "@shared/requestId";
-import { computed, ref } from "vue";
+import { computed, ref, watch } from "vue";
 import { useProjectChoices } from "../../../composables/useProjectChoices";
 import ProjectChoices from "./ProjectChoices.vue";
 
@@ -18,8 +19,17 @@ const props = defineProps<{
 }>();
 const emit = defineEmits<{ close: []; reopen: [reason: string] }>();
 
-const assigned = props.projects?.assigned ?? [];
-const choices = useProjectChoices(assigned, assigned.find((project) => project.isMain)?.projectId ?? null);
+const choices = useProjectChoices([], null);
+
+// The agent's current projects arrive after the dialog opened, and again after a reopen: the choices start from them.
+watch(
+    () => props.projects,
+    (projects) => {
+        const assigned = projects?.assigned ?? [];
+        choices.reset(assigned, assigned.find((project) => project.isMain)?.projectId ?? null);
+    },
+    { immediate: true },
+);
 const isSending = ref(false);
 const localRefusal = ref("");
 const shownRefusal = computed(() => localRefusal.value || props.refusal);
@@ -79,9 +89,9 @@ function save(): void {
         :return-focus="returnFocus"
         @close="emit('close')"
     >
-        <div class="flex flex-col gap-3" data-agent-projects>
+        <div class="flex min-h-48 flex-col gap-3" data-agent-projects>
             <template v-if="projects === undefined && !shownRefusal">
-                <p role="status">Loading projects…</p>
+                <SkeletonLines :count="4" label="Loading projects" />
             </template>
             <template v-else-if="projects?.isTerminal">
                 <p v-if="projects.terminalPath !== null">{{ projects.terminalPath }}</p>

@@ -6,7 +6,7 @@ import Icon from "@components/icon/Icon.vue";
 import IconButton from "@components/button/IconButton.vue";
 import Popover from "@components/menu/Popover.vue";
 import Spinner from "@components/feedback/Spinner.vue";
-import { router } from "@inertiajs/vue3";
+import { chatAgentProjects, load, LoaderCancelled } from "@shared/loaders";
 import type { AgentOptionData, AgentProjectsData } from "@generated/types/chat";
 import { computed, nextTick, ref, useTemplateRef, watch } from "vue";
 import AgentDispatchSettings from "./AgentDispatchSettings.vue";
@@ -105,24 +105,24 @@ function openProjects(reason?: string): void {
     projectRefusal.value = reason;
     const request = ++projectRequest;
 
-    router.reload({
-        only: ["agentProjects"],
-        data: { projectAgent: props.agent.id },
-        preserveErrors: true,
-        onSuccess: (page) => {
-            if (request === projectRequest) {
-                const choice = page.props.agentProjects as AgentProjectsData | null | undefined;
-                projects.value = choice ?? undefined;
+    load(chatAgentProjects, { agentId: props.agent.id }).then(
+        (answer) => {
+            if (request !== projectRequest) {
+                return;
+            }
 
-                if (choice == null) {
-                    projectRefusal.value = "Project choices are unavailable.";
-                }
+            if (answer.status === "ok") {
+                projects.value = answer.value;
+            } else {
+                projectRefusal.value = "Project choices are unavailable.";
             }
         },
-        onNetworkError: () => {
-            projectRefusal.value = "We could not load the projects.";
+        (error: Error) => {
+            if (request === projectRequest && !(error instanceof LoaderCancelled)) {
+                projectRefusal.value = "We could not load the projects.";
+            }
         },
-    });
+    );
 }
 
 function closeProjects(): void {
@@ -230,32 +230,40 @@ function endSession(): void {
                         <AgentDispatchSettings :agent="agent" />
                     </div>
                 </template>
-                <div class="px-1.5 py-1">
+                <template v-if="agent.canEditProjects">
+                    <div class="border-t border-line px-1.5 py-1">
+                        <Button
+                            variant="bare"
+                            type="button"
+                            class="flex w-full items-center gap-2 rounded-field px-1.5 py-1 text-left hover:bg-hover focus-visible:bg-hover"
+                            aria-haspopup="dialog"
+                            data-agent-projects-menu
+                            @click="openProjects()"
+                        >
+                            <NameBlock tight>
+                                <template #title>Projects</template>
+                                <template #subline>The folders it works in</template>
+                            </NameBlock>
+                            <span v-if="agent.pendingRestart?.includes('projects')" title="Restarting">
+                                <Spinner />
+                                <span class="sr-only">Restarting</span>
+                            </span>
+                        </Button>
+                    </div>
+                </template>
+                <div class="border-t border-line px-1.5 py-1">
                     <Button
-                        v-if="agent.canEditProjects"
                         variant="bare"
                         type="button"
-                        class="flex w-full rounded-field px-1.5 py-1 text-left text-body hover:bg-hover focus-visible:bg-hover"
-                        aria-haspopup="dialog"
-                        data-agent-projects-menu
-                        @click="openProjects()"
-                    >
-                        Projects
-                        <span v-if="agent.pendingRestart?.includes('projects')" class="ml-auto" title="Restarting">
-                            <Spinner />
-                            <span class="sr-only">Restarting</span>
-                        </span>
-                    </Button>
-                    <Button
-                        variant="bare"
-                        type="button"
-                        class="flex w-full flex-col items-start rounded-field px-1.5 py-1 text-left leading-[1.25] hover:bg-hover focus-visible:bg-hover"
+                        class="flex w-full items-center rounded-field px-1.5 py-1 text-left hover:bg-hover focus-visible:bg-hover"
                         aria-haspopup="dialog"
                         data-switch-driver
                         @click="switchDriver"
                     >
-                        <span class="text-body text-text">Change provider or account</span>
-                        <small class="text-badge text-text-3">Use a different sign-in or model</small>
+                        <NameBlock tight>
+                            <template #title>Change provider or account</template>
+                            <template #subline>Use a different sign-in or model</template>
+                        </NameBlock>
                     </Button>
                 </div>
                 <div class="border-t border-line px-1.5 py-1">
@@ -288,7 +296,6 @@ function endSession(): void {
         </Popover>
         <AgentProjectsDialog
             v-if="isProjectsAsked"
-            :key="projects?.revision ?? 'loading'"
             :agent="agent"
             :projects="projects"
             :return-focus="anchor ?? undefined"

@@ -24,7 +24,7 @@ final class ConversationRequest extends FormRequest
      */
     public function rules(): array
     {
-        return ['projectAgent' => ['sometimes', 'ulid']];
+        return [];
     }
 
     /**
@@ -43,15 +43,6 @@ final class ConversationRequest extends FormRequest
     public function dockToken(): string|null
     {
         return $this->header(self::DOCK_HEADER);
-    }
-
-    public function projectAgent(): string|null
-    {
-        if (! $this->has('projectAgent')) {
-            return null;
-        }
-
-        return $this->string('projectAgent')->lower()->toString();
     }
 
     /**

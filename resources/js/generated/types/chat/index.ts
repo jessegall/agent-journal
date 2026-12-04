@@ -1,5 +1,15 @@
 import { ProfileResource, ProjectChoiceData, SessionActivityStatus, DispatchSetting, StatusActionType, AgentPresence, AgentAction, RestartSetting, AgentProjectResource, UploadResource, RunningCommandData } from '../core';
 import { DockCardEnvelope } from '../shared';
+export type ActivityMarkKind = 'skill_read' | 'memory_saved' | 'memory_revised' | 'memory_weighed';
+export type ActivityMarkResource = {
+readonly id: string,
+readonly actorType: string,
+readonly actorId: string,
+readonly kind: ActivityMarkKind,
+readonly subject: string,
+readonly createdAt: string | null,
+readonly updatedAt: string | null,
+};
 export type AgentDispatchInput = {
 readonly agentId: string,
 readonly setting: DispatchSetting,

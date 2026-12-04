@@ -8,6 +8,12 @@ export function useProjectChoices(
     const chosen = ref([...first]);
     const mainProjectId = ref<string | null>(firstMain ?? first[0]?.projectId ?? null);
 
+    /** Starts over from these projects, as when the agent's current projects arrive. */
+    function reset(projects: readonly { projectId: string; mode: WorkspaceMode }[], main: string | null): void {
+        chosen.value = [...projects];
+        mainProjectId.value = main ?? projects[0]?.projectId ?? null;
+    }
+
     function toggle(projectId: string, isOn: boolean): void {
         if (isOn) {
             chosen.value = [...chosen.value, { projectId, mode: "direct" }];
@@ -38,5 +44,5 @@ export function useProjectChoices(
 
     const body = computed(() => ({ projects: chosen.value, mainProjectId: mainProjectId.value }));
 
-    return { chosen, toggle, setMode, makeMain, choose, body };
+    return { chosen, toggle, setMode, makeMain, choose, reset, body };
 }

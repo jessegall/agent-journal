@@ -2,27 +2,29 @@
 
 declare(strict_types=1);
 
-namespace Domain\Chat\Support;
+namespace Domain\Chat\Http\Loaders;
 
 use App\Agents\Models\Agent;
 use App\Agents\Models\AgentProject;
 use App\Agents\Models\AgentSession;
 use App\Http\Pages\Projects\Resolvers\ProjectChoicesResolver;
-use App\Projects\ConnectionsOwnerAccess;
 use App\Projects\Models\HostMachineFolder;
+use App\Sessions\Contracts\AgentDirectory;
+use Domain\Chat\Data\AgentInput;
 use Domain\Chat\Data\AgentProjectsData;
 
-final readonly class AgentProjectsReader
+/**
+ * The projects one agent is given and those the owner can give it, read when its Projects dialog opens; only the owner
+ * reads them, and only of an agent the owner can see.
+ */
+final readonly class AgentProjectsLoader
 {
-    public function __construct(private ProjectChoicesResolver $choices, private ConnectionsOwnerAccess $access) {}
+    public function __construct(private ProjectChoicesResolver $choices, private AgentDirectory $agents) {}
 
-    public function read(string $agentId): AgentProjectsData|null
+    public function __invoke(AgentInput $input): AgentProjectsData
     {
-        if (! $this->access->isGranted()) {
-            return null;
-        }
-
-        $agent = Agent::findExisting($agentId);
+        $this->agents->visibleAgent($input->agentId);
+        $agent = Agent::findExisting($input->agentId);
         $session = AgentSession::findLatestOf($agent->id);
         $folderId = $session?->host_machine_folder_id;
         $assigned = AgentProject::findOfAgent($agent->id);

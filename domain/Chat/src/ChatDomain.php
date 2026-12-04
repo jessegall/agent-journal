@@ -12,6 +12,7 @@ use App\Http\Navigation\Contracts\LoaderProvider;
 use App\Http\Navigation\Declarations\Loader;
 use App\Mcp\Contracts\McpToolProvider;
 use App\Messages\MessageSearchAccess;
+use App\Projects\ConnectionsOwnerCheck;
 use App\Search\Contracts\MessageSearch;
 use App\Skills\Contracts\SkillProvider;
 use App\Support\Exports;
@@ -20,6 +21,7 @@ use Domain\Chat\Commands\StartChat\StartChatCommand;
 use Domain\Chat\Events\ChatMessageChanged;
 use Domain\Chat\Events\DockChanged;
 use Domain\Chat\Http\Loaders\AgentPageLoader;
+use Domain\Chat\Http\Loaders\AgentProjectsLoader;
 use Domain\Chat\Http\Loaders\ChatCandidatesLoader;
 use Domain\Chat\Http\Loaders\ChatRowsLoader;
 use Domain\Chat\Http\Loaders\FoldedChatsLoader;
@@ -86,6 +88,7 @@ final class ChatDomain extends Domain implements
             Loader::make('folded-chats', FoldedChatsLoader::class),
             Loader::make('subagents', SubagentsLoader::class),
             Loader::make('subagent-chat', SubagentChatLoader::class),
+            Loader::make('agent-projects', AgentProjectsLoader::class)->visibleWhen(ConnectionsOwnerCheck::class),
         ];
     }
 
