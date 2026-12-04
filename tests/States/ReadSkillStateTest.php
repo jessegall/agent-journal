@@ -15,6 +15,7 @@ use App\States\AgentState;
 use App\States\ReadSkillState;
 use App\States\StartPayloads\SessionStart;
 use App\States\StateBuilder;
+use App\States\ToolWorkRootState;
 use App\Support\Files\Enums\Place;
 use Tests\Fixtures\Hooks\ListedCommandParser;
 use Tests\Support\Assertions\StateAssert;
@@ -71,6 +72,15 @@ final class ReadSkillStateTest extends TestCase
             ->event($late, fn (StateAssert $state) => $state->where('skillKeys', ['alpha']))
             ->event($this->read('alpha'), fn (StateAssert $state) => $state->where('skillKeys', []))
             ->event($first, fn (StateAssert $state) => $state->where('skillKeys', [])));
+
+        $root = new ToolWorkRootState(new SessionStart($this->session->target));
+        $fresh = $this->asked('alpha');
+
+        $this->journal
+            ->stateOn('Writer', $root, fn (StateHandle $state) => $state
+                ->event($fresh, fn (StateAssert $stack) => $stack->pushed($this->reading)))
+            ->stateOn('Writer', $this->reading, fn (StateHandle $reading) => $reading
+                ->steps([], fn (StateAssert $state) => $state->where('skillKeys', ['alpha'])->isLive()));
     }
 
     public function test_pushed_empty_it_stays_live_requests_nothing_and_refuses_nothing(): void

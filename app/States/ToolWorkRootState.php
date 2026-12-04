@@ -15,15 +15,26 @@ use Generator;
 #[StateType('core.tools.root', schemaVersion: 1)]
 final class ToolWorkRootState extends SessionRootState
 {
+    private const int REMEMBERED_REQUEST_LIMIT = 50;
+
+    /** @var list<string> */
+    private array $skillReadRequestIds = [];
+
     /** @return Generator<int, AgentState> */
     public function onSkillReadAsked(SkillReadAsked $event): Generator
     {
-        if ($event->sessionId === $this->target->sessionId) {
-            $reading = new ReadSkillState(new SessionStart($this->target));
-            $reading->onSkillReadAsked($event);
-
-            yield $reading;
+        if ($event->sessionId !== $this->target->sessionId || in_array($event->askId, $this->skillReadRequestIds, true)) {
+            return;
         }
+
+        $this->skillReadRequestIds = array_slice(
+            [...$this->skillReadRequestIds, $event->askId],
+            -self::REMEMBERED_REQUEST_LIMIT,
+        );
+        $reading = new ReadSkillState(new SessionStart($this->target));
+        $reading->onSkillReadAsked($event);
+
+        yield $reading;
     }
 
     /** @return Generator<int, AgentState> */
