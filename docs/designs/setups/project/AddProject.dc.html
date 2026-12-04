@@ -24,7 +24,7 @@
     <sc-if value="{{isWays}}" hint-placeholder-val="{{true}}">
       <p class="jr-field-label">Where are the project's files?</p>
       <nav class="jr-option-cards" aria-label="Ways to add a project">
-        <button type="button" class="jr-option-card">
+        <button type="button" class="jr-option-card" onClick="{{goGh}}">
           <span class="jr-option-card-mark"><svg width="18" height="18" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g transform="scale(.6667)"><path vector-effect="non-scaling-stroke" d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"/></g></svg></span>
           <span class="jr-option-card-text"><span class="jr-option-card-title">Connect a GitHub repository</span><span class="jr-option-card-desc">Copy one of your repositories into a new project.</span></span>
           <svg class="jr-option-card-chev" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3.5 10.5 8 6 12.5"/></svg>
@@ -44,6 +44,77 @@
           </button>
         </sc-if>
       </nav>
+    </sc-if>
+
+    <sc-if value="{{isGh}}" hint-placeholder-val="{{false}}">
+      <p class="jr-field-label">The journal needs your GitHub login to list your repositories and copy the one you choose.</p>
+      <nav class="jr-option-cards" aria-label="Ways to connect to GitHub">
+        <sc-if value="{{ghFound}}" hint-placeholder-val="{{false}}">
+          <button type="button" class="jr-option-card" onClick="{{goRepos}}">
+            <span class="jr-option-card-mark"><svg width="18" height="18" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="12" height="10" rx="1.5"/><path d="M5 6.5l2 1.5-2 1.5M8.5 10h2.5"/></svg></span>
+            <span class="jr-option-card-text"><span class="jr-option-card-title">Use the GitHub login on this computer</span><span class="jr-option-card-desc">{{foundText}}</span></span>
+            <svg class="jr-option-card-chev" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3.5 10.5 8 6 12.5"/></svg>
+          </button>
+        </sc-if>
+        <button type="button" class="jr-option-card" onClick="{{goGhSigning}}">
+          <span class="jr-option-card-mark"><svg width="18" height="18" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g transform="scale(.6667)"><path vector-effect="non-scaling-stroke" d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"/></g></svg></span>
+          <span class="jr-option-card-text"><span class="jr-option-card-title">Sign in with GitHub</span><span class="jr-option-card-desc">GitHub opens in a new tab, where you allow the journal to read and copy your repositories.</span></span>
+          <svg class="jr-option-card-chev" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3.5 10.5 8 6 12.5"/></svg>
+        </button>
+        <button type="button" class="jr-option-card" onClick="{{goGhToken}}">
+          <span class="jr-option-card-mark"><svg width="18" height="18" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5.5" cy="10.5" r="2.5"/><path d="M7.3 8.7 13 3M11 5l1.5 1.5"/></svg></span>
+          <span class="jr-option-card-text"><span class="jr-option-card-title">Paste a token</span><span class="jr-option-card-desc">Paste a personal access token you made in GitHub's settings.</span></span>
+          <svg class="jr-option-card-chev" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3.5 10.5 8 6 12.5"/></svg>
+        </button>
+        <sc-if value="{{showCommandWay}}" hint-placeholder-val="{{true}}">
+          <button type="button" class="jr-option-card" onClick="{{goGhCommand}}">
+            <span class="jr-option-card-mark"><svg width="18" height="18" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="12" height="10" rx="1.5"/><path d="M5 6.5l2 1.5-2 1.5M8.5 10h2.5"/></svg></span>
+            <span class="jr-option-card-text"><span class="jr-option-card-title">Use the GitHub login on your own computer</span><span class="jr-option-card-desc">This journal runs on a server, so it cannot see your computer. Run one command there and it sends your GitHub CLI login to the server.</span></span>
+            <svg class="jr-option-card-chev" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3.5 10.5 8 6 12.5"/></svg>
+          </button>
+        </sc-if>
+      </nav>
+    </sc-if>
+
+    <sc-if value="{{isGhSigning}}" hint-placeholder-val="{{false}}">
+      <div class="jr-empty spacious" role="status">
+        <span class="jr-spinner large" style="margin-bottom: 12px"></span>
+        <p class="jr-empty-title">GitHub opened in a new tab</p>
+        <p class="jr-empty-text">Allow the journal there, and this dialog moves on by itself.</p>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{isGhToken}}" hint-placeholder-val="{{false}}">
+      <p class="jr-field-label">Make a personal access token in GitHub, under Settings, Developer settings. Give it access to your repositories, then paste it here.</p>
+      <label class="jr-field-label" for="dlg-gh-token">Personal access token</label>
+      <input class="jr-input" id="dlg-gh-token" type="password" placeholder="github_pat_…" autocomplete="off">
+      <p class="jr-meta">The journal stores it encrypted and uses it only to list and copy your repositories.</p>
+    </sc-if>
+
+    <sc-if value="{{isGhCommand}}" hint-placeholder-val="{{false}}">
+      <p class="jr-field-label">On your computer, where you are signed in to the GitHub CLI, open a terminal and run this command. It sends that GitHub login to this server.</p>
+      <div class="jr-terminal">
+        <div class="jr-terminal-bar"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="12" height="10" rx="1.5"/><path d="M5 6.5l2 1.5-2 1.5M8.5 10h2.5"/></svg><span>Terminal</span><span class="jr-grow"></span><button type="button" class="jr-terminal-action">Show</button><button type="button" class="jr-terminal-action">Copy</button></div>
+        <pre class="jr-terminal-body">••••••••••••••••••••••••••••••••</pre>
+      </div>
+      <p class="jr-state busy" role="status"><span class="jr-spinner"></span>Waiting for the command to run. This dialog moves on by itself.</p>
+    </sc-if>
+
+    <sc-if value="{{isRepos}}" hint-placeholder-val="{{false}}">
+      <p class="jr-field-label">Your repositories on GitHub, signed in as octo.</p>
+      <div class="jr-select-panel resources" role="listbox" aria-label="Repositories">
+        <div class="jr-search"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="7" cy="7" r="4.5"/><path d="M10.4 10.4L14 14"/></svg><input class="jr-search-input" aria-label="Search repositories" placeholder="Search repositories"></div>
+        <div class="jr-select-options">
+          <sc-for list="{{repos}}" as="repo" hint-placeholder-count="4">
+            <button type="button" class="jr-menu-item" role="option" onClick="{{pickFolder}}">
+              <span class="jr-resource-item">
+                <span class="jr-resource-tile"><svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g transform="scale(.6667)"><path vector-effect="non-scaling-stroke" d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"/></g></svg></span>
+                <span class="jr-resource-text"><span class="jr-resource-name">{{repo.name}}</span><span class="jr-resource-line">{{repo.line}}</span></span>
+              </span>
+            </button>
+          </sc-for>
+        </div>
+      </div>
     </sc-if>
 
     <sc-if value="{{isLocal}}" hint-placeholder-val="{{false}}">
@@ -84,6 +155,7 @@
   <div class="jr-dialog-footer">
     <sc-if value="{{isWays}}" hint-placeholder-val="{{true}}"><button type="button" class="jr-button ghost md">Cancel</button></sc-if>
     <sc-if value="{{isWaiting}}" hint-placeholder-val="{{false}}"><button type="button" class="jr-button ghost md" onClick="{{goWays}}">Cancel</button></sc-if>
+    <sc-if value="{{isGhToken}}" hint-placeholder-val="{{false}}"><button type="button" class="jr-button ghost md" onClick="{{goGh}}">Back</button><button type="button" class="jr-button primary md" onClick="{{goRepos}}">Connect</button></sc-if>
     <sc-if value="{{isConnected}}" hint-placeholder-val="{{false}}">
       <button type="button" class="jr-button bordered md" onClick="{{goWays}}">Connect another project</button>
       <button type="button" class="jr-button primary md">Open project</button>
@@ -92,29 +164,31 @@
 </div>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"screen":{"editor":"enum","options":["ways","local","connecting","connected"],"default":"ways"},"hosted":{"editor":"boolean","default":true},"dark":{"editor":"boolean","default":false},"$preview":{"width":620,"height":640}}'>
+<script type="text/x-dc" data-dc-script data-props='{"screen":{"editor":"enum","options":["ways","gh","ghSigning","ghToken","ghCommand","repos","local","connecting","connected"],"default":"ways"},"hosted":{"editor":"boolean","default":true},"ghFound":{"editor":"boolean","default":false},"dark":{"editor":"boolean","default":false},"$preview":{"width":620,"height":640}}'>
 class Component extends DCLogic {
   constructor(props) { super(props); this.state = { screen: null }; }
   componentDidUpdate() {
     const screen = this.state.screen;
-    if (this.timer || (screen !== 'local' && screen !== 'connecting')) return;
-    this.timer = setTimeout(() => { this.timer = null; this.setState({ screen: 'connected' }); }, 3000);
+    if (this.timer || (screen !== 'local' && screen !== 'connecting' && screen !== 'ghSigning' && screen !== 'ghCommand')) return;
+    const next = screen === 'ghSigning' || screen === 'ghCommand' ? 'repos' : 'connected';
+    this.timer = setTimeout(() => { this.timer = null; this.setState({ screen: next }); }, 3000);
   }
   componentWillUnmount() { clearTimeout(this.timer); }
   renderVals() {
     const screen = this.state.screen ?? this.props.screen ?? 'ways';
     const hosted = this.props.hosted ?? true;
+    const ghFound = this.props.ghFound ?? !hosted;
     const go = (s) => () => this.setState({ screen: s });
-    const titles = { ways: 'Add project', local: 'Connect your local project', connecting: 'Add project', connected: 'Connected your project' };
+    const titles = { ways: 'Add project', gh: 'Connect to GitHub', ghSigning: 'Sign in with GitHub', ghToken: 'Paste a token', ghCommand: 'GitHub login on your computer', repos: 'Choose a repository', local: 'Connect your local project', connecting: 'Add project', connected: 'Connected your project' };
     return {
       rootClass: this.props.dark ? 'jl dark' : 'jl',
       title: titles[screen],
       hosted, onMachine: !hosted,
-      canGoBack: screen === 'local',
+      canGoBack: screen !== 'ways' && screen !== 'connecting' && screen !== 'connected',
       isWays: screen === 'ways', isLocal: screen === 'local', isConnecting: screen === 'connecting', isConnected: screen === 'connected',
-      isWaiting: screen === 'local' || screen === 'connecting',
+      isWaiting: screen === 'local' || screen === 'connecting' || screen === 'ghSigning' || screen === 'ghCommand' || screen === 'gh' || screen === 'repos', isGh: screen === 'gh', isGhSigning: screen === 'ghSigning', isGhToken: screen === 'ghToken', isGhCommand: screen === 'ghCommand', isRepos: screen === 'repos', ghFound, showCommandWay: hosted && !ghFound, foundText: hosted ? 'The journal\'s runner on your computer found the GitHub CLI, signed in as octo. You run nothing.' : 'The GitHub CLI on this computer is signed in as octo. You run nothing.', repos: [{ name: 'octo/website', line: 'Updated yesterday' }, { name: 'octo/agent-journal', line: 'Updated 2 hours ago' }, { name: 'octo/billing-service', line: 'Private · updated 3 days ago' }],
       connectedLine: hosted ? "Octo's MacBook · /Users/octo/code/agent-journal" : '/Users/octo/code/agent-journal',
-      goWays: go('ways'), goLocal: go('local'), pickFolder: go('connecting')
+      goWays: go('ways'), goGh: go('gh'), goGhSigning: go('ghSigning'), goGhToken: go('ghToken'), goGhCommand: go('ghCommand'), goRepos: go('repos'), goLocal: go('local'), pickFolder: go('connecting')
     };
   }
 }
