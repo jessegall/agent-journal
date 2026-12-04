@@ -6,10 +6,11 @@ namespace App\Http\Pages;
 
 use App\Http\Navigation\Contracts\LoaderProvider;
 use App\Http\Navigation\Contracts\NavigationProvider;
+use App\Http\Loaders\Projects\GithubRepositoriesLoader;
 use App\Http\Navigation\Declarations\DomainClient;
+use App\Http\Navigation\Declarations\Loader;
 use App\Http\Navigation\Declarations\NavigationItem;
 use App\Http\Navigation\Enums\Icon;
-use App\Http\Pages\Projects\ProjectsPage;
 use App\Projects\ConnectionsOwnerCheck;
 use App\Projects\Data\CloneProgressData;
 use App\Projects\Data\FolderSearchData;
@@ -40,7 +41,10 @@ final class ConnectionsPages implements LoaderProvider, NavigationProvider, Type
      */
     public function loaders(): array
     {
-        return ProjectsPage::loaders();
+        return [
+            Loader::make('github-repositories', GithubRepositoriesLoader::class)
+                ->visibleWhen(ConnectionsOwnerCheck::class),
+        ];
     }
 
     /**

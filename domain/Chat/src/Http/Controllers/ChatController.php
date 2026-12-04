@@ -6,6 +6,7 @@ namespace Domain\Chat\Http\Controllers;
 
 use App\Http\Attributes\Live;
 use App\Http\Contracts\LivePageProps;
+use App\Http\Pages\Projects\ProjectDialogProps;
 use Closure;
 use Domain\Chat\Data\AgentProjectsData;
 use Domain\Chat\Data\ChatWindowData;
@@ -52,9 +53,14 @@ final readonly class ChatController
         return $this->render(self::PAGE, $request);
     }
 
-    public function newChat(ConversationRequest $request): Response
+    public function newChat(ConversationRequest $request, ProjectDialogProps $dialog): Response
     {
-        return $this->inertia->render(self::NEW_CHAT_PAGE, NewChatPage::from())->with('chat', $this->chat($request))->with('title', 'New chat');
+        $props = $this->live->page(NewChatPage::from(), ['projectChoices']);
+
+        return $this->inertia->render(self::NEW_CHAT_PAGE, $props)
+            ->with($dialog->onRequest())
+            ->with('chat', $this->chat($request))
+            ->with('title', 'New chat');
     }
 
     public function conversation(ConversationRequest $request): Response

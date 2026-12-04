@@ -6,7 +6,7 @@ import { useListQuery } from "@shared/useListQuery";
 import { computed, ref, useTemplateRef } from "vue";
 import type { FolderSearchData } from "@generated/types/connections";
 import type { ProjectsPage } from "@shared/CoreTypes";
-import AddProjectDialog from "./partials/AddProjectDialog.vue";
+import AddProjectDialog from "@components/projects/AddProjectDialog.vue";
 import FolderReader from "./partials/FolderReader.vue";
 import ProjectReader from "./partials/ProjectReader.vue";
 

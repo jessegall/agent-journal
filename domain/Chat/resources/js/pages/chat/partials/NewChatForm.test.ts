@@ -1,7 +1,8 @@
 // @vitest-environment happy-dom
-import { flushPromises, mount } from "@vue/test-utils";
+import { enableAutoUnmount, flushPromises, mount } from "@vue/test-utils";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { defineComponent, h } from "vue";
+import { reactive } from "vue";
+import type { ProjectsPage } from "@shared/CoreTypes";
 
 type Outcome = {
     onAccepted: (flash: Record<string, unknown>) => void;
@@ -14,6 +15,9 @@ const posts: Array<{ url: string; body: Record<string, unknown>; key: string; ou
 let signedIn = true;
 let profileReady = true;
 const visits: string[] = [];
+const projectDialogProps = reactive<Partial<Pick<ProjectsPage, "exports" | "githubAccount" | "isLocalInstallation">>>({});
+const reloads: Array<{ only: string[]; onSuccess: () => Promise<void>; onFinish: () => void }> = [];
+enableAutoUnmount(afterEach);
 
 /** The accounts the start offers: both signed in, or none while no account is signed in. */
 function shownAccounts() {
@@ -51,12 +55,17 @@ function shownAccounts() {
 
 vi.mock("@inertiajs/vue3", () => ({
     Link: { props: ["href"], template: '<a :href="href"><slot /></a>' },
-    router: { visit: (url: string) => visits.push(url), reload: () => undefined, on: () => () => undefined },
+    router: {
+        visit: (url: string) => visits.push(url),
+        reload: (options: (typeof reloads)[number]) => reloads.push(options),
+        on: () => () => undefined,
+    },
+    useHttp: () => ({ processing: false }),
     usePage: () => ({
         url: "/",
         get props() {
             return {
-                viewer: { id: "user-dialog" },
+                viewer: { type: "owner", id: "user-dialog" },
                 installation: { name: "Journal", version: "6" },
                 drivers: [
                     {
@@ -86,6 +95,7 @@ vi.mock("@inertiajs/vue3", () => ({
                           },
                       ]
                     : [],
+                ...projectDialogProps,
             };
         },
     }),
@@ -106,6 +116,7 @@ function formText(view: ReturnType<typeof form>): string {
 
 function form() {
     return mount(NewChatForm, {
+        attachTo: document.body,
         props: {
             agentName: "Agent 4",
             profiles: [{ key: "agent", label: "Main agent", description: "Talks with you." }],
@@ -123,6 +134,10 @@ function form() {
 describe("the New chat form", () => {
     beforeEach(() => {
         posts.length = 0;
+        reloads.length = 0;
+        delete projectDialogProps.exports;
+        delete projectDialogProps.githubAccount;
+        delete projectDialogProps.isLocalInstallation;
         signedIn = true;
         profileReady = true;
         localStorage.clear();
@@ -149,9 +164,9 @@ describe("the New chat form", () => {
         await flushPromises();
         await view.get("[data-new-chat-title] input, input[data-new-chat-title]").setValue("Fix the queue");
         expect(view.find("[data-new-chat-message]").exists()).toBe(false);
-        expect(view.get("[data-new-chat-start]").text()).toBe("Start");
+        expect(view.get("form [data-new-chat-actions] button[type=submit]").text()).toBe("Start");
 
-        await view.get("[data-new-chat-start]").trigger("click");
+        await view.get("form").trigger("submit");
         posts[0].outcome.onFinish();
 
         expect(posts[0].body).toEqual({
@@ -169,12 +184,13 @@ describe("the New chat form", () => {
 
     it("selects several projects and sends the chosen starting folder", async () => {
         const view = form();
+        await view.get("[data-open-project-picker]").trigger("click");
         await view.get('[role="switch"][aria-label="Library"]').trigger("click");
         await view.get('[role="switch"][aria-label="Manual"]').trigger("click");
         const rows = view.findAll("[data-project-choice]");
         await rows[1].get("[data-starts-here]").trigger("click");
         await rows[0].get('[data-segment="worktree"]').trigger("click");
-        await view.get("[data-new-chat-start]").trigger("click");
+        await view.get("form").trigger("submit");
 
         expect(view.find('[role="switch"][aria-label="Archive"]').exists()).toBe(false);
         expect(posts[0].body).toMatchObject({
@@ -186,6 +202,29 @@ describe("the New chat form", () => {
         });
     });
 
+    it("opens the shared Add project dialog and offers a newly available project", async () => {
+        const view = form();
+        await view.setProps({ projectChoices: [] });
+
+        expect(view.get('[data-new-chat-row="project"]').text()).toContain("Project");
+        await view.get("[data-create-project]").trigger("click");
+        expect(reloads[0].only).toEqual(["exports", "exportAttempt", "isLocalInstallation", "githubAccount", "folderSearch"]);
+
+        projectDialogProps.exports = [];
+        projectDialogProps.githubAccount = { isConnected: false };
+        projectDialogProps.isLocalInstallation = false;
+        await reloads[0].onSuccess();
+        reloads[0].onFinish();
+        await flushPromises();
+        expect(document.body.querySelector("[data-add-project-dialog]")).not.toBeNull();
+
+        await view.setProps({
+            projectChoices: [{ id: "project-new", label: "New folder", isReady: true, allowsWorktrees: false }],
+        });
+        await view.get("[data-open-project-picker]").trigger("click");
+        expect(view.get('[role="switch"][aria-label="New folder"]').exists()).toBe(true);
+    });
+
     it("starts on another account with that account's own model and effort once it is chosen", async () => {
         const view = form();
         await flushPromises();
@@ -193,7 +232,7 @@ describe("the New chat form", () => {
         await flushPromises();
         await view.get('[data-agent-account="acc-2"]').trigger("click");
 
-        await view.get("[data-new-chat-start]").trigger("click");
+        await view.get("form").trigger("submit");
 
         expect(view.find("[data-agent-default]").exists()).toBe(false);
         expect(posts[0].body).toMatchObject({ accountId: "acc-2", model: "opus", effort: "low" });
@@ -230,7 +269,7 @@ describe("the New chat form", () => {
     it("keeps every choice after a refusal, says nothing was made and offers Start again", async () => {
         const view = form();
         await flushPromises();
-        await view.get("[data-new-chat-start]").trigger("click");
+        await view.get("form").trigger("submit");
 
         posts[0].outcome.onRefused("The account reached its usage limit");
         posts[0].outcome.onFinish();
@@ -243,12 +282,12 @@ describe("the New chat form", () => {
     it("keeps the same request key and body after a lost answer, so starting again finds the start", async () => {
         const view = form();
         await flushPromises();
-        await view.get("[data-new-chat-start]").trigger("click");
+        await view.get("form").trigger("submit");
         posts[0].outcome.onUncertain();
         posts[0].outcome.onFinish();
         await flushPromises();
 
-        await view.get("[data-new-chat-start]").trigger("click");
+        await view.get("form").trigger("submit");
 
         expect(posts[1].key).toBe(posts[0].key);
         expect(posts[1].body).toEqual(posts[0].body);
@@ -259,7 +298,8 @@ describe("the New chat form", () => {
         const view = form();
         await flushPromises();
 
-        expect(view.find("[data-no-account]").exists()).toBe(true);
+        expect(view.get("[data-no-account] p").text()).toBe("No account is signed in");
+        expect(view.get("[data-add-account]").classes()).toContain("border-border-2");
         expect(view.get("[data-new-chat-start]").attributes("disabled")).toBeDefined();
     });
 

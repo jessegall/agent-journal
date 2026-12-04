@@ -17,7 +17,7 @@ import { useProjectChoices } from "../../../composables/useProjectChoices";
 import { useStartDriverChoice } from "../../../composables/useStartDriverChoice";
 import { keepNewChatDraft, takeNewChatDraft } from "../../../newChatChoice";
 import AgentChoiceCard from "./AgentChoiceCard.vue";
-import ProjectChoices from "./ProjectChoices.vue";
+import NewChatProjectPicker from "./NewChatProjectPicker.vue";
 
 /**
  * New chat, centered on its page: it starts an agent of the chosen profile, the main agent unless another is picked,
@@ -130,7 +130,7 @@ function startFromAnywhere(event: KeyboardEvent): void {
 <template>
     <section class="m-auto flex w-full max-w-125 flex-col gap-3" aria-labelledby="new-chat-title" data-new-chat-form>
         <h1 id="new-chat-title" class="m-0 text-title font-medium text-text">New chat</h1>
-        <div class="flex flex-col" @keydown="startFromAnywhere">
+        <form class="flex flex-col" @submit.prevent="start" @keydown="startFromAnywhere">
             <div class="divide-y divide-border">
                 <Field inline id="new-chat-name" label="Name" v-slot="{ id }" class="py-2.5" data-new-chat-row="name">
                     <Input
@@ -142,7 +142,6 @@ function startFromAnywhere(event: KeyboardEvent): void {
                         :disabled="isStarting"
                         autofocus
                         data-new-chat-title
-                        @keydown.enter.prevent="start"
                     />
                 </Field>
                 <SettingRow compact width="medium" title="Profile" v-slot="{ titleId }" class="py-2.5" data-new-chat-row="profile">
@@ -154,23 +153,16 @@ function startFromAnywhere(event: KeyboardEvent): void {
                         data-new-chat-profile
                     />
                 </SettingRow>
-                <div class="py-2.5">
-                    <ProjectChoices :projects="readyProjects" :choices="projects" :disabled="isStarting" />
-                </div>
-                <SettingRow compact start title="Agent" class="py-2.5" data-new-chat-row="agent">
-                    <template v-if="startAccounts.length === 0">
-                        <p role="status" class="text-small text-text-3" data-profile-setup>
-                            Connect an account to start an agent.
-                        </p>
-                    </template>
-                    <template v-else-if="choice.startable.value.length === 0">
-                        <div class="flex items-center gap-2.5" data-no-account>
-                            <Icon name="users" :size="14" />
-                            <b class="text-title font-medium text-text">No account is signed in</b>
-                            <span class="flex-1"></span>
-                            <Button variant="primary" :href="accountsPage.url()" data-add-account
-                                >Add an account</Button
-                            >
+                <NewChatProjectPicker :projects="readyProjects" :choices="projects" :disabled="isStarting" />
+                <SettingRow compact title="Agent" class="py-2.5" data-new-chat-row="agent">
+                    <template v-if="choice.startable.value.length === 0">
+                        <div class="flex flex-wrap items-center gap-2.5" data-no-account>
+                            <p
+                                class="text-body text-text-3"
+                                role="status"
+                                :data-profile-setup="startAccounts.length === 0 ? '' : undefined"
+                            >No account is signed in</p>
+                            <Button variant="bordered" :href="accountsPage.url()" data-add-account>Add an account</Button>
                         </div>
                     </template>
                     <template v-else>
@@ -187,17 +179,16 @@ function startFromAnywhere(event: KeyboardEvent): void {
                     <Icon name="alert" :size="14" />{{ refusal }}
                 </p>
             </template>
-        </div>
-        <div class="flex justify-end">
-            <Button
-                variant="primary"
-                :pending="isStarting"
-                :disabled="notReady !== null"
-                :title="notReady ?? undefined"
-                data-new-chat-start
-                @click="start"
-                >{{ startLabel }}</Button
-            >
-        </div>
+            <div class="mt-4 flex" data-new-chat-actions>
+                <Button
+                    variant="primary"
+                    type="submit"
+                    :pending="isStarting"
+                    :disabled="notReady !== null"
+                    :title="notReady ?? undefined"
+                    data-new-chat-start
+                >{{ startLabel }}</Button>
+            </div>
+        </form>
     </section>
 </template>

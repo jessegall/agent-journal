@@ -33,13 +33,14 @@ import HintText from "@components/Text/HintText.vue";
  * which reports the folder's real path for the owner to confirm; on a journal of this machine Choose a folder opens
  * the browser's folder chooser first, to name the folder in the instructions.
  */
-const props = defineProps<{
+const props = withDefaults(defineProps<{
     exports: ProjectExportRowData[];
     attempt: ProjectExportAttemptData | null;
     isLocalInstallation: boolean;
     githubAccount: RepositoryAccountData;
     search?: FolderSearchData | null;
-}>();
+    refreshProps?: string[];
+}>(), { refreshProps: () => [] });
 
 type IssuedCommand = { attemptId: string; codeLine: string; expiresAt: string };
 
@@ -137,7 +138,7 @@ function linkFoundFolder(path: string): void {
     if (!props.search) return;
 
     sendPageAction(confirmSearch(), { id: props.search.id, path }, {
-        only: ["exports", "projects", "layout", "shown"],
+        only: ["exports", "projects", "layout", "shown", ...props.refreshProps],
         onSuccess: finish,
         onError: showRefusal,
     });
@@ -175,7 +176,7 @@ function confirmFolder(): void {
     if (props.attempt !== null) {
         notice.value = null;
         sendPageAction(confirmAttempt(props.attempt.id), {}, {
-            only: ["exports", "exportAttempt", "projects", "machineFolders", "layout", "shown"],
+            only: ["exports", "exportAttempt", "projects", "machineFolders", "layout", "shown", ...props.refreshProps],
             onSuccess: finish,
             onError: showRefusal,
         });
@@ -197,7 +198,7 @@ function addRepository(): void {
     replacedImport.value = last && ["failed", "cloned", "cancelled"].includes(last.status) ? last.id : null;
     isImportShown.value = true;
     router.post(address, data, {
-        only: ["projects", "exports", "githubAccount", "layout", "shown"],
+        only: ["projects", "exports", "githubAccount", "layout", "shown", ...props.refreshProps],
         preserveScroll: true,
         onError: (errors) => {
             isImportShown.value = false;
@@ -243,7 +244,10 @@ function finish(): void {
 
 function connectFolder(folder: ProjectExportRowData): void {
     const data = { exportId: folder.id, label: folder.id };
-    sendPageAction(connect(), data, { only: ["projects", "exports", "layout", "shown"], onSuccess: close });
+    sendPageAction(connect(), data, {
+        only: ["projects", "exports", "layout", "shown", ...props.refreshProps],
+        onSuccess: close,
+    });
 }
 </script>
 

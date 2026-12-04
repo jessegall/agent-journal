@@ -4,9 +4,6 @@ declare(strict_types=1);
 
 namespace App\Http\Pages\Projects;
 
-use App\Http\Loaders\Projects\GithubRepositoriesLoader;
-use App\Projects\ConnectionsOwnerCheck;
-use App\Http\Navigation\Declarations\Loader;
 use App\Http\Navigation\Enums\Icon;
 use App\Http\Pages\Attributes\Resolver;
 use App\Http\Pages\ListPage\Data\ListPageLayoutData;
@@ -80,15 +77,6 @@ final class ProjectsPage extends Data
             $this->exportRefusal,
             new PageNoticeData(Icon::Project, 'Choose a project', 'Choose a project or a connected folder to see it here.'),
         );
-    }
-
-    /** @return list<Loader> */
-    public static function loaders(): array
-    {
-        return [
-            Loader::make('github-repositories', GithubRepositoriesLoader::class)
-                ->visibleWhen(ConnectionsOwnerCheck::class)->onPage(self::ROUTE),
-        ];
     }
 
     public function title(): string

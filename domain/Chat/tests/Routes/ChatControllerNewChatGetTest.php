@@ -35,7 +35,17 @@ final class ChatControllerNewChatGetTest extends GuardedRouteEntryTestCase
                 ->where('chat.chats', [])
                 ->where('selectedProfileKey', ProfileBase::agent()->key)
                 ->where('profiles.0.key', ProfileBase::agent()->key)
-                ->etc(),
+                ->missing('exports')
+                ->missing('githubAccount')
+                ->etc()
+                ->reloadOnly(
+                    ['exports', 'exportAttempt', 'isLocalInstallation', 'githubAccount'],
+                    fn (AssertableInertia $reload) => $reload
+                        ->has('exports')
+                        ->has('exportAttempt')
+                        ->has('isLocalInstallation')
+                        ->has('githubAccount'),
+                ),
         );
 
         $this->assertSame($inboxes, Inbox::query()->count());

@@ -5,9 +5,8 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Connections;
 
 use App\Http\Contracts\LivePageProps;
-use App\Http\Enums\PageData;
+use App\Http\Pages\Projects\ProjectDialogProps;
 use App\Http\Pages\Projects\ProjectsPage;
-use App\Projects\Project\LocalFolderSearch;
 use Inertia\Response;
 use Inertia\ResponseFactory;
 
@@ -35,16 +34,9 @@ final readonly class ProjectsController
 
     public function __construct(private ResponseFactory $inertia, private LivePageProps $live) {}
 
-    public function index(LocalFolderSearch $search): Response
+    public function index(ProjectDialogProps $dialog): Response
     {
         $page = ProjectsPage::from();
-        $response = $this->inertia->render(self::PAGE, $this->live->page($page, self::LIVE));
-
-        if ($page->isLocalInstallation) {
-            $folderSearch = $this->live->readOn(PageData::FolderSearch, $search->current(...));
-            $response->with(PageData::FolderSearch->value, $folderSearch);
-        }
-
-        return $response;
+        return $this->inertia->render(self::PAGE, $this->live->page($page, self::LIVE))->with($dialog->folderSearch());
     }
 }
