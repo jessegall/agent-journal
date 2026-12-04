@@ -2,6 +2,7 @@ import type { PendingVisit } from "@inertiajs/core";
 import { router, usePage } from "@inertiajs/vue3";
 import { onBeforeUnmount, onMounted, reactive, readonly, ref } from "vue";
 import { LOADER_HEADER } from "@/framework/loaders";
+import { onLiveStatusChange } from "@/framework/liveTransport";
 import { login } from "@/routes";
 import { traceLive } from "./liveTrace";
 import { purge, trackProtectedRead } from "./protectedView";
@@ -341,6 +342,24 @@ function readPage(wanted: string[], ended: (end: PageReadEnd) => void): void {
 }
 
 const reads = new PageReadScheduler(readPage, (only) => only.forEach((name) => staleProps.add(name)));
+let connection: "initial" | "connected" | "lost" = "initial";
+
+function observeConnection(connected: boolean): void {
+    if (!connected) {
+        if (connection === "connected") {
+            connection = "lost";
+        }
+
+        return;
+    }
+
+    const reconnected = connection === "lost";
+    connection = "connected";
+
+    if (reconnected) {
+        markShownPropsDirty();
+    }
+}
 
 /**
  * A reload the Inertia live client started: a GET partial reload that names only live props of the page, some of
@@ -412,6 +431,7 @@ export function retryPageRead(): void {
  * Called by the shell when the user signs out or changes: nothing waits any more.
  */
 export function forgetPageChanges(): void {
+    connection = "initial";
     reads.forget();
     staleProps.clear();
 }
@@ -419,12 +439,13 @@ export function forgetPageChanges(): void {
 /**
  * Takes over every reload the live client starts while the shell is mounted: the live visit is cancelled and its
  * props are read as this tab's own read. A new page reads what a cancelled read left, and the window regaining focus
- * marks the live props dirty.
+ * marks the live props dirty. A reconnect also reads the deferred props whose protected views were cleared.
  */
 export function useLiveVisits(): void {
     const markFocused = () => markDirty();
     let stopBefore: (() => void) | undefined;
     let stopNavigate: (() => void) | undefined;
+    let stopStatus: (() => void) | undefined;
 
     onMounted(() => {
         stopBefore = router.on("before", (event) => {
@@ -440,11 +461,13 @@ export function useLiveVisits(): void {
             return false;
         });
         stopNavigate = router.on("navigate", () => reads.pageArrived());
+        stopStatus = onLiveStatusChange(observeConnection);
         window.addEventListener("focus", markFocused);
     });
     onBeforeUnmount(() => {
         stopBefore?.();
         stopNavigate?.();
+        stopStatus?.();
         window.removeEventListener("focus", markFocused);
     });
 }

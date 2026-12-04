@@ -19,6 +19,7 @@ type BeforeListener = (event: { detail: { visit: Visit } }) => boolean | void;
 const reloads: ReloadOptions[] = [];
 const ownBeforeAnswers: Array<boolean | void> = [];
 const listeners: { before: BeforeListener[]; navigate: Array<() => void> } = { before: [], navigate: [] };
+const statusListeners = new Set<(connected: boolean) => void>();
 const page = reactive({
     props: { page: { status: "ready" }, navigation: [] } as Record<string, unknown>,
     liveProps: { page: {}, navigation: {}, navigationCounts: {} } as Record<string, unknown>,
@@ -53,6 +54,13 @@ vi.mock("@inertiajs/vue3", () => ({
     },
 }));
 vi.mock("@/routes", () => ({ login: () => "/login" }));
+vi.mock("@/framework/liveTransport", () => ({
+    onLiveStatusChange: (listener: (connected: boolean) => void) => {
+        statusListeners.add(listener);
+
+        return () => statusListeners.delete(listener);
+    },
+}));
 vi.mock("./protectedView", () => ({ purge: vi.fn(), trackProtectedRead: () => () => undefined }));
 vi.mock("./liveTrace", () => ({ traceLive: vi.fn() }));
 
@@ -97,10 +105,54 @@ describe("usePageChanges", () => {
         ownBeforeAnswers.length = 0;
         listeners.before = [];
         listeners.navigate = [];
+        statusListeners.clear();
         vi.clearAllMocks();
     });
 
     afterEach(() => vi.useRealTimers());
+
+    it("leaves the first subscription alone and reads the held live props once per reconnect", async () => {
+        const { shell } = await changes();
+        const report = (connected: boolean) => statusListeners.forEach((listener) => listener(connected));
+
+        report(false);
+        report(true);
+        report(true);
+        expect(reloads).toHaveLength(0);
+
+        report(false);
+        report(false);
+        report(true);
+        report(true);
+        expect(reloads).toHaveLength(1);
+        expect(reloads[0]).toMatchObject({
+            only: ["page", "navigation"],
+            async: true,
+            preserveErrors: true,
+            preserveUrl: true,
+        });
+        expect(ownBeforeAnswers).toEqual([undefined]);
+        answer(reloads[0], "applied");
+
+        report(false);
+        report(true);
+        expect(reloads).toHaveLength(2);
+        shell.unmount();
+        expect(statusListeners.size).toBe(0);
+    });
+
+    it("treats a new viewer's first connection as the first subscription again", async () => {
+        const { forgetPageChanges, shell } = await changes();
+        const report = (connected: boolean) => statusListeners.forEach((listener) => listener(connected));
+
+        report(true);
+        report(false);
+        forgetPageChanges();
+        report(true);
+
+        expect(reloads).toHaveLength(0);
+        shell.unmount();
+    });
 
     it("cancels the live client reload and reads its props as its own async reload, let through", async () => {
         await changes();

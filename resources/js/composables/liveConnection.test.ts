@@ -21,7 +21,6 @@ vi.mock("@/echo", () => ({
 }));
 vi.mock("@inertiajs/vue3", () => ({ usePage: () => page, router: { on: vi.fn(), reload: vi.fn() } }));
 vi.mock("./usePageChanges", () => ({
-    markDirty: vi.fn(),
     markShownPropsDirty: vi.fn(),
     forgetPageChanges: vi.fn(),
     useLiveVisits: vi.fn(),
@@ -31,7 +30,7 @@ vi.mock("./protectedView", () => ({ clearProtectedViews: vi.fn(), purge: vi.fn()
 vi.mock("./useNotifications", () => ({ followNotificationsSignal: vi.fn(), reconcileNotifications: vi.fn(), stopFollowingNotifications: vi.fn() }));
 
 const { liveStage, retryLiveConnection, useLiveConnection } = await import("./useLiveConnection");
-const { markDirty, markShownPropsDirty } = await import("./usePageChanges");
+const { markShownPropsDirty } = await import("./usePageChanges");
 const { attachLiveConnection } = await import("@/framework/liveTransport");
 const { clearProtectedViews, purge } = await import("./protectedView");
 
@@ -53,29 +52,26 @@ describe("useLiveConnection", () => {
         vi.clearAllMocks();
     });
 
-    it("reads once to catch up when the channel is signed in to after the first render", () => {
+    it("does not read the page when the channel first subscribes", () => {
         const shell = mountShell();
 
         opened[0].handlers.onSubscribed();
 
-        expect(markDirty).toHaveBeenCalledOnce();
+        expect(markShownPropsDirty).not.toHaveBeenCalled();
         expect(liveStage.value).toBe("subscribed");
         shell.unmount();
     });
 
-    it("clears protected views when the transport is lost and reads every prop it shows once signed in again", () => {
+    it("clears protected views when an established connection is lost", () => {
         const shell = mountShell();
         opened[0].handlers.onSubscribed();
-        vi.mocked(markDirty).mockClear();
-        vi.mocked(markShownPropsDirty).mockClear();
 
         opened[0].handlers.onLost();
         expect(clearProtectedViews).toHaveBeenCalledOnce();
         expect(liveStage.value).toBe("connecting");
         opened[0].handlers.onSubscribed();
 
-        expect(markDirty).not.toHaveBeenCalled();
-        expect(markShownPropsDirty).toHaveBeenCalledOnce();
+        expect(markShownPropsDirty).not.toHaveBeenCalled();
         shell.unmount();
     });
 
@@ -103,7 +99,6 @@ describe("useLiveConnection", () => {
         expect(opened[0].leave).toHaveBeenCalledOnce();
         expect(purge).toHaveBeenCalledOnce();
         expect(opened[1].userId).toBe("user-2");
-        expect(markDirty).not.toHaveBeenCalled();
         expect(markShownPropsDirty).not.toHaveBeenCalled();
         // Following a user first lets go of any connection, then attaches the user's own.
         expect(vi.mocked(attachLiveConnection).mock.calls.map(([attached]) => attached)).toEqual([
