@@ -1,0 +1,36 @@
+{"v":3,"createdOnFiles":{"v":1,"at":"2026-12-04T21:30:00Z"},"title":"Journal setups","launch":{"view":"canvas"},"pages":[],
+"boards":{
+"Main.dc.html":{"x":0,"y":0,"w":1280,"h":800,"title":"1 · Welcome: the first open after install"},
+"ConnectHosted.dc.html":{"x":1360,"y":0,"w":1280,"h":800,"title":"2 · Connect a project (hosted journal)"},
+"LocalWaiting.dc.html":{"x":2720,"y":0,"w":1280,"h":800,"title":"3 · Use your local project: run the command"},
+"LocalFound.dc.html":{"x":4080,"y":0,"w":1280,"h":800,"title":"3a · The command found the folder"},
+"GithubPick.dc.html":{"x":5440,"y":0,"w":1280,"h":800,"title":"3b · From a GitHub repository"},
+"Done.dc.html":{"x":6800,"y":0,"w":1280,"h":800,"title":"4 · Done: the setup is completed"},
+"ConnectOnMachine.dc.html":{"x":0,"y":1300,"w":1280,"h":800,"title":"2 · Connect a project (journal on this machine)"},
+"FolderChoose.dc.html":{"x":1360,"y":1300,"w":1280,"h":800,"title":"3 · Choose a folder"},
+"FolderConnecting.dc.html":{"x":2720,"y":1300,"w":1280,"h":800,"title":"3a · Connecting the chosen folder"},
+"ConnectHostedDark.dc.html":{"x":0,"y":2600,"w":1280,"h":800,"title":"2 · Connect a project, hosted, dark"},
+"LocalWaitingDark.dc.html":{"x":1360,"y":2600,"w":1280,"h":800,"title":"3 · Use your local project, dark"},
+"ConnectOnMachineDark.dc.html":{"x":2720,"y":2600,"w":1280,"h":800,"title":"2 · Connect a project, this machine, dark"},
+"UpdateSetup.dc.html":{"x":0,"y":3900,"w":1280,"h":800,"title":"A setup an update brings"},
+"SettingsSetups.dc.html":{"x":1360,"y":3900,"w":1280,"h":800,"title":"Settings, Setups: every state"},
+"SettingsSetupsDark.dc.html":{"x":2720,"y":3900,"w":1280,"h":800,"title":"Settings, Setups, dark"},
+"DialogWays.dc.html":{"x":0,"y":5200,"w":620,"h":640,"title":"D1 · Add project, hosted","is_interactive":true},
+"DialogWaysMachine.dc.html":{"x":700,"y":5200,"w":620,"h":640,"title":"D1b · Add project, on this machine"},
+"DialogLocal.dc.html":{"x":1400,"y":5200,"w":620,"h":640,"title":"D2 · Connect your local project","is_interactive":true},
+"DialogConnecting.dc.html":{"x":2100,"y":5200,"w":620,"h":640,"title":"D3 · A chosen folder, connecting"},
+"DialogWaysDark.dc.html":{"x":2800,"y":5200,"w":620,"h":640,"title":"D1 · Add project, dark"},
+"DialogLocalDark.dc.html":{"x":3500,"y":5200,"w":620,"h":640,"title":"D2 · Connect your local project, dark"},
+"Setup.dc.html":{"x":0,"y":6300,"w":1280,"h":800,"title":"Play the welcome setup (switch hosted in Tweaks)","is_interactive":true}
+},
+"order":["Main.dc.html","ConnectHosted.dc.html","LocalWaiting.dc.html","LocalFound.dc.html","GithubPick.dc.html","Done.dc.html","ConnectOnMachine.dc.html","FolderChoose.dc.html","FolderConnecting.dc.html","ConnectHostedDark.dc.html","LocalWaitingDark.dc.html","ConnectOnMachineDark.dc.html","UpdateSetup.dc.html","SettingsSetups.dc.html","SettingsSetupsDark.dc.html","DialogWays.dc.html","DialogWaysMachine.dc.html","DialogLocal.dc.html","DialogConnecting.dc.html","DialogWaysDark.dc.html","DialogLocalDark.dc.html","Setup.dc.html"],
+"notes":{
+"t1":{"x":0,"y":-300,"text":"Welcome setup · hosted journal","kind":"title1","maxW":8080},
+"t2":{"x":0,"y":1000,"text":"Welcome setup · journal on this machine","kind":"title1","maxW":4000},
+"t3":{"x":0,"y":2300,"text":"Dark","kind":"title1","maxW":4000},
+"t4":{"x":0,"y":3600,"text":"Setup states: an update's setup, Settings › Setups","kind":"title1","maxW":4000},
+"t5":{"x":0,"y":4900,"text":"Add project dialog (task 4916)","kind":"title1","maxW":4120},
+"t6":{"x":0,"y":6000,"text":"Prototype","kind":"title1","maxW":1280}
+},
+"designSystems":[{"title":"Journal","namespace":"journal","artifact":"https://claude.ai/artifact/D72cUmKiffn5gGPjUnM7sp","version":null,"copiedAt":"2026-12-04T21:30:00Z"}]
+}

@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Settings, Setups</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="ds/journal/components/bundle.css">
+<link rel="stylesheet" href="journal.css">
+<link rel="stylesheet" href="setups.css">
+</head>
+<body>
+<x-dc>
+<helmet><style>body{margin:0}</style></helmet>
+<div class="{{rootClass}}" style="width: 1280px; height: 800px; padding: 0; display: block">
+<div class="st-page">
+  <nav class="st-side" aria-label="Settings">
+    <span class="st-side-item">General</span>
+    <span class="st-side-item">Accounts</span>
+    <span class="st-side-item">GitHub</span>
+    <span class="st-side-item">Agents</span>
+    <span class="st-side-item on" aria-current="page">Setups</span>
+  </nav>
+  <section class="st-main">
+    <header class="jr-page-header"><h1>Setups</h1><span class="jr-page-count" style="font-size: var(--text-small); color: var(--text-3)">4</span></header>
+    <div class="st-body">
+      <div class="st-list" role="list">
+        <sc-for list="{{rows}}" as="row" hint-placeholder-count="4">
+          <div class="jr-row two" role="listitem">
+            <span class="st-lead">
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3.5h10v9H3zM5.5 6.5h5M5.5 9h3"/></svg>
+              <sc-if value="{{row.isDone}}" hint-placeholder-val="{{false}}"><span class="st-badge" style="color: var(--tone-good)"><svg width="9" height="9" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-label="Completed" role="img"><path d="m3.5 8.5 3 3 6-7"/></svg></span></sc-if>
+              <sc-if value="{{row.isOpen}}" hint-placeholder-val="{{false}}"><span class="st-badge" style="color: var(--tone-work)"><svg width="9" height="9" viewBox="0 0 16 16" aria-label="Open" role="img"><circle cx="8" cy="8" r="5" fill="currentColor"/></svg></span></sc-if>
+            </span>
+            <span class="jr-name"><span class="jr-name-title">{{row.title}}</span><span class="jr-name-sub">{{row.sub}}</span></span>
+            <span class="jr-trail">
+              <sc-if value="{{row.canOpen}}" hint-placeholder-val="{{true}}">
+                <button type="button" class="jr-icon-button sm" aria-label="{{row.openLabel}}" title="{{row.openLabel}}"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3.5 11 8l-6 4.5z"/></svg></button>
+              </sc-if>
+              <sc-if value="{{row.canRestart}}" hint-placeholder-val="{{false}}">
+                <button type="button" class="jr-icon-button sm" aria-label="Restart" title="Restart"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8a5 5 0 1 0 1.6-3.7M3 2.5v2.8h2.8"/></svg></button>
+              </sc-if>
+            </span>
+          </div>
+        </sc-for>
+      </div>
+      <p class="ap-hint">A setup you put off with Not right now waits here. Restart one to go through it again from its first step.</p>
+    </div>
+  </section>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"dark":{"editor":"boolean","default":false},"$preview":{"width":1280,"height":800}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {
+      rootClass: this.props.dark ? 'jl dark' : 'jl',
+      rows: [
+        { title: 'Welcome setup', sub: 'Completed on 4 Dec 2026', isDone: true, isOpen: false, canOpen: false, canRestart: true, openLabel: 'Open' },
+        { title: '[Feature] setup', sub: 'Not done · put off on 5 Dec 2026', isDone: false, isOpen: false, canOpen: true, canRestart: false, openLabel: 'Open' },
+        { title: '[Feature] setup', sub: 'In progress · step 2 of 3', isDone: false, isOpen: true, canOpen: true, canRestart: true, openLabel: 'Continue' },
+        { title: '[Feature] setup', sub: 'Restarted · last completed on 1 Dec 2026', isDone: false, isOpen: true, canOpen: true, canRestart: false, openLabel: 'Continue' }
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>
