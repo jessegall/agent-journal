@@ -378,4 +378,21 @@ describe("ChatPane", () => {
         expect(pane.find("[data-chat-starting]").exists()).toBe(false);
         expect(document.activeElement).toBe(pane.get('[aria-label="Composer"] textarea').element);
     });
+
+    it("keeps the conversation and its composer once the owner wrote, while the agent starts after the message", async () => {
+        revealedProps.value = new Set(["window_chat_conversation"]);
+        const chat = chatWith("conversation-1");
+        const written = chat.conversation!.entries[0];
+        chat.conversation!.entries[0] = { ...written, author: "user:user-1", authorLabel: "Owner" };
+        chat.agents[0] = { ...chat.agents[0], status: chatAgentStatus("starting", "Starting the session") };
+
+        const pane = mount(ChatPane, {
+            attachTo: document.body,
+            props: { chat, loadMore: () => undefined, protectedProp: "window_chat_conversation" },
+        });
+        await flushPromises();
+
+        expect(pane.find("[data-chat-starting]").exists()).toBe(false);
+        expect(pane.find('[aria-label="Composer"]').exists()).toBe(true);
+    });
 });

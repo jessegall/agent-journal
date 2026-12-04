@@ -129,29 +129,6 @@ function closeSwitch(): void {
  */
 const timeline = useChatTimeline(conversation);
 
-// A new chat shows its starting screen until the agent's first message arrives, also after the owner wrote first.
-const startsChat = computed(() => {
-    const state = selected.value?.status.sessionStatus;
-    const hasAgentMessage = timeline.entries.value.some(
-        (entry) => entry.type === "message" && entry.author !== conversation.value?.viewer,
-    );
-
-    return (
-        !timeline.hasOlder.value &&
-        !hasAgentMessage &&
-        (state === "starting" || state === "failed" || state === "refused")
-    );
-});
-const runs = computed(() =>
-    chatRuns(conversation.value?.debugLines ?? [], selected.value?.status.sessionStatus ?? "idle"),
-);
-
-watch([startsChat, () => conversation.value?.inboxId], ([starting, inbox], [wasStarting, previous]) => {
-    if (!starting && wasStarting && inbox === previous) {
-        focusComposer();
-    }
-});
-
 const paneElement = useTemplateRef<HTMLElement>("paneElement");
 
 // After the user ended the agent's session, the keyboard continues in the composer.
@@ -184,6 +161,27 @@ const refused = computed(() =>
 const isEmptyChat = computed(
     () => timeline.entries.value.length === 0 && pending.value.length === 0 && refused.value.length === 0,
 );
+
+// A new chat shows its starting screen while its agent starts, before anything is written in it: once the owner wrote,
+// the conversation shows instead, however the start goes on.
+const startsChat = computed(() => {
+    const state = selected.value?.status.sessionStatus;
+
+    return (
+        isEmptyChat.value &&
+        !timeline.hasOlder.value &&
+        (state === "starting" || state === "failed" || state === "refused")
+    );
+});
+const runs = computed(() =>
+    chatRuns(conversation.value?.debugLines ?? [], selected.value?.status.sessionStatus ?? "idle"),
+);
+
+watch([startsChat, () => conversation.value?.inboxId], ([starting, inbox], [wasStarting, previous]) => {
+    if (!starting && wasStarting && inbox === previous) {
+        focusComposer();
+    }
+});
 
 const composerView = useTemplateRef<ComponentPublicInstance>("composerView");
 
