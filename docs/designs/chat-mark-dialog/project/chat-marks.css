@@ -79,7 +79,7 @@
 
 /* Option D: two rows of three dialogs; the state word in the strip; a terminal flush to the dialog's edges. */
 .cm-grid { display:grid; grid-template-columns:repeat(3, 460px); gap:28px; align-items:start; }
-.cm-state { display:inline-flex; align-items:center; gap:5px; }
+.cm-state { display:inline-flex; align-items:center; margin-left:auto; }
 .cm-flush { max-height:236px; border-radius:0; }
 .cm-time.bad { color:var(--danger); }
 .cm-tile .jr-icon-status { width:12px; height:12px; }
