@@ -196,11 +196,11 @@ watch([startsChat, () => conversation.value?.inboxId], ([starting, inbox], [wasS
     }
 });
 
-// A chat that opens with no message yet, its composer in the middle, takes the focus there at once.
+// Every chat that is shown, opened from the list, from a tab or just started, gives its composer the focus at once.
 watch(
     () => conversation.value?.inboxId,
     (inbox) => {
-        if (inbox !== undefined && isEmptyChat.value && !startsChat.value) {
+        if (inbox !== undefined && !startsChat.value) {
             focusComposer();
         }
     },

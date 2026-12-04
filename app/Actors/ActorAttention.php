@@ -7,7 +7,6 @@ namespace App\Actors;
 use App\Actors\Contracts\ActorAttention as ActorAttentionContract;
 use App\Actors\Contracts\AgentTextRenderer;
 use App\Agents\Data\AgentText;
-use App\Agents\Jobs\RunSession;
 use App\Agents\Models\Agent;
 use App\Agents\Models\AgentSession;
 use App\Messages\Models\Message;
@@ -15,7 +14,7 @@ use App\Profiles\Data\ProfileBase;
 use App\Profiles\Models\ScriptEditorBinding;
 use App\Sessions\Data\TurnRequest;
 use App\Sessions\Events\TurnWorkArrived;
-use Illuminate\Contracts\Bus\Dispatcher;
+use App\Sessions\Models\TurnDispatch;
 use Illuminate\Contracts\Events\Dispatcher as Events;
 
 /**
@@ -25,7 +24,7 @@ use Illuminate\Contracts\Events\Dispatcher as Events;
  */
 final readonly class ActorAttention implements ActorAttentionContract
 {
-    public function __construct(private Dispatcher $jobs, private Events $events, private AgentTextRenderer $texts) {}
+    public function __construct(private Events $events, private AgentTextRenderer $texts) {}
 
     public function request(ActorReference $actor, AttentionOrigin $origin): AttentionOutcome
     {
@@ -46,7 +45,8 @@ final readonly class ActorAttention implements ActorAttentionContract
         if ($session->isTakingTurns()) {
             $this->events->dispatch(new TurnWorkArrived($actor->id, $session->id, $key, $prompt));
         } else {
-            $this->jobs->dispatch(new RunSession(TurnRequest::forSession($session, $prompt, [$key])));
+            $request = TurnRequest::forSession($session, $prompt, [$key]);
+            TurnDispatch::create($request);
         }
 
         return AttentionOutcome::accepted($origin->keyFor($actor), 0);

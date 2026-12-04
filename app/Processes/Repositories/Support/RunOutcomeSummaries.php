@@ -55,14 +55,14 @@ final readonly class RunOutcomeSummaries
         $runResource = $run->asResource();
         $outcomeResource = $outcome->asResource();
 
-        $label = $outcome->result->summaryFor($run->plan);
+        $label = $outcomeResource->result->summaryFor($run->plan);
         $attemptReference = substr($outcome->attempt_id, -8);
 
-        $completedAt = $outcome->updated_at;
-        $canOpenFullRun = $this->canOpenFullRun($run->id);
+        $completedAt = $outcomeResource->updatedAt;
+        $canOpenFullRun = $this->canOpenFullRun($runResource->id);
 
         return new RunOutcomeSummaryData(
-            $run->id,
+            $runResource->id,
             $label,
             $runResource->projectId,
             $attemptReference,

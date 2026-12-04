@@ -270,16 +270,6 @@ final class SessionTurn extends JournalModel implements ReadableModel
     /**
      * @return list<string>
      */
-    public static function resolveReservedIds(): array
-    {
-        $ids = self::query()->reserved()->oldestFirst()->limit(100)->pluck('id');
-
-        return array_values($ids->all());
-    }
-
-    /**
-     * @return list<string>
-     */
     public static function resolveUnwatchedIds(): array
     {
         $before = CarbonImmutable::now()->subMinute();

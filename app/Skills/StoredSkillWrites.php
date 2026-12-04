@@ -114,8 +114,15 @@ final readonly class StoredSkillWrites
     {
         $revisionResource = $revision->asResource();
 
-        $skill = Skill::query()->whereKey($revision->skill_id)->firstOrFail();
+        $skill = Skill::query()->whereKey($revisionResource->skillId)->firstOrFail();
+        $skillResource = $skill->asResource();
 
-        return new SkillRevisionResult($skill->id, $skill->number, $revisionResource->revision, true, $requestId);
+        return new SkillRevisionResult(
+            $skillResource->id,
+            $skillResource->number,
+            $revisionResource->revision,
+            true,
+            $requestId,
+        );
     }
 }

@@ -378,6 +378,28 @@ describe("ChatPane", () => {
         pane.unmount();
     });
 
+    it("focuses the composer of a chat with messages as it opens, and again when another chat is shown", async () => {
+        revealedProps.value = new Set(["window_chat_conversation"]);
+        const pane = mount(ChatPane, {
+            attachTo: document.body,
+            props: {
+                chat: chatWith("conversation-1"),
+                loadMore: () => undefined,
+                protectedProp: "window_chat_conversation",
+            },
+        });
+        await flushPromises();
+        const opened = document.activeElement;
+        (document.activeElement as HTMLElement | null)?.blur();
+
+        await pane.setProps({ chat: chatWith("conversation-2") });
+        await flushPromises();
+
+        const composer = pane.get('[aria-label="Composer"] textarea').element;
+        expect([opened, document.activeElement]).toEqual([composer, composer]);
+        pane.unmount();
+    });
+
     it("puts the focus in the composer when the user replies to a message", async () => {
         revealedProps.value = new Set(["window_chat_conversation"]);
         const pane = mount(ChatPane, {

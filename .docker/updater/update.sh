@@ -175,7 +175,7 @@ write_service_logs() {
     done
 }
 
-# A folder's command checks this mark first, so run on another computer it refuses: a random id made once, and the
+# A folder's command checks this mark first, so run on another machine it refuses: a random id made once, and the
 # installation folder's path on this machine.
 write_machine_mark() {
     local folder=storage/installation

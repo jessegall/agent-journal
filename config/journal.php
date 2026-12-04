@@ -168,6 +168,16 @@ return [
         | token may travel to it without HTTPS, as to this machine.
         */
         'private_journal_url' => (string) env('AGENTS_JOURNAL_URL', 'http://app:54706'),
+
+        /*
+        | The dispatcher that starts each due turn in a child process: the most turns it starts at once, how long one
+        | start may take before its child is killed, and how long it rests when nothing is due.
+        */
+        'dispatcher' => [
+            'most_starting' => (int) env('DISPATCHER_MOST_STARTING', 16),
+            'start_limit_seconds' => (int) env('DISPATCHER_START_LIMIT_SECONDS', 120),
+            'rest_milliseconds' => (int) env('DISPATCHER_REST_MILLISECONDS', 100),
+        ],
     ],
 
     'engine' => [

@@ -7,6 +7,7 @@ namespace Domain\Plans\Tests\Unit\Hooks;
 use App\States\StateBuilder;
 use Domain\Plans\Models\Plan;
 use Domain\Plans\PlansDomain;
+use Domain\Tasks\Enums\TaskStatus;
 use Domain\Tasks\Models\Task;
 use Domain\Tasks\Repositories\Support\TaskFinder;
 use Domain\Tasks\Support\States\StartPayloads\TaskWorkStart;
@@ -33,8 +34,16 @@ final class ForegroundInstructionsTest extends TestCase
     {
         $state = new WorkOnTasksState(new TaskWorkStart(new Task()->forceFill([
             'id' => '01JD8X0G9M3QZ6V4K200000012',
+            'number_group_id' => '01JD8X0G9M3QZ6V4K200000013',
             'number' => 12,
+            'title' => 'Write the outline',
+            'brief' => 'Write it.',
+            'creator_type' => 'user',
+            'creator_id' => '01JD8X0G9M3QZ6V4K200000014',
+            'revision' => 1,
+            'status' => TaskStatus::Started,
             'run_number' => 3,
+            'project_id' => '01JD8X0G9M3QZ6V4K200000015',
         ])), app(StateBuilder::class), app(TaskFinder::class));
 
         $this->assertSame(Task::linkType(), $state->stateSubject()->type);

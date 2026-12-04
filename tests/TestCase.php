@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Tests;
 
-use App\Agents\Jobs\RunSession;
 use App\Bus\Contracts\CommandBus;
 use App\Bus\Contracts\CommittedListenerFailures;
 use App\Bus\Contracts\GuardedCommandBus;
@@ -27,7 +26,6 @@ use Illuminate\Database\Seeder;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Testing\TestCase as BaseTestCase;
 use Illuminate\Foundation\Testing\WithCachedConfig;
-use Illuminate\Support\Facades\Bus;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Http;
@@ -267,9 +265,6 @@ abstract class TestCase extends BaseTestCase
     protected function refreshApplication(): void
     {
         parent::refreshApplication();
-        // A message's session run starts a container on the queue; the normal suite records it instead, from before
-        // any trait seeds, so a service a seed makes holds the recording dispatcher.
-        Bus::fake([RunSession::class]);
 
         if (! in_array(RefreshHookDatabase::class, class_uses_recursive(static::class), true)) {
             $this->refuseQueries($this->app->make(DatabaseManager::class));

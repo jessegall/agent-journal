@@ -106,12 +106,13 @@ final readonly class SkillContextReader
 
     private function contextOf(Agent $agent, AgentSession $session, StartProfile $profile): SkillContext
     {
-        $actor = ActorReference::ofClass(Agent::class, $agent->id);
-        $driver = DriverKey::fromString($session->driver_key);
+        $sessionResource = $session->asResource();
+        $actor = ActorReference::ofClass(Agent::class, $sessionResource->agentId);
+        $driver = DriverKey::fromString($sessionResource->driverKey);
 
         return new SkillContext(
             actor: $actor,
-            sessionId: $session->id,
+            sessionId: $sessionResource->id,
             environment: self::ENVIRONMENT,
             profile: $profile,
             driver: $driver,

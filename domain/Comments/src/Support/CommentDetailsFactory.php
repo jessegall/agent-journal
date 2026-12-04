@@ -20,8 +20,8 @@ final readonly class CommentDetailsFactory
     {
         $commentResource = $comment->asResource();
 
-        $createdAt = $comment->created_at;
-        $bodyHtml = MarkdownText::safeHtmlOf($comment->body);
+        $createdAt = $commentResource->createdAt;
+        $bodyHtml = MarkdownText::safeHtmlOf($commentResource->body);
 
         return new CommentDetails(
             $commentResource->id,

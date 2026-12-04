@@ -9,8 +9,7 @@ use App\Actors\ActorReference;
 use App\Actors\AttentionOrigin;
 use App\Actors\AttentionOutcome;
 use App\Agents\Commands\StopAgent\StopAgentCommand;
-use App\Agents\Jobs\RunSession;
-use Illuminate\Support\Facades\Bus;
+use App\Sessions\Models\TurnDispatch;
 use Tests\Support\Entries\Attributes\TestsMachinery;
 use Tests\Support\RefreshHookDatabase;
 use Tests\TestCase;
@@ -24,13 +23,6 @@ final class ActorAttentionTest extends TestCase
 {
     use RefreshHookDatabase;
 
-    protected function setUp(): void
-    {
-        parent::setUp();
-
-        Bus::fake([RunSession::class]);
-    }
-
     public function test_an_agent_whose_session_was_ended_gets_a_run(): void
     {
         $agent = $this->journal->owner()->createAgent('Main');
@@ -39,7 +31,8 @@ final class ActorAttentionTest extends TestCase
         $outcome = $this->attend($agent->id);
 
         $this->assertNotNull($outcome->requestId);
-        Bus::assertDispatched(RunSession::class, fn (RunSession $run) => $run->request->agentId === $agent->id);
+        $dispatch = TurnDispatch::query()->sole();
+        $this->assertSame($agent->id, $dispatch->request?->agentId);
     }
 
     public function test_an_agent_that_never_ran_gets_none(): void
@@ -49,7 +42,7 @@ final class ActorAttentionTest extends TestCase
         $outcome = $this->attend($agent->id);
 
         $this->assertNull($outcome->requestId);
-        Bus::assertNotDispatched(RunSession::class);
+        $this->assertSame(0, TurnDispatch::query()->count());
     }
 
     private function attend(string $agentId): AttentionOutcome

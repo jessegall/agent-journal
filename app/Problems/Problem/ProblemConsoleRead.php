@@ -255,7 +255,7 @@ final readonly class ProblemConsoleRead
 
         $observation = $problem->observation;
         $recipient = $problem->recipient();
-        $inbox = $problem->inbox_id;
+        $inbox = $problemResource->inboxId;
 
         return ProblemRowData::from([
             'id' => $problemResource->id,

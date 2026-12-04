@@ -1,0 +1,186 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Sessions\Models;
+
+use App\Mcp\Concerns\BoundedReads;
+use App\Mcp\Concerns\Linkable;
+use App\Records\Contracts\ReadableModel;
+use App\Sessions\Data\TurnRequest;
+use App\Sessions\Events\TurnDispatchClaimed;
+use App\Sessions\Events\TurnDispatchFinished;
+use App\Sessions\Events\TurnDispatchPostponed;
+use App\Sessions\Resources\TurnDispatchResource;
+use App\Support\Eloquent\Concerns\InsertsAbsentRows;
+use App\Support\Eloquent\JournalModel;
+use Carbon\CarbonImmutable;
+use Illuminate\Database\Eloquent\Attributes\Scope;
+use Illuminate\Database\Eloquent\Attributes\Table;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Str;
+
+/**
+ * A turn waiting for the dispatcher to start it, under its request's id: its request, when it is next due, and the
+ * claim of the dispatcher that holds it until then. A started or closed request keeps its row with no due time, so the
+ * same request never starts twice. A row the queue left behind carries no request: its turn is already reserved.
+ *
+ * @property string $id
+ * @property TurnRequest|null $request
+ * @property CarbonImmutable|null $due_at
+ * @property string|null $claim
+ * @property CarbonImmutable|null $created_at
+ * @property CarbonImmutable|null $updated_at
+ *
+ * @mixin \Eloquent
+ */
+#[Table('turn_dispatches')]
+final class TurnDispatch extends JournalModel implements ReadableModel
+{
+    use BoundedReads;
+    use InsertsAbsentRows;
+    use Linkable;
+
+    /**
+     * How long a claim holds a dispatch before the dispatcher may take it again: longer than any start, image builds
+     * included, so a second take only meets a child still starting it under the request's lock.
+     */
+    private const int CLAIM_SECONDS = 600;
+
+    /**
+     * @return array<string, string>
+     */
+    protected function casts(): array
+    {
+        return [
+            'request' => TurnRequest::class,
+            'due_at' => 'immutable_datetime',
+        ];
+    }
+
+    // ----------[ Constructors ]----------
+
+    /**
+     * Asks the dispatcher to start the request's turn now; the same request again changes nothing.
+     */
+    public static function create(TurnRequest $request): void
+    {
+        $dispatch = new self();
+        $dispatch->id = $request->id;
+        $dispatch->request = $request;
+        $dispatch->due_at = CarbonImmutable::now();
+        $dispatch->insertIfAbsent();
+    }
+
+    // ----------[ Mutations ]----------
+
+    /**
+     * The dispatcher takes the dispatch under a new claim, which holds it until the claim runs out.
+     */
+    public function claim(): void
+    {
+        $this->claim = (string) Str::uuid();
+        $this->due_at = CarbonImmutable::now()->addSeconds(self::CLAIM_SECONDS);
+        $this->saveAndAssert();
+        $this->raise(new TurnDispatchClaimed($this->id));
+    }
+
+    /**
+     * The dispatch waits until the moment, such as while the session's live turn goes on, and is taken again then.
+     */
+    public function waitUntil(CarbonImmutable $moment): void
+    {
+        $this->claim = null;
+        $this->due_at = $moment;
+        $this->saveAndAssert();
+        $this->raise(new TurnDispatchPostponed($this->id));
+    }
+
+    /**
+     * The turn started or will never start: the dispatch is done and drops its prompt.
+     */
+    public function finish(): void
+    {
+        $this->claim = null;
+        $this->due_at = null;
+        $this->request = null;
+        $this->saveAndAssert();
+        $this->raise(new TurnDispatchFinished($this->id));
+    }
+
+    // ----------[ Transformers ]----------
+
+    /**
+     * The row as its one Resource, the value it is sent out as.
+     */
+    public function asResource(): TurnDispatchResource
+    {
+        return TurnDispatchResource::from($this);
+    }
+
+    // ----------[ Queries ]----------
+
+    /**
+     * The dispatch due longest, locked for its claim; one another dispatcher holds locked is passed over.
+     */
+    public static function findNextDueLocked(): self|null
+    {
+        return self::query()->due()->oldestDueFirst()->lock('for update skip locked')->first();
+    }
+
+    /**
+     * The dispatch while this claim still holds it, locked; none once another claim took it or it was settled.
+     */
+    public static function findHeldLocked(string $id, string $claim): self|null
+    {
+        return self::query()->whereKey($id)->heldBy($claim)->lockForUpdate()->first();
+    }
+
+    /**
+     * The dispatches a claim still holds, locked, at most the most a dispatcher holds at once.
+     *
+     * @return list<self>
+     */
+    public static function findClaimedLocked(int $limit): array
+    {
+        return array_values(self::query()->claimed()->lockForUpdate()->limit($limit)->get()->all());
+    }
+
+    // ----------[ Scopes ]----------
+
+    /**
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function due(Builder $query): void
+    {
+        $query->where('due_at', '<=', CarbonImmutable::now());
+    }
+
+    /**
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function oldestDueFirst(Builder $query): void
+    {
+        $query->orderBy('due_at')->orderBy('id');
+    }
+
+    /**
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function heldBy(Builder $query, string $claim): void
+    {
+        $query->where('claim', $claim);
+    }
+
+    /**
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function claimed(Builder $query): void
+    {
+        $query->whereNotNull('claim');
+    }
+}

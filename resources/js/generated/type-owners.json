@@ -3732,6 +3732,12 @@
         "module": "generated/types/chat/index.ts"
     },
     {
+        "class": "Domain\\Chat\\Enums\\AgentPanel",
+        "owner": "chat",
+        "symbol": "AgentPanel",
+        "module": "generated/types/chat/index.ts"
+    },
+    {
         "class": "Domain\\Chat\\Enums\\CardWidth",
         "owner": "chat",
         "symbol": "CardWidth",

@@ -25,6 +25,8 @@ final class LinkedFolderSection extends Data
 
     public static function fromHostMachineFolder(HostMachineFolder $folder): self
     {
-        return new self($folder->host_machine_name, $folder->path, self::LINE);
+        $folderResource = $folder->asResource();
+
+        return new self($folderResource->hostMachineName, $folderResource->path, self::LINE);
     }
 }

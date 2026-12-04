@@ -8,7 +8,6 @@ use App\Actors\ActorReference;
 use App\Agents\Events\AgentRestartApplied;
 use App\Agents\Events\AgentRestartAsked;
 use App\Agents\Events\AgentRestartFailed;
-use App\Agents\Jobs\RunSession;
 use App\Agents\Models\AgentRestart;
 use App\Agents\Models\AgentSession;
 use App\Agents\Models\AgentStop;
@@ -22,13 +21,13 @@ use App\Sessions\Events\SessionTurnRecorded;
 use App\Sessions\Events\TerminalSessionRegistered;
 use App\Sessions\Events\TurnWorkArrived;
 use App\Sessions\Models\SessionTurn;
+use App\Sessions\Models\TurnDispatch;
 use App\States\RestartState;
 use App\States\StartPayloads\RestartStart;
 use App\States\StartPayloads\SessionStart;
 use App\States\StateBuilder;
 use App\States\TurnState;
 use Carbon\CarbonImmutable;
-use Illuminate\Support\Facades\Bus;
 use Illuminate\Support\Str;
 use Tests\Support\Assertions\StateAssert;
 use Tests\Support\CommitsHookRows;
@@ -50,13 +49,12 @@ final class TurnStateTest extends TestCase
     /**
      * Facts reach a stack once its change commits, so these tests commit and empty what they wrote.
      */
-    private const array TABLES = ['agent_stacks', 'shell_receipts', 'agent_stops'];
+    private const array TABLES = ['agent_stacks', 'shell_receipts', 'agent_stops', 'turn_dispatches'];
 
     protected function setUp(): void
     {
         parent::setUp();
 
-        Bus::fake([RunSession::class]);
         $this->journal->owner()->agent('Writer');
     }
 
@@ -66,7 +64,7 @@ final class TurnStateTest extends TestCase
             ->event($this->work('message:1'), fn (StateAssert $state) => $state->isLive())
             ->event($this->work('message:2'), fn (StateAssert $state) => $state->isLive()));
 
-        Bus::assertDispatchedTimes(RunSession::class, 1);
+        $this->assertSame(1, TurnDispatch::query()->count());
     }
 
     public function test_a_queued_turn_shows_the_session_starting_before_a_worker_takes_it(): void
@@ -87,7 +85,7 @@ final class TurnStateTest extends TestCase
                 ->event($this->failed($this->lastRequestId()), fn (StateAssert $state) => $state->isLive()));
         }
 
-        Bus::assertDispatchedTimes(RunSession::class, TurnState::RETRY_LIMIT + 1);
+        $this->assertSame(TurnState::RETRY_LIMIT + 1, TurnDispatch::query()->count());
     }
 
     public function test_a_turn_that_exits_without_its_prompt_handed_in_tries_its_work_again(): void
@@ -96,7 +94,7 @@ final class TurnStateTest extends TestCase
             ->event($this->work('message:1'), fn (StateAssert $state) => $state->isLive())
             ->event($this->ended($this->lastRequestId()), fn (StateAssert $state) => $state->isLive()));
 
-        Bus::assertDispatchedTimes(RunSession::class, 2);
+        $this->assertSame(2, TurnDispatch::query()->count());
     }
 
     public function test_a_turn_whose_prompt_was_handed_in_is_done_with_its_work(): void
@@ -109,7 +107,7 @@ final class TurnStateTest extends TestCase
             )
             ->event($this->ended($this->lastRequestId()), fn (StateAssert $state) => $state->isLive()));
 
-        Bus::assertDispatchedTimes(RunSession::class, 1);
+        $this->assertSame(1, TurnDispatch::query()->count());
     }
 
     public function test_a_turn_that_exits_with_no_work_left_records_the_agents_stop_once(): void
@@ -175,12 +173,12 @@ final class TurnStateTest extends TestCase
             ->event($asked, fn (StateAssert $state) => $state->isLive())
             ->event($this->work('message:2'), fn (StateAssert $state) => $state->isLive())
             ->event($this->ended($turnId), fn (StateAssert $state) => $state->isLive()));
-        Bus::assertDispatchedTimes(RunSession::class, 1);
+        $this->assertSame(1, TurnDispatch::query()->count());
 
         $this->journal->stateOn('Writer', $this->turnState(), fn (StateHandle $turns) => $turns
             ->event($this->restartApplied($asked), fn (StateAssert $state) => $state->isLive()));
 
-        Bus::assertDispatchedTimes(RunSession::class, 2);
+        $this->assertSame(2, TurnDispatch::query()->count());
         $this->assertSame(0, AgentStop::query()->count());
     }
 
@@ -193,12 +191,12 @@ final class TurnStateTest extends TestCase
         $this->journal->stateOn('Writer', $this->turnState(), fn (StateHandle $turns) => $turns
             ->event($asked, fn (StateAssert $state) => $state->isLive())
             ->event($this->work('message:1'), fn (StateAssert $state) => $state->isLive()));
-        Bus::assertNotDispatched(RunSession::class);
+        $this->assertSame(0, TurnDispatch::query()->count());
 
         $this->journal->stateOn('Writer', $this->turnState(), fn (StateHandle $turns) => $turns
             ->event($failed, fn (StateAssert $state) => $state->isLive()));
 
-        Bus::assertDispatchedTimes(RunSession::class, 1);
+        $this->assertSame(1, TurnDispatch::query()->count());
     }
 
     private function restartAsked(string|null $turnId): AgentRestartAsked
@@ -254,7 +252,7 @@ final class TurnStateTest extends TestCase
             ->event($work, fn (StateAssert $state) => $state->isLive())
             ->steps([SessionHook::stop((string) $turn?->id)], fn (StateAssert $state) => $state->isLive()));
 
-        Bus::assertNotDispatched(RunSession::class);
+        $this->assertSame(0, TurnDispatch::query()->count());
         $this->assertSame(SessionTurnStatus::Exited, $turn?->refresh()->status);
     }
 
@@ -282,7 +280,7 @@ final class TurnStateTest extends TestCase
 
     private function lastRequestId(): string
     {
-        return Bus::dispatched(RunSession::class)->last()->request->id;
+        return (string) TurnDispatch::query()->orderByDesc('id')->value('id');
     }
 
     private function turnState(string $agent = 'Writer'): TurnState

@@ -33,7 +33,7 @@ final class ProjectWorktreeRow extends Data
     {
         $treeResource = $tree->asResource();
 
-        $diagnostic = ProjectFolderDiagnostic::sentenceFor($tree->diagnostic);
+        $diagnostic = ProjectFolderDiagnostic::sentenceFor($treeResource->diagnostic);
 
         return new self(
             $treeResource->id,

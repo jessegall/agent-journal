@@ -44,6 +44,8 @@ final class ProfileBase extends Data
         // Whether its driver is its container's own terminal process, which the host attaches to, again after a
         // restart: the agent's is; a subagent runs without a terminal.
         public readonly bool $isAttachable,
+        // Whether only the journal itself runs it, such as the script editor: no page or picker lists it.
+        public readonly bool $isSystem = false,
     ) {}
 
     /**
@@ -142,7 +144,26 @@ final class ProfileBase extends Data
             false,
             ExecutionBudgets::defaults(),
             true,
+            isSystem: true,
         );
+    }
+
+    /**
+     * The keys of the built-in profiles only the journal runs, which no page or picker lists.
+     *
+     * @return list<string>
+     */
+    public static function systemKeys(): array
+    {
+        $keys = [];
+
+        foreach (self::every() as $base) {
+            if ($base->isSystem) {
+                $keys[] = $base->key;
+            }
+        }
+
+        return $keys;
     }
 
     public function isScriptEditor(): bool

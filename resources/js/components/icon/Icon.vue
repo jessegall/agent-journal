@@ -41,6 +41,8 @@ const shapes = {
         '<circle cx="3.5" cy="4" r="1.5"/><circle cx="3.5" cy="12" r="1.5"/><path d="M3.5 5.5v5M6.5 4h7M6.5 12h7M6.5 8h5"/>',
     scheme: '<circle cx="8" cy="8" r="5.75"/><path d="M8 2.25a5.75 5.75 0 0 1 0 11.5z" fill="currentColor" stroke="none"/>',
     wide: '<path d="M6.2 2.6H2.6v3.6M9.8 2.6h3.6v3.6M6.2 13.4H2.6V9.8M9.8 13.4h3.6V9.8"/>',
+    "slide-up": '<rect x="2.5" y="2.5" width="11" height="11" rx="1.5"/><path d="M5.5 9.5 8 7l2.5 2.5"/>',
+    "slide-down": '<rect x="2.5" y="2.5" width="11" height="11" rx="1.5"/><path d="M5.5 6.5 8 9l2.5-2.5"/>',
     chevron: '<path d="M6 3.5 10.5 8 6 12.5"/>',
     speech: '<path d="M2.5 3h11v7.5H8L5 13v-2.5H2.5z"/>',
     agents: '<circle cx="6" cy="5.5" r="2"/><path d="M2.5 13a3.5 3.5 0 0 1 7 0"/><path d="M10.5 3.8a2 2 0 0 1 0 3.4"/><path d="M11.5 9.8a3.5 3.5 0 0 1 2 3.2"/>',

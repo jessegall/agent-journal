@@ -1,11 +1,12 @@
-updater
 postgres
 redis
 app
+dispatcher
 scheduler
 share
-web
 agent-docker
 queue
 reverb
 ticker
+updater
+web

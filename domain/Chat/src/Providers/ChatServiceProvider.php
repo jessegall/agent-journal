@@ -8,7 +8,7 @@ use App\Access\Contracts\ReadEntitlements;
 use App\Access\Dtos\ReadEntitlement;
 use App\Agents\Contracts\AgentRecordList;
 use App\Agents\Models\AgentRestart;
-use App\Http\Contracts\AgentConversationAddress;
+use App\Http\Contracts\AgentConversationOpening;
 use App\Http\Contracts\HomeDestination;
 use App\Inboxes\Contracts\DepartingInboxes;
 use App\Inboxes\Contracts\InboxMemberPolicyRegistry as InboxMemberPolicyRegistryContract;
@@ -74,7 +74,7 @@ final class ChatServiceProvider extends ServiceProvider
         $this->app->bind(ProblemConversationContract::class, ProblemConversation::class);
         $this->app->bind(HomeDestination::class, ChatHome::class);
         $this->app->bind(ScriptEditorConversationContribution::class, ScriptEditorChat::class);
-        $this->app->bind(AgentConversationAddress::class, ChatOfAgent::class);
+        $this->app->bind(AgentConversationOpening::class, ChatOfAgent::class);
         $this->app->bind(DepartingInboxes::class, ChatDepartureService::class);
     }
 

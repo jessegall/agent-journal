@@ -202,7 +202,7 @@ final class AgentsServiceProvider extends ServiceProvider
     private function scheduleActivityPruning(Schedule $schedule): void
     {
         $schedule->call(fn (AccountSignInService $signIns) => $signIns->queuePending())->everyMinute();
-        $schedule->call(fn (TurnStartService $turns) => $turns->queuePending())->everyMinute();
+        $schedule->call(fn (TurnStartService $turns) => $turns->queueUnwatched())->everyMinute();
         $schedule->call(fn (AgentStopService $stops) => $stops->queueDeparting())->everyMinute();
         $schedule->call(fn (ActivityRetention $pruning) => $pruning->prune())->hourly();
     }

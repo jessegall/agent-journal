@@ -7,6 +7,7 @@ namespace App\Profiles\Models;
 use App\Accounts\Events\ProfileRetired;
 use App\Mcp\Concerns\BoundedReads;
 use App\Mcp\Concerns\Linkable;
+use App\Profiles\Data\ProfileBase;
 use App\Profiles\Data\ProfileKey;
 use App\Profiles\Exceptions\ProfileMissing;
 use App\Profiles\Resources\ProfileResource;
@@ -116,13 +117,13 @@ final class Profile extends JournalModel implements ReadableModel
     }
 
     /**
-     * Every current profile, by key.
+     * Every current profile the user picks, by key: the system profiles only the journal runs are left out.
      *
      * @return Collection<int, self>
      */
     public static function findCurrent(): Collection
     {
-        return self::query()->unretired()->inKeyOrder()->get();
+        return self::query()->listed()->unretired()->inKeyOrder()->get();
     }
 
     /**
@@ -137,13 +138,13 @@ final class Profile extends JournalModel implements ReadableModel
     }
 
     /**
-     * Every profile, current ones and retired ones, by key.
+     * Every profile the user sees, current ones and retired ones, by key; the system profiles are left out.
      *
      * @return list<self>
      */
     public static function findListed(int $limit): array
     {
-        return array_values(self::query()->inKeyOrder()->limit($limit)->get()->all());
+        return array_values(self::query()->listed()->inKeyOrder()->limit($limit)->get()->all());
     }
 
     // ----------[ Scopes ]----------
@@ -183,6 +184,17 @@ final class Profile extends JournalModel implements ReadableModel
     {
         $this->label = $label;
         $this->description = $description;
+    }
+
+    /**
+     * The profiles the user sees and picks: every one but the system profiles only the journal runs.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function listed(Builder $query): void
+    {
+        $query->whereNotIn('key', ProfileBase::systemKeys());
     }
 
     /**

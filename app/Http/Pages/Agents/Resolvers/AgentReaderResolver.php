@@ -10,10 +10,12 @@ use App\Agents\Data\AgentSessionRowData;
 use App\Agents\Models\Agent;
 use App\Agents\Models\AgentSession;
 use App\Drivers\DriverService;
+use App\Http\Contracts\AgentConversationOpening;
 use App\Http\Pages\Agents\AgentListItem;
 use App\Http\Pages\Agents\AgentReader;
 use App\Http\Pages\Agents\AgentsPage;
 use App\Http\Pages\ListPage\Data\ListPageRowData;
+use App\Http\Pages\ListPage\Data\PageActionSetData;
 use App\Http\Pages\Resolver;
 use App\Http\Requests\Agents\AgentsRequest;
 use Spatie\LaravelData\Optional;
@@ -30,6 +32,7 @@ final class AgentReaderResolver extends Resolver
         private readonly DriverService $drivers,
         private readonly AgentListItem $items,
         private readonly AgentRecordListService $recordLists,
+        private readonly AgentConversationOpening $conversations,
     ) {}
 
     public function resolve(): AgentReader|Optional
@@ -49,6 +52,7 @@ final class AgentReaderResolver extends Resolver
         $liveSessionId = $this->liveSessionIdOf($resource->id);
         $driverLabel = $this->driverLabelOf($agent);
         $parentName = $this->parentNameOf($agent);
+        $actions = $this->actionsOf($resource->id);
 
         return new AgentReader(
             id: $resource->id,
@@ -67,6 +71,7 @@ final class AgentReaderResolver extends Resolver
             sessions: $sessions,
             subagents: $subagents,
             lists: $lists,
+            actions: $actions,
         );
     }
 
@@ -84,6 +89,20 @@ final class AgentReaderResolver extends Resolver
         }
 
         return $lists;
+    }
+
+    /**
+     * The reader's header actions: the way to open a conversation with the agent, when there is one.
+     */
+    private function actionsOf(string $agentId): PageActionSetData
+    {
+        $opening = $this->conversations->openingOf($agentId);
+
+        if ($opening === null) {
+            return new PageActionSetData();
+        }
+
+        return PageActionSetData::led($opening);
     }
 
     private function liveSessionIdOf(string $agentId): string|null

@@ -7,6 +7,7 @@ namespace App\Http\Pages\Agents;
 use App\Agents\Data\AgentRecordListData;
 use App\Agents\Data\AgentSessionRowData;
 use App\Http\Pages\ListPage\Data\ListPageRowData;
+use App\Http\Pages\ListPage\Data\PageActionSetData;
 use Carbon\CarbonImmutable;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
@@ -47,5 +48,6 @@ final class AgentReader extends Data
         public readonly array $subagents,
         #[DataCollectionOf(AgentRecordListData::class)]
         public readonly array $lists,
+        public readonly PageActionSetData $actions,
     ) {}
 }

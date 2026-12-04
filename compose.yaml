@@ -129,6 +129,38 @@ services:
             redis:
                 condition: service_healthy
 
+    # Starts each agent turn as soon as it is due, each in a process of its own, so no turn waits on Docker or on another;
+    # stopped, it ends once the turns in hand are started.
+    dispatcher:
+        labels:
+            journal.role: Dispatcher
+        restart: unless-stopped
+        stop_grace_period: 2m
+        env_file:
+            - path: .env
+              required: false
+        environment: *journal-environment
+        image: ${COMPOSE_PROJECT_NAME}-app
+        pull_policy: never
+        command: ["php", "artisan", "agents:dispatch-turns"]
+        volumes:
+            - ./storage/installation:/app/storage/installation:ro
+            # The folders of the machine the owner asked for and those the updater bound (config/project-exports.php).
+            - ./project-exports:/app/project-exports
+            - process-output-data:/app/storage/app/process-output
+            - agent-docker-socket:/run/agent-docker
+            - accounts-data:/srv/journal/accounts
+            - session-skills-data:/srv/journal/session-skills
+            - uploads-data:/app/storage/app/uploads
+        # The dispatcher listens on no port; the image's web server check does not apply.
+        healthcheck:
+            disable: true
+        depends_on:
+            postgres:
+                condition: service_healthy
+            redis:
+                condition: service_healthy
+
     # Runs the scheduled commands, such as the minute account reconciliation, with the queue's code and environment.
     scheduler:
         labels:

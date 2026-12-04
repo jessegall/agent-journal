@@ -91,6 +91,18 @@ services:
             - ./storage/app/uploads:/app/storage/app/uploads
             - /app/node_modules
 
+    dispatcher:
+        # The mounted project's .env is read by Laravel itself, so phpunit.xml can still choose the test database;
+        # .env as the container's environment (the server's way) would override it.
+        env_file: !reset []
+        image: ${COMPOSE_PROJECT_NAME}-development
+        # Each turn starts in a new child process, so a change to a start needs no restart; a change to the loop does.
+        volumes:
+            - .:/app
+            - ./storage/app/process-output:/app/storage/app/process-output
+            - ./storage/app/uploads:/app/storage/app/uploads
+            - /app/node_modules
+
     scheduler:
         # The mounted project's .env is read by Laravel itself, so phpunit.xml can still choose the test database;
         # .env as the container's environment (the server's way) would override it.

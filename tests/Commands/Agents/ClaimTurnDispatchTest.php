@@ -1,0 +1,50 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Commands\Agents;
+
+use App\Agents\Commands\ClaimTurnDispatch\ClaimTurnDispatchCommand;
+use App\Agents\Data\TurnDispatchClaim;
+use App\Agents\Models\AgentSession;
+use App\Bus\Enums\CommandEntry;
+use App\Sessions\Data\TurnRequest;
+use App\Sessions\Models\TurnDispatch;
+use Tests\Support\Entries\Attributes\TestsCommand;
+use Tests\Support\RefreshHookDatabase;
+use Tests\TestCase;
+
+/**
+ * The dispatcher takes the turn due longest under a claim of its own, which holds it until the claim runs out.
+ */
+#[TestsCommand(ClaimTurnDispatchCommand::class)]
+final class ClaimTurnDispatchTest extends TestCase
+{
+    use RefreshHookDatabase;
+
+    public function test_the_dispatcher_takes_the_due_turn_and_holds_it_against_a_second_take(): void
+    {
+        $agent = $this->journal->owner()->createAgent('Main');
+        $session = AgentSession::findLiveOf($agent->id) ?? $this->fail('No session.');
+        $request = TurnRequest::forSession($session, 'Go on.', []);
+        TurnDispatch::create($request);
+
+        $first = $this->claim();
+        $second = $this->claim();
+
+        $dispatch = TurnDispatch::query()->findOrFail($request->id);
+        $this->assertSame([$request->id, $dispatch->claim, null], [$first?->id, $first?->claim, $second]);
+    }
+
+    public function test_nothing_is_taken_while_no_turn_is_due(): void
+    {
+        $this->journal->owner();
+
+        $this->assertNull($this->claim());
+    }
+
+    private function claim(): TurnDispatchClaim|null
+    {
+        return $this->journal->runAsJournal(CommandEntry::DriverWorker, 'turn dispatch claim', new ClaimTurnDispatchCommand());
+    }
+}

@@ -180,12 +180,14 @@ final readonly class TaskLogSearchProvider implements SearchProvider
 
     private static function hitOf(TaskLogEntry $entry, ScoreTier $tier): SearchResult
     {
+        $entryResource = $entry->asResource();
         $location = TaskLogLocation::of($entry->line);
+        $taskIdentity = new RecordIdentity(Task::linkType(), $entryResource->taskId);
 
         return SearchResult::shortened(
-            $entry->text,
+            $entryResource->text,
             $location->label(),
-            new RecordIdentity(Task::linkType(), $entry->task_id),
+            $taskIdentity,
             $tier,
             $location->location(),
         );

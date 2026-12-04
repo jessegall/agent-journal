@@ -65,6 +65,7 @@ export type AgentPageData = {
 readonly agents: AgentOptionData[],
 readonly next?: AgentPageCursorData,
 };
+export type AgentPanel = 'terminal' | 'activity';
 export type AgentProjectsData = {
 readonly agentId: string,
 readonly revision: number,

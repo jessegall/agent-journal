@@ -4,14 +4,16 @@ declare(strict_types=1);
 
 namespace App\Agents;
 
+use App\Agents\Commands\AdmitTurnDispatch\AdmitTurnDispatchCommand;
 use App\Agents\Commands\ClaimTurnStart\ClaimTurnStartCommand;
 use App\Agents\Commands\ConfirmTurnStart\ConfirmTurnStartCommand;
 use App\Agents\Commands\FailTurn\FailTurnCommand;
+use App\Agents\Commands\SettleTurnDispatch\SettleTurnDispatchCommand;
 use App\Agents\Exceptions\ProfileRefused;
 use App\Agents\Exceptions\StartRefused;
-use App\Agents\Jobs\StartReservedTurn;
 use App\Agents\Jobs\WatchTurn;
 use App\Agents\Models\AgentSession;
+use App\Bus\AdvisoryLock;
 use App\Bus\Contracts\JournalCommands;
 use App\Bus\Enums\CommandEntry;
 use App\Drivers\Commands\ReserveContainerStart\ReserveContainerStartCommand;
@@ -37,7 +39,17 @@ final readonly class TurnStartService
         private JournalCommands $commands,
         private DriverService $drivers,
         private Dispatcher $jobs,
+        private AdvisoryLock $requestLocks,
     ) {}
+
+    /**
+     * Starts the turn of a dispatch the dispatcher claimed, under the request's own lock so two children never start
+     * one request: it is admitted, its container started and the dispatch settled.
+     */
+    public function dispatch(string $requestId, string $claim): void
+    {
+        $this->requestLocks->lock("turn-dispatch:{$requestId}", fn () => $this->startDispatched($requestId, $claim));
+    }
 
     public function startReserved(string $turnId): void
     {
@@ -48,15 +60,27 @@ final readonly class TurnStartService
         }
     }
 
-    public function queuePending(): void
+    /**
+     * Watches again every running turn whose watch stopped, such as after a restart.
+     */
+    public function queueUnwatched(): void
     {
-        foreach (SessionTurn::resolveReservedIds() as $turnId) {
-            $this->jobs->dispatch(new StartReservedTurn($turnId));
-        }
-
         foreach (SessionTurn::resolveUnwatchedIds() as $turnId) {
             $this->jobs->dispatch(new WatchTurn($turnId));
         }
+    }
+
+    private function startDispatched(string $requestId, string $claim): void
+    {
+        $admit = new AdmitTurnDispatchCommand($requestId, $claim);
+        $isAdmitted = $this->commands->runAsJournal(CommandEntry::DriverWorker, 'turn preparation', $admit);
+
+        if ($isAdmitted) {
+            $this->startReserved($requestId);
+        }
+
+        $settle = new SettleTurnDispatchCommand($requestId, $claim);
+        $this->commands->runAsJournal(CommandEntry::DriverWorker, 'turn dispatch settlement', $settle);
     }
 
     private function start(string $turnId): void

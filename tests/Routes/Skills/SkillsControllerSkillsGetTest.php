@@ -24,7 +24,7 @@ final class SkillsControllerSkillsGetTest extends GuardedRouteEntryTestCase
     public function test_every_skill_is_listed_on_and_given_to_every_profile_with_none_read(): void
     {
         $journal = $this->journal->owner()->installProfiles();
-        $profiles = Profile::query()->count();
+        $profiles = Profile::query()->listed()->count();
 
         $this->actingAs($journal->ownerUser())->get(route('accounts.skills'))->assertInertia(
             fn (AssertableInertia $page) => $page->component(SkillsController::PAGE)

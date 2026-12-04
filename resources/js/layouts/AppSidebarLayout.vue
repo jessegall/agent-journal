@@ -6,6 +6,7 @@ import CommandPalette from "@components/shell/CommandPalette.vue";
 import KeyboardHelp from "@components/shell/KeyboardHelp.vue";
 import AppSidebar from "@components/shell/AppSidebar.vue";
 import AppTopbar from "@components/shell/AppTopbar.vue";
+import FocusModeBar from "@components/shell/FocusModeBar.vue";
 import ProblemConsole from "@components/problems/ProblemConsole.vue";
 import InstallationUpdateBar from "@components/shell/InstallationUpdateBar.vue";
 import ReconnectingBand from "@components/shell/ReconnectingBand.vue";
@@ -58,7 +59,7 @@ const documentTitle = useDocumentTitle(() => tabTitle.value);
             <AppSidebar />
             <div class="relative flex min-w-0 flex-1 flex-col">
                 <template v-if="page.props.shell">
-                    <AppTopbar :title="title" :shell="page.props.shell" />
+                    <FocusModeBar><AppTopbar :title="title" :shell="page.props.shell" /></FocusModeBar>
                 </template>
                 <main class="min-h-0 flex-1 overflow-hidden"><slot /></main>
                 <SidePanelStack />

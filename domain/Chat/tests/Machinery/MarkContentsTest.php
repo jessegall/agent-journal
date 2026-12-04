@@ -13,7 +13,7 @@ use Tests\Support\Entries\Attributes\TestsMachinery;
 use Tests\Support\RefreshHookDatabase;
 
 /**
- * A skill mark's dialog shows the skill's text with a button that opens the skill; a mark of a skill the journal no
+ * A skill mark's dialog shows the skill's text and inspects the skill's page; a mark of a skill the journal no
  * longer has, or of a memory, shows nothing more than its line.
  */
 #[TestsMachinery(MarkContents::class)]

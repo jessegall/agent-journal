@@ -51,6 +51,9 @@ use App\Sessions\Events\StopCheckOpened;
 use App\Sessions\Events\StopCheckSettled;
 use App\Sessions\Events\StopHoldReleased;
 use App\Sessions\Events\TerminalSessionRegistered;
+use App\Sessions\Events\TurnDispatchClaimed;
+use App\Sessions\Events\TurnDispatchFinished;
+use App\Sessions\Events\TurnDispatchPostponed;
 use App\Sessions\Events\TurnWorkArrived;
 use App\Support\Data\RecordIdentity;
 use Carbon\CarbonImmutable;
@@ -376,6 +379,27 @@ return [
         'migrated' => true,
         'producers' => [],
         'sample' => fn () => new SessionTurnContainerReserved('turn', 'session'),
+    ],
+    TurnDispatchClaimed::class => [
+        'role' => EventRole::RowFact,
+        'owner' => 'TurnDispatch::claim',
+        'migrated' => true,
+        'producers' => [],
+        'sample' => fn () => new TurnDispatchClaimed('request'),
+    ],
+    TurnDispatchPostponed::class => [
+        'role' => EventRole::RowFact,
+        'owner' => 'TurnDispatch::waitUntil',
+        'migrated' => true,
+        'producers' => [],
+        'sample' => fn () => new TurnDispatchPostponed('request'),
+    ],
+    TurnDispatchFinished::class => [
+        'role' => EventRole::RowFact,
+        'owner' => 'TurnDispatch::finish',
+        'migrated' => true,
+        'producers' => [],
+        'sample' => fn () => new TurnDispatchFinished('request'),
     ],
     SessionTurnStartClaimed::class => [
         'role' => EventRole::RowFact,

@@ -492,6 +492,7 @@ Status unknown
 Status: {{ part.lifecycle }}, ended by {{ part.end }}
 Step {{ progress.step }} of 3
 Still to do: {{ data.steps.join("; ") }}
+Stop
 Stop the clone
 Stopping
 Stops after {{ sample.byteCap }} bytes or {{ sample.secondsCap }} seconds

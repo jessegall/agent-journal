@@ -50,4 +50,7 @@ return [
     'SessionTurn::reserveContainerStart',
     'SessionTurn::claimStart',
     'SessionTurn::recordWatch',
+    'TurnDispatch::claim',
+    'TurnDispatch::waitUntil',
+    'TurnDispatch::finish',
 ];

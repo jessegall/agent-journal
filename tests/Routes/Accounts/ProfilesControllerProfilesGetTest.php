@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Routes\Accounts;
 
 use App\Http\Controllers\ProfilesController;
+use App\Profiles\Data\ProfileBase;
 use Illuminate\Support\Collection;
 use Inertia\Testing\AssertableInertia;
 use Tests\Support\Entries\Attributes\TestsRoute;
@@ -27,6 +28,18 @@ final class ProfilesControllerProfilesGetTest extends GuardedRouteEntryTestCase
             fn (AssertableInertia $page) => $page->component(ProfilesController::PAGE)
                 ->where('layout.rows', fn (Collection $rows) => $rows->pluck('key')->contains('agent'))
                 ->missing('shown'),
+        );
+    }
+
+    public function test_the_list_leaves_out_the_system_profiles_only_the_journal_runs(): void
+    {
+        $journal = $this->journal->owner()->installProfiles();
+        $scriptEditor = ProfileBase::scriptEditor()->key;
+
+        $this->actingAs($journal->ownerUser())->get(route('accounts.profiles'))->assertInertia(
+            fn (AssertableInertia $page) => $page->component(ProfilesController::PAGE)
+                ->where('layout.rows', fn (Collection $rows) => ! $rows->pluck('key')->contains($scriptEditor))
+                ->etc(),
         );
     }
 

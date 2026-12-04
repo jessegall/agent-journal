@@ -102,13 +102,15 @@ final readonly class PlanReviewView
 
     private static function receiptOf(PlanReviewEdition $edition): PlanReviewReceiptData
     {
+        $editionResource = $edition->asResource();
+
         $payloads = array_filter([
-            'editionNumber' => $edition->number,
-            'decidedByType' => $edition->decided_by_type,
-            'decidedById' => $edition->decided_by_id,
-            'decidedAt' => $edition->decided_at,
-            'isHistorical' => $edition->is_historical,
-            'reason' => $edition->decision_reason,
+            'editionNumber' => $editionResource->number,
+            'decidedByType' => $editionResource->decidedByType,
+            'decidedById' => $editionResource->decidedById,
+            'decidedAt' => $editionResource->decidedAt,
+            'isHistorical' => $editionResource->isHistorical,
+            'reason' => $editionResource->decisionReason,
         ], fn (mixed $receiptValue) => $receiptValue !== null);
 
         return PlanReviewReceiptData::from($payloads);

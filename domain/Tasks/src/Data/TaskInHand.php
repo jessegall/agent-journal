@@ -37,7 +37,9 @@ final class TaskInHand extends Data implements HeldItem
 
     public static function of(Task $task): self
     {
-        return new self($task->id, $task->number, $task->run_number);
+        $taskResource = $task->asResource();
+
+        return new self($taskResource->id, $taskResource->number, $taskResource->runNumber);
     }
 
     public function heldId(): string

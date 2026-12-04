@@ -14,7 +14,7 @@ import AgentProjectsDialog from "./AgentProjectsDialog.vue";
 import AgentRunSettings from "@components/agents/AgentRunSettings.vue";
 import RemoveChatDialog from "./RemoveChatDialog.vue";
 import StopConfirmation from "./StopConfirmation.vue";
-import { useChatSplit } from "../../../composables/useChatSplit";
+import { AGENT_PANELS, useChatSplit } from "../../../composables/useChatSplit";
 import { useSessionEnd } from "../../../composables/useSessionEnd";
 import { driverOf } from "../../../sessionLooks";
 
@@ -134,7 +134,7 @@ function closeProjects(): void {
 const isEndAsked = ref(false);
 const sessionEnd = useSessionEnd();
 const split = useChatSplit();
-const TOOL_LOG_TYPE = "chat.agent-tool-log";
+const TOOL_LOG_TYPE = AGENT_PANELS.activity.recordType;
 const isLogShown = computed(
     () => split.shown.value?.recordType === TOOL_LOG_TYPE && split.shown.value.recordKey === props.agent.id,
 );
@@ -150,10 +150,10 @@ function toggleLog(): void {
         return;
     }
 
-    split.open({ recordType: TOOL_LOG_TYPE, recordKey: props.agent.id, label: "Recent activity" });
+    split.open({ ...AGENT_PANELS.activity, recordKey: props.agent.id });
 }
 
-const TERMINAL_TYPE = "chat.agent-terminal";
+const TERMINAL_TYPE = AGENT_PANELS.terminal.recordType;
 const isTerminalShown = computed(
     () => split.shown.value?.recordType === TERMINAL_TYPE && split.shown.value.recordKey === props.agent.id,
 );
@@ -168,7 +168,7 @@ function toggleTerminal(): void {
         return;
     }
 
-    split.open({ recordType: TERMINAL_TYPE, recordKey: props.agent.id, label: "Terminal" });
+    split.open({ ...AGENT_PANELS.terminal, recordKey: props.agent.id });
 }
 
 function askEnd(): void {

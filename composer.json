@@ -11,6 +11,7 @@
     "require": {
         "php": "^8.6",
         "ext-curl": "*",
+        "ext-pcntl": "*",
         "ext-phar": "*",
         "ext-posix": "*",
         "brick/math": "^1.0",

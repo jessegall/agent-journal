@@ -1,12 +1,14 @@
 <script setup lang="ts">
 import ToolbarRegion from "./partials/ToolbarRegion.vue";
-import { computed, onBeforeUnmount, ref, useTemplateRef } from "vue";
+import FocusModeBar from "@components/shell/FocusModeBar.vue";
+import { useFocusMode } from "@shared/focusMode";
+import { computed, onBeforeUnmount, onMounted, ref, useTemplateRef } from "vue";
 import type { ChatWindowData } from "@generated/types/chat";
 import PanelContent from "@components/reader/PanelContent.vue";
 import Splitter from "./partials/Splitter.vue";
 import { provideHostProp } from "@shared/hostProp";
 import { offerBeside, provideSidePanel } from "@shared/sidePanels";
-import { useChatSplit } from "../../composables/useChatSplit";
+import { requestedAgentPanel, useChatSplit } from "../../composables/useChatSplit";
 import ChatPart from "./ChatPart.vue";
 import ChosenAgent from "./ChosenAgent.vue";
 
@@ -41,19 +43,30 @@ onBeforeUnmount(
     }),
 );
 onBeforeUnmount(split.close);
+// Focus mode belongs to the chat: another page shows its bars again.
+onBeforeUnmount(useFocusMode().leave);
+
+// An address that asks for an agent's panel, such as the Agents page's Terminal, opens it beside the chat.
+onMounted(() => {
+    const requested = requestedAgentPanel(window.location.search);
+
+    if (requested !== null) split.open(requested);
+});
 </script>
 
 <template>
     <div class="flex h-full min-h-0 flex-col" data-chat-page>
-        <ToolbarRegion label="Chats" data-chat-bar>
-            <div class="flex h-full min-w-0 flex-1 items-center overflow-hidden">
-                <ChosenAgent
-                    :agents="chat.agents"
-                    :next-agents="chat.nextAgents"
-                    :selected-agent-id="chat.selectedAgentId"
-                />
-            </div>
-        </ToolbarRegion>
+        <FocusModeBar>
+            <ToolbarRegion label="Chats" data-chat-bar>
+                <div class="flex h-full min-w-0 flex-1 items-center overflow-hidden">
+                    <ChosenAgent
+                        :agents="chat.agents"
+                        :next-agents="chat.nextAgents"
+                        :selected-agent-id="chat.selectedAgentId"
+                    />
+                </div>
+            </ToolbarRegion>
+        </FocusModeBar>
         <div ref="page" class="flex min-h-0 flex-1">
             <!-- The conversation keeps the design's reading width, 760 px, centred under the full-width tabs. -->
             <div

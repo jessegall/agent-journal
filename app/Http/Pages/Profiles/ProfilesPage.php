@@ -123,7 +123,7 @@ final class ProfilesPage extends ListPage
 
     protected function query(): Builder
     {
-        return Profile::query()->inKeyOrder();
+        return Profile::query()->listed()->inKeyOrder();
     }
 
     protected function emptyNotice(): PageNoticeData

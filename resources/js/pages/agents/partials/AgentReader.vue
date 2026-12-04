@@ -2,7 +2,10 @@
 import AgentRecordTab from "./AgentRecordTab.vue";
 import AgentRunSettings from "@components/agents/AgentRunSettings.vue";
 import ConfirmAction from "@components/dialog/ConfirmAction.vue";
+import HeaderActions from "@components/reader/HeaderActions.vue";
+import Button from "@components/button/Button.vue";
 import DeleteAgentController from "@/actions/App/Http/Controllers/Agents/DeleteAgentController";
+import StopAgentController from "@/actions/App/Http/Controllers/Agents/StopAgentController";
 import { sendPageAction } from "@shared/pageActions";
 import SettingGroup from "@components/display/SettingGroup.vue";
 import SettingRow from "@components/display/SettingRow.vue";
@@ -20,6 +23,14 @@ import { computed, ref, watch } from "vue";
 const props = defineProps<{ agent: AgentReader }>();
 const chosen = ref("general");
 const deleting = ref(false);
+const stopping = ref(false);
+
+function stopAgent(): void {
+    stopping.value = true;
+    const route = StopAgentController(props.agent.id);
+
+    sendPageAction(route, {}, { only: ["layout", "shown"], onFinish: () => (stopping.value = false) });
+}
 
 function deleteAgent(): void {
     deleting.value = true;
@@ -49,6 +60,10 @@ function periodOf(startedAt: string | null, endedAt: string | null): string {
 <template>
     <Reader compact :title="agent.name" data-agent-reader>
         <template #actions>
+            <HeaderActions :actions="agent.actions" />
+            <template v-if="agent.sessionId !== null">
+                <Button size="small" variant="bordered" :disabled="stopping" data-stop-agent @click="stopAgent">Stop</Button>
+            </template>
             <span data-delete-agent>
                 <ConfirmAction
                     label="Delete agent"

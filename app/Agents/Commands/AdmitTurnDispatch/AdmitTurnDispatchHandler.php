@@ -1,0 +1,64 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Agents\Commands\AdmitTurnDispatch;
+
+use App\Agents\Commands\PrepareAgentTurn\PrepareAgentTurnCommand;
+use App\Bus\Attributes\AtomicChildren;
+use App\Bus\Contracts\CommandHandler;
+use App\Sessions\Enums\SessionTurnStatus;
+use App\Sessions\Enums\TurnAdmission;
+use App\Sessions\Models\SessionTurn;
+use App\Sessions\Models\TurnDispatch;
+use Carbon\CarbonImmutable;
+use Generator;
+
+#[AtomicChildren('A dispatch waits or settles with the admission of its turn.')]
+final readonly class AdmitTurnDispatchHandler implements CommandHandler
+{
+    /**
+     * How long a turn waits while its session's live turn goes on before it is admitted again.
+     */
+    private const int SECONDS_BEHIND_LIVE_TURN = 1;
+
+    /**
+     * @return Generator<int, PrepareAgentTurnCommand, TurnAdmission, bool>
+     */
+    public function handle(AdmitTurnDispatchCommand $command): Generator
+    {
+        $dispatch = TurnDispatch::findHeldLocked($command->id, $command->claim);
+
+        if ($dispatch === null) {
+            return false;
+        }
+
+        $turn = SessionTurn::findOfRequest($dispatch->id);
+
+        if ($turn?->status === SessionTurnStatus::Reserved) {
+            return true;
+        }
+
+        if ($turn !== null || $dispatch->request === null) {
+            $dispatch->finish();
+
+            return false;
+        }
+
+        $admission = yield new PrepareAgentTurnCommand($dispatch->request);
+
+        if ($admission === TurnAdmission::Busy) {
+            $dispatch->waitUntil(CarbonImmutable::now()->addSeconds(self::SECONDS_BEHIND_LIVE_TURN));
+
+            return false;
+        }
+
+        if ($admission === TurnAdmission::Closed) {
+            $dispatch->finish();
+
+            return false;
+        }
+
+        return true;
+    }
+}

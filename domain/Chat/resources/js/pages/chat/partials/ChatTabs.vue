@@ -16,6 +16,7 @@ import type { AgentOptionData, AgentPageCursorData } from "@generated/types/chat
 import { agentStateOf, driverOf } from "../../../sessionLooks";
 import { useOpenChats } from "../../../composables/useOpenChats";
 import ConversationMenu from "./ConversationMenu.vue";
+import { useFocusMode } from "@shared/focusMode";
 import { onChatChoiceRequest, onNewChatRequest } from "../../../composables/useChatBarRequests";
 import { chooseChat } from "../../../chatChoice";
 import { router } from "@inertiajs/vue3";
@@ -163,6 +164,9 @@ function openOnShortcut(event: KeyboardEvent): void {
 
 onMounted(() => window.addEventListener("keydown", openOnShortcut));
 onBeforeUnmount(() => window.removeEventListener("keydown", openOnShortcut));
+
+// Focus mode slides the top bar and this bar away, for more room for the chat.
+const focusMode = useFocusMode();
 </script>
 
 <template>
@@ -248,6 +252,13 @@ onBeforeUnmount(() => window.removeEventListener("keydown", openOnShortcut));
                     </template>
                 </Menu>
             </template>
+            <IconButton
+                :icon="focusMode.isOn.value ? 'slide-down' : 'slide-up'"
+                :label="focusMode.isOn.value ? 'Leave focus mode' : 'Focus mode: hide the bars above the chat'"
+                :pressed="focusMode.isOn.value"
+                data-focus-mode-toggle
+                @click="focusMode.toggle"
+            />
             <ConversationMenu
                 :agents="agents"
                 :next-agents="nextAgents"

@@ -98,6 +98,7 @@ readonly lastWorkedAt: string | null,
 readonly sessions: AgentSessionRowData[],
 readonly subagents: ListPageRowData[],
 readonly lists: AgentRecordListData[],
+readonly actions: PageActionSetData,
 };
 export type AgentResource = {
 readonly id: string,

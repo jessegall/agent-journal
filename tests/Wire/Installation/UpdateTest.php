@@ -96,7 +96,7 @@ final class UpdateTest extends TestCase
         $this->assertTrue($this->installation->docker->wasAsked('artisan', self::ACTIVATE_PROFILES));
     }
 
-    public function test_a_round_writes_each_service_s_last_log_lines_for_the_services_page(): void
+    public function test_a_round_writes_each_service_s_last_log_lines_the_dispatcher_s_included(): void
     {
         $this->installation->push(['README.md' => 'first']);
         $this->installation->update();
@@ -104,6 +104,7 @@ final class UpdateTest extends TestCase
         $this->installation->update();
 
         $this->assertTrue($this->installation->holdsFile('storage/installation/service-logs/app.log'));
+        $this->assertTrue($this->installation->holdsFile('storage/installation/service-logs/dispatcher.log'));
         $this->assertTrue($this->installation->docker->wasAsked('logs --no-color --tail 1000'));
     }
 

@@ -14,7 +14,7 @@ use App\Bus\Contracts\Refusals\StartRefusal;
 use App\Console\Commands\GenerateClientManifest;
 use App\CorePages;
 use App\Domains\DomainRegistry;
-use App\Http\Contracts\AgentConversationAddress;
+use App\Http\Contracts\AgentConversationOpening;
 use App\Http\Contracts\HomeDestination;
 use App\Http\Contracts\InstalledVersion as InstalledVersionContract;
 use App\Http\Contracts\LivePageProps as LivePagePropsContract;
@@ -34,7 +34,7 @@ use App\Http\Navigation\Support\ClientOwnerAvailability;
 use App\Http\Navigation\Support\DraftProducers;
 use App\Http\Navigation\Support\NavigationRecords;
 use App\Http\Navigation\Support\RecordMenus;
-use App\Http\NoAgentConversationAddress;
+use App\Http\NoAgentConversationOpening;
 use App\Http\NoHomeDestination;
 use App\Http\ProtectedViews;
 use App\Http\UserChannel;
@@ -84,7 +84,7 @@ final class WebServiceProvider extends ServiceProvider
     public function register(): void
     {
         $this->app->bind(HomeDestination::class, NoHomeDestination::class);
-        $this->app->bind(AgentConversationAddress::class, NoAgentConversationAddress::class);
+        $this->app->bind(AgentConversationOpening::class, NoAgentConversationOpening::class);
         $this->app->bind(NavigationRecordsContract::class, NavigationRecords::class);
         $this->app->bind(RecordMenusContract::class, RecordMenus::class);
         $this->app->singleton(DraftProducers::class);
