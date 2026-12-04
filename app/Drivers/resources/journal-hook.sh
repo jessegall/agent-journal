@@ -3,6 +3,11 @@
 #   journal-hook <hook protocol> <moment>   (the hook's JSON on standard input, JOURNAL_TOKEN in the environment)
 set -eu
 
+# Adds what a driver's context reader found to the hook: a number of tokens, or the tokens with the context's window.
+CONTEXT_MERGE='if ($usage | type) == "object"
+    then . + {journal_context_tokens: $usage.tokens} + ({journal_context_window: $usage.window} | with_entries(select(.value)))
+    else . + {journal_context_tokens: $usage} end'
+
 main() {
     local protocol moment failure limit origin folder status code
     protocol=$1
@@ -45,8 +50,8 @@ read_origin() {
     head -n 1 "$file"
 }
 
-# The tokens the agent's context holds, read by its driver's own reader from the last 100 lines of the transcript the
-# hook names, ride along with the hook; a driver without a reader, or a transcript not there, adds nothing.
+# The tokens the agent's context holds, and its window when the reader finds one, read by the driver's own reader from
+# the transcript's last 100 lines, ride along with the hook; without a reader or a transcript nothing is added.
 add_context_usage() {
     local reader transcript tokens
     reader=${JOURNAL_CONTEXT_USAGE_READER:-/etc/journal/context-usage.jq}
@@ -55,7 +60,7 @@ add_context_usage() {
     [ -n "$transcript" ] && [ -f "$transcript" ] || return 0
     tokens=$(tail -n 100 "$transcript" | jq -cR 'fromjson? // empty' | jq -s -f "$reader" 2> /dev/null) || return 0
     [ -n "$tokens" ] || return 0
-    jq --argjson tokens "$tokens" '. + {journal_context_tokens: $tokens}' "$1" > "$1.measured" && mv "$1.measured" "$1"
+    jq --argjson usage "$tokens" "$CONTEXT_MERGE" "$1" > "$1.measured" && mv "$1.measured" "$1"
 }
 
 # The bearer reaches curl on its standard input, so no process listing shows it; -q skips every .curlrc.

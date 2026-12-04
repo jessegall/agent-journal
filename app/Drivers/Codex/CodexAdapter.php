@@ -4,13 +4,12 @@ declare(strict_types=1);
 
 namespace App\Drivers\Codex;
 
-use App\Agents\Contracts\HookInput;
 use App\Actors\Contracts\AgentTextRenderer;
+use App\Agents\Contracts\HookInput;
 use App\Agents\Inputs\Dtos\FileChanges;
 use App\Agents\Inputs\FileEditRequested;
 use App\Agents\Inputs\PromptSubmitted;
 use App\Agents\Inputs\SessionEnded;
-use App\Agents\Inputs\SessionStarted;
 use App\Agents\Inputs\ShellCommandRequested;
 use App\Agents\Inputs\StopRequested;
 use App\Drivers\Codex\Enums\CodexTool;
@@ -25,15 +24,14 @@ use App\Drivers\Hooks\Dtos\HookPayload;
 use App\Drivers\Hooks\Enums\HookEvent;
 use App\Drivers\Hooks\Enums\RewriteSupport;
 use App\Drivers\Hooks\Enums\ToolAllowance;
+use App\Drivers\Hooks\GuardedCall;
 use App\Drivers\Hooks\GuardedFiles;
 use App\Drivers\Hooks\JournalToolCall;
 use App\Drivers\Hooks\JournalTools;
-use App\Drivers\Hooks\GuardedCall;
 use App\Drivers\Inputs\Dtos\PromptDetails;
 use App\Drivers\Inputs\Dtos\SessionEndDetails;
 use App\Drivers\Inputs\Dtos\StopDetails;
 use App\Processes\Contracts\ShellCommandParser;
-use App\Processes\Dtos\ShellCommand;
 use App\Processes\Enums\ShellDialect;
 use App\States\HookReply;
 use App\Support\Files\Enums\FileAccess;
@@ -54,6 +52,11 @@ final readonly class CodexAdapter implements DriverAdapter
     private const string DRIVER = 'Codex';
 
     private const ToolAllowance ALLOWANCE = ToolAllowance::NoDecision;
+
+    /**
+     * The tokens a Codex context holds at most when its rollout names no window; its reader sends the model's own.
+     */
+    private const int CONTEXT_WINDOW_TOKENS = 272000;
 
     public const array NATIVE_EVENTS = [
         'SessionStart',
@@ -142,19 +145,13 @@ final readonly class CodexAdapter implements DriverAdapter
 
     public function callFor(HookPayload $hookInput, HookIdentity $hook): DriverCall
     {
+        $hook = $hookInput->measured($hook, self::CONTEXT_WINDOW_TOKENS);
         $event = $hookInput->event()->getOrCall(
             UnsupportedHook::throwing()->for(self::DRIVER, $hookInput->hookEventName),
         );
 
         return match ($event) {
-            HookEvent::SessionStart => new GuardedCall(
-                new SessionStarted($hook, $hookInput->startDetails()),
-                fn (HookReply $reply, AgentTextRenderer $texts) => DriverReplies::observation(
-                    HookEvent::SessionStart,
-                    $reply,
-                    $texts,
-                ),
-            ),
+            HookEvent::SessionStart => GuardedCall::sessionStart($hookInput, $hook),
             HookEvent::UserPromptSubmit => new GuardedCall(
                 new PromptSubmitted(
                     $hook,

@@ -29,6 +29,21 @@ final readonly class GuardedCall implements DriverCall
     ) {}
 
     /**
+     * A driver's SessionStart: a context compacted or a session start, its reply drawn as the driver's observation.
+     */
+    public static function sessionStart(HookPayload $hookInput, HookIdentity $hook): self
+    {
+        $input = $hookInput->startInput($hook);
+
+        return new self($input, self::observation(...));
+    }
+
+    private static function observation(HookReply $reply, AgentTextRenderer $texts): DriverReply
+    {
+        return DriverReplies::observation(HookEvent::SessionStart, $reply, $texts);
+    }
+
+    /**
      * A finished tool call the journal guards, answered as an observation.
      */
     public static function forFinishedTool(HookIdentity $hook, HookPayload $hookInput): self

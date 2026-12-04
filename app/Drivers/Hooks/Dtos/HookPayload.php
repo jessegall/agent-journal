@@ -5,14 +5,18 @@ declare(strict_types=1);
 namespace App\Drivers\Hooks\Dtos;
 
 use App\Agents\Exceptions\UnreadablePayload;
+use App\Agents\Inputs\ContextCompacted;
+use App\Agents\Inputs\SessionStarted;
 use App\Data\Validation\ExternalId;
 use App\Drivers\Hooks\Enums\ContextStartType;
 use App\Drivers\Hooks\Enums\HookEvent;
 use App\Drivers\Hooks\Enums\ToolOutcome;
 use App\Drivers\Hooks\TextOrArrayRule;
 use App\Drivers\Inputs\Data\SessionStartDetails;
+use App\Drivers\Inputs\Dtos\CompactionDetails;
 use App\Sessions\Enums\SessionEndReason;
 use App\Support\Inputs\Data\DriverToolInput;
+use App\Support\Inputs\Dtos\HookIdentity;
 use PhpOption\Option;
 use Spatie\LaravelData\Attributes\MapInputName;
 use Spatie\LaravelData\Attributes\Validation\Max;
@@ -49,6 +53,8 @@ final class HookPayload extends Dto
         public readonly string|Optional $agentId = new Optional(),
         // The tokens the agent's context holds, added by the journal's relay from the transcript's last lines.
         public readonly int|Optional $journalContextTokens = new Optional(),
+        // The tokens that context holds at most, when the driver's reader found them beside the usage.
+        public readonly int|Optional $journalContextWindow = new Optional(),
         #[ExternalId('the driver')]
         public readonly string|Optional $promptId = new Optional(),
         #[ExternalId('the driver')]
@@ -91,11 +97,31 @@ final class HookPayload extends Dto
      * Whether the call comes from inside a driver's own native child, which carries the child's agent id.
      */
     /**
-     * The tokens the agent's context holds as the relay read them; none when its driver has no reader or no transcript.
+     * The hook with how full the context is, when the relay read the tokens it holds: measured on the window the
+     * reader found, or on the driver's own window when it found none.
      */
-    public function contextTokens(): int|null
+    public function measured(HookIdentity $hook, int $driverWindowTokens): HookIdentity
     {
-        return is_int($this->journalContextTokens) ? $this->journalContextTokens : null;
+        if (! is_int($this->journalContextTokens)) {
+            return $hook;
+        }
+
+        $window = is_int($this->journalContextWindow) ? $this->journalContextWindow : $driverWindowTokens;
+        $percent = min(100, intdiv($this->journalContextTokens * 100, max(1, $window)));
+
+        return $hook->measured($percent);
+    }
+
+    /**
+     * What a SessionStart is to the agent: a context compacted when its source says compact, otherwise a session start.
+     */
+    public function startInput(HookIdentity $hook): ContextCompacted|SessionStarted
+    {
+        if ($this->startSource() === ContextStartType::Compact) {
+            return new ContextCompacted($hook, new CompactionDetails($hook->hookId));
+        }
+
+        return new SessionStarted($hook, $this->startDetails());
     }
 
     public function isFromNativeChild(): bool

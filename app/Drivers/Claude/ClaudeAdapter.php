@@ -7,13 +7,11 @@ namespace App\Drivers\Claude;
 use App\Access\Dtos\Operation;
 use App\Actors\Contracts\AgentTextRenderer;
 use App\Agents\Contracts\HookInput;
-use App\Agents\Inputs\ContextCompacted;
 use App\Agents\Inputs\Dtos\FileChange;
 use App\Agents\Inputs\Dtos\FileChanges;
 use App\Agents\Inputs\FileEditRequested;
 use App\Agents\Inputs\PromptSubmitted;
 use App\Agents\Inputs\SessionEnded;
-use App\Agents\Inputs\SessionStarted;
 use App\Agents\Inputs\ShellCommandRequested;
 use App\Agents\Inputs\SkillLoaded;
 use App\Agents\Inputs\StopFailed;
@@ -28,7 +26,6 @@ use App\Drivers\Hooks\DriverCapabilities;
 use App\Drivers\Hooks\DriverReplies;
 use App\Drivers\Hooks\DriverReply;
 use App\Drivers\Hooks\Dtos\HookPayload;
-use App\Drivers\Hooks\Enums\ContextStartType;
 use App\Drivers\Hooks\Enums\HookEvent;
 use App\Drivers\Hooks\Enums\RewriteSupport;
 use App\Drivers\Hooks\Enums\ToolAllowance;
@@ -38,7 +35,6 @@ use App\Drivers\Hooks\GuardedFiles;
 use App\Drivers\Hooks\JournalToolCall;
 use App\Drivers\Hooks\JournalTools;
 use App\Drivers\Hooks\UnguardedCall;
-use App\Drivers\Inputs\Dtos\CompactionDetails;
 use App\Drivers\Inputs\Dtos\PromptDetails;
 use App\Drivers\Inputs\Dtos\SessionEndDetails;
 use App\Drivers\Inputs\Dtos\StopDetails;
@@ -162,13 +158,13 @@ final readonly class ClaudeAdapter implements DriverAdapter
 
     public function callFor(HookPayload $hookInput, HookIdentity $hook): DriverCall
     {
-        $hook = $this->measuredHook($hookInput, $hook);
+        $hook = $hookInput->measured($hook, self::CONTEXT_WINDOW_TOKENS);
         $event = $hookInput->event()->getOrCall(
             UnsupportedHook::throwing()->for(self::DRIVER, $hookInput->hookEventName),
         );
 
         return match ($event) {
-            HookEvent::SessionStart => $this->startCall($hookInput, $hook),
+            HookEvent::SessionStart => GuardedCall::sessionStart($hookInput, $hook),
             HookEvent::UserPromptSubmit => new GuardedCall(
                 new PromptSubmitted(
                     $hook,
@@ -213,41 +209,6 @@ final readonly class ClaudeAdapter implements DriverAdapter
     public function renderStop(HookReply $reply, AgentTextRenderer $texts): DriverReply
     {
         return DriverReplies::stop($reply, $texts);
-    }
-
-    /**
-     * A start after a compaction is the compaction itself, identified by this callback's id, which its retries share.
-     */
-    /**
-     * The hook with how full the context is, when the relay read the tokens it holds.
-     */
-    private function measuredHook(HookPayload $input, HookIdentity $hook): HookIdentity
-    {
-        $tokens = $input->contextTokens();
-
-        if ($tokens === null) {
-            return $hook;
-        }
-
-        $percent = min(100, intdiv($tokens * 100, self::CONTEXT_WINDOW_TOKENS));
-
-        return $hook->measured($percent);
-    }
-
-    private function startCall(HookPayload $hookInput, HookIdentity $hook): DriverCall
-    {
-        $source = $hookInput->startSource();
-
-        $input = $this->input($source, $hook, $hookInput);
-
-        return new GuardedCall(
-            $input,
-            fn (HookReply $reply, AgentTextRenderer $texts) => DriverReplies::observation(
-                HookEvent::SessionStart,
-                $reply,
-                $texts,
-            ),
-        );
     }
 
     /**
@@ -356,18 +317,6 @@ final readonly class ClaudeAdapter implements DriverAdapter
             new ToolRequested($hook, $operation),
             fn (HookReply $reply, AgentTextRenderer $texts) => $this->renderShell($reply, $original, $texts),
         );
-    }
-
-    private function input(
-        ContextStartType $source,
-        HookIdentity $hook,
-        HookPayload $hookInput,
-    ): ContextCompacted|SessionStarted {
-        if ($source === ContextStartType::Compact) {
-            return new ContextCompacted($hook, new CompactionDetails($hook->hookId));
-        }
-
-        return new SessionStarted($hook, $hookInput->startDetails());
     }
 
     /**
