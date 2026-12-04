@@ -23,7 +23,7 @@ use App\Sessions\AgentSessions;
 use App\Sessions\SessionTokenService;
 use Generator;
 
-#[AtomicChildren('A terminal agent, its inbox and its chat with the owner are made in its folder together.')]
+#[AtomicChildren('A terminal agent, its inbox and its inbox shared with the owner are made in its folder together.')]
 final readonly class RegisterTerminalSessionHandler implements CommandHandler
 {
     public function __construct(
@@ -34,8 +34,8 @@ final readonly class RegisterTerminalSessionHandler implements CommandHandler
 
     /**
      * A new agent of the main agent's profile in the folder's project, its session on the command's terminal driver
-     * under the host machine's terminal account, signed in with the token the launcher made, and its chat with the
-     * folder's owner, so it shows in their chat list; answers the session id.
+     * under the host machine's terminal account, signed in with the token the launcher made, and an inbox shared with
+     * the folder's owner, so the owner can talk with it; answers the session id.
      *
      * @return Generator<int, ProvisionActorInboxCommand|OpenInboxCommand, string|null, string>
      *

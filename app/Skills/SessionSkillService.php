@@ -17,9 +17,9 @@ use App\Support\Files\Enums\Permissions;
 use App\Support\Files\Enums\Place;
 
 /**
- * Hands a session its skills once, at its first run: the skills its profile and context select from the newest ready
- * generation, written into the session's folder on the session skills volume, which each of its runs mounts read-only
- * where its driver reads skills.
+ * Hands a session its skills at every start of a run: the skills its profile and context select from the newest ready
+ * generation, written again into the session's folder on the session skills volume, which each of its runs mounts
+ * read-only where its driver reads skills.
  */
 final readonly class SessionSkillService
 {
@@ -32,7 +32,8 @@ final readonly class SessionSkillService
     ) {}
 
     /**
-     * The session's skills folder, made empty when the journal has no ready generation yet.
+     * The session's skills folder, written again from the newest skills; it is empty when the journal has no ready
+     * generation yet. Only a change of generation or of skills hands them anew, so an unchanged run asks nothing again.
      */
     public function hand(AgentSession $session): FilePath
     {
@@ -40,12 +41,18 @@ final readonly class SessionSkillService
         $this->files->makeFolder($folder, Permissions::Shared);
         $generation = SkillGeneration::findLatestReady();
 
-        if ($generation === null || $session->skill_generation_id !== null) {
+        if ($generation === null) {
             return $folder;
         }
 
         $keys = $this->selectedKeys($session, $generation);
-        $session->handSkills($generation, $keys, $this->mandatoryAmong($keys, $session));
+
+        if ($session->skill_generation_id !== $generation->id || $session->skill_keys !== $keys) {
+            $session->handSkills($generation, $keys, $this->mandatoryAmong($keys, $session));
+        }
+
+        $this->files->deleteFolder($folder, Depth::levels(2));
+        $this->files->makeFolder($folder, Permissions::Shared);
 
         foreach (SessionSkillFiles::of($session, $generation)->files as $path => $bytes) {
             $file = $folder->child($path);

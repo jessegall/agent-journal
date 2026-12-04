@@ -7,26 +7,33 @@ namespace Tests\States;
 use App\Processes\Events\ProcessOutputMoved;
 use App\Processes\Models\ProcessOutput;
 use App\Processes\Models\ProcessRun;
+use App\Skills\Models\SkillReadEntry;
+use App\Skills\SessionSkillService;
 use App\States\AgentState;
 use App\States\Contracts\StateBuilder;
 use App\States\StartPayloads\OutputStart;
 use App\States\StartPayloads\SessionStart;
 use App\States\ToolWorkRootState;
+use App\Support\Files\Enums\Place;
 use Tests\Support\Assertions\StateAssert;
 use Tests\Support\CommitsHookRows;
 use Tests\Support\Entries\Attributes\TestsState;
+use Tests\Support\Files\UsesTemporaryPlaces;
+use Tests\Support\Seeding\SessionHook;
 use Tests\Support\Seeding\StateHandle;
 use Tests\TestCase;
 
 /**
- * A numbered output of an agent's run puts its state on that agent's stack, so the agent is notified of its result.
+ * A numbered output of an agent's run puts its state on that agent's stack, so the agent is notified of its result;
+ * a skill the agent loaded whole is recorded as read, asked for or not.
  */
 #[TestsState(ToolWorkRootState::class)]
 final class ToolWorkRootStateTest extends TestCase
 {
     use CommitsHookRows;
+    use UsesTemporaryPlaces;
 
-    private const array TABLES = ['agent_stacks', 'process_outputs', 'process_runs'];
+    private const array TABLES = ['agent_stacks', 'process_outputs', 'process_runs', 'skill_generations', 'skill_reads'];
 
     public function test_the_agent_that_runs_it_gets_the_output_state(): void
     {
@@ -39,6 +46,23 @@ final class ToolWorkRootStateTest extends TestCase
 
         $this->journal->stateOn('Runner', $root, fn (StateHandle $state) => $state
             ->event($moved, fn (StateAssert $stack) => $stack->pushed($work)));
+    }
+
+    public function test_a_skill_loaded_whole_is_recorded_as_read_though_nobody_asked(): void
+    {
+        $this->placeInTemporaryFolder(Place::SessionSkills);
+        $this->journal->owner()->agent('Reader')->refreshSkills();
+        $session = $this->journal->sessionCalled('Reader');
+        $this->app->make(SessionSkillService::class)->hand($session);
+        $target = $session->target;
+        $root = new ToolWorkRootState(new SessionStart($target));
+
+        $this->journal->stateOn('Reader', $root, fn (StateHandle $state) => $state
+            ->steps([SessionHook::skillLoaded('journal')], fn (StateAssert $stack) => $stack->isLive()));
+
+        $reads = SkillReadEntry::findLatestOfSession($target->sessionId, 5);
+
+        $this->assertSame(['journal'], array_column($reads, 'skill_key'));
     }
 
     private function outputState(ProcessRun $run, int $number): AgentState

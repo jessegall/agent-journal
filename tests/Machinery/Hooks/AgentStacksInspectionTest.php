@@ -39,15 +39,24 @@ final class AgentStacksInspectionTest extends TestCase
             [$inspection['agentId'], $inspection['sessionId'], $inspection['status']],
         );
         $this->assertSame(
-            ['core.root', 'core.profile', 'core.sessions.turn', 'test.tasks', 'guide'],
+            [
+                'core.root',
+                'core.profile',
+                'core.sessions.turn',
+                'core.messages.root',
+                'core.projects.root',
+                'core.tools.root',
+                'test.tasks',
+                'guide',
+            ],
             array_column($inspection['frames'], 'typeKey'),
         );
         $session = ['id' => TestIds::of(10), 'runNumber' => 0];
         $this->assertSame(
-            [$session, $session, $session, ['id' => SubjectIds::of('42'), 'runNumber' => 1], null],
+            [$session, $session, $session, $session, $session, $session, ['id' => SubjectIds::of('42'), 'runNumber' => 1], null],
             array_column($inspection['frames'], 'subject'),
         );
-        $this->assertSame([true, false, false, false, false], array_column($inspection['frames'], 'isBottom'));
+        $this->assertSame([true, false, false, false, false, false, false, false], array_column($inspection['frames'], 'isBottom'));
         $this->assertSame('hook-call-2', $inspection['lastCall']['hookId']);
         $this->assertSame('deny', $inspection['lastCall']['reply']);
         $this->assertSame($stdout, $inspection['lastCall']['stdout']);

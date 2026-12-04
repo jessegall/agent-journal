@@ -248,6 +248,7 @@ function endSession(): void {
                                 <Spinner />
                                 <span class="sr-only">Restarting</span>
                             </span>
+                            <Icon name="chevron" :size="14" class="text-text-3" />
                         </Button>
                     </div>
                 </template>
@@ -255,7 +256,7 @@ function endSession(): void {
                     <Button
                         variant="bare"
                         type="button"
-                        class="flex w-full items-center rounded-field px-1.5 py-1 text-left hover:bg-hover focus-visible:bg-hover"
+                        class="flex w-full items-center gap-2 rounded-field px-1.5 py-1 text-left hover:bg-hover focus-visible:bg-hover"
                         aria-haspopup="dialog"
                         data-switch-driver
                         @click="switchDriver"
@@ -264,6 +265,7 @@ function endSession(): void {
                             <template #title>Change provider or account</template>
                             <template #subline>Use a different sign-in or model</template>
                         </NameBlock>
+                        <Icon name="chevron" :size="14" class="text-text-3" />
                     </Button>
                 </div>
                 <div class="border-t border-line px-1.5 py-1">

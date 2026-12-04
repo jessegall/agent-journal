@@ -5,10 +5,8 @@ declare(strict_types=1);
 namespace App\States;
 
 use App\Agents\Data\AgentText;
-use App\Agents\Inputs\SkillLoaded;
 use App\Agents\Inputs\StopRequested;
 use App\Agents\Inputs\ToolFinished;
-use App\Skills\Commands\RecordSkillRead\RecordSkillReadCommand;
 use App\Skills\Contracts\SkillSessionEvent;
 use App\Skills\Events\SkillRead;
 use App\Skills\Events\SkillReadAsked;
@@ -25,7 +23,6 @@ use App\States\Data\PendingSkillReads;
 use App\States\Decisions\Decision;
 use App\States\References\SubjectReference;
 use App\States\StartPayloads\SessionStart;
-use Generator;
 
 /**
  * An agent asked to read skills whole. It keeps the skills still to read and its tool uses; once the budget is spent it
@@ -118,21 +115,6 @@ final class ReadSkillState extends AgentState implements FinishingState, Instruc
         $this->toolUses++;
 
         return Decision::delegate();
-    }
-
-    /**
-     * The agent loaded a skill whole: one it was asked to read is recorded as read, in the agent's own name, and the
-     * read it raises takes it off the list.
-     *
-     * @return Generator<int, RecordSkillReadCommand|Decision>
-     */
-    public function onSkillLoaded(SkillLoaded $input): Generator
-    {
-        if (in_array($input->skillKey, $this->skillKeys, true)) {
-            yield new RecordSkillReadCommand($this->sessionId, $input->skillKey, $input->evidence);
-        }
-
-        yield Decision::delegate();
     }
 
     // ----------[ Events ]----------

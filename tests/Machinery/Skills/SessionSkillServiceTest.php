@@ -19,9 +19,10 @@ use Tests\Support\Files\UsesTemporaryPlaces;
 use Tests\TestCase;
 
 /**
- * A session is handed its skills once, at its first run: the newest ready generation's skills its profile selects,
- * recorded on the session and written into its folder, one SKILL.md per skill, the hand naming its mandatory ones;
- * with no generation the folder is empty, and an ended session's folder is removed.
+ * A session is handed its skills at every start of a run: the newest ready generation's skills its profile selects,
+ * recorded on the session and written into its folder again, one SKILL.md per skill, the hand naming its mandatory
+ * ones; a newer generation reaches the next run, with no generation the folder is empty, and an ended session's folder
+ * is removed.
  */
 #[TestsMachinery(SessionSkillService::class)]
 final class SessionSkillServiceTest extends TestCase
@@ -64,6 +65,26 @@ final class SessionSkillServiceTest extends TestCase
         $this->assertSame(
             $generation?->entry(self::KEY)?->markdown,
             $this->app->make(Files::class)->read($folder->child(self::KEY.'/SKILL.md')),
+        );
+    }
+
+    public function test_the_next_run_is_written_the_skills_of_a_newer_generation(): void
+    {
+        $notes = [new SectionDraft('notes', 'Notes', 'Read the diff first.')];
+        $this->journal->skill(self::KEY, new SkillDraft('Review notes', 'Read before reviewing.', $notes, ''))->refreshSkills();
+        $session = $this->journal->sessionCalled('Writer');
+        $this->service()->hand($session);
+        $this->journal->actAs('Owner')
+            ->skill('user-release-notes', new SkillDraft('Release notes', 'Read before a release.', $notes, ''))
+            ->refreshSkills();
+        $newer = SkillGeneration::findLatestReady();
+
+        $folder = $this->service()->hand($session->refresh());
+
+        $this->assertSame($newer?->id, AgentSession::findById($session->id)->skill_generation_id);
+        $this->assertSame(
+            $newer?->entry('user-release-notes')?->markdown,
+            $this->app->make(Files::class)->read($folder->child('user-release-notes/SKILL.md')),
         );
     }
 
