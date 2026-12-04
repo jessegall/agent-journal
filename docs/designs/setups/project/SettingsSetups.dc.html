@@ -30,7 +30,7 @@
         </div>
       </sc-for>
     </div>
-    <p class="jr-meta">A setup you put off with Not right now waits here. Restart one to go through it again from the first step.</p>
+    <p class="jr-meta">Setups you skip wait here. Restart one to go through it again.</p>
   </div>
 </div>
 </x-dc>
@@ -41,9 +41,9 @@ class Component extends DCLogic {
       rootClass: this.props.dark ? 'jl page dark' : 'jl page',
       rows: [
         { title: 'Welcome setup', sub: 'Completed on 4 Dec 2026', markClass: 'jr-state good', markLabel: 'Completed', canOpen: false, canRestart: true, openLabel: 'Open' },
-        { title: '[Feature] setup', sub: 'Put off on 5 Dec 2026, not done', markClass: 'jr-state quiet', markLabel: 'Put off', canOpen: true, canRestart: false, openLabel: 'Open' },
-        { title: '[Feature] setup', sub: 'In progress, step 2 of 3', markClass: 'jr-state busy', markLabel: 'In progress', canOpen: true, canRestart: true, openLabel: 'Continue' },
-        { title: '[Feature] setup', sub: 'Started again, last completed on 1 Dec 2026', markClass: 'jr-state busy', markLabel: 'Started again', canOpen: true, canRestart: false, openLabel: 'Continue' }
+        { title: '[Feature] setup', sub: 'Skipped on 5 Dec 2026', markClass: 'jr-state quiet', markLabel: 'Skipped', canOpen: true, canRestart: false, openLabel: 'Open' },
+        { title: '[Feature] setup', sub: 'In progress · step 2 of 3', markClass: 'jr-state busy', markLabel: 'In progress', canOpen: true, canRestart: true, openLabel: 'Continue' },
+        { title: '[Feature] setup', sub: 'Restarted · last completed 1 Dec 2026', markClass: 'jr-state busy', markLabel: 'Restarted', canOpen: true, canRestart: false, openLabel: 'Continue' }
       ]
     };
   }
