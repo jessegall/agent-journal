@@ -25,6 +25,11 @@ use Illuminate\Contracts\Bus\Dispatcher;
 /** Starts and settles a turn using its reserved identity. */
 final readonly class TurnStartService
 {
+    /**
+     * The trusted entry the journal claims a reserved turn under: it reads the session's account for its login folder.
+     */
+    public const string CLAIM_ENTRY = 'claim reserved turn';
+
     public function __construct(
         private SessionDriverLock $locks,
         private JournalCommands $commands,
@@ -57,7 +62,7 @@ final readonly class TurnStartService
         try {
             $isClaimed = $this->commands->runAsJournal(
                 CommandEntry::DriverWorker,
-                'claim reserved turn',
+                self::CLAIM_ENTRY,
                 new ClaimTurnStartCommand($turnId),
             );
 

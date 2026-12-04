@@ -4,12 +4,13 @@ declare(strict_types=1);
 
 namespace Tests\Commands\Agents;
 
-use App\Drivers\Exceptions\TerminalStartRefused;
-use App\Agents\Commands\FailTurn\FailTurnCommand;
 use App\Agents\Commands\ClaimTurnStart\ClaimTurnStartCommand;
+use App\Agents\Commands\FailTurn\FailTurnCommand;
 use App\Agents\Commands\StartTurn\StartTurnCommand;
 use App\Agents\Models\AgentSession;
+use App\Agents\TurnStartService;
 use App\Bus\Enums\CommandEntry;
+use App\Drivers\Exceptions\TerminalStartRefused;
 use App\Profiles\Commands\RevokeProfiles\RevokeProfilesCommand;
 use App\Profiles\Data\ProfileKey;
 use App\Sessions\Data\TurnRequest;
@@ -38,6 +39,19 @@ final class ClaimTurnStartTest extends TestCase
 
         $this->assertFalse($claimed);
         $this->assertNotSame(SessionTurnStatus::Running, SessionTurn::findOfRequest($request->id)?->status);
+    }
+
+    public function test_the_journal_claims_a_reserved_turn_under_its_own_entry_and_keeps_the_accounts_login_folder(): void
+    {
+        $request = $this->admitted($this->journal->owner()->createAgent('Main')->id);
+
+        $claim = new ClaimTurnStartCommand($request->id);
+        $isClaimed = $this->journal->runAsJournal(CommandEntry::DriverWorker, TurnStartService::CLAIM_ENTRY, $claim);
+
+        $turn = SessionTurn::findOfRequest($request->id) ?? $this->fail('No turn.');
+        $this->assertTrue($isClaimed);
+        $this->assertNotNull($turn->launch_claimed_at);
+        $this->assertNotSame('', (string) $turn->credential_folder);
     }
 
     public function test_a_turn_past_its_reservation_starts_nothing(): void
