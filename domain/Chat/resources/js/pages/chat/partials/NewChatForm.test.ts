@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 import { enableAutoUnmount, flushPromises, mount } from "@vue/test-utils";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { reactive } from "vue";
+import { shallowRef } from "vue";
 import type { ProjectsPage } from "@shared/CoreTypes";
 
 type Outcome = {
@@ -15,7 +15,7 @@ const posts: Array<{ url: string; body: Record<string, unknown>; key: string; ou
 let signedIn = true;
 let profileReady = true;
 const visits: string[] = [];
-const projectDialogProps = reactive<Partial<Pick<ProjectsPage, "exports" | "githubAccount" | "isLocalInstallation">>>({});
+const projectDialogProps = shallowRef<Partial<Pick<ProjectsPage, "exports" | "githubAccount" | "isLocalInstallation">>>({});
 const reloads: Array<{ only: string[]; onSuccess: () => Promise<void>; onFinish: () => void }> = [];
 enableAutoUnmount(afterEach);
 
@@ -95,7 +95,7 @@ vi.mock("@inertiajs/vue3", () => ({
                           },
                       ]
                     : [],
-                ...projectDialogProps,
+                ...projectDialogProps.value,
             };
         },
     }),
@@ -135,9 +135,7 @@ describe("the New chat form", () => {
     beforeEach(() => {
         posts.length = 0;
         reloads.length = 0;
-        delete projectDialogProps.exports;
-        delete projectDialogProps.githubAccount;
-        delete projectDialogProps.isLocalInstallation;
+        projectDialogProps.value = {};
         signedIn = true;
         profileReady = true;
         localStorage.clear();
@@ -210,9 +208,11 @@ describe("the New chat form", () => {
         await view.get("[data-create-project]").trigger("click");
         expect(reloads[0].only).toEqual(["exports", "exportAttempt", "isLocalInstallation", "githubAccount", "folderSearch"]);
 
-        projectDialogProps.exports = [];
-        projectDialogProps.githubAccount = { isConnected: false };
-        projectDialogProps.isLocalInstallation = false;
+        projectDialogProps.value = {
+            exports: [],
+            githubAccount: { isConnected: false },
+            isLocalInstallation: false,
+        };
         await reloads[0].onSuccess();
         reloads[0].onFinish();
         await flushPromises();
@@ -222,7 +222,7 @@ describe("the New chat form", () => {
             projectChoices: [{ id: "project-new", label: "New folder", isReady: true, allowsWorktrees: false }],
         });
         await view.get("[data-open-project-picker]").trigger("click");
-        expect(view.get('[role="switch"][aria-label="New folder"]').exists()).toBe(true);
+        expect(view.find('[role="switch"][aria-label="New folder"]').exists()).toBe(true);
     });
 
     it("starts on another account with that account's own model and effort once it is chosen", async () => {

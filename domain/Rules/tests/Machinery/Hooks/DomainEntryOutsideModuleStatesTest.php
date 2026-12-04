@@ -39,6 +39,9 @@ final class DomainEntryOutsideModuleStatesTest extends TestCase
             'rules.rules',
             'core.profile',
             'core.sessions.turn',
+            'core.messages.root',
+            'core.projects.root',
+            'core.tools.root',
             'notes.writing',
         ], $this->storedTypeKeys());
 

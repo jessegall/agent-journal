@@ -24,7 +24,7 @@ const page = usePage<Partial<Pick<ProjectsPage, "exports" | "exportAttempt" | "i
     folderSearch?: FolderSearchData | null;
 }>();
 const { viewer } = useAppContext();
-const mayCreate = computed(() => viewer.value.type === "owner");
+const canCreate = computed(() => viewer.value.type === "owner");
 const anchor = shallowRef<HTMLElement | null>(null);
 const dialog = useTemplateRef("projectDialog");
 const isOpen = ref(false);
@@ -106,14 +106,14 @@ function openDialog(): void {
             <Popover v-model:open="isOpen" label="Project picker" :anchor="anchor" :width="320">
                 <div class="flex max-h-80 flex-col gap-2 overflow-auto p-3">
                     <ProjectChoices :projects="projects" :choices="choices" :disabled="disabled" />
-                    <Button v-if="mayCreate" class="self-start" :disabled="disabled" data-create-project @click="openDialog">
+                    <Button v-if="canCreate" class="self-start" :disabled="disabled" data-create-project @click="openDialog">
                         Create project
                     </Button>
                 </div>
             </Popover>
         </template>
         <Button
-            v-else-if="mayCreate"
+            v-else-if="canCreate"
             variant="bordered"
             :disabled="disabled"
             :pending="isLoading"
@@ -126,7 +126,7 @@ function openDialog(): void {
         <HintText v-if="loadFailed" role="status">Could not open Add project. Try again.</HintText>
     </SettingRow>
     <AddProjectDialog
-        v-if="mayCreate && page.props.exports && page.props.githubAccount"
+        v-if="canCreate && page.props.exports && page.props.githubAccount"
         ref="projectDialog"
         :exports="page.props.exports"
         :attempt="page.props.exportAttempt ?? null"
