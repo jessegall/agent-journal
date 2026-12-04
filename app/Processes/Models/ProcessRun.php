@@ -735,7 +735,7 @@ final class ProcessRun extends JournalModel implements AuthoredModel, ProjectOwn
      */
     public static function findForAnyActor(string $id): self
     {
-        return self::query()->acrossActors()->findOrFail($id);
+        return self::query()->acrossActors()->acrossProjects()->findOrFail($id);
     }
 
     /**
@@ -743,7 +743,7 @@ final class ProcessRun extends JournalModel implements AuthoredModel, ProjectOwn
      */
     public static function findLockedForAnyActor(string $id): self
     {
-        return self::query()->acrossActors()->whereKey($id)->lockForUpdate()->firstOrFail();
+        return self::query()->acrossActors()->acrossProjects()->whereKey($id)->lockForUpdate()->firstOrFail();
     }
 
     // ----------[ Scopes ]----------
