@@ -52,7 +52,7 @@
         <sc-if value="{{ghFound}}" hint-placeholder-val="{{false}}">
           <button type="button" class="jr-option-card" onClick="{{goRepos}}">
             <span class="jr-option-card-mark"><svg width="18" height="18" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="12" height="10" rx="1.5"/><path d="M5 6.5l2 1.5-2 1.5M8.5 10h2.5"/></svg></span>
-            <span class="jr-option-card-text"><span class="jr-option-card-title">Use the GitHub login on this computer</span><span class="jr-option-card-desc">{{foundText}}</span></span>
+            <span class="jr-option-card-text"><span class="jr-option-card-title">Use the GitHub login on this machine</span><span class="jr-option-card-desc">{{foundText}}</span></span>
             <svg class="jr-option-card-chev" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3.5 10.5 8 6 12.5"/></svg>
           </button>
         </sc-if>
@@ -69,7 +69,7 @@
         <sc-if value="{{showCommandWay}}" hint-placeholder-val="{{true}}">
           <button type="button" class="jr-option-card" onClick="{{goGhCommand}}">
             <span class="jr-option-card-mark"><svg width="18" height="18" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="12" height="10" rx="1.5"/><path d="M5 6.5l2 1.5-2 1.5M8.5 10h2.5"/></svg></span>
-            <span class="jr-option-card-text"><span class="jr-option-card-title">Use the GitHub login on your own computer</span><span class="jr-option-card-desc">This journal runs on a server, so it cannot see your computer. Run one command there and it sends your GitHub CLI login to the server.</span></span>
+            <span class="jr-option-card-text"><span class="jr-option-card-title">Use the GitHub login on your own machine</span><span class="jr-option-card-desc">This journal runs on a server, so it cannot see your machine. Run one command there and it sends your GitHub CLI login to the server.</span></span>
             <svg class="jr-option-card-chev" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3.5 10.5 8 6 12.5"/></svg>
           </button>
         </sc-if>
@@ -92,7 +92,7 @@
     </sc-if>
 
     <sc-if value="{{isGhCommand}}" hint-placeholder-val="{{false}}">
-      <p class="jr-field-label">On your computer, where you are signed in to the GitHub CLI, open a terminal and run this command. It sends that GitHub login to this server.</p>
+      <p class="jr-field-label">On your machine, where you are signed in to the GitHub CLI, open a terminal and run this command. It sends that GitHub login to this server.</p>
       <div class="jr-terminal">
         <div class="jr-terminal-bar"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="12" height="10" rx="1.5"/><path d="M5 6.5l2 1.5-2 1.5M8.5 10h2.5"/></svg><span>Terminal</span><span class="jr-grow"></span><button type="button" class="jr-terminal-action">Show</button><button type="button" class="jr-terminal-action">Copy</button></div>
         <pre class="jr-terminal-body">••••••••••••••••••••••••••••••••</pre>
@@ -119,7 +119,7 @@
 
     <sc-if value="{{isLocal}}" hint-placeholder-val="{{false}}">
       <ol class="jr-step-list">
-        <li><span class="jr-step-number">1</span><span>The project stays on your computer. Agents run there, in its folder.</span></li>
+        <li><span class="jr-step-number">1</span><span>The project stays on your machine. Agents run there, in its folder.</span></li>
         <li><span class="jr-step-number">2</span><span>They use your own Claude Code or Codex. The journal tells them what to do.</span></li>
         <li><span class="jr-step-number">3</span><span>Push it later and it can run on the server too.</span></li>
       </ol>
@@ -179,14 +179,14 @@ class Component extends DCLogic {
     const hosted = this.props.hosted ?? true;
     const ghFound = this.props.ghFound ?? !hosted;
     const go = (s) => () => this.setState({ screen: s });
-    const titles = { ways: 'Add project', gh: 'Connect to GitHub', ghSigning: 'Sign in with GitHub', ghToken: 'Paste a token', ghCommand: 'GitHub login on your computer', repos: 'Choose a repository', local: 'Connect your local project', connecting: 'Add project', connected: 'Connected your project' };
+    const titles = { ways: 'Add project', gh: 'Connect to GitHub', ghSigning: 'Sign in with GitHub', ghToken: 'Paste a token', ghCommand: 'GitHub login on your machine', repos: 'Choose a repository', local: 'Connect your local project', connecting: 'Add project', connected: 'Connected your project' };
     return {
       rootClass: this.props.dark ? 'jl dark' : 'jl',
       title: titles[screen],
       hosted, onMachine: !hosted,
       canGoBack: screen !== 'ways' && screen !== 'connecting' && screen !== 'connected',
       isWays: screen === 'ways', isLocal: screen === 'local', isConnecting: screen === 'connecting', isConnected: screen === 'connected',
-      isWaiting: screen === 'local' || screen === 'connecting' || screen === 'ghSigning' || screen === 'ghCommand' || screen === 'gh' || screen === 'repos', isGh: screen === 'gh', isGhSigning: screen === 'ghSigning', isGhToken: screen === 'ghToken', isGhCommand: screen === 'ghCommand', isRepos: screen === 'repos', ghFound, showCommandWay: hosted && !ghFound, foundText: hosted ? 'The journal\'s runner on your computer found the GitHub CLI, signed in as octo. You run nothing.' : 'The GitHub CLI on this computer is signed in as octo. You run nothing.', repos: [{ name: 'octo/website', line: 'Updated yesterday' }, { name: 'octo/agent-journal', line: 'Updated 2 hours ago' }, { name: 'octo/billing-service', line: 'Private · updated 3 days ago' }],
+      isWaiting: screen === 'local' || screen === 'connecting' || screen === 'ghSigning' || screen === 'ghCommand' || screen === 'gh' || screen === 'repos', isGh: screen === 'gh', isGhSigning: screen === 'ghSigning', isGhToken: screen === 'ghToken', isGhCommand: screen === 'ghCommand', isRepos: screen === 'repos', ghFound, showCommandWay: hosted && !ghFound, foundText: hosted ? 'The journal\'s runner on your machine found the GitHub CLI, signed in as octo. You run nothing.' : 'The GitHub CLI on this machine is signed in as octo. You run nothing.', repos: [{ name: 'octo/website', line: 'Updated yesterday' }, { name: 'octo/agent-journal', line: 'Updated 2 hours ago' }, { name: 'octo/billing-service', line: 'Private · updated 3 days ago' }],
       connectedLine: hosted ? "Octo's MacBook · /Users/octo/code/agent-journal" : '/Users/octo/code/agent-journal',
       goWays: go('ways'), goGh: go('gh'), goGhSigning: go('ghSigning'), goGhToken: go('ghToken'), goGhCommand: go('ghCommand'), goRepos: go('repos'), goLocal: go('local'), pickFolder: go('connecting')
     };
