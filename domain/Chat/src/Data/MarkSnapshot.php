@@ -7,13 +7,15 @@ namespace Domain\Chat\Data;
 use App\Http\Navigation\Enums\Icon;
 use App\Processes\Enums\Tone;
 use App\Support\Data\RecordIdentity;
+use Domain\Chat\Enums\CardWidth;
 use Domain\Chat\Enums\StateMark;
 use Domain\Chat\Support\Marks\SnapshotText;
 use Spatie\LaravelData\Data;
 
 /**
  * What a chat mark shows, kept with the mark when its fact is projected: its line, icon, tone, status, state, the
- * detail its dialog shows and the record it opens. Never a link, a secret or the fact itself.
+ * detail its dialog shows, the record it opens, how wide its line runs and what it is about. Never a link, a secret or
+ * the fact itself.
  */
 final class MarkSnapshot extends Data
 {
@@ -35,6 +37,8 @@ final class MarkSnapshot extends Data
         public readonly StateMark|null $state,
         public readonly string $detail,
         public readonly RecordIdentity|null $destination,
+        public readonly CardWidth $width = CardWidth::Fitted,
+        public readonly MarkSubject|null $subject = null,
     ) {}
 
     /**
@@ -49,11 +53,24 @@ final class MarkSnapshot extends Data
         StateMark|null $state,
         string $detail,
         RecordIdentity|null $destination,
+        CardWidth $width = CardWidth::Fitted,
+        MarkSubject|null $subject = null,
     ): self {
         $lineText = SnapshotText::within($line, self::LINE_BYTES);
         $statusText = SnapshotText::within($status, self::STATUS_BYTES);
         $detailText = SnapshotText::within($detail, self::DETAIL_BYTES);
-        $snapshot = new self($lineText, $icon, $tone, $statusText, $state, $detailText, $destination);
+
+        $snapshot = new self(
+            $lineText,
+            $icon,
+            $tone,
+            $statusText,
+            $state,
+            $detailText,
+            $destination,
+            $width,
+            $subject,
+        );
 
         while (! $snapshot->fitsStorage()) {
             $snapshot = $snapshot->shortened();
@@ -76,12 +93,30 @@ final class MarkSnapshot extends Data
             $lineBytes = max(intdiv(strlen($this->line), 2), self::SHORTEST_LINE_BYTES);
             $line = SnapshotText::within($this->line, $lineBytes);
 
-            return new self($line, $this->icon, $this->tone, $this->status, $this->state, '', $this->destination);
+            return $this->withTexts($line, '');
         }
 
         $detail = $this->halfDetail();
 
-        return new self($this->line, $this->icon, $this->tone, $this->status, $this->state, $detail, $this->destination);
+        return $this->withTexts($this->line, $detail);
+    }
+
+    /**
+     * The same snapshot with this line and detail.
+     */
+    private function withTexts(string $line, string $detail): self
+    {
+        return new self(
+            $line,
+            $this->icon,
+            $this->tone,
+            $this->status,
+            $this->state,
+            $detail,
+            $this->destination,
+            $this->width,
+            $this->subject,
+        );
     }
 
     /**

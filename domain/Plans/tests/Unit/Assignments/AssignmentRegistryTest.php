@@ -10,7 +10,6 @@ use App\Assignments\AssigneeDefinition;
 use App\Assignments\AssignmentRegistry;
 use App\Assignments\Contracts\AssignableProvider;
 use App\Assignments\Contracts\AssigneeProvider;
-use App\Assignments\Enums\AssignmentPurpose;
 use App\Assignments\Exceptions\AssigneeTypeRepeated;
 use App\Assignments\Exceptions\AssignmentProviderInvalid;
 use App\Assignments\Exceptions\AssignmentTypeRepeated;
@@ -54,12 +53,12 @@ final class AssignmentRegistryTest extends TestCase
         $provider = $this->createStub(AssignableProvider::class);
         $this->app->instance($provider::class, $provider);
 
-        $this->registry->registerRecord('tests.record', $provider::class, 'Tests', AssignmentPurpose::PublicWork);
+        $this->registry->registerRecord('tests.record', $provider::class, 'Tests');
 
         $this->assertSame($provider, $this->registry->recordProvider('tests.record'));
         $this->expectException(AssignmentTypeRepeated::class);
 
-        $this->registry->registerRecord('tests.record', $provider::class, 'Tests', AssignmentPurpose::PublicWork);
+        $this->registry->registerRecord('tests.record', $provider::class, 'Tests');
     }
 
     public function test_a_type_that_is_no_alias_or_a_provider_of_the_wrong_type_is_refused(): void
@@ -67,7 +66,7 @@ final class AssignmentRegistryTest extends TestCase
         $provider = $this->createStub(AssignableProvider::class)::class;
 
         $this->assertThrows(
-            fn () => $this->registry->registerRecord('Tasks', $provider, 'Tests', AssignmentPurpose::PublicWork),
+            fn () => $this->registry->registerRecord('Tasks', $provider, 'Tests'),
             InvalidRecordIdentity::class,
         );
 
@@ -76,8 +75,7 @@ final class AssignmentRegistryTest extends TestCase
             fn () => $this->registry->registerRecord(
                 'tests.record',
                 self::class, // @phpstan-ignore argument.type
-                'Tests',
-                AssignmentPurpose::PublicWork,
+                'Tests'
             ),
             AssignmentProviderInvalid::class,
         );
@@ -123,7 +121,7 @@ final class AssignmentRegistryTest extends TestCase
     public function test_an_alias_registered_after_the_type_passes_once_its_model_is_assignable(): void
     {
         $provider = $this->createStub(AssignableProvider::class)::class;
-        $this->registry->registerRecord('tests.late-record', $provider, 'Tests', AssignmentPurpose::PublicWork);
+        $this->registry->registerRecord('tests.late-record', $provider, 'Tests');
 
         $this->assertThrows(
             fn () => $this->registry->checkRecordModels($this->app->make(LinkTypeRegistry::class)),

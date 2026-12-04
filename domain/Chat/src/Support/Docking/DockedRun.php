@@ -59,9 +59,8 @@ final readonly class DockedRun implements Dockable
         $header = new DockHeader($title, Icon::Terminal, $state, $details);
         $cardParts = [];
 
-        if ($this->printed->lines !== []) {
-            $printed = $this->printed;
-            $cardParts[] = new ConsoleOutput('output', $printed->stream, $printed->lines, $printed->isTruncated);
+        if ($this->printed->lines() !== [] || ! $hasEnded) {
+            $cardParts[] = new ConsoleOutput('output', $this->printed);
         }
 
         return DockCard::ofParts($header, ...$cardParts);

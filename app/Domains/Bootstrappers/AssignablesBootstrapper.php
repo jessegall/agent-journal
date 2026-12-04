@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Domains\Bootstrappers;
 
 use App\Assignments\Contracts\AssignmentRegistration;
-use App\Assignments\Enums\AssignmentPurpose;
 use App\Domains\Contracts\DomainBootstrapper;
 use App\Domains\DomainEntry;
 
@@ -22,16 +21,7 @@ final readonly class AssignablesBootstrapper implements DomainBootstrapper
         $this->assignments->registerOwner($domain->name, $domain->requiredNames());
 
         foreach ($domain->assignables() as $type => $providerClass) {
-            $this->assignments->registerRecord($type, $providerClass, $domain->name, AssignmentPurpose::PublicWork);
-        }
-
-        foreach ($domain->internalAssignables() as $type => $providerClass) {
-            $this->assignments->registerRecord(
-                $type,
-                $providerClass,
-                $domain->name,
-                AssignmentPurpose::InternalResponsibility,
-            );
+            $this->assignments->registerRecord($type, $providerClass, $domain->name);
         }
 
         foreach ($domain->autoAssigners() as $definition) {

@@ -10,6 +10,7 @@ use App\Http\Events\PageChanged;
 use App\Http\Events\PageDataChanged;
 use App\Http\Events\ProtectedViewInvalidated;
 use App\Http\Events\RunningCommandChanged;
+use App\Http\Events\RunOutputChanged;
 use Tests\Architecture\Support\EventRole;
 
 /**
@@ -34,6 +35,13 @@ return [
         'producers' => ['app/Http/Listeners/BroadcastPageChange.php'],
     ],
     AgentActivityChanged::class => [
+        'role' => EventRole::Projection,
+        'migrated' => false,
+        'producers' => [
+            'app/Http/Listeners/BroadcastPageChange.php',
+        ],
+    ],
+    RunOutputChanged::class => [
         'role' => EventRole::Projection,
         'migrated' => false,
         'producers' => [

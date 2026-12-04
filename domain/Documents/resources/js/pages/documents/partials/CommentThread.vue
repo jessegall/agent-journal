@@ -2,6 +2,7 @@
 import { computed } from "vue";
 import Button from "@components/button/Button.vue";
 import Card from "@components/layout/Card.vue";
+import Stack from "@components/layout/Stack.vue";
 import Status from "./Status.vue";
 
 /**
@@ -32,14 +33,14 @@ const statusLabel = computed(() => (props.isSent ? `Read by ${props.name}` : "Se
 
 <template>
     <Card tone="plain" role="group" :aria-label="`Comment on ${lines}`">
-        <div class="flex items-center justify-between gap-3 text-badge text-text-3">
+        <Stack row gap="wide" class="justify-between text-badge text-text-3">
             <span class="min-w-0 truncate"
                 >{{ author }}<template v-if="name !== ''"> → {{ name }}</template> · {{ lines }}</span
             >
             <template v-if="hasReceipt">
                 <Status :state="statusState" :label="statusLabel" live />
             </template>
-        </div>
+        </Stack>
         <p class="mt-1.5 text-field text-text [overflow-wrap:anywhere]">
             {{ text }}
         </p>

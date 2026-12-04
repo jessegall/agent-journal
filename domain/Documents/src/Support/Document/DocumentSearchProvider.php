@@ -72,7 +72,7 @@ final readonly class DocumentSearchProvider implements SearchProvider
         $title = (string) $document->getAttribute('title');
 
         return SearchResult::shortened(
-            "Doc {$document->number} · {$title}",
+            $title,
             $tier === ScoreTier::Reference ? "Doc {$document->number}" : $title,
             new RecordIdentity(Document::linkType(), $document->id),
             $tier,
@@ -87,7 +87,7 @@ final readonly class DocumentSearchProvider implements SearchProvider
         $matchExcerpt = $match->excerpt(self::EXCERPT_CONTEXT_CHARACTERS);
 
         return SearchResult::shortened(
-            "Doc {$document->number} · {$title}",
+            $title,
             $matchExcerpt,
             new RecordIdentity(Document::linkType(), $document->id),
             ScoreTier::BodyContains,

@@ -5,12 +5,10 @@ declare(strict_types=1);
 namespace Domain\Tasks\Models;
 
 use App\Actors\ActorReference;
-use App\Assignments\Contracts\Assignable;
 use App\Mcp\Concerns\BoundedReads;
 use App\Mcp\Concerns\Linkable;
 use App\Projects\Dtos\ProjectOwner;
 use App\Records\Contracts\ReadableModel;
-use App\Support\Data\RecordIdentity;
 use App\Support\Eloquent\Accessor;
 use App\Support\Eloquent\Concerns\FindsForUpdate;
 use App\Support\Eloquent\JournalModel;
@@ -41,7 +39,7 @@ use Illuminate\Database\Eloquent\Collection;
  * @mixin \Eloquent
  */
 #[Table('task_runs')]
-final class TaskRun extends JournalModel implements Assignable, ReadableModel
+final class TaskRun extends JournalModel implements ReadableModel
 {
     use BoundedReads;
     use FindsForUpdate;
@@ -116,11 +114,6 @@ final class TaskRun extends JournalModel implements Assignable, ReadableModel
     public function asResource(): TaskRunResource
     {
         return TaskRunResource::from($this);
-    }
-
-    public function assignmentIdentity(): RecordIdentity
-    {
-        return new RecordIdentity(self::linkType(), $this->id);
     }
 
     // ----------[ Accessors ]----------

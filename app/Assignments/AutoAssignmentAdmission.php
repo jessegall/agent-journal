@@ -80,7 +80,7 @@ final readonly class AutoAssignmentAdmission
      */
     private function eligibleHolder(AutoAssignmentKey $key): Assignee
     {
-        $this->providers->assertPublic($key->assignableType);
+        $this->providers->assertRegistered($key->assignableType);
         $this->access->assertCanWrite($this->actors->actor(), $key->actor);
         $assignee = AssigneeIdentity::ofActorReference($key->actor);
 

@@ -5,37 +5,37 @@ declare(strict_types=1);
 namespace Domain\Tasks\Commands\ResumeTaskRun;
 
 use App\Bus\Results\AfterCommit;
-use App\Processes\Contracts\RunClaims;
-use App\Processes\Exceptions\RunClaimRefused;
 use App\States\Contracts\Work\CallerStackTargets;
 use Domain\Tasks\Commands\Support\TaskCommandHandler;
 use Domain\Tasks\Enums\TaskStatus;
-use Domain\Tasks\Events\TaskRunClaimed;
+use Domain\Tasks\Events\TaskHeld;
 use Domain\Tasks\Events\TaskRunResumeRequested;
 use Domain\Tasks\Exceptions\TaskRunFinished;
 use Domain\Tasks\Exceptions\TaskRunStale;
+use Domain\Tasks\Exceptions\TaskRunTaken;
 use Domain\Tasks\Models\Task;
 use Domain\Tasks\Models\TaskRun;
+use Domain\Tasks\Support\TaskHolders;
 use Generator;
 use Illuminate\Contracts\Events\Dispatcher;
 
 final readonly class ResumeTaskRunHandler extends TaskCommandHandler
 {
     public function __construct(
-        private RunClaims $claims,
+        private TaskHolders $holders,
         private CallerStackTargets $targets,
         private Dispatcher $events,
     ) {}
 
     /**
-     * Claims the task's current started run for the actor through the task's current holder and puts that exact run
-     * on the stacks of the actor's admitted sessions. The run and any held frame keep their identity.
+     * Assigns the task of its current started run to the actor and puts that exact run on the stacks of the actor's
+     * admitted sessions. The run and any held frame keep their identity.
      *
      * @return Generator<int, AfterCommit, null, int>
      *
      * @throws TaskRunFinished
      * @throws TaskRunStale
-     * @throws RunClaimRefused
+     * @throws TaskRunTaken
      */
     public function handle(ResumeTaskRunCommand $command, Task $task): Generator
     {
@@ -50,13 +50,13 @@ final readonly class ResumeTaskRunHandler extends TaskCommandHandler
         }
 
         $actor = $command->dispatchedBy();
-        $claim = $this->claims->take($run->assignmentIdentity(), $task->assignmentIdentity(), $actor);
+        $assignment = $this->holders->take($task, $actor);
 
         foreach ($this->targets->ofCaller() as $target) {
             $this->events->dispatch(new TaskRunResumeRequested($target, $task->id));
         }
 
-        yield new TaskRunClaimed($task->id, $run->run_number, $actor, $claim->assignmentIds())->afterCommit();
+        yield new TaskHeld($task->id, $run->run_number, $actor, $assignment->reference->id)->afterCommit();
 
         return $run->run_number;
     }

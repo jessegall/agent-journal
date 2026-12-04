@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Domain\Chat\Models;
 
 use App\Actors\ActorReference;
-use App\Http\Navigation\Enums\Icon;
 use App\Mcp\Concerns\BoundedReads;
 use App\Mcp\Concerns\Linkable;
 use App\Records\Contracts\AuthoredModel;
@@ -40,10 +39,10 @@ use Illuminate\Database\Eloquent\Casts\Attribute;
  * @property CarbonImmutable|null $occurred_at
  * @property CarbonImmutable|null $first_visible_at
  * @property MarkSnapshot|null $snapshot
+ * @property-read MarkSnapshot $shown
  * @property CarbonImmutable|null $created_at
  * @property CarbonImmutable|null $updated_at
  * @property-read string $line
- * @property-read Icon $icon
  *
  * @mixin \Eloquent
  */
@@ -136,23 +135,29 @@ final class ActivityMark extends JournalModel implements AuthoredModel, Readable
     // ----------[ Accessors ]----------
 
     /**
+     * What the mark shows: the snapshot its fact was projected with, or the one of an older mark's kind.
+     *
+     * @return Attribute<MarkSnapshot, never>
+     */
+    protected function shown(): Attribute
+    {
+        return Accessor::get(function () {
+            if ($this->snapshot !== null) {
+                return $this->snapshot;
+            }
+
+            return ActivityMarkKind::from((string) $this->kind?->value)->snapshotOf((string) $this->subject);
+        });
+    }
+
+    /**
      * The mark's line in the chat.
      *
      * @return Attribute<string, never>
      */
     protected function line(): Attribute
     {
-        return Accessor::get(fn () => $this->snapshot->line ?? $this->kind?->line((string) $this->subject) ?? '');
-    }
-
-    /**
-     * The icon the mark shows: its snapshot's, or the activity icon of an older mark.
-     *
-     * @return Attribute<Icon, never>
-     */
-    protected function icon(): Attribute
-    {
-        return Accessor::get(fn () => $this->snapshot->icon ?? Icon::Activity);
+        return Accessor::get(fn () => $this->shown->line);
     }
 
     // ----------[ Queries ]----------

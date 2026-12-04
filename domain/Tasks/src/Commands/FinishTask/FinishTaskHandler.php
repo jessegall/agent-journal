@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Domain\Tasks\Commands\FinishTask;
 
 use App\Bus\Contracts\CommandFacts;
-use App\Processes\Contracts\RunClaims;
 use Domain\Tasks\Commands\Support\TaskCommandHandler;
 use Domain\Tasks\Exceptions\TaskChangedSinceRead;
 use Domain\Tasks\Exceptions\TaskRunFinished;
@@ -16,11 +15,10 @@ final readonly class FinishTaskHandler extends TaskCommandHandler
 {
     public function __construct(
         private CommandFacts $facts,
-        private RunClaims $claims,
     ) {}
 
     /**
-     * Finishes the task, then its run and the run's claim; the task's fact follows the claim work's facts.
+     * Finishes the task, then its run.
      *
      * @throws TaskRunOfAnotherActor
      * @throws TaskRunFinished
@@ -40,7 +38,6 @@ final readonly class FinishTaskHandler extends TaskCommandHandler
 
             if ($run !== null) {
                 $run->finish($command->note);
-                $this->claims->release($run->assignmentIdentity());
             }
         });
     }

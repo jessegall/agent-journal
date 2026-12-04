@@ -30,6 +30,14 @@ interface CurrentState
     public function ofCaller(string $stateClass): Option;
 
     /**
+     * The record the caller's live frame of this work state works on now, such as the plan in focus.
+     *
+     * @param  class-string<AgentState&WorkState>  $class
+     * @return Option<RecordIdentity> none for an actor that runs no session, or a stack without such a frame
+     */
+    public function recordOfCaller(string $class): Option;
+
+    /**
      * The state the stack answers from now: its highest frame whose work is not done.
      *
      * @return Option<Frame> none when the stack is closed or holds no live frame

@@ -17,9 +17,9 @@ use Domain\Chat\Support\VisibleRuns;
 final readonly class TerminalOutputLoader
 {
     /**
-     * The most lines an opened command shows.
+     * The most lines an opened command shows at first, and in each page of earlier lines.
      */
-    private const int MOST_LINES = 200;
+    public const int MOST_LINES = 100;
 
     public function __construct(private VisibleRuns $runs, private RunTails $tails) {}
 

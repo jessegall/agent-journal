@@ -39,7 +39,7 @@ final class PlanRootState extends SessionRootState
     public function onPlanWorkAccepted(PlanWorkAccepted $event): WorkPlacement
     {
         $start = new PlanWorkStart($event->planId);
-        $work = $this->states->makeAs(WorkOnPlanState::class, $start);
+        $work = $this->states->makeAs(WorkOnPlansState::class, $start);
 
         return new WorkPlacement($work, PlacementMode::Activate);
     }

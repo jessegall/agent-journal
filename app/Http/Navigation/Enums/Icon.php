@@ -29,4 +29,9 @@ enum Icon: string
     case Restart = 'refresh';
     case Back = 'back';
     case Add = 'plus';
+    case Done = 'tick';
+    case Memory = 'memory';
+    case Model = 'spark';
+    case Compacted = 'minimize';
+    case Records = 'records';
 }

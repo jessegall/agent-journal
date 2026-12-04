@@ -7,12 +7,12 @@ namespace Domain\Tasks\Tests\Commands;
 use App\Access\Exceptions\ActorNotAllowed;
 use App\Bus\Contracts\CommandBus;
 use App\Bus\Exceptions\CommandInputInvalid;
+use App\States\Contracts\Work\AgentFocusStore;
 use App\Support\ActiveEventUnits;
 use Domain\Tasks\Commands\BlockTask\BlockTaskCommand;
 use Domain\Tasks\Commands\CancelTask\CancelTaskCommand;
 use Domain\Tasks\Commands\FinishTask\FinishTaskCommand;
 use Domain\Tasks\Commands\StartTask\StartTaskCommand;
-use Domain\Tasks\Contracts\TaskRepository;
 use Domain\Tasks\Enums\TaskStatus;
 use Domain\Tasks\Events\TaskBlocked;
 use Domain\Tasks\Events\TaskCancelled;
@@ -41,7 +41,6 @@ final class FinishTaskTest extends TestCase
     private const array TABLES = [
         'tasks',
         'task_runs',
-        'claim_authorizations',
         'agents',
         'agent_sessions',
         'session_tokens',
@@ -77,7 +76,7 @@ final class FinishTaskTest extends TestCase
             [$this->task->refresh()->status, $this->task->result_note],
         );
 
-        $this->assertTrue($this->app->make(TaskRepository::class)->currentForCaller()->isEmpty());
+        $this->assertTrue($this->app->make(AgentFocusStore::class)->focusOf($this->journal->actorCalled('First'))->isEmpty());
     }
 
     public function test_a_finish_read_at_an_older_revision_is_refused_and_the_task_still_runs(): void

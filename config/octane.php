@@ -198,7 +198,8 @@ return [
 
     'watch' => [
         'app',
-        'domain',
+        // Only a domain's PHP: its Vue and TypeScript reach the browser through Vite's hot reload, never a worker reload.
+        'domain/**/*.php',
         // Not bootstrap/cache, which the app writes itself, so a watch of it reloads the workers without end.
         'bootstrap/*.php',
         'config/**/*.php',

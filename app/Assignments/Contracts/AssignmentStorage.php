@@ -31,6 +31,11 @@ interface AssignmentStorage
     public function assignIfUnheld(RecordIdentity $record, AssigneeIdentity $holder): Assignment;
 
     /**
+     * Replaces the record's assignment with a new row for the holder, so the old reference no longer matches.
+     */
+    public function replace(Assignment $current, AssigneeIdentity $holder): Assignment;
+
+    /**
      * Removes every assignment the actor holds, of every record type, for Core's retirement of that actor.
      */
     public function releaseAll(AssigneeIdentity $holder): AssignmentResult;

@@ -11,7 +11,6 @@ use App\Inboxes\Events\InboxMessageNumberTaken;
 use App\Inboxes\Events\InboxNameBound;
 use App\Inboxes\Events\InboxOpened;
 use App\Inboxes\Events\InboxRemovalRequested;
-use App\Messages\Events\MessageClaimed;
 use App\Messages\Events\MessageDeliveryChanged;
 use App\Messages\Events\MessageHandlingAdvanced;
 use App\Messages\Events\MessageHandlingDelivered;
@@ -65,13 +64,6 @@ return [
         'migrated' => true,
         'producers' => [],
         'sample' => fn () => new MessageRead('message', 'inbox', ActorReference::ofClass(Agent::class, 'agent')),
-    ],
-    MessageClaimed::class => [
-        'role' => EventRole::RowFact,
-        'owner' => 'MessageHandling::create',
-        'migrated' => true,
-        'producers' => [],
-        'sample' => fn () => new MessageClaimed('message', 'inbox', ActorReference::ofClass(Agent::class, 'agent')),
     ],
     MessageHandlingGranted::class => [
         'role' => EventRole::RowFact,

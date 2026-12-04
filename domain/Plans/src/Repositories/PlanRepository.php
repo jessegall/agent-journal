@@ -10,9 +10,8 @@ use App\Assignments\Contracts\AssignmentRepository;
 use App\Assignments\Contracts\AssignmentTransaction;
 use App\Shell\Enums\ReadView;
 use App\States\Contracts\Work\CurrentState;
-use App\States\Frames\Frame;
-use App\States\References\SubjectReference;
 use App\Support\Assign\AssigneeIdentity;
+use App\Support\Data\RecordIdentity;
 use App\Support\NumberedPage;
 use Domain\Plans\Contracts\PlanRepository as PlanResolverContract;
 use Domain\Plans\Dtos\AssignedPlanFilters;
@@ -28,13 +27,11 @@ use Domain\Plans\Exceptions\PlanMissing;
 use Domain\Plans\Models\Phase;
 use Domain\Plans\Models\PhaseTask;
 use Domain\Plans\Models\Plan;
-use Domain\Plans\Support\States\WorkOnPlanState;
+use Domain\Plans\Support\States\WorkOnPlansState;
 use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
-use PhpOption\None;
 use PhpOption\Option;
-use PhpOption\Some;
 
 /**
  * The named reads of plans for whoever acts in this request. Every agent and the user read every plan. Progress comes
@@ -158,15 +155,7 @@ final readonly class PlanRepository implements PlanResolverContract
      */
     private function focusedPlanId(): Option
     {
-        return $this->states->ofCaller(WorkOnPlanState::class)->flatMap(function (Frame $frame): Option {
-            $subject = $frame->subject();
-
-            if ($subject instanceof SubjectReference) {
-                return new Some($subject->id);
-            }
-
-            return None::create();
-        });
+        return $this->states->recordOfCaller(WorkOnPlansState::class)->map(fn (RecordIdentity $plan) => $plan->id);
     }
 
     /**

@@ -20,7 +20,7 @@ use Domain\Tasks\Events\StartWaitReviewed;
 use Domain\Tasks\Events\TaskCancelled;
 use Domain\Tasks\Events\TaskEvent;
 use Domain\Tasks\Events\TaskFinished;
-use Domain\Tasks\Events\TaskRunClaimed;
+use Domain\Tasks\Events\TaskHeld;
 use Domain\Tasks\Events\TaskWaitChanged;
 use Domain\Tasks\Models\Task;
 use Domain\Tasks\Support\States\StartPayloads\TaskStartWaitStart;
@@ -112,7 +112,7 @@ final class WaitForTaskStartState extends AgentState implements FinishingState, 
         return $this->refresh();
     }
 
-    public function onTaskRunClaimed(TaskRunClaimed $event): RefreshTaskWaitCommand
+    public function onTaskHeld(TaskHeld $event): RefreshTaskWaitCommand
     {
         return $this->refresh();
     }

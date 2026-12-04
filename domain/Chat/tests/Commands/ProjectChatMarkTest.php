@@ -49,7 +49,7 @@ final class ProjectChatMarkTest extends TestCase
         $this->assertNull($replayed);
         $this->assertSame(ChatMessageType::Event, $line->type);
         $this->assertSame($change->snapshot->line, $mark->line);
-        $this->assertSame(Icon::Skills, $mark->icon);
+        $this->assertSame(Icon::Skills, $mark->shown->icon);
     }
 
     public function test_a_recipient_no_longer_in_the_chat_is_shown_nothing(): void

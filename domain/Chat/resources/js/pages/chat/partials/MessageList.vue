@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { timeOfDay } from "@shared/format";
 import TextLink from "@components/Text/TextLink.vue";
-import QuietLine from "./QuietLine.vue";
+import MarkLine from "./MarkLine.vue";
 import { computed, useTemplateRef } from "vue";
 import { isSessionMark, turnLog, type ChatRun } from "../../../chatRuns";
 import DebugLines from "./DebugLines.vue";
@@ -255,17 +255,12 @@ const isEmpty = computed(
                             <DebugLines :run="run" @open="emit('openLog', $event)" />
                         </template>
                         <template v-if="entry.event !== undefined">
-                            <QuietLine
-                                icon="sequence"
-                                class="self-start"
-                                :title="time"
-                                @click="entry.event && emit('openRecord', entry.event)"
-                            >
-                                {{ entry.event.accessibleName }}
-                                <time :datetime="entry.createdAt" class="ml-1.5 text-text-3 tabular-nums" data-event-time>{{
-                                    time
-                                }}</time>
-                            </QuietLine>
+                            <MarkLine
+                                :card="entry.event"
+                                :time="time"
+                                :created-at="entry.createdAt"
+                                @open="entry.event && emit('openRecord', entry.event)"
+                            />
                         </template>
                         <template v-else-if="entry.question !== undefined">
                             <QuestionCard

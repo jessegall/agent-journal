@@ -1,22 +1,27 @@
 <script setup lang="ts">
-import NameBlock from "@components/Text/NameBlock.vue";
 import { computed, ref, useId, useTemplateRef } from "vue";
 import Button from "@components/button/Button.vue";
+import EmptyState from "@components/feedback/EmptyState.vue";
+import Icon from "@components/icon/Icon.vue";
 import ListBox from "@components/list/ListBox.vue";
+import MenuGroup from "@components/menu/MenuGroup.vue";
 import MenuItem from "@components/menu/MenuItem.vue";
-import type { PaletteHitData } from "@/types/generated";
+import MenuSeparator from "@components/menu/MenuSeparator.vue";
+import type { PaletteHitData, PaletteSourceData } from "@/types/generated";
 import type { useSearchPalette } from "./useSearchPalette";
 
 /**
- * The search palette's results: the direct open of a complete reference first, such as Open Task 2241, then the hits in
- * the server's order with their matched words marked. More hits are appended and announced, and each end of a search,
- * such as no matches or a failed read, says what it is.
+ * The search palette's results: the direct open of a complete reference first, then the hits grouped by type, each row
+ * the type's icon and the title with the matched words marked. More hits are appended and announced, and each end of a
+ * search, such as no matches or a failed read, says what it is.
  */
 const props = defineProps<{
     search: ReturnType<typeof useSearchPalette>;
     unavailable: boolean;
 }>();
-const emit = defineEmits<{ open: [hit: PaletteHitData] }>();
+const emit = defineEmits<{ open: [hit: PaletteHitData]; searchAll: [] }>();
+
+type HitGroup = { source: PaletteSourceData | null; key: string; hits: PaletteHitData[] };
 
 const activeId = ref<string | null>(null);
 const list = useTemplateRef<InstanceType<typeof ListBox>>("list");
@@ -31,8 +36,41 @@ const announced = computed(() =>
         : "",
 );
 
-function nameOf(hit: PaletteHitData): string {
-    return hit.locationLabel === null ? hit.title : `${hit.title}, ${hit.locationLabel}`;
+/**
+ * The hits by type of record, in the order of the types the filter menu lists; a type it does not list comes last.
+ */
+const groups = computed<HitGroup[]>(() => {
+    const sources = props.search.sources.value;
+    const byKey = new Map<string, HitGroup>();
+
+    for (const hit of props.search.hits.value) {
+        const group = byKey.get(hit.sourceKey) ?? { source: sourceOf(hit.sourceKey), key: hit.sourceKey, hits: [] };
+        group.hits.push(hit);
+        byKey.set(hit.sourceKey, group);
+    }
+
+    return [...byKey.values()].sort((first, second) => placeOf(sources, first.key) - placeOf(sources, second.key));
+});
+const isOneGroup = computed(() => props.search.within.value !== null || groups.value.length === 1);
+const words = computed(() => props.search.words.value.trim());
+const isEmpty = computed(() => status.value === "complete" && props.search.hits.value.length === 0 && direct.value === null);
+const typeLabel = computed(() => props.search.within.value?.label.toLowerCase() ?? "");
+
+/**
+ * The sources a too broad search names as narrower, as the filter menu lists them.
+ */
+const narrowerSources = computed(() =>
+    (reply.value?.narrowerScopes ?? []).map(sourceOf).filter((source): source is PaletteSourceData => source !== null),
+);
+
+function sourceOf(key: string): PaletteSourceData | null {
+    return props.search.sources.value.find((source) => source.key === key) ?? null;
+}
+
+function placeOf(sources: PaletteSourceData[], key: string): number {
+    const place = sources.findIndex((source) => source.key === key);
+
+    return place < 0 ? sources.length : place;
 }
 
 /**
@@ -66,37 +104,55 @@ defineExpose({ press, listId, activeId });
         <template v-if="unavailable">
             <p role="alert" class="px-3 py-2 text-small text-text-2">That item is no longer available.</p>
         </template>
-        <div :id="listId" class="min-h-0 flex-1 overflow-y-auto">
+        <template v-if="isEmpty">
+            <div role="status" data-no-matches>
+                <template v-if="search.within.value !== null">
+                    <EmptyState
+                        density="results"
+                        icon="search"
+                        :title="`No ${typeLabel} match “${words}”`"
+                        text="Try other words, or look in every type."
+                    >
+                        <Button variant="bordered" size="small" @click="emit('searchAll')">Search all records</Button>
+                    </EmptyState>
+                </template>
+                <template v-else>
+                    <EmptyState density="results" icon="search" :title="`No matches for “${words}”`" text="Try other or fewer words." />
+                </template>
+            </div>
+        </template>
+        <div v-show="!isEmpty" :id="listId" class="min-h-0 flex-1 overflow-y-auto">
             <ListBox ref="list" v-model:active-id="activeId" label="Search results" size="palette">
                 <template v-if="direct !== null">
                     <MenuItem option :id="`${listId}-direct`" @click="emit('open', direct)">{{
                         reply?.directOpenLabel
                     }}</MenuItem>
                 </template>
-                <template
-                    v-for="hit in search.hits.value"
-                    :key="`${hit.sourceKey}-${hit.recordId}-${hit.locationLabel}`"
-                >
-                    <MenuItem
-                        option
-                        :id="`${listId}-${hit.sourceKey}-${hit.recordId}-${hit.locationLabel ?? ''}`"
-                        :aria-label="nameOf(hit)"
-                        @click="emit('open', hit)"
-                    >
-                        <NameBlock class="text-body">
-                            <template #title>{{ nameOf(hit) }}</template>
-                            <template #subline><span>{{ hit.sourceLabel }} · </span
-                                ><template v-for="(part, index) in partsOf(hit.excerpt)" :key="index"
-                                    ><template v-if="part.matched"
-                                        ><mark class="bg-transparent font-medium text-text-2">{{
-                                            part.text
-                                        }}</mark></template
-                                    ><template v-else
-                                        ><span>{{ part.text }}</span></template
-                                    ></template
-                                ></template>
-                        </NameBlock>
-                    </MenuItem>
+                <template v-for="(group, place) in groups" :key="group.key">
+                    <template v-if="place > 0">
+                        <MenuSeparator />
+                    </template>
+                    <MenuGroup :label="group.source?.label ?? group.hits[0].sourceLabel" :hides-label="isOneGroup">
+                        <template v-for="hit in group.hits" :key="`${hit.sourceKey}-${hit.recordId}-${hit.locationLabel}`">
+                            <MenuItem
+                                option
+                                :id="`${listId}-${hit.sourceKey}-${hit.recordId}-${hit.locationLabel ?? ''}`"
+                                :aria-label="hit.title"
+                                @click="emit('open', hit)"
+                            >
+                                <template #leading><Icon :name="group.source?.icon ?? 'records'" :size="13" /></template>
+                                <span class="truncate"
+                                    ><template v-for="(part, index) in partsOf(hit.title)" :key="index"
+                                        ><template v-if="part.matched"
+                                            ><mark class="bg-transparent font-semibold text-text">{{ part.text }}</mark></template
+                                        ><template v-else
+                                            ><span>{{ part.text }}</span></template
+                                        ></template
+                                    ></span
+                                >
+                            </MenuItem>
+                        </template>
+                    </MenuGroup>
                 </template>
             </ListBox>
         </div>
@@ -107,15 +163,6 @@ defineExpose({ press, listId, activeId });
             </template>
             <template v-else-if="search.loading.value">
                 <span role="status">Searching</span>
-            </template>
-            <template
-                v-else-if="status === 'complete' && search.hits.value.length === 0 && search.within.value !== null"
-            >
-                <span role="status">No matches in {{ search.within.value.label }}</span>
-                <Button variant="bordered" size="small" @click="search.searchWithin(null)">Search all</Button>
-            </template>
-            <template v-else-if="status === 'complete' && search.hits.value.length === 0">
-                <span role="status">No matches</span>
             </template>
             <template v-else-if="status === 'no_sources'">
                 <span role="status">No sources are available to search.</span>
@@ -134,13 +181,8 @@ defineExpose({ press, listId, activeId });
             </template>
             <template v-else-if="status === 'incomplete'">
                 <span role="status">{{ reply?.reason }}</span>
-                <template v-for="key in reply?.narrowerScopes ?? []" :key="key">
-                    <Button
-                        variant="bordered"
-                        size="small"
-                        @click="search.searchWithin({ key, label: key, display: key })"
-                        >Search {{ key }}</Button
-                    >
+                <template v-for="source in narrowerSources" :key="source.key">
+                    <Button variant="bordered" size="small" @click="search.searchWithin(source)">Search {{ source.label }}</Button>
                 </template>
             </template>
             <template v-else-if="reply?.continuation && (status === 'more' || status === 'retryable')">

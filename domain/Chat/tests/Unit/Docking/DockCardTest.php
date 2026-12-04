@@ -6,7 +6,10 @@ namespace Domain\Chat\Tests\Unit\Docking;
 
 use App\Http\Navigation\Enums\Icon;
 use App\Processes\Enums\DisclosureStatus;
+use App\Processes\Enums\OutputStream;
 use Domain\Chat\Contracts\Docking\DockPart;
+use Domain\Chat\Data\OutputBlockData;
+use Domain\Chat\Data\TerminalOutputData;
 use Domain\Chat\Enums\ConsoleStream;
 use Domain\Chat\Exceptions\DockCardInvalid;
 use Domain\Chat\Support\Cards\ConsoleOutput;
@@ -24,6 +27,8 @@ use PHPUnit\Framework\TestCase;
  */
 final class DockCardTest extends TestCase
 {
+    private const string RUN_ID = '01JC0000000000000000000000';
+
     public function test_a_card_of_a_header_and_two_lines_is_built_within_its_budget(): void
     {
         $header = new DockHeader('Release review', Icon::Plan);
@@ -74,8 +79,11 @@ final class DockCardTest extends TestCase
 
     public function test_console_lines_lose_their_terminal_controls(): void
     {
-        $output = new ConsoleOutput('stderr', ConsoleStream::Stderr, ["\e[31mfailed\e[0m\x07"], true);
+        $block = new OutputBlockData(OutputStream::Stderr, ["\e[31mfailed\e[0m\x07"], false);
+        $printed = new TerminalOutputData(self::RUN_ID, [$block], ConsoleStream::Stderr, null, null);
 
-        $this->assertSame(['failed'], $output->lines);
+        $output = new ConsoleOutput('stderr', $printed);
+
+        $this->assertSame(['failed'], $output->blocks[0]->lines);
     }
 }

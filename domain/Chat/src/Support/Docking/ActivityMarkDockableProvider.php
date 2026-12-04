@@ -13,15 +13,18 @@ use Domain\Chat\Dtos\DockDefinition;
 use Domain\Chat\Exceptions\DockSourceUnavailable;
 use Domain\Chat\Models\ActivityMark;
 use Domain\Chat\Support\Cards\ComposedCard;
+use Domain\Chat\Support\Marks\MarkContents;
 
 /**
  * Reads the activity marks an agent's chat shows; a mark belongs to its agent's project.
  */
 final readonly class ActivityMarkDockableProvider implements DockableProvider
 {
+    public function __construct(private MarkContents $contents) {}
+
     public function requireReadable(DockDefinition $definition, string $id): Dockable
     {
-        return new DockedActivityMark($this->markOf($definition, $id));
+        return new DockedActivityMark($this->markOf($definition, $id), $this->contents);
     }
 
     public function ownerOf(DockDefinition $definition, string $id): ProjectOwner
@@ -38,7 +41,7 @@ final readonly class ActivityMarkDockableProvider implements DockableProvider
         $cards = [];
 
         foreach (ActivityMark::query()->whereKey($ids)->limit(count($ids))->get() as $mark) {
-            $docked = new DockedActivityMark($mark);
+            $docked = new DockedActivityMark($mark, $this->contents);
             $cards[] = new ComposedCard($docked->identifyFor($definition), $docked->composeDockCard($context));
         }
 

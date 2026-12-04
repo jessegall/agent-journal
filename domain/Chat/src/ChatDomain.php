@@ -13,6 +13,7 @@ use App\Http\Navigation\Contracts\MenuProvider;
 use App\Http\Navigation\Declarations\Loader;
 use App\Http\Navigation\Declarations\Menu;
 use App\Http\Navigation\Declarations\MenuItem;
+use App\Http\Navigation\Enums\Icon;
 use App\Mcp\Contracts\McpToolProvider;
 use App\Messages\MessageSearchAccess;
 use App\Messages\Models\Message;
@@ -29,7 +30,9 @@ use Domain\Chat\Http\Loaders\AgentProjectsLoader;
 use Domain\Chat\Http\Loaders\AgentTerminalLoader;
 use Domain\Chat\Http\Loaders\ChatCandidatesLoader;
 use Domain\Chat\Http\Loaders\ChatRowsLoader;
+use Domain\Chat\Http\Loaders\EarlierOutputLoader;
 use Domain\Chat\Http\Loaders\FoldedChatsLoader;
+use Domain\Chat\Http\Loaders\LaterOutputLoader;
 use Domain\Chat\Http\Loaders\SubagentChatLoader;
 use Domain\Chat\Http\Loaders\SubagentsLoader;
 use Domain\Chat\Http\Loaders\TerminalOutputLoader;
@@ -133,6 +136,8 @@ final class ChatDomain extends Domain implements
             Loader::make('agent-projects', AgentProjectsLoader::class)->visibleWhen(ConnectionsOwnerCheck::class),
             Loader::make('agent-terminal', AgentTerminalLoader::class),
             Loader::make('terminal-output', TerminalOutputLoader::class),
+            Loader::make('earlier-output', EarlierOutputLoader::class),
+            Loader::make('later-output', LaterOutputLoader::class),
         ];
     }
 
@@ -156,6 +161,6 @@ final class ChatDomain extends Domain implements
      */
     public function searchables(): array
     {
-        return [SearchSource::make('message', 'Messages', MessageSearchAccess::class, MessageSearch::class)];
+        return [SearchSource::make('message', 'Messages', Icon::Speech, MessageSearchAccess::class, MessageSearch::class)];
     }
 }

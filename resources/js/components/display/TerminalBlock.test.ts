@@ -16,4 +16,14 @@ describe("TerminalBlock", () => {
         expect(flush.get("[data-terminal-block]").classes()).not.toContain("rounded-field");
         expect(flush.text()).toContain("failed");
     });
+
+    it("says when it is scrolled to its top", async () => {
+        const block = mount(TerminalBlock, { props: { language: "stdout" }, slots: { default: "1\n2" } });
+        const lines = block.get("[data-terminal-lines]");
+
+        (lines.element as HTMLElement).scrollTop = 0;
+        await lines.trigger("scroll");
+
+        expect(block.emitted("reachedTop")).toHaveLength(1);
+    });
 });

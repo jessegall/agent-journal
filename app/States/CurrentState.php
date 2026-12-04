@@ -38,6 +38,11 @@ final readonly class CurrentState implements CurrentStateContract
         return $this->of($target, StateTypes::keyOf($class));
     }
 
+    public function recordOfCaller(string $class): Option
+    {
+        return $this->ofCaller($class)->flatMap($this->workRecord(...));
+    }
+
     public function top(StackTarget $target): Option
     {
         return AgentStackRow::findActiveFor($target)->map(function (AgentStackRow $row): Frame {

@@ -342,21 +342,15 @@
         "module": "generated/types/core/index.ts"
     },
     {
-        "class": "App\\Assignments\\Enums\\AssignmentPurpose",
-        "owner": "core",
-        "symbol": "AssignmentPurpose",
-        "module": "generated/types/core/index.ts"
-    },
-    {
         "class": "App\\Assignments\\Enums\\AssignmentReason",
         "owner": "core",
         "symbol": "AssignmentReason",
         "module": "generated/types/core/index.ts"
     },
     {
-        "class": "App\\Assignments\\Enums\\AutoAssignmentClaimType",
+        "class": "App\\Assignments\\Enums\\AutoAssignmentOutcomeType",
         "owner": "core",
-        "symbol": "AutoAssignmentClaimType",
+        "symbol": "AutoAssignmentOutcomeType",
         "module": "generated/types/core/index.ts"
     },
     {
@@ -2178,12 +2172,6 @@
         "module": "generated/types/core/index.ts"
     },
     {
-        "class": "App\\Records\\Enums\\ClaimBasis",
-        "owner": "core",
-        "symbol": "ClaimBasis",
-        "module": "generated/types/core/index.ts"
-    },
-    {
         "class": "App\\Records\\Enums\\FactDeliveryStatus",
         "owner": "core",
         "symbol": "FactDeliveryStatus",
@@ -2217,12 +2205,6 @@
         "class": "App\\Records\\Resources\\AutoAssignmentResource",
         "owner": "core",
         "symbol": "AutoAssignmentResource",
-        "module": "generated/types/core/index.ts"
-    },
-    {
-        "class": "App\\Records\\Resources\\ClaimAuthorizationResource",
-        "owner": "core",
-        "symbol": "ClaimAuthorizationResource",
         "module": "generated/types/core/index.ts"
     },
     {
@@ -3564,9 +3546,21 @@
         "module": "generated/types/chat/index.ts"
     },
     {
+        "class": "Domain\\Chat\\Data\\EarlierOutputData",
+        "owner": "chat",
+        "symbol": "EarlierOutputData",
+        "module": "generated/types/chat/index.ts"
+    },
+    {
         "class": "Domain\\Chat\\Data\\FoldedChatsInput",
         "owner": "chat",
         "symbol": "FoldedChatsInput",
+        "module": "generated/types/chat/index.ts"
+    },
+    {
+        "class": "Domain\\Chat\\Data\\LaterOutputData",
+        "owner": "chat",
+        "symbol": "LaterOutputData",
         "module": "generated/types/chat/index.ts"
     },
     {
@@ -3579,6 +3573,12 @@
         "class": "Domain\\Chat\\Data\\MessageInput",
         "owner": "chat",
         "symbol": "MessageInput",
+        "module": "generated/types/chat/index.ts"
+    },
+    {
+        "class": "Domain\\Chat\\Data\\OutputBlockData",
+        "owner": "chat",
+        "symbol": "OutputBlockData",
         "module": "generated/types/chat/index.ts"
     },
     {
@@ -3642,6 +3642,12 @@
         "module": "generated/types/chat/index.ts"
     },
     {
+        "class": "Domain\\Chat\\Data\\StreamPositionData",
+        "owner": "chat",
+        "symbol": "StreamPositionData",
+        "module": "generated/types/chat/index.ts"
+    },
+    {
         "class": "Domain\\Chat\\Data\\SubagentData",
         "owner": "chat",
         "symbol": "SubagentData",
@@ -3684,6 +3690,12 @@
         "module": "generated/types/chat/index.ts"
     },
     {
+        "class": "Domain\\Chat\\Enums\\CardWidth",
+        "owner": "chat",
+        "symbol": "CardWidth",
+        "module": "generated/types/chat/index.ts"
+    },
+    {
         "class": "Domain\\Chat\\Enums\\ChatMessageType",
         "owner": "chat",
         "symbol": "ChatMessageType",
@@ -3717,6 +3729,12 @@
         "class": "Domain\\Chat\\Enums\\MarkPlacement",
         "owner": "chat",
         "symbol": "MarkPlacement",
+        "module": "generated/types/chat/index.ts"
+    },
+    {
+        "class": "Domain\\Chat\\Enums\\MarkSubjectType",
+        "owner": "chat",
+        "symbol": "MarkSubjectType",
         "module": "generated/types/chat/index.ts"
     },
     {

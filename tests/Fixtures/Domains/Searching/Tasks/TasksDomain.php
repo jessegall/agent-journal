@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\Domains\Searching\Tasks;
 
+use App\Http\Navigation\Enums\Icon;
 use App\Search\Dtos\RefreshCandidates;
 use App\Search\Dtos\SearchBatch;
 use App\Search\Dtos\SearchQuery;
@@ -39,6 +40,7 @@ final class TasksDomain extends Domain
             SearchSource::make(
                 'task',
                 'Tasks',
+                Icon::Tasks,
                 OpenSearchAccess::class,
                 fn (SearchQuery|RefreshCandidates $query): SearchBatch => SearchBatch::exhausted('1', []),
             ),

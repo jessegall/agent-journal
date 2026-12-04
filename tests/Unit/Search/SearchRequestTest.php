@@ -6,6 +6,7 @@ namespace Tests\Unit\Search;
 
 use App\Actors\ActorReference;
 use App\Domains\DomainRegistry;
+use App\Http\Navigation\Enums\Icon;
 use App\Search\Dtos\ScopeResolution;
 use App\Search\Dtos\SearchBatch;
 use App\Search\Dtos\SearchQuery;
@@ -161,7 +162,7 @@ final class SearchRequestTest extends TestCase
     private function eligibility(): SearchSourceDirectory
     {
         $declarations = DomainRegistry::from([TasksDomain::class, LogsDomain::class])->searchableDeclarations();
-        $plans = SearchSource::make('plan', 'Plans', OpenSearchAccess::class, $this->countingProvider());
+        $plans = SearchSource::make('plan', 'Plans', Icon::Plan, OpenSearchAccess::class, $this->countingProvider());
         $declarations['Plans'] = [$plans];
 
         return new SearchSourceDirectory(

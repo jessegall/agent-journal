@@ -9,6 +9,7 @@ import DisclosurePart from "./DisclosurePart.vue";
 import DurationPart from "./DurationPart.vue";
 import GroupPart from "./GroupPart.vue";
 import IndeterminateProgressPart from "./IndeterminateProgressPart.vue";
+import RichTextPart from "./RichTextPart.vue";
 import RowPart from "./RowPart.vue";
 import StackPart from "./StackPart.vue";
 import StateLabelPart from "./StateLabelPart.vue";
@@ -33,6 +34,7 @@ const renderers: Record<DockNode["type"], Component> = {
     "console-output": ConsoleOutputPart,
     "messages-excerpt": ChatExcerptPart,
     button: ButtonPart,
+    "rich-text": RichTextPart,
 };
 </script>
 

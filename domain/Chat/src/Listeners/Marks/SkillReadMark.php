@@ -4,12 +4,10 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Listeners\Marks;
 
-use App\Http\Navigation\Enums\Icon;
-use App\Processes\Enums\Tone;
 use App\Skills\Events\SkillRead;
 use Domain\Chat\Contracts\Marks\ChatMark;
-use Domain\Chat\Data\MarkSnapshot;
 use Domain\Chat\Dtos\MarkChange;
+use Domain\Chat\Enums\ActivityMarkKind;
 
 /**
  * An agent read a skill while working in a conversation: that conversation shows one line naming the skill, and a
@@ -28,8 +26,7 @@ final readonly class SkillReadMark implements ChatMark
             return;
         }
 
-        $key = $this->event->skillKey;
-        $snapshot = MarkSnapshot::bounded("Skill {$key} loaded", Icon::Skills, Tone::Note, 'Loaded', null, $key, null);
+        $snapshot = ActivityMarkKind::SkillRead->snapshotOf($this->event->skillKey);
 
         yield MarkChange::occurrence($origin, $address, $snapshot);
     }

@@ -8,7 +8,8 @@ A process is a command the journal runs for you and shows to the user while it r
 - The `name` says what the process is, in the words the user reads on its card: "frontend test suite", "download the podcast", "build the docs". Never the command itself.
 - The `group` says what kind of work it is: `tool`, `script`, `test`, `check` or `build`. It also classifies a program the journal does not know yet.
 - Leave the `reader` out and the journal picks the reader that matches the command. Give one inline only when none matches and you can write it on the spot: progress line, step line, outcome lines, summary line and the failure field. The journal-shell-readers skill says how.
-- Start one command per process: no pipes, no `&&`, no redirects.
+- Start one command per process, written as you would type it, `bash -lc '...'` included. A list of commands (`;`, `&&`, `||` or a new line) is refused: start each on its own.
+- `start_process` does not run pipes: a pipe and what follows it are dropped and you are told. Read the whole output with `outputs_read`.
 
 ## While it runs
 

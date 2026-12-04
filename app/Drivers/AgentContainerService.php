@@ -60,6 +60,11 @@ final readonly class AgentContainerService
     private const string HOME = '/home/agent';
 
     /**
+     * The temporary folder of every agent image.
+     */
+    private const string TEMPORARY = '/tmp';
+
+    /**
      * What a work container runs: nothing but waiting, so the processes started in it keep a container to live in.
      */
     private const array WAITING_COMMAND = [
@@ -175,7 +180,7 @@ final readonly class AgentContainerService
      */
     public function endWork(AgentSession $session): void
     {
-        if (! SessionTurn::hasContainerInSession($session->id)) {
+        if (! $session->hasRunInContainer()) {
             return;
         }
 
@@ -248,6 +253,7 @@ final readonly class AgentContainerService
             $this->credentialsOf($driver, $run),
             $this->accountOf($run),
             $this->skillsOf($driver, $run),
+            $this->temporaryOf($run->session),
             ...$this->workspaceMountsOf($projects, $run->session),
         ];
 
@@ -297,6 +303,15 @@ final readonly class AgentContainerService
         }
 
         return array_merge(...array_map(fn (ProjectMounts $project) => $project->mounts(), $projects));
+    }
+
+    /**
+     * The session's temporary folder, one volume shared by its turns and its work container, so a file a turn writes
+     * there is found by the process it starts.
+     */
+    private function temporaryOf(string $sessionId): Mount
+    {
+        return new Mount("journal-tmp-{$sessionId}", self::TEMPORARY, false);
     }
 
     /**
@@ -456,6 +471,7 @@ final readonly class AgentContainerService
 
         $mounts = [
             $this->homeOf($driver, $session->agent_id),
+            $this->temporaryOf($session->id),
             ...$this->workspaceMountsOf($projects, $session->id),
         ];
 

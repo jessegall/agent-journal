@@ -6,11 +6,13 @@ namespace Domain\Chat\Support\Cards;
 
 use App\Http\Navigation\Enums\Icon;
 use Domain\Chat\Contracts\Docking\DockPart;
+use Domain\Chat\Enums\CardWidth;
 use Domain\Chat\Exceptions\DockCardInvalid;
 
 /**
  * The bar every docked card shows above its parts: the icon of its kind, its title, which is also its accessible
- * name, where it stands when it has a state, and small facts on a line under the title, such as how long it ran.
+ * name, where it stands when it has a state, small facts on a line under the title, such as how long it ran, and how
+ * wide its line runs in the chat.
  */
 final readonly class DockHeader
 {
@@ -24,6 +26,7 @@ final readonly class DockHeader
         public Icon $icon,
         public StateLabel|null $state = null,
         public array $details = [],
+        public CardWidth $width = CardWidth::Fitted,
     ) {
         if (trim($title) === '') {
             throw DockCardInvalid::blankName();

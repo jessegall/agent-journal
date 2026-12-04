@@ -6,6 +6,7 @@ namespace Tests\Mcp;
 
 use App\Mcp\Tools\ProcessStartTool;
 use App\Processes\Commands\StartProcess\StartProcessCommand;
+use App\Processes\Data\StartedProcessData;
 use App\Shell\Enums\ShellCommandGroup;
 use Tests\Support\Entries\Attributes\TestsMcpTool;
 use Tests\Support\Entries\McpToolEntryTestCase;
@@ -31,7 +32,7 @@ final class ProcessStartToolTest extends McpToolEntryTestCase
                 'group' => 'test',
                 'request_key' => 'start-1',
             ])
-            ->reply(StartProcessCommand::class, 12)
+            ->reply(StartProcessCommand::class, new StartedProcessData(12))
             ->expects(StartProcessCommand::class, [
                 'line' => 'composer test',
                 'name' => 'backend test suite',

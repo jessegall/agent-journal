@@ -3,7 +3,8 @@ import type { IconName } from "@components/icon/Icon.vue";
 import Icon from "@components/icon/Icon.vue";
 
 defineProps<{
-    density?: 'compact' | 'panel' | 'spacious'; title: string;
+    density?: "compact" | "panel" | "results" | "spacious";
+    title: string;
     text?: string;
     icon?: IconName;
     fill?: boolean;
@@ -13,7 +14,7 @@ defineProps<{
 <template>
     <div
         class="flex flex-col items-center justify-center text-center text-empty text-text-3"
-        :class="[{ 'absolute inset-0': fill }, { spacious: 'px-6 py-12', compact: 'px-2 py-1', panel: 'p-6' }[density ?? 'spacious']]"
+        :class="[{ 'absolute inset-0': fill }, { spacious: 'px-6 py-12', compact: 'px-2 py-1', panel: 'p-6', results: 'px-6 pt-8 pb-9' }[density ?? 'spacious']]"
     >
         <template v-if="icon">
             <Icon :name="icon" :size="20" class="mb-2" />

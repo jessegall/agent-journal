@@ -60,7 +60,7 @@ final readonly class PlanSearchProvider implements SearchProvider
     private static function hitOf(Plan $plan, ScoreTier $tier): SearchResult
     {
         return SearchResult::shortened(
-            "Plan {$plan->number} · {$plan->title}",
+            $plan->title,
             $tier === ScoreTier::Reference ? "Plan {$plan->number}" : $plan->title,
             new RecordIdentity(Plan::linkType(), $plan->id),
             $tier,

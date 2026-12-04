@@ -18,11 +18,11 @@ use Domain\Chat\Support\Cards\DockHeader;
 use Domain\Chat\Support\Cards\DockIdentity;
 use Domain\Chat\Support\Cards\StateLabel;
 use Domain\Chat\Support\Cards\Subtitle;
-use Illuminate\Support\Str;
 
 /**
- * A restart of an agent as its chat shows it: which settings changed, and where the restart stands, with a spinner
- * while it goes on, a check once the agent works on the new settings and an alert with the reason when it failed.
+ * A restart of an agent as its chat shows it, one mark line such as Changed effort and model: a spinner while the
+ * agent is stopped and started again, a check once it works on the new settings and an alert with the reason when it
+ * failed.
  */
 final readonly class DockedRestart implements Dockable
 {
@@ -35,9 +35,9 @@ final readonly class DockedRestart implements Dockable
 
     public function composeDockCard(CardContext $context): DockCard
     {
-        $labels = $this->restart->settings->map(fn (RestartSetting $setting) => $setting->label())->join(', ', ' and ');
-        $title = Str::ucfirst("{$labels} change requested");
-        $header = new DockHeader($title, Icon::Restart, $this->stateLabel());
+        $labels = $this->restart->settings->map(fn (RestartSetting $setting) => $setting->label())->sort();
+        $changed = $labels->join(', ', ' and ');
+        $header = new DockHeader("Changed {$changed}", $this->icon(), $this->stateLabel());
         $parts = [];
 
         if ($this->restart->failure !== null) {
@@ -45,6 +45,18 @@ final readonly class DockedRestart implements Dockable
         }
 
         return DockCard::ofParts($header, ...$parts);
+    }
+
+    /**
+     * A model or effort change shows the model's icon; a change of projects alone the restart's.
+     */
+    private function icon(): Icon
+    {
+        if ($this->restart->settings->every(fn (RestartSetting $setting) => $setting === RestartSetting::Projects)) {
+            return Icon::Restart;
+        }
+
+        return Icon::Model;
     }
 
     private function stateLabel(): StateLabel

@@ -25,15 +25,6 @@ enum AdmissionRefusalCode: string
     case ClassificationUnavailable = 'classification-unavailable';
     case RunnerUnavailable = 'runner-unavailable';
 
-    public static function ofSyntax(ParseOutcome $outcome): self
-    {
-        return match ($outcome) {
-            ParseOutcome::LimitExceeded => self::AnalysisLimit,
-            ParseOutcome::Unsupported, ParseOutcome::DynamicExpansion => self::SyntaxUnsupported,
-            default => self::SyntaxInvalid,
-        };
-    }
-
     public static function ofUnresolved(UnresolvedType $type): self
     {
         return match ($type) {

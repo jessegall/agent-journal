@@ -35,7 +35,7 @@ final readonly class AssignmentAdmissionService
 
     public function admitPublic(RecordIdentity $record, AssigneeIdentity $requested): AdmittedAssignment
     {
-        $this->providers->assertPublic($record->type);
+        $this->providers->assertRegistered($record->type);
         $caller = AssigneeIdentity::of($this->actors->actor());
         $access = AssignmentRecipientPolicy::accessFor($caller, $requested);
         $this->authorizer->authorize(AssignmentRecipientPolicy::class, AssignmentRecipientPolicy::model(), $access);
@@ -45,7 +45,7 @@ final readonly class AssignmentAdmissionService
 
     public function admitCleanup(RecordIdentity $record, AssigneeIdentity $requested): AdmittedAssignment
     {
-        $this->providers->assertPublic($record->type);
+        $this->providers->assertRegistered($record->type);
         $this->cleanup->assertCleanupGranted(AssignRecordForCleanupCommand::FILL_SCOPE);
 
         return $this->resolve($record, $requested);

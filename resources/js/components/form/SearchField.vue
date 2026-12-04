@@ -1,12 +1,12 @@
 <script setup lang="ts">
-import { useTemplateRef } from "vue";
+import { useSlots, useTemplateRef } from "vue";
 import Icon from "@components/icon/Icon.vue";
 import Input from "@components/form/Input.vue";
 
 /**
- * Filters a list from a field at its top: a 14 px search icon and a borderless input, padding 9 12, a --line rule
- * below. The input keeps focus; Up and Down ask the list to move its active row, Enter to run it and Escape to close.
- * `controls` names the list's id and `activeDescendant` the active row's id.
+ * Filters a list from a field at its top: a search icon and a borderless input that keeps focus while Up and Down move
+ * the list's active row, Enter runs it and Escape closes. `controls` and `activeDescendant` name the list and its row;
+ * an inset field holds one trailing control, such as a filter button, in its end slot.
  */
 defineProps<{
     inset?: boolean;
@@ -19,6 +19,7 @@ defineProps<{
 const value = defineModel<string>({ default: "" });
 const emit = defineEmits<{ move: [step: 1 | -1]; run: []; focus: []; close: [] }>();
 
+const slots = useSlots();
 const anchor = useTemplateRef<HTMLElement>("anchor");
 const input = useTemplateRef<InstanceType<typeof Input>>("input");
 defineExpose({ anchor, focus: () => input.value?.focus() });
@@ -54,8 +55,13 @@ function press(event: KeyboardEvent): void {
             :aria-activedescendant="activeDescendant"
             :placeholder="placeholder"
             autocomplete="off"
-            :class="inset ? 'w-full pl-7' : 'flex-1'"
+            :class="inset ? ['w-full pl-7', slots.end ? 'pr-[30px]' : ''] : 'flex-1'"
             @focus="emit('focus')" @keydown="press"
         />
+        <template v-if="inset && $slots.end">
+            <div class="absolute right-1 flex items-center">
+                <slot name="end" />
+            </div>
+        </template>
     </div>
 </template>

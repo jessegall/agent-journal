@@ -31,7 +31,6 @@ final class RefreshTaskWaitTest extends TestCase
         'tasks',
         'task_runs',
         'task_start_waits',
-        'claim_authorizations',
         'assignments',
         'agent_stacks',
         'shell_receipts',

@@ -12,7 +12,7 @@ use RuntimeException;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
- * A task picked to be given out automatically that is no longer open by the time it is claimed.
+ * A task picked to be given out automatically that is no longer open by the time it is assigned.
  */
 final class TaskNotOpenForAssignment extends RuntimeException implements CodedRefusal, CommandRefusal
 {

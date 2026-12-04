@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Domain\Tasks\Tests\Fixtures;
 
 use App\Actors\Contracts\Actor;
-use App\Processes\Contracts\RunClaims;
 use Closure;
 use Domain\Tasks\Commands\AddTaskWait\AddTaskWaitCommand;
 use Domain\Tasks\Commands\SkipTaskWait\SkipTaskWaitCommand;
@@ -14,6 +13,7 @@ use Domain\Tasks\Enums\TaskStatus;
 use Domain\Tasks\Models\Task;
 use Domain\Tasks\Models\TaskLogEntry;
 use Domain\Tasks\Models\TaskRun;
+use Domain\Tasks\Support\TaskHolders;
 use Domain\Tasks\Models\TaskStartWait;
 use PHPUnit\Framework\Assert;
 use Tests\Support\Seeding\FixtureAliases;
@@ -148,14 +148,14 @@ final class TaskFixtures
     }
 
     /**
-     * The task's current run is claimed by the named agent.
+     * The task is started and assigned to the named agent.
      */
-    public function assertStarted(string $task, string $claimant): self
+    public function assertStarted(string $task, string $holderName): self
     {
-        $run = $this->currentRunOf($task)->assignmentIdentity();
-        $holder = $this->journal->service(RunClaims::class)->holderOf($run);
+        $this->currentRunOf($task);
+        $holder = $this->journal->service(TaskHolders::class)->holderOf($this->taskCalled($task));
 
-        Assert::assertSame($this->journal->agentCalled($claimant)->id, $holder->get()->id, "{$claimant} does not hold {$task}.");
+        Assert::assertSame($this->journal->agentCalled($holderName)->id, $holder->get()->id, "{$holderName} does not hold {$task}.");
 
         return $this;
     }

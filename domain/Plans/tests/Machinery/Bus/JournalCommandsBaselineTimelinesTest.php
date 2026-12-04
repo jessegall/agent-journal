@@ -61,7 +61,6 @@ final class JournalCommandsBaselineTimelinesTest extends TestCase
         'hook_calls',
         'links',
         'assignments',
-        'claim_authorizations',
         'shell_receipts',
         'settings_records',
         'accounts',
@@ -128,8 +127,8 @@ final class JournalCommandsBaselineTimelinesTest extends TestCase
     }
 
     /**
-     * Task save, run and claim, TaskStarted's stack push and plan membership inside the
-     * transaction, commit, then the public TaskStarted and plan progress; the claim sends no AssignmentsChanged. After
+     * Task save, run and the task's assignment, TaskStarted's stack push and plan membership inside the
+     * transaction, commit, then the public TaskStarted and plan progress; the assignment sends no AssignmentsChanged. After
      * the commit, the plan frames hearing the progress commit on their own.
      */
     public function test_a_task_start_saves_the_task_and_run_pushes_the_stack_then_commits_and_publishes(): void
@@ -178,7 +177,8 @@ final class JournalCommandsBaselineTimelinesTest extends TestCase
     }
 
     /**
-     * A permitted repeat publishes TaskStarted again and keeps the existing task frame without rewriting the stack.
+     * A permitted repeat publishes TaskStarted again; the one task work frame stays and takes the task's focus and
+     * holder again.
      */
     public function test_a_repeated_start_sends_task_started_again(): void
     {
@@ -189,7 +189,7 @@ final class JournalCommandsBaselineTimelinesTest extends TestCase
         $this->start($task);
 
         $this->assertSame(
-            ['saved Task', 'commit', 'commit', 'TaskStarted'],
+            ['saved Task', 'saved AgentStackRow', 'commit', 'saved AgentStackRow', 'commit', 'TaskStarted'],
             $this->timeline,
         );
     }
@@ -220,7 +220,7 @@ final class JournalCommandsBaselineTimelinesTest extends TestCase
     }
 
     /**
-     * Finish saves the task and the run and releases the claim, commits, then TaskFinished and the plan's progress
+     * Finish saves the task and the run, commits, then TaskFinished and the plan's progress
      * are delivered in the order they were raised; the task's frame and the plan's frame each commit what they received.
      */
     public function test_a_task_finish_saves_the_task_and_run_then_commits_and_publishes(): void
@@ -235,8 +235,6 @@ final class JournalCommandsBaselineTimelinesTest extends TestCase
             'saved Task',
             'saved TaskRun',
             'saved Plan',
-            'commit',
-            'saved AgentStackRow',
             'commit',
             'TaskFinished',
             'saved AgentStackRow',
@@ -264,8 +262,6 @@ final class JournalCommandsBaselineTimelinesTest extends TestCase
             [
                 'saved Task',
                 'saved TaskRun',
-                'commit',
-                'saved AgentStackRow',
                 'commit',
                 'TaskFinished',
                 'saved AgentStackRow',

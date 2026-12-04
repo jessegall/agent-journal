@@ -8,7 +8,6 @@ use App\Actors\ActorReference;
 use App\Agents\Models\AgentSession;
 use App\Bus\Contracts\CommandBus;
 use App\Bus\RequestKey;
-use App\Processes\Contracts\RunClaims;
 use App\Records\Models\AssignmentRecord;
 use App\States\Contracts\StateBuilder;
 use App\Support\Assign\AssigneeIdentity;
@@ -16,21 +15,20 @@ use Domain\Tasks\Commands\BlockTask\BlockTaskCommand;
 use Domain\Tasks\Commands\ResumeTaskRun\ResumeTaskRunCommand;
 use Domain\Tasks\Commands\StartTask\StartTaskCommand;
 use Domain\Tasks\Exceptions\TaskRunStale;
+use Domain\Tasks\Models\Task;
 use Domain\Tasks\Models\TaskRun;
 use Domain\Tasks\Repositories\Support\TaskFinder;
 use Domain\Tasks\Support\States\StartPayloads\TaskWorkStart;
+use Domain\Tasks\Support\TaskHolders;
 use Domain\Tasks\Tests\Fixtures\TaskFixtures;
 use Domain\Tasks\Tests\TestCase;
 use Illuminate\Support\Str;
-use Tests\Support\Assertions\StateAssert;
 use Tests\Support\CommitsHookRows;
 use Tests\Support\Entries\Attributes\TestsCommand;
-use Tests\Support\Seeding\StateHandle;
 use Tests\Support\Seeding\StateStack;
 
 /**
- * A released run is resumed explicitly: a direct holder that lost and regained the task cannot use its old claim but
- * resumes afresh.
+ * A run whose task the agent no longer holds is resumed explicitly, which assigns the task to the agent again.
  */
 #[TestsCommand(ResumeTaskRunCommand::class)]
 final class ResumeTaskRunTest extends TestCase
@@ -50,7 +48,6 @@ final class ResumeTaskRunTest extends TestCase
         'inboxes',
         'inbox_members',
         'assignments',
-        'claim_authorizations',
         'shell_receipts',
         'number_groups',
     ];
@@ -62,7 +59,7 @@ final class ResumeTaskRunTest extends TestCase
         $this->journal->owner();
     }
 
-    public function test_a_direct_holder_that_regained_the_task_resumes_afresh(): void
+    public function test_an_agent_whose_task_was_unassigned_resumes_and_holds_it_again(): void
     {
         $worker = $this->started('Third');
         $task = $this->tasks()->createTask('task');
@@ -76,16 +73,15 @@ final class ResumeTaskRunTest extends TestCase
         $run = TaskRun::query()->where('task_id', $task->id)->sole();
 
         $holding->delete();
-        AssignmentRecord::create($task->assignmentIdentity(), AssigneeIdentity::of($worker->agent()->firstOrFail()));
 
-        $this->assertNull($this->holderOf($run));
+        $this->assertNull($this->holderOf($task));
         $this->assertSame(1, $this->runAs($worker, new ResumeTaskRunCommand($run->id)));
-        $holder = $this->holderOf($run);
+        $holder = $this->holderOf($task);
         $agent = $worker->agent()->firstOrFail();
         $this->assertTrue($holder !== null && $holder->isSameAs(ActorReference::of($agent)));
     }
 
-    public function test_a_resume_lifts_the_held_task_above_another_current_task(): void
+    public function test_a_resume_focuses_the_resumed_task_in_the_one_task_work_state(): void
     {
         $worker = $this->started('Fourth');
         $holder = AssigneeIdentity::of($worker->agent()->firstOrFail());
@@ -95,26 +91,18 @@ final class ResumeTaskRunTest extends TestCase
         AssignmentRecord::create($second->assignmentIdentity(), $holder);
         $this->runAs($worker, new StartTaskCommand($first->id));
         $this->runAs($worker, new StartTaskCommand($second->id));
-
         $run = TaskRun::query()->where('task_id', $first->id)->sole();
-
         $work = new TaskWorkStart($this->app->make(TaskFinder::class)->get($first->id));
         $working = $this->app->make(StateBuilder::class)->make($work);
         $held = new StateStack($this->app, $worker->target);
         $before = $held->onlyFrameOf($working)->record();
-        $this->journal->stateOn($worker, $working, fn (StateHandle $state) => $state->steps(
-            [],
-            fn (StateAssert $stack) => $stack->isCovered(),
-        ));
 
         $this->assertSame(1, $this->runAs($worker, new ResumeTaskRunCommand($run->id)));
+
         $after = $held->onlyFrameOf($working)->record();
         $this->assertSame($before->id, $after->id);
-        $this->assertSame($before->values, $after->values);
-        $this->journal->stateOn($worker, $working, fn (StateHandle $state) => $state->steps(
-            [],
-            fn (StateAssert $stack) => $stack->isOnTop(),
-        ));
+        $this->assertSame($second->id, $this->focusedTaskIn($before->values));
+        $this->assertSame($first->id, $this->focusedTaskIn($after->values));
     }
 
     public function test_a_resume_of_a_run_left_behind_by_a_restart_is_refused_as_stale(): void
@@ -138,9 +126,9 @@ final class ResumeTaskRunTest extends TestCase
         return $this->app->make(CommandBus::class)->run($command);
     }
 
-    private function holderOf(TaskRun $run): ActorReference|null
+    private function holderOf(Task $task): ActorReference|null
     {
-        return $this->app->make(RunClaims::class)->holderOf($run->assignmentIdentity())->getOrElse(null);
+        return $this->app->make(TaskHolders::class)->holderOf($task)->getOrElse(null);
     }
 
     private function started(string $name): AgentSession
@@ -151,5 +139,17 @@ final class ResumeTaskRunTest extends TestCase
     private function tasks(): TaskFixtures
     {
         return $this->journal->fixtures(TaskFixtures::class);
+    }
+
+    /**
+     * The task the work state's values put in focus: the last one in hand.
+     *
+     * @param  array<string, mixed>  $values
+     */
+    private function focusedTaskIn(array $values): string
+    {
+        $items = $values['tasks']['items'];
+
+        return $items[array_key_last($items)]['taskId'];
     }
 }

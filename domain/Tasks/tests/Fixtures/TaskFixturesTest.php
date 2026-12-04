@@ -15,7 +15,7 @@ use PHPUnit\Framework\AssertionFailedError;
 use Tests\Support\RefreshHookDatabase;
 
 /**
- * Tasks arranged by name through the journal: a task is open until a named agent starts it, the run is claimed by that
+ * Tasks arranged by name through the journal: a task is open until a named agent starts it, the task is assigned to that
  * agent, a competing start is refused with no second run, and waits are met, outstanding or skipped.
  */
 final class TaskFixturesTest extends TestCase
@@ -48,9 +48,9 @@ final class TaskFixturesTest extends TestCase
         $this->assertTrue($task->is($this->tasks->taskCalled('Write it')));
     }
 
-    public function test_a_started_run_is_claimed_by_the_named_agent_and_its_log_is_its_own(): void
+    public function test_a_started_task_is_held_by_the_named_agent_and_its_log_is_its_own(): void
     {
-        $this->tasks->task('Write it')->startRun('Write it', 'Ada')->assertStarted('Write it', by: 'Ada');
+        $this->tasks->task('Write it')->startRun('Write it', 'Ada')->assertStarted('Write it', holderName: 'Ada');
 
         $this->journal->run(new LogTaskRunCommand($this->tasks->taskCalled('Write it')->id, 1, 'Begun.'));
 
@@ -65,7 +65,7 @@ final class TaskFixturesTest extends TestCase
         $this->journal->assertRefused(TaskRunTaken::class, fn () => $this->tasks->startRun('Write it', 'Grace'));
 
         $this->tasks->withTask('Write it', fn (TestTask $task) => $task
-            ->assertRunCount(1))->assertStarted('Write it', by: 'Ada');
+            ->assertRunCount(1))->assertStarted('Write it', holderName: 'Ada');
     }
 
     public function test_a_wait_is_outstanding_until_its_prerequisite_finishes_or_it_is_skipped(): void

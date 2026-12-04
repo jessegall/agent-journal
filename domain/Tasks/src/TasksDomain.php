@@ -11,7 +11,6 @@ use App\Assignments\AutoAssignerDefinition;
 use App\Assignments\CandidatesDefinition;
 use App\Assignments\Contracts\AssignableContributor;
 use App\Assignments\Contracts\AutoAssignmentProvider;
-use App\Assignments\Contracts\InternalAssignableContributor;
 use App\Bus\CommandScope;
 use App\Bus\Contracts\CommandMiddlewareProvider;
 use App\Bus\MiddlewareDeclaration;
@@ -87,13 +86,11 @@ use Domain\Tasks\Exceptions\TaskWaitRefused;
 use Domain\Tasks\Http\Loaders\AgentTasksLoader;
 use Domain\Tasks\Mcp\Resources\TaskResource;
 use Domain\Tasks\Models\Task;
-use Domain\Tasks\Models\TaskRun;
 use Domain\Tasks\Policies\TaskPolicy;
 use Domain\Tasks\Policies\TaskRunPolicy;
 use Domain\Tasks\Policies\TaskStartWaitPolicy;
 use Domain\Tasks\Repositories\Support\TaskAssignmentProvider;
 use Domain\Tasks\Repositories\Support\TaskRecords;
-use Domain\Tasks\Repositories\Support\TaskRunAssignmentProvider;
 use Domain\Tasks\Support\Assignments\AssignedWorkProvider;
 use Domain\Tasks\Support\Assignments\AutoAssigner;
 use Domain\Tasks\Support\Assignments\NamedTaskCandidatesFactory;
@@ -103,7 +100,7 @@ use Domain\Tasks\Support\Skills\TasksSkill;
 use Domain\Tasks\Support\States\LogDueState;
 use Domain\Tasks\Support\States\TaskRootState;
 use Domain\Tasks\Support\States\WaitForTaskStartState;
-use Domain\Tasks\Support\States\WorkOnTaskState;
+use Domain\Tasks\Support\States\WorkOnTasksState;
 use Domain\Tasks\Support\Task\TaskReferenceRecognizer;
 use Domain\Tasks\Support\Task\TaskSearchAccess;
 use Domain\Tasks\Support\Task\TaskSearchProvider;
@@ -118,7 +115,6 @@ final class TasksDomain extends Domain implements
     BaseStateProvider,
     CommandMiddlewareProvider,
     DraftProducerProvider,
-    InternalAssignableContributor,
     LinkRecordProvider,
     LoaderProvider,
     McpToolProvider,
@@ -257,7 +253,7 @@ final class TasksDomain extends Domain implements
     {
         return [
             TaskRootState::class,
-            WorkOnTaskState::class,
+            WorkOnTasksState::class,
             LogDueState::class,
             WaitForTaskStartState::class,
         ];
@@ -266,11 +262,6 @@ final class TasksDomain extends Domain implements
     public function assignables(): array
     {
         return [Task::linkType() => TaskAssignmentProvider::class];
-    }
-
-    public function internalAssignables(): array
-    {
-        return [TaskRun::linkType() => TaskRunAssignmentProvider::class];
     }
 
     public function autoAssigners(): array
@@ -317,11 +308,18 @@ final class TasksDomain extends Domain implements
             SearchSource::make(
                 'task',
                 'Tasks',
+                Icon::Tasks,
                 TaskSearchAccess::class,
                 TaskSearchProvider::class,
                 TaskReferenceRecognizer::class,
             ),
-            SearchSource::make('log', 'Task log lines', TaskLogSearchAccess::class, TaskLogSearchProvider::class),
+            SearchSource::make(
+                'log',
+                'Task log lines',
+                Icon::Reminder,
+                TaskLogSearchAccess::class,
+                TaskLogSearchProvider::class,
+            ),
         ];
     }
 

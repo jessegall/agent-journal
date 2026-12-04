@@ -154,6 +154,7 @@ final class RulesDomain extends Domain implements
             SearchSource::make(
                 'rule',
                 'Rules',
+                Icon::Rules,
                 RuleSearchAccess::class,
                 RuleSearchProvider::class,
                 RuleReferenceRecognizer::class,

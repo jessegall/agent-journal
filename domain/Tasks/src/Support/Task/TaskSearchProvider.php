@@ -76,7 +76,7 @@ final readonly class TaskSearchProvider implements SearchProvider
     private static function hitOf(Task $task, ScoreTier $tier): SearchResult
     {
         return SearchResult::shortened(
-            "Task {$task->number} · {$task->title}",
+            $task->title,
             $tier === ScoreTier::Reference ? "Task {$task->number}" : $task->title,
             new RecordIdentity(Task::linkType(), $task->id),
             $tier,
@@ -91,7 +91,7 @@ final readonly class TaskSearchProvider implements SearchProvider
         $excerpt = $match->excerpt(self::EXCERPT_CONTEXT_CHARACTERS);
 
         return SearchResult::shortened(
-            "Task {$task->number} · {$task->title}",
+            $task->title,
             $excerpt,
             new RecordIdentity(Task::linkType(), $task->id),
             ScoreTier::BodyContains,

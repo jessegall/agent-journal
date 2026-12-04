@@ -5,8 +5,11 @@ import { traceLive } from "@/composables/liveTrace";
 const AGENT_ACTIVITY_EVENT = "agent.activity-changed";
 const ACTIVITY_REFRESH_INTERVAL_MS = 500;
 
-function isOwnChannel(channel: LiveChannel, own: UserConnection): boolean {
-    return channel.type === "private" && channel.name === own.channelName();
+/**
+ * A listener that names no channel listens on the viewer's own channel, whichever it is.
+ */
+function isOwnChannel(channel: LiveChannel | null, own: UserConnection): boolean {
+    return channel === null || (channel.type === "private" && channel.name === own.channelName());
 }
 
 /**
@@ -16,7 +19,7 @@ class WantedListener {
     private stop: (() => void) | null = null;
 
     constructor(
-        private readonly channel: LiveChannel,
+        private readonly channel: LiveChannel | null,
         private readonly event: string,
         private readonly handler: LiveEventHandler,
     ) {}
@@ -139,4 +142,19 @@ export const liveTransport: LiveTransport = {
  */
 export function attachLiveConnection(next: UserConnection | null): void {
     attachment.attach(next);
+}
+
+/**
+ * Listens for one event on the viewer's own channel, bound again whenever the shell attaches a connection, until the
+ * returned stop is called.
+ */
+export function listenOnOwnChannel(event: string, handler: LiveEventHandler): () => void {
+    const listener = new WantedListener(null, event, handler);
+    wanted.add(listener);
+    listener.bindTo(attachment.connection);
+
+    return () => {
+        listener.unbind();
+        wanted.delete(listener);
+    };
 }

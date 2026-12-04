@@ -303,6 +303,7 @@ final class DocumentsDomain extends Domain implements
             SearchSource::make(
                 'document',
                 'Documents',
+                Icon::Docs,
                 DocumentSearchAccess::class,
                 DocumentSearchProvider::class,
                 DocumentReferenceRecognizer::class,
@@ -310,6 +311,7 @@ final class DocumentsDomain extends Domain implements
             SearchSource::make(
                 'report',
                 'Reports',
+                Icon::File,
                 ReportSearchAccess::class,
                 ReportSearchProvider::class,
                 ReportReferenceRecognizer::class,

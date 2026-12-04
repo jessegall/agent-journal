@@ -25,7 +25,7 @@ use Laravel\Mcp\Server\Tools\Annotations\IsDestructive;
 #[IsDestructive(false)]
 #[Dispatches(StartProcessCommand::class)]
 #[Description(
-    'Start one command of plain words in your container, such as a build or a test, with a name the user reads on its card, and get its output number at once; read it with outputs_read. No pipes, lists, redirects or shell builtins. Read the journal-processes skill first.',
+    'Start one command in your container, such as a build or a test, with a name the user reads on its card, and get its output number at once; read it with outputs_read. The line runs as given in your shell, one command only: no list of commands and no pipe (a pipe is dropped). Read the journal-processes skill first.',
 )]
 final class ProcessStartTool extends JournalWriteTool
 {
@@ -64,6 +64,6 @@ final class ProcessStartTool extends JournalWriteTool
             throw StartProcessRefused::refused($commandReply->code, $commandReply->message);
         }
 
-        return ToolResult::succeeded(['output' => $commandReply]);
+        return ToolResult::succeeded($commandReply);
     }
 }

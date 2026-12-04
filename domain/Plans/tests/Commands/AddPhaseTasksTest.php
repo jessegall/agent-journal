@@ -50,7 +50,6 @@ final class AddPhaseTasksTest extends TestCase
         'agent_sessions',
         'agent_stacks',
         'assignments',
-        'claim_authorizations',
         'inboxes',
         'inbox_members',
     ];

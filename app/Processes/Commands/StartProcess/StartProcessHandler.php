@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Processes\Commands\StartProcess;
 
+use App\Actors\Contracts\AgentTextRenderer;
 use App\Agents\Models\AgentSession;
 use App\Bus\Attributes\AtomicChildren;
 use App\Bus\Contracts\CommandHandler;
@@ -11,6 +12,8 @@ use App\Bus\Contracts\RequestKey;
 use App\Processes\Commands\RecordProcessRun\RecordProcessRunCommand;
 use App\Processes\Data\ProcessRefusalData;
 use App\Processes\Data\RecordedProcessRunData;
+use App\Processes\Data\StartedProcessData;
+use App\Processes\Dtos\WatchedLine;
 use App\Processes\Enums\ShellDialect;
 use App\Processes\Exceptions\StartProcessRefused;
 use App\Processes\Models\ProcessOutput;
@@ -19,6 +22,7 @@ use App\Processes\ShellCommandParser;
 use App\Sessions\Contracts\CurrentSession;
 use App\Shell\Commands\ClassifyShellCommand\ClassifyShellCommandCommand;
 use App\Shell\Commands\WriteShellCommandReader\WriteShellCommandReaderCommand;
+use App\Support\Syntax\TreeParser;
 use Carbon\CarbonImmutable;
 use Generator;
 
@@ -33,10 +37,12 @@ final readonly class StartProcessHandler implements CommandHandler
         private CurrentSession $session,
         private RequestKey $requestKey,
         private ShellCommandParser $parser,
+        private TreeParser $syntax,
+        private AgentTextRenderer $texts,
     ) {}
 
     /**
-     * @return Generator<int, ClassifyShellCommandCommand|WriteShellCommandReaderCommand|RecordProcessRunCommand, string|RecordedProcessRunData, int|ProcessRefusalData>
+     * @return Generator<int, ClassifyShellCommandCommand|WriteShellCommandReaderCommand|RecordProcessRunCommand, string|RecordedProcessRunData, StartedProcessData|ProcessRefusalData>
      *
      * @throws StartProcessRefused
      */
@@ -52,7 +58,9 @@ final readonly class StartProcessHandler implements CommandHandler
 
         $requestKey = $this->requestKey->requireFor(StartProcessCommand::class);
 
-        $parsed = $this->parser->parse($command->line, ShellDialect::Bash);
+        $tree = $this->syntax->parse($command->line, ShellDialect::Bash);
+        $watched = WatchedLine::of($tree);
+        $parsed = $this->parser->parse($watched->line, ShellDialect::Bash);
 
         foreach ($parsed->unknownPrograms() as $program) {
             yield new ClassifyShellCommandCommand($program, $command->group);
@@ -66,7 +74,7 @@ final readonly class StartProcessHandler implements CommandHandler
             yield new WriteShellCommandReaderCommand($program, $command->reader);
         }
 
-        $result = yield new RecordProcessRunCommand($command->line, ShellDialect::Bash, $folder, $requestKey);
+        $result = yield new RecordProcessRunCommand($watched->line, ShellDialect::Bash, $folder, $requestKey);
 
         $outcome = $result->outcome;
 
@@ -75,12 +83,22 @@ final readonly class StartProcessHandler implements CommandHandler
         }
 
         $run = ProcessRun::findForAnyActor($outcome->runId);
-        // The run executes its words itself, with no shell, so a line it cannot run that way is refused before it is kept.
-        $run->plan->watchedArguments();
         $run->watchIn($session->id, CarbonImmutable::now(), $command->name);
         $output = ProcessOutput::create($run);
         $output->moveOn(0);
 
-        return $output->number;
+        return new StartedProcessData($output->number, $this->noticeOf($watched));
+    }
+
+    /**
+     * What the agent is told when its line was changed before it ran: a pipe was dropped.
+     */
+    private function noticeOf(WatchedLine $watched): string|null
+    {
+        if (! $watched->hasDroppedPipe) {
+            return null;
+        }
+
+        return $this->texts->render('core.processes.pipe_dropped');
     }
 }

@@ -1,6 +1,5 @@
 import type { ChatEntryData, ChatRowsPageData, ConversationData } from "@generated/types/chat";
 import { onChatAccessEnded } from "@shared/chatAccess";
-import type { DockNode } from "@shared/dockCards";
 import { chatRows, load } from "@shared/loaders";
 import { computed, onBeforeUnmount, ref, shallowRef, watch } from "vue";
 import type { ComputedRef, Ref } from "vue";
@@ -41,19 +40,6 @@ export function chatTimelineFor(editorPlacement: () => string | undefined): Chat
 }
 
 export const chatTimelineClient = chatTimelineFor(() => undefined);
-
-/** Whether a card's parts hold a time that has not ended, so what it shows still runs. */
-export function isRunning(node: DockNode | null): boolean {
-    if (node === null) {
-        return false;
-    }
-
-    if (node.type === "duration") {
-        return node.finishedAt === null;
-    }
-
-    return "children" in node && node.children.some((child) => isRunning(child));
-}
 
 /** Entries in the order the chat shows them: by when they were made, then by id. */
 function ordered(entries: Iterable<ChatEntryData>): ChatEntryData[] {

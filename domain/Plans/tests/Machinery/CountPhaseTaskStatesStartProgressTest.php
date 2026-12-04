@@ -35,7 +35,6 @@ final class CountPhaseTaskStatesStartProgressTest extends TestCase
     private const array TABLES = [
         'tasks',
         'task_runs',
-        'claim_authorizations',
         'assignments',
         'agent_stacks',
         'shell_receipts',

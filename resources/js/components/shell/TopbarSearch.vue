@@ -2,9 +2,11 @@
 import { router } from "@inertiajs/vue3";
 import { computed, ref, useId, useTemplateRef, watch } from "vue";
 import Button from "@components/button/Button.vue";
-import ListBox from "@components/list/ListBox.vue";
+import Icon from "@components/icon/Icon.vue";
+import Menu from "@components/menu/Menu.vue";
 import MenuGroup from "@components/menu/MenuGroup.vue";
 import MenuItem from "@components/menu/MenuItem.vue";
+import MenuSeparator from "@components/menu/MenuSeparator.vue";
 import Popover from "@components/menu/Popover.vue";
 import SearchField from "@components/form/SearchField.vue";
 import { useShellOverlays } from "@/composables/useShellOverlays";
@@ -14,25 +16,35 @@ import { MINIMUM_CHARACTERS, useSearchPalette } from "./useSearchPalette";
 import { isFocusLeaving } from "@shared/focus";
 
 /**
- * The topbar's search box: the words are typed into the box itself, and its results open in a panel below it with the
- * scope picker. Words are searched 200 ms after the last keystroke and a late answer is dropped; Up and Down move
- * through the results, Enter opens one, and Escape or leaving the box closes the panel.
+ * The topbar's search box: its results open below it once words are typed, never on focus, and a filter button at its
+ * end, shown on focus or while a filter is set, chooses one type of record. Up and Down move through the results, Enter
+ * opens one, and Escape or leaving the box closes them.
  */
 const props = defineProps<{ shell: ShellData }>();
 const { isSearchOpen } = useShellOverlays();
 const search = useSearchPalette();
-const pickingScope = ref(false);
-const scopeFilter = ref("");
-const activeScope = ref<string | null>(null);
+const hasFocus = ref(false);
 const field = useTemplateRef<InstanceType<typeof SearchField>>("field");
-const scopeList = useTemplateRef<InstanceType<typeof ListBox>>("scopeList");
-const scopeListId = `search-scope-${useId()}`;
 const panelId = `search-panel-${useId()}`;
 const results = useTemplateRef<InstanceType<typeof SearchPaletteResults>>("results");
 const unavailable = ref(false);
 
 const tooShort = computed(() => search.words.value.trim().length < MINIMUM_CHARACTERS);
-const scopeLabel = computed(() => (search.within.value === null ? props.shell.allSourcesLabel : search.within.value.display));
+const hasWords = computed(() => search.words.value.trim() !== "");
+const within = computed(() => search.within.value);
+const isFilterShown = computed(() => hasFocus.value || within.value !== null);
+const placeholder = computed(() =>
+    within.value === null ? props.shell.searchLabel : props.shell.filteredPlaceholder.replace("{type}", within.value.label.toLowerCase()),
+);
+const filterLabel = computed(() =>
+    within.value === null ? props.shell.filterLabel : props.shell.filterActiveLabel.replace("{type}", within.value.label),
+);
+const filterClass = computed(() => {
+    const look =
+        "relative size-[22px] justify-center rounded-button hover:bg-hover hover:text-text focus-visible:outline-2 focus-visible:outline-text";
+
+    return within.value === null ? `${look} text-text-3` : `${look} bg-sel text-text`;
+});
 
 function open(): void {
     isSearchOpen.value = true;
@@ -42,21 +54,30 @@ function close(): void {
     isSearchOpen.value = false;
 }
 
-function closeWhenFocusLeaves(event: FocusEvent): void {
+function enter(): void {
+    if (!hasFocus.value) {
+        hasFocus.value = true;
+        void search.readSources("");
+    }
+}
+
+function leave(event: FocusEvent): void {
     if (isFocusLeaving(event)) {
+        hasFocus.value = false;
         close();
     }
 }
 
-function chooseScope(source: PaletteSourceData | null): void {
-    search.within.value = source;
-    pickingScope.value = false;
+/**
+ * Searches in one type of record, or in all when none is given, and gives the box its focus back.
+ */
+function choose(source: PaletteSourceData | null): void {
+    search.searchWithin(source);
     field.value?.focus();
-    search.searchSoon();
-}
 
-function pressScope(key: string): void {
-    scopeList.value?.controlKeys(new KeyboardEvent("keydown", { key, cancelable: true }));
+    if (hasWords.value) {
+        open();
+    }
 }
 
 /**
@@ -94,33 +115,44 @@ function run(): void {
 }
 
 function move(step: 1 | -1): void {
+    if (!hasWords.value) {
+        return;
+    }
+
     open();
     results.value?.press(step === 1 ? "ArrowDown" : "ArrowUp");
 }
 
 function openResult(): void {
+    if (!hasWords.value) {
+        return;
+    }
+
     open();
     run();
 }
 
 watch(search.words, () => {
     unavailable.value = false;
+
+    if (!hasWords.value) {
+        close();
+
+        return;
+    }
+
     open();
     search.searchSoon();
 });
-watch(scopeFilter, (prefix) => void search.readSources(prefix.trim()));
 
 watch(isSearchOpen, (isOpen) => {
     if (!isOpen) {
-        pickingScope.value = false;
         search.cancel();
 
         return;
     }
 
     unavailable.value = false;
-    scopeFilter.value = "";
-    void search.readSources("");
 
     if (!tooShort.value) {
         search.searchSoon();
@@ -129,21 +161,44 @@ watch(isSearchOpen, (isOpen) => {
 </script>
 
 <template>
-    <div class="relative w-56" @focusout="closeWhenFocusLeaves">
+    <div class="relative w-72" @focusin="enter" @focusout="leave">
         <SearchField
             ref="field"
             v-model="search.words.value"
             inset
             :label="shell.searchLabel"
-            :placeholder="shell.searchLabel"
+            :placeholder="placeholder"
             :expanded="isSearchOpen"
             :controls="panelId"
             :active-descendant="results?.activeId ?? undefined"
-            @focus="open"
             @move="move"
             @run="openResult"
             @close="close"
-        />
+        >
+            <template v-if="isFilterShown" #end>
+                <Menu :label="filterLabel" :trigger-class="filterClass" @opened="close">
+                    <template #trigger>
+                        <Icon name="filter" :size="13" />
+                        <template v-if="within !== null">
+                            <span aria-hidden="true" class="absolute top-0.5 right-0.5 size-1.5 rounded-full bg-brand" data-filter-mark />
+                        </template>
+                    </template>
+                    <MenuGroup :label="shell.searchInLabel">
+                        <MenuItem radio :checked="within === null" @click="choose(null)">
+                            <template #leading><Icon name="records" :size="13" /></template>
+                            {{ shell.allRecordsLabel }}
+                        </MenuItem>
+                        <MenuSeparator />
+                        <template v-for="source in search.sources.value" :key="source.key">
+                            <MenuItem radio :checked="within?.key === source.key" @click="choose(source)">
+                                <template #leading><Icon :name="source.icon" :size="13" /></template>
+                                {{ source.label }}
+                            </MenuItem>
+                        </template>
+                    </MenuGroup>
+                </Menu>
+            </template>
+        </SearchField>
         <Popover
             v-model:open="isSearchOpen"
             :label="shell.searchResultsLabel"
@@ -153,43 +208,13 @@ watch(isSearchOpen, (isOpen) => {
             keeps-focus
         >
             <div :id="panelId" role="region" :aria-label="shell.searchResultsLabel" class="flex max-h-[70dvh] flex-col p-1.5">
-                <div class="flex justify-end">
-                    <Button
-                        variant="bordered"
-                        size="small"
-                        :aria-expanded="pickingScope"
-                        :aria-controls="scopeListId"
-                        @click="pickingScope = !pickingScope"
-                        >{{ scopeLabel }}</Button
-                    >
-                </div>
-                <template v-if="pickingScope">
-                    <SearchField
-                        v-model="scopeFilter"
-                        :label="shell.chooseSourceLabel"
-                        :placeholder="shell.sourcePlaceholder"
-                        :controls="scopeListId"
-                        :active-descendant="activeScope ?? undefined"
-                        @move="pressScope($event === 1 ? 'ArrowDown' : 'ArrowUp')"
-                        @run="pressScope('Enter')"
-                        @close="pickingScope = false"
-                    />
-                    <div :id="scopeListId" class="max-h-48 overflow-y-auto">
-                        <ListBox ref="scopeList" v-model:active-id="activeScope" :label="shell.sourcesLabel" size="palette">
-                            <MenuGroup :label="shell.sourcesLabel">
-                                <MenuItem option :id="`${scopeListId}-all`" @click="chooseScope(null)"
-                                    >{{ shell.allSourcesLabel }}</MenuItem
-                                >
-                                <template v-for="source in search.sources.value" :key="source.key">
-                                    <MenuItem
-                                        option
-                                        :id="`${scopeListId}-${source.key}`"
-                                        @click="chooseScope(source)"
-                                        >{{ source.display }}</MenuItem
-                                    >
-                                </template>
-                            </MenuGroup>
-                        </ListBox>
+                <template v-if="within !== null">
+                    <div class="flex items-center gap-2 px-2 py-1.5 text-small text-text-3" data-filter-line>
+                        {{ shell.searchingOnlyLabel }}
+                        <Button variant="bordered" size="small" :aria-label="shell.removeFilterLabel" @click="choose(null)">
+                            {{ within.label }}
+                            <Icon name="close" :size="11" />
+                        </Button>
                     </div>
                 </template>
                 <template v-if="tooShort">
@@ -201,7 +226,13 @@ watch(isSearchOpen, (isOpen) => {
                     </p>
                 </template>
                 <template v-else>
-                    <SearchPaletteResults ref="results" :search="search" :unavailable="unavailable" @open="visit" />
+                    <SearchPaletteResults
+                        ref="results"
+                        :search="search"
+                        :unavailable="unavailable"
+                        @open="visit"
+                        @search-all="choose(null)"
+                    />
                 </template>
             </div>
         </Popover>

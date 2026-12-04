@@ -8,8 +8,9 @@ use App\States\StateBuilder;
 use Domain\Plans\Models\Plan;
 use Domain\Plans\PlansDomain;
 use Domain\Tasks\Models\Task;
+use Domain\Tasks\Repositories\Support\TaskFinder;
 use Domain\Tasks\Support\States\StartPayloads\TaskWorkStart;
-use Domain\Tasks\Support\States\WorkOnTaskState;
+use Domain\Tasks\Support\States\WorkOnTasksState;
 use Domain\Tasks\TasksDomain;
 use Tests\Support\DomainBoot;
 use Tests\Support\TestText;
@@ -30,11 +31,11 @@ final class ForegroundInstructionsTest extends TestCase
 
     public function test_a_task_frame_names_its_task_and_run(): void
     {
-        $state = new WorkOnTaskState(new TaskWorkStart(new Task()->forceFill([
+        $state = new WorkOnTasksState(new TaskWorkStart(new Task()->forceFill([
             'id' => '01JD8X0G9M3QZ6V4K200000012',
             'number' => 12,
             'run_number' => 3,
-        ])), app(StateBuilder::class));
+        ])), app(StateBuilder::class), app(TaskFinder::class));
 
         $this->assertSame(Task::linkType(), $state->stateSubject()->type);
         $this->assertStringContainsString('12', TestText::words($state->instruction()));

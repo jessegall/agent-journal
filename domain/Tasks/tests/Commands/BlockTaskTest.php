@@ -30,7 +30,6 @@ final class BlockTaskTest extends TestCase
     private const array TABLES = [
         'tasks',
         'task_runs',
-        'claim_authorizations',
         'users',
         'task_history',
         'agents',

@@ -21,7 +21,13 @@ final readonly class EncodedCard implements JsonSerializable
     public string $accessibleName;
 
     /**
-     * @param  array{title: string, icon: string, state: array<string, mixed>|null, details: list<array<string, mixed>>}  $header
+     * @param  array{
+     *     title: string,
+     *     icon: string,
+     *     state: array<string, mixed>|null,
+     *     details: list<array<string, mixed>>,
+     *     width: string,
+     * }  $header
      * @param  array<string, mixed>|null  $root
      */
     public function __construct(
@@ -44,6 +50,7 @@ final readonly class EncodedCard implements JsonSerializable
             'icon' => $header->icon->value,
             'state' => null,
             'details' => [],
+            'width' => $header->width->value,
         ];
 
         return new self($placementId, $source, $plainHeader, null, null);

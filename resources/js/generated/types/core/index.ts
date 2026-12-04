@@ -183,10 +183,9 @@ readonly name: string,
 readonly reference: string,
 };
 export type AssignmentOutcomeType = 'changed' | 'unchanged' | 'skipped_finished';
-export type AssignmentPurpose = 'public-work' | 'internal-responsibility';
 export type AssignmentReason = 'assigned' | 'reassigned' | 'unassigned' | 'retired' | 'project_changed';
 export type AttributeMatch = 'exact' | 'implementing';
-export type AutoAssignmentClaimType = 'assigned' | 'unchanged' | 'full' | 'no_candidate' | 'unavailable' | 'off';
+export type AutoAssignmentOutcomeType = 'assigned' | 'unchanged' | 'full' | 'no_candidate' | 'unavailable' | 'off';
 export type AutoAssignmentResource = {
 readonly id: string,
 readonly actorType: string,
@@ -203,14 +202,6 @@ export type AutoAssignmentStatus = 'off' | 'inactive' | 'domain_unavailable' | '
 export type BuiltinCommand = 'cd' | 'pwd' | 'true' | ':' | 'false' | 'export' | 'unset' | 'echo' | 'printf';
 export type CandidatesInputType = 'none' | 'target' | 'record_ids';
 export type CandidatesMembersType = 'all' | 'ordered';
-export type ClaimAuthorizationResource = {
-readonly id: string,
-readonly basisType: ClaimBasis,
-readonly inboxMemberId: string | null,
-readonly createdAt: string | null,
-readonly updatedAt: string | null,
-};
-export type ClaimBasis = 'inbox-run' | 'direct-run';
 export type ClassificationRuleResource = {
 readonly id: string,
 readonly projectId: string,
@@ -361,7 +352,7 @@ readonly hostMachineName: string,
 readonly path: string,
 readonly createdAt: string | null,
 };
-export type Icon = 'home' | 'speech' | 'plan' | 'todos' | 'rules' | 'docs' | 'activity' | 'accounts' | 'connections' | 'sequence' | 'clock' | 'settings' | 'agents' | 'skill' | 'folder' | 'file' | 'term' | 'refresh' | 'back' | 'plus';
+export type Icon = 'home' | 'speech' | 'plan' | 'todos' | 'rules' | 'docs' | 'activity' | 'accounts' | 'connections' | 'sequence' | 'clock' | 'settings' | 'agents' | 'skill' | 'folder' | 'file' | 'term' | 'refresh' | 'back' | 'plus' | 'tick' | 'memory' | 'spark' | 'minimize' | 'records';
 export type InboxMemberResource = {
 readonly id: string,
 readonly inboxId: string,
@@ -665,6 +656,7 @@ export type PaletteSourceData = {
 readonly key: string,
 readonly label: string,
 readonly display: string,
+readonly icon: Icon,
 };
 export type PartRunResource = {
 readonly id: string,
@@ -1193,7 +1185,7 @@ readonly machineFolders: HostMachineFolderResource[],
 export type ReadEntitlementType = 'grant' | 'named' | 'resolver';
 export type ReadEvidence = 'claude-skill-tool' | 'full-file-read';
 export type ReadView = 'summary' | 'context';
-export type ReaderAction = 'observe' | 'claim' | 'participate';
+export type ReaderAction = 'observe' | 'participate';
 export type ReaderPage = {
 readonly title: string,
 readonly subtitle: string | null,

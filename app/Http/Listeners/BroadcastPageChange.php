@@ -12,11 +12,13 @@ use App\Http\Events\AgentActivityChanged;
 use App\Http\Events\LivePropInvalidated;
 use App\Http\Events\PageChanged;
 use App\Http\Events\PageDataChanged;
+use App\Http\Events\RunOutputChanged;
 use App\Http\Navigation\Contracts\AgentActivityUpdate;
 use App\Http\Navigation\Contracts\ClientUpdate;
 use App\Http\Navigation\Support\Contracts\Events\InboxScopedFact;
 use App\Inboxes\Models\InboxMember;
 use App\Messages\Contracts\AdmittedRecipients;
+use App\Processes\Events\RunChanged;
 use App\Scripts\Events\ScriptTestProgressed;
 use Illuminate\Contracts\Events\Dispatcher;
 use Psr\Log\LoggerInterface;
@@ -63,6 +65,10 @@ final readonly class BroadcastPageChange implements Listener
      */
     private function broadcastPage(ClientUpdate $fact, array $userIds): void
     {
+        if ($fact instanceof RunChanged) {
+            $this->events->dispatch(new RunOutputChanged($fact->runId, $userIds));
+        }
+
         if ($fact instanceof AgentActivityUpdate) {
             $this->events->dispatch(new AgentActivityChanged($userIds));
 

@@ -35,6 +35,11 @@ final readonly class FixedCurrentState implements CurrentState
         return $this->of($this->target, StateTypes::keyOf($stateClass));
     }
 
+    public function recordOfCaller(string $stateClass): Option
+    {
+        return None::create();
+    }
+
     public function top(StackTarget $target): Option
     {
         return $target == $this->target && $this->frames !== [] ? new Some(

@@ -32,7 +32,7 @@ final class TestJournalWatchedRunsTest extends TestCase
         config(['journal.processes.runner' => true]);
         $this->journal->owner()->agent('Builder')->holdSupervisorStarts();
         $this->journal->sessionOf('Builder')->runIn('container-1');
-        $this->number = $this->journal->runAs('Builder', new StartProcessCommand('cat composer.json', 'read the composer file', ShellCommandGroup::Tool));
+        $this->number = $this->journal->runAs('Builder', new StartProcessCommand('cat composer.json', 'read the composer file', ShellCommandGroup::Tool))->output;
     }
 
     public function test_a_held_supervisor_start_is_recorded_and_its_run_found_by_its_number(): void

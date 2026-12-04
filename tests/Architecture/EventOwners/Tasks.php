@@ -13,8 +13,8 @@ use Domain\Tasks\Events\TaskCheckRecorded;
 use Domain\Tasks\Events\TaskDescribed;
 use Domain\Tasks\Events\TaskFinished;
 use Domain\Tasks\Events\TaskFocusChanged;
+use Domain\Tasks\Events\TaskHeld;
 use Domain\Tasks\Events\TaskLogged;
-use Domain\Tasks\Events\TaskRunClaimed;
 use Domain\Tasks\Events\TaskRunEnded;
 use Domain\Tasks\Events\TaskRunResumeRequested;
 use Domain\Tasks\Events\TaskStartCommitted;
@@ -50,7 +50,7 @@ return [
             'domain/Tasks/src/Commands/ResumeTaskRun/ResumeTaskRunHandler.php',
         ],
     ],
-    TaskRunClaimed::class => [
+    TaskHeld::class => [
         'role' => EventRole::CommandFact,
         'migrated' => false,
         'producers' => [

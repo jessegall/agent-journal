@@ -13,7 +13,16 @@ vi.mock("@shared/loaders", () => ({
         reads.push({ key: loader.key, input });
 
         if (loader.key === "chat.terminal-output") {
-            return { status: "ok", value: { runId: input.runId, lines: ["1", "2"], isTruncated: false } };
+            return {
+                status: "ok",
+                value: {
+                    runId: input.runId,
+                    blocks: [{ stream: "stdout", lines: ["1", "2"], isLastLineOpen: false }],
+                    stream: "stdout",
+                    earlier: null,
+                    later: null,
+                },
+            };
         }
 
         return {

@@ -25,8 +25,6 @@ return [
         'output_needs_project' => 'Keeping this command\'s full output needs a project.',
         'choose_project' => 'Ask the owner to assign a project.',
         'unreadable' => 'The line could not be read whole.',
-        'rewrite' => 'Rewrite the line.',
-        'dynamic_words' => 'Write the line without words only known when it runs.',
         'output_hidden' => 'Its output would be hidden.',
         'run_unpiped' => 'Run it unpiped and read its stored output.',
         'disk_full' => 'The output disk is full.',
@@ -127,6 +125,8 @@ return [
         'write_reader' => '{programs} still have no reader, which turns their output into a result. Write one now with '
             .'shell_commands_write_reader if you like (the journal-shell-readers skill says how), or carry on.',
         'classify_now' => 'Classify {programs} with shell_commands_classify (tool, script, test, check or build) before you go on.',
+        'pipe_dropped' => 'Started without the pipe and what came after it: start_process does not run pipes. Read the '
+            .'whole output with outputs_read.',
     ],
     'subagents' => [
         'stopped' => 'Your subagent {agent} stopped in session {session}: read what it sent in the inbox you share, '

@@ -35,7 +35,7 @@ final readonly class AssignmentBatch
         $byType = [];
 
         foreach ($group->records as $record) {
-            $this->providers->assertPublic($record->type);
+            $this->providers->assertRegistered($record->type);
         }
 
         foreach ($group->records as $record) {

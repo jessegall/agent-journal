@@ -72,7 +72,7 @@ use Domain\Plans\Support\PlanShareProvider;
 use Domain\Plans\Support\Skills\PlanSkill;
 use Domain\Plans\Support\States\PlanRootState;
 use Domain\Plans\Support\States\ReviewPlanState;
-use Domain\Plans\Support\States\WorkOnPlanState;
+use Domain\Plans\Support\States\WorkOnPlansState;
 use Domain\Tasks\Support\TaskType;
 use Domain\Tasks\TasksDomain;
 
@@ -224,7 +224,7 @@ final class PlansDomain extends Domain implements
     {
         return [
             PlanRootState::class,
-            WorkOnPlanState::class,
+            WorkOnPlansState::class,
             ReviewPlanState::class,
         ];
     }
@@ -245,6 +245,7 @@ final class PlansDomain extends Domain implements
             SearchSource::make(
                 'plan',
                 'Plans',
+                Icon::Plan,
                 PlanSearchAccess::class,
                 PlanSearchProvider::class,
                 PlanReferenceRecognizer::class,

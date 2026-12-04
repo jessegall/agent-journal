@@ -9,7 +9,7 @@ use Tests\Support\RefreshHookDatabase;
 
 /**
  * An agent mid task, a second task the same worker starts and another worker's task stand side by side in one journal,
- * each with its own run and claim.
+ * each with its own run, assigned to the agent that started it.
  */
 final class StartScenariosTest extends TestCase
 {
@@ -31,8 +31,8 @@ final class StartScenariosTest extends TestCase
         );
 
         $this->journal->fixtures(TaskFixtures::class)
-            ->assertStarted('Draft', by: 'Writer')
-            ->assertStarted('Edit', by: 'Writer')
-            ->assertStarted('Read', by: 'Reviewer');
+            ->assertStarted('Draft', holderName: 'Writer')
+            ->assertStarted('Edit', holderName: 'Writer')
+            ->assertStarted('Read', holderName: 'Reviewer');
     }
 }

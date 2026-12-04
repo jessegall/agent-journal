@@ -13,7 +13,7 @@ use Domain\Tasks\Commands\Support\TaskCommandHandler;
 use Domain\Tasks\Events\TaskFocusChanged;
 use Domain\Tasks\Exceptions\TaskChangedSinceRead;
 use Domain\Tasks\Models\Task;
-use Domain\Tasks\Support\States\WorkOnTaskState;
+use Domain\Tasks\Support\States\WorkOnTasksState;
 use Illuminate\Contracts\Events\Dispatcher;
 
 final readonly class FocusTaskHandler extends TaskCommandHandler
@@ -38,7 +38,7 @@ final readonly class FocusTaskHandler extends TaskCommandHandler
 
         foreach ($this->targets->ofCaller() as $target) {
             $alreadyCurrent = $this->states->top($target)->filter(
-                fn (Frame $frame) => $frame->state instanceof WorkOnTaskState
+                fn (Frame $frame) => $frame->state instanceof WorkOnTasksState
                     && $frame->state->stateSubject()->id === $task->id,
             );
 

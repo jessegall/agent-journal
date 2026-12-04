@@ -23,16 +23,16 @@ use Domain\Chat\Support\Cards\Duration;
 use Domain\Chat\Support\Cards\Group;
 use Domain\Chat\Support\Cards\IndeterminateProgress;
 use Domain\Chat\Support\Cards\MessagesExcerpt;
+use Domain\Chat\Support\Cards\RichText;
 use Domain\Chat\Support\Cards\Row;
 use Domain\Chat\Support\Cards\Stack;
 use Domain\Chat\Support\Cards\StateLabel;
 use Domain\Chat\Support\Cards\Subtitle;
+use Domain\Chat\Support\Wire\Fields\DataField;
 use Domain\Chat\Support\Wire\Fields\DestinationField;
 use Domain\Chat\Support\Wire\Fields\EnumField;
 use Domain\Chat\Support\Wire\Fields\ExcerptField;
-use Domain\Chat\Support\Wire\Fields\FlagField;
 use Domain\Chat\Support\Wire\Fields\InstantField;
-use Domain\Chat\Support\Wire\Fields\LinesField;
 use Domain\Chat\Support\Wire\Fields\NumberField;
 use Domain\Chat\Support\Wire\Fields\TextField;
 
@@ -106,8 +106,9 @@ final class PartMap
             ConsoleOutput::class,
             PartType::ConsoleOutput,
             EnumField::named('stream', ConsoleStream::class),
-            LinesField::named('lines'),
-            FlagField::named('isTruncated'),
+            DataField::named('blocks', ConsoleOutput::BLOCKS_TYPE),
+            DataField::named('earlier', ConsoleOutput::EARLIER_TYPE),
+            DataField::named('later', ConsoleOutput::LATER_TYPE),
             $openField,
         );
 
@@ -125,6 +126,8 @@ final class PartMap
             EnumField::named('emphasis', Emphasis::class),
             DestinationField::named('target'),
         );
+
+        $map->part(RichText::class, PartType::RichText, TextField::named('html'));
 
         $map->assertEveryTypeMapped();
 

@@ -7,13 +7,12 @@ namespace Domain\Tasks\Commands\StartTask;
 use App\Actors\ActorReference;
 use App\Bus\Attributes\AtomicChildren;
 use App\Bus\Contracts\CommandFacts;
-use App\Processes\Contracts\RunClaims;
 use App\States\Contracts\Work\CallerStackTargets;
 use Domain\Tasks\Commands\Support\TaskCommandHandler;
 use Domain\Tasks\Contracts\TaskWaitRepository;
 use Domain\Tasks\Dtos\TaskWaitLink;
 use Domain\Tasks\Enums\TaskStatus;
-use Domain\Tasks\Events\TaskRunClaimed;
+use Domain\Tasks\Events\TaskHeld;
 use Domain\Tasks\Events\TaskWorkAccepted;
 use Domain\Tasks\Exceptions\TaskRestartRefused;
 use Domain\Tasks\Exceptions\TaskRunTaken;
@@ -21,20 +20,21 @@ use Domain\Tasks\Exceptions\TaskWaitsUnmet;
 use Domain\Tasks\Models\Task;
 use Domain\Tasks\Models\TaskRun;
 use Domain\Tasks\Support\TaskGraphLock;
+use Domain\Tasks\Support\TaskHolders;
 use Generator;
 use Illuminate\Contracts\Events\Dispatcher;
 
 /**
  * Resolves the session after every middleware, then starts the task for it under the task's row lock and answers the
  * run number: the same session's active run is kept, another session's run is not taken. The start's fact waits for
- * the run and claim work, and its transaction listeners run before the reply.
+ * the run and the task's assignment, and its transaction listeners run before the reply.
  */
-#[AtomicChildren('Task work and the run claim must agree.')]
+#[AtomicChildren('The started task and its assignment to the actor must agree.')]
 final readonly class StartTaskHandler extends TaskCommandHandler
 {
     public function __construct(
         private CommandFacts $facts,
-        private RunClaims $claims,
+        private TaskHolders $holders,
         private TaskWaitRepository $waits,
         private TaskGraphLock $graphLock,
         private CallerStackTargets $targets,
@@ -42,8 +42,8 @@ final readonly class StartTaskHandler extends TaskCommandHandler
     ) {}
 
     /**
-     * Starts the run for whoever acts, a user or an agent alike, and claims it for them; another actor's standing
-     * claim on a started task is not taken. A fresh start, of an open or a blocked task, waits until every task it
+     * Starts the run for whoever acts, a user or an agent alike, and assigns the task to them; a started task another
+     * actor holds is not taken. A fresh start, of an open or a blocked task, waits until every task it
      * waits for is finished or skipped; a repeat start of a started task keeps its run.
      *
      * @throws TaskRestartRefused
@@ -63,9 +63,9 @@ final readonly class StartTaskHandler extends TaskCommandHandler
         $this->facts->holdUntilReturn(function () use ($task, $actor): Generator {
             $task->start($actor);
             $run = TaskRun::create($task, $actor);
-            $claim = $this->claims->take($run->assignmentIdentity(), $task->assignmentIdentity(), $actor);
+            $assignment = $this->holders->take($task, $actor);
 
-            yield new TaskRunClaimed($task->id, $run->run_number, $actor, $claim->assignmentIds())->afterCommit();
+            yield new TaskHeld($task->id, $run->run_number, $actor, $assignment->reference->id)->afterCommit();
         });
 
         $this->facts->runTransactionListeners();
@@ -112,13 +112,7 @@ final readonly class StartTaskHandler extends TaskCommandHandler
             return;
         }
 
-        $run = $task->currentRun();
-
-        if ($run === null) {
-            return;
-        }
-
-        $otherHolder = $this->claims->holderOf($run->assignmentIdentity())
+        $otherHolder = $this->holders->holderOf($task)
             ->filter(fn (ActorReference $holder) => ! $holder->isSameAs($actor));
 
         if ($otherHolder->isDefined()) {

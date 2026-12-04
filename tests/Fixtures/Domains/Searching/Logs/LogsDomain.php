@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\Domains\Searching\Logs;
 
+use App\Http\Navigation\Enums\Icon;
 use App\Search\Dtos\RefreshCandidates;
 use App\Search\Dtos\SearchBatch;
 use App\Search\Dtos\SearchQuery;
@@ -39,6 +40,7 @@ final class LogsDomain extends Domain
             SearchSource::make(
                 'line',
                 'Tasks',
+                Icon::Reminder,
                 ClosedSearchAccess::class,
                 fn (SearchQuery|RefreshCandidates $query): SearchBatch => SearchBatch::exhausted('1', []),
             ),

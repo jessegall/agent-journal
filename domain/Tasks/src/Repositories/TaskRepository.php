@@ -10,8 +10,6 @@ use App\Assignments\Contracts\AssignmentQuery;
 use App\Assignments\Contracts\AssignmentRepository;
 use App\Assignments\Contracts\AssignmentTransaction;
 use App\Shell\Enums\ReadView;
-use App\States\Contracts\Work\CurrentState;
-use App\States\Frames\Frame;
 use App\Support\Assign\AssigneeIdentity;
 use Domain\Tasks\Contracts\TaskRepository as TaskResolverContract;
 use Domain\Tasks\Contracts\TaskVisibility;
@@ -22,11 +20,9 @@ use Domain\Tasks\Dtos\TaskList;
 use Domain\Tasks\Enums\TaskHolderFilter;
 use Domain\Tasks\Models\Task;
 use Domain\Tasks\Repositories\Support\TaskExecutionReader;
-use Domain\Tasks\Support\States\WorkOnTaskState;
 use Domain\Tasks\Support\TaskType;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
-use PhpOption\Option;
 
 /**
  * The tasks every signed-in actor sees, ordered by id: a page of them, where the holder filter is a subquery of Core's
@@ -42,7 +38,6 @@ final readonly class TaskRepository implements TaskResolverContract
         private TaskVisibility $visibility,
         private AssignmentTransaction $transaction,
         private AssignmentRepository $heldAssignments,
-        private CurrentState $states,
     ) {}
 
     public function list(TaskFilters $filters): TaskList
@@ -70,12 +65,6 @@ final readonly class TaskRepository implements TaskResolverContract
         }
 
         return $task->details($holder, $execution);
-    }
-
-    public function currentForCaller(): Option
-    {
-        return $this->states->ofCaller(WorkOnTaskState::class)
-            ->flatMap(fn (Frame $frame) => Task::resolveSummaryOf($frame->subject()));
     }
 
     public function assignedToCaller(TaskFilters $filters): TaskList

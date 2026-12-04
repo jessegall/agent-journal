@@ -7,6 +7,7 @@ namespace Tests\Docker;
 use App\Agents\Commands\StopAgent\StopAgentCommand;
 use App\Docker\Contracts\DockerService as Docker;
 use App\Docker\Dtos\ContainerStart;
+use App\Docker\Dtos\Mount;
 use App\Drivers\AgentContainerService;
 use App\Drivers\AgentImageService;
 use App\Processes\Commands\StartProcess\StartProcessCommand;
@@ -71,7 +72,7 @@ final class WatchedProcessTest extends TestCase
             ->holdSupervisorStarts();
         $this->journal->sessionOf('Builder')->runIn($this->startedContainer());
 
-        $number = $this->journal->runAs('Builder', new StartProcessCommand('ls / /journal-missing', 'list two folders', ShellCommandGroup::Tool));
+        $number = $this->journal->runAs('Builder', new StartProcessCommand('ls / /journal-missing', 'list two folders', ShellCommandGroup::Tool))->output;
         $run = $this->journal->superviseOutput($number)->runOfOutput($number);
         $part = $run->parts()->sole();
         $stored = $this->app->make(StoredOutput::class);
@@ -89,7 +90,7 @@ final class WatchedProcessTest extends TestCase
         $this->journal->owner()->idleAgent('Builder')->startSession('Builder', 'Builder', TestDriver::KEY)
             ->holdSupervisorStarts();
         $this->journal->sessionOf('Builder')->runIn($this->startedContainer());
-        $number = $this->journal->runAs('Builder', new StartProcessCommand('sleep 300', 'wait five minutes', ShellCommandGroup::Tool));
+        $number = $this->journal->runAs('Builder', new StartProcessCommand('sleep 300', 'wait five minutes', ShellCommandGroup::Tool))->output;
         $startedAt = microtime(true);
 
         $run = $this->journal->stopOutputAt($number, ProcessRunSpawned::class, 'owner-stop')
@@ -107,7 +108,7 @@ final class WatchedProcessTest extends TestCase
             ->holdSupervisorStarts();
         $turnContainer = $this->startedContainer();
         $this->journal->sessionOf('Builder')->runIn($turnContainer);
-        $number = $this->journal->runAs('Builder', new StartProcessCommand('sleep 3', 'wait three seconds', ShellCommandGroup::Tool));
+        $number = $this->journal->runAs('Builder', new StartProcessCommand('sleep 3', 'wait three seconds', ShellCommandGroup::Tool))->output;
         $this->app->make(Docker::class)->removeContainer($turnContainer);
         $this->containerId = null;
 
@@ -118,6 +119,8 @@ final class WatchedProcessTest extends TestCase
         $this->assertSame([LifecycleStatus::Ended, 0], [$run->lifecycle, $part->end_code]);
         $this->assertSame($work?->id, $run->container_id);
         $this->assertNotSame($turnContainer, $run->container_id);
+        $temporary = new Mount("journal-tmp-{$run->initiating_session_id}", '/tmp', false);
+        $this->assertTrue(array_any($work->mounts, $temporary->isReportedAs(...)));
 
         Queue::fake([StopDepartingSession::class]);
         $this->journal->asOwner(new StopAgentCommand($this->journal->sessionOf('Builder')->agent_id));

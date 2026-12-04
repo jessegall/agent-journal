@@ -12,8 +12,8 @@ use PhpParser\NodeFinder;
 use Tests\Support\ScanCache\FileScan;
 
 /**
- * The writes of an assignment's holder and record fields and a claim authorization's fields in a file that names
- * those models, and the assignment writers a state names, each with its line.
+ * The writes of an assignment's holder and record fields in a file that names its model, and the assignment writers
+ * a state names, each with its line.
  *
  * @implements FileScan<string>
  */
@@ -21,7 +21,6 @@ final readonly class AssignmentWriteScan implements FileScan
 {
     public const array MODELS = [
         'App\\Records\\Models\\AssignmentRecord',
-        'App\\Records\\Models\\ClaimAuthorization',
     ];
 
     /**
@@ -29,14 +28,13 @@ final readonly class AssignmentWriteScan implements FileScan
      */
     private const string ASSIGNMENT_CONTRACTS = 'App\\Assignments\\Contracts\\';
 
-    private const array WRITERS = ['App\\Assignments\\StoredAssignmentWriter', 'App\\Assignments\\ResponsibilityWriter'];
+    private const array WRITERS = ['App\\Assignments\\StoredAssignmentWriter'];
 
     /**
      * The fields only the models and their writers set.
      */
     public const array FIELDS = [
-        'record_type', 'record_id', 'holder_type', 'holder_id', 'claim_assignment_id', 'basis_type',
-        'participation_assignment_id', 'work_assignment_id',
+        'record_type', 'record_id', 'holder_type', 'holder_id',
     ];
 
     /**

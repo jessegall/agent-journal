@@ -20,7 +20,41 @@ final class ExecutionPlan extends Data
         public readonly PlanStep $root,
         #[MapName('tree_digest')]
         public readonly string $treeDigest,
+        public readonly string|null $line = null,
     ) {}
+
+    /**
+     * A started process's plan: its line as given, run by the line's own shell with -c, never lowered into steps.
+     */
+    public static function ofLine(ShellTree $tree): self
+    {
+        $shell = $tree->dialect->value;
+
+        $argv = [
+            new PlanWord([$shell]),
+            new PlanWord(['-c']),
+            new PlanWord([$tree->source]),
+        ];
+
+        $treeDigest = hash('sha256', $shell."\x00".$tree->source);
+
+        return new self(new PlanStep(StepType::Command, $tree->root, 0, $shell, $argv), $treeDigest, $tree->source);
+    }
+
+    /**
+     * The line the plan runs as its user wrote it: a started process's own line, or a lowered plan's simple commands
+     * joined with ;.
+     */
+    public function shownLine(): string
+    {
+        if ($this->line !== null) {
+            return $this->line;
+        }
+
+        $commands = array_filter($this->steps(), self::isSimpleCommand(...));
+
+        return implode(' ; ', array_map(self::wordsOf(...), $commands));
+    }
 
     /**
      * The digest of the whole lowered plan in its canonical form, steps, words, redirects and bindings with the tree's
@@ -91,5 +125,20 @@ final class ExecutionPlan extends Data
         }
 
         return [$this->root];
+    }
+
+    private static function isSimpleCommand(PlanStep $step): bool
+    {
+        return $step->isSimpleCommand();
+    }
+
+    private static function wordsOf(PlanStep $step): string
+    {
+        return implode(' ', array_map(self::textOf(...), $step->argv));
+    }
+
+    private static function textOf(PlanWord $word): string
+    {
+        return $word->textWith([]);
     }
 }

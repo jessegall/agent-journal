@@ -49,8 +49,6 @@ use App\Notifications\NotificationDelivery;
 use App\Notifications\NotificationReceiptService;
 use App\Notifications\NotificationService;
 use App\Notifications\NotificationTargetRegistry;
-use App\Processes\Contracts\RunClaims as RunClaimsContract;
-use App\Processes\RunClaims;
 use App\Providers\Concerns\LoadsCoreRoutes;
 use App\Records\Contracts\RecordProviderRegistration;
 use App\Records\MessageLinkRecords;
@@ -74,7 +72,6 @@ final class CommunicationServiceProvider extends ServiceProvider
         $this->app->bind(MessageParticipantsContract::class, MessageParticipants::class);
         $this->app->scoped(DefaultInboxProvisionerContract::class, DefaultInboxProvisioner::class);
         $this->app->scoped(ActorInboxResolverContract::class, ActorInboxQuery::class);
-        $this->app->scoped(RunClaimsContract::class, RunClaims::class);
         $this->app->scoped(InboxRepositoryContract::class, InboxRepository::class);
         $this->app->bind(MessageReaderPolicyContract::class, MessageReaderPolicy::class);
         $this->app->scoped(ReaderWorkProfiles::class);

@@ -19,7 +19,6 @@ use App\Support\TextSearch;
 use Domain\Tasks\Dtos\TaskLogLocation;
 use Domain\Tasks\Models\Task;
 use Domain\Tasks\Models\TaskLogEntry;
-use Illuminate\Database\Eloquent\Collection;
 
 /**
  * Searches task log lines as passages of their task. A high-water line id is fixed on the first call, so lines
@@ -103,7 +102,6 @@ final readonly class TaskLogSearchProvider implements SearchProvider
             ->limit($blockSize)
             ->get(self::COLUMNS));
 
-        $numbers = $this->taskNumbers($block);
         $hits = [];
 
         foreach ($block as $entry) {
@@ -117,7 +115,7 @@ final readonly class TaskLogSearchProvider implements SearchProvider
             ];
 
             if ($query->words->titleTier($entry->text) === $tier) {
-                $hits[] = self::hitOf($entry, $numbers[$entry->task_id], $tier);
+                $hits[] = self::hitOf($entry, $tier);
             }
         }
 
@@ -153,14 +151,13 @@ final readonly class TaskLogSearchProvider implements SearchProvider
             ->whereKey($entryIds)
             ->get(self::COLUMNS));
 
-        $numbers = $this->taskNumbers($lines);
         $matches = [];
 
         foreach ($lines as $entry) {
             $tier = $query->words()->titleTier($entry->text);
 
             if ($tier !== null && $this->access->admitsOpen($query->reader, $entry->task_id)) {
-                $matches[] = self::hitOf($entry, $numbers[$entry->task_id], $tier);
+                $matches[] = self::hitOf($entry, $tier);
             }
         }
 
@@ -181,30 +178,13 @@ final readonly class TaskLogSearchProvider implements SearchProvider
         return TaskLogEntry::query()->ofTasksIn($tasks);
     }
 
-    /**
-     * The numbers of the block's parent tasks, read once for the block.
-     *
-     * @param  Collection<int, TaskLogEntry>  $lines
-     * @return array<string, int>
-     */
-    private function taskNumbers(Collection $lines): array
-    {
-        $taskIds = array_values(array_unique($lines->pluck('task_id')->all()));
-
-        if ($taskIds === []) {
-            return [];
-        }
-
-        return Task::query()->whereKey($taskIds)->pluck('number', 'id')->all();
-    }
-
-    private static function hitOf(TaskLogEntry $entry, int $number, ScoreTier $tier): SearchResult
+    private static function hitOf(TaskLogEntry $entry, ScoreTier $tier): SearchResult
     {
         $location = TaskLogLocation::of($entry->line);
 
         return SearchResult::shortened(
-            "Task {$number} · {$location->label()}",
             $entry->text,
+            $location->label(),
             new RecordIdentity(Task::linkType(), $entry->task_id),
             $tier,
             $location->location(),

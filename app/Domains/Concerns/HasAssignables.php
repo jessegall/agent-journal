@@ -7,7 +7,6 @@ namespace App\Domains\Concerns;
 use App\Assignments\Contracts\AssignableContributor;
 use App\Assignments\Contracts\AssigneeContributor;
 use App\Assignments\Contracts\AutoAssignmentProvider;
-use App\Assignments\Contracts\InternalAssignableContributor;
 use App\Domains\Bootstrap\Attributes\Rules\RequiresInterface;
 use App\Domains\Bootstrappers\AssignablesBootstrapper;
 use App\Domains\Contracts\DomainBootstrapper;
@@ -20,7 +19,6 @@ use App\Domains\Contracts\DomainBootstrapper;
     AssignableContributor::class,
     AssigneeContributor::class,
     AutoAssignmentProvider::class,
-    InternalAssignableContributor::class,
 )]
 trait HasAssignables
 {

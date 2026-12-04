@@ -9,6 +9,7 @@ use App\Access\Dtos\PolicyDefinition;
 use App\Agents\Enums\AccessType;
 use App\Domains\Concerns\HasStates;
 use App\Domains\Domain;
+use App\Http\Navigation\Enums\Icon;
 use App\Mcp\Contracts\McpToolProvider;
 use App\Records\Contracts\BaseStateProvider;
 use App\Records\Contracts\StateProvider;
@@ -98,7 +99,7 @@ final class MemoryDomain extends Domain implements
 
     public function searchables(): array
     {
-        return [SearchSource::make('memory', 'Memories', MemorySearchAccess::class, MemorySearchProvider::class)];
+        return [SearchSource::make('memory', 'Memories', Icon::Memory, MemorySearchAccess::class, MemorySearchProvider::class)];
     }
 
     public function skills(): array

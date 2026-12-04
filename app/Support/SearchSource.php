@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Support;
 
+use App\Http\Navigation\Enums\Icon;
 use App\Records\Contracts\ReferenceRecognizer;
 use App\Search\ClosureSearchProvider;
 use App\Search\Contracts\SearchAccess;
@@ -31,6 +32,7 @@ final readonly class SearchSource
     private function __construct(
         public string $localKey,
         public string $label,
+        public Icon $icon,
         public string $accessClass,
         public string|Closure $provider,
         public string|null $recognizerClass,
@@ -47,6 +49,7 @@ final readonly class SearchSource
     public static function make(
         string $localKey,
         string $label,
+        Icon $icon,
         string $accessClass,
         string|Closure $provider,
         string|null $recognizerClass = null,
@@ -59,7 +62,7 @@ final readonly class SearchSource
             throw SearchableInvalid::forLabel($localKey);
         }
 
-        return new self($localKey, trim($label), $accessClass, $provider, $recognizerClass);
+        return new self($localKey, trim($label), $icon, $accessClass, $provider, $recognizerClass);
     }
 
     public function hasRecognizer(): bool

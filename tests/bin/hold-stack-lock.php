@@ -53,12 +53,14 @@ $frames['frames'][] = [
     'typeKey' => 'tasks.work',
     'schemaVersion' => 1,
     'isBottom' => false,
-    'subject' => ['id' => (string) $environment('LOCK_TASK_ID'), 'runNumber' => 1],
+    'subject' => null,
     'enteredAt' => new DateTimeImmutable()->format('Y-m-d\\TH:i:s.uP'),
     'values' => [
-        'taskId' => (string) $environment('LOCK_TASK_ID'),
-        'number' => (int) $environment('LOCK_TASK_NUMBER'),
-        'runNumber' => 1,
+        'tasks' => ['items' => [[
+            'taskId' => (string) $environment('LOCK_TASK_ID'),
+            'number' => (int) $environment('LOCK_TASK_NUMBER'),
+            'runNumber' => 1,
+        ]]],
     ],
 ];
 

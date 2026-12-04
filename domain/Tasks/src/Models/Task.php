@@ -17,8 +17,6 @@ use App\Records\Contracts\Commentable;
 use App\Records\Contracts\Numbered;
 use App\Records\Contracts\ReadableModel;
 use App\States\Contracts\Work\Focusable;
-use App\States\Engine\Enums\NoSubject;
-use App\States\References\SubjectReference;
 use App\Support\ActorNames;
 use App\Support\Assign\AssignmentHolder;
 use App\Support\Concerns\OrdersById;
@@ -58,9 +56,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Support\Str;
-use PhpOption\None;
 use PhpOption\Option;
-use PhpOption\Some;
 
 /**
  * @property string $id
@@ -257,19 +253,19 @@ final class Task extends JournalModel implements
 
     /**
      * Who works on the task's latest run, with the runner's label when the caller may see it, and the agent whose focus
-     * the task is in; it runs now while the task is started and a claim on that run is live.
+     * the task is in; it runs now while the task is started and an actor holds it.
      *
      * @param  Option<ActorReference>  $focuser
      */
     public function executionBy(
         ActorReference $runner,
         ActorNames $labels,
-        bool $isClaimed,
+        bool $isHeld,
         Option $focuser,
     ): TaskExecution {
         $actorLabel = $labels->nameOf($runner);
 
-        $isRunningNow = $isClaimed && $this->status === TaskStatus::Started;
+        $isRunningNow = $isHeld && $this->status === TaskStatus::Started;
         $focusedBy = $focuser->map(fn (ActorReference $agent) => $labels->nameOf($agent) ?? "agent {$agent->id}");
 
         return new TaskExecution(
@@ -422,26 +418,6 @@ final class Task extends JournalModel implements
     }
 
     // ----------[ Queries ]----------
-
-    /**
-     * The summary of the task a task frame is about; none when its subject names no task that exists.
-     *
-     * @return Option<TaskSummary>
-     */
-    public static function resolveSummaryOf(SubjectReference|NoSubject $subject): Option
-    {
-        if (! $subject instanceof SubjectReference) {
-            return None::create();
-        }
-
-        $task = self::query()->whereKey($subject->id)->first();
-
-        if ($task === null) {
-            return None::create();
-        }
-
-        return new Some($task->summary);
-    }
 
     /**
      * The tasks the actor made in the time given, oldest first, as far as the reader may see them.

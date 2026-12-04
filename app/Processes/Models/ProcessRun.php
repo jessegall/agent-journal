@@ -10,8 +10,6 @@ use App\Agents\Dtos\EvidenceRange;
 use App\Mcp\Concerns\BoundedReads;
 use App\Mcp\Concerns\Linkable;
 use App\Processes\Data\ExecutionPlan;
-use App\Processes\Data\PlanStep;
-use App\Processes\Data\PlanWord;
 use App\Processes\Dtos\RunAdmission;
 use App\Processes\Enums\CaptureStatus;
 use App\Processes\Enums\LifecycleStatus;
@@ -680,13 +678,13 @@ final class ProcessRun extends JournalModel implements AuthoredModel, ProjectOwn
     }
 
     /**
-     * The line the run runs, as its simple commands' words joined; a line of several commands joins them with ;.
+     * The line the run runs, as its user wrote it.
      *
      * @return Attribute<string, never>
      */
     protected function commandLine(): Attribute
     {
-        return Accessor::get($this->wordsOfPlan(...));
+        return Accessor::get($this->plan->shownLine(...));
     }
 
     // ----------[ Relations ]----------
@@ -761,18 +759,6 @@ final class ProcessRun extends JournalModel implements AuthoredModel, ProjectOwn
     private static function areAllPartsFinal(Collection $parts): bool
     {
         return $parts->isNotEmpty() && self::isEveryPartFinal($parts);
-    }
-
-    private function wordsOfPlan(): string
-    {
-        $commands = array_filter($this->plan->steps(), fn (PlanStep $step) => $step->isSimpleCommand());
-
-        return implode(' ; ', array_map($this->wordsOf(...), $commands));
-    }
-
-    private function wordsOf(PlanStep $step): string
-    {
-        return implode(' ', array_map(fn (PlanWord $word) => $word->textWith([]), $step->argv));
     }
 
     // ----------[ Queries ]----------

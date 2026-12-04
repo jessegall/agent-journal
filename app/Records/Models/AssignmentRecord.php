@@ -268,17 +268,6 @@ final class AssignmentRecord extends MorphPivot implements Identifiable, Readabl
     }
 
     /**
-     * The claims the work assignment proves.
-     *
-     * @param  Builder<self>  $query
-     */
-    #[Scope]
-    protected function provedBy(Builder $query, AssignmentReference $source): void
-    {
-        $query->whereIn('id', ClaimAuthorization::query()->claimIdsFor($source));
-    }
-
-    /**
      * The rows of the records of one type.
      *
      * @param  Builder<self>  $query

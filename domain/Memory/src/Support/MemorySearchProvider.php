@@ -60,8 +60,8 @@ final readonly class MemorySearchProvider implements SearchProvider
     private static function hitOf(Memory $memory, ScoreTier $tier): SearchResult
     {
         return SearchResult::shortened(
-            "Memory {$memory->number}",
             $memory->text,
+            "Memory {$memory->number}",
             new RecordIdentity(Memory::linkType(), $memory->id),
             $tier,
         );

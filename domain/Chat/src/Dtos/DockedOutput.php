@@ -9,7 +9,7 @@ use App\Processes\Enums\OutputStream;
 use App\Processes\Enums\Tone;
 use Domain\Chat\Contracts\Docking\CardContext;
 use Domain\Chat\Contracts\Docking\Dockable;
-use Domain\Chat\Enums\ConsoleStream;
+use Domain\Chat\Data\TerminalOutputData;
 use Domain\Chat\Support\Cards\ConsoleOutput;
 use Domain\Chat\Support\Cards\DockCard;
 use Domain\Chat\Support\Cards\DockHeader;
@@ -24,17 +24,13 @@ use Spatie\LaravelData\Dto;
  */
 final class DockedOutput extends Dto implements Dockable
 {
-    /**
-     * @param  list<string>  $lines
-     */
     public function __construct(
         #[Ulid]
         public readonly string $runId,
         public readonly int $part,
         public readonly OutputStream $stream,
         private readonly int $attempt,
-        private readonly array $lines,
-        private readonly bool $isTruncated,
+        private readonly TerminalOutputData $printed,
     ) {}
 
     public static function keyOf(string $runId, int $part, OutputStream $stream): string
@@ -52,13 +48,13 @@ final class DockedOutput extends Dto implements Dockable
         $attempt = $this->attempt > 1 ? " (attempt {$this->attempt})" : '';
         $label = "Part {$this->part} · {$this->stream->value}{$attempt}";
 
-        if ($this->lines === []) {
+        if ($this->printed->lines() === []) {
             $waiting = new StateLabel('state', 'Waiting for output', Tone::Muted);
 
             return DockCard::ofParts(new DockHeader($label, Icon::Terminal, $waiting));
         }
 
-        $output = new ConsoleOutput('output', ConsoleStream::of($this->stream), $this->lines, $this->isTruncated);
+        $output = new ConsoleOutput('output', $this->printed);
 
         return DockCard::ofParts(new DockHeader($label, Icon::Terminal), $output);
     }

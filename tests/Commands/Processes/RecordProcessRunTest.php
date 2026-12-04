@@ -19,15 +19,11 @@ final class RecordProcessRunTest extends TestCase
 {
     use RefreshHookDatabase;
 
-    public function test_the_shared_command_returns_the_refused_admission(): void
+    public function test_the_shared_command_returns_the_refused_admission_of_a_key_used_for_another_line(): void
     {
         $this->journal->owner()->agent('Builder');
-        $command = new RecordProcessRunCommand(
-            'echo "',
-            ShellDialect::Bash,
-            '.',
-            'refused-admission',
-        );
+        $this->journal->runAs('Builder', new RecordProcessRunCommand('cat composer.json', ShellDialect::Bash, '.', 'one-key'));
+        $command = new RecordProcessRunCommand('cat package.json', ShellDialect::Bash, '.', 'one-key');
 
         $admission = $this->journal->runAs('Builder', $command);
 
@@ -56,13 +52,13 @@ final class RecordProcessRunTest extends TestCase
         $this->journal->assertEventCount(UnknownShellCommandAdmitted::class, 0);
     }
 
-    public function test_a_word_known_only_when_the_line_runs_is_still_refused(): void
+    public function test_a_word_known_only_when_the_line_runs_is_admitted_to_run_as_given(): void
     {
         $this->journal->owner()->agent('Builder');
         $command = new RecordProcessRunCommand('"$TOOL" --count 15', ShellDialect::Bash, '.', 'dynamic-word');
 
         $admission = $this->journal->runAs('Builder', $command);
 
-        $this->assertInstanceOf(ProcessRefusalData::class, $admission->outcome);
+        $this->assertNotInstanceOf(ProcessRefusalData::class, $admission->outcome);
     }
 }

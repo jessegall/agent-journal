@@ -34,7 +34,7 @@ final class TerminalOutputLoaderTest extends TestCase
 
         $printed = $this->read($run->id);
 
-        $this->assertSame(['1', '2'], $printed->lines);
+        $this->assertSame(['1', '2'], $printed->lines());
         $this->assertSame(ConsoleStream::Stdout, $printed->stream);
     }
 
@@ -50,7 +50,7 @@ final class TerminalOutputLoaderTest extends TestCase
 
         $printed = $this->read($run->id);
 
-        $this->assertSame(['sh: python: not found'], $printed->lines);
+        $this->assertSame(['sh: python: not found'], $printed->lines());
         $this->assertSame(ConsoleStream::Stderr, $printed->stream);
     }
 
@@ -66,7 +66,7 @@ final class TerminalOutputLoaderTest extends TestCase
 
         $printed = $this->read($run->id);
 
-        $this->assertSame(['built', 'warned'], $printed->lines);
+        $this->assertSame(['built', 'warned'], $printed->lines());
         $this->assertSame(ConsoleStream::Combined, $printed->stream);
     }
 

@@ -1,6 +1,5 @@
 ${diagnostic.code}: ${diagnostic.message}
 ${gathered.length} new outcomes
-${hit.title}, ${hit.locationLabel}
 ${node.label} · ${props.lineLabel(node.line)}
 ${option.description} ${option.billingNote}
 , on any machine, and run this command.
@@ -260,8 +259,6 @@ No gateway is configured yet.
 No linked record can be shared with it.
 No linked record is shared with it.
 No log lines available
-No matches
-No matches in {{ search.within.value.label }}
 No module bundle is waiting.
 No output yet. Status {{ part.lifecycle }}, ended by {{ part.end }}.
 No request matches these filters
@@ -423,12 +420,12 @@ Scenario replay
 Scripts
 Search
 Search again
-Search all
+Search all records
 Search commands, pages and records
 Search folder
 Search results
 Search your repositories
-Search {{ key }}
+Search {{ source.label }}
 Searching
 Secrets
 Send
@@ -522,6 +519,8 @@ Time
 Timing
 To renew it, choose Sign in again on the account.
 Try again
+Try other or fewer words.
+Try other words, or look in every type.
 Turning off traffic inspection does not hide the content from the provider.
 Type a command, a page, a task, a document or a file
 Undo

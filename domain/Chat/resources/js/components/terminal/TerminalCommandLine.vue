@@ -1,14 +1,16 @@
 <script setup lang="ts">
 import RowAction from "@components/button/RowAction.vue";
 import InlineLoading from "@components/feedback/InlineLoading.vue";
+import EarlierLinesButton from "./EarlierLinesButton.vue";
+import { useTerminalOutput } from "../../composables/useTerminalOutput";
 import SwitchCase from "@components/tabs/SwitchCase.vue";
 import { load, LoaderCancelled, chatTerminalOutput } from "@shared/loaders";
 import type { TerminalCommandData, TerminalOutputData } from "@generated/types/chat";
 import { computed, ref } from "vue";
 
 /**
- * One command of an agent's terminal: a $ and its line, cut to one line until opened; opening it reads what the
- * command printed once and shows it under the line, with the line whole.
+ * One command of an agent's terminal: a $ and its line, cut to one line until opened; opening it reads the last lines
+ * the command printed once and shows them under the line, with the line whole and earlier lines a press away.
  */
 const props = defineProps<{ command: TerminalCommandData }>();
 
@@ -16,10 +18,15 @@ const isOpen = ref(false);
 const printed = ref<TerminalOutputData | "reading" | "unreadable">("reading");
 const outputId = computed(() => `terminal-output-${props.command.runId}`);
 const output = computed(() => (typeof printed.value === "string" ? null : printed.value));
+const printedOutput = useTerminalOutput(() => ({
+    blocks: output.value?.blocks ?? [],
+    earlier: output.value?.earlier ?? null,
+    later: output.value?.later ?? null,
+}));
 const outputState = computed(() => {
     if (typeof printed.value === "string") return printed.value;
 
-    return printed.value.lines.length === 0 ? "empty" : "printed";
+    return printedOutput.lines.value.length === 0 ? "empty" : "printed";
 });
 const ending = computed(() => {
     if (props.command.isRunning) return "running";
@@ -75,10 +82,14 @@ function toggle(): void {
                     </template>
                     <template #printed>
                         <template v-if="output !== null">
-                            <template v-if="output.isTruncated">
-                                <p class="text-term-dim">…</p>
+                            <template v-if="printedOutput.hasEarlier.value">
+                                <EarlierLinesButton
+                                    :is-reading="printedOutput.isReadingEarlier.value"
+                                    :has-failed="printedOutput.hasFailed.value"
+                                    @read="printedOutput.readEarlier()"
+                                />
                             </template>
-                            <pre class="font-mono whitespace-pre-wrap">{{ output.lines.join("\n") }}</pre>
+                            <pre class="font-mono whitespace-pre-wrap">{{ printedOutput.lines.value.join("\n") }}</pre>
                         </template>
                     </template>
                 </SwitchCase>

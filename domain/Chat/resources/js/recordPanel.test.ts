@@ -13,6 +13,7 @@ function card(id: string, finishedAt: string | null): DockCardEnvelope {
             icon: "term",
             state: null,
             details: [{ type: "duration", key: "duration", startedAt: "2026-11-22T13:00:00Z", finishedAt }],
+            width: "fitted",
         },
         open: null,
         root: { type: "stack", key: "root", children: [{ type: "subtitle", key: "line", text: "Step 1" }] },
@@ -20,19 +21,14 @@ function card(id: string, finishedAt: string | null): DockCardEnvelope {
 }
 
 describe("openedRecordOf", () => {
-    it("opens the newest running record, keeps it shut once closed, and lets it go when it ends", () => {
-        const running = card("r1", null);
-        const ended = card("r1", "2026-11-22T13:05:00Z");
-
-        expect(openedRecordOf([running], null, [])).toEqual(running);
-        expect(openedRecordOf([running], null, ["sequences.sequence-run:r1"])).toBeNull();
-        expect(openedRecordOf([running, ended], null, [])).toBeNull();
+    it("opens nothing by itself, not even a record that still runs", () => {
+        expect(openedRecordOf([card("r1", null)], null)).toBeNull();
     });
 
     it("shows the record the user chose, as its newest card says", () => {
         const ended = card("r2", "2026-11-22T13:05:00Z");
 
-        expect(openedRecordOf([card("r2", null), ended], "sequences.sequence-run:r2", [])).toEqual(ended);
+        expect(openedRecordOf([card("r2", null), ended], "sequences.sequence-run:r2")).toEqual(ended);
     });
 });
 
@@ -54,8 +50,9 @@ describe("bodyParts", () => {
             type: "console-output",
             key: "output",
             stream: "stderr",
-            lines: ["x"],
-            isTruncated: false,
+            blocks: [{ stream: "stderr", lines: ["x"], isLastLineOpen: false }],
+            earlier: null,
+            later: null,
             open: null,
         };
         const withTerminal: DockCardEnvelope = {

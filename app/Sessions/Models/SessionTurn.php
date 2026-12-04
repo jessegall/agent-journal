@@ -330,14 +330,6 @@ final class SessionTurn extends JournalModel implements ReadableModel
     }
 
     /**
-     * Whether any turn of the session ran in a container, which is when the session has a work container to end.
-     */
-    public static function hasContainerInSession(string $sessionId): bool
-    {
-        return self::query()->ofSession($sessionId)->ranInContainer()->exists();
-    }
-
-    /**
      * The turns of these sessions, oldest first, at most the limit.
      *
      * @param  list<string>  $ids
@@ -349,17 +341,6 @@ final class SessionTurn extends JournalModel implements ReadableModel
     }
 
     // ----------[ Scopes ]----------
-
-    /**
-     * The turns that started a container.
-     *
-     * @param  Builder<self>  $query
-     */
-    #[Scope]
-    protected function ranInContainer(Builder $query): void
-    {
-        $query->whereNotNull('container_id');
-    }
 
     /**
      * @param  Builder<self>  $query

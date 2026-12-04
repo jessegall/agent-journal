@@ -10,7 +10,7 @@ use App\Support\OrderedRecordIds;
 
 /**
  * Picks the records of one assignable type an actor may be given next from candidates, and confirms one still qualifies
- * inside the claim transaction. Its domain supplies it.
+ * inside the transaction that assigns it. Its domain supplies it.
  */
 interface AutoAssigner
 {

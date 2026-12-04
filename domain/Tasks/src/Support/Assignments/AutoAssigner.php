@@ -18,7 +18,7 @@ use Illuminate\Container\Attributes\Scoped;
 
 /**
  * Picks the open tasks nobody holds from candidates, in the candidates's order, and confirms one is still open when it is
- * claimed. Who receives them is no concern of it.
+ * assigned. Who receives them is no concern of it.
  */
 #[Scoped]
 final readonly class AutoAssigner implements AutoAssignerContract

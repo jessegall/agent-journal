@@ -6,7 +6,6 @@ namespace App\Assignments\Contracts;
 
 use App\Assignments\CandidatesDefinition;
 use App\Assignments\Exceptions\AssignmentProviderInvalid;
-use App\Assignments\Exceptions\AssignmentTypeInternal;
 use App\Assignments\Exceptions\AssignmentTypeUnavailable;
 
 /**
@@ -28,19 +27,11 @@ interface AssignmentProviders
     public function recordProvider(string $type): AssignableProvider;
 
     /**
-     * Refuses a record type that only Core's own writers assign, before anything is resolved or written.
-     *
-     * @throws AssignmentTypeInternal
-     * @throws AssignmentTypeUnavailable
-     */
-    public function assertPublic(string $type): void;
-
-    /**
-     * Refuses a record type that public writers assign, so Core's own writer touches only its internal types.
+     * Refuses a record type no domain registered, before anything is resolved or written.
      *
      * @throws AssignmentTypeUnavailable
      */
-    public function assertInternal(string $type): void;
+    public function assertRegistered(string $type): void;
 
     /**
      * @throws AssignmentTypeUnavailable

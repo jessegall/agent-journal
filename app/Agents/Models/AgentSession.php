@@ -273,6 +273,14 @@ final class AgentSession extends JournalModel implements ReadableModel
     }
 
     /**
+     * Whether any turn of the session ran in a container.
+     */
+    public function hasRunInContainer(): bool
+    {
+        return $this->container_id !== null;
+    }
+
+    /**
      * A sign of life from the agent.
      */
     public function recordHeartbeatAt(CarbonImmutable $time): void

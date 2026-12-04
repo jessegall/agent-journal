@@ -58,10 +58,10 @@ final class TaskRootState extends SessionRootState
         return new WorkPlacement($this->workOn($event->taskId), PlacementMode::Resume);
     }
 
-    private function workOn(string $taskId): WorkOnTaskState
+    private function workOn(string $taskId): WorkOnTasksState
     {
         $start = new TaskWorkStart($this->tasks->get($taskId));
 
-        return $this->states->makeAs(WorkOnTaskState::class, $start);
+        return $this->states->makeAs(WorkOnTasksState::class, $start);
     }
 }

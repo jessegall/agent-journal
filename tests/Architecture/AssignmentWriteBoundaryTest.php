@@ -9,9 +9,8 @@ use Tests\Support\ScanCache\ScanCache;
 use Tests\Support\TimeLimits\TimeLimit;
 
 /**
- * An assignment's holder and record and a claim authorization's fields are written only by their models and their
- * writers in Assignments and Desks, and no state reaches Assignments. Allocation, delegation and run claims
- * call those writers, so they stay allowed.
+ * An assignment's holder and record are written only by its model and its writers in Assignments and Desks, and no
+ * state reaches Assignments. Allocation, delegation and taking a task call those writers, so they stay allowed.
  */
 #[TimeLimit(seconds: 15, reason: 'It parses every PHP file of app and the domains.')]
 final class AssignmentWriteBoundaryTest extends TestCase
@@ -19,11 +18,11 @@ final class AssignmentWriteBoundaryTest extends TestCase
     /**
      * The files that may write the fields: the assignment models.
      */
-    private const array WRITERS = ['app/Records/Models/AssignmentRecord.php', 'app/Records/Models/ClaimAuthorization.php'];
+    private const array WRITERS = ['app/Records/Models/AssignmentRecord.php'];
 
     private const string FIXTURES = 'tests/Fixtures/Assignments/WriteBoundary';
 
-    public function test_only_the_assignment_models_and_writers_write_holders_and_claims(): void
+    public function test_only_the_assignment_model_and_writers_write_holders(): void
     {
         $this->assertNoResults($this->writesIn(['app', 'domain']));
     }

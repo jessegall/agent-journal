@@ -13,10 +13,8 @@ use App\Assignments\Contracts\AssignmentProviders;
 use App\Assignments\Contracts\AssignmentRegistration;
 use App\Assignments\Contracts\AutoAssigner;
 use App\Assignments\Contracts\AutoAssignmentActivity;
-use App\Assignments\Enums\AssignmentPurpose;
 use App\Assignments\Exceptions\AssigneeTypeRepeated;
 use App\Assignments\Exceptions\AssignmentProviderInvalid;
-use App\Assignments\Exceptions\AssignmentTypeInternal;
 use App\Assignments\Exceptions\AssignmentTypeRepeated;
 use App\Assignments\Exceptions\AssignmentTypeUnavailable;
 use App\Assignments\Exceptions\AutoAssignmentDeclarationRefused;
@@ -49,11 +47,6 @@ final class AssignmentRegistry implements AssignmentProviders, AssignmentRegistr
      * @var Registry<string>
      */
     private readonly Registry $recordOwners;
-
-    /**
-     * @var Registry<AssignmentPurpose>
-     */
-    private readonly Registry $recordPurposes;
 
     /**
      * @var Registry<AutoAssignerDefinition>
@@ -93,7 +86,6 @@ final class AssignmentRegistry implements AssignmentProviders, AssignmentRegistr
         );
 
         $this->recordOwners = Registry::replacing(AssignmentTypeUnavailable::forType(...));
-        $this->recordPurposes = Registry::replacing(AssignmentTypeUnavailable::forType(...));
 
         $this->autoAssigners = Registry::once(
             AssignmentTypeUnavailable::forAutoAssignment(...),
@@ -135,7 +127,6 @@ final class AssignmentRegistry implements AssignmentProviders, AssignmentRegistr
         string $type,
         string $providerClass,
         string $owner,
-        AssignmentPurpose $purpose,
     ): void {
         RecordIdentity::assertKnownType($type);
         $this->requireOwner($owner);
@@ -145,7 +136,6 @@ final class AssignmentRegistry implements AssignmentProviders, AssignmentRegistr
 
         $this->recordProviders->put($type, $providerClass);
         $this->recordOwners->put($type, $owner);
-        $this->recordPurposes->put($type, $purpose);
     }
 
     /**
@@ -221,18 +211,9 @@ final class AssignmentRegistry implements AssignmentProviders, AssignmentRegistr
         $this->activities->put($type, $definition->activityClass);
     }
 
-    public function assertPublic(string $type): void
+    public function assertRegistered(string $type): void
     {
-        if (! $this->purposeOf($type)->isPublic()) {
-            throw AssignmentTypeInternal::forType($type);
-        }
-    }
-
-    public function assertInternal(string $type): void
-    {
-        if (! $this->purposeOf($type)->isResponsibility()) {
-            throw AssignmentTypeUnavailable::forType($type);
-        }
+        $this->recordProviders->get($type);
     }
 
     public function hasRecordProvider(string $type): bool
@@ -409,13 +390,5 @@ final class AssignmentRegistry implements AssignmentProviders, AssignmentRegistr
         }
 
         return $built;
-    }
-
-    /**
-     * @throws AssignmentTypeUnavailable
-     */
-    private function purposeOf(string $type): AssignmentPurpose
-    {
-        return $this->recordPurposes->get($type);
     }
 }

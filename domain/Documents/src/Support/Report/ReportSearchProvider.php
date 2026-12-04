@@ -69,7 +69,7 @@ final readonly class ReportSearchProvider implements SearchProvider
     private static function hitOf(Report $report, ScoreTier $tier): SearchResult
     {
         return SearchResult::shortened(
-            "Report {$report->number} · {$report->title}",
+            $report->title,
             $tier === ScoreTier::Reference ? "Report {$report->number}" : $report->title,
             new RecordIdentity(Report::linkType(), $report->id),
             $tier,
@@ -81,7 +81,7 @@ final readonly class ReportSearchProvider implements SearchProvider
         $excerpt = $match->excerpt(self::EXCERPT_CONTEXT_CHARACTERS);
 
         return SearchResult::shortened(
-            "Report {$report->number} · {$report->title}",
+            $report->title,
             $excerpt,
             new RecordIdentity(Report::linkType(), $report->id),
             ScoreTier::BodyContains,

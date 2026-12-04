@@ -1,6 +1,5 @@
 import type { IconStatus } from "@components/icon/IconStatusMark.vue";
 import type { DockCardEnvelope, DockNode, StateLabelNode } from "@shared/dockCards";
-import { isRunning } from "./composables/useChatTimeline";
 
 /** The status mark on a card's icon: its state's own mark, or else what its tone says. */
 export function iconStatusOf(state: StateLabelNode): IconStatus {
@@ -52,24 +51,13 @@ export function recordKey(card: DockCardEnvelope): string {
 }
 
 /**
- * The record open beside the chat, from the newest card of each record the lines show: the one the user chose, else
- * the newest that still runs and that the user has not closed; none once that one ends.
+ * The record whose dialog is open: the newest card of the one the user clicked, so it follows its record as it changes.
+ * Nothing opens by itself.
  */
-export function openedRecordOf(
-    cards: DockCardEnvelope[],
-    chosen: string | null,
-    closed: string[],
-): DockCardEnvelope | null {
-    if (chosen !== null) {
-        return cards.findLast((card) => recordKey(card) === chosen) ?? null;
+export function openedRecordOf(cards: DockCardEnvelope[], chosen: string | null): DockCardEnvelope | null {
+    if (chosen === null) {
+        return null;
     }
 
-    const newest = new Map(cards.map((card) => [recordKey(card), card]));
-
-    return [...newest.values()].findLast((card) => isCardRunning(card) && !closed.includes(recordKey(card))) ?? null;
-}
-
-/** Whether a card's record still runs: a time under its title or in its parts that has not finished. */
-function isCardRunning(card: DockCardEnvelope): boolean {
-    return card.header.details.some(isRunning) || isRunning(card.root);
+    return cards.findLast((card) => recordKey(card) === chosen) ?? null;
 }

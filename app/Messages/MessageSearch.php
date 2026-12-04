@@ -66,8 +66,10 @@ final readonly class MessageSearch implements MessageSearchContract
 
     private static function hitOf(Message $message, ScoreTier $tier): SearchResult
     {
+        $firstLine = strtok(ltrim($message->body), "\n");
+
         return SearchResult::shortened(
-            "Message {$message->number}",
+            (string) $firstLine,
             $message->body,
             new RecordIdentity(Message::linkType(), $message->id),
             $tier,

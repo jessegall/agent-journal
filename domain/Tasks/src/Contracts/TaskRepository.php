@@ -10,9 +10,7 @@ use App\Support\Exceptions\AgentActorRequired;
 use Domain\Tasks\Data\TaskDetails;
 use Domain\Tasks\Dtos\TaskFilters;
 use Domain\Tasks\Dtos\TaskList;
-use Domain\Tasks\Dtos\TaskSummary;
 use Domain\Tasks\Exceptions\TaskMissing;
-use PhpOption\Option;
 
 /**
  * The tasks whoever acts may see: a numbered page by search and states, each with its holder and its run, one task in
@@ -44,13 +42,4 @@ interface TaskRepository
      * The tasks this holder holds directly, terminal ones included, read in one snapshot.
      */
     public function assignedTo(AssigneeIdentity $holder, TaskFilters $filters): TaskList;
-
-    /**
-     * The task the calling agent is working on now: the highest unfinished task frame on its stack, covered or not.
-     *
-     * @return Option<TaskSummary> none when the stack holds no live task frame or is closed
-     *
-     * @throws AgentActorRequired
-     */
-    public function currentForCaller(): Option;
 }

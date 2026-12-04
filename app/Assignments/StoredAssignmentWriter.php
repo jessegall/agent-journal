@@ -105,7 +105,7 @@ final readonly class StoredAssignmentWriter implements
 
     public function unassign(RecordIdentity $record, AssignmentReference $expected): AssignmentResult
     {
-        $this->providers->assertPublic($record->type);
+        $this->providers->assertRegistered($record->type);
         $this->transaction->assertOpen();
         $this->assertCanUnassign();
         $this->providers->recordProvider($record->type)->requireAssignable($record);

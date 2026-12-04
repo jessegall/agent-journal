@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Support\Docking;
 
-use App\Processes\Contracts\StoredOutput;
 use App\Processes\Enums\OutputStream;
 use App\Processes\Models\PartRun;
 use App\Processes\Models\ProcessRun;
@@ -17,6 +16,7 @@ use Domain\Chat\Dtos\DockedOutput;
 use Domain\Chat\Exceptions\DockSourceUnavailable;
 use Domain\Chat\Support\Cards\ComposedCard;
 use Domain\Chat\Support\Cards\ConsoleOutput;
+use Domain\Chat\Support\RunTails;
 use Illuminate\Database\Eloquent\Collection;
 use PhpOption\None;
 use PhpOption\Option;
@@ -34,7 +34,7 @@ final readonly class OutputDockableProvider implements DockableProvider
      */
     public const string DOCK_TYPE = 'process.output';
 
-    public function __construct(private StoredOutput $output) {}
+    public function __construct(private RunTails $tails) {}
 
     public function requireReadable(DockDefinition $definition, string $id): Dockable
     {
@@ -97,18 +97,17 @@ final readonly class OutputDockableProvider implements DockableProvider
                 continue;
             }
 
-            $outputs[$ids[$id]] = $this->docked($runId, $attempt, $stream);
+            $outputs[$ids[$id]] = $this->docked($run, $attempt, $stream);
         }
 
         return $outputs;
     }
 
-    private function docked(string $runId, PartRun $attempt, OutputStream $stream): DockedOutput
+    private function docked(ProcessRun $run, PartRun $attempt, OutputStream $stream): DockedOutput
     {
-        $tail = $this->output->tail($attempt, $stream, ConsoleOutput::LINE_LIMIT);
-        $lines = $this->lines($tail);
+        $printed = $this->tails->ofStream($run, $attempt, $stream, ConsoleOutput::LINE_LIMIT);
 
-        return new DockedOutput($runId, $attempt->syntax_node, $stream, $attempt->attempt, $lines, $tail['before'] > 0);
+        return new DockedOutput($run->id, $attempt->syntax_node, $stream, $attempt->attempt, $printed);
     }
 
     /**
@@ -139,18 +138,5 @@ final readonly class OutputDockableProvider implements DockableProvider
         }
 
         return Some::create([$pieces[0], (int) $pieces[1], $stream]);
-    }
-
-    /**
-     * @param  array{text: string, before: int, end: int}  $tail
-     * @return list<string>
-     */
-    private function lines(array $tail): array
-    {
-        if ($tail['text'] === '') {
-            return [];
-        }
-
-        return explode("\n", $tail['text']);
     }
 }

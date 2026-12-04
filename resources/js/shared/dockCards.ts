@@ -1,6 +1,7 @@
 // The shared library a domain's components import as @shared/dockCards: the card types the dock's part map generates.
 export type {
     ButtonNode,
+    CardWidth,
     MessagesExcerptNode,
     ConsoleOutputNode,
     CountedProgressNode,
@@ -13,6 +14,7 @@ export type {
     DurationNode,
     GroupNode,
     IndeterminateProgressNode,
+    RichTextNode,
     RowNode,
     StackNode,
     StateLabelNode,

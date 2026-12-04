@@ -21,6 +21,7 @@ enum PartType: string
     case ConsoleOutput = 'console-output';
     case MessagesExcerpt = 'messages-excerpt';
     case Button = 'button';
+    case RichText = 'rich-text';
 
     public function isContainer(): bool
     {

@@ -48,4 +48,31 @@ final class StoredOutputRangeTest extends TestCase
             ],
         );
     }
+
+    public function test_lines_read_back_leave_out_a_line_the_window_cuts_and_lines_read_on_stop_after_a_whole_line(): void
+    {
+        $run = $this->journal->owner()->agent('Runner')->actAs('Runner')
+            ->processRun('Print', 'yes')
+            ->runningPart('Print', new PartKey(1, 1, 'yes'))
+            ->processRunCalled('Print');
+        $line = str_repeat('y', 99)."\n";
+        $text = str_repeat($line, 200).'open';
+        $this->app->make(CommandBus::class)->run(
+            new RecordRunChunkCommand($run->id, 1, 1, 'yes', OutputStream::Stdout, 0, base64_encode($text)),
+        );
+        $part = PartRun::findLatestAttemptAt($run, 1);
+        $output = $this->app->make(StoredOutput::class);
+
+        $back = $output->linesBefore($part, OutputStream::Stdout, 200 * 100, 1_000);
+        $on = $output->linesFrom($part, OutputStream::Stdout, 0);
+        $end = $output->linesFrom($part, OutputStream::Stdout, 199 * 100);
+
+        $this->assertSame(0, $back['before'] % 100);
+        $this->assertSame(StoredOutput::TAIL_BYTE_LIMIT - StoredOutput::TAIL_BYTE_LIMIT % 100, 200 * 100 - $back['before']);
+        $this->assertSame(0, $on['next'] % 100);
+        $this->assertFalse($on['isLastLineOpen']);
+        $this->assertTrue($end['isLastLineOpen']);
+        $this->assertSame(200 * 100, $end['next']);
+        $this->assertSame(200 * 100, $output->openLineStart($part, OutputStream::Stdout));
+    }
 }

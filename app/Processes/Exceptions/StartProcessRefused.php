@@ -26,8 +26,8 @@ final class StartProcessRefused extends RuntimeException implements CodedRefusal
     public static function notOneCommand(): self
     {
         return new self(
-            'start_process runs one command of plain words: no pipe, list, redirect, assignment, substitution or shell'
-            .' builtin. Start each command on its own.',
+            'start_process runs one command: no list of commands (;, &&, || or a new line) and no background &.'
+            .' Start each command on its own.',
         );
     }
 

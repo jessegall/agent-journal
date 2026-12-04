@@ -1,5 +1,6 @@
 import { ProfileResource, ProjectChoiceData, SessionActivityStatus, DispatchSetting, StatusActionType, AgentPresence, AgentAction, RestartSetting, AgentProjectResource, UploadResource, RunningCommandData } from '../core';
 import { DockCardEnvelope } from '../shared';
+import { OutputStream } from '../processes';
 import { RecordMenuTargetData } from '../shell';
 export type ActivityMarkKind = 'skill_read' | 'memory_saved' | 'memory_revised' | 'memory_weighed';
 export type ActivityMarkResource = {
@@ -88,6 +89,7 @@ export type AgentTerminalData = {
 readonly agentName: string,
 readonly commands: TerminalCommandData[],
 };
+export type CardWidth = 'fitted' | 'full';
 export type ChatCandidatesData = {
 readonly candidates: ParticipantData[],
 };
@@ -212,10 +214,22 @@ readonly outcome: DockOutcome,
 readonly placementId: string | null,
 };
 export type DockedStatus = 'shown' | 'unavailable';
+export type EarlierOutputData = {
+readonly runId: string,
+readonly partId: string,
+readonly streams: OutputStream[],
+readonly before: number,
+};
 export type FoldedChatsInput = {
 readonly agentIds: string[],
 };
+export type LaterOutputData = {
+readonly runId: string,
+readonly partId: string,
+readonly starts: StreamPositionData[],
+};
 export type MarkPlacement = 'line' | 'docked';
+export type MarkSubjectType = 'skill';
 export type MessageEntryData = {
 readonly id: string,
 readonly number: number,
@@ -255,7 +269,12 @@ readonly selectedProfileKey: string,
 readonly projectChoices: ProjectChoiceData[],
 readonly selectedProjectId: string | null,
 };
-export type PartType = 'stack' | 'row' | 'group' | 'disclosure' | 'subtitle' | 'state-label' | 'counted-progress' | 'indeterminate-progress' | 'duration' | 'console-output' | 'messages-excerpt' | 'button';
+export type OutputBlockData = {
+readonly stream: OutputStream,
+readonly lines: string[],
+readonly isLastLineOpen: boolean,
+};
+export type PartType = 'stack' | 'row' | 'group' | 'disclosure' | 'subtitle' | 'state-label' | 'counted-progress' | 'indeterminate-progress' | 'duration' | 'console-output' | 'messages-excerpt' | 'button' | 'rich-text';
 export type ParticipantData = {
 readonly actor: string,
 readonly label: string,
@@ -309,6 +328,10 @@ readonly type: string,
 readonly stage: string,
 readonly version: number,
 };
+export type StreamPositionData = {
+readonly stream: OutputStream,
+readonly byte: number,
+};
 export type SubagentData = {
 readonly id: string,
 readonly name: string,
@@ -328,9 +351,10 @@ readonly startedAt: string | null,
 };
 export type TerminalOutputData = {
 readonly runId: string,
-readonly lines: string[],
-readonly isTruncated: boolean,
+readonly blocks: OutputBlockData[],
 readonly stream: ConsoleStream,
+readonly earlier: EarlierOutputData | null,
+readonly later: LaterOutputData | null,
 };
 export type UndockInput = {
 readonly inboxId: string,

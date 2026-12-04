@@ -9,7 +9,7 @@ use Domain\Tasks\Models\Task;
 use Domain\Tasks\Models\TaskRun;
 
 /**
- * A task an agent started: the task, the session of the agent working on it and the run its start claimed.
+ * A task an agent started: the task, the session of the agent working on it and the run its start opened.
  */
 final readonly class RunningTask
 {

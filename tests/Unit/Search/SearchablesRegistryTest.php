@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Tests\Unit\Search;
 
 use App\Domains\DomainRegistry;
+use App\Http\Navigation\Enums\Icon;
+use App\Http\Palette\Data\PaletteSourceData;
 use App\Search\Dtos\RefreshCandidates;
 use App\Search\Dtos\SearchBatch;
 use App\Search\Dtos\SearchQuery;
@@ -32,6 +34,15 @@ final class SearchablesRegistryTest extends TestCase
         $this->assertSame('Tasks', $registry->get('tasks.task')->owner);
         $this->assertStringStartsWith($registry->get('tasks.task')->label(), $registry->get('tasks.task')->display());
         $this->assertStringContainsString('tasks.task', $registry->get('tasks.task')->display());
+    }
+
+    public function test_a_source_shows_in_the_filter_menu_with_the_icon_of_its_type(): void
+    {
+        $domains = DomainRegistry::from([TasksDomain::class]);
+
+        $registry = SearchablesRegistry::publishing($domains->searchableDeclarations());
+
+        $this->assertSame(Icon::Tasks, PaletteSourceData::fromDeclared($registry->get('tasks.task'))->icon);
     }
 
     public function test_a_domain_without_searchables_contributes_nothing(): void
@@ -115,6 +126,7 @@ final class SearchablesRegistryTest extends TestCase
         return SearchSource::make(
             $key,
             $label,
+            Icon::Tasks,
             OpenSearchAccess::class,
             fn (SearchQuery|RefreshCandidates $query): SearchBatch => SearchBatch::exhausted('1', []),
         );

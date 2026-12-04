@@ -11,7 +11,7 @@ use Spatie\LaravelData\Data;
 
 /**
  * Who works on a task now, apart from who holds it: the actor and its label (null when the caller may not see that
- * agent's name), the run, how that run stands, and whether it runs now: a started current run with a live claim.
+ * agent's name), the run, how that run stands, and whether it runs now: a started task an actor holds.
  */
 final class TaskExecution extends Data
 {

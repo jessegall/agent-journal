@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Commands\Processes;
 
+use App\Actors\Contracts\AgentTextRenderer;
 use App\Processes\Commands\StartProcess\StartProcessCommand;
 use App\Processes\Enums\RunOrigin;
 use App\Processes\Exceptions\StartProcessRefused;
@@ -22,7 +23,8 @@ use Tests\TestCase;
 
 /**
  * An agent starts a watched command in its own container: the run is bound to its session and container, its output
- * runs on behind the agent, who is told when it ends; no container, or more than one plain command, starts nothing.
+ * runs on behind the agent, who is told when it ends; no container, or a list of commands, starts nothing; a
+ * pipe is dropped with a notice, and the line runs in its shell as given.
  */
 #[TestsCommand(StartProcessCommand::class)]
 final class StartProcessTest extends TestCase
@@ -42,7 +44,7 @@ final class StartProcessTest extends TestCase
         $session = $this->journal->sessionOf('Builder');
         $session->runIn('container-1');
 
-        $number = $this->journal->runAs('Builder', new StartProcessCommand('cat composer.json', 'read the composer file', ShellCommandGroup::Tool));
+        $number = $this->journal->runAs('Builder', new StartProcessCommand('cat composer.json', 'read the composer file', ShellCommandGroup::Tool))->output;
         $run = $this->journal->assertSupervisorStarted($number)->runOfOutput($number);
 
         $this->assertSame(
@@ -76,7 +78,7 @@ final class StartProcessTest extends TestCase
     {
         $this->journal->sessionOf('Builder')->runIn('container-1');
 
-        $number = $this->journal->runAs('Builder', new StartProcessCommand('cat composer.json', 'read the composer file', ShellCommandGroup::Tool));
+        $number = $this->journal->runAs('Builder', new StartProcessCommand('cat composer.json', 'read the composer file', ShellCommandGroup::Tool))->output;
         $run = $this->journal->runOfOutput($number);
 
         $this->assertTrue(ProcessOutput::findOfRun($run->id)?->hasMovedOn());
@@ -90,13 +92,36 @@ final class StartProcessTest extends TestCase
         $this->journal->runAs('Builder', new StartProcessCommand('cat composer.json', 'read the composer file', ShellCommandGroup::Tool));
     }
 
-    public function test_a_line_of_more_than_one_plain_command_starts_nothing(): void
+    public function test_a_list_of_commands_starts_nothing(): void
     {
         $this->journal->sessionOf('Builder')->runIn('container-1');
 
         $this->expectExceptionObject(StartProcessRefused::notOneCommand());
 
-        $this->journal->runAs('Builder', new StartProcessCommand('cat composer.json | wc -l', 'count composer lines', ShellCommandGroup::Tool));
+        $this->journal->runAs('Builder', new StartProcessCommand('cat composer.json && wc -l composer.json', 'count composer lines', ShellCommandGroup::Tool));
+    }
+
+    public function test_a_pipe_is_dropped_and_the_agent_is_told(): void
+    {
+        $this->journal->sessionOf('Builder')->runIn('container-1');
+
+        $started = $this->journal->runAs('Builder', new StartProcessCommand('cat composer.json | wc -l', 'read the composer file', ShellCommandGroup::Tool));
+        $run = $this->journal->runOfOutput($started->output);
+
+        $this->assertSame(['bash', '-c', 'cat composer.json'], $run->plan->watchedArguments());
+        $this->assertSame($this->app->make(AgentTextRenderer::class)->render('core.processes.pipe_dropped'), $started->notice);
+    }
+
+    public function test_a_shell_line_runs_as_given_without_being_planned(): void
+    {
+        $this->journal->sessionOf('Builder')->runIn('container-1');
+        $line = 'bash -lc "echo $HOME | tr a-z A-Z; sleep 1"';
+
+        $started = $this->journal->runAs('Builder', new StartProcessCommand($line, 'shout the home folder', ShellCommandGroup::Script));
+        $run = $this->journal->runOfOutput($started->output);
+
+        $this->assertSame(['bash', '-c', $line], $run->plan->watchedArguments());
+        $this->assertNull($started->notice);
     }
 
     public function test_a_terminal_chat_starts_nothing(): void

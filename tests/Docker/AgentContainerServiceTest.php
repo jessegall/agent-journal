@@ -55,6 +55,7 @@ final class AgentContainerServiceTest extends DockerTestCase
 
         $driver = $this->app->make(TestDriver::class);
         $agentId = $this->newAgentId();
+        $session = $this->newSessionId(['journal' => self::SKILL]);
 
         $container = $this->app->make(AgentContainerService::class)->start(
             $driver,
@@ -65,7 +66,7 @@ final class AgentContainerServiceTest extends DockerTestCase
                 $this->account,
                 $agentId,
                 false,
-                $this->newSessionId(['journal' => self::SKILL]),
+                $session,
             ),
             'turn-'.Str::lower(Str::random(8)),
             'journal-docker-test-'.Str::lower(Str::random(8)),
@@ -77,6 +78,8 @@ final class AgentContainerServiceTest extends DockerTestCase
         $this->assertSame(self::REFUSED_BY_THE_JOURNAL, $this->exitCodeOf($container));
         $this->assertStringContainsString(self::PROMPT.self::LOGIN.self::SKILL, $this->logsOf($container));
         $this->assertSame(["journal-agent-home-{$agentId}-{$driver->key()}"], $this->homeVolumesOf($agentId));
+        $temporary = new Mount("journal-tmp-{$session}", '/tmp', false);
+        $this->assertTrue(array_any($this->inspect($container)['Mounts'], $temporary->isReportedAs(...)));
     }
 
     #[Test]

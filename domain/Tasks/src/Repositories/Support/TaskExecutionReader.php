@@ -6,12 +6,12 @@ namespace Domain\Tasks\Repositories\Support;
 
 use App\Actors\ActorReference;
 use App\Actors\Contracts\ActorLabels;
-use App\Processes\Contracts\RunClaims;
 use App\States\Contracts\Work\AgentFocusStore;
 use App\Support\ActorNames;
 use Domain\Tasks\Data\TaskExecution;
 use Domain\Tasks\Models\Task;
 use Domain\Tasks\Models\TaskRun;
+use Domain\Tasks\Support\TaskHolders;
 use Illuminate\Support\Collection;
 use PhpOption\Option;
 
@@ -22,7 +22,7 @@ final readonly class TaskExecutionReader
 {
     public function __construct(
         private ActorLabels $labels,
-        private RunClaims $claims,
+        private TaskHolders $holders,
         private AgentFocusStore $focuses,
     ) {}
 
@@ -36,11 +36,10 @@ final readonly class TaskExecutionReader
     {
         $runs = array_filter($tasks->mapWithKeys(fn (Task $task) => [$task->id => $task->currentRun()])->all());
 
-        $holders = $this->claims->holdersOf(
-            array_values(array_map(fn (TaskRun $run) => $run->assignmentIdentity(), $runs)),
-        );
+        $startedTasks = $tasks->filter(fn (Task $task) => array_key_exists($task->id, $runs));
+        $holders = $this->holders->holdersOf(array_values($startedTasks->all()));
 
-        $runners = array_map(fn (TaskRun $run) => $holders[$run->id] ?? $run->starter, $runs);
+        $runners = array_map(fn (TaskRun $run) => $holders[$run->task_id] ?? $run->starter, $runs);
 
         $focusers = $this->focuses->focusersOf(
             array_values($tasks->map(fn (Task $task) => $task->focusIdentity())->all()),
@@ -53,7 +52,7 @@ final readonly class TaskExecutionReader
         foreach ($tasks as $task) {
             $runner = $runners[$task->id] ?? null;
 
-            $executions[$task->id] = $this->execution($runner, $task, $labels, $holders, $runs, $focusers);
+            $executions[$task->id] = $this->execution($runner, $task, $labels, $holders, $focusers);
         }
 
         return $executions;
@@ -66,17 +65,16 @@ final readonly class TaskExecutionReader
         Task $task,
         ActorReference $runner,
         ActorNames $labels,
-        bool $isClaimed,
+        bool $isHeld,
         array $focusers,
     ): TaskExecution {
         $focuser = Option::fromArraysValue($focusers, $task->focusIdentity()->reference());
 
-        return $task->executionBy($runner, $labels, $isClaimed, $focuser);
+        return $task->executionBy($runner, $labels, $isHeld, $focuser);
     }
 
     /**
      * @param  array<string, ActorReference>  $holders
-     * @param  array<string, TaskRun>  $runs
      * @param  array<string, ActorReference>  $focusers
      */
     private function execution(
@@ -84,13 +82,12 @@ final readonly class TaskExecutionReader
         Task $task,
         ActorNames $labels,
         array $holders,
-        array $runs,
         array $focusers,
     ): TaskExecution|null {
         if ($runner === null) {
             return null;
         }
 
-        return self::executionOf($task, $runner, $labels, isset($holders[$runs[$task->id]->id]), $focusers);
+        return self::executionOf($task, $runner, $labels, isset($holders[$task->id]), $focusers);
     }
 }

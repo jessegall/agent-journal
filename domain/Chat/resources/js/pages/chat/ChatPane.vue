@@ -242,15 +242,13 @@ function slideFrom(element: HTMLElement, formerTop: number): void {
 }
 
 /**
- * The record a chat event shows, open beside the chat: the one the user chose, else the newest that still runs, such
- * as a sequence on its way; it closes when it ends, and stays closed once the user closes it.
+ * The record a chat mark opens in its dialog: the one the user clicked, following its newest card.
  */
 const chosenRecord = ref<string | null>(null);
-const closedRecords = ref<string[]>([]);
 const panelCards = computed(() =>
     timeline.entries.value.flatMap((entry) => (entry.event === undefined ? [] : [entry.event])),
 );
-const openedRecord = computed(() => openedRecordOf(panelCards.value, chosenRecord.value, closedRecords.value));
+const openedRecord = computed(() => openedRecordOf(panelCards.value, chosenRecord.value));
 
 const split = useChatSplit();
 
@@ -269,12 +267,7 @@ function openRecord(card: DockCardEnvelope): void {
 }
 
 function closeRecord(): void {
-    const shown = openedRecord.value;
     chosenRecord.value = null;
-
-    if (shown !== null) {
-        closedRecords.value = [...closedRecords.value, recordKey(shown)];
-    }
 }
 
 // A read that returned the user's own sends settles them.

@@ -69,6 +69,28 @@ describe("the topbar search box", () => {
         expect(view.get('[role="region"]').isVisible()).toBe(true);
     });
 
+    it("opens nothing on focus and shows its filter button only while it has focus", async () => {
+        const view = mounted();
+        const box = view.get('input[aria-label="Search"]');
+
+        expect(view.find('[aria-label="Filter by type"]').exists()).toBe(false);
+
+        await box.trigger("focusin");
+
+        expect(box.attributes("aria-expanded")).toBe("false");
+        expect(view.find('[aria-label="Filter by type"]').exists()).toBe(true);
+    });
+
+    it("closes its results when the words are cleared", async () => {
+        const view = mounted();
+        const box = view.get('input[aria-label="Search"]');
+        await box.setValue("drivers");
+
+        await box.setValue("");
+
+        expect(box.attributes("aria-expanded")).toBe("false");
+    });
+
     it("closes its results on Escape and keeps the words in the box", async () => {
         const view = mounted();
         const box = view.get('input[aria-label="Search"]');

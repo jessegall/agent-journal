@@ -28,7 +28,6 @@ final class CancelTaskTest extends TestCase
     private const array TABLES = [
         'tasks',
         'task_runs',
-        'claim_authorizations',
     ];
 
     private Task $task;

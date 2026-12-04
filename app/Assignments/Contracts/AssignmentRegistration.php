@@ -8,7 +8,6 @@ use App\Assignments\ActivityDefinition;
 use App\Assignments\AssigneeDefinition;
 use App\Assignments\AutoAssignerDefinition;
 use App\Assignments\CandidatesDefinition;
-use App\Assignments\Enums\AssignmentPurpose;
 use App\Assignments\Exceptions\AssigneeTypeRepeated;
 use App\Assignments\Exceptions\AssignmentProviderInvalid;
 
@@ -33,7 +32,6 @@ interface AssignmentRegistration
         string $type,
         string $providerClass,
         string $owner,
-        AssignmentPurpose $purpose,
     ): void;
 
     /**

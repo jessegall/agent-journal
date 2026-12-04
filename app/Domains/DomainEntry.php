@@ -14,7 +14,6 @@ use App\Assignments\Contracts\AssignableContributor;
 use App\Assignments\Contracts\AssignableProvider;
 use App\Assignments\Contracts\AssigneeContributor;
 use App\Assignments\Contracts\AutoAssignmentProvider;
-use App\Assignments\Contracts\InternalAssignableContributor;
 use App\Bus\CommandOwner;
 use App\Bus\Contracts\Command;
 use App\Bus\Contracts\CommandMiddlewareProvider;
@@ -487,18 +486,6 @@ final readonly class DomainEntry
     {
         return $this->provided(IncomingWorkProvider::class)
             ->map(fn (IncomingWorkProvider $domain) => $domain->incomingWork())
-            ->getOrElse([]);
-    }
-
-    /**
-     * The record types of this domain only Core's own writers assign; none without InternalAssignableContributor.
-     *
-     * @return array<string, class-string<AssignableProvider>>
-     */
-    public function internalAssignables(): array
-    {
-        return $this->provided(InternalAssignableContributor::class)
-            ->map(fn (InternalAssignableContributor $domain) => $domain->internalAssignables())
             ->getOrElse([]);
     }
 

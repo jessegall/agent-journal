@@ -23,8 +23,6 @@ use App\Processes\Dtos\ExecutionContext;
 use App\Processes\Dtos\RunAdmission;
 use App\Processes\Enums\RunMode;
 use App\Processes\Enums\ShellDialect;
-use App\Processes\Exceptions\ExecutionPlanRefused;
-use App\Processes\ExecutionPlanner;
 use App\Processes\ForegroundDeadline;
 use App\Processes\Models\ProcessRun;
 use App\Processes\OutputDiskCapacity;
@@ -40,7 +38,6 @@ use App\Shell\Dtos\PartClassification;
 use App\Shell\Dtos\ShellPermissions;
 use App\Shell\Enums\AdmissionRefusalCode;
 use App\Shell\Enums\OutputRequirement;
-use App\Shell\Enums\ParseOutcome;
 use App\Shell\Enums\RequestPauseReason;
 use App\Shell\Exceptions\ShellRuleConflict;
 use App\Shell\Models\RuleRevision;
@@ -71,7 +68,6 @@ final readonly class ShellAdmission implements ShellAdmissionContract
         private CommandPermissionQuery $permissions,
         private VerificationTiming $timing,
         private ActiveRules $rules,
-        private ExecutionPlanner $planner,
         private RunnerCapability $runner,
         private CurrentActor $actors,
         private CommandBus $commands,
@@ -118,13 +114,6 @@ final readonly class ShellAdmission implements ShellAdmissionContract
             return $this->repeated($earlier, $tree, $line, $admitting, $actor);
         }
 
-        if ($tree->outcome !== ParseOutcome::Complete) {
-            $reason = $this->reason($tree);
-            $rewrite = AgentText::of('core.shell.rewrite');
-
-            return $this->refused(AdmissionRefusalCode::ofSyntax($tree->outcome), $tree, $reason, $rewrite);
-        }
-
         try {
             // Made here, inside the try: making the classifier reads the project rules, and an unreadable rule store
             // refuses the line instead of failing the admission itself.
@@ -140,13 +129,7 @@ final readonly class ShellAdmission implements ShellAdmissionContract
             return Admission::refused($refusal);
         }
 
-        try {
-            return $this->admitted($tree, $classification, $admitting, $actor, $requestKey);
-        } catch (ExecutionPlanRefused $refused) {
-            $correction = AgentText::of('core.shell.dynamic_words');
-
-            return $this->refused(AdmissionRefusalCode::SyntaxUnsupported, $tree, $refused->reason, $correction);
-        }
+        return $this->admitted($tree, $classification, $admitting, $actor, $requestKey);
     }
 
     /**
@@ -416,7 +399,7 @@ final readonly class ShellAdmission implements ShellAdmissionContract
         ActorReference $actor,
         string $requestKey,
     ): Admission {
-        $plan = $this->planner->plan($tree, $classification);
+        $plan = ExecutionPlan::ofLine($tree);
         $this->openReaderRequests($tree, $classification, $context);
         $policy = $this->permissions->forActor($actor);
         $references = array_map(fn (ClassFact $fact) => $fact->origin->reference(), $classification->facts());
@@ -557,14 +540,5 @@ final readonly class ShellAdmission implements ShellAdmissionContract
     private function newKey(): AgentText
     {
         return AgentText::of('core.shell.new_key');
-    }
-
-    private function reason(ShellTree $tree): AgentText
-    {
-        if ($tree->diagnostic !== null) {
-            return $tree->diagnostic->reason;
-        }
-
-        return AgentText::of('core.shell.unreadable');
     }
 }

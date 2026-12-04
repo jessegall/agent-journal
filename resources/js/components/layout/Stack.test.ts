@@ -17,4 +17,11 @@ describe("Stack", () => {
         await form.trigger("submit");
         expect(submit).toHaveBeenCalledOnce();
     });
+
+    it("lays its children side by side and centred in a row", () => {
+        const view = mount(Stack, { props: { row: true, gap: "wide" }, slots: { default: "<b>one</b><b>two</b>" } });
+
+        expect(view.classes()).toEqual(expect.arrayContaining(["flex-row", "items-center", "gap-3"]));
+        expect(view.classes()).not.toContain("flex-col");
+    });
 });

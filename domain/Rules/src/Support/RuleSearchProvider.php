@@ -61,8 +61,8 @@ final readonly class RuleSearchProvider implements SearchProvider
     private static function hitOf(Rule $rule, ScoreTier $tier): SearchResult
     {
         return SearchResult::shortened(
-            "Rule {$rule->number}",
             $rule->text,
+            "Rule {$rule->number}",
             new RecordIdentity(Rule::linkType(), $rule->id),
             $tier,
         );

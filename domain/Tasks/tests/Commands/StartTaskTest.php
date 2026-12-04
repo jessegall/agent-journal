@@ -50,7 +50,7 @@ use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\Seeding\StateHandle;
 
 /**
- * An agent starts a task: it opens the task's first run, claimed by the agent, and a retry under the same key gets
+ * An agent starts a task: it opens the task's first run and holds the task, and a retry under the same key gets
  * that run; another agent is refused while it runs, and a task that ended is not started again.
  */
 #[TestsCommand(StartTaskCommand::class)]
@@ -64,7 +64,6 @@ final class StartTaskTest extends TestCase
     private const array TABLES = [
         'tasks',
         'task_runs',
-        'claim_authorizations',
         'assignments',
         'agent_stacks',
         'shell_receipts',
@@ -101,7 +100,7 @@ final class StartTaskTest extends TestCase
         $this->tasks = $this->journal->fixtures(TaskFixtures::class)->task('Owned work', 'Build it.');
     }
 
-    public function test_a_start_opens_one_run_claimed_by_the_agent_and_a_keyed_retry_gets_it(): void
+    public function test_a_start_opens_one_run_held_by_the_agent_and_a_keyed_retry_gets_it(): void
     {
         $start = new StartTaskCommand($this->tasks->taskCalled('Owned work')->id);
 
@@ -110,7 +109,7 @@ final class StartTaskTest extends TestCase
 
         $this->assertSame([1, 1], [$run, $retry]);
 
-        $this->tasks->assertStarted('Owned work', claimant: 'First')->withTask('Owned work', fn (TestTask $task) => $task
+        $this->tasks->assertStarted('Owned work', holderName: 'First')->withTask('Owned work', fn (TestTask $task) => $task
             ->assertRunCount(1));
 
         $work = new TaskWorkStart($this->app->make(TaskFinder::class)->get($start->taskId));
@@ -130,7 +129,7 @@ final class StartTaskTest extends TestCase
             fn () => $this->journal->run(new StartTaskCommand($work->task->id)),
         );
 
-        $this->tasks->assertStarted('Draft', claimant: 'First')->withTask('Draft', fn (TestTask $task) => $task
+        $this->tasks->assertStarted('Draft', holderName: 'First')->withTask('Draft', fn (TestTask $task) => $task
             ->assertRunCount(1));
     }
 

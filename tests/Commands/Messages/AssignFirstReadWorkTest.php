@@ -46,7 +46,6 @@ final class AssignFirstReadWorkTest extends TestCase
         $this->journal->actAs('Planner')->run(new ReadMessageCommand($message->id));
 
         $grant = MessageHandling::query()->sole();
-        $this->assertFalse($grant->exclusive);
         $this->assertNotNull($grant->delivered_at);
     }
 }

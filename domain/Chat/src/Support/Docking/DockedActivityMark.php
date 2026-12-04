@@ -11,13 +11,16 @@ use Domain\Chat\Models\ActivityMark;
 use Domain\Chat\Support\Cards\DockCard;
 use Domain\Chat\Support\Cards\DockHeader;
 use Domain\Chat\Support\Cards\DockIdentity;
+use Domain\Chat\Support\Cards\StateLabel;
+use Domain\Chat\Support\Marks\MarkContents;
 
 /**
- * An agent's activity mark as its chat shows it: one quiet line saying what it did.
+ * An agent's activity mark as its chat shows it: one line saying what it did, in its icon and tone, with a spinner while
+ * its fact goes on, and the detail its dialog shows.
  */
 final readonly class DockedActivityMark implements Dockable
 {
-    public function __construct(private ActivityMark $mark) {}
+    public function __construct(private ActivityMark $mark, private MarkContents $contents) {}
 
     public function identifyFor(DockDefinition $definition): DockIdentity
     {
@@ -26,6 +29,10 @@ final readonly class DockedActivityMark implements Dockable
 
     public function composeDockCard(CardContext $context): DockCard
     {
-        return DockCard::ofParts(new DockHeader($this->mark->line, $this->mark->icon));
+        $shown = $this->mark->shown;
+        $state = new StateLabel('state', $shown->status, $shown->tone, $shown->state);
+        $header = new DockHeader($shown->line, $shown->icon, $state, [], $shown->width);
+
+        return DockCard::ofParts($header, ...$this->contents->partsOf($shown));
     }
 }

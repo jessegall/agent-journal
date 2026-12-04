@@ -2,6 +2,7 @@
 import { mount } from "@vue/test-utils";
 import { describe, expect, it, vi } from "vitest";
 import type { ChatEntryData } from "@generated/types/chat";
+import type { DockHeader, StateLabelNode } from "@shared/dockCards";
 import type { ChatRun } from "../../../chatRuns";
 import type { ConversationIntent } from "../../../composables/useConversationIntents";
 
@@ -99,30 +100,68 @@ function listOf(
     });
 }
 
+/**
+ * A chat mark entry whose card has this header.
+ */
+function markEntry(id: string, header: DockHeader): ChatEntryData {
+    return {
+        id,
+        type: "event",
+        groupNumber: 1,
+        author: "agent:a1",
+        authorLabel: "Builder",
+        createdAt: "2026-11-22T13:04:00Z",
+        event: {
+            version: 1,
+            placementId: `p-${id}`,
+            source: { type: "chat.activity-mark", id },
+            accessibleName: header.title,
+            header,
+            open: null,
+            root: null,
+        },
+    } as ChatEntryData;
+}
+
 describe("MessageList", () => {
     it("shows a process mark with the time it was put in the chat", () => {
-        const mark = {
-            id: "e1",
-            type: "event",
-            groupNumber: 1,
-            author: "agent:a1",
-            authorLabel: "Builder",
-            createdAt: "2026-11-22T13:04:00Z",
-            event: {
-                version: 1,
-                placementId: "p1",
-                source: { type: "process_run", id: "r1" },
-                accessibleName: "Build runs",
-                header: { title: "Build runs", icon: "term", state: null, details: [] },
-                open: null,
-                root: null,
-            },
-        } as ChatEntryData;
+        const mark = markEntry("e1", { title: "Build runs", icon: "term", state: null, details: [], width: "fitted" });
 
         const time = listOf({ entries: [mark] }).get("[data-event-time]");
 
         expect(time.attributes("datetime")).toBe("2026-11-22T13:04:00Z");
         expect(time.text()).not.toBe("");
+    });
+
+    it("turns a spinner while a mark's fact goes on and runs a compaction across the chat", () => {
+        const busy: StateLabelNode = {
+            type: "state-label",
+            key: "state",
+            text: "Stopping",
+            tone: "note",
+            mark: "busy",
+        };
+        const changing: DockHeader = {
+            title: "Changed model",
+            icon: "spark",
+            state: busy,
+            details: [],
+            width: "fitted",
+        };
+        const compacting: DockHeader = {
+            title: "Compacted",
+            icon: "minimize",
+            state: null,
+            details: [],
+            width: "full",
+        };
+        const changed = markEntry("e2", changing);
+        const compacted = markEntry("e3", compacting);
+
+        const list = listOf({ entries: [changed, compacted] });
+
+        expect(list.findAll("[data-line-busy]")).toHaveLength(1);
+        expect(list.findAll('[data-mark-width="full"]')).toHaveLength(1);
     });
 
     it("answers Reply from a message's context menu as the message's own Reply", () => {

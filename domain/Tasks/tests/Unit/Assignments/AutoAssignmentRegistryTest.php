@@ -8,7 +8,6 @@ use App\Assignments\AssignmentRegistry;
 use App\Assignments\AutoAssignerDefinition;
 use App\Assignments\CandidatesDefinition;
 use App\Assignments\Contracts\AssignedWorkProvider;
-use App\Assignments\Enums\AssignmentPurpose;
 use App\Assignments\Exceptions\AssignmentProviderInvalid;
 use App\Assignments\Exceptions\AssignmentTypeUnavailable;
 use App\Assignments\Exceptions\AutoAssignmentDeclarationRefused;
@@ -143,8 +142,7 @@ final class AutoAssignmentRegistryTest extends TestCase
         $this->registry->registerRecord(
             'errands.chore',
             ErrandAssignables::class,
-            'Errands',
-            AssignmentPurpose::PublicWork,
+            'Errands'
         );
 
         $this->assertThrows(
@@ -179,8 +177,7 @@ final class AutoAssignmentRegistryTest extends TestCase
         $this->registry->registerRecord(
             'errands.chore',
             ErrandAssignables::class,
-            'Errands',
-            AssignmentPurpose::PublicWork,
+            'Errands'
         );
 
         $this->assertThrows(
@@ -240,8 +237,7 @@ final class AutoAssignmentRegistryTest extends TestCase
             fn () => $this->registry->registerRecord(
                 ErrandsDomain::ERRAND,
                 ErrandAssignables::class,
-                'Strays',
-                AssignmentPurpose::PublicWork,
+                'Strays'
             ),
             AutoAssignmentDeclarationRefused::class,
             AutoAssignmentDeclarationRefused::ownerUnknown('Strays')->getMessage(),

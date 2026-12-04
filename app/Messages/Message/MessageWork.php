@@ -11,50 +11,31 @@ use App\Messages\Models\MessageHandling;
 use App\Support\Time\Contracts\ServerClock;
 
 /**
- * Admits a reader to a message's work on the locked message. The first decision fixes the path: after an independent
- * grant more readers may take part and a claim loses; after a claim only its holder handles it.
+ * Admits a reader to its part in a message's work on the locked message; every reader that takes part gets its own
+ * grant, once.
  */
 final readonly class MessageWork
 {
     public function __construct(private MessageWorkAccess $access, private ServerClock $clock) {}
 
     /**
-     * Whether the reader holds the message's work in the way asked; a replay answers the saved grant and raises
-     * nothing more.
+     * Whether the reader takes part in the message's work; a replay answers the saved grant and raises nothing more.
      */
-    public function admit(string $messageId, ActorReference $reader, ReaderAction $action): bool
+    public function admit(string $messageId, ActorReference $reader): bool
     {
         $message = Message::findLockedById($messageId);
 
-        if (! $this->access->allows($message, $reader, $action)) {
+        if (! $this->access->allows($message, $reader, ReaderAction::Participate)) {
             return false;
         }
 
-        $exclusive = $action === ReaderAction::Claim;
-        $own = MessageHandling::findOfReader($message->id, $reader);
-
-        if ($own !== null) {
-            return $own->exclusive === $exclusive;
-        }
-
-        $blocked = $this->isBlocked($exclusive, $message);
-
-        if ($blocked) {
-            return false;
+        if (MessageHandling::findOfReader($message->id, $reader) !== null) {
+            return true;
         }
 
         $message->advanceHandlingRevision();
-        MessageHandling::create($message, $reader, $exclusive, $this->clock->now());
+        MessageHandling::create($message, $reader, $this->clock->now());
 
         return true;
-    }
-
-    private function isBlocked(bool $isExclusive, Message $message): bool
-    {
-        if ($isExclusive) {
-            return MessageHandling::isGranted($message->id);
-        }
-
-        return MessageHandling::isClaimed($message->id);
     }
 }

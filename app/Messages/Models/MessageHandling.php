@@ -7,7 +7,6 @@ namespace App\Messages\Models;
 use App\Actors\ActorReference;
 use App\Mcp\Concerns\BoundedReads;
 use App\Mcp\Concerns\Linkable;
-use App\Messages\Events\MessageClaimed;
 use App\Messages\Events\MessageHandlingDelivered;
 use App\Messages\Events\MessageHandlingGranted;
 use App\Messages\Resources\MessageHandlingResource;
@@ -19,14 +18,13 @@ use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
 
 /**
- * One reader's grant of a message's work: exclusive for a claim, beside other readers otherwise. It records a decision
- * already made, never a handling setting of a message or an inbox.
+ * One reader's grant of its part in a message's work, beside other readers. It records a decision already made,
+ * never a handling setting of a message or an inbox.
  *
  * @property string $id
  * @property string $message_id
  * @property string $reader_type
  * @property string $reader_id
- * @property bool $exclusive
  * @property CarbonImmutable $granted_at
  * @property CarbonImmutable|null $delivered_at
  *
@@ -48,7 +46,6 @@ final class MessageHandling extends JournalModel implements ReadableModel
     protected function casts(): array
     {
         return [
-            'exclusive' => 'boolean',
             'granted_at' => 'immutable_datetime',
             'delivered_at' => 'immutable_datetime',
         ];
@@ -57,28 +54,19 @@ final class MessageHandling extends JournalModel implements ReadableModel
     // ----------[ Constructors ]----------
 
     /**
-     * Grants the reader the message's work and raises one fact for it: MessageClaimed for an exclusive grant,
-     * MessageHandlingGranted otherwise.
+     * Grants the reader its part of the message's work and raises MessageHandlingGranted.
      */
     public static function create(
         Message $message,
         ActorReference $reader,
-        bool $isExclusive,
         CarbonImmutable $at,
     ): void {
         $grant = new self();
         $grant->message_id = $message->id;
         $grant->reader_type = $reader->type;
         $grant->reader_id = $reader->id;
-        $grant->exclusive = $isExclusive;
         $grant->granted_at = $at;
         $grant->saveAndAssert();
-
-        if ($isExclusive) {
-            $grant->raise(new MessageClaimed($message->id, $message->inbox_id, $reader));
-
-            return;
-        }
 
         $grant->raise(new MessageHandlingGranted($message->id, $message->inbox_id, $reader));
     }
@@ -123,22 +111,6 @@ final class MessageHandling extends JournalModel implements ReadableModel
         return self::query()->ofMessage($messageId)->ofReader($reader)->lockForUpdate()->first();
     }
 
-    /**
-     * Whether any reader holds a grant of the message.
-     */
-    public static function isGranted(string $messageId): bool
-    {
-        return self::query()->ofMessage($messageId)->exists();
-    }
-
-    /**
-     * Whether some reader holds the message's exclusive claim.
-     */
-    public static function isClaimed(string $messageId): bool
-    {
-        return self::query()->ofMessage($messageId)->exclusive()->exists();
-    }
-
     // ----------[ Scopes ]----------
 
     /**
@@ -166,16 +138,5 @@ final class MessageHandling extends JournalModel implements ReadableModel
     protected function messageIds(Builder $query): void
     {
         $query->select('message_id');
-    }
-
-    /**
-     * The exclusive claims.
-     *
-     * @param  Builder<self>  $query
-     */
-    #[Scope]
-    protected function exclusive(Builder $query): void
-    {
-        $query->where('exclusive', true);
     }
 }

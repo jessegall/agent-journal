@@ -88,6 +88,8 @@ const shapes = {
     copy: '<rect x="5.5" y="5.5" width="8" height="8" rx="1.5"/><path d="M10.5 5.5v-2a1 1 0 0 0-1-1h-6a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2"/>',
     attach: '<path d="M12.6 7.6 8 12.2a3 3 0 0 1-4.2-4.2l4.9-4.9a2 2 0 0 1 2.8 2.8L6.6 10.8a1 1 0 0 1-1.4-1.4L9.6 5"/>',
     send: '<path d="M8 13V3.5M4 7.2 8 3.2l4 4"/>',
+    filter: '<path d="M2.5 3.5h11L9.2 8.6v4.2l-2.4 1.2V8.6z"/>',
+    records: '<path d="M2.5 2.5h4.5v4.5h-4.5zM9 2.5h4.5v4.5H9zM2.5 9h4.5v4.5h-4.5zM9 9h4.5v4.5H9z"/>',
 } as const;
 
 export type IconName = keyof typeof shapes;

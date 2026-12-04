@@ -4,48 +4,48 @@ declare(strict_types=1);
 
 namespace App\Assignments;
 
-use App\Assignments\Enums\AutoAssignmentClaimType;
+use App\Assignments\Enums\AutoAssignmentOutcomeType;
 use App\Support\Data\RecordIdentity;
 
 final readonly class AutoAssignmentOutcome
 {
     private function __construct(
-        public AutoAssignmentClaimType $type,
+        public AutoAssignmentOutcomeType $type,
         public RecordIdentity|null $record = null,
     ) {}
 
     public static function assigned(RecordIdentity $record): self
     {
-        return new self(AutoAssignmentClaimType::Assigned, $record);
+        return new self(AutoAssignmentOutcomeType::Assigned, $record);
     }
 
     public static function unchanged(): self
     {
-        return new self(AutoAssignmentClaimType::Unchanged);
+        return new self(AutoAssignmentOutcomeType::Unchanged);
     }
 
     public static function full(): self
     {
-        return new self(AutoAssignmentClaimType::Full);
+        return new self(AutoAssignmentOutcomeType::Full);
     }
 
     public static function noCandidate(): self
     {
-        return new self(AutoAssignmentClaimType::NoCandidate);
+        return new self(AutoAssignmentOutcomeType::NoCandidate);
     }
 
     public static function unavailable(): self
     {
-        return new self(AutoAssignmentClaimType::Unavailable);
+        return new self(AutoAssignmentOutcomeType::Unavailable);
     }
 
     public static function off(): self
     {
-        return new self(AutoAssignmentClaimType::Off);
+        return new self(AutoAssignmentOutcomeType::Off);
     }
 
     public function isAssigned(): bool
     {
-        return $this->type === AutoAssignmentClaimType::Assigned;
+        return $this->type === AutoAssignmentOutcomeType::Assigned;
     }
 }

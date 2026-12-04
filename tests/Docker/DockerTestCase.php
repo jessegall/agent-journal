@@ -57,6 +57,7 @@ abstract class DockerTestCase extends TestCase
 
         foreach ($this->sessionIds as $sessionId) {
             $this->engine()->delete("/volumes/journal-scratch-{$sessionId}");
+            $this->engine()->delete("/volumes/journal-tmp-{$sessionId}");
             $this->app->make(Files::class)->deleteFolder(FilePath::in(Place::SessionSkills, $sessionId), Depth::levels(2));
         }
 
