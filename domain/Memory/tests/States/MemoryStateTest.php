@@ -54,6 +54,15 @@ final class MemoryStateTest extends TestCase
             ->contextCompacted(fn (StateAssert $state) => $state->notifies($reminder)->isLive()));
     }
 
+    public function test_a_compaction_fades_the_memories_once_however_often_it_is_reported(): void
+    {
+        $this->journal->stateOn('Keeper', $this->memoryState(), fn (StateHandle $memories) => $memories
+            ->contextCompacted(fn (StateAssert $state) => $state->isLive())
+            ->contextCompacted(fn (StateAssert $state) => $state->isLive()));
+
+        $this->journal->fixtures(MemoryFixtures::class)->assertRevision('Release', 2, 8, self::MEMORY);
+    }
+
     private function memoryState(): AgentState
     {
         $keeper = new StackTarget($this->journal->agentCalled('Keeper')->id, $this->journal->sessionOf('Keeper')->id);

@@ -28,6 +28,10 @@ final class JournalHookScriptTest extends TestCase
 
     private const string PAYLOAD = '{"hook_event_name":"Stop"}';
 
+    private const string TRANSCRIPT = 'tests/Fixtures/Drivers/claude-code-transcript.jsonl';
+
+    private const string USAGE_READER = 'app/Drivers/Claude/resources/context-usage.jq';
+
     private string $folder;
 
     protected function setUp(): void
@@ -104,6 +108,21 @@ final class JournalHookScriptTest extends TestCase
         }
     }
 
+    public function test_the_tokens_the_context_holds_ride_along_read_from_the_transcripts_last_lines(): void
+    {
+        $this->reply(new HookResponse('', '', 0), 200);
+        $transcript = "{$this->folder}/transcript.jsonl";
+        File::copy(base_path(self::TRANSCRIPT), $transcript);
+        $payload = json_encode(['hook_event_name' => 'PostToolUse', 'transcript_path' => $transcript]);
+        $reader = ['JOURNAL_CONTEXT_USAGE_READER' => base_path(self::USAGE_READER)];
+
+        $this->relay(HookEvent::PostToolUse, $reader, (string) $payload);
+
+        $sent = json_decode(File::get("{$this->folder}/hook-payload"), true);
+        $this->assertSame($this->tokensOfLastAssistantRecordIn($transcript), $sent['journal_context_tokens']);
+        $this->assertSame($transcript, $sent['transcript_path']);
+    }
+
     public function test_without_jq_or_an_origin_nothing_is_sent(): void
     {
         $this->reply(new HookResponse('', '', 0), 200);
@@ -113,6 +132,34 @@ final class JournalHookScriptTest extends TestCase
 
         $this->assertSame([1, 1], [$withoutJq->getExitCode(), $withoutOrigin->getExitCode()]);
         $this->assertFileDoesNotExist("{$this->folder}/requests.log");
+    }
+
+    /**
+     * The tokens the transcript's last assistant record held: its input, cache-read and cache-written tokens.
+     */
+    private function tokensOfLastAssistantRecordIn(string $transcript): int
+    {
+        $records = array_map($this->recordOf(...), File::lines($transcript)->filter()->all());
+        $assistantRecords = array_filter($records, $this->isAssistantRecord(...));
+        $usage = end($assistantRecords)['message']['usage'];
+
+        return $usage['input_tokens'] + $usage['cache_creation_input_tokens'] + $usage['cache_read_input_tokens'];
+    }
+
+    /**
+     * @return array<string, mixed>|null
+     */
+    private function recordOf(string $line): array|null
+    {
+        return json_decode($line, true);
+    }
+
+    /**
+     * @param  array<string, mixed>|null  $record
+     */
+    private function isAssistantRecord(array|null $record): bool
+    {
+        return ($record['type'] ?? null) === 'assistant' && isset($record['message']['usage']);
     }
 
     private function reply(HookResponse $response, int $status): void
@@ -131,7 +178,7 @@ final class JournalHookScriptTest extends TestCase
     /**
      * @param  array<string, string>  $environment
      */
-    private function relay(HookEvent $moment, array $environment = []): Process
+    private function relay(HookEvent $moment, array $environment = [], string $payload = self::PAYLOAD): Process
     {
         $docker = new MockDocker($this->folder);
         $variables = [
@@ -141,7 +188,7 @@ final class JournalHookScriptTest extends TestCase
             ...$environment,
         ];
         $command = ['/bin/sh', base_path(self::SCRIPT), 'claude-code', $moment->value];
-        $relay = new Process($command, $this->folder, $variables, self::PAYLOAD, 10);
+        $relay = new Process($command, $this->folder, $variables, $payload, 10);
         $relay->run();
 
         return $relay;

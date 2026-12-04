@@ -14,6 +14,7 @@ main() {
     folder=$(mktemp -d)
     trap 'rm -rf "$folder"' EXIT
     cat > "$folder/payload"
+    add_context_usage "$folder/payload"
     status=$(relay_hook "$origin" "$protocol" "$folder" "$limit") || explain_curl_exit "$?" "$failure"
     check_status "$status" "$failure"
     code=$(read_exit_code "$folder/reply") || fail "the journal's reply was unreadable" "$failure"
@@ -42,6 +43,19 @@ read_origin() {
     file=${JOURNAL_ORIGIN_FILE:-/etc/journal/origin}
     [ -s "$file" ] || return 1
     head -n 1 "$file"
+}
+
+# The tokens the agent's context holds, read by its driver's own reader from the last 100 lines of the transcript the
+# hook names, ride along with the hook; a driver without a reader, or a transcript not there, adds nothing.
+add_context_usage() {
+    local reader transcript tokens
+    reader=${JOURNAL_CONTEXT_USAGE_READER:-/etc/journal/context-usage.jq}
+    [ -f "$reader" ] || return 0
+    transcript=$(jq -r '.transcript_path // empty' "$1" 2> /dev/null) || return 0
+    [ -n "$transcript" ] && [ -f "$transcript" ] || return 0
+    tokens=$(tail -n 100 "$transcript" | jq -cR 'fromjson? // empty' | jq -s -f "$reader" 2> /dev/null) || return 0
+    [ -n "$tokens" ] || return 0
+    jq --argjson tokens "$tokens" '. + {journal_context_tokens: $tokens}' "$1" > "$1.measured" && mv "$1.measured" "$1"
 }
 
 # The bearer reaches curl on its standard input, so no process listing shows it; -q skips every .curlrc.

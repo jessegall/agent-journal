@@ -41,7 +41,12 @@ final readonly class SessionHook
     /**
      * @param  Closure(HookIdentity): HookInput  $input
      */
-    private function __construct(private string $signed, private string $hookId, private Closure $input) {}
+    private function __construct(
+        private string $signed,
+        private string $hookId,
+        private Closure $input,
+        private int|null $contextPercent = null,
+    ) {}
 
     /**
      * A shell line as the test's listed parser reads it.
@@ -152,6 +157,14 @@ final readonly class SessionHook
     }
 
     /**
+     * The same hook, with the agent's context measured this full, as the relay reads it from the transcript.
+     */
+    public function measured(int $contextPercent): self
+    {
+        return new self($this->signed, $this->hookId, $this->input, $contextPercent);
+    }
+
+    /**
      * The hook's input, signed for the session of the stack target.
      */
     public function inputFor(StackTarget $target): HookInput
@@ -161,6 +174,7 @@ final readonly class SessionHook
             $target->sessionId,
             $this->hookId,
             hash('sha256', $this->signed),
+            $this->contextPercent,
         );
 
         return ($this->input)($identity);

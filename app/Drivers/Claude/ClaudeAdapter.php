@@ -43,7 +43,6 @@ use App\Drivers\Inputs\Dtos\PromptDetails;
 use App\Drivers\Inputs\Dtos\SessionEndDetails;
 use App\Drivers\Inputs\Dtos\StopDetails;
 use App\Processes\Contracts\ShellCommandParser;
-use App\Processes\Dtos\ShellCommand;
 use App\Processes\Enums\ShellDialect;
 use App\Skills\Enums\ReadEvidence;
 use App\States\HookReply;
@@ -61,6 +60,11 @@ final readonly class ClaudeAdapter implements DriverAdapter
     use JudgesFinishedTools;
 
     public const string PROTOCOL = 'claude-code';
+
+    /**
+     * The tokens Claude Code's context holds at most, on which its fullness is measured.
+     */
+    private const int CONTEXT_WINDOW_TOKENS = 200000;
 
     private const string DRIVER = 'Claude Code';
 
@@ -163,6 +167,7 @@ final readonly class ClaudeAdapter implements DriverAdapter
 
     public function callFor(HookPayload $hookInput, HookIdentity $hook): DriverCall
     {
+        $hook = $this->measuredHook($hookInput, $hook);
         $event = $hookInput->event()->getOrCall(
             UnsupportedHook::throwing()->for(self::DRIVER, $hookInput->hookEventName),
         );
@@ -218,6 +223,22 @@ final readonly class ClaudeAdapter implements DriverAdapter
     /**
      * A start after a compaction is the compaction itself, identified by this callback's id, which its retries share.
      */
+    /**
+     * The hook with how full the context is, when the relay read the tokens it holds.
+     */
+    private function measuredHook(HookPayload $input, HookIdentity $hook): HookIdentity
+    {
+        $tokens = $input->contextTokens();
+
+        if ($tokens === null) {
+            return $hook;
+        }
+
+        $percent = min(100, intdiv($tokens * 100, self::CONTEXT_WINDOW_TOKENS));
+
+        return $hook->measured($percent);
+    }
+
     private function startCall(HookPayload $hookInput, HookIdentity $hook): DriverCall
     {
         $source = $hookInput->startSource();
