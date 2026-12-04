@@ -28,7 +28,7 @@ use Illuminate\Database\Eloquent\Builder;
  * asks its agent to classify it.
  *
  * @property string $id
- * @property string $project_id
+ * @property string|null $project_id
  * @property string $program
  * @property ShellCommandGroup $group
  * @property string $actor_type
@@ -57,25 +57,33 @@ final class ShellCommandClassification extends JournalModel implements EventSour
         ];
     }
 
+    /**
+     * A program classified in scratch belongs to no project, and counts under every selection.
+     */
+    protected static function showsGlobalRows(): bool
+    {
+        return true;
+    }
+
     // ----------[ Constructors ]----------
 
     /**
-     * Puts the program, classified nowhere yet in the project, into the group.
+     * Puts the program, classified nowhere yet, into the group, in the project, or in none for an agent in scratch.
      */
     public static function create(
-        Project $project,
+        Project|null $project,
         string $program,
         ShellCommandGroup $group,
         ActorReference $classifier,
     ): self {
         $classification = new self();
-        $classification->project_id = $project->id;
+        $classification->project_id = $project?->id;
         $classification->program = $program;
         $classification->group = $group;
         $classification->actor_type = $classifier->actorType();
         $classification->actor_id = $classifier->actorId();
         $classification->saveAndAssert();
-        $classification->raise(new ShellCommandClassified($project->id, $program, $group, $classifier));
+        $classification->raise(new ShellCommandClassified($project?->id, $program, $group, $classifier));
 
         return $classification;
     }

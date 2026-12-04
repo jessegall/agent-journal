@@ -15,8 +15,8 @@ final readonly class ClassifyShellCommandHandler implements CommandHandler
     public function __construct(private SelectedProject $project, private CurrentProject $projects) {}
 
     /**
-     * Classifies the program in the agent's project, or the journal's own for an agent working in scratch, and answers
-     * the classification's id.
+     * Classifies the program in the agent's project, or in none for an agent working in scratch, and answers the
+     * classification's id.
      */
     public function handle(ClassifyShellCommandCommand $command): string
     {
@@ -35,12 +35,12 @@ final readonly class ClassifyShellCommandHandler implements CommandHandler
     }
 
     /**
-     * The project a new classification is filed under: an agent in scratch has none of its own.
+     * The project a new classification is filed under: an agent in scratch has none.
      */
-    private function classifyingProject(): Project
+    private function classifyingProject(): Project|null
     {
         if ($this->projects->selection()->isForUnassignedAgent()) {
-            return Project::findLocal();
+            return null;
         }
 
         return $this->project->find();

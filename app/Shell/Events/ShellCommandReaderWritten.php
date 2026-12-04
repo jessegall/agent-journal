@@ -14,5 +14,5 @@ final readonly class ShellCommandReaderWritten implements ShellEvent
 {
     use DefersUntilCommit;
 
-    public function __construct(public string $projectId, public string $program, public ActorReference $writer) {}
+    public function __construct(public string|null $projectId, public string $program, public ActorReference $writer) {}
 }

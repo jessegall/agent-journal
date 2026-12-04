@@ -62,7 +62,7 @@ const settings = computed(() =>
 </script>
 
 <template>
-    <div class="flex min-h-7 flex-wrap items-center gap-x-2 gap-y-1" data-agent-row>
+    <div class="flex min-h-7 items-center gap-x-2" data-agent-row>
         <div class="min-w-0 flex-1">
             <template v-if="!isMenuOnly">
                 <RunningCommand :agent="agent" :inbox-id="inboxId" :seed="seed" />

@@ -16,7 +16,7 @@ final readonly class ShellCommandClassified implements ShellEvent
     use DefersUntilCommit;
 
     public function __construct(
-        public string $projectId,
+        public string|null $projectId,
         public string $program,
         public ShellCommandGroup $group,
         public ActorReference $classifiedBy,

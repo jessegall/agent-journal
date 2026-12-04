@@ -484,7 +484,7 @@ watch(isShown, readOnOpen);
                 <!-- The agent's status and name sit under the composer, so chat marks never push them. -->
                 <template v-if="selected && !startsChat">
                     <AgentRow
-                        class="-mt-2.5 pb-2"
+                        class="-mt-2.5 pb-3"
                         :class="{ 'mb-auto': isEmptyChat }"
                         :agent="selected"
                         :is-menu-only="isEmptyChat"

@@ -7,10 +7,8 @@ import Icon from "@components/icon/Icon.vue";
 import { isFocusLeaving } from "@shared/focus";
 
 /**
- * A button that opens a labelled menu: Enter, Space or Down open it on its first item and Up on its last, the arrows
- * move and wrap, typing jumps, Escape closes it with the focus back, and choosing an item closes it. Its items stay
- * mounted, so a form keeps its state. Its panel is fixed to the window beside the button, so a bar that clips or
- * scrolls never cuts it off.
+ * A button that opens a labelled menu: the keys open, move, jump and close it as a menu's do, choosing closes it, its
+ * items stay mounted so a form keeps its state, and its panel is fixed to the window so no bar clips it.
  */
 const props = withDefaults(
     defineProps<{
