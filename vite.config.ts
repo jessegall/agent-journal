@@ -7,12 +7,16 @@ import { bunny } from 'laravel-vite-plugin/fonts';
 import { fileURLToPath } from 'node:url';
 import { defineConfig, lazyPlugins } from 'vite-plus';
 import { domainAliases, watchedModuleRoots } from './vite.domains';
+import { quietReloads } from './vite.quiet-reloads';
 
 export default defineConfig({
     plugins: lazyPlugins(() => [
+        // Development reloads wait until nothing changed for ten seconds, so a burst of edits reloads once.
+        quietReloads(10_000),
         laravel({
             input: ['resources/css/app.css', 'resources/js/app.ts'],
-            refresh: true,
+            // Page reloads after PHP changes come from quietReloads, once files have been still for a while.
+            refresh: false,
             fonts: [
                 bunny('Geist', {
                     weights: [400, 500, 600],

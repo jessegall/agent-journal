@@ -1,6 +1,6 @@
 #!/bin/sh
-# Runs a long-lived PHP command in development and starts it again whenever a PHP file of the project changes.
-# Usage: sh .docker/dev/restart-on-change.sh <command> [arguments...]   (polls every POLL_SECONDS, default 2)
+# Runs a long-lived PHP command in development and starts it again once PHP files changed and then stayed still for
+# QUIET_SECONDS (default 10). Usage: sh .docker/dev/restart-on-change.sh <command> [arguments...]   (POLL_SECONDS: 2)
 set -eu
 
 main() {
@@ -13,6 +13,7 @@ main() {
         sleep "${POLL_SECONDS:-2}"
 
         if has_changes "$stamp" || ! is_running "$child"; then
+            ! has_changes "$stamp" || wait_for_quiet
             touch "$stamp"
             stop_command "$child"
             child=$(start_command "$@")
@@ -38,6 +39,20 @@ has_changes() {
     local changed
     changed=$(find app domain config routes database -newer "$1" -name '*.php' -print 2>/dev/null | head -n 1)
     [ -n "$changed" ] || [ composer.lock -nt "$1" ]
+}
+
+# A burst of edits restarts once: it waits until no PHP file changed for the quiet period.
+wait_for_quiet() {
+    local quiet
+    quiet=$(make_stamp)
+    sleep "${QUIET_SECONDS:-10}"
+
+    while has_changes "$quiet"; do
+        touch "$quiet"
+        sleep "${QUIET_SECONDS:-10}"
+    done
+
+    rm -f "$quiet"
 }
 
 is_running() {
