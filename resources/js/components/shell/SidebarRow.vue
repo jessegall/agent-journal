@@ -20,8 +20,9 @@ const props = defineProps<{
 const isCurrent = computed(() => props.item.key === props.currentKey);
 const count = computed(() => props.counts[props.item.key]);
 const hasCount = computed(() => props.item.isCounted && count.value !== undefined);
+// One box in both widths, so collapsing hides only the labels and never moves an icon.
 const rowClass = computed(() => [
-    props.isMini ? "mx-auto size-[30px] justify-center" : "px-2 py-1.5",
+    "h-8 px-2",
     props.depth > 0 && !props.isMini ? "pl-7" : "",
     isCurrent.value ? "bg-sel font-medium text-text" : "text-text-3",
 ]);

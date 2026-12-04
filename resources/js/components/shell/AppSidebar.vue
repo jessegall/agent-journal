@@ -22,11 +22,10 @@ watch(() => page.url, closeOnPhone);
 <template>
     <aside
         class="relative z-100 flex shrink-0 flex-col border-r border-border bg-side pt-3 pb-3 max-[760px]:hidden"
-        :class="isMini ? 'w-14' : 'w-54'"
+        :class="isMini ? 'w-12' : 'w-54'"
     >
         <div
             class="flex items-center gap-2 overflow-hidden px-4 pt-0.5 pb-3.5 font-semibold whitespace-nowrap text-text"
-            :class="{ 'justify-center px-0': isMini }"
             :title="`Agent journal ${installation.version}`"
         >
             <Logo />
