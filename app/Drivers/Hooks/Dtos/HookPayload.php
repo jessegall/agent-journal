@@ -20,7 +20,6 @@ use App\Support\Inputs\Dtos\HookIdentity;
 use PhpOption\Option;
 use Spatie\LaravelData\Attributes\MapInputName;
 use Spatie\LaravelData\Attributes\Validation\Max;
-use Spatie\LaravelData\Attributes\Validation\Rule;
 use Spatie\LaravelData\Dto;
 use Spatie\LaravelData\Mappers\SnakeCaseMapper;
 use Spatie\LaravelData\Optional;
@@ -44,8 +43,6 @@ final class HookPayload extends Dto
         public readonly string|Optional $prompt = new Optional(),
         public readonly string|Optional $toolName = new Optional(),
         public readonly array|Optional $toolInput = new Optional(),
-        // Claude Code sends the tool's response as an object, Codex as the text the tool printed.
-        #[Rule(new TextOrArrayRule())]
         public readonly array|string|Optional $toolResponse = new Optional(),
         public readonly bool|Optional $stopHookActive = new Optional(),
         public readonly string|Optional $reason = new Optional(),
@@ -67,6 +64,17 @@ final class HookPayload extends Dto
         public readonly string|Optional $cwd = new Optional(),
         public readonly string|Optional|null $lastAssistantMessage = new Optional(),
     ) {}
+
+    /**
+     * Claude Code sends the tool's response as an object and Codex as the text the tool printed, so it is checked as
+     * one or the other: the rules inferred from its two types would ask it to be both.
+     *
+     * @return array<string, list<mixed>>
+     */
+    public static function rules(): array
+    {
+        return ['tool_response' => ['sometimes', new TextOrArrayRule()]];
+    }
 
     /**
      * The agent's last words in the turn that stops, as its driver sends them with the stop; empty when it wrote

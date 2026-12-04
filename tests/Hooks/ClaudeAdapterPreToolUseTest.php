@@ -19,11 +19,11 @@ use Tests\TestCase;
  * child's own tool call are both answered with the journal's refusal before any state listens.
  */
 #[TestsHook(ClaudeAdapter::PROTOCOL, HookEvent::PreToolUse)]
-final class PreToolUseTest extends TestCase
+final class ClaudeAdapterPreToolUseTest extends TestCase
 {
     use CommitsHookRows;
 
-    private const array TABLES = ['agent_stacks', 'hook_calls'];
+    protected const array TABLES = ['agent_stacks', 'hook_calls'];
 
     private const string ROUTE = 'hooks.answer';
 

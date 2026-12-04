@@ -18,7 +18,7 @@ final class AgentNarratedTest extends TestCase
 {
     use CommitsHookRows;
 
-    private const array TABLES = ['activity_entries', 'agent_stacks', 'hook_calls', 'messages'];
+    protected const array TABLES = ['activity_entries', 'agent_stacks', 'hook_calls', 'messages'];
 
     private const string ROUTE = 'hooks.journal.agent-narrated';
 
