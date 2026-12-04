@@ -280,6 +280,7 @@ final class ProcessRun extends JournalModel implements AuthoredModel, ProjectOwn
         $this->started_at = CarbonImmutable::now();
         $this->saveAndAssert();
         $this->raise(new ProcessRunSpawned($this->id));
+        $this->present(RunPresentation::Running);
     }
 
     /**
@@ -337,7 +338,7 @@ final class ProcessRun extends JournalModel implements AuthoredModel, ProjectOwn
         $this->shown_at = $at;
         $this->saveAndAssert();
         $this->raise(new ProcessRunWatched($this->id));
-        $this->present(RunPresentation::Running);
+        $this->present(RunPresentation::Starting);
     }
 
     /**

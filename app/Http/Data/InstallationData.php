@@ -17,5 +17,8 @@ final class InstallationData extends Data
     public function __construct(
         public readonly string $name,
         public readonly string $version,
+        public readonly string $host,
+        public readonly bool $isHosted,
+        public readonly bool $isDevelopment,
     ) {}
 }

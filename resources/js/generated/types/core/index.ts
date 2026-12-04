@@ -1213,7 +1213,6 @@ readonly shown?: ProjectReader,
 readonly exports: ProjectExportRowData[],
 readonly exportRefusal: string | null,
 readonly exportAttempt?: ProjectExportAttemptData,
-readonly isLocalInstallation: boolean,
 readonly githubAccount: RepositoryAccountData,
 readonly machineFolders: HostMachineFolderResource[],
 };
@@ -1384,7 +1383,7 @@ export type RunPage = {
 readonly runId: string,
 readonly run?: RunWindowData,
 };
-export type RunPresentation = 'running' | 'finished' | 'stopped' | 'failed' | 'lost';
+export type RunPresentation = 'starting' | 'running' | 'finished' | 'stopped' | 'failed' | 'lost';
 export type RunResultConflictResource = {
 readonly id: string,
 readonly keptResult: RunLogicalResult,

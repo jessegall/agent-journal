@@ -16,7 +16,6 @@ use App\Drivers\Data\DriverLookData;
 use App\Drivers\DriverService;
 use App\Http\AppContextFreshness;
 use App\Http\ContextLazy;
-use App\Http\Contracts\InstalledVersion;
 use App\Http\Contracts\LivePageProps;
 use App\Http\Data\InstallationData;
 use App\Http\Data\InstallationUpdateNoticeData;
@@ -31,6 +30,7 @@ use App\Http\Navigation\Data\NavigationData;
 use App\Http\Pages\Attributes\Resolver;
 use App\Http\Pages\ListPage\Data\PageActionData;
 use App\Http\Pages\Resolvers\CurrentUserResolver;
+use App\Installation\Contracts\AppContext;
 use App\Problems\Data\ProblemConsoleData;
 use App\Problems\Data\ProblemHelpData;
 use App\Problems\Data\ProblemSummaryData;
@@ -153,8 +153,8 @@ final class AppContextData extends Data
         public readonly NavigationRecords $navigationRecords,
         #[Hidden, FromContainer(SharePolicy::class)]
         public readonly SharePolicy $sharing,
-        #[Hidden, FromContainer(InstalledVersion::class)]
-        public readonly InstalledVersion $version,
+        #[Hidden, FromContainer(AppContext::class)]
+        public readonly AppContext $context,
         #[Hidden, FromContainer(LivePageProps::class)]
         public readonly LivePageProps $live,
         #[Hidden, FromContainer(InstallationUpdates::class)]
@@ -279,7 +279,10 @@ final class AppContextData extends Data
     {
         return InstallationData::from([
             'name' => $this->settings->string($this->core->displayName),
-            'version' => $this->version->label(),
+            'version' => $this->context->version(),
+            'host' => $this->context->host(),
+            'isHosted' => $this->context->isHosted(),
+            'isDevelopment' => $this->context->isDevelopment(),
         ]);
     }
 

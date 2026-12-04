@@ -7,10 +7,12 @@ namespace Domain\Chat\Tests\Machinery;
 use App\Bus\Contracts\CommandBus;
 use App\Messages\Commands\SendMessage\SendMessageCommand;
 use App\Processes\Commands\RecordRunEvents\RecordRunEventsCommand;
+use App\Processes\Commands\StartProcess\StartProcessCommand;
 use App\Processes\Enums\RunEventType;
 use App\Processes\Enums\RunPresentation;
 use App\Processes\Enums\Tone;
 use App\Processes\Models\ProcessRun;
+use App\Shell\Enums\ShellCommandGroup;
 use App\States\Contracts\StateBuilder;
 use App\States\StartPayloads\InboxReading;
 use Domain\Chat\Commands\StartChat\StartChatCommand;
@@ -73,6 +75,39 @@ final class ProcessMarkTest extends TestCase
         $this->assertSame(2, $finished->version);
         $this->assertSame(RunPresentation::Finished, ProcessRun::findForAnyActor($run->id)->presentation);
         $this->assertSame([Tone::Neutral, Tone::Neutral], [$running->shown->tone, $finished->shown->tone]);
+    }
+
+    public function test_a_started_process_shows_starting_until_its_first_part_spawns_then_running(): void
+    {
+        config(['journal.processes.runner' => true]);
+        $this->journal->owner()->agent('Builder')->holdSupervisorStarts();
+        $owner = $this->journal->actorCalled('Owner');
+        $builder = $this->journal->actorCalled('Builder');
+        $chat = $this->journal->actAs('Owner')->run(new StartChatCommand([$owner, $builder]));
+        $this->journal->actAs('Owner')->run(new SendMessageCommand($chat, 'Start the server.'));
+        $reading = $this->app->make(StateBuilder::class)->make(new InboxReading($chat, $builder->actorId()));
+        $this->journal->pushState('Builder', $reading);
+        $this->journal->sessionOf('Builder')->runIn('container-1');
+
+        $start = new StartProcessCommand('sleep 60', 'start the server', ShellCommandGroup::Tool);
+        $number = $this->journal->runAs('Builder', $start)->output;
+        $run = $this->journal->assertSupervisorStarted($number)->runOfOutput($number);
+        $starting = ActivityMark::query()->sole()->shown;
+        $this->spawnRun($run);
+        $running = ActivityMark::query()->sole()->shown;
+
+        $this->assertSame(['Starting', 'Running'], [$starting->status, $running->status]);
+        $this->assertSame(RunPresentation::Running, ProcessRun::findForAnyActor($run->id)->presentation);
+    }
+
+    private function spawnRun(ProcessRun $run): void
+    {
+        $part = ['node' => 1, 'attempt' => 1, 'operation' => 'sleep'];
+        $queue = ['sequence' => 1, 'type' => RunEventType::PartQueued->value, 'part' => $part];
+        $start = ['sequence' => 2, 'type' => RunEventType::PartStartedInside->value, 'part' => $part, 'host' => 'container-1'];
+        $events = json_encode(['events' => [$queue, $start]], JSON_THROW_ON_ERROR);
+
+        $this->app->make(CommandBus::class)->run(new RecordRunEventsCommand($run->id, $events));
     }
 
     private function finishRun(ProcessRun $run): void

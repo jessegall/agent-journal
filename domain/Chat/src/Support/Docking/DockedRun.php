@@ -47,7 +47,7 @@ final readonly class DockedRun implements Dockable
         $hasEnded = $this->run->areLoadedPartsFinal();
         $startedAt = $parts->first()?->started_at;
 
-        $state = $this->stateOf($hasEnded, $last);
+        $state = $this->stateOf($hasEnded, $startedAt === null, $last);
         $details = [];
 
         if ($startedAt !== null) {
@@ -70,11 +70,15 @@ final readonly class DockedRun implements Dockable
     }
 
     /**
-     * Where the run stands: busy while it runs, done once its last part exited cleanly, failed when it exited with an
-     * error or did not exit.
+     * Where the run stands: starting until its first part spawns, busy while it runs, done once its last part exited
+     * cleanly, failed when it exited with an error or did not exit.
      */
-    private function stateOf(bool $hasEnded, PartRun|null $last): StateLabel
+    private function stateOf(bool $hasEnded, bool $isStarting, PartRun|null $last): StateLabel
     {
+        if (! $hasEnded && $isStarting) {
+            return new StateLabel('state', 'Starting', Tone::Note, StateMark::Busy);
+        }
+
         if (! $hasEnded) {
             return new StateLabel('state', 'Running', Tone::Note, StateMark::Busy);
         }

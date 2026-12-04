@@ -29,6 +29,7 @@ const outputState = computed(() => {
     return printedOutput.lines.value.length === 0 ? "empty" : "printed";
 });
 const ending = computed(() => {
+    if (props.command.isRunning && props.command.startedAt === null) return "starting";
     if (props.command.isRunning) return "running";
     if (props.command.exitCode === null || props.command.exitCode === 0) return "";
 

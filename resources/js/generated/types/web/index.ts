@@ -59,6 +59,9 @@ readonly agent: string,
 export type InstallationData = {
 readonly name: string,
 readonly version: string,
+readonly host: string,
+readonly isHosted: boolean,
+readonly isDevelopment: boolean,
 };
 export type InstallationUpdateData = {
 readonly commit: string,

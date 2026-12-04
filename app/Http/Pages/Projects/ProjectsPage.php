@@ -16,7 +16,6 @@ use App\Http\Pages\ListPage\Enums\RowMark;
 use App\Http\Pages\PageObject;
 use App\Http\Pages\Projects\Resolvers\GithubAccountResolver;
 use App\Http\Pages\Projects\Resolvers\HostMachineFoldersResolver;
-use App\Http\Pages\Projects\Resolvers\InstallationIsLocalResolver;
 use App\Http\Pages\Projects\Resolvers\ListedProjectsResolver;
 use App\Http\Pages\Projects\Resolvers\ProjectExportAttemptResolver;
 use App\Http\Pages\Projects\Resolvers\ProjectExportRefusalResolver;
@@ -65,8 +64,6 @@ final class ProjectsPage extends PageObject
         public readonly string|null $exportRefusal,
         #[Resolver(ProjectExportAttemptResolver::class)]
         public readonly ProjectExportAttemptData|Optional $exportAttempt,
-        #[Resolver(InstallationIsLocalResolver::class)]
-        public readonly bool $isLocalInstallation,
         #[Resolver(GithubAccountResolver::class)]
         public readonly RepositoryAccountData $githubAccount,
         #[DataCollectionOf(HostMachineFolderResource::class), Resolver(HostMachineFoldersResolver::class)]

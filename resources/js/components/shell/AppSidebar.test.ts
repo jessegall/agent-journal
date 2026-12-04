@@ -7,7 +7,7 @@ import type { NavigationItemData } from "@/types/generated";
 const page = reactive({
     url: "/plans?state=open",
     props: {
-        installation: { name: "Journal", version: "6" },
+        installation: { name: "Journal", version: "6", host: "journal.example.com", isHosted: true, isDevelopment: false },
         navigation: { items: [], groups: [], current: [] } as {
             items: NavigationItemData[];
             groups: { key: string; label: string }[];

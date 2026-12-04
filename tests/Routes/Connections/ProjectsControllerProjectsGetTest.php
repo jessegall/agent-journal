@@ -95,7 +95,7 @@ final class ProjectsControllerProjectsGetTest extends GuardedRouteEntryTestCase
                 ->where('exportAttempt.status', 'waiting')
                 ->where('exportAttempt.folderName', 'shop')
                 ->missing('exportAttempt.codeDigest')
-                ->where('isLocalInstallation', true)
+                ->where('installation.isHosted', false)
                 ->etc(),
         )->assertViewHas(
             'page',

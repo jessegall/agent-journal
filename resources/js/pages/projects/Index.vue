@@ -19,7 +19,6 @@ const props = defineProps<{
     exports: NonNullable<ProjectsPage["exports"]>;
     exportRefusal?: ProjectsPage["exportRefusal"];
     exportAttempt?: ProjectsPage["exportAttempt"];
-    isLocalInstallation?: ProjectsPage["isLocalInstallation"];
     folderSearch?: FolderSearchData | null;
     githubAccount: ProjectsPage["githubAccount"];
     machineFolders: NonNullable<ProjectsPage["machineFolders"]>;
@@ -68,5 +67,5 @@ const ownLayout = computed(() => shownFolderId.value === null
         </template>
     </ListPageLayout>
     <AddProjectDialog ref="addProject" :exports="exports" :attempt="exportAttempt ?? null"
-        :is-local-installation="isLocalInstallation ?? false" :github-account="githubAccount" :search="folderSearch" />
+        :github-account="githubAccount" :search="folderSearch" />
 </template>

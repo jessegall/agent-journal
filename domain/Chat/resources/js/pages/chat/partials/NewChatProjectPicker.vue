@@ -18,7 +18,7 @@ const props = defineProps<{
 }>();
 
 const page = usePage<
-    Partial<Pick<ProjectsPage, "exports" | "exportAttempt" | "isLocalInstallation" | "githubAccount">> & {
+    Partial<Pick<ProjectsPage, "exports" | "exportAttempt" | "githubAccount">> & {
         folderSearch?: FolderSearchData | null;
     }
 >();
@@ -66,7 +66,7 @@ function openDialog(): void {
 
     isLoading.value = true;
     router.reload({
-        only: ["exports", "exportAttempt", "isLocalInstallation", "githubAccount", "folderSearch"],
+        only: ["exports", "exportAttempt", "githubAccount", "folderSearch"],
         preserveErrors: true,
         onSuccess: async () => {
             await nextTick();
@@ -120,7 +120,6 @@ function openDialog(): void {
             ref="projectDialog"
             :exports="page.props.exports"
             :attempt="page.props.exportAttempt ?? null"
-            :is-local-installation="page.props.isLocalInstallation ?? false"
             :github-account="page.props.githubAccount"
             :search="page.props.folderSearch"
             :refresh-props="['projectChoices']"

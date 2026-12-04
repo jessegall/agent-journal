@@ -42,6 +42,7 @@ final readonly class ProcessMark implements ChatMark
         $presentation = $this->event->presentation;
 
         return match ($presentation) {
+            RunPresentation::Starting => $this->view('Process starting', Tone::Neutral, 'Starting', StateMark::Busy),
             RunPresentation::Running => $this->view('Process running', Tone::Neutral, 'Running', StateMark::Busy),
             RunPresentation::Finished => $this->view('Process finished', Tone::Neutral, 'Finished', StateMark::Done),
             RunPresentation::Stopped => $this->view('Process stopped', Tone::Neutral, 'Stopped', null),

@@ -5,7 +5,12 @@ import Projects from "./Index.vue";
 import { listPageLayout } from "@shared/listPageTesting";
 import type { ProjectReader } from "@shared/CoreTypes";
 
-const pageState = vi.hoisted(() => ({ props: { errors: {} as Record<string, string> } }));
+const pageState = vi.hoisted(() => ({
+    props: {
+        errors: {} as Record<string, string>,
+        installation: { name: "Journal", version: "6", host: "journal.example.com", isHosted: true, isDevelopment: false },
+    },
+}));
 const visits = vi.hoisted(() => ({ visit: vi.fn(), post: vi.fn() }));
 
 vi.mock("@shared/loaders", () => ({
@@ -110,7 +115,10 @@ function mountProjects({ props: { projects, ...props }, global }: ProjectMount) 
 }
 
 describe("the Projects page", () => {
-    afterEach(() => vi.unstubAllGlobals());
+    afterEach(() => {
+        vi.unstubAllGlobals();
+        pageState.props.installation.isHosted = true;
+    });
 
     it("reads the project shown with the agents in it", () => {
         const view = mountProjects({ props: { projects: [shop], shown: reader, machineFolders: [], exports: [], githubAccount } });
@@ -212,11 +220,11 @@ describe("the Projects page", () => {
     });
 
     it("connects a folder of this machine that waits, from the Add project dialog", async () => {
+        pageState.props.installation.isHosted = false;
         const view = mountProjects({
             props: {
                 projects: [shop],
                 shown: reader,
-                isLocalInstallation: true,
                 githubAccount, machineFolders: [], exports: [
                     { id: "notes", name: "notes", machinePath: "/srv/notes", projectId: null, status: null, diagnostic: null, isBound: true },
                     { id: "shop", name: "shop", machinePath: "/srv/shop", projectId: "q", status: "ready", diagnostic: null, isBound: true },
@@ -315,8 +323,9 @@ describe("the Projects page", () => {
 
     it("uses the chosen name to search and confirms the live result without a command", async () => {
         vi.stubGlobal("showDirectoryPicker", async () => ({ name: "shop" }));
+        pageState.props.installation.isHosted = false;
         const view = mountProjects({
-            props: { projects: [shop], shown: reader, machineFolders: [], exports: [], githubAccount, isLocalInstallation: true },
+            props: { projects: [shop], shown: reader, machineFolders: [], exports: [], githubAccount },
             global: DIALOG_INLINE,
         });
         await view.get("[data-page-primary]").trigger("click");
@@ -341,7 +350,7 @@ describe("the Projects page", () => {
 
     it("offers no folder chooser on a server, opens a way on its own screen, and goes back", async () => {
         const view = mountProjects({
-            props: { projects: [shop], shown: reader, machineFolders: [], exports: [], githubAccount, isLocalInstallation: false },
+            props: { projects: [shop], shown: reader, machineFolders: [], exports: [], githubAccount },
             global: DIALOG_INLINE,
         });
 

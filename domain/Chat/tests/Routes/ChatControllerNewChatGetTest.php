@@ -53,11 +53,10 @@ final class ChatControllerNewChatGetTest extends GuardedRouteEntryTestCase
                 ->missing('addAccountForm')
                 ->etc()
                 ->reloadOnly(
-                    ['exports', 'exportAttempt', 'isLocalInstallation', 'githubAccount'],
+                    ['exports', 'exportAttempt', 'githubAccount'],
                     fn (AssertableInertia $reload) => $reload
                         ->has('exports')
                         ->has('exportAttempt')
-                        ->has('isLocalInstallation')
                         ->has('githubAccount'),
                 ),
         )->assertViewHas(

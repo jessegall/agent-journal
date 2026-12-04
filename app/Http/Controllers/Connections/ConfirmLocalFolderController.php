@@ -6,8 +6,8 @@ namespace App\Http\Controllers\Connections;
 
 use App\Bus\Attributes\Dispatches;
 use App\Bus\Contracts\CommandBus;
-use App\Http\Pages\Projects\Resolvers\InstallationIsLocalResolver;
 use App\Http\Responses\PageActionResponses;
+use App\Installation\Contracts\AppContext;
 use App\Projects\Commands\AskProjectExport\AskProjectExportCommand;
 use App\Projects\Project\ConnectFoundFolder;
 use App\Projects\Project\LocalFolderSearch;
@@ -20,7 +20,7 @@ use Illuminate\Validation\ValidationException;
 final readonly class ConfirmLocalFolderController
 {
     public function __construct(
-        private InstallationIsLocalResolver $installation,
+        private AppContext $installation,
         private LocalFolderSearch $search,
         private ProjectExportCatalogue $exports,
         private Dispatcher $jobs,
@@ -30,7 +30,7 @@ final readonly class ConfirmLocalFolderController
     #[Dispatches(AskProjectExportCommand::class)]
     public function __invoke(Request $request, CommandBus $commands): RedirectResponse
     {
-        abort_unless($this->installation->resolve(), 403);
+        abort_if($this->installation->isHosted(), 403);
 
         $request->validate(['id' => ['required', 'ulid'], 'path' => ['required', 'string', 'max:1000']]);
         $path = $request->string('path')->value();

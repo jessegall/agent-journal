@@ -9,6 +9,7 @@ namespace App\Processes\Enums;
  */
 enum RunPresentation: string
 {
+    case Starting = 'starting';
     case Running = 'running';
     case Finished = 'finished';
     case Stopped = 'stopped';
@@ -31,6 +32,6 @@ enum RunPresentation: string
 
     public function hasEnded(): bool
     {
-        return $this !== self::Running;
+        return $this !== self::Starting && $this !== self::Running;
     }
 }

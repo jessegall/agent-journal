@@ -23,7 +23,7 @@ const posts: Array<{ url: string; body: Record<string, unknown>; key: string; ou
 let signedIn = true;
 let profileReady = true;
 const visits: string[] = [];
-const projectDialogProps = shallowRef<Partial<Pick<ProjectsPage, "exports" | "githubAccount" | "isLocalInstallation">>>({});
+const projectDialogProps = shallowRef<Partial<Pick<ProjectsPage, "exports" | "githubAccount">>>({});
 const reloads: Array<{ only: string[]; onSuccess: () => Promise<void>; onFinish: () => void }> = [];
 enableAutoUnmount(afterEach);
 
@@ -74,7 +74,7 @@ vi.mock("@inertiajs/vue3", () => ({
         get props() {
             return {
                 viewer: { type: "owner", id: "user-dialog" },
-                installation: { name: "Journal", version: "6" },
+                installation: { name: "Journal", version: "6", host: "journal.example.com", isHosted: true, isDevelopment: false },
                 drivers: [
                     {
                         family: "claude-code",
@@ -219,12 +219,11 @@ describe("the New chat form", () => {
 
         expect(view.find("[data-new-chat-project]").exists()).toBe(false);
         await view.get("[data-create-project]").trigger("click");
-        expect(reloads[0].only).toEqual(["exports", "exportAttempt", "isLocalInstallation", "githubAccount", "folderSearch"]);
+        expect(reloads[0].only).toEqual(["exports", "exportAttempt", "githubAccount", "folderSearch"]);
 
         projectDialogProps.value = {
             exports: [],
             githubAccount: { isConnected: false },
-            isLocalInstallation: false,
         };
         await reloads[0].onSuccess();
         reloads[0].onFinish();

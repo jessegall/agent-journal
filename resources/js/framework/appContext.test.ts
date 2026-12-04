@@ -14,7 +14,7 @@ const page = reactive<{
     };
 }>({
     props: {
-        installation: { name: "Journal", version: "012345678" },
+        installation: { name: "Journal", version: "012345678", host: "journal.example.com", isHosted: true, isDevelopment: false },
         viewer: { type: "guest", canShare: false },
         drivers: [],
     },
@@ -36,7 +36,7 @@ describe("the app context", () => {
         const context = useAppContext();
 
         page.props.viewer = { type: "owner", id: "user-1", name: "Owner", canShare: true };
-        page.props.installation = { name: "Renamed journal", version: "012345678" };
+        page.props.installation = { name: "Renamed journal", version: "012345678", host: "journal.example.com", isHosted: true, isDevelopment: false };
         page.props.navigation = { items: [], groups: [], current: [] };
 
         expect(context.viewer.value.id).toBe("user-1");

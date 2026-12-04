@@ -32,6 +32,8 @@ vi.mock("@shared/loaders", () => ({
                 commands: [
                     { runId: "run-1", line: "seq 2", isRunning: false, exitCode: 0, startedAt: null },
                     { runId: "run-2", line: "npm test", isRunning: false, exitCode: 1, startedAt: null },
+                    { runId: "run-3", line: "npm run dev", isRunning: true, exitCode: null, startedAt: null },
+                    { runId: "run-4", line: "npm run build", isRunning: true, exitCode: null, startedAt: "2026-12-04T22:00:00Z" },
                 ],
             },
         };
@@ -53,7 +55,12 @@ describe("AgentTerminal", () => {
         await flushPromises();
 
         const lines = panel.findAll("[data-terminal-command]");
-        expect(lines.map((line) => line.text())).toEqual(["$seq 2", "$npm testexit 1"]);
+        expect(lines.map((line) => line.text())).toEqual([
+            "$seq 2",
+            "$npm testexit 1",
+            "$npm run devstarting",
+            "$npm run buildrunning",
+        ]);
         expect(panel.find("[data-terminal-output]").exists()).toBe(false);
 
         await lines[0]?.get("button").trigger("click");

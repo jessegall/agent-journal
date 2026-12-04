@@ -6,6 +6,8 @@ namespace App\Providers;
 
 use App\Data\Validation\BuiltValueRules;
 use App\Domains\Bootstrap\TraitRequirements;
+use App\Installation\Contracts\AppContext;
+use App\Installation\JournalContext;
 use App\Projects\Exceptions\ModelMissing;
 use App\Records\Exceptions\RecordUnavailable;
 use App\Records\MorphAliases;
@@ -28,6 +30,7 @@ class AppServiceProvider extends ServiceProvider
     {
         $this->app->singleton(TraitRequirements::class);
         $this->app->bind(DataValidationRulesResolver::class, BuiltValueRules::class);
+        $this->app->scoped(AppContext::class, JournalContext::class);
 
         // A row a model could not find answers as an unavailable record outside a command too.
         $this->app->afterResolving(Handler::class, function (Handler $handler): void {

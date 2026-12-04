@@ -17,6 +17,7 @@ import OutcomeMark from "@components/feedback/OutcomeMark.vue";
 import OutcomeText from "@components/feedback/OutcomeText.vue";
 import Stack from "@components/layout/Stack.vue";
 import { sendPageAction } from "@shared/pageActions";
+import { useAppContext } from "@shared/appContext";
 import type { ProjectExportAttemptData, ProjectExportRowData } from "@shared/CoreTypes";
 import { connect, folderAttempts, folderSearch } from "@generated/routes/connections/projects";
 import {
@@ -41,13 +42,15 @@ const props = withDefaults(
     defineProps<{
         exports: ProjectExportRowData[];
         attempt: ProjectExportAttemptData | null;
-        isLocalInstallation: boolean;
         githubAccount: RepositoryAccountData;
         search?: FolderSearchData | null;
         refreshProps?: string[];
     }>(),
     { refreshProps: () => [] },
 );
+const { installation } = useAppContext();
+/** Folders on this machine can be linked only when the journal runs on it. */
+const isLocalInstallation = computed(() => !installation.value.isHosted);
 const emit = defineEmits<{ linked: [folderId: string] }>();
 
 type IssuedCommand = { attemptId: string; codeLine: string; expiresAt: string };

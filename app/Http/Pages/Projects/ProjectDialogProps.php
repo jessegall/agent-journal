@@ -7,9 +7,9 @@ namespace App\Http\Pages\Projects;
 use App\Http\Enums\PageData;
 use App\Http\LivePageProps;
 use App\Http\Pages\Projects\Resolvers\GithubAccountResolver;
-use App\Http\Pages\Projects\Resolvers\InstallationIsLocalResolver;
 use App\Http\Pages\Projects\Resolvers\ProjectExportAttemptResolver;
 use App\Http\Pages\Projects\Resolvers\ProjectExportsResolver;
+use App\Installation\Contracts\AppContext;
 use App\Projects\ConnectionsOwnerAccess;
 use App\Projects\Project\LocalFolderSearch;
 use Inertia\ResponseFactory;
@@ -23,7 +23,7 @@ final readonly class ProjectDialogProps
         private ResponseFactory $inertia,
         private LivePageProps $live,
         private ConnectionsOwnerAccess $access,
-        private InstallationIsLocalResolver $installation,
+        private AppContext $installation,
         private ProjectExportsResolver $exports,
         private ProjectExportAttemptResolver $attempt,
         private GithubAccountResolver $github,
@@ -43,7 +43,6 @@ final readonly class ProjectDialogProps
             'exports' => $this->live->mark($this->inertia->optional($this->exports->resolve(...))),
             'exportAttempt' => $this->live->mark($this->inertia->optional($this->attempt->resolve(...))),
             'githubAccount' => $this->live->mark($this->inertia->optional($this->github->resolve(...))),
-            'isLocalInstallation' => $this->inertia->optional($this->installation->resolve(...)),
             ...$this->folderSearch(),
         ];
     }
@@ -53,7 +52,7 @@ final readonly class ProjectDialogProps
      */
     public function folderSearch(): array
     {
-        if (! $this->installation->resolve()) {
+        if ($this->installation->isHosted()) {
             return [];
         }
 

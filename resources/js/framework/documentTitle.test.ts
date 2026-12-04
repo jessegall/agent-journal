@@ -4,7 +4,7 @@ import { useDocumentTitle } from "./documentTitle";
 
 const page = reactive({
     props: {
-        installation: { name: "Journal", version: "6" },
+        installation: { name: "Journal", version: "6", host: "journal.example.com", isHosted: true, isDevelopment: false },
         viewer: { type: "guest", canShare: false },
         drivers: [],
     },

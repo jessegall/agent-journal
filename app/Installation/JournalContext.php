@@ -1,0 +1,60 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Installation;
+
+use App\Http\Contracts\InstalledVersion;
+use App\Installation\Contracts\AppContext;
+use App\Installation\Exceptions\InstallationAddressInvalid;
+use Illuminate\Container\Attributes\Config;
+
+/**
+ * The installation as the journal's config and checkout describe it.
+ */
+final readonly class JournalContext implements AppContext
+{
+    /**
+     * The hosts that name this machine itself.
+     */
+    private const array LOCAL_HOSTS = ['localhost', '127.0.0.1', '[::1]', '::1'];
+
+    private const string DEVELOPMENT_ENVIRONMENT = 'local';
+
+    public function __construct(
+        #[Config('app.url')]
+        private string $address,
+        #[Config('app.env')]
+        private string $environment,
+        private InstalledVersion $installed,
+    ) {}
+
+    public function isHosted(): bool
+    {
+        return ! in_array($this->host(), self::LOCAL_HOSTS, true);
+    }
+
+    /**
+     * @throws InstallationAddressInvalid when app.url names no host
+     */
+    public function host(): string
+    {
+        $host = parse_url($this->address, PHP_URL_HOST);
+
+        if (! is_string($host) || $host === '') {
+            throw InstallationAddressInvalid::withoutHost($this->address);
+        }
+
+        return strtolower($host);
+    }
+
+    public function version(): string
+    {
+        return $this->installed->label();
+    }
+
+    public function isDevelopment(): bool
+    {
+        return $this->environment === self::DEVELOPMENT_ENVIRONMENT;
+    }
+}

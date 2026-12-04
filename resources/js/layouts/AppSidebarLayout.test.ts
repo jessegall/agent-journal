@@ -7,7 +7,7 @@ import { shell } from "@components/shell/shellTesting";
 
 const props = reactive<Record<string, unknown>>({
     shell,
-    installation: { name: "Journal", version: "6", canRunOnMachine: false },
+    installation: { name: "Journal", version: "6", host: "journal.example.com", isHosted: true, isDevelopment: false },
 });
 
 vi.mock("@inertiajs/vue3", () => ({
