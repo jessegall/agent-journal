@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Top bar search</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+.t-light{--bg:#ffffff;--raised:#f7f6f4;--hover:#efedea;--sel:#e8e5e1;--skel:#ebe8e4;--border:#e9e6e2;--border-2:#dcd8d3;--border-3:#ccc7c1;--line:#e9e6e2;--text:#1c1a18;--text-2:#4a4540;--text-3:#625c56;--text-4:#6f6962;--brand:#262422;--focus:#262422;--pop:0 6px 20px rgba(20,22,30,.13)}
+.t-dark{--bg:#141312;--raised:#1a1817;--hover:#201e1c;--sel:#252220;--skel:#24211f;--border:#282523;--border-2:#33302d;--border-3:#3f3b37;--line:#252220;--text:#e9e6e2;--text-2:#b0aaa3;--text-3:#a09a93;--text-4:#9a948d;--brand:#e8e6e3;--focus:#e8e6e3;--pop:0 8px 22px rgba(0,0,0,.5)}
+.ib{width:20px;height:20px;border:0;border-radius:6px;background:transparent;color:var(--text-3);display:inline-flex;align-items:center;justify-content:center;padding:0;cursor:pointer;position:relative}
+.ib:hover{background:var(--hover);color:var(--text)}
+.ib26{width:26px;height:26px}
+.mi{display:flex;align-items:center;gap:9px;width:100%;padding:6px 8px;border:0;border-radius:6px;background:transparent;color:var(--text-2);font:inherit;font-size:12px;text-align:left;cursor:pointer}
+.mi:hover{background:var(--hover)}
+.row{display:flex;flex-direction:column;gap:1px;width:100%;padding:6px 8px;border:0;border-radius:6px;background:transparent;font:inherit;text-align:left;cursor:pointer}
+.row:hover{background:var(--hover)}
+input.sf::placeholder{color:var(--text-4)}
+</style>
+</helmet>
+<div class="{{themeClass}}" style="width: 1100px; height: 520px; position: relative; overflow: hidden; background: var(--bg); color: var(--text); font-family: 'Geist', -apple-system, 'Segoe UI', system-ui, sans-serif; font-size: 13px; line-height: 1.45; -webkit-font-smoothing: antialiased">
+  <header style="height: 40px; box-sizing: border-box; display: flex; align-items: center; gap: 8px; padding: 0 16px; border-bottom: 1px solid var(--border); color: var(--text-2)">
+    <span style="width: 8px; height: 8px; border-radius: 2px; background: var(--brand)"></span>
+    <span>Agent Journal</span><span style="color: var(--text-4)">/</span><span style="font-weight: 500; color: var(--text)">Tasks</span>
+    <span style="flex: 1"></span>
+    <button type="button" style="height: 24px; padding: 0 9px; border: 0; border-radius: 7px; background: transparent; color: var(--text-2); font: inherit; font-size: 12px; display: inline-flex; align-items: center; gap: 6px">All projects<svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 6.5l3 3 3-3"/></svg></button>
+    <div style="position: relative; width: 288px; display: flex; align-items: center">
+      <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="position: absolute; left: 10px; color: var(--text-3); pointer-events: none"><circle cx="7" cy="7" r="4.25"/><path d="M10.25 10.25L13.5 13.5"/></svg>
+      <input class="sf" type="text" role="combobox" aria-label="Search" aria-expanded="{{panelOpen}}" autocomplete="off" placeholder="{{placeholder}}" value="{{words}}" onInput="{{type}}" onFocus="{{focus}}" style="{{fieldStyle}}"/>
+      <sc-if value="{{showFilter}}" hint-placeholder-val="{{ true }}">
+        <button type="button" class="ib" aria-label="{{filterLabel}}" title="{{filterLabel}}" aria-haspopup="menu" aria-expanded="{{menuOpen}}" onClick="{{toggleMenu}}" style="{{filterStyle}}">
+          <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 3.5h11L9.2 8.6v4.2l-2.4 1.2V8.6z"/></svg>
+          <sc-if value="{{filtered}}" hint-placeholder-val="{{ false }}"><span aria-hidden="true" style="position: absolute; top: 1px; right: 1px; width: 6px; height: 6px; border-radius: 50%; background: var(--brand); box-shadow: 0 0 0 1.5px var(--sel)"></span></sc-if>
+        </button>
+      </sc-if>
+    </div>
+    <button type="button" class="ib ib26" aria-label="Open commands"><svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" aria-hidden="true"><path d="M3 3.5h10M3 8h10M3 12.5h6"/></svg></button>
+    <button type="button" class="ib ib26" aria-label="Keyboard help"><svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" aria-hidden="true"><circle cx="8" cy="8" r="5.75"/><path d="M6.3 6.4a1.8 1.8 0 1 1 2.4 1.7c-.5.2-.7.6-.7 1.1M8 11.2v.1"/></svg></button>
+    <button type="button" class="ib ib26" aria-label="Notifications"><svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 11V7.5a3.5 3.5 0 0 1 7 0V11l1 1.5h-9z"/><path d="M6.8 13.5a1.3 1.3 0 0 0 2.4 0"/></svg></button>
+    <button type="button" class="ib ib26" aria-label="Color scheme"><svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><circle cx="8" cy="8" r="5.5"/><path d="M8 2.5v11a5.5 5.5 0 0 0 0-11z" fill="currentColor"/></svg></button>
+    <button type="button" class="ib ib26" aria-label="Full screen"><svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" aria-hidden="true"><path d="M3 9V3h6M13 7v6H7"/></svg></button>
+    <button type="button" class="ib ib26" aria-label="Sign out"><svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" aria-hidden="true"><path d="M8 2.5V8M4.6 4.6a4.8 4.8 0 1 0 6.8 0"/></svg></button>
+  </header>
+
+  <div style="padding: 0 16px; height: 52px; display: flex; align-items: center; border-bottom: 1px solid var(--line); font-size: 16px; font-weight: 600">Tasks</div>
+  <div style="display: flex; flex-direction: column">
+    <sc-for list="{{skeleton}}" as="s" hint-placeholder-count="6">
+      <div style="padding: 10px 16px; border-bottom: 1px solid var(--line); display: flex; flex-direction: column; gap: 6px"><span style="height: 10px; width: {{s.a}}; border-radius: 4px; background: var(--skel)"></span><span style="height: 8px; width: {{s.b}}; border-radius: 4px; background: var(--skel)"></span></div>
+    </sc-for>
+  </div>
+
+  <sc-if value="{{menuOpen}}" hint-placeholder-val="{{ false }}">
+    <div role="menu" aria-label="Search in" style="position: absolute; top: 44px; left: 660px; width: 220px; box-sizing: border-box; padding: 6px; background: var(--raised); border: 1px solid var(--border-2); border-radius: 9px; box-shadow: var(--pop)">
+      <div style="padding: 6px 8px 4px; font-size: 10.5px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--text-3)">Search in</div>
+      <sc-for list="{{kinds}}" as="k" hint-placeholder-count="9">
+        <sc-if value="{{k.sepBefore}}" hint-placeholder-val="{{ false }}"><div role="separator" style="height: 1px; margin: 4px 0; background: var(--line)"></div></sc-if>
+        <button type="button" class="mi" role="menuitemradio" aria-checked="{{k.checked}}" onClick="{{k.pick}}" style="{{k.style}}">
+          <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{k.d}}"/></svg>
+          <span style="flex: 1">{{k.label}}</span>
+          <sc-if value="{{k.checked}}" hint-placeholder-val="{{ false }}"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.8 8.3l2.6 2.6 5.8-6.1"/></svg></sc-if>
+        </button>
+      </sc-for>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{panelOpen}}" hint-placeholder-val="{{ false }}">
+    <div role="region" aria-label="Search results" style="position: absolute; top: 44px; left: 368px; width: 512px; box-sizing: border-box; padding: 6px; background: var(--raised); border: 1px solid var(--border-2); border-radius: 9px; box-shadow: var(--pop); display: flex; flex-direction: column">
+      <sc-if value="{{filtered}}" hint-placeholder-val="{{ false }}">
+        <div style="display: flex; align-items: center; gap: 6px; padding: 4px 8px 6px; font-size: 12px; color: var(--text-3)">
+          <span>Searching only</span>
+          <button type="button" aria-label="{{clearLabel}}" title="{{clearLabel}}" onClick="{{clear}}" style="height: 20px; display: inline-flex; align-items: center; gap: 4px; padding: 0 4px 0 6px; border: 1px solid var(--border-2); border-radius: 4px; background: transparent; color: var(--text-2); font: inherit; font-size: 11.5px; cursor: pointer">{{filterName}}<svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg></button>
+          <span style="flex: 1"></span><span>{{countLine}}</span>
+        </div>
+      </sc-if>
+      <sc-if value="{{tooShort}}" hint-placeholder-val="{{ false }}">
+        <p role="status" style="margin: 0; padding: 8px 12px; font-size: 12px; color: var(--text-3)">Type at least two characters to search.</p>
+      </sc-if>
+      <div role="listbox" aria-label="Search results" style="display: flex; flex-direction: column">
+        <sc-for list="{{hits}}" as="h" hint-placeholder-count="5">
+          <button type="button" class="row" role="option" aria-selected="{{h.active}}" style="{{h.style}}">
+            <span style="font-size: 13px; color: var(--text)">{{h.title}}</span>
+            <span style="font-size: 12px; color: var(--text-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 480px">{{h.kind}} · {{h.pre}}<mark style="background: transparent; font-weight: 500; color: var(--text-2)">{{h.match}}</mark>{{h.post}}</span>
+          </button>
+        </sc-for>
+      </div>
+      <sc-if value="{{noResults}}" hint-placeholder-val="{{ false }}">
+        <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 8px 12px; font-size: 12px; color: var(--text-3)">
+          <span role="status">{{noResultsLine}}</span>
+          <sc-if value="{{filtered}}" hint-placeholder-val="{{ false }}"><button type="button" onClick="{{clear}}" style="height: 24px; padding: 0 9px; border: 1px solid var(--border-2); border-radius: 7px; background: transparent; color: var(--text-2); font: inherit; font-size: 12px; cursor: pointer">Search all records</button></sc-if>
+        </div>
+      </sc-if>
+    </div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["light","dark"],"default":"light"},"scenario":{"editor":"enum","options":["idle","focused","typing","menu","filtered","empty","idleFiltered"],"default":"idle"},"$preview":{"width":1100,"height":520}}'>
+const KINDS = [
+  { key: null, label: 'All records', d: 'M3 3.5h10M3 8h10M3 12.5h10' },
+  { key: 'task', label: 'Tasks', d: 'M2.25 8a5.75 5.75 0 1 0 11.5 0a5.75 5.75 0 1 0 -11.5 0M5.6 8.1l1.7 1.7 3.2-3.5' },
+  { key: 'log', label: 'Task log lines', d: 'M2.6 8a5.4 5.4 0 1 0 1.6-3.8M2.4 2.6v2.6H5M8 5.2V8l1.9 1.3' },
+  { key: 'plan', label: 'Plans', d: 'M4 14V2.5M4 3h7.5l-1.5 2.75 1.5 2.75H4' },
+  { key: 'message', label: 'Messages', d: 'M2.5 3h11v7.5H8L5 13v-2.5H2.5z' },
+  { key: 'document', label: 'Documents', d: 'M4 1.8h5.5L12.5 5v9.2H4V1.8ZM9.5 1.8V5h3' },
+  { key: 'report', label: 'Reports', d: 'M4 1.8h5.5L12.5 5v9.2H4V1.8ZM9.5 1.8V5h3M6 8.5h4M6 11h4' },
+  { key: 'memory', label: 'Memories', d: 'M8 2.2a3.3 3.3 0 0 0-3.3 3.3c0 1.2.6 2 1.2 2.7.4.5.6 1 .6 1.6h3c0-.6.2-1.1.6-1.6.6-.7 1.2-1.5 1.2-2.7A3.3 3.3 0 0 0 8 2.2ZM6.5 12.2h3M7 14h2' },
+  { key: 'rule', label: 'Rules', d: 'M3 3.5h10M3 8h10M3 12.5h6' },
+];
+const HITS = [
+  { key: 'task', kind: 'Tasks', title: 'Task 4711 · Fix the host socket reconnect', pre: '…after a restart the host’s ', match: 'socket', post: ' closes and the page stops updating' },
+  { key: 'plan', kind: 'Plans', title: 'Plan 212 · Host connection rewrite', pre: '…phase 2 moves the relay onto one ', match: 'socket', post: ' per host' },
+  { key: 'message', kind: 'Messages', title: 'Message 50980', pre: 'The ', match: 'socket', post: ' keeps dropping when the laptop sleeps' },
+  { key: 'task', kind: 'Tasks', title: 'Task 4650 · Unix socket path for the Docker client', pre: '…read the ', match: 'socket', post: ' path from the host settings' },
+  { key: 'document', kind: 'Documents', title: 'Doc 198 · Docker Engine API over its socket', pre: '…every request goes to the unix ', match: 'socket', post: ' through the HTTP client' },
+  { key: 'log', kind: 'Task log lines', title: 'Task 4711, log line 6', pre: '', match: 'Socket', post: ' reopened after 3 tries' },
+  { key: 'memory', kind: 'Memories', title: 'Memory 77 · The host talks over one socket', pre: '…one ', match: 'socket', post: ' per host, opened at boot' },
+];
+const PRESETS = {
+  idle: { words: '', focused: false, menu: false, filter: null },
+  focused: { words: '', focused: true, menu: false, filter: null },
+  typing: { words: 'socket', focused: true, menu: false, filter: null },
+  menu: { words: '', focused: true, menu: true, filter: null },
+  filtered: { words: 'socket', focused: true, menu: false, filter: 'task' },
+  empty: { words: 'zebra crossing', focused: true, menu: false, filter: 'task' },
+  idleFiltered: { words: '', focused: false, menu: false, filter: 'task' },
+};
+class Component extends DCLogic {
+  current() { return this.state && this.state.live ? this.state : (PRESETS[this.props.scenario] || PRESETS.idle); }
+  change(patch) { this.setState(Object.assign({}, this.current(), patch, { live: true })); }
+  renderVals() {
+    const s = this.current();
+    const kind = KINDS.find((k) => k.key === s.filter) || KINDS[0];
+    const filtered = s.filter !== null;
+    const typed = s.words.trim().length > 0;
+    const tooShort = typed && s.words.trim().length < 2;
+    const panelOpen = s.focused && typed && !s.menu;
+    const matches = s.words.trim().toLowerCase() === 'zebra crossing' ? [] : HITS.filter((h) => !filtered || h.key === s.filter);
+    const hits = panelOpen && !tooShort ? matches : [];
+    const showFilter = s.focused || filtered;
+    const pressed = filtered || s.menu;
+    return {
+      themeClass: this.props.theme === 'dark' ? 't-dark' : 't-light',
+      words: s.words,
+      placeholder: filtered ? 'Search ' + kind.label.toLowerCase() : 'Search',
+      fieldStyle: 'width: 100%; height: 28px; box-sizing: border-box; padding: 0 ' + (showFilter ? '30px' : '9px') + ' 0 28px; border: 1px solid var(--border-3); border-radius: 8px; background: var(--bg); color: var(--text); font: inherit; font-size: 12.5px; outline: ' + (s.focused ? '2px solid var(--focus)' : 'none') + '; outline-offset: 1px',
+      showFilter, filtered, menuOpen: s.menu, panelOpen, tooShort,
+      filterStyle: 'position: absolute; right: 4px; ' + (pressed ? 'background: var(--sel); color: var(--text)' : ''),
+      filterLabel: filtered ? 'Filter: ' + kind.label : 'Filter by type',
+      filterName: kind.label,
+      clearLabel: 'Remove the filter ' + kind.label,
+      countLine: hits.length === 1 ? '1 result' : hits.length + ' results',
+      noResults: panelOpen && !tooShort && hits.length === 0,
+      noResultsLine: filtered ? 'No ' + kind.label.toLowerCase() + ' match “' + s.words.trim() + '”' : 'No matches for “' + s.words.trim() + '”',
+      hits: hits.map((h, i) => Object.assign({}, h, { active: i === 0, style: i === 0 ? 'background: var(--sel)' : '' })),
+      kinds: KINDS.map((k, i) => ({ label: k.label, d: k.d, sepBefore: i === 1, checked: k.key === s.filter, style: k.key === s.filter ? 'background: var(--sel); color: var(--text)' : '', pick: () => this.change({ filter: k.key, menu: false, focused: true }) })),
+      skeleton: [{ a: '38%', b: '62%' }, { a: '44%', b: '50%' }, { a: '30%', b: '58%' }, { a: '41%', b: '66%' }, { a: '35%', b: '48%' }, { a: '46%', b: '60%' }],
+      type: (e) => this.change({ words: e.target.value, focused: true, menu: false }),
+      focus: () => this.change({ focused: true }),
+      toggleMenu: () => this.change({ menu: !s.menu, focused: true }),
+      clear: () => this.change({ filter: null, menu: false }),
+    };
+  }
+}
+</script>
+</body>
+</html>
