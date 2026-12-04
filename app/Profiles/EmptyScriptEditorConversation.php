@@ -15,6 +15,11 @@ final readonly class EmptyScriptEditorConversation implements ScriptEditorConver
         return Optional::create();
     }
 
+    public function panelLabel(): string
+    {
+        return '';
+    }
+
     public function conversation(ProfileKey $profile): Optional
     {
         return Optional::create();

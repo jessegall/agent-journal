@@ -25,6 +25,11 @@ use Illuminate\Database\Eloquent\Builder;
  */
 final readonly class ChatDirectory
 {
+    /**
+     * The most chats one agent's activity is shown in.
+     */
+    private const int MOST_AGENT_CHATS = 20;
+
     public function __construct(
         private CurrentActor $actors,
         private InboxEligibility $eligibility,
@@ -41,6 +46,18 @@ final readonly class ChatDirectory
         $inbox = Inbox::findAddressedTo(new InboxMembers($members));
 
         return $inbox !== null && ! ScriptEditorBinding::isEditorInbox($inbox->id) ? $inbox : null;
+    }
+
+    /**
+     * The chats an agent takes part in, where what it does beside talking is shown; its own mail inbox is none.
+     *
+     * @return list<string>
+     */
+    public function chatIdsOf(ActorReference $agent): array
+    {
+        $chats = self::conversations()->attachedTo($agent)->oldestFirst()->limit(self::MOST_AGENT_CHATS);
+
+        return array_values($chats->pluck('id')->all());
     }
 
     /**

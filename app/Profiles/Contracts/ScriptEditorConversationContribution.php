@@ -12,5 +12,10 @@ interface ScriptEditorConversationContribution
 {
     public function panel(): string|Optional;
 
+    /**
+     * The label of the panel's tab beside the script; empty when no panel is given.
+     */
+    public function panelLabel(): string;
+
     public function conversation(ProfileKey $profile): Data|Optional;
 }

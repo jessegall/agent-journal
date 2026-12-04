@@ -31,14 +31,14 @@ const detail: ProfileDetail = {
 
 describe("the Profiles page", () => {
     it("links each profile to its own address and asks to choose one", () => {
-        const view = mount(Profiles, { props: { layout, shown: undefined } });
+        const view = mount(Profiles, { props: { layout, texts: {}, shown: undefined } });
 
         expect(view.get("[data-profiles] a").attributes("href")).toBe("/accounts/profiles/agent");
         expect(view.find("[data-reader-start]").exists()).toBe(true);
     });
 
     it("reads the profile named with the rules it works under", () => {
-        const view = mount(Profiles, { props: { layout, shown: detail } });
+        const view = mount(Profiles, { props: { layout, texts: {}, shown: detail } });
 
         expect(view.get("[data-profile-reader]").text()).toContain("Strongest");
         expect(view.get("[data-profile-rules]").text()).toContain("Plain words");
@@ -46,7 +46,7 @@ describe("the Profiles page", () => {
 
     it("says only that a retired profile is retired", () => {
         const view = mount(Profiles, {
-            props: { layout, shown: { ...detail, isRetired: true } },
+            props: { layout, texts: {}, shown: { ...detail, isRetired: true } },
         });
 
         expect(view.find("[data-profile-retired]").exists()).toBe(true);

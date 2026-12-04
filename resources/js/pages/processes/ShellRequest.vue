@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { provideHostProp } from "@shared/hostProp";
 import PageHeader from "@components/reader/PageHeader.vue";
-import ScrollPage from "@components/reader/ScrollPage.vue";
+import ScrollPage from "./partials/ScrollPage.vue";
 import type { ShellRequestPage } from "@shared/CoreTypes";
 import RequestWindow from "./partials/RequestWindow.vue";
 

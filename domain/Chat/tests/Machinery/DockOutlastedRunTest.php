@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Tests\Machinery;
 
-use App\Actors\ActorReference;
 use App\Processes\Models\ProcessRun;
+use Domain\Chat\Commands\StartChat\StartChatCommand;
 use Domain\Chat\Enums\ChatMessageType;
 use Domain\Chat\Listeners\DockOutlastedRun;
 use Domain\Chat\Models\ChatMessage;
@@ -30,15 +30,23 @@ final class DockOutlastedRunTest extends TestCase
 
     public function test_a_long_command_docks_in_the_agents_chat_with_one_mark(): void
     {
-        $journal = $this->journal->owner()->agent('Builder')->actAs('Builder')->processRun('Build', 'sleep 60')
+        $this->journal->owner()->agent('Builder');
+        $chat = $this->chatWithBuilder();
+        $journal = $this->journal->actAs('Builder')->processRun('Build', 'sleep 60')
             ->outlastedRun('Build')->heartbeatOfRun('Build');
         $run = $journal->processRunCalled('Build');
-        $chat = $journal->inboxes()->defaultOf(ActorReference::of($journal->agentCalled('Builder')))->id;
 
         $docked = DockPlacement::query()->where('inbox_id', $chat)->where('dockable_id', $run->id)->sole();
         $mark = ChatMessage::query()->where('inbox_id', $chat)->where('source_id', $run->id)->sole();
 
         $this->assertSame(ProcessRun::linkType(), $docked->dockable_type);
         $this->assertSame(ChatMessageType::Event, $mark->type);
+    }
+
+    private function chatWithBuilder(): string
+    {
+        $members = [$this->journal->actorCalled('Owner'), $this->journal->actorCalled('Builder')];
+
+        return $this->journal->run(new StartChatCommand($members));
     }
 }

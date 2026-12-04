@@ -57,8 +57,7 @@ abstract class PageObject extends Data
     {
         $container = Container::getInstance();
         $live = $container->make(LivePageProps::class);
-        $liveProps = $this->liveProps();
-        $props = $liveProps === [] ? $this : $live->page($this, $liveProps);
+        $props = $this->propsWith($live);
         $response = $container->make(ResponseFactory::class)->render($this->component(), $props);
         $response->with($this->extraProps($live));
         $title = $this->tabTitle();
@@ -68,5 +67,21 @@ abstract class PageObject extends Data
         }
 
         return $response->toResponse($request);
+    }
+
+    /**
+     * The page as it renders: itself, or its live props marked live for the viewer when it has any.
+     *
+     * @return self|array<string, mixed>
+     */
+    private function propsWith(LivePageProps $live): self|array
+    {
+        $liveProps = $this->liveProps();
+
+        if ($liveProps === []) {
+            return $this;
+        }
+
+        return $live->page($this, $liveProps);
     }
 }

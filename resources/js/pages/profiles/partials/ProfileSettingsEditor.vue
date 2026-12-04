@@ -239,7 +239,7 @@ const changed = (field: keyof Settings) => editing.value && JSON.stringify(form.
                 <span v-else>{{ shown.label }}</span>
             </SettingRow>
             <SettingRow :title="texts.description" :hint="texts.descriptionHint" :change-label="changed('description')">
-                <Textarea v-if="editing" v-model="form.description" :aria-label="texts.description" :disabled="isBusy" rows="2" />
+                <Textarea v-if="editing" v-model="form.description" :aria-label="texts.description" :disabled="isBusy" :rows="2" />
                 <span v-else>{{ shown.description }}</span>
             </SettingRow>
             <SettingRow :title="texts.key" :hint="texts.keyHint"><code data-profile-key>{{ profile.key }}</code></SettingRow>

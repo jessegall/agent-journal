@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Tests\Machinery;
 
-use App\Actors\ActorReference;
 use App\Processes\Commands\StartProcess\StartProcessCommand;
 use App\Processes\Models\ProcessRun;
 use App\Shell\Enums\ShellCommandGroup;
+use Domain\Chat\Commands\StartChat\StartChatCommand;
 use Domain\Chat\Enums\ChatMessageType;
 use Domain\Chat\Listeners\DockStartedProcess;
 use Domain\Chat\Models\ChatMessage;
@@ -41,14 +41,21 @@ final class DockStartedProcessTest extends TestCase
 
     public function test_a_started_process_docks_in_the_agents_chat_with_one_mark(): void
     {
+        $chat = $this->chatWithBuilder();
         $number = $this->journal->runAs('Builder', new StartProcessCommand('cat composer.json', ShellCommandGroup::Tool));
         $run = $this->journal->runOfOutput($number);
-        $chat = $this->journal->inboxes()->defaultOf(ActorReference::of($this->journal->agentCalled('Builder')))->id;
 
         $docked = DockPlacement::query()->where('inbox_id', $chat)->where('dockable_id', $run->id)->sole();
         $mark = ChatMessage::query()->where('inbox_id', $chat)->where('source_id', $run->id)->sole();
 
         $this->assertSame(ProcessRun::linkType(), $docked->dockable_type);
         $this->assertSame(ChatMessageType::Event, $mark->type);
+    }
+
+    private function chatWithBuilder(): string
+    {
+        $members = [$this->journal->actorCalled('Owner'), $this->journal->actorCalled('Builder')];
+
+        return $this->journal->run(new StartChatCommand($members));
     }
 }

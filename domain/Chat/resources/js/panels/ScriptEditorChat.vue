@@ -13,6 +13,30 @@ import { computed, onMounted, ref } from "vue";
 import ChatPane from "../pages/chat/ChatPane.vue";
 
 const props = defineProps<{ workingVersion: number; texts: Record<string, string>; hasTests: boolean }>();
+
+// The panel's own words; the page's texts give only the shared ones, Try again and the unanswered notice.
+const words = {
+    title: "Write this script with the script editor agent",
+    detail: "A chat of its own, just for this script. It appears only here.",
+    agent: "Script editor agent",
+    profile: "script-editor",
+    knowledge: "Knows the keywords, hook moments, events, objects and commands for this script.",
+    reads: "Reads this draft",
+    writes: "Writes into this draft as changes you can undo",
+    checks: "Checks the script before it answers",
+    tests: "Tests against the fake driver, with results under Test",
+    saves: "Saves a revision when you ask it to",
+    limits: "Its tools are limited to this draft and chat.",
+    start: "Start the chat",
+    newChat: "New chat",
+    remove: "End and remove",
+    stopped: "The chat stopped",
+    wake: "Send a message to wake the script editor.",
+    refused: "The chat could not be changed.",
+    loading: "Loading the script editor chat…",
+    readFailed: "The chat could not be read",
+    testResults: "See test results",
+};
 const emit = defineEmits<{ showTests: [] }>();
 const page = usePage<{ editorConversation?: ScriptEditorChatData }>();
 const editor = computed(() => page.props.editorConversation);
@@ -21,7 +45,7 @@ const readFailed = ref(false);
 const notice = ref("");
 const agent = computed(() => editor.value?.chat?.agents.find(({ id }) => id === editor.value?.chat?.selectedAgentId));
 const capabilities = computed(() => [
-    props.texts.chatReads, props.texts.chatWrites, props.texts.chatChecks, props.texts.chatTests, props.texts.chatSaves,
+    words.reads, words.writes, words.checks, words.tests, words.saves,
 ]);
 
 function load(): void {
@@ -45,7 +69,7 @@ function change(address: string): void {
     notice.value = "";
     isSubmitting.value = true;
     keyedPost(address, {}, crypto.randomUUID(), {
-        onRefused: (reason) => (notice.value = reason ?? props.texts.chatRefused),
+        onRefused: (reason) => (notice.value = reason ?? words.refused),
         onUncertain: () => (notice.value = props.texts.noAnswer),
         onFinish: () => (isSubmitting.value = false),
     }, ["editorConversation"]);
@@ -62,17 +86,17 @@ function loadDock(token: string): void {
         <template v-if="editor.chat">
             <header class="flex flex-wrap items-center gap-2 border-b border-line px-4 pb-2.5">
                 <div class="mr-auto flex min-w-0 flex-col">
-                    <h2 class="text-body font-semibold">{{ texts.chatAgent }}</h2>
+                    <h2 class="text-body font-semibold">{{ words.agent }}</h2>
                     <StateBadge v-if="agent" :label="agent.status.label" :tone="agent.status.sessionStatus === 'working' ? 'busy' : 'quiet'" />
                 </div>
                 <Button v-if="editor.replaceAddress" size="sm" variant="bordered" :disabled="isSubmitting" @click="change(editor.replaceAddress)">
-                    {{ texts.chatNew }}
+                    {{ words.newChat }}
                 </Button>
                 <Button v-if="editor.removeAddress" size="sm" variant="bordered" :disabled="isSubmitting" @click="change(editor.removeAddress)">
-                    {{ texts.chatRemove }}
+                    {{ words.remove }}
                 </Button>
             </header>
-            <StatusBanner v-if="editor.isStopped" :title="texts.chatStopped" :detail="texts.chatWake" class="m-4" />
+            <StatusBanner v-if="editor.isStopped" :title="words.stopped" :detail="words.wake" class="m-4" />
             <ChatPane
                 :chat="editor.chat"
                 :load-more="loadDock"
@@ -81,36 +105,36 @@ function loadDock(token: string): void {
                 :editor-placement="editor.placement ?? undefined"
             />
             <div v-if="hasTests" class="flex justify-end border-t border-line px-4 py-2">
-                <Button size="sm" variant="bordered" @click="emit('showTests')">{{ texts.chatTestResults }}</Button>
+                <Button size="sm" variant="bordered" @click="emit('showTests')">{{ words.testResults }}</Button>
             </div>
         </template>
         <section v-else class="space-y-2 px-4 pb-4">
-            <h2 class="text-body font-semibold">{{ texts.chatTitle }}</h2>
-            <p class="text-small text-text-3">{{ texts.chatDetail }}</p>
-            <SettingGroup :label="texts.chatAgent">
+            <h2 class="text-body font-semibold">{{ words.title }}</h2>
+            <p class="text-small text-text-3">{{ words.detail }}</p>
+            <SettingGroup :label="words.agent">
                 <div class="space-y-2 p-3">
                     <div class="flex items-center justify-between gap-2">
-                        <p class="text-field font-semibold">{{ texts.chatAgent }}</p>
-                        <Chip><code>{{ texts.chatProfile }}</code></Chip>
+                        <p class="text-field font-semibold">{{ words.agent }}</p>
+                        <Chip><code>{{ words.profile }}</code></Chip>
                     </div>
-                    <p class="text-small text-text-2">{{ texts.chatKnowledge }}</p>
+                    <p class="text-small text-text-2">{{ words.knowledge }}</p>
                     <ul class="space-y-1 text-small">
                         <li v-for="capability in capabilities" :key="capability" class="flex items-start gap-2">
                             <Icon name="tick" :size="13" class="text-tone-good" /> {{ capability }}
                         </li>
                         <li class="flex items-start gap-2 text-text-3">
-                            <Icon name="lock" :size="13" /> {{ texts.chatLimits }}
+                            <Icon name="lock" :size="13" /> {{ words.limits }}
                         </li>
                     </ul>
                 </div>
             </SettingGroup>
             <div class="flex justify-end">
-                <Button variant="primary" :pending="isSubmitting" @click="change(editor.startAddress)">{{ texts.chatStart }}</Button>
+                <Button variant="primary" :pending="isSubmitting" @click="change(editor.startAddress)">{{ words.start }}</Button>
             </div>
         </section>
     </div>
-    <StatusBanner v-else-if="readFailed" :title="texts.chatReadFailed" tone="danger" class="mx-4">
+    <StatusBanner v-else-if="readFailed" :title="words.readFailed" tone="danger" class="mx-4">
         <template #actions><Button size="sm" variant="bordered" @click="load">{{ texts.retry }}</Button></template>
     </StatusBanner>
-    <SkeletonLines v-else :count="4" :label="texts.chatLoading" />
+    <SkeletonLines v-else :count="4" :label="words.loading" />
 </template>

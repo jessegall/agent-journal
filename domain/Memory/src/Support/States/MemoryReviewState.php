@@ -220,9 +220,21 @@ final class MemoryReviewState extends AgentState implements BaseState, Instructi
         }
 
         $allowance = self::TOOLS_AFTER_MARK[$crossed];
-        $this->toolsLeft = $this->isWaitingOnAgent() ? min($this->toolsLeft, $allowance) : $allowance;
+        $this->toolsLeft = $this->toolsLeftWithin($allowance);
         $this->openMark = $crossed;
         $this->isAnnounced = false;
+    }
+
+    /**
+     * The tools left after a new mark: its allowance, or fewer when an earlier mark already left fewer.
+     */
+    private function toolsLeftWithin(int $allowance): int
+    {
+        if (! $this->isWaitingOnAgent()) {
+            return $allowance;
+        }
+
+        return min($this->toolsLeft, $allowance);
     }
 
     private function crossedMark(): int

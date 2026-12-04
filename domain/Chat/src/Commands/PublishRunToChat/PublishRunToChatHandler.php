@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Commands\PublishRunToChat;
 
-use App\Actors\DefaultInboxes;
 use App\Bus\Attributes\AtomicChildren;
 use App\Processes\Models\ProcessRun;
 use Domain\Chat\Commands\CreateChatMessage\CreateChatMessageCommand;
 use Domain\Chat\Commands\DockSource\DockSourceCommand;
 use Domain\Chat\Commands\Support\ChatCommandHandler;
 use Domain\Chat\Enums\ChatMessageType;
+use Domain\Chat\Support\ChatDirectory;
 use Generator;
 
 /**
@@ -20,7 +20,7 @@ use Generator;
 #[AtomicChildren('The docked run and its chat mark are shown together.')]
 final readonly class PublishRunToChatHandler extends ChatCommandHandler
 {
-    public function __construct(private DefaultInboxes $inboxes) {}
+    public function __construct(private ChatDirectory $chats) {}
 
     /**
      * @return Generator<int, DockSourceCommand|CreateChatMessageCommand, mixed, null>
@@ -34,11 +34,11 @@ final readonly class PublishRunToChatHandler extends ChatCommandHandler
             return null;
         }
 
-        $chat = $this->inboxes->idOf($agent);
+        foreach ($this->chats->chatIdsOf($agent) as $chat) {
+            yield new DockSourceCommand($chat, ProcessRun::linkType(), $run->id);
 
-        yield new DockSourceCommand($chat, ProcessRun::linkType(), $run->id);
-
-        yield new CreateChatMessageCommand($chat, ProcessRun::linkType(), $run->id, ChatMessageType::Event);
+            yield new CreateChatMessageCommand($chat, ProcessRun::linkType(), $run->id, ChatMessageType::Event);
+        }
 
         return null;
     }

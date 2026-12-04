@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 import { mount } from "@vue/test-utils";
 import { describe, expect, it } from "vitest";
-import ScrollPage from "@components/reader/ScrollPage.vue";
+import ScrollPage from "./ScrollPage.vue";
 
 describe("ScrollPage", () => {
     it("renders the content in the Inertia scroll region", () => {

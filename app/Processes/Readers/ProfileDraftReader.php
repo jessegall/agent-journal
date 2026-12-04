@@ -26,13 +26,10 @@ final readonly class ProfileDraftReader
 
     public function workingCopy(ProfileDraft $draft): ProfileDraftData
     {
-        $row = $draft->asResource();
         $source = $draft->workingSource();
         $check = $this->checks->check($source);
 
-        return ProfileDraftData::fromCheck(
-            $row->profileKey, $row->revision, $source, $check, $row->workingVersion,
-        );
+        return ProfileDraftData::fromCheck($draft->profile_key, $draft->revision, $source, $check, $draft->working_version);
     }
 
     /**

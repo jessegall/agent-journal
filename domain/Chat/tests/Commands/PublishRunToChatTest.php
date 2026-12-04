@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Tests\Commands;
 
-use App\Actors\ActorReference;
 use App\Processes\Models\ProcessRun;
 use Domain\Chat\Commands\PublishRunToChat\PublishRunToChatCommand;
+use Domain\Chat\Commands\StartChat\StartChatCommand;
 use Domain\Chat\Enums\ChatMessageType;
 use Domain\Chat\Models\ChatMessage;
 use Domain\Chat\Models\DockPlacement;
@@ -24,10 +24,12 @@ final class PublishRunToChatTest extends TestCase
 
     private const array TABLES = ['dock_placements', 'chat_messages', 'process_runs', 'agent_stacks', 'shell_receipts'];
 
-    public function test_the_run_docks_with_one_chat_mark(): void
+    public function test_the_run_docks_in_the_agents_chat_with_one_chat_mark(): void
     {
-        $run = $this->journal->owner()->agent('Builder')->actAs('Builder')->createProcessRun('Build', 'cat composer.json');
-        $chat = $this->journal->inboxes()->defaultOf(ActorReference::of($this->journal->agentCalled('Builder')))->id;
+        $this->journal->owner()->agent('Builder');
+        $members = [$this->journal->actorCalled('Owner'), $this->journal->actorCalled('Builder')];
+        $chat = $this->journal->run(new StartChatCommand($members));
+        $run = $this->journal->actAs('Builder')->createProcessRun('Build', 'cat composer.json');
 
         $this->journal->runAs('Builder', new PublishRunToChatCommand($run->id));
 

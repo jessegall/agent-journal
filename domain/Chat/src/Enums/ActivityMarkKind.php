@@ -20,7 +20,7 @@ enum ActivityMarkKind: string
     public function line(string $subject): string
     {
         return match ($this) {
-            self::SkillRead => "Read the skill {$subject}",
+            self::SkillRead => "Skill {$subject} loaded",
             self::MemorySaved => "Saved memory {$subject}",
             self::MemoryRevised => "Revised memory {$subject}",
             self::MemoryWeighed => "Weighed memory {$subject}",

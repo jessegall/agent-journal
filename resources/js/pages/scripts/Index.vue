@@ -33,6 +33,7 @@ function readScript(): void {
             :edit-form="editForm"
             :save-form="saveForm"
             :editor-panel="editorPanel"
+            :editor-panel-label="editorPanelLabel"
             :tests="tests"
             :test-form="testForm"
             :texts="texts"

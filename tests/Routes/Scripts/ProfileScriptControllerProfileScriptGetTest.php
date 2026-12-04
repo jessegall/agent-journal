@@ -20,10 +20,9 @@ final class ProfileScriptControllerProfileScriptGetTest extends GuardedRouteEntr
 {
     public function test_the_script_result_uses_the_profile_in_the_route(): void
     {
-        $owner = $this->journal->owner()->installProfiles()->ownerUser();
+        $journal = $this->journal->owner()->installProfiles();
 
-        $this->actingAs($owner)
-            ->get(route('scripts.profile-script', ['profile' => 'draft-test']).'?profile=ignored')
+        $journal->get('scripts.profile-script', ['profile' => 'draft-test'], ['profile' => 'ignored'])
             ->assertInertia(fn (AssertableInertia $page) => $page
                 ->component(ProfileScriptController::PAGE)
                 ->where('profile', 'draft-test')

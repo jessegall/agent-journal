@@ -31,6 +31,11 @@ final readonly class ScriptEditorChat implements ScriptEditorConversationContrib
         return 'chat.script-editor-chat';
     }
 
+    public function panelLabel(): string
+    {
+        return 'Chat';
+    }
+
     public function conversation(ProfileKey $profile): ScriptEditorChatData
     {
         $owner = $this->actors->actor();

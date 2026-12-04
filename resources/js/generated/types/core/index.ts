@@ -2,8 +2,8 @@ import { GatewayOperationType, GatewayOutcome, ShareAuditType, ShareStatus, Gate
 import { RequestPauseReason, RequestStatus, ClassificationStatus, EvidenceSource, ProposalStatus, ResultOutcome, OutputStream, PositionPurpose, InterpretationStatus, RunLogicalResult, RunResultSource, LifecycleStatus, PartEndType, CaptureStatus, RunMode, ShellDialect, RunRequestIntent, RunOutcomeSummaryData, RequestWindowData, RequestSort, RequestList, ClassificationRuleRowData, BundleListPartData, RunRowData, RunWindowData } from '../processes';
 import { RepositoryImportData } from '../connections';
 import { SignInMethod, SignInStatus, AccountRowData, AccountListData, CommandDirectory } from '../accounts';
+import { ProfileScriptData, ProfileRunStatus, StepStatus } from '../scripts';
 import { LoginInput } from '../web';
-import { ProfileRunStatus, StepStatus } from '../scripts';
 export type AccessRuleType = 'explicit_denial' | 'protected_path' | 'unclassified' | 'operation_grant' | 'scope_grant' | 'not_granted';
 export type AccessType = 'read' | 'search' | 'create' | 'edit' | 'delete' | 'execute' | 'test' | 'build' | 'network' | 'publish' | 'delegate' | 'admin';
 export type AccountListRowData = {
@@ -959,9 +959,10 @@ readonly editForm: FormData,
 readonly saveForm: FormData,
 readonly testForm: FormData,
 readonly texts: Record<string, string>,
-readonly script: import('../scripts').ProfileScriptData | undefined,
 readonly profile: string,
+readonly script?: ProfileScriptData,
 readonly tests: ScriptTestPanelData,
+readonly editorPanelLabel: string,
 readonly editorPanel?: string,
 readonly editorConversation: unknown,
 };

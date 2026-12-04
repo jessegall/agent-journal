@@ -8,10 +8,10 @@ use App\Bus\Attributes\ReadsOneSnapshot;
 use App\Bus\Command;
 
 /**
- * A watched run an agent started docks in that agent's own chat with a chat mark that reads its card; only the
- * watch of the run leads to it.
+ * A watched run an agent started docks in each chat the agent takes part in, with a chat mark that reads its card;
+ * only the watch of the run leads to it.
  *
- * The run and its author's default inbox are read without locks before docking the run.
+ * The run and its author's chats are read without locks before docking the run.
  *
  * @extends Command<null>
  */

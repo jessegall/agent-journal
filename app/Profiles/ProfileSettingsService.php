@@ -47,6 +47,7 @@ final readonly class ProfileSettingsService
         ]);
         $settings = $draftResource->settingsDraft ?? $activeSettings;
         $tiers = [];
+
         foreach (ModelTier::cases() as $tier) {
             $tiers[$tier->value] = $tier->label();
         }
@@ -84,6 +85,7 @@ final readonly class ProfileSettingsService
         }
 
         $preferredDriver = $settings->preferredDriver?->driver;
+
         if ($preferredDriver !== null) {
             $this->drivers->containerDriver($preferredDriver);
         }

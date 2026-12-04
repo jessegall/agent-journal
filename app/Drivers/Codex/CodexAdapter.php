@@ -11,6 +11,7 @@ use App\Agents\Inputs\FileEditRequested;
 use App\Agents\Inputs\PromptSubmitted;
 use App\Agents\Inputs\SessionEnded;
 use App\Agents\Inputs\ShellCommandRequested;
+use App\Agents\Inputs\SkillLoaded;
 use App\Agents\Inputs\StopRequested;
 use App\Drivers\Codex\Enums\CodexTool;
 use App\Drivers\Contracts\DriverAdapter;
@@ -24,6 +25,7 @@ use App\Drivers\Hooks\Dtos\HookPayload;
 use App\Drivers\Hooks\Enums\HookEvent;
 use App\Drivers\Hooks\Enums\RewriteSupport;
 use App\Drivers\Hooks\Enums\ToolAllowance;
+use App\Drivers\Hooks\Enums\ToolOutcome;
 use App\Drivers\Hooks\GuardedCall;
 use App\Drivers\Hooks\GuardedFiles;
 use App\Drivers\Hooks\JournalToolCall;
@@ -33,6 +35,8 @@ use App\Drivers\Inputs\Dtos\SessionEndDetails;
 use App\Drivers\Inputs\Dtos\StopDetails;
 use App\Processes\Contracts\ShellCommandParser;
 use App\Processes\Enums\ShellDialect;
+use App\Skills\Enums\ReadEvidence;
+use App\Skills\SkillFileReads;
 use App\States\HookReply;
 use App\Support\Files\Enums\FileAccess;
 use App\Support\Inputs\Data\DriverToolInput;
@@ -80,6 +84,7 @@ final readonly class CodexAdapter implements DriverAdapter
         private ShellCommandParser $parser,
         private JournalTools $journalTools,
         private GuardedFiles $files,
+        private SkillFileReads $skillReads,
     ) {}
 
     public static function hookProtocol(): string
@@ -137,6 +142,7 @@ final readonly class CodexAdapter implements DriverAdapter
                 'onFileEditRequested',
                 'onStopRequested',
                 'onToolFinished',
+                'onSkillLoaded',
                 'onSessionEnded',
             ],
             RewriteSupport::NeedsApproval,
@@ -169,7 +175,7 @@ final readonly class CodexAdapter implements DriverAdapter
                 fn (HookReply $reply, AgentTextRenderer $texts) => DriverReplies::prompt($reply, $texts),
             ),
             HookEvent::PreToolUse => $this->toolCall($hookInput, $hook),
-            HookEvent::PostToolUse => $this->finishedToolCall($hookInput, $hook),
+            HookEvent::PostToolUse => $this->finishedCall($hookInput, $hook),
             HookEvent::Stop => new GuardedCall(
                 new StopRequested($hook, new StopDetails(
                     $hook->hookId,
@@ -209,6 +215,43 @@ final readonly class CodexAdapter implements DriverAdapter
 
         return $this->journalTools->names($hookInput->toolNameText())
             || ($tool instanceof CodexTool && $tool->discoversJournalTools());
+    }
+
+    /**
+     * A finished tool call: a shell line that read a handed skill's SKILL.md whole is reported as that skill loaded;
+     * any other is judged as finished.
+     */
+    private function finishedCall(HookPayload $hookInput, HookIdentity $hook): DriverCall
+    {
+        $skillKey = $this->skillReadBy($hookInput, $hook);
+
+        if ($skillKey === null) {
+            return $this->finishedToolCall($hookInput, $hook);
+        }
+
+        $loaded = new SkillLoaded($hook, $skillKey, ReadEvidence::FullFileRead);
+
+        return new GuardedCall(
+            $loaded,
+            fn (HookReply $reply, AgentTextRenderer $texts) => DriverReplies::observation(
+                HookEvent::PostToolUse,
+                $reply,
+                $texts,
+            ),
+        );
+    }
+
+    private function skillReadBy(HookPayload $hookInput, HookIdentity $hook): string|null
+    {
+        $tool = CodexTool::tryFrom($hookInput->toolNameText());
+
+        if ($tool?->isShell() !== true || $hookInput->toolOutcome() !== ToolOutcome::Succeeded) {
+            return null;
+        }
+
+        $command = $this->parser->parse($hookInput->argument('command'), ShellDialect::Bash);
+
+        return $this->skillReads->readSkill($command, $hook->sessionId, CodexDriver::SKILLS_FOLDER);
     }
 
     private function toolCall(HookPayload $hookInput, HookIdentity $hook): DriverCall

@@ -26,6 +26,11 @@ final readonly class CodexDriver implements ContainerDriver
      */
     public const string CREDENTIALS_FILE = 'auth.json';
 
+    /**
+     * Where Codex reads its skills inside the agent's container.
+     */
+    public const string SKILLS_FOLDER = '/home/agent/.codex/skills';
+
     public function key(): string
     {
         return 'codex';
@@ -96,7 +101,7 @@ final readonly class CodexDriver implements ContainerDriver
 
     public function skillsFolder(): string
     {
-        return '/home/agent/.codex/skills';
+        return self::SKILLS_FOLDER;
     }
 
     /**

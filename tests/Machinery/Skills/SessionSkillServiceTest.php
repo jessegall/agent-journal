@@ -19,10 +19,9 @@ use Tests\Support\Files\UsesTemporaryPlaces;
 use Tests\TestCase;
 
 /**
- * A session is handed its skills at every start of a run: the newest ready generation's skills its profile selects,
- * recorded on the session and written into its folder again, one SKILL.md per skill, the hand naming its mandatory
- * ones; a newer generation reaches the next run, with no generation the folder is empty, and an ended session's folder
- * is removed.
+ * A session is handed its skills at every run start: the newest generation's selected skills, recorded and written
+ * into its folder, one SKILL.md each, naming the mandatory ones; a newer generation reaches the next run, with none
+ * the folder is empty, and an ended session's folder is removed.
  */
 #[TestsMachinery(SessionSkillService::class)]
 final class SessionSkillServiceTest extends TestCase

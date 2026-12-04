@@ -14,8 +14,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 final class ProfileSettingsEditorData extends Data
 {
     /** @param list<ProfileDriverChoice> $drivers
-     *  @param list<PolicyGrant> $grantChoices
-     *  @param array<int, string> $tiers
+     * @param  list<PolicyGrant>  $grantChoices
+     * @param  array<int, string>  $tiers
      */
     public function __construct(
         public readonly int $settingsVersion,

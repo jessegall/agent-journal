@@ -111,6 +111,10 @@ final class SettingsPage extends PageObject
             default => null,
         };
 
-        return $data === null ? [] : [$data->value => $live->version($data)];
+        if ($data === null) {
+            return [];
+        }
+
+        return [$data->value => $live->version($data)];
     }
 }

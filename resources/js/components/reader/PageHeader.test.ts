@@ -10,6 +10,6 @@ it("keeps the title, detail, and actions together in the header", () => {
     });
 
     expect(header.get("header h1").text()).toBe("Script");
-    expect(header.get("header [data-revision]").exists()).toBe(true);
+    expect(header.find("header [data-revision]").exists()).toBe(true);
     expect(header.get("header button").text()).toBe("Save");
 });

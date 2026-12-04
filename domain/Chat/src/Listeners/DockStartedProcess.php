@@ -10,7 +10,7 @@ use App\Processes\Events\ProcessRunWatched;
 use Domain\Chat\Commands\PublishRunToChat\PublishRunToChatCommand;
 
 /**
- * Once an agent's start_process run is watched, it is published to the agent's own chat.
+ * Once an agent's start_process run is watched, it is published to the chats the agent takes part in.
  */
 final readonly class DockStartedProcess implements Listener
 {

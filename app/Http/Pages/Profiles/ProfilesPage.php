@@ -47,7 +47,7 @@ final class ProfilesPage extends ListPage
         $this->texts = [
             'edit' => 'Edit profile', 'editScript' => 'Edit script', 'cancel' => 'Cancel',
             'changed' => 'changed', 'profile' => 'Profile', 'name' => 'Name',
-            'nameHint' => 'What people and agents see.', 'description' => 'Description',
+            'nameHint' => 'What users and agents see.', 'description' => 'Description',
             'descriptionHint' => 'One line on the list of profiles.',
             'key' => 'Key', 'keyHint' => 'The name an agent gives to start one of this profile.',
             'type' => 'Type', 'typeHint' => 'The kind of agent it is.',

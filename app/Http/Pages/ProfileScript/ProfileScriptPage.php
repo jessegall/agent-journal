@@ -11,15 +11,14 @@ use App\Http\Pages\ListPage\Data\FormData;
 use App\Http\Pages\PageObject;
 use App\Http\Pages\ProfileScript\Resolvers\ProfileScriptResolver;
 use App\Http\Pages\ProfileScript\Resolvers\ScriptEditorConversationResolver;
+use App\Http\Pages\ProfileScript\Resolvers\ScriptEditorPanelLabelResolver;
 use App\Http\Pages\ProfileScript\Resolvers\ScriptEditorPanelResolver;
 use App\Http\Pages\ProfileScript\Resolvers\ScriptProfileKeyResolver;
 use App\Http\Pages\ProfileScript\Resolvers\ScriptTestPanelResolver;
+use App\Profiles\Data\ProfileScriptData;
 use App\Scripts\Data\ScriptTestPanelData;
-use Inertia\DeferProp;
 use Inertia\OptionalProp;
-use Inertia\ResponseFactory;
-use Spatie\LaravelData\Attributes\FromContainer;
-use Spatie\LaravelData\Attributes\Hidden;
+use Spatie\LaravelData\Lazy;
 use Spatie\LaravelData\Optional;
 use Spatie\TypeScriptTransformer\Attributes\LiteralTypeScriptType;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
@@ -44,32 +43,28 @@ final class ProfileScriptPage extends PageObject
     #[LiteralTypeScriptType('Record<string, string>')]
     public readonly array $texts;
 
-    #[LiteralTypeScriptType("import('../scripts').ProfileScriptData | undefined")]
-    public readonly DeferProp $script;
-
     public function __construct(
         #[Resolver(ScriptProfileKeyResolver::class)]
         public readonly string $profile,
+        #[Resolver(ProfileScriptResolver::class)]
+        public readonly Lazy|ProfileScriptData $script,
         #[Resolver(ScriptTestPanelResolver::class)]
         public readonly ScriptTestPanelData $tests,
+        #[Resolver(ScriptEditorPanelLabelResolver::class)]
+        public readonly string $editorPanelLabel,
         #[Resolver(ScriptEditorPanelResolver::class)]
         public readonly string|Optional $editorPanel,
         #[Resolver(ScriptEditorConversationResolver::class)]
         #[LiteralTypeScriptType('unknown')]
         public readonly OptionalProp|Optional $editorConversation,
-        #[Hidden, FromContainer(ProfileScriptResolver::class)]
-        public readonly ProfileScriptResolver $scripts,
-        #[Hidden, FromContainer(ResponseFactory::class)]
-        public readonly ResponseFactory $inertia,
     ) {
         $profile = ['profile' => $this->profile];
         $this->checkForm = FormData::forAction('check', 'Check draft', route('scripts.check-draft', $profile, false));
         $this->editForm = FormData::forAction('edit', 'Edit draft', route('scripts.edit-draft', $profile, false));
         $this->saveForm = FormData::forAction('save', 'Save revision', route('scripts.save-revision', $profile, false));
         $this->testForm = FormData::forAction('test', 'Run test', route('scripts.test-draft', $profile, false));
-        $this->script = $inertia->defer($scripts->resolve(...), rescue: true);
         $this->texts = [
-            'check' => 'Check', 'test' => 'Test', 'chat' => 'Chat', 'panel' => 'Side panel',
+            'check' => 'Check', 'test' => 'Test', 'panel' => 'Side panel',
             'clean' => 'No problems found', 'cleanDetail' => 'The journal checked this working copy.',
             'problems' => ':count problems', 'problem' => '1 problem',
             'checking' => 'Checking…', 'waiting' => 'Waiting to check',
@@ -114,21 +109,6 @@ final class ProfileScriptPage extends PageObject
             'cancel' => 'Cancel', 'runAgain' => 'Run again', 'passed' => 'Passed', 'failed' => 'Failed',
             'testExpected' => 'Expected', 'testGot' => 'Got', 'testCaptured' => 'Captured, not run',
             'testNoResponse' => 'No response supplied', 'testRefused' => 'Refused by the profile',
-            'chatTitle' => 'Write this script with the script editor agent',
-            'chatDetail' => 'A chat of its own, just for this script. It appears only here.',
-            'chatAgent' => 'Script editor agent', 'chatProfile' => 'script-editor',
-            'chatKnowledge' => 'Knows the keywords, hook moments, events, objects and commands for this script.',
-            'chatReads' => 'Reads this draft',
-            'chatWrites' => 'Writes into this draft as changes you can undo',
-            'chatChecks' => 'Checks the script before it answers',
-            'chatTests' => 'Tests against the fake driver, with results under Test',
-            'chatSaves' => 'Saves a revision when you ask it to',
-            'chatLimits' => 'Its tools are limited to this draft and chat.',
-            'chatStart' => 'Start the chat', 'chatNew' => 'New chat', 'chatRemove' => 'End and remove',
-            'chatStopped' => 'The chat stopped', 'chatWake' => 'Send a message to wake the script editor.',
-            'chatRefused' => 'The chat could not be changed.', 'chatLoading' => 'Loading the script editor chat…',
-            'chatReadFailed' => 'The chat could not be read',
-            'chatTestResults' => 'See test results',
             'completionKeys' => 'Enter or Tab picks · Esc closes',
             'completionHooks' => 'Hook moments', 'completionEvents' => 'Events',
             'completionMembers' => 'Members', 'completionKeywords' => 'Statements',

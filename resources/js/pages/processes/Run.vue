@@ -2,7 +2,7 @@
 import Button from "@components/button/Button.vue";
 import EmptyState from "@components/feedback/EmptyState.vue";
 import PageHeader from "@components/reader/PageHeader.vue";
-import ScrollPage from "@components/reader/ScrollPage.vue";
+import ScrollPage from "./partials/ScrollPage.vue";
 import { runs as runsRoute } from "@generated/routes/processes";
 import type { RunPage } from "@shared/CoreTypes";
 import RunView from "./partials/RunView.vue";

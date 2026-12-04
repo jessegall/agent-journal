@@ -33,6 +33,7 @@ const props = defineProps<{
     checkForm: FormData;
     editForm: FormData;
     editorPanel?: string;
+    editorPanelLabel: string;
     testForm: FormData;
     tests: ScriptTestPanelData;
     saveForm: FormData;
@@ -84,7 +85,7 @@ const testFailures = computed(() => newestRun.value?.results.filter((result) => 
 const tabs = computed(() => [
     { key: "check", label: say("check"), count: problemCount.value || undefined },
     { key: "test", label: say("test"), count: testFailures.value || undefined },
-    ...(chatPanel.value === null ? [] : [{ key: "chat", label: say("chat") }]),
+    ...(chatPanel.value === null ? [] : [{ key: "chat", label: props.editorPanelLabel }]),
 ]);
 const statusLabel = computed(() => {
     if (isChecking.value) return say("checking");
