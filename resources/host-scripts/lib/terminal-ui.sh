@@ -13,15 +13,44 @@ read_terminal_columns() {
     esac
 }
 
-draw_terminal_card() (
+read_terminal_lines() {
+    local lines
+    lines=$(tput lines 2>/dev/null) || lines=
+    case "$lines" in
+        ''|*[!0-9]*) printf '24\n' ;;
+        *) printf '%s\n' "$lines" ;;
+    esac
+}
+
+# On a terminal the card is a screen of its own: the terminal is cleared and the card sits in its middle both ways.
+draw_terminal_card() {
+    local card
+    card=$(render_terminal_card "$@" && printf '.')
+    card=${card%.}
+    if is_terminal; then
+        clear_terminal_for "$card"
+    fi
+    printf '%s' "$card" >&2
+}
+
+clear_terminal_for() {
+    local height top
+    height=$(printf '%s' "$1" | wc -l | tr -d ' ')
+    top=$((($(read_terminal_lines) - height) / 2))
+    [ "$top" -ge 0 ] || top=0
+    printf '\033[2J\033[H' >&2
+    [ "$top" -eq 0 ] || printf "%${top}s" '' | tr ' ' '\n' >&2
+}
+
+render_terminal_card() (
     tone=$1 title=$2 body=$3 address=${4:-}
     columns=$(read_terminal_columns)
     width=62
     [ "$columns" -ge 66 ] || width=$((columns - 4))
 
     if [ "$width" -lt 34 ]; then
-        printf '\n%s\n%s\n' "$title" "$body" >&2
-        [ -z "$address" ] || printf '%s\n' "$address" >&2
+        printf '%s\n%s\n' "$title" "$body"
+        [ -z "$address" ] || printf '%s\n' "$address"
         return
     fi
 
@@ -50,7 +79,7 @@ draw_terminal_card() (
     }
 
     {
-        printf '\n%*s%s%s%s%s%s\n' "$margin" '' "$accent" "$top_left" "$border" "$top_right" "$reset"
+        printf '%*s%s%s%s%s%s\n' "$margin" '' "$accent" "$top_left" "$border" "$top_right" "$reset"
         draw_card_row '' ''
         draw_card_row "$title" "$bold"
         draw_card_row '' ''
@@ -65,7 +94,7 @@ draw_terminal_card() (
             printf '\n%*s%s\n' "$margin" '' "$address"
         fi
         printf '\n'
-    } >&2
+    }
 )
 
 spin_terminal() {
