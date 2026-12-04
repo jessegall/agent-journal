@@ -27,8 +27,11 @@ final class ProfileScriptControllerProfileScriptGetTest extends GuardedRouteEntr
             ->assertInertia(fn (AssertableInertia $page) => $page
                 ->component(ProfileScriptController::PAGE)
                 ->where('profile', 'draft-test')
-                ->where('script.draft.profile', 'draft-test')
-                ->has('script.language'));
+                ->missing('script')
+                ->has('texts.loading')
+                ->loadDeferredProps(fn (AssertableInertia $loaded) => $loaded
+                    ->where('script.draft.profile', 'draft-test')
+                    ->has('script.language')));
     }
 
     protected function arrange(TestJournal $journal): RouteCall

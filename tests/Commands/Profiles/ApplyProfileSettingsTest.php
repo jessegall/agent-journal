@@ -8,9 +8,11 @@ use App\Profiles\Commands\ApplyProfileSettings\ApplyProfileSettingsCommand;
 use App\Profiles\Commands\EditScriptDraft\EditScriptDraftCommand;
 use App\Profiles\Commands\SaveProfileSettingsDraft\SaveProfileSettingsDraftCommand;
 use App\Profiles\Data\ProfileDriverDefaults;
+use App\Profiles\Data\ProfileDriverPreference;
 use App\Profiles\Data\ProfileKey;
 use App\Profiles\Data\ProfileSettingsData;
 use App\Profiles\Dtos\DraftReplacement;
+use App\Profiles\Enums\ModelTier;
 use App\Profiles\Models\Profile;
 use App\Profiles\Models\ProfileDraft;
 use App\Profiles\Models\ProfileRevision;
@@ -30,14 +32,26 @@ final class ApplyProfileSettingsTest extends TestCase
         $current = ProfileRevision::findCurrentOf(Profile::findByKey($key));
         $working = 'CHECK-NOT-A-VALID-SCRIPT';
         $this->journal->asOwner(new EditScriptDraftCommand($key, new DraftReplacement(0, 0, '', $working)));
-        $settings = new ProfileSettingsData('Writer', '', new ProfileDriverDefaults(), $current->authorization->grants, []);
+        $settings = ProfileSettingsData::from([
+            'label' => 'Writer',
+            'description' => '',
+            'defaults' => new ProfileDriverDefaults,
+            'grants' => $current->authorization->grants,
+            'skills' => [],
+            'preferredTier' => ModelTier::Exceptional,
+            'preferredDriver' => ProfileDriverPreference::from(['driver' => null]),
+        ]);
         $version = $this->journal->asOwner(new SaveProfileSettingsDraftCommand($key, 0, $current->revision, $settings));
 
         $this->journal->asOwner(new ApplyProfileSettingsCommand($key, $version, $current->revision));
 
         $profile = Profile::findByKey($key);
         $this->assertSame('Writer', $profile->label);
-        $this->assertEquals($current->script_source, ProfileRevision::findCurrentOf($profile)->script_source);
+        $active = ProfileRevision::findCurrentOf($profile);
+        $this->assertEquals($current->script_source, $active->script_source);
+        $snapshot = $active->snapshot($key);
+        $this->assertSame(ModelTier::Exceptional, $snapshot->preferredTier);
+        $this->assertNull($snapshot->start->preferredDriver);
         $this->assertSame($working, ProfileDraft::createForProfile($key)->workingSource()->text);
     }
 }

@@ -1,45 +1,50 @@
 <script setup lang="ts">
-import { autocompletion } from "@codemirror/autocomplete";
-import { linter } from "@codemirror/lint";
-import { EditorState, Prec, StateEffect, StateField } from "@codemirror/state";
+import { acceptCompletion, autocompletion } from "@codemirror/autocomplete";
+import { forceLinting, lintGutter, linter, setDiagnostics } from "@codemirror/lint";
+import { Compartment, EditorState, Prec, StateEffect, StateField } from "@codemirror/state";
 import { undo } from "@codemirror/commands";
-import { Decoration } from "@codemirror/view";
+import { Decoration, keymap, WidgetType } from "@codemirror/view";
 import { EditorView, basicSetup } from "codemirror";
 import type { ProfileDraftData, ProfileScriptData } from "@generated/types/scripts";
 import type { ScriptTestPanelData } from "@generated/types/core";
 import Button from "@components/button/Button.vue";
+import EmptyState from "@components/feedback/EmptyState.vue";
+import StateBadge from "@components/feedback/StateBadge.vue";
+import StatusBanner from "@components/feedback/StatusBanner.vue";
+import ToastSurface from "@components/feedback/ToastSurface.vue";
+import Icon from "@components/icon/Icon.vue";
+import PageHeader from "@components/reader/PageHeader.vue";
+import { router } from "@inertiajs/vue3";
+import ScriptCheckPanel from "./ScriptCheckPanel.vue";
+import { fillText } from "@shared/fillText";
 import { keyedPost } from "@shared/keyedPost";
 import { useIsStale } from "@shared/windowFreshness";
 import { panelContentOf } from "@shared/panelContents";
 import type { FormData } from "@shared/CoreTypes";
 import { computed, defineAsyncComponent, onBeforeUnmount, onMounted, ref, shallowRef, watch } from "vue";
-import { editorDiagnostics, scriptCompletion, scriptHighlighting, type ScriptVocabulary } from "../../../scripts/scriptLanguage";
+import { editorDiagnostics, scriptHighlighting, type ScriptVocabulary } from "../../../scripts/scriptLanguage";
 import ScriptTestPanel from "./ScriptTestPanel.vue";
+import { scriptCompletions } from "./scriptCompletions";
 import Tabs from "@components/tabs/Tabs.vue";
-import ScriptFlowchart from "./ScriptFlowchart.vue";
 
-/**
- * The owner's editor of one profile's shared script draft: highlighting and completion come from the language the
- * journal reports, diagnostics from its check of the text as it is now, and saving goes in at the revision read. A
- * check answered for older text is dropped, and a changed catalogue asks for the page to be read again. The text typed
- * stays through a refresh, also a failed one, while Save waits for a read that succeeds; 'No problems found' shows only
- * once a check of the text answered. The head bar of its page names the profile.
- */
-const props = defineProps<ProfileScriptData & {
+const props = defineProps<{
+    script: ProfileScriptData;
+    title: string;
     checkForm: FormData;
     editForm: FormData;
     editorPanel?: string;
     testForm: FormData;
     tests: ScriptTestPanelData;
     saveForm: FormData;
-    cleanLabel: string;
-    problemsLabel: string;
+    texts: Record<string, string>;
+    readFailed: boolean;
 }>();
-// A new object per answer, as the window's data prop was.
-const data = computed(() => ({ ...props }));
 
-const draft = ref<ProfileDraftData>(data.value.draft);
-const working = shallowRef(data.value.draft);
+const emit = defineEmits<{ retryRead: [] }>();
+const say = (key: string, fields: Record<string, number> = {}) => fillText(props.texts[key], fields);
+const initial = props.script.draft;
+const draft = ref<ProfileDraftData>(initial);
+const working = shallowRef(initial);
 const revision = computed(() => working.value.revision);
 const isWriting = ref(false);
 const hasConflict = ref(false);
@@ -51,24 +56,88 @@ let pendingEdit: {
     body: { version: number; start: number; before: string; after: string };
 } | undefined;
 let pendingSave: { key: string; workingVersion: number; savedRevision: number } | undefined;
-const notice = ref<string>("");
-// Whether a check answered for the text as it is now; before that the editor claims nothing about problems.
-const isChecked = ref(false);
-const isStale = useIsStale();
+const notice = ref("");
+const saved = ref<number>();
+const isSaving = ref(false);
+const isChecking = ref(false);
+const checkFailed = ref(false);
+const languageChanged = ref(false);
+const isChecked = ref(initial.catalogueDigest === props.script.language.catalogueDigest);
+const isStarting = ref(initial.source === "");
+const highlighting = new Compartment();
+const showsShared = ref(false);
+const cursor = ref({ line: 1, column: 1 });
+let sentCheck = 0;
+let editWaits = false;
+let saveRequested = false;
+const isWindowStale = useIsStale();
+const isStale = computed(() => isWindowStale.value || props.readFailed);
 const chatPanel = computed(() => {
     const load = props.editorPanel === undefined ? null : panelContentOf(props.editorPanel);
 
     return load === null ? null : defineAsyncComponent(load);
 });
+const diagnostics = computed(() => isChecked.value ? draft.value.diagnostics : []);
+const problemCount = computed(() => diagnostics.value.length);
+const newestRun = computed(() => props.tests.runs[0]);
+const testFailures = computed(() => newestRun.value?.results.filter((result) => !result.matches).length);
 const tabs = computed(() => [
-    { key: "check", label: "Check" }, { key: "test", label: "Test" },
-    ...(chatPanel.value === null ? [] : [{ key: "chat", label: "Chat" }]),
+    { key: "check", label: say("check"), count: problemCount.value || undefined },
+    { key: "test", label: say("test"), count: testFailures.value || undefined },
+    ...(chatPanel.value === null ? [] : [{ key: "chat", label: say("chat") }]),
 ]);
+const statusLabel = computed(() => {
+    if (isChecking.value) return say("checking");
+    if (checkFailed.value) return say("checkFailed");
+    if (!isChecked.value) return say("waiting");
+    if (problemCount.value === 0) return say("clean");
+    if (problemCount.value === 1) return say("problem");
+    return say("problems", { count: problemCount.value });
+});
+const statusTone = computed(() => {
+    if (isChecking.value) return "busy";
+    if (checkFailed.value || problemCount.value > 0) return "danger";
+    return isChecked.value ? "good" : "waiting";
+});
 const tab = ref("check");
 const host = ref<HTMLElement | null>(null);
 const editor = shallowRef<EditorView | null>(null);
 const editorSource = ref(draft.value.source);
 const changedLine = ref<number | null>(null);
+const problemLines = StateEffect.define<ProfileDraftData["diagnostics"]>();
+class ProblemLine extends WidgetType {
+    constructor(private readonly problem: ProfileDraftData["diagnostics"][number]) {
+        super();
+    }
+
+    toDOM(): HTMLElement {
+        const row = document.createElement("div");
+        row.className = "cm-problem-detail";
+        const code = document.createElement("code");
+        code.textContent = this.problem.code;
+        const message = document.createElement("span");
+        message.textContent = this.problem.message;
+        row.append(code, message);
+        return row;
+    }
+}
+
+const problemLinesField = StateField.define({
+    create: () => Decoration.none,
+    update(marks, transaction) {
+        const effect = transaction.effects.find((entry) => entry.is(problemLines));
+        if (effect === undefined || !effect.is(problemLines)) {
+            return transaction.docChanged ? Decoration.none : marks;
+        }
+
+        return Decoration.set(effect.value
+            .filter((problem) => problem.line >= 1 && problem.line <= transaction.state.doc.lines)
+            .map((problem) => Decoration.widget({ widget: new ProblemLine(problem), block: true, side: 1 })
+                .range(transaction.state.doc.line(problem.line).to)), true);
+    },
+    provide: (field) => EditorView.decorations.from(field),
+});
+
 const sharedLines = StateEffect.define<{ from: number; to: number }>();
 const sharedLinesField = StateField.define({
     create: () => Decoration.none,
@@ -89,16 +158,16 @@ const sharedLinesField = StateField.define({
 });
 
 const vocabulary = computed<ScriptVocabulary>(() => ({
-    keywords: data.value.language.keywords.filter((keyword) => keyword.isAvailable).map((keyword) => keyword.token),
+    keywords: props.script.language.keywords.filter((keyword) => keyword.isAvailable).map((keyword) => keyword.token),
     members: Object.fromEntries(
-        data.value.language.objects
+        props.script.language.objects
             .filter((object) => object.isAvailable)
             .map((object) => [object.key, Object.keys(object.members)]),
     ),
     commands: draft.value.commands.map((command) => command.key),
-    events: data.value.language.events,
-    hooks: data.value.language.hooks,
-    dispatches: data.value.language.commands,
+    events: props.script.language.events,
+    hooks: props.script.language.hooks,
+    dispatches: props.script.language.commands,
 }));
 
 function text(): string {
@@ -111,6 +180,18 @@ function text(): string {
  */
 function check(): Promise<void> {
     const source = text();
+    if (isStarting.value || languageChanged.value) return Promise.resolve();
+
+    const request = ++sentCheck;
+    isChecking.value = true;
+    checkFailed.value = false;
+    const isCurrent = () => request === sentCheck && source === text();
+    const failed = () => {
+        if (!isCurrent()) return;
+
+        isChecked.value = false;
+        checkFailed.value = true;
+    };
     const commands = Object.fromEntries(draft.value.commands.map((command) => [command.key, {
         executable: command.executable,
         arguments: command.arguments,
@@ -128,20 +209,23 @@ function check(): Promise<void> {
                 onAccepted: (flash) => {
                     const checked = flash.checkedDraft as ProfileDraftData | undefined;
 
-                    if (checked === undefined || source !== text()) {
+                    if (!isCurrent()) return;
+                    if (checked === undefined) {
+                        failed();
                         return;
                     }
 
-                    if (checked.catalogueDigest !== data.value.language.catalogueDigest) {
-                        notice.value = "The script language changed; reload the page to edit with it. Your text stays.";
-                    }
+                    languageChanged.value = checked.catalogueDigest !== props.script.language.catalogueDigest;
 
                     draft.value = { ...checked, source };
                     isChecked.value = true;
                 },
-                onRefused: () => undefined,
-                onUncertain: () => undefined,
-                onFinish: () => done(),
+                onRefused: failed,
+                onUncertain: failed,
+                onFinish: () => {
+                    if (request === sentCheck) isChecking.value = false;
+                    done();
+                },
             },
         );
     });
@@ -213,7 +297,7 @@ function receiveDraft(received: ProfileDraftData, sent: string): void {
 
     if (!beforeRemote && !afterRemote) {
         hasConflict.value = true;
-        notice.value = "This line also changed in the shared draft. Your text is still here.";
+        notice.value = "";
         return;
     }
 
@@ -222,17 +306,25 @@ function receiveDraft(received: ProfileDraftData, sent: string): void {
 }
 
 function receiveSharedDraft(): void {
-    const received = props.draft;
+    const received = props.script.draft;
     const current = working.value;
-    if (isWriting.value || hasConflict.value || text() !== current.source
-        || received.workingVersion < current.workingVersion || received.revision < current.revision) {
+    if (isWriting.value || hasConflict.value || received.workingVersion < current.workingVersion
+        || received.revision < current.revision) return;
+
+    if (text() !== current.source) {
+        if (received.revision > current.revision) hasConflict.value = true;
         return;
     }
 
     receiveDraft(received, current.source);
+    draft.value = received;
+    isChecked.value = received.catalogueDigest === props.script.language.catalogueDigest;
 }
 
-watch(() => props.draft, receiveSharedDraft);
+watch(() => props.script.draft, receiveSharedDraft);
+watch(vocabulary, (current) => {
+    editor.value?.dispatch({ effects: highlighting.reconfigure(scriptHighlighting(current)) });
+});
 
 function scheduleEdit(): void {
     clearTimeout(editTimer);
@@ -241,9 +333,15 @@ function scheduleEdit(): void {
 
 function persist(onSaved?: () => void): void {
     clearTimeout(editTimer);
-    if (isWriting.value || hasConflict.value || isStale.value) {
+    if (isWriting.value) {
+        editWaits = true;
         return;
     }
+    if (hasConflict.value || isStale.value || languageChanged.value) {
+        saveRequested = false;
+        return;
+    }
+    editWaits = false;
 
     const source = text();
     const current = working.value;
@@ -265,43 +363,45 @@ function persist(onSaved?: () => void): void {
         onAccepted: (flash) => {
             const edited = flash.editedDraft as ProfileDraftData | undefined;
             if (edited === undefined) {
-                notice.value = "The journal did not return the draft. Your text is still here.";
+                notice.value = say("noDraft");
                 return;
             }
 
             accepted = true;
             pendingEdit = undefined;
             receiveDraft(edited, intent.source);
+            if (edited.revision > current.revision) hasConflict.value = true;
             draft.value = edited;
             isChecked.value = text() === edited.source;
         },
         onRefused: (reason) => {
             pendingEdit = undefined;
-            hasConflict.value = props.draft.workingVersion > current.workingVersion;
-            notice.value = reason ?? "The edit was refused. Your text is still here.";
+            hasConflict.value = props.script.draft.workingVersion > current.workingVersion;
+            notice.value = reason ?? say("editRefused");
         },
-        onUncertain: () => (notice.value = "The journal did not answer. Your text is still here."),
+        onUncertain: () => (notice.value = say("noAnswer")),
         onFinish: () => {
             isWriting.value = false;
             if (!accepted || hasConflict.value) {
-                return;
-            }
-
-            if (onSaved !== undefined && text() === working.value.source) {
-                onSaved();
+                saveRequested = false;
                 return;
             }
 
             receiveSharedDraft();
-            if (text() !== working.value.source) {
-                scheduleEdit();
+            if (text() !== working.value.source || editWaits) {
+                persist(onSaved);
+                return;
             }
+
+            onSaved?.();
         },
     }, ["script"]);
 }
 
 function useSharedDraft(): void {
-    const shared = props.draft.workingVersion >= working.value.workingVersion ? props.draft : working.value;
+    showsShared.value = false;
+    const received = props.script.draft;
+    const shared = received.workingVersion >= working.value.workingVersion ? received : working.value;
     showText(shared.source);
     working.value = shared;
     draft.value = shared;
@@ -311,9 +411,46 @@ function useSharedDraft(): void {
     notice.value = "";
 }
 
+function saveOverShared(): void {
+    working.value = props.script.draft;
+    hasConflict.value = false;
+    showsShared.value = false;
+    pendingEdit = undefined;
+    save();
+}
+
+function reloadLanguage(): void {
+    router.reload({
+        only: ["script"],
+        preserveErrors: true,
+        onSuccess: () => {
+            languageChanged.value = false;
+            if (editor.value !== null) forceLinting(editor.value);
+            scheduleEdit();
+        },
+    });
+}
+
+function startWriting(): void {
+    isStarting.value = false;
+    editor.value?.focus();
+}
+
+function startExample(): void {
+    startWriting();
+    const view = editor.value;
+    if (view === null) return;
+    view.dispatch({ changes: { from: 0, insert: say("exampleSource") } });
+}
+
 function save(): void {
+    if (saveRequested) return;
+    saveRequested = true;
     persist(() => {
+        saveRequested = false;
+        isSaving.value = true;
         isWriting.value = true;
+        notice.value = "";
         const workingVersion = working.value.workingVersion;
         const savedRevision = revision.value;
         if (pendingSave?.workingVersion !== workingVersion || pendingSave.savedRevision !== savedRevision) {
@@ -325,19 +462,22 @@ function save(): void {
             pendingSave.key,
             {
                 onAccepted: (flash) => {
-                    const saved = flash.savedRevision;
-                    if (typeof saved === "number") {
+                    const savedRevision = flash.savedRevision;
+                    if (typeof savedRevision === "number") {
                         pendingSave = undefined;
-                        working.value = { ...working.value, revision: saved };
-                        notice.value = `Saved as revision ${saved}.`;
+                        working.value = { ...working.value, revision: savedRevision };
+                        saved.value = savedRevision;
                     }
                 },
                 onRefused: (reason) => {
                     pendingSave = undefined;
-                    notice.value = reason ?? "The draft was not saved.";
+                    hasConflict.value = props.script.draft.revision > savedRevision;
+                    notice.value = reason ?? say("saveRefused");
+                    if (editor.value !== null) forceLinting(editor.value);
                 },
-                onUncertain: () => (notice.value = "The journal did not answer. Your text is still here."),
+                onUncertain: () => (notice.value = say("noAnswer")),
                 onFinish: () => {
+                    isSaving.value = false;
                     isWriting.value = false;
                     receiveSharedDraft();
                     if (text() !== working.value.source) {
@@ -362,36 +502,47 @@ onMounted(() => {
             basicSetup,
             EditorState.lineSeparator.of("\n"),
             sharedLinesField,
-            Prec.highest(EditorView.theme({
-                // The editor takes the journal's colours over its own, so it follows the light and dark themes.
-                "&": { backgroundColor: "var(--color-bg)", color: "var(--color-text)" },
-                ".cm-gutters": { backgroundColor: "var(--color-bg-2)", color: "var(--color-text-3)", border: "none" },
-                ".cm-activeLine, .cm-activeLineGutter": { backgroundColor: "var(--color-hover)" },
-                ".cm-cursor": { borderLeftColor: "var(--color-text)" },
-                ".cm-shared-line": { backgroundColor: "var(--color-hover)" },
-            })),
+            problemLinesField,
+            lintGutter(),
+            Prec.highest(keymap.of([{ key: "Tab", run: acceptCompletion }])),
+            EditorView.contentAttributes.of({ "aria-label": say("source") }),
             EditorView.updateListener.of((change) => {
-                if (change.docChanged) {
-                    editorSource.value = change.state.doc.toString();
-                    isChecked.value = false;
-                    if (!isApplying) {
-                        scheduleEdit();
-                    }
+                if (change.docChanged || change.selectionSet) {
+                    const position = change.state.selection.main.head;
+                    const line = change.state.doc.lineAt(position);
+                    cursor.value = { line: line.number, column: Array.from(line.text.slice(0, position - line.from)).length + 1 };
                 }
-            }),
-            scriptHighlighting(vocabulary.value),
-            autocompletion({ override: [(context) => scriptCompletion(vocabulary.value)(context)] }),
-            linter(
-                async (view) => {
-                    await check();
+                if (!change.docChanged) return;
 
-                    return editorDiagnostics(view.state.doc, draft.value.diagnostics);
-                },
-                { delay: 400 },
-            ),
+                editorSource.value = change.state.doc.toString();
+                isStarting.value = false;
+                isChecked.value = false;
+                checkFailed.value = false;
+                saved.value = undefined;
+                if (!isApplying) scheduleEdit();
+            }),
+            highlighting.of(scriptHighlighting(vocabulary.value)),
+            autocompletion({
+                override: [(context) => scriptCompletions(context, props.script.language, vocabulary.value, props.texts)],
+            }),
+            linter(async () => {
+                await check();
+                return editor.value === null ? [] : editorDiagnostics(editor.value.state.doc, diagnostics.value);
+            }, { delay: 400 }),
         ],
     });
+    showProblems();
 });
+
+function showProblems(): void {
+    const view = editor.value;
+    if (view === null) return;
+    view.dispatch(setDiagnostics(view.state, editorDiagnostics(view.state.doc, diagnostics.value)), {
+        effects: problemLines.of(diagnostics.value),
+    });
+}
+
+watch(diagnostics, showProblems, { flush: "post" });
 
 function undoSharedEdit(): void {
     if (editor.value !== null) {
@@ -419,50 +570,183 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-    <div class="grid min-w-0 items-start gap-4 xl:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
-        <section class="flex min-w-0 flex-col gap-3">
-        <template v-if="notice !== ''">
-            <p class="text-sm text-muted-foreground">{{ notice }}</p>
+    <PageHeader :title="title">
+        <template #detail>
+            <span class="text-small text-text-3">{{
+                revision > 0 ? say("revision", { revision, version: working.workingVersion }) : say("firstRevision")
+            }}</span>
         </template>
-        <div v-if="changedLine !== null" class="flex items-center gap-2 rounded border border-border p-2" role="status">
-            <span>Shared draft changed at line {{ changedLine }}.</span>
-            <Button @click="selectLine(changedLine)">Show</Button>
-            <Button @click="undoSharedEdit">Undo</Button>
+        <template #actions>
+            <StateBadge :label="statusLabel" :tone="statusTone" />
+            <Button
+                variant="primary"
+                :pending="isSaving"
+                :disabled="isStarting || isStale || isWriting || hasConflict || languageChanged || checkFailed"
+                @click="save"
+            >{{ isSaving ? say("saving") : saveForm.sendLabel }}</Button>
+        </template>
+    </PageHeader>
+
+    <div v-if="readFailed || hasConflict || languageChanged || notice" class="px-4 pt-3">
+        <StatusBanner v-if="readFailed" :title="say('readError')" :detail="say('noAnswer')" tone="warning">
+            <template #actions>
+                <Button size="sm" variant="bordered" @click="emit('retryRead')">{{ say("retry") }}</Button>
+            </template>
+        </StatusBanner>
+        <StatusBanner v-else-if="hasConflict" :title="say('conflict')" :detail="say('conflictDetail')" tone="warning">
+            <template #actions>
+                <Button size="sm" variant="bordered" @click="showsShared = !showsShared">
+                    {{ showsShared ? say("hideShared") : say("openShared", { revision: script.draft.revision }) }}
+                </Button>
+                <Button size="sm" variant="primary" :disabled="isStale" @click="saveOverShared">
+                    {{ say("saveOverShared", { revision: script.draft.revision + 1 }) }}
+                </Button>
+            </template>
+        </StatusBanner>
+        <StatusBanner v-else-if="languageChanged" :title="say('languageChanged')" :detail="say('languageDetail')" tone="warning">
+            <template #actions>
+                <Button size="sm" variant="primary" @click="reloadLanguage">{{ say("reloadLanguage") }}</Button>
+            </template>
+        </StatusBanner>
+        <StatusBanner v-else :title="say('saveRefused')" :detail="notice" tone="danger">
+            <template v-if="diagnostics.length" #actions>
+                <Button size="sm" variant="bordered" @click="selectLine(diagnostics[0].line)">{{ say("firstProblem") }}</Button>
+            </template>
+        </StatusBanner>
+        <div v-if="hasConflict && showsShared" class="my-2 rounded-menu border border-line bg-bg-2 p-3">
+            <pre class="max-h-40 overflow-auto font-mono text-small">{{ script.draft.source }}</pre>
+            <Button size="sm" variant="bordered" @click="useSharedDraft">{{ say("useShared") }}</Button>
         </div>
-        <div ref="host" class="rounded border border-border font-mono text-sm" />
-        <div class="flex items-center gap-2">
-            <Button :disabled="isStale || isWriting || hasConflict" @click="save">{{ saveForm.sendLabel }} {{ revision + 1 }}</Button>
-            <Button v-if="hasConflict" @click="useSharedDraft">Use shared draft</Button>
-            <template v-if="isChecked">
-                <span class="text-sm text-muted-foreground">
-                    {{
-                        draft.diagnostics.length === 0 ? cleanLabel : `${draft.diagnostics.length} ${problemsLabel}`
-                    }}
-                </span>
-            </template>
-        </div>
-        </section>
-        <Tabs v-model="tab" :tabs="tabs" label="Script">
-            <template #check>
-                <ScriptFlowchart v-if="draft.flowchart" :flowchart="draft.flowchart" @select-line="selectLine" />
-            </template>
-            <template #test>
-                <ScriptTestPanel
-                    :panel="tests"
-                    :form="testForm"
-                    :working-version="working.workingVersion"
-                    :can-run="!isWriting && !hasConflict && !isStale && text() === working.source"
-                    :source="text()"
-                    @select-line="selectLine"
-                />
-            </template>
-            <template #chat>
-                <component
-                    :is="chatPanel"
-                    v-if="tab === 'chat' && chatPanel !== null"
-                    :working-version="working.workingVersion"
-                />
-            </template>
-        </Tabs>
     </div>
+
+    <div class="grid min-h-0 flex-1 md:grid-cols-[minmax(0,1fr)_min(40%,440px)]">
+        <section :aria-label="say('source')" class="min-h-80 min-w-0 p-4 md:min-h-0">
+            <div class="flex h-full flex-col overflow-hidden rounded-menu border border-border-2 bg-bg">
+                <div v-if="changedLine !== null" class="flex items-center gap-2 border-b border-line bg-tone-good/10 px-3 py-1.5 text-small" role="status">
+                    <Icon name="pencil" :size="13" class="text-tone-good" />
+                    <span class="flex-1">{{ say("sharedChange", { line: changedLine }) }}</span>
+                    <Button size="sm" variant="bordered" @click="selectLine(changedLine)">{{ say("show") }}</Button>
+                    <Button size="sm" variant="bordered" @click="undoSharedEdit">{{ say("undo") }}</Button>
+                </div>
+                <div class="relative min-h-0 flex-1">
+                    <div ref="host" class="script-source h-full" />
+                    <EmptyState v-if="isStarting" fill density="panel" :title="say('empty')" :text="say('emptyDetail')">
+                        <div class="flex flex-wrap justify-center gap-2">
+                            <Button variant="primary" @click="startExample">{{ say("example") }}</Button>
+                            <Button variant="bordered" @click="startWriting">{{ say("scratch") }}</Button>
+                        </div>
+                    </EmptyState>
+                </div>
+                <footer class="flex flex-none items-center gap-3.5 border-t border-line bg-bg-2 px-3 py-1.5 text-small text-text-3">
+                    <span class="mr-auto tabular-nums">{{ say("cursor", cursor) }}</span>
+                    <span>{{ say("complete") }}</span>
+                    <span>{{ say("checksAsYouType") }}</span>
+                </footer>
+            </div>
+        </section>
+
+        <aside class="flex min-h-0 min-w-0 flex-col border-l border-line bg-bg-2" :aria-label="say('panel')">
+            <Tabs v-model="tab" fill variant="filters" :tabs="tabs" :label="say('panel')">
+                <template #check>
+                    <ScriptCheckPanel
+                        :draft="draft"
+                        :diagnostics="diagnostics"
+                        :texts="texts"
+                        :status="statusLabel"
+                        :is-checked="isChecked"
+                        :is-failed="checkFailed"
+                        :selected-line="cursor.line"
+                        @select-line="selectLine"
+                        @retry="editor && forceLinting(editor)"
+                    />
+                </template>
+                <template #test>
+                    <ScriptTestPanel
+                        :panel="tests"
+                        :form="testForm"
+                        :working-version="working.workingVersion"
+                        :can-run="!isWriting && !hasConflict && !isStale && text() === working.source"
+                        :source="text()"
+                        :texts="texts"
+                        @select-line="selectLine"
+                    />
+                </template>
+                <template #chat>
+                    <component
+                        :is="chatPanel"
+                        v-if="tab === 'chat' && chatPanel !== null"
+                        :working-version="working.workingVersion"
+                        :texts="texts"
+                        :has-tests="Boolean(newestRun)"
+                        @show-tests="tab = 'test'"
+                    />
+                </template>
+            </Tabs>
+        </aside>
+    </div>
+
+    <ToastSurface v-if="saved !== undefined" class="fixed right-4 bottom-4 z-20" tone="success" role="status">
+        <template #leading><Icon name="tick" :size="14" /></template>
+        {{ say("saved", { revision: saved }) }}
+    </ToastSurface>
 </template>
+
+<style scoped>
+.script-source :deep(.cm-editor) {
+    height: 100%;
+    background: var(--color-bg);
+    color: var(--color-text);
+    font-size: 13px;
+}
+.script-source :deep(.cm-scroller) { font-family: var(--font-mono); line-height: 20px; }
+.script-source :deep(.cm-content), .script-source :deep(.cm-gutter) { padding-block: 10px; }
+.script-source :deep(.cm-line) { padding-inline: 12px; }
+.script-source :deep(.cm-gutters) {
+    min-width: 46px;
+    background: var(--color-bg-2);
+    color: var(--color-text-3);
+    border-right: 1px solid var(--color-line);
+}
+.script-source :deep(.cm-activeLine), .script-source :deep(.cm-activeLineGutter) { background: var(--color-hover); }
+.script-source :deep(.cm-shared-line) { background: color-mix(in srgb, var(--color-tone-good) 12%, transparent); }
+.script-source :deep(.cm-cursor) { border-left-color: var(--color-text); }
+.script-source :deep(.cm-tooltip) {
+    color: var(--color-text);
+    background: var(--color-bg);
+    border: 1px solid var(--color-border-2);
+    border-radius: 8px;
+    box-shadow: var(--shadow-pop);
+}
+.script-source :deep(.cm-tooltip-autocomplete ul) { min-width: 15rem; font-family: var(--font-mono); }
+.script-source :deep(.cm-tooltip-autocomplete li) { padding: 3px 8px; }
+.script-source :deep(.cm-tooltip-autocomplete li[aria-selected="true"]) {
+    color: var(--color-text);
+    background: var(--color-sel);
+}
+.script-source :deep(.cm-completionDetail) { color: var(--color-text-3); font-style: normal; }
+.script-source :deep(.cm-completionInfo) { width: 14rem; padding: 10px 12px; font-family: var(--font-sans); }
+.script-source :deep(.cm-completionSection) {
+    padding: 5px 8px 2px;
+    color: var(--color-text-3);
+    font-family: var(--font-sans);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+}
+.script-source :deep(.cm-script-completion) { display: grid; gap: 6px; font-size: 12px; }
+.script-source :deep(.cm-script-completion code) { padding: 4px; background: var(--color-chip); }
+.script-source :deep(.cm-script-completion small) { color: var(--color-text-3); }
+.script-source :deep(.cm-problem-detail) {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 2px 16px 4px 12px;
+    padding: 4px 10px;
+    border-radius: 6px;
+    background: color-mix(in srgb, var(--color-danger) 12%, transparent);
+    font-family: var(--font-sans);
+    font-size: 12px;
+}
+.script-source :deep(.cm-problem-detail code) { color: var(--color-danger); }
+</style>

@@ -1746,6 +1746,12 @@
         "module": "generated/types/core/index.ts"
     },
     {
+        "class": "App\\Profiles\\Data\\ProfileDriverPreference",
+        "owner": "core",
+        "symbol": "ProfileDriverPreference",
+        "module": "generated/types/core/index.ts"
+    },
+    {
         "class": "App\\Profiles\\Data\\ProfileLanguageData",
         "owner": "scripts",
         "symbol": "ProfileLanguageData",

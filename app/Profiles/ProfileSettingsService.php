@@ -12,6 +12,7 @@ use App\Profiles\Data\ProfileKey;
 use App\Profiles\Data\ProfileSettingsData;
 use App\Profiles\Data\ProfileSettingsEditorData;
 use App\Profiles\Data\ProfileSnapshot;
+use App\Profiles\Enums\ModelTier;
 use App\Profiles\Exceptions\ProfileDraftRefused;
 use App\Profiles\Models\Profile;
 use App\Profiles\Models\ProfileDraft;
@@ -35,13 +36,20 @@ final readonly class ProfileSettingsService
         $draft = ProfileDraft::createForProfile($key);
         $draftResource = $draft->asResource();
         $active = $this->activeSnapshot($profile);
-        $settings = $draftResource->settingsDraft ?? new ProfileSettingsData(
-            $resource->label,
-            $resource->description,
-            $active->driverDefaults,
-            $active->authorization->grants,
-            [],
-        );
+        $activeSettings = ProfileSettingsData::from([
+            'label' => $resource->label,
+            'description' => $resource->description,
+            'defaults' => $active->driverDefaults,
+            'grants' => $active->authorization->grants,
+            'skills' => [],
+            'preferredTier' => $active->preferredTier,
+            'preferredDriver' => ['driver' => $active->start->preferredDriver],
+        ]);
+        $settings = $draftResource->settingsDraft ?? $activeSettings;
+        $tiers = [];
+        foreach (ModelTier::cases() as $tier) {
+            $tiers[$tier->value] = $tier->label();
+        }
         $parameters = ['profile' => $key->key];
         $availableDrivers = $this->drivers->containerDrivers();
         $grants = $this->grantChoices($active);
@@ -61,6 +69,9 @@ final readonly class ProfileSettingsService
             'save' => $save,
             'apply' => $apply,
             'scriptAddress' => $scriptUrl,
+            'activeSettings' => $activeSettings,
+            'isBuiltIn' => $active->base->isScriptEditor(),
+            'tiers' => $tiers,
         ]);
     }
 
@@ -70,6 +81,11 @@ final readonly class ProfileSettingsService
 
         if ($profile->isRetired() || $active->revision !== $activeRevision) {
             throw ProfileDraftRefused::settingsChanged();
+        }
+
+        $preferredDriver = $settings->preferredDriver?->driver;
+        if ($preferredDriver !== null) {
+            $this->drivers->containerDriver($preferredDriver);
         }
 
         $offered = $this->grantChoices($active);

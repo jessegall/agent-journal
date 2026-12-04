@@ -22,8 +22,17 @@ final class ProfileSettingsAmendment extends Dto
         $authorization = $active->authorization->withGrants($this->settings->grants);
 
         return new ProfileDefinition(
-            $active->key, $this->settings->label, $active->base, $active->instructions, $active->preferredTier,
-            $active->start, $authorization, $this->settings->description, $this->settings->defaults,
+            $active->key,
+            $this->settings->label,
+            $active->base,
+            $active->instructions,
+            $this->settings->preferredTier ?? $active->preferredTier,
+            $this->settings->preferredDriver === null
+                ? $active->start
+                : $active->start->withPreferredDriver($this->settings->preferredDriver->driver),
+            $authorization,
+            $this->settings->description,
+            $this->settings->defaults,
         );
     }
 }

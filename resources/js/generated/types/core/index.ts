@@ -2,8 +2,8 @@ import { GatewayOperationType, GatewayOutcome, ShareAuditType, ShareStatus, Gate
 import { RequestPauseReason, RequestStatus, ClassificationStatus, EvidenceSource, ProposalStatus, ResultOutcome, OutputStream, PositionPurpose, InterpretationStatus, RunLogicalResult, RunResultSource, LifecycleStatus, PartEndType, CaptureStatus, RunMode, ShellDialect, RunRequestIntent, RunOutcomeSummaryData, RequestWindowData, RequestSort, RequestList, ClassificationRuleRowData, BundleListPartData, RunRowData, RunWindowData } from '../processes';
 import { RepositoryImportData } from '../connections';
 import { SignInMethod, SignInStatus, AccountRowData, AccountListData, CommandDirectory } from '../accounts';
-import { ProfileScriptData, ProfileRunStatus, StepStatus } from '../scripts';
 import { LoginInput } from '../web';
+import { ProfileRunStatus, StepStatus } from '../scripts';
 export type AccessRuleType = 'explicit_denial' | 'protected_path' | 'unclassified' | 'operation_grant' | 'scope_grant' | 'not_granted';
 export type AccessType = 'read' | 'search' | 'create' | 'edit' | 'delete' | 'execute' | 'test' | 'build' | 'network' | 'publish' | 'delegate' | 'admin';
 export type AccountListRowData = {
@@ -894,6 +894,9 @@ readonly effort: string | null,
 export type ProfileDriverDefaults = {
 readonly drivers: ProfileDriverDefault[],
 };
+export type ProfileDriverPreference = {
+readonly driver: string | null,
+};
 export type ProfileResource = {
 readonly key: string,
 readonly label: string,
@@ -955,10 +958,9 @@ readonly checkForm: FormData,
 readonly editForm: FormData,
 readonly saveForm: FormData,
 readonly testForm: FormData,
-readonly cleanLabel: string,
-readonly problemsLabel: string,
+readonly texts: Record<string, string>,
+readonly script: import('../scripts').ProfileScriptData | undefined,
 readonly profile: string,
-readonly script: ProfileScriptData,
 readonly tests: ScriptTestPanelData,
 readonly editorPanel?: string,
 readonly editorConversation: unknown,
@@ -969,6 +971,8 @@ readonly description: string,
 readonly defaults: ProfileDriverDefaults,
 readonly grants: PolicyGrant[],
 readonly skills: ProfileSkillChange[],
+readonly preferredTier: ModelTier | null,
+readonly preferredDriver: ProfileDriverPreference | null,
 };
 export type ProfileSettingsEditorData = {
 readonly settingsVersion: number,
@@ -980,6 +984,9 @@ readonly grantChoices: PolicyGrant[],
 readonly save: FormData,
 readonly apply: FormData,
 readonly scriptAddress: string,
+readonly activeSettings: ProfileSettingsData,
+readonly isBuiltIn: boolean,
+readonly tiers: Record<string, string>,
 };
 export type ProfileSkillChange = {
 readonly skill: string,
@@ -1017,6 +1024,7 @@ readonly createdAt: string | null,
 readonly updatedAt: string | null,
 };
 export type ProfilesPage = {
+readonly texts: Record<string, string>,
 readonly shown?: ProfileDetail,
 readonly skills?: ProfileSkills,
 readonly editor?: ProfileSettingsEditorData,

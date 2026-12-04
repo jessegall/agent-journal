@@ -1,11 +1,12 @@
 <script setup lang="ts">
+import Chip from "@components/display/Chip.vue";
 import { computed, useId } from "vue";
 
 /**
  * One setting in a SettingGroup: a title with its hint on one side and its control from the slot on the other, or below
  * it in a block row. The slot receives titleId and hintId, so a control can name itself with them.
  */
-const props = withDefaults(defineProps<{ title: string; hint?: string; compact?: boolean; start?: boolean; width?: 'short' | 'medium' | 'long'; block?: boolean }>(), {
+const props = withDefaults(defineProps<{ title: string; changeLabel?: string; hint?: string; compact?: boolean; start?: boolean; width?: 'short' | 'medium' | 'long'; block?: boolean }>(), {
     hint: undefined,
     block: false,
 });
@@ -34,10 +35,12 @@ const controlClass = computed(() => {
 
 <template>
     <div
-        :class="[compact ? 'gap-3' : 'gap-4 border-b border-line px-3.5 py-3 last:border-b-0', layout, { 'justify-between': !compact && !block }]"
+        :class="[compact ? 'gap-3' : 'gap-4 border-b border-line px-3.5 py-3 last:border-b-0', layout, { 'justify-between': !compact && !block, 'bg-tone-warn/10': changeLabel }]"
     >
         <div :class="compact ? { short: 'w-12 shrink-0', medium: 'w-16 shrink-0', long: 'w-24 shrink-0' }[width ?? 'medium'] : 'min-w-0'">
-            <p :id="titleId" :class="compact ? 'text-small text-text-3' : 'text-body text-text'">{{ title }}</p>
+            <p :id="titleId" :class="compact ? 'text-small text-text-3' : 'text-body text-text'">
+                {{ title }} <Chip v-if="changeLabel">{{ changeLabel }}</Chip>
+            </p>
             <template v-if="hint">
                 <p :id="hintId" class="text-small text-text-3">{{ hint }}</p>
             </template>

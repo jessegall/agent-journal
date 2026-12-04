@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Profiles\Data;
 
 use App\Bus\Support\Validation\ValidationOnRead;
+use App\Profiles\Enums\ModelTier;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Attributes\Validation\Max;
 use Spatie\LaravelData\Attributes\Validation\Min;
@@ -29,5 +30,7 @@ final class ProfileSettingsData extends Data
         public readonly array $grants,
         #[DataCollectionOf(ProfileSkillChange::class), Max(100)]
         public readonly array $skills,
+        public readonly ModelTier|null $preferredTier = null,
+        public readonly ProfileDriverPreference|null $preferredDriver = null,
     ) {}
 }
