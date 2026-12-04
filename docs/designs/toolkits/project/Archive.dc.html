@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Tool from an archive</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+@keyframes turn{to{transform:rotate(360deg)}}
+.spin{animation:turn .9s linear infinite}
+.truncate{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+</style>
+</helmet>
+<div style="display: flex; flex-wrap: wrap; gap: 40px; width: 100%; min-height: 980px; box-sizing: border-box; padding: 32px; background: {{c.bg2}}; color: {{c.text}}; font-family: Geist, -apple-system, 'Segoe UI', system-ui, sans-serif; font-size: 13px; line-height: 1.45">
+  <div role="dialog" aria-labelledby="arc-title" style="flex: 0 1 620px; min-width: 0; align-self: flex-start; border: 1px solid {{c.border2}}; border-radius: 12px; background: {{c.raised}}; box-shadow: 0 16px 48px rgba(0,0,0,.18); overflow: hidden">
+    <div style="padding: 16px 16px 4px">
+      <h2 id="arc-title" style="margin: 0; font-size: 16px; font-weight: 600">New tool from an archive</h2>
+      <p style="margin: 4px 0 0; font-size: 12px; color: {{c.text3}}">One archive of ready-made programs, checked against its SHA-256 before it is unpacked into its own folder. No scripts run and nothing else is fetched.</p>
+    </div>
+    <div style="display: flex; flex-direction: column; gap: 14px; padding: 12px 16px">
+      <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px">
+        <label style="display: flex; flex-direction: column; gap: 3px; min-width: 0"><span style="font-size: 11px; color: {{c.text3}}">Section key</span><input value="duckdb-cli" style="height: 28px; padding: 0 8px; border: 1px solid {{c.border3}}; border-radius: 8px; background: {{c.bg}}; font-family: 'Geist Mono', ui-monospace, Menlo, monospace; font-size: 12px; color: {{c.text}}"><span style="font-size: 11px; color: {{c.text3}}">Unpacked into /opt/toolkits/duckdb-cli</span></label>
+        <label style="display: flex; flex-direction: column; gap: 3px; min-width: 0"><span style="font-size: 11px; color: {{c.text3}}">Platform</span><button type="button" aria-haspopup="listbox" style="display: flex; align-items: center; height: 28px; padding: 0 8px; border: 1px solid {{f.platformBorder}}; border-radius: 8px; background: {{c.bg}}; font: inherit; font-size: 12.5px; color: {{c.text}}; text-align: left"><span style="flex: 1">{{f.platform}}</span><svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 6.5 8 10l3.5-3.5"></path></svg></button><span style="font-size: 11px; color: {{f.platformHintColor}}">{{f.platformHint}}</span></label>
+      </div>
+      <label style="display: flex; flex-direction: column; gap: 3px"><span style="font-size: 11px; color: {{c.text3}}">Archive link</span><input value="{{f.url}}" style="height: 28px; padding: 0 8px; border: 1px solid {{f.urlBorder}}; border-radius: 8px; background: {{c.bg}}; font: inherit; font-size: 12.5px; color: {{c.text}}"><span style="font-size: 11px; color: {{f.urlHintColor}}">{{f.urlHint}}</span></label>
+      <label style="display: flex; flex-direction: column; gap: 3px"><span style="font-size: 11px; color: {{c.text3}}">SHA-256</span><input value="9b7c2f0e5d81a3c4e6f7081b2c3d4e5f60718293a4b5c6d7e8f9012345e41a" style="height: 28px; padding: 0 8px; border: 1px solid {{f.shaBorder}}; border-radius: 8px; background: {{c.bg}}; font-family: 'Geist Mono', ui-monospace, Menlo, monospace; font-size: 11.5px; color: {{c.text}}"><span style="font-size: 11px; color: {{f.shaHintColor}}">{{f.shaHint}}</span></label>
+
+      <section style="display: flex; flex-direction: column; gap: 6px">
+        <header style="display: flex; align-items: baseline; gap: 8px"><h3 style="margin: 0; font-size: 13px; font-weight: 500">Tools in the archive</h3><span style="font-size: 12px; color: {{c.text3}}">Each file becomes a program agents can run</span></header>
+        <div role="list" style="border: 1px solid {{c.line}}; border-radius: 8px; overflow: hidden">
+          <div style="display: grid; grid-template-columns: 1.3fr 1fr 1.2fr 20px; gap: 8px; padding: 6px 12px; font-size: 11px; color: {{c.text3}}"><span>File in the archive</span><span>Program name</span><span>Check</span><span></span></div>
+          <sc-for list="{{f.tools}}" as="t" hint-placeholder-count="2">
+            <div role="listitem" style="display: flex; flex-direction: column; gap: 3px; padding: 6px 12px; border-top: 1px solid {{c.line}}">
+              <div style="display: grid; grid-template-columns: 1.3fr 1fr 1.2fr 20px; gap: 8px; align-items: center">
+                <input value="{{t.member}}" aria-label="File in the archive" style="min-width: 0; height: 26px; padding: 0 6px; border: 1px solid {{t.memberBorder}}; border-radius: 8px; background: {{c.bg}}; font-family: 'Geist Mono', ui-monospace, Menlo, monospace; font-size: 11.5px; color: {{c.text}}">
+                <input value="{{t.program}}" aria-label="Program name" style="min-width: 0; height: 26px; padding: 0 6px; border: 1px solid {{t.programBorder}}; border-radius: 8px; background: {{c.bg}}; font-family: 'Geist Mono', ui-monospace, Menlo, monospace; font-size: 11.5px; color: {{c.text}}">
+                <input value="{{t.check}}" aria-label="Check" style="min-width: 0; height: 26px; padding: 0 6px; border: 1px solid {{c.border3}}; border-radius: 8px; background: {{c.bg}}; font-family: 'Geist Mono', ui-monospace, Menlo, monospace; font-size: 11.5px; color: {{c.text}}">
+                <button type="button" aria-label="Remove" title="Remove" style="display: grid; place-items: center; width: 20px; height: 20px; border: 0; border-radius: 6px; background: transparent; color: {{c.text2}}"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"></path></svg></button>
+              </div>
+              <sc-if value="{{t.hasError}}" hint-placeholder-val="{{ false }}"><span style="font-size: 11px; color: {{c.danger}}">{{t.error}}</span></sc-if>
+            </div>
+          </sc-for>
+        </div>
+        <button type="button" style="align-self: flex-start; display: inline-flex; align-items: center; gap: 6px; height: 24px; padding: 0 9px; border: 1px solid {{c.border2}}; border-radius: 7px; font: inherit; font-size: 12px; background: {{c.bg}}; color: {{c.text}}"><svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M8 3v10M3 8h10"></path></svg>Add a program</button>
+      </section>
+
+      <sc-if value="{{f.hasResult}}" hint-placeholder-val="{{ true }}">
+        <div role="{{f.resultRole}}" style="display: flex; gap: 8px; align-items: flex-start; padding: 10px 12px; border: 1px solid {{c.line}}; border-radius: 8px; font-size: 12px; color: {{f.resultColor}}">
+          <sc-if value="{{f.isBusy}}" hint-placeholder-val="{{ false }}"><svg class="spin" width="13" height="13" viewBox="0 0 16 16" fill="none" stroke-width="2" aria-hidden="true" style="flex-shrink: 0; margin-top: 2px"><circle cx="8" cy="8" r="6" stroke="{{c.spinTrack}}"></circle><path d="M8 2a6 6 0 0 1 6 6" stroke="{{c.work}}" stroke-linecap="round"></path></svg></sc-if>
+          <span style="white-space: pre-line">{{f.result}}</span>
+        </div>
+      </sc-if>
+    </div>
+    <div style="display: flex; align-items: center; gap: 8px; padding: 12px 16px; border-top: 1px solid {{c.line}}">
+      <span style="flex: 1; font-size: 12px; color: {{c.text3}}">Saves the section and its tools. Add them to a toolkit to build them.</span>
+      <button type="button" style="height: 28px; padding: 0 12px; border: 0; border-radius: 7px; font: inherit; font-size: 12.5px; background: transparent; color: {{c.text2}}">Cancel</button>
+      <button type="button" style="height: 28px; padding: 0 12px; border: 1px solid {{c.border2}}; border-radius: 7px; font: inherit; font-size: 12.5px; background: {{c.bg}}; color: {{c.text}}">Check archive</button>
+      <button type="button" disabled="{{f.blocked}}" style="height: 28px; padding: 0 12px; border: 0; border-radius: 7px; font: inherit; font-size: 12.5px; background: {{c.brand}}; color: {{c.onBrand}}; opacity: {{f.saveOpacity}}">Save tool</button>
+    </div>
+  </div>
+
+  <section aria-labelledby="ref-title" style="flex: 1 1 420px; min-width: 0; display: flex; flex-direction: column; gap: 8px">
+    <h2 id="ref-title" style="margin: 0; font-size: 10.5px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: {{c.text3}}">Every refusal, where it shows</h2>
+    <div role="list" style="border: 1px solid {{c.line}}; border-radius: 8px; background: {{c.bg}}; overflow: hidden">
+      <sc-for list="{{refusals}}" as="r" hint-placeholder-count="9">
+        <div role="listitem" style="display: flex; flex-direction: column; padding: 7px 12px; border-top: 1px solid {{r.topLine}}">
+          <span style="font-size: 12.5px">{{r.label}}</span>
+          <span style="font-size: 12px; color: {{c.text3}}">{{r.line}}</span>
+        </div>
+      </sc-for>
+    </div>
+  </section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["light","dark"],"default":"light"},"state":{"editor":"enum","options":["filled","checking","checked","digest","missing","escaping","platform","http","taken"],"default":"checked"},"$preview":{"width":1280,"height":980}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const theme = this.props.theme ?? 'light';
+    const c = theme === 'dark'
+      ? { bg: '#141312', bg2: '#11100f', raised: '#1a1817', line: '#252220', border2: '#33302d', border3: '#3d3935', text: '#e9e6e2', text2: '#b0aaa3', text3: '#a09a93', brand: '#e8e6e3', onBrand: '#100f0e', danger: '#df8b7e', good: '#63b37c', work: '#82b1f5', spinTrack: 'rgba(130,177,245,0.3)' }
+      : { bg: '#ffffff', bg2: '#fbfaf9', raised: '#f7f6f4', line: '#e9e6e2', border2: '#dcd8d3', border3: '#c9c4be', text: '#1c1a18', text2: '#4a4540', text3: '#625c56', brand: '#262422', onBrand: '#ffffff', danger: '#bf4f3d', good: '#2e8a4e', work: '#2f6cc9', spinTrack: 'rgba(47,108,201,0.3)' };
+    const st = this.props.state ?? 'checked';
+    const msg = {
+      digest: 'The archive’s SHA-256 is 4f01…aa93, not 9b7c…e41a. Nothing was unpacked. Check the link and the SHA-256 the release page gives.',
+      missing: 'duckdb_cli/duckdb is not in the archive. It holds: duckdb (18.1 MB), LICENSE.',
+      escaping: 'The archive holds ../../usr/bin/duckdb, which points outside its folder. Archives with such files are refused.',
+      platform: 'This Mac builds linux/arm64. An archive for linux/amd64 cannot run here.',
+      http: 'Use an https:// link. Plain http and file links are refused.',
+      taken: 'The program name python is already offered by the shipped tool python. Choose another name.',
+    };
+    const bad = (k) => st === k;
+    const tools = [
+      { member: st === 'missing' ? 'duckdb_cli/duckdb' : (st === 'escaping' ? '../../usr/bin/duckdb' : 'duckdb'), program: st === 'taken' ? 'python' : 'duckdb', check: 'duckdb --version' },
+      { member: 'duckdb-wasm-shell', program: 'duckdb-shell', check: 'duckdb-shell --help' },
+    ].map((t, i) => {
+      const memberBad = i === 0 && (bad('missing') || bad('escaping'));
+      const programBad = i === 0 && bad('taken');
+      return { ...t, memberBorder: memberBad ? c.danger : c.border3, programBorder: programBad ? c.danger : c.border3, hasError: memberBad || programBad, error: memberBad ? msg[st] : (programBad ? msg.taken : '') };
+    });
+    const result = {
+      filled: [false, '', 'status', c.text2, false],
+      checking: [true, 'Fetching the archive · 7.4 of 18.2 MB · then checking its SHA-256', 'status', c.text2, true],
+      checked: [true, 'SHA-256 matches · 18.2 MB · 3 files\nduckdb → duckdb, duckdb-wasm-shell → duckdb-shell. The checks run when a profile builds it.', 'status', c.good, false],
+      digest: [true, msg.digest, 'alert', c.danger, false],
+      missing: [true, 'One file is missing from the archive.', 'alert', c.danger, false],
+      escaping: [true, msg.escaping, 'alert', c.danger, false],
+      platform: [false, '', 'status', c.text2, false],
+      http: [false, '', 'status', c.text2, false],
+      taken: [false, '', 'status', c.text2, false],
+    }[st];
+    const blocked = !['filled', 'checked'].includes(st);
+    const f = {
+      tools,
+      platform: bad('platform') ? 'linux/amd64' : 'linux/arm64',
+      platformBorder: bad('platform') ? c.danger : c.border3, platformHint: bad('platform') ? msg.platform : 'This Mac builds linux/arm64', platformHintColor: bad('platform') ? c.danger : c.text3,
+      url: bad('http') ? 'http://github.com/duckdb/duckdb/releases/download/v1.1.3/duckdb_cli-linux-aarch64.zip' : 'https://github.com/duckdb/duckdb/releases/download/v1.1.3/duckdb_cli-linux-aarch64.zip',
+      urlBorder: bad('http') ? c.danger : c.border3, urlHint: bad('http') ? msg.http : 'A .zip or .tar.gz of at most 500 MB, fetched within 2 minutes', urlHintColor: bad('http') ? c.danger : c.text3,
+      shaBorder: bad('digest') ? c.danger : c.border3, shaHint: bad('digest') ? 'Does not match the archive' : '64 hexadecimal characters, from the release page', shaHintColor: bad('digest') ? c.danger : c.text3,
+      hasResult: result[0], result: result[1], resultRole: result[2], resultColor: result[3], isBusy: result[4],
+      blocked, saveOpacity: blocked ? '.45' : '1',
+    };
+    const refusals = [
+      ['Archive link · not https', msg.http],
+      ['Archive link · too large or too slow', 'The archive is larger than 500 MB, or took longer than 2 minutes. Nothing was saved.'],
+      ['SHA-256 · does not match', msg.digest],
+      ['Platform · cannot run here', msg.platform],
+      ['File · missing', msg.missing],
+      ['File · points outside', msg.escaping],
+      ['File · a link or a folder', 'duckdb is a link, not a file. Name the file the link points to.'],
+      ['File · used twice', 'duckdb is mapped to two programs. Each file becomes one program.'],
+      ['Program name · taken', msg.taken],
+      ['Program name · reserved', 'claude and codex are the drivers’ own programs and cannot be replaced.'],
+    ].map((r, i) => ({ label: r[0], line: r[1], topLine: i === 0 ? 'transparent' : c.line }));
+    return { c, f, refusals };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Toolkit editor</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+.truncate{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+</style>
+</helmet>
+<div style="display: flex; flex-wrap: wrap; gap: 40px; width: 100%; min-height: 960px; box-sizing: border-box; padding: 32px; background: {{c.bg2}}; color: {{c.text}}; font-family: Geist, -apple-system, 'Segoe UI', system-ui, sans-serif; font-size: 13px; line-height: 1.45">
+  <div style="flex: 0 1 440px; min-width: 0; display: flex; flex-direction: column; gap: 32px">
+    <div role="dialog" aria-labelledby="new-title" style="border: 1px solid {{c.border2}}; border-radius: 12px; background: {{c.raised}}; box-shadow: 0 16px 48px rgba(0,0,0,.18); overflow: hidden">
+      <div style="padding: 16px 16px 4px">
+        <h2 id="new-title" style="margin: 0; font-size: 16px; font-weight: 600">New toolkit</h2>
+        <p style="margin: 4px 0 0; font-size: 12px; color: {{c.text3}}">A set of tools a profile can turn on. Its key never changes.</p>
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 12px; padding: 12px 16px">
+        <label style="display: flex; flex-direction: column; gap: 3px"><span style="font-size: 11px; color: {{c.text3}}">Name</span><input value="Data tools" style="height: 28px; padding: 0 8px; border: 1px solid {{c.border3}}; border-radius: 8px; background: {{c.bg}}; font: inherit; font-size: 12.5px; color: {{c.text}}"></label>
+        <label style="display: flex; flex-direction: column; gap: 3px"><span style="font-size: 11px; color: {{c.text3}}">Key</span><input value="data-tools" style="height: 28px; padding: 0 8px; border: 1px solid {{c.border3}}; border-radius: 8px; background: {{c.bg}}; font-family: 'Geist Mono', ui-monospace, Menlo, monospace; font-size: 12px; color: {{c.text}}"><span style="font-size: 11px; color: {{c.text3}}">Lower case letters, digits and dashes. Taken from the name until you change it.</span></label>
+        <p style="margin: 0; font-size: 12px; color: {{c.text3}}">Add its tools and the toolkits it includes after it is made.</p>
+      </div>
+      <div style="display: flex; justify-content: flex-end; gap: 8px; padding: 12px 16px; border-top: 1px solid {{c.line}}">
+        <button type="button" style="height: 28px; padding: 0 12px; border: 0; border-radius: 7px; font: inherit; font-size: 12.5px; background: transparent; color: {{c.text2}}">Cancel</button>
+        <button type="button" style="height: 28px; padding: 0 12px; border: 0; border-radius: 7px; font: inherit; font-size: 12.5px; background: {{c.brand}}; color: {{c.onBrand}}">Make toolkit</button>
+      </div>
+    </div>
+
+    <div role="dialog" aria-labelledby="copy-title" style="border: 1px solid {{c.border2}}; border-radius: 12px; background: {{c.raised}}; box-shadow: 0 16px 48px rgba(0,0,0,.18); overflow: hidden">
+      <div style="padding: 16px 16px 4px">
+        <h2 id="copy-title" style="margin: 0; font-size: 16px; font-weight: 600">Copy Python</h2>
+        <p style="margin: 4px 0 0; font-size: 12px; color: {{c.text3}}">Copies revision 4 as a local toolkit you can edit. Python stays as it is and keeps getting updates; your copy does not.</p>
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 12px; padding: 12px 16px">
+        <label style="display: flex; flex-direction: column; gap: 3px"><span style="font-size: 11px; color: {{c.text3}}">Name</span><input value="Python (mine)" style="height: 28px; padding: 0 8px; border: 1px solid {{c.border3}}; border-radius: 8px; background: {{c.bg}}; font: inherit; font-size: 12.5px; color: {{c.text}}"></label>
+        <label style="display: flex; flex-direction: column; gap: 3px"><span style="font-size: 11px; color: {{c.text3}}">Key</span><input value="python-toolkit" aria-invalid="true" style="height: 28px; padding: 0 8px; border: 1px solid {{c.danger}}; border-radius: 8px; background: {{c.bg}}; font-family: 'Geist Mono', ui-monospace, Menlo, monospace; font-size: 12px; color: {{c.text}}"><span style="font-size: 11px; color: {{c.danger}}">python-toolkit is taken by the shipped Python. Choose another key.</span></label>
+      </div>
+      <div style="display: flex; justify-content: flex-end; gap: 8px; padding: 12px 16px; border-top: 1px solid {{c.line}}">
+        <button type="button" style="height: 28px; padding: 0 12px; border: 0; border-radius: 7px; font: inherit; font-size: 12.5px; background: transparent; color: {{c.text2}}">Cancel</button>
+        <button type="button" style="height: 28px; padding: 0 12px; border: 0; border-radius: 7px; font: inherit; font-size: 12.5px; background: {{c.brand}}; color: {{c.onBrand}}">Copy</button>
+      </div>
+    </div>
+  </div>
+
+  <section aria-label="Data tools, editing" style="flex: 999 1 600px; max-width: 760px; min-width: 0; border: 1px solid {{c.line}}; border-radius: 12px; background: {{c.bg}}; overflow: hidden">
+    <header style="display: flex; align-items: center; gap: 8px; height: 52px; padding: 0 16px; border-bottom: 1px solid {{c.line}}; box-sizing: border-box">
+      <h2 style="margin: 0; font-size: 16px; font-weight: 600">Data tools</h2>
+      <span style="font-size: 12px; color: {{c.text3}}">data-tools · Local · revision 3 · editing</span>
+      <span style="flex: 1"></span>
+      <button type="button" style="height: 24px; padding: 0 9px; border: 0; border-radius: 7px; font: inherit; font-size: 12px; background: transparent; color: {{c.text2}}">Cancel</button>
+      <button type="button" disabled="{{s.blocked}}" style="height: 24px; padding: 0 9px; border: 0; border-radius: 7px; font: inherit; font-size: 12px; background: {{c.brand}}; color: {{c.onBrand}}; opacity: {{s.saveOpacity}}">Save revision 4</button>
+    </header>
+    <div style="padding: 14px 16px 24px; display: flex; flex-direction: column; gap: 18px">
+      <sc-if value="{{s.hasProblem}}" hint-placeholder-val="{{ false }}">
+        <div role="alert" style="padding: 10px 12px; border: 1px solid {{c.line}}; border-radius: 8px; font-size: 12px; color: {{c.danger}}">{{s.problem}}</div>
+      </sc-if>
+      <label style="display: flex; flex-direction: column; gap: 3px; max-width: 360px"><span style="font-size: 11px; color: {{c.text3}}">Name</span><input value="Data tools" style="height: 28px; padding: 0 8px; border: 1px solid {{c.border3}}; border-radius: 8px; background: {{c.bg}}; font: inherit; font-size: 12.5px; color: {{c.text}}"></label>
+
+      <section style="display: flex; flex-direction: column; gap: 6px">
+        <header style="display: flex; align-items: baseline; gap: 8px"><h3 style="margin: 0; font-size: 13px; font-weight: 500">Includes</h3><span style="font-size: 12px; color: {{c.text3}}">Their tools come with this toolkit</span></header>
+        <div role="list" style="border: 1px solid {{c.line}}; border-radius: 8px; overflow: hidden">
+          <sc-for list="{{s.includes}}" as="it" hint-placeholder-count="2">
+            <div role="listitem" style="display: flex; align-items: center; gap: 10px; padding: 6px 12px; border-top: 1px solid {{it.topLine}}">
+              <span style="display: flex; flex-direction: column; min-width: 0; flex: 1"><span class="truncate" style="font-size: 12.5px; color: {{it.color}}">{{it.label}}</span><span class="truncate" style="font-size: 12px; color: {{it.lineColor}}">{{it.line}}</span></span>
+              <button type="button" aria-label="Remove {{it.label}}" title="Remove" style="display: grid; place-items: center; width: 20px; height: 20px; border: 0; border-radius: 6px; background: transparent; color: {{c.text2}}"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"></path></svg></button>
+            </div>
+          </sc-for>
+        </div>
+        <button type="button" aria-haspopup="listbox" style="align-self: flex-start; display: inline-flex; align-items: center; gap: 6px; height: 24px; padding: 0 9px; border: 1px solid {{c.border2}}; border-radius: 7px; font: inherit; font-size: 12px; background: {{c.bg}}; color: {{c.text}}"><svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M8 3v10M3 8h10"></path></svg>Include a toolkit</button>
+      </section>
+
+      <section style="display: flex; flex-direction: column; gap: 6px">
+        <header style="display: flex; align-items: baseline; gap: 8px"><h3 style="margin: 0; font-size: 13px; font-weight: 500">Tools</h3><span style="font-size: 12px; color: {{c.text3}}">{{s.toolCount}}</span></header>
+        <div role="list" style="border: 1px solid {{c.line}}; border-radius: 8px; overflow: hidden">
+          <sc-for list="{{s.tools}}" as="it" hint-placeholder-count="5">
+            <div role="listitem" style="display: flex; align-items: center; gap: 10px; padding: 6px 12px; border-top: 1px solid {{it.topLine}}">
+              <span style="display: flex; flex-direction: column; min-width: 0; flex: 1"><span class="truncate" style="font-size: 12.5px; font-family: 'Geist Mono', ui-monospace, Menlo, monospace; color: {{it.color}}">{{it.label}}</span><span class="truncate" style="font-size: 12px; color: {{it.lineColor}}">{{it.line}}</span></span>
+              <sc-if value="{{it.isDirect}}" hint-placeholder-val="{{ true }}">
+                <button type="button" aria-label="Remove {{it.label}}" title="Remove" style="display: grid; place-items: center; width: 20px; height: 20px; border: 0; border-radius: 6px; background: transparent; color: {{c.text2}}"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"></path></svg></button>
+              </sc-if>
+            </div>
+          </sc-for>
+        </div>
+        <div style="display: flex; gap: 8px">
+          <button type="button" aria-haspopup="listbox" style="display: inline-flex; align-items: center; gap: 6px; height: 24px; padding: 0 9px; border: 1px solid {{c.border2}}; border-radius: 7px; font: inherit; font-size: 12px; background: {{c.bg}}; color: {{c.text}}"><svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M8 3v10M3 8h10"></path></svg>Add a tool</button>
+          <a href="Archive.dc.html" style="display: inline-flex; align-items: center; height: 24px; padding: 0 9px; border-radius: 7px; font-size: 12px; color: {{c.text2}}">New tool from an archive</a>
+        </div>
+      </section>
+
+      <section style="display: flex; flex-direction: column; gap: 6px">
+        <header style="display: flex; align-items: baseline; gap: 8px"><h3 style="margin: 0; font-size: 13px; font-weight: 500">What saving changes</h3></header>
+        <div role="list" style="border: 1px solid {{c.line}}; border-radius: 8px; overflow: hidden">
+          <sc-for list="{{s.impact}}" as="it" hint-placeholder-count="2">
+            <div role="listitem" style="display: flex; flex-direction: column; padding: 6px 12px; border-top: 1px solid {{it.topLine}}"><span class="truncate" style="font-size: 12.5px">{{it.label}}</span><span class="truncate" style="font-size: 12px; color: {{c.text3}}">{{it.line}}</span></div>
+          </sc-for>
+        </div>
+      </section>
+    </div>
+  </section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["light","dark"],"default":"light"},"problem":{"editor":"enum","options":["none","cycle","alias","limit","stale"],"default":"none"},"$preview":{"width":1280,"height":960}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const theme = this.props.theme ?? 'light';
+    const c = theme === 'dark'
+      ? { bg: '#141312', bg2: '#11100f', raised: '#1a1817', line: '#252220', border2: '#33302d', border3: '#3d3935', text: '#e9e6e2', text2: '#b0aaa3', text3: '#a09a93', text4: '#9a948d', brand: '#e8e6e3', onBrand: '#100f0e', danger: '#df8b7e', warn: '#d8a94a' }
+      : { bg: '#ffffff', bg2: '#fbfaf9', raised: '#f7f6f4', line: '#e9e6e2', border2: '#dcd8d3', border3: '#c9c4be', text: '#1c1a18', text2: '#4a4540', text3: '#625c56', text4: '#6f6962', brand: '#262422', onBrand: '#ffffff', danger: '#bf4f3d', warn: '#a4731a' };
+    const problem = this.props.problem ?? 'none';
+    const texts = {
+      cycle: 'Data tools cannot include Analysis: Analysis already includes Data tools (Data tools → Analysis → Data tools). Remove one of the two.',
+      alias: 'Two tools offer the program python: python from Python, and python-legacy added here. Remove one, or give python-legacy other program names.',
+      limit: 'This toolkit reaches 1,032 entries through its includes, more than the 1,000 one toolkit may hold. The deepest is reached through Everything → Web development.',
+      stale: 'Someone saved revision 4 while you edited. Reload revision 4 to see it; your changes are kept until you leave.',
+    };
+    const includes = [
+      { label: 'Python', line: 'python-toolkit · shipped · python, pip, uv', color: c.text, lineColor: c.text3 },
+      ...(problem === 'cycle' ? [{ label: 'Analysis', line: 'analysis · local · includes Data tools: a loop', color: c.danger, lineColor: c.danger }] : []),
+      ...(problem === 'limit' ? [{ label: 'Everything', line: 'everything · local · 1,020 entries', color: c.danger, lineColor: c.danger }] : []),
+    ].map((x, i) => ({ ...x, topLine: i === 0 ? 'transparent' : c.line }));
+    const tools = [
+      { label: 'duckdb', line: 'duckdb · duckdb-cli (archive)', isDirect: true, color: c.text, lineColor: c.text3 },
+      { label: 'xsv', line: 'xsv · xsv-cli (archive) · added in this revision', isDirect: true, color: c.text, lineColor: c.warn },
+      ...(problem === 'alias' ? [{ label: 'python-legacy', line: 'python, python2 · legacy-python · python is taken', isDirect: true, color: c.danger, lineColor: c.danger }] : []),
+      { label: 'python', line: 'python, python3 · from Python', isDirect: false, color: c.text3, lineColor: c.text3 },
+      { label: 'pip', line: 'pip, pip3 · from Python', isDirect: false, color: c.text3, lineColor: c.text3 },
+      { label: 'uv', line: 'uv · from Python', isDirect: false, color: c.text3, lineColor: c.text3 },
+    ].map((x, i) => ({ ...x, topLine: i === 0 ? 'transparent' : c.line }));
+    const impact = [
+      { label: 'Researcher and Debugger are offered revision 4', line: 'Each profile keeps revision 3 until you update it in that profile' },
+      { label: 'One new section to build: xsv-cli', line: 'duckdb-cli and python-runtime stay cached' },
+    ].map((x, i) => ({ ...x, topLine: i === 0 ? 'transparent' : c.line }));
+    const blocked = problem !== 'none';
+    return {
+      c,
+      s: {
+        hasProblem: blocked, problem: texts[problem] ?? '', blocked, saveOpacity: blocked ? '.45' : '1',
+        includes, tools, impact, toolCount: '2 direct, 3 from Python',
+      },
+    };
+  }
+}
+</script>
+</body>
+</html>

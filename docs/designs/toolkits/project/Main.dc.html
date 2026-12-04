@@ -1,0 +1,277 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Profile toolkits</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+@keyframes turn{to{transform:rotate(360deg)}}
+.spin{animation:turn .9s linear infinite}
+.truncate{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+</style>
+</helmet>
+<div style="display: flex; flex-wrap: wrap; width: 100%; min-height: 1180px; box-sizing: border-box; background: {{c.bg}}; color: {{c.text}}; font-family: Geist, -apple-system, 'Segoe UI', system-ui, sans-serif; font-size: 13px; line-height: 1.45">
+  <section aria-label="Profiles" style="flex: 1 1 360px; max-width: 380px; min-width: 0; border-right: 1px solid {{c.line}}; display: flex; flex-direction: column">
+    <header style="display: flex; align-items: center; gap: 8px; height: 52px; padding: 0 16px; border-bottom: 1px solid {{c.line}}; box-sizing: border-box">
+      <h1 style="margin: 0; font-size: 16px; font-weight: 600">Profiles</h1>
+      <span style="color: {{c.text3}}">7</span>
+    </header>
+    <div role="list">
+      <sc-for list="{{profiles}}" as="p" hint-placeholder-count="7">
+        <a href="#" role="listitem" style="display: flex; align-items: center; gap: 10px; padding: 8px 12px; border-bottom: 1px solid {{c.line}}; background: {{p.bg}}; color: {{c.text}}; text-decoration: none">
+          <span style="position: relative; display: grid; place-items: center; width: 24px; height: 24px; border-radius: 6px; background: {{c.chip}}; color: {{c.text2}}; flex-shrink: 0">
+            <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="5.5" r="2.5"></circle><path d="M3 13.5c.8-2.6 2.7-4 5-4s4.2 1.4 5 4"></path></svg>
+            <span title="{{p.markLabel}}" style="position: absolute; right: -3px; bottom: -3px; width: 9px; height: 9px; border-radius: 50%; border: 2px solid {{p.bg2}}; background: {{p.mark}}"></span>
+          </span>
+          <span style="display: flex; flex-direction: column; min-width: 0; flex: 1">
+            <span class="truncate" style="font-size: 12.5px">{{p.label}}</span>
+            <span class="truncate" style="font-size: 12px; color: {{c.text3}}">{{p.line}}</span>
+          </span>
+        </a>
+      </sc-for>
+    </div>
+  </section>
+  <section aria-label="Worker profile" style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column">
+    <header style="display: flex; align-items: center; gap: 8px; height: 52px; padding: 0 16px; border-bottom: 1px solid {{c.line}}; box-sizing: border-box">
+      <h2 style="margin: 0; font-size: 16px; font-weight: 600">Worker</h2>
+      <span style="font-size: 12px; color: {{c.text3}}">{{meta}}</span>
+      <span style="flex: 1"></span>
+      <sc-if value="{{editing}}" hint-placeholder-val="{{ false }}">
+        <button type="button" onClick="{{cancel}}" style="height: 24px; padding: 0 9px; border: 0; border-radius: 7px; font: inherit; font-size: 12px; background: transparent; color: {{c.text2}}; cursor: pointer">Cancel</button>
+        <button type="button" style="height: 24px; padding: 0 9px; border: 1px solid {{c.border2}}; border-radius: 7px; font: inherit; font-size: 12px; background: {{c.bg}}; color: {{c.text}}; cursor: pointer">Save draft</button>
+        <button type="button" onClick="{{apply}}" style="height: 24px; padding: 0 9px; border: 0; border-radius: 7px; font: inherit; font-size: 12px; background: {{c.brand}}; color: {{c.onBrand}}; cursor: pointer">{{applyLabel}}</button>
+      </sc-if>
+      <sc-if value="{{viewing}}" hint-placeholder-val="{{ true }}">
+        <button type="button" style="height: 24px; padding: 0 9px; border: 1px solid {{c.border2}}; border-radius: 7px; font: inherit; font-size: 12px; background: {{c.bg}}; color: {{c.text}}; cursor: pointer">Edit script</button>
+        <button type="button" onClick="{{begin}}" style="height: 24px; padding: 0 9px; border: 0; border-radius: 7px; font: inherit; font-size: 12px; background: {{c.brand}}; color: {{c.onBrand}}; cursor: pointer">Edit</button>
+      </sc-if>
+    </header>
+    <div style="max-width: 760px; padding: 14px 16px 32px; display: flex; flex-direction: column; gap: 18px">
+      <p style="margin: 0; font-size: 12px; color: {{c.text3}}">Writes code in its own worktree and asks for the merge.</p>
+
+      <section aria-labelledby="tk-head" style="display: flex; flex-direction: column; gap: 6px">
+        <header style="display: flex; align-items: baseline; gap: 8px">
+          <h3 id="tk-head" style="margin: 0; font-size: 13px; font-weight: 500">Toolkits</h3>
+          <span style="font-size: 12px; color: {{c.text3}}">{{onCount}}</span>
+          <span style="flex: 1"></span>
+          <a href="Toolkits.dc.html" style="font-size: 12px; color: {{c.text2}}">Browse toolkits</a>
+        </header>
+        <sc-if value="{{hasUpdate}}" hint-placeholder-val="{{ true }}">
+          <div role="note" style="display: flex; align-items: center; gap: 10px; padding: 10px 12px; border: 1px solid {{c.line}}; border-radius: 8px; font-size: 12px; color: {{c.text2}}">
+            <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink: 0"><path d="M8 13V3M4 7l4-4 4 4"></path></svg>
+            <span style="flex: 1">Python has revision 4: adds uv. This profile stays on revision 3 until you update it.</span>
+            <sc-if value="{{editing}}" hint-placeholder-val="{{ false }}">
+              <button type="button" onClick="{{takeUpdate}}" style="height: 24px; padding: 0 9px; border: 1px solid {{c.border2}}; border-radius: 7px; font: inherit; font-size: 12px; background: {{c.bg}}; color: {{c.text}}; cursor: pointer">Update to revision 4</button>
+            </sc-if>
+          </div>
+        </sc-if>
+        <div style="border: 1px solid {{c.line}}; border-radius: 8px; overflow: hidden">
+          <sc-for list="{{toolkits}}" as="t" hint-placeholder-count="6">
+            <div style="display: flex; align-items: center; gap: 12px; padding: 8px 12px; border-top: 1px solid {{t.topLine}}">
+              <span style="display: flex; flex-direction: column; min-width: 0; flex: 1">
+                <span style="display: flex; align-items: baseline; gap: 8px; font-size: 12.5px">{{t.label}}<sc-if value="{{t.isChanged}}" hint-placeholder-val="{{ false }}"><span style="font-size: 11px; color: {{c.warn}}">{{t.change}}</span></sc-if></span>
+                <span class="truncate" style="font-size: 12px; color: {{c.text3}}">{{t.line}}</span>
+              </span>
+              <button type="button" role="switch" aria-checked="{{t.checked}}" aria-label="{{t.label}}" onClick="{{t.flip}}" disabled="{{t.locked}}" style="position: relative; width: 28px; height: 16px; padding: 0; border: 1px solid {{t.track}}; border-radius: 999px; background: {{t.fill}}; opacity: {{t.opacity}}; cursor: pointer; flex-shrink: 0">
+                <span style="position: absolute; top: 1px; left: {{t.knobX}}; width: 12px; height: 12px; border-radius: 50%; background: {{t.knob}}"></span>
+              </button>
+            </div>
+          </sc-for>
+        </div>
+        <p style="margin: 0; font-size: 12px; color: {{c.text3}}">An agent gets these programs from its next new session. A running session keeps the programs it started with.</p>
+      </section>
+
+      <section aria-labelledby="build-head" style="display: flex; flex-direction: column; gap: 6px">
+        <header style="display: flex; align-items: center; gap: 8px">
+          <h3 id="build-head" style="margin: 0; font-size: 13px; font-weight: 500">Toolkit build</h3>
+          <span style="display: inline-flex; align-items: center; gap: 5px; font-size: 11.5px; color: {{b.tone}}"><span style="width: 6px; height: 6px; border-radius: 50%; background: {{b.tone}}"></span>{{b.word}}</span>
+          <span style="flex: 1"></span>
+          <a href="Builds.dc.html" style="height: 24px; display: inline-flex; align-items: center; padding: 0 9px; border-radius: 7px; font-size: 12px; color: {{c.text2}}; text-decoration: none">History</a>
+          <sc-if value="{{b.canRetry}}" hint-placeholder-val="{{ false }}">
+            <button type="button" onClick="{{retry}}" style="height: 24px; padding: 0 9px; border: 1px solid {{c.border2}}; border-radius: 7px; font: inherit; font-size: 12px; background: {{c.bg}}; color: {{c.text}}; cursor: pointer">Retry</button>
+          </sc-if>
+        </header>
+        <sc-if value="{{b.isNone}}" hint-placeholder-val="{{ false }}">
+          <div style="padding: 24px 0; text-align: center; border: 1px solid {{c.line}}; border-radius: 8px">
+            <p style="margin: 0; font-size: 14px; font-weight: 500">No toolkits</p>
+            <p style="margin: 4px 0 0; font-size: 12px; color: {{c.text3}}">Agents get only the programs their driver brings. Turn a toolkit on to build one.</p>
+          </div>
+        </sc-if>
+        <sc-if value="{{b.isSome}}" hint-placeholder-val="{{ true }}">
+          <p style="margin: 0; font-size: 12px; color: {{c.text3}}">{{b.facts}}</p>
+          <ol aria-label="Build steps" style="margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px">
+            <sc-for list="{{b.steps}}" as="s" hint-placeholder-count="4">
+              <li style="display: flex; flex-direction: column; gap: 4px; min-width: 0">
+                <span style="height: 3px; border-radius: 2px; background: {{s.bar}}"></span>
+                <span class="truncate" style="font-size: 11px; color: {{s.color}}">{{s.label}}</span>
+              </li>
+            </sc-for>
+          </ol>
+          <sc-if value="{{b.hasNote}}" hint-placeholder-val="{{ false }}">
+            <div role="{{b.noteRole}}" style="display: flex; gap: 8px; padding: 10px 12px; border: 1px solid {{c.line}}; border-radius: 8px; font-size: 12px; color: {{b.noteColor}}">{{b.note}}</div>
+          </sc-if>
+          <div role="list" style="border: 1px solid {{c.line}}; border-radius: 8px; overflow: hidden">
+            <sc-for list="{{b.rows}}" as="r" hint-placeholder-count="7">
+              <sc-if value="{{r.isHead}}" hint-placeholder-val="{{ false }}">
+                <p style="margin: 0; padding: 8px 12px 4px; font-size: 10.5px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: {{c.text3}}">{{r.title}}</p>
+              </sc-if>
+              <sc-if value="{{r.isRow}}" hint-placeholder-val="{{ true }}">
+                <div role="listitem" style="display: flex; align-items: center; gap: 10px; padding: 6px 12px; border-top: 1px solid {{c.line}}">
+                  <span title="{{r.markLabel}}" style="display: grid; place-items: center; width: 16px; height: 16px; flex-shrink: 0; color: {{r.tone}}">
+                    <sc-if value="{{r.isGood}}" hint-placeholder-val="{{ true }}"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 8.5 6.5 11.5 12.5 4.5"></path></svg></sc-if>
+                    <sc-if value="{{r.isBad}}" hint-placeholder-val="{{ false }}"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" aria-hidden="true"><circle cx="8" cy="8" r="6"></circle><path d="M8 4.8v3.6M8 10.9v.1"></path></svg></sc-if>
+                    <sc-if value="{{r.isBusy}}" hint-placeholder-val="{{ false }}"><svg class="spin" width="13" height="13" viewBox="0 0 16 16" fill="none" stroke-width="2" aria-hidden="true"><circle cx="8" cy="8" r="6" stroke="{{c.spinTrack}}"></circle><path d="M8 2a6 6 0 0 1 6 6" stroke="currentColor" stroke-linecap="round"></path></svg></sc-if>
+                    <sc-if value="{{r.isWait}}" hint-placeholder-val="{{ false }}"><span style="width: 7px; height: 7px; border-radius: 50%; border: 1.5px solid currentColor; box-sizing: border-box"></span></sc-if>
+                    <sc-if value="{{r.isCached}}" hint-placeholder-val="{{ false }}"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="8" cy="4" rx="5" ry="2"></ellipse><path d="M3 4v8c0 1.1 2.2 2 5 2s5-.9 5-2V4M3 8c0 1.1 2.2 2 5 2s5-.9 5-2"></path></svg></sc-if>
+                  </span>
+                  <span style="display: flex; flex-direction: column; min-width: 0; flex: 1">
+                    <span class="truncate" style="font-size: 12.5px; font-family: 'Geist Mono', ui-monospace, Menlo, monospace">{{r.label}}</span>
+                    <span class="truncate" style="font-size: 12px; color: {{r.lineColor}}">{{r.line}}</span>
+                  </span>
+                  <sc-if value="{{r.hasOutput}}" hint-placeholder-val="{{ false }}">
+                    <button type="button" aria-label="View output" title="View output" style="display: grid; place-items: center; width: 20px; height: 20px; border: 0; border-radius: 6px; background: transparent; color: {{c.text2}}; cursor: pointer"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="12" height="10" rx="1.5"></rect><path d="M4.6 6.4 6.8 8.5 4.6 10.6M8.4 10.6h3"></path></svg></button>
+                  </sc-if>
+                </div>
+              </sc-if>
+            </sc-for>
+          </div>
+          <p style="margin: 0; font-size: 12px; color: {{c.text3}}">Codex on this Mac uses the same sections: {{b.codex}}</p>
+        </sc-if>
+      </section>
+    </div>
+  </section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["light","dark"],"default":"light"},"build":{"editor":"enum","options":["queued","building","checking","healthy","partial","failed","none"],"default":"healthy"},"startEditing":{"editor":"boolean","default":false},"$preview":{"width":1280,"height":1180}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { editing: props.startEditing ?? false, draft: ['python-toolkit', 'search'], applied: ['python-toolkit', 'search'], revision: 4, pythonRev: 3, draftPythonRev: 3, build: null };
+  }
+  renderVals() {
+    const theme = this.props.theme ?? 'light';
+    const c = theme === 'dark'
+      ? { bg: '#141312', hover: '#201e1c', line: '#252220', border2: '#33302d', border3: '#3d3935', chip: '#282523', sel: '#252220', text: '#e9e6e2', text2: '#b0aaa3', text3: '#a09a93', text4: '#9a948d', brand: '#e8e6e3', onBrand: '#100f0e', good: '#63b37c', warn: '#d8a94a', work: '#82b1f5', danger: '#df8b7e', spinTrack: 'rgba(130,177,245,0.3)' }
+      : { bg: '#ffffff', hover: '#efedea', line: '#e9e6e2', border2: '#dcd8d3', border3: '#c9c4be', chip: '#edeae6', sel: '#e8e5e1', text: '#1c1a18', text2: '#4a4540', text3: '#625c56', text4: '#6f6962', brand: '#262422', onBrand: '#ffffff', good: '#2e8a4e', warn: '#a4731a', work: '#2f6cc9', danger: '#bf4f3d', spinTrack: 'rgba(47,108,201,0.3)' };
+    const s = this.state;
+    const editing = s.editing;
+    const catalog = [
+      { key: 'web-basics', label: 'Web basics', line: 'curl, jq, git' },
+      { key: 'python-toolkit', label: 'Python', line: 'python, pip · revision ' + (editing ? s.draftPythonRev : s.pythonRev) + (s.draftPythonRev === 4 ? ' · adds uv' : '') },
+      { key: 'javascript', label: 'JavaScript', line: 'node, npm, npx' },
+      { key: 'php', label: 'PHP', line: 'php, composer, phpunit' },
+      { key: 'search', label: 'Search', line: 'rg, fd' },
+      { key: 'web-development', label: 'Web development', line: 'Includes Web basics and JavaScript · curl, jq, git, node, npm, npx' },
+    ];
+    const chosen = editing ? s.draft : s.applied;
+    const toolkits = catalog.map((t, i) => {
+      const on = chosen.includes(t.key);
+      const was = s.applied.includes(t.key);
+      const updated = t.key === 'python-toolkit' && editing && s.draftPythonRev !== s.pythonRev;
+      const isChanged = editing && (on !== was || updated);
+      return {
+        label: t.label, line: t.line, topLine: i === 0 ? 'transparent' : c.line,
+        checked: on ? 'true' : 'false', locked: !editing, opacity: editing ? '1' : '.7',
+        isChanged, change: updated ? 'Revision 3 → 4' : (on ? 'Turned on' : 'Turned off'),
+        track: on ? c.brand : c.border3, fill: on ? c.brand : 'transparent', knob: on ? c.onBrand : c.border3, knobX: on ? '13px' : '1px',
+        flip: () => { if (!editing) { return; } const next = on ? s.draft.filter((k) => k !== t.key) : [...s.draft, t.key]; this.setState({ draft: next }); },
+      };
+    });
+    const build = s.build ?? (s.applied.length === 0 ? 'none' : (this.props.build ?? 'healthy'));
+    const rev = s.revision;
+    const tools = [];
+    const has = (k) => s.applied.includes(k) || (s.applied.includes('web-development') && (k === 'web-basics' || k === 'javascript'));
+    if (has('python-toolkit')) { tools.push(['python', 'python-runtime', 'python3 --version → Python 3.12.4'], ['pip', 'python-runtime', 'pip --version → pip 24.2']); if (s.pythonRev === 4) { tools.push(['uv', 'python-runtime', 'uv --version → uv 0.5.4']); } }
+    if (has('search')) { tools.push(['rg', 'search-tools', 'rg --version → ripgrep 14.1.1'], ['fd', 'search-tools', 'fd --version → fd 10.2.0']); }
+    if (has('web-basics')) { tools.push(['curl', 'web-basics', 'curl --version → curl 8.11.0'], ['jq', 'web-basics', 'jq --version → jq-1.7.1'], ['git', 'web-basics', 'git --version → git 2.47.1']); }
+    if (has('javascript')) { tools.push(['node', 'node-runtime', 'node --version → v22.12.0'], ['npm', 'node-runtime', 'npm --version → 10.9.0'], ['npx', 'node-runtime', 'npx --version → 10.9.0']); }
+    if (has('php')) { tools.push(['php', 'php-runtime', 'php --version → PHP 8.4.1'], ['composer', 'php-runtime', 'composer --version → 2.8.3'], ['phpunit', 'php-runtime', 'phpunit --version → 11.5.0']); }
+    const sections = [...new Set(tools.map((t) => t[1]))];
+    const row = (o) => ({ isHead: false, isRow: true, isGood: false, isBad: false, isBusy: false, isWait: false, isCached: false, hasOutput: false, lineColor: c.text3, ...o });
+    const mark = { good: { isGood: true, tone: c.good, markLabel: 'Passed' }, bad: { isBad: true, tone: c.danger, markLabel: 'Failed' }, busy: { isBusy: true, tone: c.work, markLabel: 'Working' }, wait: { isWait: true, tone: c.text4, markLabel: 'Waiting' }, cached: { isCached: true, tone: c.text3, markLabel: 'Cached' } };
+    const sectionRow = (key, i) => {
+      const first = i === 0;
+      const by = {
+        queued: [mark.wait, 'Waits for the builder'],
+        building: first ? [mark.busy, 'Installing · 0:48 · step 3 of 5'] : [mark.cached, 'Cached'],
+        checking: first ? [mark.good, 'Built in 1m 02s'] : [mark.cached, 'Cached'],
+        healthy: first ? [mark.good, 'Built in 1m 02s'] : [mark.cached, 'Cached'],
+        partial: first ? [mark.good, 'Built in 1m 02s'] : [mark.cached, 'Cached'],
+        failed: first ? [mark.bad, 'Install stopped with exit 100: apt-get could not find python3.12-venv'] : [mark.cached, 'Cached'],
+      }[build];
+      return row({ ...by[0], label: key, line: by[1], hasOutput: by[0] === mark.bad || (first && build !== 'queued'), lineColor: by[0] === mark.bad ? c.danger : c.text3 });
+    };
+    const toolRow = (t, i) => {
+      const [name, section, ok] = t;
+      const by = {
+        queued: [mark.wait, 'Waits for the image'],
+        building: [mark.wait, 'Waits for the image'],
+        checking: i === 0 ? [mark.good, ok] : (i === 1 ? [mark.busy, 'Checking · ' + ok.split(' →')[0]] : [mark.wait, 'Waits for its check']),
+        healthy: [mark.good, ok],
+        partial: name === 'fd' ? [mark.bad, 'Exit 127 · fd: not found in the search-tools prefix · not offered to agents'] : [mark.good, ok],
+        failed: [mark.wait, section === sections[0] ? 'Untested: ' + section + ' did not build' : 'Untested: no image was published'],
+      }[build];
+      return row({ ...by[0], label: name, line: by[1], hasOutput: by[0] === mark.bad || by[0] === mark.good, lineColor: by[0] === mark.bad ? c.danger : c.text3 });
+    };
+    const rows = [{ isHead: true, isRow: false, title: 'Sections' }, ...sections.map(sectionRow), { isHead: true, isRow: false, title: 'Checks' }, ...tools.map(toolRow)];
+    const words = { queued: ['Queued', c.text3], building: ['Building', c.work], checking: ['Checking', c.work], healthy: ['Ready', c.good], partial: ['Ready, 1 check failed', c.warn], failed: ['Failed', c.danger], none: ['No toolkits', c.text3] };
+    const stepState = { queued: 0, building: 1, checking: 3, healthy: 4, partial: 4, failed: 1 }[build] ?? 0;
+    const steps = ['Resolve', 'Sections', 'Image', 'Checks'].map((label, i) => {
+      const done = i < stepState; const now = i === stepState && build !== 'healthy' && build !== 'partial';
+      const broken = build === 'failed' && i === 1;
+      return { label: broken ? label + ' · failed' : (now ? label + ' · now' : label), bar: broken ? c.danger : (done ? c.good : (now ? c.work : c.line)), color: broken ? c.danger : (now ? c.text : c.text3) };
+    });
+    const facts = {
+      queued: 'Mac mini · linux/arm64 · Claude Code · revision ' + rev + ' · queued 4 s ago',
+      building: 'Mac mini · linux/arm64 · Claude Code · revision ' + rev + ' · attempt 1 · 0:52 so far',
+      checking: 'Mac mini · linux/arm64 · Claude Code · revision ' + rev + ' · attempt 1 · 1:09 so far',
+      healthy: 'Mac mini · linux/arm64 · Claude Code · revision ' + rev + ' · attempt 1 · built 12 min ago in 1m 14s',
+      partial: 'Mac mini · linux/arm64 · Claude Code · revision ' + rev + ' · attempt 1 · built 12 min ago in 1m 14s',
+      failed: 'Mac mini · linux/arm64 · Claude Code · revision ' + rev + ' · attempt 2 · stopped after 0:41',
+    }[build] ?? '';
+    const notes = {
+      queued: [false, '', 'status', c.text2],
+      building: [true, 'New sessions wait for this build. Sessions started before keep revision ' + (rev - 1) + "'s image (3 running).", 'status', c.text2],
+      checking: [true, 'New sessions wait for this build. Sessions started before keep revision ' + (rev - 1) + "'s image (3 running).", 'status', c.text2],
+      healthy: [false, '', 'note', c.text2],
+      partial: [true, 'fd failed its check, so agents are not offered fd. python, pip and rg work. Fix the Search toolkit or turn it off, then Retry.', 'note', c.text2],
+      failed: [true, 'python-runtime did not build, so no image was published. New sessions start on revision ' + (rev - 1) + "'s image until a retry succeeds.", 'alert', c.danger],
+    }[build] ?? [false, '', 'note', c.text2];
+    const b = {
+      word: words[build][0], tone: words[build][1], isNone: build === 'none', isSome: build !== 'none',
+      canRetry: build === 'failed' || build === 'partial', facts, steps, rows,
+      hasNote: notes[0], note: notes[1], noteRole: notes[2], noteColor: notes[3],
+      codex: build === 'healthy' || build === 'partial' ? 'ready, every section cached.' : 'waits for this build.',
+    };
+    const profileRows = [
+      ['Main', 'main · Web basics'], ['Worker', 'journal-worker · Python, Search'], ['Reviewer', 'journal-reviewer · Search'], ['Researcher', 'journal-researcher · No toolkits'],
+      ['Designer', 'journal-designer · JavaScript'], ['Planner', 'journal-planner · Search'], ['Debugger', 'journal-debugger · Python, Search, PHP'],
+    ].map(([label, line], i) => {
+      const selected = i === 1;
+      const tone = selected ? b.tone : (i === 6 ? c.danger : (i === 4 ? c.work : c.good));
+      const markLabel = selected ? b.word : (i === 6 ? 'Build failed' : (i === 4 ? 'Building' : 'Ready'));
+      return { label, line: i === 6 ? 'Toolkit build failed: php-runtime' : line, bg: selected ? c.sel : c.bg, bg2: selected ? c.sel : c.bg, mark: i === 3 ? c.text4 : tone, markLabel: i === 3 ? 'No toolkits' : markLabel };
+    });
+    return {
+      c, profiles: profileRows, toolkits, b,
+      editing, viewing: !editing,
+      meta: 'journal-worker · revision ' + rev + (editing ? ' · editing' : ' applied'),
+      applyLabel: 'Apply revision ' + (rev + 1),
+      onCount: chosen.length + ' of ' + catalog.length + ' on',
+      hasUpdate: s.pythonRev === 3 && chosen.includes('python-toolkit') && !(editing && s.draftPythonRev === 4),
+      begin: () => this.setState({ editing: true, draft: [...s.applied], draftPythonRev: s.pythonRev }),
+      cancel: () => this.setState({ editing: false }),
+      takeUpdate: () => this.setState({ draftPythonRev: 4 }),
+      apply: () => this.setState({ editing: false, applied: [...s.draft], pythonRev: s.draftPythonRev, revision: rev + 1, build: s.draft.length === 0 ? 'none' : 'building' }),
+      retry: () => this.setState({ build: 'building' }),
+    };
+  }
+}
+</script>
+</body>
+</html>

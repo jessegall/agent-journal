@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Toolkits</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+.truncate{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+</style>
+</helmet>
+<div style="position: relative; display: flex; flex-wrap: wrap; width: 100%; min-height: 900px; box-sizing: border-box; background: {{c.bg}}; color: {{c.text}}; font-family: Geist, -apple-system, 'Segoe UI', system-ui, sans-serif; font-size: 13px; line-height: 1.45">
+  <section aria-label="Toolkits" style="flex: 1 1 420px; max-width: 460px; min-width: 0; border-right: 1px solid {{c.line}}; display: flex; flex-direction: column">
+    <header style="display: flex; align-items: center; gap: 8px; height: 52px; padding: 0 16px; border-bottom: 1px solid {{c.line}}; box-sizing: border-box">
+      <h1 style="margin: 0; font-size: 16px; font-weight: 600">Toolkits</h1>
+      <span style="color: {{c.text3}}">{{count}}</span>
+      <span style="flex: 1"></span>
+      <div style="position: relative; display: flex">
+        <a href="Editor.dc.html" style="display: inline-flex; align-items: center; height: 24px; padding: 0 9px; border-radius: 7px 0 0 7px; font-size: 12px; background: {{c.brand}}; color: {{c.onBrand}}; text-decoration: none">New toolkit</a>
+        <button type="button" aria-label="More ways to add" aria-haspopup="menu" aria-expanded="{{menuExpanded}}" onClick="{{toggleMenu}}" style="display: grid; place-items: center; width: 22px; height: 24px; padding: 0; border: 0; border-left: 1px solid {{c.splitLine}}; border-radius: 0 7px 7px 0; background: {{c.brand}}; color: {{c.onBrand}}; cursor: pointer"><svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 6.5 8 10l3.5-3.5"></path></svg></button>
+        <sc-if value="{{isMenu}}" hint-placeholder-val="{{ false }}">
+          <div role="menu" aria-label="Add" style="position: absolute; top: 30px; right: 0; z-index: 2; width: 230px; padding: 4px; border: 1px solid {{c.border2}}; border-radius: 9px; background: {{c.raised}}; box-shadow: 0 6px 20px rgba(0,0,0,.14)">
+            <a role="menuitem" href="Editor.dc.html" style="display: flex; align-items: center; height: 28px; padding: 0 8px; border-radius: 6px; font-size: 12.5px; color: {{c.text2}}; text-decoration: none">New toolkit</a>
+            <a role="menuitem" href="Archive.dc.html" style="display: flex; align-items: center; height: 28px; padding: 0 8px; border-radius: 6px; font-size: 12.5px; color: {{c.text2}}; text-decoration: none">New tool from an archive</a>
+          </div>
+        </sc-if>
+      </div>
+    </header>
+    <div style="display: flex; flex-direction: column; gap: 8px; padding: 8px 12px; border-bottom: 1px solid {{c.line}}">
+      <label style="display: flex; align-items: center; gap: 6px; height: 28px; padding: 0 8px; border: 1px solid {{c.border3}}; border-radius: 8px; color: {{c.text3}}">
+        <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" aria-hidden="true"><circle cx="7" cy="7" r="4.5"></circle><path d="M10.4 10.4 14 14"></path></svg>
+        <input type="search" aria-label="Search toolkits" placeholder="Search by name or key" value="{{query}}" onChange="{{type}}" style="flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; font: inherit; font-size: 12.5px; color: {{c.text}}">
+      </label>
+      <div role="tablist" aria-label="Filter" style="display: flex; gap: 2px; padding: 2px; border-radius: 7px; background: {{c.chip}}; align-self: flex-start">
+        <sc-for list="{{filters}}" as="f" hint-placeholder-count="5">
+          <button type="button" role="tab" aria-selected="{{f.selected}}" onClick="{{f.pick}}" style="height: 22px; padding: 0 8px; border: 0; border-radius: 5px; font: inherit; font-size: 12px; background: {{f.bg}}; color: {{f.color}}; cursor: pointer">{{f.label}} <span style="color: {{c.text3}}; font-variant-numeric: tabular-nums">{{f.count}}</span></button>
+        </sc-for>
+      </div>
+    </div>
+    <div role="list">
+      <sc-for list="{{rows}}" as="r" hint-placeholder-count="9">
+        <button type="button" role="listitem" onClick="{{r.pick}}" style="display: flex; width: 100%; align-items: center; gap: 10px; padding: 8px 12px; border: 0; border-bottom: 1px solid {{c.line}}; background: {{r.bg}}; font: inherit; color: {{c.text}}; text-align: left; cursor: pointer">
+          <span style="display: grid; place-items: center; width: 24px; height: 24px; border-radius: 6px; background: {{c.chip}}; color: {{c.text2}}; flex-shrink: 0">
+            <sc-if value="{{r.isKit}}" hint-placeholder-val="{{ true }}"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="5" width="12" height="8.5" rx="1.5"></rect><path d="M5.5 5V3.5h5V5M2 8.5h12"></path></svg></sc-if>
+            <sc-if value="{{r.isTool}}" hint-placeholder-val="{{ false }}"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="12" height="10" rx="1.5"></rect><path d="M4.6 6.4 6.8 8.5 4.6 10.6M8.4 10.6h3"></path></svg></sc-if>
+            <sc-if value="{{r.isSection}}" hint-placeholder-val="{{ false }}"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" aria-hidden="true"><path d="M8 2 14 5 8 8 2 5z"></path><path d="M2 8l6 3 6-3M2 11l6 3 6-3"></path></svg></sc-if>
+          </span>
+          <span style="display: flex; flex-direction: column; min-width: 0; flex: 1">
+            <span class="truncate" style="font-size: 12.5px">{{r.label}}</span>
+            <span class="truncate" style="font-size: 12px; color: {{c.text3}}">{{r.line}}</span>
+          </span>
+        </button>
+      </sc-for>
+      <sc-if value="{{isEmpty}}" hint-placeholder-val="{{ false }}">
+        <div style="padding: 32px 16px; text-align: center">
+          <p style="margin: 0; font-size: 14px; font-weight: 500">Nothing matches “{{query}}”</p>
+          <p style="margin: 4px 0 0; font-size: 12px; color: {{c.text3}}">Search looks at each name and key. Clear it to see every entry.</p>
+        </div>
+      </sc-if>
+    </div>
+    <p style="margin: 0; padding: 10px 12px; font-size: 12px; color: {{c.text4}}">{{pager}}</p>
+  </section>
+
+  <section aria-label="{{e.label}}" style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column">
+    <sc-if value="{{isGone}}" hint-placeholder-val="{{ false }}">
+      <div style="padding: 80px 16px; text-align: center">
+        <p style="margin: 0; font-size: 14px; font-weight: 500">This toolkit is not in the catalog</p>
+        <p style="margin: 4px 0 0; font-size: 12px; color: {{c.text3}}">It was retired or its key is wrong. Profiles that applied it before keep their revision.</p>
+      </div>
+    </sc-if>
+    <sc-if value="{{isShown}}" hint-placeholder-val="{{ true }}">
+      <header style="display: flex; align-items: center; gap: 8px; height: 52px; padding: 0 16px; border-bottom: 1px solid {{c.line}}; box-sizing: border-box">
+        <h2 class="truncate" style="margin: 0; font-size: 16px; font-weight: 600; min-width: 0">{{e.label}}</h2>
+        <span class="truncate" style="font-size: 12px; color: {{c.text3}}">{{e.meta}}</span>
+        <span style="flex: 1"></span>
+        <sc-if value="{{e.isLocal}}" hint-placeholder-val="{{ false }}">
+          <button type="button" aria-label="Retire" title="Retire" onClick="{{retire}}" style="display: grid; place-items: center; width: 24px; height: 24px; border: 0; border-radius: 6px; background: transparent; color: {{c.text2}}; cursor: pointer"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="12" height="3" rx=".8"></rect><path d="M3 6v7h10V6M6.5 9h3"></path></svg></button>
+          <a href="Editor.dc.html" style="display: inline-flex; align-items: center; height: 24px; padding: 0 9px; border: 1px solid {{c.border2}}; border-radius: 7px; font-size: 12px; color: {{c.text}}; text-decoration: none">Copy</a>
+          <a href="Editor.dc.html" style="display: inline-flex; align-items: center; height: 24px; padding: 0 9px; border-radius: 7px; font-size: 12px; background: {{c.brand}}; color: {{c.onBrand}}; text-decoration: none">Edit</a>
+        </sc-if>
+        <sc-if value="{{e.isShipped}}" hint-placeholder-val="{{ true }}">
+          <a href="Editor.dc.html" style="display: inline-flex; align-items: center; height: 24px; padding: 0 9px; border-radius: 7px; font-size: 12px; background: {{c.brand}}; color: {{c.onBrand}}; text-decoration: none">Copy</a>
+        </sc-if>
+      </header>
+      <div style="max-width: 760px; padding: 14px 16px 32px; display: flex; flex-direction: column; gap: 18px">
+        <p style="margin: 0; font-size: 12px; color: {{c.text3}}">{{e.about}}</p>
+        <sc-if value="{{isRetireAsk}}" hint-placeholder-val="{{ false }}">
+          <div role="alert" style="display: flex; flex-direction: column; gap: 8px; padding: 12px; border: 1px solid {{c.line}}; border-radius: 8px; font-size: 12px; color: {{c.danger}}">
+            <span>Data tools cannot be retired while 2 profiles use it: Researcher (revision 6) and Debugger (revision 3). Turn it off in those profiles, then retire it again. Builds made with it stay readable.</span>
+            <span style="display: flex; gap: 8px">
+              <a href="Main.dc.html" style="display: inline-flex; align-items: center; height: 24px; padding: 0 9px; border: 1px solid {{c.border2}}; border-radius: 7px; font-size: 12px; color: {{c.text}}; text-decoration: none">Open Researcher</a>
+              <button type="button" onClick="{{retire}}" style="height: 24px; padding: 0 9px; border: 0; border-radius: 7px; font: inherit; font-size: 12px; background: transparent; color: {{c.text2}}; cursor: pointer">Close</button>
+            </span>
+          </div>
+        </sc-if>
+        <dl style="margin: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px 24px">
+          <sc-for list="{{e.facts}}" as="fact" hint-placeholder-count="6">
+            <div style="display: flex; flex-direction: column; gap: 1px; min-width: 0">
+              <dt style="font-size: 11px; color: {{c.text3}}">{{fact.label}}</dt>
+              <dd class="truncate" style="margin: 0; font-size: 12.5px; font-family: {{fact.font}}">{{fact.value}}</dd>
+            </div>
+          </sc-for>
+        </dl>
+        <sc-for list="{{e.groups}}" as="g" hint-placeholder-count="3">
+          <section style="display: flex; flex-direction: column; gap: 6px">
+            <header style="display: flex; align-items: baseline; gap: 8px">
+              <h3 style="margin: 0; font-size: 13px; font-weight: 500">{{g.title}}</h3>
+              <span style="font-size: 12px; color: {{c.text3}}">{{g.count}}</span>
+            </header>
+            <sc-if value="{{g.isCode}}" hint-placeholder-val="{{ false }}">
+              <pre style="margin: 0; padding: 10px 12px; border-radius: 8px; background: {{c.codeBg}}; font-family: 'Geist Mono', ui-monospace, Menlo, monospace; font-size: 12px; line-height: 1.55; color: {{c.text2}}; white-space: pre-wrap">{{g.code}}</pre>
+            </sc-if>
+            <sc-if value="{{g.isList}}" hint-placeholder-val="{{ true }}">
+              <div role="list" style="border: 1px solid {{c.line}}; border-radius: 8px; overflow: hidden">
+                <sc-for list="{{g.items}}" as="it" hint-placeholder-count="3">
+                  <a href="#" role="listitem" onClick="{{it.pick}}" style="display: flex; flex-direction: column; padding: 6px 12px; border-top: 1px solid {{it.topLine}}; color: {{c.text}}; text-decoration: none">
+                    <span class="truncate" style="font-size: 12.5px">{{it.label}}</span>
+                    <span class="truncate" style="font-size: 12px; color: {{c.text3}}">{{it.line}}</span>
+                  </a>
+                </sc-for>
+              </div>
+            </sc-if>
+          </section>
+        </sc-for>
+      </div>
+    </sc-if>
+  </section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["light","dark"],"default":"light"},"start":{"editor":"enum","options":["python-toolkit","web-development","data-tools","python","python-runtime","gone"],"default":"python-toolkit"},"$preview":{"width":1280,"height":900}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { picked: props.start ?? 'python-toolkit', filter: 'toolkits', query: '' }; }
+  renderVals() {
+    const theme = this.props.theme ?? 'light';
+    const c = theme === 'dark'
+      ? { bg: '#141312', line: '#252220', border2: '#33302d', border3: '#3d3935', chip: '#282523', sel: '#252220', raised: '#1a1817', codeBg: '#1b1a18', text: '#e9e6e2', text2: '#b0aaa3', text3: '#a09a93', text4: '#9a948d', brand: '#e8e6e3', onBrand: '#100f0e', splitLine: 'rgba(16,15,14,.25)', danger: '#df8b7e' }
+      : { bg: '#ffffff', line: '#e9e6e2', border2: '#dcd8d3', border3: '#c9c4be', chip: '#edeae6', sel: '#e8e5e1', raised: '#f7f6f4', codeBg: '#f6f5f3', text: '#1c1a18', text2: '#4a4540', text3: '#625c56', text4: '#6f6962', brand: '#262422', onBrand: '#ffffff', splitLine: 'rgba(255,255,255,.25)', danger: '#bf4f3d' };
+    const E = [
+      { key: 'python-toolkit', type: 'toolkit', origin: 'Shipped', label: 'Python', rev: 4, line: 'python, pip, uv', tools: ['python', 'pip', 'uv'], includes: [], users: ['Worker', 'Debugger'] },
+      { key: 'web-basics', type: 'toolkit', origin: 'Shipped', label: 'Web basics', rev: 1, line: 'curl, jq, git', tools: ['curl', 'jq', 'git'], includes: [], users: ['Main'] },
+      { key: 'javascript', type: 'toolkit', origin: 'Shipped', label: 'JavaScript', rev: 2, line: 'node, npm, npx', tools: ['node', 'npm', 'npx'], includes: [], users: ['Designer'] },
+      { key: 'php', type: 'toolkit', origin: 'Shipped', label: 'PHP', rev: 1, line: 'php, composer, phpunit', tools: ['php', 'composer', 'phpunit'], includes: [], users: ['Debugger'] },
+      { key: 'search', type: 'toolkit', origin: 'Shipped', label: 'Search', rev: 1, line: 'rg, fd', tools: ['rg', 'fd'], includes: [], users: ['Worker', 'Reviewer', 'Planner', 'Debugger'] },
+      { key: 'web-development', type: 'toolkit', origin: 'Shipped', label: 'Web development', rev: 1, line: 'Includes Web basics, JavaScript', tools: [], includes: ['web-basics', 'javascript'], users: [] },
+      { key: 'data-tools', type: 'toolkit', origin: 'Local', label: 'Data tools', rev: 3, line: 'Includes Python · duckdb, xsv', tools: ['duckdb', 'xsv'], includes: ['python-toolkit'], users: ['Researcher', 'Debugger'] },
+      { key: 'python', type: 'tool', origin: 'Shipped', label: 'python', rev: 2, line: 'python, python3 · python-runtime' },
+      { key: 'duckdb', type: 'tool', origin: 'Local', label: 'duckdb', rev: 1, line: 'duckdb · duckdb-cli (archive)' },
+      { key: 'python-runtime', type: 'section', origin: 'Shipped', label: 'python-runtime', rev: 4, line: 'Reviewed recipe · 3 tools' },
+      { key: 'duckdb-cli', type: 'section', origin: 'Local', label: 'duckdb-cli', rev: 1, line: 'Archive · linux/arm64 · 1 tool' },
+    ];
+    const byKey = (k) => E.find((x) => x.key === k);
+    const q = (this.state.query ?? '').trim().toLowerCase();
+    const counts = { toolkits: E.filter((x) => x.type === 'toolkit').length, tools: 18, sections: 9, local: E.filter((x) => x.origin === 'Local').length };
+    const pass = { toolkits: (x) => x.type === 'toolkit', tools: (x) => x.type === 'tool', sections: (x) => x.type === 'section', local: (x) => x.origin === 'Local' }[this.state.filter];
+    const shown = E.filter(pass).filter((x) => q === '' || (x.label + ' ' + x.key).toLowerCase().includes(q));
+    const pickOf = (k) => () => this.setState({ picked: k, retireAsk: false });
+    const rows = shown.map((x) => ({
+      label: x.label, line: x.key + ' · ' + x.origin.toLowerCase() + ' · ' + x.line,
+      isKit: x.type === 'toolkit', isTool: x.type === 'tool', isSection: x.type === 'section',
+      bg: x.key === this.state.picked ? c.sel : c.bg, pick: pickOf(x.key),
+    }));
+    const filters = [['toolkits', 'Toolkits'], ['tools', 'Tools'], ['sections', 'Sections'], ['local', 'Local']].map(([key, label]) => {
+      const on = this.state.filter === key;
+      return { label, count: counts[key], selected: on ? 'true' : 'false', bg: on ? c.bg : 'transparent', color: on ? c.text : c.text2, pick: () => this.setState({ filter: key }) };
+    });
+    const p = byKey(this.state.picked);
+    const mono = "'Geist Mono', ui-monospace, Menlo, monospace";
+    const item = (label, line, k, i) => ({ label, line, pick: k ? pickOf(k) : () => {}, topLine: i === 0 ? 'transparent' : c.line });
+    const list = (title, items, count) => ({ title, count: count ?? String(items.length), isList: true, isCode: false, items: items.map((x, i) => item(x[0], x[1], x[2], i)) });
+    const code = (title, text) => ({ title, count: '', isList: false, isCode: true, code: text, items: [] });
+    const toolLine = { python: 'python, python3 · python-runtime · script', pip: 'pip, pip3 · python-runtime · package', uv: 'uv · python-runtime · package', curl: 'curl · web-basics · network', jq: 'jq · web-basics · read', git: 'git · git-core · version control', node: 'node · node-runtime · script', npm: 'npm · node-runtime · package', npx: 'npx · node-runtime · script', php: 'php · php-runtime · script', composer: 'composer · php-runtime · package', phpunit: 'phpunit · php-runtime · test', rg: 'rg · search-tools · search', fd: 'fd · search-tools · search', duckdb: 'duckdb · duckdb-cli (archive) · script', xsv: 'xsv · xsv-cli (archive) · read' };
+    const toolsOf = (k, from) => { const x = byKey(k); return [...x.tools.map((t) => [t, toolLine[t] + (from ? ' · from ' + from : ''), t === 'python' ? 'python' : (t === 'duckdb' ? 'duckdb' : null)]), ...x.includes.flatMap((i) => toolsOf(i, byKey(i).label))]; };
+    let e = { label: '', meta: '', about: '', facts: [], groups: [], isLocal: false, isShipped: false };
+    if (p) {
+      const isLocal = p.origin === 'Local';
+      e = { label: p.label, meta: p.key + ' · ' + p.origin + ' · revision ' + p.rev, isLocal, isShipped: !isLocal };
+      if (p.type === 'toolkit') {
+        const all = toolsOf(p.key, null);
+        e.about = isLocal ? 'A local toolkit. Editing it makes revision ' + (p.rev + 1) + '; profiles that use it are offered the update.' : 'Shipped with the journal and updated with it. Copy it to change it.';
+        e.facts = [{ label: 'Type', value: 'Toolkit' }, { label: 'Tools', value: all.length + (p.includes.length ? ' (' + p.tools.length + ' direct)' : '') }, { label: 'Used by', value: p.users.length ? p.users.length + ' profiles' : 'No profile' }].map((f) => ({ ...f, font: 'inherit' }));
+        e.groups = [
+          list('Tools', all),
+          ...(p.includes.length ? [list('Includes', p.includes.map((k) => [byKey(k).label, byKey(k).line, k]))] : []),
+          list('Used by profiles', p.users.length ? p.users.map((u) => [u, 'Applied in its current revision', null]) : [['No profile uses it', 'Turn it on in a profile to build it', null]], String(p.users.length)),
+          list('Revisions', p.key === 'python-toolkit' ? [['Revision 4', 'Adds uv · shipped 2 Dec', null], ['Revision 3', 'pip 24.2 · shipped 18 Nov · Worker still applies it', null], ['Revision 2', 'python 3.12 · shipped 30 Oct', null]] : [['Revision ' + p.rev, isLocal ? 'Edited by you · today 10:12' : 'Shipped', null]]),
+        ];
+      } else if (p.type === 'tool') {
+        e.about = isLocal ? 'A local tool from a checksum-checked archive.' : 'A shipped tool. Its programs are what an agent can run.';
+        e.facts = [{ label: 'Programs', value: p.key === 'python' ? 'python, python3' : 'duckdb' }, { label: 'Check', value: p.key === 'python' ? 'python3 --version' : 'duckdb --version' }, { label: 'Group', value: 'Script' }, { label: 'Section', value: p.key === 'python' ? 'python-runtime' : 'duckdb-cli' }, { label: 'Reader', value: 'None' }].map((f) => ({ ...f, font: f.label === 'Check' || f.label === 'Section' ? mono : 'inherit' }));
+        e.groups = [list('In toolkits', p.key === 'python' ? [['Python', 'python-toolkit · shipped', 'python-toolkit'], ['Data tools', 'data-tools · local · through Python', 'data-tools']] : [['Data tools', 'data-tools · local', 'data-tools']])];
+      } else {
+        e.about = isLocal ? 'A local section: one archive, unpacked into its own prefix.' : 'A shipped section with a reviewed recipe. Copy it to give it its own prefix.';
+        e.facts = [{ label: 'Prefix', value: '/opt/toolkits/' + p.key }, { label: 'Platforms', value: isLocal ? 'linux/arm64' : 'linux/arm64, linux/amd64' }, { label: 'Needs', value: isLocal ? 'Nothing' : 'apt: libffi8' }].map((f) => ({ ...f, font: f.label === 'Prefix' ? mono : 'inherit' }));
+        e.groups = [
+          isLocal ? code('Archive', 'https://github.com/duckdb/duckdb/releases/download/v1.1.3/duckdb_cli-linux-aarch64.zip\nsha256 9b7c…e41a · 18.2 MB\nduckdb → bin/duckdb\ncheck: duckdb --version') : code('Recipe', 'Reviewed recipe python-runtime@4\napt: python3.12 python3.12-venv\npip: pip==24.2 uv==0.5.4\nlinks: python, python3, pip, pip3, uv\nself-check: python3 -c "import venv"'),
+          list('Tools from this section', isLocal ? [['duckdb', 'duckdb', 'duckdb']] : [['python', 'python, python3', 'python'], ['pip', 'pip, pip3', null], ['uv', 'uv', null]]),
+          list('Used by toolkits', isLocal ? [['Data tools', 'data-tools · local', 'data-tools']] : [['Python', 'python-toolkit · shipped', 'python-toolkit'], ['Data tools', 'data-tools · through Python', 'data-tools']]),
+        ];
+      }
+    }
+    const isMenu = Boolean(this.state.menu);
+    return {
+      c, rows, filters, e, count: String(E.length), query: this.state.query ?? '',
+      isEmpty: shown.length === 0, isShown: Boolean(p), isGone: !p,
+      pager: shown.length === 0 ? '' : '1–' + shown.length + ' of ' + shown.length,
+      isRetireAsk: Boolean(this.state.retireAsk) && p && p.key === 'data-tools',
+      retire: () => this.setState({ retireAsk: !this.state.retireAsk }),
+      type: (ev) => this.setState({ query: ev.target.value }),
+      isMenu, menuExpanded: isMenu ? 'true' : 'false', toggleMenu: () => this.setState({ menu: !this.state.menu }),
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Toolkit build history</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+@keyframes turn{to{transform:rotate(360deg)}}
+.spin{animation:turn .9s linear infinite}
+.truncate{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+</style>
+</helmet>
+<div style="display: flex; flex-wrap: wrap; width: 100%; min-height: 900px; box-sizing: border-box; background: {{c.bg}}; color: {{c.text}}; font-family: Geist, -apple-system, 'Segoe UI', system-ui, sans-serif; font-size: 13px; line-height: 1.45">
+  <section aria-label="Toolkit builds" style="flex: 1 1 400px; max-width: 460px; min-width: 0; border-right: 1px solid {{c.line}}; display: flex; flex-direction: column">
+    <header style="display: flex; align-items: center; gap: 8px; height: 52px; padding: 0 16px; border-bottom: 1px solid {{c.line}}; box-sizing: border-box">
+      <a href="Main.dc.html" aria-label="Back to Worker" title="Back to Worker" style="display: grid; place-items: center; width: 24px; height: 24px; border-radius: 6px; color: {{c.text2}}"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 3.5 5.5 8l4.5 4.5"></path></svg></a>
+      <h1 style="margin: 0; font-size: 16px; font-weight: 600">Worker builds</h1>
+      <span style="color: {{c.text3}}">{{count}}</span>
+    </header>
+    <div style="padding: 8px 12px; border-bottom: 1px solid {{c.line}}">
+      <div role="tablist" aria-label="Filter" style="display: inline-flex; gap: 2px; padding: 2px; border-radius: 7px; background: {{c.chip}}">
+        <sc-for list="{{filters}}" as="f" hint-placeholder-count="2">
+          <button type="button" role="tab" aria-selected="{{f.selected}}" onClick="{{f.pick}}" style="height: 22px; padding: 0 8px; border: 0; border-radius: 5px; font: inherit; font-size: 12px; background: {{f.bg}}; color: {{f.color}}; cursor: pointer">{{f.label}} <span style="color: {{c.text3}}">{{f.count}}</span></button>
+        </sc-for>
+      </div>
+    </div>
+    <div role="list">
+      <sc-for list="{{rows}}" as="r" hint-placeholder-count="7">
+        <button type="button" role="listitem" onClick="{{r.pick}}" style="display: flex; width: 100%; align-items: center; gap: 10px; padding: 8px 12px; border: 0; border-bottom: 1px solid {{c.line}}; background: {{r.bg}}; font: inherit; color: {{c.text}}; text-align: left; cursor: pointer">
+          <span title="{{r.word}}" style="display: grid; place-items: center; width: 16px; height: 16px; flex-shrink: 0; color: {{r.tone}}">
+            <sc-if value="{{r.isGood}}" hint-placeholder-val="{{ true }}"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 8.5 6.5 11.5 12.5 4.5"></path></svg></sc-if>
+            <sc-if value="{{r.isBad}}" hint-placeholder-val="{{ false }}"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" aria-hidden="true"><circle cx="8" cy="8" r="6"></circle><path d="M8 4.8v3.6M8 10.9v.1"></path></svg></sc-if>
+            <sc-if value="{{r.isBusy}}" hint-placeholder-val="{{ false }}"><svg class="spin" width="13" height="13" viewBox="0 0 16 16" fill="none" stroke-width="2" aria-hidden="true"><circle cx="8" cy="8" r="6" stroke="{{c.spinTrack}}"></circle><path d="M8 2a6 6 0 0 1 6 6" stroke="currentColor" stroke-linecap="round"></path></svg></sc-if>
+            <sc-if value="{{r.isQuiet}}" hint-placeholder-val="{{ false }}"><span style="width: 7px; height: 7px; border-radius: 50%; border: 1.5px solid currentColor; box-sizing: border-box"></span></sc-if>
+          </span>
+          <span style="display: flex; flex-direction: column; min-width: 0; flex: 1">
+            <span class="truncate" style="font-size: 12.5px">{{r.label}}</span>
+            <span class="truncate" style="font-size: 12px; color: {{c.text3}}">{{r.line}}</span>
+          </span>
+          <span style="font-size: 11px; color: {{c.text3}}; flex-shrink: 0">{{r.when}}</span>
+        </button>
+      </sc-for>
+    </div>
+  </section>
+
+  <section aria-label="{{b.label}}" style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column">
+    <header style="display: flex; align-items: center; gap: 8px; height: 52px; padding: 0 16px; border-bottom: 1px solid {{c.line}}; box-sizing: border-box">
+      <h2 class="truncate" style="margin: 0; font-size: 16px; font-weight: 600">{{b.label}}</h2>
+      <span style="display: inline-flex; align-items: center; gap: 5px; font-size: 11.5px; color: {{b.tone}}; white-space: nowrap"><span style="width: 6px; height: 6px; border-radius: 50%; background: {{b.tone}}"></span>{{b.word}}</span>
+      <span style="flex: 1"></span>
+      <sc-if value="{{b.canRetry}}" hint-placeholder-val="{{ true }}">
+        <button type="button" onClick="{{retry}}" style="height: 24px; padding: 0 9px; border: 0; border-radius: 7px; font: inherit; font-size: 12px; background: {{c.brand}}; color: {{c.onBrand}}; cursor: pointer">{{b.retryLabel}}</button>
+      </sc-if>
+    </header>
+    <div style="max-width: 760px; padding: 14px 16px 32px; display: flex; flex-direction: column; gap: 16px">
+      <sc-if value="{{b.hasNote}}" hint-placeholder-val="{{ true }}">
+        <div role="{{b.noteRole}}" style="padding: 10px 12px; border: 1px solid {{c.line}}; border-radius: 8px; font-size: 12px; color: {{b.noteColor}}">{{b.note}}</div>
+      </sc-if>
+      <dl style="margin: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px 24px">
+        <sc-for list="{{b.facts}}" as="fact" hint-placeholder-count="6">
+          <div style="display: flex; flex-direction: column; gap: 1px; min-width: 0">
+            <dt style="font-size: 11px; color: {{c.text3}}">{{fact.label}}</dt>
+            <dd class="truncate" style="margin: 0; font-size: 12.5px">{{fact.value}}</dd>
+          </div>
+        </sc-for>
+      </dl>
+      <section style="display: flex; flex-direction: column; gap: 6px">
+        <header style="display: flex; align-items: baseline; gap: 8px"><h3 style="margin: 0; font-size: 13px; font-weight: 500">Attempts</h3><span style="font-size: 12px; color: {{c.text3}}">{{b.attemptCount}}</span></header>
+        <div role="list" style="border: 1px solid {{c.line}}; border-radius: 8px; overflow: hidden">
+          <sc-for list="{{b.attempts}}" as="a" hint-placeholder-count="2">
+            <div role="listitem" style="display: flex; flex-direction: column; padding: 6px 12px; border-top: 1px solid {{a.topLine}}"><span style="font-size: 12.5px">{{a.label}}</span><span class="truncate" style="font-size: 12px; color: {{a.lineColor}}">{{a.line}}</span></div>
+          </sc-for>
+        </div>
+      </section>
+      <section style="display: flex; flex-direction: column; gap: 6px">
+        <header style="display: flex; align-items: baseline; gap: 8px"><h3 style="margin: 0; font-size: 13px; font-weight: 500">Output</h3><span style="font-size: 12px; color: {{c.text3}}">{{b.outputMeta}}</span><span style="flex: 1"></span><a href="#" style="font-size: 12px; color: {{c.text2}}">Earlier lines</a></header>
+        <pre style="margin: 0; padding: 10px 12px; border-radius: 8px; background: {{c.term}}; color: {{c.termText}}; font-family: 'Geist Mono', ui-monospace, Menlo, monospace; font-size: 11.5px; line-height: 1.55; white-space: pre-wrap; max-height: 260px; overflow: auto">{{b.output}}</pre>
+      </section>
+    </div>
+  </section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["light","dark"],"default":"light"},"$preview":{"width":1280,"height":900}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { picked: 2, filter: 'all', retried: false }; }
+  renderVals() {
+    const theme = this.props.theme ?? 'light';
+    const c = theme === 'dark'
+      ? { bg: '#141312', line: '#252220', chip: '#282523', sel: '#252220', text: '#e9e6e2', text2: '#b0aaa3', text3: '#a09a93', brand: '#e8e6e3', onBrand: '#100f0e', good: '#63b37c', warn: '#d8a94a', work: '#82b1f5', danger: '#df8b7e', quiet: '#9a948d', term: '#100f0e', termText: '#d6d2cc', spinTrack: 'rgba(130,177,245,0.3)' }
+      : { bg: '#ffffff', line: '#e9e6e2', chip: '#edeae6', sel: '#e8e5e1', text: '#1c1a18', text2: '#4a4540', text3: '#625c56', brand: '#262422', onBrand: '#ffffff', good: '#2e8a4e', warn: '#a4731a', work: '#2f6cc9', danger: '#bf4f3d', quiet: '#6f6962', term: '#1c1a18', termText: '#e9e6e2', spinTrack: 'rgba(47,108,201,0.3)' };
+    const retried = this.state.retried;
+    const builds = [
+      { id: 1, rev: 6, state: retried ? 'building' : 'queued', driver: 'Claude Code', when: 'now', line: retried ? 'Attempt 3 · building python-runtime · 0:12' : 'Waits for the builder', attempts: 0 },
+      { id: 2, rev: 5, state: 'failed', driver: 'Claude Code', when: '8m', line: 'python-runtime stopped with exit 100', attempts: 2 },
+      { id: 3, rev: 5, state: 'partial', driver: 'Codex', when: '9m', line: 'Ready · fd failed its check', attempts: 1 },
+      { id: 4, rev: 4, state: 'healthy', driver: 'Claude Code', when: '2d', line: 'Ready · 4 tools · 3 sessions use it', attempts: 1 },
+      { id: 5, rev: 3, state: 'incomplete', driver: 'Claude Code', when: '5d', line: 'Docker went away during the checks', attempts: 2 },
+      { id: 6, rev: 3, state: 'removed', driver: 'Claude Code', when: '9d', line: 'Image cleaned up · no session used it', attempts: 1 },
+    ];
+    const look = {
+      queued: ['Queued', c.text3, 'isQuiet'], building: ['Building', c.work, 'isBusy'], failed: ['Failed', c.danger, 'isBad'], partial: ['Ready, 1 check failed', c.warn, 'isBad'],
+      healthy: ['Ready', c.good, 'isGood'], incomplete: ['Incomplete', c.warn, 'isBad'], removed: ['Cleaned up', c.quiet, 'isQuiet'],
+    };
+    const shown = builds.filter((x) => this.state.filter === 'all' || ['failed', 'partial', 'incomplete'].includes(x.state));
+    const rows = shown.map((x) => ({
+      label: 'Revision ' + x.rev + ' · ' + x.driver, line: x.line, when: x.when, word: look[x.state][0], tone: look[x.state][1],
+      isGood: look[x.state][2] === 'isGood', isBad: look[x.state][2] === 'isBad', isBusy: look[x.state][2] === 'isBusy', isQuiet: look[x.state][2] === 'isQuiet',
+      bg: x.id === this.state.picked ? c.sel : c.bg, pick: () => this.setState({ picked: x.id }),
+    }));
+    const filters = [['all', 'All', builds.length], ['problems', 'Problems', 3]].map(([key, label, count]) => {
+      const on = this.state.filter === key;
+      return { label, count, selected: on ? 'true' : 'false', bg: on ? c.bg : 'transparent', color: on ? c.text : c.text2, pick: () => this.setState({ filter: key }) };
+    });
+    const p = builds.find((x) => x.id === this.state.picked) ?? builds[1];
+    const att = (label, line, bad, i) => ({ label, line, lineColor: bad ? c.danger : c.text3, topLine: i === 0 ? 'transparent' : c.line });
+    const detail = {
+      2: {
+        note: retried ? 'Retried: attempt 3 runs as the build for revision 6, the newest. This build stays in the history as it was.' : 'This is an older build: the profile is on revision 6 now. Retry builds revision 6, the newest, not this one. New sessions start on revision 4’s image until a build succeeds.',
+        role: 'note', noteColor: c.text2,
+        attempts: [att('Attempt 2', 'Today 20:41 · stopped after 0:41 · python-runtime exit 100', true, 0), att('Attempt 1', 'Today 20:36 · the builder restarted; this attempt was taken over by attempt 2', false, 1)],
+        output: '#7 [python-runtime 3/5] RUN apt-get install -y python3.12-venv\n#7 0.412 Reading package lists...\n#7 1.903 E: Unable to locate package python3.12-venv\n#7 ERROR: process "apt-get install" did not complete: exit code 100\n------\n > [python-runtime 3/5]:\n------\nNo image was published. search-tools: cached, unchanged.',
+        outputMeta: 'Last 9 of 214 lines · output 88412',
+      },
+      5: {
+        note: 'Docker went away while the checks ran. python passed; pip, rg and fd were not checked, which is not a failure. Retry finishes the checks before the image is used.',
+        role: 'note', noteColor: c.text2,
+        attempts: [att('Attempt 2', '28 Nov 09:14 · checks interrupted after python', true, 0), att('Attempt 1', '28 Nov 09:02 · lease expired, taken over', false, 1)],
+        output: 'check python: python3 --version → Python 3.12.4 (exit 0)\ncheck pip: not run · the Docker daemon stopped answering\ncheck rg: not run\ncheck fd: not run',
+        outputMeta: 'All 4 lines · output 80117',
+      },
+      6: {
+        note: 'This image was cleaned up because no session pinned it. A session that needs it again shows: the image of revision 3 is gone; start a new session to use revision 6.',
+        role: 'note', noteColor: c.text2,
+        attempts: [att('Attempt 1', '25 Nov 14:20 · built in 1m 30s', false, 0)],
+        output: 'Image sha256:61ac…09fe removed on 3 Dec by cleanup.\nManifest and check results stay readable.',
+        outputMeta: 'All 2 lines',
+      },
+    }[p.id] ?? {
+      note: p.state === 'healthy' ? 'Sessions started on revision 4 keep this image, even after the profile changes.' : (p.state === 'partial' ? 'fd failed its check and is not offered to agents. python, pip and rg work.' : 'Waits for the builder. New sessions wait for it; running sessions keep their image.'),
+      role: 'note', noteColor: c.text2,
+      attempts: p.attempts ? [att('Attempt 1', 'Built in 1m 14s · python-runtime built, search-tools cached', false, 0)] : [att('No attempt yet', 'Starts when the builder is free', false, 0)],
+      output: p.state === 'partial' ? 'check fd: fd --version\nsh: fd: not found\nexit 127' : 'check python: Python 3.12.4 (exit 0)\ncheck pip: pip 24.2 (exit 0)\ncheck rg: ripgrep 14.1.1 (exit 0)\ncheck fd: fd 10.2.0 (exit 0)',
+      outputMeta: 'All lines',
+    };
+    const b = {
+      label: 'Revision ' + p.rev + ' · ' + p.driver, word: look[p.state][0], tone: look[p.state][1],
+      canRetry: ['failed', 'partial', 'incomplete'].includes(p.state) && !(retried && p.id === 2),
+      retryLabel: p.id === 2 || p.id === 5 ? 'Retry with revision 6' : 'Retry',
+      hasNote: true, note: detail.note, noteRole: detail.role, noteColor: detail.noteColor,
+      facts: [
+        { label: 'Target', value: 'Mac mini · linux/arm64' }, { label: 'Profile revision', value: String(p.rev) + (p.rev < 6 ? ' (now 6)' : '') }, { label: 'Toolkits', value: p.rev >= 5 ? 'Python 4, Search 1' : 'Python 3, Search 1' },
+        { label: 'Manifest', value: 'c41f…' + (70 + p.id) + 'e2' }, { label: 'Image', value: p.state === 'healthy' || p.state === 'partial' ? 'sha256:9e02…7b1' + p.id : 'None published' }, { label: 'Sessions on it', value: p.state === 'healthy' ? '3 running' : 'None' },
+      ],
+      attempts: detail.attempts, attemptCount: String(detail.attempts.length), output: detail.output, outputMeta: detail.outputMeta,
+    };
+    return { c, rows, filters, b, count: String(builds.length), retry: () => this.setState({ retried: true, picked: this.state.picked }) };
+  }
+}
+</script>
+</body>
+</html>
