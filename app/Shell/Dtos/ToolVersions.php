@@ -50,7 +50,7 @@ final class ToolVersions extends Dto
      */
     private static function goModuleOf(string $path): string|null
     {
-        $code = ProjectCode::ofProcess();
+        $code = ProjectCode::current();
         $relative = $code->projectPathOf($path);
 
         if ($code->folder($relative)->isEmpty()) {
@@ -71,7 +71,7 @@ final class ToolVersions extends Dto
      */
     private static function lockOf(string $path): LockFile
     {
-        $code = ProjectCode::ofProcess();
+        $code = ProjectCode::current();
         $text = $code->file($code->projectPathOf($path));
 
         return LockFile::from(json_decode($text, true, 512, JSON_THROW_ON_ERROR));

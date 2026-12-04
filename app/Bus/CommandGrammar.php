@@ -236,7 +236,7 @@ final readonly class CommandGrammar
      */
     private static function importsOf(string $file): array
     {
-        $code = ProjectCode::ofProcess();
+        $code = ProjectCode::current();
 
         $source = $code->file($code->projectPathOf($file));
 

@@ -59,7 +59,7 @@ class AccessServiceProvider extends ServiceProvider
         $this->app->bind(LogoutResponse::class, SignOutResponse::class);
 
         // The owner's row is read on the first use of the settings, never while a service that holds them is built.
-        $this->app->singleton(AccessSettings::class, $this->lazyAccessSettings(...));
+        $this->app->scoped(AccessSettings::class, $this->lazyAccessSettings(...));
 
         $this->app->scoped(UserAssignees::class);
     }

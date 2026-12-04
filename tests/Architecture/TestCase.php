@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Tests\Architecture;
 
 use App\Domains\DomainRegistry;
-use App\Support\Reflection\ReflectionCatalogue;
 use Tests\Support\ScanCache\ScanCache;
 use Tests\TestCase as BaseTestCase;
 
@@ -61,13 +60,12 @@ abstract class TestCase extends BaseTestCase
     }
 
     /**
-     * Each architecture test reflects the whole project; what it kept is let go before the next test of the process.
+     * Releases the parsed files kept by each architecture test.
      */
     protected function tearDown(): void
     {
         parent::tearDown();
 
-        ReflectionCatalogue::forget();
         ScanCache::forget();
     }
 }

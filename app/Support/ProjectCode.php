@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Support;
 
 use App\Skills\Navigation\Exceptions\FileOutsidePlaces;
-use App\Support\Bootstrap\CachedCodebase;
 use App\Support\Bootstrap\Psr4ClassNames;
 use App\Support\Exceptions\CodeReadOutsideProject;
 use App\Support\Files\ClosedFolders;
@@ -26,13 +25,13 @@ use Illuminate\Container\Container;
 use Illuminate\Foundation\Application;
 
 /**
- * The project's own code as this process read it first: each folder listing and class file is read once and kept,
- * with no stat afterwards, because code cannot change while a process runs (Octane's watch restarts its workers).
- * It lives for the process, apart from any one application, so every boot in it takes the same answers.
+ * The project's code as the application read it first. Its folder listings, source and class declarations are shared
+ * for the life of the instance.
  */
 final class ProjectCode
 {
-    private static self|null $process = null;
+    /** @var array<string, list<class-string>> */
+    private array $classes = [];
 
     /**
      * The folder listings read, by pattern.
@@ -59,6 +58,7 @@ final class ProjectCode
         private readonly string $projectRoot,
         private readonly PathConfinement $confinement,
         private readonly FolderWalker $walker,
+        private readonly Psr4ClassNames $names,
     ) {}
 
     /**
@@ -72,7 +72,18 @@ final class ProjectCode
      */
     public static function in(string $folders, string $type): array
     {
-        $found = CachedCodebase::in($folders, $type, fn () => self::read($folders, $type));
+        return self::current()->classesIn($folders, $type);
+    }
+
+    /**
+     * @template T of object
+     *
+     * @param  class-string<T>  $type
+     * @return list<class-string<T>>
+     */
+    public function classesIn(string $folders, string $type): array
+    {
+        $found = $this->classes["{$folders}|{$type}"] ??= $this->read($folders, $type);
 
         $matching = array_filter($found, fn (string $class) => Reflector::factory()->is($class, $type));
 
@@ -98,21 +109,19 @@ final class ProjectCode
     }
 
     /**
-     * The classes of the type in the process's one listing of the folders.
+     * The classes of the type in this instance's listing of the folders.
      *
      * @template T of object
      *
      * @param  class-string<T>  $type
      * @return list<class-string<T>>
      */
-    private static function read(string $folders, string $type): array
+    private function read(string $folders, string $type): array
     {
-        $names = Psr4ClassNames::fromComposer();
-        $code = self::ofProcess();
         $classes = [];
 
-        foreach ($code->folder($code->projectPathOf("{$folders}/*.php")) as $entry) {
-            $class = $names->classOf($entry->stat->realPath);
+        foreach ($this->folder($this->projectPathOf("{$folders}/*.php")) as $entry) {
+            $class = $this->names->classOf($entry->stat->realPath);
 
             if (Reflector::factory()->is($class, $type) && Reflector::of($class)->isInstantiable()) {
                 $classes[] = $class;
@@ -125,23 +134,19 @@ final class ProjectCode
     }
 
     /**
-     * The code reads of this process, over the base path bootstrap/app.php gave the application, or before the
-     * application exists, the root package Composer installed; never derived from where this class sits.
+     * The active application's code, or a fresh reader for the Composer project when called outside the application.
      */
-    public static function ofProcess(): self
-    {
-        return self::$process ??= self::over(self::applicationRoot());
-    }
-
-    private static function applicationRoot(): string
+    public static function current(): self
     {
         $container = Container::getInstance();
 
-        if ($container instanceof Application) {
-            return $container->basePath();
+        if ($container->bound(self::class)) {
+            return $container->make(self::class);
         }
 
-        return self::composerRoot();
+        $root = $container instanceof Application ? $container->basePath() : self::composerRoot();
+
+        return self::over($root);
     }
 
     private static function composerRoot(): string
@@ -152,14 +157,19 @@ final class ProjectCode
     /**
      * Code reads over a project root of their own, kept by the object alone.
      */
-    public static function over(string $root): self
+    public static function over(string $root, Psr4ClassNames|null $names = null): self
     {
         $config = new Repository(['journal' => ['files' => ['places' => ['project' => $root]]]]);
         $roots = new PlaceRoots(new PlaceRootSettings($config));
         $closed = new ClosedFolders($roots);
         $confinement = new PathConfinement($roots, $closed);
 
-        return new self(rtrim($root, '/'), $confinement, new FolderWalker($roots, $closed, $confinement));
+        return new self(
+            rtrim($root, '/'),
+            $confinement,
+            new FolderWalker($roots, $closed, $confinement),
+            $names ?? Psr4ClassNames::fromComposer(),
+        );
     }
 
     /**
@@ -176,7 +186,7 @@ final class ProjectCode
     }
 
     /**
-     * The entries a pattern names, one level per '*', listed from the disk once per process.
+     * The entries a pattern names, one level per '*', listed once by this reader.
      */
     public function folder(FilePath $pattern): FolderEntries
     {
@@ -189,7 +199,7 @@ final class ProjectCode
     }
 
     /**
-     * A file of the project's code, read from the disk once per process.
+     * A file of the project's code, read once by this reader.
      */
     public function file(FilePath $file): string
     {
@@ -218,7 +228,7 @@ final class ProjectCode
     }
 
     /**
-     * How often this process read the pattern or file from the disk: once, however often it was asked.
+     * How often this reader read the pattern or file from the disk.
      */
     public function readCount(FilePath $path): int
     {

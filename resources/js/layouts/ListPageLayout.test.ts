@@ -81,6 +81,24 @@ describe("ListPageLayout", () => {
         expect(view.find("[data-reader-start]").exists()).toBe(false);
     });
 
+    it("draws the reader beside an empty list once a reader is shown, such as a creation form opened from it", () => {
+        const view = mount(ListPage, {
+            props: { layout: listPageLayout({ ...notices, isBlank: true }), isReaderShown: true },
+            slots: { reader: "<div data-test-reader>Add an account</div>" },
+        });
+
+        expect(view.find("[data-list-page-blank]").exists()).toBe(false);
+        expect(view.find("[data-test-reader]").exists()).toBe(true);
+    });
+
+    it("leads the empty state's call to action with a plus when the action brings no icon", () => {
+        const primary = { label: "Add profile", icon: null, href: "/profiles/new", dialog: null, options: [], isDrafted: false, optionsLabel: null };
+        const actions = { primary, secondary: [], menu: [], menuLabel: "More actions" };
+        const view = mount(ListPage, { props: { layout: listPageLayout({ ...notices, actions, isBlank: true }) } });
+
+        expect(view.get("[data-page-primary]").find("svg").exists()).toBe(true);
+    });
+
     it("draws the empty state, and offers to clear a search that matches nothing", async () => {
         const empty = mount(ListPage, { props: { layout: listPageLayout({ ...notices }) } });
         expect(empty.get("[data-list-page-empty]").text()).toContain("No profiles");

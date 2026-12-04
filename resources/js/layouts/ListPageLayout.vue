@@ -59,11 +59,14 @@ const rowComponent = computed(() => {
 });
 const isSearched = computed(() => (listSearch.value?.words ?? "").trim() !== "");
 const hasReader = computed(() => start.value !== undefined || slots.reader !== undefined);
-/** The empty state's one call to action: the primary action alone, as a single button without its options. */
-const primaryOnly = computed(() => ({ primary: withoutOptions(primary.value), secondary: [], menu: [], menuLabel: "" }));
+/**
+ * The empty state's one call to action: the primary action alone, as a single button without its options, led by a
+ * plus when the action brings no icon of its own.
+ */
+const primaryOnly = computed(() => ({ primary: callToAction(primary.value), secondary: [], menu: [], menuLabel: "" }));
 
-function withoutOptions(action: PageActionData | null | undefined): PageActionData | undefined {
-    return action ? { ...action, options: [], optionsLabel: null } : undefined;
+function callToAction(action: PageActionData | null | undefined): PageActionData | undefined {
+    return action ? { ...action, icon: action.icon ?? "plus", options: [], optionsLabel: null } : undefined;
 }
 
 const forms = ref<Record<string, CreationDialogHandle | null>>({});
@@ -92,7 +95,7 @@ function search(words: string | null): void {
 </script>
 
 <template>
-    <template v-if="layout.isBlank">
+    <template v-if="layout.isBlank && !isReaderShown">
         <div class="relative h-full" v-bind="$attrs" data-list-page data-list-page-blank>
             <EmptyState v-bind="layout.empty" fill data-list-page-empty>
                 <template v-if="primary">

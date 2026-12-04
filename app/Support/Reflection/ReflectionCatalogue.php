@@ -9,13 +9,11 @@ use Closure;
 use ReflectionClass;
 
 /**
- * The one Reflector per loaded type of this process, found by any spelling PHP accepts for that type: its name, an
+ * The Reflector per loaded type in this catalogue, found by any spelling PHP accepts for that type: its name, an
  * alias, a leading backslash or other letter case. It keeps no object it was given and remembers no missing name.
  */
 final class ReflectionCatalogue
 {
-    private static self|null $current = null;
-
     /**
      * Each Reflector by its type's canonical name.
      *
@@ -29,20 +27,6 @@ final class ReflectionCatalogue
      * @var array<string, class-string>
      */
     private array $canonicalNames = [];
-
-    public static function current(): self
-    {
-        return self::$current ??= new self();
-    }
-
-    /**
-     * Lets go of every Reflector kept, so a process that reflects the whole project test after test, as the
-     * architecture tests do, holds one test's worth at a time.
-     */
-    public static function forget(): void
-    {
-        self::$current = null;
-    }
 
     /**
      * The one Reflector of the type a spelling names, built by $build the first time the type is asked for.

@@ -28,6 +28,7 @@ import RecordPanel from "./RecordPanel.vue";
 import DockStack from "./DockStack.vue";
 import MessageList from "./MessageList.vue";
 import SessionForm from "./SessionForm.vue";
+import RemoveChatButton from "./RemoveChatButton.vue";
 
 /**
  * The chat: the chosen agent's conversation, what other domains suggest in the dock slot, the sources docked in the
@@ -410,6 +411,12 @@ watch(isShown, readOnOpen);
         </template>
         <template v-else-if="conversation && key">
             <template v-if="isShown">
+                <RemoveChatButton
+                    v-if="viewer.type === 'owner'"
+                    :key="conversation.inboxId"
+                    :inbox-id="conversation.inboxId"
+                    :agent-ids="agentIdsInChat"
+                />
                 <Transition name="chat-handover" mode="out-in">
                     <ChatStarting
                         v-if="startsChat && selected"

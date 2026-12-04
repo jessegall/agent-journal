@@ -6,7 +6,6 @@ namespace Tests\Unit\Reflection;
 
 use App\Support\Reflection\ReflectedMethod;
 use App\Support\Reflection\Reflector;
-use PHPUnit\Framework\TestCase;
 use Tests\Fixtures\Reflection\Attributes\MemberMarker;
 use Tests\Fixtures\Reflection\DefaultsParcel;
 use Tests\Fixtures\Reflection\Labelled;
@@ -15,12 +14,13 @@ use Tests\Fixtures\Reflection\MemberParcelChild;
 use Tests\Fixtures\Reflection\Parcel;
 use Tests\Fixtures\Reflection\ParcelSize;
 use Tests\Fixtures\Reflection\Stamped;
+use Tests\Support\ReflectionTestCase;
 
 /**
  * A Reflector walks its parents only when asked, names its traits, and answers the class, method and parameter
  * questions the declaration readers ask, each kept once read.
  */
-final class ReflectorLineageTest extends TestCase
+final class ReflectorLineageTest extends ReflectionTestCase
 {
     public function test_the_parent_walk_gives_the_class_and_then_each_parent_nearest_first(): void
     {

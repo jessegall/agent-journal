@@ -43,12 +43,11 @@ final class DomainEventServiceProvider extends EventServiceProvider
     public const string LANES_VERSION = 'required-and-public-1';
 
     /**
-     * The listeners this process already discovered, by the folders they were discovered in: the files cannot change
-     * while it runs, and a test's module fixture adds folders, so it is discovered anew.
+     * The raw listeners discovered by this provider, by folder set.
      *
      * @var array<string, array<string, list<string>>>
      */
-    private static array $discovered = [];
+    private array $discovered = [];
 
     public function register(): void
     {
@@ -180,7 +179,7 @@ final class DomainEventServiceProvider extends EventServiceProvider
     {
         $folders = implode('|', $this->discoverEventsWithin());
 
-        return $this->policy()->discover(self::$discovered[$folders] ??= parent::discoverEvents());
+        return $this->policy()->discover($this->discovered[$folders] ??= parent::discoverEvents());
     }
 
     /**

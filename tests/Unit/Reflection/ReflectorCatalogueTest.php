@@ -5,21 +5,23 @@ declare(strict_types=1);
 namespace Tests\Unit\Reflection;
 
 use App\Support\Reflection\Exceptions\ClassMissing;
+use App\Support\Reflection\ReflectionCatalogue;
 use App\Support\Reflection\Reflector;
 use ArrayObject;
-use PHPUnit\Framework\TestCase;
+use Illuminate\Container\Container;
 use Symfony\Component\Process\Process;
 use Tests\Fixtures\Reflection\Labelled;
 use Tests\Fixtures\Reflection\Parcel;
 use Tests\Fixtures\Reflection\ParcelSize;
 use Tests\Fixtures\Reflection\Stamped;
+use Tests\Support\ReflectionTestCase;
 use WeakReference;
 
 /**
- * One Reflector per loaded type in a process, whatever spelling or object names the type, with no object kept and no
- * missing name remembered. It needs no Laravel application: this test case boots none.
+ * One Reflector per loaded type in a catalogue, whatever spelling or object names the type, with no object kept and
+ * no missing name remembered.
  */
-final class ReflectorCatalogueTest extends TestCase
+final class ReflectorCatalogueTest extends ReflectionTestCase
 {
     public function test_a_class_name_and_an_object_of_it_share_one_reflector(): void
     {
@@ -79,7 +81,20 @@ final class ReflectorCatalogueTest extends TestCase
         $this->assertSame(ArrayObject::class, Reflector::of('arrayobject')->name());
     }
 
-    public function test_a_new_process_builds_its_own_catalogue_before_any_application_exists(): void
+    public function test_reflectors_are_shared_only_within_their_application_catalogue(): void
+    {
+        $first = Reflector::of(Parcel::class);
+        $container = new Container();
+        $container->singleton(ReflectionCatalogue::class);
+        Container::setInstance($container);
+
+        $second = Reflector::of(Parcel::class);
+
+        $this->assertNotSame($first, $second);
+        $this->assertSame($second, Reflector::of(Parcel::class));
+    }
+
+    public function test_reflection_works_before_any_application_exists(): void
     {
         $script = 'require "vendor/autoload.php"; echo App\Support\Reflection\Reflector::of("arrayobject")->name();';
         $process = new Process([PHP_BINARY, '-r', $script], dirname(__DIR__, 3));

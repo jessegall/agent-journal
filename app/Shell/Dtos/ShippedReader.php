@@ -119,7 +119,7 @@ final class ShippedReader extends Dto
      */
     private function proofFile(string $name): string
     {
-        $code = ProjectCode::ofProcess();
+        $code = ProjectCode::current();
 
         $projectPath = $code->projectPathOf("{$this->proofFolder()}/{$name}");
 

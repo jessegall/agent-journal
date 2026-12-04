@@ -11,6 +11,7 @@ use App\Support\Reflection\Contracts\Reflector as ReflectorContract;
 use App\Support\Reflection\Contracts\ReflectorFactory;
 use App\Support\Reflection\Exceptions\ClassMissing;
 use Closure;
+use Illuminate\Container\Container;
 use PhpOption\None;
 use PhpOption\Option;
 use PhpOption\Some;
@@ -25,7 +26,7 @@ use Traversable;
 use UnitEnum;
 
 /**
- * What PHP declares about one class, interface, trait or enum, read once and kept for the life of the process.
+ * What PHP declares about one class, interface, trait or enum, read once by the catalogue.
  *
  * @template-covariant T of object
  *
@@ -98,7 +99,7 @@ final class Reflector implements ReflectorContract
     }
 
     /**
-     * The one Reflector of the target's type in this process.
+     * The Reflector of the target's type in the active application.
      *
      * @template U of object
      *
@@ -110,7 +111,7 @@ final class Reflector implements ReflectorContract
     public static function of(string|object $target): self
     {
         $name = is_object($target) ? $target::class : $target;
-        $reflector = ReflectionCatalogue::current()->reflector($name, fn (string $canonical) => new self($canonical));
+        $reflector = self::catalogue()->reflector($name, fn (string $canonical) => new self($canonical));
 
         /**
          * The catalogue answers the Reflector of exactly the type the name names, which is U.
@@ -118,6 +119,17 @@ final class Reflector implements ReflectorContract
          * @var self<U> $reflector
          */
         return $reflector;
+    }
+
+    private static function catalogue(): ReflectionCatalogue
+    {
+        $container = Container::getInstance();
+
+        if ($container->bound(ReflectionCatalogue::class)) {
+            return $container->make(ReflectionCatalogue::class);
+        }
+
+        return new ReflectionCatalogue();
     }
 
     /**

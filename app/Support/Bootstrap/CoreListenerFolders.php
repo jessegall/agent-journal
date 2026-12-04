@@ -20,7 +20,7 @@ final readonly class CoreListenerFolders
      */
     public static function all(): array
     {
-        $code = ProjectCode::ofProcess();
+        $code = ProjectCode::current();
         $folders = $code->folder(FilePath::in(Place::Project, 'app/*/Listeners'));
 
         $entries = array_filter(iterator_to_array($folders, false), fn (FolderEntry $entry) => $entry->isFolder());

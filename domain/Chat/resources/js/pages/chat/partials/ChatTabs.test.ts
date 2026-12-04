@@ -7,6 +7,7 @@ import { declaredLooks } from "@shared/testing/driverLooks";
 // The pages visited, each as the last part of its address, and the chats started.
 const visited: string[] = [];
 const started: Array<Record<string, unknown>> = [];
+const loader = vi.hoisted(() => ({ load: vi.fn() }));
 
 vi.mock("@inertiajs/vue3", () => ({
     Link: { props: ["href"], template: '<a :href="href?.url ?? href"><slot /></a>' },
@@ -17,6 +18,13 @@ vi.mock("@inertiajs/vue3", () => ({
         visit: (to: { url: string }) => visited.push(to.url.split("/").pop() ?? ""),
         post: (_url: string, body: Record<string, unknown>) => started.push(body),
     },
+}));
+
+vi.mock("@shared/loaders", () => ({
+    chatAgentPage: { key: "chat.agent-page" },
+    chatFoldedChats: { key: "chat.folded-chats" },
+    load: loader.load,
+    LoaderCancelled: class extends Error {},
 }));
 
 // Each test's bar is taken down after it, so a New chat ask reaches only the bar of the test that sent it.
@@ -32,7 +40,7 @@ function agentWithChat(id: string, name: string, sessionStatus = "idle"): AgentO
         name,
         inboxId: `inbox-${id}`,
         isRetired: false,
-        sessionId: null,
+        sessionId: sessionStatus === "working" ? `session-${id}` : null,
         sessionDriver: "claude-code",
         unreadCount: id === "agent-3" ? 2 : 0,
         status: { sessionStatus, label: sessionStatus, actions: [] },
@@ -55,9 +63,11 @@ describe("ChatTabs", () => {
     beforeEach(() => {
         visited.length = 0;
         started.length = 0;
+        loader.load.mockReset();
         const store = useOpenChats("user-tabs");
         store.chats.agentIds = [];
         store.chats.recent = [];
+        store.chats.foldedAgentIds = [];
         store.forgetClosed();
     });
 
@@ -139,6 +149,40 @@ describe("ChatTabs", () => {
         next.findComponent({ name: "Toast" }).vm.$emit("undo");
         await flushPromises();
         expect(next.find('[data-chat-tab="agent-2"]').exists()).toBe(true);
+    });
+
+    it("opens a folded active chat from the far-left menu after switching pages", async () => {
+        useOpenChats("user-tabs").open("agent-3");
+        const closing = tabsFor("agent-2");
+        await closing.get('[data-close-tab="agent-2"]').trigger("click");
+        closing.unmount();
+
+        const next = tabsFor("agent-3");
+        const trigger = next.get('[aria-label="Folded chats"][aria-haspopup="menu"]');
+        expect(next.get("[data-chat-tabs]").element.firstElementChild).toBe(trigger.element.parentElement);
+        await trigger.trigger("click");
+        await next.get('[data-folded-chat="agent-2"]').trigger("click");
+
+        expect(next.find('[data-chat-tab="agent-2"]').exists()).toBe(true);
+        expect(visited).toEqual(["inbox-agent-3", "inbox-agent-2"]);
+    });
+
+    it("loads a folded chat outside the current agent page when the menu opens", async () => {
+        const store = useOpenChats("user-tabs");
+        store.open("agent-1");
+        store.close("agent-1", "Agent 1");
+        loader.load.mockResolvedValue({
+            status: "ok",
+            value: { agents: [agentWithChat("agent-1", "Agent 1", "working")], next: null },
+        });
+        const tabs = tabsFor("agent-2");
+
+        await tabs.get('[aria-label="Folded chats"][aria-haspopup="menu"]').trigger("click");
+        await flushPromises();
+        await tabs.get('[data-folded-chat="agent-1"]').trigger("click");
+
+        expect(loader.load).toHaveBeenCalledWith({ key: "chat.folded-chats" }, { agentIds: ["agent-1"] });
+        expect(visited).toEqual(["inbox-agent-1"]);
     });
 
     it("links New chat to its own page, with the shortcut in its title and not after the label", () => {

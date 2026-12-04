@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Web;
 
+use App\Support\Reflection\SourceNodeAttributes;
 use App\Support\Types\HiddenAwareDataTransformer;
 use Spatie\TypeScriptTransformer\Actions\LoadPhpClassNodeAction;
 use Spatie\TypeScriptTransformer\Data\TransformationContext;
@@ -23,7 +24,7 @@ final class HiddenAwareDataTransformerTest extends TestCase
     {
         $source = new LoadPhpClassNodeAction()->execute(base_path('tests/Fixtures/Web/Types/Shelves/ShelfData.php'));
         $this->assertInstanceOf(PhpClassNode::class, $source);
-        $transformer = new HiddenAwareDataTransformer();
+        $transformer = new HiddenAwareDataTransformer(new SourceNodeAttributes());
 
         foreach ([$source, PhpClassNode::fromClassString(ShelfData::class)] as $class) {
             $transformed = $transformer->transform($class, TransformationContext::createFromPhpClass($class));

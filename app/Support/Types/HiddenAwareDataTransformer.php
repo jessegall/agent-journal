@@ -23,10 +23,15 @@ use Spatie\TypeScriptTransformer\TypeScriptNodes\TypeScriptProperty;
  */
 final class HiddenAwareDataTransformer extends DataClassTransformer
 {
+    public function __construct(private readonly SourceNodeAttributes $attributes)
+    {
+        parent::__construct();
+    }
+
     protected function shouldTransform(PhpClassNode $phpClassNode): bool
     {
         return parent::shouldTransform($phpClassNode)
-            && SourceNodeAttributes::current()->carries($phpClassNode, TypeScript::class);
+            && $this->attributes->carries($phpClassNode, TypeScript::class);
     }
 
     /**
@@ -47,16 +52,14 @@ final class HiddenAwareDataTransformer extends DataClassTransformer
             ];
         }
 
-        $attributes = SourceNodeAttributes::current();
-
-        if (! $attributes->carries($phpPropertyNode, DataCollectionOf::class)) {
+        if (! $this->attributes->carries($phpPropertyNode, DataCollectionOf::class)) {
             return [
                 $annotation,
                 $source,
             ];
         }
 
-        $itemClass = $attributes->argument($phpPropertyNode, DataCollectionOf::class, 'class');
+        $itemClass = $this->attributes->argument($phpPropertyNode, DataCollectionOf::class, 'class');
         assert(is_string($itemClass));
 
         // The attribute resolves the class in the file that declares it, including when the property comes from a trait.
@@ -77,6 +80,6 @@ final class HiddenAwareDataTransformer extends DataClassTransformer
             $phpPropertyNode,
             $phpClassNode,
             $property,
-        ) || SourceNodeAttributes::current()->carries($phpPropertyNode, DataHidden::class);
+        ) || $this->attributes->carries($phpPropertyNode, DataHidden::class);
     }
 }

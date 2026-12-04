@@ -13,6 +13,7 @@ use Domain\Chat\Http\Controllers\Membership\AddParticipantController;
 use Domain\Chat\Http\Controllers\Membership\CloseChatController;
 use Domain\Chat\Http\Controllers\Membership\CreateGroupChatController;
 use Domain\Chat\Http\Controllers\Membership\LeaveChatController;
+use Domain\Chat\Http\Controllers\Membership\RemoveChatController;
 use Domain\Chat\Http\Controllers\Membership\RemoveParticipantController;
 use Domain\Chat\Http\Controllers\Membership\StartPairChatController;
 use Domain\Chat\Http\Controllers\Membership\TransferChatController;
@@ -89,6 +90,9 @@ Route::middleware(['web', 'auth', 'journal.user', 'journal.domain:Chat'])->group
 
     Route::post('chat/chats/close', CloseChatController::class)
         ->name('chat.close');
+
+    Route::post('chat/chats/remove', RemoveChatController::class)
+        ->name('chat.remove');
 });
 
 Route::middleware(['web', 'auth', 'journal.user', 'journal.domain:Chat', 'journal.check:'.AccountOwnerCheck::class])

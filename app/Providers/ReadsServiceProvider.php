@@ -41,7 +41,7 @@ final class ReadsServiceProvider extends ServiceProvider
      *
      * @var WeakMap<Connection, true>|null
      */
-    private static WeakMap|null $countedConnections = null;
+    private WeakMap|null $countedConnections = null;
 
     public function register(): void
     {
@@ -70,12 +70,12 @@ final class ReadsServiceProvider extends ServiceProvider
         });
 
         foreach ($databases->getConnections() as $connection) {
-            self::countQueriesOn($connection);
+            $this->countQueriesOn($connection);
         }
 
         $events->listen(
             ConnectionEstablished::class,
-            static fn (ConnectionEstablished $event) => self::countQueriesOn($event->connection),
+            fn (ConnectionEstablished $event) => $this->countQueriesOn($event->connection),
         );
 
         $events->listen(
@@ -121,15 +121,15 @@ final class ReadsServiceProvider extends ServiceProvider
         Container::getInstance()->make(ReadLog::class)->record($label, ReadMeter::ofCurrentScope()->end());
     }
 
-    private static function countQueriesOn(Connection $connection): void
+    private function countQueriesOn(Connection $connection): void
     {
-        self::$countedConnections ??= new WeakMap();
+        $this->countedConnections ??= new WeakMap();
 
-        if (isset(self::$countedConnections[$connection])) {
+        if (isset($this->countedConnections[$connection])) {
             return;
         }
 
-        self::$countedConnections[$connection] = true;
+        $this->countedConnections[$connection] = true;
 
         $connection->beforeExecuting(self::recordQuery(...));
     }
