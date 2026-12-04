@@ -1,0 +1,264 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Memory\Support\States;
+
+use App\Actors\ActorReference;
+use App\Agents\Data\AgentText;
+use App\Agents\Inputs\ContextCompacted;
+use App\Agents\Inputs\FileEditRequested;
+use App\Agents\Inputs\PromptSubmitted;
+use App\Agents\Inputs\ShellCommandRequested;
+use App\Agents\Inputs\StopRequested;
+use App\Agents\Inputs\ToolFinished;
+use App\Agents\Inputs\ToolRequested;
+use App\States\AgentState;
+use App\States\Attributes\StateType;
+use App\States\Concerns\ToolBudgetDecisions;
+use App\States\Contracts\Events\Event;
+use App\States\Contracts\Work\BaseState;
+use App\States\Contracts\Work\InstructingState;
+use App\States\Contracts\Work\SubjectState;
+use App\States\Contracts\Work\UniqueState;
+use App\States\Contracts\Work\WaitingState;
+use App\States\Decisions\ContextLine;
+use App\States\Decisions\Decision;
+use App\States\References\SubjectReference;
+use App\States\StartPayloads\SessionStart;
+use App\Support\Inputs\Dtos\HookIdentity;
+use Domain\Memory\Events\MemoryWeighed;
+use Domain\Memory\Models\Memory;
+use Generator;
+
+/**
+ * Holds the agent to weigh its memories when its context fills past 50, 80 and 90 percent: from the hook that crosses a
+ * mark it may use only a few more tools, fewer at each mark, before it must weigh them with memories_weigh. A jump
+ * opens only the highest mark crossed; a compaction starts the marks again. An agent with no memories is never held.
+ */
+#[StateType('memory.review', schemaVersion: 1)]
+final class MemoryReviewState extends AgentState implements BaseState, InstructingState, SubjectState, UniqueState, WaitingState
+{
+    use ToolBudgetDecisions {
+        onToolRequested as private budgetedToolRequested;
+        onShellCommandRequested as private budgetedShellCommandRequested;
+        onFileEditRequested as private budgetedFileEditRequested;
+    }
+
+    /**
+     * Each mark, in percent of the context, with the tools the agent may still use after crossing it.
+     */
+    private const array TOOLS_AFTER_MARK = [50 => 10, 80 => 5, 90 => 2];
+
+    private const string WEIGH_TOOL = 'memories_weigh';
+
+    private readonly string $agentId;
+
+    private readonly string $sessionId;
+
+    /**
+     * The highest mark the agent already weighed its memories at in this context.
+     */
+    private int $weighedMark = 0;
+
+    /**
+     * The mark waiting on a weighing; nought when none waits.
+     */
+    private int $openMark = 0;
+
+    private int $percent = 0;
+
+    private int $toolsLeft = 0;
+
+    /**
+     * Whether the agent was told of the open mark yet.
+     */
+    private bool $isAnnounced = false;
+
+    public function __construct(SessionStart $start)
+    {
+        $this->agentId = $start->target->agentId;
+        $this->sessionId = $start->target->sessionId;
+    }
+
+    public function subject(): SubjectReference
+    {
+        return new SubjectReference($this->sessionId, 0);
+    }
+
+    public function isWaitingOnAgent(): bool
+    {
+        return $this->openMark > 0;
+    }
+
+    public function instruction(): AgentText
+    {
+        return $this->mustActNow() ? $this->actNowText() : $this->weighText();
+    }
+
+    public function listensTo(Event $event): bool
+    {
+        return ! $event instanceof MemoryWeighed || $event->owner->isSameAs(ActorReference::forAgent($this->agentId));
+    }
+
+    // ----------[ Hooks ]----------
+
+    public function onToolRequested(ToolRequested $input): Decision
+    {
+        $this->observe($input->identity());
+
+        if ($input->operation->name === self::WEIGH_TOOL) {
+            return Decision::delegate();
+        }
+
+        return $this->budgetedToolRequested($input);
+    }
+
+    public function onShellCommandRequested(ShellCommandRequested $input): Decision
+    {
+        $this->observe($input->identity());
+
+        return $this->budgetedShellCommandRequested($input);
+    }
+
+    public function onFileEditRequested(FileEditRequested $input): Decision
+    {
+        $this->observe($input->identity());
+
+        return $this->budgetedFileEditRequested($input);
+    }
+
+    /**
+     * @return Generator<int, ContextLine|Decision>
+     */
+    public function onToolFinished(ToolFinished $input): Generator
+    {
+        $this->observe($input->identity());
+
+        if ($this->isWaitingOnAgent()) {
+            $this->toolsLeft = max(0, $this->toolsLeft - 1);
+        }
+
+        yield from $this->announcement();
+
+        yield Decision::delegate();
+    }
+
+    /**
+     * @return Generator<int, ContextLine|Decision>
+     */
+    public function onPromptSubmitted(PromptSubmitted $input): Generator
+    {
+        $this->observe($input->identity());
+
+        yield from $this->announcement();
+
+        yield Decision::delegate();
+    }
+
+    public function onStopRequested(StopRequested $input): Decision
+    {
+        $this->observe($input->identity());
+
+        if (! $this->isWaitingOnAgent() || $input->stop->isAfterRefusedStop) {
+            return Decision::delegate();
+        }
+
+        return Decision::deny($this->actNowText());
+    }
+
+    /**
+     * A compaction empties the context, so the marks start again.
+     */
+    public function onContextCompacted(ContextCompacted $input): Decision
+    {
+        $this->weighedMark = 0;
+        $this->openMark = 0;
+        $this->percent = 0;
+        $this->isAnnounced = false;
+
+        return Decision::delegate();
+    }
+
+    // ----------[ Events ]----------
+
+    /**
+     * The agent weighed its memories: the open mark is done.
+     */
+    public function onMemoryWeighed(MemoryWeighed $event): void
+    {
+        if ($this->isWaitingOnAgent()) {
+            $this->weighedMark = $this->openMark;
+            $this->openMark = 0;
+        }
+    }
+
+    // ----------[ Internals ]----------
+
+    /**
+     * Notes how full the context is and opens the highest mark it crossed past the last one weighed or open.
+     */
+    private function observe(HookIdentity $hook): void
+    {
+        if ($hook->contextPercent === null) {
+            return;
+        }
+
+        $this->percent = $hook->contextPercent;
+        $crossed = $this->crossedMark();
+
+        if ($crossed <= max($this->weighedMark, $this->openMark) || ! $this->hasMemories()) {
+            return;
+        }
+
+        $allowance = self::TOOLS_AFTER_MARK[$crossed];
+        $this->toolsLeft = $this->isWaitingOnAgent() ? min($this->toolsLeft, $allowance) : $allowance;
+        $this->openMark = $crossed;
+        $this->isAnnounced = false;
+    }
+
+    private function crossedMark(): int
+    {
+        $crossed = 0;
+
+        foreach (array_keys(self::TOOLS_AFTER_MARK) as $mark) {
+            if ($this->percent >= $mark) {
+                $crossed = $mark;
+            }
+        }
+
+        return $crossed;
+    }
+
+    private function hasMemories(): bool
+    {
+        return Memory::hasAnyOf(ActorReference::forAgent($this->agentId));
+    }
+
+    /**
+     * @return Generator<int, ContextLine>
+     */
+    private function announcement(): Generator
+    {
+        if ($this->isWaitingOnAgent() && ! $this->isAnnounced) {
+            $this->isAnnounced = true;
+
+            yield new ContextLine($this->weighText());
+        }
+    }
+
+    private function mustActNow(): bool
+    {
+        return $this->isWaitingOnAgent() && $this->toolsLeft === 0;
+    }
+
+    private function weighText(): AgentText
+    {
+        return AgentText::of('memory.review', ['percent' => $this->percent, 'left' => $this->toolsLeft]);
+    }
+
+    private function actNowText(): AgentText
+    {
+        return AgentText::of('memory.review_now', ['percent' => $this->percent]);
+    }
+}

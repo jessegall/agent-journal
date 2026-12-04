@@ -3,7 +3,7 @@ import { router, usePage } from "@inertiajs/vue3";
 import { onBeforeUnmount, onMounted, reactive, readonly, ref, watch } from "vue";
 import { LOADER_HEADER } from "@/framework/loaders";
 import { login } from "@/routes";
-import { LivePageWatchdog } from "./livePageWatchdog";
+import { LivePageRefresher } from "./livePageRefresher";
 import { traceLive } from "./liveTrace";
 import { purge, trackProtectedRead } from "./protectedView";
 
@@ -392,13 +392,13 @@ function readPage(wanted: string[], ended: (end: PageReadEnd, applied?: string[]
     });
 }
 
-let watchdog: LivePageWatchdog | undefined;
+let refresher: LivePageRefresher | undefined;
 let deferredAfterReconnect = false;
 
 const reads = new PageReadScheduler(
     readPage,
     (only) => only.forEach((name) => staleProps.add(name)),
-    (only) => watchdog?.applied(only),
+    (only) => refresher?.applied(only),
 );
 
 function queuePageRead(props: string[]): void {
@@ -502,7 +502,7 @@ export function forgetPageChanges(): void {
  */
 export function useLiveVisits(): void {
     const page = usePage();
-    const freshness = new LivePageWatchdog(queuePageRead);
+    const freshness = new LivePageRefresher(queuePageRead);
     const markFocused = () => {
         const props = requestedLiveProps();
 
@@ -526,7 +526,7 @@ export function useLiveVisits(): void {
     watch(requestedLiveProps, (props) => freshness.hold(props), { flush: "sync" });
 
     onMounted(() => {
-        watchdog = freshness;
+        refresher = freshness;
         freshness.enter(requestedLiveProps());
 
         if (!document.hidden) {
@@ -556,7 +556,7 @@ export function useLiveVisits(): void {
     onBeforeUnmount(() => {
         off.forEach((stop) => stop());
         freshness.hide();
-        watchdog = undefined;
+        refresher = undefined;
         window.removeEventListener("focus", markFocused);
         document.removeEventListener("visibilitychange", visibilityChanged);
     });

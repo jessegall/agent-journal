@@ -18,5 +18,15 @@ final class HookIdentity extends Dto
         #[ExternalId('the driver')]
         public readonly string $hookId,
         public readonly string $inputDigest,
+        // How full the agent's context is, in whole percent, when its driver measured it with the hook.
+        public readonly int|null $contextPercent = null,
     ) {}
+
+    /**
+     * The same hook, with how full the agent's context is.
+     */
+    public function measured(int $contextPercent): self
+    {
+        return clone ($this, ['contextPercent' => $contextPercent]);
+    }
 }

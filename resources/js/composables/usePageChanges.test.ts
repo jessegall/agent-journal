@@ -430,7 +430,7 @@ describe("usePageChanges", () => {
         expect(reloads.map((read) => read.only)).toEqual([["page", "navigation"]]);
     });
 
-    it("coalesces watchdog, focus and Inertia reloads with the held deferred props cleared on reconnect", async () => {
+    it("coalesces refresher, focus and Inertia reloads with the held deferred props cleared on reconnect", async () => {
         const { restoreDeferredAfterReconnect } = await changes();
         page.deferredProps = { main: ["details"] };
         page.props.details = {};

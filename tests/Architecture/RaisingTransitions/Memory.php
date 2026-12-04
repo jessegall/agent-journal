@@ -9,4 +9,5 @@ declare(strict_types=1);
 return [
     'Memory::saveFor',
     'Memory::revise',
+    'Memory::weigh',
 ];

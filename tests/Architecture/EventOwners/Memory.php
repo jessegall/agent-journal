@@ -2,8 +2,10 @@
 
 declare(strict_types=1);
 
+use App\Actors\ActorReference;
 use Domain\Memory\Events\MemoryRevised;
 use Domain\Memory\Events\MemorySaved;
+use Domain\Memory\Events\MemoryWeighed;
 use Tests\Architecture\Support\EventRole;
 
 /**
@@ -25,5 +27,12 @@ return [
         'migrated' => true,
         'producers' => [],
         'sample' => fn () => new MemoryRevised('memory'),
+    ],
+    MemoryWeighed::class => [
+        'role' => EventRole::RowFact,
+        'owner' => 'Memory::weigh',
+        'migrated' => true,
+        'producers' => [],
+        'sample' => fn () => new MemoryWeighed('memory', ActorReference::forAgent('01jagentweighed0000000000a')),
     ],
 ];

@@ -16,6 +16,7 @@ use App\Support\Eloquent\JournalModel;
 use Carbon\CarbonImmutable;
 use Domain\Memory\Events\MemoryRevised;
 use Domain\Memory\Events\MemorySaved;
+use Domain\Memory\Events\MemoryWeighed;
 use Domain\Memory\Resources\MemoryResource;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
@@ -41,6 +42,11 @@ final class Memory extends JournalModel implements Numbered, ReadableModel
     use FindsForUpdate;
     use HasNumber;
     use Linkable;
+
+    /**
+     * A memory weighed this low is removed at the next compaction.
+     */
+    public const int FORGOTTEN = 0;
 
     public const int LIGHTEST = 1;
 
@@ -87,6 +93,31 @@ final class Memory extends JournalModel implements Numbered, ReadableModel
         $this->raise(new MemoryRevised($this->id));
     }
 
+    /**
+     * Its owner weighs it again in a review of its memories; at nought it is removed at the next compaction.
+     */
+    public function weigh(int $weight): void
+    {
+        $this->weight = $weight;
+        $this->revision++;
+        $this->saveAndAssert();
+        $this->raise(new MemoryWeighed($this->id, $this->owningActor()));
+    }
+
+    /**
+     * One compaction later: one lighter, and removed once it weighs nothing.
+     */
+    public function fade(): void
+    {
+        if ($this->weight <= self::LIGHTEST) {
+            $this->delete();
+
+            return;
+        }
+
+        $this->revise(null, $this->weight - 1);
+    }
+
     // ----------[ Predicates ]----------
 
     public function isAtRevision(int $expectedRevision): bool
@@ -114,6 +145,24 @@ final class Memory extends JournalModel implements Numbered, ReadableModel
     public static function resolveTextsOf(ActorReference $owner): array
     {
         return array_values(self::query()->ownedBy($owner)->byWeightDescendingThenId()->pluck('text')->all());
+    }
+
+    /**
+     * Whether the actor keeps any memory.
+     */
+    public static function hasAnyOf(ActorReference $owner): bool
+    {
+        return self::query()->ownedBy($owner)->exists();
+    }
+
+    /**
+     * The calling actor's memories, locked for a change to each.
+     *
+     * @return list<self>
+     */
+    public static function findOwnForUpdate(): array
+    {
+        return array_values(self::query()->lockForUpdate()->get()->all());
     }
 
     public function saveFor(ActorReference $actor): void

@@ -2,7 +2,7 @@ const SILENCE_MS = 30_000;
 const PROP_AGE_MS = 60_000;
 
 /** Tracks when held live props last had an authoritative snapshot. */
-export class LivePageWatchdog {
+export class LivePageRefresher {
     private readonly readAt = new Map<string, number>();
     private readonly awaiting = new Set<string>();
     private lastEvent = 0;

@@ -25,6 +25,7 @@ use Domain\Memory\Policies\MemoryPolicy;
 use Domain\Memory\Support\MemorySearchAccess;
 use Domain\Memory\Support\MemorySearchProvider;
 use Domain\Memory\Support\Skills\MemorySkill;
+use Domain\Memory\Support\States\MemoryReviewState;
 use Domain\Memory\Support\States\MemoryState;
 
 final class MemoryDomain extends Domain implements
@@ -41,7 +42,7 @@ final class MemoryDomain extends Domain implements
      */
     public function baseStates(): array
     {
-        return [MemoryState::class];
+        return [MemoryState::class, MemoryReviewState::class];
     }
 
     /**
@@ -49,7 +50,7 @@ final class MemoryDomain extends Domain implements
      */
     public function states(): array
     {
-        return [MemoryState::class];
+        return [MemoryState::class, MemoryReviewState::class];
     }
 
     public function description(): string

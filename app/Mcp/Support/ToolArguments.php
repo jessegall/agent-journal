@@ -12,8 +12,10 @@ use App\Support\RecordReference;
 use BackedEnum;
 use Illuminate\Contracts\Support\Arrayable;
 use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
 use Laravel\Mcp\Request;
 use Spatie\LaravelData\Data;
+use Spatie\LaravelData\Dto;
 use Spatie\LaravelData\Exceptions\CannotCreateData;
 
 /**
@@ -232,6 +234,31 @@ final readonly class ToolArguments implements Arrayable
         }
 
         return array_map(fn (string $id) => self::normalisedUlid($name, $id), $ids);
+    }
+
+    /**
+     * A list of objects, each built into the value class named, such as each memory's id and new weight.
+     *
+     * @template T of Dto
+     *
+     * @param  class-string<T>  $type
+     * @return non-empty-list<T>
+     *
+     * @throws ToolArgumentInvalid
+     */
+    public function valueList(string $name, string $type): array
+    {
+        $argument = $this->arguments[$name] ?? null;
+
+        if (! is_array($argument) || $argument === [] || ! array_is_list($argument)) {
+            throw ToolArgumentInvalid::for($name, 'a list of objects');
+        }
+
+        try {
+            return array_map($type::validateAndCreate(...), $argument);
+        } catch (CannotCreateData|ValidationException $unreadable) {
+            throw ToolArgumentInvalid::for($name, "objects of {$type}'s fields", $unreadable);
+        }
     }
 
     private static function normalisedUlid(string $name, string $id): string

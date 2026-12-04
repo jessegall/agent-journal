@@ -47,6 +47,8 @@ final class HookPayload extends Dto
         public readonly string|Optional $reason = new Optional(),
         #[ExternalId('the driver')]
         public readonly string|Optional $agentId = new Optional(),
+        // The tokens the agent's context holds, added by the journal's relay from the transcript's last lines.
+        public readonly int|Optional $journalContextTokens = new Optional(),
         #[ExternalId('the driver')]
         public readonly string|Optional $promptId = new Optional(),
         #[ExternalId('the driver')]
@@ -88,6 +90,14 @@ final class HookPayload extends Dto
     /**
      * Whether the call comes from inside a driver's own native child, which carries the child's agent id.
      */
+    /**
+     * The tokens the agent's context holds as the relay read them; none when its driver has no reader or no transcript.
+     */
+    public function contextTokens(): int|null
+    {
+        return is_int($this->journalContextTokens) ? $this->journalContextTokens : null;
+    }
+
     public function isFromNativeChild(): bool
     {
         return is_string($this->agentId) && $this->agentId !== '';
