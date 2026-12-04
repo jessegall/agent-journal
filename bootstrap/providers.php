@@ -27,6 +27,7 @@ use App\Providers\RecordsServiceProvider;
 use App\Providers\ReflectionServiceProvider;
 use App\Providers\ScriptsServiceProvider;
 use App\Providers\SettingsServiceProvider;
+use App\Providers\SetupsServiceProvider;
 use App\Providers\SharingServiceProvider;
 use App\Providers\SkillsServiceProvider;
 use App\Providers\TextServiceProvider;
@@ -43,6 +44,7 @@ return [
     CoreServiceProvider::class,
     ProfilesServiceProvider::class,
     ScriptsServiceProvider::class,
+    SetupsServiceProvider::class,
     ActorsServiceProvider::class,
     AgentsServiceProvider::class,
     AssignmentsServiceProvider::class,

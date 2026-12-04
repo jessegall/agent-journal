@@ -1,0 +1,31 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Setups\Resources;
+
+use App\Setups\Enums\SetupStatus;
+use Carbon\CarbonImmutable;
+use Spatie\LaravelData\Attributes\Validation\Ulid;
+use Spatie\LaravelData\Resource;
+use Spatie\TypeScriptTransformer\Attributes\TypeScript;
+
+/**
+ * An owner's run of a setup as it is sent out: the one value the model gives through asResource().
+ */
+#[TypeScript]
+final class SetupRunResource extends Resource
+{
+    public function __construct(
+        #[Ulid]
+        public readonly string $id,
+        public readonly string $setupKey,
+        public readonly string $stepKey,
+        public readonly SetupStatus $status,
+        public readonly int $revision,
+        public readonly int $generation,
+        public readonly CarbonImmutable|null $restartedAt,
+        public readonly CarbonImmutable|null $dismissedAt,
+        public readonly CarbonImmutable|null $completedAt,
+    ) {}
+}

@@ -248,11 +248,93 @@ switchMethodForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post
 
 switchMethod.form = switchMethodForm
 
+/**
+* @see \App\Http\Controllers\Setups\SetupsController::__invoke
+* @see Http/Controllers/Setups/SetupsController.php:20
+* @route '/settings/setups'
+*/
+export const setups = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: setups.url(options),
+    method: 'get',
+})
+
+setups.definition = {
+    methods: ["get","head"],
+    url: '/settings/setups',
+} satisfies RouteDefinition<["get","head"]>
+
+/**
+* @see \App\Http\Controllers\Setups\SetupsController::__invoke
+* @see Http/Controllers/Setups/SetupsController.php:20
+* @route '/settings/setups'
+*/
+setups.url = (options?: RouteQueryOptions) => {
+    return setups.definition.url + queryParams(options)
+}
+
+/**
+* @see \App\Http\Controllers\Setups\SetupsController::__invoke
+* @see Http/Controllers/Setups/SetupsController.php:20
+* @route '/settings/setups'
+*/
+setups.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: setups.url(options),
+    method: 'get',
+})
+
+/**
+* @see \App\Http\Controllers\Setups\SetupsController::__invoke
+* @see Http/Controllers/Setups/SetupsController.php:20
+* @route '/settings/setups'
+*/
+setups.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
+    url: setups.url(options),
+    method: 'head',
+})
+
+/**
+* @see \App\Http\Controllers\Setups\SetupsController::__invoke
+* @see Http/Controllers/Setups/SetupsController.php:20
+* @route '/settings/setups'
+*/
+const setupsForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+    action: setups.url(options),
+    method: 'get',
+})
+
+/**
+* @see \App\Http\Controllers\Setups\SetupsController::__invoke
+* @see Http/Controllers/Setups/SetupsController.php:20
+* @route '/settings/setups'
+*/
+setupsForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+    action: setups.url(options),
+    method: 'get',
+})
+
+/**
+* @see \App\Http\Controllers\Setups\SetupsController::__invoke
+* @see Http/Controllers/Setups/SetupsController.php:20
+* @route '/settings/setups'
+*/
+setupsForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+    action: setups.url({
+        [options?.mergeQuery ? 'mergeQuery' : 'query']: {
+            _method: 'HEAD',
+            ...(options?.query ?? options?.mergeQuery ?? {}),
+        }
+    }),
+    method: 'get',
+})
+
+setups.form = setupsForm
+
 const settingsNamespace = {
     settings: Object.assign(settings, settings),
     save: Object.assign(save, save),
     reset: Object.assign(reset, reset),
     switch: Object.assign(switchMethod, switchMethod),
+    setups: Object.assign(setups, setups),
 }
 
 export default settingsNamespace

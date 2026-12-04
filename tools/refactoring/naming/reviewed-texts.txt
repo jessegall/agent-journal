@@ -447,6 +447,7 @@ Send
 Send code
 Services
 Session history
+Setups
 Severity
 Share
 Share details

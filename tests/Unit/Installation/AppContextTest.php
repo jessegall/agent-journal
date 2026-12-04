@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Installation;
 
+use App\Installation\AppContext;
 use App\Installation\Exceptions\InstallationAddressInvalid;
-use App\Installation\JournalContext;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Tests\Fixtures\Installation\FixedVersion;
@@ -14,7 +14,7 @@ use Tests\Fixtures\Installation\FixedVersion;
  * The installation as its address and environment describe it: hosted unless it is reached on this machine, and an
  * address without a host is refused.
  */
-final class JournalContextTest extends TestCase
+final class AppContextTest extends TestCase
 {
     /**
      * @return array<string, array{string, string, bool}>
@@ -31,14 +31,14 @@ final class JournalContextTest extends TestCase
     #[DataProvider('addresses')]
     public function test_the_host_says_whether_the_journal_is_hosted(string $address, string $host, bool $isHosted): void
     {
-        $context = new JournalContext($address, 'production', new FixedVersion());
+        $context = new AppContext($address, 'production', new FixedVersion());
 
         $this->assertSame([$host, $isHosted, false], [$context->host(), $context->isHosted(), $context->isDevelopment()]);
     }
 
     public function test_an_address_without_a_host_is_refused(): void
     {
-        $context = new JournalContext('not an address', 'local', new FixedVersion());
+        $context = new AppContext('not an address', 'local', new FixedVersion());
 
         $this->expectException(InstallationAddressInvalid::class);
 
@@ -47,7 +47,7 @@ final class JournalContextTest extends TestCase
 
     public function test_a_local_environment_is_a_development_install_and_the_version_is_the_installed_one(): void
     {
-        $context = new JournalContext('http://localhost', 'local', new FixedVersion());
+        $context = new AppContext('http://localhost', 'local', new FixedVersion());
 
         $this->assertSame([true, '6.0.0'], [$context->isDevelopment(), $context->version()]);
     }

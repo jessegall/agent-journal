@@ -27,6 +27,8 @@ enum Icon: string
     case File = 'file';
     case Terminal = 'term';
     case Restart = 'refresh';
+    case Start = 'start';
+    case Continue = 'arrow';
     case Back = 'back';
     case Add = 'plus';
     case Done = 'tick';

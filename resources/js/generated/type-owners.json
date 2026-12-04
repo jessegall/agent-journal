@@ -900,6 +900,30 @@
         "module": "generated/types/core/index.ts"
     },
     {
+        "class": "App\\Http\\Pages\\Setups\\Data\\SetupCursorData",
+        "owner": "setups",
+        "symbol": "SetupCursorData",
+        "module": "generated/types/setups/index.ts"
+    },
+    {
+        "class": "App\\Http\\Pages\\Setups\\ReadyPage",
+        "owner": "setups",
+        "symbol": "ReadyPage",
+        "module": "generated/types/setups/index.ts"
+    },
+    {
+        "class": "App\\Http\\Pages\\Setups\\SetupsPage",
+        "owner": "setups",
+        "symbol": "SetupsPage",
+        "module": "generated/types/setups/index.ts"
+    },
+    {
+        "class": "App\\Http\\Pages\\Setups\\WelcomePage",
+        "owner": "setups",
+        "symbol": "WelcomePage",
+        "module": "generated/types/setups/index.ts"
+    },
+    {
         "class": "App\\Http\\Pages\\Share\\SharePage",
         "owner": "core",
         "symbol": "SharePage",
@@ -2734,6 +2758,18 @@
         "owner": "settings",
         "symbol": "SettingsOutcome",
         "module": "generated/types/settings/index.ts"
+    },
+    {
+        "class": "App\\Setups\\Enums\\SetupStatus",
+        "owner": "setups",
+        "symbol": "SetupStatus",
+        "module": "generated/types/setups/index.ts"
+    },
+    {
+        "class": "App\\Setups\\Resources\\SetupRunResource",
+        "owner": "setups",
+        "symbol": "SetupRunResource",
+        "module": "generated/types/setups/index.ts"
     },
     {
         "class": "App\\Sharing\\Data\\GatewayConfigurePartData",

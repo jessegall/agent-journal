@@ -1,0 +1,51 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Setups\Dtos\Support;
+
+use App\Setups\Exceptions\SetupUndeclared;
+
+/**
+ * A setup the journal offers the owner: its key, its title and its steps in order, the first where a run starts.
+ */
+final readonly class Setup
+{
+    /**
+     * @param  non-empty-list<SetupStep>  $steps
+     */
+    public function __construct(
+        public string $key,
+        public string $title,
+        public array $steps,
+    ) {}
+
+    public function firstStep(): SetupStep
+    {
+        return $this->steps[0];
+    }
+
+    /**
+     * @throws SetupUndeclared when the setup has no such step
+     */
+    public function step(string $key): SetupStep
+    {
+        foreach ($this->steps as $step) {
+            if ($step->key === $key) {
+                return $step;
+            }
+        }
+
+        throw SetupUndeclared::step($this->key, $key);
+    }
+
+    /**
+     * The step's place in the setup, counted from one.
+     */
+    public function positionOf(string $key): int
+    {
+        $keys = array_map(static fn (SetupStep $step): string => $step->key, $this->steps);
+
+        return (int) array_search($key, $keys, true) + 1;
+    }
+}

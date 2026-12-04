@@ -39,6 +39,7 @@ import SettingsController from './SettingsController'
 import SaveSettingsPageController from './SaveSettingsPageController'
 import ResetSettingsPageController from './ResetSettingsPageController'
 import SwitchSettingsGroupPageController from './SwitchSettingsGroupPageController'
+import Setups from './Setups'
 import Sharing from './Sharing'
 
 const Controllers = {
@@ -83,6 +84,7 @@ const Controllers = {
     SaveSettingsPageController: Object.assign(SaveSettingsPageController, SaveSettingsPageController),
     ResetSettingsPageController: Object.assign(ResetSettingsPageController, ResetSettingsPageController),
     SwitchSettingsGroupPageController: Object.assign(SwitchSettingsGroupPageController, SwitchSettingsGroupPageController),
+    Setups: Object.assign(Setups, Setups),
     Sharing: Object.assign(Sharing, Sharing),
 }
 

@@ -38,6 +38,14 @@ final readonly class PageActionResponses
     }
 
     /**
+     * To another page, such as the step a setup moved to.
+     */
+    public function to(string $url): RedirectResponse
+    {
+        return $this->redirect->to($url, 303);
+    }
+
+    /**
      * To another page, with a notice it shows as a toast, such as why the page asked for could not open.
      */
     public function toWithNotice(string $url, string $notice): RedirectResponse

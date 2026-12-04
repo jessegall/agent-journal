@@ -141,6 +141,7 @@ final class WebServiceProvider extends ServiceProvider
             'profiles',
             'scripts',
             'settings',
+            'setups',
             'sharing',
         ] as $area) {
             $this->loadCoreRoutes("{$area}/pages.php");

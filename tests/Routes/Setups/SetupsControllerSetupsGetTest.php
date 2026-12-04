@@ -1,0 +1,42 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Routes\Setups;
+
+use App\Http\Pages\Setups\SetupsPage;
+use App\Setups\Commands\OfferSetups\OfferSetupsCommand;
+use Inertia\Testing\AssertableInertia;
+use Tests\Support\Entries\Attributes\TestsRoute;
+use Tests\Support\Entries\Caller;
+use Tests\Support\Entries\GuardedRouteEntryTestCase;
+use Tests\Support\Entries\RouteCall;
+use Tests\Support\Seeding\TestJournal;
+
+/**
+ * Settings › Setups offers the owner every setup, then lists where each stands.
+ */
+#[TestsRoute('GET', 'settings.setups')]
+final class SetupsControllerSetupsGetTest extends GuardedRouteEntryTestCase
+{
+    public function test_the_list_shows_the_offered_welcome_setup_with_its_menu(): void
+    {
+        $this->journal->owner();
+
+        $this->actingAs($this->journal->ownerUser())->get(route(SetupsPage::ROUTE))->assertInertia(
+            fn (AssertableInertia $page) => $page->component(SetupsPage::COMPONENT)
+                ->has('layout.rows', 1)
+                ->has('layout.rows.0.contextMenu')
+                ->etc(),
+        );
+    }
+
+    protected function arrange(TestJournal $journal): RouteCall
+    {
+        $journal->owner()->user('Member');
+
+        return RouteCall::as(Caller::User)
+            ->expects(OfferSetupsCommand::class)
+            ->hiddenFrom('Member');
+    }
+}

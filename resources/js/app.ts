@@ -13,6 +13,9 @@ import { protectVisitResponses } from "@/composables/protectedView";
  */
 const pagesWithoutShell = new Set(["login/Index"]);
 
+// A setup's steps fill the whole window in their own frame, without the sidebar.
+const SETUP_STEP_PREFIX = "setups/";
+
 // Every page is a controller's page object drawn by a Vue file under a pages folder, core's or a domain's, found by
 // its path under that folder.
 const pages = Object.fromEntries(
@@ -35,7 +38,7 @@ void createInertiaApp({
     resolve: async (name) => (await pages[name]()).default,
     // Each page's head title is whole already: its own title and the journal's name (framework/documentTitle).
     title: (title) => title,
-    layout: (name) => (pagesWithoutShell.has(name) ? null : AppSidebarLayout),
+    layout: (name) => (pagesWithoutShell.has(name) || name.startsWith(SETUP_STEP_PREFIX) ? null : AppSidebarLayout),
     // The thin progress bar shows at once on every navigation, so a pressed link answers within a frame.
     progress: {
         color: "#5e64c9",

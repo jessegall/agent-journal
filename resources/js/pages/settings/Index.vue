@@ -11,7 +11,7 @@ import SettingRow from "@components/display/SettingRow.vue";
 import StateBadge from "@components/feedback/StateBadge.vue";
 import Toggle from "@components/form/Toggle.vue";
 import { useListQuery } from "@shared/useListQuery";
-import type { SettingRowView, SettingsGroupView, SettingsPage } from "@shared/CoreTypes";
+import type { ListPageRowData, SettingRowView, SettingsGroupView, SettingsPage } from "@shared/CoreTypes";
 import { useAppContext } from "@shared/appContext";
 import { load, settingsServices } from "@shared/loaders";
 import type { ServiceGroup, ServiceRowData, ServicesPageData } from "@generated/types/settings";
@@ -42,6 +42,18 @@ const { visit } = useListQuery();
 const REQUEST_LOG = "request-log";
 const isRequestLog = computed(() => props.section === REQUEST_LOG);
 const isServices = computed(() => props.section === SERVICES_SECTION);
+// Setups is a page of its own: its row opens it instead of a section beside the list.
+const SETUPS_ROW = "setups";
+
+function open(item: ListPageRowData): void {
+    if (item.key === SETUPS_ROW && item.href !== null) {
+        router.visit(item.href);
+
+        return;
+    }
+
+    visit({ section: item.key, service: null });
+}
 const isDiagnostic = computed(() => isRequestLog.value || isServices.value);
 const page = usePage();
 const { update } = useAppContext();
@@ -120,7 +132,7 @@ function switchGroup(group: SettingsGroupView, isOn: boolean): void {
         :reader-width="isDiagnostic ? 'unrestricted' : 'settings'">
         <template #row="{ item, selected }">
             <ListRow :variant="item.line === null ? 'single' : 'two'" opens :selected="selected" :data-setting-group="item.key"
-                @click="visit({ section: item.key, service: null })">
+                @click="open(item)">
                 <template #title>{{ item.label }}</template>
                 <template #subline>{{ item.key === SERVICES_SECTION ? serviceSummary : item.line }}</template>
                 <template v-if="item.key === SERVICES_SECTION || item.markLabel" #trail>

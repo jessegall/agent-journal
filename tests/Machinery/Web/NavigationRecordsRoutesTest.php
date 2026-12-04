@@ -59,6 +59,10 @@ final class NavigationRecordsRoutesTest extends TestCase
 
         foreach ($declarations->menus() as $menu) {
             foreach ($declarations->menuItems($menu->key) as $item) {
+                if ($item->menuItem->route === null) {
+                    continue;
+                }
+
                 $route = $router->getRoutes()->getByName($item->menuItem->route);
 
                 if ($route === null || $route->parameterNames() !== $menu->parameters()) {

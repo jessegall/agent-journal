@@ -1,0 +1,98 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Http\Pages\Setups;
+
+use App\Http\Navigation\Enums\Icon;
+use App\Http\Navigation\Layout\Data\RecordMenuTargetData;
+use App\Http\Pages\ListPage\Data\ListPageRowData;
+use App\Http\Pages\ListPage\Data\PageNoticeData;
+use App\Http\Pages\ListPage\ListPage;
+use App\Http\Pages\SetupsPages;
+use App\Setups\Enums\SetupStatus;
+use App\Setups\Models\SetupRun;
+use App\Setups\Resources\SetupRunResource;
+use App\Setups\SetupCatalogue;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Collection;
+use Spatie\LaravelData\Attributes\FromContainer;
+use Spatie\LaravelData\Attributes\Hidden;
+use Spatie\TypeScriptTransformer\Attributes\TypeScript;
+
+/**
+ * Settings › Setups: every setup the owner was offered, where each stands, and a menu on each row to continue, start
+ * or restart it.
+ *
+ * @extends ListPage<SetupRun>
+ */
+#[TypeScript]
+final class SetupsPage extends ListPage
+{
+    public const string COMPONENT = 'settings/Setups';
+
+    public const string ROUTE = 'settings.setups';
+
+    public function __construct(
+        #[Hidden, FromContainer(SetupCatalogue::class)]
+        public readonly SetupCatalogue $setups,
+    ) {}
+
+    public function component(): string
+    {
+        return self::COMPONENT;
+    }
+
+    protected function title(): string
+    {
+        return 'Setups';
+    }
+
+    protected function note(): string
+    {
+        return 'Setups you skip wait here. Restart one to go through it again.';
+    }
+
+    /**
+     * @return Builder<SetupRun>
+     */
+    protected function query(): Builder
+    {
+        return SetupRun::query()->inSetupOrder();
+    }
+
+    protected function rowsOf(Collection $items): array
+    {
+        return array_values(array_map($this->rowOf(...), $items->all()));
+    }
+
+    protected function emptyNotice(): PageNoticeData
+    {
+        return new PageNoticeData(Icon::Settings, 'No setups', 'Setups the journal offers you show here.');
+    }
+
+    private function rowOf(SetupRun $model): ListPageRowData
+    {
+        $run = $model->asResource();
+        $setup = $this->setups->find($run->setupKey);
+        $menu = new RecordMenuTargetData(SetupsPages::SETUP_ACTIONS, SetupRun::linkType(), $run->id);
+        $line = $this->lineOf($run, $setup->positionOf($run->stepKey), count($setup->steps));
+
+        return new ListPageRowData($run->id, $setup->title, $line, icon: Icon::Settings, contextMenu: $menu);
+    }
+
+    /**
+     * Where the run stands, in the words of the Setups list.
+     */
+    private function lineOf(SetupRunResource $run, int $position, int $stepCount): string
+    {
+        return match (true) {
+            $run->status === SetupStatus::Completed => 'Completed on '.$run->completedAt?->format('j M Y'),
+            $run->status === SetupStatus::Dismissed => 'Skipped on '.$run->dismissedAt?->format('j M Y'),
+            $run->restartedAt !== null && $run->completedAt !== null => 'Restarted · last completed '
+                .$run->completedAt->format('j M Y'),
+            $run->restartedAt !== null => 'Restarted',
+            default => "In progress · step {$position} of {$stepCount}",
+        };
+    }
+}

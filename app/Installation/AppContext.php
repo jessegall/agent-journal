@@ -5,19 +5,24 @@ declare(strict_types=1);
 namespace App\Installation;
 
 use App\Http\Contracts\InstalledVersion;
-use App\Installation\Contracts\AppContext;
+use App\Installation\Contracts\AppContext as AppContextContract;
 use App\Installation\Exceptions\InstallationAddressInvalid;
 use Illuminate\Container\Attributes\Config;
 
 /**
  * The installation as the journal's config and checkout describe it.
  */
-final readonly class JournalContext implements AppContext
+final readonly class AppContext implements AppContextContract
 {
     /**
      * The hosts that name this machine itself.
      */
-    private const array LOCAL_HOSTS = ['localhost', '127.0.0.1', '[::1]', '::1'];
+    private const array LOCAL_HOSTS = [
+        'localhost',
+        '127.0.0.1',
+        '[::1]',
+        '::1',
+    ];
 
     private const string DEVELOPMENT_ENVIRONMENT = 'local';
 

@@ -11,6 +11,7 @@ use App\Http\Pages\ProcessPages;
 use App\Http\Pages\ProfilesPages;
 use App\Http\Pages\ScriptsPages;
 use App\Http\Pages\SettingsPages;
+use App\Http\Pages\SetupsPages;
 use App\Http\Pages\SharingPages;
 use App\Http\Pages\ShellLoaders;
 use App\Http\Pages\WebPages;
@@ -34,6 +35,7 @@ final class CorePages
             new ProfilesPages()->declarations(),
             new ScriptsPages()->declarations(),
             new SettingsPages()->declarations(),
+            new SetupsPages()->declarations(),
             new SharingPages()->declarations(),
             new ShellLoaders()->declarations(),
         ];

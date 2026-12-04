@@ -11,6 +11,7 @@ use App\Http\Pages\ListPage\Data\PageActionSetData;
 use App\Http\Pages\ListPage\Data\PageNoticeData;
 use App\Http\Pages\Resolver;
 use App\Http\Pages\Settings\SettingsPage;
+use App\Http\Pages\Setups\SetupsPage;
 use App\Http\View\Settings\SettingRowView;
 use App\Http\View\Settings\SettingsGroupView;
 use App\Settings\Setting\SettingRegistry;
@@ -36,6 +37,7 @@ final class SettingsLayoutResolver extends Resolver
         if ($groups !== []) {
             $rows[] = $this->row('request-log', 'Request log', 'The newest requests the journal served', 'Diagnostics');
             $rows[] = $this->row('services', 'Services', 'Engine services and agent containers', 'Diagnostics');
+            $rows[] = $this->setupsRow();
         }
 
         $section = $this->section->resolve();
@@ -72,6 +74,16 @@ final class SettingsLayoutResolver extends Resolver
         $mark = $group->isSwitched && ! $group->isOn ? 'Off' : null;
 
         return $this->row($group->key, $group->label, $line, $heading, $mark);
+    }
+
+    /**
+     * The row that opens Settings › Setups, a page of its own.
+     */
+    private function setupsRow(): ListPageRowData
+    {
+        $href = route(SetupsPage::ROUTE, absolute: false);
+
+        return new ListPageRowData('setups', 'Setups', 'Welcome and feature setups', $href, groupLabel: 'This journal');
     }
 
     private function row(

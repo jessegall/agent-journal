@@ -1,0 +1,33 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Routes\Setups;
+
+use App\Setups\Commands\OfferSetups\OfferSetupsCommand;
+use App\Setups\Commands\RestartSetup\RestartSetupCommand;
+use App\Setups\Models\SetupRun;
+use Tests\Support\Entries\Attributes\TestsRoute;
+use Tests\Support\Entries\Caller;
+use Tests\Support\Entries\GuardedRouteEntryTestCase;
+use Tests\Support\Entries\RouteCall;
+use Tests\Support\Seeding\TestJournal;
+
+/**
+ * The owner starts a setup over.
+ */
+#[TestsRoute('POST', 'setups.restart')]
+final class RestartSetupControllerRestartPostTest extends GuardedRouteEntryTestCase
+{
+    protected function arrange(TestJournal $journal): RouteCall
+    {
+        $journal->owner()->user('Member')->asOwner(new OfferSetupsCommand());
+        $run = SetupRun::query()->acrossActors()->firstOrFail();
+
+        return RouteCall::as(Caller::User)
+            ->parameters(['run' => $run->id])
+            ->payload(['revision' => 1])
+            ->expects(RestartSetupCommand::class, ['runId' => $run->id, 'revision' => 1])
+            ->hiddenFrom('Member');
+    }
+}

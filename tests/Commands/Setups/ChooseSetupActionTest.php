@@ -1,0 +1,52 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Commands\Setups;
+
+use App\Setups\Commands\ChooseSetupAction\ChooseSetupActionCommand;
+use App\Setups\Commands\OfferSetups\OfferSetupsCommand;
+use App\Setups\Exceptions\SetupRefused;
+use App\Setups\Models\SetupRun;
+use App\Setups\WelcomeSetup;
+use Tests\Support\Entries\Attributes\TestsCommand;
+use Tests\Support\RefreshHookDatabase;
+use Tests\TestCase;
+
+/**
+ * The owner's choice moves the run to the step it leads to; a choice the step does not offer is refused.
+ */
+#[TestsCommand(ChooseSetupActionCommand::class)]
+final class ChooseSetupActionTest extends TestCase
+{
+    use RefreshHookDatabase;
+
+    public function test_the_choice_moves_the_run_to_the_step_it_leads_to(): void
+    {
+        $run = $this->offeredRun();
+
+        $this->journal->asOwner(new ChooseSetupActionCommand($run->id, 1, 'continue'));
+
+        $run->refresh();
+        $this->assertSame(['ready', 2], [$run->step_key, $run->revision]);
+    }
+
+    public function test_a_choice_the_step_does_not_offer_is_refused(): void
+    {
+        $run = $this->offeredRun();
+
+        $this->expectException(SetupRefused::class);
+
+        $this->journal->asOwner(new ChooseSetupActionCommand($run->id, 1, 'elsewhere'));
+    }
+
+    /**
+     * The owner's welcome run, as the Setups list offers it.
+     */
+    private function offeredRun(): SetupRun
+    {
+        $this->journal->owner()->asOwner(new OfferSetupsCommand());
+
+        return SetupRun::query()->acrossActors()->where('setup_key', WelcomeSetup::KEY)->firstOrFail();
+    }
+}
