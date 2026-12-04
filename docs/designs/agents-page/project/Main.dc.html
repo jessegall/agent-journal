@@ -15,7 +15,7 @@ body{margin:0}
 .truncate{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 </style>
 </helmet>
-<div style="position: relative; display: flex; flex-wrap: wrap; width: 100%; min-height: 1100px; box-sizing: border-box; background: {{c.bg}}; color: {{c.text}}; font-family: Geist, -apple-system, 'Segoe UI', system-ui, sans-serif; font-size: 13px; line-height: 1.45">
+<div style="position: relative; display: flex; flex-wrap: wrap; width: 100%; min-height: 820px; box-sizing: border-box; background: {{c.bg}}; color: {{c.text}}; font-family: Geist, -apple-system, 'Segoe UI', system-ui, sans-serif; font-size: 13px; line-height: 1.45">
   <section aria-label="Agents" style="flex: 1 1 460px; max-width: 460px; min-width: 0; border-right: 1px solid {{c.line}}; display: flex; flex-direction: column">
     <header style="display: flex; align-items: center; gap: 8px; height: 52px; padding: 0 16px; border-bottom: 1px solid {{c.line}}; box-sizing: border-box">
       <h1 style="margin: 0; font-size: 16px; font-weight: 600">Agents</h1>
@@ -61,79 +61,84 @@ body{margin:0}
         </sc-if>
       </div>
     </header>
-    <div style="max-width: 760px; padding: 14px 16px 24px; display: flex; flex-direction: column; gap: 18px">
-      <p style="margin: 0; font-size: 12px; color: {{c.text3}}">{{a.who}}</p>
-      <section aria-label="Runs on" style="display: flex; flex-direction: column; gap: 6px">
-        <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px">
-          <sc-for list="{{a.settings}}" as="set" hint-placeholder-count="3">
-            <div style="display: flex; flex-direction: column; gap: 3px; min-width: 0">
-              <span style="font-size: 11px; color: {{c.text3}}">{{set.label}}</span>
-              <button type="button" aria-haspopup="listbox" aria-label="{{set.aria}}" style="display: flex; align-items: center; gap: 6px; height: 28px; padding: 0 8px; border: 1px solid {{c.border3}}; border-radius: 8px; background: {{c.bg}}; font: inherit; font-size: 12.5px; color: {{c.text}}; text-align: left; cursor: pointer"><span class="truncate" style="flex: 1">{{set.value}}</span><svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="color: {{c.text3}}"><path d="M4.5 6.5 8 10l3.5-3.5"></path></svg></button>
+    <div role="tablist" aria-label="{{a.name}}" style="display: flex; gap: 18px; padding: 0 16px; border-bottom: 1px solid {{c.line}}; overflow-x: auto">
+      <sc-for list="{{tabs}}" as="t" hint-placeholder-count="5">
+        <button type="button" role="tab" aria-selected="{{t.selected}}" onClick="{{t.pick}}" style="display: inline-flex; align-items: center; gap: 6px; padding: 7px 0; margin-bottom: -1px; border: 0; border-bottom: 2px solid {{t.underline}}; background: transparent; font: inherit; font-size: 11.5px; letter-spacing: .03em; color: {{t.color}}; white-space: nowrap; cursor: pointer">{{t.label}}<sc-if value="{{t.hasCount}}" hint-placeholder-val="{{ true }}"><span style="display: inline-grid; place-items: center; min-width: 16px; height: 16px; padding: 0 4px; box-sizing: border-box; border-radius: 999px; background: {{c.hover}}; font-size: 11.5px; font-variant-numeric: tabular-nums; color: {{c.text2}}">{{t.count}}</span></sc-if></button>
+      </sc-for>
+    </div>
+    <sc-if value="{{isGeneral}}" hint-placeholder-val="{{ true }}">
+      <div role="tabpanel" style="max-width: 760px; padding: 14px 16px 24px; display: flex; flex-direction: column; gap: 18px">
+        <p style="margin: 0; font-size: 12px; color: {{c.text3}}">{{a.who}}</p>
+        <section aria-label="Runs on" style="display: flex; flex-direction: column; gap: 6px">
+          <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px">
+            <sc-for list="{{a.settings}}" as="set" hint-placeholder-count="3">
+              <div style="display: flex; flex-direction: column; gap: 3px; min-width: 0">
+                <span style="font-size: 11px; color: {{c.text3}}">{{set.label}}</span>
+                <button type="button" aria-haspopup="listbox" aria-label="{{set.aria}}" style="display: flex; align-items: center; gap: 6px; height: 28px; padding: 0 8px; border: 1px solid {{c.border3}}; border-radius: 8px; background: {{c.bg}}; font: inherit; font-size: 12.5px; color: {{c.text}}; text-align: left; cursor: pointer"><span class="truncate" style="flex: 1">{{set.value}}</span><svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="color: {{c.text3}}"><path d="M4.5 6.5 8 10l3.5-3.5"></path></svg></button>
+              </div>
+            </sc-for>
+          </div>
+          <p style="margin: 0; font-size: 12px; color: {{c.text3}}">{{a.settingsNote}}</p>
+        </section>
+        <dl style="margin: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 24px">
+          <sc-for list="{{a.facts}}" as="fact" hint-placeholder-count="6">
+            <div style="display: flex; flex-direction: column; gap: 1px; min-width: 0">
+              <dt style="font-size: 11px; color: {{c.text3}}">{{fact.label}}</dt>
+              <dd class="truncate" style="margin: 0; font-size: 12.5px">{{fact.value}}</dd>
             </div>
           </sc-for>
+        </dl>
+      </div>
+    </sc-if>
+    <sc-if value="{{isList}}" hint-placeholder-val="{{ false }}">
+      <div role="tabpanel" style="max-width: 760px; display: flex; flex-direction: column">
+        <div style="padding: 8px 16px; border-bottom: 1px solid {{c.line}}">
+          <label style="display: flex; align-items: center; gap: 6px; height: 28px; padding: 0 8px; border: 1px solid {{c.border3}}; border-radius: 8px; color: {{c.text3}}">
+            <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" aria-hidden="true"><circle cx="7" cy="7" r="4.5"></circle><path d="M10.4 10.4 14 14"></path></svg>
+            <input type="search" aria-label="{{list.searchLabel}}" placeholder="{{list.searchLabel}}" value="{{query}}" onChange="{{type}}" style="flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; font: inherit; font-size: 12.5px; color: {{c.text}}">
+          </label>
         </div>
-        <p style="margin: 0; font-size: 12px; color: {{c.text3}}">{{a.settingsNote}}</p>
-      </section>
-      <dl style="margin: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 24px">
-        <sc-for list="{{a.facts}}" as="fact" hint-placeholder-count="8">
-          <div style="display: flex; flex-direction: column; gap: 1px; min-width: 0">
-            <dt style="font-size: 11px; color: {{c.text3}}">{{fact.label}}</dt>
-            <dd class="truncate" style="margin: 0; font-size: 12.5px">{{fact.value}}</dd>
-          </div>
-        </sc-for>
-      </dl>
-      <sc-for list="{{a.sections}}" as="s" hint-placeholder-count="3">
-        <section style="display: flex; flex-direction: column">
-          <h3 style="margin: 0 0 4px; font-size: 10.5px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: {{c.text3}}">{{s.title}} <span style="font-weight: 400">{{s.count}}</span></h3>
-          <sc-if value="{{s.isEmpty}}" hint-placeholder-val="{{ false }}">
-            <p style="margin: 0; padding: 6px 0; font-size: 12px; color: {{c.text4}}">{{s.empty}}</p>
-          </sc-if>
-          <sc-for list="{{s.items}}" as="it" hint-placeholder-count="2">
-            <a href="#" style="display: flex; align-items: center; gap: 10px; padding: 6px 0; border-bottom: 1px solid {{c.line}}; color: {{c.text}}; text-decoration: none">
-              <span style="flex-shrink: 0; width: 44px; font-size: 11px; color: {{c.text3}}; font-family: 'Geist Mono', ui-monospace, Menlo, monospace">{{it.tag}}</span>
-              <span style="display: flex; flex-direction: column; min-width: 0; flex: 1">
-                <span class="truncate" style="font-size: 12.5px">{{it.label}}</span>
-                <span class="truncate" style="font-size: 12px; color: {{c.text3}}">{{it.line}}</span>
-              </span>
-              <sc-if value="{{it.isNow}}" hint-placeholder-val="{{ false }}">
-                <span title="The task it works on" style="display: inline-flex; align-items: center; height: 20px; padding: 0 7px; border-radius: 4px; background: {{c.chip}}; font-size: 11.5px; color: {{c.text2}}; white-space: nowrap; flex-shrink: 0">Focused</span>
-              </sc-if>
-            </a>
+        <div role="list" style="padding: 0 16px">
+          <sc-for list="{{list.items}}" as="it" hint-placeholder-count="5">
+            <sc-if value="{{it.isAgent}}" hint-placeholder-val="{{ false }}">
+              <div role="listitem" style="margin: 0 -16px"><dc-import name="AgentRow" row="{{it.row}}" theme="{{theme}}" hint-size="100%,50px"></dc-import></div>
+            </sc-if>
+            <sc-if value="{{it.isPlain}}" hint-placeholder-val="{{ true }}">
+              <a href="#" role="listitem" style="display: flex; align-items: center; gap: 10px; padding: 6px 0; border-bottom: 1px solid {{c.line}}; color: {{c.text}}; text-decoration: none">
+                <span style="flex-shrink: 0; width: 44px; font-size: 11px; color: {{c.text3}}; font-family: 'Geist Mono', ui-monospace, Menlo, monospace">{{it.tag}}</span>
+                <span style="display: flex; flex-direction: column; min-width: 0; flex: 1">
+                  <span class="truncate" style="font-size: 12.5px">{{it.label}}</span>
+                  <span class="truncate" style="font-size: 12px; color: {{c.text3}}">{{it.line}}</span>
+                </span>
+                <sc-if value="{{it.isNow}}" hint-placeholder-val="{{ false }}">
+                  <span title="The task it works on" style="display: inline-flex; align-items: center; height: 20px; padding: 0 7px; border-radius: 4px; background: {{c.chip}}; font-size: 11.5px; color: {{c.text2}}; white-space: nowrap; flex-shrink: 0">Focused</span>
+                </sc-if>
+              </a>
+            </sc-if>
           </sc-for>
-          <sc-if value="{{s.hasMore}}" hint-placeholder-val="{{ false }}">
-            <button type="button" onClick="{{s.open}}" style="align-self: flex-start; margin-top: 6px; height: 24px; padding: 0 9px; border: 1px solid {{c.border2}}; border-radius: 7px; background: transparent; font: inherit; font-size: 12px; color: {{c.text}}; cursor: pointer">{{s.more}}</button>
+          <sc-if value="{{list.isEmpty}}" hint-placeholder-val="{{ false }}">
+            <div style="padding: 28px 0; text-align: center">
+              <p style="margin: 0; font-size: 14px; font-weight: 500">{{list.emptyTitle}}</p>
+              <p style="margin: 4px 0 0; font-size: 12px; color: {{c.text3}}">{{list.emptyLine}}</p>
+            </div>
           </sc-if>
-        </section>
-      </sc-for>
-      <section style="display: flex; flex-direction: column">
-        <h3 style="margin: 0 0 4px; font-size: 10.5px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: {{c.text3}}">Subagents <span style="font-weight: 400">{{a.subCount}}</span></h3>
-        <sc-if value="{{a.hasNoSubs}}" hint-placeholder-val="{{ false }}">
-          <p style="margin: 0; padding: 6px 0; font-size: 12px; color: {{c.text4}}">It started no agents.</p>
-        </sc-if>
-        <sc-for list="{{a.subs}}" as="sub" hint-placeholder-count="2">
-          <dc-import name="AgentRow" row="{{sub}}" theme="{{theme}}" hint-size="100%,50px"></dc-import>
-        </sc-for>
-        <sc-if value="{{a.subsHasMore}}" hint-placeholder-val="{{ false }}">
-          <button type="button" onClick="{{a.openSubs}}" style="align-self: flex-start; margin-top: 6px; height: 24px; padding: 0 9px; border: 1px solid {{c.border2}}; border-radius: 7px; background: transparent; font: inherit; font-size: 12px; color: {{c.text}}; cursor: pointer">{{a.subsMore}}</button>
-        </sc-if>
-      </section>
-    </div>
+          <sc-if value="{{list.hasEnd}}" hint-placeholder-val="{{ false }}">
+            <p style="margin: 0; padding: 10px 0; font-size: 12px; color: {{c.text4}}; text-align: center">{{list.end}}</p>
+          </sc-if>
+        </div>
+      </div>
+    </sc-if>
   </section>
-  <sc-if value="{{isSheet}}" hint-placeholder-val="{{ false }}">
-    <div style="position: absolute; inset: 0; z-index: 3; display: flex; justify-content: flex-end; background: {{c.scrim}}">
-      <dc-import name="Sheet" theme="{{theme}}" title="{{sheet.title}}" subtitle="{{sheet.subtitle}}" items="{{sheet.items}}" on-close="{{closeSheet}}" hint-size="440px,100%"></dc-import>
-    </div>
-  </sc-if>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["light","dark"],"default":"light"},"$preview":{"width":1280,"height":1100}}'>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["light","dark"],"default":"light"},"startTab":{"editor":"enum","options":["general","tasks","chats","sessions","subagents"],"default":"general"},"$preview":{"width":1280,"height":820}}'>
 class Component extends DCLogic {
-  constructor(props) { super(props); this.state = { picked: 1, filter: 'active' }; }
+  constructor(props) { super(props); this.state = { picked: 1, filter: 'active', tab: props.startTab ?? 'general' }; }
   renderVals() {
     const theme = this.props.theme ?? 'light';
     const c = theme === 'dark'
-      ? { bg: '#141312', line: '#252220', border3: '#3d3935', chip: '#282523', sel: '#252220', text: '#e9e6e2', text2: '#b0aaa3', text3: '#a09a93', text4: '#9a948d', brand: '#e8e6e3', scrim: 'rgba(0,0,0,.45)', onBrand: '#100f0e', raised: '#1a1817', border2: '#33302d', splitLine: 'rgba(16,15,14,.25)', spinTrack: 'rgba(130,177,245,0.3)', work: '#82b1f5', idle: '#7f7972', waiting: '#e7a052', danger: '#df8b7e' }
-      : { bg: '#ffffff', line: '#e9e6e2', border3: '#c9c4be', chip: '#edeae6', sel: '#e8e5e1', text: '#1c1a18', text2: '#4a4540', text3: '#625c56', text4: '#6f6962', brand: '#262422', scrim: 'rgba(28,26,24,.28)', onBrand: '#ffffff', raised: '#f7f6f4', border2: '#dcd8d3', splitLine: 'rgba(255,255,255,.25)', spinTrack: 'rgba(47,108,201,0.3)', work: '#2f6cc9', idle: '#8a847d', waiting: '#c2650f', danger: '#bf4f3d' };
+      ? { bg: '#141312', hover: '#201e1c', line: '#252220', border3: '#3d3935', chip: '#282523', sel: '#252220', text: '#e9e6e2', text2: '#b0aaa3', text3: '#a09a93', text4: '#9a948d', brand: '#e8e6e3', scrim: 'rgba(0,0,0,.45)', onBrand: '#100f0e', raised: '#1a1817', border2: '#33302d', splitLine: 'rgba(16,15,14,.25)', spinTrack: 'rgba(130,177,245,0.3)', work: '#82b1f5', idle: '#7f7972', waiting: '#e7a052', danger: '#df8b7e' }
+      : { bg: '#ffffff', hover: '#efedea', line: '#e9e6e2', border3: '#c9c4be', chip: '#edeae6', sel: '#e8e5e1', text: '#1c1a18', text2: '#4a4540', text3: '#625c56', text4: '#6f6962', brand: '#262422', scrim: 'rgba(28,26,24,.28)', onBrand: '#ffffff', raised: '#f7f6f4', border2: '#dcd8d3', splitLine: 'rgba(255,255,255,.25)', spinTrack: 'rgba(47,108,201,0.3)', work: '#2f6cc9', idle: '#8a847d', waiting: '#c2650f', danger: '#bf4f3d' };
     const agents = [
       { id: 1, number: 51388, name: 'Lady Lovelace', state: 'running', program: 'Claude Code', model: 'Opus 5.5', effort: 'High', project: 'agent-journal-6', profile: 'journal-worker', when: 'now', created: 'Today 11:02' },
       { id: 2, number: 51391, name: 'Admiral Hopper', state: 'waiting', program: 'Codex', model: 'gpt-5.5', effort: 'Medium', project: 'agent-journal-6', profile: 'main', when: '2m', created: 'Today 10:40' },
@@ -152,7 +157,7 @@ class Component extends DCLogic {
       name: x.name, when: x.when, state: x.state,
       line: x.reason ?? [x.program, x.model, x.project].join(' · '),
       look: x.id === this.state.picked ? 'selected' : '',
-      pick: () => this.setState({ picked: x.id, sheet: null }),
+      pick: () => this.setState({ picked: x.id, tab: 'general', query: '' }),
     });
     const tops = agents.filter((x) => !x.parent);
     const shown = this.state.filter === 'active' ? tops.filter((x) => live(x.state)) : tops;
@@ -185,12 +190,36 @@ class Component extends DCLogic {
       { tag: '#1', label: p.program + ' · ' + p.model, line: 'Session 8e57a2d0 · yesterday 14:10 → 14:40 · context full, continued in a new session' },
     ];
     const subs = agents.filter((x) => x.parent === p.id).map(rowOf);
-    const LIMIT = 5;
-    const openSheet = (title, items) => () => this.setState({ sheet: { title, items } });
-    const sectionOf = (title, items, empty) => ({
-      title, count: String(items.length), items: items.slice(0, LIMIT), isEmpty: items.length === 0, empty,
-      hasMore: items.length > LIMIT, more: 'Show all ' + items.length, open: openSheet(title, items),
+    const chats = [{ tag: 'chat', label: 'Agents page design', line: 'With you · last message 3 min ago' }];
+    const plain = (it) => ({ ...it, isAgent: false, isPlain: true, text: it.tag + ' ' + it.label + ' ' + it.line });
+    const agentItem = (row) => ({ row, isAgent: true, isPlain: false, text: row.name + ' ' + row.line });
+    const lists = {
+      tasks: { label: 'Tasks', items: tasks.map(plain), noun: 'tasks', emptyTitle: 'No tasks', emptyLine: 'Tasks it takes or is given show here.' },
+      chats: { label: 'Chats', items: chats.map(plain), noun: 'chats', emptyTitle: 'No chats', emptyLine: 'Its chats with you and with other agents show here.' },
+      sessions: { label: 'Session history', items: history.map(plain), noun: 'sessions', emptyTitle: 'No sessions yet', emptyLine: 'Each Claude Code or Codex session it runs shows here.' },
+      subagents: { label: 'Subagents', items: subs.map(agentItem), noun: 'subagents', emptyTitle: 'It started no agents', emptyLine: 'Agents it starts show here, not in the list.' },
+    };
+    const tabKey = this.state.tab ?? 'general';
+    const tabs = [['general', 'General'], ...Object.keys(lists).map((key) => [key, lists[key].label])].map(([key, label]) => {
+      const on = key === tabKey;
+      return {
+        label, selected: on ? 'true' : 'false', color: on ? c.text : c.text3, underline: on ? c.text : 'transparent',
+        hasCount: key !== 'general', count: key === 'general' ? '' : String(lists[key].items.length),
+        pick: () => this.setState({ tab: key, query: '' }),
+      };
     });
+    const query = (this.state.query ?? '').trim().toLowerCase();
+    const current = lists[tabKey];
+    const found = current ? current.items.filter((it) => query === '' || it.text.toLowerCase().includes(query)) : [];
+    const list = current ? {
+      items: found,
+      searchLabel: 'Search ' + current.label.toLowerCase(),
+      isEmpty: found.length === 0,
+      emptyTitle: query === '' ? current.emptyTitle : 'Nothing matches “' + this.state.query + '”',
+      emptyLine: query === '' ? current.emptyLine : 'Search looks at every line of each row.',
+      hasEnd: found.length > 0,
+      end: query === '' ? 'All ' + found.length + ' ' + current.noun : found.length + ' of ' + current.items.length + ' ' + current.noun,
+    } : { items: [], searchLabel: '', isEmpty: false, emptyTitle: '', emptyLine: '', hasEnd: false, end: '' };
     const a = {
       name: p.name,
       stateLabel: labels[p.state],
@@ -208,25 +237,12 @@ class Component extends DCLogic {
         { label: 'Started by', value: parent ? parent.name : 'You' }, { label: 'Created', value: p.created },
         { label: 'Last worked', value: p.when === 'now' ? 'Working now' : p.when + ' ago' },
       ],
-      sections: [
-        sectionOf('Tasks', tasks, 'No tasks.'),
-        sectionOf('Chats', [{ tag: 'chat', label: 'Agents page design', line: 'With you · last message 3 min ago' }], 'No chats.'),
-        sectionOf('Session history', history, 'No sessions yet.'),
-      ],
-      subs: subs.slice(0, LIMIT),
-      subCount: String(subs.length),
-      hasNoSubs: subs.length === 0,
-      subsHasMore: subs.length > LIMIT,
-      subsMore: 'Show all ' + subs.length,
-      openSubs: openSheet('Subagents', subs.map((row) => ({ row }))),
     };
-    const sheetOpen = this.state.sheet;
-    const isSheet = Boolean(sheetOpen);
-    const sheet = isSheet ? { title: sheetOpen.title, items: sheetOpen.items, subtitle: p.name + ' · all ' + sheetOpen.items.length + ', newest first' } : { title: '', items: [], subtitle: '' };
-    const closeSheet = () => this.setState({ sheet: null });
     const isOpenMenu = Boolean(this.state.openMenu);
     return {
-      c, theme, rows, filters, count: String(tops.length), a, isSheet, sheet, closeSheet,
+      c, theme, rows, filters, count: String(tops.length), a,
+      tabs, isGeneral: tabKey === 'general', isList: tabKey !== 'general', list,
+      query: this.state.query ?? '', type: (event) => this.setState({ query: event.target.value }),
       isOpenMenu, openExpanded: isOpenMenu ? 'true' : 'false',
       openChoices: [
         { label: 'Open chat', isChat: true, isTerm: false, isActivity: false },
