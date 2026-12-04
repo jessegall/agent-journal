@@ -1,0 +1,14 @@
+#!/bin/sh
+# Reports the platform named by the installation fixture when the launcher asks for it.
+set -eu
+
+main() {
+    if [ "$#" -eq 1 ] && [ "$1" = -s ] && [ -r "${STAND_IN:-}/platform" ]; then
+        cat "$STAND_IN/platform"
+        return
+    fi
+
+    command -p uname "$@"
+}
+
+main "$@"

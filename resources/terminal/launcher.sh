@@ -4,6 +4,7 @@
 set -u
 
 . "$JOURNAL_BUNDLE/lib/menu.sh"
+. "$JOURNAL_BUNDLE/lib/claude-login.sh"
 
 main() {
     local origin key program token session config name model effort fixed_model fixed_effort values
@@ -28,7 +29,7 @@ main() {
         if [ -z "$fixed_effort" ]; then set -- --effort "$effort" "$@"; fi
     fi
 
-    config=$(write_chat_config "$origin" "$session" "$program")
+    config=$(write_chat_config "$origin" "$session" "$program") || stop_unconfigured
     run_program "$program" "$config" "$token" "$@"
 }
 
@@ -138,13 +139,21 @@ stop_unregistered() {
 }
 
 # Each chat keeps its own program folder, with the journal's hooks and tools written from the bundle's templates.
-write_chat_config() {
-    local config
-    config="$JOURNAL_ORIGIN_FOLDER/agents/$2/$3"
-    mkdir -p "$config"
-    sed "s#__BUNDLE__#$JOURNAL_BUNDLE#g" "$JOURNAL_BUNDLE/claude-settings.json" > "$config/settings.json"
-    sed "s#__ORIGIN__#$1#g" "$JOURNAL_BUNDLE/claude-mcp.json" > "$config/journal-mcp.json"
+write_chat_config() (
+    local origin=$1 session=$2 program=$3 config
+    config="$JOURNAL_ORIGIN_FOLDER/agents/$session/$program"
+    umask 077
+    mkdir -p "$config" && chmod 700 "$config" || return 1
+    sed "s#__BUNDLE__#$JOURNAL_BUNDLE#g" "$JOURNAL_BUNDLE/claude-settings.json" > "$config/settings.json" || return 1
+    sed "s#__ORIGIN__#$origin#g" "$JOURNAL_BUNDLE/claude-mcp.json" > "$config/journal-mcp.json" || return 1
+    write_claude_state "$config" || return 1
+    copy_claude_login "$config" || return 1
     printf '%s\n' "$config"
+)
+
+stop_unconfigured() {
+    printf 'journal: the chat configuration could not be written. Claude Code was not started.\n' >&2
+    exit 1
 }
 
 # The token travels in the program's environment, never in an argument a process listing shows.

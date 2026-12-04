@@ -1,0 +1,13 @@
+#!/bin/sh
+# Supplies only the fake login saved in the installation fixture's folder.
+set -eu
+
+main() {
+    [ "$#" -eq 6 ] || return 1
+    [ "$1" = find-generic-password ] && [ "$2" = -s ] && [ "$3" = Claude\ Code-credentials ] || return 1
+    [ "$4" = -a ] && [ "$5" = "$(id -un)" ] && [ "$6" = -w ] || return 1
+    [ -r "$STAND_IN/keychain-login" ] || return 1
+    cat "$STAND_IN/keychain-login"
+}
+
+main "$@"

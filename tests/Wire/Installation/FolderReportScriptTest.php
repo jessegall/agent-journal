@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Wire\Installation;
 
+use App\Drivers\Claude\ClaudeDriver;
+use App\Drivers\Claude\ClaudeTokenSignIn;
 use App\Projects\Commands\CancelProjectExportAttempt\CancelProjectExportAttemptCommand;
 use App\Projects\Commands\ConfirmProjectExportAttempt\ConfirmProjectExportAttemptCommand;
 use App\Projects\Commands\IssueProjectExportAttempt\IssueProjectExportAttemptCommand;
@@ -97,7 +99,57 @@ final class FolderReportScriptTest extends TestCase
         $this->assertStringNotContainsString(File::get("{$link}/key"), File::get("{$this->folder}/requests.log"));
     }
 
-    public function test_a_linked_folders_journal_command_runs_the_launcher_its_journal_serves(): void
+    public function test_a_linked_folder_starts_claude_with_its_terminal_files_and_local_login(): void
+    {
+        $login = $this->fakeLogin('local-file');
+        $this->writeLocalLogin($login);
+        $config = $this->startLinkedClaude('Linux');
+
+        $this->assertClaudeLogin($config, $login, 'local-file');
+        $state = File::json("{$config}/.claude.json");
+        $workspace = (string) realpath($this->folder);
+        $this->assertTrue($state['hasCompletedOnboarding']);
+        $this->assertSame([$workspace], array_keys($state['projects']));
+        $this->assertTrue($state['projects'][$workspace]['hasTrustDialogAccepted']);
+        $this->assertTrue($state['projects'][$workspace]['hasCompletedProjectOnboarding']);
+    }
+
+    public function test_a_mac_starts_claude_with_the_default_keychain_login(): void
+    {
+        $login = $this->fakeLogin('local-keychain');
+        File::put("{$this->folder}/keychain-login", $login);
+        $this->writeLocalLogin($this->fakeLogin('file-fallback'));
+
+        $config = $this->startLinkedClaude('Darwin');
+
+        $this->assertClaudeLogin($config, $login, 'local-keychain');
+    }
+
+    private function fakeLogin(string $token): string
+    {
+        $signIn = new ClaudeTokenSignIn;
+
+        return $signIn->loginFilesOf($token)[ClaudeDriver::CREDENTIALS_FILE];
+    }
+
+    private function writeLocalLogin(string $login): void
+    {
+        $folder = "{$this->folder}/home/.claude";
+        File::ensureDirectoryExists($folder, 0700, true);
+        File::put($folder.'/'.ClaudeDriver::CREDENTIALS_FILE, $login);
+    }
+
+    private function assertClaudeLogin(string $config, string $login, string $token): void
+    {
+        $credentials = $config.'/'.ClaudeDriver::CREDENTIALS_FILE;
+        $this->assertSame($login, File::get($credentials));
+        $this->assertSame(0600, fileperms($credentials) & 0777);
+        $this->assertSame(0700, fileperms($config) & 0777);
+        $this->assertStringNotContainsString($token, File::get("{$this->folder}/requests.log"));
+        $this->assertStringNotContainsString($token, File::get("{$this->folder}/claude-start"));
+    }
+
+    private function startLinkedClaude(string $platform): string
     {
         $this->markAnotherMachine();
         $this->terminalAfter(
@@ -112,6 +164,7 @@ final class FolderReportScriptTest extends TestCase
         $registration = $this->postJson(route('terminal.sessions'), self::REGISTRATION, $headers)->assertOk();
         File::put("{$this->folder}/terminal-session", (string) $registration->getContent());
 
+        File::put("{$this->folder}/platform", $platform);
         $home = "{$this->folder}/home";
         $environment = [...new MockDocker($this->folder)->environment(), 'HOME' => $home];
         $journal = new Process(['sh', "{$home}/.agent-journal/stub/journal", 'claude'], $this->folder, $environment, null, 10);
@@ -131,6 +184,8 @@ final class FolderReportScriptTest extends TestCase
         $this->assertFileExists("{$installed}/menus/new-chat.json");
         $this->assertDirectoryDoesNotExist("{$home}/.agent-journal/bundles/.lock.{$version->json('digest')}");
         $this->assertStringContainsString('.agent-journal/stub/journal', File::get("{$home}/.zshrc"));
+
+        return $config;
     }
 
     /**
