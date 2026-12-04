@@ -1,0 +1,83 @@
+/* Chat mark dialog variations: the Journal tokens as variables (light, dark under .dark) and the parts drawn only here. */
+.jl {
+  --side:#f6f5f3; --bg:#ffffff; --bg-2:#fbfaf9; --raised:#f7f6f4; --hover:#efedea; --sel:#e8e5e1; --chip:#edeae6; --skel:#ebe8e4;
+  --term:#181715; --term-text:#e9e6e2; --term-dim:#a09a93; --term-out:#d9d5d0; --term-error:#f0a294;
+  --scrim:rgba(0,0,0,.18); --focus:#262422; --border:#e9e6e2; --border-2:#dcd8d3; --border-3:#ccc7c1; --line:#e9e6e2; --bar-track:#d1ccc6;
+  --text:#1c1a18; --text-2:#4a4540; --text-3:#625c56; --text-4:#6f6962; --brand:#262422; --on-brand:#ffffff; --progress:#2f6cc9;
+  --tone-good:#2e8a4e; --tone-warn:#a4731a; --tone-work:#2f6cc9; --tone-paused:#6e6861; --tone-sequence:#6e6861; --danger:#bf4f3d;
+  --shadow-window:0 10px 30px rgba(20,22,30,.14),0 1px 3px rgba(20,22,30,.08); --shadow-pop:0 6px 20px rgba(20,22,30,.13);
+  --font-sans:'Geist',-apple-system,'Segoe UI',system-ui,sans-serif; --font-mono:'Geist Mono',ui-monospace,'SF Mono',Menlo,monospace;
+  --radius-badge:4px; --radius-control:6px; --radius-button:7px; --radius-field:8px; --radius-menu:9px; --radius-card:12px;
+  --text-title:16px; --text-empty:14px; --text-card:13.5px; --text-body:13px; --text-field:12.5px; --text-small:12px; --text-badge:11.5px; --text-meta:11px; --text-group:10.5px; --text-reader:17px;
+  box-sizing:border-box; font-family:var(--font-sans); font-size:var(--text-body); line-height:1.45; color:var(--text);
+  -webkit-font-smoothing:antialiased; font-variant-ligatures:none; background:var(--bg);
+}
+.jl.dark {
+  --side:#0e0d0c; --bg:#141312; --bg-2:#11100f; --raised:#1a1817; --hover:#201e1c; --sel:#252220; --chip:#282523; --skel:#24211f;
+  --term:#0b0a0a; --scrim:rgba(0,0,0,.45); --focus:#e8e6e3; --border:#282523; --border-2:#33302d; --border-3:#3f3b37; --line:#252220; --bar-track:#3e3a36;
+  --text:#e9e6e2; --text-2:#b0aaa3; --text-3:#a09a93; --text-4:#9a948d; --brand:#e8e6e3; --on-brand:#100f0e; --progress:#5b8def;
+  --tone-good:#63b37c; --tone-warn:#d8a94a; --tone-work:#82b1f5; --danger:#df8b7e;
+  --shadow-window:0 14px 36px rgba(0,0,0,.55),0 1px 3px rgba(0,0,0,.4);
+}
+.jl * { box-sizing:border-box; }
+.jl button, .jl a { font:inherit; background:none; border:0; padding:0; color:inherit; cursor:pointer; text-decoration:none; }
+.jl svg { flex-shrink:0; }
+.jl :focus-visible { outline:2px solid var(--focus); outline-offset:2px; }
+.jl p, .jl h2, .jl h3, .jl h4, .jl ul { margin:0; }
+@keyframes jr-spin { to { transform:rotate(360deg); } }
+
+/* A themed row of three dialogs over the light scrim. */
+.cm-row { display:flex; flex-direction:column; gap:14px; padding:24px 32px 32px; }
+.cm-row-label { font-size:var(--text-group); font-weight:600; letter-spacing:.06em; text-transform:uppercase; color:var(--text-3); }
+.cm-stage { display:flex; gap:28px; align-items:flex-start; padding:28px; border-radius:6px; background:color-mix(in srgb, var(--bg) 70%, var(--sel)); }
+.cm-stage > .jr-dialog { width:460px; flex:none; }
+
+/* The chat line: what happened, a centred dot, the value smaller and muted. */
+.cm-line { display:inline-flex; align-items:center; gap:7px; font-size:var(--text-small); color:var(--text-2); }
+.cm-line .cm-sep { width:3px; height:3px; border-radius:50%; background:var(--text-4); }
+.cm-line .cm-value { font-size:var(--text-badge); color:var(--text-3); }
+.cm-line .cm-chev { color:var(--text-4); }
+.good { color:var(--tone-good); } .work { color:var(--tone-work); } .muted { color:var(--text-3); } .bad { color:var(--danger); }
+
+/* Header pieces. */
+.cm-title { display:flex; align-items:center; gap:7px; min-width:0; flex:1; font-weight:600; white-space:nowrap; overflow:hidden; }
+.cm-title .cm-value { font-weight:400; font-size:var(--text-small); color:var(--text-3); overflow:hidden; text-overflow:ellipsis; }
+.cm-title .cm-sep { width:3px; height:3px; border-radius:50%; background:var(--text-4); flex:none; }
+.cm-time { font-size:var(--text-badge); color:var(--text-3); font-variant-numeric:tabular-nums; white-space:nowrap; }
+.cm-tile { display:flex; width:22px; height:22px; flex:none; align-items:center; justify-content:center; border-radius:var(--radius-control); background:var(--chip); position:relative; }
+.cm-tile.lg { width:32px; height:32px; }
+.cm-name { display:flex; flex-direction:column; min-width:0; flex:1; }
+.cm-name b { font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.cm-name small { font-size:var(--text-small); color:var(--text-3); white-space:nowrap; }
+.cm-facts { display:flex; align-items:center; gap:6px; padding:6px 16px; border-bottom:1px solid var(--line); background:var(--bg-2); font-size:var(--text-badge); color:var(--text-3); font-variant-numeric:tabular-nums; }
+.cm-facts .cm-sep { width:3px; height:3px; border-radius:50%; background:var(--text-4); }
+
+/* Content: a skill's text, a from-to change, a status note. */
+.cm-skill { max-height:320px; overflow-y:auto; padding:14px 16px; font-size:var(--text-small); color:var(--text-2); display:flex; flex-direction:column; gap:8px; }
+.cm-skill h3 { font-size:var(--text-card); font-weight:600; color:var(--text); }
+.cm-skill h4 { font-size:var(--text-small); font-weight:600; color:var(--text); margin-top:4px; }
+.cm-skill ul { padding-left:16px; display:flex; flex-direction:column; gap:4px; }
+.cm-skill code { font-family:var(--font-mono); font-size:11px; background:var(--code-bg, var(--chip)); border-radius:4px; padding:0 3px; }
+.cm-inset { margin:12px 16px; border:1px solid var(--line); border-radius:var(--radius-field); background:var(--bg); }
+.cm-inset .cm-skill { max-height:296px; }
+.cm-change { display:grid; grid-template-columns:72px minmax(0,1fr); row-gap:10px; align-items:center; padding:16px; font-size:var(--text-small); }
+.cm-change dt { color:var(--text-3); }
+.cm-change dd { margin:0; display:flex; align-items:center; gap:8px; }
+.cm-old { color:var(--text-3); text-decoration:line-through; text-decoration-color:var(--text-4); }
+.cm-new { color:var(--text); font-weight:500; }
+.cm-same { color:var(--text-3); }
+.cm-status { display:flex; align-items:center; gap:8px; margin:0 16px 16px; padding:8px 10px; border-radius:var(--radius-field); background:var(--bg-2); border:1px solid var(--line); font-size:var(--text-small); color:var(--text-2); }
+.cm-terminal-flush .jr-terminal-screen { max-height:236px; border-radius:0; }
+.cm-terminal-pad { padding:12px 16px; }
+.cm-terminal-pad .jr-terminal { border-radius:var(--radius-field); }
+.cm-terminal-pad .jr-terminal-screen { max-height:220px; }
+.cm-footer-bare { display:flex; justify-content:flex-end; padding:4px 10px 10px; }
+.cm-pill { display:inline-flex; align-items:center; height:20px; padding:0 7px; border-radius:var(--radius-badge); background:var(--chip); font-size:var(--text-badge); color:var(--text-2); }
+.cm-pill.new { background:var(--sel); color:var(--text); font-weight:500; }
+
+/* Option D: two rows of three dialogs; the state word in the strip; a terminal flush to the dialog's edges. */
+.cm-grid { display:grid; grid-template-columns:repeat(3, 460px); gap:28px; align-items:start; }
+.cm-state { display:inline-flex; align-items:center; gap:5px; }
+.cm-flush { max-height:236px; border-radius:0; }
+.cm-time.bad { color:var(--danger); }
+.cm-tile .jr-icon-status { width:12px; height:12px; }
