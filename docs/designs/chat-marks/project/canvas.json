@@ -1,0 +1,10 @@
+{"v":3,"createdOnFiles":{"v":1,"at":"2026-12-04T21:20:00Z"},"title":"Chat mark dialog","launch":{"view":"canvas"},"pages":[],
+"boards":{
+"Main.dc.html":{"x":0,"y":0,"w":1560,"h":440,"title":"The chat mark line: what happened · value, no time (light and dark)"},
+"VariantA.dc.html":{"x":0,"y":560,"w":1560,"h":1240,"title":"A · Header bar: value in the title, time at the right of the header"},
+"VariantB.dc.html":{"x":1640,"y":560,"w":1560,"h":1240,"title":"B · Two-line name: value and time under the title"},
+"VariantC.dc.html":{"x":0,"y":1920,"w":1560,"h":1240,"title":"C · Echo of the line: the header repeats the mark, content inset, bare footer"},
+"VariantD.dc.html":{"x":1640,"y":1920,"w":1560,"h":1240,"title":"D · Facts strip: time, who and state in a strip under the header"}},
+"order":["Main.dc.html","VariantA.dc.html","VariantB.dc.html","VariantC.dc.html","VariantD.dc.html"],
+"notes":{"brief":{"x":0,"y":-300,"w":560,"text":"Chat mark dialog, four variations (task 4867). Each shows a skill loaded, a changed effort and a process, in light and dark. Every dialog: icon and title, the time in the header, the mark's own content, and in the footer at the right a borderless Inspect → when the mark points at a record. A changed effort points at no record, so its footer is absent.","fill":"gray"}},
+"designSystems":[{"title":"Journal","namespace":"journal","artifact":"https://claude.ai/artifact/D72cUmKiffn5gGPjUnM7sp","version":"1796417930-e15d","copiedAt":"2026-12-04T21:20:00Z"}]}

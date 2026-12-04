@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Chat mark dialog, variation A</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="ds/journal/components/bundle.css">
+<link rel="stylesheet" href="chat-marks.css">
+</head>
+<body>
+<x-dc>
+<helmet><style>body{margin:0}</style></helmet>
+<div style="width: 1560px; height: 1240px; display: flex; flex-direction: column">
+<div class="jl" style="padding: 28px 32px 0; display: flex; flex-direction: column; gap: 4px">
+<h1 style="margin: 0; font-size: 16px; font-weight: 600">A · Header bar</h1>
+<p style="margin: 0; font-size: 12.5px; color: var(--text-2); max-width: 900px">The dialog of today, made whole: a 22 px icon tile, the title with its value after a centred dot, the time at the right of the header before Close, the content, and a footer with Inspect.</p>
+</div>
+<sc-for list="{{themes}}" as="t" hint-placeholder-count="2">
+<div class="{{t.cls}} cm-row">
+<p class="cm-row-label">{{t.label}}</p>
+<div class="cm-stage">
+<div class="jr-dialog" role="dialog" aria-label="Skill loaded, journal-shell">
+<div class="jr-dialog-header"><span class="cm-tile"><svg class="work" width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 4.3C6.8 3.4 5 3.1 2.5 3.3v9.2c2.5-.2 4.3.1 5.5 1 1.2-.9 3-1.2 5.5-1V3.3C11 3.1 9.2 3.4 8 4.3Z"/><path d="M8 4.3v9.2"/></svg></span><h2 class="cm-title"><span>Skill loaded</span><span class="cm-sep" aria-hidden="true"></span><span class="cm-value">journal-shell</span></h2><time class="cm-time" datetime="2026-12-04T14:02:31" title="4 December 2026, 14:02:31">14:02</time><button type="button" class="jr-icon-button md" aria-label="Close"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg></button></div>
+<div class="cm-skill"><h3>Shell commands</h3>
+<p>Every shell command you run goes through the journal's runner.</p>
+<h4>Outputs</h4>
+<ul>
+<li>A command that runs past its time limit moves to the background and gives you its output number N.</li>
+<li><code>output N ended: &lt;result&gt;</code> means it finished. <code>output N unread</code> means you have not read it yet.</li>
+<li>Read it with <code>journal output read N --summary</code>, which gives its reader's lines and how it ended.</li>
+<li>Other parts: <code>--tail 20</code>, <code>--lines 100-160</code>, <code>--reader &lt;name&gt;</code>, <code>--all</code>.</li>
+<li>A test or build runs through a saved command, registered once with <code>journal alias add</code>.</li>
+<li><code>process N was lost</code> means its shell went away: read what it printed the same way.</li>
+<li>Read an output this way, never by running the command again.</li>
+</ul>
+<h4>Readers</h4>
+<p>A main agent, a user or a module manages readers. An agent with its own open reader request may draft and save a reader matching that request.</p></div>
+<div class="jr-dialog-footer"><a class="jr-button word" href="#" aria-label="Inspect">Inspect <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h10M9.5 4.5 13 8l-3.5 3.5"/></svg></a></div>
+</div>
+<div class="jr-dialog" role="dialog" aria-label="Changed effort, high">
+<div class="jr-dialog-header"><span class="cm-tile"><svg class="good" width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 1.8v12.4M1.8 8h12.4M3.6 3.6l8.8 8.8M12.4 3.6l-8.8 8.8"/></svg></span><h2 class="cm-title"><span>Changed effort</span><span class="cm-sep" aria-hidden="true"></span><span class="cm-value">high</span></h2><time class="cm-time" datetime="2026-12-04T14:02:31" title="4 December 2026, 14:02:31">14:02</time><button type="button" class="jr-icon-button md" aria-label="Close"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg></button></div>
+<dl class="cm-change">
+<dt>Effort</dt><dd><span class="cm-old">medium</span><svg class="muted" width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h10M9.5 4.5 13 8l-3.5 3.5"/></svg><span class="cm-new">high</span></dd>
+<dt>Model</dt><dd><span class="cm-same">gpt-6.1-terra, unchanged</span></dd>
+</dl><p class="cm-status" role="status"><svg class="good" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.8 8.3l2.6 2.6 5.8-6.1"/></svg>Applied at 14:02. The agent started again on high.</p>
+
+</div>
+<div class="jr-dialog" role="dialog" aria-label="Ran process, Count from 1 to 15">
+<div class="jr-dialog-header"><span class="cm-tile"><svg class="good" width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="12" height="10" rx="1.5"/><path d="M4.6 6.4 6.8 8.5 4.6 10.6M8.4 10.6h3"/></svg></span><h2 class="cm-title"><span>Ran process</span><span class="cm-sep" aria-hidden="true"></span><span class="cm-value">Count from 1 to 15</span></h2><span class="cm-time">15s · Exit 0</span><span class="cm-sep" aria-hidden="true" style="width:3px;height:3px;border-radius:50%;background:var(--text-4)"></span><time class="cm-time" datetime="2026-12-04T14:02:31" title="4 December 2026, 14:02:31">14:02</time><button type="button" class="jr-icon-button md" aria-label="Close"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg></button></div>
+<div class="cm-terminal-flush"><div class="jr-terminal"><div class="jr-terminal-screen">
+<div class="jr-terminal-line"><span class="jr-terminal-prompt">$</span><span>for i in $(seq 1 15); do echo $i; sleep 1; done</span></div>
+<pre class="jr-terminal-output">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15</pre>
+</div></div></div>
+<div class="jr-dialog-footer"><a class="jr-button word" href="#" aria-label="Inspect">Inspect <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h10M9.5 4.5 13 8l-3.5 3.5"/></svg></a></div>
+</div>
+</div>
+</div>
+</sc-for>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1560,"height":1240}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return { themes: [{ cls: 'jl', label: 'Light' }, { cls: 'jl dark', label: 'Dark' }] };
+  }
+}
+</script>
+</body>
+</html>

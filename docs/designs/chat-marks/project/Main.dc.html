@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Chat mark line</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="ds/journal/components/bundle.css">
+<link rel="stylesheet" href="chat-marks.css">
+</head>
+<body>
+<x-dc>
+<helmet><style>body{margin:0}</style></helmet>
+<div style="width: 1560px; height: 440px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr))">
+  <sc-for list="{{themes}}" as="t" hint-placeholder-count="2">
+  <div class="{{t.cls}}" style="display: flex; flex-direction: column; gap: 14px; padding: 28px 40px">
+    <p class="cm-row-label">{{t.label}} · a chat with its marks</p>
+    <div style="display: flex; flex-direction: column; gap: 10px; max-width: 620px">
+      <div style="align-self: flex-end; max-width: 78%; padding: 8px 12px; border-radius: 10px; background: var(--bubble, var(--hover)); font-size: 13px">Count from 1 to 15, one number a second.</div>
+      <button type="button" class="cm-line" style="align-self: flex-start">
+        <svg class="work" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 4.3C6.8 3.4 5 3.1 2.5 3.3v9.2c2.5-.2 4.3.1 5.5 1 1.2-.9 3-1.2 5.5-1V3.3C11 3.1 9.2 3.4 8 4.3Z"/><path d="M8 4.3v9.2"/></svg>
+        <span>Skill loaded</span><span class="cm-sep" aria-hidden="true"></span><span class="cm-value">journal-shell</span>
+      </button>
+      <button type="button" class="cm-line" style="align-self: flex-start">
+        <svg class="good" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="12" height="10" rx="1.5"/><path d="M4.6 6.4 6.8 8.5 4.6 10.6M8.4 10.6h3"/></svg>
+        <span>Ran process</span><span class="cm-sep" aria-hidden="true"></span><span class="cm-value">Count from 1 to 15</span>
+      </button>
+      <div style="max-width: 78%; padding: 8px 12px; border-radius: 10px; background: var(--raised); font-size: 13px">It counted to 15 and exited cleanly.</div>
+      <button type="button" class="cm-line" style="align-self: flex-start" aria-label="Changed effort, high, applying">
+        <span class="jr-spinner work" aria-hidden="true"></span>
+        <span>Changed effort</span><span class="cm-sep" aria-hidden="true"></span><span class="cm-value">high</span>
+      </button>
+      <button type="button" class="cm-line" style="align-self: flex-start">
+        <svg class="good" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 1.8v12.4M1.8 8h12.4M3.6 3.6l8.8 8.8M12.4 3.6l-8.8 8.8"/></svg>
+        <span>Changed model</span><span class="cm-sep" aria-hidden="true"></span><span class="cm-value">gpt-6.1-terra</span>
+      </button>
+      <div style="display: flex; align-items: center; gap: 12px">
+        <span style="height: 1px; flex: 1; background: var(--line)"></span>
+        <button type="button" class="cm-line"><svg class="muted" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" aria-hidden="true"><path d="M4 8h8"/></svg><span>Context compacted</span><span class="cm-sep" aria-hidden="true"></span><span class="cm-value">62k → 9k tokens</span></button>
+        <span style="height: 1px; flex: 1; background: var(--line)"></span>
+      </div>
+    </div>
+    <p style="font-size: 11px; color: var(--text-4); font-family: var(--font-mono)">no time on the line · a spinner stands in for the icon while it applies · click opens the dialog</p>
+  </div>
+  </sc-for>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1560,"height":440}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return { themes: [{ cls: 'jl', label: 'Light' }, { cls: 'jl dark', label: 'Dark' }] };
+  }
+}
+</script>
+</body>
+</html>
