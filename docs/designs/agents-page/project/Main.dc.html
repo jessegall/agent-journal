@@ -50,7 +50,17 @@ body{margin:0}
         <button type="button" aria-label="Stop" title="Stop" style="display: grid; place-items: center; width: 24px; height: 24px; border: 0; border-radius: 6px; background: transparent; color: {{c.text2}}; cursor: pointer"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" aria-hidden="true"><path d="M8 2.5v5"></path><path d="M4.6 4.6a5 5 0 1 0 6.8 0"></path></svg></button>
       </sc-if>
       <button type="button" aria-label="More" title="More" style="display: grid; place-items: center; width: 24px; height: 24px; border: 0; border-radius: 6px; background: transparent; color: {{c.text2}}; cursor: pointer"><svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><circle cx="8" cy="3.5" r="1.2"></circle><circle cx="8" cy="8" r="1.2"></circle><circle cx="8" cy="12.5" r="1.2"></circle></svg></button>
-      <button type="button" style="height: 24px; padding: 0 9px; border: 0; border-radius: 7px; font: inherit; font-size: 12px; background: {{c.brand}}; color: {{c.onBrand}}; cursor: pointer">Open chat</button>
+      <div style="position: relative; display: flex">
+        <button type="button" style="height: 24px; padding: 0 9px; border: 0; border-radius: 7px 0 0 7px; font: inherit; font-size: 12px; background: {{c.brand}}; color: {{c.onBrand}}; cursor: pointer">Open chat</button>
+        <button type="button" aria-label="More ways to open" aria-haspopup="menu" aria-expanded="{{openExpanded}}" onClick="{{toggleOpen}}" style="display: grid; place-items: center; width: 22px; height: 24px; padding: 0; border: 0; border-left: 1px solid {{c.splitLine}}; border-radius: 0 7px 7px 0; background: {{c.brand}}; color: {{c.onBrand}}; cursor: pointer"><svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 6.5 8 10l3.5-3.5"></path></svg></button>
+        <sc-if value="{{isOpenMenu}}" hint-placeholder-val="{{ false }}">
+          <div role="menu" aria-label="Open" style="position: absolute; top: 30px; right: 0; z-index: 2; width: 200px; padding: 4px; border: 1px solid {{c.border2}}; border-radius: 9px; background: {{c.raised}}; box-shadow: 0 6px 20px rgba(0,0,0,.14)">
+            <sc-for list="{{openChoices}}" as="o" hint-placeholder-count="3">
+              <button type="button" role="menuitem" onClick="{{toggleOpen}}" style="display: flex; width: 100%; align-items: center; gap: 8px; height: 28px; padding: 0 8px; border: 0; border-radius: 6px; background: transparent; font: inherit; font-size: 12.5px; color: {{c.text2}}; text-align: left; cursor: pointer">{{o}}</button>
+            </sc-for>
+          </div>
+        </sc-if>
+      </div>
     </header>
     <div style="max-width: 760px; padding: 14px 16px 24px; display: flex; flex-direction: column; gap: 18px">
       <p style="margin: 0; font-size: 12px; color: {{c.text3}}">{{a.who}}</p>
@@ -75,19 +85,13 @@ body{margin:0}
                 <span class="truncate" style="font-size: 12.5px">{{it.label}}</span>
                 <span class="truncate" style="font-size: 12px; color: {{c.text3}}">{{it.line}}</span>
               </span>
+              <sc-if value="{{it.isNow}}" hint-placeholder-val="{{ false }}">
+                <span title="Working on it now" style="display: inline-flex; align-items: center; gap: 5px; height: 20px; padding: 0 7px; border-radius: 4px; background: {{c.chip}}; font-size: 11.5px; color: {{c.text2}}; white-space: nowrap; flex-shrink: 0"><span class="spin" style="display: block; width: 8px; height: 8px; box-sizing: border-box; border-radius: 50%; border: 1.5px solid {{c.spinTrack}}; border-top-color: {{c.work}}"></span>Now</span>
+              </sc-if>
             </a>
           </sc-for>
         </section>
       </sc-for>
-      <section style="display: flex; flex-direction: column; gap: 2px">
-        <h3 style="margin: 0 0 4px; font-size: 10.5px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: {{c.text3}}">Activity</h3>
-        <sc-for list="{{a.activity}}" as="ev" hint-placeholder-count="5">
-          <div style="display: flex; gap: 10px; font-size: 12px; line-height: 1.6">
-            <span style="flex-shrink: 0; width: 44px; color: {{c.text3}}; font-variant-numeric: tabular-nums">{{ev.at}}</span>
-            <span class="truncate" style="color: {{c.text2}}; font-family: 'Geist Mono', ui-monospace, Menlo, monospace; font-size: 11.5px">{{ev.text}}</span>
-          </div>
-        </sc-for>
-      </section>
     </div>
   </section>
 </div>
@@ -98,8 +102,8 @@ class Component extends DCLogic {
   renderVals() {
     const theme = this.props.theme ?? 'light';
     const c = theme === 'dark'
-      ? { bg: '#141312', line: '#252220', border3: '#3d3935', chip: '#282523', sel: '#252220', text: '#e9e6e2', text2: '#b0aaa3', text3: '#a09a93', text4: '#9a948d', brand: '#e8e6e3', onBrand: '#100f0e', raised: '#1a1817', work: '#82b1f5', idle: '#7f7972', waiting: '#e7a052', danger: '#df8b7e' }
-      : { bg: '#ffffff', line: '#e9e6e2', border3: '#c9c4be', chip: '#edeae6', sel: '#e8e5e1', text: '#1c1a18', text2: '#4a4540', text3: '#625c56', text4: '#6f6962', brand: '#262422', onBrand: '#ffffff', raised: '#f7f6f4', work: '#2f6cc9', idle: '#8a847d', waiting: '#c2650f', danger: '#bf4f3d' };
+      ? { bg: '#141312', line: '#252220', border3: '#3d3935', chip: '#282523', sel: '#252220', text: '#e9e6e2', text2: '#b0aaa3', text3: '#a09a93', text4: '#9a948d', brand: '#e8e6e3', onBrand: '#100f0e', raised: '#1a1817', border2: '#33302d', splitLine: 'rgba(16,15,14,.25)', spinTrack: 'rgba(130,177,245,0.3)', work: '#82b1f5', idle: '#7f7972', waiting: '#e7a052', danger: '#df8b7e' }
+      : { bg: '#ffffff', line: '#e9e6e2', border3: '#c9c4be', chip: '#edeae6', sel: '#e8e5e1', text: '#1c1a18', text2: '#4a4540', text3: '#625c56', text4: '#6f6962', brand: '#262422', onBrand: '#ffffff', raised: '#f7f6f4', border2: '#dcd8d3', splitLine: 'rgba(255,255,255,.25)', spinTrack: 'rgba(47,108,201,0.3)', work: '#2f6cc9', idle: '#8a847d', waiting: '#c2650f', danger: '#bf4f3d' };
     const agents = [
       { id: 1, number: 51388, name: 'Lady Lovelace', state: 'running', program: 'Claude Code', model: 'Opus 5.5', effort: 'High', project: 'agent-journal-6', profile: 'journal-worker', when: 'now', created: 'Today 11:02' },
       { id: 2, number: 51391, name: 'Admiral Hopper', state: 'waiting', program: 'Codex', model: 'gpt-5.5', effort: 'Medium', project: 'agent-journal-6', profile: 'main', when: '2m', created: 'Today 10:40' },
@@ -126,7 +130,11 @@ class Component extends DCLogic {
     const labels = { running: 'Working', idle: 'Idle', waiting: 'Waits on you', stopped: 'Stopped', failed: 'Stopped with an error' };
     const colors = { running: c.work, idle: c.idle, waiting: c.waiting, stopped: c.idle, failed: c.danger };
     const isLive = live(p.state);
-    const tasks = isLive ? [{ tag: '4908', label: 'Agents page on the list page layout', line: 'Started 40 min ago · plan 212, phase 2' }] : [];
+    const working = p.state === 'running' || p.state === 'waiting';
+    const tasks = [
+      { tag: '4908', label: 'Agents page on the list page layout', line: working ? 'Started 40 min ago · plan 212, phase 2' : 'Started yesterday · plan 212, phase 2', isNow: working },
+      { tag: '4907', label: 'Each resource registers one list item', line: 'Waits on task 4908', isNow: false },
+    ];
     const a = {
       name: p.name,
       stateLabel: labels[p.state],
@@ -139,7 +147,7 @@ class Component extends DCLogic {
         { label: 'Created', value: p.created }, { label: 'Last worked', value: p.when === 'now' ? 'Working now' : p.when + ' ago' },
       ],
       sections: [
-        { title: 'In hand', count: String(tasks.length), items: tasks, isEmpty: tasks.length === 0, empty: 'No task in hand.' },
+        { title: 'Tasks', count: String(tasks.length), items: tasks, isEmpty: tasks.length === 0, empty: 'No tasks.' },
         { title: 'Chats', count: '2', isEmpty: false, empty: '', items: [
           { tag: 'chat', label: 'Agents page design', line: 'With you · last message 3 min ago' },
           { tag: 'chat', label: 'Helper: Sir Babbage', line: 'With a helper it started · ended' },
@@ -150,15 +158,14 @@ class Component extends DCLogic {
           { tag: '#1', label: 'Ended today 11:16', line: 'Compacted twice · 14 min' },
         ] },
       ],
-      activity: [
-        { at: '12:56', text: 'Edit resources/js/layouts/ListPageLayout.vue' },
-        { at: '12:55', text: 'Read app/Http/Pages/ListPage/ListPage.php 40-120' },
-        { at: '12:51', text: 'journal task log 4908 "rows drawn"' },
-        { at: '12:48', text: 'Grep "AgentOptionData" domain/Chat' },
-        { at: '12:44', text: 'Message to you: the reader needs a sessions list' },
-      ],
     };
-    return { c, theme, rows, filters, count: String(agents.length), a };
+    const isOpenMenu = Boolean(this.state.openMenu);
+    return {
+      c, theme, rows, filters, count: String(agents.length), a,
+      isOpenMenu, openExpanded: isOpenMenu ? 'true' : 'false',
+      openChoices: ['Open chat', 'Open terminal', 'Open recent activity'],
+      toggleOpen: () => this.setState({ openMenu: !this.state.openMenu }),
+    };
   }
 }
 </script>

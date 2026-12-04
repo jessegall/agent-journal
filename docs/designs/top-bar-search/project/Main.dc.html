@@ -94,9 +94,11 @@ input.sf::placeholder{color:var(--text-4)}
         </sc-for>
       </div>
       <sc-if value="{{noResults}}" hint-placeholder-val="{{ false }}">
-        <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 8px 12px; font-size: 12px; color: var(--text-3)">
-          <span role="status">{{noResultsLine}}</span>
-          <sc-if value="{{filtered}}" hint-placeholder-val="{{ false }}"><button type="button" onClick="{{clear}}" style="height: 24px; padding: 0 9px; border: 1px solid var(--border-2); border-radius: 7px; background: transparent; color: var(--text-2); font: inherit; font-size: 12px; cursor: pointer">Search all records</button></sc-if>
+        <div role="status" style="display: flex; flex-direction: column; align-items: center; text-align: center; padding: 32px 24px 36px; font-size: 14px; color: var(--text-3)">
+          <svg width="20" height="20" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="margin-bottom: 10px"><circle cx="7" cy="7" r="4.25"/><path d="M10.25 10.25L13.5 13.5"/></svg>
+          <p style="margin: 0; font-weight: 500; color: var(--text-2); max-width: 42ch">{{noResultsLine}}</p>
+          <p style="margin: 4px 0 0; max-width: 42ch">{{noResultsText}}</p>
+          <sc-if value="{{filtered}}" hint-placeholder-val="{{ false }}"><button type="button" onClick="{{clear}}" style="margin-top: 12px; height: 24px; padding: 0 9px; border: 1px solid var(--border-2); border-radius: 7px; background: var(--bg); color: var(--text); font: inherit; font-size: 12px; cursor: pointer">Search all records</button></sc-if>
         </div>
       </sc-if>
     </div>
@@ -160,7 +162,8 @@ class Component extends DCLogic {
       clearLabel: 'Remove the filter ' + kind.label,
       countLine: hits.length === 1 ? '1 result' : hits.length + ' results',
       noResults: panelOpen && !tooShort && hits.length === 0,
-      noResultsLine: filtered ? 'No ' + kind.label.toLowerCase() + ' match “' + s.words.trim() + '”' : 'No matches for “' + s.words.trim() + '”',
+      noResultsText: filtered ? 'Try other words, or look in every type.' : 'Try other or fewer words.',
+      noResultsLine:filtered ? 'No ' + kind.label.toLowerCase() + ' match “' + s.words.trim() + '”' : 'No matches for “' + s.words.trim() + '”',
       groups: KINDS.filter((k) => k.key !== null && hits.some((h) => h.key === k.key)).map((k, gi) => ({
         label: k.label, divider: gi > 0, heading: !filtered,
         hits: hits.filter((h) => h.key === k.key).map((h, i) => Object.assign({}, h, { d: k.d, active: gi === 0 && i === 0, style: gi === 0 && i === 0 ? 'background: var(--sel)' : '' })),
