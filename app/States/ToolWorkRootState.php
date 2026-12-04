@@ -23,7 +23,8 @@ final class ToolWorkRootState extends SessionRootState
     /** @return Generator<int, AgentState> */
     public function onSkillReadAsked(SkillReadAsked $event): Generator
     {
-        if ($event->sessionId !== $this->target->sessionId || in_array($event->askId, $this->skillReadRequestIds, true)) {
+        if ($event->sessionId !== $this->target->sessionId
+            || in_array($event->askId, $this->skillReadRequestIds, true)) {
             return;
         }
 
