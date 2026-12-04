@@ -85,6 +85,9 @@ final class Inbox extends JournalModel implements Assignee, LabelledInbox, Reada
 
     // ----------[ Mutations ]----------
 
+    /**
+     * Marks this inbox for removal so it no longer opens while its contents are being removed.
+     */
     public function beginRemoval(): void
     {
         $this->is_removing = true;
@@ -203,7 +206,7 @@ final class Inbox extends JournalModel implements Assignee, LabelledInbox, Reada
 
     /** @param Builder<self> $query */
     #[Scope]
-    protected function availableForChat(Builder $query): void
+    protected function notRemoving(Builder $query): void
     {
         $query->where('is_removing', false);
     }

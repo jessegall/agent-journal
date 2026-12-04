@@ -11,7 +11,7 @@ return new class extends Migration
     public function up(): void
     {
         Schema::table('agents', function (Blueprint $table): void {
-            $table->boolean('is_hidden_from_chat')->default(false);
+            $table->boolean('is_hidden')->default(false);
         });
 
         Schema::table('inboxes', function (Blueprint $table): void {
@@ -26,7 +26,7 @@ return new class extends Migration
         $this->setDeleteActions('restrict', 'restrict');
 
         Schema::table('inboxes', fn (Blueprint $table) => $table->dropColumn('is_removing'));
-        Schema::table('agents', fn (Blueprint $table) => $table->dropColumn('is_hidden_from_chat'));
+        Schema::table('agents', fn (Blueprint $table) => $table->dropColumn('is_hidden'));
     }
 
     private function setDeleteActions(string $owned, string $repliedTo): void

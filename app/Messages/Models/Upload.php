@@ -130,6 +130,17 @@ final class Upload extends JournalModel implements ReadableModel
     // ----------[ Scopes ]----------
 
     /**
+     * The uploads attached to messages selected by this query.
+     * @param Builder<self> $query
+     * @param Builder<Message> $messages
+     */
+    #[Scope]
+    protected function ofMessages(Builder $query, Builder $messages): void
+    {
+        $query->whereIn('message_id', (clone $messages)->select('id'));
+    }
+
+    /**
      * The uploads no message carries yet.
      *
      * @param  Builder<self>  $query
