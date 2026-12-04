@@ -27,7 +27,7 @@ final readonly class ExecutionPlanner
             throw ExecutionPlanRefused::incomplete();
         }
 
-        if (! $classification->isKnown()) {
+        if (! $classification->isRunnable()) {
             throw ExecutionPlanRefused::unknown();
         }
 

@@ -209,7 +209,8 @@ final readonly class ShellAdmission implements ShellAdmissionContract
     }
 
     /**
-     * The refusal of the first part no rule knows, held in a command request, or none.
+     * The refusal of the first part the journal cannot plan, held in a command request, or none: a part no rule knows
+     * still runs, as an unknown command its agent classifies afterwards.
      */
     private function unknownRefusal(
         ShellTree $tree,
@@ -224,7 +225,7 @@ final readonly class ShellAdmission implements ShellAdmissionContract
                 return $this->needsProject(AdmissionRefusalCode::CommandRefused, $tree, $part, $reason);
             }
 
-            if (! $part->isKnown()) {
+            if (! $part->isRunnable()) {
                 if ($this->currentProject->selection()->isForUnassignedAgent()) {
                     $reason = AgentText::of('core.shell.unknown_needs_project');
 

@@ -129,6 +129,19 @@ final class Classification extends Dto
     }
 
     /**
+     * Whether every part may run, known or as an unknown command its agent classifies afterwards.
+     */
+    public function isRunnable(): bool
+    {
+        return array_all($this->parts, $this->isRunnablePart(...));
+    }
+
+    private function isRunnablePart(PartClassification $part): bool
+    {
+        return $part->isRunnable();
+    }
+
+    /**
      * @return list<UnresolvedFact>
      */
     public function unresolved(): array

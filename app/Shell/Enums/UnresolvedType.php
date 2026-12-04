@@ -18,4 +18,17 @@ enum UnresolvedType: string
     case UnsupportedSyntax = 'unsupported_syntax';
     case UnknownWrapperOption = 'unknown_wrapper_option';
     case PendingReview = 'pending_review';
+
+    /**
+     * Whether a part held back for this reason may still run as an unknown command, to be classified afterwards: only
+     * a word known at run time and syntax the parser cannot plan keep the journal from knowing what would run.
+     */
+    public function isRunnable(): bool
+    {
+        return match ($this) {
+            self::DynamicWord, self::UnsupportedSyntax => false,
+            self::UnknownProgram, self::UnknownOption, self::UnknownSubcommand, self::UnresolvedExecutable,
+            self::InterpretedSource, self::UnknownWrapperOption, self::PendingReview => true,
+        };
+    }
 }

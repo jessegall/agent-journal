@@ -81,6 +81,19 @@ final class PartClassification extends Dto
         return $this->unresolved === [];
     }
 
+    /**
+     * Whether the part may run, known or as an unknown command its agent classifies afterwards.
+     */
+    public function isRunnable(): bool
+    {
+        return array_all($this->unresolved, $this->isRunnableFact(...));
+    }
+
+    private function isRunnableFact(UnresolvedFact $fact): bool
+    {
+        return $fact->type->isRunnable();
+    }
+
     public function outputRequirement(): OutputRequirement
     {
         return $this->purpose->outputRequirement();
