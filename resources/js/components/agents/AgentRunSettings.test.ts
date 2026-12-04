@@ -1,7 +1,6 @@
 // @vitest-environment happy-dom
 import { type VueWrapper, mount } from "@vue/test-utils";
 import { describe, expect, it, vi } from "vitest";
-import { chatAgent, chatAgentStatus } from "../../../testing/chatAgent";
 
 type Outcome = { onAccepted: () => void };
 const posts: Array<{ url: string; body: Record<string, unknown>; outcome: Outcome }> = [];
@@ -27,16 +26,17 @@ vi.mock("@shared/sessionStarts", () => ({
 
 const { default: AgentRunSettings } = await import("./AgentRunSettings.vue");
 
-function settingsOf(working: boolean) {
+function settingsOf() {
     return mount(AgentRunSettings, {
         props: {
-            agent: chatAgent("agent-2", "Agent 2", {
+            agent: {
+                id: "agent-2",
+                name: "Agent 2",
                 sessionId: "session-1",
                 sessionDriver: "claude-code",
                 sessionModel: "opus",
                 sessionEffort: "low",
-                status: working ? chatAgentStatus("working", "Working") : chatAgentStatus("idle", "Idle"),
-            }),
+            },
         },
     });
 }
@@ -64,7 +64,7 @@ async function offered(settings: VueWrapper, setting: "model" | "effort"): Promi
 describe("the agent's Model and Effort", () => {
     it("offers only the driver's models and efforts and says a change applies from the next session", async () => {
         posts.length = 0;
-        const settings = settingsOf(false);
+        const settings = settingsOf();
 
         expect(await offered(settings, "model")).toEqual(["opus", "sonnet"]);
         await choose(settings, "model", "sonnet");
@@ -78,7 +78,7 @@ describe("the agent's Model and Effort", () => {
 
     it("says a change applies from the next turn while the agent works", async () => {
         posts.length = 0;
-        const settings = settingsOf(true);
+        const settings = settingsOf();
 
         await choose(settings, "effort", "high");
         posts[0].outcome.onAccepted();

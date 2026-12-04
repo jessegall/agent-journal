@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Projects\Data;
 
+use App\Http\Pages\ListPage\Data\ListPageRowData;
+use App\Http\Pages\Projects\ProjectListItem;
 use App\Projects\Models\ProjectFolder;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Data;
@@ -18,15 +20,18 @@ final class ProjectChoiceData extends Data
         public readonly string $label,
         public readonly bool $isReady,
         public readonly bool $allowsWorktrees,
+        public readonly ListPageRowData $item,
     ) {}
 
-    public static function forProject(ProjectData $project, ProjectFolder|null $folder): self
+    /**
+     * A project as a choice, drawn as the same list item as everywhere else, with the folder it is linked to.
+     */
+    public static function forProject(ProjectData $project, ProjectFolder|null $folder, string|null $folderPath): self
     {
-        return self::from([
-            'id' => $project->id,
-            'label' => $project->label,
-            'isReady' => $folder !== null,
-            'allowsWorktrees' => $folder !== null && $folder->allows_worktrees,
-        ]);
+        $item = ProjectListItem::of($project->id, $project->label, $folderPath);
+        $isReady = $folder !== null;
+        $allowsWorktrees = $isReady && $folder->allows_worktrees;
+
+        return new self($project->id, $project->label, $isReady, $allowsWorktrees, $item);
     }
 }

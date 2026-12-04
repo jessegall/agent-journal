@@ -11,7 +11,7 @@ import type { AgentOptionData, AgentProjectsData } from "@generated/types/chat";
 import { computed, nextTick, ref, useTemplateRef, watch } from "vue";
 import AgentDispatchSettings from "./AgentDispatchSettings.vue";
 import AgentProjectsDialog from "./AgentProjectsDialog.vue";
-import AgentRunSettings from "./AgentRunSettings.vue";
+import AgentRunSettings from "@components/agents/AgentRunSettings.vue";
 import RemoveChatDialog from "./RemoveChatDialog.vue";
 import StopConfirmation from "./StopConfirmation.vue";
 import { useChatSplit } from "../../../composables/useChatSplit";

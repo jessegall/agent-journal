@@ -2,11 +2,14 @@
 
 declare(strict_types=1);
 
+use App\Accounts\AccountOwnerCheck;
+use App\Http\Controllers\Agents\AgentsController;
 use App\Http\Controllers\Agents\ChangeAgentEffortController;
 use App\Http\Controllers\Agents\ChangeAgentModelController;
 use App\Http\Controllers\Agents\RetireAgentController;
 use App\Http\Controllers\Agents\StopAgentController;
 use App\Http\Controllers\Agents\SwitchAgentController;
+use App\Http\Navigation\DeclaredPages;
 use Illuminate\Support\Facades\Route;
 
 Route::post('/agents/retire', RetireAgentController::class)
@@ -14,6 +17,15 @@ Route::post('/agents/retire', RetireAgentController::class)
     ->name('agents.retire');
 
 Route::middleware(['web', 'auth', 'journal.user'])->group(function (): void {
+    Route::get('/agents', AgentsController::class)
+        ->name('agents.list')
+        ->middleware('journal.check:'.AccountOwnerCheck::class)
+        ->defaults(DeclaredPages::PAGE_MARK, true);
+    Route::get('/agents/{agent}', AgentsController::class)
+        ->whereUlid('agent')
+        ->name('agents.agent')
+        ->middleware('journal.check:'.AccountOwnerCheck::class)
+        ->defaults(DeclaredPages::PAGE_MARK, true);
     Route::post('/agents/{agent}/stop', StopAgentController::class)->whereUlid('agent')->name('agents.stop');
     Route::post('/agents/{agent}/model', ChangeAgentModelController::class)->whereUlid('agent')->name('agents.model');
     Route::post('/agents/{agent}/effort', ChangeAgentEffortController::class)->whereUlid('agent')->name('agents.effort');

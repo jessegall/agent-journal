@@ -4,9 +4,11 @@ import { placeNearAnchor } from "@/composables/fixedPlacement";
 import { useDropdown } from "@/composables/useDropdown";
 import Icon from "@components/icon/Icon.vue";
 import ListBox from "@components/list/ListBox.vue";
+import ResourceItem from "@components/list/ResourceItem.vue";
 import MenuItem from "@components/menu/MenuItem.vue";
 import SearchField from "@components/form/SearchField.vue";
 import { optionIdIn } from "@components/list/optionIds";
+import type { ListPageRowData } from "@/generated/types/core";
 
 /**
  * A choice of one value: a button opening a list fixed beside it that scrolls in its panel, with a search field once
@@ -14,7 +16,7 @@ import { optionIdIn } from "@components/list/optionIds";
  */
 const props = withDefaults(
     defineProps<{
-        options: readonly { value: Value; label: string; disabled?: boolean }[];
+        options: readonly { value: Value; label: string; disabled?: boolean; item?: ListPageRowData }[];
         placeholder?: string;
         invalid?: boolean;
         searchLabel?: string;
@@ -151,9 +153,14 @@ function passOrOpen(event: KeyboardEvent): void {
             @keydown.esc="shut"
             @keydown.tab="shut"
         >
-            <span class="truncate" :class="{ 'text-text-4': chosen === undefined }">{{
-                chosen?.label ?? placeholder
-            }}</span>
+            <template v-if="chosen?.item">
+                <ResourceItem :item="chosen.item" is-one-line />
+            </template>
+            <template v-else>
+                <span class="truncate" :class="{ 'text-text-4': chosen === undefined }">{{
+                    chosen?.label ?? placeholder
+                }}</span>
+            </template>
             <Icon name="caret" :size="14" class="shrink-0 text-text-3" />
         </button>
         <div
@@ -184,8 +191,12 @@ function passOrOpen(event: KeyboardEvent): void {
                             :checked="option.value === value"
                             :disabled="option.disabled"
                             @click="choose(option.value)"
-                            >{{ option.label }}</MenuItem
                         >
+                            <template v-if="option.item">
+                                <ResourceItem :item="option.item" />
+                            </template>
+                            <template v-else>{{ option.label }}</template>
+                        </MenuItem>
                     </template>
                 </ListBox>
                 <template v-if="shown.length === 0">

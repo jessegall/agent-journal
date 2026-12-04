@@ -70,6 +70,7 @@ readonly focusedAt: string,
 readonly createdAt: string | null,
 readonly updatedAt: string | null,
 };
+export type AgentListFilter = '' | 'all';
 export type AgentPresence = 'working' | 'idle' | 'retired';
 export type AgentProjectResource = {
 readonly id: string,
@@ -78,6 +79,23 @@ readonly projectId: string,
 readonly mode: WorkspaceMode,
 readonly isMain: boolean,
 readonly createdAt: string,
+};
+export type AgentReader = {
+readonly id: string,
+readonly name: string,
+readonly isRetired: boolean,
+readonly sessionId: string | null,
+readonly sessionDriver: string | null,
+readonly sessionDriverLabel: string | null,
+readonly sessionModel: string | null,
+readonly sessionEffort: string | null,
+readonly project: string,
+readonly profileKey: string,
+readonly startedBy: string | null,
+readonly createdAt: string | null,
+readonly lastWorkedAt: string | null,
+readonly sessions: AgentSessionRowData[],
+readonly subagents: ListPageRowData[],
 };
 export type AgentResource = {
 readonly id: string,
@@ -135,6 +153,15 @@ readonly startBranch: string | null,
 readonly createdAt: string | null,
 readonly updatedAt: string | null,
 };
+export type AgentSessionRowData = {
+readonly id: string,
+readonly driverLabel: string,
+readonly model: string,
+readonly effort: string,
+readonly startedAt: string | null,
+readonly endedAt: string | null,
+readonly failure: string | null,
+};
 export type AgentStackRowResource = {
 readonly id: string,
 readonly agentId: string,
@@ -174,6 +201,10 @@ readonly outcome: string,
 readonly milliseconds: number,
 readonly createdAt: string,
 readonly updatedAt: string,
+};
+export type AgentsPage = {
+readonly shown?: AgentReader,
+layout: ListPageLayoutData,
 };
 export type Alignment = 'start' | 'center' | 'end' | 'between';
 export type AssignmentData = {
@@ -1069,6 +1100,7 @@ readonly id: string,
 readonly label: string,
 readonly isReady: boolean,
 readonly allowsWorktrees: boolean,
+readonly item: ListPageRowData,
 };
 export type ProjectData = {
 readonly id: string,

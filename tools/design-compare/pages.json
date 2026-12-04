@@ -103,5 +103,8 @@
     },
     "integrations.list": {
         "noDesign": "The design draws no Integrations page yet."
+    },
+    "agents.list": {
+        "noDesign": "The Agents page design lives in docs/designs/agents-page and has no comparison views yet."
     }
 }

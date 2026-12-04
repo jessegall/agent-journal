@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Chat\Tests\Routes;
 
 use App\Http\Events\PageChanged;
+use App\Http\Pages\Projects\ProjectListItem;
 use App\Inboxes\Models\Inbox;
 use App\Profiles\Data\ProfileBase;
 use Domain\Chat\ChatDomain;
@@ -24,6 +25,17 @@ use Tests\Support\Seeding\TestJournal;
 #[TestsRoute('GET', 'chat.new-chat')]
 final class ChatControllerNewChatGetTest extends GuardedRouteEntryTestCase
 {
+    public function test_each_project_choice_carries_the_list_item_it_is_drawn_with(): void
+    {
+        $this->journal->owner()->installProfiles()->project('Library');
+        $project = $this->journal->projectCalled('Library');
+        $item = ProjectListItem::of($project->id, 'Library', null);
+
+        $this->actingAs($this->journal->ownerUser())->get(route('chat.new-chat'))->assertInertia(
+            fn (AssertableInertia $page) => $page->where('projectChoices.0.item', $item->toArray())->etc(),
+        );
+    }
+
     public function test_the_page_shows_the_chat_bar_and_no_conversation(): void
     {
         $this->journal->owner()->installProfiles()->idleAgent('Agent 2', 'agent');

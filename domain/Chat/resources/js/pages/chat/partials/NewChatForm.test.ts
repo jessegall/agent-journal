@@ -1,4 +1,5 @@
 // @vitest-environment happy-dom
+import type { ListPageRowData } from "@shared/CoreTypes";
 import Select from "@components/form/Select.vue";
 import AddProjectDialog from "@components/projects/AddProjectDialog.vue";
 import { enableAutoUnmount, flushPromises, mount } from "@vue/test-utils";
@@ -6,6 +7,10 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { shallowRef } from "vue";
 import type { ProjectsPage } from "@shared/CoreTypes";
 import NewChatAccountSetup from "./NewChatAccountSetup.vue";
+
+function itemOf(key: string, label: string): ListPageRowData {
+    return { key, label, line: "/projects/" + key, href: null, icon: "connections", mark: null, markLabel: null };
+}
 
 type Outcome = {
     onAccepted: (flash: Record<string, unknown>) => void;
@@ -126,9 +131,9 @@ function form() {
             selectedProfileKey: "agent",
             selectedProjectId: null,
             projectChoices: [
-                { id: "project-one", label: "Library", isReady: true, allowsWorktrees: true },
-                { id: "project-two", label: "Manual", isReady: true, allowsWorktrees: true },
-                { id: "project-waiting", label: "Archive", isReady: false, allowsWorktrees: false },
+                { id: "project-one", label: "Library", isReady: true, allowsWorktrees: true, item: itemOf("project-one", "Library") },
+                { id: "project-two", label: "Manual", isReady: true, allowsWorktrees: true, item: itemOf("project-two", "Manual") },
+                { id: "project-waiting", label: "Archive", isReady: false, allowsWorktrees: false, item: itemOf("project-waiting", "Archive") },
             ],
         },
     });
@@ -243,8 +248,8 @@ describe("the New chat form", () => {
         };
         await view.setProps({
             projectChoices: [
-                { id: "project-other", label: "Other folder", isReady: true, allowsWorktrees: false },
-                { id: "project-new", label: "New folder", isReady: true, allowsWorktrees: false },
+                { id: "project-other", label: "Other folder", isReady: true, allowsWorktrees: false, item: itemOf("project-other", "Other folder") },
+                { id: "project-new", label: "New folder", isReady: true, allowsWorktrees: false, item: itemOf("project-new", "New folder") },
             ],
         });
         await view.get("form").trigger("submit");

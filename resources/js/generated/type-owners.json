@@ -150,6 +150,12 @@
         "module": "generated/types/core/index.ts"
     },
     {
+        "class": "App\\Agents\\Data\\AgentSessionRowData",
+        "owner": "core",
+        "symbol": "AgentSessionRowData",
+        "module": "generated/types/core/index.ts"
+    },
+    {
         "class": "App\\Agents\\Data\\AgentToolCallDetailData",
         "owner": "web",
         "symbol": "AgentToolCallDetailData",
@@ -201,6 +207,12 @@
         "class": "App\\Agents\\Enums\\AgentAction",
         "owner": "core",
         "symbol": "AgentAction",
+        "module": "generated/types/core/index.ts"
+    },
+    {
+        "class": "App\\Agents\\Enums\\AgentListFilter",
+        "owner": "core",
+        "symbol": "AgentListFilter",
         "module": "generated/types/core/index.ts"
     },
     {
@@ -669,6 +681,18 @@
         "class": "App\\Http\\Pages\\Accounts\\AccountsPage",
         "owner": "core",
         "symbol": "AccountsPage",
+        "module": "generated/types/core/index.ts"
+    },
+    {
+        "class": "App\\Http\\Pages\\Agents\\AgentReader",
+        "owner": "core",
+        "symbol": "AgentReader",
+        "module": "generated/types/core/index.ts"
+    },
+    {
+        "class": "App\\Http\\Pages\\Agents\\AgentsPage",
+        "owner": "core",
+        "symbol": "AgentsPage",
         "module": "generated/types/core/index.ts"
     },
     {

@@ -149,19 +149,14 @@ final class ProjectsPage extends PageObject
                 continue;
             }
 
-            $rows[] = $this->projectRow(
-                $folder->projectId,
-                $labels[$folder->projectId] ?? $folder->path,
-                $folder->path,
-                Icon::Connections,
-            );
+            $rows[] = $this->projectRow($folder->projectId, $labels[$folder->projectId] ?? $folder->path, $folder->path);
 
             $linked[] = $folder->projectId;
         }
 
         foreach ($this->projects as $project) {
             if (! in_array($project->id, $linked, true)) {
-                $rows[] = $this->projectRow($project->id, $project->label, 'No folder', Icon::Project);
+                $rows[] = $this->projectRow($project->id, $project->label, null);
             }
         }
 
@@ -181,8 +176,10 @@ final class ProjectsPage extends PageObject
         return $rows;
     }
 
-    private function projectRow(string $id, string $label, string $line, Icon $icon): ListPageRowData
+    private function projectRow(string $id, string $label, string|null $folderPath): ListPageRowData
     {
-        return new ListPageRowData($id, $label, $line, route(self::ROUTE, ['shown' => $id], false), $icon);
+        $href = route(self::ROUTE, ['shown' => $id], false);
+
+        return ProjectListItem::of($id, $label, $folderPath, $href);
     }
 }

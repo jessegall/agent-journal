@@ -103,6 +103,11 @@ final class Agent extends JournalModel implements
     use OrdersById;
     use TakesPartInMessages;
 
+    /**
+     * The most subagents an agent's page lists.
+     */
+    public const int SUBAGENT_LIST_MAXIMUM = 100;
+
     private const int PROJECT_LIST_MAXIMUM = 100;
 
     /**
@@ -472,6 +477,25 @@ final class Agent extends JournalModel implements
     }
 
     /**
+     * The subagents the agent started that are not deleted, newest first, at most SUBAGENT_LIST_MAXIMUM of them.
+     *
+     * @return list<self>
+     */
+    public static function findSubagentsOf(string $id): array
+    {
+        $subagents = self::query()
+            ->childrenOf([$id])
+            ->notDeleted()
+            ->withListItemParts()
+            ->lastWorkedFirst()
+            ->limit(self::SUBAGENT_LIST_MAXIMUM)
+            ->get()
+            ->all();
+
+        return array_values($subagents);
+    }
+
+    /**
      * The agent of this id, refused as missing when there is none.
      *
      * @throws ModelMissing
@@ -741,6 +765,39 @@ final class Agent extends JournalModel implements
     protected function notDeleted(Builder $query): void
     {
         $query->whereNull($query->getModel()->qualifyColumn('deleted_at'));
+    }
+
+    /**
+     * Leaves out the subagents other agents started.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function notSubagents(Builder $query): void
+    {
+        $query->whereNull($query->getModel()->qualifyColumn('parent_agent_id'));
+    }
+
+    /**
+     * Loads what an agent's list item shows: its newest session and its project.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function withListItemParts(Builder $query): void
+    {
+        $query->with(['latestSession', 'project']);
+    }
+
+    /**
+     * Newest work first: the agents whose row changed last.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function lastWorkedFirst(Builder $query): void
+    {
+        $query->orderByDesc($query->getModel()->qualifyColumn('updated_at'));
     }
 
     /**

@@ -72,6 +72,11 @@ final class AgentSession extends JournalModel implements ReadableModel
     use OrdersById;
 
     /**
+     * The most sessions an agent's session history shows.
+     */
+    public const int HISTORY_MAXIMUM = 100;
+
+    /**
      * The most characters of a failed turn's reason a session keeps.
      */
     private const int TURN_FAILURE_LIMIT = 500;
@@ -460,6 +465,18 @@ final class AgentSession extends JournalModel implements ReadableModel
         $ids = self::query()->running()->departing()->limit(100)->pluck('id');
 
         return array_values($ids->all());
+    }
+
+    /**
+     * The agent's sessions, newest first, at most HISTORY_MAXIMUM of them.
+     *
+     * @return list<self>
+     */
+    public static function findHistoryOf(string $agentId): array
+    {
+        $sessions = self::query()->ofAgent($agentId)->newestFirst()->limit(self::HISTORY_MAXIMUM)->get()->all();
+
+        return array_values($sessions);
     }
 
     /**

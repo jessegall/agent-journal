@@ -27,6 +27,20 @@ afterEach(() => {
 });
 
 describe("Select", () => {
+    it("draws an option that carries a list item as that item, and the chosen one on the button in one line", async () => {
+        const item = { key: "library", label: "Library", line: "/projects/library", href: null, icon: "connections" as const, mark: null, markLabel: null };
+        const view = mount(Select<string>, {
+            attachTo: document.body,
+            props: { options: [{ value: "library", label: "Library", item }], modelValue: "library" },
+        });
+
+        expect(view.get("button [data-resource-item]").text()).toBe("Library");
+        await view.get("button").trigger("click");
+        await flushPromises();
+
+        expect(view.get('[role="option"] [data-resource-item]').text()).toContain("/projects/library");
+    });
+
     it("opens a short list without a search field and chooses an option", async () => {
         const view = select(colors);
 

@@ -27,7 +27,9 @@ const canCreate = computed(() => viewer.value.type === "owner");
 const dialog = useTemplateRef("projectDialog");
 const isLoading = ref(false);
 const loadFailed = ref(false);
-const projectOptions = computed(() => props.projects.map((project) => ({ value: project.id, label: project.label })));
+const projectOptions = computed(() =>
+    props.projects.map((project) => ({ value: project.id, label: project.label, item: project.item })),
+);
 const linkedFolderId = ref<string | null>(null);
 /** The one project the agent starts in; more can be assigned once it runs. */
 const chosenProject = computed<string | null>({

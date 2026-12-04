@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App;
 
 use App\Http\Navigation\Declarations\DomainClient;
+use App\Http\Pages\AgentsPages;
 use App\Http\Pages\ConnectionsPages;
 use App\Http\Pages\ProcessPages;
 use App\Http\Pages\ProfilesPages;
@@ -27,6 +28,7 @@ final class CorePages
     {
         return [
             new WebPages()->declarations(),
+            new AgentsPages()->declarations(),
             new ConnectionsPages()->declarations(),
             new ProcessPages()->declarations(),
             new ProfilesPages()->declarations(),

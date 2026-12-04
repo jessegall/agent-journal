@@ -56,6 +56,186 @@ retireForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => 
 retire.form = retireForm
 
 /**
+* @see \App\Http\Controllers\Agents\AgentsController::__invoke
+* @see Http/Controllers/Agents/AgentsController.php:16
+* @route '/agents'
+*/
+export const list = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: list.url(options),
+    method: 'get',
+})
+
+list.definition = {
+    methods: ["get","head"],
+    url: '/agents',
+} satisfies RouteDefinition<["get","head"]>
+
+/**
+* @see \App\Http\Controllers\Agents\AgentsController::__invoke
+* @see Http/Controllers/Agents/AgentsController.php:16
+* @route '/agents'
+*/
+list.url = (options?: RouteQueryOptions) => {
+    return list.definition.url + queryParams(options)
+}
+
+/**
+* @see \App\Http\Controllers\Agents\AgentsController::__invoke
+* @see Http/Controllers/Agents/AgentsController.php:16
+* @route '/agents'
+*/
+list.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: list.url(options),
+    method: 'get',
+})
+
+/**
+* @see \App\Http\Controllers\Agents\AgentsController::__invoke
+* @see Http/Controllers/Agents/AgentsController.php:16
+* @route '/agents'
+*/
+list.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
+    url: list.url(options),
+    method: 'head',
+})
+
+/**
+* @see \App\Http\Controllers\Agents\AgentsController::__invoke
+* @see Http/Controllers/Agents/AgentsController.php:16
+* @route '/agents'
+*/
+const listForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+    action: list.url(options),
+    method: 'get',
+})
+
+/**
+* @see \App\Http\Controllers\Agents\AgentsController::__invoke
+* @see Http/Controllers/Agents/AgentsController.php:16
+* @route '/agents'
+*/
+listForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+    action: list.url(options),
+    method: 'get',
+})
+
+/**
+* @see \App\Http\Controllers\Agents\AgentsController::__invoke
+* @see Http/Controllers/Agents/AgentsController.php:16
+* @route '/agents'
+*/
+listForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+    action: list.url({
+        [options?.mergeQuery ? 'mergeQuery' : 'query']: {
+            _method: 'HEAD',
+            ...(options?.query ?? options?.mergeQuery ?? {}),
+        }
+    }),
+    method: 'get',
+})
+
+list.form = listForm
+
+/**
+* @see \App\Http\Controllers\Agents\AgentsController::__invoke
+* @see Http/Controllers/Agents/AgentsController.php:16
+* @route '/agents/{agent}'
+*/
+export const agent = (args: { agent: string | number } | [agent: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: agent.url(args, options),
+    method: 'get',
+})
+
+agent.definition = {
+    methods: ["get","head"],
+    url: '/agents/{agent}',
+} satisfies RouteDefinition<["get","head"]>
+
+/**
+* @see \App\Http\Controllers\Agents\AgentsController::__invoke
+* @see Http/Controllers/Agents/AgentsController.php:16
+* @route '/agents/{agent}'
+*/
+agent.url = (args: { agent: string | number } | [agent: string | number ] | string | number, options?: RouteQueryOptions) => {
+    if (typeof args === 'string' || typeof args === 'number') {
+        args = { agent: args }
+    }
+
+    if (Array.isArray(args)) {
+        args = {
+            agent: args[0],
+        }
+    }
+
+    args = applyUrlDefaults(args)
+
+    const parsedArgs = {
+        agent: args.agent,
+    }
+
+    return agent.definition.url
+            .replace('{agent}', parsedArgs.agent.toString())
+            .replace(/\/+$/, '') + queryParams(options)
+}
+
+/**
+* @see \App\Http\Controllers\Agents\AgentsController::__invoke
+* @see Http/Controllers/Agents/AgentsController.php:16
+* @route '/agents/{agent}'
+*/
+agent.get = (args: { agent: string | number } | [agent: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: agent.url(args, options),
+    method: 'get',
+})
+
+/**
+* @see \App\Http\Controllers\Agents\AgentsController::__invoke
+* @see Http/Controllers/Agents/AgentsController.php:16
+* @route '/agents/{agent}'
+*/
+agent.head = (args: { agent: string | number } | [agent: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
+    url: agent.url(args, options),
+    method: 'head',
+})
+
+/**
+* @see \App\Http\Controllers\Agents\AgentsController::__invoke
+* @see Http/Controllers/Agents/AgentsController.php:16
+* @route '/agents/{agent}'
+*/
+const agentForm = (args: { agent: string | number } | [agent: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+    action: agent.url(args, options),
+    method: 'get',
+})
+
+/**
+* @see \App\Http\Controllers\Agents\AgentsController::__invoke
+* @see Http/Controllers/Agents/AgentsController.php:16
+* @route '/agents/{agent}'
+*/
+agentForm.get = (args: { agent: string | number } | [agent: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+    action: agent.url(args, options),
+    method: 'get',
+})
+
+/**
+* @see \App\Http\Controllers\Agents\AgentsController::__invoke
+* @see Http/Controllers/Agents/AgentsController.php:16
+* @route '/agents/{agent}'
+*/
+agentForm.head = (args: { agent: string | number } | [agent: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+    action: agent.url(args, {
+        [options?.mergeQuery ? 'mergeQuery' : 'query']: {
+            _method: 'HEAD',
+            ...(options?.query ?? options?.mergeQuery ?? {}),
+        }
+    }),
+    method: 'get',
+})
+
+agent.form = agentForm
+
+/**
 * @see \App\Http\Controllers\Agents\StopAgentController::__invoke
 * @see Http/Controllers/Agents/StopAgentController.php:19
 * @route '/agents/{agent}/stop'
@@ -353,6 +533,8 @@ switchMethod.form = switchMethodForm
 
 const agents = {
     retire: Object.assign(retire, retire),
+    list: Object.assign(list, list),
+    agent: Object.assign(agent, agent),
     stop: Object.assign(stop, stop),
     model: Object.assign(model, model),
     effort: Object.assign(effort, effort),
