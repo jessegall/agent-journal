@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Settings;
 
 use App\Settings\Exceptions\SettingDeclarationInvalid;
-use App\Settings\Exceptions\SettingReferenceInvalid;
 
 /**
  * The one check of a setting's or group's key and label: a key is lowercase letters, digits and underscores, starts
@@ -14,6 +13,8 @@ use App\Settings\Exceptions\SettingReferenceInvalid;
 final class SettingKey
 {
     public const int KEY_CHARACTERS = 64;
+
+    public const string KEY_PATTERN = '/^[a-z][a-z0-9_]*$/';
 
     public const int LABEL_CHARACTERS = 200;
 
@@ -36,27 +37,11 @@ final class SettingKey
     }
 
     /**
-     * Refuses an address of a setting or group whose owner is empty or whose key is not a valid key.
-     *
-     * @throws SettingReferenceInvalid
-     */
-    public static function assertValidAddress(string $owner, string $key): void
-    {
-        if (trim($owner) === '') {
-            throw SettingReferenceInvalid::emptyOwner();
-        }
-
-        if (! self::isValidKey($key)) {
-            throw SettingReferenceInvalid::badKey($owner);
-        }
-    }
-
-    /**
      * Whether a key is lowercase letters, digits and underscores, starts with a letter and has at most KEY_CHARACTERS.
      */
     public static function isValidKey(string $key): bool
     {
-        return preg_match('/^[a-z][a-z0-9_]*$/', $key) === 1 && strlen($key) <= self::KEY_CHARACTERS;
+        return preg_match(self::KEY_PATTERN, $key) === 1 && strlen($key) <= self::KEY_CHARACTERS;
     }
 
     /**

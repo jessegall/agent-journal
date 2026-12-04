@@ -33,7 +33,7 @@ final readonly class RecordProjectExportPathController
         try {
             $dispatchers->runAsJournal(CommandEntry::FolderReport, 'folder report', $report);
         } catch (ProjectFolderRefused) {
-            return $this->plainResponse("This line is no longer valid: return to Projects and get a new line.\n", 401);
+            return $this->plainResponse("This link command no longer works: copy a new one from the Projects page.\n", 401);
         }
 
         return $this->plainResponse("Folder reported. Confirm it on the Projects page.\n", 200);

@@ -1,0 +1,42 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Architecture\Support;
+
+use Spatie\LaravelData\Contracts\BaseData;
+use Tests\Support\ScanCache\ScanCache;
+
+/**
+ * A value class checks its fields only with validation attributes, run where it is read; a Data, Dto or Resource whose
+ * constructor throws is listed.
+ */
+final class ConstructorChecks
+{
+    /**
+     * Each value class under these folders whose constructor throws, as path:line.
+     *
+     * @param  list<string>  $folders
+     * @return list<string>
+     */
+    public static function in(array $folders): array
+    {
+        $findings = ScanCache::findings(new ConstructorThrows(), DomainFiles::in($folders));
+        $places = array_values(array_map(self::placeOf(...), array_filter($findings, self::isValueClass(...))));
+        sort($places);
+
+        return $places;
+    }
+
+    private static function isValueClass(string $finding): bool
+    {
+        $class = explode('|', $finding, 2)[0];
+
+        return class_exists($class) && is_subclass_of($class, BaseData::class);
+    }
+
+    private static function placeOf(string $finding): string
+    {
+        return explode('|', $finding, 2)[1];
+    }
+}

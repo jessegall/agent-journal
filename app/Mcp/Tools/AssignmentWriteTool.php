@@ -41,7 +41,7 @@ abstract class AssignmentWriteTool extends JournalWriteTool
      */
     final protected function record(ToolArguments $arguments): RecordIdentity
     {
-        return new RecordIdentity($arguments->text('record_type'), $arguments->ulid('record_id'));
+        return RecordIdentity::read($arguments->text('record_type'), $arguments->ulid('record_id'));
     }
 
     /**

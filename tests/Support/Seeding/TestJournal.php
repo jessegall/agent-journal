@@ -612,7 +612,7 @@ final class TestJournal
             throw FixtureRefused::selfShare($first);
         }
 
-        $key = new InboxMembers([$one, $other])->key();
+        $key = InboxMembers::of([$one, $other])->key();
 
         if (array_key_exists($key, $this->sharedInboxes)) {
             throw FixtureRefused::occupiedAlias("{$first} and {$second}", 'shared inbox');
@@ -941,7 +941,7 @@ final class TestJournal
 
     public function sharedInboxOf(string $first, string $second): Inbox
     {
-        $key = new InboxMembers([$this->actorCalled($first), $this->actorCalled($second)])->key();
+        $key = InboxMembers::of([$this->actorCalled($first), $this->actorCalled($second)])->key();
 
         return $this->sharedInboxes[$key]
             ?? throw FixtureRefused::missingAlias('shared inbox', "{$first} and {$second}", self::OWNER);

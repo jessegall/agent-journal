@@ -8,6 +8,8 @@ use App\Actors\ActorReference;
 use App\Bus\Attributes\ReadsOneSnapshot;
 use App\Bus\Attributes\ReceiptPartition;
 use App\Bus\Command;
+use App\Data\Attributes\Rules\DistinctList;
+use Spatie\LaravelData\Attributes\Validation\Min;
 
 /**
  * Opens the inbox of exactly these members, or finds the one they already have; returns its id. A title is only what a
@@ -23,5 +25,9 @@ final readonly class OpenInboxCommand extends Command
     /**
      * @param  list<ActorReference>  $members
      */
-    public function __construct(public array $members, public string|null $title = null) {}
+    public function __construct(
+        #[Min(1), DistinctList]
+        public array $members,
+        public string|null $title = null,
+    ) {}
 }

@@ -180,7 +180,7 @@ final readonly class PolicyQuery
             }
         }
 
-        return StopConditions::from(['conditions' => $conditions]);
+        return StopConditions::of($conditions);
     }
 
     /**

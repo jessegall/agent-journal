@@ -22,16 +22,6 @@ final class AgentProjectChangeRefused extends RuntimeException implements CodedR
         parent::__construct($message);
     }
 
-    public static function mainNotAmong(string $projectId): self
-    {
-        return new self("The main project {$projectId} is not one of the agent's projects.", RefusalCode::InvalidInput);
-    }
-
-    public static function namedTwice(string $projectId): self
-    {
-        return new self("The project {$projectId} is chosen twice.", RefusalCode::InvalidInput);
-    }
-
     public static function terminalFolderIsFixed(): self
     {
         return new self('This agent runs in a terminal on a host machine. Its folder cannot be changed here.');

@@ -4,36 +4,34 @@ declare(strict_types=1);
 
 namespace App\Search\Dtos;
 
+use App\Bus\Support\Validation\ValidationOnRead;
 use App\Search\Data\RecordLocation;
 use App\Search\Enums\ScoreTier;
-use App\Search\Exceptions\SearchValueInvalid;
-use App\Search\SearchText;
 use App\Support\Data\RecordIdentity;
+use Spatie\LaravelData\Attributes\Validation\Max;
+use Spatie\LaravelData\Attributes\Validation\Present;
 use Spatie\LaravelData\Dto;
 
 /**
  * One match a source returns: a short plain title, the matching text around the words, the record it belongs to,
  * the tier it reached and, for an excerpt, where inside the record it lies.
  */
+#[ValidationOnRead]
 final class SearchResult extends Dto
 {
     public const int TITLE_CHARACTER_LIMIT = 160;
 
     public const int EXCERPT_CHARACTER_LIMIT = 240;
 
-    /**
-     * @throws SearchValueInvalid
-     */
     public function __construct(
+        #[Max(self::TITLE_CHARACTER_LIMIT)]
         public readonly string $title,
+        #[Present, Max(self::EXCERPT_CHARACTER_LIMIT)]
         public readonly string $excerpt,
         public readonly RecordIdentity $reference,
         public readonly ScoreTier $score,
         public readonly RecordLocation|null $location = null,
-    ) {
-        SearchText::assertFilledWithin($title, 'title', self::TITLE_CHARACTER_LIMIT);
-        SearchText::assertWithin($excerpt, 'snippet', self::EXCERPT_CHARACTER_LIMIT);
-    }
+    ) {}
 
     /**
      * A result whose title and excerpt are cut to their limits at whole Unicode characters, ending in … when cut.
@@ -48,13 +46,13 @@ final class SearchResult extends Dto
         $cut = self::cut($title, self::TITLE_CHARACTER_LIMIT);
         $shortExcerpt = self::cut($excerpt, self::EXCERPT_CHARACTER_LIMIT);
 
-        return new self(
-            $cut,
-            $shortExcerpt,
-            $reference,
-            $score,
-            $location,
-        );
+        return self::validateAndCreate([
+            'title' => $cut,
+            'excerpt' => $shortExcerpt,
+            'reference' => $reference,
+            'score' => $score,
+            'location' => $location,
+        ]);
     }
 
     /**

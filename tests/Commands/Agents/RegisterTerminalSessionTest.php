@@ -61,7 +61,7 @@ final class RegisterTerminalSessionTest extends TestCase
     {
         $session = AgentSession::findById($this->register('haiku'));
 
-        $members = new InboxMembers([ActorReference::forAgent($session->agent_id), $this->folder->owningActor()]);
+        $members = InboxMembers::of([ActorReference::forAgent($session->agent_id), $this->folder->owningActor()]);
         $chat = Inbox::findAddressedTo($members) ?? $this->fail('The owner has no chat with the terminal agent.');
         $this->assertNull($chat->name);
     }

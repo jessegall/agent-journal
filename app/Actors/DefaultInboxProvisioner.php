@@ -24,7 +24,7 @@ final readonly class DefaultInboxProvisioner implements DefaultInboxProvisionerC
         $locked = $actor::findLockedHolder($reference->id);
 
         if (! $locked->hasDefaultInbox()) {
-            $members = new InboxMembers([$reference]);
+            $members = InboxMembers::of([$reference]);
             $inbox = $this->addresses->open($members, $label);
             $locked->nameDefaultInbox($inbox->id);
         }

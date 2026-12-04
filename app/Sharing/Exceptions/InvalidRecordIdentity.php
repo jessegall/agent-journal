@@ -22,11 +22,6 @@ final class InvalidRecordIdentity extends InvalidArgumentException implements Co
         return new self("A record type is a link alias such as tasks.task; \"{$type}\" is not one.");
     }
 
-    public static function forId(string $type, string $id): self
-    {
-        return new self("A {$type} id is a ULID; {$id} is not one.");
-    }
-
     protected function status(): int
     {
         return 422;

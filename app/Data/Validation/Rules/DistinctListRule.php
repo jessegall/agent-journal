@@ -1,0 +1,44 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Data\Validation\Rules;
+
+use Closure;
+use Illuminate\Contracts\Validation\ValidationRule;
+
+/**
+ * Fails a list that holds one item twice: two equal items, or two items with the same value of the named field.
+ */
+final readonly class DistinctListRule implements ValidationRule
+{
+    public function __construct(private string|null $field) {}
+
+    public function validate(string $attribute, mixed $value, Closure $fail): void
+    {
+        if (! is_array($value)) {
+            return;
+        }
+
+        $compared = array_map($this->comparedValueOf(...), array_values($value));
+
+        foreach ($compared as $index => $item) {
+            $earlier = array_slice($compared, 0, $index);
+
+            if (in_array($item, $earlier)) {
+                $fail('The :attribute holds the same item twice.');
+
+                return;
+            }
+        }
+    }
+
+    private function comparedValueOf(mixed $item): mixed
+    {
+        if ($this->field === null) {
+            return $item;
+        }
+
+        return data_get($item, $this->field);
+    }
+}

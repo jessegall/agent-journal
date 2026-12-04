@@ -42,7 +42,7 @@ final readonly class ChatFixtures
 
     public function pairChatOf(string $first, string $second): Inbox
     {
-        $members = new InboxMembers([$this->journal->actorCalled($first), $this->journal->actorCalled($second)]);
+        $members = InboxMembers::of([$this->journal->actorCalled($first), $this->journal->actorCalled($second)]);
 
         return Inbox::query()->whereIn('id', InboxMemberSet::query()->inboxIdOf($members->key()))->sole();
     }

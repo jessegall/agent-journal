@@ -8,7 +8,7 @@ use App\Bus\Contracts\Events\Listener;
 use Domain\Chat\Dtos\MarkChange;
 
 /**
- * A chat mark one committed fact makes: it hears the fact and gives the changes it brings to the chats the fact names.
+ * A chat mark one committed fact makes: it listens to the fact and gives the changes it brings to the chats the fact names.
  */
 interface ChatMark extends Listener
 {

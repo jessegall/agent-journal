@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Search\Dtos;
 
 use App\Search\Contracts\Work\WorkAllowance;
-use App\Search\Exceptions\SearchValueInvalid;
+use Spatie\LaravelData\Attributes\Validation\Between;
 use Spatie\LaravelData\Dto;
 
 /**
@@ -17,22 +17,16 @@ final class SearchQuery extends Dto
 {
     public const int HIT_LIMIT = 51;
 
-    /**
-     * @throws SearchValueInvalid
-     */
     public function __construct(
         public readonly SearchReader $reader,
         public readonly SearchWords $words,
         public readonly SearchScope $scope,
         public readonly string $sourceKey,
+        #[Between(1, self::HIT_LIMIT)]
         public readonly int $pageAllowance,
         public readonly WorkAllowance $budget,
         public readonly SourcePosition|null $position = null,
-    ) {
-        if ($pageAllowance < 1 || $pageAllowance > self::HIT_LIMIT) {
-            throw SearchValueInvalid::outOfRange('page allowance', self::HIT_LIMIT);
-        }
-    }
+    ) {}
 
     /**
      * The same query, resumed from the position the source reported last, with its allowance renewed.
@@ -55,6 +49,8 @@ final class SearchQuery extends Dto
      */
     public function refreshing(array $candidates): RefreshCandidates
     {
+        RefreshCandidates::validate(['original' => $this, 'candidates' => $candidates]);
+
         return new RefreshCandidates($this, $candidates);
     }
 }

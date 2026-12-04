@@ -5,26 +5,31 @@ declare(strict_types=1);
 namespace App\Inboxes\Dtos;
 
 use App\Actors\ActorReference;
-use App\Inboxes\Exceptions\InvalidInboxMembers;
+use App\Bus\Support\Validation\ValidationOnRead;
+use App\Data\Attributes\Rules\DistinctList;
+use Spatie\LaravelData\Attributes\Validation\Min;
 use Spatie\LaravelData\Dto;
 
 /**
  * The complete members of one inbox, each once: one member is valid, and their order never changes the set's key.
  */
+#[ValidationOnRead]
 final class InboxMembers extends Dto
 {
     /**
      * @param  list<ActorReference>  $actors
-     *
-     * @throws InvalidInboxMembers
      */
-    public function __construct(public readonly array $actors)
-    {
-        $names = self::namesOf($actors);
+    public function __construct(#[Min(1), DistinctList]
+        public readonly array $actors) {}
 
-        if ($names === [] || count(array_unique($names)) !== count($names)) {
-            throw InvalidInboxMembers::distinctMembersRequired();
-        }
+    /**
+     * The members of these actors, refused unless there is at least one and none is named twice.
+     *
+     * @param  list<ActorReference>  $actors
+     */
+    public static function of(array $actors): self
+    {
+        return self::validateAndCreate(['actors' => $actors]);
     }
 
     /**

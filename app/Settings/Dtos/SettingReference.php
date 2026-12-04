@@ -4,21 +4,30 @@ declare(strict_types=1);
 
 namespace App\Settings\Dtos;
 
-use App\Settings\Exceptions\SettingReferenceInvalid;
+use App\Bus\Support\Validation\ValidationOnRead;
 use App\Settings\SettingKey;
+use Spatie\LaravelData\Attributes\Validation\Max;
+use Spatie\LaravelData\Attributes\Validation\Regex;
 use Spatie\LaravelData\Dto;
 
 /**
  * The address of one setting: its owner and its key there. A well-formed address grants nothing; the handler checks
  * who may change it and that it is registered.
  */
+#[ValidationOnRead]
 final class SettingReference extends Dto
 {
+    public function __construct(
+        public readonly string $owner,
+        #[Regex(SettingKey::KEY_PATTERN), Max(SettingKey::KEY_CHARACTERS)]
+        public readonly string $key,
+    ) {}
+
     /**
-     * @throws SettingReferenceInvalid
+     * The reference a caller named, refused unless it has an owner and its key is a local setting key.
      */
-    public function __construct(public readonly string $owner, public readonly string $key)
+    public static function read(string $owner, string $key): self
     {
-        SettingKey::assertValidAddress($owner, $key);
+        return self::validateAndCreate(['owner' => $owner, 'key' => $key]);
     }
 }

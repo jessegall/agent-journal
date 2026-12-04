@@ -5,10 +5,13 @@ declare(strict_types=1);
 namespace App\Agents\Dtos;
 
 use App\Bus\Support\Validation\ValidationOnRead;
+use App\Data\Attributes\Rules\ChosenFrom;
+use App\Data\Attributes\Rules\DistinctList;
 use App\Data\Casts\LowercaseCast;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Attributes\Validation\Max;
 use Spatie\LaravelData\Attributes\Validation\Required;
+use Spatie\LaravelData\Attributes\Validation\RequiredWith;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Attributes\WithCast;
 use Spatie\LaravelData\Dto;
@@ -41,9 +44,9 @@ final class AgentStart extends Dto
         public readonly string $effort,
         #[Required, Max(100)]
         public readonly string $profileKey,
-        #[DataCollectionOf(AgentProjectChoice::class), Max(20)]
+        #[DataCollectionOf(AgentProjectChoice::class), Max(20), DistinctList('projectId')]
         public readonly array $projects = [],
-        #[Ulid, WithCast(LowercaseCast::class)]
+        #[Ulid, WithCast(LowercaseCast::class), RequiredWith('projects'), ChosenFrom('projects', 'projectId')]
         public readonly string|null $mainProjectId = null,
     ) {}
 

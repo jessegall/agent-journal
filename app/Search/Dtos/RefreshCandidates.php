@@ -5,7 +5,8 @@ declare(strict_types=1);
 namespace App\Search\Dtos;
 
 use App\Search\Contracts\Work\WorkAllowance;
-use App\Search\Exceptions\SearchBatchInvalid;
+use Spatie\LaravelData\Attributes\Validation\Max;
+use Spatie\LaravelData\Attributes\WithoutValidation;
 use Spatie\LaravelData\Dto;
 
 /**
@@ -18,22 +19,18 @@ final class RefreshCandidates extends Dto
     /**
      * Who rereads the hits, the same reader as the original query's.
      */
+    #[WithoutValidation]
     public readonly SearchReader $reader;
 
     /**
      * @param  list<HitIdentity>  $candidates
-     *
-     * @throws SearchBatchInvalid
      */
     public function __construct(
         public readonly SearchQuery $original,
+        #[Max(SearchQuery::HIT_LIMIT)]
         public readonly array $candidates,
     ) {
         $this->reader = $original->reader;
-
-        if (count($candidates) > SearchQuery::HIT_LIMIT) {
-            throw SearchBatchInvalid::tooManyCandidates(SearchQuery::HIT_LIMIT);
-        }
     }
 
     /**

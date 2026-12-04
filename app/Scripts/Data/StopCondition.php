@@ -5,7 +5,11 @@ declare(strict_types=1);
 namespace App\Scripts\Data;
 
 use App\Agents\Enums\AccessType;
+use App\Bus\Support\Validation\ValidationOnRead;
+use App\Sessions\Data\StopConditions;
 use Spatie\LaravelData\Attributes\MapName;
+use Spatie\LaravelData\Attributes\Validation\Between;
+use Spatie\LaravelData\Attributes\Validation\StartsWith;
 use Spatie\LaravelData\Data;
 use Spatie\LaravelData\Mappers\SnakeCaseMapper;
 
@@ -13,6 +17,7 @@ use Spatie\LaravelData\Mappers\SnakeCaseMapper;
  * One protected command whose exit must be zero before a subagent may finish: an absolute executable run with argv,
  * never a shell line, within its own time and output limits.
  */
+#[ValidationOnRead]
 #[MapName(SnakeCaseMapper::class)]
 final class StopCondition extends Data
 {
@@ -27,11 +32,14 @@ final class StopCondition extends Data
     public function __construct(
         public readonly string $key,
         public readonly string $label,
+        #[StartsWith('/')]
         public readonly string $executable,
         public readonly array $arguments,
         public readonly array $accessTypes,
         public readonly string $directory,
+        #[Between(1, StopConditions::MOST_CONDITION_SECONDS)]
         public readonly int $timeoutSeconds,
+        #[Between(1, self::OUTPUT_BYTES)]
         public readonly int $outputBytes,
         public readonly string $guidance,
     ) {}

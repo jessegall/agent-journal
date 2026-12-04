@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace App\Profiles\Dtos;
 
 use App\Bus\Support\Validation\ValidationOnRead;
+use App\Data\Attributes\Rules\MaxBytes;
 use App\Profiles\Exceptions\ProfileDraftRefused;
 use App\Scripts\Data\ScriptSource;
 use Spatie\LaravelData\Attributes\MapInputName;
-use Spatie\LaravelData\Attributes\Validation\Max;
 use Spatie\LaravelData\Attributes\Validation\Min;
 use Spatie\LaravelData\Attributes\Validation\Present;
 use Spatie\LaravelData\Dto;
@@ -21,9 +21,9 @@ final class DraftReplacement extends Dto
         public readonly int $version,
         #[Min(0)]
         public readonly int $start,
-        #[Present, Max(ScriptSource::BYTE_LIMIT)]
+        #[Present, MaxBytes(ScriptSource::BYTE_LIMIT)]
         public readonly string $before,
-        #[Present, Max(ScriptSource::BYTE_LIMIT)]
+        #[Present, MaxBytes(ScriptSource::BYTE_LIMIT)]
         public readonly string $after,
     ) {}
 

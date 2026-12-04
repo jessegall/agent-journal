@@ -57,7 +57,7 @@ final class ProfileStartPolicy extends Data
         AgentImage $image,
     ): self {
         $access = $type->defaultAccess();
-        $stopConditions = StopConditions::from(['conditions' => $type->defaultStopConditions()]);
+        $stopConditions = StopConditions::of($type->defaultStopConditions());
         $execution = self::defaultExecution($type, $image);
 
         $provenance = ProfileProvenance::from([

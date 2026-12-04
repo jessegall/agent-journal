@@ -5,8 +5,10 @@ declare(strict_types=1);
 namespace App\Search\Dtos;
 
 use App\Bus\Contracts\BatchOutcome;
+use App\Data\Attributes\Rules\StrictlyOrdered;
 use App\Search\Enums\FailureReason;
 use App\Search\Exceptions\SearchBatchInvalid;
+use Spatie\LaravelData\Attributes\Validation\Max;
 use Spatie\LaravelData\Dto;
 
 /**
@@ -18,24 +20,13 @@ final class SearchBatch extends Dto
 {
     /**
      * @param  list<SearchResult>  $hits
-     *
-     * @throws SearchBatchInvalid
      */
     private function __construct(
         public readonly string|null $observedVersion,
+        #[Max(SearchQuery::HIT_LIMIT), StrictlyOrdered]
         public readonly array $hits,
         public readonly BatchOutcome $outcome,
-    ) {
-        if (! $outcome->canCarryHits() && $hits !== []) {
-            throw SearchBatchInvalid::hitsOnEmptyOutcome($outcome->name());
-        }
-
-        if (count($hits) > SearchQuery::HIT_LIMIT) {
-            throw SearchBatchInvalid::tooManyHits(SearchQuery::HIT_LIMIT);
-        }
-
-        self::assertOrdered($hits);
-    }
+    ) {}
 
     /**
      * The answer of a source the reader may search nothing of: no hits and no work left.
@@ -50,7 +41,7 @@ final class SearchBatch extends Dto
      */
     public static function exhausted(string $observedVersion, array $hits): self
     {
-        return new self($observedVersion, $hits, new ExhaustedOutcome());
+        return self::checked($observedVersion, $hits, new ExhaustedOutcome());
     }
 
     /**
@@ -62,7 +53,7 @@ final class SearchBatch extends Dto
             throw SearchBatchInvalid::moreWithoutHits();
         }
 
-        return new self($observedVersion, $hits, new MoreOutcome($nextSeek));
+        return self::checked($observedVersion, $hits, new MoreOutcome($nextSeek));
     }
 
     public static function scanning(string $observedVersion, SourcePosition $nextWork): self
@@ -90,7 +81,7 @@ final class SearchBatch extends Dto
             }
         }
 
-        return new self($observedVersion, $matches, new RefreshedOutcome());
+        return self::checked($observedVersion, $matches, new RefreshedOutcome());
     }
 
     /**
@@ -126,20 +117,14 @@ final class SearchBatch extends Dto
     }
 
     /**
+     * The batch of these hits, refused when they are more than a batch holds or out of order.
+     *
      * @param  list<SearchResult>  $hits
      */
-    private static function assertOrdered(array $hits): void
+    private static function checked(string $observedVersion, array $hits, BatchOutcome $outcome): self
     {
-        foreach (array_slice($hits, 1, null, true) as $index => $hit) {
-            $order = $hits[$index - 1]->compare($hit);
+        self::validate(['observedVersion' => $observedVersion, 'hits' => $hits, 'outcome' => $outcome]);
 
-            if ($order === 0) {
-                throw SearchBatchInvalid::repeated($hit->identity('')->key());
-            }
-
-            if ($order > 0) {
-                throw SearchBatchInvalid::outOfOrder();
-            }
-        }
+        return new self($observedVersion, $hits, $outcome);
     }
 }

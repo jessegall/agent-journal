@@ -24,11 +24,6 @@ final class ReaderDefinitionInvalid extends InvalidArgumentException implements 
         );
     }
 
-    public static function limit(string $limit, int $declaredLimit): self
-    {
-        return new self("The reader limit {$limit} must be above zero, not {$declaredLimit}.");
-    }
-
     public static function summaryMissing(): self
     {
         return new self('A reader definition field is missing: rules needs the summary rule its contract requires.');

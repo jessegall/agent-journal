@@ -4,10 +4,14 @@ declare(strict_types=1);
 
 namespace App\Sessions\Data;
 
+use App\Bus\Support\Validation\ValidationOnRead;
+use App\Data\Attributes\Rules\AtLeastSumOf;
+use App\Data\Attributes\Rules\DistinctList;
 use App\Scripts\Data\StopCondition;
-use App\Sessions\Exceptions\StopConditionsInvalid;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Attributes\MapName;
+use Spatie\LaravelData\Attributes\Validation\Between;
+use Spatie\LaravelData\Attributes\Validation\Max;
 use Spatie\LaravelData\Data;
 use Spatie\LaravelData\Mappers\SnakeCaseMapper;
 
@@ -15,6 +19,7 @@ use Spatie\LaravelData\Mappers\SnakeCaseMapper;
  * The ordered stop conditions of one start, checked before it starts: at most 16, each within 60 seconds and 64 KiB,
  * all together within the attempt's time, and a writing subagent's always holding clean-worktree.
  */
+#[ValidationOnRead]
 #[MapName(SnakeCaseMapper::class)]
 final class StopConditions extends Data
 {
@@ -30,34 +35,24 @@ final class StopConditions extends Data
 
     /**
      * @param  list<StopCondition>  $conditions
-     *
-     * @throws StopConditionsInvalid
      */
     public function __construct(
-        #[DataCollectionOf(StopCondition::class)]
+        #[DataCollectionOf(StopCondition::class), Max(self::MOST_CONDITIONS), DistinctList('key')]
         public readonly array $conditions,
+        #[Between(1, self::MOST_ATTEMPT_SECONDS), AtLeastSumOf('conditions', 'timeout_seconds')]
         public readonly int $attemptSeconds = self::DEFAULT_ATTEMPT_SECONDS,
-    ) {
-        if (count($conditions) > self::MOST_CONDITIONS) {
-            throw StopConditionsInvalid::tooMany(count($conditions));
-        }
+    ) {}
 
-        if ($attemptSeconds < 1 || $attemptSeconds > self::MOST_ATTEMPT_SECONDS) {
-            throw StopConditionsInvalid::attemptTime($attemptSeconds);
-        }
+    /**
+     * These conditions as one set, refused when they break the set's limits or one condition's own.
+     *
+     * @param  list<StopCondition>  $conditions
+     */
+    public static function of(array $conditions): self
+    {
+        $set = self::from(['conditions' => $conditions]);
 
-        $keys = [];
-
-        foreach ($conditions as $condition) {
-            self::assertValid($condition, $keys);
-            $keys[] = $condition->key;
-        }
-
-        if (array_sum(
-            array_map(fn (StopCondition $condition) => $condition->timeoutSeconds, $conditions),
-        ) > $attemptSeconds) {
-            throw StopConditionsInvalid::overAttempt($attemptSeconds);
-        }
+        return self::validateAndCreate($set->toArray());
     }
 
     public function isEmpty(): bool
@@ -79,29 +74,5 @@ final class StopConditions extends Data
         }
 
         return $hashes;
-    }
-
-    /**
-     * @param  list<string>  $keys  the keys of the conditions before this one
-     *
-     * @throws StopConditionsInvalid
-     */
-    private static function assertValid(StopCondition $condition, array $keys): void
-    {
-        if (in_array($condition->key, $keys, true)) {
-            throw StopConditionsInvalid::repeatedKey($condition->key);
-        }
-
-        if (! str_starts_with($condition->executable, '/')) {
-            throw StopConditionsInvalid::executableNotAbsolute($condition->key);
-        }
-
-        if ($condition->timeoutSeconds < 1 || $condition->timeoutSeconds > self::MOST_CONDITION_SECONDS) {
-            throw StopConditionsInvalid::conditionTime($condition->key, $condition->timeoutSeconds);
-        }
-
-        if ($condition->outputBytes < 1 || $condition->outputBytes > StopCondition::OUTPUT_BYTES) {
-            throw StopConditionsInvalid::output($condition->key, $condition->outputBytes);
-        }
     }
 }

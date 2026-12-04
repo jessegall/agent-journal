@@ -586,7 +586,7 @@ final class Agent extends JournalModel implements
             return null;
         }
 
-        $members = new InboxMembers([ActorReference::forAgent($this->parent_agent_id), ActorReference::of($this)]);
+        $members = InboxMembers::of([ActorReference::forAgent($this->parent_agent_id), ActorReference::of($this)]);
 
         return Inbox::findAddressedTo($members);
     }

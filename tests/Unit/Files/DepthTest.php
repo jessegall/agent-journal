@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace Tests\Unit\Files;
 
 use App\Support\Files\Dtos\Depth;
-use App\Support\Files\Exceptions\DepthTooDeep;
+use Illuminate\Validation\ValidationException;
 use PHPUnit\Framework\Attributes\DataProvider;
-use PHPUnit\Framework\TestCase;
+use Tests\TestCase;
 
 /**
  * A list or walk descends one level by default and at most sixteen; any other depth is refused before a read.
@@ -32,9 +32,9 @@ final class DepthTest extends TestCase
     }
 
     #[DataProvider('refusedLevels')]
-    public function test_a_depth_of_no_level_or_past_the_limit_is_refused_by_name(int $levels): void
+    public function test_a_depth_of_no_level_or_past_the_limit_is_refused(int $levels): void
     {
-        $this->expectExceptionObject(DepthTooDeep::asked($levels, Depth::LEVEL_LIMIT));
+        $this->expectException(ValidationException::class);
 
         Depth::levels($levels);
     }

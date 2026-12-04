@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Agents\Dtos;
 
-use App\Agents\Exceptions\AgentProjectChangeRefused;
 use App\Agents\Models\AgentProject;
 use App\Projects\Enums\WorkspaceMode;
 use Spatie\LaravelData\Dto;
@@ -17,26 +16,8 @@ final class AgentProjectSet extends Dto
 {
     /**
      * @param  list<AgentProjectChoice>  $projects
-     *
-     * @throws AgentProjectChangeRefused when the main project is not among them, or a project is named twice
      */
-    public function __construct(public readonly array $projects, public readonly string|null $mainProjectId)
-    {
-        $projectIds = array_map(fn (AgentProjectChoice $choice) => $choice->projectId, $projects);
-        $repeated = array_diff_assoc($projectIds, array_unique($projectIds));
-
-        if ($repeated !== []) {
-            throw AgentProjectChangeRefused::namedTwice((string) reset($repeated));
-        }
-
-        if ($mainProjectId !== null && ! in_array($mainProjectId, $projectIds, true)) {
-            throw AgentProjectChangeRefused::mainNotAmong($mainProjectId);
-        }
-
-        if ($mainProjectId === null && $projects !== []) {
-            throw AgentProjectChangeRefused::mainNotAmong('none');
-        }
-    }
+    public function __construct(public readonly array $projects, public readonly string|null $mainProjectId) {}
 
     public static function ofAgent(string $agentId): self
     {

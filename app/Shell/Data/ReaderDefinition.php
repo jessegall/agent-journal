@@ -7,9 +7,9 @@ namespace App\Shell\Data;
 use App\Bus\Support\Validation\ValidationOnRead;
 use App\Data\Attributes\Rules\TextList;
 use App\Records\Enums\RecordRole;
-use App\Shell\Exceptions\ReaderDefinitionInvalid;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Attributes\MapName;
+use Spatie\LaravelData\Attributes\Validation\Min;
 use Spatie\LaravelData\Data;
 use Spatie\LaravelData\Mappers\SnakeCaseMapper;
 
@@ -24,8 +24,6 @@ final class ReaderDefinition extends Data
     /**
      * @param  list<RecordRule>  $rules
      * @param  list<string>  $countFields  the summary fields that partition the total
-     *
-     * @throws ReaderDefinitionInvalid
      */
     public function __construct(
         #[DataCollectionOf(RecordRule::class)]
@@ -34,17 +32,11 @@ final class ReaderDefinition extends Data
         public readonly array $countFields = [],
         public readonly string|null $totalField = null,
         public readonly string|null $failureField = null,
+        #[Min(1)]
         public readonly int $maxRecordBytes = 65_536,
+        #[Min(1)]
         public readonly int $millisecondBudget = 2_000,
-    ) {
-        if ($maxRecordBytes < 1) {
-            throw ReaderDefinitionInvalid::limit('maxRecordBytes', $maxRecordBytes);
-        }
-
-        if ($millisecondBudget < 1) {
-            throw ReaderDefinitionInvalid::limit('millisecondBudget', $millisecondBudget);
-        }
-    }
+    ) {}
 
     /**
      * The first rule that accounts for a line, in the order the definition lists them.

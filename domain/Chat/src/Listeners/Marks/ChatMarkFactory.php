@@ -9,7 +9,7 @@ use App\States\Contracts\Events\Event;
 use Domain\Chat\Contracts\Marks\ChatMark;
 
 /**
- * Hears one kind of event and makes its chat mark; Chat registers each factory against the event class or interface
+ * Listens to one kind of event and makes its chat mark; Chat registers each factory against the event class or interface
  * it covers.
  *
  * @template-contravariant TEvent of Event

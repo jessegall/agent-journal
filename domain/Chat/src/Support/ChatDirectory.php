@@ -43,7 +43,7 @@ final readonly class ChatDirectory
      */
     public function existingOf(array $members): Inbox|null
     {
-        $inbox = Inbox::findAddressedTo(new InboxMembers($members));
+        $inbox = Inbox::findAddressedTo(InboxMembers::of($members));
 
         if ($inbox !== null && ! ScriptEditorBinding::isEditorInbox($inbox->id)) {
             return $inbox;

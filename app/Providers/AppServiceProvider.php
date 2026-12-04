@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Providers;
 
+use App\Data\Validation\BuiltValueRules;
 use App\Domains\Bootstrap\TraitRequirements;
 use App\Projects\Exceptions\ModelMissing;
 use App\Records\Exceptions\RecordUnavailable;
@@ -16,6 +17,7 @@ use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\Password;
+use Spatie\LaravelData\Resolvers\DataValidationRulesResolver;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -25,6 +27,7 @@ class AppServiceProvider extends ServiceProvider
     public function register(): void
     {
         $this->app->singleton(TraitRequirements::class);
+        $this->app->bind(DataValidationRulesResolver::class, BuiltValueRules::class);
 
         // A row a model could not find answers as an unavailable record outside a command too.
         $this->app->afterResolving(Handler::class, function (Handler $handler): void {

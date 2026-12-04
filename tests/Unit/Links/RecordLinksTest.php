@@ -7,9 +7,9 @@ namespace Tests\Unit\Links;
 use App\Records\Contracts\RecordRepository;
 use App\Records\Exceptions\UnknownLinkType;
 use App\Records\Models\Link;
-use App\Sharing\Exceptions\InvalidRecordIdentity;
 use App\Support\Data\RecordIdentity;
 use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
 use Tests\TestCase;
 
 /**
@@ -24,10 +24,10 @@ final class RecordLinksTest extends TestCase
             $this->records()->card(new RecordIdentity('fake.thing', (string) Str::ulid()));
             $this->fail('An unknown alias was read.');
         } catch (UnknownLinkType) {
-            $this->expectException(InvalidRecordIdentity::class);
+            $this->expectException(ValidationException::class);
         }
 
-        new RecordIdentity('App\\Agents\\Models\\Agent', (string) Str::ulid());
+        RecordIdentity::read('App\\Agents\\Models\\Agent', (string) Str::ulid());
     }
 
     private function records(): RecordRepository

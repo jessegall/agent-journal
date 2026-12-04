@@ -59,7 +59,7 @@ report_folder() {
         server_name=$(server_name_of "$origin") || return 1
         server_folder="$project_journal/$server_name"
         launcher_path=$(find_launcher_path) || {
-            printf '%s\n' 'journal: put a writable ~/.local/bin, /opt/homebrew/bin or /usr/local/bin on PATH, without an existing journal command ahead of it.' >&2
+            report_failure="Another journal command comes first on your PATH, or none of ~/.local/bin, /opt/homebrew/bin and /usr/local/bin can be written. Remove the other journal command and run the link command again."
             return 1
         }
         staged_key=$(stage_folder_key "$path" "$server_folder") || return 1
@@ -96,7 +96,7 @@ install_launchers() (
 JOURNAL_PROJECT_SCRIPT
     chmod 0700 "$staged" && mv -f "$staged" "$script" || return 1
 
-    if is_project_launcher "$launcher_path"; then
+    if is_project_launcher "$launcher_path" || runs_project_scripts "$launcher_path"; then
         return 0
     fi
     staged=$(mktemp "$launcher_path.XXXXXXXX") || return 1
@@ -142,7 +142,8 @@ show_decision() {
             return 1
             ;;
         expired)
-            draw_terminal_card error 'Confirmation expired' 'Open Projects to get a new line.' "$projects_address"
+            draw_terminal_card error 'Confirmation expired' \
+                'Copy a new link command from the Projects page and run it here again.' "$projects_address"
             return 1
             ;;
         *)
@@ -160,8 +161,9 @@ main() {
     trap 'exit 129' HUP
     use_terminal_library || return 1
 
+    report_failure='Copy a new link command from the Projects page and run it here again.'
     if ! report_folder; then
-        draw_terminal_card error 'Could not report this folder' 'Open Projects to get a new line.' "$projects_address"
+        draw_terminal_card error 'Could not link this folder' "$report_failure" "$projects_address"
         return 1
     fi
 

@@ -22,10 +22,10 @@ use App\Settings\Dtos\Decimal;
 use App\Settings\Dtos\GroupReference;
 use App\Settings\Dtos\SettingReference;
 use App\Settings\Exceptions\SettingHandleUnknown;
-use App\Settings\Exceptions\SettingReferenceInvalid;
 use App\Settings\Exceptions\SettingValueInvalid;
 use App\Settings\Setting\SettingCommands;
 use App\Support\Reflection\CatalogueReflectorFactory;
+use Illuminate\Validation\ValidationException;
 use Tests\Fixtures\Domains\Reviews\Enums\ReviewLevel;
 use Tests\Fixtures\Domains\Reviews\Enums\ReviewMode;
 use Tests\Fixtures\Domains\Reviews\ReviewsDomain;
@@ -131,15 +131,15 @@ final class SettingCommandsTest extends TestCase
 
     public function test_a_reference_with_a_key_that_is_not_a_local_key_is_refused(): void
     {
-        $this->expectException(SettingReferenceInvalid::class);
+        $this->expectException(ValidationException::class);
 
-        new GroupReference('Reviews', 'a.b');
+        GroupReference::read('Reviews', 'a.b');
     }
 
     public function test_a_reference_without_an_owner_is_refused(): void
     {
-        $this->expectException(SettingReferenceInvalid::class);
+        $this->expectException(ValidationException::class);
 
-        new SettingReference(' ', 'retry_limit');
+        SettingReference::read(' ', 'retry_limit');
     }
 }

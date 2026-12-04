@@ -1,0 +1,24 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Data\Attributes\Rules;
+
+use App\Data\Validation\Rules\ChosenFromRule;
+use Attribute;
+use Spatie\LaravelData\Attributes\Validation\CustomValidationAttribute;
+use Spatie\LaravelData\Support\Validation\ValidationPath;
+
+/**
+ * Asks that a value be the named field of one item of the sibling list.
+ */
+#[Attribute(Attribute::TARGET_PROPERTY | Attribute::TARGET_PARAMETER)]
+final class ChosenFrom extends CustomValidationAttribute
+{
+    public function __construct(public readonly string $list, public readonly string $field) {}
+
+    public function getRules(ValidationPath $path): object
+    {
+        return new ChosenFromRule($this->list, $this->field);
+    }
+}

@@ -77,7 +77,7 @@ final readonly class InboxAddresses
             return;
         }
 
-        $key = new InboxMembers($actors)->key();
+        $key = InboxMembers::of($actors)->key();
 
         if (! InboxMemberSet::isHeld($key)) {
             InboxMemberSet::create($key, $inbox);

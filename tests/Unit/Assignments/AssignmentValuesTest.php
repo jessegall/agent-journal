@@ -10,7 +10,6 @@ use App\Assignments\AssignmentOutcome;
 use App\Assignments\AssignmentSet;
 use App\Assignments\Enums\AssignmentOutcomeType;
 use App\Assignments\Exceptions\AssignmentGroupTooLarge;
-use App\Sharing\Exceptions\InvalidRecordIdentity;
 use App\Support\Assign\AssigneeIdentity;
 use App\Support\Assign\Assignment;
 use App\Support\Assign\AssignmentReference;
@@ -18,10 +17,11 @@ use App\Support\AssignmentResult;
 use App\Support\Data\RecordIdentity;
 use App\Support\Exceptions\InvalidAssignmentPage;
 use App\Support\IdListPage;
+use Illuminate\Validation\ValidationException;
 use PHPUnit\Framework\Attributes\DataProvider;
-use PHPUnit\Framework\TestCase;
 use Tests\Support\TestActors;
 use Tests\Support\TestIds;
+use Tests\TestCase;
 
 /**
  * The public assignment values: identities and pages refuse bad input when they are built, a group keeps each record
@@ -48,9 +48,9 @@ final class AssignmentValuesTest extends TestCase
     #[DataProvider('invalidRecords')]
     public function test_a_record_identity_refuses_a_bad_type_or_id(string $type, string $id): void
     {
-        $this->expectException(InvalidRecordIdentity::class);
+        $this->expectException(ValidationException::class);
 
-        new RecordIdentity($type, $id);
+        RecordIdentity::read($type, $id);
     }
 
     public function test_a_user_and_an_agent_with_the_same_id_are_different_actors(): void

@@ -5,33 +5,37 @@ declare(strict_types=1);
 namespace App\Support\Data;
 
 use App\Actors\Concerns\ComparesTypeAndId;
+use App\Bus\Support\Validation\ValidationOnRead;
 use App\Sharing\Exceptions\InvalidRecordIdentity;
 use App\Support\Eloquent\Contracts\Identifiable;
-use Illuminate\Support\Str;
+use Spatie\LaravelData\Attributes\Validation\Regex;
+use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Data;
 
 /**
  * A record by its link alias, such as tasks.task, and its ULID. Whether the alias is registered is checked when
  * the record is resolved, not here.
  */
+#[ValidationOnRead]
 final class RecordIdentity extends Data implements Identifiable
 {
     use ComparesTypeAndId;
 
     private const string ALIAS_PATTERN = '/^[a-z][a-z0-9_-]*(?:\.[a-z][a-z0-9_-]*)+$/';
 
-    /**
-     * @throws InvalidRecordIdentity
-     */
     public function __construct(
+        #[Regex(self::ALIAS_PATTERN)]
         public readonly string $type,
+        #[Ulid]
         public readonly string $id,
-    ) {
-        self::assertKnownType($type);
+    ) {}
 
-        if (! Str::isUlid($id)) {
-            throw InvalidRecordIdentity::forId($type, $id);
-        }
+    /**
+     * The identity a caller named, refused unless its type is a record alias and its id a ULID.
+     */
+    public static function read(string $type, string $id): self
+    {
+        return self::validateAndCreate(['type' => $type, 'id' => $id]);
     }
 
     public static function of(Identifiable $record): self

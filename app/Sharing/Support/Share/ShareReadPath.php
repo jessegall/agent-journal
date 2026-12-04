@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace App\Sharing\Support\Share;
 
-use App\Sharing\Exceptions\InvalidRecordIdentity;
 use App\Sharing\Exceptions\ShareReadRefused;
 use App\Sharing\Exceptions\UnknownShareRecordType;
 use App\Sharing\Exceptions\UnknownShareRelation;
 use App\Support\Data\RecordIdentity;
+use Illuminate\Validation\ValidationException;
 
 /**
  * The way a public read goes from the shared root: at most four steps, each a relation the record of that step
@@ -88,8 +88,8 @@ final readonly class ShareReadPath
     private static function identity(string $alias, string $id): RecordIdentity
     {
         try {
-            return new RecordIdentity($alias, $id);
-        } catch (InvalidRecordIdentity $cause) {
+            return RecordIdentity::read($alias, $id);
+        } catch (ValidationException $cause) {
             throw ShareReadRefused::malformedPath(previous: $cause);
         }
     }

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Commands\Inboxes;
 
 use App\Actors\ActorReference;
+use App\Bus\Exceptions\CommandInputInvalid;
 use App\Inboxes\Commands\OpenInbox\OpenInboxCommand;
 use App\Inboxes\Events\InboxOpened;
 use App\Inboxes\Exceptions\InvalidInboxMembers;
@@ -74,7 +75,7 @@ final class OpenInboxTest extends TestCase
 
         $this->assertThrows(
             fn () => $this->journal->run(new OpenInboxCommand([$owner, $owner])),
-            InvalidInboxMembers::class,
+            CommandInputInvalid::class,
         );
         $this->assertThrows(
             fn () => $this->journal->run(new OpenInboxCommand([$owner, ActorReference::forAgent(self::UNKNOWN_AGENT)])),

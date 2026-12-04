@@ -6,11 +6,14 @@ namespace Domain\Chat\Http\Requests\Dtos;
 
 use App\Agents\Dtos\AgentProjectChoice;
 use App\Agents\Dtos\AgentProjectSet;
+use App\Data\Attributes\Rules\ChosenFrom;
+use App\Data\Attributes\Rules\DistinctList;
 use App\Data\Casts\LowercaseCast;
 use App\Projects\Commands\ChangeAgentProjects\ChangeAgentProjectsCommand;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Attributes\Validation\Max;
 use Spatie\LaravelData\Attributes\Validation\Min;
+use Spatie\LaravelData\Attributes\Validation\RequiredWith;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Attributes\WithCast;
 use Spatie\LaravelData\Dto;
@@ -23,9 +26,9 @@ final class ChangeAgentProjectsInput extends Dto
     public function __construct(
         #[Min(0)]
         public readonly int $readAtRevision,
-        #[DataCollectionOf(AgentProjectChoice::class), Max(20)]
+        #[DataCollectionOf(AgentProjectChoice::class), Max(20), DistinctList('projectId')]
         public readonly array $projects = [],
-        #[Ulid, WithCast(LowercaseCast::class)]
+        #[Ulid, WithCast(LowercaseCast::class), RequiredWith('projects'), ChosenFrom('projects', 'projectId')]
         public readonly string|null $mainProjectId = null,
     ) {}
 

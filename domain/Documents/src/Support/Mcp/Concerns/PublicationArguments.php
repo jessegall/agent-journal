@@ -74,6 +74,6 @@ trait PublicationArguments
             throw ToolArgumentInvalid::for('source_references', 'a list of record aliases and ids joined by a colon');
         }
 
-        return new RecordIdentity($parts[0], strtolower($parts[1]));
+        return RecordIdentity::read($parts[0], strtolower($parts[1]));
     }
 }

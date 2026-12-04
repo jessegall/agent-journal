@@ -6,7 +6,7 @@ namespace Tests\Unit\Inboxes;
 
 use App\Actors\ActorReference;
 use App\Inboxes\Dtos\InboxMembers;
-use App\Inboxes\Exceptions\InvalidInboxMembers;
+use Illuminate\Validation\ValidationException;
 use Tests\TestCase;
 
 /**
@@ -24,7 +24,7 @@ final class InboxMembersTest extends TestCase
         $ada = ActorReference::forUser(self::ADA);
         $bob = ActorReference::forAgent(self::BOB);
 
-        $this->assertSame(new InboxMembers([$ada, $bob])->key(), new InboxMembers([$bob, $ada])->key());
+        $this->assertSame(InboxMembers::of([$ada, $bob])->key(), InboxMembers::of([$bob, $ada])->key());
     }
 
     public function test_one_member_is_a_valid_set_of_its_own(): void
@@ -32,22 +32,22 @@ final class InboxMembersTest extends TestCase
         $ada = ActorReference::forUser(self::ADA);
 
         $this->assertNotSame(
-            new InboxMembers([$ada])->key(),
-            new InboxMembers([$ada, ActorReference::forAgent(self::BOB)])->key(),
+            InboxMembers::of([$ada])->key(),
+            InboxMembers::of([$ada, ActorReference::forAgent(self::BOB)])->key(),
         );
     }
 
     public function test_an_empty_set_is_refused(): void
     {
-        $this->expectException(InvalidInboxMembers::class);
+        $this->expectException(ValidationException::class);
 
-        new InboxMembers([]);
+        InboxMembers::of([]);
     }
 
     public function test_a_member_named_twice_is_refused(): void
     {
-        $this->expectException(InvalidInboxMembers::class);
+        $this->expectException(ValidationException::class);
 
-        new InboxMembers([ActorReference::forUser(self::ADA), ActorReference::forUser(self::ADA)]);
+        InboxMembers::of([ActorReference::forUser(self::ADA), ActorReference::forUser(self::ADA)]);
     }
 }

@@ -39,7 +39,7 @@ final class AssignmentReadTool extends JournalReadTool
 
     protected function read(ToolArguments $arguments): ToolResult
     {
-        $record = new RecordIdentity($arguments->text('record_type'), $arguments->text('record_id'));
+        $record = RecordIdentity::read($arguments->text('record_type'), $arguments->text('record_id'));
         $holders = $this->assignees->holdersOfRecords([$record]);
         $this->records->requireReadable($record);
 

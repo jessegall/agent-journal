@@ -25,6 +25,11 @@ is_project_launcher() {
     [ -f "$1" ] && [ ! -L "$1" ] && grep -q '^# Journal project launcher\.' "$1"
 }
 
+# Another journal command that already runs the nearest project's .journal/journal script, such as agent-journal's.
+runs_project_scripts() {
+    [ -f "$1" ] && [ -x "$1" ] && grep -q '/\.journal/journal"' "$1"
+}
+
 find_launcher_path() {
     local directory target remaining=$PATH
     while [ -n "$remaining" ]; do
@@ -40,7 +45,7 @@ find_launcher_path() {
         target="$directory/journal"
         [ "$target" != "$HOME/.agent-journal/stub/journal" ] || continue
         if [ -e "$target" ] || [ -L "$target" ]; then
-            if is_project_launcher "$target"; then
+            if is_project_launcher "$target" || runs_project_scripts "$target"; then
                 printf '%s\n' "$target"
                 return
             fi

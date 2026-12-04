@@ -80,7 +80,7 @@ trait ReadsAssignmentInput
 
     public function record(): RecordIdentity
     {
-        return new RecordIdentity(
+        return RecordIdentity::read(
             $this->string('recordType')->toString(),
             $this->string('recordId')->lower()->toString(),
         );

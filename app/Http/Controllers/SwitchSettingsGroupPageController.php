@@ -26,7 +26,7 @@ final readonly class SwitchSettingsGroupPageController
         CommandBus $commands,
         PageActionResponses $responses,
     ): RedirectResponse {
-        $group = new GroupReference($request->owner(), $request->group());
+        $group = GroupReference::read($request->owner(), $request->group());
         $revision = $request->expectedRevision();
 
         $commands->run(

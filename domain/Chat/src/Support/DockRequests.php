@@ -57,7 +57,7 @@ final readonly class DockRequests
             ActorReference::ofClass(Agent::class, $agent->agentId),
         ];
 
-        $inbox = $this->inboxes->addressedTo(new InboxMembers($members));
+        $inbox = $this->inboxes->addressedTo(InboxMembers::of($members));
 
         if ($inbox === null) {
             throw ChatUnavailable::notAttached($agentId);

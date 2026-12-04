@@ -5,9 +5,10 @@ declare(strict_types=1);
 namespace App\Sessions\Data;
 
 use App\Agents\Enums\ExecutionModeType;
+use App\Bus\Support\Validation\ValidationOnRead;
 use App\Processes\Data\ExecutionBudgets;
-use App\Sessions\Exceptions\ExecutionPolicyInvalid;
 use Spatie\LaravelData\Attributes\MapName;
+use Spatie\LaravelData\Attributes\Validation\RequiredIf;
 use Spatie\LaravelData\Data;
 use Spatie\LaravelData\Mappers\SnakeCaseMapper;
 
@@ -16,6 +17,7 @@ use Spatie\LaravelData\Mappers\SnakeCaseMapper;
  * it was frozen in, its budgets and the network capabilities it was admitted with. A profile's policy names no
  * workspace: each start's frozen policy carries its agent's. It holds no provider or journal secret.
  */
+#[ValidationOnRead]
 #[MapName(SnakeCaseMapper::class)]
 final class ExecutionPolicy extends Data
 {
@@ -28,20 +30,15 @@ final class ExecutionPolicy extends Data
      * A container always names its verified image.
      *
      * @param  list<string>  $networkCapabilities
-     *
-     * @throws ExecutionPolicyInvalid
      */
     public function __construct(
         public readonly ExecutionModeType $mode,
+        #[RequiredIf('mode', ExecutionModeType::RequiredContainer)]
         public readonly string|null $imageReference,
         public readonly ExecutionBudgets $budgets,
         public readonly array $networkCapabilities,
         public readonly bool $isAttachable = false,
-    ) {
-        if ($mode === ExecutionModeType::RequiredContainer && $imageReference === null) {
-            throw ExecutionPolicyInvalid::imageMissing();
-        }
-    }
+    ) {}
 
     /**
      * Whether the session runs in a container of its own: where its driver and the lines it runs are.

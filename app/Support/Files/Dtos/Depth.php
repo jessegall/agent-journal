@@ -4,30 +4,31 @@ declare(strict_types=1);
 
 namespace App\Support\Files\Dtos;
 
-use App\Support\Files\Exceptions\DepthTooDeep;
+use App\Bus\Support\Validation\ValidationOnRead;
+use Spatie\LaravelData\Attributes\Validation\Between;
 use Spatie\LaravelData\Dto;
 
 /**
  * How many folder levels a list or walk descends: one level, the folder's own entries, unless the call asks for more.
  */
+#[ValidationOnRead]
 final class Depth extends Dto
 {
     public const int LEVEL_LIMIT = 16;
 
-    public function __construct(public readonly int $levels)
-    {
-        if ($levels < 1 || $levels > self::LEVEL_LIMIT) {
-            throw DepthTooDeep::asked($levels, self::LEVEL_LIMIT);
-        }
-    }
+    public function __construct(#[Between(1, self::LEVEL_LIMIT)]
+        public readonly int $levels) {}
 
     public static function one(): self
     {
         return new self(1);
     }
 
+    /**
+     * The depth of this many levels, refused unless it is from one to the limit.
+     */
     public static function levels(int $levels): self
     {
-        return new self($levels);
+        return self::validateAndCreate(['levels' => $levels]);
     }
 }

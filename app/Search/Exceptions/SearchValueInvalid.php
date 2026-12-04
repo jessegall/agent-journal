@@ -11,16 +11,6 @@ use LogicException;
  */
 final class SearchValueInvalid extends LogicException
 {
-    public static function tooLong(string $field, int $limit): self
-    {
-        return new self("A search {$field} holds at most {$limit} characters.");
-    }
-
-    public static function blank(string $field): self
-    {
-        return new self("A search {$field} is never blank.");
-    }
-
     public static function forPositionField(string $name): self
     {
         return new self('A source position field is named in lower case letters and _, holds a whole number or at '

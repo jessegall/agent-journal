@@ -4,8 +4,11 @@ declare(strict_types=1);
 
 namespace App\Processes\Data;
 
-use App\Processes\Exceptions\ExecutionBudgetInvalid;
+use App\Bus\Support\Validation\ValidationOnRead;
 use Spatie\LaravelData\Attributes\MapName;
+use Spatie\LaravelData\Attributes\Validation\Between;
+use Spatie\LaravelData\Attributes\Validation\Min;
+use Spatie\LaravelData\Attributes\Validation\Same;
 use Spatie\LaravelData\Data;
 use Spatie\LaravelData\Mappers\SnakeCaseMapper;
 
@@ -13,6 +16,7 @@ use Spatie\LaravelData\Mappers\SnakeCaseMapper;
  * The resources one start may use: every limit above zero, memory and swap equal, and none above
  * the host's maxima for one subagent.
  */
+#[ValidationOnRead]
 #[MapName(SnakeCaseMapper::class)]
 final class ExecutionBudgets extends Data
 {
@@ -30,67 +34,27 @@ final class ExecutionBudgets extends Data
 
     public const int DEFAULT_HOME_BYTES = 64 * self::MIB;
 
-    /**
-     * @throws ExecutionBudgetInvalid
-     */
     public function __construct(
+        #[Between(1, self::MOST_CPU_CORES)]
         public readonly int $cpuCores,
+        #[Between(1, self::MOST_MEMORY_BYTES)]
         public readonly int $memoryBytes,
+        #[Same('memory_bytes')]
         public readonly int $memorySwapBytes,
+        #[Between(1, self::MOST_PROCESSES)]
         public readonly int $processes,
+        #[Min(1)]
         public readonly int $openFiles,
+        #[Min(1)]
         public readonly int $tmpBytes,
+        #[Min(1)]
         public readonly int $homeBytes,
+        #[Between(1, self::MOST_WORKSPACE_BYTES)]
         public readonly int $workspaceBytes,
+        #[Min(1)]
         public readonly int $wallSeconds,
-    ) {
-        foreach (compact(
-            'cpuCores',
-            'memoryBytes',
-            'processes',
-            'openFiles',
-            'tmpBytes',
-            'homeBytes',
-            'workspaceBytes',
-            'wallSeconds',
-        ) as $name => $budgetAmount) {
-            if ($budgetAmount < 1) {
-                throw ExecutionBudgetInvalid::notPositive($name, $budgetAmount);
-            }
-        }
+    ) {}
 
-        if ($memorySwapBytes !== $memoryBytes) {
-            throw ExecutionBudgetInvalid::swapDiffers($memoryBytes, $memorySwapBytes);
-        }
-
-        foreach ([
-            'cpuCores' => [
-                $cpuCores,
-                self::MOST_CPU_CORES,
-            ],
-            'memoryBytes' => [
-                $memoryBytes,
-                self::MOST_MEMORY_BYTES,
-            ],
-            'processes' => [
-                $processes,
-                self::MOST_PROCESSES,
-            ],
-            'workspaceBytes' => [
-                $workspaceBytes,
-                self::MOST_WORKSPACE_BYTES,
-            ],
-        ] as $name => [$budgetAmount, $most]) {
-            if ($budgetAmount > $most) {
-                throw ExecutionBudgetInvalid::aboveHost($name, $budgetAmount, $most);
-            }
-        }
-    }
-
-    /**
-     * The agent's budget in its container, larger than a subagent's: 4 cores, 8 GiB memory and swap, 512
-     * processes, 4,096 files, a 1 GiB tmp, a 256 MiB home, a 20 GiB workspace and twelve hours.
-     */
     public static function agent(): self
     {
         return new self(

@@ -24,7 +24,8 @@ use App\Search\Enums\SearchSurface;
 use App\Search\Exceptions\SearchBatchInvalid;
 use App\Search\WorkAllowance;
 use App\Support\Data\RecordIdentity;
-use PHPUnit\Framework\TestCase;
+use Illuminate\Validation\ValidationException;
+use Tests\TestCase;
 
 /**
  * A batch has exactly one outcome: exhausted and more carry ordered hits, more at least one; scanning and failed
@@ -67,7 +68,7 @@ final class SearchBatchTest extends TestCase
 
     public function test_hits_out_of_order_are_refused(): void
     {
-        $this->expectException(SearchBatchInvalid::class);
+        $this->expectException(ValidationException::class);
 
         SearchBatch::exhausted('v1', [
             $this->searchResult(self::FIRST_ID, ScoreTier::TitleContains),
@@ -77,21 +78,21 @@ final class SearchBatchTest extends TestCase
 
     public function test_tied_hits_out_of_identity_order_are_refused(): void
     {
-        $this->expectException(SearchBatchInvalid::class);
+        $this->expectException(ValidationException::class);
 
         SearchBatch::exhausted('v1', [$this->searchResult(self::SECOND_ID), $this->searchResult(self::FIRST_ID)]);
     }
 
     public function test_a_repeated_hit_is_refused(): void
     {
-        $this->expectException(SearchBatchInvalid::class);
+        $this->expectException(ValidationException::class);
 
         SearchBatch::exhausted('v1', [$this->searchResult(), $this->searchResult()]);
     }
 
     public function test_more_hits_than_a_batch_holds_are_refused(): void
     {
-        $this->expectException(SearchBatchInvalid::class);
+        $this->expectException(ValidationException::class);
 
         $hits = [];
 
@@ -106,7 +107,7 @@ final class SearchBatchTest extends TestCase
     {
         $kept = new HitIdentity('tasks.task', 'tasks.task', self::FIRST_ID);
         $dropped = new HitIdentity('tasks.task', 'tasks.task', self::SECOND_ID);
-        $refresh = $this->query()->refreshing([$kept, $dropped]);
+        $refresh = $this->searchQuery()->refreshing([$kept, $dropped]);
         $batch = SearchBatch::refreshed('v2', $refresh, [$this->searchResult(self::FIRST_ID)]);
 
         $this->assertInstanceOf(RefreshCandidates::class, $refresh);
@@ -117,7 +118,7 @@ final class SearchBatchTest extends TestCase
 
     public function test_a_refresh_refuses_a_match_it_was_not_asked_about(): void
     {
-        $refresh = $this->query()->refreshing([new HitIdentity('tasks.task', 'tasks.task', self::FIRST_ID)]);
+        $refresh = $this->searchQuery()->refreshing([new HitIdentity('tasks.task', 'tasks.task', self::FIRST_ID)]);
 
         $this->expectException(SearchBatchInvalid::class);
 
@@ -129,9 +130,9 @@ final class SearchBatchTest extends TestCase
         $identity = new HitIdentity('tasks.task', 'tasks.task', self::FIRST_ID);
         $candidates = array_fill(0, SearchQuery::HIT_LIMIT + 1, $identity);
 
-        $this->expectException(SearchBatchInvalid::class);
+        $this->expectException(ValidationException::class);
 
-        $this->query()->refreshing($candidates);
+        $this->searchQuery()->refreshing($candidates);
     }
 
     private function searchResult(string $id = self::FIRST_ID, ScoreTier $score = ScoreTier::TitlePrefix): SearchResult
@@ -139,7 +140,7 @@ final class SearchBatchTest extends TestCase
         return new SearchResult('Title', 'Snippet', new RecordIdentity('tasks.task', $id), $score);
     }
 
-    private function query(): SearchQuery
+    private function searchQuery(): SearchQuery
     {
         return new SearchQuery(
             new SearchReader(ActorReference::forAgent(self::FIRST_ID), SearchSurface::AgentTool),
