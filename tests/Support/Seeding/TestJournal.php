@@ -179,7 +179,7 @@ final class TestJournal
         }
 
         $this->owner = $this->makeUser($name);
-        $this->app->instance(AccessSettings::class, new AccessSettings($this->owner->id));
+        $this->app->make('config')->set('journal.access.owner_email', $this->owner->email);
 
         return $this->actAs($this->owner->name);
     }

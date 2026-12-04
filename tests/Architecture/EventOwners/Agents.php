@@ -12,6 +12,7 @@ use App\Agents\Events\AgentRestartApplied;
 use App\Agents\Events\AgentRestartAsked;
 use App\Agents\Events\AgentRestartFailed;
 use App\Agents\Events\AgentRestartWidened;
+use App\Agents\Events\AgentHidden;
 use App\Agents\Events\AgentRetired;
 use App\Agents\Events\AgentRunKillAsked;
 use App\Agents\Events\AgentRuntimeAdopted;
@@ -158,6 +159,13 @@ return [
         'migrated' => true,
         'producers' => [],
         'sample' => fn () => new AgentRetired('agent'),
+    ],
+    AgentHidden::class => [
+        'role' => EventRole::RowFact,
+        'owner' => 'Agent::hideFromLists',
+        'migrated' => true,
+        'producers' => [],
+        'sample' => fn () => new AgentHidden('agent'),
     ],
     TerminalSessionRegistered::class => [
         'role' => EventRole::RowFact,

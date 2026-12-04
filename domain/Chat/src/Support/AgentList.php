@@ -89,10 +89,10 @@ final readonly class AgentList
         return $this->pageOf($this->pageRows($ranked), []);
     }
 
-    /** @param list<string> $agentIds */
-    public function folded(array $agentIds): AgentPageData
+    /** @param list<string> $ids */
+    public function folded(array $ids): AgentPageData
     {
-        $agents = $this->optionsOf($this->extra($agentIds, $this->pairChatIds()));
+        $agents = $this->optionsOf($this->extra($ids, $this->pairChatIds()));
         $active = array_filter($agents, fn (AgentOptionData $agent) => $agent->sessionId !== null && ! $agent->isRetired);
 
         return AgentPageData::from(['agents' => array_values($active), 'next' => null]);
@@ -193,7 +193,7 @@ final readonly class AgentList
             ->limit(count($pairIds));
 
         return $this->agents->visibleQuery()
-            ->visibleInChatLists()
+            ->shownInLists()
             ->whereNotIn('agents.id', ScriptEditorBinding::agentIds())
             ->leftJoinSub($members, 'members', 'members.actor_id', '=', 'agents.id')
             ->leftJoinSub($activity, 'activity', 'activity.inbox_id', '=', 'members.inbox_id')

@@ -10,6 +10,7 @@ use App\Inboxes\Events\InboxLeft;
 use App\Inboxes\Events\InboxMessageNumberTaken;
 use App\Inboxes\Events\InboxNameBound;
 use App\Inboxes\Events\InboxOpened;
+use App\Inboxes\Events\InboxRemovalRequested;
 use App\Messages\Events\MessageClaimed;
 use App\Messages\Events\MessageDeliveryChanged;
 use App\Messages\Events\MessageHandlingAdvanced;
@@ -178,6 +179,13 @@ return [
         'migrated' => true,
         'producers' => [],
         'sample' => fn () => new InboxOpened('inbox'),
+    ],
+    InboxRemovalRequested::class => [
+        'role' => EventRole::RowFact,
+        'owner' => 'Inbox::beginRemoval',
+        'migrated' => true,
+        'producers' => [],
+        'sample' => fn () => new InboxRemovalRequested('inbox'),
     ],
     InboxNameBound::class => [
         'role' => EventRole::RowFact,
