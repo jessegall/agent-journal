@@ -64,6 +64,18 @@ final class ShellCommand extends Dto
         return ! $this->changesFiles();
     }
 
+    /**
+     * The programs of the parts no rule knows, each once, in order.
+     *
+     * @return list<string>
+     */
+    public function unknownPrograms(): array
+    {
+        $unknown = array_filter($this->parts, fn (CommandPart $part) => $part->type === ShellType::Unknown);
+
+        return array_values(array_unique(array_map(fn (CommandPart $part) => $part->program, $unknown)));
+    }
+
     private function hasTestOrBuild(): bool
     {
         return array_any($this->parts, fn (CommandPart $part) => $part->isTestOrBuild);

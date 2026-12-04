@@ -3,7 +3,7 @@ import type { AccountListData } from "@generated/types/accounts";
 import { router } from "@inertiajs/vue3";
 import { ref } from "vue";
 import { accounts } from "@generated/routes/accounts";
-import AddAccountWizard from "../../../profiles/addAccount/AddAccountWizard.vue";
+import AddAccountWizard from "../../../profiles/components/addAccount/AddAccountWizard.vue";
 import type { WizardRequest } from "../../../profiles/signIn";
 
 /**

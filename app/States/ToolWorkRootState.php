@@ -5,9 +5,11 @@ declare(strict_types=1);
 namespace App\States;
 
 use App\Processes\Events\ProcessOutputMoved;
+use App\Processes\Events\UnknownShellCommandAdmitted;
 use App\Processes\Models\ProcessRun;
 use App\Skills\Events\SkillReadAsked;
 use App\States\Attributes\StateType;
+use App\States\StartPayloads\ClassifyStart;
 use App\States\StartPayloads\OutputStart;
 use App\States\StartPayloads\SessionStart;
 use Generator;
@@ -36,6 +38,19 @@ final class ToolWorkRootState extends SessionRootState
         $reading->onSkillReadAsked($event);
 
         yield $reading;
+    }
+
+    /**
+     * The agent ran programs no rule knows: it is held to classify them; a classify state already on the stack takes
+     * them in itself.
+     *
+     * @return Generator<int, AgentState>
+     */
+    public function onUnknownShellCommandAdmitted(UnknownShellCommandAdmitted $event): Generator
+    {
+        if ($event->owner->isAgentOf($this->target->agentId)) {
+            yield new ClassifyShellCommandState(new ClassifyStart($this->target->agentId, $event->programs));
+        }
     }
 
     /** @return Generator<int, AgentState> */

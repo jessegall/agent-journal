@@ -7,6 +7,7 @@ namespace Tests\Machinery\Seeding;
 use App\Processes\Commands\StartProcess\StartProcessCommand;
 use App\Processes\Enums\RunOrigin;
 use App\Processes\Events\ProcessRunConsumed;
+use App\Shell\Enums\ShellCommandGroup;
 use App\States\StackTransaction;
 use Tests\Support\Entries\Attributes\TestsMachinery;
 use Tests\Support\RefreshHookDatabase;
@@ -31,7 +32,7 @@ final class TestJournalWatchedRunsTest extends TestCase
         config(['journal.processes.runner' => true]);
         $this->journal->owner()->agent('Builder')->holdSupervisorStarts();
         $this->journal->sessionOf('Builder')->runIn('container-1');
-        $this->number = $this->journal->runAs('Builder', new StartProcessCommand('cat composer.json'));
+        $this->number = $this->journal->runAs('Builder', new StartProcessCommand('cat composer.json', ShellCommandGroup::Tool));
     }
 
     public function test_a_held_supervisor_start_is_recorded_and_its_run_found_by_its_number(): void

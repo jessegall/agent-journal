@@ -126,6 +126,9 @@ return [
     ],
     'processes' => [
         'output_ended' => 'Output {number} has ended with the result {result}: read it with outputs_read to take the result in.',
+        'classify' => 'You ran {programs}, which the journal does not know yet. Classify each with shell_commands_classify '
+            .'(tool, script, test, check or build) within {left} tool uses.',
+        'classify_now' => 'Classify {programs} with shell_commands_classify (tool, script, test, check or build) before you go on.',
     ],
     'subagents' => [
         'stopped' => 'Your subagent {agent} stopped in session {session}: read what it sent in the inbox you share, '

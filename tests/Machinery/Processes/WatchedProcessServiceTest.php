@@ -9,6 +9,7 @@ use App\Processes\Commands\StopProcessRun\StopProcessRunCommand;
 use App\Processes\Enums\LifecycleStatus;
 use App\Processes\Events\ProcessRunConsumed;
 use App\Processes\Watched\WatchedProcessService;
+use App\Shell\Enums\ShellCommandGroup;
 use Tests\Support\Entries\Attributes\TestsMachinery;
 use Tests\Support\RefreshHookDatabase;
 use Tests\TestCase;
@@ -31,7 +32,7 @@ final class WatchedProcessServiceTest extends TestCase
         config(['journal.processes.runner' => true]);
         $this->journal->owner()->agent('Builder')->holdSupervisorStarts();
         $this->journal->sessionOf('Builder')->runIn('container-1');
-        $this->number = $this->journal->runAs('Builder', new StartProcessCommand('sleep 300'));
+        $this->number = $this->journal->runAs('Builder', new StartProcessCommand('sleep 300', ShellCommandGroup::Tool));
     }
 
     public function test_a_run_stopped_before_its_claim_is_left_alone(): void

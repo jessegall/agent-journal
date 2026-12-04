@@ -11,6 +11,7 @@ use App\Mcp\Support\ToolArguments;
 use App\Processes\Commands\StartProcess\StartProcessCommand;
 use App\Processes\Data\ProcessRefusalData;
 use App\Processes\Exceptions\StartProcessRefused;
+use App\Shell\Enums\ShellCommandGroup;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Server\Attributes\Description;
 use Laravel\Mcp\Server\Attributes\Name;
@@ -34,12 +35,19 @@ final class ProcessStartTool extends JournalWriteTool
         return [
             'command' => $schema->string()->required(),
             'folder' => $schema->string(),
+            'group' => $this->caseArgument($schema, ShellCommandGroup::class)
+                ->description('What the command is: tool, script, test, check or build; it classifies a program the journal does not know.')
+                ->required(),
         ];
     }
 
     protected function command(ToolArguments $arguments): Command
     {
-        return new StartProcessCommand($arguments->text('command'), $arguments->optionalText('folder'));
+        $line = $arguments->text('command');
+        $folder = $arguments->optionalText('folder');
+        $group = $arguments->enum('group', ShellCommandGroup::class);
+
+        return new StartProcessCommand($line, $group, $folder);
     }
 
     protected function present(mixed $commandReply): ToolResult

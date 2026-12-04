@@ -7,6 +7,9 @@ namespace Tests\Commands\Processes;
 use App\Processes\Commands\RecordProcessRun\RecordProcessRunCommand;
 use App\Processes\Data\ProcessRefusalData;
 use App\Processes\Enums\ShellDialect;
+use App\Processes\Events\UnknownShellCommandAdmitted;
+use App\Shell\Commands\ClassifyShellCommand\ClassifyShellCommandCommand;
+use App\Shell\Enums\ShellCommandGroup;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\RefreshHookDatabase;
 use Tests\TestCase;
@@ -31,14 +34,26 @@ final class RecordProcessRunTest extends TestCase
         $this->assertInstanceOf(ProcessRefusalData::class, $admission->outcome);
     }
 
-    public function test_a_program_no_rule_knows_runs_as_an_unknown_command(): void
+    public function test_a_program_no_rule_knows_runs_as_an_unknown_command_its_agent_must_classify(): void
     {
-        $this->journal->owner()->agent('Builder');
-        $command = new RecordProcessRunCommand('acme-counter --count 15', ShellDialect::Bash, '.', 'unknown-program');
+        $this->journal->owner()->agent('Builder')->observeEvents(UnknownShellCommandAdmitted::class);
+        $command = new RecordProcessRunCommand('acme-counter --count 15 | wc -l', ShellDialect::Bash, '.', 'unknown-program');
 
         $admission = $this->journal->runAs('Builder', $command);
 
         $this->assertNotInstanceOf(ProcessRefusalData::class, $admission->outcome);
+        $this->journal->assertEvent(UnknownShellCommandAdmitted::class, fn (UnknownShellCommandAdmitted $ran) => $ran->programs === ['acme-counter']);
+    }
+
+    public function test_a_program_the_project_classified_runs_with_nothing_left_to_classify(): void
+    {
+        $this->journal->owner()->agent('Builder')->observeEvents(UnknownShellCommandAdmitted::class);
+        $this->journal->runAs('Builder', new ClassifyShellCommandCommand('acme-counter', ShellCommandGroup::Script));
+        $command = new RecordProcessRunCommand('acme-counter --count 15', ShellDialect::Bash, '.', 'classified-program');
+
+        $this->journal->runAs('Builder', $command);
+
+        $this->journal->assertEventCount(UnknownShellCommandAdmitted::class, 0);
     }
 
     public function test_a_word_known_only_when_the_line_runs_is_still_refused(): void

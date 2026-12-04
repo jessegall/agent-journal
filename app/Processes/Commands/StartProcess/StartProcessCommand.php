@@ -10,6 +10,7 @@ use App\Bus\Attributes\RetainedActorRequestKey;
 use App\Bus\Command;
 use App\Processes\Data\ProcessRefusalData;
 use App\Processes\Policies\ProcessPolicy;
+use App\Shell\Enums\ShellCommandGroup;
 use Spatie\LaravelData\Attributes\Validation\Required;
 
 /**
@@ -26,6 +27,8 @@ final readonly class StartProcessCommand extends Command
     public function __construct(
         #[Required]
         public string $line,
-        public string|null $folder = null
+        // What the command is, which classifies the line's programs no rule knows in the same action.
+        public ShellCommandGroup $group,
+        public string|null $folder = null,
     ) {}
 }

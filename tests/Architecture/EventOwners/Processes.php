@@ -38,6 +38,8 @@ use App\Processes\Events\ReaderPositionRewound;
 use App\Processes\Events\ResultReceiptSuperseded;
 use App\Processes\Events\RunChanged;
 use App\Processes\Events\RunOutcomeRecorded;
+use App\Processes\Events\UnknownShellCommandAdmitted;
+use App\Shell\Enums\ShellCommandGroup;
 use App\Shell\Events\BundleActivated;
 use App\Shell\Events\ClassificationRuleActivated;
 use App\Shell\Events\ClassificationRuleRestored;
@@ -51,6 +53,7 @@ use App\Shell\Events\RuleProposalApproved;
 use App\Shell\Events\RuleProposalCancelled;
 use App\Shell\Events\RuleProposalRefusedByOwner;
 use App\Shell\Events\RuleRetired;
+use App\Shell\Events\ShellCommandClassified;
 use Tests\Architecture\Support\EventRole;
 
 /**
@@ -121,6 +124,25 @@ return [
         'migrated' => true,
         'producers' => [],
         'sample' => fn () => new RunOutcomeRecorded('run', 'attempt', RunLogicalResult::Failed, false, 1),
+    ],
+    UnknownShellCommandAdmitted::class => [
+        'role' => EventRole::RowFact,
+        'owner' => 'ProcessRun::create',
+        'migrated' => true,
+        'producers' => [],
+        'sample' => fn () => new UnknownShellCommandAdmitted('run', ActorReference::forAgent('agent'), ['acme-counter']),
+    ],
+    ShellCommandClassified::class => [
+        'role' => EventRole::RowFact,
+        'owner' => ['ShellCommandClassification::create', 'ShellCommandClassification::moveTo'],
+        'migrated' => true,
+        'producers' => [],
+        'sample' => fn () => new ShellCommandClassified(
+            'project',
+            'acme-counter',
+            ShellCommandGroup::Tool,
+            ActorReference::forAgent('agent'),
+        ),
     ],
     ProcessRunMarkedStale::class => [
         'role' => EventRole::RowFact,

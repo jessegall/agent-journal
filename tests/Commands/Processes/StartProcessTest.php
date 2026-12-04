@@ -9,6 +9,8 @@ use App\Processes\Enums\RunOrigin;
 use App\Processes\Exceptions\StartProcessRefused;
 use App\Processes\Models\ProcessOutput;
 use App\Processes\Models\ProcessRun;
+use App\Shell\Enums\ShellCommandGroup;
+use App\Shell\Models\ShellCommandClassification;
 use App\States\AgentState;
 use App\States\Contracts\StateBuilder;
 use App\States\StartPayloads\OutputStart;
@@ -39,7 +41,7 @@ final class StartProcessTest extends TestCase
         $session = $this->journal->sessionOf('Builder');
         $session->runIn('container-1');
 
-        $number = $this->journal->runAs('Builder', new StartProcessCommand('cat composer.json'));
+        $number = $this->journal->runAs('Builder', new StartProcessCommand('cat composer.json', ShellCommandGroup::Tool));
         $run = $this->journal->assertSupervisorStarted($number)->runOfOutput($number);
 
         $this->assertSame(
@@ -48,11 +50,21 @@ final class StartProcessTest extends TestCase
         );
     }
 
+    public function test_a_program_the_journal_does_not_know_is_classified_with_the_group_it_started_with(): void
+    {
+        $this->journal->sessionOf('Builder')->runIn('container-1');
+
+        $this->journal->runAs('Builder', new StartProcessCommand('acme-counter --count 15', ShellCommandGroup::Script));
+
+        $classification = ShellCommandClassification::query()->acrossProjects()->where('program', 'acme-counter')->sole();
+        $this->assertSame(ShellCommandGroup::Script, $classification->group);
+    }
+
     public function test_the_output_runs_on_behind_the_agent_who_is_told_when_it_ends(): void
     {
         $this->journal->sessionOf('Builder')->runIn('container-1');
 
-        $number = $this->journal->runAs('Builder', new StartProcessCommand('cat composer.json'));
+        $number = $this->journal->runAs('Builder', new StartProcessCommand('cat composer.json', ShellCommandGroup::Tool));
         $run = $this->journal->runOfOutput($number);
 
         $this->assertTrue(ProcessOutput::findOfRun($run->id)?->hasMovedOn());
@@ -63,7 +75,7 @@ final class StartProcessTest extends TestCase
     {
         $this->expectExceptionObject(StartProcessRefused::noContainer());
 
-        $this->journal->runAs('Builder', new StartProcessCommand('cat composer.json'));
+        $this->journal->runAs('Builder', new StartProcessCommand('cat composer.json', ShellCommandGroup::Tool));
     }
 
     public function test_a_line_of_more_than_one_plain_command_starts_nothing(): void
@@ -72,7 +84,7 @@ final class StartProcessTest extends TestCase
 
         $this->expectExceptionObject(StartProcessRefused::notOneCommand());
 
-        $this->journal->runAs('Builder', new StartProcessCommand('cat composer.json | wc -l'));
+        $this->journal->runAs('Builder', new StartProcessCommand('cat composer.json | wc -l', ShellCommandGroup::Tool));
     }
 
     public function test_a_terminal_chat_starts_nothing(): void
@@ -80,7 +92,7 @@ final class StartProcessTest extends TestCase
         $this->journal->idleAgent('Chat')->startSession('Chat', 'Chat', 'terminal-claude');
         $this->expectExceptionObject(StartProcessRefused::noContainer());
 
-        $this->journal->runAs('Chat', new StartProcessCommand('cat composer.json'));
+        $this->journal->runAs('Chat', new StartProcessCommand('cat composer.json', ShellCommandGroup::Tool));
     }
 
     private function outputState(ProcessRun $run, int $number): AgentState

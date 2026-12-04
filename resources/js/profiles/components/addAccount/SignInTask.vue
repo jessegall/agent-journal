@@ -11,8 +11,8 @@ import Field from "@components/form/Field.vue";
 import { computed, ref, useId, watch } from "vue";
 import ChosenSignIn from "./ChosenSignIn.vue";
 import { useAppContext } from "@shared/appContext";
-import { codeDirection } from "../signIn";
-import type { SignInActions } from "../signInActions";
+import { codeDirection } from "../../signIn";
+import type { SignInActions } from "../../signInActions";
 
 /**
  * The wizard's second step, the chosen method's own task: the provider's sign-in page and its code, a code to enter

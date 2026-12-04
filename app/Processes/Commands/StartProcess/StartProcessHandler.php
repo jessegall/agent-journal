@@ -15,7 +15,9 @@ use App\Processes\Enums\ShellDialect;
 use App\Processes\Exceptions\StartProcessRefused;
 use App\Processes\Models\ProcessOutput;
 use App\Processes\Models\ProcessRun;
+use App\Processes\ShellCommandParser;
 use App\Sessions\Contracts\CurrentSession;
+use App\Shell\Commands\ClassifyShellCommand\ClassifyShellCommandCommand;
 use Carbon\CarbonImmutable;
 use Generator;
 
@@ -29,10 +31,11 @@ final readonly class StartProcessHandler implements CommandHandler
     public function __construct(
         private CurrentSession $session,
         private RequestKey $requestKey,
+        private ShellCommandParser $parser,
     ) {}
 
     /**
-     * @return Generator<int, RecordProcessRunCommand, RecordedProcessRunData, int|ProcessRefusalData>
+     * @return Generator<int, ClassifyShellCommandCommand|RecordProcessRunCommand, string|RecordedProcessRunData, int|ProcessRefusalData>
      *
      * @throws StartProcessRefused
      */
@@ -47,6 +50,10 @@ final readonly class StartProcessHandler implements CommandHandler
         $folder = $command->folder ?? '.';
 
         $requestKey = $this->requestKey->requireFor(StartProcessCommand::class);
+
+        foreach ($this->parser->parse($command->line, ShellDialect::Bash)->unknownPrograms() as $program) {
+            yield new ClassifyShellCommandCommand($program, $command->group);
+        }
 
         $result = yield new RecordProcessRunCommand($command->line, ShellDialect::Bash, $folder, $requestKey);
 

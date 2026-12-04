@@ -12,6 +12,7 @@ use App\Processes\Enums\LifecycleStatus;
 use App\Processes\Enums\OutputStream;
 use App\Processes\Events\ProcessRunSpawned;
 use App\Processes\StoredOutput;
+use App\Shell\Enums\ShellCommandGroup;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Str;
 use PHPUnit\Framework\Attributes\Test;
@@ -60,7 +61,7 @@ final class WatchedProcessTest extends TestCase
         $this->journal->owner()->agent('Builder')->holdSupervisorStarts();
         $this->journal->sessionOf('Builder')->runIn($this->startedContainer());
 
-        $number = $this->journal->runAs('Builder', new StartProcessCommand('ls / /journal-missing'));
+        $number = $this->journal->runAs('Builder', new StartProcessCommand('ls / /journal-missing', ShellCommandGroup::Tool));
         $run = $this->journal->superviseOutput($number)->runOfOutput($number);
         $part = $run->parts()->sole();
         $stored = $this->app->make(StoredOutput::class);
@@ -77,7 +78,7 @@ final class WatchedProcessTest extends TestCase
     {
         $this->journal->owner()->agent('Builder')->holdSupervisorStarts();
         $this->journal->sessionOf('Builder')->runIn($this->startedContainer());
-        $number = $this->journal->runAs('Builder', new StartProcessCommand('sleep 300'));
+        $number = $this->journal->runAs('Builder', new StartProcessCommand('sleep 300', ShellCommandGroup::Tool));
         $startedAt = microtime(true);
 
         $run = $this->journal->stopOutputAt($number, ProcessRunSpawned::class, 'owner-stop')

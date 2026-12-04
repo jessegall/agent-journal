@@ -7,6 +7,7 @@ namespace Domain\Chat\Tests\Machinery;
 use App\Actors\ActorReference;
 use App\Processes\Commands\StartProcess\StartProcessCommand;
 use App\Processes\Models\ProcessRun;
+use App\Shell\Enums\ShellCommandGroup;
 use Domain\Chat\Enums\ChatMessageType;
 use Domain\Chat\Listeners\DockStartedProcess;
 use Domain\Chat\Models\ChatMessage;
@@ -40,7 +41,7 @@ final class DockStartedProcessTest extends TestCase
 
     public function test_a_started_process_docks_in_the_agents_chat_with_one_mark(): void
     {
-        $number = $this->journal->runAs('Builder', new StartProcessCommand('cat composer.json'));
+        $number = $this->journal->runAs('Builder', new StartProcessCommand('cat composer.json', ShellCommandGroup::Tool));
         $run = $this->journal->runOfOutput($number);
         $chat = $this->journal->inboxes()->defaultOf(ActorReference::of($this->journal->agentCalled('Builder')))->id;
 

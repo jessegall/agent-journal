@@ -31,6 +31,7 @@ use App\Processes\Events\ProcessRunSpawned;
 use App\Processes\Events\ProcessRunStopped;
 use App\Processes\Events\ProcessRunUpdateCounted;
 use App\Processes\Events\ProcessRunWatched;
+use App\Processes\Events\UnknownShellCommandAdmitted;
 use App\Processes\Exceptions\RetryRefused;
 use App\Processes\Exceptions\RunNotWatched;
 use App\Processes\Resources\ProcessRunResource;
@@ -191,6 +192,10 @@ final class ProcessRun extends JournalModel implements AuthoredModel, ProjectOwn
         $run->attempt_id = $run->newUniqueId();
         $run->belongTo($actor);
         $run->save();
+
+        if ($admission->unclassifiedPrograms !== []) {
+            $run->raise(new UnknownShellCommandAdmitted($run->id, $actor, $admission->unclassifiedPrograms));
+        }
 
         return $run;
     }

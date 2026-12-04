@@ -44,6 +44,7 @@ use App\Shell\Enums\ParseOutcome;
 use App\Shell\Enums\RequestPauseReason;
 use App\Shell\Exceptions\ShellRuleConflict;
 use App\Shell\Models\RuleRevision;
+use App\Shell\Models\ShellCommandClassification;
 use App\Shell\Models\ShellRequest;
 use App\States\StackAccess;
 use App\States\StackTransaction;
@@ -395,6 +396,7 @@ final readonly class ShellAdmission implements ShellAdmissionContract
     ): ProcessRun {
         $projectId = $this->currentProject->selection()->isForUnassignedAgent() ? null : $this->selected->find()->id;
         $sourceDigest = hash('sha256', $tree->source);
+        $unclassified = $this->unclassifiedPrograms($classification);
 
         return ProcessRun::create($actor, new RunAdmission(
             $requestKey,
@@ -408,7 +410,36 @@ final readonly class ShellAdmission implements ShellAdmissionContract
             $plan,
             $classification->waitDecision(),
             $this->deadline->seconds(),
+            unclassifiedPrograms: $unclassified,
         ));
+    }
+
+    /**
+     * The programs of the parts no rule knows that the agent's project has not classified yet; an agent with no
+     * project classifies nothing.
+     *
+     * @return list<string>
+     */
+    private function unclassifiedPrograms(Classification $classification): array
+    {
+        if ($this->currentProject->selection()->isForUnassignedAgent()) {
+            return [];
+        }
+
+        $unknown = array_filter($classification->parts, $this->isUnknownProgram(...));
+        $programs = array_values(array_unique(array_map($this->programOf(...), $unknown)));
+
+        return array_values(array_diff($programs, ShellCommandClassification::resolveClassifiedAmong($programs)));
+    }
+
+    private function isUnknownProgram(PartClassification $part): bool
+    {
+        return ! $part->isKnown() && $part->program !== null;
+    }
+
+    private function programOf(PartClassification $part): string
+    {
+        return $part->program->family ?? '';
     }
 
     private function admitted(

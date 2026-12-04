@@ -22,9 +22,9 @@ import ChosenSignIn from "./ChosenSignIn.vue";
 import NameAccountStep from "./NameAccountStep.vue";
 import SignInOutcome from "./SignInOutcome.vue";
 import SignInTask from "./SignInTask.vue";
-import { codeDirection, rejoinableAttempt, isLive, secretSubmitLabel } from "../signIn";
-import type { WizardRequest } from "../signIn";
-import { signInActions } from "../signInActions";
+import { codeDirection, rejoinableAttempt, isLive, secretSubmitLabel } from "../../signIn";
+import type { WizardRequest } from "../../signIn";
+import { signInActions } from "../../signInActions";
 
 const { driverLabel, driverLook } = useAppContext();
 

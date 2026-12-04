@@ -1,0 +1,22 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Shell\Commands\ClassifyShellCommand;
+
+use App\Agents\Enums\AccessType;
+use App\Bus\Attributes\Authorize;
+use App\Bus\Command;
+use App\Processes\Policies\ProcessPolicy;
+use App\Shell\Enums\ShellCommandGroup;
+
+/**
+ * An agent puts a program no rule knows, which it ran, into a group: a test, a build, a check or an ordinary tool.
+ *
+ * @extends Command<string>
+ */
+#[Authorize(ProcessPolicy::class, AccessType::Create)]
+final readonly class ClassifyShellCommandCommand extends Command
+{
+    public function __construct(public string $program, public ShellCommandGroup $group) {}
+}

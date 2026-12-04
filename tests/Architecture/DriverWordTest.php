@@ -9,9 +9,9 @@ use Tests\Architecture\Support\WordLines;
 use Tests\Support\TimeLimits\TimeLimit;
 
 /**
- * Claude Code, Codex and the like are drivers, so no name or text calls one a program. Program keeps its
- * own meaning only where it is an operating-system executable: the command classifier (Processes and Shell), the
- * sharing gateways' binaries, a shell part's program and the sign-in executable.
+ * Claude Code, Codex and the like are drivers, so no name or text calls one a program. Program keeps its own meaning
+ * only where it is an operating-system executable: the command classifier (Processes and Shell) and its classifications
+ * of unknown programs, the sharing gateways' binaries, a shell part's program and the sign-in executable.
  */
 #[TimeLimit(seconds: 15, reason: 'It reads every line of the code it judges.')]
 final class DriverWordTest extends TestCase
@@ -51,6 +51,24 @@ final class DriverWordTest extends TestCase
         'app/Processes/Grammar/Pipelines/ReadSimpleCommandPipeline.php',
         'app/Providers/ProcessesServiceProvider.php',
         'app/Access/ShellAdmission.php',
+        'app/Shell/Models/ShellCommandClassification.php',
+        'app/Shell/Resources/ShellCommandClassificationResource.php',
+        'app/Shell/Enums/ShellCommandGroup.php',
+        'app/Shell/Events/ShellCommandClassified.php',
+        'app/Shell/Commands/ClassifyShellCommand/ClassifyShellCommandCommand.php',
+        'app/Shell/Commands/ClassifyShellCommand/ClassifyShellCommandHandler.php',
+        'app/Mcp/Tools/ShellCommandClassifyTool.php',
+        'app/Mcp/Tools/ProcessStartTool.php',
+        'app/Processes/Events/UnknownShellCommandAdmitted.php',
+        'app/Processes/Commands/StartProcess/StartProcessCommand.php',
+        'app/Processes/Commands/StartProcess/StartProcessHandler.php',
+        'app/Processes/Dtos/RunAdmission.php',
+        'app/Processes/Dtos/ShellCommand.php',
+        'app/Processes/Models/ProcessRun.php',
+        'app/States/StartPayloads/ClassifyStart.php',
+        'app/States/ClassifyShellCommandState.php',
+        'app/States/ToolWorkRootState.php',
+        'database/migrations/2026_12_04_020000_create_shell_command_classifications_table.php',
         'app/Bus/Classification/WrapperChildFacts.php',
         'app/Bus/Classification/CommandClassifier.php',
         'app/Shell/ShellRuleRegistry.php',

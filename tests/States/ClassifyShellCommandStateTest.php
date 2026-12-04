@@ -1,0 +1,112 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\States;
+
+use App\Actors\ActorReference;
+use App\Agents\Data\AgentText;
+use App\Drivers\Hooks\Enums\ReplyType;
+use App\Processes\Commands\RecordProcessRun\RecordProcessRunCommand;
+use App\Processes\Enums\ShellDialect;
+use App\Processes\Events\UnknownShellCommandAdmitted;
+use App\Shell\Enums\ShellCommandGroup;
+use App\Shell\Events\ShellCommandClassified;
+use App\States\ClassifyShellCommandState;
+use App\States\StartPayloads\ClassifyStart;
+use Tests\Support\Assertions\StateAssert;
+use Tests\Support\CommitsHookRows;
+use Tests\Support\Entries\Attributes\TestsState;
+use Tests\Support\Seeding\SessionHook;
+use Tests\Support\Seeding\StateHandle;
+use Tests\TestCase;
+
+/**
+ * The agent ran a program no rule knows and the root state held it to classify it: it is told once, may use five more
+ * tools, then its writes are refused until it classifies each; a classification finishes the state, and another unknown
+ * program joins the list and starts the budget again.
+ */
+#[TestsState(ClassifyShellCommandState::class)]
+final class ClassifyShellCommandStateTest extends TestCase
+{
+    use CommitsHookRows;
+
+    protected const array TABLES = ['agent_stacks', 'shell_receipts'];
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $this->journal->owner()->agent('Builder');
+    }
+
+    public function test_the_agent_is_told_then_held_after_five_tools_until_it_classifies_the_program(): void
+    {
+        $told = AgentText::of('core.processes.classify', ['programs' => 'acme-counter', 'left' => 4]);
+        $this->ranUnknown('acme-counter --count 15');
+
+        $this->journal->stateOn('Builder', $this->classifying(['acme-counter']), fn (StateHandle $classify) => $classify
+            ->steps([SessionHook::toolFinished('ls')], fn (StateAssert $state) => $state->notifies($told))
+            ->steps($this->toolsFinished(4), fn (StateAssert $state) => $state->isLive())
+            ->fileEdit('src/Counter.php', fn (StateAssert $state) => $state->replies(ReplyType::Deny))
+            ->event($this->classified('acme-counter'), fn (StateAssert $state) => $state->isFinished()));
+    }
+
+    public function test_another_unknown_program_joins_the_list_and_starts_the_budget_again(): void
+    {
+        $this->ranUnknown('acme-counter --count 15');
+
+        $this->journal->stateOn('Builder', $this->classifying(['acme-counter']), fn (StateHandle $classify) => $classify
+            ->steps($this->toolsFinished(5), fn (StateAssert $state) => $state->isLive())
+            ->event($this->ran(['acme-report']), fn (StateAssert $state) => $state->isLive())
+            ->fileEdit('src/Counter.php', fn (StateAssert $state) => $state->replies(ReplyType::Delegate))
+            ->event($this->classified('acme-counter'), fn (StateAssert $state) => $state->isLive())
+            ->event($this->classified('acme-report'), fn (StateAssert $state) => $state->isFinished()));
+    }
+
+    /**
+     * The agent runs the line, whose unknown program the root state then holds it to classify.
+     */
+    private function ranUnknown(string $line): void
+    {
+        $command = new RecordProcessRunCommand($line, ShellDialect::Bash, '.', 'unknown-run');
+
+        $this->journal->runAs('Builder', $command);
+    }
+
+    /**
+     * @return list<SessionHook>
+     */
+    private function toolsFinished(int $count): array
+    {
+        return array_map(fn () => SessionHook::toolFinished('ls'), range(1, $count));
+    }
+
+    /**
+     * @param  list<string>  $programs
+     */
+    private function classifying(array $programs): ClassifyShellCommandState
+    {
+        return new ClassifyShellCommandState(new ClassifyStart($this->journal->agentCalled('Builder')->id, $programs));
+    }
+
+    /**
+     * @param  list<string>  $programs
+     */
+    private function ran(array $programs): UnknownShellCommandAdmitted
+    {
+        return new UnknownShellCommandAdmitted('run-2', $this->builder(), $programs);
+    }
+
+    private function classified(string $program): ShellCommandClassified
+    {
+        $projectId = $this->journal->agentCalled('Builder')->project_id ?? '';
+
+        return new ShellCommandClassified($projectId, $program, ShellCommandGroup::Tool, $this->builder());
+    }
+
+    private function builder(): ActorReference
+    {
+        return ActorReference::forAgent($this->journal->agentCalled('Builder')->id);
+    }
+}

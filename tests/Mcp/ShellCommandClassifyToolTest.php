@@ -1,0 +1,34 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Mcp;
+
+use App\Mcp\Tools\ShellCommandClassifyTool;
+use App\Shell\Commands\ClassifyShellCommand\ClassifyShellCommandCommand;
+use App\Shell\Enums\ShellCommandGroup;
+use Tests\Support\Entries\Attributes\TestsMcpTool;
+use Tests\Support\Entries\McpToolEntryTestCase;
+use Tests\Support\Entries\ToolCall;
+use Tests\Support\Seeding\TestJournal;
+
+/**
+ * An agent classifies a program the journal did not know: the tool sends the one classify command with the program and
+ * the group it was given and answers the classification's id.
+ */
+#[TestsMcpTool(ShellCommandClassifyTool::class)]
+final class ShellCommandClassifyToolTest extends McpToolEntryTestCase
+{
+    protected function arrange(TestJournal $journal): ToolCall
+    {
+        $start = $journal->owner()->signedStart('Builder');
+
+        return ToolCall::by($start)
+            ->arguments(['program' => 'acme-counter', 'group' => 'script', 'request_key' => 'classify-1'])
+            ->reply(ClassifyShellCommandCommand::class, '01m8zd0000000000000000000a')
+            ->expects(ClassifyShellCommandCommand::class, [
+                'program' => 'acme-counter',
+                'group' => ShellCommandGroup::Script,
+            ]);
+    }
+}

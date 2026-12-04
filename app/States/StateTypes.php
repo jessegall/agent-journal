@@ -37,6 +37,7 @@ final class StateTypes implements StateTypesContract
         ReplyMessageState::class,
         ReadSkillState::class,
         OutputState::class,
+        ClassifyShellCommandState::class,
         ProjectState::class,
         RestartState::class,
         StopHoldState::class,
