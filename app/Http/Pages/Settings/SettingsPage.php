@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Http\Pages\Settings;
 
+use App\Http\Contracts\LivePageProps;
+use App\Http\Enums\PageData;
 use App\Http\Loaders\Settings\RequestLogEntryLoader;
 use App\Http\Loaders\Settings\RequestLogPageLoader;
 use App\Http\Loaders\Settings\ServiceLogLoader;
@@ -12,24 +14,26 @@ use App\Http\Navigation\Declarations\Loader;
 use App\Http\Pages\Attributes\Resolver;
 use App\Http\Pages\ListPage\Data\FormData;
 use App\Http\Pages\ListPage\Data\ListPageLayoutData;
+use App\Http\Pages\PageObject;
 use App\Http\Pages\Settings\Resolvers\SettingsGroupsResolver;
 use App\Http\Pages\Settings\Resolvers\SettingsLayoutResolver;
 use App\Http\Pages\Settings\Resolvers\SettingsSectionResolver;
 use App\Http\Pages\Settings\Resolvers\SettingsSetupResolver;
-use App\Settings\SettingsOwnerCheck;
-use Spatie\LaravelData\Attributes\DataCollectionOf;
-use Spatie\LaravelData\Data;
-use Spatie\LaravelData\Lazy;
-use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 use App\Http\View\Settings\ServiceListLabels;
 use App\Http\View\Settings\SettingsGroupView;
+use App\Settings\SettingsOwnerCheck;
+use Spatie\LaravelData\Attributes\DataCollectionOf;
+use Spatie\LaravelData\Lazy;
+use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * The Settings page: every owner's settings as groups in the order the page lists them, and the group asked for.
  */
 #[TypeScript]
-final class SettingsPage extends Data
+final class SettingsPage extends PageObject
 {
+    public const string COMPONENT = 'settings/Index';
+
     public const string ROUTE = 'settings.settings';
 
     public const string TITLE = 'Settings';
@@ -89,4 +93,24 @@ final class SettingsPage extends Data
         return self::TITLE;
     }
 
+    public function component(): string
+    {
+        return self::COMPONENT;
+    }
+
+    /**
+     * The services and the request log keep their data current while their section is open.
+     *
+     * @return array<string, mixed>
+     */
+    protected function extraProps(LivePageProps $live): array
+    {
+        $data = match ($this->section) {
+            'services' => PageData::Services,
+            'request-log' => PageData::RequestLog,
+            default => null,
+        };
+
+        return $data === null ? [] : [$data->value => $live->version($data)];
+    }
 }

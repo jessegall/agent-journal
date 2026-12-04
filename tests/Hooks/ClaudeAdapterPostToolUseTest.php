@@ -12,7 +12,7 @@ use Tests\Support\ProgramFixture;
 use Tests\TestCase;
 
 /**
- * Claude Code's hook after a tool, played from its recorded payloads, is answered whatever shape the tool's response
+ * Claude Code's hook after a tool, played from its recorded payloads, is replied to whatever shape the tool's response
  * has: Claude Code sends it as an object, for a shell command and a loaded skill alike.
  */
 #[TestsHook(ClaudeAdapter::PROTOCOL, HookEvent::PostToolUse)]
@@ -24,17 +24,17 @@ final class ClaudeAdapterPostToolUseTest extends TestCase
 
     private const string ROUTE = 'hooks.answer';
 
-    public function test_a_finished_shell_command_with_its_response_object_is_answered(): void
+    public function test_a_finished_shell_command_with_its_response_object_is_replied_to(): void
     {
-        $this->assertAnswered('tool finished');
+        $this->assertRepliedTo('tool finished');
     }
 
-    public function test_a_loaded_skill_with_its_response_object_is_answered(): void
+    public function test_a_loaded_skill_with_its_response_object_is_replied_to(): void
     {
-        $this->assertAnswered('skill loaded');
+        $this->assertRepliedTo('skill loaded');
     }
 
-    private function assertAnswered(string $recording): void
+    private function assertRepliedTo(string $recording): void
     {
         $this->journal->owner()->agent('Lead');
         $payload = ProgramFixture::load('ClaudeCode')->sentPayload($recording);

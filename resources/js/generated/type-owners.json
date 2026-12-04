@@ -678,6 +678,12 @@
         "module": "generated/types/core/index.ts"
     },
     {
+        "class": "App\\Http\\Pages\\Home\\HomePage",
+        "owner": "core",
+        "symbol": "HomePage",
+        "module": "generated/types/core/index.ts"
+    },
+    {
         "class": "App\\Http\\Pages\\ListPage\\Data\\CreationFieldData",
         "owner": "core",
         "symbol": "CreationFieldData",
@@ -753,6 +759,12 @@
         "class": "App\\Http\\Pages\\ListPage\\Enums\\RowMark",
         "owner": "core",
         "symbol": "RowMark",
+        "module": "generated/types/core/index.ts"
+    },
+    {
+        "class": "App\\Http\\Pages\\Login\\LoginPage",
+        "owner": "core",
+        "symbol": "LoginPage",
         "module": "generated/types/core/index.ts"
     },
     {
@@ -3447,6 +3459,12 @@
         "class": "Domain\\Chat\\Enums\\StateMark",
         "owner": "chat",
         "symbol": "StateMark",
+        "module": "generated/types/chat/index.ts"
+    },
+    {
+        "class": "Domain\\Chat\\Http\\Pages\\Chat\\ChatPage",
+        "owner": "chat",
+        "symbol": "ChatPage",
         "module": "generated/types/chat/index.ts"
     },
     {

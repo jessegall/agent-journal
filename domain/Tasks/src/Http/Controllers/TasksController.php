@@ -4,27 +4,23 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Http\Controllers;
 
-use Domain\Tasks\Http\Requests\TaskRequest;
 use Domain\Tasks\Http\Pages\Tasks\TasksPage;
-use Inertia\Response;
-use Inertia\ResponseFactory;
+use Domain\Tasks\Http\Requests\TaskRequest;
 
 /**
  * The Tasks page, rendered from its page object.
  */
 final readonly class TasksController
 {
-    public const string PAGE = 'tasks/Index';
+    public const string PAGE = TasksPage::COMPONENT;
 
-    public function __construct(private ResponseFactory $inertia) {}
-
-    public function index(): Response
+    public function index(): TasksPage
     {
-        return $this->inertia->render(self::PAGE, TasksPage::from());
+        return TasksPage::from();
     }
 
-    public function task(TaskRequest $request): Response
+    public function task(TaskRequest $request): TasksPage
     {
-        return $this->inertia->render(self::PAGE, TasksPage::from());
+        return TasksPage::from();
     }
 }

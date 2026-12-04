@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition, applyUrlDefaults } from './../../../../wayfinder'
 /**
 * @see \App\Http\Controllers\ProfilesController::__invoke
-* @see Http/Controllers/ProfilesController.php:20
+* @see Http/Controllers/ProfilesController.php:16
 * @route '/accounts/profiles'
 */
 const ProfilesControllerf00f2f6117326e1887013ece2da0083a = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -16,7 +16,7 @@ ProfilesControllerf00f2f6117326e1887013ece2da0083a.definition = {
 
 /**
 * @see \App\Http\Controllers\ProfilesController::__invoke
-* @see Http/Controllers/ProfilesController.php:20
+* @see Http/Controllers/ProfilesController.php:16
 * @route '/accounts/profiles'
 */
 ProfilesControllerf00f2f6117326e1887013ece2da0083a.url = (options?: RouteQueryOptions) => {
@@ -25,7 +25,7 @@ ProfilesControllerf00f2f6117326e1887013ece2da0083a.url = (options?: RouteQueryOp
 
 /**
 * @see \App\Http\Controllers\ProfilesController::__invoke
-* @see Http/Controllers/ProfilesController.php:20
+* @see Http/Controllers/ProfilesController.php:16
 * @route '/accounts/profiles'
 */
 ProfilesControllerf00f2f6117326e1887013ece2da0083a.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -35,7 +35,7 @@ ProfilesControllerf00f2f6117326e1887013ece2da0083a.get = (options?: RouteQueryOp
 
 /**
 * @see \App\Http\Controllers\ProfilesController::__invoke
-* @see Http/Controllers/ProfilesController.php:20
+* @see Http/Controllers/ProfilesController.php:16
 * @route '/accounts/profiles'
 */
 ProfilesControllerf00f2f6117326e1887013ece2da0083a.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -45,7 +45,7 @@ ProfilesControllerf00f2f6117326e1887013ece2da0083a.head = (options?: RouteQueryO
 
 /**
 * @see \App\Http\Controllers\ProfilesController::__invoke
-* @see Http/Controllers/ProfilesController.php:20
+* @see Http/Controllers/ProfilesController.php:16
 * @route '/accounts/profiles'
 */
 const ProfilesControllerf00f2f6117326e1887013ece2da0083aForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -55,7 +55,7 @@ const ProfilesControllerf00f2f6117326e1887013ece2da0083aForm = (options?: RouteQ
 
 /**
 * @see \App\Http\Controllers\ProfilesController::__invoke
-* @see Http/Controllers/ProfilesController.php:20
+* @see Http/Controllers/ProfilesController.php:16
 * @route '/accounts/profiles'
 */
 ProfilesControllerf00f2f6117326e1887013ece2da0083aForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -65,7 +65,7 @@ ProfilesControllerf00f2f6117326e1887013ece2da0083aForm.get = (options?: RouteQue
 
 /**
 * @see \App\Http\Controllers\ProfilesController::__invoke
-* @see Http/Controllers/ProfilesController.php:20
+* @see Http/Controllers/ProfilesController.php:16
 * @route '/accounts/profiles'
 */
 ProfilesControllerf00f2f6117326e1887013ece2da0083aForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -81,7 +81,7 @@ ProfilesControllerf00f2f6117326e1887013ece2da0083aForm.head = (options?: RouteQu
 ProfilesControllerf00f2f6117326e1887013ece2da0083a.form = ProfilesControllerf00f2f6117326e1887013ece2da0083aForm
 /**
 * @see \App\Http\Controllers\ProfilesController::__invoke
-* @see Http/Controllers/ProfilesController.php:20
+* @see Http/Controllers/ProfilesController.php:16
 * @route '/accounts/profiles/{profile}'
 */
 const ProfilesControlleracc427b26a49b99426b463431a9daa02 = (args: { profile: string | number } | [profile: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -96,7 +96,7 @@ ProfilesControlleracc427b26a49b99426b463431a9daa02.definition = {
 
 /**
 * @see \App\Http\Controllers\ProfilesController::__invoke
-* @see Http/Controllers/ProfilesController.php:20
+* @see Http/Controllers/ProfilesController.php:16
 * @route '/accounts/profiles/{profile}'
 */
 ProfilesControlleracc427b26a49b99426b463431a9daa02.url = (args: { profile: string | number } | [profile: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -123,7 +123,7 @@ ProfilesControlleracc427b26a49b99426b463431a9daa02.url = (args: { profile: strin
 
 /**
 * @see \App\Http\Controllers\ProfilesController::__invoke
-* @see Http/Controllers/ProfilesController.php:20
+* @see Http/Controllers/ProfilesController.php:16
 * @route '/accounts/profiles/{profile}'
 */
 ProfilesControlleracc427b26a49b99426b463431a9daa02.get = (args: { profile: string | number } | [profile: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -133,7 +133,7 @@ ProfilesControlleracc427b26a49b99426b463431a9daa02.get = (args: { profile: strin
 
 /**
 * @see \App\Http\Controllers\ProfilesController::__invoke
-* @see Http/Controllers/ProfilesController.php:20
+* @see Http/Controllers/ProfilesController.php:16
 * @route '/accounts/profiles/{profile}'
 */
 ProfilesControlleracc427b26a49b99426b463431a9daa02.head = (args: { profile: string | number } | [profile: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -143,7 +143,7 @@ ProfilesControlleracc427b26a49b99426b463431a9daa02.head = (args: { profile: stri
 
 /**
 * @see \App\Http\Controllers\ProfilesController::__invoke
-* @see Http/Controllers/ProfilesController.php:20
+* @see Http/Controllers/ProfilesController.php:16
 * @route '/accounts/profiles/{profile}'
 */
 const ProfilesControlleracc427b26a49b99426b463431a9daa02Form = (args: { profile: string | number } | [profile: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -153,7 +153,7 @@ const ProfilesControlleracc427b26a49b99426b463431a9daa02Form = (args: { profile:
 
 /**
 * @see \App\Http\Controllers\ProfilesController::__invoke
-* @see Http/Controllers/ProfilesController.php:20
+* @see Http/Controllers/ProfilesController.php:16
 * @route '/accounts/profiles/{profile}'
 */
 ProfilesControlleracc427b26a49b99426b463431a9daa02Form.get = (args: { profile: string | number } | [profile: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -163,7 +163,7 @@ ProfilesControlleracc427b26a49b99426b463431a9daa02Form.get = (args: { profile: s
 
 /**
 * @see \App\Http\Controllers\ProfilesController::__invoke
-* @see Http/Controllers/ProfilesController.php:20
+* @see Http/Controllers/ProfilesController.php:16
 * @route '/accounts/profiles/{profile}'
 */
 ProfilesControlleracc427b26a49b99426b463431a9daa02Form.head = (args: { profile: string | number } | [profile: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({

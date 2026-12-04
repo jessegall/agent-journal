@@ -39,6 +39,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[TypeScript]
 final class TasksPage extends ListPage
 {
+    public const string COMPONENT = 'tasks/Index';
+
     private const string NEW_TASK = 'task';
 
     public function __construct(
@@ -52,6 +54,11 @@ final class TasksPage extends ListPage
         #[Hidden, FromContainer(ProjectRowLabel::class)]
         public readonly ProjectRowLabel $projectLabels,
     ) {}
+
+    public function component(): string
+    {
+        return self::COMPONENT;
+    }
 
     protected function title(): string
     {

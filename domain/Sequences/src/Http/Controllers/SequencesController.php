@@ -6,8 +6,6 @@ namespace Domain\Sequences\Http\Controllers;
 
 use Domain\Sequences\Http\Pages\SequenceRuns\SequenceRunsPage;
 use Domain\Sequences\Http\Pages\Sequences\SequencesPage;
-use Inertia\Response;
-use Inertia\ResponseFactory;
 
 /**
  * The Sequences pages, rendered from their page objects: the list with nothing chosen, a sequence, the editor of a new
@@ -15,39 +13,37 @@ use Inertia\ResponseFactory;
  */
 final readonly class SequencesController
 {
-    public const string PAGE = 'sequences/Index';
+    public const string PAGE = SequencesPage::COMPONENT;
 
-    public const string RUNS_PAGE = 'sequences/Runs';
+    public const string RUNS_PAGE = SequenceRunsPage::COMPONENT;
 
-    public function __construct(private ResponseFactory $inertia) {}
-
-    public function index(): Response
+    public function index(): SequencesPage
     {
-        return $this->inertia->render(self::PAGE, SequencesPage::from());
+        return SequencesPage::from();
     }
 
-    public function show(): Response
+    public function show(): SequencesPage
     {
-        return $this->inertia->render(self::PAGE, SequencesPage::from());
+        return SequencesPage::from();
     }
 
-    public function create(): Response
+    public function create(): SequencesPage
     {
-        return $this->inertia->render(self::PAGE, SequencesPage::from());
+        return SequencesPage::from();
     }
 
-    public function edit(): Response
+    public function edit(): SequencesPage
     {
-        return $this->inertia->render(self::PAGE, SequencesPage::from());
+        return SequencesPage::from();
     }
 
-    public function runs(): Response
+    public function runs(): SequenceRunsPage
     {
-        return $this->inertia->render(self::RUNS_PAGE, SequenceRunsPage::from());
+        return SequenceRunsPage::from();
     }
 
-    public function run(): Response
+    public function run(): SequenceRunsPage
     {
-        return $this->inertia->render(self::RUNS_PAGE, SequenceRunsPage::from());
+        return SequenceRunsPage::from();
     }
 }

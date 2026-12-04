@@ -46,6 +46,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[TypeScript]
 final class PlansPage extends ListPage
 {
+    public const string COMPONENT = 'plans/Index';
+
     private const string NEW_PLAN = 'plan';
 
     public function __construct(
@@ -66,6 +68,11 @@ final class PlansPage extends ListPage
     ) {}
 
     // ----------[ Resolvers ]----------
+
+    public function component(): string
+    {
+        return self::COMPONENT;
+    }
 
     protected function title(): string
     {

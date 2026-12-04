@@ -5,28 +5,41 @@ declare(strict_types=1);
 namespace App\Http\Pages\Shares;
 
 use App\Http\Pages\Attributes\Resolver;
-use App\Sharing\Data\ShareFiltersData;
+use App\Http\Pages\PageObject;
 use App\Http\Pages\Shares\Resolvers\ShareFiltersResolver;
 use App\Http\Pages\Shares\Resolvers\ShareListResolver;
-use Spatie\LaravelData\Data;
-use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 use App\Http\View\Sharing\ShareList;
+use App\Sharing\Data\ShareFiltersData;
+use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * The Shares page: the owner's shares and proposals by the filters, newest first, a page at a time, with their gateways.
  * No address is ever read for the list.
  */
 #[TypeScript]
-final class SharesPage extends Data
+final class SharesPage extends PageObject
 {
+    public const string COMPONENT = 'sharing/Index';
+
     public function __construct(
         #[Resolver(ShareFiltersResolver::class)]
         public readonly ShareFiltersData $filters,
         #[Resolver(ShareListResolver::class)]
         public readonly ShareList $shares,
     ) {}
+
     public function title(): string
     {
         return 'Shares';
+    }
+
+    public function component(): string
+    {
+        return self::COMPONENT;
+    }
+
+    protected function tabTitle(): string
+    {
+        return $this->title();
     }
 }

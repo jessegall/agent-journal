@@ -6,18 +6,20 @@ namespace App\Http\Pages\ProfileScript;
 
 use App\Http\Pages\Attributes\Resolver;
 use App\Http\Pages\ListPage\Data\FormData;
-use App\Profiles\Data\ProfileScriptData;
+use App\Http\Pages\PageObject;
 use App\Http\Pages\ProfileScript\Resolvers\ProfileScriptResolver;
 use App\Http\Pages\ProfileScript\Resolvers\ScriptProfileKeyResolver;
-use Spatie\LaravelData\Data;
+use App\Profiles\Data\ProfileScriptData;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * The script page of one profile: its draft and the language the editor highlights, completes and checks.
  */
 #[TypeScript]
-final class ProfileScriptPage extends Data
+final class ProfileScriptPage extends PageObject
 {
+    public const string COMPONENT = 'scripts/Index';
+
     public readonly FormData $checkForm;
 
     public readonly FormData $saveForm;
@@ -42,5 +44,15 @@ final class ProfileScriptPage extends Data
     public function title(): string
     {
         return "Script for {$this->profile}";
+    }
+
+    public function component(): string
+    {
+        return self::COMPONENT;
+    }
+
+    protected function tabTitle(): string
+    {
+        return $this->title();
     }
 }

@@ -4,42 +4,36 @@ declare(strict_types=1);
 
 namespace Domain\Documents\Http\Controllers;
 
-use Domain\Documents\Http\Requests\RecordPageRequest;
 use Domain\Documents\Http\Pages\Documents\DocumentsPage;
 use Domain\Documents\Http\Pages\Revision\RevisionPage;
-use Inertia\Response;
-use Inertia\ResponseFactory;
+use Domain\Documents\Http\Requests\RecordPageRequest;
 
 /**
  * The Documents page, rendered from its page object.
  */
 final readonly class DocumentsController
 {
-    public const string PAGE = 'documents/Index';
+    public const string PAGE = DocumentsPage::COMPONENT;
 
-    public const string REVISION_PAGE = 'documents/Revision';
+    public const string REVISION_PAGE = RevisionPage::COMPONENT;
 
-    public function __construct(private ResponseFactory $inertia) {}
-
-    public function index(): Response
+    public function index(): DocumentsPage
     {
-        return $this->inertia->render(self::PAGE, DocumentsPage::from());
+        return DocumentsPage::from();
     }
 
-    public function document(RecordPageRequest $request): Response
+    public function document(RecordPageRequest $request): DocumentsPage
     {
-        return $this->inertia->render(self::PAGE, DocumentsPage::from());
+        return DocumentsPage::from();
     }
 
-    public function report(RecordPageRequest $request): Response
+    public function report(RecordPageRequest $request): DocumentsPage
     {
-        return $this->inertia->render(self::PAGE, DocumentsPage::from());
+        return DocumentsPage::from();
     }
 
-    public function revision(): Response
+    public function revision(): RevisionPage
     {
-        $page = RevisionPage::from();
-
-        return $this->inertia->render(self::REVISION_PAGE, $page)->with('title', $page->title());
+        return RevisionPage::from();
     }
 }

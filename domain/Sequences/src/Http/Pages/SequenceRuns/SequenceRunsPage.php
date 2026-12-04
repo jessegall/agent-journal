@@ -17,19 +17,19 @@ use App\Http\Pages\ListPage\Data\PageNoticeData;
 use App\Http\Pages\ListPage\ListPage;
 use App\Support\ActorNames;
 use Domain\Sequences\Enums\SequenceRunStatus;
-use Domain\Sequences\Http\Requests\SequenceRunsRequest;
-use Domain\Sequences\Models\SequenceRun;
-use Domain\Sequences\Repositories\Support\SequenceRunReader;
 use Domain\Sequences\Http\Pages\SequenceRuns\Resolvers\SequenceRunResolver;
 use Domain\Sequences\Http\Pages\SequenceRuns\Resolvers\SequenceRunRowResolver;
+use Domain\Sequences\Http\Requests\SequenceRunsRequest;
+use Domain\Sequences\Http\View\SequenceRunRow;
+use Domain\Sequences\Http\View\SequenceViews;
+use Domain\Sequences\Models\SequenceRun;
+use Domain\Sequences\Repositories\Support\SequenceRunReader;
 use Illuminate\Database\Eloquent\Builder;
 use Spatie\LaravelData\Attributes\FromContainer;
 use Spatie\LaravelData\Attributes\Hidden;
 use Spatie\LaravelData\Optional;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
-use Domain\Sequences\Http\View\SequenceRunRow;
-use Domain\Sequences\Http\View\SequenceViews;
 
 /**
  * The Runs page: the runs one follower follows, newest first, with a chip for each follower to choose whose, and the
@@ -41,6 +41,8 @@ use Domain\Sequences\Http\View\SequenceViews;
 final class SequenceRunsPage extends ListPage
 {
     use MakesRowsOneByOne;
+
+    public const string COMPONENT = 'sequences/Runs';
 
     private const string FOLLOWER_PARAMETER = 'actor';
 
@@ -58,6 +60,11 @@ final class SequenceRunsPage extends ListPage
         #[Hidden, FromContainer(SequenceRunResolver::class)]
         public readonly SequenceRunResolver $asked,
     ) {}
+
+    public function component(): string
+    {
+        return self::COMPONENT;
+    }
 
     protected function title(): string
     {

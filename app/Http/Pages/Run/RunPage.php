@@ -5,11 +5,11 @@ declare(strict_types=1);
 namespace App\Http\Pages\Run;
 
 use App\Http\Pages\Attributes\Resolver;
-use App\Processes\Data\RunWindowData;
+use App\Http\Pages\PageObject;
 use App\Http\Pages\Run\Resolvers\RunPageRunIdResolver;
 use App\Http\Pages\Run\Resolvers\RunWindowResolver;
+use App\Processes\Data\RunWindowData;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
-use Spatie\LaravelData\Data;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
@@ -17,8 +17,10 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  * of each part's latest assessment; none when the viewer cannot see the run.
  */
 #[TypeScript]
-final class RunPage extends Data
+final class RunPage extends PageObject
 {
+    public const string COMPONENT = 'processes/Run';
+
     public function __construct(
         #[Ulid]
         #[Resolver(RunPageRunIdResolver::class)]
@@ -26,8 +28,19 @@ final class RunPage extends Data
         #[Resolver(RunWindowResolver::class)]
         public readonly RunWindowData|null $run,
     ) {}
+
     public function title(): string
     {
         return "Run {$this->runId}";
+    }
+
+    public function component(): string
+    {
+        return self::COMPONENT;
+    }
+
+    protected function tabTitle(): string
+    {
+        return $this->title();
     }
 }

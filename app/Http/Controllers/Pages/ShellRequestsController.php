@@ -6,31 +6,23 @@ namespace App\Http\Controllers\Pages;
 
 use App\Http\Pages\ShellRequest\ShellRequestPage;
 use App\Http\Pages\ShellRequests\ShellRequestsPage;
-use Inertia\Response;
-use Inertia\ResponseFactory;
 
 /**
  * The command requests pages, rendered from their page objects: the requests waiting for review, and one request.
  */
 final readonly class ShellRequestsController
 {
-    public const string PAGE = 'processes/ShellRequests';
+    public const string PAGE = ShellRequestsPage::COMPONENT;
 
-    public const string REQUEST_PAGE = 'processes/ShellRequest';
+    public const string REQUEST_PAGE = ShellRequestPage::COMPONENT;
 
-    public function __construct(private ResponseFactory $inertia) {}
-
-    public function index(): Response
+    public function index(): ShellRequestsPage
     {
-        $page = ShellRequestsPage::from();
-
-        return $this->inertia->render(self::PAGE, $page)->with('title', $page->title());
+        return ShellRequestsPage::from();
     }
 
-    public function show(): Response
+    public function show(): ShellRequestPage
     {
-        $page = ShellRequestPage::from();
-
-        return $this->inertia->render(self::REQUEST_PAGE, $page)->with('title', $page->title());
+        return ShellRequestPage::from();
     }
 }

@@ -3,6 +3,7 @@ import { RequestPauseReason, RequestStatus, ClassificationStatus, EvidenceSource
 import { RepositoryImportData } from '../connections';
 import { SignInMethod, SignInStatus, AccountRowData, AccountListData } from '../accounts';
 import { ProfileScriptData, ProfileRunStatus, StepStatus } from '../scripts';
+import { LoginInput } from '../web';
 export type AccessRuleType = 'explicit_denial' | 'protected_path' | 'unclassified' | 'operation_grant' | 'scope_grant' | 'not_granted';
 export type AccessType = 'read' | 'search' | 'create' | 'edit' | 'delete' | 'execute' | 'test' | 'build' | 'network' | 'publish' | 'delegate' | 'admin';
 export type AccountListRowData = {
@@ -340,6 +341,7 @@ readonly createdAt: string | null,
 readonly updatedAt: string | null,
 };
 export type GroupSignal = 'TERM' | 'KILL';
+export type HomePage = object;
 export type HookCallResource = {
 readonly id: string,
 readonly agentId: string,
@@ -443,6 +445,9 @@ readonly noMatch: string,
 readonly clearLabel: string,
 };
 export type ListenerLane = 'in-command-transaction' | 'after-commit';
+export type LoginPage = {
+readonly form: LoginInput,
+};
 export type MarkTone = 'own' | 'current-color';
 export type MessageHandlingResource = {
 readonly id: string,

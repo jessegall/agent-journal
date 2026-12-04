@@ -10,14 +10,14 @@ use App\Http\Pages\ListPage\Concerns\MakesRowsOneByOne;
 use App\Http\Pages\ListPage\Data\ListPageRowData;
 use App\Http\Pages\ListPage\Data\PageNoticeData;
 use App\Http\Pages\ListPage\ListPage;
-use App\Profiles\Models\Profile;
 use App\Http\Pages\Profiles\Resolvers\ProfileDetailResolver;
 use App\Http\Pages\Profiles\Resolvers\ProfileSkillsResolver;
+use App\Http\View\Profiles\ProfileDetail;
+use App\Http\View\Profiles\ProfileSkills;
+use App\Profiles\Models\Profile;
 use Illuminate\Database\Eloquent\Builder;
 use Spatie\LaravelData\Optional;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
-use App\Http\View\Profiles\ProfileDetail;
-use App\Http\View\Profiles\ProfileSkills;
 
 /**
  * The Profiles page: every profile, each a kind of subagent, and the one the address names read beside them.
@@ -27,7 +27,14 @@ use App\Http\View\Profiles\ProfileSkills;
 #[TypeScript]
 final class ProfilesPage extends ListPage
 {
+    public function component(): string
+    {
+        return self::COMPONENT;
+    }
+
     use MakesRowsOneByOne;
+
+    public const string COMPONENT = 'profiles/Index';
 
     public function __construct(
         #[Resolver(ProfileDetailResolver::class)]

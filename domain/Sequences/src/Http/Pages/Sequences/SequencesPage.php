@@ -13,19 +13,19 @@ use App\Http\Pages\ListPage\Data\PageActionSetData;
 use App\Http\Pages\ListPage\Data\PageNoticeData;
 use App\Http\Pages\ListPage\ListPage;
 use Domain\Sequences\Data\SequenceEditorPartData;
-use Domain\Sequences\Models\Sequence;
 use Domain\Sequences\Http\Pages\Sequences\Resolvers\RunListOfferResolver;
 use Domain\Sequences\Http\Pages\Sequences\Resolvers\SequenceDetailResolver;
 use Domain\Sequences\Http\Pages\Sequences\Resolvers\SequenceDraftOfferResolver;
 use Domain\Sequences\Http\Pages\Sequences\Resolvers\SequenceEditorResolver;
 use Domain\Sequences\Http\Pages\Sequences\Resolvers\SequenceIdResolver;
+use Domain\Sequences\Http\View\SequenceDetail;
+use Domain\Sequences\Http\View\SequenceViews;
+use Domain\Sequences\Models\Sequence;
 use Illuminate\Database\Eloquent\Builder;
 use Spatie\LaravelData\Attributes\Hidden;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Optional;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
-use Domain\Sequences\Http\View\SequenceDetail;
-use Domain\Sequences\Http\View\SequenceViews;
 
 /**
  * The Sequences page: every sequence, newest first, and beside them the one chosen with its steps, or the editor of a
@@ -37,6 +37,8 @@ use Domain\Sequences\Http\View\SequenceViews;
 final class SequencesPage extends ListPage
 {
     use MakesRowsOneByOne;
+
+    public const string COMPONENT = 'sequences/Index';
 
     public const string NEW_SEQUENCE = 'sequence';
 
@@ -53,6 +55,11 @@ final class SequencesPage extends ListPage
         #[Hidden, Resolver(SequenceIdResolver::class)]
         public readonly string|null $sequenceId,
     ) {}
+
+    public function component(): string
+    {
+        return self::COMPONENT;
+    }
 
     protected function title(): string
     {

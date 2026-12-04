@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace App\Http\Pages\SharePreview;
 
 use App\Http\Pages\Attributes\Resolver;
-use App\Sharing\Data\SharePreviewData;
+use App\Http\Pages\PageObject;
 use App\Http\Pages\SharePreview\Resolvers\SharePreviewResolver;
-use Spatie\LaravelData\Data;
+use App\Sharing\Data\SharePreviewData;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
@@ -15,14 +15,27 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  * record's live share approves its link, the owner's last open preview of it, its live share and open proposals.
  */
 #[TypeScript]
-final class SharePreviewPage extends Data
+final class SharePreviewPage extends PageObject
 {
+    public const string COMPONENT = 'sharing/SharePreview';
+
     public function __construct(
         #[Resolver(SharePreviewResolver::class)]
         public readonly SharePreviewData $preview,
     ) {}
+
     public function title(): string
     {
         return "Share {$this->preview->rootTitle}";
+    }
+
+    public function component(): string
+    {
+        return self::COMPONENT;
+    }
+
+    protected function tabTitle(): string
+    {
+        return $this->title();
     }
 }

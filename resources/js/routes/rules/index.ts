@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition, applyUrlDefaults } from './../../wayfinder'
 /**
 * @see \Domain\Rules\Http\Controllers\RulesController::__invoke
-* @see domain/Rules/src/Http/Controllers/RulesController.php:20
+* @see domain/Rules/src/Http/Controllers/RulesController.php:16
 * @route '/rules'
 */
 export const list = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -16,7 +16,7 @@ list.definition = {
 
 /**
 * @see \Domain\Rules\Http\Controllers\RulesController::__invoke
-* @see domain/Rules/src/Http/Controllers/RulesController.php:20
+* @see domain/Rules/src/Http/Controllers/RulesController.php:16
 * @route '/rules'
 */
 list.url = (options?: RouteQueryOptions) => {
@@ -25,7 +25,7 @@ list.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \Domain\Rules\Http\Controllers\RulesController::__invoke
-* @see domain/Rules/src/Http/Controllers/RulesController.php:20
+* @see domain/Rules/src/Http/Controllers/RulesController.php:16
 * @route '/rules'
 */
 list.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -35,7 +35,7 @@ list.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
 
 /**
 * @see \Domain\Rules\Http\Controllers\RulesController::__invoke
-* @see domain/Rules/src/Http/Controllers/RulesController.php:20
+* @see domain/Rules/src/Http/Controllers/RulesController.php:16
 * @route '/rules'
 */
 list.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -45,7 +45,7 @@ list.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
 /**
 * @see \Domain\Rules\Http\Controllers\RulesController::__invoke
-* @see domain/Rules/src/Http/Controllers/RulesController.php:20
+* @see domain/Rules/src/Http/Controllers/RulesController.php:16
 * @route '/rules'
 */
 const listForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -55,7 +55,7 @@ const listForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
 
 /**
 * @see \Domain\Rules\Http\Controllers\RulesController::__invoke
-* @see domain/Rules/src/Http/Controllers/RulesController.php:20
+* @see domain/Rules/src/Http/Controllers/RulesController.php:16
 * @route '/rules'
 */
 listForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -65,7 +65,7 @@ listForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
 
 /**
 * @see \Domain\Rules\Http\Controllers\RulesController::__invoke
-* @see domain/Rules/src/Http/Controllers/RulesController.php:20
+* @see domain/Rules/src/Http/Controllers/RulesController.php:16
 * @route '/rules'
 */
 listForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({

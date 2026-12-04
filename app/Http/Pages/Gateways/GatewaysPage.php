@@ -5,13 +5,13 @@ declare(strict_types=1);
 namespace App\Http\Pages\Gateways;
 
 use App\Http\Pages\Attributes\Resolver;
-use App\Sharing\Data\GatewayConfigurePartData;
-use App\Sharing\Data\GatewayRevisionData;
 use App\Http\Pages\Gateways\Resolvers\GatewayConfigureResolver;
 use App\Http\Pages\Gateways\Resolvers\GatewayRevisionsResolver;
 use App\Http\Pages\Gateways\Resolvers\SharingRunningResolver;
+use App\Http\Pages\PageObject;
+use App\Sharing\Data\GatewayConfigurePartData;
+use App\Sharing\Data\GatewayRevisionData;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
-use Spatie\LaravelData\Data;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
@@ -19,8 +19,10 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  * it would revoke, and what configuring a gateway offers.
  */
 #[TypeScript]
-final class GatewaysPage extends Data
+final class GatewaysPage extends PageObject
 {
+    public const string COMPONENT = 'sharing/Gateways';
+
     /**
      * @param  list<GatewayRevisionData>  $revisions
      */
@@ -32,8 +34,19 @@ final class GatewaysPage extends Data
         #[Resolver(GatewayConfigureResolver::class)]
         public readonly GatewayConfigurePartData $configure,
     ) {}
+
     public function title(): string
     {
         return 'Share gateways';
+    }
+
+    public function component(): string
+    {
+        return self::COMPONENT;
+    }
+
+    protected function tabTitle(): string
+    {
+        return $this->title();
     }
 }

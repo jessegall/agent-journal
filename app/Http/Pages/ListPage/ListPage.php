@@ -17,6 +17,7 @@ use App\Http\Pages\ListPage\Data\PageActionSetData;
 use App\Http\Pages\ListPage\Data\PageComponentData;
 use App\Http\Pages\ListPage\Data\PageLinkData;
 use App\Http\Pages\ListPage\Data\PageNoticeData;
+use App\Http\Pages\PageObject;
 use BackedEnum;
 use Illuminate\Container\Container;
 use Illuminate\Database\Eloquent\Builder;
@@ -24,7 +25,6 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
 use Spatie\LaravelData\Attributes\Computed;
-use Spatie\LaravelData\Data;
 use Spatie\LaravelData\Optional;
 
 /**
@@ -34,7 +34,7 @@ use Spatie\LaravelData\Optional;
  *
  * @template TItem
  */
-abstract class ListPage extends Data
+abstract class ListPage extends PageObject
 {
     private const int PAGE_SIZE = 50;
 

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Pages\ShellRequests;
 
 use App\Http\Pages\Attributes\Resolver;
+use App\Http\Pages\PageObject;
 use App\Http\Pages\ShellRequests\Resolvers\ShellRequestListResolver;
 use App\Http\Pages\ShellRequests\Resolvers\ShellRequestRulesResolver;
 use App\Http\Pages\ShellRequests\Resolvers\ShellRequestSearchResolver;
@@ -17,14 +18,15 @@ use App\Processes\Data\ClassificationRuleRowData;
 use App\Processes\Enums\RequestSort;
 use App\Shell\Enums\RequestStatus;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
-use Spatie\LaravelData\Data;
 use Spatie\LaravelData\Lazy;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /** The command requests waiting for review and the rules of the selected project. */
 #[TypeScript]
-final class ShellRequestsPage extends Data
+final class ShellRequestsPage extends PageObject
 {
+    public const string COMPONENT = 'processes/ShellRequests';
+
     /** @param Lazy|list<ClassificationRuleRowData> $rules */
     public function __construct(
         #[Resolver(ShellRequestSearchResolver::class)]
@@ -44,5 +46,15 @@ final class ShellRequestsPage extends Data
     public function title(): string
     {
         return 'Command review';
+    }
+
+    public function component(): string
+    {
+        return self::COMPONENT;
+    }
+
+    protected function tabTitle(): string
+    {
+        return $this->title();
     }
 }

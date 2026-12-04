@@ -12,7 +12,7 @@ use Tests\Support\ProgramFixture;
 use Tests\TestCase;
 
 /**
- * Codex's hook after a tool, played from its recorded payload, is answered with the tool's response as the text the
+ * Codex's hook after a tool, played from its recorded payload, is replied to with the tool's response as the text the
  * tool printed.
  */
 #[TestsHook(CodexAdapter::PROTOCOL, HookEvent::PostToolUse)]
@@ -24,7 +24,7 @@ final class CodexAdapterPostToolUseTest extends TestCase
 
     private const string ROUTE = 'hooks.answer';
 
-    public function test_a_finished_shell_command_with_its_printed_text_is_answered(): void
+    public function test_a_finished_shell_command_with_its_printed_text_is_replied_to(): void
     {
         $this->journal->owner()->agent('Lead');
         $payload = ProgramFixture::load('Codex')->sentPayload('tool finished');

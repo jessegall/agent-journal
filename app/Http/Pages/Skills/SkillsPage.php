@@ -36,12 +36,19 @@ final class SkillsPage extends ListPage
 {
     use MakesRowsOneByOne;
 
+    public const string COMPONENT = 'skills/Index';
+
     public function __construct(
         #[Resolver(SkillReaderResolver::class)]
         public readonly SkillReader|Optional $shown,
         #[Hidden, FromContainer(SkillRows::class)]
         public readonly SkillRows $skills,
     ) {}
+
+    public function component(): string
+    {
+        return self::COMPONENT;
+    }
 
     protected function title(): string
     {

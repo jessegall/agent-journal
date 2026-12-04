@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition, applyUrlDefaults } from './../../../../../wayfinder'
 /**
 * @see \App\Http\Controllers\Skills\SkillsController::__invoke
-* @see Http/Controllers/Skills/SkillsController.php:20
+* @see Http/Controllers/Skills/SkillsController.php:16
 * @route '/skills'
 */
 const SkillsController959dc9a14e4c2e5eec51ea9e4fbd8146 = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -16,7 +16,7 @@ SkillsController959dc9a14e4c2e5eec51ea9e4fbd8146.definition = {
 
 /**
 * @see \App\Http\Controllers\Skills\SkillsController::__invoke
-* @see Http/Controllers/Skills/SkillsController.php:20
+* @see Http/Controllers/Skills/SkillsController.php:16
 * @route '/skills'
 */
 SkillsController959dc9a14e4c2e5eec51ea9e4fbd8146.url = (options?: RouteQueryOptions) => {
@@ -25,7 +25,7 @@ SkillsController959dc9a14e4c2e5eec51ea9e4fbd8146.url = (options?: RouteQueryOpti
 
 /**
 * @see \App\Http\Controllers\Skills\SkillsController::__invoke
-* @see Http/Controllers/Skills/SkillsController.php:20
+* @see Http/Controllers/Skills/SkillsController.php:16
 * @route '/skills'
 */
 SkillsController959dc9a14e4c2e5eec51ea9e4fbd8146.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -35,7 +35,7 @@ SkillsController959dc9a14e4c2e5eec51ea9e4fbd8146.get = (options?: RouteQueryOpti
 
 /**
 * @see \App\Http\Controllers\Skills\SkillsController::__invoke
-* @see Http/Controllers/Skills/SkillsController.php:20
+* @see Http/Controllers/Skills/SkillsController.php:16
 * @route '/skills'
 */
 SkillsController959dc9a14e4c2e5eec51ea9e4fbd8146.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -45,7 +45,7 @@ SkillsController959dc9a14e4c2e5eec51ea9e4fbd8146.head = (options?: RouteQueryOpt
 
 /**
 * @see \App\Http\Controllers\Skills\SkillsController::__invoke
-* @see Http/Controllers/Skills/SkillsController.php:20
+* @see Http/Controllers/Skills/SkillsController.php:16
 * @route '/skills'
 */
 const SkillsController959dc9a14e4c2e5eec51ea9e4fbd8146Form = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -55,7 +55,7 @@ const SkillsController959dc9a14e4c2e5eec51ea9e4fbd8146Form = (options?: RouteQue
 
 /**
 * @see \App\Http\Controllers\Skills\SkillsController::__invoke
-* @see Http/Controllers/Skills/SkillsController.php:20
+* @see Http/Controllers/Skills/SkillsController.php:16
 * @route '/skills'
 */
 SkillsController959dc9a14e4c2e5eec51ea9e4fbd8146Form.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -65,7 +65,7 @@ SkillsController959dc9a14e4c2e5eec51ea9e4fbd8146Form.get = (options?: RouteQuery
 
 /**
 * @see \App\Http\Controllers\Skills\SkillsController::__invoke
-* @see Http/Controllers/Skills/SkillsController.php:20
+* @see Http/Controllers/Skills/SkillsController.php:16
 * @route '/skills'
 */
 SkillsController959dc9a14e4c2e5eec51ea9e4fbd8146Form.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -81,7 +81,7 @@ SkillsController959dc9a14e4c2e5eec51ea9e4fbd8146Form.head = (options?: RouteQuer
 SkillsController959dc9a14e4c2e5eec51ea9e4fbd8146.form = SkillsController959dc9a14e4c2e5eec51ea9e4fbd8146Form
 /**
 * @see \App\Http\Controllers\Skills\SkillsController::__invoke
-* @see Http/Controllers/Skills/SkillsController.php:20
+* @see Http/Controllers/Skills/SkillsController.php:16
 * @route '/skills/{skill}'
 */
 const SkillsControllerbc852ec7cdfd511d7803b46eb2795db1 = (args: { skill: string | number } | [skill: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -96,7 +96,7 @@ SkillsControllerbc852ec7cdfd511d7803b46eb2795db1.definition = {
 
 /**
 * @see \App\Http\Controllers\Skills\SkillsController::__invoke
-* @see Http/Controllers/Skills/SkillsController.php:20
+* @see Http/Controllers/Skills/SkillsController.php:16
 * @route '/skills/{skill}'
 */
 SkillsControllerbc852ec7cdfd511d7803b46eb2795db1.url = (args: { skill: string | number } | [skill: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -123,7 +123,7 @@ SkillsControllerbc852ec7cdfd511d7803b46eb2795db1.url = (args: { skill: string | 
 
 /**
 * @see \App\Http\Controllers\Skills\SkillsController::__invoke
-* @see Http/Controllers/Skills/SkillsController.php:20
+* @see Http/Controllers/Skills/SkillsController.php:16
 * @route '/skills/{skill}'
 */
 SkillsControllerbc852ec7cdfd511d7803b46eb2795db1.get = (args: { skill: string | number } | [skill: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -133,7 +133,7 @@ SkillsControllerbc852ec7cdfd511d7803b46eb2795db1.get = (args: { skill: string | 
 
 /**
 * @see \App\Http\Controllers\Skills\SkillsController::__invoke
-* @see Http/Controllers/Skills/SkillsController.php:20
+* @see Http/Controllers/Skills/SkillsController.php:16
 * @route '/skills/{skill}'
 */
 SkillsControllerbc852ec7cdfd511d7803b46eb2795db1.head = (args: { skill: string | number } | [skill: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -143,7 +143,7 @@ SkillsControllerbc852ec7cdfd511d7803b46eb2795db1.head = (args: { skill: string |
 
 /**
 * @see \App\Http\Controllers\Skills\SkillsController::__invoke
-* @see Http/Controllers/Skills/SkillsController.php:20
+* @see Http/Controllers/Skills/SkillsController.php:16
 * @route '/skills/{skill}'
 */
 const SkillsControllerbc852ec7cdfd511d7803b46eb2795db1Form = (args: { skill: string | number } | [skill: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -153,7 +153,7 @@ const SkillsControllerbc852ec7cdfd511d7803b46eb2795db1Form = (args: { skill: str
 
 /**
 * @see \App\Http\Controllers\Skills\SkillsController::__invoke
-* @see Http/Controllers/Skills/SkillsController.php:20
+* @see Http/Controllers/Skills/SkillsController.php:16
 * @route '/skills/{skill}'
 */
 SkillsControllerbc852ec7cdfd511d7803b46eb2795db1Form.get = (args: { skill: string | number } | [skill: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -163,7 +163,7 @@ SkillsControllerbc852ec7cdfd511d7803b46eb2795db1Form.get = (args: { skill: strin
 
 /**
 * @see \App\Http\Controllers\Skills\SkillsController::__invoke
-* @see Http/Controllers/Skills/SkillsController.php:20
+* @see Http/Controllers/Skills/SkillsController.php:16
 * @route '/skills/{skill}'
 */
 SkillsControllerbc852ec7cdfd511d7803b46eb2795db1Form.head = (args: { skill: string | number } | [skill: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({

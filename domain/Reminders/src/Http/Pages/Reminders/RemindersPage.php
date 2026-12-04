@@ -8,13 +8,13 @@ use App\Http\Navigation\Enums\Icon;
 use App\Http\Pages\ListPage\Concerns\MakesRowsOneByOne;
 use App\Http\Pages\ListPage\Data\PageNoticeData;
 use App\Http\Pages\ListPage\ListPage;
+use Domain\Reminders\Http\View\ReminderRowData;
 use Domain\Reminders\Models\Reminder;
 use Domain\Reminders\Repositories\Support\ReminderReader;
 use Illuminate\Database\Eloquent\Builder;
 use Spatie\LaravelData\Attributes\FromContainer;
 use Spatie\LaravelData\Attributes\Hidden;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
-use Domain\Reminders\Http\View\ReminderRowData;
 
 /**
  * The Reminders page: the calling actor's reminders, open ones first by due time, a page at a time, each drawn by the
@@ -27,10 +27,17 @@ final class RemindersPage extends ListPage
 {
     use MakesRowsOneByOne;
 
+    public const string COMPONENT = 'reminders/Index';
+
     public function __construct(
         #[Hidden, FromContainer(ReminderReader::class)]
         public readonly ReminderReader $reminders,
     ) {}
+
+    public function component(): string
+    {
+        return self::COMPONENT;
+    }
 
     protected function title(): string
     {

@@ -120,6 +120,7 @@ readonly createdAt: string | null,
 readonly updatedAt: string | null,
 };
 export type ChatMessageType = 'message' | 'reaction' | 'question' | 'event';
+export type ChatPage = object;
 export type ChatRowsInput = {
 readonly inboxId: string,
 readonly beforeId: string | null,

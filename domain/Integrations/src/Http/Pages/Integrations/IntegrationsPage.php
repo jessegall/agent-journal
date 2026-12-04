@@ -33,6 +33,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[TypeScript]
 final class IntegrationsPage extends ListPage
 {
+    public const string COMPONENT = 'integrations/Index';
+
     public function __construct(
         #[Resolver(GithubConnectionResolver::class)]
         public readonly GithubConnectionData|Optional $github,
@@ -43,6 +45,19 @@ final class IntegrationsPage extends ListPage
         #[Hidden, FromContainer(GithubAccountResolver::class)]
         public readonly GithubAccountResolver $account,
     ) {}
+
+    public function component(): string
+    {
+        return self::COMPONENT;
+    }
+
+    /**
+     * @return list<string>
+     */
+    protected function liveProps(): array
+    {
+        return ['layout', 'github'];
+    }
 
     protected function title(): string
     {

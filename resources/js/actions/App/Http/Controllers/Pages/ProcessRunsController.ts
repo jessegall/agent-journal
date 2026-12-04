@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition, applyUrlDefaults } from './../../../../../wayfinder'
 /**
 * @see \App\Http\Controllers\Pages\ProcessRunsController::runs
-* @see Http/Controllers/Pages/ProcessRunsController.php:26
+* @see Http/Controllers/Pages/ProcessRunsController.php:22
 * @route '/processes/runs'
 */
 export const runs = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -16,7 +16,7 @@ runs.definition = {
 
 /**
 * @see \App\Http\Controllers\Pages\ProcessRunsController::runs
-* @see Http/Controllers/Pages/ProcessRunsController.php:26
+* @see Http/Controllers/Pages/ProcessRunsController.php:22
 * @route '/processes/runs'
 */
 runs.url = (options?: RouteQueryOptions) => {
@@ -25,7 +25,7 @@ runs.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\Pages\ProcessRunsController::runs
-* @see Http/Controllers/Pages/ProcessRunsController.php:26
+* @see Http/Controllers/Pages/ProcessRunsController.php:22
 * @route '/processes/runs'
 */
 runs.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -35,7 +35,7 @@ runs.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
 
 /**
 * @see \App\Http\Controllers\Pages\ProcessRunsController::runs
-* @see Http/Controllers/Pages/ProcessRunsController.php:26
+* @see Http/Controllers/Pages/ProcessRunsController.php:22
 * @route '/processes/runs'
 */
 runs.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -45,7 +45,7 @@ runs.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
 /**
 * @see \App\Http\Controllers\Pages\ProcessRunsController::runs
-* @see Http/Controllers/Pages/ProcessRunsController.php:26
+* @see Http/Controllers/Pages/ProcessRunsController.php:22
 * @route '/processes/runs'
 */
 const runsForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -55,7 +55,7 @@ const runsForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
 
 /**
 * @see \App\Http\Controllers\Pages\ProcessRunsController::runs
-* @see Http/Controllers/Pages/ProcessRunsController.php:26
+* @see Http/Controllers/Pages/ProcessRunsController.php:22
 * @route '/processes/runs'
 */
 runsForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -65,7 +65,7 @@ runsForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
 
 /**
 * @see \App\Http\Controllers\Pages\ProcessRunsController::runs
-* @see Http/Controllers/Pages/ProcessRunsController.php:26
+* @see Http/Controllers/Pages/ProcessRunsController.php:22
 * @route '/processes/runs'
 */
 runsForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -82,7 +82,7 @@ runs.form = runsForm
 
 /**
 * @see \App\Http\Controllers\Pages\ProcessRunsController::run
-* @see Http/Controllers/Pages/ProcessRunsController.php:33
+* @see Http/Controllers/Pages/ProcessRunsController.php:27
 * @route '/processes/runs/{run}'
 */
 export const run = (args: { run: string | number } | [run: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -97,7 +97,7 @@ run.definition = {
 
 /**
 * @see \App\Http\Controllers\Pages\ProcessRunsController::run
-* @see Http/Controllers/Pages/ProcessRunsController.php:33
+* @see Http/Controllers/Pages/ProcessRunsController.php:27
 * @route '/processes/runs/{run}'
 */
 run.url = (args: { run: string | number } | [run: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -124,7 +124,7 @@ run.url = (args: { run: string | number } | [run: string | number ] | string | n
 
 /**
 * @see \App\Http\Controllers\Pages\ProcessRunsController::run
-* @see Http/Controllers/Pages/ProcessRunsController.php:33
+* @see Http/Controllers/Pages/ProcessRunsController.php:27
 * @route '/processes/runs/{run}'
 */
 run.get = (args: { run: string | number } | [run: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -134,7 +134,7 @@ run.get = (args: { run: string | number } | [run: string | number ] | string | n
 
 /**
 * @see \App\Http\Controllers\Pages\ProcessRunsController::run
-* @see Http/Controllers/Pages/ProcessRunsController.php:33
+* @see Http/Controllers/Pages/ProcessRunsController.php:27
 * @route '/processes/runs/{run}'
 */
 run.head = (args: { run: string | number } | [run: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -144,7 +144,7 @@ run.head = (args: { run: string | number } | [run: string | number ] | string | 
 
 /**
 * @see \App\Http\Controllers\Pages\ProcessRunsController::run
-* @see Http/Controllers/Pages/ProcessRunsController.php:33
+* @see Http/Controllers/Pages/ProcessRunsController.php:27
 * @route '/processes/runs/{run}'
 */
 const runForm = (args: { run: string | number } | [run: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -154,7 +154,7 @@ const runForm = (args: { run: string | number } | [run: string | number ] | stri
 
 /**
 * @see \App\Http\Controllers\Pages\ProcessRunsController::run
-* @see Http/Controllers/Pages/ProcessRunsController.php:33
+* @see Http/Controllers/Pages/ProcessRunsController.php:27
 * @route '/processes/runs/{run}'
 */
 runForm.get = (args: { run: string | number } | [run: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -164,7 +164,7 @@ runForm.get = (args: { run: string | number } | [run: string | number ] | string
 
 /**
 * @see \App\Http\Controllers\Pages\ProcessRunsController::run
-* @see Http/Controllers/Pages/ProcessRunsController.php:33
+* @see Http/Controllers/Pages/ProcessRunsController.php:27
 * @route '/processes/runs/{run}'
 */
 runForm.head = (args: { run: string | number } | [run: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -181,7 +181,7 @@ run.form = runForm
 
 /**
 * @see \App\Http\Controllers\Pages\ProcessRunsController::outcome
-* @see Http/Controllers/Pages/ProcessRunsController.php:40
+* @see Http/Controllers/Pages/ProcessRunsController.php:32
 * @route '/processes/runs/{run}/outcome'
 */
 export const outcome = (args: { run: string | number } | [run: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -196,7 +196,7 @@ outcome.definition = {
 
 /**
 * @see \App\Http\Controllers\Pages\ProcessRunsController::outcome
-* @see Http/Controllers/Pages/ProcessRunsController.php:40
+* @see Http/Controllers/Pages/ProcessRunsController.php:32
 * @route '/processes/runs/{run}/outcome'
 */
 outcome.url = (args: { run: string | number } | [run: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -223,7 +223,7 @@ outcome.url = (args: { run: string | number } | [run: string | number ] | string
 
 /**
 * @see \App\Http\Controllers\Pages\ProcessRunsController::outcome
-* @see Http/Controllers/Pages/ProcessRunsController.php:40
+* @see Http/Controllers/Pages/ProcessRunsController.php:32
 * @route '/processes/runs/{run}/outcome'
 */
 outcome.get = (args: { run: string | number } | [run: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -233,7 +233,7 @@ outcome.get = (args: { run: string | number } | [run: string | number ] | string
 
 /**
 * @see \App\Http\Controllers\Pages\ProcessRunsController::outcome
-* @see Http/Controllers/Pages/ProcessRunsController.php:40
+* @see Http/Controllers/Pages/ProcessRunsController.php:32
 * @route '/processes/runs/{run}/outcome'
 */
 outcome.head = (args: { run: string | number } | [run: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -243,7 +243,7 @@ outcome.head = (args: { run: string | number } | [run: string | number ] | strin
 
 /**
 * @see \App\Http\Controllers\Pages\ProcessRunsController::outcome
-* @see Http/Controllers/Pages/ProcessRunsController.php:40
+* @see Http/Controllers/Pages/ProcessRunsController.php:32
 * @route '/processes/runs/{run}/outcome'
 */
 const outcomeForm = (args: { run: string | number } | [run: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -253,7 +253,7 @@ const outcomeForm = (args: { run: string | number } | [run: string | number ] | 
 
 /**
 * @see \App\Http\Controllers\Pages\ProcessRunsController::outcome
-* @see Http/Controllers/Pages/ProcessRunsController.php:40
+* @see Http/Controllers/Pages/ProcessRunsController.php:32
 * @route '/processes/runs/{run}/outcome'
 */
 outcomeForm.get = (args: { run: string | number } | [run: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -263,7 +263,7 @@ outcomeForm.get = (args: { run: string | number } | [run: string | number ] | st
 
 /**
 * @see \App\Http\Controllers\Pages\ProcessRunsController::outcome
-* @see Http/Controllers/Pages/ProcessRunsController.php:40
+* @see Http/Controllers/Pages/ProcessRunsController.php:32
 * @route '/processes/runs/{run}/outcome'
 */
 outcomeForm.head = (args: { run: string | number } | [run: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({

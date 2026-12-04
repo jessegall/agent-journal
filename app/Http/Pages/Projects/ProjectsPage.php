@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Pages\Projects;
 
+use App\Http\Contracts\LivePageProps;
 use App\Http\Navigation\Enums\Icon;
 use App\Http\Pages\Attributes\Resolver;
 use App\Http\Pages\ListPage\Data\ListPageLayoutData;
@@ -12,11 +13,7 @@ use App\Http\Pages\ListPage\Data\PageActionData;
 use App\Http\Pages\ListPage\Data\PageActionSetData;
 use App\Http\Pages\ListPage\Data\PageNoticeData;
 use App\Http\Pages\ListPage\Enums\RowMark;
-use App\Projects\Data\RepositoryImportData;
-use App\Projects\Data\ProjectData;
-use App\Projects\Data\ProjectExportAttemptData;
-use App\Projects\Data\ProjectExportRowData;
-use App\Projects\Data\RepositoryAccountData;
+use App\Http\Pages\PageObject;
 use App\Http\Pages\Projects\Resolvers\GithubAccountResolver;
 use App\Http\Pages\Projects\Resolvers\HostMachineFoldersResolver;
 use App\Http\Pages\Projects\Resolvers\InstallationIsLocalResolver;
@@ -25,12 +22,18 @@ use App\Http\Pages\Projects\Resolvers\ProjectExportAttemptResolver;
 use App\Http\Pages\Projects\Resolvers\ProjectExportRefusalResolver;
 use App\Http\Pages\Projects\Resolvers\ProjectExportsResolver;
 use App\Http\Pages\Projects\Resolvers\ProjectReaderResolver;
+use App\Http\View\Projects\ProjectReader;
+use App\Projects\Data\ProjectData;
+use App\Projects\Data\ProjectExportAttemptData;
+use App\Projects\Data\ProjectExportRowData;
+use App\Projects\Data\RepositoryAccountData;
+use App\Projects\Data\RepositoryImportData;
 use App\Projects\Resources\HostMachineFolderResource;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
-use Spatie\LaravelData\Data;
+use Spatie\LaravelData\Attributes\FromContainer;
+use Spatie\LaravelData\Attributes\Hidden;
 use Spatie\LaravelData\Optional;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
-use App\Http\View\Projects\ProjectReader;
 
 /**
  * The Projects page: every project the owner has, and the one shown read beside them, the first when none was chosen;
@@ -38,8 +41,10 @@ use App\Http\View\Projects\ProjectReader;
  * its script, and whether the journal runs on the browser's machine.
  */
 #[TypeScript]
-final class ProjectsPage extends Data
+final class ProjectsPage extends PageObject
 {
+    public const string COMPONENT = 'projects/Index';
+
     private const string ROUTE = 'connections.projects';
 
     public readonly ListPageLayoutData $layout;
@@ -66,6 +71,8 @@ final class ProjectsPage extends Data
         public readonly RepositoryAccountData $githubAccount,
         #[DataCollectionOf(HostMachineFolderResource::class), Resolver(HostMachineFoldersResolver::class)]
         public readonly array $machineFolders,
+        #[Hidden, FromContainer(ProjectDialogProps::class)]
+        public readonly ProjectDialogProps $dialog,
     ) {
         $this->layout = ListPageLayoutData::forRows(
             $this->title(),
@@ -82,6 +89,40 @@ final class ProjectsPage extends Data
     public function title(): string
     {
         return 'Projects';
+    }
+
+    public function component(): string
+    {
+        return self::COMPONENT;
+    }
+
+    /**
+     * The props a page change reloads while the page is open, such as a folder that became ready.
+     *
+     * @return list<string>
+     */
+    protected function liveProps(): array
+    {
+        return [
+            'projects',
+            'layout',
+            'shown',
+            'exports',
+            'exportAttempt',
+            'exportRefusal',
+            'machineFolders',
+            'githubAccount',
+        ];
+    }
+
+    /**
+     * The folder search the add-project dialog keeps current, on a local installation only.
+     *
+     * @return array<string, mixed>
+     */
+    protected function extraProps(LivePageProps $live): array
+    {
+        return $this->dialog->folderSearch();
     }
 
     /**

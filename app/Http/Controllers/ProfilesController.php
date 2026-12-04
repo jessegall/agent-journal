@@ -5,20 +5,16 @@ declare(strict_types=1);
 namespace App\Http\Controllers;
 
 use App\Http\Pages\Profiles\ProfilesPage;
-use Inertia\Response;
-use Inertia\ResponseFactory;
 
 /**
  * The Profiles page, on its own address and with a profile read beside the list, rendered from its page object.
  */
 final readonly class ProfilesController
 {
-    public const string PAGE = 'profiles/Index';
+    public const string PAGE = ProfilesPage::COMPONENT;
 
-    public function __construct(private ResponseFactory $inertia) {}
-
-    public function __invoke(): Response
+    public function __invoke(): ProfilesPage
     {
-        return $this->inertia->render(self::PAGE, ProfilesPage::from());
+        return ProfilesPage::from();
     }
 }

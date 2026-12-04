@@ -6,19 +6,21 @@ namespace Domain\Documents\Http\Pages\Revision;
 
 use App\Http\Pages\Attributes\Resolver;
 use App\Http\Pages\ListPage\Data\PageActionData;
+use App\Http\Pages\PageObject;
 use App\Http\Pages\ReaderPage\ReaderPage;
 use Domain\Documents\Data\RevisionView;
 use Domain\Documents\Http\Pages\Revision\Resolvers\RevisionBodyResolver;
 use Domain\Documents\Http\Pages\Revision\Resolvers\RevisionResolver;
-use Spatie\LaravelData\Data;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * One saved revision of a document on its own page: the revision and its text as safe HTML.
  */
 #[TypeScript]
-final class RevisionPage extends Data
+final class RevisionPage extends PageObject
 {
+    public const string COMPONENT = 'documents/Revision';
+
     public readonly ReaderPage $reader;
 
     public readonly string $savedLabel;
@@ -58,5 +60,15 @@ final class RevisionPage extends Data
     public function title(): string
     {
         return "Doc {$this->revision->documentNumber}, revision {$this->revision->number}";
+    }
+
+    public function component(): string
+    {
+        return self::COMPONENT;
+    }
+
+    protected function tabTitle(): string
+    {
+        return $this->title();
     }
 }

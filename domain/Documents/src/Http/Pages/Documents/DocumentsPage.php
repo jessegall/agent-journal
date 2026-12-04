@@ -19,11 +19,12 @@ use Domain\Documents\Contracts\Documents\DocumentRepository;
 use Domain\Documents\Contracts\Reports\ReportRepository;
 use Domain\Documents\Data\PublicationCard;
 use Domain\Documents\Enums\AttentionFilter;
+use Domain\Documents\Http\Pages\Documents\Resolvers\DocumentDraftOfferResolver;
+use Domain\Documents\Http\Pages\Documents\Resolvers\RecordViewResolver;
+use Domain\Documents\Http\View\Document\DocumentRecordView;
 use Domain\Documents\Http\View\LibrarySearch;
 use Domain\Documents\Http\View\ReportRecordView;
 use Domain\Documents\Models\LibraryEntry;
-use Domain\Documents\Http\Pages\Documents\Resolvers\DocumentDraftOfferResolver;
-use Domain\Documents\Http\Pages\Documents\Resolvers\RecordViewResolver;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Str;
@@ -31,7 +32,6 @@ use Spatie\LaravelData\Attributes\FromContainer;
 use Spatie\LaravelData\Attributes\Hidden;
 use Spatie\LaravelData\Optional;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
-use Domain\Documents\Http\View\Document\DocumentRecordView;
 
 /**
  * The Documents page: the published documents and reports as one list, newest first, searched by their text and
@@ -42,6 +42,8 @@ use Domain\Documents\Http\View\Document\DocumentRecordView;
 #[TypeScript]
 final class DocumentsPage extends ListPage
 {
+    public const string COMPONENT = 'documents/Index';
+
     public const string NEW_DOCUMENT = 'document';
 
     public const string NEW_REPORT = 'report';
@@ -59,6 +61,11 @@ final class DocumentsPage extends ListPage
         #[Hidden, FromContainer(ProjectRowLabel::class)]
         public readonly ProjectRowLabel $projectLabels,
     ) {}
+
+    public function component(): string
+    {
+        return self::COMPONENT;
+    }
 
     protected function title(): string
     {

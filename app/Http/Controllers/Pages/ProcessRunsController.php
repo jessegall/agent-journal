@@ -4,43 +4,33 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Pages;
 
+use App\Http\Pages\Run\RunPage;
 use App\Http\Pages\RunList\RunListPage;
 use App\Http\Pages\RunOutcome\RunOutcomePage;
-use App\Http\Pages\Run\RunPage;
-use Inertia\Response;
-use Inertia\ResponseFactory;
 
 /**
  * The process runs pages, rendered from their page objects: the runs, one run, and a run's outcome.
  */
 final readonly class ProcessRunsController
 {
-    public const string RUNS_PAGE = 'processes/Index';
+    public const string RUNS_PAGE = RunListPage::COMPONENT;
 
-    public const string RUN_PAGE = 'processes/Run';
+    public const string RUN_PAGE = RunPage::COMPONENT;
 
-    public const string OUTCOME_PAGE = 'processes/RunOutcome';
+    public const string OUTCOME_PAGE = RunOutcomePage::COMPONENT;
 
-    public function __construct(private ResponseFactory $inertia) {}
-
-    public function runs(): Response
+    public function runs(): RunListPage
     {
-        $page = RunListPage::from();
-
-        return $this->inertia->render(self::RUNS_PAGE, $page)->with('title', $page->title());
+        return RunListPage::from();
     }
 
-    public function run(): Response
+    public function run(): RunPage
     {
-        $page = RunPage::from();
-
-        return $this->inertia->render(self::RUN_PAGE, $page)->with('title', $page->title());
+        return RunPage::from();
     }
 
-    public function outcome(): Response
+    public function outcome(): RunOutcomePage
     {
-        $page = RunOutcomePage::from();
-
-        return $this->inertia->render(self::OUTCOME_PAGE, $page)->with('title', $page->title());
+        return RunOutcomePage::from();
     }
 }

@@ -14,13 +14,13 @@ use Domain\Rules\Data\RuleView;
 use Domain\Rules\Http\Pages\Rules\Resolvers\MissingRuleResolver;
 use Domain\Rules\Http\Pages\Rules\Resolvers\RuleViewResolver;
 use Domain\Rules\Http\Requests\RulesRequest;
+use Domain\Rules\Http\View\RuleListSearch;
 use Domain\Rules\Models\Rule;
 use Domain\Rules\Repositories\RuleRepository;
 use Illuminate\Database\Eloquent\Builder;
 use Spatie\LaravelData\Attributes\FromContainer;
 use Spatie\LaravelData\Attributes\Hidden;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
-use Domain\Rules\Http\View\RuleListSearch;
 
 /**
  * The Rules page: every rule, searched and paged newest first, and the one chosen read beside the list.
@@ -32,6 +32,8 @@ final class RulesPage extends ListPage
 {
     use MakesRowsOneByOne;
 
+    public const string COMPONENT = 'rules/Index';
+
     public function __construct(
         #[Resolver(RuleViewResolver::class)]
         public readonly RuleView|null $selected,
@@ -42,6 +44,11 @@ final class RulesPage extends ListPage
         #[Hidden, FromContainer(RuleRepository::class)]
         public readonly RuleRepository $rules,
     ) {}
+
+    public function component(): string
+    {
+        return self::COMPONENT;
+    }
 
     protected function title(): string
     {
