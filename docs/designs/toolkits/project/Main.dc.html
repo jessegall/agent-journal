@@ -261,7 +261,7 @@ class Component extends DCLogic {
       c, profiles: profileRows, toolkits, b,
       editing, viewing: !editing,
       meta: 'journal-worker · revision ' + rev + (editing ? ' · editing' : ' applied'),
-      applyLabel: 'Apply revision ' + (rev + 1),
+      applyLabel: 'Save',
       onCount: chosen.length + ' of ' + catalog.length + ' on',
       hasUpdate: s.pythonRev === 3 && chosen.includes('python-toolkit') && !(editing && s.draftPythonRev === 4),
       begin: () => this.setState({ editing: true, draft: [...s.applied], draftPythonRev: s.pythonRev }),

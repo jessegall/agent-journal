@@ -77,23 +77,27 @@ body{margin:0}
         <h2 class="truncate" style="margin: 0; font-size: 16px; font-weight: 600; min-width: 0">{{e.label}}</h2>
         <span class="truncate" style="font-size: 12px; color: {{c.text3}}">{{e.meta}}</span>
         <span style="flex: 1"></span>
-        <sc-if value="{{e.isLocal}}" hint-placeholder-val="{{ false }}">
-          <button type="button" aria-label="Retire" title="Retire" onClick="{{retire}}" style="display: grid; place-items: center; width: 24px; height: 24px; border: 0; border-radius: 6px; background: transparent; color: {{c.text2}}; cursor: pointer"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="12" height="3" rx=".8"></rect><path d="M3 6v7h10V6M6.5 9h3"></path></svg></button>
-          <a href="Editor.dc.html" style="display: inline-flex; align-items: center; height: 24px; padding: 0 9px; border: 1px solid {{c.border2}}; border-radius: 7px; font-size: 12px; color: {{c.text}}; text-decoration: none">Copy</a>
-          <a href="Editor.dc.html" style="display: inline-flex; align-items: center; height: 24px; padding: 0 9px; border-radius: 7px; font-size: 12px; background: {{c.brand}}; color: {{c.onBrand}}; text-decoration: none">Edit</a>
-        </sc-if>
-        <sc-if value="{{e.isShipped}}" hint-placeholder-val="{{ true }}">
-          <a href="Editor.dc.html" style="display: inline-flex; align-items: center; height: 24px; padding: 0 9px; border-radius: 7px; font-size: 12px; background: {{c.brand}}; color: {{c.onBrand}}; text-decoration: none">Copy</a>
-        </sc-if>
+        <div style="position: relative; display: flex">
+          <button type="button" aria-label="More" title="More" aria-haspopup="menu" aria-expanded="{{readerMenuExpanded}}" onClick="{{toggleReaderMenu}}" style="display: grid; place-items: center; width: 24px; height: 24px; border: 0; border-radius: 6px; background: {{readerMenuBg}}; color: {{c.text2}}; cursor: pointer"><svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><circle cx="8" cy="3.5" r="1.2"></circle><circle cx="8" cy="8" r="1.2"></circle><circle cx="8" cy="12.5" r="1.2"></circle></svg></button>
+          <sc-if value="{{isReaderMenu}}" hint-placeholder-val="{{ false }}">
+            <div role="menu" aria-label="{{e.label}}" style="position: absolute; top: 30px; right: 0; z-index: 2; width: 180px; padding: 4px; border: 1px solid {{c.border2}}; border-radius: 9px; background: {{c.raised}}; box-shadow: 0 6px 20px rgba(0,0,0,.14)">
+              <a role="menuitem" href="Editor.dc.html" style="display: flex; align-items: center; gap: 8px; height: 28px; padding: 0 8px; border-radius: 6px; font-size: 12.5px; color: {{c.text2}}; text-decoration: none"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="5" width="8.5" height="8.5" rx="1.5"></rect><path d="M11 5V3.5A1 1 0 0 0 10 2.5H3.5a1 1 0 0 0-1 1V10a1 1 0 0 0 1 1H5"></path></svg>Copy</a>
+              <sc-if value="{{e.isLocal}}" hint-placeholder-val="{{ false }}">
+                <a role="menuitem" href="Editor.dc.html" style="display: flex; align-items: center; gap: 8px; height: 28px; padding: 0 8px; border-radius: 6px; font-size: 12.5px; color: {{c.text2}}; text-decoration: none"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.5 2.8l2.7 2.7L6 12.7H3.3V10z"></path></svg>Edit</a>
+                <button type="button" role="menuitem" onClick="{{archive}}" style="display: flex; width: 100%; align-items: center; gap: 8px; height: 28px; padding: 0 8px; border: 0; border-radius: 6px; background: transparent; font: inherit; font-size: 12.5px; color: {{c.text2}}; text-align: left; cursor: pointer"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="12" height="3" rx=".8"></rect><path d="M3 6v7h10V6M6.5 9h3"></path></svg>Archive</button>
+              </sc-if>
+            </div>
+          </sc-if>
+        </div>
       </header>
       <div style="max-width: 760px; padding: 14px 16px 32px; display: flex; flex-direction: column; gap: 18px">
         <p style="margin: 0; font-size: 12px; color: {{c.text3}}">{{e.about}}</p>
         <sc-if value="{{isRetireAsk}}" hint-placeholder-val="{{ false }}">
           <div role="alert" style="display: flex; flex-direction: column; gap: 8px; padding: 12px; border: 1px solid {{c.line}}; border-radius: 8px; font-size: 12px; color: {{c.danger}}">
-            <span>Data tools cannot be retired while 2 profiles use it: Researcher (revision 6) and Debugger (revision 3). Turn it off in those profiles, then retire it again. Builds made with it stay readable.</span>
+            <span>Data tools cannot be archived while 2 profiles use it: Researcher (revision 6) and Debugger (revision 3). Turn it off in those profiles, then archive it again. Builds made with it stay readable.</span>
             <span style="display: flex; gap: 8px">
               <a href="Main.dc.html" style="display: inline-flex; align-items: center; height: 24px; padding: 0 9px; border: 1px solid {{c.border2}}; border-radius: 7px; font-size: 12px; color: {{c.text}}; text-decoration: none">Open Researcher</a>
-              <button type="button" onClick="{{retire}}" style="height: 24px; padding: 0 9px; border: 0; border-radius: 7px; font: inherit; font-size: 12px; background: transparent; color: {{c.text2}}; cursor: pointer">Close</button>
+              <button type="button" onClick="{{closeArchive}}" style="height: 24px; padding: 0 9px; border: 0; border-radius: 7px; font: inherit; font-size: 12px; background: transparent; color: {{c.text2}}; cursor: pointer">Close</button>
             </span>
           </div>
         </sc-if>
@@ -157,7 +161,7 @@ class Component extends DCLogic {
     const counts = { toolkits: E.filter((x) => x.type === 'toolkit').length, tools: 18, sections: 9, local: E.filter((x) => x.origin === 'Local').length };
     const pass = { toolkits: (x) => x.type === 'toolkit', tools: (x) => x.type === 'tool', sections: (x) => x.type === 'section', local: (x) => x.origin === 'Local' }[this.state.filter];
     const shown = E.filter(pass).filter((x) => q === '' || (x.label + ' ' + x.key).toLowerCase().includes(q));
-    const pickOf = (k) => () => this.setState({ picked: k, retireAsk: false });
+    const pickOf = (k) => () => this.setState({ picked: k, retireAsk: false, readerMenu: false });
     const rows = shown.map((x) => ({
       label: x.label, line: x.key + ' · ' + x.origin.toLowerCase() + ' · ' + x.line,
       isKit: x.type === 'toolkit', isTool: x.type === 'tool', isSection: x.type === 'section',
@@ -208,7 +212,10 @@ class Component extends DCLogic {
       isEmpty: shown.length === 0, isShown: Boolean(p), isGone: !p,
       pager: shown.length === 0 ? '' : '1–' + shown.length + ' of ' + shown.length,
       isRetireAsk: Boolean(this.state.retireAsk) && p && p.key === 'data-tools',
-      retire: () => this.setState({ retireAsk: !this.state.retireAsk }),
+      archive: () => this.setState({ retireAsk: true, readerMenu: false }),
+      closeArchive: () => this.setState({ retireAsk: false }),
+      isReaderMenu: Boolean(this.state.readerMenu), readerMenuExpanded: this.state.readerMenu ? 'true' : 'false', readerMenuBg: this.state.readerMenu ? c.sel : 'transparent',
+      toggleReaderMenu: () => this.setState({ readerMenu: !this.state.readerMenu }),
       type: (ev) => this.setState({ query: ev.target.value }),
       isMenu, menuExpanded: isMenu ? 'true' : 'false', toggleMenu: () => this.setState({ menu: !this.state.menu }),
     };
