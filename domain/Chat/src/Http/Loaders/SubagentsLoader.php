@@ -24,7 +24,7 @@ final readonly class SubagentsLoader
         $parent = Agent::findExisting($input->agentId);
         $childCounts = [];
 
-        foreach (Agent::findChildrenOf($parent) as $child) {
+        foreach (Agent::findChildrenForChat($parent) as $child) {
             $childCounts[$child->id] = $child->children_count;
         }
 

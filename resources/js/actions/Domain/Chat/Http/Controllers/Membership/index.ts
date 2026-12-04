@@ -5,6 +5,7 @@ import RemoveParticipantController from './RemoveParticipantController'
 import TransferChatController from './TransferChatController'
 import LeaveChatController from './LeaveChatController'
 import CloseChatController from './CloseChatController'
+import RemoveChatController from './RemoveChatController'
 
 const Membership = {
     CreateGroupChatController: Object.assign(CreateGroupChatController, CreateGroupChatController),
@@ -14,6 +15,7 @@ const Membership = {
     TransferChatController: Object.assign(TransferChatController, TransferChatController),
     LeaveChatController: Object.assign(LeaveChatController, LeaveChatController),
     CloseChatController: Object.assign(CloseChatController, CloseChatController),
+    RemoveChatController: Object.assign(RemoveChatController, RemoveChatController),
 }
 
 export default Membership

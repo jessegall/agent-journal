@@ -1,11 +1,11 @@
-import { reactive, ref, watch } from "vue";
+import { reactive, ref } from "vue";
 import type { Ref } from "vue";
 import { keepStoredJson, readStoredJson } from "@shared/browserStorage";
 
 /**
  * The chats one user keeps open: the tabs in their order, and the same chats the most recently used first.
  */
-export type OpenChats = { agentIds: string[]; recent: string[] };
+export type OpenChats = { agentIds: string[]; recent: string[]; foldedAgentIds: string[] };
 
 /**
  * The tab closed last, with the place it had, until it is brought back or its notice is dismissed.
@@ -28,9 +28,11 @@ function readKept(key: string): OpenChats {
 
             const agentIds = read.agentIds.filter((id) => typeof id === "string");
             const recent = (Array.isArray(read.recent) ? read.recent : []).filter((id) => agentIds.includes(id));
+            const folded = Array.isArray(read.foldedAgentIds) ? read.foldedAgentIds : [];
+            const foldedAgentIds = [...new Set(folded.filter((id) => typeof id === "string" && !agentIds.includes(id)))];
 
-            return { agentIds, recent: [...recent, ...agentIds.filter((id) => !recent.includes(id))] };
-        }) ?? { agentIds: [], recent: [] }
+            return { agentIds, recent: [...recent, ...agentIds.filter((id) => !recent.includes(id))], foldedAgentIds };
+        }) ?? { agentIds: [], recent: [], foldedAgentIds: [] }
     );
 }
 
@@ -47,25 +49,34 @@ export function useOpenChats(viewerId: string) {
 
     if (known === undefined) {
         stores.set(key, chats);
-        watch(
-            () => ({ agentIds: chats.agentIds, recent: chats.recent }),
-            (tabs) => keepStoredJson("local", key, tabs),
-            { deep: true },
-        );
+    }
+
+    function keep(): void {
+        keepStoredJson("local", key, chats);
     }
 
     function open(agentId: string): void {
+        chats.foldedAgentIds = chats.foldedAgentIds.filter((id) => id !== agentId);
+
         if (!chats.agentIds.includes(agentId)) {
             chats.agentIds = [...chats.agentIds, agentId];
         }
 
         chats.recent = [agentId, ...chats.recent.filter((id) => id !== agentId)];
+
+        if (closed.value?.agentId === agentId) {
+            forgetClosed();
+        }
+
+        keep();
     }
 
     function close(agentId: string, name: string): void {
         closed.value = { agentId, name, place: chats.agentIds.indexOf(agentId) };
+        chats.foldedAgentIds = [agentId, ...chats.foldedAgentIds.filter((id) => id !== agentId)];
         chats.agentIds = chats.agentIds.filter((id) => id !== agentId);
         chats.recent = chats.recent.filter((id) => id !== agentId);
+        keep();
     }
 
     // The tab closed last comes back at the place it had, as the least recently used.
@@ -79,12 +90,26 @@ export function useOpenChats(viewerId: string) {
         const others = chats.agentIds.filter((id) => id !== tab.agentId);
         chats.agentIds = [...others.slice(0, tab.place), tab.agentId, ...others.slice(tab.place)];
         chats.recent = [...chats.recent.filter((id) => id !== tab.agentId), tab.agentId];
+        chats.foldedAgentIds = chats.foldedAgentIds.filter((id) => id !== tab.agentId);
         closed.value = null;
+        keep();
+    }
+
+    function discard(agentIds: string[]): void {
+        chats.agentIds = chats.agentIds.filter((id) => !agentIds.includes(id));
+        chats.recent = chats.recent.filter((id) => !agentIds.includes(id));
+        chats.foldedAgentIds = chats.foldedAgentIds.filter((id) => !agentIds.includes(id));
+
+        if (closed.value && agentIds.includes(closed.value.agentId)) {
+            forgetClosed();
+        }
+
+        keep();
     }
 
     function forgetClosed(): void {
         closed.value = null;
     }
 
-    return { chats, closed, open, close, restore, forgetClosed };
+    return { chats, closed, open, close, restore, forgetClosed, discard };
 }

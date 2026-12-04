@@ -168,6 +168,12 @@ final class Agent extends JournalModel implements
 
     // ----------[ Mutations ]----------
 
+    /** @param list<string> $agentIds */
+    public static function hideFromChatLists(array $agentIds): void
+    {
+        self::query()->whereKey($agentIds)->update(['is_hidden_from_chat' => true]);
+    }
+
     /**
      * Works in this set of projects from its next start, as the assignment decided, its records owned by the main one;
      * an empty set leaves it in scratch.
@@ -567,14 +573,15 @@ final class Agent extends JournalModel implements
     }
 
     /**
-     * The agents the parent dispatched, oldest first, each with how many it dispatched in turn.
+     * The agents in the parent's chat list, oldest first, with their visible children counted.
      *
      * @return list<self>
      */
-    public static function findChildrenOf(self $parent): array
+    public static function findChildrenForChat(self $parent): array
     {
-        $children = self::query()->childrenOf([$parent->id])->withCount('children')->byCreatedAt()
-            ->limit(self::CHILD_LIMIT)->get();
+        $children = self::query()->childrenOf([$parent->id])->visibleInChatLists()
+            ->withCount(['children' => fn (Builder $query) => $query->visibleInChatLists()])
+            ->byCreatedAt()->limit(self::CHILD_LIMIT)->get();
 
         return array_values($children->all());
     }
@@ -688,6 +695,13 @@ final class Agent extends JournalModel implements
     protected function childrenOf(Builder $query, array $parentIds): void
     {
         $query->whereIn('parent_agent_id', $parentIds);
+    }
+
+    /** @param Builder<self> $query */
+    #[Scope]
+    protected function visibleInChatLists(Builder $query): void
+    {
+        $query->where($query->getModel()->qualifyColumn('is_hidden_from_chat'), false);
     }
 
     /**

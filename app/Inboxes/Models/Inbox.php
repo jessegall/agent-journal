@@ -12,6 +12,7 @@ use App\Inboxes\Events\InboxForwardingStarted;
 use App\Inboxes\Events\InboxMessageNumberTaken;
 use App\Inboxes\Events\InboxNameBound;
 use App\Inboxes\Events\InboxOpened;
+use App\Inboxes\Events\InboxRemovalRequested;
 use App\Inboxes\Resources\InboxResource;
 use App\Mcp\Concerns\BoundedReads;
 use App\Mcp\Concerns\Linkable;
@@ -34,6 +35,7 @@ use PhpOption\Option;
  * @property string|null $name
  * @property string $label
  * @property bool $forwards_members
+ * @property bool $is_removing
  * @property int $last_message_number
  * @property CarbonImmutable|null $created_at
  * @property CarbonImmutable|null $updated_at
@@ -60,6 +62,7 @@ final class Inbox extends JournalModel implements Assignee, LabelledInbox, Reada
     {
         return [
             'forwards_members' => 'boolean',
+            'is_removing' => 'boolean',
             'last_message_number' => 'integer',
         ];
     }
@@ -81,6 +84,13 @@ final class Inbox extends JournalModel implements Assignee, LabelledInbox, Reada
     }
 
     // ----------[ Mutations ]----------
+
+    public function beginRemoval(): void
+    {
+        $this->is_removing = true;
+        $this->saveAndAssert();
+        $this->raise(new InboxRemovalRequested($this->id));
+    }
 
     /**
      * Binds the operational name to this inbox, so lookups by that name find it whoever its members are.
@@ -190,6 +200,13 @@ final class Inbox extends JournalModel implements Assignee, LabelledInbox, Reada
     }
 
     // ----------[ Scopes ]----------
+
+    /** @param Builder<self> $query */
+    #[Scope]
+    protected function availableForChat(Builder $query): void
+    {
+        $query->where('is_removing', false);
+    }
 
     /**
      * The inbox the member set's address names.

@@ -47,7 +47,7 @@ final readonly class ChatDirectory
      */
     public function attached(string $inboxId): Inbox
     {
-        $inbox = Inbox::query()->whereKey($inboxId)->first();
+        $inbox = Inbox::query()->availableForChat()->whereKey($inboxId)->first();
 
         if ($inbox === null || ! InboxMember::isAttached($inbox->id, $this->actors->actor())) {
             throw ChatUnavailable::notAttached($inboxId);
@@ -64,6 +64,15 @@ final readonly class ChatDirectory
     public function assertManages(string $inboxId): void
     {
         $this->inboxes->assertCanManage($inboxId);
+    }
+
+    public function lockForRemoval(string $inboxId): Inbox
+    {
+        $this->assertManages($inboxId);
+
+        return self::conversations()->whereKey($inboxId)->lockForUpdate()->firstOr(
+            fn () => throw ChatUnavailable::notAttached($inboxId),
+        );
     }
 
     /**
@@ -108,6 +117,6 @@ final readonly class ChatDirectory
         $agentInboxes = Agent::query()->defaultInboxIds();
         $userInboxes = User::query()->defaultInboxIds();
 
-        return Inbox::query()->unnamed()->withoutIds($agentInboxes)->withoutIds($userInboxes);
+        return Inbox::query()->availableForChat()->unnamed()->withoutIds($agentInboxes)->withoutIds($userInboxes);
     }
 }

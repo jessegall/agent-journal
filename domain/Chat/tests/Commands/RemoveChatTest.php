@@ -1,0 +1,70 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Chat\Tests\Commands;
+
+use App\Agents\Models\Agent;
+use App\Agents\Models\AgentSession;
+use App\Inboxes\Models\Inbox;
+use App\Messages\Models\Message;
+use App\Sessions\Jobs\StopDepartingSession;
+use Domain\Chat\Commands\RemoveChat\RemoveChatCommand;
+use Domain\Chat\Commands\StartChat\StartChatCommand;
+use Domain\Chat\Jobs\FinishChatRemoval;
+use Domain\Chat\Tests\TestCase;
+use Illuminate\Support\Facades\Queue;
+use Tests\Support\CommitsHookRows;
+use Tests\Support\Entries\Attributes\TestsCommand;
+
+#[TestsCommand(RemoveChatCommand::class)]
+final class RemoveChatTest extends TestCase
+{
+    use CommitsHookRows;
+
+    private const array TABLES = ['agent_stacks', 'agent_stops', 'shell_receipts'];
+
+    public function test_removal_waits_for_the_agent_tree_to_stop_and_keeps_other_chats(): void
+    {
+        $this->journal->owner()->installProfiles()->installInboxes()
+            ->agent('Lead')->subagent('Lead', 'Reader')->subagent('Reader', 'Scout')->idleAgent('Writer');
+        $chat = $this->chatWith('Lead');
+        $kept = $this->chatWith('Writer');
+        $childChat = $this->journal->agentCalled('Reader')->findInboxSharedWithParent();
+        $grandchildChat = $this->journal->agentCalled('Scout')->findInboxSharedWithParent();
+        $this->assertNotNull($childChat);
+        $this->assertNotNull($grandchildChat);
+
+        Queue::fake([StopDepartingSession::class, FinishChatRemoval::class]);
+        $this->journal->asOwner(new RemoveChatCommand($chat));
+
+        $this->assertTrue(Inbox::findById($chat)->is_removing);
+        Queue::assertPushed(StopDepartingSession::class, 3);
+
+        foreach (['Lead', 'Reader', 'Scout'] as $name) {
+            $this->assertTrue($this->journal->agentCalled($name)->refresh()->isRetired());
+            $this->assertTrue($this->journal->sessionOf($name)->refresh()->isDeparting());
+        }
+
+        $removal = Queue::pushed(FinishChatRemoval::class)->sole();
+        $this->app->call([$removal, 'handle']);
+
+        $removed = [$chat, $childChat->id, $grandchildChat->id];
+        $this->assertFalse(Inbox::query()->whereKey($removed)->exists());
+        $this->assertFalse(Message::query()->inInboxes($removed)->exists());
+        $this->assertTrue(Inbox::query()->whereKey($kept)->exists());
+        $this->assertFalse(Agent::query()->visibleInChatLists()->whereKey($removal->agentIds)->exists());
+
+        foreach (['Lead', 'Reader', 'Scout'] as $name) {
+            $this->assertNull(AgentSession::findLiveOf($this->journal->agentCalled($name)->id));
+        }
+    }
+
+    private function chatWith(string $name): string
+    {
+        return $this->journal->asOwner(new StartChatCommand([
+            $this->journal->actorCalled('Owner'),
+            $this->journal->actorCalled($name),
+        ], firstMessage: 'Read this.'));
+    }
+}
