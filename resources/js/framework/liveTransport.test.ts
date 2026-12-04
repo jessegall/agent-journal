@@ -117,9 +117,9 @@ describe("liveTransport", () => {
     });
 
     it("reports connected only once the channel is signed in to, and lost when the transport drops", async () => {
-        const { attachLiveConnection, onLiveStatusChange } = await transport();
+        const { attachLiveConnection, liveTransport } = await transport();
         const statuses: boolean[] = [];
-        onLiveStatusChange((connected) => statuses.push(connected));
+        liveTransport.onStatusChange?.((connected) => statuses.push(connected));
         const connection = connectionFor("u1");
 
         attachLiveConnection(connection);

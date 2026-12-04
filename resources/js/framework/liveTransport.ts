@@ -126,14 +126,12 @@ export const liveTransport: LiveTransport = {
         };
     },
     socketId: () => attachment.connection?.socketId() ?? null,
+    onStatusChange(callback) {
+        statusListeners.add(callback);
+
+        return () => statusListeners.delete(callback);
+    },
 };
-
-/** Journal schedules its own catch-up reads alongside reads triggered by individual events. */
-export function onLiveStatusChange(callback: (connected: boolean) => void): () => void {
-    statusListeners.add(callback);
-
-    return () => statusListeners.delete(callback);
-}
 
 /**
  * Hands the transport the tab's connection, or none after sign-out: every wanted listener leaves the old one, binds

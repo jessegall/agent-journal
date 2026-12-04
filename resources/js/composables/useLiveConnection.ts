@@ -8,7 +8,13 @@ import { attachLiveConnection } from "@/framework/liveTransport";
 import { liveTrace } from "./liveTrace";
 import { clearProtectedViews, purge } from "./protectedView";
 import { followNotificationsSignal, reconcileNotifications, stopFollowingNotifications } from "./useNotifications";
-import { forgetPageChanges, markShownPropsDirty, useLiveVisits } from "./usePageChanges";
+import {
+    forgetPageChanges,
+    markDirty,
+    markShownPropsDirty,
+    restoreDeferredAfterReconnect,
+    useLiveVisits,
+} from "./usePageChanges";
 
 /**
  * Where the tab's live connection stands: connecting until the transport and the private channel are both signed in
@@ -22,21 +28,32 @@ export class LiveConnectionState {
 
     readonly generation = ref(0);
 
+    private hasSubscribed = false;
+
+    /**
+     * The channel is signed in to. The first time, one catch-up read covers what changed before it; after a reconnect
+     * Inertia's own read also restores the deferred views cleared on loss.
+     */
     subscribed(): void {
         this.generation.value++;
         this.stage.value = "subscribed";
+
+        if (!this.hasSubscribed) {
+            this.hasSubscribed = true;
+            markDirty();
+
+            return;
+        }
+
+        restoreDeferredAfterReconnect();
     }
 
     /**
      * The transport went away: what protected views show is cleared at once, and read again once signed in again.
      */
     lost(): void {
-        const wasSubscribed = this.stage.value === "subscribed";
         this.stage.value = "connecting";
-
-        if (wasSubscribed) {
-            clearProtectedViews();
-        }
+        clearProtectedViews();
     }
 
     refused(): void {
@@ -45,6 +62,11 @@ export class LiveConnectionState {
 
     restart(): void {
         this.stage.value = "connecting";
+    }
+
+    changeViewer(): void {
+        this.hasSubscribed = false;
+        this.restart();
     }
 }
 
@@ -134,6 +156,7 @@ export function useLiveConnection(): void {
         connection = undefined;
         attachLiveConnection(null);
         forgetPageChanges();
+        state.changeViewer();
 
         if (userId !== undefined) {
             open(userId);
