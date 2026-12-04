@@ -19,7 +19,6 @@ body{margin:0}
     <div role="menu" aria-label="Lady Lovelace" style="width: 220px; padding: 4px; border: 1px solid #dcd8d3; border-radius: 9px; background: #f7f6f4; box-shadow: 0 6px 20px rgba(28,26,24,.12)">
       <button type="button" role="menuitem" style="display: flex; width: 100%; align-items: center; gap: 8px; height: 28px; padding: 0 8px; border: 0; border-radius: 6px; background: #e8e5e1; font: inherit; color: #4a4540; text-align: left">Open chat</button>
       <button type="button" role="menuitem" style="display: flex; width: 100%; align-items: center; gap: 8px; height: 28px; padding: 0 8px; border: 0; border-radius: 6px; background: transparent; font: inherit; color: #4a4540; text-align: left">Rename…</button>
-      <button type="button" role="menuitem" style="display: flex; width: 100%; align-items: center; gap: 8px; height: 28px; padding: 0 8px; border: 0; border-radius: 6px; background: transparent; font: inherit; color: #4a4540; text-align: left">Switch model…</button>
       <button type="button" role="menuitem" style="display: flex; width: 100%; align-items: center; gap: 8px; height: 28px; padding: 0 8px; border: 0; border-radius: 6px; background: transparent; font: inherit; color: #4a4540; text-align: left">Stop…</button>
       <div style="height: 1px; margin: 4px 0; background: #e9e6e2"></div>
       <button type="button" role="menuitem" style="display: flex; width: 100%; align-items: center; gap: 8px; height: 28px; padding: 0 8px; border: 0; border-radius: 6px; background: transparent; font: inherit; color: #bf4f3d; text-align: left">Delete…</button>
@@ -43,15 +42,16 @@ body{margin:0}
   </div>
 
   <div style="display: flex; flex-direction: column; gap: 6px">
-    <p style="margin: 0; font-size: 10.5px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: #625c56">Switch model</p>
-    <div role="dialog" aria-label="Switch model" style="width: 260px; padding: 4px; border: 1px solid #dcd8d3; border-radius: 9px; background: #f7f6f4; box-shadow: 0 6px 20px rgba(28,26,24,.12)">
-      <p style="margin: 0; padding: 6px 8px 4px; font-size: 10.5px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: #625c56">Claude Code</p>
-      <button type="button" role="menuitemradio" aria-checked="true" style="display: flex; width: 100%; align-items: center; gap: 8px; height: 28px; padding: 0 8px; border: 0; border-radius: 6px; background: #e8e5e1; font: inherit; color: #1c1a18; text-align: left"><span style="flex: 1">Opus 5.5</span><svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.8 8.3l2.6 2.6 5.8-6.1"></path></svg></button>
-      <button type="button" role="menuitemradio" aria-checked="false" style="display: flex; width: 100%; align-items: center; height: 28px; padding: 0 8px; border: 0; border-radius: 6px; background: transparent; font: inherit; color: #4a4540; text-align: left">Sonnet 5.5</button>
-      <button type="button" role="menuitemradio" aria-checked="false" style="display: flex; width: 100%; align-items: center; height: 28px; padding: 0 8px; border: 0; border-radius: 6px; background: transparent; font: inherit; color: #4a4540; text-align: left">Haiku 5.5</button>
-      <div style="height: 1px; margin: 4px 0; background: #e9e6e2"></div>
-      <p style="margin: 0; padding: 4px 8px 6px; font-size: 12px; color: #625c56">A running session restarts on the new model. Its chat and tasks stay.</p>
+    <p style="margin: 0; font-size: 10.5px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: #625c56">Program, model, effort (in the reader)</p>
+    <div style="display: flex; flex-direction: column; gap: 3px; width: 200px">
+      <span style="font-size: 11px; color: #625c56">Program</span>
+      <button type="button" aria-haspopup="listbox" aria-expanded="true" style="display: flex; align-items: center; height: 28px; padding: 0 8px; border: 1px solid #c9c4be; border-radius: 8px; background: #ffffff; font: inherit; font-size: 12.5px; color: #1c1a18; text-align: left"><span style="flex: 1">Claude Code</span><svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="#625c56" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 6.5 8 10l3.5-3.5"></path></svg></button>
+      <div role="listbox" aria-label="Program" style="padding: 4px; border: 1px solid #dcd8d3; border-radius: 9px; background: #f7f6f4; box-shadow: 0 6px 20px rgba(28,26,24,.12)">
+        <div role="option" aria-selected="true" style="display: flex; align-items: center; height: 28px; padding: 0 8px; border-radius: 6px; background: #e8e5e1; color: #1c1a18"><span style="flex: 1">Claude Code</span><svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.8 8.3l2.6 2.6 5.8-6.1"></path></svg></div>
+        <div role="option" aria-selected="false" style="display: flex; align-items: center; height: 28px; padding: 0 8px; border-radius: 6px; color: #4a4540">Codex</div>
+      </div>
     </div>
+    <p style="margin: 0; font-size: 12px; color: #625c56">A new program also picks that program's models; Model and Effort list only what the chosen program offers. A live session restarts on the change and shows Restarting with a Spinner until it is back; its chat, tasks and history stay, and the old session goes into Session history.</p>
   </div>
 
   <div style="display: flex; flex-direction: column; gap: 6px">

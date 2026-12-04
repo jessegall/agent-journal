@@ -15,7 +15,7 @@ body{margin:0}
 .truncate{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 </style>
 </helmet>
-<div style="display: flex; flex-wrap: wrap; width: 100%; min-height: 900px; box-sizing: border-box; background: {{c.bg}}; color: {{c.text}}; font-family: Geist, -apple-system, 'Segoe UI', system-ui, sans-serif; font-size: 13px; line-height: 1.45">
+<div style="display: flex; flex-wrap: wrap; width: 100%; min-height: 1000px; box-sizing: border-box; background: {{c.bg}}; color: {{c.text}}; font-family: Geist, -apple-system, 'Segoe UI', system-ui, sans-serif; font-size: 13px; line-height: 1.45">
   <section aria-label="Agents" style="flex: 1 1 460px; max-width: 460px; min-width: 0; border-right: 1px solid {{c.line}}; display: flex; flex-direction: column">
     <header style="display: flex; align-items: center; gap: 8px; height: 52px; padding: 0 16px; border-bottom: 1px solid {{c.line}}; box-sizing: border-box">
       <h1 style="margin: 0; font-size: 16px; font-weight: 600">Agents</h1>
@@ -45,7 +45,6 @@ body{margin:0}
       <span style="display: inline-flex; align-items: center; gap: 5px; height: 20px; padding: 0 7px; border-radius: 4px; background: {{c.chip}}; font-size: 11.5px; color: {{c.text2}}; white-space: nowrap"><span style="width: 6px; height: 6px; border-radius: 50%; background: {{a.stateColor}}"></span>{{a.stateLabel}}</span>
       <span style="flex: 1"></span>
       <button type="button" aria-label="Rename" title="Rename" style="display: grid; place-items: center; width: 24px; height: 24px; border: 0; border-radius: 6px; background: transparent; color: {{c.text2}}; cursor: pointer"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.5 2.8l2.7 2.7L6 12.7H3.3V10z"></path></svg></button>
-      <button type="button" aria-label="Switch model" title="Switch model" style="display: grid; place-items: center; width: 24px; height: 24px; border: 0; border-radius: 6px; background: transparent; color: {{c.text2}}; cursor: pointer"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h7M12.5 5H13M3 11h1M6.5 11H13"></path><circle cx="11" cy="5" r="1.5"></circle><circle cx="5" cy="11" r="1.5"></circle></svg></button>
       <sc-if value="{{a.isLive}}" hint-placeholder-val="{{ true }}">
         <button type="button" aria-label="Stop" title="Stop" style="display: grid; place-items: center; width: 24px; height: 24px; border: 0; border-radius: 6px; background: transparent; color: {{c.text2}}; cursor: pointer"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" aria-hidden="true"><path d="M8 2.5v5"></path><path d="M4.6 4.6a5 5 0 1 0 6.8 0"></path></svg></button>
       </sc-if>
@@ -64,6 +63,17 @@ body{margin:0}
     </header>
     <div style="max-width: 760px; padding: 14px 16px 24px; display: flex; flex-direction: column; gap: 18px">
       <p style="margin: 0; font-size: 12px; color: {{c.text3}}">{{a.who}}</p>
+      <section aria-label="Runs on" style="display: flex; flex-direction: column; gap: 6px">
+        <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px">
+          <sc-for list="{{a.settings}}" as="set" hint-placeholder-count="3">
+            <div style="display: flex; flex-direction: column; gap: 3px; min-width: 0">
+              <span style="font-size: 11px; color: {{c.text3}}">{{set.label}}</span>
+              <button type="button" aria-haspopup="listbox" aria-label="{{set.aria}}" style="display: flex; align-items: center; gap: 6px; height: 28px; padding: 0 8px; border: 1px solid {{c.border3}}; border-radius: 8px; background: {{c.bg}}; font: inherit; font-size: 12.5px; color: {{c.text}}; text-align: left; cursor: pointer"><span class="truncate" style="flex: 1">{{set.value}}</span><svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="color: {{c.text3}}"><path d="M4.5 6.5 8 10l3.5-3.5"></path></svg></button>
+            </div>
+          </sc-for>
+        </div>
+        <p style="margin: 0; font-size: 12px; color: {{c.text3}}">{{a.settingsNote}}</p>
+      </section>
       <dl style="margin: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 24px">
         <sc-for list="{{a.facts}}" as="fact" hint-placeholder-count="8">
           <div style="display: flex; flex-direction: column; gap: 1px; min-width: 0">
@@ -92,11 +102,20 @@ body{margin:0}
           </sc-for>
         </section>
       </sc-for>
+      <section style="display: flex; flex-direction: column">
+        <h3 style="margin: 0 0 4px; font-size: 10.5px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: {{c.text3}}">Subagents <span style="font-weight: 400">{{a.subCount}}</span></h3>
+        <sc-if value="{{a.hasNoSubs}}" hint-placeholder-val="{{ false }}">
+          <p style="margin: 0; padding: 6px 0; font-size: 12px; color: {{c.text4}}">It started no agents.</p>
+        </sc-if>
+        <sc-for list="{{a.subs}}" as="sub" hint-placeholder-count="2">
+          <dc-import name="AgentRow" row="{{sub}}" theme="{{theme}}" hint-size="100%,50px"></dc-import>
+        </sc-for>
+      </section>
     </div>
   </section>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["light","dark"],"default":"light"},"$preview":{"width":1280,"height":900}}'>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["light","dark"],"default":"light"},"$preview":{"width":1280,"height":1000}}'>
 class Component extends DCLogic {
   constructor(props) { super(props); this.state = { picked: 1, filter: 'active' }; }
   renderVals() {
@@ -113,20 +132,26 @@ class Component extends DCLogic {
       { id: 6, number: 51350, name: 'Dr Nightingale', state: 'failed', program: 'Claude Code', model: 'Opus 5.5', effort: 'High', project: 'notes', profile: 'journal-debugger', when: '3h', created: 'Yesterday 09:12', reason: 'The container stopped: out of memory' },
       { id: 7, number: 51204, name: 'Lord Kelvin', state: 'stopped', program: 'Claude Code', model: 'Opus 5.5', effort: 'High', project: 'site', profile: 'journal-worker', when: '2d', created: '2 Dec 14:20' },
       { id: 8, number: 50987, name: 'Madame Curie', state: 'stopped', program: 'Claude Code', model: 'Sonnet 5.5', effort: 'Medium', project: 'notes', profile: 'journal-researcher', when: '5d', created: '29 Nov 08:55' },
+      { id: 9, parent: 1, number: 51420, name: 'Sir Babbage', state: 'running', program: 'Claude Code', model: 'Sonnet 5.5', effort: 'Medium', project: 'agent-journal-6', profile: 'journal-researcher', when: 'now', created: 'Today 12:40' },
+      { id: 10, parent: 1, number: 51415, name: 'Mr Faraday', state: 'stopped', program: 'Codex', model: 'gpt-5.5', effort: 'Low', project: 'agent-journal-6', profile: 'journal-code-reviewer', when: '35m', created: 'Today 12:20' },
+      { id: 11, parent: 2, number: 51399, name: 'Dr Somerville', state: 'idle', program: 'Claude Code', model: 'Haiku 5.5', effort: 'Low', project: 'agent-journal-6', profile: 'journal-planner', when: '20m', created: 'Today 11:50' },
     ];
     const live = (s) => s === 'running' || s === 'idle' || s === 'waiting';
-    const shown = this.state.filter === 'active' ? agents.filter((x) => live(x.state)) : agents;
-    const rows = shown.map((x) => ({
+    const rowOf = (x) => ({
       name: x.name, when: x.when, state: x.state,
       line: x.reason ?? [x.program, x.model, x.project].join(' · '),
       look: x.id === this.state.picked ? 'selected' : '',
       pick: () => this.setState({ picked: x.id }),
-    }));
-    const filters = [['active', 'Active', agents.filter((x) => live(x.state)).length], ['all', 'All', agents.length]].map(([key, label, count]) => {
+    });
+    const tops = agents.filter((x) => !x.parent);
+    const shown = this.state.filter === 'active' ? tops.filter((x) => live(x.state)) : tops;
+    const rows = shown.map(rowOf);
+    const filters = [['active', 'Active', tops.filter((x) => live(x.state)).length], ['all', 'All', tops.length]].map(([key, label, count]) => {
       const on = this.state.filter === key;
       return { label, count, selected: on ? 'true' : 'false', bg: on ? c.bg : 'transparent', color: on ? c.text : c.text2, pick: () => this.setState({ filter: key }) };
     });
     const p = agents.find((x) => x.id === this.state.picked) ?? agents[0];
+    const parent = agents.find((x) => x.id === p.parent);
     const labels = { running: 'Working', idle: 'Idle', waiting: 'Waits on you', stopped: 'Stopped', failed: 'Stopped with an error' };
     const colors = { running: c.work, idle: c.idle, waiting: c.waiting, stopped: c.idle, failed: c.danger };
     const isLive = live(p.state);
@@ -135,33 +160,46 @@ class Component extends DCLogic {
       { tag: '4908', label: 'Agents page on the list page layout', line: working ? 'Started 40 min ago · plan 212, phase 2' : 'Started yesterday · plan 212, phase 2', isNow: working },
       { tag: '4907', label: 'Each resource registers one list item', line: 'Waits on task 4908', isNow: false },
     ];
+    const other = p.program === 'Codex' ? 'Claude Code' : 'Codex';
+    const otherModel = other === 'Codex' ? 'gpt-5.5' : 'Opus 5.5';
+    const lastEnd = p.reason ?? (isLive ? 'running' : 'stopped by you');
+    const history = [
+      { tag: '#3', label: p.program + ' · ' + p.model, line: 'Session 7c1e9a42 · 12:04 → ' + (isLive ? 'now · running' : p.when + ' ago · ' + lastEnd) },
+      { tag: '#2', label: other + ' · ' + otherModel, line: 'Session 3b80d5f1 · 11:16 → 11:58 · switched to ' + p.program },
+      { tag: '#1', label: p.program + ' · ' + p.model, line: 'Session e2a4c07d · 11:02 → 11:16 · context full, continued in a new session' },
+    ];
+    const subs = agents.filter((x) => x.parent === p.id).map(rowOf);
     const a = {
       name: p.name,
       stateLabel: labels[p.state],
       stateColor: colors[p.state],
       isLive,
-      who: 'Agent ' + p.number + ' · started by you from the ' + p.profile + ' profile',
+      who: 'Agent ' + p.number + ' · started by ' + (parent ? parent.name : 'you') + ' from the ' + p.profile + ' profile',
+      settings: [
+        { label: 'Program', aria: 'Program: ' + p.program, value: p.program },
+        { label: 'Model', aria: 'Model: ' + p.model, value: p.model },
+        { label: 'Effort', aria: 'Effort: ' + p.effort, value: p.effort },
+      ],
+      settingsNote: isLive ? 'A change restarts its session on the new program or model; its chat, tasks and history stay.' : 'Its next session starts on these.',
       facts: [
-        { label: 'Program', value: p.program }, { label: 'Model', value: p.model + ' · ' + p.effort + ' effort' },
         { label: 'Project', value: p.project }, { label: 'Profile', value: p.profile },
-        { label: 'Created', value: p.created }, { label: 'Last worked', value: p.when === 'now' ? 'Working now' : p.when + ' ago' },
+        { label: 'Started by', value: parent ? parent.name : 'You' }, { label: 'Created', value: p.created },
+        { label: 'Last worked', value: p.when === 'now' ? 'Working now' : p.when + ' ago' },
       ],
       sections: [
         { title: 'Tasks', count: String(tasks.length), items: tasks, isEmpty: tasks.length === 0, empty: 'No tasks.' },
-        { title: 'Chats', count: '2', isEmpty: false, empty: '', items: [
+        { title: 'Chats', count: '1', isEmpty: false, empty: '', items: [
           { tag: 'chat', label: 'Agents page design', line: 'With you · last message 3 min ago' },
-          { tag: 'chat', label: 'Helper: Sir Babbage', line: 'With a helper it started · ended' },
         ] },
-        { title: 'Sessions', count: '3', isEmpty: false, empty: '', items: [
-          { tag: '#3', label: isLive ? 'Running since 12:04' : 'Ended ' + p.when + ' ago', line: p.reason ?? (isLive ? '52 min · ' + p.model : 'Stopped by you · 1 h 10 min') },
-          { tag: '#2', label: 'Ended today 11:58', line: 'Restarted for a model switch · 40 min' },
-          { tag: '#1', label: 'Ended today 11:16', line: 'Compacted twice · 14 min' },
-        ] },
+        { title: 'Session history', count: String(history.length), items: history, isEmpty: false, empty: '' },
       ],
+      subs,
+      subCount: String(subs.length),
+      hasNoSubs: subs.length === 0,
     };
     const isOpenMenu = Boolean(this.state.openMenu);
     return {
-      c, theme, rows, filters, count: String(agents.length), a,
+      c, theme, rows, filters, count: String(tops.length), a,
       isOpenMenu, openExpanded: isOpenMenu ? 'true' : 'false',
       openChoices: [
         { label: 'Open chat', isChat: true, isTerm: false, isActivity: false },
