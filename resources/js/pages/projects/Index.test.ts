@@ -43,14 +43,14 @@ const shop = { id: "p-shop", key: "shop", label: "Shop" };
 const reader: ProjectReader = {
     project: shop,
     assigned: {
-        agents: [{ id: "a-reader", name: "Reader", line: "Works in its own worktree", worksHere: true, mode: "worktree" }],
+        agents: [{ id: "a-reader", name: "Reader", line: "Works in its own worktree", worksHere: true, mode: "worktree", isMain: true }],
         page: 1,
         lastPage: 1,
     },
     others: {
         agents: [
-            { id: "a-writer", name: "Writer", line: "Works in scratch", worksHere: false, mode: null },
-            { id: "a-mover", name: "Mover", line: "Works in another project", worksHere: false, mode: null },
+            { id: "a-writer", name: "Writer", line: "Works in scratch", worksHere: false, mode: null, isMain: false },
+            { id: "a-mover", name: "Mover", line: "Works in another project", worksHere: false, mode: null, isMain: false },
         ],
         page: 1,
         lastPage: 1,

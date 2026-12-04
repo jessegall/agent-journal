@@ -1,6 +1,7 @@
 import ChatController from './ChatController'
 import SendMessageController from './SendMessageController'
 import StartAgentChatController from './StartAgentChatController'
+import ChangeAgentProjectsController from './ChangeAgentProjectsController'
 import ReadShownController from './ReadShownController'
 import ReactController from './ReactController'
 import SetAgentDispatchController from './SetAgentDispatchController'
@@ -13,6 +14,7 @@ const Controllers = {
     ChatController: Object.assign(ChatController, ChatController),
     SendMessageController: Object.assign(SendMessageController, SendMessageController),
     StartAgentChatController: Object.assign(StartAgentChatController, StartAgentChatController),
+    ChangeAgentProjectsController: Object.assign(ChangeAgentProjectsController, ChangeAgentProjectsController),
     ReadShownController: Object.assign(ReadShownController, ReadShownController),
     ReactController: Object.assign(ReactController, ReactController),
     SetAgentDispatchController: Object.assign(SetAgentDispatchController, SetAgentDispatchController),

@@ -1,4 +1,4 @@
-import { ProfileResource, SessionActivityStatus, DispatchSetting, StatusActionType, AgentPresence, AgentAction, UploadResource, RunningCommandData } from '../core';
+import { ProfileResource, ProjectChoiceData, SessionActivityStatus, DispatchSetting, StatusActionType, AgentPresence, AgentAction, RestartSetting, AgentProjectResource, UploadResource, RunningCommandData } from '../core';
 import { DockCardEnvelope } from '../shared';
 export type AgentDispatchInput = {
 readonly agentId: string,
@@ -42,6 +42,8 @@ readonly scratchFolderDescription: string,
 readonly canDispatch: boolean,
 readonly canDispatchNative: boolean,
 readonly canEditDispatch: boolean,
+readonly canEditProjects: boolean,
+readonly pendingRestart: RestartSetting[],
 };
 export type AgentPageCursorData = {
 readonly afterAgentId: string,
@@ -50,6 +52,14 @@ readonly afterActiveAt: string | null,
 export type AgentPageData = {
 readonly agents: AgentOptionData[],
 readonly next: AgentPageCursorData | null,
+};
+export type AgentProjectsData = {
+readonly agentId: string,
+readonly revision: number,
+readonly assigned: AgentProjectResource[],
+readonly choices: ProjectChoiceData[],
+readonly isTerminal: boolean,
+readonly terminalPath: string | null,
 };
 export type AgentStatusData = {
 readonly sessionStatus: SessionActivityStatus,
@@ -221,6 +231,8 @@ readonly updatedAt: string | null,
 export type NewChatPage = {
 readonly profiles: ProfileResource[],
 readonly selectedProfileKey: string,
+readonly projectChoices: ProjectChoiceData[],
+readonly selectedProjectId: string | null,
 };
 export type PartType = 'stack' | 'row' | 'group' | 'disclosure' | 'title' | 'subtitle' | 'state-label' | 'counted-progress' | 'indeterminate-progress' | 'duration' | 'console-output' | 'messages-excerpt' | 'button';
 export type ParticipantData = {

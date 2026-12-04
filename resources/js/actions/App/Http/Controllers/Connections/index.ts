@@ -6,6 +6,7 @@ import LocalFolderSearchController from './LocalFolderSearchController'
 import ConfirmLocalFolderController from './ConfirmLocalFolderController'
 import ConnectProjectFolderController from './ConnectProjectFolderController'
 import GiveProjectToAgentController from './GiveProjectToAgentController'
+import TakeProjectFromAgentController from './TakeProjectFromAgentController'
 import RemoveProjectController from './RemoveProjectController'
 import ReattachProjectFolderController from './ReattachProjectFolderController'
 import RemoveProjectWorktreeController from './RemoveProjectWorktreeController'
@@ -22,6 +23,7 @@ const Connections = {
     ConfirmLocalFolderController: Object.assign(ConfirmLocalFolderController, ConfirmLocalFolderController),
     ConnectProjectFolderController: Object.assign(ConnectProjectFolderController, ConnectProjectFolderController),
     GiveProjectToAgentController: Object.assign(GiveProjectToAgentController, GiveProjectToAgentController),
+    TakeProjectFromAgentController: Object.assign(TakeProjectFromAgentController, TakeProjectFromAgentController),
     RemoveProjectController: Object.assign(RemoveProjectController, RemoveProjectController),
     ReattachProjectFolderController: Object.assign(ReattachProjectFolderController, ReattachProjectFolderController),
     RemoveProjectWorktreeController: Object.assign(RemoveProjectWorktreeController, RemoveProjectWorktreeController),
