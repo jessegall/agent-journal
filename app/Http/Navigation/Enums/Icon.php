@@ -26,4 +26,5 @@ enum Icon: string
     case Project = 'folder';
     case File = 'file';
     case Back = 'back';
+    case Add = 'plus';
 }
