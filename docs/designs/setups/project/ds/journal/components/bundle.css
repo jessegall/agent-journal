@@ -289,3 +289,24 @@
 .jr-setup-mark.good { background: color-mix(in srgb, var(--tone-good) 12%, transparent); color: var(--tone-good); }
 .jr-setup-actions { display: flex; align-items: center; gap: 8px; }
 .jr-setup-foot { position: absolute; left: 0; right: 0; bottom: 0; display: flex; height: 64px; align-items: center; justify-content: center; font-size: var(--text-small); color: var(--text-3); }
+
+/* ResourceItem.vue: one record as it shows everywhere (a project, a repository): its icon tile, its name and its line. */
+.jr-resource-item { display: flex; min-width: 0; align-items: center; gap: 10px; }
+.jr-resource-tile { display: grid; width: 24px; height: 24px; flex-shrink: 0; place-items: center; border-radius: var(--radius-field); border: 1px solid var(--line); background: var(--chip); color: var(--text-2); }
+.jr-resource-item.one .jr-resource-tile { width: 20px; height: 20px; }
+.jr-resource-text { display: flex; min-width: 0; flex-direction: column; }
+.jr-resource-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text); }
+.jr-resource-line { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--text-badge); color: var(--text-3); }
+.jr-list.boxed { overflow: hidden; border: 1px solid var(--line); border-radius: var(--radius-field); background: var(--bg); }
+.jr-list.boxed > .jr-row:last-child { border-bottom: 0 !important; }
+/* A Select whose options are ResourceItems: the options keep 10 px from the panel's left edge. */
+.jr-select-panel.resources { width: 100%; max-width: none; }
+.jr-select-panel.resources .jr-menu-item { padding: 6px 8px 6px 10px !important; }
+.jr-select.wide { width: 100%; }
+
+/* TerminalBlock's action in its bar, such as Copy, on the terminal's dark ground. */
+.jr-terminal-action { display: inline-flex; height: 22px; align-items: center; gap: 5px; border-radius: var(--radius-control); padding: 0 8px; font-size: var(--text-small); color: var(--term-text, #e9e6e2); }
+.jr-terminal-action:hover { background: color-mix(in srgb, var(--term-text, #e9e6e2) 12%, transparent); }
+.jr-terminal-bar .jr-grow { flex: 1; }
+.jr-setup-bar .jr-grow, .jr-setup-actions .jr-grow { flex: 1; }
+.jr-row .jr-grow { min-width: 0; flex: 1; }

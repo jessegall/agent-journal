@@ -2,36 +2,20 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Add project: connecting the chosen folder</title>
+<title>Connecting a chosen folder</title>
 <script src="./support.js"></script>
 <link rel="stylesheet" href="ds/journal/components/bundle.css">
-<link rel="stylesheet" href="journal.css">
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="setups.css">
 </head>
 <body>
 <x-dc>
 <helmet><style>body{margin:0}</style></helmet>
-<div class="jl" style="width: 620px; height: 640px">
-<div class="jr-dialog ap-dialog" role="dialog" aria-label="Connecting agent-journal">
-  <div class="jr-dialog-header">
-    <h2 class="jr-dialog-title">Add project</h2>
-  </div>
-  <div class="ap-body">
-    <div class="ap-center">
-      <span class="jr-spinner large" role="status" aria-label="Connecting" style="margin-bottom: 12px"></span>
-      <p class="ap-center-title">Connecting agent-journal</p>
-      <p class="ap-center-text ap-mono">/Users/octo/code/agent-journal</p>
-      <p class="ap-center-text" style="margin-top: 8px">The journal makes the folder reachable for agents. This takes a few seconds.</p>
-    </div>
-  </div>
-  <div class="jr-dialog-footer">
-    <a class="jr-button ghost md" href="DialogWays.dc.html">Cancel</a>
-  </div>
-</div>
-</div>
+<dc-import name="AddProject" screen="connecting" hosted="{{no}}" dark="{{no}}" hint-size="620px,640px"></dc-import>
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":620,"height":640}}'>
 class Component extends DCLogic {
-  renderVals() { return {}; }
+  renderVals() { return { yes: true, no: false }; }
 }
 </script>
 </body>

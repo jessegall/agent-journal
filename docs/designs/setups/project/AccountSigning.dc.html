@@ -2,16 +2,16 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Use your local project, found</title>
+<title>Signing in to an account</title>
 <script src="./support.js"></script>
 <link rel="stylesheet" href="ds/journal/components/bundle.css">
-<link rel="stylesheet" href="journal.css">
+<link rel="stylesheet" href="tokens.css">
 <link rel="stylesheet" href="setups.css">
 </head>
 <body>
 <x-dc>
 <helmet><style>body{margin:0}</style></helmet>
-<dc-import name="Setup" step="found" hosted="{{yes}}" dark="{{no}}" hint-size="1280px,800px"></dc-import>
+<dc-import name="Setup" step="signing" hosted="{{yes}}" dark="{{no}}" many="{{no}}" hint-size="1280px,800px"></dc-import>
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":800}}'>
 class Component extends DCLogic {

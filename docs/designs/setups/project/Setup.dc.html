@@ -5,23 +5,23 @@
 <title>Welcome setup</title>
 <script src="./support.js"></script>
 <link rel="stylesheet" href="ds/journal/components/bundle.css">
-<link rel="stylesheet" href="journal.css">
+<link rel="stylesheet" href="tokens.css">
 <link rel="stylesheet" href="setups.css">
 </head>
 <body>
 <x-dc>
 <helmet><style>body{margin:0}</style></helmet>
-<div class="{{rootClass}}" style="width: 1280px; height: 800px; position: relative">
+<div class="{{rootClass}}" style="width: 1280px; height: 800px">
+<div class="jr-setup">
   <header class="jr-setup-bar">
-    <span class="su-mark"><svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 2.5h7.5v11H4zM6.5 5.5h3M6.5 8h3"/></svg></span>
     <span class="jr-setup-name">{{setupName}}</span>
-    <span class="ap-spacer"></span>
+    <span class="jr-grow"></span>
     <sc-if value="{{showSteps}}" hint-placeholder-val="{{true}}">
       <div class="jr-setup-steps" role="img" aria-label="{{stepLabel}}">
         <sc-for list="{{dots}}" as="dot" hint-placeholder-count="3"><span class="{{dot.cls}}"></span></sc-for>
       </div>
     </sc-if>
-    <span class="ap-spacer"></span>
+    <span class="jr-grow"></span>
     <sc-if value="{{canDismiss}}" hint-placeholder-val="{{true}}">
       <button type="button" class="jr-button ghost sm">Not right now</button>
     </sc-if>
@@ -30,10 +30,9 @@
   <main class="jr-setup-main">
     <sc-if value="{{isStart}}" hint-placeholder-val="{{false}}">
       <div class="jr-setup-col center">
-        <div class="jr-setup-mark"><svg width="22" height="22" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 2.5h7.5v11H4zM6.5 5.5h3M6.5 8h3"/></svg></div>
         <div class="jr-setup-head center">
           <h1 class="jr-setup-title">Welcome to your journal</h1>
-          <p class="jr-setup-lead">Agents work on your projects here. Start by connecting the project you want them to work on. It takes a minute.</p>
+          <p class="jr-setup-lead">Agents work on your projects here. Start by connecting a project. It takes a minute.</p>
         </div>
         <div class="jr-setup-actions">
           <button type="button" class="jr-button primary md" onClick="{{goConnect}}">Connect a project</button>
@@ -44,8 +43,8 @@
     <sc-if value="{{isConnect}}" hint-placeholder-val="{{true}}">
       <div class="jr-setup-col">
         <div class="jr-setup-head">
-          <h1 class="jr-setup-title">Connect a project</h1>
-          <p class="jr-setup-lead">Where does your project live? You can add more projects later.</p>
+          <h1 class="jr-setup-title">{{connectTitle}}</h1>
+          <p class="jr-setup-lead">Where does your project live?</p>
         </div>
         <nav class="jr-option-cards" aria-label="Ways to connect a project">
           <button type="button" class="jr-option-card" onClick="{{goGithub}}">
@@ -53,7 +52,7 @@
             <span class="jr-option-card-text">
               <span class="jr-option-card-title">From a GitHub repository</span>
               <sc-if value="{{hosted}}" hint-placeholder-val="{{true}}"><span class="jr-option-card-desc">The journal copies the repository to its server. Agents work there and push their work back to GitHub.</span></sc-if>
-              <sc-if value="{{onMachine}}" hint-placeholder-val="{{false}}"><span class="jr-option-card-desc">The journal copies the repository into a new folder on this machine. Agents work there and push their work back to GitHub.</span></sc-if>
+              <sc-if value="{{onMachine}}" hint-placeholder-val="{{false}}"><span class="jr-option-card-desc">The journal copies the repository into a new folder on this computer. Agents work there and push their work back to GitHub.</span></sc-if>
             </span>
             <svg class="jr-option-card-chev" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3.5 10.5 8 6 12.5"/></svg>
           </button>
@@ -62,7 +61,7 @@
               <span class="jr-option-card-mark"><svg width="18" height="18" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3.5" width="10" height="7" rx="1"/><path d="M1.5 12.5h13"/></svg></span>
               <span class="jr-option-card-text">
                 <span class="jr-option-card-title">Use your local project</span>
-                <span class="jr-option-card-desc">The project stays on your own computer. Agents run there with your own Claude Code or Codex, and the journal drives them. You can push it later so it also runs on the server.</span>
+                <span class="jr-option-card-desc">The project stays on your own computer. Agents run there with your own Claude Code or Codex, and the journal tells them what to do. You can push it later so it also runs on the server.</span>
               </span>
               <svg class="jr-option-card-chev" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3.5 10.5 8 6 12.5"/></svg>
             </button>
@@ -72,7 +71,7 @@
               <span class="jr-option-card-mark"><svg width="18" height="18" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 4.2h4l1.2 1.5H14v7H2z"/></svg></span>
               <span class="jr-option-card-text">
                 <span class="jr-option-card-title">Choose a folder</span>
-                <span class="jr-option-card-desc">Pick a project folder that is already on this machine. Agents work in it where it is, with nothing copied.</span>
+                <span class="jr-option-card-desc">Pick a project folder that is already on this computer. Agents work in it where it is. Nothing is copied.</span>
               </span>
               <svg class="jr-option-card-chev" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3.5 10.5 8 6 12.5"/></svg>
             </button>
@@ -85,44 +84,21 @@
       <div class="jr-setup-col wide">
         <div class="jr-setup-head">
           <h1 class="jr-setup-title">Use your local project</h1>
-          <p class="jr-setup-lead">Your project stays where it is. Here is what that means:</p>
+          <p class="jr-setup-lead">Your project stays where it is. This is what that means:</p>
         </div>
         <ol class="jr-step-list">
           <li><span class="jr-step-number">1</span><span>Agents run on your computer, in your project's folder.</span></li>
-          <li><span class="jr-step-number">2</span><span>They use your own Claude Code or Codex, signed in as you. The journal tells them what to do and keeps track.</span></li>
+          <li><span class="jr-step-number">2</span><span>They use your own Claude Code or Codex. The journal tells them what to do and keeps track of their work.</span></li>
           <li><span class="jr-step-number">3</span><span>Your computer must be on for agents to work. Push the project later and it can run on the server too.</span></li>
         </ol>
-        <p class="ap-lead">Open a terminal in your project's folder and run this command once:</p>
+        <p class="jr-field-label">Open a terminal in your project's folder and run this command:</p>
         <div class="jr-terminal">
-          <div class="jr-terminal-bar"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="12" height="10" rx="1.5"/><path d="M5 6.5l2 1.5-2 1.5M8.5 10h2.5"/></svg><span>Terminal</span><span class="ap-spacer"></span>
-            <button type="button" class="ap-term-btn">Show</button>
-            <button type="button" class="ap-term-btn">Copy</button>
-          </div>
+          <div class="jr-terminal-bar"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="12" height="10" rx="1.5"/><path d="M5 6.5l2 1.5-2 1.5M8.5 10h2.5"/></svg><span>Terminal</span><span class="jr-grow"></span><button type="button" class="jr-terminal-action">Show</button><button type="button" class="jr-terminal-action">Copy</button></div>
           <pre class="jr-terminal-body">••••••••••••••••••••••••••••••••</pre>
         </div>
-        <div class="ap-wait" role="status"><span class="ap-spin" style="color: var(--tone-work)"></span>Waiting for the command. It works once, until 14:45.</div>
+        <p class="jr-state busy" role="status"><span class="jr-spinner"></span>Waiting for the command to run. This page moves on by itself. The command works once, until 14:45.</p>
         <div class="jr-setup-actions">
           <button type="button" class="jr-button ghost md" onClick="{{goConnect}}">Back</button>
-          <span class="ap-spacer"></span>
-          <button type="button" class="jr-button bordered md" onClick="{{goFound}}">I ran it</button>
-        </div>
-      </div>
-    </sc-if>
-
-    <sc-if value="{{isFound}}" hint-placeholder-val="{{false}}">
-      <div class="jr-setup-col">
-        <div class="jr-setup-head">
-          <h1 class="jr-setup-title">Is this your project?</h1>
-          <p class="jr-setup-lead">The command ran and found this folder.</p>
-        </div>
-        <div class="ap-card">
-          <span class="ap-center-mark good" style="width: 32px; height: 32px; margin: 0"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 4.2h4l1.2 1.5H14v7H2z"/></svg></span>
-          <span class="ap-repo-text"><span class="ap-repo-name">agent-journal</span><span class="ap-repo-sub ap-mono">Octo's MacBook · /Users/octo/code/agent-journal</span></span>
-        </div>
-        <div class="jr-setup-actions">
-          <button type="button" class="jr-button ghost md" onClick="{{goLocal}}">Wrong folder? Run it again</button>
-          <span class="ap-spacer"></span>
-          <button type="button" class="jr-button primary md" onClick="{{goDone}}">Connect this project</button>
         </div>
       </div>
     </sc-if>
@@ -133,10 +109,35 @@
           <h1 class="jr-setup-title">Choose a folder</h1>
           <p class="jr-setup-lead">Pick the folder your project is in. Agents work in it right where it is.</p>
         </div>
-        <div class="su-picker">
-          <span class="ap-center-mark" style="margin: 0"><svg width="18" height="18" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 4.2h4l1.2 1.5H14v7H2z"/></svg></span>
-          <button type="button" class="jr-button primary md" onClick="{{goConnecting}}">Choose a folder…</button>
-          <span class="ap-hint">Opens your computer's folder picker.</span>
+        <div class="jr-setup-actions">
+          <button type="button" class="jr-button ghost md" onClick="{{goConnect}}">Back</button>
+          <span class="jr-grow"></span>
+          <button type="button" class="jr-button primary md" onClick="{{pickFolder}}">Choose a folder</button>
+        </div>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{isGithub}}" hint-placeholder-val="{{false}}">
+      <div class="jr-setup-col">
+        <div class="jr-setup-head">
+          <h1 class="jr-setup-title">Choose a repository</h1>
+          <p class="jr-setup-lead">Your repositories on GitHub, signed in as octo.</p>
+        </div>
+        <div class="jr-setup-stack">
+          <button type="button" class="jr-select wide" aria-haspopup="listbox" aria-expanded="true"><span class="jr-meta">Choose a repository</span><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 6.5L8 10l3.5-3.5"/></svg></button>
+          <div class="jr-select-panel resources" role="listbox" aria-label="Repositories">
+            <div class="jr-search"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="7" cy="7" r="4.5"/><path d="M10.4 10.4L14 14"/></svg><input class="jr-search-input" aria-label="Search repositories" placeholder="Search repositories"></div>
+            <div class="jr-select-options">
+              <sc-for list="{{repos}}" as="repo" hint-placeholder-count="4">
+                <button type="button" class="jr-menu-item" role="option" onClick="{{repo.pick}}">
+                  <span class="jr-resource-item">
+                    <span class="jr-resource-tile"><svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g transform="scale(.6667)"><path vector-effect="non-scaling-stroke" d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"/></g></svg></span>
+                    <span class="jr-resource-text"><span class="jr-resource-name">{{repo.name}}</span><span class="jr-resource-line">{{repo.line}}</span></span>
+                  </span>
+                </button>
+              </sc-for>
+            </div>
+          </div>
         </div>
         <div class="jr-setup-actions">
           <button type="button" class="jr-button ghost md" onClick="{{goConnect}}">Back</button>
@@ -148,28 +149,99 @@
       <div class="jr-setup-col center">
         <span class="jr-spinner large" role="status" aria-label="Connecting"></span>
         <div class="jr-setup-head center">
-          <h1 class="jr-setup-title">Connecting agent-journal</h1>
-          <p class="jr-setup-lead ap-mono" style="font-size: var(--text-field)">/Users/octo/code/agent-journal</p>
+          <h1 class="jr-setup-title">Connecting {{pending.name}}</h1>
+          <p class="jr-setup-lead">{{pending.line}}</p>
         </div>
-        <p class="ap-hint">The journal makes the folder reachable for agents. This takes a few seconds.</p>
-        <button type="button" class="jr-button ghost sm" onClick="{{goDone}}">Skip ahead (prototype)</button>
+        <p class="jr-meta">This takes a few seconds. The page moves on by itself.</p>
       </div>
     </sc-if>
 
-    <sc-if value="{{isGithub}}" hint-placeholder-val="{{false}}">
+    <sc-if value="{{isConnected}}" hint-placeholder-val="{{false}}">
       <div class="jr-setup-col">
         <div class="jr-setup-head">
-          <h1 class="jr-setup-title">Choose a repository</h1>
-          <p class="jr-setup-lead">Signed in to GitHub as octo.</p>
+          <h1 class="jr-setup-title">Connected your project</h1>
+          <p class="jr-setup-lead">Agents can work on it now. Connect another one, or continue.</p>
         </div>
-        <div class="ap-list" style="flex: none">
-          <div class="jr-search"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" aria-hidden="true"><circle cx="7" cy="7" r="4.5"/><path d="m10.5 10.5 3 3"/></svg><input class="jr-search-input" type="text" placeholder="Search your repositories" aria-label="Search your repositories"></div>
-          <sc-for list="{{repos}}" as="repo" hint-placeholder-count="4">
-            <button type="button" class="ap-repo" onClick="{{goDone}}"><span class="ap-repo-text"><span class="ap-repo-name">{{repo.name}}</span><span class="ap-repo-sub">{{repo.sub}}</span></span></button>
+        <div class="jr-list boxed" role="list">
+          <sc-for list="{{projects}}" as="project" hint-placeholder-count="1">
+            <div class="jr-row two" role="listitem">
+              <span class="jr-resource-item jr-grow">
+                <span class="jr-resource-tile"><svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 4.2h4l1.2 1.5H14v7H2z"/></svg></span>
+                <span class="jr-resource-text"><span class="jr-resource-name">{{project.name}}</span><span class="jr-resource-line">{{project.line}}</span></span>
+              </span>
+              <span class="jr-state good"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Connected"><path d="m3.5 8.5 3 3 6-7"/></svg></span>
+            </div>
           </sc-for>
         </div>
         <div class="jr-setup-actions">
-          <button type="button" class="jr-button ghost md" onClick="{{goConnect}}">Back</button>
+          <button type="button" class="jr-button bordered md" onClick="{{goConnect}}">Connect another project</button>
+          <span class="jr-grow"></span>
+          <button type="button" class="jr-button primary md" onClick="{{goAccount}}">Continue</button>
+        </div>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{isAccount}}" hint-placeholder-val="{{false}}">
+      <div class="jr-setup-col">
+        <div class="jr-setup-head">
+          <h1 class="jr-setup-title">Connect your account</h1>
+          <p class="jr-setup-lead">Optional. Sign in to Claude Code or Codex once, and the journal runs agents on its server for you, even when your computer is off.</p>
+        </div>
+        <nav class="jr-option-cards" aria-label="Accounts to connect">
+          <button type="button" class="jr-option-card" onClick="{{signClaude}}">
+            <span class="jr-option-card-mark"><svg width="18" height="18" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="6" r="2.6"/><path d="M3 13.5c.8-2.4 2.7-3.6 5-3.6s4.2 1.2 5 3.6"/></svg></span>
+            <span class="jr-option-card-text"><span class="jr-option-card-title">Sign in to Claude Code</span><span class="jr-option-card-desc">Use your Claude account. Agents on the server run as you.</span></span>
+            <svg class="jr-option-card-chev" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3.5 10.5 8 6 12.5"/></svg>
+          </button>
+          <button type="button" class="jr-option-card" onClick="{{signCodex}}">
+            <span class="jr-option-card-mark"><svg width="18" height="18" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="6" r="2.6"/><path d="M3 13.5c.8-2.4 2.7-3.6 5-3.6s4.2 1.2 5 3.6"/></svg></span>
+            <span class="jr-option-card-text"><span class="jr-option-card-title">Sign in to Codex</span><span class="jr-option-card-desc">Use your OpenAI account. Agents on the server run as you.</span></span>
+            <svg class="jr-option-card-chev" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3.5 10.5 8 6 12.5"/></svg>
+          </button>
+        </nav>
+        <div class="jr-note">
+          <span>Skip this and agents run through your own Claude Code or Codex in a terminal on your computer. You can connect an account later in Settings, under Accounts.</span>
+        </div>
+        <div class="jr-setup-actions">
+          <button type="button" class="jr-button ghost md" onClick="{{goConnected}}">Back</button>
+          <span class="jr-grow"></span>
+          <button type="button" class="jr-button bordered md" onClick="{{goDone}}">Skip for now, I will use my local terminal</button>
+        </div>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{isSigning}}" hint-placeholder-val="{{false}}">
+      <div class="jr-setup-col center">
+        <span class="jr-spinner large" role="status" aria-label="Signing in"></span>
+        <div class="jr-setup-head center">
+          <h1 class="jr-setup-title">Sign in to {{driver}}</h1>
+          <p class="jr-setup-lead">A sign-in page opened in a new tab. Finish there and this page moves on by itself.</p>
+        </div>
+        <div class="jr-setup-actions">
+          <button type="button" class="jr-button ghost md" onClick="{{goAccount}}">Cancel</button>
+        </div>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{isSigned}}" hint-placeholder-val="{{false}}">
+      <div class="jr-setup-col">
+        <div class="jr-setup-head">
+          <h1 class="jr-setup-title">Connected your account</h1>
+          <p class="jr-setup-lead">Agents can now run on the server with your {{driver}} account.</p>
+        </div>
+        <div class="jr-list boxed" role="list">
+          <div class="jr-row two" role="listitem">
+            <span class="jr-resource-item jr-grow">
+              <span class="jr-resource-tile"><svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="6" r="2.6"/><path d="M3 13.5c.8-2.4 2.7-3.6 5-3.6s4.2 1.2 5 3.6"/></svg></span>
+              <span class="jr-resource-text"><span class="jr-resource-name">octo@example.com</span><span class="jr-resource-line">{{driver}} · signed in</span></span>
+            </span>
+            <span class="jr-state good"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Connected"><path d="m3.5 8.5 3 3 6-7"/></svg></span>
+          </div>
+        </div>
+        <div class="jr-setup-actions">
+          <button type="button" class="jr-button bordered md" onClick="{{goAccount}}">Connect another account</button>
+          <span class="jr-grow"></span>
+          <button type="button" class="jr-button primary md" onClick="{{goDone}}">Continue</button>
         </div>
       </div>
     </sc-if>
@@ -178,12 +250,11 @@
       <div class="jr-setup-col center">
         <div class="jr-setup-mark good"><svg width="22" height="22" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3.5 8.5 3 3 6-7"/></svg></div>
         <div class="jr-setup-head center">
-          <h1 class="jr-setup-title">agent-journal is connected</h1>
-          <p class="jr-setup-lead">Your first project is ready. Start a chat and an agent gets to work on it.</p>
+          <h1 class="jr-setup-title">You're ready</h1>
+          <p class="jr-setup-lead">Your projects are connected. You can add more from Projects at any time.</p>
         </div>
         <div class="jr-setup-actions">
-          <button type="button" class="jr-button primary md">Start a chat</button>
-          <button type="button" class="jr-button ghost md">Go to the journal</button>
+          <button type="button" class="jr-button primary md">Complete, start using the journal</button>
         </div>
       </div>
     </sc-if>
@@ -203,39 +274,64 @@
   </main>
 
   <sc-if value="{{canDismiss}}" hint-placeholder-val="{{true}}">
-    <p class="jr-setup-foot">You can finish this later from Settings, Setups.</p>
+    <p class="jr-setup-foot">You can finish this later in Settings, under Setups.</p>
   </sc-if>
 </div>
+</div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"step":{"editor":"enum","options":["start","connect","local","found","folder","connecting","github","done","update"],"default":"start"},"hosted":{"editor":"boolean","default":true},"dark":{"editor":"boolean","default":false},"$preview":{"width":1280,"height":800}}'>
+<script type="text/x-dc" data-dc-script data-props='{"step":{"editor":"enum","options":["start","connect","local","folder","github","connecting","connected","account","signing","signed","done","update"],"default":"start"},"hosted":{"editor":"boolean","default":true},"many":{"editor":"boolean","default":false},"dark":{"editor":"boolean","default":false},"$preview":{"width":1280,"height":800}}'>
 class Component extends DCLogic {
-  constructor(props) { super(props); this.state = { step: null }; }
+  constructor(props) { super(props); this.state = { step: null, projects: null, pending: null }; }
+  componentDidUpdate() { this.moveOn(); }
+  componentWillUnmount() { clearTimeout(this.timer); }
+  moveOn() {
+    const step = this.state.step;
+    if (this.timer || (step !== 'local' && step !== 'connecting' && step !== 'signing')) return;
+    this.timer = setTimeout(() => {
+      this.timer = null;
+      if (this.state.step === 'signing') { this.setState({ step: 'signed' }); return; }
+      if (this.state.step === 'local') {
+        this.connect({ name: 'agent-journal', line: "Octo's MacBook · /Users/octo/code/agent-journal" });
+        return;
+      }
+      const projects = (this.state.projects ?? []).concat([this.state.pending]);
+      this.setState({ step: 'connected', projects });
+    }, 3000);
+  }
+  connect(project) { this.setState({ step: 'connecting', pending: project }); }
   renderVals() {
     const step = this.state.step ?? this.props.step ?? 'start';
     const hosted = this.props.hosted ?? true;
     const go = (s) => () => this.setState({ step: s });
-    const order = { start: 0, connect: 1, github: 2, local: 2, folder: 2, found: 2, connecting: 2, done: 3 };
+    const first = { name: 'agent-journal', line: hosted ? "Octo's MacBook · /Users/octo/code/agent-journal" : '/Users/octo/code/agent-journal' };
+    const second = { name: 'website', line: 'Copied from octo/website on GitHub' };
+    const shown = this.state.projects ?? (this.props.many ? [first, second] : [first]);
+    const order = { connect: 1, local: 2, folder: 2, github: 2, connecting: 2, connected: 3, account: 4, signing: 4, signed: 4 };
     const at = order[step] ?? 0;
-    const dots = [1, 2, 3].map((n) => ({ cls: n === at ? 'jr-setup-step on' : (n < at ? 'jr-setup-step done' : 'jr-setup-step') }));
+    const dots = [1, 2, 3, 4].map((n) => ({ cls: n === at ? 'jr-setup-step on' : (n < at ? 'jr-setup-step done' : 'jr-setup-step') }));
     const isUpdate = step === 'update';
+    const repos = [
+      { name: 'octo/website', line: 'Updated yesterday' },
+      { name: 'octo/agent-journal', line: 'Updated 2 hours ago' },
+      { name: 'octo/billing-service', line: 'Private · updated 3 days ago' },
+      { name: 'octo/notes', line: 'Updated last week' }
+    ].map((repo) => ({ ...repo, pick: () => this.connect({ name: repo.name.split('/')[1], line: 'Copying ' + repo.name + ' from GitHub' }) }));
     return {
-      rootClass: this.props.dark ? 'jl su jr-setup dark' : 'jl su jr-setup',
+      rootClass: this.props.dark ? 'jl page dark' : 'jl page',
       setupName: isUpdate ? 'New setup' : 'Welcome setup',
-      showSteps: !isUpdate && step !== 'start' && step !== 'done',
-      stepLabel: 'Step ' + at + ' of 3',
+      showSteps: at > 0,
+      stepLabel: 'Step ' + at + ' of 4',
       dots,
       canDismiss: step !== 'done',
       hosted, onMachine: !hosted,
-      isStart: step === 'start', isConnect: step === 'connect', isLocal: step === 'local', isFound: step === 'found',
-      isFolder: step === 'folder', isConnecting: step === 'connecting', isGithub: step === 'github', isDone: step === 'done', isUpdate,
-      repos: [
-        { name: 'octo/agent-journal', sub: 'Updated 2 hours ago' },
-        { name: 'octo/website', sub: 'Updated yesterday' },
-        { name: 'octo/billing-service', sub: 'Private · updated 3 days ago' },
-        { name: 'octo/notes', sub: 'Updated last week' }
-      ],
-      goStart: go('start'), goConnect: go('connect'), goLocal: go('local'), goFound: go('found'), goFolder: go('folder'),
-      goConnecting: go('connecting'), goGithub: go('github'), goDone: go('done')
+      connectTitle: this.state.projects ? 'Connect another project' : 'Connect a project',
+      isStart: step === 'start', isConnect: step === 'connect', isLocal: step === 'local', isFolder: step === 'folder',
+      isGithub: step === 'github', isConnecting: step === 'connecting', isConnected: step === 'connected', isDone: step === 'done', isUpdate, isAccount: step === 'account', isSigning: step === 'signing', isSigned: step === 'signed',
+      pending: this.state.pending ?? first,
+      projects: shown,
+      repos,
+      pickFolder: () => this.connect({ name: 'agent-journal', line: '/Users/octo/code/agent-journal' }),
+      goConnect: go('connect'), goLocal: go('local'), goFolder: go('folder'), goGithub: go('github'), goDone: go('done'), goAccount: go('account'), goConnected: go('connected'), signClaude: () => this.setState({ step: 'signing', driver: 'Claude Code' }), signCodex: () => this.setState({ step: 'signing', driver: 'Codex' }), driver: this.state.driver ?? 'Claude Code'
     };
   }
 }
