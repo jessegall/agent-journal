@@ -45,6 +45,7 @@ final class NamesFollowTheRulesTest extends TestCase
             'a yes or no that is no question' => ['property PartToSpawn::$retired (%s): a yes or no answer reads as a question'],
             'a getter' => ['method PartToSpawn::getStep() (%s): named for its answer, never get first'],
             'a forbidden word' => ['method PartToSpawn::underway() (%s): holds the forbidden underway'],
+            'a value named only by' => ['parameter $by (%s): is only the word by'],
             'an event that does not say what happened' => ['class PartStart (%s): an event says what happened'],
             'a state named with the gerund' => ['class ReadingLedgerState (%s): a state says what the agent is to do with the plain verb, not reading'],
             'an enum named State' => ['enum LedgerState (%s): an enum of where something stands is named Status: State names an agent state'],

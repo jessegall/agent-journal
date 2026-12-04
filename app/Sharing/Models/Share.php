@@ -910,7 +910,7 @@ final class Share extends JournalModel implements Numbered, ProjectOwned, Readab
         $query->when($filters->status, fn (Builder $kept, ShareStatus $status) => $kept->inState($status))
             ->when($filters->rootType, fn (Builder $kept, string $type) => $kept->ofRootType($type))
             ->when($filters->configurationId, fn (Builder $kept, string $id) => $kept->servedBy($id))
-            ->when($filters->expiresBefore, fn (Builder $kept, CarbonImmutable $by) => $kept->expiringBefore($by))
+            ->when($filters->expiresBefore, fn (Builder $kept, CarbonImmutable $cutoff) => $kept->expiringBefore($cutoff))
             ->when($filters->after, fn (Builder $kept, string $id) => $kept->olderThan($id));
     }
 

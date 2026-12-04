@@ -90,10 +90,10 @@ final class QuestionFixtures
     /**
      * The question holds this answer from its target, the named user or agent, and the time it was given.
      */
-    public function assertAnswered(string $name, string $answer, string $by): self
+    public function assertAnswered(string $name, string $answer, string $targetName): self
     {
         $question = $this->questionCalled($name);
-        $target = $this->journal->actorCalled($by);
+        $target = $this->journal->actorCalled($targetName);
 
         Assert::assertSame(
             [$target->type, $target->id, $answer],

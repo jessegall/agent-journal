@@ -62,7 +62,7 @@ final class PermissionRevocation extends JournalModel implements ReadableModel
         string $source,
         ShellClassSet $classes,
         ShellPatternSet $patterns,
-        ActorReference $by,
+        ActorReference $revoker,
     ): self {
         $permissionRevocation = new self();
         $permissionRevocation->permission_source = $source;
@@ -79,8 +79,8 @@ final class PermissionRevocation extends JournalModel implements ReadableModel
 
         $permissionRevocation->revoked_patterns = RevokedPatternData::collect($revokedPatterns, DataCollection::class);
 
-        $permissionRevocation->revoked_by_type = $by->type;
-        $permissionRevocation->revoked_by_id = $by->id;
+        $permissionRevocation->revoked_by_type = $revoker->type;
+        $permissionRevocation->revoked_by_id = $revoker->id;
         $permissionRevocation->revoked_at = CarbonImmutable::now();
         $permissionRevocation->save();
 

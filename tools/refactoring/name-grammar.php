@@ -285,6 +285,7 @@ function nameFaults(array $names, NameVocabulary $vocabulary, string $forbiddenW
             commandMoodFault($declared, $verbs),
             questionFault($declared, $verbs),
             getterFault($declared),
+            bareWordFault($declared),
             shellFunctionFault($declared, $verbs, $nouns),
         ]);
 
@@ -629,6 +630,19 @@ function questionFault(DeclaredName $declared, array $verbs): string|null
     }
 
     return "a yes or no answer reads as a question (is, has, can, or a verb such as allows), and {$first} does not";
+}
+
+/**
+ * A value is named for what it holds: a variable, parameter or property is never only a word like by, which says how
+ * it relates and not who or what it is.
+ */
+function bareWordFault(DeclaredName $declared): string|null
+{
+    $bareWords = ['by' => 'name who it is, such as dispatcher'];
+    $isValue = in_array($declared->declarationType, ['variable', 'parameter', 'property'], true);
+    $word = strtolower(ltrim((string) preg_replace('/^.*::/', '', $declared->name), '$'));
+
+    return $isValue && isset($bareWords[$word]) ? "is only the word {$word}: {$bareWords[$word]}" : null;
 }
 
 /**
