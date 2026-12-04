@@ -1,8 +1,7 @@
 <script setup lang="ts">
 import Button from "@components/button/Button.vue";
 import SettingRow from "@components/display/SettingRow.vue";
-import Icon from "@components/icon/Icon.vue";
-import Popover from "@components/menu/Popover.vue";
+import Select from "@components/form/Select.vue";
 import AddProjectDialog from "@components/projects/AddProjectDialog.vue";
 import HintText from "@components/Text/HintText.vue";
 import type { FolderSearchData } from "@generated/types/connections";
@@ -10,9 +9,8 @@ import type { NewChatPage } from "@generated/types/chat";
 import { router, usePage } from "@inertiajs/vue3";
 import { useAppContext } from "@shared/appContext";
 import type { ProjectsPage } from "@shared/CoreTypes";
-import { computed, nextTick, ref, shallowRef, useTemplateRef } from "vue";
+import { computed, nextTick, ref, useTemplateRef } from "vue";
 import type { useProjectChoices } from "../../../composables/useProjectChoices";
-import ProjectChoices from "./ProjectChoices.vue";
 
 const props = defineProps<{
     projects: NewChatPage["projectChoices"];
@@ -25,27 +23,15 @@ const page = usePage<Partial<Pick<ProjectsPage, "exports" | "exportAttempt" | "i
 }>();
 const { viewer } = useAppContext();
 const canCreate = computed(() => viewer.value.type === "owner");
-const anchor = shallowRef<HTMLElement | null>(null);
 const dialog = useTemplateRef("projectDialog");
-const isOpen = ref(false);
 const isLoading = ref(false);
 const loadFailed = ref(false);
-const labels = computed(() => {
-    const chosen = new Set(props.choices.chosen.value.map((choice) => choice.projectId));
-
-    return props.projects.filter((project) => chosen.has(project.id)).map((project) => project.label);
+const projectOptions = computed(() => props.projects.map((project) => ({ value: project.id, label: project.label })));
+/** The one project the agent starts in; more can be assigned once it runs. */
+const chosenProject = computed<string | null>({
+    get: () => props.choices.chosen.value[0]?.projectId ?? null,
+    set: (projectId) => props.choices.choose(projectId),
 });
-const label = computed(() => {
-    if (labels.value.length === 0) return "Choose projects";
-    if (labels.value.length === 1) return labels.value[0];
-
-    return `${labels.value.length} selected`;
-});
-
-function toggle(event: MouseEvent): void {
-    anchor.value = event.currentTarget as HTMLElement;
-    isOpen.value = !isOpen.value;
-}
 
 function refuseOpen(): false {
     loadFailed.value = true;
@@ -54,9 +40,7 @@ function refuseOpen(): false {
 }
 
 function openDialog(): void {
-    isOpen.value = false;
     loadFailed.value = false;
-    anchor.value?.focus();
 
     if (dialog.value !== null) {
         dialog.value.open();
@@ -89,41 +73,25 @@ function openDialog(): void {
 </script>
 
 <template>
-    <SettingRow compact width="medium" title="Project" class="py-2.5" data-new-chat-row="project">
+    <SettingRow compact width="medium" title="Project" v-slot="{ titleId }" class="py-2.5" data-new-chat-row="project">
         <template v-if="projects.length">
-            <Button
-                variant="bordered"
-                :aria-expanded="isOpen"
-                aria-haspopup="dialog"
-                :aria-label="`Project, ${label}`"
+            <Select
+                v-model="chosenProject"
+                :options="projectOptions"
+                placeholder="No project"
                 :disabled="disabled"
-                data-open-project-picker
-                @click="toggle"
-            >
-                {{ label }}
-                <Icon name="chevron" :size="12" class="rotate-90" />
-            </Button>
-            <Popover v-model:open="isOpen" label="Project picker" :anchor="anchor" :width="320">
-                <div class="flex max-h-80 flex-col gap-2 overflow-auto p-3">
-                    <ProjectChoices :projects="projects" :choices="choices" :disabled="disabled" />
-                    <Button v-if="canCreate" class="self-start" :disabled="disabled" data-create-project @click="openDialog">
-                        Create project
-                    </Button>
-                </div>
-            </Popover>
+                :aria-labelledby="titleId"
+                data-new-chat-project
+            />
         </template>
-        <Button
-            v-else-if="canCreate"
-            variant="bordered"
-            :disabled="disabled"
-            :pending="isLoading"
-            data-create-project
-            @click="openDialog"
-        >
-            Create project
-        </Button>
-        <HintText v-else>Works in scratch.</HintText>
-        <HintText v-if="loadFailed" role="status">Could not open Add project. Try again.</HintText>
+        <template v-else-if="canCreate">
+            <Button variant="bordered" :disabled="disabled" :pending="isLoading" data-create-project @click="openDialog">
+                Create project
+            </Button>
+        </template>
+        <template v-if="loadFailed">
+            <HintText role="status">Could not open Add project. Try again.</HintText>
+        </template>
     </SettingRow>
     <AddProjectDialog
         v-if="canCreate && page.props.exports && page.props.githubAccount"

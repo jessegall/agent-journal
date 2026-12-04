@@ -4,14 +4,15 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Http\Controllers;
 
+use App\Accounts\AccountList;
 use App\Http\Attributes\Live;
 use App\Http\Contracts\LivePageProps;
 use App\Http\Pages\Projects\ProjectDialogProps;
 use Closure;
 use Domain\Chat\Data\AgentProjectsData;
 use Domain\Chat\Data\ChatWindowData;
-use Domain\Chat\Http\Requests\ConversationRequest;
 use Domain\Chat\Http\Pages\NewChat\NewChatPage;
+use Domain\Chat\Http\Requests\ConversationRequest;
 use Domain\Chat\Support\AgentProjectsReader;
 use Domain\Chat\Support\ChatDirectory;
 use Domain\Chat\Support\ChatReader;
@@ -53,12 +54,15 @@ final readonly class ChatController
         return $this->render(self::PAGE, $request);
     }
 
-    public function newChat(ConversationRequest $request, ProjectDialogProps $dialog): Response
+    public function newChat(ConversationRequest $request, ProjectDialogProps $dialog, AccountList $accounts): Response
     {
         $props = $this->live->page(NewChatPage::from(), ['projectChoices']);
+        // The add-account dialog's form, read only when the owner opens it from the account row.
+        $addAccountForm = $this->inertia->optional($accounts->addForm(...));
 
         return $this->inertia->render(self::NEW_CHAT_PAGE, $props)
             ->with($dialog->onRequest())
+            ->with('addAccountForm', $addAccountForm)
             ->with('chat', $this->chat($request))
             ->with('title', 'New chat');
     }

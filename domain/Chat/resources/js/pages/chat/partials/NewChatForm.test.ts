@@ -1,4 +1,5 @@
 // @vitest-environment happy-dom
+import Select from "@components/form/Select.vue";
 import { enableAutoUnmount, flushPromises, mount } from "@vue/test-utils";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { shallowRef } from "vue";
@@ -131,6 +132,19 @@ function form() {
     });
 }
 
+type SelectProps = { placeholder?: string; options: readonly { value: string; label: string }[] };
+
+/** The form's project dropdown, told apart from its profile dropdown by its data attribute. */
+function projectSelect(view: ReturnType<typeof mount>) {
+    const found = view.findAllComponents(Select).find((select) => (select.props() as SelectProps).placeholder === "No project");
+
+    if (found === undefined) {
+        throw new Error("The form shows no project dropdown.");
+    }
+
+    return found;
+}
+
 describe("the New chat form", () => {
     beforeEach(() => {
         posts.length = 0;
@@ -180,31 +194,23 @@ describe("the New chat form", () => {
         expect(posts[0].body).not.toHaveProperty("firstMessage");
     });
 
-    it("selects several projects and sends the chosen starting folder", async () => {
+    it("picks one project from the dropdown and starts the agent in it", async () => {
         const view = form();
-        await view.get("[data-open-project-picker]").trigger("click");
-        await view.get('[role="switch"][aria-label="Library"]').trigger("click");
-        await view.get('[role="switch"][aria-label="Manual"]').trigger("click");
-        const rows = view.findAll("[data-project-choice]");
-        await rows[1].get("[data-starts-here]").trigger("click");
-        await rows[0].get('[data-segment="worktree"]').trigger("click");
+        projectSelect(view).vm.$emit("update:modelValue", "project-two");
+        await flushPromises();
         await view.get("form").trigger("submit");
 
-        expect(view.find('[role="switch"][aria-label="Archive"]').exists()).toBe(false);
         expect(posts[0].body).toMatchObject({
             mainProjectId: "project-two",
-            projects: [
-                { projectId: "project-one", mode: "worktree" },
-                { projectId: "project-two", mode: "direct" },
-            ],
+            projects: [{ projectId: "project-two", mode: "direct" }],
         });
     });
 
-    it("opens the shared Add project dialog and offers a newly available project", async () => {
+    it("opens the shared Add project dialog while there is no project, and a new project joins the dropdown", async () => {
         const view = form();
         await view.setProps({ projectChoices: [] });
 
-        expect(view.get('[data-new-chat-row="project"]').text()).toContain("Project");
+        expect(view.find("[data-new-chat-project]").exists()).toBe(false);
         await view.get("[data-create-project]").trigger("click");
         expect(reloads[0].only).toEqual(["exports", "exportAttempt", "isLocalInstallation", "githubAccount", "folderSearch"]);
 
@@ -221,8 +227,8 @@ describe("the New chat form", () => {
         await view.setProps({
             projectChoices: [{ id: "project-new", label: "New folder", isReady: true, allowsWorktrees: false }],
         });
-        await view.get("[data-open-project-picker]").trigger("click");
-        expect(view.find('[role="switch"][aria-label="New folder"]').exists()).toBe(true);
+        const options = (projectSelect(view).props() as SelectProps).options;
+        expect(options).toEqual([{ value: "project-new", label: "New folder" }]);
     });
 
     it("starts on another account with that account's own model and effort once it is chosen", async () => {
@@ -293,22 +299,23 @@ describe("the New chat form", () => {
         expect(posts[1].body).toEqual(posts[0].body);
     });
 
-    it("says no account is signed in and cannot start", async () => {
+    it("offers to add an account in the account picker's look, reading its form only then, and cannot start", async () => {
         signedIn = false;
         const view = form();
         await flushPromises();
 
-        expect(view.get("[data-no-account] p").text()).toBe("No account is signed in");
-        expect(view.get("[data-add-account]").classes()).toContain("border-border-2");
+        await view.get("[data-add-account]").trigger("click");
+
+        expect(reloads.at(-1)?.only).toEqual(["addAccountForm"]);
         expect(view.get("[data-new-chat-start]").attributes("disabled")).toBeDefined();
     });
 
-    it("explains why the chat cannot start before the agent profile is installed", async () => {
+    it("cannot start before the agent profile is installed, and says why on Start", async () => {
         profileReady = false;
         const view = form();
         await flushPromises();
 
-        expect(view.get("[data-profile-setup]").attributes("role")).toBe("status");
         expect(view.get("[data-new-chat-start]").attributes("disabled")).toBeDefined();
+        expect(view.get("[data-new-chat-start]").attributes("title")).toBeDefined();
     });
 });

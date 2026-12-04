@@ -17,6 +17,7 @@ import { useProjectChoices } from "../../../composables/useProjectChoices";
 import { useStartDriverChoice } from "../../../composables/useStartDriverChoice";
 import { keepNewChatDraft, takeNewChatDraft } from "../../../newChatChoice";
 import AgentChoiceCard from "./AgentChoiceCard.vue";
+import NewChatAccountSetup from "./NewChatAccountSetup.vue";
 import NewChatProjectPicker from "./NewChatProjectPicker.vue";
 
 /**
@@ -156,14 +157,7 @@ function startFromAnywhere(event: KeyboardEvent): void {
                 <NewChatProjectPicker :projects="readyProjects" :choices="projects" :disabled="isStarting" />
                 <SettingRow compact title="Agent" class="py-2.5" data-new-chat-row="agent">
                     <template v-if="choice.startable.value.length === 0">
-                        <div class="flex flex-wrap items-center gap-2.5" data-no-account>
-                            <p
-                                class="text-body text-text-3"
-                                role="status"
-                                :data-profile-setup="startAccounts.length === 0 ? '' : undefined"
-                            >No account is signed in</p>
-                            <Button variant="bordered" :href="accountsPage.url()" data-add-account>Add an account</Button>
-                        </div>
+                        <NewChatAccountSetup :disabled="isStarting" />
                     </template>
                     <template v-else>
                         <AgentChoiceCard :choice="choice" :disabled="isStarting" @change-defaults="changeDefaults" />

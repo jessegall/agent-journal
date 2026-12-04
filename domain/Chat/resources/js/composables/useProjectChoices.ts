@@ -6,7 +6,7 @@ export function useProjectChoices(
     firstMain: string | null,
 ) {
     const chosen = ref([...first]);
-    const mainProjectId = ref(firstMain ?? first[0]?.projectId ?? null);
+    const mainProjectId = ref<string | null>(firstMain ?? first[0]?.projectId ?? null);
 
     function toggle(projectId: string, isOn: boolean): void {
         if (isOn) {
@@ -30,7 +30,13 @@ export function useProjectChoices(
         mainProjectId.value = projectId;
     }
 
+    /** One project chosen alone, or none, as the new chat form picks it. */
+    function choose(projectId: string | null): void {
+        chosen.value = projectId === null ? [] : [{ projectId, mode: "direct" }];
+        mainProjectId.value = projectId;
+    }
+
     const body = computed(() => ({ projects: chosen.value, mainProjectId: mainProjectId.value }));
 
-    return { chosen, toggle, setMode, makeMain, body };
+    return { chosen, toggle, setMode, makeMain, choose, body };
 }
