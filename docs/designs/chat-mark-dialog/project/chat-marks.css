@@ -1,5 +1,6 @@
 /* Chat mark dialog variations: the Journal tokens as variables (light, dark under .dark) and the parts drawn only here. */
 .jl {
+  --code-bg:#f6f5f2;
   --side:#f6f5f3; --bg:#ffffff; --bg-2:#fbfaf9; --raised:#f7f6f4; --hover:#efedea; --sel:#e8e5e1; --chip:#edeae6; --skel:#ebe8e4;
   --term:#181715; --term-text:#e9e6e2; --term-dim:#a09a93; --term-out:#d9d5d0; --term-error:#f0a294;
   --scrim:rgba(0,0,0,.18); --focus:#262422; --border:#e9e6e2; --border-2:#dcd8d3; --border-3:#ccc7c1; --line:#e9e6e2; --bar-track:#d1ccc6;
@@ -13,6 +14,7 @@
   -webkit-font-smoothing:antialiased; font-variant-ligatures:none; background:var(--bg);
 }
 .jl.dark {
+  --code-bg:#131211;
   --side:#0e0d0c; --bg:#141312; --bg-2:#11100f; --raised:#1a1817; --hover:#201e1c; --sel:#252220; --chip:#282523; --skel:#24211f;
   --term:#0b0a0a; --scrim:rgba(0,0,0,.45); --focus:#e8e6e3; --border:#282523; --border-2:#33302d; --border-3:#3f3b37; --line:#252220; --bar-track:#3e3a36;
   --text:#e9e6e2; --text-2:#b0aaa3; --text-3:#a09a93; --text-4:#9a948d; --brand:#e8e6e3; --on-brand:#100f0e; --progress:#5b8def;
@@ -57,7 +59,7 @@
 .cm-skill h3 { font-size:var(--text-card); font-weight:600; color:var(--text); }
 .cm-skill h4 { font-size:var(--text-small); font-weight:600; color:var(--text); margin-top:4px; }
 .cm-skill ul { padding-left:16px; display:flex; flex-direction:column; gap:4px; }
-.cm-skill code { font-family:var(--font-mono); font-size:11px; background:var(--code-bg, var(--chip)); border-radius:4px; padding:0 3px; }
+.cm-skill code { font-family:var(--font-mono); font-size:var(--text-small); background:var(--code-bg); border-radius:3px; padding:0 3px; }
 .cm-inset { margin:12px 16px; border:1px solid var(--line); border-radius:var(--radius-field); background:var(--bg); }
 .cm-inset .cm-skill { max-height:296px; }
 .cm-change { display:grid; grid-template-columns:72px minmax(0,1fr); row-gap:10px; align-items:center; padding:16px; font-size:var(--text-small); }
@@ -66,7 +68,7 @@
 .cm-old { color:var(--text-3); text-decoration:line-through; text-decoration-color:var(--text-4); }
 .cm-new { color:var(--text); font-weight:500; }
 .cm-same { color:var(--text-3); }
-.cm-status { display:flex; align-items:center; gap:8px; margin:0 16px 16px; padding:8px 10px; border-radius:var(--radius-field); background:var(--bg-2); border:1px solid var(--line); font-size:var(--text-small); color:var(--text-2); }
+.cm-status { display:flex; align-items:center; gap:8px; margin:0; padding:10px 16px; border-top:1px solid var(--line); font-size:var(--text-small); color:var(--text-2); }
 .cm-terminal-flush .jr-terminal-screen { max-height:236px; border-radius:0; }
 .cm-terminal-pad { padding:12px 16px; }
 .cm-terminal-pad .jr-terminal { border-radius:var(--radius-field); }
