@@ -1,3 +1,5 @@
 /* Frame glue only: a full page on the design root, and a stack for the repository Select and its open panel. */
 .jl.page { padding:0; display:block; background:var(--bg); }
 .jr-setup-stack { display:flex; flex-direction:column; gap:6px; }
+.st-anchor { position:relative; }
+.st-menu { position:absolute; top:24px; right:0; z-index:2; min-width:160px; }

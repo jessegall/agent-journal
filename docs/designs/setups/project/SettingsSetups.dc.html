@@ -19,12 +19,14 @@
         <div class="jr-row two" role="listitem">
           <span class="{{row.markClass}}" role="img" aria-label="{{row.markLabel}}"><span class="jr-dot"></span></span>
           <span class="jr-name"><span class="jr-name-title">{{row.title}}</span><span class="jr-name-sub">{{row.sub}}</span></span>
-          <span class="jr-trail">
-            <sc-if value="{{row.canOpen}}" hint-placeholder-val="{{true}}">
-              <button type="button" class="jr-icon-button sm" aria-label="{{row.openLabel}}" title="{{row.openLabel}}"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3.5 11 8l-6 4.5z"/></svg></button>
-            </sc-if>
-            <sc-if value="{{row.canRestart}}" hint-placeholder-val="{{false}}">
-              <button type="button" class="jr-icon-button sm" aria-label="Restart" title="Restart"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8a5 5 0 1 0 1.6-3.7M3 2.5v2.8h2.8"/></svg></button>
+          <span class="jr-trail st-anchor">
+            <button type="button" class="jr-icon-button sm" aria-label="Actions" title="Actions" aria-haspopup="menu" aria-expanded="{{row.isOpen}}"><svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><circle cx="8" cy="3.5" r="1.2"/><circle cx="8" cy="8" r="1.2"/><circle cx="8" cy="12.5" r="1.2"/></svg></button>
+            <sc-if value="{{row.isOpen}}" hint-placeholder-val="{{false}}">
+              <div class="jr-menu st-menu" role="menu" aria-label="Setup actions">
+                <sc-for list="{{row.actions}}" as="action" hint-placeholder-count="2">
+                  <button type="button" class="jr-menu-item" role="menuitem"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{action.icon}}"/></svg><span class="jr-grow">{{action.label}}</span></button>
+                </sc-for>
+              </div>
             </sc-if>
           </span>
         </div>
@@ -34,17 +36,21 @@
   </div>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"dark":{"editor":"boolean","default":false},"$preview":{"width":1280,"height":800}}'>
+<script type="text/x-dc" data-dc-script data-props='{"dark":{"editor":"boolean","default":false},"openRow":{"editor":"int","default":1},"$preview":{"width":1280,"height":800}}'>
 class Component extends DCLogic {
   renderVals() {
+    const start = { label: 'Start', icon: 'M5 3.5 11 8l-6 4.5z' };
+    const resume = { label: 'Continue', icon: 'M5 3.5 11 8l-6 4.5z' };
+    const restart = { label: 'Restart', icon: 'M3 8a5 5 0 1 0 1.6-3.7M3 2.5v2.8h2.8' };
+    const openRow = this.props.openRow ?? 1;
     return {
       rootClass: this.props.dark ? 'jl page dark' : 'jl page',
       rows: [
-        { title: 'Welcome setup', sub: 'Completed on 4 Dec 2026', markClass: 'jr-state good', markLabel: 'Completed', canOpen: false, canRestart: true, openLabel: 'Open' },
-        { title: '[Feature] setup', sub: 'Skipped on 5 Dec 2026', markClass: 'jr-state quiet', markLabel: 'Skipped', canOpen: true, canRestart: false, openLabel: 'Open' },
-        { title: '[Feature] setup', sub: 'In progress · step 2 of 3', markClass: 'jr-state busy', markLabel: 'In progress', canOpen: true, canRestart: true, openLabel: 'Continue' },
-        { title: '[Feature] setup', sub: 'Restarted · last completed 1 Dec 2026', markClass: 'jr-state busy', markLabel: 'Restarted', canOpen: true, canRestart: false, openLabel: 'Continue' }
-      ]
+        { title: 'Welcome setup', sub: 'Completed on 4 Dec 2026', markClass: 'jr-state good', markLabel: 'Completed', actions: [restart] },
+        { title: '[Feature] setup', sub: 'Skipped on 5 Dec 2026', markClass: 'jr-state quiet', markLabel: 'Skipped', actions: [start, restart] },
+        { title: '[Feature] setup', sub: 'In progress · step 2 of 3', markClass: 'jr-state busy', markLabel: 'In progress', actions: [resume, restart] },
+        { title: '[Feature] setup', sub: 'Restarted · last completed 1 Dec 2026', markClass: 'jr-state busy', markLabel: 'Restarted', actions: [resume, restart] }
+      ].map((row, index) => ({ ...row, isOpen: index === openRow }))
     };
   }
 }
