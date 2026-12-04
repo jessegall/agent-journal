@@ -113,7 +113,6 @@ Containers appear while an agent takes a turn, an account signs in or a project 
 Continue
 Continues on its own
 Contract
-Copy
 Copy code
 Copy failed. Select the link below and copy it yourself.
 Copy link
@@ -121,6 +120,7 @@ Copy request
 Copy the code the page shows when you are done.
 Copy the command
 Copy the log
+Copy the public address
 Could not reach the journal for this sign-in. It keeps waiting.
 Couldn't load notifications
 Couldn't refresh notifications
@@ -212,7 +212,6 @@ Leave blank to keep the stored one
 Left to spend
 Link a folder already on this machine.
 Link a folder from your machine instead.
-Link copied.
 Linked
 Linked records
 Listener port
@@ -223,6 +222,7 @@ Loading notifications…
 Log lines
 Looking for {{ search.name }} on this machine…
 Looking for {{ searchName }} on this machine…
+Main project
 Make a new command
 Make a token
 Make default
@@ -383,6 +383,7 @@ Reject
 Removal
 Remove
 Remove account
+Remove from project
 Remove stored output ({{ storedBytes }} bytes)
 Removed
 Removed, branch kept
@@ -433,7 +434,6 @@ Secrets
 Send
 Send code
 Services
-Settings
 Severity
 Share
 Share details

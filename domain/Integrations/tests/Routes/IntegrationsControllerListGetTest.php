@@ -25,7 +25,7 @@ final class IntegrationsControllerListGetTest extends GuardedRouteEntryTestCase
     {
         $journal = $this->journal->owner();
 
-        $this->actingAs($journal->ownerUser())->get(route('integrations.list'))->assertInertia(
+        $journal->get('integrations.list')->assertInertia(
             fn (AssertableInertia $page) => $page->component(IntegrationsController::PAGE)
                 ->where('layout.rows.0.key', 'github')
                 ->where('layout.rows.0.line', 'Not connected')
@@ -36,7 +36,7 @@ final class IntegrationsControllerListGetTest extends GuardedRouteEntryTestCase
 
         $journal->fixtures(IntegrationFixtures::class)->githubAccount('Owner', 'octo-owner');
 
-        $this->actingAs($journal->ownerUser())->get(route('integrations.list'))->assertInertia(
+        $journal->get('integrations.list')->assertInertia(
             fn (AssertableInertia $page) => $page->where('layout.rows.0.line', 'Connected as octo-owner')->etc(),
         );
     }
@@ -45,7 +45,7 @@ final class IntegrationsControllerListGetTest extends GuardedRouteEntryTestCase
     {
         $journal = $this->journal->owner();
 
-        $this->actingAs($journal->ownerUser())->get(route('connections.projects'))->assertInertia(
+        $journal->get('connections.projects')->assertInertia(
             fn (AssertableInertia $page) => $page->where('githubAccount.isConnected', false)
                 ->where('githubAccount.connectHref', route('integrations.list', absolute: false))
                 ->where('githubAccount.tokenAddress', route('integrations.github-token', absolute: false))
@@ -54,7 +54,7 @@ final class IntegrationsControllerListGetTest extends GuardedRouteEntryTestCase
 
         $journal->fixtures(IntegrationFixtures::class)->githubAccount('Owner', 'octo-owner');
 
-        $this->actingAs($journal->ownerUser())->get(route('connections.projects'))->assertInertia(
+        $journal->get('connections.projects')->assertInertia(
             fn (AssertableInertia $page) => $page->where('githubAccount.login', 'octo-owner')
                 ->missing('githubAccount.tokenAddress')
                 ->etc(),

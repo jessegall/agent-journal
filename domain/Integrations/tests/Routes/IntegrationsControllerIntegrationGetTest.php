@@ -27,13 +27,13 @@ final class IntegrationsControllerIntegrationGetTest extends GuardedRouteEntryTe
     {
         $journal = $this->journal->owner();
 
-        $this->actingAs($journal->ownerUser())->get(route('integrations.integration', ['integration' => 'github']))->assertInertia(
+        $journal->get('integrations.integration', ['integration' => 'github'])->assertInertia(
             fn (AssertableInertia $page) => $page->component(IntegrationsController::PAGE)->missing('github')->etc(),
         );
 
         $journal->fixtures(IntegrationFixtures::class)->githubAccount('Owner', 'octo-owner');
 
-        $this->actingAs($journal->ownerUser())->get(route('integrations.integration', ['integration' => 'github']))->assertInertia(
+        $journal->get('integrations.integration', ['integration' => 'github'])->assertInertia(
             fn (AssertableInertia $page) => $page->where('github.login', 'octo-owner')->has('github.source')->where('layout.selectedKey', 'github')->etc(),
         );
     }
@@ -45,7 +45,7 @@ final class IntegrationsControllerIntegrationGetTest extends GuardedRouteEntryTe
         $listed = (string) file_get_contents(dirname(__DIR__).'/Fixtures/Github/repos.json');
         Http::fake(['api.github.com/user/repos*' => Http::response($listed, 200, ['Content-Type' => 'application/json'])]);
 
-        $this->actingAs($journal->ownerUser())->get(route('integrations.integration', ['integration' => 'github', 'q' => 'octo-owner/']))->assertInertia(
+        $journal->get('integrations.integration', ['integration' => 'github', 'q' => 'octo-owner/'])->assertInertia(
             fn (AssertableInertia $page) => $page->missing('repositories')->loadDeferredProps(
                 fn (AssertableInertia $deferred) => $deferred
                     ->has('repositories.repositories', 2)
