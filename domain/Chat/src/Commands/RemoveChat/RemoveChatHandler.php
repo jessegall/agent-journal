@@ -55,6 +55,7 @@ final readonly class RemoveChatHandler extends ChatCommandHandler
         }
 
         $viewers = InboxMember::resolveAttachedTo([$inbox->id], User::class);
+
         yield new LeaveInboxCommand($inbox->id, $viewers);
 
         $this->jobs->dispatch(new FinishChatRemoval(array_values(array_unique($inboxes)), array_keys($agents)));
@@ -63,7 +64,7 @@ final readonly class RemoveChatHandler extends ChatCommandHandler
     }
 
     /**
-     * @param list<string> $ids
+     * @param  list<string>  $ids
      * @return array<string, Agent>
      */
     private function lockAgents(array $ids): array
@@ -80,9 +81,8 @@ final readonly class RemoveChatHandler extends ChatCommandHandler
 
             $locked[$agentId] = $this->locks->lockExclusive($agentId);
 
-            foreach (Agent::query()->childrenOf([$agentId])->lazyById(100) as $child) {
-                $pending[] = $child->id;
-            }
+            $childIds = Agent::query()->childrenOf([$agentId])->pluck('id')->all();
+            array_push($pending, ...$childIds);
         }
 
         return $locked;
