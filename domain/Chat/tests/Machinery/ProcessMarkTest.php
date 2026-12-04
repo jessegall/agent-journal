@@ -9,6 +9,7 @@ use App\Messages\Commands\SendMessage\SendMessageCommand;
 use App\Processes\Commands\RecordRunEvents\RecordRunEventsCommand;
 use App\Processes\Enums\RunEventType;
 use App\Processes\Enums\RunPresentation;
+use App\Processes\Enums\Tone;
 use App\Processes\Models\ProcessRun;
 use App\States\Contracts\StateBuilder;
 use App\States\StartPayloads\InboxReading;
@@ -71,6 +72,7 @@ final class ProcessMarkTest extends TestCase
         $this->assertSame(1, $running->version);
         $this->assertSame(2, $finished->version);
         $this->assertSame(RunPresentation::Finished, ProcessRun::findForAnyActor($run->id)->presentation);
+        $this->assertSame([Tone::Neutral, Tone::Neutral], [$running->shown->tone, $finished->shown->tone]);
     }
 
     private function finishRun(ProcessRun $run): void

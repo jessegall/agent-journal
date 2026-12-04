@@ -12,8 +12,8 @@ use App\Agents\Concerns\HasProjectColumn;
 use App\Agents\Dtos\AgentProjectChoice;
 use App\Agents\Dtos\AgentProjectSet;
 use App\Agents\Enums\DispatchSetting;
+use App\Agents\Events\AgentDeleted;
 use App\Agents\Events\AgentDispatchChanged;
-use App\Agents\Events\AgentHidden;
 use App\Agents\Events\AgentProjectsChanged;
 use App\Agents\Events\AgentRetired;
 use App\Agents\Events\AgentRuntimeAdopted;
@@ -70,7 +70,7 @@ use PhpOption\Some;
  * @property int $project_revision
  * @property-read Collection<int, AgentProject> $projectRows
  * @property CarbonImmutable|null $retired_at
- * @property bool $is_hidden
+ * @property CarbonImmutable|null $deleted_at
  * @property string|null $current_session_id
  * @property string|null $default_inbox_id
  * @property-read AgentSession|null $latestSession
@@ -127,7 +127,7 @@ final class Agent extends JournalModel implements
     {
         return [
             'retired_at' => 'datetime',
-            'is_hidden' => 'boolean',
+            'deleted_at' => 'datetime',
             'project_revision' => 'integer',
             'workspace_revision' => 'integer',
             'dispatch_override' => 'boolean',
@@ -173,13 +173,14 @@ final class Agent extends JournalModel implements
     // ----------[ Mutations ]----------
 
     /**
-     * Hides the agent from work lists while keeping its identity for related records.
+     * The agent is deleted at the time given: it leaves every list, while its row, sessions and history stay for the
+     * records that name it.
      */
-    public function hideFromLists(): void
+    public function deleteAt(CarbonInterface $deletedAt): void
     {
-        $this->is_hidden = true;
+        $this->deleted_at = CarbonImmutable::instance($deletedAt);
         $this->saveAndAssert();
-        $this->raise(new AgentHidden($this->id));
+        $this->raise(new AgentDeleted($this->id));
     }
 
     /**
@@ -276,6 +277,11 @@ final class Agent extends JournalModel implements
     public function isRetired(): bool
     {
         return $this->retired_at !== null;
+    }
+
+    public function isDeleted(): bool
+    {
+        return $this->deleted_at !== null;
     }
 
     /**
@@ -598,7 +604,7 @@ final class Agent extends JournalModel implements
      */
     public static function findListedChildrenOf(self $parent): array
     {
-        $children = self::query()->childrenOf([$parent->id])->shownInLists()
+        $children = self::query()->childrenOf([$parent->id])->notDeleted()
             ->withCount(['children' => self::shownChildren(...)])
             ->byCreatedAt()->limit(self::CHILD_LIMIT)->get();
 
@@ -717,22 +723,24 @@ final class Agent extends JournalModel implements
     }
 
     /**
-     * The children a list counts: those shown in lists.
+     * The children a list counts: those not deleted.
      *
      * @param  Builder<self>  $query
      */
     private static function shownChildren(Builder $query): void
     {
-        $query->shownInLists();
+        $query->notDeleted();
     }
 
     /**
+     * The agents not deleted, the ones a list shows.
+     *
      * @param  Builder<self>  $query
      */
     #[Scope]
-    protected function shownInLists(Builder $query): void
+    protected function notDeleted(Builder $query): void
     {
-        $query->where($query->getModel()->qualifyColumn('is_hidden'), false);
+        $query->whereNull($query->getModel()->qualifyColumn('deleted_at'));
     }
 
     /**

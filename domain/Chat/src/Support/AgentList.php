@@ -202,7 +202,7 @@ final readonly class AgentList
             ->limit(count($pairIds));
 
         return $this->agents->visibleQuery()
-            ->shownInLists()
+            ->notDeleted()
             ->whereNotIn('agents.id', ScriptEditorBinding::findAgentIds())
             ->leftJoinSub($members, 'members', 'members.actor_id', '=', 'agents.id')
             ->leftJoinSub($activity, 'activity', 'activity.inbox_id', '=', 'members.inbox_id')

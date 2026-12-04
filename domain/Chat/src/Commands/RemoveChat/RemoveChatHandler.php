@@ -6,7 +6,7 @@ namespace Domain\Chat\Commands\RemoveChat;
 
 use App\Access\Models\User;
 use App\Actors\ActorReference;
-use App\Agents\Commands\RetireAgent\RetireAgentCommand;
+use App\Agents\Commands\DeleteAgent\DeleteAgentCommand;
 use App\Agents\Models\Agent;
 use App\Bus\Attributes\AtomicChildren;
 use App\Inboxes\Commands\LeaveInbox\LeaveInboxCommand;
@@ -18,7 +18,7 @@ use Domain\Chat\Support\ChatDirectory;
 use Generator;
 use Illuminate\Contracts\Bus\Dispatcher;
 
-#[AtomicChildren('Retiring the chat agents and requesting removal belong together.')]
+#[AtomicChildren('Deleting the chat agents and requesting removal belong together.')]
 final readonly class RemoveChatHandler extends ChatCommandHandler
 {
     public function __construct(
@@ -28,7 +28,7 @@ final readonly class RemoveChatHandler extends ChatCommandHandler
     ) {}
 
     /**
-     * @return Generator<int, RetireAgentCommand|LeaveInboxCommand, mixed, null>
+     * @return Generator<int, DeleteAgentCommand|LeaveInboxCommand, mixed, null>
      */
     public function handle(RemoveChatCommand $command): Generator
     {
@@ -52,8 +52,7 @@ final readonly class RemoveChatHandler extends ChatCommandHandler
         }
 
         foreach ($agents as $agent) {
-            yield new RetireAgentCommand($agent->id);
-            $agent->hideFromLists();
+            yield new DeleteAgentCommand($agent->id);
         }
 
         $viewers = InboxMember::resolveAttachedTo([$inbox->id], User::class);

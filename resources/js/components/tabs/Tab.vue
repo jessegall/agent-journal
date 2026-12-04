@@ -45,7 +45,12 @@ const buttonClass = computed(() => {
         ];
     }
 
-    return props.strip ? "flex min-w-0 cursor-pointer items-center gap-1.5 whitespace-nowrap" : undefined;
+    if (!props.strip) {
+        return undefined;
+    }
+
+    // The tab fills the whole strip, so a click anywhere its hover shows opens it, not only on its name.
+    return ["flex min-w-0 flex-1 cursor-pointer items-center gap-1.5 self-stretch pl-2.5 whitespace-nowrap", props.closable ? "" : "pr-2.5"];
 });
 
 function press(event: KeyboardEvent): void {
@@ -69,14 +74,14 @@ function middleClick(event: MouseEvent): void {
 
 <template>
     <div
-        class="group/tab inline-flex items-center"
+        class="group/tab inline-flex"
         :class="
-            strip && [
-                'max-w-[220px] shrink-0 gap-1.5 border-r border-line px-2.5 text-small',
+            strip ? [
+                'max-w-[220px] shrink-0 items-stretch border-r border-line text-small',
                 group?.active.value === value
                     ? 'bg-bg text-text shadow-[inset_0_-2px_0_var(--brand)]'
                     : 'text-text-2 hover:bg-hover',
-            ]
+            ] : 'items-center'
         "
     >
         <div
@@ -103,11 +108,12 @@ function middleClick(event: MouseEvent): void {
         </div>
         <template v-if="closable">
             <span
-                :class="
+                :class="[
                     group?.active.value === value
                         ? 'opacity-100'
-                        : 'opacity-0 group-focus-within/tab:opacity-100 group-hover/tab:opacity-100'
-                "
+                        : 'opacity-0 group-focus-within/tab:opacity-100 group-hover/tab:opacity-100',
+                    strip ? 'flex items-center pr-2.5 pl-1.5' : '',
+                ]"
                 @click.stop
             >
                 <slot name="close" :close="() => group?.close(value)">

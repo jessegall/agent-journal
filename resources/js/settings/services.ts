@@ -10,11 +10,9 @@ const WORKING_EDGE = "border-t-status-working";
 const FAILED_EDGE = "border-t-danger";
 
 export const updateProgress: Record<InstallationUpdateData["step"], UpdateProgress> = {
-    building: { edge: WORKING_EDGE, step: 1, detail: "Building the new images. The application keeps working." },
-    installing: { edge: WORKING_EDGE, step: 2, detail: "Migrating the database and installing the new code." },
-    restarting: {
-        edge: WORKING_EDGE, step: 3, detail: "This page goes quiet for a few seconds and reconnects by itself.",
-    },
+    building: { edge: WORKING_EDGE, step: 1 },
+    installing: { edge: WORKING_EDGE, step: 2 },
+    restarting: { edge: WORKING_EDGE, step: 3 },
     done: { edge: "border-t-tone-good" },
     "failed-building": { edge: FAILED_EDGE, failedAt: "building" },
     "failed-installing": { edge: FAILED_EDGE, failedAt: "installing" },

@@ -61,11 +61,11 @@ final readonly class MarkContextStartHandler extends ChatCommandHandler
 
     private function checked(string $line, string $status): MarkSnapshot
     {
-        return MarkSnapshot::bounded($line, Icon::Done, Tone::Good, $status, StateMark::Done, '', null);
+        return MarkSnapshot::bounded($line, Icon::Done, Tone::Neutral, $status, StateMark::Done, '', null);
     }
 
     private function acrossTheChat(string $line, string $status): MarkSnapshot
     {
-        return MarkSnapshot::bounded($line, Icon::Compacted, Tone::Muted, $status, null, '', null, CardWidth::Full);
+        return MarkSnapshot::bounded($line, Icon::Compacted, Tone::Neutral, $status, null, '', null, CardWidth::Full);
     }
 }

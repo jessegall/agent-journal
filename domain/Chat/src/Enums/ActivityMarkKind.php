@@ -63,6 +63,6 @@ enum ActivityMarkKind: string
 
         $line = $this->line($subject);
 
-        return MarkSnapshot::bounded($line, $icon, Tone::Note, $status, null, '', null, CardWidth::Fitted, $about);
+        return MarkSnapshot::bounded($line, $icon, Tone::Neutral, $status, null, '', null, CardWidth::Fitted, $about);
     }
 }

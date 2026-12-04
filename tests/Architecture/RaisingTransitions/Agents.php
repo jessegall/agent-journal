@@ -16,6 +16,7 @@ return [
     'AgentFocus::moveTo',
     'Agent::adoptRuntime',
     'Agent::retireAt',
+    'Agent::deleteAt',
     'SessionToken::issueFor',
     'SessionToken::rotateTo',
     'SessionToken::revokeAt',

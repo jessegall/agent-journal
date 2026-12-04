@@ -64,17 +64,17 @@ final readonly class DockedRestart implements Dockable
         [$text, $tone, $mark] = match ($this->restart->stage) {
             RestartStage::Waiting => [
                 'Waiting for the agent to stop',
-                Tone::Note,
+                Tone::Neutral,
                 StateMark::Busy,
             ],
             RestartStage::Stopping => [
                 'Stopping the agent',
-                Tone::Note,
+                Tone::Neutral,
                 StateMark::Busy,
             ],
             RestartStage::Restarted => [
                 'Working on the new settings',
-                Tone::Good,
+                Tone::Neutral,
                 StateMark::Done,
             ],
             RestartStage::Failed => [

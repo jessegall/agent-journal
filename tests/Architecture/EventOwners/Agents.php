@@ -3,10 +3,10 @@
 declare(strict_types=1);
 
 use App\Agents\Events\ActivityRecorded;
+use App\Agents\Events\AgentDeleted;
 use App\Agents\Events\AgentDispatchChanged;
 use App\Agents\Events\AgentFocusCleared;
 use App\Agents\Events\AgentFocusMoved;
-use App\Agents\Events\AgentHidden;
 use App\Agents\Events\AgentProjectKept;
 use App\Agents\Events\AgentProjectLeft;
 use App\Agents\Events\AgentProjectsChanged;
@@ -167,12 +167,12 @@ return [
         'producers' => [],
         'sample' => fn () => new AgentRetired('agent'),
     ],
-    AgentHidden::class => [
+    AgentDeleted::class => [
         'role' => EventRole::RowFact,
-        'owner' => 'Agent::hideFromLists',
+        'owner' => 'Agent::deleteAt',
         'migrated' => true,
         'producers' => [],
-        'sample' => fn () => new AgentHidden('agent'),
+        'sample' => fn () => new AgentDeleted('agent'),
     ],
     TerminalSessionRegistered::class => [
         'role' => EventRole::RowFact,
