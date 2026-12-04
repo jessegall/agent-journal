@@ -4,18 +4,15 @@ import InlineLoading from "@components/feedback/InlineLoading.vue";
 import OutcomeText from "@components/feedback/OutcomeText.vue";
 import CenteredState from "@components/layout/CenteredState.vue";
 import LoadingState from "./LoadingState.vue";
-import SwitchCase from "@components/tabs/SwitchCase.vue";
 import type { SignInAttemptData, SignInMethodData } from "@generated/types/accounts";
 import Button from "@components/button/Button.vue";
+import CopyButton from "@components/button/CopyButton.vue";
 import Field from "@components/form/Field.vue";
 import { computed, ref, useId, watch } from "vue";
 import ChosenSignIn from "./ChosenSignIn.vue";
 import { useAppContext } from "@shared/appContext";
 import { codeDirection } from "../../../profiles/signIn";
 import type { SignInActions } from "../../../profiles/signInActions";
-import { useCopy } from "@shared/clipboard";
-
-const { copy: copyText } = useCopy();
 
 /**
  * The wizard's second step, the chosen method's own task: the provider's sign-in page and its code, a code to enter
@@ -55,24 +52,12 @@ const host = computed(() => {
 
 const fieldId = useId();
 
-/**
- * What the copy button last did: nothing yet (idle), copied, or refused by the browser, in which case the whole link
- * is shown to select by hand. It goes back to idle when the attempt or its link changes.
- */
-const copied = ref<"idle" | "copied" | "refused">("idle");
+const showsCopyLink = ref(false);
 
 watch(
     () => [props.attempt?.id, props.actions.challenge.value.address],
-    () => (copied.value = "idle"),
+    () => (showsCopyLink.value = false),
 );
-
-async function copy(text: string | null): Promise<void> {
-    if (text === null) {
-        return;
-    }
-
-    copied.value = (await copyText(text)) === "copied" ? "copied" : "refused";
-}
 
 /**
  * The most bytes an answer takes once its outer spaces are trimmed: a code 512, a key or token 4096. The whole paste
@@ -159,7 +144,7 @@ const openLink =
             <span class="flex-1 text-field text-text-2"
                 >{{ host }} <span class="text-text-3">· device sign-in</span></span
             >
-            <Button size="small" @click="copy(actions.challenge.value.code)">Copy code</Button>
+            <CopyButton :text="actions.challenge.value.code" label="Copy code" caption="Copy code" />
             <a
                 :href="actions.challenge.value.address ?? undefined"
                 target="_blank"
@@ -182,7 +167,13 @@ const openLink =
                 <span class="flex-1 text-field text-text-2"
                     >{{ host }} <span class="text-text-3">· sign-in page</span></span
                 >
-                <Button size="small" @click="copy(actions.challenge.value.address)">Copy link</Button>
+                <CopyButton
+                    :text="actions.challenge.value.address"
+                    label="Copy link"
+                    caption="Copy link"
+                    @refused="showsCopyLink = true"
+                    @copied="showsCopyLink = false"
+                />
                 <a
                     :href="actions.challenge.value.address ?? undefined"
                     target="_blank"
@@ -191,22 +182,15 @@ const openLink =
                     >Open ↗</a
                 >
             </LinkRow>
-            <SwitchCase :value="copied">
-                <template #refused>
-                    <p class="text-small text-text-2" role="alert">
-                        Copy failed. Select the link below and copy it yourself.
-                    </p>
-                    <Field
-                        :id="`sign-in-link-${fieldId}`"
-                        :model-value="actions.challenge.value.address ?? ''"
-                        :label="`Link to the ${label} sign-in page`"
-                        readonly
-                    />
-                </template>
-                <template #copied>
-                    <p class="text-small text-text-2" role="status">Link copied.</p>
-                </template>
-            </SwitchCase>
+            <template v-if="showsCopyLink">
+                <p class="text-small text-text-2" role="alert">Copy failed. Select the link below and copy it yourself.</p>
+                <Field
+                    :id="`sign-in-link-${fieldId}`"
+                    :model-value="actions.challenge.value.address ?? ''"
+                    :label="`Link to the ${label} sign-in page`"
+                    readonly
+                />
+            </template>
             <template v-if="actions.isAnswerLost.value">
                 <p class="text-small text-text-2" role="alert">Your last code did not arrive. Paste it again.</p>
             </template>

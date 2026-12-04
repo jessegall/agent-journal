@@ -9,9 +9,7 @@ import { documentsDocumentPanel, load } from "@shared/loaders";
 import { useSidePanels } from "@shared/sidePanels";
 import { document as documentRoute } from "@generated/routes/documents";
 import type { DocumentPanelData } from "@generated/types/documents";
-import { useCopy } from "@shared/clipboard";
-
-const { copy: copyText } = useCopy();
+import CopyButton from "@components/button/CopyButton.vue";
 
 /**
  * A document in a side panel or beside the chat: its title, number and revision, Copy link, its Documents page and
@@ -25,7 +23,6 @@ const DOCUMENT_TYPE = "documents.document";
 
 const shown = ref<DocumentPanelData | null>(null);
 const failed = ref(false);
-const copied = ref("");
 const { open } = useSidePanels();
 
 function read(recordKey: string): void {
@@ -42,11 +39,8 @@ function read(recordKey: string): void {
 
 watch(() => props.recordKey, read, { immediate: true });
 
-function copyLink(number: string): void {
-    const address = new URL(documentRoute.url(number), window.location.origin).toString();
-    void copyText(address).then((result) => {
-        copied.value = result === "copied" ? `Copied the link to doc ${number}` : `The link to doc ${number} is ${address}`;
-    });
+function addressOf(number: string): string {
+    return new URL(documentRoute.url(number), window.location.origin).toString();
 }
 
 /**
@@ -74,11 +68,10 @@ function openLinkedDocument(event: MouseEvent): void {
         >
             <template #actions>
                 <template v-if="shown">
-                    <IconButton
-                        icon="copy"
-                        size="sm"
+                    <CopyButton
+                        :text="addressOf(shown.number)"
                         :label="`Copy a link to doc ${shown.number}`"
-                        @click="copyLink(shown.number)"
+                        caption="Copy link"
                     />
                     <Link
                         :href="documentRoute(shown.number)"
@@ -89,9 +82,6 @@ function openLinkedDocument(event: MouseEvent): void {
                 </template>
             </template>
         </SidePanelHeader>
-        <template v-if="copied !== ''">
-            <p class="border-b border-border px-3 py-1.5 text-small text-text-3" role="status">{{ copied }}</p>
-        </template>
         <div class="min-h-0 flex-1 overflow-y-auto px-4 py-3" @click="openLinkedDocument">
             <template v-if="shown">
                 <RichText :html="shown.bodyHtml" />

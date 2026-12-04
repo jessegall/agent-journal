@@ -7,7 +7,7 @@ import EmptyState from "@components/feedback/EmptyState.vue";
 import IconButton from "@components/button/IconButton.vue";
 import InlineLoading from "@components/feedback/InlineLoading.vue";
 import StateBadge from "@components/feedback/StateBadge.vue";
-import { useCopy } from "@shared/clipboard";
+import CopyButton from "@components/button/CopyButton.vue";
 import { serviceState } from "../../../settings/services";
 
 const props = defineProps<{
@@ -20,7 +20,6 @@ const props = defineProps<{
 }>();
 const emit = defineEmits<{ close: []; retry: [] }>();
 const body = useTemplateRef<HTMLElement>("body");
-const { copy } = useCopy();
 const state = computed(() => serviceState(props.service, props.isReported, props.isUpdating));
 const lines = computed(() => props.log?.text?.trimEnd().split("\n") ?? []);
 const origin = computed(() => props.group === "engine" ? "updater snapshot" : "agent daemon");
@@ -28,10 +27,6 @@ const isFull = computed(() => props.log !== null && lines.value.length >= props.
 
 function newest(): void {
     body.value?.scrollTo({ top: body.value.scrollHeight });
-}
-
-function copyLog(): void {
-    if (props.log?.text !== undefined && props.log.text !== null) void copy(props.log.text);
 }
 
 watch(() => props.log, async () => {
@@ -52,7 +47,7 @@ watch(() => props.log, async () => {
                     {{ lines.length }} {{ lines.length === 1 ? "line" : "lines" }} · {{ origin }}
                 </p>
             </div>
-            <IconButton icon="copy" label="Copy the log" :disabled="!log?.text" @click="copyLog" />
+            <CopyButton :text="log?.text || null" label="Copy the log" />
             <IconButton icon="close" label="Close the log" @click="emit('close')" />
         </header>
         <template v-if="failed">

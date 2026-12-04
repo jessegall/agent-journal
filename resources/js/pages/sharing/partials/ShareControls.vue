@@ -6,9 +6,7 @@ import { router, usePage } from "@inertiajs/vue3";
 import FormErrors from "@components/form/FormErrors.vue";
 import Button from "@components/button/Button.vue";
 import { ref, watch } from "vue";
-import { useCopy } from "@shared/clipboard";
-
-const { copy: copyText } = useCopy();
+import CopyButton from "@components/button/CopyButton.vue";
 
 /**
  * A share's direct controls as a native part of its page: reveal and copy its address, retry and revoke. The address
@@ -19,14 +17,12 @@ const props = defineProps<ShareControlsPartData>();
 
 const revealed = ref<string | null>(null);
 const revealFailed = ref(false);
-const copied = ref(false);
 const page = usePage<{ errors: Record<string, string> }>();
 
 watch(
     () => [props.id, props.canReveal],
     () => {
         revealed.value = null;
-        copied.value = false;
     },
 );
 
@@ -45,14 +41,6 @@ function reveal(): void {
         onRefused: () => (revealFailed.value = true),
         onUncertain: () => (revealFailed.value = true),
     });
-}
-
-async function copy(): Promise<void> {
-    if (revealed.value === null) {
-        return;
-    }
-
-    copied.value = (await copyText(revealed.value)) === "copied";
 }
 
 function retry(): void {
@@ -83,7 +71,7 @@ function revoke(): void {
                 <template v-if="revealed">
                     <div class="flex items-center gap-2">
                         <code>{{ revealed }}</code>
-                        <Button type="button" @click="copy">{{ copied ? "Copied" : "Copy" }}</Button>
+                        <CopyButton :text="revealed" label="Copy the public address" />
                     </div>
                 </template>
                 <template v-else>

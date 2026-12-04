@@ -8,9 +8,7 @@ import { useRecordProps } from "@shared/useRecordQuery";
 import Button from "@components/button/Button.vue";
 import FormErrors from "@components/form/FormErrors.vue";
 import { formSendingHooks } from "@shared/usePageChanges";
-import { useCopy } from "@shared/clipboard";
-
-const { copy: copyText } = useCopy();
+import CopyButton from "@components/button/CopyButton.vue";
 
 /**
  * The editor of the viewer's own draft, mounted across the document's tabs. A refused save keeps the unsent text and
@@ -77,10 +75,6 @@ function refresh(): void {
     router.reload({ only: recordProps });
 }
 
-function copy(): void {
-    void copyText(form.body);
-}
-
 function disposesThisEditor(visit: { method: string; url: URL; only: string[] }): boolean {
     if (visit.method !== "get") {
         return false;
@@ -145,7 +139,7 @@ onBeforeUnmount(() => {
         <template v-if="form.hasErrors || isConflicted">
             <div class="flex gap-2">
                 <Button @click="refresh">Refresh</Button>
-                <Button @click="copy">Copy my text</Button>
+                <CopyButton :text="form.body" label="Copy my text" caption="Copy my text" />
             </div>
         </template>
         <FormErrors :errors="form.errors" />
