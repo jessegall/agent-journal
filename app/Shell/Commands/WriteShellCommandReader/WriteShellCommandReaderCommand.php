@@ -1,0 +1,22 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Shell\Commands\WriteShellCommandReader;
+
+use App\Agents\Enums\AccessType;
+use App\Bus\Attributes\Authorize;
+use App\Bus\Command;
+use App\Processes\Policies\ProcessPolicy;
+use App\Shell\Data\ReaderDefinition;
+
+/**
+ * An agent writes the reader of a program its project classified: the rules that turn its output into a result.
+ *
+ * @extends Command<string>
+ */
+#[Authorize(ProcessPolicy::class, AccessType::Create)]
+final readonly class WriteShellCommandReaderCommand extends Command
+{
+    public function __construct(public string $program, public ReaderDefinition $reader) {}
+}

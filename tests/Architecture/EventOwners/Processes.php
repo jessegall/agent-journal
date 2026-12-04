@@ -54,6 +54,7 @@ use App\Shell\Events\RuleProposalCancelled;
 use App\Shell\Events\RuleProposalRefusedByOwner;
 use App\Shell\Events\RuleRetired;
 use App\Shell\Events\ShellCommandClassified;
+use App\Shell\Events\ShellCommandReaderWritten;
 use Tests\Architecture\Support\EventRole;
 
 /**
@@ -143,6 +144,13 @@ return [
             ShellCommandGroup::Tool,
             ActorReference::forAgent('agent'),
         ),
+    ],
+    ShellCommandReaderWritten::class => [
+        'role' => EventRole::RowFact,
+        'owner' => 'ShellCommandClassification::writeReader',
+        'migrated' => true,
+        'producers' => [],
+        'sample' => fn () => new ShellCommandReaderWritten('project', 'acme-check', ActorReference::forAgent('agent')),
     ],
     ProcessRunMarkedStale::class => [
         'role' => EventRole::RowFact,

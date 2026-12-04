@@ -4,7 +4,9 @@ Commands run through the journal, which keeps their output.
 
 ## Running commands
 
-Your shell's commands are admitted and run by the journal. A line that is refused started nothing: the refusal names its code and what to do instead, such as running a test or check without a pipe or redirect, running it at the end of the plan phase, or proposing a rule for a command no rule knows (`command_types_propose`).
+Your shell's commands are admitted and run by the journal. A line that is refused started nothing: the refusal names its code and what to do instead, such as running a test or check without a pipe or redirect, or running it at the end of the plan phase.
+
+A program the journal does not know still runs. You are then told to classify it with `shell_commands_classify` as a tool, script, test, check or build; after five more tools your writes wait until you do. `start_process` always takes that group, so a process you start is classified as it starts.
 
 ## Tests, checks and builds
 

@@ -1,0 +1,77 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\States;
+
+use App\Actors\ActorReference;
+use App\Agents\Data\AgentText;
+use App\Drivers\Hooks\Enums\ReplyType;
+use App\Processes\Commands\RecordProcessRun\RecordProcessRunCommand;
+use App\Processes\Enums\ShellDialect;
+use App\Shell\Commands\ClassifyShellCommand\ClassifyShellCommandCommand;
+use App\Shell\Enums\ShellCommandGroup;
+use App\Shell\Events\ShellCommandReaderWritten;
+use App\States\CreateReaderState;
+use App\States\StartPayloads\ReaderStart;
+use Tests\Support\Assertions\StateAssert;
+use Tests\Support\CommitsHookRows;
+use Tests\Support\Entries\Attributes\TestsState;
+use Tests\Support\Seeding\SessionHook;
+use Tests\Support\Seeding\StateHandle;
+use Tests\TestCase;
+
+/**
+ * Once the agent classified a program it ran, the classify state hands it to the reader reminder: every ten tools the
+ * agent is reminded that the program has no reader, it is never held for it, and writing the reader finishes it.
+ */
+#[TestsState(CreateReaderState::class)]
+final class CreateReaderStateTest extends TestCase
+{
+    use CommitsHookRows;
+
+    protected const array TABLES = ['agent_stacks', 'shell_receipts'];
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $this->journal->owner()->agent('Builder');
+        $line = new RecordProcessRunCommand('acme-check --all', ShellDialect::Bash, '.', 'unknown-run');
+        $this->journal->runAs('Builder', $line);
+        $this->journal->runAs('Builder', new ClassifyShellCommandCommand('acme-check', ShellCommandGroup::Check));
+    }
+
+    public function test_every_tenth_tool_reminds_the_agent_without_holding_it_until_the_reader_is_written(): void
+    {
+        $reminder = AgentText::of('core.processes.write_reader', ['programs' => 'acme-check']);
+
+        $this->journal->stateOn('Builder', $this->reminding(), fn (StateHandle $reader) => $reader
+            ->steps($this->toolsFinished(9), fn (StateAssert $state) => $state->isLive())
+            ->steps([SessionHook::toolFinished('ls')], fn (StateAssert $state) => $state->notifies($reminder))
+            ->fileEdit('src/Check.php', fn (StateAssert $state) => $state->stackReplies(ReplyType::Allow))
+            ->steps($this->toolsFinished(10), fn (StateAssert $state) => $state->notifies($reminder))
+            ->event($this->readerWritten(), fn (StateAssert $state) => $state->isFinished()));
+    }
+
+    /**
+     * @return list<SessionHook>
+     */
+    private function toolsFinished(int $count): array
+    {
+        return array_map(fn () => SessionHook::toolFinished('ls'), range(1, $count));
+    }
+
+    private function reminding(): CreateReaderState
+    {
+        return new CreateReaderState(new ReaderStart($this->journal->agentCalled('Builder')->id, ['acme-check']));
+    }
+
+    private function readerWritten(): ShellCommandReaderWritten
+    {
+        $builder = $this->journal->agentCalled('Builder');
+        $writer = ActorReference::forAgent($builder->id);
+
+        return new ShellCommandReaderWritten($builder->project_id ?? '', 'acme-check', $writer);
+    }
+}

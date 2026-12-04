@@ -128,6 +128,8 @@ return [
         'output_ended' => 'Output {number} has ended with the result {result}: read it with outputs_read to take the result in.',
         'classify' => 'You ran {programs}, which the journal does not know yet. Classify each with shell_commands_classify '
             .'(tool, script, test, check or build) within {left} tool uses.',
+        'write_reader' => '{programs} still have no reader, which turns their output into a result. Write one now with '
+            .'shell_commands_write_reader if you like (the journal-shell-readers skill says how), or carry on.',
         'classify_now' => 'Classify {programs} with shell_commands_classify (tool, script, test, check or build) before you go on.',
     ],
     'subagents' => [

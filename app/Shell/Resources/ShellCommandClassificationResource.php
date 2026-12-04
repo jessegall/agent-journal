@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Shell\Resources;
 
+use App\Shell\Data\ReaderDefinition;
 use App\Shell\Enums\ShellCommandGroup;
 use Carbon\CarbonImmutable;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
@@ -25,6 +26,7 @@ final class ShellCommandClassificationResource extends Resource
         public readonly ShellCommandGroup $group,
         public readonly string $actorType,
         public readonly string $actorId,
+        public readonly ReaderDefinition|null $reader,
         public readonly CarbonImmutable|null $createdAt,
         public readonly CarbonImmutable|null $updatedAt,
     ) {}

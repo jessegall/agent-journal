@@ -357,6 +357,7 @@ Read before dispatching a subagent, working as one, or acting on news of one.
 Read before running shell commands or reading their output.
 Read before working with agent profiles.
 Read before working with skills.
+Read before writing the reader of a program you classified.
 Read the updater’s log
 Reader proof
 Reader {{ reader.readerRevisionId }} for revision {{ reader.declarationRevision }}: {{ reader.proofs.length === 0 ? "not checked yet" : reader.proofs.join("; ") }}

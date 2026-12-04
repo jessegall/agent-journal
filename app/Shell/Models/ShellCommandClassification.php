@@ -11,8 +11,10 @@ use App\Projects\Contracts\ProjectOwned;
 use App\Projects\Models\Project;
 use App\Records\Concerns\RaisesEvents;
 use App\Records\Contracts\ReadableModel;
+use App\Shell\Data\ReaderDefinition;
 use App\Shell\Enums\ShellCommandGroup;
 use App\Shell\Events\ShellCommandClassified;
+use App\Shell\Events\ShellCommandReaderWritten;
 use App\Shell\Resources\ShellCommandClassificationResource;
 use App\Support\Eloquent\Contracts\EventSource;
 use App\Support\Eloquent\JournalModel;
@@ -31,6 +33,7 @@ use Illuminate\Database\Eloquent\Builder;
  * @property ShellCommandGroup $group
  * @property string $actor_type
  * @property string $actor_id
+ * @property ReaderDefinition|null $reader
  * @property CarbonImmutable|null $created_at
  * @property CarbonImmutable|null $updated_at
  *
@@ -50,6 +53,7 @@ final class ShellCommandClassification extends JournalModel implements EventSour
     {
         return [
             'group' => ShellCommandGroup::class,
+            'reader' => ReaderDefinition::class,
         ];
     }
 
@@ -88,6 +92,16 @@ final class ShellCommandClassification extends JournalModel implements EventSour
         $this->actor_id = $classifier->actorId();
         $this->saveAndAssert();
         $this->raise(new ShellCommandClassified($this->project_id, $this->program, $group, $classifier));
+    }
+
+    /**
+     * The program now has the reader that turns its output into a result.
+     */
+    public function writeReader(ReaderDefinition $reader, ActorReference $writer): void
+    {
+        $this->reader = $reader;
+        $this->saveAndAssert();
+        $this->raise(new ShellCommandReaderWritten($this->project_id, $this->program, $writer));
     }
 
     /**

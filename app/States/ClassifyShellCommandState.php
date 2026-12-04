@@ -24,11 +24,13 @@ use App\States\Decisions\ContextLine;
 use App\States\Decisions\Decision;
 use App\States\References\SubjectReference;
 use App\States\StartPayloads\ClassifyStart;
+use App\States\StartPayloads\ReaderStart;
 use Generator;
 
 /**
  * Holds the agent to classify the programs no rule knows that it ran: from the run it may use a few more tools, then it
- * must put each into a group with shell_commands_classify before anything else; it finishes once none is left.
+ * must put each into a group with shell_commands_classify before anything else; each classification hands the program
+ * on to the reader reminder, and the state finishes once none is left.
  */
 #[StateType('core.processes.classify', schemaVersion: 1)]
 final class ClassifyShellCommandState extends AgentState implements FinishingState, InstructingState, SubjectState, UniqueState, WaitingState
@@ -151,11 +153,13 @@ final class ClassifyShellCommandState extends AgentState implements FinishingSta
     }
 
     /**
-     * The agent classified a program: it no longer waits.
+     * The agent classified a program: it no longer waits, and it may now write the program's reader.
      */
-    public function onShellCommandClassified(ShellCommandClassified $event): void
+    public function onShellCommandClassified(ShellCommandClassified $event): CreateReaderState
     {
         $this->programs = array_values(array_diff($this->programs, [$event->program]));
+
+        return new CreateReaderState(new ReaderStart($this->agentId, [$event->program]));
     }
 
     // ----------[ Internals ]----------

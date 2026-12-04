@@ -1,0 +1,31 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Mcp;
+
+use App\Mcp\Tools\ShellCommandWriteReaderTool;
+use App\Shell\Commands\WriteShellCommandReader\WriteShellCommandReaderCommand;
+use Tests\Support\Entries\Attributes\TestsMcpTool;
+use Tests\Support\Entries\McpToolEntryTestCase;
+use Tests\Support\Entries\ToolCall;
+use Tests\Support\Seeding\TestJournal;
+
+/**
+ * An agent writes a classified program's reader: the tool sends the one command with the program and the reader it
+ * was given and answers the classification's id.
+ */
+#[TestsMcpTool(ShellCommandWriteReaderTool::class)]
+final class ShellCommandWriteReaderToolTest extends McpToolEntryTestCase
+{
+    protected function arrange(TestJournal $journal): ToolCall
+    {
+        $start = $journal->owner()->signedStart('Builder');
+        $definition = ['rules' => [['role' => 'summary', 'pattern' => '{failed:int} failed']], 'failure_field' => 'failed'];
+
+        return ToolCall::by($start)
+            ->arguments(['program' => 'acme-check', 'definition' => $definition, 'request_key' => 'reader-1'])
+            ->reply(WriteShellCommandReaderCommand::class, '01m8zd0000000000000000000a')
+            ->expects(WriteShellCommandReaderCommand::class, ['program' => 'acme-check']);
+    }
+}

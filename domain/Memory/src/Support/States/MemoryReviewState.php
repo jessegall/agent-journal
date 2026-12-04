@@ -139,7 +139,11 @@ final class MemoryReviewState extends AgentState implements BaseState, Instructi
             $this->toolsLeft = max(0, $this->toolsLeft - 1);
         }
 
-        yield from $this->announcement();
+        if ($this->needsAnnouncing()) {
+            $this->isAnnounced = true;
+
+            yield new ContextLine($this->weighText());
+        }
 
         yield Decision::delegate();
     }
@@ -151,7 +155,11 @@ final class MemoryReviewState extends AgentState implements BaseState, Instructi
     {
         $this->observe($input->identity());
 
-        yield from $this->announcement();
+        if ($this->needsAnnouncing()) {
+            $this->isAnnounced = true;
+
+            yield new ContextLine($this->weighText());
+        }
 
         yield Decision::delegate();
     }
@@ -235,16 +243,9 @@ final class MemoryReviewState extends AgentState implements BaseState, Instructi
         return Memory::hasAnyOf(ActorReference::forAgent($this->agentId));
     }
 
-    /**
-     * @return Generator<int, ContextLine>
-     */
-    private function announcement(): Generator
+    private function needsAnnouncing(): bool
     {
-        if ($this->isWaitingOnAgent() && ! $this->isAnnounced) {
-            $this->isAnnounced = true;
-
-            yield new ContextLine($this->weighText());
-        }
+        return $this->isWaitingOnAgent() && ! $this->isAnnounced;
     }
 
     private function mustActNow(): bool

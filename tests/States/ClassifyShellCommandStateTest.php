@@ -23,7 +23,7 @@ use Tests\TestCase;
 
 /**
  * The agent ran a program no rule knows and the root state held it to classify it: it is told once, may use five more
- * tools, then its writes are refused until it classifies each; a classification finishes the state, and another unknown
+ * tools, then its writes are refused until it classifies each; the last classification ends the state, and another unknown
  * program joins the list and starts the budget again.
  */
 #[TestsState(ClassifyShellCommandState::class)]
@@ -49,7 +49,7 @@ final class ClassifyShellCommandStateTest extends TestCase
             ->steps([SessionHook::toolFinished('ls')], fn (StateAssert $state) => $state->notifies($told))
             ->steps($this->toolsFinished(4), fn (StateAssert $state) => $state->isLive())
             ->fileEdit('src/Counter.php', fn (StateAssert $state) => $state->replies(ReplyType::Deny))
-            ->event($this->classified('acme-counter'), fn (StateAssert $state) => $state->isFinished()));
+            ->event($this->classified('acme-counter'), fn (StateAssert $state) => $state->isPopped()));
     }
 
     public function test_another_unknown_program_joins_the_list_and_starts_the_budget_again(): void
