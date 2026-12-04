@@ -49,6 +49,20 @@ export default defineConfig({
                 fileURLToPath(new URL(path, import.meta.url)),
             ]),
         ),
+        // One copy of CodeMirror's state and view: two copies break its instanceof checks.
+        dedupe: ['@codemirror/state', '@codemirror/view'],
+    },
+    optimizeDeps: {
+        // The dev server bundles the editor's packages together, so they share one copy of its state.
+        include: [
+            'codemirror',
+            '@codemirror/autocomplete',
+            '@codemirror/commands',
+            '@codemirror/language',
+            '@codemirror/lint',
+            '@codemirror/state',
+            '@codemirror/view',
+        ],
     },
     server: {
         // The app container reaches the Vite container by this name for server-side rendering.

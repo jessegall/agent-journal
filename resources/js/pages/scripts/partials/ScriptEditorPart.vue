@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { autocompletion } from "@codemirror/autocomplete";
 import { linter } from "@codemirror/lint";
-import { EditorState, StateEffect, StateField } from "@codemirror/state";
+import { EditorState, Prec, StateEffect, StateField } from "@codemirror/state";
 import { undo } from "@codemirror/commands";
 import { Decoration } from "@codemirror/view";
 import { EditorView, basicSetup } from "codemirror";
@@ -362,7 +362,14 @@ onMounted(() => {
             basicSetup,
             EditorState.lineSeparator.of("\n"),
             sharedLinesField,
-            EditorView.theme({ ".cm-shared-line": { backgroundColor: "var(--color-hover)" } }),
+            Prec.highest(EditorView.theme({
+                // The editor takes the journal's colours over its own, so it follows the light and dark themes.
+                "&": { backgroundColor: "var(--color-bg)", color: "var(--color-text)" },
+                ".cm-gutters": { backgroundColor: "var(--color-bg-2)", color: "var(--color-text-3)", border: "none" },
+                ".cm-activeLine, .cm-activeLineGutter": { backgroundColor: "var(--color-hover)" },
+                ".cm-cursor": { borderLeftColor: "var(--color-text)" },
+                ".cm-shared-line": { backgroundColor: "var(--color-hover)" },
+            })),
             EditorView.updateListener.of((change) => {
                 if (change.docChanged) {
                     editorSource.value = change.state.doc.toString();
