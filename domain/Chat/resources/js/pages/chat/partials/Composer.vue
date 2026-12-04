@@ -3,6 +3,7 @@ import { computed, onBeforeUnmount, onMounted, ref, useTemplateRef, watch } from
 import Button from "@components/button/Button.vue";
 import { onPurge } from "@shared/protectedView";
 import Icon from "@components/icon/Icon.vue";
+import Input from "@components/form/Input.vue";
 import Textarea from "@components/form/Textarea.vue";
 import FilePicker from "./FilePicker.vue";
 import IconButton from "@components/button/IconButton.vue";
@@ -35,8 +36,8 @@ const textarea = computed(() => field.value?.element ?? null);
 const hasText = computed(() => body.value.trim() !== "");
 // The files attached to the message being written, sent with it; they are not kept with the draft.
 const files = ref<File[]>([]);
-const maySaveRevision = ref(false);
-watch(() => props.editorWorkingVersion, () => (maySaveRevision.value = false));
+const isSaveRequested = ref(false);
+watch(() => props.editorWorkingVersion, () => (isSaveRequested.value = false));
 const picker = useTemplateRef<InstanceType<typeof FilePicker>>("picker");
 // The field names whom the message goes to, as the design's composer does: Message Ada, or the whole chat.
 const placeholder = computed(() => `Message ${props.addresseeName ?? "everyone in this chat"}`);
@@ -81,13 +82,13 @@ function submit(): void {
         expectedSessionId: props.sessionId,
         inboxId: props.inboxId,
         attachments: files.value,
-        editorSaveVersion: maySaveRevision.value ? props.editorWorkingVersion : undefined,
+        editorSaveVersion: isSaveRequested.value ? props.editorWorkingVersion : undefined,
     };
     const replyingTo = props.replyingTo;
     const intent = replyingTo === null ? owner.beginSend(draft) : owner.beginReply(draft, replyingTo);
     body.value = drafts.read(props.draftKey);
     files.value = [];
-    maySaveRevision.value = false;
+    isSaveRequested.value = false;
 
     if (replyingTo !== null) {
         emit("replied");
@@ -142,7 +143,7 @@ function focusTextarea(event: MouseEvent): void {
             </p>
         </template>
         <label v-if="editorWorkingVersion !== undefined" class="flex items-center gap-2">
-        <input v-model="maySaveRevision" type="checkbox" />
+        <Input choice="checkbox" :checked="isSaveRequested" @change="isSaveRequested = !isSaveRequested" />
         Allow one revision save for working version {{ editorWorkingVersion }}
     </label>
     <Textarea

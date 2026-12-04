@@ -53,7 +53,7 @@ vi.mock("./ConversationMenu.vue", () => ({ default: { template: "<div />" } }));
 vi.mock("./ChatRoster.vue", () => ({ default: { template: "<div />" } }));
 vi.mock("./AgentSessionActions.vue", () => ({ default: { template: "<div />" } }));
 
-const { default: ChatPane } = await import("./ChatPane.vue");
+const { default: ChatPane } = await import("../ChatPane.vue");
 
 const PROP = "window_chat_conversation";
 

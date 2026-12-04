@@ -22,9 +22,9 @@ final readonly class RunScriptTestController
         PageActionResponses $responses,
     ): RedirectResponse {
         $input = $request->toData();
-        $run = $commands->run(new RunScriptTestCommand(
-            ProfileKey::fromString($profile), $input->workingVersion, $input->scenario,
-        ));
+        $key = ProfileKey::fromString($profile);
+        $command = new RunScriptTestCommand($key, $input->workingVersion, $input->scenario);
+        $run = $commands->run($command);
 
         return $responses->backWith('scriptTestRun', $run->id);
     }

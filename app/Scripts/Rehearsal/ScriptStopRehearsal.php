@@ -17,18 +17,19 @@ final readonly class ScriptStopRehearsal
 
     public function prepare(CompiledScript $script, RecordedScriptExecution $execution): StepOutcome
     {
+        $passed = StepOutcome::completed('passed');
         $handler = $script->handlers['STOP'] ?? null;
         if ($handler === null) {
-            return StepOutcome::completed('passed');
+            return $passed;
         }
 
         $next = $handler->entry;
-        $outcome = StepOutcome::completed('passed');
+        $outcome = $passed;
         $context = new RunContext($execution);
 
         for ($count = 0; $count < self::STEP_LIMIT; $count++) {
             if ($next === $handler->policy->fallthrough) {
-                return StepOutcome::completed('passed');
+                return $passed;
             }
 
             $instruction = $script->instructions[$next] ?? null;

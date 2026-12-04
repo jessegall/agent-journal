@@ -28,9 +28,10 @@ final readonly class ProfileDraftReader
     {
         $row = $draft->asResource();
         $source = $draft->workingSource();
+        $check = $this->checks->check($source);
 
         return ProfileDraftData::fromCheck(
-            $row->profileKey, $row->revision, $source, $this->checks->check($source), $row->workingVersion,
+            $row->profileKey, $row->revision, $source, $check, $row->workingVersion,
         );
     }
 

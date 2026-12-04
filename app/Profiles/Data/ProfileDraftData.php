@@ -47,7 +47,10 @@ final class ProfileDraftData extends Data
         ScriptCheck $check,
         int $workingVersion = 0,
     ): self {
-        $flowchart = $check->compiled === null ? null : FlowGraphData::fromCompiled($check->compiled);
+        $flowchart = null;
+        if ($check->compiled !== null) {
+            $flowchart = FlowGraphData::fromCompiled($check->compiled);
+        }
 
         return new self(
             $profile,

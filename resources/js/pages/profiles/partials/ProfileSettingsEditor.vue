@@ -123,7 +123,7 @@ function submit(action: "save" | "apply"): void {
             <SettingRow title="Grants" block>
                 <div class="grid gap-1">
                     <label v-for="grant in editor.grantChoices" :key="`${grant.policy}:${grant.access}`">
-                        <input type="checkbox" :checked="hasGrant(grant)" @change="changeGrant(grant)" />
+                        <Input choice="checkbox" :checked="hasGrant(grant)" @change="changeGrant(grant)" />
                         {{ grant.policy }} · {{ grant.access }}
                     </label>
                 </div>

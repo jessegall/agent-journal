@@ -34,7 +34,7 @@ final readonly class ScriptEditorChat implements ScriptEditorConversationContrib
     public function conversation(ProfileKey $profile): ScriptEditorChatData
     {
         $owner = $this->actors->actor();
-        $binding = ScriptEditorBinding::currentFor($profile, $owner->id);
+        $binding = ScriptEditorBinding::findCurrentFor($profile, $owner->id);
         $start = $this->urls->route('chat.script-editor.start', ['profile' => $profile->key], false);
 
         if ($binding === null || ! InboxMember::isAttached($binding->inbox_id, $owner)) {
@@ -53,10 +53,13 @@ final readonly class ScriptEditorChat implements ScriptEditorConversationContrib
             ->conversation($conversation)
             ->finish();
 
+        $replace = $this->urls->route('chat.script-editor.replace', $placement, false);
+        $remove = $this->urls->route('chat.script-editor.remove', $placement, false);
+
         return new ScriptEditorChatData(
             $start,
-            $this->urls->route('chat.script-editor.replace', $placement, false),
-            $this->urls->route('chat.script-editor.remove', $placement, false),
+            $replace,
+            $remove,
             $binding->stopped_at !== null,
             $chat,
             $binding->id,

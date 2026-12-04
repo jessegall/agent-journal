@@ -7,7 +7,7 @@ namespace Tests\Machinery\Drivers;
 use App\Agents\Inputs\SkillLoaded;
 use App\Drivers\Claude\ClaudeAdapter;
 use App\Drivers\Hooks\Dtos\HookPayload;
-use App\Drivers\Hooks\Dtos\NativeHookObservation;
+use App\Drivers\Hooks\NativeHookObservation;
 use App\Drivers\Hooks\GuardedCall;
 use App\Drivers\Hooks\UnguardedCall;
 use App\Skills\Enums\ReadEvidence;

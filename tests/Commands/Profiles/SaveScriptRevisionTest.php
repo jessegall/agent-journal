@@ -32,12 +32,13 @@ final class SaveScriptRevisionTest extends TestCase
             fn () => $this->journal->run(new SaveScriptRevisionCommand($key, 1, 0)),
         );
 
-        $this->journal->run(new EditScriptDraftCommand($key, new DraftReplacement(1, 0, 'UNKNOWN', '# Valid')));
+        $valid = '# Valid';
+        $this->journal->run(new EditScriptDraftCommand($key, new DraftReplacement(1, 0, 'UNKNOWN', $valid)));
         $this->assertSame(1, $this->journal->run(new SaveScriptRevisionCommand($key, 2, 0)));
         $this->journal->assertRefused(
             ProfileDraftRefused::class,
             fn () => $this->journal->run(new SaveScriptRevisionCommand($key, 1, 1)),
         );
-        $this->assertSame('# Valid', ProfileDraft::createForProfile($key)->sourceAt(1)->text);
+        $this->assertSame($valid, ProfileDraft::createForProfile($key)->sourceAt(1)->text);
     }
 }

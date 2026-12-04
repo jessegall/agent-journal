@@ -4,19 +4,13 @@ declare(strict_types=1);
 
 namespace App\Scripts\Jobs;
 
-use App\Actors\ActorReference;
-use App\Drivers\ScriptTest\ScriptTestDriver;
-use App\Http\Enums\PageData;
-use App\Http\Events\PageDataChanged;
-use App\Profiles\Models\ProfileRevisionRetirement;
-use App\Profiles\Models\ScriptEditorBinding;
-use App\Scripts\Models\ScriptTestRun;
-use Illuminate\Contracts\Events\Dispatcher;
-use Illuminate\Contracts\Queue\ShouldQueueAfterCommit;
-use Illuminate\Database\ConnectionInterface;
+use App\Bus\Contracts\JournalCommands;
+use App\Bus\Enums\CommandEntry;
+use App\Scripts\Commands\AdvanceScriptTestStep\AdvanceScriptTestStepCommand;
+use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
 
-final class AdvanceScriptTest implements ShouldQueueAfterCommit
+final class AdvanceScriptTest implements ShouldQueue
 {
     use Queueable;
 
@@ -24,37 +18,10 @@ final class AdvanceScriptTest implements ShouldQueueAfterCommit
 
     public function __construct(public readonly string $runId) {}
 
-    public function handle(ConnectionInterface $database, ScriptTestDriver $driver, Dispatcher $events): void
+    public function handle(JournalCommands $journal): void
     {
-        while ($database->transaction(fn (): bool => $this->advance($driver))) {
-            $events->dispatch(new PageDataChanged(PageData::ScriptTests));
-        }
-    }
-
-    private function advance(ScriptTestDriver $driver): bool
-    {
-        $run = ScriptTestRun::findLockedById($this->runId);
-        if ($run->cancelled) {
-            return false;
-        }
-
-        $next = $run->frame->nextOrdinal - 1;
-        if (! isset($run->scenario->steps[$next])) {
-            return false;
-        }
-
-        $author = ActorReference::fromStored($run->author_type, $run->author_id);
-        $binding = $author->isAgent() ? ScriptEditorBinding::currentForAgent($author->id) : null;
-        $editorRemoved = $author->isAgent() && ($binding === null || $binding->profile_key !== $run->profile_key);
-
-        if ($editorRemoved || ProfileRevisionRetirement::isRetired($run->profile_key, $run->profile_revision)) {
-            $run->cancel();
-
-            return true;
-        }
-
-        $run->advance($driver->answerStep($run, $next));
-
-        return true;
+        do {
+            $command = new AdvanceScriptTestStepCommand($this->runId);
+        } while ($journal->runAsJournal(CommandEntry::DriverWorker, 'script rehearsal', $command));
     }
 }

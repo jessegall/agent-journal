@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Profiles\Resources;
 
+use App\Profiles\Data\ProfileSettingsData;
 use Carbon\CarbonImmutable;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Resource;
@@ -25,5 +26,8 @@ final class ProfileDraftResource extends Resource
         public readonly string|null $currentRevisionId,
         public readonly CarbonImmutable|null $createdAt,
         public readonly CarbonImmutable|null $updatedAt,
+        public readonly int $settingsVersion = 0,
+        public readonly int|null $baseActiveRevision = null,
+        public readonly ProfileSettingsData|null $settingsDraft = null,
     ) {}
 }

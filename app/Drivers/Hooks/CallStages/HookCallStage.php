@@ -10,7 +10,7 @@ use App\Agents\Contracts\RunningTools;
 use App\Agents\Models\AgentStackRow;
 use App\Drivers\Hooks\DriverCapabilities;
 use App\Drivers\Hooks\DriverReply;
-use App\Drivers\Hooks\Dtos\NativeHookObservation;
+use App\Drivers\Hooks\NativeHookObservation;
 use App\States\Data\StackTarget;
 use App\States\Decisions\Decision;
 use App\States\HookReply;

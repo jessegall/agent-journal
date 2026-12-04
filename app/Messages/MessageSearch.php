@@ -59,8 +59,9 @@ final readonly class MessageSearch implements MessageSearchContract
     {
         $actor = ActorReference::fromStored($reader->actor->actorType(), $reader->actor->actorId());
 
-        return $constraints->narrow(Message::query()->inInboxesOf($actor)
-            ->whereNotIn('inbox_id', ScriptEditorBinding::inboxIds()));
+        $query = Message::query()->inInboxesOf($actor)->withoutInboxQuery(ScriptEditorBinding::resolveInboxIds());
+
+        return $constraints->narrow($query);
     }
 
     private static function hitOf(Message $message, ScoreTier $tier): SearchResult

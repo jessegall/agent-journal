@@ -57,16 +57,20 @@ final class TurnOriginReceipt extends JournalModel implements ReadableModel
         return TurnOriginReceiptResource::from($this);
     }
 
+    // ----------[ Queries ]----------
+
     /**
      * @param list<string> $keys
      * @return list<string>
      */
-    public static function matchingKeys(SessionTurn $turn, array $keys): array
+    public static function findMatchingKeys(SessionTurn $turn, array $keys): array
     {
         $found = self::query()->forOrigins($turn, $keys)->limit(count($keys))->pluck('origin_key')->all();
 
         return array_values(array_map(strval(...), $found));
     }
+
+    // ----------[ Scopes ]----------
 
     /**
      * @param Builder<self> $query

@@ -2,10 +2,12 @@
 
 declare(strict_types=1);
 
-namespace App\Drivers\Hooks\Dtos;
+namespace App\Drivers\Hooks;
 
 use App\Agents\Contracts\HookInput;
 use App\Agents\Contracts\RunningTools;
+use App\Drivers\Hooks\Contracts\HookDecider;
+use App\Drivers\Hooks\Dtos\HookPayload;
 use App\Drivers\Hooks\Enums\ContextStartType;
 use App\Drivers\Hooks\Enums\ReplyType;
 use App\States\Data\StackTarget;
@@ -17,7 +19,7 @@ use PhpOption\Option;
 use Spatie\LaravelData\Optional;
 
 /** An accepted native arrival whose existing driver reply does not need a decision. */
-final readonly class NativeHookObservation implements HookInput
+final readonly class NativeHookObservation implements HookInput, HookDecider
 {
     public const string TRIGGER = 'NativeHookObserved';
 

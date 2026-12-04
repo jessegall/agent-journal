@@ -9,7 +9,7 @@ use App\Agents\Contracts\HookInput;
 use App\Agents\Data\AgentText;
 use App\Bus\Contracts\Command;
 use App\Drivers\Hooks\Contracts\HookDecider;
-use App\Drivers\Hooks\Dtos\NativeHookObservation;
+use App\Drivers\Hooks\NativeHookObservation;
 use App\Drivers\Hooks\Enums\ReplyType;
 use App\States\Contracts\AcknowledgesContextLines;
 use App\States\Contracts\Events\Event;

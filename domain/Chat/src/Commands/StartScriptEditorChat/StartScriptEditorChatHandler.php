@@ -41,14 +41,14 @@ final readonly class StartScriptEditorChatHandler implements CommandHandler
         }
 
         $owner = $command->dispatchedBy();
-        $current = ScriptEditorBinding::lockCurrentFor($command->profile, $owner->id);
+        $current = ScriptEditorBinding::findLockedCurrentFor($command->profile, $owner->id);
         if ($current !== null) {
             return $current->id;
         }
 
         $agent = yield new StartAgentCommand($this->startFor($command->profile));
         $inbox = yield new StartChatCommand([$owner, ActorReference::forAgent($agent)]);
-        $binding = ScriptEditorBinding::attach($command->profile, $owner, $agent, $inbox, $this->clock->now());
+        $binding = ScriptEditorBinding::create($command->profile, $owner, $agent, $inbox, $this->clock->now());
 
         $this->jobs->dispatch(new StopIdleScriptEditor($binding->id, $binding->generation)->delay($binding->due_at));
 
@@ -64,8 +64,10 @@ final readonly class StartScriptEditorChatHandler implements CommandHandler
                 continue;
             }
 
+            $name = mb_substr("Script editor for {$profile}", 0, AgentStart::NAME_CHARACTER_LIMIT);
+
             return new AgentStart(
-                name: mb_substr("Script editor for {$profile}", 0, AgentStart::NAME_CHARACTER_LIMIT),
+                name: $name,
                 driver: $driver->key(),
                 accountId: $account->id,
                 model: $account->start_model ?? $driver->models()[0],

@@ -4,12 +4,14 @@ declare(strict_types=1);
 
 namespace App\Profiles\Dtos;
 
+use App\Bus\Support\Validation\ValidationOnRead;
 use App\Profiles\Exceptions\ProfileDraftRefused;
 use App\Scripts\Data\ScriptSource;
 use Spatie\LaravelData\Attributes\Validation\Max;
 use Spatie\LaravelData\Attributes\Validation\Min;
 use Spatie\LaravelData\Dto;
 
+#[ValidationOnRead]
 final class DraftReplacement extends Dto
 {
     public function __construct(

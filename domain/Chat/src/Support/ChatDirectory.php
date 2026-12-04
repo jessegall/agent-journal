@@ -77,7 +77,7 @@ final readonly class ChatDirectory
     public function assertEditorAccess(string $inbox, string $placement): void
     {
         $viewer = $this->actors->actor();
-        if (! $viewer->isUser() || ! ScriptEditorBinding::ownsCurrentInbox($placement, $viewer->id, $inbox)
+        if (! $viewer->isUser() || ! ScriptEditorBinding::hasCurrentInbox($placement, $viewer->id, $inbox)
             || ! InboxMember::isAttached($inbox, $viewer)) {
             throw ChatUnavailable::notAttached($inbox);
         }
@@ -134,7 +134,7 @@ final readonly class ChatDirectory
         $agentInboxes = Agent::query()->defaultInboxIds();
         $userInboxes = User::query()->defaultInboxIds();
 
-        return Inbox::query()->notRemoving()->unnamed()->withoutIds(ScriptEditorBinding::inboxIds())
+        return Inbox::query()->notRemoving()->unnamed()->withoutIds(ScriptEditorBinding::resolveInboxIds())
             ->withoutIds($agentInboxes)->withoutIds($userInboxes);
     }
 }

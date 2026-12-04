@@ -19,7 +19,7 @@ vi.mock("@inertiajs/vue3", () => ({
     }),
     router: { reload: (options: Reload) => reloads.push(options), on: () => () => undefined },
 }));
-vi.mock("./partials/ChatPane.vue", () => ({
+vi.mock("./ChatPane.vue", () => ({
     default: {
         props: ["chat", "loadMore"],
         template:

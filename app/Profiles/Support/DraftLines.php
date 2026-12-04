@@ -23,7 +23,11 @@ final readonly class DraftLines
 
         $end = strpos($source, "\n", $change->end());
 
-        return new self($start, $end === false ? strlen($source) : $end + 1);
+        if ($end === false) {
+            return new self($start, strlen($source));
+        }
+
+        return new self($start, $end + 1);
     }
 
     public function isBefore(self $other): bool

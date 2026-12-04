@@ -26,11 +26,13 @@ final class EditScriptDraftTest extends TestCase
         $this->journal->owner()->installProfiles()->savedProfileDraft($key, new ScriptSource("# α\n# β"));
         $initial = 1;
 
-        $first = $this->journal->run(new EditScriptDraftCommand($key, new DraftReplacement($initial, 2, 'α', 'gamma')));
-        $second = $this->journal->run(new EditScriptDraftCommand($key, new DraftReplacement($initial, 7, 'β', 'delta')));
+        $firstWord = 'gamma';
+        $secondWord = 'delta';
+        $first = $this->journal->run(new EditScriptDraftCommand($key, new DraftReplacement($initial, 2, 'α', $firstWord)));
+        $second = $this->journal->run(new EditScriptDraftCommand($key, new DraftReplacement($initial, 7, 'β', $secondWord)));
 
         $this->assertSame([$first->workingVersion + 1, 1], [$second->workingVersion, $second->revision]);
-        $this->assertSame("# gamma\n# delta", $second->source);
+        $this->assertSame("# {$firstWord}\n# {$secondWord}", $second->source);
         $this->journal->assertRefused(
             ProfileDraftRefused::class,
             fn () => $this->journal->run(

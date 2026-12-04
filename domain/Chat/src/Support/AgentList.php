@@ -194,7 +194,7 @@ final readonly class AgentList
 
         return $this->agents->visibleQuery()
             ->shownInLists()
-            ->whereNotIn('agents.id', ScriptEditorBinding::agentIds())
+            ->whereNotIn('agents.id', ScriptEditorBinding::resolveAgentIds())
             ->leftJoinSub($members, 'members', 'members.actor_id', '=', 'agents.id')
             ->leftJoinSub($activity, 'activity', 'activity.inbox_id', '=', 'members.inbox_id')
             ->select(['agents.id', 'members.inbox_id', 'activity.last_active_at'])

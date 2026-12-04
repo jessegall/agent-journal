@@ -5,10 +5,12 @@ declare(strict_types=1);
 namespace App\Scripts\Data;
 
 use App\Profiles\Exceptions\ProfileDraftRefused;
-use JsonException;
+use App\Scripts\Dtos\ScriptScenarioPayload;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Data;
+use Spatie\LaravelData\Exceptions\CannotCreateData;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
+use TypeError;
 
 #[TypeScript]
 final class ScriptScenarioStep extends Data
@@ -27,19 +29,23 @@ final class ScriptScenarioStep extends Data
         public readonly array $reads = [],
         #[DataCollectionOf(ScriptScenarioResponse::class)]
         public readonly array $commandResults = [],
-        public readonly bool $expectedRefusal = false,
+        public readonly bool $expectsRefusal = false,
     ) {}
 
     /** @return array<string, mixed> */
     public function payloadFields(): array
     {
-        try {
-            $fields = json_decode($this->payload, true, flags: JSON_THROW_ON_ERROR);
-        } catch (JsonException) {
+        if (! str_starts_with(ltrim($this->payload), '{') || ! json_validate($this->payload)) {
             throw ProfileDraftRefused::invalidScenario();
         }
 
-        if (! is_array($fields) || array_any(array_keys($fields), fn (int|string $key) => is_int($key))) {
+        try {
+            $fields = ScriptScenarioPayload::from('{"fields":'.$this->payload.'}')->fields;
+        } catch (CannotCreateData|TypeError) {
+            throw ProfileDraftRefused::invalidScenario();
+        }
+
+        if (array_filter(array_keys($fields), is_int(...)) !== []) {
             throw ProfileDraftRefused::invalidScenario();
         }
 
@@ -60,7 +66,7 @@ final class ScriptScenarioStep extends Data
         return self::responseNamed($this->commandResults, $name);
     }
 
-    public function responseToRead(string $name): bool|null
+    public function readResponse(string $name): bool|null
     {
         return self::responseNamed($this->reads, $name);
     }
@@ -68,6 +74,6 @@ final class ScriptScenarioStep extends Data
     /** @param list<ScriptScenarioResponse> $responses */
     private static function responseNamed(array $responses, string $name): bool|null
     {
-        return array_find($responses, fn (ScriptScenarioResponse $response) => $response->name === $name)?->passed;
+        return array_find($responses, fn (ScriptScenarioResponse $response) => $response->name === $name)?->isSuccessful;
     }
 }

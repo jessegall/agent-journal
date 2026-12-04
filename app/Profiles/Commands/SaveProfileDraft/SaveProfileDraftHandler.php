@@ -17,7 +17,7 @@ final readonly class SaveProfileDraftHandler implements CommandHandler
 
     public function handle(SaveProfileDraftCommand $command): int
     {
-        $draft = ProfileDraft::lockFor($command->profile);
+        $draft = ProfileDraft::findLockedForProfile($command->profile);
         $saved = $draft->sourceAt($command->expectedRevision);
         $working = $draft->workingSource();
 
@@ -34,7 +34,7 @@ final readonly class SaveProfileDraftHandler implements CommandHandler
         $author = $command->dispatchedBy();
         if ($author->isAgent()) {
             $version = $command->expectedWorkingVersion ?? throw ProfileDraftRefused::savePermissionExpired();
-            ScriptEditorBinding::requireForAgent($command->profile, $author)->consumeSave($version);
+            ScriptEditorBinding::findLockedForAgent($command->profile, $author)->consumeSave($version);
         }
 
         $this->scripts->compile($command->source);

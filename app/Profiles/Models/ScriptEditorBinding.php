@@ -7,9 +7,12 @@ namespace App\Profiles\Models;
 use App\Actors\ActorReference;
 use App\Actors\AttentionOrigin;
 use App\Agents\Models\AgentSession;
+use App\Mcp\Concerns\BoundedReads;
+use App\Mcp\Concerns\Linkable;
 use App\Profiles\Data\ProfileKey;
 use App\Profiles\Exceptions\ProfileDraftRefused;
 use App\Profiles\Resources\ScriptEditorBindingResource;
+use App\Records\Contracts\ReadableModel;
 use App\Sessions\Models\SessionTurn;
 use App\Sessions\Models\TurnOriginReceipt;
 use App\Support\Eloquent\JournalModel;
@@ -30,8 +33,11 @@ use Illuminate\Database\Eloquent\Builder;
  * @property int|null $save_version
  * @property string|null $save_message_id
  */
-final class ScriptEditorBinding extends JournalModel
+final class ScriptEditorBinding extends JournalModel implements ReadableModel
 {
+    use BoundedReads;
+    use Linkable;
+
     private const int IDLE_MINUTES = 30;
 
     private const int DUE_LIMIT = 40;
@@ -49,7 +55,7 @@ final class ScriptEditorBinding extends JournalModel
 
     // ----------[ Constructors ]----------
 
-    public static function attach(
+    public static function create(
         ProfileKey $profile,
         ActorReference $owner,
         string $agent,
@@ -69,12 +75,14 @@ final class ScriptEditorBinding extends JournalModel
 
     // ----------[ Mutations ]----------
 
+    /** Restarts the idle deadline when a message is admitted. */
     public function admitMessage(CarbonImmutable $now): void
     {
         $this->stopped_at = null;
         $this->advanceDeadline($now);
     }
 
+    /** Grants one save of the draft version named by the owner's message. */
     public function allowSave(int $workingVersion, string $messageId): void
     {
         $this->save_version = $workingVersion;
@@ -82,25 +90,15 @@ final class ScriptEditorBinding extends JournalModel
         $this->saveAndAssert();
     }
 
+    /** Consumes the matching save grant after the editor has received the owner's message. */
     public function consumeSave(int $workingVersion): void
     {
-        if ($this->save_message_id === null || $this->save_version !== $workingVersion) {
-            throw ProfileDraftRefused::savePermissionExpired();
-        }
-
-        $session = AgentSession::findLiveOf($this->agent_id);
-        $turn = $session === null ? null : SessionTurn::findLiveOf($session->id);
-        $actor = ActorReference::forAgent($this->agent_id);
-        $origin = AttentionOrigin::message($this->save_message_id)->keyFor($actor);
-
-        if ($turn === null || $turn->prompt_accepted_at === null || TurnOriginReceipt::matchingKeys($turn, [$origin]) === []) {
-            throw ProfileDraftRefused::savePermissionExpired();
-        }
-
+        $this->assertSavePermission($workingVersion);
         $this->clearSave();
         $this->saveAndAssert();
     }
 
+    /** Marks the editor stopped and clears its save grant. */
     public function stop(CarbonImmutable $now): void
     {
         $this->stopped_at = $now;
@@ -108,6 +106,7 @@ final class ScriptEditorBinding extends JournalModel
         $this->saveAndAssert();
     }
 
+    /** Retires the binding and marks the editor stopped. */
     public function remove(CarbonImmutable $now): void
     {
         $this->removed_at = $now;
@@ -135,13 +134,9 @@ final class ScriptEditorBinding extends JournalModel
             && $this->stopped_at === null && $this->removed_at === null;
     }
 
-    public static function assertAccessTo(ProfileKey $profile, ActorReference $actor): void
+    public function belongsToInbox(string $inbox): bool
     {
-        Profile::findLockedByKey($profile);
-
-        if ($actor->isAgent()) {
-            self::requireForAgent($profile, $actor);
-        }
+        return $this->inbox_id === $inbox;
     }
 
     // ----------[ Transformers ]----------
@@ -151,41 +146,67 @@ final class ScriptEditorBinding extends JournalModel
         return ScriptEditorBindingResource::from($this);
     }
 
+    // ----------[ Asserts ]----------
+
+    public static function assertAccessTo(ProfileKey $profile, ActorReference $actor): void
+    {
+        Profile::findLockedByKey($profile);
+
+        if ($actor->isAgent()) {
+            self::findLockedForAgent($profile, $actor);
+        }
+    }
+
+    private function assertSavePermission(int $workingVersion): void
+    {
+        $messageId = $this->save_message_id;
+        if ($messageId === null || $this->save_version !== $workingVersion) {
+            throw ProfileDraftRefused::savePermissionExpired();
+        }
+
+        $session = AgentSession::findLiveOf($this->agent_id);
+        if ($session === null) {
+            throw ProfileDraftRefused::savePermissionExpired();
+        }
+
+        $turn = SessionTurn::findLiveOf($session->id);
+        $actor = ActorReference::forAgent($this->agent_id);
+        $origin = AttentionOrigin::message($messageId)->keyFor($actor);
+
+        if ($turn === null || $turn->prompt_accepted_at === null) {
+            throw ProfileDraftRefused::savePermissionExpired();
+        }
+
+        if (TurnOriginReceipt::findMatchingKeys($turn, [$origin]) === []) {
+            throw ProfileDraftRefused::savePermissionExpired();
+        }
+    }
+
     // ----------[ Queries ]----------
 
-    public static function requireForAgent(ProfileKey $profile, ActorReference $actor): self
+    public static function findLockedForAgent(ProfileKey $profile, ActorReference $actor): self
     {
         return self::query()->current()->forProfile($profile)->ofAgent($actor->id)->lockForUpdate()->firstOr(
             ProfileDraftRefused::throwing()->scriptEditorNotBound(),
         );
     }
 
-    public static function currentFor(ProfileKey $profile, string $owner): self|null
+    public static function findCurrentFor(ProfileKey $profile, string $owner): self|null
     {
         return self::query()->current()->forProfile($profile)->ofOwner($owner)->first();
     }
 
-    public static function currentForAgent(string $agent): self|null
+    public static function findCurrentForAgent(string $agent): self|null
     {
         return self::query()->current()->ofAgent($agent)->first();
     }
 
-    public function belongsToInbox(string $inbox): bool
-    {
-        return $this->inbox_id === $inbox;
-    }
-
-    public static function lockCurrentFor(ProfileKey $profile, string $owner): self|null
+    public static function findLockedCurrentFor(ProfileKey $profile, string $owner): self|null
     {
         return self::query()->current()->forProfile($profile)->ofOwner($owner)->lockForUpdate()->first();
     }
 
-    public static function lockById(string $id): self
-    {
-        return self::query()->whereKey($id)->lockForUpdate()->firstOrFail();
-    }
-
-    public static function lockForInbox(string $inbox): self|null
+    public static function findLockedForInbox(string $inbox): self|null
     {
         return self::query()->ofInbox($inbox)->lockForUpdate()->first();
     }
@@ -195,7 +216,7 @@ final class ScriptEditorBinding extends JournalModel
         return self::query()->ofInbox($inbox)->exists();
     }
 
-    public static function ownsCurrentInbox(string $placement, string $owner, string $inbox): bool
+    public static function hasCurrentInbox(string $placement, string $owner, string $inbox): bool
     {
         return self::query()->whereKey($placement)->current()->ofOwner($owner)->ofInbox($inbox)->exists();
     }
@@ -203,25 +224,33 @@ final class ScriptEditorBinding extends JournalModel
     /**
      * @return list<self>
      */
-    public static function dueBefore(CarbonImmutable $now): array
+    public static function findDueBefore(CarbonImmutable $now): array
     {
-        return self::query()->current()->running()->dueAt($now)
-            ->oldest('due_at')->limit(self::DUE_LIMIT)->get()->all();
+        $due = self::query()->current()->running()->dueAt($now)->oldestDueFirst()->limit(self::DUE_LIMIT)->get();
+
+        return array_values($due->all());
     }
 
     /** @return Builder<self> */
-    public static function inboxIds(): Builder
+    public static function resolveInboxIds(): Builder
     {
         return self::query()->select('inbox_id');
     }
 
     /** @return Builder<self> */
-    public static function agentIds(): Builder
+    public static function resolveAgentIds(): Builder
     {
         return self::query()->select('agent_id');
     }
 
     // ----------[ Scopes ]----------
+
+    /** @param Builder<self> $query */
+    #[Scope]
+    protected function oldestDueFirst(Builder $query): void
+    {
+        $query->oldest('due_at');
+    }
 
     /** @param Builder<self> $query */
     #[Scope]

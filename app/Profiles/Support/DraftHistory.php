@@ -29,14 +29,15 @@ final readonly class DraftHistory
             return $change;
         }
 
-        $edits = ProfileDraftEdit::findAfter($draft, $change->version, self::EDIT_LIMIT)->all();
+        $rows = ProfileDraftEdit::findAfter($draft, $change->version, self::EDIT_LIMIT);
+        $edits = $rows->all();
         $versions = array_map(fn (ProfileDraftEdit $edit) => $edit->version, $edits);
 
         if ($versions !== range($change->version + 1, $draft->working_version)) {
             throw ProfileDraftRefused::changedText();
         }
 
-        $edits = array_map(fn (ProfileDraftEdit $edit) => $edit->replacement(), $edits);
+        $edits = array_map(fn (ProfileDraftEdit $edit) => $edit->replacement, $edits);
 
         foreach (array_reverse($edits) as $edit) {
             $source = substr_replace($source, $edit->before, $edit->start, strlen($edit->after));

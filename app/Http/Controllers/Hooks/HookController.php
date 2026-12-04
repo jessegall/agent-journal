@@ -15,7 +15,7 @@ use App\Drivers\Exceptions\UnsupportedHook;
 use App\Drivers\Hooks\Data\HookFailure;
 use App\Drivers\Hooks\Data\HookResponse;
 use App\Drivers\Hooks\DriverReplies;
-use App\Drivers\Hooks\Dtos\NativeHookObservation;
+use App\Drivers\Hooks\NativeHookObservation;
 use App\Drivers\Hooks\Exceptions\HookDigestChanged;
 use App\Http\Requests\Hooks\HookRequest;
 use App\Scripts\ScriptMomentExecution;

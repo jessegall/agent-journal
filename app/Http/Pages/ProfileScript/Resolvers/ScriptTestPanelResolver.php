@@ -22,9 +22,10 @@ final class ScriptTestPanelResolver extends Resolver
 
     public function resolve(): ScriptTestPanelData
     {
-        return new ScriptTestPanelData(
-            $this->recordings->names(),
-            ScriptTestRun::recentOf($this->request->profileKey(), self::RUN_LIMIT),
-        );
+        $recordings = $this->recordings->names();
+        $profile = $this->request->profileKey();
+        $runs = ScriptTestRun::findRecentOf($profile, self::RUN_LIMIT);
+
+        return new ScriptTestPanelData($recordings, $runs);
     }
 }

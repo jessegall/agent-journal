@@ -53,7 +53,7 @@ final class RecordedScriptExecution implements ScriptExecution
     public function check(BooleanOperand $condition): StepOutcome
     {
         $key = "{$condition->object}.{$condition->member}";
-        $response = $this->step->responseToRead($key);
+        $response = $this->step->readResponse($key);
         if ($response === null) {
             return StepOutcome::uncertain("The scenario supplies no value for {$key}.");
         }
@@ -68,7 +68,7 @@ final class RecordedScriptExecution implements ScriptExecution
     public function branch(BooleanOperand $condition): StepOutcome
     {
         $key = "{$condition->object}.{$condition->member}";
-        $response = $this->step->responseToRead($key);
+        $response = $this->step->readResponse($key);
         if ($response === null) {
             return StepOutcome::uncertain("The scenario supplies no value for {$key}.");
         }

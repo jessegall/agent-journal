@@ -4,7 +4,7 @@ import { router, usePage } from "@inertiajs/vue3";
 import type { ScriptEditorChatData } from "@generated/types/chat";
 import { keyedPost } from "@shared/keyedPost";
 import { computed, onMounted, ref } from "vue";
-import ChatPane from "../pages/chat/partials/ChatPane.vue";
+import ChatPane from "../pages/chat/ChatPane.vue";
 
 defineProps<{ workingVersion: number }>();
 

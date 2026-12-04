@@ -29,7 +29,7 @@ final readonly class PostChatMessageHandler extends ChatCommandHandler
      */
     public function handle(PostChatMessageCommand $command): Generator
     {
-        $binding = ScriptEditorBinding::lockForInbox($command->inboxId);
+        $binding = ScriptEditorBinding::findLockedForInbox($command->inboxId);
         $actor = $command->dispatchedBy();
 
         if ($binding !== null && ($binding->removed_at !== null || ! $actor->isUser() || $actor->id !== $binding->owner_id)) {

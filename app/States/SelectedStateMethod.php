@@ -6,7 +6,7 @@ namespace App\States;
 
 use App\Actors\Contracts\AgentTextRenderer;
 use App\Agents\Contracts\HookInput;
-use App\Drivers\Hooks\Dtos\NativeHookObservation;
+use App\Drivers\Hooks\NativeHookObservation;
 use App\Drivers\Hooks\Enums\ReplyType;
 use App\Scripts\Contracts\ScriptedMoments;
 use App\States\Contracts\Events\Event;

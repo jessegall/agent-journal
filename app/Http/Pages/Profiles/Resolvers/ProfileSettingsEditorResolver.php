@@ -32,6 +32,10 @@ final class ProfileSettingsEditorResolver extends Resolver
 
         $profile = Profile::findByKey($this->request->shownKey());
 
-        return $profile->isRetired() ? Optional::create() : $this->settings->editorFor($profile);
+        if ($profile->isRetired()) {
+            return Optional::create();
+        }
+
+        return $this->settings->editorFor($profile);
     }
 }

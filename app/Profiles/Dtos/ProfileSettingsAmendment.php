@@ -7,18 +7,19 @@ namespace App\Profiles\Dtos;
 use App\Profiles\Data\ProfileKey;
 use App\Profiles\Data\ProfileSettingsData;
 use App\Profiles\Data\ProfileSnapshot;
+use Spatie\LaravelData\Dto;
 
-final readonly class ProfileSettingsAmendment
+final class ProfileSettingsAmendment extends Dto
 {
     public function __construct(
-        public ProfileKey $profile,
-        public int $expectedRevision,
-        public ProfileSettingsData $settings,
+        public readonly ProfileKey $profile,
+        public readonly int $expectedRevision,
+        public readonly ProfileSettingsData $settings,
     ) {}
 
     public function definition(ProfileSnapshot $active): ProfileDefinition
     {
-        $authorization = clone ($active->authorization, ['grants' => $this->settings->grants]);
+        $authorization = $active->authorization->withGrants($this->settings->grants);
 
         return new ProfileDefinition(
             $active->key, $this->settings->label, $active->base, $active->instructions, $active->preferredTier,

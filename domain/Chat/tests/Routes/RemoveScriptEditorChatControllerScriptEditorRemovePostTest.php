@@ -15,7 +15,7 @@ use Tests\Support\Entries\RouteCall;
 use Tests\Support\Seeding\TestJournal;
 
 #[TestsRoute('POST', 'chat.script-editor.remove')]
-final class RemoveScriptEditorChatControllerRemovePostTest extends GuardedRouteEntryTestCase
+final class RemoveScriptEditorChatControllerScriptEditorRemovePostTest extends GuardedRouteEntryTestCase
 {
     protected static function bootedDomains(): array
     {

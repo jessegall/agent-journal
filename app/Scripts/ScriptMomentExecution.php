@@ -7,7 +7,7 @@ namespace App\Scripts;
 use App\Agents\Contracts\HookInput;
 use App\Bus\Contracts\Command;
 use App\Bus\Contracts\CommandAdmission;
-use App\Drivers\Hooks\Dtos\NativeHookObservation;
+use App\Drivers\Hooks\NativeHookObservation;
 use App\Profiles\Data\ProfileKey;
 use App\Scripts\Contracts\ProfileScripts;
 use App\Scripts\Data\CompiledScript;
@@ -71,7 +71,7 @@ final readonly class ScriptMomentExecution
         }
 
         foreach ($this->catalogue->eventGroups() as $name => $group) {
-            if ($this->reflectors->is($event, $group) && isset($script->handlers['EVENT '.$name])) {
+            if (isset($script->handlers['EVENT '.$name]) && $this->reflectors->make($group)->isInstance($event)) {
                 return 'EVENT '.$name;
             }
         }
@@ -115,7 +115,7 @@ final readonly class ScriptMomentExecution
     {
         $declared = $this->inputClass($trigger);
 
-        if ($declared === null || ! $this->reflectors->is($input, $declared)) {
+        if ($declared === null || ! $this->reflectors->make($declared)->isInstance($input)) {
             return;
         }
 

@@ -21,11 +21,10 @@ final readonly class ApplyProfileSettingsController
         CommandBus $commands,
         PageActionResponses $responses,
     ): RedirectResponse {
-        $input = $request->toData();
-        $version = $input;
-        $next = $commands->run(new ApplyProfileSettingsCommand(
-            ProfileKey::fromString($profile), $version->settingsVersion, $version->activeRevision,
-        ));
+        $version = $request->toData();
+        $key = ProfileKey::fromString($profile);
+        $command = new ApplyProfileSettingsCommand($key, $version->settingsVersion, $version->activeRevision);
+        $next = $commands->run($command);
 
         return $responses->backWith('settingsVersion', $next);
     }

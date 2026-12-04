@@ -48,7 +48,7 @@ function runSelected(): void {
             expectedExit: 0,
             reads: [],
             commandResults: [],
-            expectedRefusal: false,
+            expectsRefusal: false,
         }],
     });
 }
@@ -100,29 +100,29 @@ function receiptStatus(admitted: boolean, response: boolean | null): string {
                 aria-label="Test run"
                 @update:model-value="runId = $event"
             />
-            <p v-if="run.cancelled" role="status">Test cancelled.</p>
-            <div v-else-if="run.answers.length < run.stepCount" class="flex items-center gap-2">
+            <p v-if="run.isCancelled" role="status">Test cancelled.</p>
+            <div v-else-if="run.results.length < run.stepCount" class="flex items-center gap-2">
                 <p role="status">Test running.</p>
                 <Button @click="cancel(run.cancelAddress)">Cancel</Button>
             </div>
-            <Button v-if="run.cancelled || run.answers.length === run.stepCount" :disabled="!canRun || isSubmitting"
+            <Button v-if="run.isCancelled || run.results.length === run.stepCount" :disabled="!canRun || isSubmitting"
                 @click="runTest(run.scenario)">Run again</Button>
             <ol>
-                <li v-for="answer in run.answers" :key="answer.ordinal" class="py-2">
+                <li v-for="result in run.results" :key="result.ordinal" class="py-2">
                     <div class="flex items-center justify-between gap-2">
-                        <span><OutcomeMark :tone="answer.matches ? 'success' : 'danger'" /> {{ answer.trigger }}</span>
+                        <span><OutcomeMark :tone="result.matches ? 'success' : 'danger'" /> {{ result.trigger }}</span>
                         <Button
-                            v-if="answer.line !== null && run.source === source"
-                            @click="emit('selectLine', answer.line)"
-                        >Line {{ answer.line }}</Button>
+                            v-if="result.line !== null && run.source === source"
+                            @click="emit('selectLine', result.line)"
+                        >Line {{ result.line }}</Button>
                     </div>
-                    <p>{{ answer.matches ? "Matched" : "Did not match" }}</p>
-                    <ul v-if="answer.receipts.length">
-                        <li v-for="(receipt, index) in answer.receipts" :key="index">
-                            {{ receipt.command }} · {{ receiptStatus(receipt.admitted, receipt.response) }}
+                    <p>{{ result.matches ? "Matched" : "Did not match" }}</p>
+                    <ul v-if="result.receipts.length">
+                        <li v-for="(receipt, index) in result.receipts" :key="index">
+                            {{ receipt.command }} · {{ receiptStatus(receipt.isAdmitted, receipt.response) }}
                         </li>
                     </ul>
-                    <pre v-if="answer.stdout || answer.stderr" class="whitespace-pre-wrap">{{ answer.stdout }}{{ answer.stderr }}</pre>
+                    <pre v-if="result.stdout || result.stderr" class="whitespace-pre-wrap">{{ result.stdout }}{{ result.stderr }}</pre>
                 </li>
             </ol>
             <pre v-if="run.source !== source" class="whitespace-pre-wrap">{{ run.source }}</pre>

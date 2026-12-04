@@ -11,7 +11,7 @@ use App\Bus\Contracts\PipelineRunner;
 use App\Drivers\Hooks\CallStages\HookCallStage;
 use App\Drivers\Hooks\DriverCapabilities;
 use App\Drivers\Hooks\DriverReply;
-use App\Drivers\Hooks\Dtos\NativeHookObservation;
+use App\Drivers\Hooks\NativeHookObservation;
 use App\Drivers\Hooks\Pipelines\ReplyHookPipeline;
 use App\Drivers\Hooks\StateEvents\StateEventActivity;
 use App\States\Data\StackTarget;

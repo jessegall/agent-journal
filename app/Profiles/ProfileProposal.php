@@ -46,18 +46,17 @@ final readonly class ProfileProposal
         public ProfileSettingsAmendment|null $settings = null,
     ) {}
 
-    /**
-     * Reads a proposal in its serialized shape, refusing any field it does not know or support.
-     *
-     * @param  array<string, mixed>  $configuration
-     *
-     * @throws ProfileProposalRefused
-     */
     public static function amendSettings(ProfileSettingsAmendment $amendment): self
     {
         return new self(1, [], [], $amendment);
     }
 
+    /**
+     * Reads a serialized proposal and refuses unknown fields.
+     *
+     * @param  array<string, mixed>  $configuration
+     * @throws ProfileProposalRefused
+     */
     public static function fromConfiguration(array $configuration): self
     {
         try {

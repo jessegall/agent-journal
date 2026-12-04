@@ -11,6 +11,7 @@ use App\Profiles\Dtos\DraftReplacement;
 use App\Profiles\Resources\ProfileDraftEditResource;
 use App\Records\Contracts\ReadableModel;
 use App\Support\Eloquent\JournalModel;
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
@@ -24,6 +25,7 @@ use Illuminate\Database\Eloquent\Collection;
  * @property string $after
  * @property string $author_type
  * @property string $author_id
+ * @property-read DraftReplacement $replacement
  */
 final class ProfileDraftEdit extends JournalModel implements ReadableModel
 {
@@ -61,9 +63,14 @@ final class ProfileDraftEdit extends JournalModel implements ReadableModel
         return ProfileDraftEditResource::from($this);
     }
 
-    public function replacement(): DraftReplacement
+    // ----------[ Accessors ]----------
+
+    /** @return Attribute<DraftReplacement, never> */
+    protected function replacement(): Attribute
     {
-        return new DraftReplacement($this->version - 1, $this->byte_start, $this->before, $this->after);
+        return Attribute::get(fn () => new DraftReplacement(
+            $this->version - 1, $this->byte_start, $this->before, $this->after,
+        ));
     }
 
     // ----------[ Queries ]----------

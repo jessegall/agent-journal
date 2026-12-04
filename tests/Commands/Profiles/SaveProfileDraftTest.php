@@ -44,20 +44,19 @@ final class SaveProfileDraftTest extends TestCase
         ],
     ];
 
-    public function test_a_user_and_an_agent_share_a_draft_with_a_single_revision_counter(): void
+    public function test_numbered_saves_keep_one_revision_counter_and_reject_invalid_source(): void
     {
         $this->journal->actAsUserId(TestIds::of(1));
         $commands = $this->app->make(CommandBus::class);
         $profile = ProfileKey::fromString('draft-test');
-        $actor = $this->journal->idleAgent('Editor', 'writing-helper')->agentCalled('Editor');
 
-        $this->assertSame(
-            1,
-            $commands->run(new SaveProfileDraftCommand($profile, 0, new ScriptSource('syntax error'))),
+        $this->assertThrows(
+            fn () => $commands->run(new SaveProfileDraftCommand($profile, 0, new ScriptSource('syntax error'))),
+            InvalidScript::class,
         );
-        $this->journal->actAsAgentIds($actor->id, TestIds::of(87));
+        $this->assertSame(1, $commands->run(new SaveProfileDraftCommand($profile, 0, ScriptSource::none())));
 
-        $draft = ScriptSource::fromDefinitions('RUN tests', self::COMMANDS);
+        $draft = ScriptSource::fromDefinitions("ON STOP\nRUN tests\nEND", self::COMMANDS);
         $this->assertSame(2, $commands->run(new SaveProfileDraftCommand($profile, 1, $draft)));
         $this->assertThrows(
             fn () => $commands->run(new SaveProfileDraftCommand($profile, 1, ScriptSource::none())),
@@ -68,9 +67,11 @@ final class SaveProfileDraftTest extends TestCase
         $this->assertSame(1, ProfileDraft::query()->count());
         $this->assertSame(2, ProfileDraftRevision::query()->count());
         $latest = ProfileDraftRevision::query()->where('revision', 2)->sole();
-        $this->assertSame($actor->id, $latest->getAttribute('author_id'));
+        $this->assertSame(TestIds::of(1), $latest->getAttribute('author_id'));
         $this->assertSame($draft->toArray(), $latest->script_source->toArray());
         $this->assertSame(CommandDirectory::Workspace, $latest->script_source->definitions()['tests']->directory);
+        $actor = $this->journal->idleAgent('Editor', 'writing-helper')->agentCalled('Editor');
+        $this->journal->actAsAgentIds($actor->id, TestIds::of(87));
         $this->assertThrows(
             fn () => $commands->run(new ActivateProfilesCommand($this->proposal())),
             CommandAdmissionRefused::class,
@@ -88,11 +89,10 @@ final class SaveProfileDraftTest extends TestCase
         $first = $commands->run($activation);
         $this->assertTrue($first->profiles[0]->script->after->isEmpty());
 
-        $commands->run(new SaveProfileDraftCommand($profile, 1, new ScriptSource('RUN tests')));
+        $commands->run(new SaveProfileDraftCommand($profile, 1, new ScriptSource('# Second draft')));
         $this->assertThrows(fn () => $commands->run($activation), ProfileDraftRefused::class, self::REVISION_TWO);
-        $updated = new ActivateProfilesCommand($this->proposal(), DraftExpectations::fromOptions(['draft-test=2']));
         $this->assertThrows(
-            fn () => $commands->run($updated),
+            fn () => $commands->run(new SaveProfileDraftCommand($profile, 2, new ScriptSource('RUN tests'))),
             InvalidScript::class,
         );
         $this->assertSame(2, ProfileRevision::query()->count());

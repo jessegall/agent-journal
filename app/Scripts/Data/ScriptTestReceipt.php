@@ -14,7 +14,7 @@ final class ScriptTestReceipt extends Data
     public function __construct(
         public readonly string $command,
         public readonly string $arguments,
-        public readonly bool $admitted,
+        public readonly bool $isAdmitted,
         public readonly bool|null $response,
     ) {}
 }

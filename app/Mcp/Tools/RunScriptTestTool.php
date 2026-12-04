@@ -24,17 +24,17 @@ final class RunScriptTestTool extends ScriptTool
             'profile' => $schema->string()->required(),
             'working_version' => $schema->integer()->min(0)->required(),
             'scenario' => $schema->object()
-                ->description('A protocol and a list of steps. Each step names a trigger and can supply payload as JSON text.')
+                ->description('A protocol and steps. Each step names a trigger and can supply its payload as JSON text.')
                 ->required(),
         ];
     }
 
     protected function command(ToolArguments $arguments): Command
     {
-        return new RunScriptTestCommand(
-            $arguments->profileKey('profile'),
-            $arguments->wholeNumber('working_version'),
-            $arguments->data('scenario', ScriptScenario::class),
-        );
+        $profile = $arguments->profileKey('profile');
+        $version = $arguments->wholeNumber('working_version');
+        $scenario = $arguments->data('scenario', ScriptScenario::class);
+
+        return new RunScriptTestCommand($profile, $version, $scenario);
     }
 }

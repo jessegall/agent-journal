@@ -35,7 +35,7 @@ final class StartScriptEditorChatTest extends TestCase
         $again = $this->journal->asOwner(new StartScriptEditorChatCommand($profile));
 
         $this->assertSame($first, $again);
-        $binding = ScriptEditorBinding::lockById($first);
+        $binding = ScriptEditorBinding::findLockedById($first);
         $this->assertTrue(InboxMember::isAttached($binding->inbox_id, ActorReference::forAgent($binding->agent_id)));
     }
 }

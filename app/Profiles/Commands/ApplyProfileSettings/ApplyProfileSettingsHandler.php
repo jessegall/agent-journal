@@ -24,7 +24,7 @@ final readonly class ApplyProfileSettingsHandler implements CommandHandler
     /** @return Generator<int, ActivateProfilesCommand|SetProfileSkillAccessCommand, ProfileActivation|null, int> */
     public function handle(ApplyProfileSettingsCommand $command): Generator
     {
-        $draft = ProfileDraft::lockFor($command->profile);
+        $draft = ProfileDraft::findLockedForProfile($command->profile);
         $settings = $draft->settingsAt($command->settingsVersion, $command->activeRevision);
         $profile = Profile::findLockedByKey($command->profile);
         $this->settings->assertCanSave($profile, $command->activeRevision, $settings);

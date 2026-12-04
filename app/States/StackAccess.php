@@ -35,7 +35,7 @@ final readonly class StackAccess
      */
     public function assertTargetGranted(StackTarget $target): void
     {
-        if ($target != $this->target()) {
+        if (! $target->isSameAs($this->target())) {
             throw StackTargetRefused::forTarget($target->description());
         }
     }

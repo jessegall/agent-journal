@@ -81,7 +81,7 @@ vi.mock("./AgentSessionActions.vue", () => ({
     default: { template: "<div />" },
 }));
 
-const { default: ChatPane } = await import("./ChatPane.vue");
+const { default: ChatPane } = await import("../ChatPane.vue");
 
 function chatWith(inboxId: string, runningCommand: RunningCommandData | null = null, hasEntries = true): ChatData {
     const messageId = `${inboxId}-unread`;

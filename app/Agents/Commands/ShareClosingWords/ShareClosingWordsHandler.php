@@ -50,7 +50,7 @@ final readonly class ShareClosingWordsHandler implements CommandHandler
      */
     private function replyWith(TaggedReply $reply, Agent $agent): Generator
     {
-        $binding = ScriptEditorBinding::lockForInbox($reply->inboxId);
+        $binding = ScriptEditorBinding::findLockedForInbox($reply->inboxId);
         if ($binding !== null && ($binding->agent_id !== $agent->id || $binding->removed_at !== null)) {
             return;
         }

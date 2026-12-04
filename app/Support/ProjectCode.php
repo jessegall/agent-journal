@@ -16,7 +16,8 @@ use App\Support\Files\FolderWalker;
 use App\Support\Files\PathConfinement;
 use App\Support\Files\PlaceRoots;
 use App\Support\Files\PlaceRootSettings;
-use App\Support\Reflection\Reflector;
+use App\Support\Reflection\CatalogueReflectorFactory;
+use App\Support\Reflection\Contracts\ReflectorFactory;
 use Closure;
 use Composer\InstalledVersions;
 use Illuminate\Config\Repository;
@@ -59,6 +60,7 @@ final class ProjectCode
         private readonly PathConfinement $confinement,
         private readonly FolderWalker $walker,
         private readonly Psr4ClassNames $names,
+        private readonly ReflectorFactory $reflectors,
     ) {}
 
     /**
@@ -85,7 +87,7 @@ final class ProjectCode
     {
         $found = $this->classes["{$folders}|{$type}"] ??= $this->read($folders, $type);
 
-        $matching = array_filter($found, fn (string $class) => Reflector::factory()->is($class, $type));
+        $matching = array_filter($found, fn (string $class) => $this->reflectors->is($class, $type));
 
         return array_values($matching);
     }
@@ -123,7 +125,7 @@ final class ProjectCode
         foreach ($this->folder($this->projectPathOf("{$folders}/*.php")) as $entry) {
             $class = $this->names->classOf($entry->stat->realPath);
 
-            if (Reflector::factory()->is($class, $type) && Reflector::of($class)->isInstantiable()) {
+            if ($this->reflectors->is($class, $type) && $this->reflectors->make($class)->isInstantiable()) {
                 $classes[] = $class;
             }
         }
@@ -157,19 +159,21 @@ final class ProjectCode
     /**
      * Code reads over a project root of their own, kept by the object alone.
      */
-    public static function over(string $root, Psr4ClassNames|null $names = null): self
-    {
+    public static function over(
+        string $root,
+        Psr4ClassNames|null $names = null,
+        ReflectorFactory $reflectors = new CatalogueReflectorFactory(),
+    ): self {
         $config = new Repository(['journal' => ['files' => ['places' => ['project' => $root]]]]);
         $roots = new PlaceRoots(new PlaceRootSettings($config));
         $closed = new ClosedFolders($roots);
         $confinement = new PathConfinement($roots, $closed);
 
-        return new self(
-            rtrim($root, '/'),
-            $confinement,
-            new FolderWalker($roots, $closed, $confinement),
-            $names ?? Psr4ClassNames::fromComposer(),
-        );
+        $root = rtrim($root, '/');
+        $walker = new FolderWalker($roots, $closed, $confinement);
+        $names ??= Psr4ClassNames::fromComposer();
+
+        return new self($root, $confinement, $walker, $names, $reflectors);
     }
 
     /**

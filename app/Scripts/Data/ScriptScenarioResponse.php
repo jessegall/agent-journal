@@ -10,5 +10,5 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[TypeScript]
 final class ScriptScenarioResponse extends Data
 {
-    public function __construct(public readonly string $name, public readonly bool $passed) {}
+    public function __construct(public readonly string $name, public readonly bool $isSuccessful) {}
 }

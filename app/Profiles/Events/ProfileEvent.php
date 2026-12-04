@@ -9,7 +9,4 @@ use App\States\Contracts\Events\Event;
 /**
  * Something happened to a profile or a run of one.
  */
-interface ProfileEvent extends Event
-{
-    public string $runId { get; }
-}
+interface ProfileEvent extends Event {}

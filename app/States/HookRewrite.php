@@ -6,7 +6,7 @@ namespace App\States;
 
 use App\Actors\Contracts\AgentTextRenderer;
 use App\Agents\Inputs\ShellCommandRequested;
-use App\Drivers\Hooks\Dtos\NativeHookObservation;
+use App\Drivers\Hooks\NativeHookObservation;
 use App\Processes\Contracts\ShellCommandParser;
 use App\States\Exceptions\RepeatedCommandRewrite;
 

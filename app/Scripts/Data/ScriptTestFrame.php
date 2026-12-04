@@ -29,8 +29,8 @@ final class ScriptTestFrame extends Data
         return new StackTarget($this->agent, $this->session);
     }
 
-    public function after(ScriptTestAnswer $answer): self
+    public function after(ScriptTestResult $result): self
     {
-        return new self($this->agent, $this->session, $answer->ordinal + 1, $answer->trigger, $answer->line);
+        return new self($this->agent, $this->session, $result->ordinal + 1, $result->trigger, $result->line);
     }
 }

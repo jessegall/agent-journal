@@ -26,7 +26,7 @@ final readonly class StartTurnHandler implements CommandHandler
         $request = $command->request;
         $session = AgentSession::findLockedForUpdate($request->sessionId);
 
-        if ($session->isDeparting() && ScriptEditorBinding::currentForAgent($session->agent_id) !== null) {
+        if ($session->isDeparting() && ScriptEditorBinding::findCurrentForAgent($session->agent_id) !== null) {
             return TurnAdmission::Busy;
         }
 

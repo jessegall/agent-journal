@@ -44,7 +44,7 @@ final readonly class AcceptTurnPromptHandler implements CommandHandler
     /** @return Generator<int, ReadMessageCommand, ShownMessage, void> */
     private function acknowledgeEditorMessages(SessionTurn $turn, ActorReference $actor): Generator
     {
-        $binding = ScriptEditorBinding::currentForAgent($actor->id);
+        $binding = ScriptEditorBinding::findCurrentForAgent($actor->id);
         if ($binding === null) {
             return;
         }
@@ -52,7 +52,7 @@ final readonly class AcceptTurnPromptHandler implements CommandHandler
         $reader = Agent::findExisting($actor->id);
         $messages = Message::findUnreadIn($binding->inbox_id, $reader, self::EDITOR_MESSAGE_LIMIT);
         $origins = $messages->mapWithKeys(fn (Message $message) => [AttentionOrigin::message($message->id)->keyFor($actor) => $message->id]);
-        $accepted = TurnOriginReceipt::matchingKeys($turn, $origins->keys()->all());
+        $accepted = TurnOriginReceipt::findMatchingKeys($turn, array_values($origins->keys()->all()));
 
         foreach ($accepted as $key) {
             yield new ReadMessageCommand($origins[$key]);

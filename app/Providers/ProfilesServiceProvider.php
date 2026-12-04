@@ -83,6 +83,7 @@ final class ProfilesServiceProvider extends ServiceProvider
         SystemEntryPolicies $systemEntries,
     ): void {
         $systemEntries->allow('idle script editor', AgentPolicy::class);
+        $systemEntries->allow('script rehearsal', ProfileAdministrationPolicy::class);
 
         foreach (BuiltInAuthorizations::ORIENTATION_READS as $read) {
             $reads->declare($read, ReadEntitlement::named());

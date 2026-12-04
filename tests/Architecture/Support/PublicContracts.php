@@ -182,13 +182,8 @@ final readonly class PublicContracts
             return false;
         }
 
-        $ownProperties = array_filter(
-            $class->properties(),
-            fn (ReflectedProperty $property) => $property->declaringClass() === $class,
-        );
-
         return array_all(
-            $ownProperties,
+            $class->ownProperties(),
             fn (ReflectedProperty $property) => $property->isPublic()
                 && ($property->isReadOnly() || $property->isVirtual()),
         );

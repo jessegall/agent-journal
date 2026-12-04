@@ -28,7 +28,7 @@ final readonly class MessageSearchAccess extends ReadToolSearchAccess
     public function admitsOpen(SearchReader $reader, string $recordId): bool
     {
         return parent::admitsOpen($reader, $recordId)
-            && ! Message::belongsToInboxes($recordId, ScriptEditorBinding::inboxIds());
+            && ! Message::isInInboxQuery($recordId, ScriptEditorBinding::resolveInboxIds());
     }
 
     public function openAction(string $recordId, RecordLocation|null $location): OpenAction

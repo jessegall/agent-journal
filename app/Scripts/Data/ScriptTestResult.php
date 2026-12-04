@@ -9,7 +9,7 @@ use Spatie\LaravelData\Data;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 #[TypeScript]
-final class ScriptTestAnswer extends Data
+final class ScriptTestResult extends Data
 {
     /**
      * @param list<string> $commands

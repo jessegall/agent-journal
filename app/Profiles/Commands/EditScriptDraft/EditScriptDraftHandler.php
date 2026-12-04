@@ -19,7 +19,7 @@ final readonly class EditScriptDraftHandler implements CommandHandler
     public function handle(EditScriptDraftCommand $command): ProfileDraftData
     {
         ScriptEditorBinding::assertAccessTo($command->profile, $command->dispatchedBy());
-        $draft = ProfileDraft::lockFor($command->profile);
+        $draft = ProfileDraft::findLockedForProfile($command->profile);
         $change = $this->history->translate($draft, $command->change);
         $draft->edit($change);
         ProfileDraftEdit::create($draft, $change, $command->dispatchedBy());

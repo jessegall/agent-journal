@@ -6,7 +6,7 @@ namespace App\Scripts\Contracts;
 
 use App\Agents\Contracts\HookInput;
 use App\Bus\Contracts\Command;
-use App\Drivers\Hooks\Dtos\NativeHookObservation;
+use App\Drivers\Hooks\NativeHookObservation;
 use App\States\Contracts\Events\Event;
 use Generator;
 

@@ -31,30 +31,40 @@ final readonly class ProfileSettingsService
 
     public function editorFor(Profile $profile): ProfileSettingsEditorData
     {
-        $key = ProfileKey::fromString($profile->key);
+        $resource = $profile->asResource();
+        $key = ProfileKey::fromString($resource->key);
         $draft = ProfileDraft::createForProfile($key);
-        $active = ProfileRevision::findCurrentOf($profile)->snapshot($key);
-        $settings = $draft->settings_draft ?? new ProfileSettingsData(
-            $profile->label, (string) $profile->description, $active->driverDefaults, $active->authorization->grants, [],
+        $draftResource = $draft->asResource();
+        $active = $this->activeSnapshot($profile);
+        $settings = $draftResource->settingsDraft ?? new ProfileSettingsData(
+            $resource->label, $resource->description, $active->driverDefaults, $active->authorization->grants, [],
         );
         $parameters = ['profile' => $key->key];
+        $availableDrivers = $this->drivers->containerDrivers();
+        $drivers = array_map(ProfileDriverChoice::fromDriver(...), $availableDrivers);
+        $grants = $this->grantChoices($active);
+        $saveUrl = $this->urls->route('accounts.profile-stage', $parameters, false);
+        $applyUrl = $this->urls->route('accounts.profile-apply', $parameters, false);
+        $scriptUrl = $this->urls->route('scripts.profile-script', $parameters, false);
+        $save = FormData::forAction('save', 'Save settings draft', $saveUrl);
+        $apply = FormData::forAction('apply', 'Apply settings', $applyUrl);
 
         return new ProfileSettingsEditorData(
-            $draft->settings_version,
+            $draftResource->settingsVersion,
             $active->revision,
-            $draft->base_active_revision,
+            $draftResource->baseActiveRevision,
             $settings,
-            array_map(ProfileDriverChoice::fromDriver(...), $this->drivers->containerDrivers()),
-            $this->grantChoices($active),
-            FormData::forAction('save', 'Save settings draft', $this->urls->route('accounts.profile-stage', $parameters, false)),
-            FormData::forAction('apply', 'Apply settings', $this->urls->route('accounts.profile-apply', $parameters, false)),
-            $this->urls->route('scripts.profile-script', $parameters, false),
+            $drivers,
+            $grants,
+            $save,
+            $apply,
+            $scriptUrl,
         );
     }
 
     public function assertCanSave(Profile $profile, int $activeRevision, ProfileSettingsData $settings): void
     {
-        $active = ProfileRevision::findCurrentOf($profile)->snapshot(ProfileKey::fromString($profile->key));
+        $active = $this->activeSnapshot($profile);
         if ($profile->isRetired() || $active->revision !== $activeRevision) {
             throw ProfileDraftRefused::settingsChanged();
         }
@@ -81,6 +91,14 @@ final readonly class ProfileSettingsService
                 throw ProfileDraftRefused::settingsChanged();
             }
         }
+    }
+
+    private function activeSnapshot(Profile $profile): ProfileSnapshot
+    {
+        $key = ProfileKey::fromString($profile->key);
+        $revision = ProfileRevision::findCurrentOf($profile);
+
+        return $revision->snapshot($key);
     }
 
     /** @return list<PolicyGrant> */

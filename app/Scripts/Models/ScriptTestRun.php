@@ -16,8 +16,10 @@ use App\Records\Contracts\ReadableModel;
 use App\Scripts\Data\CompiledScript;
 use App\Scripts\Data\ScriptScenario;
 use App\Scripts\Data\ScriptSource;
-use App\Scripts\Data\ScriptTestAnswer;
+use App\Scripts\Data\ScriptTestResult;
 use App\Scripts\Data\ScriptTestFrame;
+use App\Scripts\Events\ScriptTestProgressed;
+use App\Scripts\Events\ScriptTestQueued;
 use App\Scripts\Resources\ScriptTestRunResource;
 use App\Support\Eloquent\JournalModel;
 use Illuminate\Database\Eloquent\Attributes\Scope;
@@ -87,6 +89,7 @@ final class ScriptTestRun extends JournalModel implements ReadableModel
         $run->cancelled = false;
         $run->frame = ScriptTestFrame::begin();
         $run->saveAndAssert();
+        $run->raise(new ScriptTestQueued($run->id));
         $run->setRelation('steps', new Collection());
 
         return $run;
@@ -94,13 +97,16 @@ final class ScriptTestRun extends JournalModel implements ReadableModel
 
     // ----------[ Mutations ]----------
 
-    public function advance(ScriptTestAnswer $answer): void
+    /** Saves the completed step and advances the run cursor together. */
+    public function advance(ScriptTestResult $result): void
     {
-        ScriptTestStep::record($this, $answer);
-        $this->frame = $this->frame->after($answer);
+        ScriptTestStep::create($this, $result);
+        $this->frame = $this->frame->after($result);
         $this->saveAndAssert();
+        $this->raise(new ScriptTestProgressed($this->id));
     }
 
+    /** Cancels a run with work remaining. */
     public function cancel(): void
     {
         if ($this->cancelled || $this->frame->nextOrdinal > count($this->scenario->steps)) {
@@ -109,6 +115,7 @@ final class ScriptTestRun extends JournalModel implements ReadableModel
 
         $this->cancelled = true;
         $this->saveAndAssert();
+        $this->raise(new ScriptTestProgressed($this->id));
     }
 
     // ----------[ Transformers ]----------
@@ -123,10 +130,11 @@ final class ScriptTestRun extends JournalModel implements ReadableModel
     // ----------[ Queries ]----------
 
     /** @return list<ScriptTestRunResource> */
-    public static function recentOf(ProfileKey $profile, int $limit): array
+    public static function findRecentOf(ProfileKey $profile, int $limit): array
     {
-        return self::query()->with('steps')->ofProfile($profile)->latest('id')->limit($limit)->get()
-            ->map(fn (self $run) => $run->asResource())->all();
+        $runs = self::query()->with('steps')->ofProfile($profile)->newestFirst()->limit($limit)->get();
+
+        return array_values($runs->map(fn (self $run) => $run->asResource())->all());
     }
 
     /**
@@ -144,5 +152,12 @@ final class ScriptTestRun extends JournalModel implements ReadableModel
     protected function ofProfile(Builder $query, ProfileKey $profile): void
     {
         $query->where('profile_key', $profile->key);
+    }
+
+    /** @param Builder<self> $query */
+    #[Scope]
+    protected function newestFirst(Builder $query): void
+    {
+        $query->latest('id');
     }
 }

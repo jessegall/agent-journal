@@ -107,6 +107,7 @@ final class ProfileDraft extends JournalModel implements ReadableModel
 
     // ----------[ Mutations ]----------
 
+    /** Stores the owner's pending settings against the specified active revision. */
     public function stageSettings(ProfileSettingsData $settings, int $version, int $activeRevision): int
     {
         $this->assertSettingsVersion($version);
@@ -118,18 +119,16 @@ final class ProfileDraft extends JournalModel implements ReadableModel
         return $this->settings_version;
     }
 
+    /** Reads the pending settings only at the requested draft and active revisions. */
     public function settingsAt(int $version, int $activeRevision): ProfileSettingsData
     {
         $this->assertSettingsVersion($version);
-        $settings = $this->settings_draft ?? throw ProfileDraftRefused::emptySettings();
+        $this->assertStagedSettings($activeRevision);
 
-        if ($this->base_active_revision !== $activeRevision) {
-            throw ProfileDraftRefused::settingsChanged();
-        }
-
-        return $settings;
+        return $this->settings_draft;
     }
 
+    /** Clears the pending settings after their activation. */
     public function finishSettings(): int
     {
         $this->settings_draft = null;
@@ -140,13 +139,7 @@ final class ProfileDraft extends JournalModel implements ReadableModel
         return $this->settings_version;
     }
 
-    private function assertSettingsVersion(int $version): void
-    {
-        if ($this->settings_version !== $version) {
-            throw ProfileDraftRefused::settingsChanged();
-        }
-    }
-
+    /** Applies one versioned byte replacement to the shared working copy. */
     public function edit(DraftReplacement $change): void
     {
         $source = $this->workingSource();
@@ -158,6 +151,7 @@ final class ProfileDraft extends JournalModel implements ReadableModel
         $this->raise(new ProfileDraftChanged($this->profile_key, $this->working_version, $this->revision));
     }
 
+    /** Keeps the saved revision and synchronizes its working source. */
     public function keepRevision(ProfileDraftRevision $revision): void
     {
         $source = $revision->script_source;
@@ -210,6 +204,25 @@ final class ProfileDraft extends JournalModel implements ReadableModel
 
     // ----------[ Asserts ]----------
 
+    private function assertSettingsVersion(int $version): void
+    {
+        if ($this->settings_version !== $version) {
+            throw ProfileDraftRefused::settingsChanged();
+        }
+    }
+
+    /** @phpstan-assert ProfileSettingsData $this->settings_draft */
+    private function assertStagedSettings(int $activeRevision): void
+    {
+        if ($this->settings_draft === null) {
+            throw ProfileDraftRefused::emptySettings();
+        }
+
+        if ($this->base_active_revision !== $activeRevision) {
+            throw ProfileDraftRefused::settingsChanged();
+        }
+    }
+
     /**
      * Refuses a draft read against a revision it has moved past.
      *
@@ -239,7 +252,7 @@ final class ProfileDraft extends JournalModel implements ReadableModel
         return self::query()->with('currentRevision')->ofProfile($profile)->first();
     }
 
-    public static function lockFor(ProfileKey $profile): self
+    public static function findLockedForProfile(ProfileKey $profile): self
     {
         return self::createForProfiles([$profile->key])[$profile->key];
     }

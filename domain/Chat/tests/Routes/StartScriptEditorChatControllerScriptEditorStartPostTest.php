@@ -5,8 +5,7 @@ declare(strict_types=1);
 namespace Domain\Chat\Tests\Routes;
 
 use Domain\Chat\ChatDomain;
-use Domain\Chat\Commands\ReplaceScriptEditorChat\ReplaceScriptEditorChatCommand;
-use Illuminate\Support\Str;
+use Domain\Chat\Commands\StartScriptEditorChat\StartScriptEditorChatCommand;
 use Tests\Support\DomainBoot;
 use Tests\Support\Entries\Attributes\TestsRoute;
 use Tests\Support\Entries\Caller;
@@ -14,8 +13,8 @@ use Tests\Support\Entries\GuardedRouteEntryTestCase;
 use Tests\Support\Entries\RouteCall;
 use Tests\Support\Seeding\TestJournal;
 
-#[TestsRoute('POST', 'chat.script-editor.replace')]
-final class ReplaceScriptEditorChatControllerReplacePostTest extends GuardedRouteEntryTestCase
+#[TestsRoute('POST', 'chat.script-editor.start')]
+final class StartScriptEditorChatControllerScriptEditorStartPostTest extends GuardedRouteEntryTestCase
 {
     protected static function bootedDomains(): array
     {
@@ -27,8 +26,8 @@ final class ReplaceScriptEditorChatControllerReplacePostTest extends GuardedRout
         $journal->owner()->installProfiles()->user('Member');
 
         return RouteCall::as(Caller::User)
-            ->parameters(['profile' => 'agent', 'placement' => (string) Str::ulid()])
-            ->expects(ReplaceScriptEditorChatCommand::class)
+            ->parameters(['profile' => 'agent'])
+            ->expects(StartScriptEditorChatCommand::class)
             ->hiddenFrom('Member');
     }
 }

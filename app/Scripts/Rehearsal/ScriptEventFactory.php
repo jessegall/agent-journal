@@ -57,7 +57,6 @@ final readonly class ScriptEventFactory
         }
     }
 
-    /** @param class-string $class */
     private function field(string $class, mixed $value): mixed
     {
         if (is_array($value) && $class === ActorReference::class) {

@@ -10,7 +10,7 @@ use Tests\Support\TimeLimits\TimeLimit;
 
 /**
  * Nothing is cached in static memory, which a long-running Octane worker carries from one request and user to the
- * next: no static variable in a function and no static property written after its declaration (rule 153).
+ * next: no static variable in a function and no static property written after its declaration.
  */
 final class StaticCacheTest extends TestCase
 {

@@ -7,7 +7,7 @@ namespace App\Profiles\Events;
 use App\Bus\Results\DefersUntilCommit;
 use App\Http\Navigation\Contracts\ClientUpdate;
 
-final readonly class ProfileDraftChanged implements ClientUpdate
+final readonly class ProfileDraftChanged implements ProfileEvent, ClientUpdate
 {
     use DefersUntilCommit;
 

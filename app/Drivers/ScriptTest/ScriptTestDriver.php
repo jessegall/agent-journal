@@ -10,14 +10,15 @@ use App\Agents\Contracts\HookInput;
 use App\Agents\Data\AgentText;
 use App\Agents\Inputs\StopRequested;
 use App\Drivers\Contracts\DriverAdapterRegistry;
+use App\Drivers\Hooks\Contracts\HookDecider;
 use App\Drivers\Hooks\DriverReply;
 use App\Drivers\Hooks\Dtos\HookPayload;
-use App\Drivers\Hooks\Dtos\NativeHookObservation;
+use App\Drivers\Hooks\NativeHookObservation;
 use App\Drivers\Hooks\GuardedFiles;
 use App\Profiles\Data\ProfileAuthorization;
 use App\Scripts\Data\CompiledScript;
 use App\Scripts\Data\ScriptScenarioStep;
-use App\Scripts\Data\ScriptTestAnswer;
+use App\Scripts\Data\ScriptTestResult;
 use App\Scripts\Data\ScriptTestReceipt;
 use App\Scripts\Models\ScriptTestRun;
 use App\Scripts\Rehearsal\RecordedScriptExecution;
@@ -33,7 +34,7 @@ use App\States\HookReply;
 use App\Support\Inputs\Dtos\HookIdentity;
 use Closure;
 
-final readonly class ScriptTestDriver
+final readonly class ScriptTestDriver implements HookDecider
 {
     public function __construct(
         private DriverAdapterRegistry $adapters,
@@ -46,9 +47,9 @@ final readonly class ScriptTestDriver
         private RecordedFilePolicy $files,
     ) {}
 
-    public function answerStep(ScriptTestRun $run, int $index): ScriptTestAnswer
+    public function runStep(ScriptTestRun $run, int $index): ScriptTestResult
     {
-        return $this->answer(
+        return $this->evaluate(
             $run->scenario->protocol,
             $run->scenario->steps[$index],
             $run->compiled,
@@ -59,7 +60,7 @@ final readonly class ScriptTestDriver
         );
     }
 
-    private function answer(
+    private function evaluate(
         string $protocol,
         ScriptScenarioStep $step,
         CompiledScript $compiled,
@@ -67,7 +68,7 @@ final readonly class ScriptTestDriver
         AccessPolicy $access,
         StackTarget $target,
         int $ordinal,
-    ): ScriptTestAnswer {
+    ): ScriptTestResult {
         $stopped = false;
         $hasMissingResponse = false;
 
@@ -117,9 +118,9 @@ final readonly class ScriptTestDriver
                     }
                 }
 
-                $answer = new HookReply($decision, [], [], $stack);
+                $result = new HookReply($decision, [], [], $stack);
 
-                return $render($answer, $this->texts);
+                return $render($result, $this->texts);
             });
 
             if (! $call->walksStack()) {
@@ -132,12 +133,12 @@ final readonly class ScriptTestDriver
 
         $unanswered = array_any(
             $receipts,
-            fn (ScriptTestReceipt $receipt) => $receipt->admitted && $receipt->response === null,
+            fn (ScriptTestReceipt $receipt) => $receipt->isAdmitted && $receipt->response === null,
         );
 
-        return new ScriptTestAnswer(
+        return new ScriptTestResult(
             $ordinal, $trigger, $effects, $refused, $reply->stdout, $reply->stderr, $reply->exitCode,
-            ! $unanswered && ! $hasMissingResponse && $stopped === $step->expectedRefusal && $refused === []
+            ! $unanswered && ! $hasMissingResponse && $stopped === $step->expectsRefusal && $refused === []
                 && $effects === $step->expectedCommands && $reply->exitCode === $step->expectedExit,
             $compiled->handlers[$trigger]->source->line ?? null,
             $receipts,

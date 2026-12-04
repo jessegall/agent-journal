@@ -18,7 +18,7 @@ final readonly class SaveScriptRevisionHandler implements CommandHandler
     public function handle(SaveScriptRevisionCommand $command): Generator
     {
         ScriptEditorBinding::assertAccessTo($command->profile, $command->dispatchedBy());
-        $draft = ProfileDraft::lockFor($command->profile);
+        $draft = ProfileDraft::findLockedForProfile($command->profile);
         $draft->assertWorkingVersion($command->workingVersion);
 
         return yield new SaveProfileDraftCommand(

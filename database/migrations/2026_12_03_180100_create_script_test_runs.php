@@ -33,7 +33,8 @@ return new class extends Migration
             $table->ulid('id')->primary();
             $table->foreignUlid('run_id')->constrained('script_test_runs')->cascadeOnDelete();
             $table->unsignedSmallInteger('ordinal');
-            $table->json('answer');
+            $table->json('result');
+            $table->timestampsTz();
             $table->unique(['run_id', 'ordinal']);
         });
     }

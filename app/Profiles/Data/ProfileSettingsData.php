@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Profiles\Data;
 
+use App\Bus\Support\Validation\ValidationOnRead;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Attributes\Validation\Max;
 use Spatie\LaravelData\Attributes\Validation\Min;
@@ -11,11 +12,12 @@ use Spatie\LaravelData\Data;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 #[TypeScript]
+#[ValidationOnRead]
 final class ProfileSettingsData extends Data
 {
     /**
-     * @param list<PolicyGrant> $grants
-     * @param list<ProfileSkillChange> $skills
+     * @param  list<PolicyGrant>  $grants
+     * @param  list<ProfileSkillChange>  $skills
      */
     public function __construct(
         #[Min(1), Max(160)]

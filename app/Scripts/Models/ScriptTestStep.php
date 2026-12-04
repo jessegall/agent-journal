@@ -4,7 +4,10 @@ declare(strict_types=1);
 
 namespace App\Scripts\Models;
 
-use App\Scripts\Data\ScriptTestAnswer;
+use App\Mcp\Concerns\BoundedReads;
+use App\Mcp\Concerns\Linkable;
+use App\Records\Contracts\ReadableModel;
+use App\Scripts\Data\ScriptTestResult;
 use App\Scripts\Resources\ScriptTestStepResource;
 use App\Support\Eloquent\JournalModel;
 
@@ -12,26 +15,29 @@ use App\Support\Eloquent\JournalModel;
  * @property string $id
  * @property string $run_id
  * @property int $ordinal
- * @property ScriptTestAnswer $answer
+ * @property ScriptTestResult $result
  */
-final class ScriptTestStep extends JournalModel
+final class ScriptTestStep extends JournalModel implements ReadableModel
 {
-    public $timestamps = false;
+    use BoundedReads;
+    use Linkable;
 
     protected function casts(): array
     {
-        return ['ordinal' => 'integer', 'answer' => ScriptTestAnswer::class];
+        return ['ordinal' => 'integer', 'result' => ScriptTestResult::class];
     }
 
     // ----------[ Constructors ]----------
 
-    public static function record(ScriptTestRun $run, ScriptTestAnswer $answer): void
+    public static function create(ScriptTestRun $run, ScriptTestResult $result): self
     {
         $step = new self();
         $step->run_id = $run->id;
-        $step->ordinal = $answer->ordinal;
-        $step->answer = $answer;
+        $step->ordinal = $result->ordinal;
+        $step->result = $result;
         $step->saveAndAssert();
+
+        return $step;
     }
 
     // ----------[ Transformers ]----------

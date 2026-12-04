@@ -10,12 +10,10 @@ use App\Profiles\Exceptions\ProfileDraftRefused;
 use App\Profiles\Models\ProfileDraft;
 use App\Profiles\Models\ScriptEditorBinding;
 use App\Scripts\Contracts\ScriptChecker;
-use App\Scripts\Jobs\AdvanceScriptTest;
 use App\Scripts\Models\ScriptTestRun;
 use App\Scripts\Rehearsal\ScriptEventFactory;
 use App\Scripts\Resources\ScriptTestRunResource;
 use App\Sessions\Contracts\ProfileRepository;
-use Illuminate\Contracts\Bus\Dispatcher;
 
 final readonly class RunScriptTestHandler implements CommandHandler
 {
@@ -24,13 +22,12 @@ final readonly class RunScriptTestHandler implements CommandHandler
         private ScriptChecker $checks,
         private ScriptEventFactory $events,
         private ScriptRecordings $recordings,
-        private Dispatcher $jobs,
     ) {}
 
     public function handle(RunScriptTestCommand $command): ScriptTestRunResource
     {
         ScriptEditorBinding::assertAccessTo($command->profile, $command->dispatchedBy());
-        $draft = ProfileDraft::lockFor($command->profile);
+        $draft = ProfileDraft::findLockedForProfile($command->profile);
         $draft->assertWorkingVersion($command->workingVersion);
         $snapshot = $this->profiles->snapshotFor($command->profile);
         $check = $this->checks->check($draft->workingSource());
@@ -46,7 +43,6 @@ final readonly class RunScriptTestHandler implements CommandHandler
         $run = ScriptTestRun::create(
             $draft, $snapshot, $compiled, $scenario, $command->dispatchedBy(), $check->catalogueDigest,
         );
-        $this->jobs->dispatch(new AdvanceScriptTest($run->id));
 
         return $run->asResource();
     }
