@@ -164,25 +164,6 @@ onBeforeUnmount(() => window.removeEventListener("keydown", openOnShortcut));
 
 <template>
     <div class="@container/bar flex h-full w-full min-w-0 items-stretch gap-1" data-chat-tabs>
-        <Menu
-            v-if="folded.length > 0 || foldedMissing.length > 0"
-            label="Folded chats"
-            align="left"
-            keeps-open-without-items
-            class="flex flex-none items-center"
-            @opened="readFolded"
-        >
-            <template #trigger><Icon name="tab" :size="14" /></template>
-            <MenuItem v-for="agent in folded" :key="agent.id" :data-folded-chat="agent.id" @click="reopen(agent)">
-                <template #leading>
-                    <DriverMark :driver="driverOf(agent) ?? ''" :size="12" :state="agentStateOf(agent)" />
-                </template>
-                {{ agent.name }}
-            </MenuItem>
-            <p v-if="isReadingFolded" role="status" class="px-2 py-1 text-small text-text-3">Loading folded chats…</p>
-            <p v-else-if="foldedReadFailed" role="status" class="px-2 py-1 text-small text-text-3">Could not load folded chats.</p>
-            <p v-else-if="folded.length === 0" role="status" class="px-2 py-1 text-small text-text-3">No active folded chats.</p>
-        </Menu>
         <Tabs
             variant="bare"
             label="Open chats"
@@ -236,6 +217,25 @@ onBeforeUnmount(() => window.removeEventListener("keydown", openOnShortcut));
         </Button>
         <span class="flex-1"></span>
         <span class="flex flex-none items-center gap-0.5 pr-1">
+            <Menu
+                v-if="folded.length > 0 || foldedMissing.length > 0"
+                label="Folded chats"
+                align="right"
+                keeps-open-without-items
+                class="flex flex-none items-center"
+                @opened="readFolded"
+            >
+                <template #trigger><Icon name="tab" :size="14" /></template>
+                <MenuItem v-for="agent in folded" :key="agent.id" :data-folded-chat="agent.id" @click="reopen(agent)">
+                    <template #leading>
+                        <DriverMark :driver="driverOf(agent) ?? ''" :size="12" :state="agentStateOf(agent)" />
+                    </template>
+                    {{ agent.name }}
+                </MenuItem>
+                <p v-if="isReadingFolded" role="status" class="px-2 py-1 text-small text-text-3">Loading folded chats…</p>
+                <p v-else-if="foldedReadFailed" role="status" class="px-2 py-1 text-small text-text-3">Could not load folded chats.</p>
+                <p v-else-if="folded.length === 0" role="status" class="px-2 py-1 text-small text-text-3">No active folded chats.</p>
+            </Menu>
             <ConversationMenu
                 :agents="agents"
                 :next-agents="nextAgents"

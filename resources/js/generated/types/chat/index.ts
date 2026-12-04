@@ -187,6 +187,7 @@ export type DockOutcome = 'added' | 'present' | 'removed' | 'unavailable';
 export type DockPageData = {
 readonly cards: DockCardEnvelope[],
 readonly more: string,
+readonly hasMore: boolean,
 };
 export type DockPlacementResource = {
 readonly id: string,

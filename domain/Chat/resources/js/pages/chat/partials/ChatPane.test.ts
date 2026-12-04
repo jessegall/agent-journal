@@ -112,7 +112,7 @@ function chatWith(inboxId: string, runningCommand: RunningCommandData | null = n
             hasOlder: false,
             runningCommand,
             debugLines: [],
-            dock: { cards: [], more: "end" },
+            dock: { cards: [], more: "end", hasMore: false },
             entries: hasEntries
                 ? [
                       {
@@ -222,7 +222,7 @@ describe("ChatPane", () => {
         expect(pane.findAll("[role='status']").map((status) => status.text()).join(" ")).not.toContain("Disconnected");
     });
 
-    it("shows the agent's running command above the composer from the page's seed", async () => {
+    it("shows the agent's running command under the composer from the page's seed", async () => {
         revealedProps.value = new Set(["window_chat_conversation"]);
         const pane = mountPane("conversation-1", runningLine("Bash npm test", "2026-11-28T10:00:00.000000Z"));
         await flushPromises();
@@ -231,7 +231,7 @@ describe("ChatPane", () => {
         expect(line.text()).toBe("Bash npm test");
         expect(
             line.element.compareDocumentPosition(pane.get('[aria-label="Composer"]').element) &
-                Node.DOCUMENT_POSITION_FOLLOWING,
+                Node.DOCUMENT_POSITION_PRECEDING,
         ).toBeTruthy();
     });
 
@@ -258,7 +258,7 @@ describe("ChatPane", () => {
         expect(pane.find("[data-running-line]").exists()).toBe(false);
         expect(pane.get("[data-running-idle]").text()).toBe("Working");
     });
-    it("centers the composer with only the agent menu above it while the chat holds no message, and puts it at the bottom once it does", async () => {
+    it("centers the composer with only the agent menu under it while the chat holds no message, and puts it at the bottom once it does", async () => {
         revealedProps.value = new Set(["window_chat_conversation"]);
         const mountWith = (hasEntries: boolean) =>
             mount(ChatPane, {
@@ -271,14 +271,13 @@ describe("ChatPane", () => {
 
         const empty = mountWith(false);
         await flushPromises();
-        expect(empty.get('[aria-label="Composer"]').classes()).toContain("mb-auto");
+        expect(empty.get("[data-agent-row]").classes()).toContain("mb-auto");
         expect(empty.find('[aria-label="Messages"]').exists()).toBe(false);
-        expect(empty.find("[data-agent-row]").exists()).toBe(true);
         expect(empty.find("[data-running-strip]").exists()).toBe(false);
 
         const talking = mountWith(true);
         await flushPromises();
-        expect(talking.get('[aria-label="Composer"]').classes()).not.toContain("mb-auto");
+        expect(talking.get("[data-agent-row]").classes()).not.toContain("mb-auto");
     });
 
     it("shows No chats yet with Start a new chat when there is no conversation", async () => {

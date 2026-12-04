@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { nextTick, onUpdated, useId, useTemplateRef } from "vue";
+import { nextTick, onUpdated, ref, useId, useTemplateRef } from "vue";
+import { placeNearAnchor } from "@/composables/fixedPlacement";
 import { useDropdown } from "@/composables/useDropdown";
 import { useMenuKeys } from "@/composables/useMenuKeys";
 import Icon from "@components/icon/Icon.vue";
@@ -8,7 +9,8 @@ import { isFocusLeaving } from "@shared/focus";
 /**
  * A button that opens a labelled menu: Enter, Space or Down open it on its first item and Up on its last, the arrows
  * move and wrap, typing jumps, Escape closes it with the focus back, and choosing an item closes it. Its items stay
- * mounted, so a form keeps its state.
+ * mounted, so a form keeps its state. Its panel is fixed to the window beside the button, so a bar that clips or
+ * scrolls never cuts it off.
  */
 const props = withDefaults(
     defineProps<{
@@ -34,6 +36,18 @@ const trigger = useTemplateRef<HTMLButtonElement>("trigger");
 const panel = useTemplateRef<HTMLElement>("panel");
 const panelId = useId();
 const { items, focusAt, onKeydown } = useMenuKeys(panel);
+const place = ref({ left: 0, top: 0 });
+
+function placePanel(): void {
+    const box = trigger.value?.getBoundingClientRect();
+    const element = panel.value;
+
+    if (box === undefined || element === null) {
+        return;
+    }
+
+    place.value = placeNearAnchor(box, element.offsetWidth, element.offsetHeight, props.align);
+}
 
 async function openAt(position: "first" | "last"): Promise<void> {
     if (!isOpen.value) {
@@ -42,6 +56,7 @@ async function openAt(position: "first" | "last"): Promise<void> {
     }
 
     await nextTick();
+    placePanel();
     focusAt(position);
 }
 
@@ -128,8 +143,8 @@ defineExpose({ open: () => openAt("first") });
                 ref="panel"
                 role="menu"
                 :aria-label="label"
-                class="absolute top-full z-(--z-menu) mt-1 flex max-w-82.5 min-w-55 flex-col rounded-menu border border-border-2 bg-raised p-1.5 shadow-(--shadow-pop)"
-                :class="align === 'right' ? 'right-0' : 'left-0'"
+                class="fixed z-(--z-menu) flex max-w-82.5 min-w-55 flex-col rounded-menu border border-border-2 bg-raised p-1.5 shadow-(--shadow-pop)"
+                :style="{ left: `${place.left}px`, top: `${place.top}px` }"
                 @keydown="onKeydown"
                 @keydown.tab="close"
                 @keydown.escape.stop="closeToButton"

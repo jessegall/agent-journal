@@ -74,7 +74,7 @@ final readonly class DockPageReader
         $start = $this->start($token, $first, $viewer, $inboxKey);
 
         if ($inbox === null || $start->hasEnded) {
-            return new DockPageData([], $end->token($this->encrypter));
+            return new DockPageData([], $end->token($this->encrypter), false);
         }
 
         $context = $this->gate->contextFor($actor);
@@ -103,7 +103,7 @@ final readonly class DockPageReader
                 $size = strlen((string) json_encode($encoded));
 
                 if ($bytes + $size > self::BYTE_LIMIT) {
-                    return new DockPageData($cards, $place->token($this->encrypter));
+                    return new DockPageData($cards, $place->token($this->encrypter), true);
                 }
 
                 $cards[] = $encoded;
@@ -111,16 +111,16 @@ final readonly class DockPageReader
                 $place = $next;
 
                 if (count($cards) === $wanted) {
-                    return new DockPageData($cards, $place->token($this->encrypter));
+                    return new DockPageData($cards, $place->token($this->encrypter), true);
                 }
             }
 
             if ($batch->count() < self::BATCH_LIMIT) {
-                return new DockPageData($cards, $end->token($this->encrypter));
+                return new DockPageData($cards, $end->token($this->encrypter), false);
             }
         }
 
-        return new DockPageData($cards, $place->token($this->encrypter));
+        return new DockPageData($cards, $place->token($this->encrypter), true);
     }
 
     /**

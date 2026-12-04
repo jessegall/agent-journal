@@ -97,7 +97,9 @@ function undock(card: DockCardEnvelope): void {
                 <Icon name="pin" :size="14" />
                 <span>{{ loaded.length }} docked</span>
                 <span class="flex-1"></span>
-                <TextLink variant="quiet" @click="more"> Check for more </TextLink>
+                <template v-if="dock.hasMore">
+                    <TextLink variant="quiet" @click="more"> Check for more </TextLink>
+                </template>
                 <template v-if="loaded.length > 1">
                     <Button size="small" variant="ghost" :aria-expanded="isOpen" @click="fold(STACK, !isOpen)">
                         {{ isOpen ? "Fold" : `Show all ${loaded.length}` }}

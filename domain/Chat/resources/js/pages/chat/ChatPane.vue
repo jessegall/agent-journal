@@ -456,17 +456,6 @@ watch(isShown, readOnOpen);
                         <p role="status" aria-live="polite" class="sr-only">
                             {{ owner?.announcement.value }} {{ arrival }}
                         </p>
-                        <template v-if="selected">
-                            <AgentRow
-                                :agent="selected"
-                                :is-menu-only="isEmptyChat"
-                                :inbox-id="conversation.inboxId"
-                                :seed="conversation.runningCommand"
-                                :removal="removal"
-                                @switch-driver="openSwitch"
-                                @session-ended="focusComposer"
-                            />
-                        </template>
                         <DockStack
                             :key="conversation.inboxId"
                             :dock="conversation.dock"
@@ -479,7 +468,7 @@ watch(isShown, readOnOpen);
                 <template v-if="!startsChat">
                     <Composer
                         ref="composerView"
-                        :class="{ 'mb-auto': isEmptyChat }"
+                        :class="{ 'mb-auto': isEmptyChat && !selected }"
                         :draft-key="key"
                         :agent="agentIdsInChat.length === 1 ? (selected?.id ?? null) : null"
                         :addressee-name="selected?.name ?? null"
@@ -490,6 +479,20 @@ watch(isShown, readOnOpen);
                         :conversation-prop="protectedProp"
                         @replied="replyingTo = null"
                         @cancel-reply="replyingTo = null"
+                    />
+                </template>
+                <!-- The agent's status and name sit under the composer, so chat marks never push them. -->
+                <template v-if="selected && !startsChat">
+                    <AgentRow
+                        class="-mt-2.5 pb-2"
+                        :class="{ 'mb-auto': isEmptyChat }"
+                        :agent="selected"
+                        :is-menu-only="isEmptyChat"
+                        :inbox-id="conversation.inboxId"
+                        :seed="conversation.runningCommand"
+                        :removal="removal"
+                        @switch-driver="openSwitch"
+                        @session-ended="focusComposer"
                     />
                 </template>
             </template>

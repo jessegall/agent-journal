@@ -11,8 +11,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 use Spatie\TypeScriptTransformer\References\CustomReference;
 
 /**
- * One page of a conversation's dock: the cards the viewer may see, in placement order, and the token that asks for
- * more, which reads the same at the end.
+ * One page of a conversation's dock: the cards the viewer may see, in placement order, the token that asks for more,
+ * which reads the same at the end, and whether placements past this page are left.
  */
 #[TypeScript]
 final class DockPageData extends Data
@@ -27,5 +27,6 @@ final class DockPageData extends Data
         )]
         public readonly array $cards,
         public readonly string $more,
+        public readonly bool $hasMore,
     ) {}
 }

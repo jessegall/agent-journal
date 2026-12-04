@@ -151,7 +151,7 @@ describe("ChatTabs", () => {
         expect(next.find('[data-chat-tab="agent-2"]').exists()).toBe(true);
     });
 
-    it("opens a folded active chat from the far-left menu after switching pages", async () => {
+    it("opens a folded active chat from the menu beside the search after switching pages", async () => {
         useOpenChats("user-tabs").open("agent-3");
         const closing = tabsFor("agent-2");
         await closing.get('[data-close-tab="agent-2"]').trigger("click");
@@ -159,7 +159,7 @@ describe("ChatTabs", () => {
 
         const next = tabsFor("agent-3");
         const trigger = next.get('[aria-label="Folded chats"][aria-haspopup="menu"]');
-        expect(next.get("[data-chat-tabs]").element.firstElementChild).toBe(trigger.element.parentElement);
+        expect(next.get("[data-chat-tabs]").element.lastElementChild?.contains(trigger.element)).toBe(true);
         await trigger.trigger("click");
         await next.get('[data-folded-chat="agent-2"]').trigger("click");
 
