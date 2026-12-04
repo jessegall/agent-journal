@@ -9,6 +9,7 @@ use App\Drivers\Codex\CodexDriver;
 use App\Drivers\Hooks\Enums\HookEvent;
 use App\Skills\Models\SkillReadEntry;
 use App\Skills\SessionSkillService;
+use App\Support\Files\Contracts\Files;
 use App\Support\Files\Enums\Place;
 use Tests\Support\CommitsHookRows;
 use Tests\Support\Entries\Attributes\TestsHook;
@@ -46,9 +47,10 @@ final class CodexAdapterPostToolUseTest extends TestCase
         $this->placeInTemporaryFolder(Place::SessionSkills);
         $this->journal->owner()->agent('Lead')->refreshSkills();
         $session = $this->journal->sessionCalled('Lead');
-        $this->app->make(SessionSkillService::class)->hand($session);
+        $folder = $this->app->make(SessionSkillService::class)->hand($session);
         $payload = ProgramFixture::load('Codex')->sentPayload('tool finished');
         $payload['tool_input']['command'] = 'cat '.CodexDriver::SKILLS_FOLDER.'/journal/SKILL.md';
+        $payload['tool_response'] = $this->app->make(Files::class)->read($folder->child('journal/SKILL.md'));
         $target = route(self::ROUTE, ['driver' => CodexAdapter::PROTOCOL], false);
 
         $this->journal->agentCall('Lead', 'POST', $target, $payload)->assertOk();

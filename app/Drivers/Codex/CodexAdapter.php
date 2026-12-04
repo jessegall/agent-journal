@@ -251,7 +251,9 @@ final readonly class CodexAdapter implements DriverAdapter
 
         $command = $this->parser->parse($hookInput->argument('command'), ShellDialect::Bash);
 
-        return $this->skillReads->readSkill($command, $hook->sessionId, CodexDriver::SKILLS_FOLDER);
+        $printed = $hookInput->printedText();
+
+        return $this->skillReads->readSkill($command, $printed, $hook->sessionId, CodexDriver::SKILLS_FOLDER);
     }
 
     private function toolCall(HookPayload $hookInput, HookIdentity $hook): DriverCall

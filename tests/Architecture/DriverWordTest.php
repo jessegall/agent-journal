@@ -34,7 +34,6 @@ final class DriverWordTest extends TestCase
         'app/Profiles/Data/Pages/DeclarationData.php',
         'app/Processes/Data/ExplainedNodeData.php',
         'app/Shell/Data/PartSummaryData.php',
-        'app/Skills/SkillFileReads.php',
         'app/Shell/Declarations/RuleDeclarations.php',
         'app/Sharing/Enums/GatewayAddressCheck.php',
         'app/Sharing/Enums/GatewayOutcome.php',

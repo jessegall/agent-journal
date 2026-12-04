@@ -292,6 +292,21 @@ final class HookPayload extends Dto
         return ToolOutcome::Succeeded;
     }
 
+    /**
+     * The text a finished tool printed: Codex sends it as the response itself, Claude Code as the response's stdout.
+     */
+    public function printedText(): string
+    {
+        if (is_string($this->toolResponse)) {
+            return $this->toolResponse;
+        }
+
+        $response = is_array($this->toolResponse) ? $this->toolResponse : [];
+        $stdout = $response['stdout'] ?? '';
+
+        return is_string($stdout) ? $stdout : '';
+    }
+
     private function required(string|Optional $hookField, string $field): string
     {
         if ($hookField instanceof Optional) {

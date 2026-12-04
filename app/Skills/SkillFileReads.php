@@ -4,15 +4,14 @@ declare(strict_types=1);
 
 namespace App\Skills;
 
-use App\Agents\Dtos\CommandPart;
 use App\Processes\Dtos\ShellCommand;
 use App\Support\Files\Contracts\Files;
 use App\Support\Files\Dtos\FilePath;
 use App\Support\Files\Enums\Place;
 
 /**
- * Whether a shell line read one handed skill's SKILL.md whole: a lone cat of the file, or a sed or head that reads from
- * its first line to at least its last, so a driver without a skill tool still proves a read.
+ * Whether a shell line read one handed skill's SKILL.md whole: the line names the file under the skills folder and
+ * what it printed holds the file's first and last lines, so a driver without a skill tool still proves a read.
  */
 final readonly class SkillFileReads
 {
@@ -21,59 +20,52 @@ final readonly class SkillFileReads
      */
     private const string SKILL_FILE = '#/([a-z0-9][a-z0-9-]*)/SKILL\.md$#';
 
-    /**
-     * A sed print from the first line, its last line in the first group.
-     */
-    private const string FIRST_LINES = '/^1,(\d+)p$/';
-
     public function __construct(private Files $files) {}
 
     /**
-     * The key of the skill the line read whole from the session's handed skills under this folder, or null.
+     * The key of the skill the line printed whole from the session's handed skills under this folder, or null.
      */
-    public function readSkill(ShellCommand $command, string $sessionId, string $skillsFolder): string|null
+    public function readSkill(ShellCommand $command, string $printed, string $sessionId, string $skillsFolder): string|null
     {
-        if (count($command->parts) !== 1) {
+        $skillKey = $this->namedSkill($command, $skillsFolder);
+
+        if ($skillKey === null) {
             return null;
         }
 
-        $part = $command->parts[0];
-        $path = $part->arguments[array_key_last($part->arguments) ?? 0] ?? '';
-
-        if (! str_starts_with($path, "{$skillsFolder}/") || preg_match(self::SKILL_FILE, $path, $match) !== 1) {
-            return null;
-        }
-
-        $file = FilePath::in(Place::SessionSkills, "{$sessionId}/{$match[1]}/SKILL.md");
+        $file = FilePath::in(Place::SessionSkills, "{$sessionId}/{$skillKey}/SKILL.md");
 
         if (! $this->files->exists($file)) {
             return null;
         }
 
-        $lineCount = substr_count(rtrim($this->files->read($file), "\n"), "\n") + 1;
-        $lastLineRead = $this->lastLineRead($part);
+        $lines = array_values(array_filter(explode("\n", $this->files->read($file)), $this->hasText(...)));
+        $isWhole = $lines !== [] && str_contains($printed, $lines[0]) && str_contains($printed, end($lines));
 
-        return $lastLineRead >= $lineCount ? $match[1] : null;
+        return $isWhole ? $skillKey : null;
     }
 
     /**
-     * How far the part reads the file from its first line: all of it for a lone cat, the range's end for sed -n 1,Np
-     * and the count for head -n N; zero for anything else.
+     * The key of the skill file one of the line's arguments names under the skills folder.
      */
-    private function lastLineRead(CommandPart $part): int
+    private function namedSkill(ShellCommand $command, string $skillsFolder): string|null
     {
-        $arguments = array_slice($part->arguments, 0, -1);
+        foreach ($command->parts as $part) {
+            foreach ($part->arguments as $argument) {
+                $isSkillFile = str_starts_with($argument, "{$skillsFolder}/")
+                    && preg_match(self::SKILL_FILE, $argument, $match) === 1;
 
-        return match (true) {
-            $part->program === 'cat' && $arguments === [] => PHP_INT_MAX,
-            $part->program === 'sed' && count($arguments) === 2 && $arguments[0] === '-n' => $this->rangeEnd($arguments[1]),
-            $part->program === 'head' && count($arguments) === 2 && $arguments[0] === '-n' => (int) $arguments[1],
-            default => 0,
-        };
+                if ($isSkillFile) {
+                    return $match[1];
+                }
+            }
+        }
+
+        return null;
     }
 
-    private function rangeEnd(string $range): int
+    private function hasText(string $line): bool
     {
-        return preg_match(self::FIRST_LINES, $range, $match) === 1 ? (int) $match[1] : 0;
+        return trim($line) !== '';
     }
 }
