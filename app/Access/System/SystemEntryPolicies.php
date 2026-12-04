@@ -31,6 +31,22 @@ final class SystemEntryPolicies implements SystemEntryPoliciesContract
         'installation owner' => [],
         'driver switch' => [],
         'account reconciliation' => [],
+        'claim reserved turn' => [],
+        'confirm reserved turn' => [],
+        'container start reservation' => [],
+        'turn failure' => [],
+        'turn preparation' => [],
+        'turn watch' => [],
+        'finish session stop' => [],
+        'continue marking notifications read' => [],
+        'folder preparation' => [],
+        'folder report' => [],
+        'github handover' => [],
+        'inbox install' => [],
+        'problem scan' => [],
+        'retired profile revision' => [],
+        'task checks' => [],
+        'worktree removal' => [],
     ];
 
     /**
