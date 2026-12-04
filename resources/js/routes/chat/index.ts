@@ -1100,6 +1100,62 @@ closeForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => (
 
 close.form = closeForm
 
+/**
+* @see \Domain\Chat\Http\Controllers\Membership\RemoveChatController::__invoke
+* @see domain/Chat/src/Http/Controllers/Membership/RemoveChatController.php:17
+* @route '/chat/chats/remove'
+*/
+export const remove = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+    url: remove.url(options),
+    method: 'post',
+})
+
+remove.definition = {
+    methods: ["post"],
+    url: '/chat/chats/remove',
+} satisfies RouteDefinition<["post"]>
+
+/**
+* @see \Domain\Chat\Http\Controllers\Membership\RemoveChatController::__invoke
+* @see domain/Chat/src/Http/Controllers/Membership/RemoveChatController.php:17
+* @route '/chat/chats/remove'
+*/
+remove.url = (options?: RouteQueryOptions) => {
+    return remove.definition.url + queryParams(options)
+}
+
+/**
+* @see \Domain\Chat\Http\Controllers\Membership\RemoveChatController::__invoke
+* @see domain/Chat/src/Http/Controllers/Membership/RemoveChatController.php:17
+* @route '/chat/chats/remove'
+*/
+remove.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+    url: remove.url(options),
+    method: 'post',
+})
+
+/**
+* @see \Domain\Chat\Http\Controllers\Membership\RemoveChatController::__invoke
+* @see domain/Chat/src/Http/Controllers/Membership/RemoveChatController.php:17
+* @route '/chat/chats/remove'
+*/
+const removeForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+    action: remove.url(options),
+    method: 'post',
+})
+
+/**
+* @see \Domain\Chat\Http\Controllers\Membership\RemoveChatController::__invoke
+* @see domain/Chat/src/Http/Controllers/Membership/RemoveChatController.php:17
+* @route '/chat/chats/remove'
+*/
+removeForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+    action: remove.url(options),
+    method: 'post',
+})
+
+remove.form = removeForm
+
 const chat = {
     home: Object.assign(home, home),
     newChat: Object.assign(newChat, newChat),
@@ -1119,6 +1175,7 @@ const chat = {
     transfer: Object.assign(transfer, transfer),
     leave: Object.assign(leave, leave),
     close: Object.assign(close, close),
+    remove: Object.assign(remove, remove),
 }
 
 export default chat

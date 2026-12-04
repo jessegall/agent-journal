@@ -22,6 +22,7 @@ use Domain\Chat\Events\DockChanged;
 use Domain\Chat\Http\Loaders\AgentPageLoader;
 use Domain\Chat\Http\Loaders\ChatCandidatesLoader;
 use Domain\Chat\Http\Loaders\ChatRowsLoader;
+use Domain\Chat\Http\Loaders\FoldedChatsLoader;
 use Domain\Chat\Http\Loaders\SubagentChatLoader;
 use Domain\Chat\Http\Loaders\SubagentsLoader;
 use Domain\Chat\Policies\DockPlacementPolicy;
@@ -80,6 +81,7 @@ final class ChatDomain extends Domain implements
             Loader::make('rows', ChatRowsLoader::class),
             Loader::make('candidates', ChatCandidatesLoader::class),
             Loader::make('agent-page', AgentPageLoader::class),
+            Loader::make('folded-chats', FoldedChatsLoader::class),
             Loader::make('subagents', SubagentsLoader::class),
             Loader::make('subagent-chat', SubagentChatLoader::class),
         ];

@@ -3306,6 +3306,12 @@
         "module": "generated/types/chat/index.ts"
     },
     {
+        "class": "Domain\\Chat\\Data\\FoldedChatsInput",
+        "owner": "chat",
+        "symbol": "FoldedChatsInput",
+        "module": "generated/types/chat/index.ts"
+    },
+    {
         "class": "Domain\\Chat\\Data\\MessageEntryData",
         "owner": "chat",
         "symbol": "MessageEntryData",

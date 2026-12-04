@@ -10,20 +10,24 @@ import { isFocusLeaving } from "@shared/focus";
  * move and wrap, typing jumps, Escape closes it with the focus back, and choosing an item closes it. Its items stay
  * mounted, so a form keeps its state.
  */
-withDefaults(
+const props = withDefaults(
     defineProps<{
         label: string;
         align?: "left" | "right";
         triggerClass?: string;
         disabled?: boolean;
+        keepsOpenWithoutItems?: boolean;
     }>(),
     {
         align: "right",
         disabled: false,
+        keepsOpenWithoutItems: false,
         triggerClass:
             "size-7 justify-center rounded-button text-text-3 hover:bg-hover hover:text-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-text",
     },
 );
+
+const emit = defineEmits<{ opened: [] }>();
 
 const { isOpen, toggle, close } = useDropdown("root");
 const trigger = useTemplateRef<HTMLButtonElement>("trigger");
@@ -34,6 +38,7 @@ const { items, focusAt, onKeydown } = useMenuKeys(panel);
 async function openAt(position: "first" | "last"): Promise<void> {
     if (!isOpen.value) {
         toggle();
+        emit("opened");
     }
 
     await nextTick();
@@ -77,7 +82,9 @@ onUpdated(() => {
     }
 
     if (items().length === 0) {
-        closeToButton();
+        if (!props.keepsOpenWithoutItems) {
+            closeToButton();
+        }
 
         return;
     }

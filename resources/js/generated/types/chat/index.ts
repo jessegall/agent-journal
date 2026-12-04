@@ -184,6 +184,9 @@ readonly outcome: DockOutcome,
 readonly placementId: string | null,
 };
 export type DockedStatus = 'shown' | 'unavailable';
+export type FoldedChatsInput = {
+readonly agentIds: string[],
+};
 export type MessageEntryData = {
 readonly id: string,
 readonly number: number,

@@ -6,9 +6,12 @@ import Tab from "@components/tabs/Tab.vue";
 import Tabs from "@components/tabs/Tabs.vue";
 import Icon from "@components/icon/Icon.vue";
 import IconButton from "@components/button/IconButton.vue";
+import Menu from "@components/menu/Menu.vue";
+import MenuItem from "@components/menu/MenuItem.vue";
 import Toast from "@components/feedback/Toast.vue";
 import { useAppContext } from "@shared/appContext";
-import { computed, nextTick, onBeforeUnmount, onMounted, watch } from "vue";
+import { chatFoldedChats, load } from "@shared/loaders";
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import type { AgentOptionData, AgentPageCursorData } from "@generated/types/chat";
 import { agentStateOf, driverOf } from "../../../sessionLooks";
 import { useOpenChats } from "../../../composables/useOpenChats";
@@ -37,6 +40,46 @@ const openChats = useOpenChats(viewerId);
 const tabs = computed(() =>
     openChats.chats.agentIds.flatMap((id) => props.agents.filter((agent) => agent.id === id && !agent.isRetired)),
 );
+const otherFolded = ref<AgentOptionData[]>([]);
+const foldedMissing = computed(() =>
+    openChats.chats.foldedAgentIds.filter((id) => !props.agents.some((agent) => agent.id === id)),
+);
+const folded = computed(() => openChats.chats.foldedAgentIds.flatMap((id) => {
+    const agent = props.agents.find((entry) => entry.id === id) ?? otherFolded.value.find((entry) => entry.id === id);
+
+    return agent && !agent.isRetired && agent.sessionId !== null ? [agent] : [];
+}));
+const isReadingFolded = ref(false);
+const foldedReadFailed = ref(false);
+const FOLDED_BATCH_SIZE = 20;
+
+async function readFolded(): Promise<void> {
+    const ids = foldedMissing.value;
+
+    if (ids.length === 0 || isReadingFolded.value) {
+        return;
+    }
+
+    isReadingFolded.value = true;
+    foldedReadFailed.value = false;
+    otherFolded.value = [];
+
+    try {
+        for (let start = 0; start < ids.length; start += FOLDED_BATCH_SIZE) {
+            const answer = await load(chatFoldedChats, { agentIds: ids.slice(start, start + FOLDED_BATCH_SIZE) });
+
+            if (answer.status === "ok") {
+                otherFolded.value = [...otherFolded.value, ...answer.value.agents];
+            } else {
+                foldedReadFailed.value = true;
+            }
+        }
+    } catch {
+        foldedReadFailed.value = true;
+    } finally {
+        isReadingFolded.value = false;
+    }
+}
 
 // The chat shown is always open as a tab, and the most recently used.
 watch(
@@ -62,6 +105,12 @@ function choose(agent: AgentOptionData): void {
     chooseChat(agent);
 }
 
+function reopen(agent: AgentOptionData): void {
+    openChats.open(agent.id);
+    choose(agent);
+    void nextTick(() => document.getElementById(tabId(agent))?.focus());
+}
+
 onChatChoiceRequest(chooseById);
 
 async function close(agent: AgentOptionData): Promise<void> {
@@ -69,8 +118,12 @@ async function close(agent: AgentOptionData): Promise<void> {
     openChats.close(agent.id, agent.name);
     const neighbour = tabs.value[Math.min(place, tabs.value.length - 1)];
 
-    if (agent.id === props.selectedAgentId && neighbour !== undefined) {
-        choose(neighbour);
+    if (agent.id === props.selectedAgentId) {
+        if (neighbour === undefined) {
+            openNewChat();
+        } else {
+            choose(neighbour);
+        }
     }
 
     await nextTick();
@@ -111,6 +164,25 @@ onBeforeUnmount(() => window.removeEventListener("keydown", openOnShortcut));
 
 <template>
     <div class="@container/bar flex h-full w-full min-w-0 items-stretch gap-1" data-chat-tabs>
+        <Menu
+            v-if="folded.length > 0 || foldedMissing.length > 0"
+            label="Folded chats"
+            align="left"
+            keeps-open-without-items
+            class="flex flex-none items-center"
+            @opened="readFolded"
+        >
+            <template #trigger><Icon name="tab" :size="14" /></template>
+            <MenuItem v-for="agent in folded" :key="agent.id" :data-folded-chat="agent.id" @click="reopen(agent)">
+                <template #leading>
+                    <DriverMark :driver="driverOf(agent) ?? ''" :size="12" :state="agentStateOf(agent)" />
+                </template>
+                {{ agent.name }}
+            </MenuItem>
+            <p v-if="isReadingFolded" role="status" class="px-2 py-1 text-small text-text-3">Loading folded chats…</p>
+            <p v-else-if="foldedReadFailed" role="status" class="px-2 py-1 text-small text-text-3">Could not load folded chats.</p>
+            <p v-else-if="folded.length === 0" role="status" class="px-2 py-1 text-small text-text-3">No active folded chats.</p>
+        </Menu>
         <Tabs
             variant="bare"
             label="Open chats"

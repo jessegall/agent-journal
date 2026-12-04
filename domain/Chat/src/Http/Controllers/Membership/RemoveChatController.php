@@ -1,0 +1,23 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Chat\Http\Controllers\Membership;
+
+use App\Bus\Attributes\Dispatches;
+use App\Bus\Contracts\CommandBus;
+use Domain\Chat\Commands\RemoveChat\RemoveChatCommand;
+use Domain\Chat\Data\ChatInput;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Routing\Redirector;
+
+final readonly class RemoveChatController
+{
+    #[Dispatches(RemoveChatCommand::class)]
+    public function __invoke(ChatInput $input, CommandBus $commands, Redirector $redirect): RedirectResponse
+    {
+        $commands->run(new RemoveChatCommand($input->inboxId));
+
+        return $redirect->route('chat.home', status: 303);
+    }
+}
