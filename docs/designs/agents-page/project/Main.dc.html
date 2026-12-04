@@ -15,7 +15,7 @@ body{margin:0}
 .truncate{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 </style>
 </helmet>
-<div style="display: flex; flex-wrap: wrap; width: 100%; min-height: 1000px; box-sizing: border-box; background: {{c.bg}}; color: {{c.text}}; font-family: Geist, -apple-system, 'Segoe UI', system-ui, sans-serif; font-size: 13px; line-height: 1.45">
+<div style="position: relative; display: flex; flex-wrap: wrap; width: 100%; min-height: 1100px; box-sizing: border-box; background: {{c.bg}}; color: {{c.text}}; font-family: Geist, -apple-system, 'Segoe UI', system-ui, sans-serif; font-size: 13px; line-height: 1.45">
   <section aria-label="Agents" style="flex: 1 1 460px; max-width: 460px; min-width: 0; border-right: 1px solid {{c.line}}; display: flex; flex-direction: column">
     <header style="display: flex; align-items: center; gap: 8px; height: 52px; padding: 0 16px; border-bottom: 1px solid {{c.line}}; box-sizing: border-box">
       <h1 style="margin: 0; font-size: 16px; font-weight: 600">Agents</h1>
@@ -100,6 +100,9 @@ body{margin:0}
               </sc-if>
             </a>
           </sc-for>
+          <sc-if value="{{s.hasMore}}" hint-placeholder-val="{{ false }}">
+            <button type="button" onClick="{{s.open}}" style="align-self: flex-start; margin-top: 6px; height: 24px; padding: 0 9px; border: 1px solid {{c.border2}}; border-radius: 7px; background: transparent; font: inherit; font-size: 12px; color: {{c.text}}; cursor: pointer">{{s.more}}</button>
+          </sc-if>
         </section>
       </sc-for>
       <section style="display: flex; flex-direction: column">
@@ -110,19 +113,27 @@ body{margin:0}
         <sc-for list="{{a.subs}}" as="sub" hint-placeholder-count="2">
           <dc-import name="AgentRow" row="{{sub}}" theme="{{theme}}" hint-size="100%,50px"></dc-import>
         </sc-for>
+        <sc-if value="{{a.subsHasMore}}" hint-placeholder-val="{{ false }}">
+          <button type="button" onClick="{{a.openSubs}}" style="align-self: flex-start; margin-top: 6px; height: 24px; padding: 0 9px; border: 1px solid {{c.border2}}; border-radius: 7px; background: transparent; font: inherit; font-size: 12px; color: {{c.text}}; cursor: pointer">{{a.subsMore}}</button>
+        </sc-if>
       </section>
     </div>
   </section>
+  <sc-if value="{{isSheet}}" hint-placeholder-val="{{ false }}">
+    <div style="position: absolute; inset: 0; z-index: 3; display: flex; justify-content: flex-end; background: {{c.scrim}}">
+      <dc-import name="Sheet" theme="{{theme}}" title="{{sheet.title}}" subtitle="{{sheet.subtitle}}" items="{{sheet.items}}" on-close="{{closeSheet}}" hint-size="440px,100%"></dc-import>
+    </div>
+  </sc-if>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["light","dark"],"default":"light"},"$preview":{"width":1280,"height":1000}}'>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["light","dark"],"default":"light"},"$preview":{"width":1280,"height":1100}}'>
 class Component extends DCLogic {
   constructor(props) { super(props); this.state = { picked: 1, filter: 'active' }; }
   renderVals() {
     const theme = this.props.theme ?? 'light';
     const c = theme === 'dark'
-      ? { bg: '#141312', line: '#252220', border3: '#3d3935', chip: '#282523', sel: '#252220', text: '#e9e6e2', text2: '#b0aaa3', text3: '#a09a93', text4: '#9a948d', brand: '#e8e6e3', onBrand: '#100f0e', raised: '#1a1817', border2: '#33302d', splitLine: 'rgba(16,15,14,.25)', spinTrack: 'rgba(130,177,245,0.3)', work: '#82b1f5', idle: '#7f7972', waiting: '#e7a052', danger: '#df8b7e' }
-      : { bg: '#ffffff', line: '#e9e6e2', border3: '#c9c4be', chip: '#edeae6', sel: '#e8e5e1', text: '#1c1a18', text2: '#4a4540', text3: '#625c56', text4: '#6f6962', brand: '#262422', onBrand: '#ffffff', raised: '#f7f6f4', border2: '#dcd8d3', splitLine: 'rgba(255,255,255,.25)', spinTrack: 'rgba(47,108,201,0.3)', work: '#2f6cc9', idle: '#8a847d', waiting: '#c2650f', danger: '#bf4f3d' };
+      ? { bg: '#141312', line: '#252220', border3: '#3d3935', chip: '#282523', sel: '#252220', text: '#e9e6e2', text2: '#b0aaa3', text3: '#a09a93', text4: '#9a948d', brand: '#e8e6e3', scrim: 'rgba(0,0,0,.45)', onBrand: '#100f0e', raised: '#1a1817', border2: '#33302d', splitLine: 'rgba(16,15,14,.25)', spinTrack: 'rgba(130,177,245,0.3)', work: '#82b1f5', idle: '#7f7972', waiting: '#e7a052', danger: '#df8b7e' }
+      : { bg: '#ffffff', line: '#e9e6e2', border3: '#c9c4be', chip: '#edeae6', sel: '#e8e5e1', text: '#1c1a18', text2: '#4a4540', text3: '#625c56', text4: '#6f6962', brand: '#262422', scrim: 'rgba(28,26,24,.28)', onBrand: '#ffffff', raised: '#f7f6f4', border2: '#dcd8d3', splitLine: 'rgba(255,255,255,.25)', spinTrack: 'rgba(47,108,201,0.3)', work: '#2f6cc9', idle: '#8a847d', waiting: '#c2650f', danger: '#bf4f3d' };
     const agents = [
       { id: 1, number: 51388, name: 'Lady Lovelace', state: 'running', program: 'Claude Code', model: 'Opus 5.5', effort: 'High', project: 'agent-journal-6', profile: 'journal-worker', when: 'now', created: 'Today 11:02' },
       { id: 2, number: 51391, name: 'Admiral Hopper', state: 'waiting', program: 'Codex', model: 'gpt-5.5', effort: 'Medium', project: 'agent-journal-6', profile: 'main', when: '2m', created: 'Today 10:40' },
@@ -141,7 +152,7 @@ class Component extends DCLogic {
       name: x.name, when: x.when, state: x.state,
       line: x.reason ?? [x.program, x.model, x.project].join(' · '),
       look: x.id === this.state.picked ? 'selected' : '',
-      pick: () => this.setState({ picked: x.id }),
+      pick: () => this.setState({ picked: x.id, sheet: null }),
     });
     const tops = agents.filter((x) => !x.parent);
     const shown = this.state.filter === 'active' ? tops.filter((x) => live(x.state)) : tops;
@@ -164,11 +175,22 @@ class Component extends DCLogic {
     const otherModel = other === 'Codex' ? 'gpt-5.5' : 'Opus 5.5';
     const lastEnd = p.reason ?? (isLive ? 'running' : 'stopped by you');
     const history = [
-      { tag: '#3', label: p.program + ' · ' + p.model, line: 'Session 7c1e9a42 · 12:04 → ' + (isLive ? 'now · running' : p.when + ' ago · ' + lastEnd) },
-      { tag: '#2', label: other + ' · ' + otherModel, line: 'Session 3b80d5f1 · 11:16 → 11:58 · switched to ' + p.program },
-      { tag: '#1', label: p.program + ' · ' + p.model, line: 'Session e2a4c07d · 11:02 → 11:16 · context full, continued in a new session' },
+      { tag: '#8', label: p.program + ' · ' + p.model, line: 'Session 7c1e9a42 · 12:04 → ' + (isLive ? 'now · running' : p.when + ' ago · ' + lastEnd) },
+      { tag: '#7', label: other + ' · ' + otherModel, line: 'Session 3b80d5f1 · 11:16 → 11:58 · switched to ' + p.program },
+      { tag: '#6', label: p.program + ' · ' + p.model, line: 'Session e2a4c07d · 10:31 → 11:16 · context full, continued in a new session' },
+      { tag: '#5', label: p.program + ' · Sonnet 5.5', line: 'Session 91d3f0b6 · 09:58 → 10:31 · switched to Opus 5.5' },
+      { tag: '#4', label: other + ' · ' + otherModel, line: 'Session 5af27c19 · yesterday 17:20 → 18:05 · stopped by you' },
+      { tag: '#3', label: p.program + ' · ' + p.model, line: 'Session c06e8d34 · yesterday 15:02 → 17:20 · switched to ' + other },
+      { tag: '#2', label: p.program + ' · ' + p.model, line: 'Session 2f9b41ea · yesterday 14:40 → 15:02 · the container stopped' },
+      { tag: '#1', label: p.program + ' · ' + p.model, line: 'Session 8e57a2d0 · yesterday 14:10 → 14:40 · context full, continued in a new session' },
     ];
     const subs = agents.filter((x) => x.parent === p.id).map(rowOf);
+    const LIMIT = 5;
+    const openSheet = (title, items) => () => this.setState({ sheet: { title, items } });
+    const sectionOf = (title, items, empty) => ({
+      title, count: String(items.length), items: items.slice(0, LIMIT), isEmpty: items.length === 0, empty,
+      hasMore: items.length > LIMIT, more: 'Show all ' + items.length, open: openSheet(title, items),
+    });
     const a = {
       name: p.name,
       stateLabel: labels[p.state],
@@ -187,19 +209,24 @@ class Component extends DCLogic {
         { label: 'Last worked', value: p.when === 'now' ? 'Working now' : p.when + ' ago' },
       ],
       sections: [
-        { title: 'Tasks', count: String(tasks.length), items: tasks, isEmpty: tasks.length === 0, empty: 'No tasks.' },
-        { title: 'Chats', count: '1', isEmpty: false, empty: '', items: [
-          { tag: 'chat', label: 'Agents page design', line: 'With you · last message 3 min ago' },
-        ] },
-        { title: 'Session history', count: String(history.length), items: history, isEmpty: false, empty: '' },
+        sectionOf('Tasks', tasks, 'No tasks.'),
+        sectionOf('Chats', [{ tag: 'chat', label: 'Agents page design', line: 'With you · last message 3 min ago' }], 'No chats.'),
+        sectionOf('Session history', history, 'No sessions yet.'),
       ],
-      subs,
+      subs: subs.slice(0, LIMIT),
       subCount: String(subs.length),
       hasNoSubs: subs.length === 0,
+      subsHasMore: subs.length > LIMIT,
+      subsMore: 'Show all ' + subs.length,
+      openSubs: openSheet('Subagents', subs.map((row) => ({ row }))),
     };
+    const sheetOpen = this.state.sheet;
+    const isSheet = Boolean(sheetOpen);
+    const sheet = isSheet ? { title: sheetOpen.title, items: sheetOpen.items, subtitle: p.name + ' · all ' + sheetOpen.items.length + ', newest first' } : { title: '', items: [], subtitle: '' };
+    const closeSheet = () => this.setState({ sheet: null });
     const isOpenMenu = Boolean(this.state.openMenu);
     return {
-      c, theme, rows, filters, count: String(tops.length), a,
+      c, theme, rows, filters, count: String(tops.length), a, isSheet, sheet, closeSheet,
       isOpenMenu, openExpanded: isOpenMenu ? 'true' : 'false',
       openChoices: [
         { label: 'Open chat', isChat: true, isTerm: false, isActivity: false },
