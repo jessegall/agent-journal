@@ -14,6 +14,7 @@ use App\Bus\Contracts\CommandHandler;
 use App\Drivers\Contracts\TerminalDriver;
 use App\Drivers\DriverService;
 use App\Drivers\Exceptions\DriverUnknown;
+use App\Inboxes\Commands\OpenInbox\OpenInboxCommand;
 use App\Profiles\Data\ProfileBase;
 use App\Projects\Exceptions\ProjectFolderRefused;
 use App\Projects\Models\HostMachineFolder;
@@ -22,7 +23,7 @@ use App\Sessions\AgentSessions;
 use App\Sessions\SessionTokenService;
 use Generator;
 
-#[AtomicChildren('A terminal agent is made with its inbox and opened in its folder together.')]
+#[AtomicChildren('A terminal agent, its inbox and its chat with the owner are made in its folder together.')]
 final readonly class RegisterTerminalSessionHandler implements CommandHandler
 {
     public function __construct(
@@ -33,9 +34,10 @@ final readonly class RegisterTerminalSessionHandler implements CommandHandler
 
     /**
      * A new agent of the main agent's profile in the folder's project, its session on the command's terminal driver
-     * under the host machine's terminal account, signed in with the token the launcher made; answers the session id.
+     * under the host machine's terminal account, signed in with the token the launcher made, and its chat with the
+     * folder's owner, so it shows in their chat list; answers the session id.
      *
-     * @return Generator<int, ProvisionActorInboxCommand, null, string>
+     * @return Generator<int, ProvisionActorInboxCommand|OpenInboxCommand, string|null, string>
      *
      * @throws ProjectFolderRefused when the folder is no longer linked
      * @throws DriverUnknown when no terminal driver runs the command
@@ -51,7 +53,11 @@ final readonly class RegisterTerminalSessionHandler implements CommandHandler
         $project = Project::findForId($folder->project_id);
         $agent = Agent::create($command->agentName, ProfileBase::agent()->key, $project);
 
-        yield new ProvisionActorInboxCommand(ActorReference::of($agent), $agent->name);
+        $agentActor = ActorReference::of($agent);
+
+        yield new ProvisionActorInboxCommand($agentActor, $agent->name);
+
+        yield new OpenInboxCommand([$agentActor, $folder->owningActor()]);
 
         $session = $this->sessions->start($agent, $driver->key(), $account->id, $command->model, $command->effort);
         $session->placeOnHostMachine($folder->id, $command->terminalName);

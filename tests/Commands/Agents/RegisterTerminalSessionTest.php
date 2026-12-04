@@ -4,17 +4,20 @@ declare(strict_types=1);
 
 namespace Tests\Commands\Agents;
 
+use App\Actors\ActorReference;
 use App\Agents\Commands\RegisterTerminalSession\RegisterTerminalSessionCommand;
 use App\Agents\Exceptions\SessionSettingRefused;
 use App\Agents\Models\Agent;
 use App\Agents\Models\AgentSession;
 use App\Bus\Enums\CommandEntry;
+use App\Inboxes\Dtos\InboxMembers;
+use App\Inboxes\Models\Inbox;
 use App\Projects\Commands\RemoveProject\RemoveProjectCommand;
 use App\Projects\Exceptions\ProjectFolderRefused;
 use App\Projects\Models\HostMachineFolder;
 use App\Sessions\SessionTokenService;
-use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\CommitsHookRows;
+use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\TestCase;
 
 /**
@@ -30,7 +33,7 @@ final class RegisterTerminalSessionTest extends TestCase
     /**
      * The registration reads one snapshot, so it runs in its own committed transaction and the test empties these.
      */
-    private const array TABLES = ['agent_stacks', 'shell_receipts', 'agent_stops'];
+    protected const array TABLES = ['agent_stacks', 'shell_receipts', 'agent_stops'];
 
     private const string TOKEN = 'token-the-launcher-made';
 
@@ -52,6 +55,15 @@ final class RegisterTerminalSessionTest extends TestCase
         $placement = [$session->driver_key, $session->host_machine_folder_id, $session->terminal_name, $agent->project_id];
         $this->assertSame(['terminal-claude', $this->folder->id, 'tty-a1b2', $this->folder->project_id], $placement);
         $this->assertSame(SessionTokenService::digestOf(self::TOKEN), $session->load('sessionToken')->sessionToken?->token_hash);
+    }
+
+    public function test_the_folders_owner_gets_a_chat_with_the_new_agent(): void
+    {
+        $session = AgentSession::findById($this->register('haiku'));
+
+        $members = new InboxMembers([ActorReference::forAgent($session->agent_id), $this->folder->owningActor()]);
+        $chat = Inbox::findAddressedTo($members) ?? $this->fail('The owner has no chat with the terminal agent.');
+        $this->assertNull($chat->name);
     }
 
     public function test_a_folder_no_longer_linked_is_refused(): void
