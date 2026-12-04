@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 import { enableAutoUnmount, flushPromises, mount } from "@vue/test-utils";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import RemoveChatButton from "./RemoveChatButton.vue";
+import RemoveChatDialog from "./RemoveChatDialog.vue";
 
 const { visit } = vi.hoisted(() => ({ visit: vi.fn() }));
 
@@ -13,24 +13,21 @@ vi.mock("@inertiajs/vue3", () => ({
 
 enableAutoUnmount(afterEach);
 
-describe("RemoveChatButton", () => {
-    it("requires a confirmation and sends the selected inbox only after it", async () => {
-        const button = mount(RemoveChatButton, {
+describe("RemoveChatDialog", () => {
+    it("opens on Cancel, closes on it without removing, and removes the chosen inbox only when confirmed", async () => {
+        const dialog = mount(RemoveChatDialog, {
             attachTo: document.body,
             props: { inboxId: "chat-to-remove", agentIds: ["agent"] },
         });
-
-        await button.get("[data-remove-chat]").trigger("click");
         await flushPromises();
-        expect(visit).not.toHaveBeenCalled();
+
         const cancel = document.querySelector<HTMLButtonElement>("[data-cancel-chat-removal]");
         expect(document.activeElement).toBe(cancel);
         cancel?.click();
         await flushPromises();
         expect(visit).not.toHaveBeenCalled();
+        expect(dialog.emitted("close")).toHaveLength(1);
 
-        await button.get("[data-remove-chat]").trigger("click");
-        await flushPromises();
         document.querySelector<HTMLButtonElement>("[data-confirm-chat-removal]")?.click();
 
         expect(visit).toHaveBeenCalledWith(

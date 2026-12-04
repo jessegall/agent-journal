@@ -19,6 +19,7 @@ const props = defineProps<{
     inboxId: string;
     seed: RunningCommandData | null;
     isMenuOnly?: boolean;
+    removal?: { inboxId: string; agentIds: string[] } | null;
 }>();
 
 const emit = defineEmits<{ switchDriver: []; sessionEnded: [] }>();
@@ -70,7 +71,13 @@ const settings = computed(() =>
         <template v-if="!isMenuOnly">
             <AgentsAtWorkButton :agent-id="agent.id" @open="openSubagents" />
         </template>
-        <AgentMenu :agent="shown" @switch-driver="emit('switchDriver')" @ended="emit('sessionEnded')" @chose="choose">
+        <AgentMenu
+            :agent="shown"
+            :removal="removal"
+            @switch-driver="emit('switchDriver')"
+            @ended="emit('sessionEnded')"
+            @chose="choose"
+        >
             <template #trigger>
                 <span class="flex min-w-0 items-center gap-[7px]" :data-agent-chip="agent.id">
                     <Avatar :participant="{ kind: 'agent', driver: agent.sessionDriver ?? '' }" />

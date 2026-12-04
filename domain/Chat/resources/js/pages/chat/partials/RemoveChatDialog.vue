@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import Button from "@components/button/Button.vue";
-import IconButton from "@components/button/IconButton.vue";
 import Dialog from "@components/dialog/Dialog.vue";
 import { remove as removeChat } from "@generated/routes/chat";
 import { useAppContext } from "@shared/appContext";
@@ -9,10 +8,14 @@ import { ref } from "vue";
 import { useMessageDrafts } from "../../../composables/useMessageDrafts";
 import { useOpenChats } from "../../../composables/useOpenChats";
 
+/**
+ * Asks before removing a chat whose session has stopped, then removes the chat, its messages and their private chats
+ * and stops whatever still runs in it; the agent menu opens it.
+ */
 const props = defineProps<{ inboxId: string; agentIds: string[] }>();
+const emit = defineEmits<{ close: [] }>();
 const { viewer } = useAppContext();
 const drafts = useMessageDrafts();
-const isOpen = ref(false);
 const isPending = ref(false);
 const refusal = ref<string>();
 
@@ -31,7 +34,7 @@ function remove(): void {
         onSuccess: () => {
             drafts.purgeChat(inboxId);
             useOpenChats(viewer.value.id ?? "guest").discard(agentIds);
-            isOpen.value = false;
+            emit("close");
         },
         onError: (errors) => {
             refusal.value = Object.values(errors)[0];
@@ -47,31 +50,21 @@ function remove(): void {
 </script>
 
 <template>
-    <IconButton
-        icon="trash"
-        label="Stop and remove chat"
-        haspopup="dialog"
-        :expanded="isOpen"
-        class="self-end"
-        data-remove-chat
-        @click="isOpen = true"
-    />
     <Dialog
-        v-if="isOpen"
         :open="true"
-        title="Stop and remove chat?"
+        title="Remove chat?"
         size="sm"
         initial-focus="[data-cancel-chat-removal]"
-        @close="!isPending && (isOpen = false)"
+        @close="!isPending && emit('close')"
     >
         <p class="text-body text-text">
-            This stops the chat’s agents and subagents, then permanently removes the chat, its messages and their private
-            chats.
+            This permanently removes the chat, its messages and their private chats, and stops anything still running in
+            it.
         </p>
         <p v-if="refusal" class="text-small text-danger" role="alert">{{ refusal }}</p>
         <template #footer>
-            <Button variant="ghost" :disabled="isPending" data-cancel-chat-removal @click="isOpen = false">Cancel</Button>
-            <Button variant="danger" :pending="isPending" data-confirm-chat-removal @click="remove">Stop and remove</Button>
+            <Button variant="ghost" :disabled="isPending" data-cancel-chat-removal @click="emit('close')">Cancel</Button>
+            <Button variant="danger" :pending="isPending" data-confirm-chat-removal @click="remove">Remove chat</Button>
         </template>
     </Dialog>
 </template>

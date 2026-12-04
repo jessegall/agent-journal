@@ -45,9 +45,14 @@ function agentWith(facts: Partial<AgentOptionData> = {}): AgentOptionData {
     });
 }
 
-async function openMenu(agent: AgentOptionData = agentWith()): Promise<VueWrapper> {
+const REMOVAL = { inboxId: "inbox-1", agentIds: ["agent-1"] };
+
+async function openMenu(
+    agent: AgentOptionData = agentWith(),
+    removal: typeof REMOVAL | null = null,
+): Promise<VueWrapper> {
     const menu = mount(AgentMenu, {
-        props: { agent },
+        props: { agent, removal },
         slots: { trigger: "<span>Agent 1</span>" },
         attachTo: document.body,
     });
@@ -100,6 +105,28 @@ describe("AgentMenu", () => {
         // The switch dialog takes the focus, so the closing menu leaves it there.
         await flushPromises();
         expect(document.activeElement).not.toBe(idle.get("[data-agent-menu-trigger]").element);
+    });
+
+    it("offers the owner Remove chat only once the session stopped, and it asks before removing", async () => {
+        const running = await openMenu(agentWith(), REMOVAL);
+        expect(running.find("[data-remove-chat]").exists()).toBe(false);
+        expect(running.find("[data-end-session]").exists()).toBe(true);
+        running.unmount();
+
+        const stopped = await openMenu(agentWith({ sessionId: null, status: chatAgentStatus("idle", "Idle") }), REMOVAL);
+        expect(stopped.find("[data-end-session]").exists()).toBe(false);
+        await stopped.get("[data-remove-chat]").trigger("click");
+        await flushPromises();
+
+        expect(stopped.findComponent({ name: "RemoveChatDialog" }).props()).toEqual(REMOVAL);
+        expect(visits).toHaveLength(0);
+    });
+
+    it("offers no Remove chat to anyone the chat gives no removal", async () => {
+        const stopped = await openMenu(agentWith({ sessionId: null, status: chatAgentStatus("idle", "Idle") }));
+
+        expect(stopped.find("[data-remove-chat]").exists()).toBe(false);
+        expect(stopped.get("[data-end-session]").attributes("disabled")).toBeDefined();
     });
 
     it("shows the recent activity beside the chat from the clock and closes the menu, pressed while shown", async () => {

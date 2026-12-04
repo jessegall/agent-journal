@@ -28,7 +28,6 @@ import RecordPanel from "./RecordPanel.vue";
 import DockStack from "./DockStack.vue";
 import MessageList from "./MessageList.vue";
 import SessionForm from "./SessionForm.vue";
-import RemoveChatButton from "./RemoveChatButton.vue";
 
 /**
  * The chat: the chosen agent's conversation, what other domains suggest in the dock slot, the sources docked in the
@@ -54,6 +53,12 @@ const agentIdsInChat = computed(() =>
     (conversation.value?.participants ?? [])
         .filter((member) => member.actor.startsWith("agent:"))
         .map((member) => member.actor.slice("agent:".length)),
+);
+// The owner removes a chat from its agent's menu once the session stopped.
+const removal = computed(() =>
+    viewer.value.type === "owner" && conversation.value
+        ? { inboxId: conversation.value.inboxId, agentIds: agentIdsInChat.value }
+        : null,
 );
 const chosenStore = computed(() => {
     const userId = viewer.value.id;
@@ -409,12 +414,6 @@ watch(isShown, readOnOpen);
         </template>
         <template v-else-if="conversation && key">
             <template v-if="isShown">
-                <RemoveChatButton
-                    v-if="viewer.type === 'owner'"
-                    :key="conversation.inboxId"
-                    :inbox-id="conversation.inboxId"
-                    :agent-ids="agentIdsInChat"
-                />
                 <Transition name="chat-handover" mode="out-in">
                     <ChatStarting
                         v-if="startsChat && selected"
@@ -463,6 +462,7 @@ watch(isShown, readOnOpen);
                                 :is-menu-only="isEmptyChat"
                                 :inbox-id="conversation.inboxId"
                                 :seed="conversation.runningCommand"
+                                :removal="removal"
                                 @switch-driver="openSwitch"
                                 @session-ended="focusComposer"
                             />

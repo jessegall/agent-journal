@@ -12,6 +12,7 @@ import { computed, nextTick, ref, useTemplateRef, watch } from "vue";
 import AgentDispatchSettings from "./AgentDispatchSettings.vue";
 import AgentProjectsDialog from "./AgentProjectsDialog.vue";
 import AgentRunSettings from "./AgentRunSettings.vue";
+import RemoveChatDialog from "./RemoveChatDialog.vue";
 import StopConfirmation from "./StopConfirmation.vue";
 import { useChatSplit } from "../../../composables/useChatSplit";
 import { useSessionEnd } from "../../../composables/useSessionEnd";
@@ -19,10 +20,10 @@ import { driverOf } from "../../../sessionLooks";
 
 /**
  * The agent's own menu, opened upward from its name above the composer: a header naming the agent and its driver, with
- * the clock that shows its recent activity beside the chat, its Model and Effort, Switch driver, and End session in a
- * section of its own, which asks first. It holds only this agent.
+ * the clock that shows its recent activity beside the chat, its Model and Effort, Switch driver, and in a section of its
+ * own End session while the session runs, or Remove chat for the owner once it stopped; both ask first.
  */
-const props = defineProps<{ agent: AgentOptionData }>();
+const props = defineProps<{ agent: AgentOptionData; removal?: { inboxId: string; agentIds: string[] } | null }>();
 
 const emit = defineEmits<{
     switchDriver: [];
@@ -46,12 +47,14 @@ const driverLine = computed(() =>
         .join(" · "),
 );
 const canEnd = computed(() => props.agent.status.actions.some((action) => action.type === "stop"));
+const canRemove = computed(() => !canEnd.value && props.removal != null);
+const isRemoveAsked = ref(false);
 const isWorking = computed(() => props.agent.status.actions.some((action) => action.type === "interrupt"));
 
 // The controls the arrows move between, in the order they show; a disabled End session is skipped.
 const MENU_CONTROLS =
     "button[data-agent-model], button[data-agent-effort], [data-dispatch-journal], [data-dispatch-native]:not([disabled]), " +
-    "[data-agent-projects-menu], [data-switch-driver], [data-end-session]:not([disabled])";
+    "[data-agent-projects-menu], [data-switch-driver], [data-end-session]:not([disabled]), [data-remove-chat]";
 
 function focusables(): HTMLElement[] {
     return [...(controls.value?.querySelectorAll<HTMLElement>(MENU_CONTROLS) ?? [])];
@@ -69,7 +72,7 @@ watch(isOpen, async (open) => {
         return;
     }
 
-    if (!isEndAsked.value && !isSwitchAsked && !isProjectsAsked.value) {
+    if (!isEndAsked.value && !isRemoveAsked.value && !isSwitchAsked && !isProjectsAsked.value) {
         anchor.value?.focus();
     }
 
@@ -153,6 +156,16 @@ function toggleLog(): void {
 function askEnd(): void {
     isOpen.value = false;
     isEndAsked.value = true;
+}
+
+function askRemove(): void {
+    isOpen.value = false;
+    isRemoveAsked.value = true;
+}
+
+function closeRemove(): void {
+    isRemoveAsked.value = false;
+    anchor.value?.focus();
 }
 
 function closeEnd(): void {
@@ -247,6 +260,19 @@ function endSession(): void {
                 </div>
                 <div class="border-t border-line px-1.5 py-1">
                     <Button
+                        v-if="canRemove"
+                        variant="bare"
+                        type="button"
+                        class="flex w-full items-center gap-2 rounded-field px-1.5 py-1 text-left text-body text-danger hover:bg-danger/10 focus-visible:bg-danger/10"
+                        aria-haspopup="dialog"
+                        data-remove-chat
+                        @click="askRemove"
+                    >
+                        <Icon name="trash" :size="14" />
+                        Remove chat
+                    </Button>
+                    <Button
+                        v-else
                         variant="bare"
                         type="button"
                         class="flex w-full items-center gap-2 rounded-field px-1.5 py-1 text-left text-body text-danger hover:bg-danger/10 focus-visible:bg-danger/10 disabled:text-text-4 disabled:hover:bg-transparent"
@@ -270,6 +296,9 @@ function endSession(): void {
             @close="closeProjects"
             @reopen="openProjects"
         />
+        <template v-if="isRemoveAsked && removal">
+            <RemoveChatDialog :inbox-id="removal.inboxId" :agent-ids="removal.agentIds" @close="closeRemove" />
+        </template>
         <template v-if="isEndAsked">
             <StopConfirmation
                 :agent-name="agent.name"
