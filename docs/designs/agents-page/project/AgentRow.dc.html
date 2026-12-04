@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Agent list item</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+@keyframes turn{to{transform:rotate(360deg)}}
+.spin{animation:turn .9s linear infinite}
+@media (prefers-reduced-motion: reduce){.spin{animation-duration:3s}}
+.truncate{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+</style>
+</helmet>
+<button type="button" onClick="{{pick}}" aria-current="{{current}}" style="display: flex; align-items: center; gap: 10px; width: 100%; height: 50px; padding: 0 12px; box-sizing: border-box; border: 0; border-bottom: 1px solid {{c.line}}; background: {{bg}}; color: {{c.text}}; font-family: Geist, -apple-system, 'Segoe UI', system-ui, sans-serif; font-size: 12.5px; text-align: left; cursor: pointer">
+  <span role="img" aria-label="{{a11y}}" title="{{a11y}}" style="position: relative; display: grid; place-items: center; width: 20px; height: 20px; flex-shrink: 0; color: {{iconColor}}">
+    <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="5" width="11" height="8.5" rx="2.2"></rect><path d="M8 2.2V5M6 9h.01M10 9h.01M6.2 11.4h3.6"></path></svg>
+    <sc-if value="{{isRunning}}" hint-placeholder-val="{{ false }}">
+      <span style="position: absolute; right: -4px; bottom: -3px; display: grid; place-items: center; width: 12px; height: 12px; border-radius: 50%; background: {{bg}}">
+        <span class="spin" style="display: block; width: 8px; height: 8px; box-sizing: border-box; border-radius: 50%; border: 1.5px solid {{c.spinTrack}}; border-top-color: {{c.work}}"></span>
+      </span>
+    </sc-if>
+    <sc-if value="{{isWaiting}}" hint-placeholder-val="{{ false }}">
+      <span style="position: absolute; right: -3px; bottom: -2px; width: 9px; height: 9px; box-sizing: border-box; border-radius: 50%; background: {{c.waiting}}; border: 2px solid {{bg}}"></span>
+    </sc-if>
+    <sc-if value="{{isFailed}}" hint-placeholder-val="{{ false }}">
+      <span style="position: absolute; right: -4px; bottom: -3px; display: grid; place-items: center; width: 12px; height: 12px; border-radius: 50%; background: {{bg}}; color: {{c.danger}}">
+        <svg width="11" height="11" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="8" cy="8" r="5.75"></circle><path d="M8 4.8v3.8M8 11v.1"></path></svg>
+      </span>
+    </sc-if>
+  </span>
+  <span style="display: flex; flex-direction: column; min-width: 0; flex: 1; gap: 1px">
+    <span class="truncate" style="color: {{titleColor}}">{{name}}</span>
+    <span class="truncate" style="font-size: 12px; color: {{lineColor}}">{{line}}</span>
+  </span>
+  <span style="flex-shrink: 0; font-size: 11px; color: {{c.text3}}; font-variant-numeric: tabular-nums">{{when}}</span>
+</button>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"row":{"editor":null},"theme":{"editor":"enum","options":["light","dark"],"default":"light"},"$preview":{"width":460,"height":50}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const dark = (this.props.theme ?? 'light') === 'dark';
+    const c = dark
+      ? { bg: '#141312', hover: '#201e1c', sel: '#252220', line: '#252220', text: '#e9e6e2', text2: '#b0aaa3', text3: '#a09a93', work: '#82b1f5', waiting: '#e7a052', danger: '#df8b7e', spinTrack: 'rgba(130,177,245,0.3)' }
+      : { bg: '#ffffff', hover: '#efedea', sel: '#e8e5e1', line: '#e9e6e2', text: '#1c1a18', text2: '#4a4540', text3: '#625c56', work: '#2f6cc9', waiting: '#c2650f', danger: '#bf4f3d', spinTrack: 'rgba(47,108,201,0.3)' };
+    const r = this.props.row ?? { name: 'Lady Lovelace', line: 'Claude Code · Opus 4.7 · agent-journal-6', when: 'now', state: 'running' };
+    const labels = { running: 'Working', idle: 'Idle', waiting: 'Waits on you', stopped: 'Stopped', failed: 'Stopped with an error' };
+    const dim = r.state === 'stopped';
+    return {
+      c,
+      name: r.name,
+      line: r.line,
+      when: r.when,
+      pick: r.pick ?? (() => {}),
+      current: r.look === 'selected' ? 'true' : 'false',
+      a11y: 'Agent, ' + labels[r.state],
+      isRunning: r.state === 'running',
+      isWaiting: r.state === 'waiting',
+      isFailed: r.state === 'failed',
+      bg: r.look === 'selected' ? c.sel : r.look === 'hover' ? c.hover : c.bg,
+      iconColor: r.state === 'failed' ? c.danger : dim ? c.text3 : c.text2,
+      titleColor: dim ? c.text3 : c.text,
+      lineColor: r.state === 'failed' ? c.danger : c.text3,
+    };
+  }
+}
+</script>
+</body>
+</html>

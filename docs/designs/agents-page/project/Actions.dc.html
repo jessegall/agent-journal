@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Agent actions</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="width: 1020px; height: 620px; box-sizing: border-box; padding: 20px; background: #fbfaf9; color: #1c1a18; font-family: Geist, -apple-system, 'Segoe UI', system-ui, sans-serif; font-size: 13px; line-height: 1.45; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; align-content: start">
+
+  <div style="display: flex; flex-direction: column; gap: 6px">
+    <p style="margin: 0; font-size: 10.5px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: #625c56">More menu (⋮), live agent</p>
+    <div role="menu" aria-label="Lady Lovelace" style="width: 220px; padding: 4px; border: 1px solid #dcd8d3; border-radius: 9px; background: #f7f6f4; box-shadow: 0 6px 20px rgba(28,26,24,.12)">
+      <button type="button" role="menuitem" style="display: flex; width: 100%; align-items: center; gap: 8px; height: 28px; padding: 0 8px; border: 0; border-radius: 6px; background: #e8e5e1; font: inherit; color: #4a4540; text-align: left">Open chat</button>
+      <button type="button" role="menuitem" style="display: flex; width: 100%; align-items: center; gap: 8px; height: 28px; padding: 0 8px; border: 0; border-radius: 6px; background: transparent; font: inherit; color: #4a4540; text-align: left">Rename…</button>
+      <button type="button" role="menuitem" style="display: flex; width: 100%; align-items: center; gap: 8px; height: 28px; padding: 0 8px; border: 0; border-radius: 6px; background: transparent; font: inherit; color: #4a4540; text-align: left">Switch model…</button>
+      <button type="button" role="menuitem" style="display: flex; width: 100%; align-items: center; gap: 8px; height: 28px; padding: 0 8px; border: 0; border-radius: 6px; background: transparent; font: inherit; color: #4a4540; text-align: left">Stop…</button>
+      <div style="height: 1px; margin: 4px 0; background: #e9e6e2"></div>
+      <button type="button" role="menuitem" style="display: flex; width: 100%; align-items: center; gap: 8px; height: 28px; padding: 0 8px; border: 0; border-radius: 6px; background: transparent; font: inherit; color: #bf4f3d; text-align: left">Delete…</button>
+    </div>
+    <p style="margin: 0; font-size: 12px; color: #625c56">A stopped agent shows the same menu without Stop. Each item is also a header icon button.</p>
+  </div>
+
+  <div style="display: flex; flex-direction: column; gap: 6px">
+    <p style="margin: 0; font-size: 10.5px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: #625c56">Rename</p>
+    <div role="dialog" aria-label="Rename agent" style="padding: 16px; border-radius: 12px; background: #ffffff; border: 1px solid #dcd8d3; box-shadow: 0 16px 40px rgba(28,26,24,.16); display: flex; flex-direction: column; gap: 12px">
+      <h2 style="margin: 0; font-size: 16px; font-weight: 600">Rename agent 51388</h2>
+      <label style="display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: #4a4540">Name
+        <input type="text" value="Lady Lovelace" style="height: 30px; padding: 0 9px; border: 1px solid #c9c4be; border-radius: 8px; font: inherit; font-size: 12.5px; color: #1c1a18; outline: 2px solid #262422; outline-offset: 1px">
+      </label>
+      <p style="margin: 0; font-size: 12px; color: #625c56">Empty, the agent shows as Agent 51388.</p>
+      <div style="display: flex; justify-content: flex-end; gap: 8px">
+        <button type="button" style="height: 28px; padding: 0 11px; border: 1px solid #dcd8d3; border-radius: 7px; background: transparent; font: inherit; font-size: 12.5px; color: #1c1a18">Cancel</button>
+        <button type="button" style="height: 28px; padding: 0 11px; border: 0; border-radius: 7px; background: #262422; font: inherit; font-size: 12.5px; color: #ffffff">Rename</button>
+      </div>
+    </div>
+  </div>
+
+  <div style="display: flex; flex-direction: column; gap: 6px">
+    <p style="margin: 0; font-size: 10.5px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: #625c56">Switch model</p>
+    <div role="dialog" aria-label="Switch model" style="width: 260px; padding: 4px; border: 1px solid #dcd8d3; border-radius: 9px; background: #f7f6f4; box-shadow: 0 6px 20px rgba(28,26,24,.12)">
+      <p style="margin: 0; padding: 6px 8px 4px; font-size: 10.5px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: #625c56">Claude Code</p>
+      <button type="button" role="menuitemradio" aria-checked="true" style="display: flex; width: 100%; align-items: center; gap: 8px; height: 28px; padding: 0 8px; border: 0; border-radius: 6px; background: #e8e5e1; font: inherit; color: #1c1a18; text-align: left"><span style="flex: 1">Opus 5.5</span><svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.8 8.3l2.6 2.6 5.8-6.1"></path></svg></button>
+      <button type="button" role="menuitemradio" aria-checked="false" style="display: flex; width: 100%; align-items: center; height: 28px; padding: 0 8px; border: 0; border-radius: 6px; background: transparent; font: inherit; color: #4a4540; text-align: left">Sonnet 5.5</button>
+      <button type="button" role="menuitemradio" aria-checked="false" style="display: flex; width: 100%; align-items: center; height: 28px; padding: 0 8px; border: 0; border-radius: 6px; background: transparent; font: inherit; color: #4a4540; text-align: left">Haiku 5.5</button>
+      <div style="height: 1px; margin: 4px 0; background: #e9e6e2"></div>
+      <p style="margin: 0; padding: 4px 8px 6px; font-size: 12px; color: #625c56">A running session restarts on the new model. Its chat and tasks stay.</p>
+    </div>
+  </div>
+
+  <div style="display: flex; flex-direction: column; gap: 6px">
+    <p style="margin: 0; font-size: 10.5px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: #625c56">Stop</p>
+    <div role="dialog" aria-label="Stop Lady Lovelace" style="padding: 16px; border-radius: 12px; background: #ffffff; border: 1px solid #dcd8d3; box-shadow: 0 16px 40px rgba(28,26,24,.16); display: flex; flex-direction: column; gap: 10px">
+      <h2 style="margin: 0; font-size: 16px; font-weight: 600">Stop Lady Lovelace?</h2>
+      <p style="margin: 0; font-size: 12.5px; color: #4a4540">It is working on task 4908 now. Its session ends; the agent, its chat and its task stay, and a message in its chat starts it again.</p>
+      <div style="display: flex; justify-content: flex-end; gap: 8px">
+        <button type="button" style="height: 28px; padding: 0 11px; border: 1px solid #dcd8d3; border-radius: 7px; background: transparent; font: inherit; font-size: 12.5px; color: #1c1a18">Cancel</button>
+        <button type="button" style="height: 28px; padding: 0 11px; border: 0; border-radius: 7px; background: #bf4f3d; font: inherit; font-size: 12.5px; color: #ffffff">Stop</button>
+      </div>
+    </div>
+  </div>
+
+  <div style="display: flex; flex-direction: column; gap: 6px">
+    <p style="margin: 0; font-size: 10.5px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: #625c56">Delete (a soft delete)</p>
+    <div role="dialog" aria-label="Delete Lord Kelvin" style="padding: 16px; border-radius: 12px; background: #ffffff; border: 1px solid #dcd8d3; box-shadow: 0 16px 40px rgba(28,26,24,.16); display: flex; flex-direction: column; gap: 10px">
+      <h2 style="margin: 0; font-size: 16px; font-weight: 600">Delete Lord Kelvin?</h2>
+      <p style="margin: 0; font-size: 12.5px; color: #4a4540">It leaves every list of agents. Its chats, tasks, reports and history stay in the journal. A live agent is stopped first.</p>
+      <div style="display: flex; justify-content: flex-end; gap: 8px">
+        <button type="button" style="height: 28px; padding: 0 11px; border: 1px solid #dcd8d3; border-radius: 7px; background: transparent; font: inherit; font-size: 12.5px; color: #1c1a18">Cancel</button>
+        <button type="button" style="height: 28px; padding: 0 11px; border: 0; border-radius: 7px; background: #bf4f3d; font: inherit; font-size: 12.5px; color: #ffffff">Delete</button>
+      </div>
+    </div>
+    <p style="margin: 0; font-size: 12px; color: #625c56">After it: a toast "Lord Kelvin deleted" and the next row is chosen.</p>
+  </div>
+
+  <div style="display: flex; flex-direction: column; gap: 6px">
+    <p style="margin: 0; font-size: 10.5px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: #625c56">Empty states</p>
+    <div style="padding: 20px 16px; background: #ffffff; border: 1px solid #e9e6e2; display: flex; flex-direction: column; align-items: center; gap: 4px; text-align: center">
+      <p style="margin: 0; font-size: 14px; font-weight: 500">No agent is working</p>
+      <p style="margin: 0; font-size: 12px; color: #625c56">Agents show here while their session runs.</p>
+      <button type="button" style="margin-top: 6px; height: 24px; padding: 0 9px; border: 1px solid #dcd8d3; border-radius: 7px; background: transparent; font: inherit; font-size: 12px; color: #1c1a18">Show all agents</button>
+    </div>
+    <div style="padding: 20px 16px; background: #ffffff; border: 1px solid #e9e6e2; display: flex; flex-direction: column; align-items: center; gap: 4px; text-align: center">
+      <p style="margin: 0; font-size: 14px; font-weight: 500">No agent matches “kelvn”</p>
+      <p style="margin: 0; font-size: 12px; color: #625c56">Search looks at names, numbers, models and projects.</p>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1020,"height":620}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {};
+  }
+}
+</script>
+</body>
+</html>

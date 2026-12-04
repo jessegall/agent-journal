@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Agent list item states</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="width: 1000px; height: 520px; display: flex; gap: 80px; font-family: Geist, -apple-system, 'Segoe UI', system-ui, sans-serif; background: #fbfaf9">
+  <sc-for list="{{columns}}" as="col" hint-placeholder-count="2">
+    <div style="width: 460px; display: flex; flex-direction: column; background: {{col.bg}}">
+      <p style="margin: 0; height: 30px; padding: 0 12px; display: flex; align-items: center; font-size: 10.5px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: {{col.label}}">{{col.title}}</p>
+      <sc-for list="{{rows}}" as="row" hint-placeholder-count="9">
+        <dc-import name="AgentRow" row="{{row}}" theme="{{col.theme}}" hint-size="460px,50px"></dc-import>
+      </sc-for>
+    </div>
+  </sc-for>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1000,"height":520}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const rows = [
+      { name: 'Lady Lovelace', line: 'Claude Code · Opus 5.5 · agent-journal-6', when: 'now', state: 'running' },
+      { name: 'Admiral Hopper', line: 'Codex · gpt-5.5 · agent-journal-6', when: '2m', state: 'waiting' },
+      { name: 'Mr Brunel', line: 'Codex · gpt-5.5 · api', when: '1h', state: 'idle' },
+      { name: 'Agent 51410', line: 'Claude Code · Haiku 5.5 · No project', when: '14m', state: 'idle' },
+      { name: 'Dr Nightingale', line: 'The container stopped: out of memory', when: '3h', state: 'failed' },
+      { name: 'Lord Kelvin', line: 'Claude Code · Opus 5.5 · site', when: '2d', state: 'stopped' },
+      { name: 'Professor Turing', line: 'Claude Code · Sonnet 5.5 · site', when: 'now', state: 'running', look: 'selected' },
+      { name: 'Madame Curie', line: 'Claude Code · Sonnet 5.5 · notes', when: '5d', state: 'stopped', look: 'hover' },
+      { name: 'Sir Christopher Wren the Younger, master builder', line: 'Claude Code · Opus 5.5 · a-project-with-a-very-long-folder-name', when: '12m', state: 'idle' },
+    ];
+    const columns = [
+      { theme: 'light', title: 'Light', bg: '#ffffff', label: '#625c56' },
+      { theme: 'dark', title: 'Dark', bg: '#141312', label: '#a09a93' },
+    ];
+    return { rows, columns };
+  }
+}
+</script>
+</body>
+</html>

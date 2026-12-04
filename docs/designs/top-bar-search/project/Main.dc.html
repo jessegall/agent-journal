@@ -17,7 +17,7 @@ body{margin:0}
 .ib26{width:26px;height:26px}
 .mi{display:flex;align-items:center;gap:9px;width:100%;padding:6px 8px;border:0;border-radius:6px;background:transparent;color:var(--text-2);font:inherit;font-size:12px;text-align:left;cursor:pointer}
 .mi:hover{background:var(--hover)}
-.row{display:flex;flex-direction:column;gap:1px;width:100%;padding:6px 8px;border:0;border-radius:6px;background:transparent;font:inherit;text-align:left;cursor:pointer}
+.row{display:flex;align-items:center;gap:9px;width:100%;padding:6px 8px;border:0;border-radius:6px;background:transparent;font:inherit;text-align:left;cursor:pointer}
 .row:hover{background:var(--hover)}
 input.sf::placeholder{color:var(--text-4)}
 </style>
@@ -80,11 +80,17 @@ input.sf::placeholder{color:var(--text-4)}
         <p role="status" style="margin: 0; padding: 8px 12px; font-size: 12px; color: var(--text-3)">Type at least two characters to search.</p>
       </sc-if>
       <div role="listbox" aria-label="Search results" style="display: flex; flex-direction: column">
-        <sc-for list="{{hits}}" as="h" hint-placeholder-count="5">
-          <button type="button" class="row" role="option" aria-selected="{{h.active}}" style="{{h.style}}">
-            <span style="font-size: 13px; color: var(--text)">{{h.title}}</span>
-            <span style="font-size: 12px; color: var(--text-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 480px">{{h.kind}} · {{h.pre}}<mark style="background: transparent; font-weight: 500; color: var(--text-2)">{{h.match}}</mark>{{h.post}}</span>
-          </button>
+        <sc-for list="{{groups}}" as="g" hint-placeholder-count="3">
+          <div role="group" aria-label="{{g.label}}" style="display: flex; flex-direction: column">
+            <sc-if value="{{g.divider}}" hint-placeholder-val="{{ false }}"><div role="separator" style="height: 1px; margin: 4px 0; background: var(--line)"></div></sc-if>
+            <sc-if value="{{g.heading}}" hint-placeholder-val="{{ true }}"><div aria-hidden="true" style="padding: 6px 8px 2px; font-size: 10.5px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--text-3)">{{g.label}}</div></sc-if>
+            <sc-for list="{{g.hits}}" as="h" hint-placeholder-count="2">
+              <button type="button" class="row" role="option" aria-selected="{{h.active}}" style="{{h.style}}">
+                <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink: 0; color: var(--text-3)"><path d="{{h.d}}"/></svg>
+                <span style="min-width: 0; font-size: 13px; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{h.pre}}<mark style="background: transparent; font-weight: 600; color: var(--text)">{{h.match}}</mark>{{h.post}}</span>
+              </button>
+            </sc-for>
+          </div>
         </sc-for>
       </div>
       <sc-if value="{{noResults}}" hint-placeholder-val="{{ false }}">
@@ -99,7 +105,7 @@ input.sf::placeholder{color:var(--text-4)}
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["light","dark"],"default":"light"},"scenario":{"editor":"enum","options":["idle","focused","typing","menu","filtered","empty","idleFiltered"],"default":"idle"},"$preview":{"width":1100,"height":520}}'>
 const KINDS = [
-  { key: null, label: 'All records', d: 'M3 3.5h10M3 8h10M3 12.5h10' },
+  { key: null, label: 'All records', d: 'M2.5 2.5h4.5v4.5h-4.5zM9 2.5h4.5v4.5H9zM2.5 9h4.5v4.5h-4.5zM9 9h4.5v4.5H9z' },
   { key: 'task', label: 'Tasks', d: 'M2.25 8a5.75 5.75 0 1 0 11.5 0a5.75 5.75 0 1 0 -11.5 0M5.6 8.1l1.7 1.7 3.2-3.5' },
   { key: 'log', label: 'Task log lines', d: 'M2.6 8a5.4 5.4 0 1 0 1.6-3.8M2.4 2.6v2.6H5M8 5.2V8l1.9 1.3' },
   { key: 'plan', label: 'Plans', d: 'M4 14V2.5M4 3h7.5l-1.5 2.75 1.5 2.75H4' },
@@ -110,13 +116,14 @@ const KINDS = [
   { key: 'rule', label: 'Rules', d: 'M3 3.5h10M3 8h10M3 12.5h6' },
 ];
 const HITS = [
-  { key: 'task', kind: 'Tasks', title: 'Task 4711 · Fix the host socket reconnect', pre: '…after a restart the host’s ', match: 'socket', post: ' closes and the page stops updating' },
-  { key: 'plan', kind: 'Plans', title: 'Plan 212 · Host connection rewrite', pre: '…phase 2 moves the relay onto one ', match: 'socket', post: ' per host' },
-  { key: 'message', kind: 'Messages', title: 'Message 50980', pre: 'The ', match: 'socket', post: ' keeps dropping when the laptop sleeps' },
-  { key: 'task', kind: 'Tasks', title: 'Task 4650 · Unix socket path for the Docker client', pre: '…read the ', match: 'socket', post: ' path from the host settings' },
-  { key: 'document', kind: 'Documents', title: 'Doc 198 · Docker Engine API over its socket', pre: '…every request goes to the unix ', match: 'socket', post: ' through the HTTP client' },
-  { key: 'log', kind: 'Task log lines', title: 'Task 4711, log line 6', pre: '', match: 'Socket', post: ' reopened after 3 tries' },
-  { key: 'memory', kind: 'Memories', title: 'Memory 77 · The host talks over one socket', pre: '…one ', match: 'socket', post: ' per host, opened at boot' },
+  { key: 'task', pre: 'Fix the host ', match: 'socket', post: ' reconnect after a restart' },
+  { key: 'task', pre: 'Unix ', match: 'socket', post: ' path for the Docker client' },
+  { key: 'task', pre: 'Close the relay ', match: 'socket', post: ' when a host is removed' },
+  { key: 'log', pre: '', match: 'Socket', post: ' reopened after 3 tries' },
+  { key: 'plan', pre: 'Host connection rewrite: one ', match: 'socket', post: ' per host' },
+  { key: 'message', pre: 'The ', match: 'socket', post: ' keeps dropping when the laptop sleeps' },
+  { key: 'document', pre: 'Docker Engine API over its unix ', match: 'socket', post: '' },
+  { key: 'memory', pre: 'The host talks over one ', match: 'socket', post: ', opened at boot' },
 ];
 const PRESETS = {
   idle: { words: '', focused: false, menu: false, filter: null },
@@ -154,7 +161,10 @@ class Component extends DCLogic {
       countLine: hits.length === 1 ? '1 result' : hits.length + ' results',
       noResults: panelOpen && !tooShort && hits.length === 0,
       noResultsLine: filtered ? 'No ' + kind.label.toLowerCase() + ' match “' + s.words.trim() + '”' : 'No matches for “' + s.words.trim() + '”',
-      hits: hits.map((h, i) => Object.assign({}, h, { active: i === 0, style: i === 0 ? 'background: var(--sel)' : '' })),
+      groups: KINDS.filter((k) => k.key !== null && hits.some((h) => h.key === k.key)).map((k, gi) => ({
+        label: k.label, divider: gi > 0, heading: !filtered,
+        hits: hits.filter((h) => h.key === k.key).map((h, i) => Object.assign({}, h, { d: k.d, active: gi === 0 && i === 0, style: gi === 0 && i === 0 ? 'background: var(--sel)' : '' })),
+      })),
       kinds: KINDS.map((k, i) => ({ label: k.label, d: k.d, sepBefore: i === 1, checked: k.key === s.filter, style: k.key === s.filter ? 'background: var(--sel); color: var(--text)' : '', pick: () => this.change({ filter: k.key, menu: false, focused: true }) })),
       skeleton: [{ a: '38%', b: '62%' }, { a: '44%', b: '50%' }, { a: '30%', b: '58%' }, { a: '41%', b: '66%' }, { a: '35%', b: '48%' }, { a: '46%', b: '60%' }],
       type: (e) => this.change({ words: e.target.value, focused: true, menu: false }),
