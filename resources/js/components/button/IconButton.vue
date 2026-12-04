@@ -1,17 +1,18 @@
 <script setup lang="ts">
 import { Link } from "@inertiajs/vue3";
-import { computed } from "vue";
+import { computed, type VNode } from "vue";
 import Icon from "@components/icon/Icon.vue";
 import type { IconName } from "@components/icon/Icon.vue";
 import Tooltip from "@components/display/Tooltip.vue";
 
 /**
- * Renders its default slot as it is, with no tooltip around it and nothing to describe it.
+ * Renders its default slot as it is, with no tooltip around it and nothing to describe it; its one button is the
+ * root, so a parent that anchors to the icon button gets the button's element.
  */
 const PlainSlot = (
     _props: unknown,
-    { slots }: { slots: { default?: (scope: { describedBy: undefined }) => unknown } },
-) => slots.default?.({ describedBy: undefined });
+    { slots }: { slots: { default?: (scope: { describedBy: undefined }) => VNode[] } },
+) => slots.default?.({ describedBy: undefined })[0];
 
 /**
  * An icon-only action: its required label is the aria-label and the tooltip's text, unless `tooltip` is off for an icon

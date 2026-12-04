@@ -183,6 +183,7 @@ function handTo(event: DragEvent, agent: AgentOptionData): void {
             ref="trigger"
             icon="search"
             label="Find a chat or an agent · ⌥F"
+            :tooltip="false"
             haspopup="dialog"
             :expanded="isOpen"
             data-chat-list-trigger

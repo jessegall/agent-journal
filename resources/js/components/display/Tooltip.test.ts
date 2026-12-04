@@ -54,4 +54,21 @@ describe("the tooltip", () => {
         await view.trigger("mouseleave");
         expect(document.body.querySelector("[role=tooltip]")).toBeNull();
     });
+
+    it("moves back inside the window when it would reach past the right edge", async () => {
+        vi.useFakeTimers();
+        const prototype = HTMLElement.prototype;
+        const measured = vi.spyOn(prototype, "getBoundingClientRect").mockImplementation(function (this: HTMLElement) {
+            return this.getAttribute("role") === "tooltip"
+                ? new DOMRect(window.innerWidth - 20, 40, 60, 20)
+                : new DOMRect(window.innerWidth - 24, 80, 24, 24);
+        });
+        mountTooltip();
+
+        await document.body.querySelector("span")?.dispatchEvent(new MouseEvent("mouseenter"));
+        await vi.advanceTimersByTimeAsync(20);
+
+        expect(document.body.querySelector<HTMLElement>("[role=tooltip]")?.style.marginLeft).toBe("-46px");
+        measured.mockRestore();
+    });
 });

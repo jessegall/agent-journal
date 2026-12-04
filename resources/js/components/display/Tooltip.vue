@@ -1,9 +1,11 @@
 <script setup lang="ts">
-import { onBeforeUnmount, ref, useId, type CSSProperties } from "vue";
+import { nextTick, onBeforeUnmount, ref, useId, useTemplateRef, type CSSProperties } from "vue";
+import { WINDOW_EDGE } from "@/composables/fixedPlacement";
 
 /**
  * A short label on hover (after a delay) and on keyboard focus, on the page's top layer so no container clips it; it
- * hides on leaving and on Escape. The slot's trigger gets its id as describedBy: it never holds a control's only name.
+ * hides on leaving and on Escape, and never past the window's edge. The slot's trigger gets its id as describedBy: it
+ * never holds a control's only name.
  */
 const props = withDefaults(defineProps<{ text: string; side?: "above" | "right" | "left"; delay?: number }>(), {
     side: "above",
@@ -20,21 +22,41 @@ const id = useId();
 const shown = ref(false);
 const trigger = ref<HTMLElement | null>(null);
 const place = ref<CSSProperties>({});
+const tip = useTemplateRef<HTMLElement>("tip");
 let timer: ReturnType<typeof setTimeout> | undefined;
 
 function showSoon(): void {
-    timer = setTimeout(show, props.delay);
+    timer = setTimeout(() => void show(), props.delay);
 }
 
 function showAtOnce(event: FocusEvent): void {
     if ((event.target as Element).matches(":focus-visible")) {
-        show();
+        void show();
     }
 }
 
-function show(): void {
+async function show(): Promise<void> {
     place.value = placeBy(trigger.value?.getBoundingClientRect());
     shown.value = true;
+    await nextTick();
+    keepInWindow();
+}
+
+/** Moves a shown tooltip sideways by what it reaches past the window's left or right edge. */
+function keepInWindow(): void {
+    const box = tip.value?.getBoundingClientRect();
+
+    if (box === undefined) {
+        return;
+    }
+
+    const pastRight = Math.max(0, box.right - (window.innerWidth - WINDOW_EDGE));
+    const pastLeft = Math.max(0, WINDOW_EDGE - box.left);
+    const shift = pastLeft - pastRight;
+
+    if (shift !== 0) {
+        place.value = { ...place.value, marginLeft: `${shift}px` };
+    }
 }
 
 /** Where the tooltip sits on the page: centred above its trigger (below it at the top of the window), or beside it. */
@@ -81,6 +103,7 @@ onBeforeUnmount(() => clearTimeout(timer));
             <Teleport to="body">
                 <span
                     :id="id"
+                    ref="tip"
                     role="tooltip"
                     class="pointer-events-none fixed z-(--z-menu) rounded-control border border-border-2 bg-raised px-2 py-[3px] text-small whitespace-nowrap text-text shadow-pop"
                     :style="place"
