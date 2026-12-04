@@ -210,9 +210,18 @@ final readonly class DockerClient
         return (int) $response->json('StatusCode');
     }
 
+    /**
+     * Removes the container; one that is gone already counts as removed.
+     */
     public function removeContainer(string $containerId): void
     {
-        $this->containers()->withQueryParameters(['force' => 'true'])->delete($containerId)->throw();
+        $response = $this->containers()->withQueryParameters(['force' => 'true'])->delete($containerId);
+
+        if ($response->notFound()) {
+            return;
+        }
+
+        $response->throw();
     }
 
     /**

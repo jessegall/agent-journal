@@ -17,6 +17,7 @@ use App\Mcp\Concerns\BoundedReads;
 use App\Mcp\Concerns\Linkable;
 use App\Records\Contracts\ReadableModel;
 use App\Support\Eloquent\Accessor;
+use App\Support\Eloquent\AccountOwnerScope;
 use App\Support\Eloquent\Contracts\EventSource;
 use App\Support\Eloquent\JournalModel;
 use Carbon\CarbonImmutable;
@@ -211,6 +212,15 @@ final class Account extends JournalModel implements EventSource, ReadableModel
     public static function hasAny(): bool
     {
         return self::query()->exists();
+    }
+
+    /**
+     * Whether the account is still kept, asked by the journal's own cleanup, which acts for nobody and so would see
+     * no account through the owner's read scope.
+     */
+    public static function isKept(string $accountId): bool
+    {
+        return self::query()->withoutGlobalScope(AccountOwnerScope::class)->whereKey($accountId)->exists();
     }
 
     /**

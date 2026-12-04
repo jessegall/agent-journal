@@ -173,7 +173,7 @@ final readonly class AccountSignInService
     {
         $accountId = $attempt->result_account_id;
 
-        return $accountId !== null && (Account::query()->whereKey($accountId)->exists()
+        return $accountId !== null && (Account::isKept($accountId)
             || AgentSession::query()->ofAccounts([$accountId])->running()->exists());
     }
 

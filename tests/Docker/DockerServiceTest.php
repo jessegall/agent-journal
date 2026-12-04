@@ -63,6 +63,17 @@ final class DockerServiceTest extends DockerTestCase
     }
 
     #[Test]
+    public function removing_a_removed_container_passes_as_it_is_gone_already(): void
+    {
+        $container = $this->start(self::IMAGE, self::COMMAND);
+        $this->docker()->removeContainer($container->id);
+
+        $this->docker()->removeContainer($container->id);
+
+        $this->assertSame(404, $this->engine()->get("/containers/{$container->id}/json")->status());
+    }
+
+    #[Test]
     public function it_kills_a_running_container_at_once_and_a_stopped_or_removed_one_stays_so(): void
     {
         $running = $this->start(self::IMAGE, self::COMMAND);

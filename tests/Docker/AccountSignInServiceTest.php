@@ -28,7 +28,7 @@ use Tests\TestCase;
 
 /**
  * A browser sign-in runs the driver's login in a container on the agent daemon: its page and code show, the code the
- * user pastes back reaches the login, and the login it saves becomes a new account's.
+ * user pastes back reaches the login, and the login it saves becomes a new account's and outlives the cleanup.
  */
 #[TimeLimit(seconds: 600, reason: 'A first sign-in builds the driver image; later sign-ins reuse its cache.')]
 final class AccountSignInServiceTest extends TestCase
@@ -65,7 +65,7 @@ final class AccountSignInServiceTest extends TestCase
     }
 
     #[Test]
-    public function the_pasted_code_reaches_the_login_and_its_saved_login_becomes_the_new_accounts(): void
+    public function the_pasted_code_reaches_the_login_and_its_saved_login_becomes_the_new_accounts_and_outlives_the_cleanup(): void
     {
         $this->journal->owner();
         $attempt = SignInAttempt::findById(
@@ -90,8 +90,11 @@ final class AccountSignInServiceTest extends TestCase
         $account = Account::query()->findOrFail($attempt->result_account_id);
         $directory = FilePath::in(Place::Accounts, $account->login_folder);
         $file = basename($this->app->make(TestDriver::class)->credentialsFile());
-        $this->assertSame(self::LOGIN, $this->app->make(Files::class)->read($directory->child($file)));
+        $this->journal->asGuest();
         $this->app->make(AccountSignInService::class)->cleanup($attempt->id);
+        $this->app->make(AccountSignInService::class)->cleanup($attempt->id);
+
+        $this->assertSame(self::LOGIN, $this->app->make(Files::class)->read($directory->child($file)));
     }
 
     /**
