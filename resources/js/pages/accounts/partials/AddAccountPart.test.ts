@@ -7,7 +7,7 @@ const visit = vi.fn();
 
 vi.mock("@inertiajs/vue3", () => ({ router: { visit } }));
 vi.mock("@generated/routes/accounts", () => ({ accounts: () => ({ url: "/accounts" }) }));
-vi.mock("./AddAccountWizard.vue", () => ({
+vi.mock("../../../profiles/addAccount/AddAccountWizard.vue", () => ({
     default: defineComponent({
         props: { request: { type: Object, default: null } },
         emits: ["close"],

@@ -4,11 +4,10 @@ import SettingRow from "@components/display/SettingRow.vue";
 import Select from "@components/form/Select.vue";
 import AddProjectDialog from "@components/projects/AddProjectDialog.vue";
 import HintText from "@components/Text/HintText.vue";
-import type { FolderSearchData } from "@generated/types/connections";
 import type { NewChatPage } from "@generated/types/chat";
 import { router, usePage } from "@inertiajs/vue3";
 import { useAppContext } from "@shared/appContext";
-import type { ProjectsPage } from "@shared/CoreTypes";
+import type { FolderSearchData, ProjectsPage } from "@shared/CoreTypes";
 import { computed, nextTick, ref, useTemplateRef } from "vue";
 import type { useProjectChoices } from "../../../composables/useProjectChoices";
 

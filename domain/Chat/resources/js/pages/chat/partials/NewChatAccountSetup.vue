@@ -2,9 +2,8 @@
 import RowAction from "@components/button/RowAction.vue";
 import Icon from "@components/icon/Icon.vue";
 import HintText from "@components/Text/HintText.vue";
-import AddAccountWizard from "@/pages/accounts/partials/AddAccountWizard.vue";
-import type { WizardRequest } from "@/profiles/signIn";
-import type { AccountListData } from "@generated/types/accounts";
+import AddAccountWizard from "@domain/accounts/exports/AddAccountWizard";
+import type { AccountListData, WizardRequest } from "@domain/accounts/exports/AddAccountWizard";
 import { router, usePage } from "@inertiajs/vue3";
 import { ref } from "vue";
 

@@ -7,7 +7,7 @@ import SwitchCase from "@components/tabs/SwitchCase.vue";
 import type { SignInAttemptData, SignInMethodData } from "@generated/types/accounts";
 import Spinner from "@components/feedback/Spinner.vue";
 import ChosenSignIn from "./ChosenSignIn.vue";
-import { completedTitle, endedMessage } from "../../../profiles/signIn";
+import { completedTitle, endedMessage } from "../signIn";
 import HintText from "@components/Text/HintText.vue";
 
 const { driverLabel } = useAppContext();
