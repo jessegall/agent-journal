@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, ref } from "vue";
 import Button from "@components/button/Button.vue";
+import CopyButton from "@components/button/CopyButton.vue";
 import InlineLoading from "@components/feedback/InlineLoading.vue";
 import Stack from "@components/layout/Stack.vue";
 import TerminalBlock from "@components/display/TerminalBlock.vue";
@@ -15,18 +16,9 @@ const props = defineProps<{
 }>();
 
 const isShown = ref(false);
-const copyNotice = ref<string | null>(null);
 const shownLine = computed(() => (isShown.value ? props.codeLine : "••••••••••••••••••••••••"));
 const expiryTime = computed(() => new Date(props.expiresAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }));
 
-async function copyLine(): Promise<void> {
-    try {
-        await navigator.clipboard.writeText(props.codeLine);
-        copyNotice.value = "Copied.";
-    } catch {
-        copyNotice.value = "Copying was refused: show the command and select it.";
-    }
-}
 </script>
 
 <template>
@@ -36,12 +28,10 @@ async function copyLine(): Promise<void> {
             <template #actions>
                 <Button size="small" variant="bare" class="rounded-control px-2 py-1 text-term-text hover:bg-white/10"
                     :pressed="isShown" data-show-command @click="isShown = !isShown">{{ isShown ? "Hide" : "Show" }}</Button>
-                <Button size="small" variant="bare" class="rounded-control px-2 py-1 text-term-text hover:bg-white/10"
-                    data-copy-command @click="copyLine">Copy</Button>
+                <CopyButton :text="codeLine" label="Copy the command" terminal data-copy-command />
             </template>
             <span class="select-all" data-one-time-command-line>{{ shownLine }}</span>
         </TerminalBlock>
         <InlineLoading data-command-expiry>Waiting for the command. It works once, until {{ expiryTime }}.</InlineLoading>
-        <template v-if="copyNotice"><p class="text-small text-text-3" role="status">{{ copyNotice }}</p></template>
     </Stack>
 </template>

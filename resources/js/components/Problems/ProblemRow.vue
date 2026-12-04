@@ -1,12 +1,10 @@
 <script setup lang="ts">
 import { Link } from "@inertiajs/vue3";
-import { computed, ref } from "vue";
+import { computed } from "vue";
 import Button from "@components/button/Button.vue";
 import Icon from "@components/icon/Icon.vue";
 import type { ProblemAction, ProblemRowData, ProblemSection } from "@/types/generated";
-import { useCopy } from "@shared/clipboard";
-
-const { copy: copyText } = useCopy();
+import CopyButton from "@components/button/CopyButton.vue";
 
 /**
  * One problem in the console, by interpolation only: its title, source and since; an open one with why, what to do, its
@@ -36,20 +34,11 @@ const iconTone = computed(() => {
 
     return props.problem.severity === "error" ? "text-danger" : "text-warning";
 });
-const copied = ref("");
 const clock = new Intl.DateTimeFormat(undefined, {
     dateStyle: "short",
     timeStyle: "short",
 });
 
-async function copy(): Promise<void> {
-    if (!props.problem.command) {
-        return;
-    }
-
-    const result = await copyText(props.problem.command);
-    copied.value = result === "copied" ? "Copied the command" : "Select the command to copy it.";
-}
 </script>
 
 <template>
@@ -105,7 +94,7 @@ async function copy(): Promise<void> {
                 </template>
                 <div class="flex flex-wrap gap-1.5">
                     <template v-if="problem.command">
-                        <Button size="sm" variant="bordered" @click="copy">Copy the command</Button>
+                        <CopyButton :text="problem.command" label="Copy the command" caption="Copy the command" />
                     </template>
                     <template v-if="problem.hasHelp">
                         <Button
@@ -125,7 +114,6 @@ async function copy(): Promise<void> {
                         @click="emit('act', 'ignore')"
                         >Ignore</Button
                     >
-                    <span role="status" class="text-meta text-text-3">{{ copied }}</span>
                 </div>
             </template>
         </div>

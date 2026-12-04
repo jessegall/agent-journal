@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-import { mount } from "@vue/test-utils";
+import { enableAutoUnmount, mount } from "@vue/test-utils";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { defineComponent, h, reactive } from "vue";
 
@@ -15,11 +15,15 @@ type ReloadOptions = {
 };
 type Visit = { method: string; only: string[]; headers: Record<string, string>; url: URL; deferredProps?: boolean };
 type BeforeListener = (event: { detail: { visit: Visit } }) => boolean | void;
+type LiveListener = (event: { detail: { props: string[] } }) => void;
 
 const reloads: ReloadOptions[] = [];
 const ownBeforeAnswers: Array<boolean | void> = [];
-const listeners: { before: BeforeListener[]; navigate: Array<() => void> } = { before: [], navigate: [] };
+const listeners = { before: [] as BeforeListener[], live: [] as LiveListener[], navigate: [] as Array<() => void> };
+let hidden = false;
 const page = reactive({
+    component: "Home",
+    url: "/",
     props: { page: { status: "ready" }, navigation: [] } as Record<string, unknown>,
     liveProps: { page: {}, navigation: {}, navigationCounts: {} } as Record<string, unknown>,
     deferredProps: {} as Record<string, string[]>,
@@ -29,10 +33,14 @@ function fireBefore(visit: Visit): boolean | void {
     return listeners.before.map((listener) => listener({ detail: { visit } })).find((answer) => answer === false);
 }
 
+function fireLive(props: string[]): void {
+    listeners.live.forEach((listener) => listener({ detail: { props } }));
+}
+
 vi.mock("@inertiajs/vue3", () => ({
     usePage: () => page,
     router: {
-        on: (type: "before" | "navigate", listener: BeforeListener & (() => void)) => {
+        on: (type: keyof typeof listeners, listener: BeforeListener & LiveListener & (() => void)) => {
             listeners[type].push(listener);
 
             return () => (listeners[type] = listeners[type].filter((known) => known !== listener) as never);
@@ -90,22 +98,31 @@ function answer(read: ReloadOptions, how: "applied" | "network" | number): void 
     read.onFinish();
 }
 
+enableAutoUnmount(afterEach);
+
 describe("usePageChanges", () => {
     beforeEach(() => {
         vi.useFakeTimers();
         reloads.length = 0;
         ownBeforeAnswers.length = 0;
         listeners.before = [];
+        listeners.live = [];
+        hidden = false;
+        vi.spyOn(document, "hidden", "get").mockImplementation(() => hidden);
         listeners.navigate = [];
         vi.clearAllMocks();
     });
 
-    afterEach(() => vi.useRealTimers());
+    afterEach(() => {
+        vi.useRealTimers();
+        vi.restoreAllMocks();
+    });
 
     it("cancels the live client reload and reads its props as its own async reload, let through", async () => {
         await changes();
 
         expect(fireBefore(liveVisit(["page", "navigation"]))).toBe(false);
+        await Promise.resolve();
 
         expect(reloads).toHaveLength(1);
         expect(reloads[0]).toMatchObject({ only: ["page", "navigation"], async: true });
@@ -140,6 +157,7 @@ describe("usePageChanges", () => {
         try {
             await changes();
             fireBefore(liveVisit([chat]));
+            await Promise.resolve();
 
             expect(reloads.map((read) => read.only)).toEqual([[chat]]);
             answer(reloads[0], "applied");
@@ -184,6 +202,7 @@ describe("usePageChanges", () => {
         await changes();
 
         fireBefore(liveVisit(["page", "navigation", "navigationCounts"]));
+        await Promise.resolve();
 
         expect(reloads[0].async).toBe(true);
         expect(reloads[0].only).toEqual(["page", "navigation"]);
@@ -195,6 +214,7 @@ describe("usePageChanges", () => {
 
         hooks.onStart();
         fireBefore(liveVisit());
+        await Promise.resolve();
         expect(reloads).toHaveLength(0);
         hooks.onFinish();
 
@@ -204,6 +224,7 @@ describe("usePageChanges", () => {
     it("retries a failed read after 1, 2 and 4 seconds, marks its props stale, then waits for Retry", async () => {
         const { isPropStale, pageReadStatus, retryPageRead } = await changes();
         fireBefore(liveVisit());
+        await Promise.resolve();
 
         answer(reloads[0], "network");
         expect(isPropStale("page")).toBe(true);
@@ -225,6 +246,7 @@ describe("usePageChanges", () => {
     it("reads again by itself after it failed, at a growing pause that stops at one minute", async () => {
         const { pageReadStatus } = await changes();
         fireBefore(liveVisit());
+        await Promise.resolve();
 
         for (const pause of [1000, 2000, 4000]) {
             answer(reloads[reloads.length - 1], "network");
@@ -255,6 +277,7 @@ describe("usePageChanges", () => {
     it("reads again at once on a live signal after three failures", async () => {
         const { pageReadStatus } = await changes();
         fireBefore(liveVisit());
+        await Promise.resolve();
 
         for (const pause of [1000, 2000, 4000]) {
             answer(reloads[reloads.length - 1], "network");
@@ -265,6 +288,7 @@ describe("usePageChanges", () => {
         expect(pageReadStatus.value).toBe("failed");
 
         fireBefore(liveVisit());
+        await Promise.resolve();
 
         expect(reloads).toHaveLength(5);
         answer(reloads[4], "applied");
@@ -274,6 +298,7 @@ describe("usePageChanges", () => {
     it("counts a read with no answer as failed after its deadline, and the next signal reads", async () => {
         const { isPropStale, pageReadStatus, traceLive } = await changes();
         fireBefore(liveVisit());
+        await Promise.resolve();
 
         vi.advanceTimersByTime(19999);
         expect(pageReadStatus.value).toBe("reading");
@@ -284,6 +309,7 @@ describe("usePageChanges", () => {
         expect(traceLive).toHaveBeenCalledWith("read timed out");
 
         fireBefore(liveVisit());
+        await Promise.resolve();
         vi.advanceTimersByTime(1000);
         expect(reloads).toHaveLength(2);
         answer(reloads[1], "applied");
@@ -293,6 +319,7 @@ describe("usePageChanges", () => {
     it("lets the late answer of a read that timed out change nothing", async () => {
         const { appliedReadGeneration } = await changes();
         fireBefore(liveVisit());
+        await Promise.resolve();
         vi.advanceTimersByTime(20000);
 
         answer(reloads[0], "applied");
@@ -303,6 +330,7 @@ describe("usePageChanges", () => {
     it("follows a read a second signal cancelled with a read that applies", async () => {
         const { appliedReadGeneration, markDirty, traceLive } = await changes();
         fireBefore(liveVisit());
+        await Promise.resolve();
 
         const marked = markDirty();
         reloads[0].onCancel();
@@ -316,6 +344,7 @@ describe("usePageChanges", () => {
     it("leaves a read a navigation cancelled to the page that arrives", async () => {
         const { appliedReadGeneration } = await changes();
         fireBefore(liveVisit());
+        await Promise.resolve();
 
         reloads[0].onCancel();
         expect(reloads).toHaveLength(1);
@@ -330,6 +359,7 @@ describe("usePageChanges", () => {
         const { router, purge } = await changes();
 
         fireBefore(liveVisit());
+        await Promise.resolve();
         answer(reloads[0], 403);
         expect(purge).toHaveBeenCalledOnce();
 
@@ -346,8 +376,80 @@ describe("usePageChanges", () => {
         await changes();
 
         window.dispatchEvent(new Event("focus"));
+        await Promise.resolve();
 
         expect(reloads[0].only).toEqual(["page", "navigation"]);
+    });
+
+    it("reconciles all held live props after thirty seconds of silence", async () => {
+        await changes();
+
+        await vi.advanceTimersByTimeAsync(29_999);
+        expect(reloads).toHaveLength(0);
+        await vi.advanceTimersByTimeAsync(1);
+        expect(reloads.map((read) => read.only)).toEqual([["page", "navigation"]]);
+
+        answer(reloads[0], "network");
+        await vi.advanceTimersByTimeAsync(1_000);
+        await vi.advanceTimersByTimeAsync(5_000);
+        answer(reloads[1], "applied");
+        await vi.advanceTimersByTimeAsync(29_999);
+        expect(reloads).toHaveLength(2);
+        await vi.advanceTimersByTimeAsync(1);
+        expect(reloads[2].only).toEqual(["page", "navigation"]);
+    });
+
+    it("reads an aging prop within sixty seconds while another receives changes", async () => {
+        await changes();
+
+        for (const wait of [20_000, 20_000, 19_999]) {
+            await vi.advanceTimersByTimeAsync(wait);
+            fireLive(["page"]);
+            fireBefore(liveVisit(["page"]));
+            await Promise.resolve();
+            answer(reloads[reloads.length - 1], "applied");
+        }
+
+        expect(reloads.map((read) => read.only)).toEqual([["page"], ["page"], ["page"]]);
+        await vi.advanceTimersByTimeAsync(1);
+        expect(reloads[3].only).toEqual(["navigation"]);
+    });
+
+    it("pauses while hidden and reconciles once when visible again", async () => {
+        await changes();
+        hidden = true;
+        document.dispatchEvent(new Event("visibilitychange"));
+
+        await vi.advanceTimersByTimeAsync(90_000);
+        expect(reloads).toHaveLength(0);
+
+        hidden = false;
+        document.dispatchEvent(new Event("visibilitychange"));
+        window.dispatchEvent(new Event("focus"));
+        await Promise.resolve();
+        expect(reloads.map((read) => read.only)).toEqual([["page", "navigation"]]);
+    });
+
+    it("coalesces watchdog, focus and Inertia reloads with the held deferred props cleared on reconnect", async () => {
+        const { restoreDeferredAfterReconnect } = await changes();
+        page.deferredProps = { main: ["details"] };
+        page.props.details = {};
+
+        try {
+            restoreDeferredAfterReconnect();
+            expect(reloads).toHaveLength(0);
+            vi.advanceTimersByTime(30_000);
+            window.dispatchEvent(new Event("focus"));
+            fireBefore(liveVisit(["page", "navigation"]));
+            fireLive(["page"]);
+            fireBefore(liveVisit(["page"]));
+            await Promise.resolve();
+
+            expect(reloads.map((read) => read.only)).toEqual([["page", "navigation", "details"]]);
+        } finally {
+            page.deferredProps = {};
+            delete page.props.details;
+        }
     });
 
     it("reads the deferred props it shows with its live props once protected views were cleared", async () => {

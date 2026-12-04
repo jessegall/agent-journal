@@ -10,9 +10,7 @@ import type { RequestLogEntryData } from "@generated/types/settings";
 import { computed, ref } from "vue";
 import { count, milliseconds, timeOfDayToTheSecond } from "@shared/format";
 import { actorLabel, statusTone } from "./requestLog";
-import { useCopy } from "@shared/clipboard";
-
-const { copy: copyText } = useCopy();
+import CopyButton from "@components/button/CopyButton.vue";
 
 /**
  * One request opened beside the log: its method, path, status and time, then its headers, payload, response and
@@ -31,10 +29,8 @@ const TABS = [
 const tab = ref("headers");
 const row = computed(() => props.entry.row);
 const slowBy = computed(() => row.value.durationMs - props.slowMs);
+const requestText = computed(() => JSON.stringify(props.entry, null, 2));
 
-function copyWhole(): void {
-    void copyText(JSON.stringify(props.entry, null, 2));
-}
 </script>
 
 <template>
@@ -42,7 +38,7 @@ function copyWhole(): void {
         <header class="sticky top-0 z-10 flex flex-col gap-1 border-b border-line bg-bg px-3 py-2">
             <div class="flex items-center gap-2">
                 <b class="min-w-0 flex-1 font-mono font-medium break-all">{{ row.method }} {{ row.path }}</b>
-                <Button variant="word" size="sm" @click="copyWhole">Copy request</Button>
+                <CopyButton :text="requestText" label="Copy request" caption="Copy request" />
                 <Button variant="word" size="sm" @click="emit('close')">Close</Button>
             </div>
             <div class="flex flex-wrap gap-x-3 gap-y-1 text-xs text-text-2">

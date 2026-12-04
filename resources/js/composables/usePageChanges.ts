@@ -1,8 +1,9 @@
 import type { PendingVisit } from "@inertiajs/core";
 import { router, usePage } from "@inertiajs/vue3";
-import { onBeforeUnmount, onMounted, reactive, readonly, ref } from "vue";
+import { onBeforeUnmount, onMounted, reactive, readonly, ref, watch } from "vue";
 import { LOADER_HEADER } from "@/framework/loaders";
 import { login } from "@/routes";
+import { LivePageWatchdog } from "./livePageWatchdog";
 import { traceLive } from "./liveTrace";
 import { purge, trackProtectedRead } from "./protectedView";
 
@@ -21,7 +22,7 @@ export type PageReadEnd = "applied" | "failed" | "cancelled";
 /**
  * Reads the named props again and calls ended exactly once when that read is over.
  */
-export type PageRead = (only: string[], ended: (end: PageReadEnd) => void) => void;
+export type PageRead = (only: string[], ended: (end: PageReadEnd, applied?: string[]) => void) => void;
 
 const RETRY_DELAYS_MS = [1000, 2000, 4000];
 
@@ -73,30 +74,59 @@ export class PageReadScheduler {
 
     private inFlight: ReadInFlight | undefined;
 
+    private queuedRead: (() => void) | undefined;
+
+    private wakeOnQueuedRead = false;
+
     /**
      * @param timedOut called with the props of a read that got no answer within its deadline
      */
     constructor(
         private readonly read: PageRead,
         private readonly timedOut: (only: string[]) => void = () => undefined,
+        private readonly applied: (only: string[]) => void = () => undefined,
     ) {}
 
     /**
      * Marks the props dirty and answers the generation marked: a read covers it once appliedGeneration reaches it.
      */
     markDirty(props: string[]): number {
-        const marked = ++this.dirtyGeneration;
-        props.forEach((prop) => this.wanted.add(prop));
-
-        if (this.status.value === "failed") {
-            this.resume();
-
-            return marked;
-        }
-
-        this.readNext();
+        const marked = this.remember(props);
+        this.readDirty();
 
         return marked;
+    }
+
+    queueDirty(props: string[]): void {
+        this.remember(props);
+
+        if (this.queuedRead !== undefined) {
+            return;
+        }
+
+        const run = () => {
+            if (this.queuedRead !== run) {
+                return;
+            }
+
+            this.queuedRead = undefined;
+            const wake = this.wakeOnQueuedRead;
+            this.wakeOnQueuedRead = false;
+
+            if (wake) {
+                this.readDirty();
+
+                return;
+            }
+
+            this.readNext();
+        };
+        this.queuedRead = run;
+        queueMicrotask(run);
+    }
+
+    wakeOnSignal(): void {
+        this.wakeOnQueuedRead = true;
     }
 
     /**
@@ -128,6 +158,8 @@ export class PageReadScheduler {
      * Nothing waits any more: the user signed out or changed.
      */
     forget(): void {
+        this.queuedRead = undefined;
+        this.wakeOnQueuedRead = false;
         clearTimeout(this.retryTimer);
         clearTimeout(this.deadlineTimer);
         this.retryTimer = undefined;
@@ -138,6 +170,22 @@ export class PageReadScheduler {
         this.wanted.clear();
         this.dirtyGeneration = this.appliedGeneration.value;
         this.status.value = "idle";
+    }
+
+    private remember(props: string[]): number {
+        props.forEach((prop) => this.wanted.add(prop));
+
+        return ++this.dirtyGeneration;
+    }
+
+    private readDirty(): void {
+        if (this.status.value === "failed") {
+            this.resume();
+
+            return;
+        }
+
+        this.readNext();
     }
 
     private resume(): void {
@@ -185,7 +233,7 @@ export class PageReadScheduler {
             this.settle("failed", covered, only);
         }, READ_DEADLINE_MS);
 
-        this.read(only, (end) => {
+        this.read(only, (end, applied) => {
             if (read.isOver) {
                 return;
             }
@@ -194,6 +242,10 @@ export class PageReadScheduler {
             this.deadlineTimer = undefined;
             this.giveUpRead();
             this.settle(end, covered, only);
+
+            if (end === "applied") {
+                this.applied(applied ?? only);
+            }
 
             // A navigation cancelled it: the page it leads to reads the dirty work when it arrives. A signal marked
             // since the read started is what cancelled it, and no page follows, so its read comes now.
@@ -288,13 +340,13 @@ function requestedDeferredProps(): string[] {
 /**
  * One page read: an async partial reload of the props still on the page, which never cancels a form or a navigation.
  */
-function readPage(wanted: string[], ended: (end: PageReadEnd) => void): void {
+function readPage(wanted: string[], ended: (end: PageReadEnd, applied?: string[]) => void): void {
     const requested = new Set([...requestedLiveProps(), ...requestedDeferredProps()]);
     const only = wanted.filter((prop) => requested.has(prop));
 
     // Nothing on the page is live: the read is over at once, after the caller has taken the generation it marked.
     if (only.length === 0) {
-        queueMicrotask(() => ended("applied"));
+        queueMicrotask(() => ended("applied", []));
 
         return;
     }
@@ -303,7 +355,7 @@ function readPage(wanted: string[], ended: (end: PageReadEnd) => void): void {
     let untrack: (() => void) | undefined;
     const finish = (how: PageReadEnd) => {
         untrack?.();
-        ended(how);
+        ended(how, only);
     };
     const failed = () => {
         end = "failed";
@@ -340,7 +392,24 @@ function readPage(wanted: string[], ended: (end: PageReadEnd) => void): void {
     });
 }
 
-const reads = new PageReadScheduler(readPage, (only) => only.forEach((name) => staleProps.add(name)));
+let watchdog: LivePageWatchdog | undefined;
+let deferredAfterReconnect = false;
+
+const reads = new PageReadScheduler(
+    readPage,
+    (only) => only.forEach((name) => staleProps.add(name)),
+    (only) => watchdog?.applied(only),
+);
+
+function queuePageRead(props: string[]): void {
+    const deferred = deferredAfterReconnect ? requestedDeferredProps() : [];
+    deferredAfterReconnect = false;
+    const wanted = [...props, ...deferred];
+
+    if (wanted.length > 0) {
+        reads.queueDirty(wanted);
+    }
+}
 
 /**
  * A reload the Inertia live client started: a GET partial reload that names only live props of the page, some of
@@ -401,6 +470,15 @@ export function markShownPropsDirty(): number {
     return reads.markDirty([...requestedLiveProps(), ...requestedDeferredProps()]);
 }
 
+/** Restores cleared deferred views with Inertia's reconnect read, or alone when the page holds no live props. */
+export function restoreDeferredAfterReconnect(): void {
+    deferredAfterReconnect = true;
+
+    if (requestedLiveProps().length === 0) {
+        queuePageRead([]);
+    }
+}
+
 /**
  * Reads the stale props again now, after a failed read.
  */
@@ -412,6 +490,7 @@ export function retryPageRead(): void {
  * Called by the shell when the user signs out or changes: nothing waits any more.
  */
 export function forgetPageChanges(): void {
+    deferredAfterReconnect = false;
     reads.forget();
     staleProps.clear();
 }
@@ -422,30 +501,64 @@ export function forgetPageChanges(): void {
  * marks the live props dirty.
  */
 export function useLiveVisits(): void {
-    const markFocused = () => markDirty();
-    let stopBefore: (() => void) | undefined;
-    let stopNavigate: (() => void) | undefined;
+    const page = usePage();
+    const freshness = new LivePageWatchdog(queuePageRead);
+    const markFocused = () => {
+        const props = requestedLiveProps();
+
+        if (props.length > 0) {
+            reads.wakeOnSignal();
+            queuePageRead(props);
+        }
+    };
+    const visibilityChanged = () => {
+        if (document.hidden) {
+            freshness.hide();
+
+            return;
+        }
+
+        freshness.show();
+    };
+    const off: Array<() => void> = [];
+
+    watch([() => page.component, () => page.url], () => freshness.enter(requestedLiveProps()), { flush: "sync" });
+    watch(requestedLiveProps, (props) => freshness.hold(props), { flush: "sync" });
 
     onMounted(() => {
-        stopBefore = router.on("before", (event) => {
-            const visit = event.detail.visit;
+        watchdog = freshness;
+        freshness.enter(requestedLiveProps());
 
-            if (visit.headers[OWN_READ] !== undefined || !isLiveVisit(visit)) {
-                return;
-            }
+        if (!document.hidden) {
+            freshness.start();
+        }
 
-            traceLive("signal received");
-            reads.markDirty(visit.only);
+        off.push(
+            router.on("before", (event) => {
+                const visit = event.detail.visit;
 
-            return false;
-        });
-        stopNavigate = router.on("navigate", () => reads.pageArrived());
+                if (visit.headers[OWN_READ] !== undefined || !isLiveVisit(visit)) {
+                    return;
+                }
+
+                traceLive("signal received");
+                reads.wakeOnSignal();
+                queuePageRead(visit.only);
+
+                return false;
+            }),
+        );
+        off.push(router.on("live", (event) => freshness.notice(event.detail.props)));
+        off.push(router.on("navigate", () => reads.pageArrived()));
         window.addEventListener("focus", markFocused);
+        document.addEventListener("visibilitychange", visibilityChanged);
     });
     onBeforeUnmount(() => {
-        stopBefore?.();
-        stopNavigate?.();
+        off.forEach((stop) => stop());
+        freshness.hide();
+        watchdog = undefined;
         window.removeEventListener("focus", markFocused);
+        document.removeEventListener("visibilitychange", visibilityChanged);
     });
 }
 

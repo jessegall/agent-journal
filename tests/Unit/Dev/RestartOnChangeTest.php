@@ -24,13 +24,40 @@ final class RestartOnChangeTest extends TestCase
         $watcher = new Process(
             ['sh', base_path('.docker/dev/restart-on-change.sh'), 'sh', '-c', 'echo started >> starts.log; sleep 60'],
             $folder,
-            ['POLL_SECONDS' => '1'],
+            ['POLL_SECONDS' => '1', 'QUIET_SECONDS' => '1'],
         );
         $watcher->start();
         $this->waitForStarts($folder, 1);
 
         touch("{$folder}/app/Example.php");
         $this->waitForStarts($folder, 2);
+        $watcher->signal(SIGTERM);
+        $watcher->wait();
+
+        $this->assertSame(2, $this->startsIn($folder));
+    }
+
+    public function test_a_burst_of_changes_starts_the_command_once_after_the_files_are_still(): void
+    {
+        $folder = sys_get_temp_dir().'/restart-on-change-'.bin2hex(random_bytes(4));
+        mkdir("{$folder}/app", recursive: true);
+        touch("{$folder}/app/Example.php", time() - 60);
+        touch("{$folder}/composer.lock", time() - 60);
+        $watcher = new Process(
+            ['sh', base_path('.docker/dev/restart-on-change.sh'), 'sh', '-c', 'echo started >> starts.log; sleep 60'],
+            $folder,
+            ['POLL_SECONDS' => '1', 'QUIET_SECONDS' => '2'],
+        );
+        $watcher->start();
+        $this->waitForStarts($folder, 1);
+
+        foreach (range(1, 3) as $edit) {
+            touch("{$folder}/app/Example.php");
+            usleep(700_000);
+        }
+
+        $this->waitForStarts($folder, 2);
+        usleep(2_500_000);
         $watcher->signal(SIGTERM);
         $watcher->wait();
 

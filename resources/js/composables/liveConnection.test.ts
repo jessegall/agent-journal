@@ -23,6 +23,7 @@ vi.mock("@inertiajs/vue3", () => ({ usePage: () => page, router: { on: vi.fn(), 
 vi.mock("./usePageChanges", () => ({
     markDirty: vi.fn(),
     markShownPropsDirty: vi.fn(),
+    restoreDeferredAfterReconnect: vi.fn(),
     forgetPageChanges: vi.fn(),
     useLiveVisits: vi.fn(),
 }));
@@ -31,7 +32,7 @@ vi.mock("./protectedView", () => ({ clearProtectedViews: vi.fn(), purge: vi.fn()
 vi.mock("./useNotifications", () => ({ followNotificationsSignal: vi.fn(), reconcileNotifications: vi.fn(), stopFollowingNotifications: vi.fn() }));
 
 const { liveStage, retryLiveConnection, useLiveConnection } = await import("./useLiveConnection");
-const { markDirty, markShownPropsDirty } = await import("./usePageChanges");
+const { markDirty, markShownPropsDirty, restoreDeferredAfterReconnect } = await import("./usePageChanges");
 const { attachLiveConnection } = await import("@/framework/liveTransport");
 const { clearProtectedViews, purge } = await import("./protectedView");
 
@@ -63,7 +64,7 @@ describe("useLiveConnection", () => {
         shell.unmount();
     });
 
-    it("clears protected views when the transport is lost and reads every prop it shows once signed in again", () => {
+    it("clears protected views on loss and leaves the reconnect live read to Inertia", () => {
         const shell = mountShell();
         opened[0].handlers.onSubscribed();
         vi.mocked(markDirty).mockClear();
@@ -75,7 +76,8 @@ describe("useLiveConnection", () => {
         opened[0].handlers.onSubscribed();
 
         expect(markDirty).not.toHaveBeenCalled();
-        expect(markShownPropsDirty).toHaveBeenCalledOnce();
+        expect(markShownPropsDirty).not.toHaveBeenCalled();
+        expect(restoreDeferredAfterReconnect).toHaveBeenCalledOnce();
         shell.unmount();
     });
 
