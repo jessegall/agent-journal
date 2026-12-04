@@ -1,0 +1,79 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Scripts\Data;
+
+use App\Profiles\Exceptions\ProfileDraftRefused;
+use App\Scripts\Dtos\ScriptScenarioPayload;
+use Spatie\LaravelData\Attributes\DataCollectionOf;
+use Spatie\LaravelData\Data;
+use Spatie\LaravelData\Exceptions\CannotCreateData;
+use Spatie\TypeScriptTransformer\Attributes\TypeScript;
+use TypeError;
+
+#[TypeScript]
+final class ScriptScenarioStep extends Data
+{
+    /**
+     * @param list<string> $expectedCommands
+     * @param list<ScriptScenarioResponse> $reads
+     * @param list<ScriptScenarioResponse> $commandResults
+     */
+    public function __construct(
+        public readonly string $trigger,
+        public readonly string $payload = '{}',
+        public readonly array $expectedCommands = [],
+        public readonly int $expectedExit = 0,
+        #[DataCollectionOf(ScriptScenarioResponse::class)]
+        public readonly array $reads = [],
+        #[DataCollectionOf(ScriptScenarioResponse::class)]
+        public readonly array $commandResults = [],
+        public readonly bool $expectsRefusal = false,
+    ) {}
+
+    /** @return array<string, mixed> */
+    public function payloadFields(): array
+    {
+        if (! str_starts_with(ltrim($this->payload), '{') || ! json_validate($this->payload)) {
+            throw ProfileDraftRefused::invalidScenario();
+        }
+
+        try {
+            $fields = ScriptScenarioPayload::from('{"fields":'.$this->payload.'}')->fields;
+        } catch (CannotCreateData|TypeError) {
+            throw ProfileDraftRefused::invalidScenario();
+        }
+
+        if (array_filter(array_keys($fields), is_int(...)) !== []) {
+            throw ProfileDraftRefused::invalidScenario();
+        }
+
+        /** @var array<string, mixed> $fields */
+        return $fields;
+    }
+
+    /**
+     * @param array<string, mixed> $fields
+     */
+    public function withPayloadFields(array $fields): self
+    {
+        return clone ($this, ['payload' => json_encode((object) $fields, JSON_THROW_ON_ERROR)]);
+    }
+
+    public function responseToCommand(string $name): bool|null
+    {
+        return self::responseNamed($this->commandResults, $name);
+    }
+
+    public function readResponse(string $name): bool|null
+    {
+        return self::responseNamed($this->reads, $name);
+    }
+
+    /** @param list<ScriptScenarioResponse> $responses */
+    private static function responseNamed(array $responses, string $name): bool|null
+    {
+        return array_find($responses, fn (ScriptScenarioResponse $response) => $response->name === $name)?->isSuccessful;
+    }
+}

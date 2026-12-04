@@ -15,6 +15,11 @@ final readonly class UnguardedCall implements DriverCall
 {
     public function __construct(private DriverReply $reply) {}
 
+    public function walksStack(): bool
+    {
+        return false;
+    }
+
     public function replyWith(Closure $byJournal): DriverReply
     {
         return $this->reply;

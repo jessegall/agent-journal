@@ -9,6 +9,9 @@ import AnswerQuestionController from './AnswerQuestionController'
 import DockController from './DockController'
 import UndockController from './UndockController'
 import Membership from './Membership'
+import StartScriptEditorChatController from './StartScriptEditorChatController'
+import ReplaceScriptEditorChatController from './ReplaceScriptEditorChatController'
+import RemoveScriptEditorChatController from './RemoveScriptEditorChatController'
 
 const Controllers = {
     ChatController: Object.assign(ChatController, ChatController),
@@ -22,6 +25,9 @@ const Controllers = {
     DockController: Object.assign(DockController, DockController),
     UndockController: Object.assign(UndockController, UndockController),
     Membership: Object.assign(Membership, Membership),
+    StartScriptEditorChatController: Object.assign(StartScriptEditorChatController, StartScriptEditorChatController),
+    ReplaceScriptEditorChatController: Object.assign(ReplaceScriptEditorChatController, ReplaceScriptEditorChatController),
+    RemoveScriptEditorChatController: Object.assign(RemoveScriptEditorChatController, RemoveScriptEditorChatController),
 }
 
 export default Controllers

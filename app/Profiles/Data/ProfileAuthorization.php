@@ -89,6 +89,12 @@ final class ProfileAuthorization extends Data
         return clone ($this, ['refusedCommands' => $refused]);
     }
 
+    /** @param list<PolicyGrant> $grants */
+    public function withGrants(array $grants): self
+    {
+        return clone ($this, ['grants' => $grants]);
+    }
+
     /**
      * These rights with the profile's subagent settings: native dispatch needs journal dispatch, and journal dispatch
      * set on is refused beside an outright refusal of the dispatch command.

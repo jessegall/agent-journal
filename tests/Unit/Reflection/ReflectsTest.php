@@ -6,18 +6,18 @@ namespace Tests\Unit\Reflection;
 
 use App\Support\Reflection\ReflectedProperty;
 use App\Support\Reflection\Reflector;
-use PHPUnit\Framework\TestCase;
 use Tests\Fixtures\Reflection\Parcel;
 use Tests\Fixtures\Reflection\ReadonlyReflectingParcel;
 use Tests\Fixtures\Reflection\ReflectingParcel;
 use Tests\Fixtures\Reflection\ReflectingParcelChild;
 use Tests\Fixtures\Reflection\ReflectingSize;
+use Tests\Support\ReflectionTestCase;
 
 /**
  * The Reflects trait reflects the class that calls it, a subclass as itself, or the target it is given, and adds no
  * state to the class that uses it.
  */
-final class ReflectsTest extends TestCase
+final class ReflectsTest extends ReflectionTestCase
 {
     public function test_a_class_reflects_itself_and_a_subclass_reflects_the_subclass(): void
     {

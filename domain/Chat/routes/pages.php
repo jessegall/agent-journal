@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Accounts\AccountOwnerCheck;
 use App\Http\Navigation\DeclaredPages;
 use App\Projects\ConnectionsOwnerCheck;
 use Domain\Chat\Http\Controllers\AnswerQuestionController;
@@ -17,10 +18,13 @@ use Domain\Chat\Http\Controllers\Membership\RemoveParticipantController;
 use Domain\Chat\Http\Controllers\Membership\StartPairChatController;
 use Domain\Chat\Http\Controllers\Membership\TransferChatController;
 use Domain\Chat\Http\Controllers\ReactController;
-use Domain\Chat\Http\Controllers\SetAgentDispatchController;
 use Domain\Chat\Http\Controllers\ReadShownController;
+use Domain\Chat\Http\Controllers\RemoveScriptEditorChatController;
+use Domain\Chat\Http\Controllers\ReplaceScriptEditorChatController;
 use Domain\Chat\Http\Controllers\SendMessageController;
+use Domain\Chat\Http\Controllers\SetAgentDispatchController;
 use Domain\Chat\Http\Controllers\StartAgentChatController;
+use Domain\Chat\Http\Controllers\StartScriptEditorChatController;
 use Domain\Chat\Http\Controllers\UndockController;
 use Illuminate\Support\Facades\Route;
 
@@ -90,3 +94,14 @@ Route::middleware(['web', 'auth', 'journal.user', 'journal.domain:Chat'])->group
     Route::post('chat/chats/remove', RemoveChatController::class)
         ->name('chat.remove');
 });
+
+Route::middleware(['web', 'auth', 'journal.user', 'journal.domain:Chat', 'journal.check:'.AccountOwnerCheck::class])
+    ->prefix('scripts/{profile}/chat')
+    ->name('chat.script-editor.')
+    ->group(function (): void {
+        Route::post('start', StartScriptEditorChatController::class)->name('start');
+        Route::post('{placement}/replace', ReplaceScriptEditorChatController::class)
+            ->whereUlid('placement')->name('replace');
+        Route::post('{placement}/remove', RemoveScriptEditorChatController::class)
+            ->whereUlid('placement')->name('remove');
+    });

@@ -7,6 +7,7 @@ namespace App\Providers;
 use App\Domains\DomainEntry;
 use App\Domains\DomainRegistry;
 use App\Support\ClientDeclarations;
+use App\Support\Reflection\SourceNodeAttributes;
 use App\Support\Types\DomainTypeWriter;
 use App\Support\Types\HiddenAwareDataTransformer;
 use App\Support\Types\TypeOwners;
@@ -42,7 +43,7 @@ final class TypeScriptServiceProvider extends TypeScriptTransformerApplicationSe
 
         $config
             ->extension(new LaravelDataTypeScriptTransformerExtension())
-            ->replaceTransformer(DataClassTransformer::class, new HiddenAwareDataTransformer())
+            ->replaceTransformer(DataClassTransformer::class, new HiddenAwareDataTransformer(new SourceNodeAttributes()))
             ->transformer(EnumTransformer::class)
             ->transformDirectories(...$this->sourceFolders($registry))
             ->outputDirectory(resource_path('js'))

@@ -7,15 +7,17 @@ namespace App\Providers;
 use App\Support\Reflection\CatalogueReflectorFactory;
 use App\Support\Reflection\Contracts\ReflectorFactory;
 use App\Support\Reflection\Contracts\TypeReflections;
+use App\Support\Reflection\ReflectionCatalogue;
 use Illuminate\Support\ServiceProvider;
 
 /**
- * Binds the factory that hands classes their Reflectors from the process's one catalogue.
+ * Binds the factory and the catalogue of reflected declarations for this application.
  */
 final class ReflectionServiceProvider extends ServiceProvider
 {
     public function register(): void
     {
+        $this->app->singleton(ReflectionCatalogue::class);
         $this->app->singleton(ReflectorFactory::class, CatalogueReflectorFactory::class);
         $this->app->alias(ReflectorFactory::class, TypeReflections::class);
     }

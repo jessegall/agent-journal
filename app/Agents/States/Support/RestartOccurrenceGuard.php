@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\Agents\States;
+namespace App\Agents\States\Support;
 
 use App\Agents\Models\AgentRestart;
 use App\States\Contracts\Work\WorkOccurrenceGuard;

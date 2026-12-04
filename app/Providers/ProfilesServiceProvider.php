@@ -21,12 +21,18 @@ use App\Accounts\Policies\AccountPolicy;
 use App\Actors\Contracts\CurrentActor;
 use App\Agents\Enums\AccessType;
 use App\Agents\Models\Agent;
+use App\Agents\Policies\AgentPolicy;
 use App\Bus\Contracts\CommandAdmission as CommandAdmissionContract;
 use App\Bus\Contracts\CommandPermissionQuery as CommandPermissionResolverContract;
 use App\Profiles\BuiltInAuthorizations;
+use App\Profiles\Contracts\ScriptEditorConversationContribution;
+use App\Profiles\EmptyScriptEditorConversation;
+use App\Profiles\Jobs\StopIdleScriptEditor;
+
 use App\Profiles\OperationNames;
 use App\Profiles\Policies\ProfileAdministrationPolicy;
 use App\Profiles\Policies\ProfileDraftPolicy;
+use App\Profiles\Policies\ProfileCheckPolicy;
 use App\Profiles\ProfileAuthorizerProvider;
 use App\Profiles\Queries\CommandPermissionQuery;
 use App\Profiles\Repositories\ProfileRepository;
@@ -39,6 +45,7 @@ use App\Sessions\Contracts\ProfileRules;
 use App\Support\AgentImage;
 use App\Support\Eloquent\AccountOwnerScope;
 use Illuminate\Container\Container;
+use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Contracts\Events\Dispatcher;
 use Illuminate\Support\ServiceProvider;
 
@@ -59,6 +66,8 @@ final class ProfilesServiceProvider extends ServiceProvider
         $this->app->bind(ProfileRepositoryContract::class, ProfileRepository::class);
         $this->app->bind(ProfileRules::class, UnreadProfileRules::class);
         $this->app->bind(ProfileScripts::class, ProfileRepository::class);
+        $this->app->bindIf(ScriptEditorConversationContribution::class, EmptyScriptEditorConversation::class);
+        $this->callAfterResolving(Schedule::class, $this->scheduleIdleEditors(...));
         $this->app->bind(StartProfileAdmissionContract::class, StartProfileAdmission::class);
 
         $this->app->singleton(AgentImage::class, fn () => AgentImage::fromConfig(
@@ -73,6 +82,9 @@ final class ProfilesServiceProvider extends ServiceProvider
         ReadEntitlements $reads,
         SystemEntryPolicies $systemEntries,
     ): void {
+        $systemEntries->allow('idle script editor', AgentPolicy::class);
+        $systemEntries->allow('script rehearsal', ProfileAdministrationPolicy::class);
+
         foreach (BuiltInAuthorizations::ORIENTATION_READS as $read) {
             $reads->declare($read, ReadEntitlement::named());
         }
@@ -93,7 +105,12 @@ final class ProfilesServiceProvider extends ServiceProvider
 
         $policies->register('Core', new PolicyDefinition(
             ProfileDraftPolicy::class,
-            [AccessType::Edit],
+            [AccessType::Read, AccessType::Edit, AccessType::Create],
+        ));
+
+        $policies->register('Core', new PolicyDefinition(
+            ProfileCheckPolicy::class,
+            [AccessType::Execute, AccessType::Test],
         ));
 
         $policies->register('Core', new PolicyDefinition(
@@ -105,6 +122,11 @@ final class ProfilesServiceProvider extends ServiceProvider
 
         $authorizers->register(Agent::class, ProfileAuthorizerProvider::class);
         $this->loadCoreRoutes('profiles/web.php');
+    }
+
+    private function scheduleIdleEditors(Schedule $schedule): void
+    {
+        $schedule->call(StopIdleScriptEditor::recoverMissed(...))->everyMinute();
     }
 
     /**

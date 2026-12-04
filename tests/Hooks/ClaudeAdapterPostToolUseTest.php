@@ -26,15 +26,15 @@ final class ClaudeAdapterPostToolUseTest extends TestCase
 
     public function test_a_finished_shell_command_with_its_response_object_is_replied_to(): void
     {
-        $this->assertRepliedTo('tool finished');
+        $this->playRecording('tool finished');
     }
 
     public function test_a_loaded_skill_with_its_response_object_is_replied_to(): void
     {
-        $this->assertRepliedTo('skill loaded');
+        $this->playRecording('skill loaded');
     }
 
-    private function assertRepliedTo(string $recording): void
+    private function playRecording(string $recording): void
     {
         $this->journal->owner()->agent('Lead');
         $payload = ProgramFixture::load('ClaudeCode')->sentPayload($recording);

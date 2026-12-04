@@ -30,5 +30,7 @@ final class ProfileRevisionResource extends Resource
         #[Ulid]
         public readonly string $authorId,
         public readonly CarbonImmutable $createdAt,
+        public readonly string|null $label = null,
+        public readonly string|null $description = null,
     ) {}
 }

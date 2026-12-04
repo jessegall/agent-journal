@@ -1,0 +1,45 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Profiles\Commands\ApplyProfileSettings;
+
+use App\Bus\Attributes\AtomicChildren;
+use App\Bus\Contracts\CommandHandler;
+use App\Profiles\Commands\ActivateProfiles\ActivateProfilesCommand;
+use App\Profiles\Data\ProfileActivation;
+use App\Profiles\Dtos\ProfileSettingsAmendment;
+use App\Profiles\Models\Profile;
+use App\Profiles\Models\ProfileDraft;
+use App\Profiles\ProfileProposal;
+use App\Profiles\ProfileSettingsService;
+use App\Skills\Commands\SetProfileSkillAccess\SetProfileSkillAccessCommand;
+use Generator;
+
+#[AtomicChildren('The profile revision and its skills change together.')]
+final readonly class ApplyProfileSettingsHandler implements CommandHandler
+{
+    public function __construct(private ProfileSettingsService $settings) {}
+
+    /** @return Generator<int, ActivateProfilesCommand|SetProfileSkillAccessCommand, ProfileActivation|null, int> */
+    public function handle(ApplyProfileSettingsCommand $command): Generator
+    {
+        $draft = ProfileDraft::findLockedForProfile($command->profile);
+        $settings = $draft->settingsAt($command->settingsVersion, $command->activeRevision);
+        $profile = Profile::findLockedByKey($command->profile);
+        $this->settings->assertCanSave($profile, $command->activeRevision, $settings);
+
+        $proposal = ProfileProposal::amendSettings(new ProfileSettingsAmendment(
+            $command->profile, $command->activeRevision, $settings,
+        ));
+        yield new ActivateProfilesCommand($proposal);
+
+        $skills = $settings->skills;
+        usort($skills, fn ($left, $right) => $left->skill <=> $right->skill);
+        foreach ($skills as $change) {
+            yield new SetProfileSkillAccessCommand($command->profile->key, $change->skill, $change->access);
+        }
+
+        return $draft->finishSettings();
+    }
+}

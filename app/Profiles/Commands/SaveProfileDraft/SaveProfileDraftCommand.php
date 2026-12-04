@@ -21,5 +21,6 @@ final readonly class SaveProfileDraftCommand extends Command
         public ProfileKey $profile,
         public int $expectedRevision,
         public ScriptSource $source,
+        public int|null $expectedWorkingVersion = null,
     ) {}
 }

@@ -3,31 +3,31 @@ import { useAppContext } from "@shared/appContext";
 import { router } from "@inertiajs/vue3";
 import { computed, nextTick, onMounted, onUnmounted, ref, useTemplateRef, watch } from "vue";
 import type { ComponentPublicInstance } from "vue";
-import { arrivalAnnouncement } from "../../../composables/arrivalAnnouncement";
-import { useChatTimeline } from "../../../composables/useChatTimeline";
-import { openedRecordOf, recordKey } from "../../../recordPanel";
-import { useChosenAgent, useOpenSessionDialog } from "../../../composables/useChosenAgent";
-import { useConversationIntents } from "../../../composables/useConversationIntents";
+import { arrivalAnnouncement } from "../../composables/arrivalAnnouncement";
+import { chatTimelineFor, useChatTimeline } from "../../composables/useChatTimeline";
+import { openedRecordOf, recordKey } from "../../recordPanel";
+import { useChosenAgent, useOpenSessionDialog } from "../../composables/useChosenAgent";
+import { useConversationIntents } from "../../composables/useConversationIntents";
 import { panelContentOf } from "@shared/panelContents";
-import { useChatSplit } from "../../../composables/useChatSplit";
-import { useHandOver } from "../../../composables/useHandOver";
-import { draftKey } from "../../../composables/useMessageDrafts";
+import { useChatSplit } from "../../composables/useChatSplit";
+import { useHandOver } from "../../composables/useHandOver";
+import { draftKey } from "../../composables/useMessageDrafts";
 import type { AgentOptionData, ChatData } from "@generated/types/chat";
 import type { DockCardEnvelope } from "@shared/dockCards";
-import type { ReplyTarget } from "../../../composables/useConversationIntents";
+import type { ReplyTarget } from "../../composables/useConversationIntents";
 import Button from "@components/button/Button.vue";
 import EmptyState from "@components/feedback/EmptyState.vue";
 import { isRevealed } from "@shared/protectedView";
 import { read as readRoute, newChat as newChatPage } from "@generated/routes/chat";
 import { keyedPost } from "@shared/keyedPost";
-import Composer from "./Composer.vue";
-import AgentRow from "./AgentRow.vue";
-import ChatStarting from "./ChatStarting.vue";
-import { chatRuns } from "../../../chatRuns";
-import RecordPanel from "./RecordPanel.vue";
-import DockStack from "./DockStack.vue";
-import MessageList from "./MessageList.vue";
-import SessionForm from "./SessionForm.vue";
+import Composer from "./partials/Composer.vue";
+import AgentRow from "./partials/AgentRow.vue";
+import ChatStarting from "./partials/ChatStarting.vue";
+import { chatRuns } from "../../chatRuns";
+import RecordPanel from "./partials/RecordPanel.vue";
+import DockStack from "./partials/DockStack.vue";
+import MessageList from "./partials/MessageList.vue";
+import SessionForm from "./partials/SessionForm.vue";
 
 /**
  * The chat: the chosen agent's conversation, what other domains suggest in the dock slot, the sources docked in the
@@ -38,6 +38,8 @@ const props = defineProps<{
     chat: ChatData;
     loadMore: (token: string) => void;
     protectedProp: string;
+    editorWorkingVersion?: number;
+    editorPlacement?: string;
 }>();
 
 const { viewer } = useAppContext();
@@ -127,7 +129,7 @@ function closeSwitch(): void {
 /**
  * This view's own entries of the chat, merged by id in order, and paged back on request.
  */
-const timeline = useChatTimeline(conversation);
+const timeline = useChatTimeline(conversation, chatTimelineFor(() => props.editorPlacement));
 
 const paneElement = useTemplateRef<HTMLElement>("paneElement");
 
@@ -484,6 +486,7 @@ watch(isShown, readOnOpen);
                         :session-id="conversation.sessionId"
                         :inbox-id="conversation.inboxId"
                         :replying-to="replyingTo"
+                        :editor-working-version="editorWorkingVersion"
                         :conversation-prop="protectedProp"
                         @replied="replyingTo = null"
                         @cancel-reply="replyingTo = null"

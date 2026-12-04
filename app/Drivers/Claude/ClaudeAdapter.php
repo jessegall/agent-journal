@@ -156,6 +156,11 @@ final readonly class ClaudeAdapter implements DriverAdapter
         );
     }
 
+    public function withFileGuard(GuardedFiles $files): self
+    {
+        return clone ($this, ['files' => $files]);
+    }
+
     public function callFor(HookPayload $hookInput, HookIdentity $hook): DriverCall
     {
         $hook = $hookInput->measured($hook, self::CONTEXT_WINDOW_TOKENS);

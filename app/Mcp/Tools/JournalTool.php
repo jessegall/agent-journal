@@ -80,7 +80,7 @@ abstract class JournalTool extends Tool
             }
         }
 
-        return true;
+        return $profile !== DiscoveryProfile::ScriptEditor;
     }
 
     /**

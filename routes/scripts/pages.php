@@ -3,8 +3,12 @@
 declare(strict_types=1);
 
 use App\Accounts\AccountOwnerCheck;
+use App\Http\Controllers\Pages\CancelScriptTestController;
 use App\Http\Controllers\Pages\CheckDraftPageController;
+use App\Http\Controllers\Pages\EditDraftPageController;
+use App\Http\Controllers\Pages\RunScriptTestController;
 use App\Http\Controllers\Pages\SaveDraftPageController;
+use App\Http\Controllers\Pages\SaveScriptRevisionPageController;
 use App\Http\Controllers\ProfileScriptController;
 use App\Http\Navigation\DeclaredPages;
 use Illuminate\Support\Facades\Route;
@@ -16,6 +20,18 @@ Route::middleware(['web', 'auth', 'journal.user'])->group(function (): void {
         ->defaults(DeclaredPages::PAGE_MARK, true);
     Route::post('scripts/{profile}/draft/check', CheckDraftPageController::class)
         ->name('scripts.check-draft')
+        ->middleware('journal.check:'.AccountOwnerCheck::class);
+    Route::post('scripts/{profile}/draft/edit', EditDraftPageController::class)
+        ->name('scripts.edit-draft')
+        ->middleware('journal.check:'.AccountOwnerCheck::class);
+    Route::post('scripts/{profile}/draft/publish', SaveScriptRevisionPageController::class)
+        ->name('scripts.save-revision')
+        ->middleware('journal.check:'.AccountOwnerCheck::class);
+    Route::post('scripts/{profile}/draft/test', RunScriptTestController::class)
+        ->name('scripts.test-draft')
+        ->middleware('journal.check:'.AccountOwnerCheck::class);
+    Route::post('scripts/{profile}/runs/{run}/cancel', CancelScriptTestController::class)
+        ->whereUlid('run')->name('scripts.cancel-test')
         ->middleware('journal.check:'.AccountOwnerCheck::class);
     Route::post('scripts/{profile}/draft/save', SaveDraftPageController::class)
         ->name('scripts.save-draft')

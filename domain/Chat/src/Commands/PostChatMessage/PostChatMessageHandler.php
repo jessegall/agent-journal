@@ -8,8 +8,13 @@ use App\Bus\Attributes\AtomicChildren;
 use App\Messages\Commands\AttachUploads\AttachUploadsCommand;
 use App\Messages\Commands\SendMessage\SendMessageCommand;
 use App\Messages\Commands\StoreUpload\StoreUploadCommand;
+use App\Profiles\Exceptions\ProfileDraftRefused;
+use App\Profiles\Jobs\StopIdleScriptEditor;
+use App\Profiles\Models\ScriptEditorBinding;
+use App\Support\Time\Contracts\ServerClock;
 use Domain\Chat\Commands\Support\ChatCommandHandler;
 use Generator;
+use Illuminate\Contracts\Bus\Dispatcher;
 
 /**
  * Keeps each attached file as the sender's upload, sends the message, and gives it the uploads, in one transaction.
@@ -17,11 +22,20 @@ use Generator;
 #[AtomicChildren('A message and the files sent with it are kept together or not at all.')]
 final readonly class PostChatMessageHandler extends ChatCommandHandler
 {
+    public function __construct(private ServerClock $clock, private Dispatcher $jobs) {}
+
     /**
      * @return Generator<int, StoreUploadCommand|SendMessageCommand|AttachUploadsCommand, string, string>
      */
     public function handle(PostChatMessageCommand $command): Generator
     {
+        $binding = ScriptEditorBinding::findLockedForInbox($command->inboxId);
+        $actor = $command->dispatchedBy();
+
+        if ($binding !== null && ($binding->removed_at !== null || ! $actor->isUser() || $actor->id !== $binding->owner_id)) {
+            throw ProfileDraftRefused::scriptEditorNotBound();
+        }
+
         $uploadIds = [];
 
         foreach ($command->files as $file) {
@@ -32,6 +46,14 @@ final readonly class PostChatMessageHandler extends ChatCommandHandler
 
         if ($uploadIds !== []) {
             yield new AttachUploadsCommand($messageId, $uploadIds);
+        }
+
+        if ($binding !== null) {
+            $binding->admitMessage($this->clock->now());
+            if ($command->editorSaveVersion !== null) {
+                $binding->allowSave($command->editorSaveVersion, $messageId);
+            }
+            $this->jobs->dispatch(new StopIdleScriptEditor($binding->id, $binding->generation)->delay($binding->due_at));
         }
 
         return $messageId;

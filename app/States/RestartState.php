@@ -18,7 +18,7 @@ use App\Agents\Inputs\ShellCommandRequested;
 use App\Agents\Inputs\SkillLoaded;
 use App\Agents\Inputs\ToolFinished;
 use App\Agents\Inputs\ToolRequested;
-use App\Agents\States\RestartOccurrenceGuard;
+use App\Agents\States\Support\RestartOccurrenceGuard;
 use App\Sessions\Events\AgentSessionEnded;
 use App\Sessions\Events\SessionTurnRecorded;
 use App\States\Attributes\StateType;
@@ -267,7 +267,7 @@ final class RestartState extends AgentState implements AcknowledgesContextLines,
             return Decision::delegate();
         }
 
-        return new ContextLine(AgentText::of(self::RECEIPT_KEY), self::RECEIPT_KEY);
+        return new ContextLine(AgentText::of('core.restart.asked'), self::RECEIPT_KEY);
     }
 
     private function isKillDue(CarbonImmutable $now): bool

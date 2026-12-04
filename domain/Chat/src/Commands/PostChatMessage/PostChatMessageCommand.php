@@ -35,5 +35,6 @@ final readonly class PostChatMessageCommand extends Command
         public string $body,
         public int|null $targetMessageNumber = null,
         public array $files = [],
+        public int|null $editorSaveVersion = null,
     ) {}
 }

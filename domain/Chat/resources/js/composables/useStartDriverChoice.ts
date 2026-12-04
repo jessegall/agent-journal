@@ -26,7 +26,10 @@ export type StartAccount = {
 /**
  * Choosing what a new chat starts on: a signed-in account, then the model and effort. It opens on the defaults unless a draft is given; the start itself is the caller's.
  */
-export function useStartDriverChoice(draft: () => Partial<NewChatChoice> | null) {
+export function useStartDriverChoice(
+    draft: () => Partial<NewChatChoice> | null,
+    profileDefaults: (driver: string) => { model: string | null; effort: string | null } | undefined = () => undefined,
+) {
     const { drivers: looks, startAccounts } = useAppContext();
     const family = ref<string | null>(null);
     const accountId = ref<string | null>(null);
@@ -66,12 +69,18 @@ export function useStartDriverChoice(draft: () => Partial<NewChatChoice> | null)
     );
 
     function modelOf(entry: StartAccount): string {
+        const profile = profileDefaults(entry.driver.family)?.model;
+        if (profile !== undefined && profile !== null) return profile;
+
         return entry.driver.models.includes(entry.account.startModel)
             ? entry.account.startModel
             : entry.driver.defaultModel;
     }
 
     function effortOf(entry: StartAccount): string {
+        const profile = profileDefaults(entry.driver.family)?.effort;
+        if (profile !== undefined && profile !== null) return profile;
+
         return entry.driver.efforts.includes(entry.account.startEffort)
             ? entry.account.startEffort
             : entry.driver.defaultEffort;

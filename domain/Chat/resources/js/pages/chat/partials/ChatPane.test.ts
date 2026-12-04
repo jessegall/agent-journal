@@ -49,6 +49,7 @@ vi.mock("../../../composables/useChatTimeline", async () => {
     const { computed, ref } = await import("vue");
 
     return {
+        chatTimelineFor: () => ({}),
         useChatTimeline: (conversation: {
             value?: { entries?: { message: { id: string; isReadByViewer: boolean } }[] };
         }) => ({
@@ -81,7 +82,7 @@ vi.mock("./AgentSessionActions.vue", () => ({
     default: { template: "<div />" },
 }));
 
-const { default: ChatPane } = await import("./ChatPane.vue");
+const { default: ChatPane } = await import("../ChatPane.vue");
 
 function chatWith(inboxId: string, runningCommand: RunningCommandData | null = null, hasEntries = true): ChatData {
     const messageId = `${inboxId}-unread`;

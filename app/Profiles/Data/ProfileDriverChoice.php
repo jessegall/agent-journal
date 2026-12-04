@@ -1,0 +1,28 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Profiles\Data;
+
+use App\Drivers\Contracts\AgentDriver;
+use Spatie\LaravelData\Data;
+use Spatie\TypeScriptTransformer\Attributes\TypeScript;
+
+#[TypeScript]
+final class ProfileDriverChoice extends Data
+{
+    /** @param list<string> $models
+     *  @param list<string> $efforts
+     */
+    public function __construct(
+        public readonly string $key,
+        public readonly string $label,
+        public readonly array $models,
+        public readonly array $efforts,
+    ) {}
+
+    public static function fromDriver(AgentDriver $driver): self
+    {
+        return new self($driver->key(), $driver->label(), $driver->models(), $driver->efforts());
+    }
+}

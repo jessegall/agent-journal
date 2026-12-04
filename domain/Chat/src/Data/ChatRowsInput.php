@@ -22,5 +22,7 @@ final class ChatRowsInput extends Data
         #[Ulid]
         #[Max(4096)]
         public readonly string|null $beforeId = null,
+        #[Ulid]
+        public readonly string|null $editorPlacement = null,
     ) {}
 }

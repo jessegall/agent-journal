@@ -14,9 +14,12 @@ use App\Accounts\Events\ProfileRevisionRevoked;
 use App\Accounts\Events\SignInAttemptChanged;
 use App\Profiles\Data\ProfileKey;
 use App\Profiles\Enums\ProfileRunStatus;
+use App\Profiles\Events\ProfileDraftChanged;
 use App\Profiles\Events\ProfileRunFinished;
 use App\Profiles\Events\ProfileRunStarted;
 use App\Profiles\Events\ProfileRunSuspended;
+use App\Scripts\Events\ScriptTestProgressed;
+use App\Scripts\Events\ScriptTestQueued;
 use Tests\Architecture\Support\EventRole;
 
 /**
@@ -24,6 +27,27 @@ use Tests\Architecture\Support\EventRole;
  * listed.
  */
 return [
+    ScriptTestQueued::class => [
+        'role' => EventRole::RowFact,
+        'owner' => 'ScriptTestRun::create',
+        'migrated' => true,
+        'producers' => [],
+        'sample' => fn () => new ScriptTestQueued('run'),
+    ],
+    ScriptTestProgressed::class => [
+        'role' => EventRole::RowFact,
+        'owner' => ['ScriptTestRun::advance', 'ScriptTestRun::cancel'],
+        'migrated' => true,
+        'producers' => [],
+        'sample' => fn () => new ScriptTestProgressed('run'),
+    ],
+    ProfileDraftChanged::class => [
+        'role' => EventRole::RowFact,
+        'owner' => ['ProfileDraft::edit', 'ProfileDraft::keepRevision'],
+        'migrated' => true,
+        'producers' => [],
+        'sample' => fn () => new ProfileDraftChanged('agent', 1, 0),
+    ],
     AccountAdded::class => [
         'role' => EventRole::RowFact,
         'owner' => 'Account::create',

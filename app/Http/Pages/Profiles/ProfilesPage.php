@@ -6,16 +6,18 @@ namespace App\Http\Pages\Profiles;
 
 use App\Http\Navigation\Enums\Icon;
 use App\Http\Pages\Attributes\Resolver;
-use App\Http\Pages\ListPage\Concerns\MakesRowsOneByOne;
 use App\Http\Pages\ListPage\Data\ListPageRowData;
 use App\Http\Pages\ListPage\Data\PageNoticeData;
 use App\Http\Pages\ListPage\ListPage;
 use App\Http\Pages\Profiles\Resolvers\ProfileDetailResolver;
+use App\Http\Pages\Profiles\Resolvers\ProfileSettingsEditorResolver;
 use App\Http\Pages\Profiles\Resolvers\ProfileSkillsResolver;
 use App\Http\View\Profiles\ProfileDetail;
 use App\Http\View\Profiles\ProfileSkills;
+use App\Profiles\Data\ProfileSettingsEditorData;
 use App\Profiles\Models\Profile;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Collection;
 use Spatie\LaravelData\Optional;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
@@ -27,13 +29,6 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[TypeScript]
 final class ProfilesPage extends ListPage
 {
-    public function component(): string
-    {
-        return self::COMPONENT;
-    }
-
-    use MakesRowsOneByOne;
-
     public const string COMPONENT = 'profiles/Index';
 
     public function __construct(
@@ -41,7 +36,14 @@ final class ProfilesPage extends ListPage
         public readonly ProfileDetail|Optional $shown,
         #[Resolver(ProfileSkillsResolver::class)]
         public readonly ProfileSkills|Optional $skills,
+        #[Resolver(ProfileSettingsEditorResolver::class)]
+        public readonly ProfileSettingsEditorData|Optional $editor,
     ) {}
+
+    public function component(): string
+    {
+        return self::COMPONENT;
+    }
 
     protected function title(): string
     {
@@ -74,6 +76,11 @@ final class ProfilesPage extends ListPage
     protected function selectedKey(): string|null
     {
         return $this->shown instanceof ProfileDetail ? $this->shown->key : null;
+    }
+
+    protected function rowsOf(Collection $items): array
+    {
+        return array_values($items->map($this->rowOf(...))->all());
     }
 
     private function rowOf(Profile $profile): ListPageRowData

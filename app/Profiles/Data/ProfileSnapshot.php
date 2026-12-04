@@ -28,6 +28,7 @@ final class ProfileSnapshot extends Data
         public readonly ModelTier $preferredTier,
         public readonly ProfileStartPolicy $start,
         public readonly ProfileAuthorization $authorization,
+        public readonly ProfileDriverDefaults $driverDefaults = new ProfileDriverDefaults(),
     ) {}
 
     /**

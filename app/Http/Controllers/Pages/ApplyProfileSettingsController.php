@@ -1,0 +1,31 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Http\Controllers\Pages;
+
+use App\Bus\Attributes\Dispatches;
+use App\Bus\Contracts\CommandBus;
+use App\Http\Requests\Profiles\ApplyProfileSettingsRequest;
+use App\Http\Responses\PageActionResponses;
+use App\Profiles\Commands\ApplyProfileSettings\ApplyProfileSettingsCommand;
+use App\Profiles\Data\ProfileKey;
+use Illuminate\Http\RedirectResponse;
+
+final readonly class ApplyProfileSettingsController
+{
+    #[Dispatches(ApplyProfileSettingsCommand::class)]
+    public function __invoke(
+        string $profile,
+        ApplyProfileSettingsRequest $request,
+        CommandBus $commands,
+        PageActionResponses $responses,
+    ): RedirectResponse {
+        $version = $request->toData();
+        $key = ProfileKey::fromString($profile);
+        $command = new ApplyProfileSettingsCommand($key, $version->settingsVersion, $version->activeRevision);
+        $next = $commands->run($command);
+
+        return $responses->backWith('settingsVersion', $next);
+    }
+}

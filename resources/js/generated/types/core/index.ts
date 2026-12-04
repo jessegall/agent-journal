@@ -1,7 +1,7 @@
 import { GatewayOperationType, GatewayOutcome, ShareAuditType, ShareStatus, GatewayEndpointStatus, ShareMemberData, ShareRowData, SharePreviewData, GatewayRevisionData, GatewayConfigurePartData, ShareFiltersData, ShareControlsPartData, ShareRuntimeData, ShareAuditData } from '../sharing';
 import { RequestPauseReason, RequestStatus, ClassificationStatus, EvidenceSource, ProposalStatus, ResultOutcome, OutputStream, PositionPurpose, InterpretationStatus, RunLogicalResult, RunResultSource, LifecycleStatus, PartEndType, CaptureStatus, RunMode, ShellDialect, RunRequestIntent, RunOutcomeSummaryData, RequestWindowData, RequestSort, RequestList, ClassificationRuleRowData, BundleListPartData, RunRowData, RunWindowData } from '../processes';
 import { RepositoryImportData } from '../connections';
-import { SignInMethod, SignInStatus, AccountRowData, AccountListData } from '../accounts';
+import { SignInMethod, SignInStatus, AccountRowData, AccountListData, CommandDirectory } from '../accounts';
 import { ProfileScriptData, ProfileRunStatus, StepStatus } from '../scripts';
 import { LoginInput } from '../web';
 export type AccessRuleType = 'explicit_denial' | 'protected_path' | 'unclassified' | 'operation_grant' | 'scope_grant' | 'not_granted';
@@ -252,7 +252,7 @@ readonly createdAt: string | null,
 readonly updatedAt: string | null,
 };
 export type DisclosureStatus = 'open' | 'closed';
-export type DiscoveryProfile = 'agent' | 'writing-helper' | 'read-only-helper';
+export type DiscoveryProfile = 'agent' | 'writing-helper' | 'read-only-helper' | 'script-editor';
 export type DispatchSetting = 'journal' | 'native';
 export type DraftQuestionData = {
 readonly prompt: string,
@@ -494,6 +494,15 @@ readonly approverId: string,
 readonly approvedAt: string,
 };
 export type MountType = 'bind' | 'volume' | 'tmpfs';
+export type NamedCommand = {
+readonly key: string,
+readonly executable: string,
+readonly arguments: string[],
+readonly directory: CommandDirectory,
+readonly effects: AccessType[],
+readonly timeoutSeconds: number,
+type: ScriptOperandType,
+};
 export type NotificationChangeItem = {
 readonly version: string,
 readonly type: NotificationMutationType,
@@ -601,7 +610,7 @@ export type PageComponentData = {
 readonly owner: string | null,
 readonly path: string,
 };
-export type PageData = 'update' | 'folderSearch' | 'servicesVersion' | 'requestLogVersion' | 'toolCallsVersion' | 'signInReceiptsVersion';
+export type PageData = 'update' | 'folderSearch' | 'servicesVersion' | 'requestLogVersion' | 'toolCallsVersion' | 'signInReceiptsVersion' | 'tests';
 export type PageLinkData = {
 readonly label: string,
 readonly href: string,
@@ -676,6 +685,10 @@ readonly updatedAt: string | null,
 export type Permissions = 'shared' | 'owner-only' | 'open' | 'pass-through';
 export type Place = 'project' | 'accounts' | 'session-skills' | 'sharing-secrets' | 'integration-credentials' | 'sharing-tunnels' | 'temporary' | 'process-output' | 'uploads';
 export type PlaceExemption = 'command-file-system' | 'user-named-file' | 'gateway-binary' | 'host-secret-file' | 'host-account-folder';
+export type PolicyGrant = {
+readonly policy: string,
+readonly access: AccessType,
+};
 export type ProblemAction = 'ignore' | 'show' | 'show-all';
 export type ProblemBulkAction = 'show-all';
 export type ProblemChangeResource = {
@@ -851,9 +864,13 @@ export type ProfileDraftResource = {
 readonly id: string,
 readonly profileKey: string,
 readonly revision: number,
+readonly workingVersion: number,
 readonly currentRevisionId: string | null,
 readonly createdAt: string | null,
 readonly updatedAt: string | null,
+readonly settingsVersion: number,
+readonly baseActiveRevision: number | null,
+readonly settingsDraft: ProfileSettingsData | null,
 };
 export type ProfileDraftRevisionResource = {
 readonly id: string,
@@ -863,10 +880,25 @@ readonly authorType: string,
 readonly authorId: string,
 readonly createdAt: string,
 };
+export type ProfileDriverChoice = {
+readonly key: string,
+readonly label: string,
+readonly models: string[],
+readonly efforts: string[],
+};
+export type ProfileDriverDefault = {
+readonly driver: string,
+readonly model: string | null,
+readonly effort: string | null,
+};
+export type ProfileDriverDefaults = {
+readonly drivers: ProfileDriverDefault[],
+};
 export type ProfileResource = {
 readonly key: string,
 readonly label: string,
 readonly description: string,
+readonly driverDefaults?: ProfileDriverDefaults,
 };
 export type ProfileRevisionResource = {
 readonly id: string,
@@ -878,6 +910,8 @@ readonly messageWork: ReaderAction | null,
 readonly authorType: string,
 readonly authorId: string,
 readonly createdAt: string,
+readonly label: string | null,
+readonly description: string | null,
 };
 export type ProfileRevisionRetirementResource = {
 readonly id: string,
@@ -918,11 +952,39 @@ readonly updatedAt: string | null,
 };
 export type ProfileScriptPage = {
 readonly checkForm: FormData,
+readonly editForm: FormData,
 readonly saveForm: FormData,
+readonly testForm: FormData,
 readonly cleanLabel: string,
 readonly problemsLabel: string,
 readonly profile: string,
 readonly script: ProfileScriptData,
+readonly tests: ScriptTestPanelData,
+readonly editorPanel?: string,
+readonly editorConversation: unknown,
+};
+export type ProfileSettingsData = {
+readonly label: string,
+readonly description: string,
+readonly defaults: ProfileDriverDefaults,
+readonly grants: PolicyGrant[],
+readonly skills: ProfileSkillChange[],
+};
+export type ProfileSettingsEditorData = {
+readonly settingsVersion: number,
+readonly activeRevision: number,
+readonly baseActiveRevision: number | null,
+readonly settings: ProfileSettingsData,
+readonly drivers: ProfileDriverChoice[],
+readonly grantChoices: PolicyGrant[],
+readonly save: FormData,
+readonly apply: FormData,
+readonly scriptAddress: string,
+};
+export type ProfileSkillChange = {
+readonly skill: string,
+readonly expected: SkillAccess,
+readonly access: SkillAccess,
 };
 export type ProfileSkillResource = {
 readonly id: string,
@@ -957,6 +1019,7 @@ readonly updatedAt: string | null,
 export type ProfilesPage = {
 readonly shown?: ProfileDetail,
 readonly skills?: ProfileSkills,
+readonly editor?: ProfileSettingsEditorData,
 layout: ListPageLayoutData,
 };
 export type ProjectAgentList = {
@@ -1272,6 +1335,56 @@ readonly changedAt: string,
 export type ScopeOutput = 'everywhere' | 'resolved' | 'ambiguous' | 'unknown';
 export type ScoreTier = 500 | 400 | 300 | 200 | 100;
 export type ScriptOperandType = 'command' | 'condition' | 'dispatch' | 'text';
+export type ScriptScenario = {
+readonly protocol: string,
+readonly steps: ScriptScenarioStep[],
+};
+export type ScriptScenarioResponse = {
+readonly name: string,
+readonly isSuccessful: boolean,
+};
+export type ScriptScenarioStep = {
+readonly trigger: string,
+readonly payload: string,
+readonly expectedCommands: string[],
+readonly expectedExit: number,
+readonly reads: ScriptScenarioResponse[],
+readonly commandResults: ScriptScenarioResponse[],
+readonly expectsRefusal: boolean,
+};
+export type ScriptTestPanelData = {
+readonly recordings: Record<string, string[]>,
+readonly runs: ScriptTestRunResource[],
+};
+export type ScriptTestReceipt = {
+readonly command: string,
+readonly arguments: string,
+readonly isAdmitted: boolean,
+readonly response: boolean | null,
+};
+export type ScriptTestResult = {
+readonly ordinal: number,
+readonly trigger: string,
+readonly commands: string[],
+readonly refusedCommands: string[],
+readonly stdout: string,
+readonly stderr: string,
+readonly exitCode: number,
+readonly matches: boolean,
+readonly line: number | null,
+readonly receipts: ScriptTestReceipt[],
+};
+export type ScriptTestRunResource = {
+readonly id: string,
+readonly workingVersion: number,
+readonly stepCount: number,
+readonly source: string,
+readonly author: string,
+readonly isCancelled: boolean,
+readonly scenario: ScriptScenario,
+readonly cancelAddress: string,
+readonly results: ScriptTestResult[],
+};
 export type SearchRequestType = 'fresh' | 'continuation' | 'discovery';
 export type SearchStatus = 'complete' | 'more' | 'pending' | 'retryable' | 'incomplete' | 'no_sources' | 'restart' | 'unknown_scope' | 'ambiguous_scope' | 'result_too_large';
 export type SearchSurface = 'agent_tool' | 'palette';
@@ -1496,6 +1609,18 @@ export type SharesPage = {
 readonly filters: ShareFiltersData,
 readonly shares: ShareList,
 };
+export type ShellCommandClassificationResource = {
+readonly id: string,
+readonly projectId: string,
+readonly program: string,
+readonly group: ShellCommandGroup,
+readonly actorType: string,
+readonly actorId: string,
+readonly reader: undefined | null,
+readonly createdAt: string | null,
+readonly updatedAt: string | null,
+};
+export type ShellCommandGroup = 'tool' | 'script' | 'test' | 'check' | 'build';
 export type ShellReceiptResource = {
 readonly id: string,
 readonly authorType: string,

@@ -15,6 +15,7 @@ use App\Inboxes\Models\Inbox;
 use App\Inboxes\Models\InboxMember;
 use App\Messages\Enums\InboxPermission;
 use App\Messages\Exceptions\InboxUnavailable;
+use App\Profiles\Models\ScriptEditorBinding;
 use Domain\Chat\Exceptions\ChatUnavailable;
 use Illuminate\Database\Eloquent\Builder;
 
@@ -37,7 +38,9 @@ final readonly class ChatDirectory
      */
     public function existingOf(array $members): Inbox|null
     {
-        return Inbox::findAddressedTo(new InboxMembers($members));
+        $inbox = Inbox::findAddressedTo(new InboxMembers($members));
+
+        return $inbox !== null && ! ScriptEditorBinding::isEditorInbox($inbox->id) ? $inbox : null;
     }
 
     /**
@@ -49,7 +52,8 @@ final readonly class ChatDirectory
     {
         $inbox = Inbox::query()->notRemoving()->whereKey($inboxId)->first();
 
-        if ($inbox === null || ! InboxMember::isAttached($inbox->id, $this->actors->actor())) {
+        if ($inbox === null || ScriptEditorBinding::isEditorInbox($inboxId)
+            || ! InboxMember::isAttached($inbox->id, $this->actors->actor())) {
             throw ChatUnavailable::notAttached($inboxId);
         }
 
@@ -63,7 +67,20 @@ final readonly class ChatDirectory
      */
     public function assertManages(string $inboxId): void
     {
+        if (ScriptEditorBinding::isEditorInbox($inboxId)) {
+            throw ChatUnavailable::notAttached($inboxId);
+        }
+
         $this->inboxes->assertCanManage($inboxId);
+    }
+
+    public function assertEditorAccess(string $inbox, string $placement): void
+    {
+        $viewer = $this->actors->actor();
+        if (! $viewer->isUser() || ! ScriptEditorBinding::hasCurrentInbox($placement, $viewer->id, $inbox)
+            || ! InboxMember::isAttached($inbox, $viewer)) {
+            throw ChatUnavailable::notAttached($inbox);
+        }
     }
 
     public function lockForRemoval(string $inboxId): Inbox
@@ -117,6 +134,7 @@ final readonly class ChatDirectory
         $agentInboxes = Agent::query()->defaultInboxIds();
         $userInboxes = User::query()->defaultInboxIds();
 
-        return Inbox::query()->notRemoving()->unnamed()->withoutIds($agentInboxes)->withoutIds($userInboxes);
+        return Inbox::query()->notRemoving()->unnamed()->withoutIds(ScriptEditorBinding::findInboxIds())
+            ->withoutIds($agentInboxes)->withoutIds($userInboxes);
     }
 }

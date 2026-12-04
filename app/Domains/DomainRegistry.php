@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Domains;
 
-use App\Bus\CheckedCommandRegistries;
 use App\Bus\CommandOwner;
 use App\Bus\Contracts\PipelineRunner;
 use App\Domains\Bootstrap\Domain\DomainSwitches;
@@ -154,7 +153,7 @@ final readonly class DomainRegistry
             ...array_map(fn (DomainEntry $entry) => $entry->commandOwner(), $this->all()),
         ];
 
-        return CheckedCommandRegistries::for($owners, $pipelines);
+        return CommandRegistry::from($owners, $pipelines);
     }
 
     /**

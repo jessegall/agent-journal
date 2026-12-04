@@ -1,4 +1,5 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition, applyUrlDefaults } from './../../wayfinder'
+import scriptEditor from './script-editor'
 /**
 * @see \Domain\Chat\Http\Controllers\ChatController::home
 * @see domain/Chat/src/Http/Controllers/ChatController.php:23
@@ -1251,6 +1252,7 @@ const chat = {
     leave: Object.assign(leave, leave),
     close: Object.assign(close, close),
     remove: Object.assign(remove, remove),
+    scriptEditor: Object.assign(scriptEditor, scriptEditor),
 }
 
 export default chat

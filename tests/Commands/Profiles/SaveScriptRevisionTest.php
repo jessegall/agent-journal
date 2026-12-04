@@ -1,0 +1,44 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Commands\Profiles;
+
+use App\Profiles\Commands\EditScriptDraft\EditScriptDraftCommand;
+use App\Profiles\Commands\SaveScriptRevision\SaveScriptRevisionCommand;
+use App\Profiles\Data\ProfileKey;
+use App\Profiles\Dtos\DraftReplacement;
+use App\Profiles\Exceptions\ProfileDraftRefused;
+use App\Profiles\Models\ProfileDraft;
+use App\Scripts\Exceptions\InvalidScript;
+use Tests\Support\CommitsHookRows;
+use Tests\Support\Entries\Attributes\TestsCommand;
+use Tests\TestCase;
+
+#[TestsCommand(SaveScriptRevisionCommand::class)]
+final class SaveScriptRevisionTest extends TestCase
+{
+    use CommitsHookRows;
+
+    protected const array TABLES = ['profile_drafts', 'profile_draft_edits', 'profile_draft_revisions'];
+
+    public function test_invalid_text_stays_unpublished_and_the_checked_version_gets_one_revision(): void
+    {
+        $key = ProfileKey::fromString('agent');
+        $this->journal->owner()->installProfiles();
+        $this->journal->run(new EditScriptDraftCommand($key, new DraftReplacement(0, 0, '', 'UNKNOWN')));
+        $this->journal->assertRefused(
+            InvalidScript::class,
+            fn () => $this->journal->run(new SaveScriptRevisionCommand($key, 1, 0)),
+        );
+
+        $valid = '# Valid';
+        $this->journal->run(new EditScriptDraftCommand($key, new DraftReplacement(1, 0, 'UNKNOWN', $valid)));
+        $this->assertSame(1, $this->journal->run(new SaveScriptRevisionCommand($key, 2, 0)));
+        $this->journal->assertRefused(
+            ProfileDraftRefused::class,
+            fn () => $this->journal->run(new SaveScriptRevisionCommand($key, 1, 1)),
+        );
+        $this->assertSame($valid, ProfileDraft::createForProfile($key)->sourceAt(1)->text);
+    }
+}

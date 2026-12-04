@@ -9,4 +9,5 @@ enum DiscoveryProfile: string
     case Agent = 'agent';
     case WritingSubagent = 'writing-helper';
     case ReadOnlySubagent = 'read-only-helper';
+    case ScriptEditor = 'script-editor';
 }

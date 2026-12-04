@@ -6,6 +6,7 @@ namespace App\States;
 
 use App\Actors\Contracts\AgentTextRenderer;
 use App\Agents\Contracts\HookInput;
+use App\Drivers\Hooks\NativeHookObservation;
 use App\Drivers\Hooks\Enums\ReplyType;
 use App\Scripts\Contracts\ScriptedMoments;
 use App\States\Contracts\Events\Event;
@@ -24,12 +25,12 @@ final readonly class SelectedStateMethod
         public StateMethod $method,
     ) {}
 
-    public function replyHook(HookInput $input): mixed
+    public function replyHook(HookInput $input, NativeHookObservation|null $observation): mixed
     {
         $state = $this->frame->state;
 
         if ($state instanceof ScriptedMoments) {
-            return $state->handleHook($input);
+            return $state->handleHook($input, $observation);
         }
 
         return $this->frame->reply($input);

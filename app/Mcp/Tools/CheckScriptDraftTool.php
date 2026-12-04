@@ -1,0 +1,35 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Mcp\Tools;
+
+use App\Bus\Attributes\Dispatches;
+use App\Bus\Contracts\Command;
+use App\Mcp\Support\ToolArguments;
+use App\Profiles\Commands\CheckScriptDraft\CheckScriptDraftCommand;
+use Illuminate\Contracts\JsonSchema\JsonSchema;
+use Laravel\Mcp\Server\Attributes\Description;
+use Laravel\Mcp\Server\Attributes\Name;
+
+#[Name('script_check')]
+#[Dispatches(CheckScriptDraftCommand::class)]
+#[Description('Check the exact working version of the script for the bound profile.')]
+final class CheckScriptDraftTool extends ScriptTool
+{
+    protected function writeSchema(JsonSchema $schema): array
+    {
+        return [
+            'profile' => $schema->string()->required(),
+            'working_version' => $schema->integer()->min(0)->required(),
+        ];
+    }
+
+    protected function command(ToolArguments $arguments): Command
+    {
+        $profile = $arguments->profileKey('profile');
+        $version = $arguments->wholeNumber('working_version');
+
+        return new CheckScriptDraftCommand($profile, $version);
+    }
+}

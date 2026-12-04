@@ -12,8 +12,7 @@ use Illuminate\Filesystem\Filesystem;
 use PHPUnit\Framework\TestCase;
 
 /**
- * The project's code is read from the disk once per process: a second ask takes the same object with no new read, so
- * a file added after the first listing is not seen until the process restarts.
+ * A project reader keeps its first listing or file contents for its lifetime.
  */
 final class ProjectCodeReadTest extends TestCase
 {
@@ -56,16 +55,12 @@ final class ProjectCodeReadTest extends TestCase
         $code = ProjectCode::over($this->folder);
         $file = FilePath::in(Place::Project, 'app/Tasks/Console/Close.php');
 
-        $this->assertSame(self::CLOSE_SOURCE, $code->file($file));
+        $first = $code->file($file);
         file_put_contents("{$this->folder}/app/Tasks/Console/Close.php", '<?php // changed');
 
-        $this->assertSame(self::CLOSE_SOURCE, $code->file($file));
+        $second = $code->file($file);
+        $this->assertSame([self::CLOSE_SOURCE, self::CLOSE_SOURCE], [$first, $second]);
         $this->assertSame(1, $code->readCount($file));
-    }
-
-    public function test_the_process_keeps_one_set_of_code_reads(): void
-    {
-        $this->assertSame(ProjectCode::ofProcess(), ProjectCode::ofProcess());
     }
 
     public function test_a_code_read_of_another_place_is_refused(): void

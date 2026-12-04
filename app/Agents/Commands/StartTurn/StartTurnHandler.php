@@ -6,6 +6,7 @@ namespace App\Agents\Commands\StartTurn;
 
 use App\Agents\Models\AgentSession;
 use App\Bus\Contracts\CommandHandler;
+use App\Profiles\Models\ScriptEditorBinding;
 use App\Projects\Project\ProjectService;
 use App\Sessions\Enums\SessionTurnStatus;
 use App\Sessions\Enums\TurnAdmission;
@@ -25,7 +26,11 @@ final readonly class StartTurnHandler implements CommandHandler
         $request = $command->request;
         $session = AgentSession::findLockedForUpdate($request->sessionId);
 
-        if (! $session->isActive() || $session->departure_requested_at !== null) {
+        if ($session->isDeparting() && ScriptEditorBinding::findCurrentForAgent($session->agent_id) !== null) {
+            return TurnAdmission::Busy;
+        }
+
+        if (! $session->isActive() || $session->isDeparting()) {
             return TurnAdmission::Closed;
         }
 

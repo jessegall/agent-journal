@@ -10,7 +10,9 @@ use App\Profiles\Enums\CommandDirectory;
 use App\Profiles\Enums\ScriptOperandType;
 use App\Profiles\Exceptions\ProfileDraftRefused;
 use App\Scripts\Contracts\InstructionRefusals;
+use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
+#[TypeScript]
 final class NamedCommand extends ScriptOperand
 {
     /**

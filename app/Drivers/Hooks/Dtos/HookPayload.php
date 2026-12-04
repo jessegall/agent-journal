@@ -43,7 +43,7 @@ final class HookPayload extends Dto
         public readonly string|Optional $prompt = new Optional(),
         public readonly string|Optional $toolName = new Optional(),
         public readonly array|Optional $toolInput = new Optional(),
-        public readonly array|string|Optional $toolResponse = new Optional(),
+        public readonly array|string|Optional|null $toolResponse = new Optional(),
         public readonly bool|Optional $stopHookActive = new Optional(),
         public readonly string|Optional $reason = new Optional(),
         #[ExternalId('the driver')]
@@ -63,6 +63,8 @@ final class HookPayload extends Dto
         #[Max(1024)]
         public readonly string|Optional $cwd = new Optional(),
         public readonly string|Optional|null $lastAssistantMessage = new Optional(),
+        #[ExternalId('the driver')]
+        public readonly string|Optional|null $toolUseId = new Optional(),
     ) {}
 
     /**
@@ -73,7 +75,7 @@ final class HookPayload extends Dto
      */
     public static function rules(): array
     {
-        return ['tool_response' => ['sometimes', new TextOrArrayRule()]];
+        return ['tool_response' => ['sometimes', 'nullable', new TextOrArrayRule()]];
     }
 
     /**
@@ -279,7 +281,7 @@ final class HookPayload extends Dto
             return ToolOutcome::Failed;
         }
 
-        $response = $this->toolResponse instanceof Optional ? [] : $this->toolResponse;
+        $response = is_array($this->toolResponse) ? $this->toolResponse : [];
 
         $isError = ($response['is_error'] ?? false) === true || ($response['success'] ?? true) === false;
 

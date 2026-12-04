@@ -5,11 +5,11 @@ declare(strict_types=1);
 namespace App\Http;
 
 use App\Actors\CurrentUser;
-use App\Http\Pages\Resolvers\CurrentUserResolver;
 use App\Http\Attributes\Live;
 use App\Http\Contracts\LivePageProps as LivePagePropsContract;
 use App\Http\Dtos\LiveListeners;
 use App\Http\Enums\PageData;
+use App\Http\Pages\Resolvers\CurrentUserResolver;
 use Closure;
 use Inertia\LiveProp;
 use Inertia\ResponseFactory;
@@ -57,6 +57,11 @@ final readonly class LivePageProps implements LivePagePropsContract
             }
 
             $value = $props[$name];
+            if ($value instanceof SupportsLiveUpdates) {
+                $props[$name] = $this->mark($value);
+                continue;
+            }
+
             $props[$name] = $this->value($value instanceof Closure ? $value : fn () => $value);
         }
 

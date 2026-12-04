@@ -15,6 +15,8 @@ use Closure;
  */
 interface DriverCall
 {
+    public function walksStack(): bool;
+
     /**
      * @param  Closure(HookInput, Closure(HookReply, AgentTextRenderer): DriverReply): DriverReply  $replyByJournal
      */

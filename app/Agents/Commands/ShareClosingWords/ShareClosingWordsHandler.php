@@ -10,11 +10,17 @@ use App\Bus\Attributes\AtomicChildren;
 use App\Bus\Contracts\CommandHandler;
 use App\Messages\Commands\SendMessage\SendMessageCommand;
 use App\Messages\Models\Message;
+use App\Profiles\Jobs\StopIdleScriptEditor;
+use App\Profiles\Models\ScriptEditorBinding;
+use App\Support\Time\Contracts\ServerClock;
 use Generator;
+use Illuminate\Contracts\Bus\Dispatcher;
 
 #[AtomicChildren('The closing words are sent in the stop hook\'s own unit, so a refused send fails the share with it.')]
 final readonly class ShareClosingWordsHandler implements CommandHandler
 {
+    public function __construct(private ServerClock $clock, private Dispatcher $jobs) {}
+
     /**
      * @return Generator<int, SendMessageCommand>
      */
@@ -44,10 +50,20 @@ final readonly class ShareClosingWordsHandler implements CommandHandler
      */
     private function replyWith(TaggedReply $reply, Agent $agent): Generator
     {
+        $binding = ScriptEditorBinding::findLockedForInbox($reply->inboxId);
+        if ($binding !== null && ($binding->agent_id !== $agent->id || $binding->removed_at !== null)) {
+            return;
+        }
+
         if (Message::isRepliedBy($reply->inboxId, $reply->messageNumber, $agent)) {
             return;
         }
 
         yield new SendMessageCommand($reply->inboxId, $reply->body, $reply->messageNumber);
+
+        if ($binding !== null) {
+            $binding->admitMessage($this->clock->now());
+            $this->jobs->dispatch(new StopIdleScriptEditor($binding->id, $binding->generation)->delay($binding->due_at));
+        }
     }
 }

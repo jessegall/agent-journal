@@ -1,4 +1,4 @@
-import { ProfileStepData } from '../core';
+import { ProfileStepData, NamedCommand } from '../core';
 import { ScriptDiagnostic } from '../accounts';
 export type DiagnosticCode = 'unknown_keyword' | 'invalid_form' | 'unknown_trigger' | 'unclosed_block' | 'unexpected_end' | 'unknown_object' | 'unknown_member' | 'non_boolean_member' | 'unknown_command' | 'unavailable_definition' | 'duplicate_handler' | 'statement_limit' | 'nesting_limit' | 'command_not_allowed' | 'invalid_command' | 'execution_budget';
 export type FlowEdgeData = {
@@ -25,11 +25,12 @@ export type ProfileDraftData = {
 readonly profile: string,
 readonly revision: number,
 readonly source: string,
-readonly commands: Record<string, any>,
+readonly commands: NamedCommand[],
 readonly diagnostics: ScriptDiagnostic[],
 readonly graphDigest: string | null,
 readonly catalogueDigest: string,
-readonly flowchart?: FlowGraphData,
+readonly flowchart: FlowGraphData | null,
+readonly workingVersion: number,
 };
 export type ProfileLanguageData = {
 readonly keywords: ScriptKeywordData[],

@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 namespace App\Scripts;
 
+use App\Agents\Contracts\HookInput;
 use App\Bus\Contracts\Command;
 use App\Bus\Contracts\CommandAdmission;
+use App\Drivers\Hooks\NativeHookObservation;
 use App\Profiles\Data\ProfileKey;
 use App\Scripts\Contracts\ProfileScripts;
 use App\Scripts\Data\CompiledScript;
@@ -53,33 +55,70 @@ final readonly class ScriptMomentExecution
         }
 
         $script = $this->compiledFor($sessionId);
+        $trigger = $this->eventTrigger($script, $event);
+        if ($trigger !== null) {
+            yield from $this->admittedDispatches($script, $trigger, $event);
+        }
+    }
+
+    public function eventTrigger(CompiledScript $script, Event $event): string|null
+    {
+        $class = ScriptCatalogue::nameOf($event::class);
         $trigger = 'EVENT '.$class;
 
         if (isset($script->handlers[$trigger])) {
-            yield from $this->commands($sessionId, $trigger, $event);
-
-            return;
+            return $trigger;
         }
 
         foreach ($this->catalogue->eventGroups() as $name => $group) {
-            if ($this->reflectors->is($event, $group) && isset($script->handlers['EVENT '.$name])) {
-                yield from $this->commands($sessionId, 'EVENT '.$name, $event);
+            if (isset($script->handlers['EVENT '.$name]) && $event instanceof $group) {
+                return 'EVENT '.$name;
+            }
+        }
 
-                return;
+        return null;
+    }
+
+    /** @return Generator<int, Command<mixed>> */
+    public function forHook(string $sessionId, HookInput $input, NativeHookObservation|null $observation): Generator
+    {
+        $script = $this->compiledFor($sessionId);
+        $input = $this->hookInput($script, $input, $observation);
+
+        yield from $this->admittedDispatches($script, substr($input->methodName(), 2), $input);
+    }
+
+    public function hookInput(
+        CompiledScript $script,
+        HookInput $input,
+        NativeHookObservation|null $observation,
+    ): HookInput {
+        if (isset($script->handlers[substr($input->methodName(), 2)])) {
+            return $input;
+        }
+
+        return $observation ?? $input;
+    }
+
+    /** @return Generator<int, Command<mixed>> */
+    private function admittedDispatches(CompiledScript $script, string $trigger, object $input): Generator
+    {
+        foreach ($this->dispatches($script, $trigger, $input) as $command) {
+            if ($this->admission->admits($command::class)->isAllowed) {
+                yield $command;
             }
         }
     }
 
     /** @return Generator<int, Command<mixed>> */
-    public function commands(string $sessionId, string $trigger, object $input): Generator
+    public function dispatches(CompiledScript $script, string $trigger, object $input): Generator
     {
         $declared = $this->inputClass($trigger);
 
-        if ($declared === null || ! $this->reflectors->is($input, $declared)) {
+        if ($declared === null || ! $this->reflectors->make($declared)->isInstance($input)) {
             return;
         }
 
-        $script = $this->compiledFor($sessionId);
         $handler = $script->handlers[$trigger] ?? null;
 
         if ($handler === null) {
@@ -97,11 +136,7 @@ final readonly class ScriptMomentExecution
             }
 
             if (isset($commands[$instruction->operand->command])) {
-                $command = $this->dispatch->command($instruction->operand, $input, $instruction->source);
-
-                if ($this->admission->admits($command::class)->isAllowed) {
-                    yield $command;
-                }
+                yield $this->dispatch->command($instruction->operand, $input, $instruction->source);
             }
 
             $next = $instruction->successors['passed'];

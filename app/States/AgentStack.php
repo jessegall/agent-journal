@@ -9,6 +9,7 @@ use App\Agents\Contracts\HookInput;
 use App\Agents\Data\AgentText;
 use App\Bus\Contracts\Command;
 use App\Drivers\Hooks\Contracts\HookDecider;
+use App\Drivers\Hooks\NativeHookObservation;
 use App\Drivers\Hooks\Enums\ReplyType;
 use App\States\Contracts\AcknowledgesContextLines;
 use App\States\Contracts\Events\Event;
@@ -58,8 +59,11 @@ final readonly class AgentStack implements HookDecider
      * Asks the live states that answer the hook from the top down: the first deny answers and nothing below it is
      * asked; otherwise the highest rewrite counts, and the hook is allowed when every state passed or none answers it.
      */
-    public function reply(HookInput $input, AgentTextRenderer $texts): HookReply
-    {
+    public function reply(
+        HookInput $input,
+        AgentTextRenderer $texts,
+        NativeHookObservation|null $observation = null,
+    ): HookReply {
         $bottom = $this->frames[0] ?? null;
 
         if ($bottom === null || ! $bottom->isBottom() || ! $bottom->isLive()) {
@@ -79,7 +83,7 @@ final readonly class AgentStack implements HookDecider
         $highest = null;
 
         foreach ($selected as $handler) {
-            $returned = $handler->replyHook($input);
+            $returned = $handler->replyHook($input, $observation);
 
             $replied = HookReplyOrigin::replying(
                 $returned,

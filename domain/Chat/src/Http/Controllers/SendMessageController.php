@@ -25,6 +25,7 @@ final readonly class SendMessageController
             $input->body,
             $input->targetMessageNumber,
             $input->incomingFiles(),
+            $input->editorSaveVersion,
         ));
 
         return $redirect->back(303);

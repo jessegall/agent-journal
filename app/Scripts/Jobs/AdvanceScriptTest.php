@@ -1,0 +1,27 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Scripts\Jobs;
+
+use App\Bus\Contracts\JournalCommands;
+use App\Bus\Enums\CommandEntry;
+use App\Scripts\Commands\AdvanceScriptTestStep\AdvanceScriptTestStepCommand;
+use Illuminate\Contracts\Queue\ShouldQueue;
+use Illuminate\Foundation\Queue\Queueable;
+
+final class AdvanceScriptTest implements ShouldQueue
+{
+    use Queueable;
+
+    public int $tries = 3;
+
+    public function __construct(public readonly string $runId) {}
+
+    public function handle(JournalCommands $journal): void
+    {
+        do {
+            $command = new AdvanceScriptTestStepCommand($this->runId);
+        } while ($journal->runAsJournal(CommandEntry::DriverWorker, 'script rehearsal', $command));
+    }
+}

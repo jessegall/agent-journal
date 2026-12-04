@@ -29,6 +29,7 @@ use App\Support\Bootstrap\Psr4ClassNames;
 use App\Support\CommandRegistry;
 use App\Support\Files\Contracts\Files;
 use App\Support\Reflection\Contracts\ReflectorFactory;
+use Illuminate\Container\Container;
 use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Database\Migrations\Migrator;
 use Illuminate\Foundation\Events\DiscoverEvents;
@@ -100,10 +101,10 @@ class DomainServiceProvider extends ServiceProvider
             fn (Application $app) => new SearchDiagnostics($app->make('log')->channel('search')),
         );
 
-        $classNames = Psr4ClassNames::fromComposer();
-
         DiscoverEvents::guessClassNamesUsing(
-            fn (SplFileInfo $file, string $basePath) => $classNames->classOf((string) $file->getRealPath()),
+            static fn (SplFileInfo $file) => Container::getInstance()
+                ->make(Psr4ClassNames::class)
+                ->classOf((string) $file->getRealPath()),
         );
     }
 

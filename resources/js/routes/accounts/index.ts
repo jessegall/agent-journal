@@ -261,6 +261,154 @@ profileForm.head = (args: { profile: string | number } | [profile: string | numb
 profile.form = profileForm
 
 /**
+* @see \App\Http\Controllers\Pages\SaveProfileSettingsController::__invoke
+* @see Http/Controllers/Pages/SaveProfileSettingsController.php:18
+* @route '/accounts/profiles/{profile}/settings/save'
+*/
+export const profileStage = (args: { profile: string | number } | [profile: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+    url: profileStage.url(args, options),
+    method: 'post',
+})
+
+profileStage.definition = {
+    methods: ["post"],
+    url: '/accounts/profiles/{profile}/settings/save',
+} satisfies RouteDefinition<["post"]>
+
+/**
+* @see \App\Http\Controllers\Pages\SaveProfileSettingsController::__invoke
+* @see Http/Controllers/Pages/SaveProfileSettingsController.php:18
+* @route '/accounts/profiles/{profile}/settings/save'
+*/
+profileStage.url = (args: { profile: string | number } | [profile: string | number ] | string | number, options?: RouteQueryOptions) => {
+    if (typeof args === 'string' || typeof args === 'number') {
+        args = { profile: args }
+    }
+
+    if (Array.isArray(args)) {
+        args = {
+            profile: args[0],
+        }
+    }
+
+    args = applyUrlDefaults(args)
+
+    const parsedArgs = {
+        profile: args.profile,
+    }
+
+    return profileStage.definition.url
+            .replace('{profile}', parsedArgs.profile.toString())
+            .replace(/\/+$/, '') + queryParams(options)
+}
+
+/**
+* @see \App\Http\Controllers\Pages\SaveProfileSettingsController::__invoke
+* @see Http/Controllers/Pages/SaveProfileSettingsController.php:18
+* @route '/accounts/profiles/{profile}/settings/save'
+*/
+profileStage.post = (args: { profile: string | number } | [profile: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+    url: profileStage.url(args, options),
+    method: 'post',
+})
+
+/**
+* @see \App\Http\Controllers\Pages\SaveProfileSettingsController::__invoke
+* @see Http/Controllers/Pages/SaveProfileSettingsController.php:18
+* @route '/accounts/profiles/{profile}/settings/save'
+*/
+const profileStageForm = (args: { profile: string | number } | [profile: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+    action: profileStage.url(args, options),
+    method: 'post',
+})
+
+/**
+* @see \App\Http\Controllers\Pages\SaveProfileSettingsController::__invoke
+* @see Http/Controllers/Pages/SaveProfileSettingsController.php:18
+* @route '/accounts/profiles/{profile}/settings/save'
+*/
+profileStageForm.post = (args: { profile: string | number } | [profile: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+    action: profileStage.url(args, options),
+    method: 'post',
+})
+
+profileStage.form = profileStageForm
+
+/**
+* @see \App\Http\Controllers\Pages\ApplyProfileSettingsController::__invoke
+* @see Http/Controllers/Pages/ApplyProfileSettingsController.php:18
+* @route '/accounts/profiles/{profile}/settings/apply'
+*/
+export const profileApply = (args: { profile: string | number } | [profile: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+    url: profileApply.url(args, options),
+    method: 'post',
+})
+
+profileApply.definition = {
+    methods: ["post"],
+    url: '/accounts/profiles/{profile}/settings/apply',
+} satisfies RouteDefinition<["post"]>
+
+/**
+* @see \App\Http\Controllers\Pages\ApplyProfileSettingsController::__invoke
+* @see Http/Controllers/Pages/ApplyProfileSettingsController.php:18
+* @route '/accounts/profiles/{profile}/settings/apply'
+*/
+profileApply.url = (args: { profile: string | number } | [profile: string | number ] | string | number, options?: RouteQueryOptions) => {
+    if (typeof args === 'string' || typeof args === 'number') {
+        args = { profile: args }
+    }
+
+    if (Array.isArray(args)) {
+        args = {
+            profile: args[0],
+        }
+    }
+
+    args = applyUrlDefaults(args)
+
+    const parsedArgs = {
+        profile: args.profile,
+    }
+
+    return profileApply.definition.url
+            .replace('{profile}', parsedArgs.profile.toString())
+            .replace(/\/+$/, '') + queryParams(options)
+}
+
+/**
+* @see \App\Http\Controllers\Pages\ApplyProfileSettingsController::__invoke
+* @see Http/Controllers/Pages/ApplyProfileSettingsController.php:18
+* @route '/accounts/profiles/{profile}/settings/apply'
+*/
+profileApply.post = (args: { profile: string | number } | [profile: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+    url: profileApply.url(args, options),
+    method: 'post',
+})
+
+/**
+* @see \App\Http\Controllers\Pages\ApplyProfileSettingsController::__invoke
+* @see Http/Controllers/Pages/ApplyProfileSettingsController.php:18
+* @route '/accounts/profiles/{profile}/settings/apply'
+*/
+const profileApplyForm = (args: { profile: string | number } | [profile: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+    action: profileApply.url(args, options),
+    method: 'post',
+})
+
+/**
+* @see \App\Http\Controllers\Pages\ApplyProfileSettingsController::__invoke
+* @see Http/Controllers/Pages/ApplyProfileSettingsController.php:18
+* @route '/accounts/profiles/{profile}/settings/apply'
+*/
+profileApplyForm.post = (args: { profile: string | number } | [profile: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+    action: profileApply.url(args, options),
+    method: 'post',
+})
+
+profileApply.form = profileApplyForm
+
+/**
 * @see \App\Http\Controllers\Skills\SkillsController::__invoke
 * @see Http/Controllers/Skills/SkillsController.php:16
 * @route '/skills'
@@ -1358,6 +1506,8 @@ const accountsNamespace = {
     accounts: Object.assign(accounts, accounts),
     profiles: Object.assign(profiles, profiles),
     profile: Object.assign(profile, profile),
+    profileStage: Object.assign(profileStage, profileStage),
+    profileApply: Object.assign(profileApply, profileApply),
     skills: Object.assign(skills, skills),
     skill: Object.assign(skill, skill),
     skillOn: Object.assign(skillOn, skillOn),

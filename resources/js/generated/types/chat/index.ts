@@ -124,6 +124,7 @@ export type ChatPage = object;
 export type ChatRowsInput = {
 readonly inboxId: string,
 readonly beforeId: string | null,
+readonly editorPlacement: string | null,
 };
 export type ChatRowsPageData = {
 readonly entries: ChatEntryData[],
@@ -218,6 +219,7 @@ readonly agent: string | null,
 readonly expectedSessionId: string | null,
 readonly targetMessageNumber: number | null,
 readonly attachments: File[],
+readonly editorSaveVersion: number | null,
 };
 export type MessagePinResource = {
 readonly id: string,
@@ -263,6 +265,14 @@ export type ReadShownInput = {
 readonly inboxId: string,
 readonly messageIds: string[],
 readonly agent: string | null,
+};
+export type ScriptEditorChatData = {
+readonly startAddress: string,
+readonly replaceAddress: string | null,
+readonly removeAddress: string | null,
+readonly isStopped: boolean,
+readonly chat: ChatData | null,
+readonly placement: string | null,
 };
 export type StartPairInput = {
 readonly agentId: string,

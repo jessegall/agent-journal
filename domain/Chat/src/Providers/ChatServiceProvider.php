@@ -15,6 +15,7 @@ use App\Inboxes\Contracts\InboxMemberRoutes;
 use App\Notifications\Contracts\NotificationTargetRegistry as NotificationTargetRegistryContract;
 use App\Problems\Contracts\ProblemConversation as ProblemConversationContract;
 use App\Processes\Models\ProcessRun;
+use App\Profiles\Contracts\ScriptEditorConversationContribution;
 use App\Providers\TypeScriptServiceProvider;
 use App\Support\ProjectCode;
 use Domain\Chat\Contracts\Docking\CardEncoder as CardEncoderContract;
@@ -38,6 +39,7 @@ use Domain\Chat\Support\Docking\OutputDockableProvider;
 use Domain\Chat\Support\Docking\RestartDockableProvider;
 use Domain\Chat\Support\Docking\RunDockableProvider;
 use Domain\Chat\Support\ProblemConversation;
+use Domain\Chat\Support\ScriptEditorChat;
 use Domain\Chat\Support\Wire\CardEncoder;
 use Domain\Chat\Support\Wire\DockNodeTypes;
 use Domain\Chat\Support\Wire\PartMap;
@@ -62,6 +64,7 @@ final class ChatServiceProvider extends ServiceProvider
         $this->app->tag([DockNodeTypes::class], TypeScriptServiceProvider::PROVIDER_TAG);
         $this->app->bind(ProblemConversationContract::class, ProblemConversation::class);
         $this->app->bind(HomeDestination::class, ChatHome::class);
+        $this->app->bind(ScriptEditorConversationContribution::class, ScriptEditorChat::class);
         $this->app->bind(AgentConversationAddress::class, ChatOfAgent::class);
         $this->app->bind(DepartingInboxes::class, ChatDepartureService::class);
     }

@@ -1,0 +1,27 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Commands\Profiles;
+
+use App\Profiles\Commands\ReadScriptDraft\ReadScriptDraftCommand;
+use App\Profiles\Data\ProfileKey;
+use Tests\Support\CommitsHookRows;
+use Tests\Support\Entries\Attributes\TestsCommand;
+use Tests\TestCase;
+
+#[TestsCommand(ReadScriptDraftCommand::class)]
+final class ReadScriptDraftTest extends TestCase
+{
+    use CommitsHookRows;
+
+    protected const array TABLES = ['profile_drafts', 'profile_draft_edits'];
+
+    public function test_a_profile_without_a_draft_starts_at_both_zero_versions(): void
+    {
+        $this->journal->owner()->installProfiles();
+        $draft = $this->journal->run(new ReadScriptDraftCommand(ProfileKey::fromString('agent')));
+
+        $this->assertSame([0, 0, ''], [$draft->revision, $draft->workingVersion, $draft->source]);
+    }
+}

@@ -41,6 +41,7 @@ final class MessageInput extends Data
         public readonly int|null $targetMessageNumber = null,
         #[LiteralTypeScriptType('File[]')]
         public readonly array $attachments = [],
+        public readonly int|null $editorSaveVersion = null,
     ) {}
 
     /**

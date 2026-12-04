@@ -269,6 +269,12 @@ final class Message extends JournalModel implements AuthoredModel, ReadableModel
         return self::query()->whereKey($id)->firstOrFail();
     }
 
+    /** @param Builder<*> $inboxes */
+    public static function isInInboxQuery(string $id, Builder $inboxes): bool
+    {
+        return self::query()->whereKey($id)->inInboxQuery($inboxes)->exists();
+    }
+
     /**
      * Whether the sender already replied to the message of this number in the inbox.
      */
@@ -452,7 +458,8 @@ final class Message extends JournalModel implements AuthoredModel, ReadableModel
     #[Scope]
     protected function grantedUnansweredBy(Builder $query, MessageParticipant $reader): void
     {
-        $grant = MessageHandling::query()->ofReader(ActorReference::of($reader))->messageIds();
+        $actor = ActorReference::fromStored($reader->participantType(), $reader->participantId());
+        $grant = MessageHandling::query()->ofReader($actor)->messageIds();
         $query->unansweredBy($reader)->whereIn('messages.id', $grant);
     }
 
@@ -531,6 +538,26 @@ final class Message extends JournalModel implements AuthoredModel, ReadableModel
     protected function inInboxes(Builder $query, array $ids): void
     {
         $query->whereIn('inbox_id', $ids);
+    }
+
+    /**
+     * @param Builder<self> $query
+     * @param Builder<*> $inboxes
+     */
+    #[Scope]
+    protected function inInboxQuery(Builder $query, Builder $inboxes): void
+    {
+        $query->whereIn('inbox_id', $inboxes);
+    }
+
+    /**
+     * @param Builder<self> $query
+     * @param Builder<*> $inboxes
+     */
+    #[Scope]
+    protected function withoutInboxQuery(Builder $query, Builder $inboxes): void
+    {
+        $query->whereNotIn('inbox_id', $inboxes);
     }
 
     /**

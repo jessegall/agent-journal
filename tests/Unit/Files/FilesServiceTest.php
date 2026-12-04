@@ -29,11 +29,11 @@ final class FilesServiceTest extends TestCase
         $this->assertSame($files, $this->app->make(FilesContract::class));
     }
 
-    public function test_code_reads_through_files_are_the_process_code_reads(): void
+    public function test_code_reads_through_files_are_the_application_code_reads(): void
     {
         $pattern = FilePath::in(Place::Project, 'app/Contracts/*.php');
 
-        $this->assertSame(ProjectCode::ofProcess()->folder($pattern), $this->app->make(FilesContract::class)->codeFolder($pattern));
+        $this->assertSame(ProjectCode::current()->folder($pattern), $this->app->make(FilesContract::class)->codeFolder($pattern));
     }
 
     public function test_a_test_points_a_place_at_its_own_folder_and_reads_there(): void

@@ -13,11 +13,13 @@ use Spatie\LaravelData\Attributes\WithCast;
 use Spatie\LaravelData\Attributes\WithTransformer;
 use Spatie\LaravelData\Data;
 use Spatie\LaravelData\Mappers\SnakeCaseMapper;
+use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * One access a profile grants on one policy. The pair is the identity, and a stored grant is exactly its two keys,
  * the policy kept by its name without the namespace so a class moved to another folder keeps its grants.
  */
+#[TypeScript]
 #[MapName(SnakeCaseMapper::class)]
 final class PolicyGrant extends Data
 {

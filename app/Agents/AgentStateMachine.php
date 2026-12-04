@@ -11,6 +11,7 @@ use App\Bus\Contracts\PipelineRunner;
 use App\Drivers\Hooks\CallStages\HookCallStage;
 use App\Drivers\Hooks\DriverCapabilities;
 use App\Drivers\Hooks\DriverReply;
+use App\Drivers\Hooks\NativeHookObservation;
 use App\Drivers\Hooks\Pipelines\ReplyHookPipeline;
 use App\Drivers\Hooks\StateEvents\StateEventActivity;
 use App\States\Data\StackTarget;
@@ -43,8 +44,11 @@ final readonly class AgentStateMachine
         DriverCapabilities $capabilities,
         StackOperationDeadline $deadline,
         Closure $render,
+        NativeHookObservation|null $observation = null,
     ): DriverReply {
-        $capabilities->assertSupports($input->methodName());
+        if (! $input instanceof NativeHookObservation) {
+            $capabilities->assertSupports($input->methodName());
+        }
         $identity = $this->access->hookIdentity();
 
         if ($deadline->hasRunOut()) {
@@ -53,7 +57,7 @@ final readonly class AgentStateMachine
 
         $this->incomingWork->acceptAll();
         $target = $this->access->target();
-        $call = new HookCallStage($input, $capabilities, $render, $identity, $target);
+        $call = new HookCallStage($input, $capabilities, $render, $identity, $target, $observation);
 
         return $this->transaction->runAdmittedForTarget(
             $target,

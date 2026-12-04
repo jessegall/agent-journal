@@ -138,6 +138,15 @@ return [
         'dispatch_set_on' => 'Dispatch is set on for this agent, by its owner or its profile.',
     ],
 
+    'scripts' => [
+        'rehearsal_stop' => '{reason}',
+        'owner_request' => <<<'TEXT'
+            Work on the script for profile {profile}. Use the script tools available to you.
+            Reply to the owner by beginning your final words with [reply:{inbox}:{number}].
+
+            {body}
+            TEXT,
+    ],
     'messages' => [
         'attention' => 'Something new waits for you in the journal: read your new messages with messages_read_unread '
             .'and answer them with messages_send',

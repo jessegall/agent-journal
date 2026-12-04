@@ -1,0 +1,122 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Profiles;
+
+use App\Access\Contracts\PolicyCatalogue;
+use App\Drivers\DriverService;
+use App\Http\Pages\ListPage\Data\FormData;
+use App\Profiles\Data\PolicyGrant;
+use App\Profiles\Data\ProfileKey;
+use App\Profiles\Data\ProfileSettingsData;
+use App\Profiles\Data\ProfileSettingsEditorData;
+use App\Profiles\Data\ProfileSnapshot;
+use App\Profiles\Exceptions\ProfileDraftRefused;
+use App\Profiles\Models\Profile;
+use App\Profiles\Models\ProfileDraft;
+use App\Profiles\Models\ProfileRevision;
+use App\Skills\Enums\SkillAccess;
+use App\Skills\Models\ProfileSkill;
+use Illuminate\Contracts\Routing\UrlGenerator;
+
+final readonly class ProfileSettingsService
+{
+    public function __construct(
+        private DriverService $drivers,
+        private PolicyCatalogue $policies,
+        private UrlGenerator $urls,
+    ) {}
+
+    public function editorFor(Profile $profile): ProfileSettingsEditorData
+    {
+        $resource = $profile->asResource();
+        $key = ProfileKey::fromString($resource->key);
+        $draft = ProfileDraft::createForProfile($key);
+        $draftResource = $draft->asResource();
+        $active = $this->activeSnapshot($profile);
+        $settings = $draftResource->settingsDraft ?? new ProfileSettingsData(
+            $resource->label,
+            $resource->description,
+            $active->driverDefaults,
+            $active->authorization->grants,
+            [],
+        );
+        $parameters = ['profile' => $key->key];
+        $availableDrivers = $this->drivers->containerDrivers();
+        $grants = $this->grantChoices($active);
+        $saveUrl = $this->urls->route('accounts.profile-stage', $parameters, false);
+        $applyUrl = $this->urls->route('accounts.profile-apply', $parameters, false);
+        $scriptUrl = $this->urls->route('scripts.profile-script', $parameters, false);
+        $save = FormData::forAction('save', 'Save settings draft', $saveUrl);
+        $apply = FormData::forAction('apply', 'Apply settings', $applyUrl);
+
+        return ProfileSettingsEditorData::from([
+            'settingsVersion' => $draftResource->settingsVersion,
+            'activeRevision' => $active->revision,
+            'baseActiveRevision' => $draftResource->baseActiveRevision,
+            'settings' => $settings,
+            'drivers' => $availableDrivers,
+            'grantChoices' => $grants,
+            'save' => $save,
+            'apply' => $apply,
+            'scriptAddress' => $scriptUrl,
+        ]);
+    }
+
+    public function assertCanSave(Profile $profile, int $activeRevision, ProfileSettingsData $settings): void
+    {
+        $active = $this->activeSnapshot($profile);
+
+        if ($profile->isRetired() || $active->revision !== $activeRevision) {
+            throw ProfileDraftRefused::settingsChanged();
+        }
+
+        $offered = $this->grantChoices($active);
+
+        foreach ($settings->grants as $grant) {
+            if (! array_any($offered, fn (PolicyGrant $option) => $option->isFor($grant->policy, $grant->access))) {
+                throw ProfileDraftRefused::settingsChanged();
+            }
+        }
+
+        foreach ($settings->defaults->drivers as $defaults) {
+            $driver = $this->drivers->containerDriver($defaults->driver);
+
+            if (($defaults->model !== null && ! in_array($defaults->model, $driver->models(), true))
+                || ($defaults->effort !== null && ! in_array($defaults->effort, $driver->efforts(), true))) {
+                throw ProfileDraftRefused::invalidDriverDefaults($driver->label());
+            }
+        }
+
+        $accesses = ProfileSkill::resolveAccessesOf($profile->id);
+
+        foreach ($settings->skills as $change) {
+            if (($accesses[$change->skill] ?? SkillAccess::Access) !== $change->expected) {
+                throw ProfileDraftRefused::settingsChanged();
+            }
+        }
+    }
+
+    private function activeSnapshot(Profile $profile): ProfileSnapshot
+    {
+        $key = ProfileKey::fromString($profile->key);
+        $revision = ProfileRevision::findCurrentOf($profile);
+
+        return $revision->snapshot($key);
+    }
+
+    /** @return list<PolicyGrant> */
+    private function grantChoices(ProfileSnapshot $active): array
+    {
+        $choices = BuiltInAuthorizations::for($active->base, $this->policies->grantable())->grants;
+
+        foreach ($active->authorization->grants as $grant) {
+            if (! array_any($choices, fn (PolicyGrant $choice) => $choice->isFor($grant->policy, $grant->access))) {
+                $choices[] = $grant;
+            }
+        }
+
+        return $choices;
+    }
+}

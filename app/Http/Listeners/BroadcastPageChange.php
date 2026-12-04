@@ -7,6 +7,7 @@ namespace App\Http\Listeners;
 use App\Access\Models\User;
 use App\Actors\ActorReference;
 use App\Bus\Contracts\Events\Listener;
+use App\Http\Enums\PageData;
 use App\Http\Events\AgentActivityChanged;
 use App\Http\Events\LivePropInvalidated;
 use App\Http\Events\PageChanged;
@@ -16,6 +17,7 @@ use App\Http\Navigation\Contracts\ClientUpdate;
 use App\Http\Navigation\Support\Contracts\Events\InboxScopedFact;
 use App\Inboxes\Models\InboxMember;
 use App\Messages\Contracts\AdmittedRecipients;
+use App\Scripts\Events\ScriptTestProgressed;
 use Illuminate\Contracts\Events\Dispatcher;
 use Psr\Log\LoggerInterface;
 
@@ -43,6 +45,12 @@ final readonly class BroadcastPageChange implements Listener
 
         if ($fact instanceof PageDataChanged) {
             $this->events->dispatch(new LivePropInvalidated($fact->data, $userIds));
+
+            return;
+        }
+
+        if ($fact instanceof ScriptTestProgressed) {
+            $this->events->dispatch(new LivePropInvalidated(PageData::ScriptTests, $userIds));
 
             return;
         }

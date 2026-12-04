@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Scripts;
 
 use App\Agents\Contracts\HookInput;
+use App\Drivers\Hooks\NativeHookObservation;
 use App\Bus\Contracts\Command;
 use App\Domains\Contracts\DomainAvailability;
 use App\Domains\DomainEntry;
@@ -56,7 +57,7 @@ final readonly class ScriptCatalogue
             foreach ($type->interfaces() as $interface) {
                 $group = $interface->name();
 
-                if ($group === Event::class || ! $interface->isSubclassOf(Event::class)) {
+                if (! $this->reflectors->isSubclassOf($group, Event::class)) {
                     continue;
                 }
 
@@ -85,7 +86,8 @@ final readonly class ScriptCatalogue
         $commands = [];
 
         foreach (array_keys($this->commands->handlerMap()) as $command) {
-            if ($this->commands->applicationAuthorizeOf($command)->isEmpty()) {
+            if (! $this->reflectors->isSubclassOf($command, Command::class)
+                || $this->commands->applicationAuthorizeOf($command)->isEmpty()) {
                 continue;
             }
 
@@ -105,7 +107,7 @@ final readonly class ScriptCatalogue
     /** @return array<string, class-string<HookInput>> */
     public function hooks(): array
     {
-        $hooks = [];
+        $hooks = [NativeHookObservation::TRIGGER => NativeHookObservation::class];
 
         $handler = $this->reflectors->make(HookHandler::class);
 
@@ -131,7 +133,10 @@ final readonly class ScriptCatalogue
         return str_replace('\\', '.', $qualified);
     }
 
-    /** @param class-string $class @return list<string> */
+    /**
+     * @param  class-string  $class
+     * @return list<string>
+     */
     public function fieldsOf(string $class): array
     {
         return array_keys($this->fieldTypes($class, self::FIELD_DEPTH_LIMIT));

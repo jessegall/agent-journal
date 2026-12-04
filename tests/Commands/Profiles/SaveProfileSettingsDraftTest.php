@@ -1,0 +1,40 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Commands\Profiles;
+
+use App\Profiles\Commands\SaveProfileSettingsDraft\SaveProfileSettingsDraftCommand;
+use App\Profiles\Data\ProfileDriverDefaults;
+use App\Profiles\Data\ProfileKey;
+use App\Profiles\Data\ProfileSettingsData;
+use App\Profiles\Exceptions\ProfileDraftRefused;
+use App\Profiles\Models\Profile;
+use App\Profiles\Models\ProfileDraft;
+use App\Profiles\Models\ProfileRevision;
+use Tests\Support\Entries\Attributes\TestsCommand;
+use Tests\Support\RefreshHookDatabase;
+use Tests\TestCase;
+
+#[TestsCommand(SaveProfileSettingsDraftCommand::class)]
+final class SaveProfileSettingsDraftTest extends TestCase
+{
+    use RefreshHookDatabase;
+
+    public function test_a_settings_draft_advances_its_own_version_and_refuses_a_stale_write(): void
+    {
+        $this->journal->owner()->installProfiles();
+        $key = ProfileKey::fromString('agent');
+        $active = ProfileRevision::findCurrentOf(Profile::findByKey($key))->revision;
+        $settings = new ProfileSettingsData('Writer', '', new ProfileDriverDefaults(), [], []);
+
+        $command = new SaveProfileSettingsDraftCommand($key, 0, $active, $settings);
+
+        $this->assertSame(1, $this->journal->asOwner($command));
+        $this->assertSame(0, ProfileDraft::createForProfile($key)->working_version);
+        $stale = new SaveProfileSettingsDraftCommand(
+            $key, 0, $active, new ProfileSettingsData('Editor', '', new ProfileDriverDefaults(), [], []),
+        );
+        $this->assertThrows(fn () => $this->journal->asOwner($stale), ProfileDraftRefused::class);
+    }
+}

@@ -1,0 +1,81 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Chat\Commands\StartScriptEditorChat;
+
+use App\Accounts\AccountList;
+use App\Actors\ActorReference;
+use App\Agents\Commands\StartAgent\StartAgentCommand;
+use App\Agents\Dtos\AgentStart;
+use App\Bus\Attributes\AtomicChildren;
+use App\Bus\Contracts\CommandHandler;
+use App\Drivers\DriverService;
+use App\Profiles\Data\ProfileBase;
+use App\Profiles\Data\ProfileKey;
+use App\Profiles\Exceptions\ProfileDraftRefused;
+use App\Profiles\Jobs\StopIdleScriptEditor;
+use App\Profiles\Models\Profile;
+use App\Profiles\Models\ScriptEditorBinding;
+use App\Support\Time\Contracts\ServerClock;
+use Domain\Chat\Commands\StartChat\StartChatCommand;
+use Generator;
+use Illuminate\Contracts\Bus\Dispatcher;
+
+#[AtomicChildren('An editor agent and its private chat are recorded together.')]
+final readonly class StartScriptEditorChatHandler implements CommandHandler
+{
+    public function __construct(
+        private AccountList $accounts,
+        private DriverService $drivers,
+        private ServerClock $clock,
+        private Dispatcher $jobs,
+    ) {}
+
+    /** @return Generator<int, StartAgentCommand|StartChatCommand, string, string> */
+    public function handle(StartScriptEditorChatCommand $command): Generator
+    {
+        $profile = Profile::findLockedByKey($command->profile);
+        if ($profile->isRetired()) {
+            throw ProfileDraftRefused::scriptEditorNotBound();
+        }
+
+        $owner = $command->dispatchedBy();
+        $current = ScriptEditorBinding::findLockedCurrentFor($command->profile, $owner->id);
+        if ($current !== null) {
+            return $current->id;
+        }
+
+        $agent = yield new StartAgentCommand($this->startFor($command->profile));
+        $inbox = yield new StartChatCommand([$owner, ActorReference::forAgent($agent)]);
+        $binding = ScriptEditorBinding::create($command->profile, $owner, $agent, $inbox, $this->clock->now());
+
+        $this->jobs->dispatch(new StopIdleScriptEditor($binding->id, $binding->generation)->delay($binding->due_at));
+
+        return $binding->id;
+    }
+
+    private function startFor(ProfileKey $profile): AgentStart
+    {
+        $base = ProfileBase::scriptEditor();
+        foreach ($this->drivers->containerDrivers() as $driver) {
+            $account = $this->accounts->startAccountOf($driver->key());
+            if ($account === null) {
+                continue;
+            }
+
+            $name = mb_substr("Script editor for {$profile}", 0, AgentStart::NAME_CHARACTER_LIMIT);
+
+            return new AgentStart(
+                name: $name,
+                driver: $driver->key(),
+                accountId: $account->id,
+                model: $account->start_model ?? $driver->models()[0],
+                effort: $account->start_effort ?? $driver->defaultEffort(),
+                profileKey: $base->key,
+            );
+        }
+
+        throw ProfileDraftRefused::noScriptEditorAccount();
+    }
+}

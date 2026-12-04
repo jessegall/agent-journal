@@ -8,18 +8,18 @@ use App\Support\Reflection\CatalogueReflectorFactory;
 use App\Support\Reflection\Contracts\ReflectorFactory;
 use App\Support\Reflection\Exceptions\QuestionNotNegatable;
 use App\Support\Reflection\Reflector;
-use PHPUnit\Framework\TestCase;
 use Tests\Fixtures\Reflection\Labelled;
 use Tests\Fixtures\Reflection\MarkedParcel;
 use Tests\Fixtures\Reflection\Parcel;
 use Tests\Fixtures\Reflection\ParcelSize;
 use Tests\Fixtures\Reflection\Stamped;
+use Tests\Support\ReflectionTestCase;
 
 /**
  * A Reflector answers every question about a type that callers used PHP's type functions for, its not() view answers
  * each the other way, and the factory hands out the same Reflectors as Reflector::of.
  */
-final class ReflectorTypeQuestionsTest extends TestCase
+final class ReflectorTypeQuestionsTest extends ReflectionTestCase
 {
     public function test_a_name_that_loads_nothing_replies_no_and_keeps_nothing(): void
     {

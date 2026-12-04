@@ -4,9 +4,12 @@ declare(strict_types=1);
 
 namespace App\Providers;
 
+use App\Support\Bootstrap\Psr4ClassNames;
 use App\Support\Files\Contracts\Files as FilesContract;
 use App\Support\Files\Files;
 use App\Support\ProjectCode;
+use App\Support\Reflection\Contracts\ReflectorFactory;
+use Illuminate\Foundation\Application;
 use Illuminate\Support\ServiceProvider;
 
 /**
@@ -17,7 +20,24 @@ final class FilesServiceProvider extends ServiceProvider
 {
     public function register(): void
     {
-        $this->app->singleton(ProjectCode::class, fn () => ProjectCode::ofProcess());
+        $this->app->singleton(Psr4ClassNames::class, Psr4ClassNames::fromComposer(...));
+        $this->app->singleton(
+            ProjectCode::class,
+            fn (Application $app) => $this->projectCode($app),
+        );
         $this->app->singleton(FilesContract::class, Files::class);
+    }
+
+    private function projectCode(Application $app): ProjectCode
+    {
+        $names = $app->make(Psr4ClassNames::class);
+
+        if (! $app->bound(ReflectorFactory::class)) {
+            return ProjectCode::over($app->basePath(), $names);
+        }
+
+        $reflectors = $app->make(ReflectorFactory::class);
+
+        return ProjectCode::over($app->basePath(), $names, $reflectors);
     }
 }

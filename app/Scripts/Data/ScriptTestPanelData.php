@@ -1,0 +1,23 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Scripts\Data;
+
+use App\Scripts\Resources\ScriptTestRunResource;
+use Spatie\LaravelData\Attributes\DataCollectionOf;
+use Spatie\LaravelData\Data;
+use Spatie\TypeScriptTransformer\Attributes\TypeScript;
+
+#[TypeScript]
+final class ScriptTestPanelData extends Data
+{
+    /** @param array<string, list<string>> $recordings
+     *  @param list<ScriptTestRunResource> $runs
+     */
+    public function __construct(
+        public readonly array $recordings,
+        #[DataCollectionOf(ScriptTestRunResource::class)]
+        public readonly array $runs,
+    ) {}
+}

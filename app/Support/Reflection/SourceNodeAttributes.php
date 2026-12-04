@@ -15,8 +15,6 @@ use WeakMap;
  */
 final class SourceNodeAttributes
 {
-    private static self|null $current = null;
-
     /**
      * Each node's answers by the attribute class asked for.
      *
@@ -24,14 +22,9 @@ final class SourceNodeAttributes
      */
     private WeakMap $replies;
 
-    private function __construct()
+    public function __construct()
     {
         $this->replies = new WeakMap();
-    }
-
-    public static function current(): self
-    {
-        return self::$current ??= new self();
     }
 
     /**

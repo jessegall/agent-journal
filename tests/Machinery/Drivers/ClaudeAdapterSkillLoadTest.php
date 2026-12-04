@@ -7,6 +7,7 @@ namespace Tests\Machinery\Drivers;
 use App\Agents\Inputs\SkillLoaded;
 use App\Drivers\Claude\ClaudeAdapter;
 use App\Drivers\Hooks\Dtos\HookPayload;
+use App\Drivers\Hooks\NativeHookObservation;
 use App\Drivers\Hooks\GuardedCall;
 use App\Drivers\Hooks\UnguardedCall;
 use App\Skills\Enums\ReadEvidence;
@@ -30,6 +31,19 @@ final class ClaudeAdapterSkillLoadTest extends TestCase
         $call = $this->adapter()->callFor($this->recorded('skill load'), $this->hook());
 
         $this->assertInstanceOf(UnguardedCall::class, $call);
+    }
+
+    public function test_the_unjudged_call_keeps_its_recorded_tool_correlation_separate_from_hook_identity(): void
+    {
+        $payload = $this->recorded('skill load');
+        $identity = $this->hook();
+        $observation = NativeHookObservation::fromPayload($this->adapter()::hookProtocol(), $identity, $payload);
+
+        $this->assertSame($identity, $observation->identity());
+        $this->assertIsString($observation->toolUseId);
+        $this->assertSame($payload->toolUseId, $observation->toolUseId);
+        $this->assertSame($payload->toolInput, $observation->arguments);
+        $this->assertFalse($this->adapter()->callFor($payload, $identity)->walksStack());
     }
 
     public function test_a_skill_it_loaded_is_reported_as_read_whole(): void

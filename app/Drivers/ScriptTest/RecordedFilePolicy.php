@@ -1,0 +1,21 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Drivers\ScriptTest;
+
+use App\Access\Contracts\FileAccessPolicy;
+use App\Support\Files\Enums\FileAccess;
+use PhpOption\None;
+use PhpOption\Option;
+
+/**
+ * Gives the adapter the recorded file response while no filesystem operation takes place.
+ */
+final readonly class RecordedFilePolicy implements FileAccessPolicy
+{
+    public function refusalFor(string $sessionId, FileAccess $access, string $path): Option
+    {
+        return None::create();
+    }
+}

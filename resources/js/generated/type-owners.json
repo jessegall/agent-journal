@@ -1716,10 +1716,34 @@
         "module": "generated/types/processes/index.ts"
     },
     {
+        "class": "App\\Profiles\\Data\\PolicyGrant",
+        "owner": "core",
+        "symbol": "PolicyGrant",
+        "module": "generated/types/core/index.ts"
+    },
+    {
         "class": "App\\Profiles\\Data\\ProfileDraftData",
         "owner": "scripts",
         "symbol": "ProfileDraftData",
         "module": "generated/types/scripts/index.ts"
+    },
+    {
+        "class": "App\\Profiles\\Data\\ProfileDriverChoice",
+        "owner": "core",
+        "symbol": "ProfileDriverChoice",
+        "module": "generated/types/core/index.ts"
+    },
+    {
+        "class": "App\\Profiles\\Data\\ProfileDriverDefault",
+        "owner": "core",
+        "symbol": "ProfileDriverDefault",
+        "module": "generated/types/core/index.ts"
+    },
+    {
+        "class": "App\\Profiles\\Data\\ProfileDriverDefaults",
+        "owner": "core",
+        "symbol": "ProfileDriverDefaults",
+        "module": "generated/types/core/index.ts"
     },
     {
         "class": "App\\Profiles\\Data\\ProfileLanguageData",
@@ -1738,6 +1762,24 @@
         "owner": "scripts",
         "symbol": "ProfileScriptData",
         "module": "generated/types/scripts/index.ts"
+    },
+    {
+        "class": "App\\Profiles\\Data\\ProfileSettingsData",
+        "owner": "core",
+        "symbol": "ProfileSettingsData",
+        "module": "generated/types/core/index.ts"
+    },
+    {
+        "class": "App\\Profiles\\Data\\ProfileSettingsEditorData",
+        "owner": "core",
+        "symbol": "ProfileSettingsEditorData",
+        "module": "generated/types/core/index.ts"
+    },
+    {
+        "class": "App\\Profiles\\Data\\ProfileSkillChange",
+        "owner": "core",
+        "symbol": "ProfileSkillChange",
+        "module": "generated/types/core/index.ts"
     },
     {
         "class": "App\\Profiles\\Data\\ProfileStepData",
@@ -2136,10 +2178,58 @@
         "module": "generated/types/core/index.ts"
     },
     {
+        "class": "App\\Scripts\\Data\\NamedCommand",
+        "owner": "core",
+        "symbol": "NamedCommand",
+        "module": "generated/types/core/index.ts"
+    },
+    {
+        "class": "App\\Scripts\\Data\\ScriptScenario",
+        "owner": "core",
+        "symbol": "ScriptScenario",
+        "module": "generated/types/core/index.ts"
+    },
+    {
+        "class": "App\\Scripts\\Data\\ScriptScenarioResponse",
+        "owner": "core",
+        "symbol": "ScriptScenarioResponse",
+        "module": "generated/types/core/index.ts"
+    },
+    {
+        "class": "App\\Scripts\\Data\\ScriptScenarioStep",
+        "owner": "core",
+        "symbol": "ScriptScenarioStep",
+        "module": "generated/types/core/index.ts"
+    },
+    {
+        "class": "App\\Scripts\\Data\\ScriptTestPanelData",
+        "owner": "core",
+        "symbol": "ScriptTestPanelData",
+        "module": "generated/types/core/index.ts"
+    },
+    {
+        "class": "App\\Scripts\\Data\\ScriptTestReceipt",
+        "owner": "core",
+        "symbol": "ScriptTestReceipt",
+        "module": "generated/types/core/index.ts"
+    },
+    {
+        "class": "App\\Scripts\\Data\\ScriptTestResult",
+        "owner": "core",
+        "symbol": "ScriptTestResult",
+        "module": "generated/types/core/index.ts"
+    },
+    {
         "class": "App\\Scripts\\Enums\\StepStatus",
         "owner": "scripts",
         "symbol": "StepStatus",
         "module": "generated/types/scripts/index.ts"
+    },
+    {
+        "class": "App\\Scripts\\Resources\\ScriptTestRunResource",
+        "owner": "core",
+        "symbol": "ScriptTestRunResource",
+        "module": "generated/types/core/index.ts"
     },
     {
         "class": "App\\Search\\Enums\\FailureReason",
@@ -2832,6 +2922,12 @@
         "module": "generated/types/processes/index.ts"
     },
     {
+        "class": "App\\Shell\\Enums\\ShellCommandGroup",
+        "owner": "core",
+        "symbol": "ShellCommandGroup",
+        "module": "generated/types/core/index.ts"
+    },
+    {
         "class": "App\\Shell\\Enums\\ShellEffect",
         "owner": "processes",
         "symbol": "ShellEffect",
@@ -2949,6 +3045,12 @@
         "class": "App\\Shell\\Resources\\RuleRevisionResource",
         "owner": "core",
         "symbol": "RuleRevisionResource",
+        "module": "generated/types/core/index.ts"
+    },
+    {
+        "class": "App\\Shell\\Resources\\ShellCommandClassificationResource",
+        "owner": "core",
+        "symbol": "ShellCommandClassificationResource",
         "module": "generated/types/core/index.ts"
     },
     {
@@ -3375,6 +3477,12 @@
         "class": "Domain\\Chat\\Data\\ReadShownInput",
         "owner": "chat",
         "symbol": "ReadShownInput",
+        "module": "generated/types/chat/index.ts"
+    },
+    {
+        "class": "Domain\\Chat\\Data\\ScriptEditorChatData",
+        "owner": "chat",
+        "symbol": "ScriptEditorChatData",
         "module": "generated/types/chat/index.ts"
     },
     {

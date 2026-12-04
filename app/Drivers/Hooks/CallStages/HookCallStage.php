@@ -10,6 +10,7 @@ use App\Agents\Contracts\RunningTools;
 use App\Agents\Models\AgentStackRow;
 use App\Drivers\Hooks\DriverCapabilities;
 use App\Drivers\Hooks\DriverReply;
+use App\Drivers\Hooks\NativeHookObservation;
 use App\States\Data\StackTarget;
 use App\States\Decisions\Decision;
 use App\States\HookReply;
@@ -31,6 +32,7 @@ final readonly class HookCallStage
         public Closure $render,
         public HookIdentity $identity,
         public StackTarget $target,
+        public NativeHookObservation|null $observation = null,
     ) {}
 
     public function hookId(): string

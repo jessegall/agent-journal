@@ -1,0 +1,14 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Profiles\Dtos;
+
+use App\Scripts\Data\ScriptScenario;
+use Spatie\LaravelData\Attributes\Validation\Min;
+use Spatie\LaravelData\Dto;
+
+final class RunScriptTestInput extends Dto
+{
+    public function __construct(#[Min(0)] public readonly int $workingVersion, public readonly ScriptScenario $scenario) {}
+}

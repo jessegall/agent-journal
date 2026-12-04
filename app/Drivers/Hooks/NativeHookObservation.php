@@ -1,0 +1,93 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Drivers\Hooks;
+
+use App\Agents\Contracts\HookInput;
+use App\Agents\Contracts\RunningTools;
+use App\Drivers\Hooks\Contracts\HookDecider;
+use App\Drivers\Hooks\Dtos\HookPayload;
+use App\Drivers\Hooks\Enums\ContextStartType;
+use App\Drivers\Hooks\Enums\ReplyType;
+use App\States\Data\StackTarget;
+use App\States\Decisions\Decision;
+use App\States\Inputs\Contracts\HookHandler;
+use App\Support\Inputs\Dtos\HookIdentity;
+use PhpOption\None;
+use PhpOption\Option;
+use Spatie\LaravelData\Optional;
+
+/** An accepted native arrival whose existing driver reply does not need a decision. */
+final readonly class NativeHookObservation implements HookInput, HookDecider
+{
+    public const string TRIGGER = 'NativeHookObserved';
+
+    /**
+     * @param array<string, mixed>|Optional $arguments
+     * @param array<string, mixed>|string|Optional|null $response
+     */
+    public function __construct(
+        private HookIdentity $hook,
+        public string $protocol,
+        public string $event,
+        public string|Optional|null $toolUseId,
+        public string|Optional $tool,
+        public array|Optional $arguments,
+        public array|string|Optional|null $response,
+        public string|Optional $error,
+        public string|Optional $prompt,
+        public string|Optional $source,
+        public string|Optional $reason,
+    ) {}
+
+    public static function fromPayload(string $protocol, HookIdentity $hook, HookPayload $payload): self
+    {
+        return new self(
+            $hook,
+            $protocol,
+            $payload->hookEventName,
+            $payload->toolUseId,
+            $payload->toolName,
+            $payload->toolInput,
+            $payload->toolResponse,
+            $payload->error,
+            $payload->prompt,
+            $payload->source,
+            $payload->reason,
+        );
+    }
+
+    public function identity(): HookIdentity
+    {
+        return $this->hook;
+    }
+
+    public function methodName(): string
+    {
+        return 'on'.self::TRIGGER;
+    }
+
+    public function accepts(ReplyType $type): bool
+    {
+        return $type->fitsEveryHook();
+    }
+
+    public function replyBy(HookHandler $state): Decision
+    {
+        return Decision::delegate();
+    }
+
+    public function leavesAgentIdle(ReplyType $type): bool
+    {
+        return false;
+    }
+
+    /** @return Option<ContextStartType> */
+    public function contextStart(): Option
+    {
+        return None::create();
+    }
+
+    public function recordTool(RunningTools $tools, StackTarget $target, Decision $decision): void {}
+}
