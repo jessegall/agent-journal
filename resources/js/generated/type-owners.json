@@ -3354,6 +3354,12 @@
         "module": "generated/types/chat/index.ts"
     },
     {
+        "class": "Domain\\Chat\\Data\\AgentTerminalData",
+        "owner": "chat",
+        "symbol": "AgentTerminalData",
+        "module": "generated/types/chat/index.ts"
+    },
+    {
         "class": "Domain\\Chat\\Data\\ChatCandidatesData",
         "owner": "chat",
         "symbol": "ChatCandidatesData",
@@ -3486,6 +3492,12 @@
         "module": "generated/types/chat/index.ts"
     },
     {
+        "class": "Domain\\Chat\\Data\\RunInput",
+        "owner": "chat",
+        "symbol": "RunInput",
+        "module": "generated/types/chat/index.ts"
+    },
+    {
         "class": "Domain\\Chat\\Data\\ScriptEditorChatData",
         "owner": "chat",
         "symbol": "ScriptEditorChatData",
@@ -3519,6 +3531,18 @@
         "class": "Domain\\Chat\\Data\\SubagentsData",
         "owner": "chat",
         "symbol": "SubagentsData",
+        "module": "generated/types/chat/index.ts"
+    },
+    {
+        "class": "Domain\\Chat\\Data\\TerminalCommandData",
+        "owner": "chat",
+        "symbol": "TerminalCommandData",
+        "module": "generated/types/chat/index.ts"
+    },
+    {
+        "class": "Domain\\Chat\\Data\\TerminalOutputData",
+        "owner": "chat",
+        "symbol": "TerminalOutputData",
         "module": "generated/types/chat/index.ts"
     },
     {

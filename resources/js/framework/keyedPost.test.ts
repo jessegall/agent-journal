@@ -4,6 +4,7 @@ type Options = Record<string, unknown> & {
     onSuccess: (page: { flash: Record<string, unknown> }) => void;
     onError: (errors: Record<string, string>) => void;
     onNetworkError: () => boolean;
+    onCancel: () => void;
 };
 
 const posts: Array<{ url: string; data: unknown; options: Options }> = [];
@@ -40,5 +41,15 @@ describe("keyedPost", () => {
         expect(outcome.onRefused).toHaveBeenCalledWith("The agent now runs another session.", "session");
         expect(outcome.onUncertain).toHaveBeenCalledOnce();
         expect(showsErrorModal).toBe(false);
+    });
+
+    it("settles a send another visit cancelled as unanswered, so a read decides it", () => {
+        const outcome = { onAccepted: vi.fn(), onRefused: vi.fn(), onUncertain: vi.fn() };
+
+        keyedPost("/chat/messages", { body: "Hi" }, "key-2", outcome);
+        posts[posts.length - 1]?.options.onCancel();
+
+        expect(outcome.onUncertain).toHaveBeenCalledOnce();
+        expect(outcome.onAccepted).not.toHaveBeenCalled();
     });
 });

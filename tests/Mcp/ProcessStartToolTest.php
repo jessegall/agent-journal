@@ -13,7 +13,7 @@ use Tests\Support\Entries\ToolCall;
 use Tests\Support\Seeding\TestJournal;
 
 /**
- * An agent starts a watched command: the tool sends the one start command with the line, folder and group it was
+ * An agent starts a watched command: the tool sends the one start command with the line, name, folder and group it was
  * given and answers the output number.
  */
 #[TestsMcpTool(ProcessStartTool::class)]
@@ -26,6 +26,7 @@ final class ProcessStartToolTest extends McpToolEntryTestCase
         return ToolCall::by($start)
             ->arguments([
                 'command' => 'composer test',
+                'name' => 'backend test suite',
                 'folder' => 'packages/api',
                 'group' => 'test',
                 'request_key' => 'start-1',
@@ -33,6 +34,7 @@ final class ProcessStartToolTest extends McpToolEntryTestCase
             ->reply(StartProcessCommand::class, 12)
             ->expects(StartProcessCommand::class, [
                 'line' => 'composer test',
+                'name' => 'backend test suite',
                 'folder' => 'packages/api',
                 'group' => ShellCommandGroup::Test,
             ]);

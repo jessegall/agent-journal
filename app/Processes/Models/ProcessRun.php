@@ -10,6 +10,8 @@ use App\Agents\Dtos\EvidenceRange;
 use App\Mcp\Concerns\BoundedReads;
 use App\Mcp\Concerns\Linkable;
 use App\Processes\Data\ExecutionPlan;
+use App\Processes\Data\PlanStep;
+use App\Processes\Data\PlanWord;
 use App\Processes\Dtos\RunAdmission;
 use App\Processes\Enums\CaptureStatus;
 use App\Processes\Enums\LifecycleStatus;
@@ -64,6 +66,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property string|null $project_id
  * @property string|null $actor_type
  * @property string|null $actor_id
+ * @property string|null $name
  * @property string $source_digest
  * @property ShellDialect $dialect
  * @property string $plan_digest
@@ -82,6 +85,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property int|null $wait_veto_node
  * @property string $wait_veto_reason
  * @property int $foreground_seconds
+ * @property-read string $command_line
  * @property-read int $foreground_seconds_left
  * @property-read int $reader_seconds_left
  * @property CarbonImmutable|null $reader_deadline_at
@@ -313,9 +317,10 @@ final class ProcessRun extends JournalModel implements AuthoredModel, ProjectOwn
      * The agent's session started the run with start_process: it runs as one docker exec in that session's container,
      * which it keeps from now on, and it is shown in the agent's conversation at once.
      */
-    public function watchIn(string $sessionId, string $containerId, CarbonImmutable $at): void
+    public function watchIn(string $sessionId, string $containerId, CarbonImmutable $at, string $name): void
     {
         $this->origin = RunOrigin::Watched;
+        $this->name = $name;
         $this->initiating_session_id = $sessionId;
         $this->container_id = $containerId;
         $this->watched_accepted_at = $at;
@@ -608,6 +613,16 @@ final class ProcessRun extends JournalModel implements AuthoredModel, ProjectOwn
         return Accessor::get($this->foregroundSecondsNotSpent(...));
     }
 
+    /**
+     * The line the run runs, as its simple commands' words joined; a line of several commands joins them with ;.
+     *
+     * @return Attribute<string, never>
+     */
+    protected function commandLine(): Attribute
+    {
+        return Accessor::get($this->wordsOfPlan(...));
+    }
+
     // ----------[ Relations ]----------
 
     /**
@@ -686,6 +701,18 @@ final class ProcessRun extends JournalModel implements AuthoredModel, ProjectOwn
         return $parts->isNotEmpty() && self::isEveryPartFinal($parts);
     }
 
+    private function wordsOfPlan(): string
+    {
+        $commands = array_filter($this->plan->steps(), fn (PlanStep $step) => $step->isSimpleCommand());
+
+        return implode(' ; ', array_map($this->wordsOf(...), $commands));
+    }
+
+    private function wordsOf(PlanStep $step): string
+    {
+        return implode(' ', array_map(fn (PlanWord $word) => $word->textWith([]), $step->argv));
+    }
+
     // ----------[ Queries ]----------
 
     protected static function showsGlobalRows(): bool
@@ -733,11 +760,32 @@ final class ProcessRun extends JournalModel implements AuthoredModel, ProjectOwn
     }
 
     /**
+     * The actor's newest runs, with their parts, newest first.
+     *
+     * @return Collection<int, self>
+     */
+    public static function findNewestOfActor(string $actorId, int $limit): Collection
+    {
+        return self::query()->acrossActors()->ofActorId($actorId)->newestFirst()->withAllParts()->limit($limit)->get();
+    }
+
+    /**
      * Whether the actor has a run that has not ended yet.
      */
     public static function hasUnfinishedOfActor(string $actorId): bool
     {
         return self::query()->acrossActors()->ofActorId($actorId)->unfinished()->exists();
+    }
+
+    /**
+     * Runs newest first.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function newestFirst(Builder $query): void
+    {
+        $query->orderByDesc('created_at')->orderByDesc('id');
     }
 
     /**

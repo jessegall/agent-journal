@@ -11,6 +11,7 @@ use App\Mcp\Support\ToolArguments;
 use App\Processes\Commands\StartProcess\StartProcessCommand;
 use App\Processes\Data\ProcessRefusalData;
 use App\Processes\Exceptions\StartProcessRefused;
+use App\Shell\Data\ReaderDefinition;
 use App\Shell\Enums\ShellCommandGroup;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Server\Attributes\Description;
@@ -24,7 +25,7 @@ use Laravel\Mcp\Server\Tools\Annotations\IsDestructive;
 #[IsDestructive(false)]
 #[Dispatches(StartProcessCommand::class)]
 #[Description(
-    'Start one command of plain words in your container, such as a build or a test, and get its output number at once; read it with outputs_read. No pipes, lists, redirects or shell builtins.',
+    'Start one command of plain words in your container, such as a build or a test, with a name the user reads on its card, and get its output number at once; read it with outputs_read. No pipes, lists, redirects or shell builtins. Read the journal-processes skill first.',
 )]
 final class ProcessStartTool extends JournalWriteTool
 {
@@ -34,7 +35,12 @@ final class ProcessStartTool extends JournalWriteTool
     {
         return [
             'command' => $schema->string()->required(),
+            'name' => $schema->string()
+                ->description('What the process is, in the words its card shows: frontend test suite, download the podcast.')
+                ->required(),
             'folder' => $schema->string(),
+            'reader' => $schema->object()
+                ->description('Optional: a reader for the program when none matches, {"rules": [...], "failure_field": "..."}; see the journal-shell-readers skill.'),
             'group' => $this->caseArgument($schema, ShellCommandGroup::class)
                 ->description('What the command is: tool, script, test, check or build; it classifies a program the journal does not know.')
                 ->required(),
@@ -45,9 +51,11 @@ final class ProcessStartTool extends JournalWriteTool
     {
         $line = $arguments->text('command');
         $folder = $arguments->optionalText('folder');
+        $name = $arguments->text('name');
         $group = $arguments->enum('group', ShellCommandGroup::class);
+        $reader = $arguments->optionalData('reader', ReaderDefinition::class);
 
-        return new StartProcessCommand($line, $group, $folder);
+        return new StartProcessCommand($line, $name, $group, $folder, $reader);
     }
 
     protected function present(mixed $commandReply): ToolResult

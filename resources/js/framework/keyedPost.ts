@@ -48,6 +48,8 @@ export function keyedPost(
 
             return false;
         },
+        // A visit another one cancelled never answers, so its send is settled by reading the page again.
+        onCancel: () => outcome.onUncertain(),
         onFinish: () => outcome.onFinish?.(),
     });
 }

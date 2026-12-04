@@ -9,7 +9,10 @@ use App\Processes\Enums\Tone;
 use App\Processes\Models\ProcessRun;
 use Domain\Chat\Contracts\Docking\CardContext;
 use Domain\Chat\Contracts\Docking\Dockable;
+use Domain\Chat\Data\TerminalOutputData;
 use Domain\Chat\Dtos\DockDefinition;
+use Domain\Chat\Enums\ConsoleStream;
+use Domain\Chat\Support\Cards\ConsoleOutput;
 use Domain\Chat\Support\Cards\DockCard;
 use Domain\Chat\Support\Cards\DockIdentity;
 use Domain\Chat\Support\Cards\Duration;
@@ -19,11 +22,11 @@ use Domain\Chat\Support\Cards\Title;
 
 /**
  * A process run as a dock shows it, from the parts it was read with: the operation it runs, never its arguments,
- * whether it still runs, how long it ran, frozen at its end, and how it ended.
+ * whether it still runs, how long it ran, frozen at its end, how it ended, and the last lines it printed.
  */
 final readonly class DockedRun implements Dockable
 {
-    public function __construct(private ProcessRun $run) {}
+    public function __construct(private ProcessRun $run, private TerminalOutputData $printed) {}
 
     public function identifyFor(DockDefinition $definition): DockIdentity
     {
@@ -35,7 +38,7 @@ final readonly class DockedRun implements Dockable
         $parts = $this->run->parts->sortBy(['syntax_node', 'attempt']);
 
         $last = $parts->last();
-        $title = $last === null ? 'Process run' : "Run of {$last->operation}";
+        $title = $this->titleOf($last?->operation);
         $ended = $this->run->areLoadedPartsFinal();
         $startedAt = $parts->first()?->started_at;
 
@@ -53,6 +56,27 @@ final readonly class DockedRun implements Dockable
             $cardParts[] = new Subtitle('exit', $exit);
         }
 
+        if ($this->printed->lines !== []) {
+            $printed = $this->printed;
+            $cardParts[] = new ConsoleOutput('output', ConsoleStream::Stdout, $printed->lines, $printed->isTruncated);
+        }
+
         return DockCard::ofParts($title, ...$cardParts);
+    }
+
+    /**
+     * The name its agent gave the run, else what it runs.
+     */
+    private function titleOf(string|null $operation): string
+    {
+        if ($this->run->name !== null) {
+            return $this->run->name;
+        }
+
+        if ($operation === null) {
+            return 'Process run';
+        }
+
+        return "Run of {$operation}";
     }
 }

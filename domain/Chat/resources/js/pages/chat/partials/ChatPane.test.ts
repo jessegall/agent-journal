@@ -353,6 +353,18 @@ describe("ChatPane", () => {
         expect(row.findComponent({ name: "ConversationMenu" }).exists()).toBe(false);
     });
 
+    it("focuses the centred composer of a chat that opens with no message yet", async () => {
+        revealedProps.value = new Set(["window_chat_conversation"]);
+        const pane = mount(ChatPane, {
+            attachTo: document.body,
+            props: { chat: chatWith("conversation-1", null, false), loadMore: () => undefined, protectedProp: "window_chat_conversation" },
+        });
+        await flushPromises();
+
+        expect(document.activeElement).toBe(pane.get('[aria-label="Composer"] textarea').element);
+        pane.unmount();
+    });
+
     it("unfolds a new chat’s steps alone, with no composer, and shows and focuses the composer when ready", async () => {
         revealedProps.value = new Set(["window_chat_conversation"]);
         const chat = chatWith("conversation-1", null, false);

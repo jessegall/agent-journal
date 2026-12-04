@@ -153,6 +153,24 @@ function toggleLog(): void {
     split.open({ recordType: TOOL_LOG_TYPE, recordKey: props.agent.id, label: "Recent activity" });
 }
 
+const TERMINAL_TYPE = "chat.agent-terminal";
+const isTerminalShown = computed(
+    () => split.shown.value?.recordType === TERMINAL_TYPE && split.shown.value.recordKey === props.agent.id,
+);
+
+// The terminal shows the commands the agent ran beside the chat, in the same place as its recent activity.
+function toggleTerminal(): void {
+    isOpen.value = false;
+
+    if (isTerminalShown.value) {
+        split.close();
+
+        return;
+    }
+
+    split.open({ recordType: TERMINAL_TYPE, recordKey: props.agent.id, label: "Terminal" });
+}
+
 function askEnd(): void {
     isOpen.value = false;
     isEndAsked.value = true;
@@ -216,6 +234,13 @@ function endSession(): void {
                             <span data-agent-driver-line>{{ driverLine }}</span>
                         </template>
                     </NameBlock>
+                    <IconButton
+                        icon="term"
+                        label="Terminal"
+                        :pressed="isTerminalShown"
+                        data-terminal-button
+                        @click="toggleTerminal"
+                    />
                     <IconButton
                         icon="clock"
                         label="Recent activity"

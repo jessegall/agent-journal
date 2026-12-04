@@ -83,6 +83,10 @@ readonly observationAgeSeconds: number | null,
 readonly actions: StatusActionData[],
 readonly isProcessConfirmed: boolean,
 };
+export type AgentTerminalData = {
+readonly agentName: string,
+readonly commands: TerminalCommandData[],
+};
 export type ChatCandidatesData = {
 readonly candidates: ParticipantData[],
 };
@@ -277,6 +281,9 @@ readonly inboxId: string,
 readonly messageIds: string[],
 readonly agent: string | null,
 };
+export type RunInput = {
+readonly runId: string,
+};
 export type ScriptEditorChatData = {
 readonly startAddress: string,
 readonly replaceAddress: string | null,
@@ -308,6 +315,18 @@ readonly childCount: number,
 };
 export type SubagentsData = {
 readonly children: SubagentData[],
+};
+export type TerminalCommandData = {
+readonly runId: string,
+readonly line: string,
+readonly isRunning: boolean,
+readonly exitCode: number | null,
+readonly startedAt: string | null,
+};
+export type TerminalOutputData = {
+readonly runId: string,
+readonly lines: string[],
+readonly isTruncated: boolean,
 };
 export type UndockInput = {
 readonly inboxId: string,

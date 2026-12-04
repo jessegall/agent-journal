@@ -45,7 +45,6 @@ use App\Shell\Enums\RequestPauseReason;
 use App\Shell\Exceptions\ShellRuleConflict;
 use App\Shell\Models\RuleRevision;
 use App\Shell\Models\ShellCommandClassification;
-use App\Shell\Models\ShellRequest;
 use App\States\StackAccess;
 use App\States\StackTransaction;
 use App\Support\Syntax\TreeParser;
@@ -156,7 +155,7 @@ final readonly class ShellAdmission implements ShellAdmissionContract
         ExecutionContext $context,
         ActorReference $actor,
     ): AdmissionRefusal|null {
-        $unknown = $this->unknownRefusal($tree, $classification, $context);
+        $unknown = $this->unknownRefusal($tree, $classification);
 
         if ($unknown !== null) {
             return $unknown;
@@ -210,32 +209,17 @@ final readonly class ShellAdmission implements ShellAdmissionContract
     }
 
     /**
-     * The refusal of the first part the journal cannot plan, held in a command request, or none: a part no rule knows
-     * still runs, as an unknown command its agent classifies afterwards.
+     * The refusal of a part whose full output an agent in scratch would keep, which needs a project, or none: a part
+     * no rule knows runs, as an unknown command its agent classifies afterwards.
      */
-    private function unknownRefusal(
-        ShellTree $tree,
-        Classification $classification,
-        ExecutionContext $context,
-    ): AdmissionRefusal|null {
+    private function unknownRefusal(ShellTree $tree, Classification $classification): AdmissionRefusal|null
+    {
         foreach ($classification->parts as $part) {
             if ($part->outputRequirement() === OutputRequirement::Full
                 && $this->currentProject->selection()->isForUnassignedAgent()) {
                 $reason = AgentText::of('core.shell.output_needs_project');
 
                 return $this->needsProject(AdmissionRefusalCode::CommandRefused, $tree, $part, $reason);
-            }
-
-            if (! $part->isRunnable()) {
-                if ($this->currentProject->selection()->isForUnassignedAgent()) {
-                    $reason = AgentText::of('core.shell.unknown_needs_project');
-
-                    return $this->needsProject(AdmissionRefusalCode::CommandUnknown, $tree, $part, $reason);
-                }
-
-                $unknown = $this->unknown($tree, $part);
-
-                return $this->held($unknown, $part, $tree, $context, RequestPauseReason::UnknownCommand);
             }
         }
 
@@ -288,21 +272,6 @@ final readonly class ShellAdmission implements ShellAdmissionContract
         return $this->partRefusal($code, $tree, $part, $reason, AgentText::of('core.shell.choose_project'));
     }
 
-    private function unknown(ShellTree $tree, PartClassification $part): AdmissionRefusal
-    {
-        if ($part->unresolved === []) {
-            $reason = AgentText::of('core.shell.part_unknown');
-
-            return $this->partRefusal(AdmissionRefusalCode::CommandUnknown, $tree, $part, $reason, $this->explain());
-        }
-
-        $first = $part->unresolved[0];
-
-        $code = AdmissionRefusalCode::ofUnresolved($first->type);
-
-        return $this->partRefusal($code, $tree, $part, $first->reason, $this->explain());
-    }
-
     private function permissionRefusal(
         ShellPermissions $permissions,
         ShellTree $tree,
@@ -325,24 +294,6 @@ final readonly class ShellAdmission implements ShellAdmissionContract
         $reason = AgentText::of('core.shell.not_permitted', ['classes' => $classes]);
 
         return $this->partRefusal($code, $tree, $part, $reason, AgentText::of('core.shell.ask_owner'));
-    }
-
-    /**
-     * The refusal with the command request that holds the part's work, opened or reused, and its next step.
-     */
-    private function held(
-        AdmissionRefusal $refusal,
-        PartClassification $part,
-        ShellTree $tree,
-        ExecutionContext $context,
-        RequestPauseReason $reason,
-    ): AdmissionRefusal {
-        $operation = $part->contracts === [] ? $part->program->family ?? 'unknown' : $part->contracts[0]->operation;
-        $digest = hash('sha256', $operation);
-        $open = new OpenShellRequestCommand($operation, $digest, $tree->source, $context->workingFolder, $reason);
-        $request = ShellRequest::query()->findOrFail($this->commands->run($open));
-
-        return $refusal->heldIn($request->id, $request->nextStep->command);
     }
 
     /**
@@ -590,11 +541,6 @@ final readonly class ShellAdmission implements ShellAdmissionContract
     private function newKey(): AgentText
     {
         return AgentText::of('core.shell.new_key');
-    }
-
-    private function explain(): AgentText
-    {
-        return AgentText::of('core.shell.explain');
     }
 
     private function reason(ShellTree $tree): AgentText

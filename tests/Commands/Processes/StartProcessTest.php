@@ -9,6 +9,7 @@ use App\Processes\Enums\RunOrigin;
 use App\Processes\Exceptions\StartProcessRefused;
 use App\Processes\Models\ProcessOutput;
 use App\Processes\Models\ProcessRun;
+use App\Shell\Data\ReaderDefinition;
 use App\Shell\Enums\ShellCommandGroup;
 use App\Shell\Models\ShellCommandClassification;
 use App\States\AgentState;
@@ -41,20 +42,31 @@ final class StartProcessTest extends TestCase
         $session = $this->journal->sessionOf('Builder');
         $session->runIn('container-1');
 
-        $number = $this->journal->runAs('Builder', new StartProcessCommand('cat composer.json', ShellCommandGroup::Tool));
+        $number = $this->journal->runAs('Builder', new StartProcessCommand('cat composer.json', 'read the composer file', ShellCommandGroup::Tool));
         $run = $this->journal->assertSupervisorStarted($number)->runOfOutput($number);
 
         $this->assertSame(
-            [RunOrigin::Watched, $session->id, 'container-1'],
-            [$run->origin, $run->initiating_session_id, $run->container_id],
+            [RunOrigin::Watched, $session->id, 'container-1', 'read the composer file'],
+            [$run->origin, $run->initiating_session_id, $run->container_id, $run->name],
         );
+    }
+
+    public function test_an_inline_reader_is_kept_with_the_programs_classification(): void
+    {
+        $this->journal->sessionOf('Builder')->runIn('container-1');
+        $reader = ReaderDefinition::from(['rules' => [['role' => 'outcome', 'pattern' => '^ok$']], 'failure_field' => 'failed']);
+
+        $this->journal->runAs('Builder', new StartProcessCommand('acme-counter', 'count', ShellCommandGroup::Script, null, $reader));
+
+        $classification = ShellCommandClassification::query()->acrossProjects()->where('program', 'acme-counter')->sole();
+        $this->assertNotNull($classification->reader);
     }
 
     public function test_a_program_the_journal_does_not_know_is_classified_with_the_group_it_started_with(): void
     {
         $this->journal->sessionOf('Builder')->runIn('container-1');
 
-        $this->journal->runAs('Builder', new StartProcessCommand('acme-counter --count 15', ShellCommandGroup::Script));
+        $this->journal->runAs('Builder', new StartProcessCommand('acme-counter --count 15', 'count to fifteen', ShellCommandGroup::Script));
 
         $classification = ShellCommandClassification::query()->acrossProjects()->where('program', 'acme-counter')->sole();
         $this->assertSame(ShellCommandGroup::Script, $classification->group);
@@ -64,7 +76,7 @@ final class StartProcessTest extends TestCase
     {
         $this->journal->sessionOf('Builder')->runIn('container-1');
 
-        $number = $this->journal->runAs('Builder', new StartProcessCommand('cat composer.json', ShellCommandGroup::Tool));
+        $number = $this->journal->runAs('Builder', new StartProcessCommand('cat composer.json', 'read the composer file', ShellCommandGroup::Tool));
         $run = $this->journal->runOfOutput($number);
 
         $this->assertTrue(ProcessOutput::findOfRun($run->id)?->hasMovedOn());
@@ -75,7 +87,7 @@ final class StartProcessTest extends TestCase
     {
         $this->expectExceptionObject(StartProcessRefused::noContainer());
 
-        $this->journal->runAs('Builder', new StartProcessCommand('cat composer.json', ShellCommandGroup::Tool));
+        $this->journal->runAs('Builder', new StartProcessCommand('cat composer.json', 'read the composer file', ShellCommandGroup::Tool));
     }
 
     public function test_a_line_of_more_than_one_plain_command_starts_nothing(): void
@@ -84,7 +96,7 @@ final class StartProcessTest extends TestCase
 
         $this->expectExceptionObject(StartProcessRefused::notOneCommand());
 
-        $this->journal->runAs('Builder', new StartProcessCommand('cat composer.json | wc -l', ShellCommandGroup::Tool));
+        $this->journal->runAs('Builder', new StartProcessCommand('cat composer.json | wc -l', 'count composer lines', ShellCommandGroup::Tool));
     }
 
     public function test_a_terminal_chat_starts_nothing(): void
@@ -92,7 +104,7 @@ final class StartProcessTest extends TestCase
         $this->journal->idleAgent('Chat')->startSession('Chat', 'Chat', 'terminal-claude');
         $this->expectExceptionObject(StartProcessRefused::noContainer());
 
-        $this->journal->runAs('Chat', new StartProcessCommand('cat composer.json', ShellCommandGroup::Tool));
+        $this->journal->runAs('Chat', new StartProcessCommand('cat composer.json', 'read the composer file', ShellCommandGroup::Tool));
     }
 
     private function outputState(ProcessRun $run, int $number): AgentState

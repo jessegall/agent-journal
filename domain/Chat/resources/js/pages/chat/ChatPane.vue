@@ -185,6 +185,17 @@ watch([startsChat, () => conversation.value?.inboxId], ([starting, inbox], [wasS
     }
 });
 
+// A chat that opens with no message yet, its composer in the middle, takes the focus there at once.
+watch(
+    () => conversation.value?.inboxId,
+    (inbox) => {
+        if (inbox !== undefined && isEmptyChat.value && !startsChat.value) {
+            focusComposer();
+        }
+    },
+    { immediate: true },
+);
+
 const composerView = useTemplateRef<ComponentPublicInstance>("composerView");
 
 // The first message moves the composer from the middle of the empty chat down to its place: it slides there.
@@ -484,7 +495,7 @@ watch(isShown, readOnOpen);
                 <!-- The agent's status and name sit under the composer, so chat marks never push them. -->
                 <template v-if="selected && !startsChat">
                     <AgentRow
-                        class="-mt-2.5 pb-3"
+                        class="-mt-4 pb-1.5"
                         :class="{ 'mb-auto': isEmptyChat }"
                         :agent="selected"
                         :is-menu-only="isEmptyChat"

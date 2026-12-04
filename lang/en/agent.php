@@ -22,8 +22,6 @@ return [
         'refused' => '{code}: {reason} {notice} Correction: {correction}',
         'refused_held' => '{code}: {reason} {notice} Correction: {correction} Request {request}. Next: {next}',
         'no_project_on_host' => 'You cannot run shell commands on this host without a project.',
-        'unknown_needs_project' => 'No rule knows this command yet, and asking the owner about one needs a project; '
-            .'use a known command, or ask for a project.',
         'output_needs_project' => 'Keeping this command\'s full output needs a project.',
         'choose_project' => 'Ask the owner to assign a project.',
         'unreadable' => 'The line could not be read whole.',
@@ -37,8 +35,6 @@ return [
         'host_runs_nothing' => 'This host does not run lines.',
         'use_runner_host' => 'Use a host whose runner is on.',
         'run_at_phase_end' => 'Run it at the end of the phase.',
-        'part_unknown' => 'No rule knows this part.',
-        'explain' => 'Explain the line and propose its declaration.',
         'not_permitted' => 'Your permissions do not admit {classes}.',
         'ask_owner' => 'Ask the project owner, or leave the part out.',
         'key_reused' => 'This key was used for another line.',

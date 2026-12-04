@@ -350,6 +350,7 @@ Reaching the repository…
 Read
 Read before acting on who may use the journal.
 Read before dispatching a subagent, working as one, or acting on news of one.
+Read before running a command the user may want to watch, such as a test, build or download.
 Read before running shell commands or reading their output.
 Read before working with agent profiles.
 Read before working with skills.

@@ -42,7 +42,7 @@ final class DockStartedProcessTest extends TestCase
     public function test_a_started_process_docks_in_the_agents_chat_with_one_mark(): void
     {
         $chat = $this->chatWithBuilder();
-        $number = $this->journal->runAs('Builder', new StartProcessCommand('cat composer.json', ShellCommandGroup::Tool));
+        $number = $this->journal->runAs('Builder', new StartProcessCommand('cat composer.json', 'read the composer file', ShellCommandGroup::Tool));
         $run = $this->journal->runOfOutput($number);
 
         $docked = DockPlacement::query()->where('inbox_id', $chat)->where('dockable_id', $run->id)->sole();

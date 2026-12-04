@@ -61,7 +61,7 @@ final class WatchedProcessTest extends TestCase
         $this->journal->owner()->agent('Builder')->holdSupervisorStarts();
         $this->journal->sessionOf('Builder')->runIn($this->startedContainer());
 
-        $number = $this->journal->runAs('Builder', new StartProcessCommand('ls / /journal-missing', ShellCommandGroup::Tool));
+        $number = $this->journal->runAs('Builder', new StartProcessCommand('ls / /journal-missing', 'list two folders', ShellCommandGroup::Tool));
         $run = $this->journal->superviseOutput($number)->runOfOutput($number);
         $part = $run->parts()->sole();
         $stored = $this->app->make(StoredOutput::class);
@@ -78,7 +78,7 @@ final class WatchedProcessTest extends TestCase
     {
         $this->journal->owner()->agent('Builder')->holdSupervisorStarts();
         $this->journal->sessionOf('Builder')->runIn($this->startedContainer());
-        $number = $this->journal->runAs('Builder', new StartProcessCommand('sleep 300', ShellCommandGroup::Tool));
+        $number = $this->journal->runAs('Builder', new StartProcessCommand('sleep 300', 'wait five minutes', ShellCommandGroup::Tool));
         $startedAt = microtime(true);
 
         $run = $this->journal->stopOutputAt($number, ProcessRunSpawned::class, 'owner-stop')

@@ -18,6 +18,7 @@ use App\Processes\Models\ProcessRun;
 use App\Processes\ShellCommandParser;
 use App\Sessions\Contracts\CurrentSession;
 use App\Shell\Commands\ClassifyShellCommand\ClassifyShellCommandCommand;
+use App\Shell\Commands\WriteShellCommandReader\WriteShellCommandReaderCommand;
 use Carbon\CarbonImmutable;
 use Generator;
 
@@ -35,7 +36,7 @@ final readonly class StartProcessHandler implements CommandHandler
     ) {}
 
     /**
-     * @return Generator<int, ClassifyShellCommandCommand|RecordProcessRunCommand, string|RecordedProcessRunData, int|ProcessRefusalData>
+     * @return Generator<int, ClassifyShellCommandCommand|WriteShellCommandReaderCommand|RecordProcessRunCommand, string|RecordedProcessRunData, int|ProcessRefusalData>
      *
      * @throws StartProcessRefused
      */
@@ -51,8 +52,18 @@ final readonly class StartProcessHandler implements CommandHandler
 
         $requestKey = $this->requestKey->requireFor(StartProcessCommand::class);
 
-        foreach ($this->parser->parse($command->line, ShellDialect::Bash)->unknownPrograms() as $program) {
+        $parsed = $this->parser->parse($command->line, ShellDialect::Bash);
+
+        foreach ($parsed->unknownPrograms() as $program) {
             yield new ClassifyShellCommandCommand($program, $command->group);
+        }
+
+        if ($command->reader !== null && $parsed->parts !== []) {
+            $program = $parsed->parts[0]->program;
+
+            yield new ClassifyShellCommandCommand($program, $command->group);
+
+            yield new WriteShellCommandReaderCommand($program, $command->reader);
         }
 
         $result = yield new RecordProcessRunCommand($command->line, ShellDialect::Bash, $folder, $requestKey);
@@ -66,7 +77,7 @@ final readonly class StartProcessHandler implements CommandHandler
         $run = ProcessRun::findForAnyActor($outcome->runId);
         // The run executes its words itself, with no shell, so a line it cannot run that way is refused before it is kept.
         $run->plan->watchedArguments();
-        $run->watchIn($session->id, $session->container_id, CarbonImmutable::now());
+        $run->watchIn($session->id, $session->container_id, CarbonImmutable::now(), $command->name);
         $output = ProcessOutput::create($run);
         $output->moveOn(0);
 

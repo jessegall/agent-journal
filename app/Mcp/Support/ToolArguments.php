@@ -411,6 +411,25 @@ final readonly class ToolArguments implements Arrayable
      *
      * @throws ToolArgumentInvalid
      */
+    /**
+     * A data value given as an object, or none when the argument was left out.
+     *
+     * @template T of Data
+     *
+     * @param  class-string<T>  $type
+     * @return T|null
+     *
+     * @throws ToolArgumentInvalid
+     */
+    public function optionalData(string $name, string $type): Data|null
+    {
+        if (($this->arguments[$name] ?? null) === null) {
+            return null;
+        }
+
+        return $this->data($name, $type);
+    }
+
     public function optionalText(string $name): string|null
     {
         if (($this->arguments[$name] ?? null) === null) {

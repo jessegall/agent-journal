@@ -12,42 +12,46 @@ use Domain\Chat\Contracts\Docking\DockableProvider;
 use Domain\Chat\Dtos\DockDefinition;
 use Domain\Chat\Exceptions\DockSourceUnavailable;
 use Domain\Chat\Support\Cards\ComposedCard;
+use Domain\Chat\Support\Cards\ConsoleOutput;
+use Domain\Chat\Support\RunTails;
+use Domain\Chat\Support\VisibleRuns;
 
 /**
- * Reads process runs to dock through the actor-scoped query alone: a run belongs to the actor that started it, so
- * another actor's run is not found, and inbox membership grants nothing. Parts load with the batch. A run docks under
- * its own record type, so its chat mark reads the same card.
+ * Reads the process runs to dock that the viewer may see, with the last lines each printed; a run docks under its
+ * own record type, so its chat mark reads the same card.
  */
 final readonly class RunDockableProvider implements DockableProvider
 {
+    public function __construct(private VisibleRuns $runs, private RunTails $tails) {}
+
     public function requireReadable(DockDefinition $definition, string $id): Dockable
     {
-        $run = ProcessRun::query()
-            ->withAllParts()
-            ->whereKey($id)
-            ->firstOr(DockSourceUnavailable::throwing()->of($definition->type, $id));
+        $run = $this->runOf($definition, $id);
 
-        return new DockedRun($run);
+        return new DockedRun($run, $this->tails->of($run, ConsoleOutput::LINE_LIMIT));
     }
 
     public function ownerOf(DockDefinition $definition, string $id): ProjectOwner
     {
-        $processRun = ProcessRun::query()
-            ->whereKey($id)
-            ->firstOr(DockSourceUnavailable::throwing()->of($definition->type, $id));
-
-        return $processRun->projectOwner();
+        return $this->runOf($definition, $id)->projectOwner();
     }
 
     public function cardsFor(DockDefinition $definition, array $ids, CardContext $context): array
     {
         $cards = [];
 
-        foreach (ProcessRun::query()->withAllParts()->whereKey($ids)->get() as $run) {
-            $docked = new DockedRun($run);
+        foreach ($this->runs->among($ids) as $run) {
+            $docked = new DockedRun($run, $this->tails->of($run, ConsoleOutput::LINE_LIMIT));
             $cards[] = new ComposedCard($docked->identifyFor($definition), $docked->composeDockCard($context));
         }
 
         return $cards;
+    }
+
+    private function runOf(DockDefinition $definition, string $id): ProcessRun
+    {
+        $runs = $this->runs->among([$id]);
+
+        return $runs[0] ?? throw DockSourceUnavailable::of($definition->type, $id);
     }
 }
