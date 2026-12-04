@@ -12,6 +12,6 @@ defineProps<ProfilesPage>();
 
 <template>
     <ListPageLayout :layout="layout" :is-reader-shown="Boolean(shown)" data-profiles>
-        <template v-if="shown" #reader><ProfileReader :profile="shown" :skills="skills" :editor="editor" /></template>
+        <template v-if="shown" #reader><ProfileReader :key="shown.key" :profile="shown" :skills="skills" :editor="editor" :texts="texts" /></template>
     </ListPageLayout>
 </template>

@@ -88,6 +88,17 @@ final class ProfileStartPolicy extends Data
         return new ExecutionPolicy($mode, $reference, ExecutionBudgets::defaults(), []);
     }
 
+    public function withPreferredDriver(string|null $driver): self
+    {
+        return self::from([
+            'preferred_driver' => $driver,
+            'access' => $this->access,
+            'stop_conditions' => $this->stopConditions,
+            'execution' => $this->execution,
+            'provenance' => $this->provenance,
+        ]);
+    }
+
     /**
      * The hash of the activated configuration this policy came from.
      */

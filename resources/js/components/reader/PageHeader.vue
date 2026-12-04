@@ -7,7 +7,10 @@ defineProps<{ title: string; count?: number }>();
 
 <template>
     <header class="flex h-13 flex-none items-center gap-2.5 border-b border-line px-4">
-        <h1 class="text-title font-semibold text-text">{{ title }}</h1>
+        <div class="min-w-0">
+            <h1 class="truncate text-title font-semibold text-text">{{ title }}</h1>
+            <slot name="detail" />
+        </div>
         <template v-if="count !== undefined">
             <span class="text-field text-text-3 tabular-nums">{{ count }}</span>
         </template>
