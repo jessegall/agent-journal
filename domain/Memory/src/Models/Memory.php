@@ -90,7 +90,7 @@ final class Memory extends JournalModel implements Numbered, ReadableModel
         $this->weight = $weight === null ? $this->weight : $weight;
         $this->revision++;
         $this->saveAndAssert();
-        $this->raise(new MemoryRevised($this->id));
+        $this->raise(new MemoryRevised($this->id, $this->owningActor(), $this->number));
     }
 
     /**
@@ -101,7 +101,7 @@ final class Memory extends JournalModel implements Numbered, ReadableModel
         $this->weight = $weight;
         $this->revision++;
         $this->saveAndAssert();
-        $this->raise(new MemoryWeighed($this->id, $this->owningActor()));
+        $this->raise(new MemoryWeighed($this->id, $this->owningActor(), $this->number));
     }
 
     /**
@@ -169,7 +169,7 @@ final class Memory extends JournalModel implements Numbered, ReadableModel
     {
         $this->belongTo($actor);
         $this->saveAndAssert();
-        $this->raise(new MemorySaved($this->id));
+        $this->raise(new MemorySaved($this->id, $this->owningActor(), $this->number));
     }
 
     /**

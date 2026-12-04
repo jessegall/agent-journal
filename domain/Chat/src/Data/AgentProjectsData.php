@@ -14,8 +14,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 final class AgentProjectsData extends Data
 {
     /**
-     * @param list<AgentProjectResource> $assigned
-     * @param list<ProjectChoiceData> $choices
+     * @param  list<AgentProjectResource>  $assigned
+     * @param  list<ProjectChoiceData>  $choices
      */
     public function __construct(
         public readonly string $agentId,

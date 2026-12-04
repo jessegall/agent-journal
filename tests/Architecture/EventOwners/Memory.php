@@ -19,20 +19,20 @@ return [
         'owner' => 'Memory::saveFor',
         'migrated' => true,
         'producers' => [],
-        'sample' => fn () => new MemorySaved('memory'),
+        'sample' => fn () => new MemorySaved('memory', ActorReference::forAgent('01jagentweighed0000000000a'), 1),
     ],
     MemoryRevised::class => [
         'role' => EventRole::RowFact,
         'owner' => 'Memory::revise',
         'migrated' => true,
         'producers' => [],
-        'sample' => fn () => new MemoryRevised('memory'),
+        'sample' => fn () => new MemoryRevised('memory', ActorReference::forAgent('01jagentweighed0000000000a'), 1),
     ],
     MemoryWeighed::class => [
         'role' => EventRole::RowFact,
         'owner' => 'Memory::weigh',
         'migrated' => true,
         'producers' => [],
-        'sample' => fn () => new MemoryWeighed('memory', ActorReference::forAgent('01jagentweighed0000000000a')),
+        'sample' => fn () => new MemoryWeighed('memory', ActorReference::forAgent('01jagentweighed0000000000a'), 1),
     ],
 ];

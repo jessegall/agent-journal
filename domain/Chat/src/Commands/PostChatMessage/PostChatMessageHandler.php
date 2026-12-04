@@ -50,6 +50,7 @@ final readonly class PostChatMessageHandler extends ChatCommandHandler
 
         if ($binding !== null) {
             $binding->admitMessage($this->clock->now());
+
             if ($command->editorSaveVersion !== null) {
                 $binding->allowSave($command->editorSaveVersion, $messageId);
             }

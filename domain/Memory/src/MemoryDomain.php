@@ -19,6 +19,10 @@ use App\Support\SearchSource;
 use Domain\Memory\Contracts\MemoryRepository;
 use Domain\Memory\Dtos\MemoryCard;
 use Domain\Memory\Dtos\MemoryPage;
+use Domain\Memory\Events\MemoryEvent;
+use Domain\Memory\Events\MemoryRevised;
+use Domain\Memory\Events\MemorySaved;
+use Domain\Memory\Events\MemoryWeighed;
 use Domain\Memory\Exceptions\MemoryRevisionChanged;
 use Domain\Memory\Mcp\Resources\MemoryResource;
 use Domain\Memory\Policies\MemoryPolicy;
@@ -69,7 +73,8 @@ final class MemoryDomain extends Domain implements
     public function exports(): Exports
     {
         return Exports::make()
-            ->contracts(MemoryRepository::class)
+            ->events(MemorySaved::class, MemoryRevised::class, MemoryWeighed::class)
+            ->contracts(MemoryRepository::class, MemoryEvent::class)
             ->values(MemoryPage::class, MemoryCard::class)
             ->exceptions(MemoryRevisionChanged::class)
             ->build();

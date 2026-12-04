@@ -18,5 +18,6 @@ final readonly class MemoryWeighed implements MemoryEvent
     public function __construct(
         public string $memoryId,
         public ActorReference $owner,
+        public int $number,
     ) {}
 }

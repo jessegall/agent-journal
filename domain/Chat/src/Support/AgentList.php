@@ -153,7 +153,13 @@ final readonly class AgentList
         $canEditProjects = $this->projectAccess->isGranted();
 
         return array_map(function (HomeAgent $agent) use (
-            $byAgent, $unread, $waiting, $scratchFolder, $isOwner, $restarts, $canEditProjects,
+            $byAgent,
+            $unread,
+            $waiting,
+            $scratchFolder,
+            $isOwner,
+            $restarts,
+            $canEditProjects,
         ): AgentOptionData {
             $row = $byAgent[$agent->agentId];
 

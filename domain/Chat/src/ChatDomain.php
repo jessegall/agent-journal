@@ -28,6 +28,7 @@ use Domain\Chat\Http\Loaders\SubagentsLoader;
 use Domain\Chat\Policies\DockPlacementPolicy;
 use Domain\Chat\Policies\MessagePinPolicy;
 use Domain\Chat\Support\Skills\ChatSkill;
+use Domain\Memory\MemoryDomain;
 use Domain\Questions\QuestionsDomain;
 use Domain\Sequences\SequencesDomain;
 
@@ -50,6 +51,7 @@ final class ChatDomain extends Domain implements
         return [
             SequencesDomain::class,
             QuestionsDomain::class,
+            MemoryDomain::class,
         ];
     }
 

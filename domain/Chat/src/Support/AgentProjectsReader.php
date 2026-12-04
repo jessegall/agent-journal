@@ -7,9 +7,9 @@ namespace Domain\Chat\Support;
 use App\Agents\Models\Agent;
 use App\Agents\Models\AgentProject;
 use App\Agents\Models\AgentSession;
+use App\Http\Pages\Projects\Resolvers\ProjectChoicesResolver;
 use App\Projects\ConnectionsOwnerAccess;
 use App\Projects\Models\HostMachineFolder;
-use App\Http\Pages\Projects\Resolvers\ProjectChoicesResolver;
 use Domain\Chat\Data\AgentProjectsData;
 
 final readonly class AgentProjectsReader
@@ -27,6 +27,7 @@ final readonly class AgentProjectsReader
         $folderId = $session?->host_machine_folder_id;
         $assigned = AgentProject::findOfAgent($agent->id);
         $folder = null;
+
         if ($folderId !== null) {
             $folder = HostMachineFolder::findLinkedWithId($folderId);
         }

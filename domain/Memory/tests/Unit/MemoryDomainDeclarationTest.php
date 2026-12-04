@@ -19,9 +19,13 @@ final class MemoryDomainDeclarationTest extends TestCase
     {
         $this->assertDeclares(new MemoryDomain(), [], [
             'MemoryCard',
+            'MemoryEvent',
             'MemoryRepository',
             'MemoryPage',
+            'MemoryRevised',
             'MemoryRevisionChanged',
+            'MemorySaved',
+            'MemoryWeighed',
         ]);
     }
 }

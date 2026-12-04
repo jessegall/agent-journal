@@ -1,0 +1,54 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Chat\Support\Docking;
+
+use App\Agents\Models\Agent;
+use App\Projects\Dtos\ProjectOwner;
+use Domain\Chat\Contracts\Docking\CardContext;
+use Domain\Chat\Contracts\Docking\Dockable;
+use Domain\Chat\Contracts\Docking\DockableProvider;
+use Domain\Chat\Dtos\DockDefinition;
+use Domain\Chat\Exceptions\DockSourceUnavailable;
+use Domain\Chat\Models\ActivityMark;
+use Domain\Chat\Support\Cards\ComposedCard;
+
+/**
+ * Reads the activity marks an agent's chat shows; a mark belongs to its agent's project.
+ */
+final readonly class ActivityMarkDockableProvider implements DockableProvider
+{
+    public function requireReadable(DockDefinition $definition, string $id): Dockable
+    {
+        return new DockedActivityMark($this->markOf($definition, $id));
+    }
+
+    public function ownerOf(DockDefinition $definition, string $id): ProjectOwner
+    {
+        $mark = $this->markOf($definition, $id);
+
+        $agent = Agent::findExisting($mark->actor_id);
+
+        return $agent->projectOwner();
+    }
+
+    public function cardsFor(DockDefinition $definition, array $ids, CardContext $context): array
+    {
+        $cards = [];
+
+        foreach (ActivityMark::query()->whereKey($ids)->limit(count($ids))->get() as $mark) {
+            $docked = new DockedActivityMark($mark);
+            $cards[] = new ComposedCard($docked->identifyFor($definition), $docked->composeDockCard($context));
+        }
+
+        return $cards;
+    }
+
+    private function markOf(DockDefinition $definition, string $id): ActivityMark
+    {
+        $unavailable = DockSourceUnavailable::throwing()->of($definition->type, $id);
+
+        return ActivityMark::query()->whereKey($id)->firstOr($unavailable);
+    }
+}

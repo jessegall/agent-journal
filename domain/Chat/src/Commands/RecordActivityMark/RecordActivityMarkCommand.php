@@ -1,0 +1,19 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Chat\Commands\RecordActivityMark;
+
+use App\Actors\ActorReference;
+use App\Bus\Command;
+use Domain\Chat\Enums\ActivityMarkKind;
+
+/**
+ * Marks in an agent's own chat something it did beside talking; only the chat domain's own listeners run it.
+ *
+ * @extends Command<string>
+ */
+final readonly class RecordActivityMarkCommand extends Command
+{
+    public function __construct(public ActorReference $agent, public ActivityMarkKind $kind, public string $subject) {}
+}

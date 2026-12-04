@@ -24,13 +24,16 @@ use Domain\Chat\Contracts\Docking\DockedSourceQuery as DockedSourceQueryContract
 use Domain\Chat\Contracts\Docking\DockRegistry as DockRegistrationContract;
 use Domain\Chat\Contracts\Docking\FallbackDockFinder as FallbackDockFinderContract;
 use Domain\Chat\Dtos\DockedOutput;
+use Domain\Chat\Models\ActivityMark;
 use Domain\Chat\Policies\MessagePinPolicy;
 use Domain\Chat\Queries\QuestionNotificationTargetQuery;
 use Domain\Chat\Support\ChatDepartureService;
 use Domain\Chat\Support\ChatHome;
 use Domain\Chat\Support\ChatOfAgent;
 use Domain\Chat\Support\DockedSourceQuery;
+use Domain\Chat\Support\Docking\ActivityMarkDockableProvider;
 use Domain\Chat\Support\Docking\DestinationGate;
+use Domain\Chat\Support\Docking\DockedActivityMark;
 use Domain\Chat\Support\Docking\DockedRestart;
 use Domain\Chat\Support\Docking\DockedRun;
 use Domain\Chat\Support\Docking\DockRegistry;
@@ -78,6 +81,7 @@ final class ChatServiceProvider extends ServiceProvider
     ): void {
         $docks->register(ProcessRun::linkType(), DockedRun::class, RunDockableProvider::class);
         $docks->register(AgentRestart::linkType(), DockedRestart::class, RestartDockableProvider::class);
+        $docks->register(ActivityMark::linkType(), DockedActivityMark::class, ActivityMarkDockableProvider::class);
         $docks->register(OutputDockableProvider::DOCK_TYPE, DockedOutput::class, OutputDockableProvider::class);
         $members->allow(MessagePinPolicy::class);
         $memberRoutes->open('chat.');

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Memory\Events;
 
+use App\Actors\ActorReference;
 use App\States\Contracts\Events\Event;
 
 /**
@@ -12,4 +13,8 @@ use App\States\Contracts\Events\Event;
 interface MemoryEvent extends Event
 {
     public string $memoryId { get; }
+
+    public ActorReference $owner { get; }
+
+    public int $number { get; }
 }

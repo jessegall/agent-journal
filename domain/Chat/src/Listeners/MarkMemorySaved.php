@@ -1,0 +1,29 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Chat\Listeners;
+
+use App\Bus\Contracts\CommandBus;
+use App\Bus\Contracts\Events\Listener;
+use Domain\Chat\Commands\RecordActivityMark\RecordActivityMarkCommand;
+use Domain\Chat\Enums\ActivityMarkKind;
+use Domain\Memory\Events\MemorySaved;
+
+/**
+ * An agent saved a memory: its chat shows a small mark naming the memory by its number.
+ */
+final readonly class MarkMemorySaved implements Listener
+{
+    public function __construct(private CommandBus $commands) {}
+
+    public function handle(MemorySaved $event): void
+    {
+        if (! $event->owner->isAgent()) {
+            return;
+        }
+
+        $number = (string) $event->number;
+        $this->commands->run(new RecordActivityMarkCommand($event->owner, ActivityMarkKind::MemorySaved, $number));
+    }
+}

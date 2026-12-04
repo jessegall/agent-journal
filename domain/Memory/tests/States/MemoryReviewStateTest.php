@@ -93,7 +93,7 @@ final class MemoryReviewStateTest extends TestCase
     {
         $agentId = $this->journal->agentCalled($agent)->id;
 
-        return new MemoryWeighed('memory', ActorReference::forAgent($agentId));
+        return new MemoryWeighed('memory', ActorReference::forAgent($agentId), 1);
     }
 
     private function reviewOf(string $agent): AgentState

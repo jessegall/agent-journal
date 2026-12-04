@@ -27,11 +27,13 @@ final readonly class RemoveScriptEditorChatHandler implements CommandHandler
         Profile::findLockedByKey($command->profile);
         $owner = $command->dispatchedBy();
         $binding = ScriptEditorBinding::findLockedCurrentFor($command->profile, $owner->id);
+
         if ($binding === null || $binding->id !== $command->placement) {
             throw ProfileDraftRefused::scriptEditorNotBound();
         }
 
         yield new RetireAgentCommand($binding->agent_id);
+
         yield new LeaveInboxCommand($binding->inbox_id, [$owner, ActorReference::forAgent($binding->agent_id)]);
         $binding->remove($this->clock->now());
 

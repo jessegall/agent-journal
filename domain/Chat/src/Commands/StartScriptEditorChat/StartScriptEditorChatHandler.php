@@ -36,12 +36,14 @@ final readonly class StartScriptEditorChatHandler implements CommandHandler
     public function handle(StartScriptEditorChatCommand $command): Generator
     {
         $profile = Profile::findLockedByKey($command->profile);
+
         if ($profile->isRetired()) {
             throw ProfileDraftRefused::scriptEditorNotBound();
         }
 
         $owner = $command->dispatchedBy();
         $current = ScriptEditorBinding::findLockedCurrentFor($command->profile, $owner->id);
+
         if ($current !== null) {
             return $current->id;
         }
@@ -58,8 +60,10 @@ final readonly class StartScriptEditorChatHandler implements CommandHandler
     private function startFor(ProfileKey $profile): AgentStart
     {
         $base = ProfileBase::scriptEditor();
+
         foreach ($this->drivers->containerDrivers() as $driver) {
             $account = $this->accounts->startAccountOf($driver->key());
+
             if ($account === null) {
                 continue;
             }

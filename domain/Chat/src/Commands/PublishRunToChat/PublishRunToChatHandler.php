@@ -39,6 +39,7 @@ final readonly class PublishRunToChatHandler extends ChatCommandHandler
         yield new DockSourceCommand($chat, ProcessRun::linkType(), $run->id);
 
         yield new CreateChatMessageCommand($chat, ProcessRun::linkType(), $run->id, ChatMessageType::Event);
+
         return null;
     }
 }
