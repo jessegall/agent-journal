@@ -1920,6 +1920,12 @@
         "module": "generated/types/connections/index.ts"
     },
     {
+        "class": "App\\Projects\\Data\\ProjectChoiceData",
+        "owner": "core",
+        "symbol": "ProjectChoiceData",
+        "module": "generated/types/core/index.ts"
+    },
+    {
         "class": "App\\Projects\\Data\\ProjectData",
         "owner": "core",
         "symbol": "ProjectData",
@@ -3213,6 +3219,12 @@
         "class": "Domain\\Chat\\Data\\AgentPageData",
         "owner": "chat",
         "symbol": "AgentPageData",
+        "module": "generated/types/chat/index.ts"
+    },
+    {
+        "class": "Domain\\Chat\\Data\\AgentProjectsData",
+        "owner": "chat",
+        "symbol": "AgentProjectsData",
         "module": "generated/types/chat/index.ts"
     },
     {

@@ -354,7 +354,7 @@ readonly hostMachineName: string,
 readonly path: string,
 readonly createdAt: string | null,
 };
-export type Icon = 'home' | 'speech' | 'plan' | 'todos' | 'rules' | 'docs' | 'activity' | 'accounts' | 'connections' | 'sequence' | 'clock' | 'settings' | 'agents' | 'skill' | 'folder' | 'file' | 'back';
+export type Icon = 'home' | 'speech' | 'plan' | 'todos' | 'rules' | 'docs' | 'activity' | 'accounts' | 'connections' | 'sequence' | 'clock' | 'settings' | 'agents' | 'skill' | 'folder' | 'file' | 'back' | 'plus';
 export type InboxMemberResource = {
 readonly id: string,
 readonly inboxId: string,
@@ -965,6 +965,13 @@ readonly name: string,
 readonly line: string,
 readonly worksHere: boolean,
 readonly mode: WorkspaceMode | null,
+readonly isMain: boolean,
+};
+export type ProjectChoiceData = {
+readonly id: string,
+readonly label: string,
+readonly isReady: boolean,
+readonly allowsWorktrees: boolean,
 };
 export type ProjectData = {
 readonly id: string,
