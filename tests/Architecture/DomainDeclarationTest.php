@@ -29,7 +29,6 @@ final class DomainDeclarationTest extends TestCase
      * The starter-kit files that exist today, relative to app; new behaviour lives in a domain.
      */
     private const array STARTER_KIT_FILES = [
-        'Http/Controllers/Controller.php',
         'Providers/AppServiceProvider.php',
     ];
 

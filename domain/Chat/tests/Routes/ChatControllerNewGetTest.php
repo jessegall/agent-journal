@@ -23,7 +23,7 @@ use Tests\Support\Seeding\TestJournal;
  * no conversation; reading it opens no chat.
  */
 #[TestsRoute('GET', 'chat.new-chat')]
-final class ChatControllerNewChatGetTest extends GuardedRouteEntryTestCase
+final class ChatControllerNewGetTest extends GuardedRouteEntryTestCase
 {
     public function test_each_project_choice_carries_the_list_item_it_is_drawn_with(): void
     {

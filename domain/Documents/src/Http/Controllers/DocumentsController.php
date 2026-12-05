@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Documents\Http\Controllers;
 
+use App\Http\Controllers\JournalController;
 use Domain\Documents\Http\Pages\Documents\DocumentDetailsPage;
 use Domain\Documents\Http\Pages\Documents\DocumentHistoryPage;
 use Domain\Documents\Http\Pages\Documents\DocumentLinksPage;
@@ -13,54 +14,55 @@ use Domain\Documents\Http\Pages\Documents\ReportDetailsPage;
 use Domain\Documents\Http\Pages\Documents\ReportLinksPage;
 use Domain\Documents\Http\Pages\Documents\ReportTextPage;
 use Domain\Documents\Http\Pages\Revision\RevisionPage;
+use Inertia\Response;
 
 /**
  * The Documents page, rendered from its page object.
  */
-final readonly class DocumentsController
+final readonly class DocumentsController extends JournalController
 {
-    public function index(): DocumentsIndexPage
+    public function index(): Response
     {
-        return DocumentsIndexPage::from();
+        return $this->renderPage(DocumentsIndexPage::class);
     }
 
-    public function document(): DocumentTextPage
+    public function document(): Response
     {
-        return DocumentTextPage::from();
+        return $this->renderPage(DocumentTextPage::class);
     }
 
-    public function documentHistory(): DocumentHistoryPage
+    public function documentHistory(): Response
     {
-        return DocumentHistoryPage::from();
+        return $this->renderPage(DocumentHistoryPage::class);
     }
 
-    public function documentLinks(): DocumentLinksPage
+    public function documentLinks(): Response
     {
-        return DocumentLinksPage::from();
+        return $this->renderPage(DocumentLinksPage::class);
     }
 
-    public function documentDetails(): DocumentDetailsPage
+    public function documentDetails(): Response
     {
-        return DocumentDetailsPage::from();
+        return $this->renderPage(DocumentDetailsPage::class);
     }
 
-    public function report(): ReportTextPage
+    public function report(): Response
     {
-        return ReportTextPage::from();
+        return $this->renderPage(ReportTextPage::class);
     }
 
-    public function reportLinks(): ReportLinksPage
+    public function reportLinks(): Response
     {
-        return ReportLinksPage::from();
+        return $this->renderPage(ReportLinksPage::class);
     }
 
-    public function reportDetails(): ReportDetailsPage
+    public function reportDetails(): Response
     {
-        return ReportDetailsPage::from();
+        return $this->renderPage(ReportDetailsPage::class);
     }
 
-    public function revision(): RevisionPage
+    public function revision(): Response
     {
-        return RevisionPage::from();
+        return $this->renderPage(RevisionPage::class);
     }
 }

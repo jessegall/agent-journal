@@ -5,14 +5,15 @@ declare(strict_types=1);
 namespace App\Http\Controllers;
 
 use App\Http\Pages\Settings\SettingsPage;
+use Inertia\Response;
 
 /**
  * The Settings page, rendered from its page object.
  */
-final readonly class SettingsController
+final readonly class SettingsController extends JournalController
 {
-    public function __invoke(): SettingsPage
+    public function __invoke(): Response
     {
-        return SettingsPage::from();
+        return $this->renderPage(SettingsPage::class);
     }
 }

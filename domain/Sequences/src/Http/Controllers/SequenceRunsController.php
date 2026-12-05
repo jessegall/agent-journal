@@ -4,15 +4,17 @@ declare(strict_types=1);
 
 namespace Domain\Sequences\Http\Controllers;
 
+use App\Http\Controllers\JournalController;
 use Domain\Sequences\Http\Pages\Sequences\Runs\SequenceRunsPage;
+use Inertia\Response;
 
 /**
  * The sequence runs page, rendered from its page object: the runs list or one run.
  */
-final readonly class SequenceRunsController
+final readonly class SequenceRunsController extends JournalController
 {
-    public function __invoke(): SequenceRunsPage
+    public function __invoke(): Response
     {
-        return SequenceRunsPage::from();
+        return $this->renderPage(SequenceRunsPage::class);
     }
 }

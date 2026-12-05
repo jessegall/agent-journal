@@ -4,33 +4,35 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Agents;
 
+use App\Http\Controllers\JournalController;
 use App\Http\Pages\Agents\AgentGeneralPage;
 use App\Http\Pages\Agents\AgentSessionsPage;
 use App\Http\Pages\Agents\AgentsIndexPage;
 use App\Http\Pages\Agents\AgentSubagentsPage;
+use Inertia\Response;
 
 /**
  * The Agents page, on its own address and with an agent read beside the list, rendered from its page object.
  */
-final readonly class AgentsController
+final readonly class AgentsController extends JournalController
 {
-    public function index(): AgentsIndexPage
+    public function index(): Response
     {
-        return AgentsIndexPage::from();
+        return $this->renderPage(AgentsIndexPage::class);
     }
 
-    public function general(): AgentGeneralPage
+    public function general(): Response
     {
-        return AgentGeneralPage::from();
+        return $this->renderPage(AgentGeneralPage::class);
     }
 
-    public function sessions(): AgentSessionsPage
+    public function sessions(): Response
     {
-        return AgentSessionsPage::from();
+        return $this->renderPage(AgentSessionsPage::class);
     }
 
-    public function subagents(): AgentSubagentsPage
+    public function subagents(): Response
     {
-        return AgentSubagentsPage::from();
+        return $this->renderPage(AgentSubagentsPage::class);
     }
 }

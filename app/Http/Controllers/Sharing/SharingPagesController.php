@@ -4,41 +4,43 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Sharing;
 
+use App\Http\Controllers\JournalController;
 use App\Http\Pages\Gateways\GatewaysPage;
 use App\Http\Pages\Share\ShareAuditPage;
 use App\Http\Pages\Share\ShareDetailsPage;
 use App\Http\Pages\Shares\Preview\SharePreviewPage;
 use App\Http\Pages\Shares\SharesPage;
 use App\Http\Requests\Sharing\ShareRequest;
+use Inertia\Response;
 
 /**
  * The Sharing pages, rendered from their page objects: the shares, the owner's preview of sharing a record, and the
  * share gateways.
  */
-final readonly class SharingPagesController
+final readonly class SharingPagesController extends JournalController
 {
-    public function shares(): SharesPage
+    public function shares(): Response
     {
-        return SharesPage::from();
+        return $this->renderPage(SharesPage::class);
     }
 
-    public function preview(): SharePreviewPage
+    public function preview(): Response
     {
-        return SharePreviewPage::from();
+        return $this->renderPage(SharePreviewPage::class);
     }
 
-    public function gateways(): GatewaysPage
+    public function gateways(): Response
     {
-        return GatewaysPage::from();
+        return $this->renderPage(GatewaysPage::class);
     }
 
-    public function share(ShareRequest $request): ShareDetailsPage
+    public function share(ShareRequest $request): Response
     {
-        return ShareDetailsPage::from();
+        return $this->renderPage(ShareDetailsPage::class);
     }
 
-    public function shareAudit(ShareRequest $request): ShareAuditPage
+    public function shareAudit(ShareRequest $request): Response
     {
-        return ShareAuditPage::from();
+        return $this->renderPage(ShareAuditPage::class);
     }
 }

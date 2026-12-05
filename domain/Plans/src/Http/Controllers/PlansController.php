@@ -4,39 +4,41 @@ declare(strict_types=1);
 
 namespace Domain\Plans\Http\Controllers;
 
+use App\Http\Controllers\JournalController;
 use Domain\Plans\Http\Pages\Plans\PlanGraphPage;
 use Domain\Plans\Http\Pages\Plans\PlanPhasePage;
 use Domain\Plans\Http\Pages\Plans\PlansIndexPage;
 use Domain\Plans\Http\Pages\Plans\PlanTaskPage;
 use Domain\Plans\Http\Pages\Plans\PlanTasksPage;
+use Inertia\Response;
 
 /**
  * The Plans pages, each rendered from its page object.
  */
-final readonly class PlansController
+final readonly class PlansController extends JournalController
 {
-    public function index(): PlansIndexPage
+    public function index(): Response
     {
-        return PlansIndexPage::from();
+        return $this->renderPage(PlansIndexPage::class);
     }
 
-    public function plan(): PlanTasksPage
+    public function plan(): Response
     {
-        return PlanTasksPage::from();
+        return $this->renderPage(PlanTasksPage::class);
     }
 
-    public function graph(): PlanGraphPage
+    public function graph(): Response
     {
-        return PlanGraphPage::from();
+        return $this->renderPage(PlanGraphPage::class);
     }
 
-    public function phase(): PlanPhasePage
+    public function phase(): Response
     {
-        return PlanPhasePage::from();
+        return $this->renderPage(PlanPhasePage::class);
     }
 
-    public function task(): PlanTaskPage
+    public function task(): Response
     {
-        return PlanTaskPage::from();
+        return $this->renderPage(PlanTaskPage::class);
     }
 }

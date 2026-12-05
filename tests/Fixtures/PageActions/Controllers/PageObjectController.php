@@ -12,4 +12,9 @@ final readonly class PageObjectController
     {
         return HomePage::from();
     }
+
+    public function built(): mixed
+    {
+        return new HomePage();
+    }
 }

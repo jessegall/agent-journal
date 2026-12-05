@@ -6,19 +6,20 @@ namespace App\Http\Controllers;
 
 use App\Http\Pages\Profiles\ProfileShowPage;
 use App\Http\Pages\Profiles\ProfilesIndexPage;
+use Inertia\Response;
 
 /**
  * The Profiles pages: the list on its own address, and one profile read beside it at its own.
  */
-final readonly class ProfilesController
+final readonly class ProfilesController extends JournalController
 {
-    public function index(): ProfilesIndexPage
+    public function index(): Response
     {
-        return ProfilesIndexPage::from();
+        return $this->renderPage(ProfilesIndexPage::class);
     }
 
-    public function profile(): ProfileShowPage
+    public function profile(): Response
     {
-        return ProfileShowPage::from();
+        return $this->renderPage(ProfileShowPage::class);
     }
 }

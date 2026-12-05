@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Http\Controllers;
 
+use App\Http\Controllers\JournalController;
 use Domain\Tasks\Http\Pages\Tasks\TaskBriefExcerptPage;
 use Domain\Tasks\Http\Pages\Tasks\TaskBriefPage;
 use Domain\Tasks\Http\Pages\Tasks\TaskCommentsPage;
@@ -11,44 +12,45 @@ use Domain\Tasks\Http\Pages\Tasks\TaskLogsPage;
 use Domain\Tasks\Http\Pages\Tasks\TaskProofsPage;
 use Domain\Tasks\Http\Pages\Tasks\TasksIndexPage;
 use Domain\Tasks\Http\Pages\Tasks\TaskWaitsPage;
+use Inertia\Response;
 
 /**
  * The Tasks pages: the list alone, and one task at each of its tabs.
  */
-final readonly class TasksController
+final readonly class TasksController extends JournalController
 {
-    public function index(): TasksIndexPage
+    public function index(): Response
     {
-        return TasksIndexPage::from();
+        return $this->renderPage(TasksIndexPage::class);
     }
 
-    public function waits(): TaskWaitsPage
+    public function waits(): Response
     {
-        return TaskWaitsPage::from();
+        return $this->renderPage(TaskWaitsPage::class);
     }
 
-    public function logs(): TaskLogsPage
+    public function logs(): Response
     {
-        return TaskLogsPage::from();
+        return $this->renderPage(TaskLogsPage::class);
     }
 
-    public function proofs(): TaskProofsPage
+    public function proofs(): Response
     {
-        return TaskProofsPage::from();
+        return $this->renderPage(TaskProofsPage::class);
     }
 
-    public function comments(): TaskCommentsPage
+    public function comments(): Response
     {
-        return TaskCommentsPage::from();
+        return $this->renderPage(TaskCommentsPage::class);
     }
 
-    public function brief(): TaskBriefPage
+    public function brief(): Response
     {
-        return TaskBriefPage::from();
+        return $this->renderPage(TaskBriefPage::class);
     }
 
-    public function briefExcerpt(): TaskBriefExcerptPage
+    public function briefExcerpt(): Response
     {
-        return TaskBriefExcerptPage::from();
+        return $this->renderPage(TaskBriefExcerptPage::class);
     }
 }

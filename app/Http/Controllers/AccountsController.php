@@ -8,29 +8,30 @@ use App\Http\Pages\Accounts\AccountRenewalPage;
 use App\Http\Pages\Accounts\AccountShowPage;
 use App\Http\Pages\Accounts\AccountsIndexPage;
 use App\Http\Pages\Accounts\AccountsNewPage;
+use Inertia\Response;
 
 /**
  * The Accounts pages: the list alone, the add-account sign-in, an account signed in again, and one account.
  */
-final readonly class AccountsController
+final readonly class AccountsController extends JournalController
 {
-    public function index(): AccountsIndexPage
+    public function index(): Response
     {
-        return AccountsIndexPage::from();
+        return $this->renderPage(AccountsIndexPage::class);
     }
 
-    public function new(): AccountsNewPage
+    public function new(): Response
     {
-        return AccountsNewPage::from();
+        return $this->renderPage(AccountsNewPage::class);
     }
 
-    public function renewal(): AccountRenewalPage
+    public function renewal(): Response
     {
-        return AccountRenewalPage::from();
+        return $this->renderPage(AccountRenewalPage::class);
     }
 
-    public function account(): AccountShowPage
+    public function account(): Response
     {
-        return AccountShowPage::from();
+        return $this->renderPage(AccountShowPage::class);
     }
 }

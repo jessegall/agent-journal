@@ -111,6 +111,8 @@ final class SettingsPage extends ListPageLayout
         public readonly ClosureLazy|array $groups,
         #[Hidden, FromContainer(SettingsListItems::class)]
         public readonly SettingsListItems $listItems,
+        #[Hidden, FromContainer(LivePageProps::class)]
+        public readonly LivePageProps $live,
     ) {}
 
     /**
@@ -168,7 +170,7 @@ final class SettingsPage extends ListPageLayout
      *
      * @return array<string, mixed>
      */
-    protected function extraProps(LivePageProps $live): array
+    public function with(): array
     {
         $data = match ($this->section) {
             'services' => PageData::Services,
@@ -177,9 +179,9 @@ final class SettingsPage extends ListPageLayout
         };
 
         if ($data === null) {
-            return [];
+            return parent::with();
         }
 
-        return [$data->value => $live->version($data)];
+        return [...parent::with(), $data->value => $this->live->version($data)];
     }
 }

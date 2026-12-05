@@ -55,6 +55,8 @@ final class NewChatPage extends PageObject
         public readonly ProjectDialogProps $dialog,
         #[Resolver(AccountAddFormResolver::class, live: LiveEvents::PAGE_CHANGES)]
         public readonly OptionalProp|AccountListData $addAccountForm,
+        #[Hidden, FromContainer(LivePageProps::class)]
+        public readonly LivePageProps $live,
     ) {}
 
     public function component(): string
@@ -67,13 +69,14 @@ final class NewChatPage extends PageObject
      *
      * @return array<string, mixed>
      */
-    protected function extraProps(LivePageProps $live): array
+    public function with(): array
     {
         $receipts = PageData::SignInReceipts;
 
         return [
+            ...parent::with(),
             ...$this->dialog->onRequest(),
-            $receipts->value => $live->version($receipts),
+            $receipts->value => $this->live->version($receipts),
         ];
     }
 

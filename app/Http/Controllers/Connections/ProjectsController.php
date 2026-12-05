@@ -4,22 +4,24 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Connections;
 
+use App\Http\Controllers\JournalController;
 use App\Http\Pages\Projects\ProjectShowPage;
 use App\Http\Pages\Projects\ProjectsIndexPage;
+use Inertia\Response;
 
 /**
  * The Projects page, rendered from its page object: the projects with the one shown, or at its link address the
  * connected projects beside them.
  */
-final readonly class ProjectsController
+final readonly class ProjectsController extends JournalController
 {
-    public function index(): ProjectsIndexPage
+    public function index(): Response
     {
-        return ProjectsIndexPage::from();
+        return $this->renderPage(ProjectsIndexPage::class);
     }
 
-    public function project(): ProjectShowPage
+    public function project(): Response
     {
-        return ProjectShowPage::from();
+        return $this->renderPage(ProjectShowPage::class);
     }
 }

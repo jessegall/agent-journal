@@ -6,19 +6,21 @@ namespace App\Http\Controllers\Setups;
 
 use App\Bus\Attributes\Dispatches;
 use App\Bus\Contracts\CommandBus;
+use App\Http\Controllers\JournalController;
 use App\Http\Pages\Setups\SetupsPage;
 use App\Setups\Commands\OfferSetups\OfferSetupsCommand;
+use Inertia\Response;
 
 /**
  * Settings › Setups: every setup the journal offers the owner is offered first, so the list holds them all.
  */
-final readonly class SetupsController
+final readonly class SetupsController extends JournalController
 {
     #[Dispatches(OfferSetupsCommand::class)]
-    public function __invoke(CommandBus $commands): SetupsPage
+    public function __invoke(CommandBus $commands): Response
     {
         $commands->run(new OfferSetupsCommand());
 
-        return SetupsPage::from();
+        return $this->renderPage(SetupsPage::class);
     }
 }

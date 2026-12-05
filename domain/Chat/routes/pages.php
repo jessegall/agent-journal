@@ -29,15 +29,15 @@ use Domain\Chat\Http\Controllers\UndockController;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware(['web', 'auth', 'journal.user', 'journal.domain:Chat'])->group(function (): void {
-    Route::get('chats', [ChatController::class, 'home'])
+    Route::get('chats', [ChatController::class, 'index'])
         ->name('chat.home')
         ->defaults(DeclaredPages::PAGE_MARK, true);
 
-    Route::get('chats/new', [ChatController::class, 'newChat'])
+    Route::get('chats/new', [ChatController::class, 'new'])
         ->name('chat.new-chat')
         ->defaults(DeclaredPages::PAGE_MARK, true);
 
-    Route::get('chats/{conversation}', [ChatController::class, 'conversation'])
+    Route::get('chats/{conversation}', [ChatController::class, 'chat'])
         ->name('chat.conversation')
         ->defaults(DeclaredPages::PAGE_MARK, true);
 

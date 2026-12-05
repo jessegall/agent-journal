@@ -4,21 +4,23 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Skills;
 
+use App\Http\Controllers\JournalController;
 use App\Http\Pages\Skills\SkillShowPage;
 use App\Http\Pages\Skills\SkillsIndexPage;
+use Inertia\Response;
 
 /**
  * The Skills page, rendered from its page object, with the skill its address names read beside the list.
  */
-final readonly class SkillsController
+final readonly class SkillsController extends JournalController
 {
-    public function index(): SkillsIndexPage
+    public function index(): Response
     {
-        return SkillsIndexPage::from();
+        return $this->renderPage(SkillsIndexPage::class);
     }
 
-    public function skill(): SkillShowPage
+    public function skill(): Response
     {
-        return SkillShowPage::from();
+        return $this->renderPage(SkillShowPage::class);
     }
 }

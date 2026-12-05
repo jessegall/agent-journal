@@ -25,6 +25,8 @@ use App\Scripts\Data\ScriptTestPanelData;
 use Inertia\LiveProp;
 use Inertia\OptionalProp;
 use Spatie\LaravelData\Attributes\Computed;
+use Spatie\LaravelData\Attributes\FromContainer;
+use Spatie\LaravelData\Attributes\Hidden;
 use Spatie\LaravelData\Data;
 use Spatie\LaravelData\Optional;
 use Spatie\LaravelData\Support\Lazy\InertiaDeferred;
@@ -233,6 +235,8 @@ final class ProfileScriptPage extends PageObject
         #[LiteralTypeScriptType('unknown')]
         #[Resolver(ScriptEditorConversationResolver::class, live: LiveEvents::PAGE_CHANGES)]
         public readonly LiveProp|OptionalProp|Data|null $editorConversation,
+        #[Hidden, FromContainer(LivePageProps::class)]
+        public readonly LivePageProps $live,
     ) {}
 
     public function title(): string
@@ -250,9 +254,9 @@ final class ProfileScriptPage extends PageObject
      *
      * @return array<string, mixed>
      */
-    protected function extraProps(LivePageProps $live): array
+    public function with(): array
     {
-        return ['tests' => $live->readOn(PageData::ScriptTests, fn () => $this->tests)];
+        return [...parent::with(), 'tests' => $this->live->readOn(PageData::ScriptTests, fn () => $this->tests)];
     }
 
     protected function tabTitle(): string

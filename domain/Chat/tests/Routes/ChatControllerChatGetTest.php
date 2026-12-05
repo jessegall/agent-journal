@@ -19,7 +19,7 @@ use Tests\Support\Seeding\TestJournal;
  * The owner opens a chat on its own page, by its inbox.
  */
 #[TestsRoute('GET', 'chat.conversation')]
-final class ChatControllerConversationGetTest extends GuardedRouteEntryTestCase
+final class ChatControllerChatGetTest extends GuardedRouteEntryTestCase
 {
     public function test_the_page_reads_the_chat_its_address_names(): void
     {
@@ -36,6 +36,32 @@ final class ChatControllerConversationGetTest extends GuardedRouteEntryTestCase
                 ->where('chat.conversation.inboxId', $inbox->id)
                 ->where('chat.conversation.agentId', $this->journal->agentCalled('Agent 2')->id)
                 ->missing('panel')
+                ->etc());
+    }
+
+    public function test_the_chat_offers_the_account_wizard_while_no_account_is_signed_in(): void
+    {
+        $this->journal->owner()->installProfiles()->idleAgent('Agent 2', 'agent');
+        $inbox = $this->journal->fixtures(ChatFixtures::class)->pairChatBetween('Owner', 'Agent 2')
+            ->pairChatOf('Owner', 'Agent 2');
+
+        $this->actingAs($this->journal->ownerUser())
+            ->get(route('chat.conversation', ['conversation' => $inbox->id]))
+            ->assertInertia(fn (AssertableInertia $page) => $page->component(ChatPage::COMPONENT)
+                ->where('chat.addAccountAddress', route('accounts.new', [], false))
+                ->etc());
+    }
+
+    public function test_the_chat_offers_no_account_wizard_once_an_account_is_signed_in(): void
+    {
+        $this->journal->owner()->installProfiles()->account('Work')->idleAgent('Agent 2', 'agent');
+        $inbox = $this->journal->fixtures(ChatFixtures::class)->pairChatBetween('Owner', 'Agent 2')
+            ->pairChatOf('Owner', 'Agent 2');
+
+        $this->actingAs($this->journal->ownerUser())
+            ->get(route('chat.conversation', ['conversation' => $inbox->id]))
+            ->assertInertia(fn (AssertableInertia $page) => $page->component(ChatPage::COMPONENT)
+                ->missing('chat.addAccountAddress')
                 ->etc());
     }
 

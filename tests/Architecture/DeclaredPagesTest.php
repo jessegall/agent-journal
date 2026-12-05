@@ -24,10 +24,10 @@ final class DeclaredPagesTest extends TestCase
     private const string HOW_TO_FIX = 'Render the page from the controller of a page route in its owner\'s route file.';
 
     /**
-     * The one render allowed beside the page routes' controllers: the sign-in page, which sits outside the journal.
+     * The one render allowed beside the page routes' controllers: JournalController::renderPage, which every one calls.
      */
     private const array ALLOWED = [
-        'app/Http/Controllers/Web/LoginController.php render',
+        'app/Http/Controllers/JournalController.php render',
     ];
 
     public function test_a_render_is_caught(): void

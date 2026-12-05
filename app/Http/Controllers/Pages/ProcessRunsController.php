@@ -4,27 +4,29 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Pages;
 
+use App\Http\Controllers\JournalController;
 use App\Http\Pages\Run\RunPage;
 use App\Http\Pages\RunList\RunListPage;
 use App\Http\Pages\RunOutcome\RunOutcomePage;
+use Inertia\Response;
 
 /**
  * The process runs pages, rendered from their page objects: the runs, one run, and a run's outcome.
  */
-final readonly class ProcessRunsController
+final readonly class ProcessRunsController extends JournalController
 {
-    public function runs(): RunListPage
+    public function runs(): Response
     {
-        return RunListPage::from();
+        return $this->renderPage(RunListPage::class);
     }
 
-    public function run(): RunPage
+    public function run(): Response
     {
-        return RunPage::from();
+        return $this->renderPage(RunPage::class);
     }
 
-    public function outcome(): RunOutcomePage
+    public function outcome(): Response
     {
-        return RunOutcomePage::from();
+        return $this->renderPage(RunOutcomePage::class);
     }
 }

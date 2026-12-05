@@ -4,10 +4,11 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Support;
 
+use App\Http\Pages\PageObject;
 use Inertia\Inertia;
-use Inertia\Response;
 use PhpParser\Node;
 use PhpParser\Node\Expr\MethodCall;
+use PhpParser\Node\Expr\New_;
 use PhpParser\Node\Expr\PropertyFetch;
 use PhpParser\Node\Expr\StaticCall;
 use PhpParser\Node\Expr\Variable;
@@ -18,12 +19,12 @@ use PhpParser\NodeFinder;
 use Tests\Support\ScanCache\FileScan;
 
 /**
- * Where a file renders an Inertia page itself, by line: a method typed to return Inertia's response, a call of the
- * response factory's render, or the Inertia facade's render. A page action returns its page object instead.
+ * Where a file renders a page past JournalController::renderPage, by line: Inertia's render called, a page object
+ * built with from() or new, or a method typed to return a page object.
  *
  * @implements FileScan<int>
  */
-final readonly class InertiaRenders implements FileScan
+final readonly class PageRendersByHand implements FileScan
 {
     /**
      * What the code calls Inertia's response factory.
@@ -32,41 +33,56 @@ final readonly class InertiaRenders implements FileScan
 
     public function key(): string
     {
-        return 'inertia-renders-1';
+        return 'page-renders-by-hand-1';
     }
 
     public function resultsIn(ParsedFile $file): array
     {
         $finder = new NodeFinder();
         $methods = $finder->findInstanceOf($file->statements, ClassMethod::class);
-        $typed = array_filter($methods, $this->returnsInertiaResponse(...));
-        $calls = $finder->find($file->statements, $this->rendersPage(...));
+        $typed = array_filter($methods, $this->returnsPageObject(...));
+        $calls = $finder->find($file->statements, $this->rendersByHand(...));
         $lines = array_map($this->lineOf(...), [...$typed, ...$calls]);
         sort($lines);
 
         return array_values(array_unique($lines));
     }
 
-    private function returnsInertiaResponse(ClassMethod $method): bool
+    private function returnsPageObject(ClassMethod $method): bool
     {
         $returnType = $method->returnType === null ? [] : [$method->returnType];
         $names = new NodeFinder()->findInstanceOf($returnType, Name::class);
 
-        return array_any($names, $this->namesInertiaResponse(...));
+        return array_any($names, $this->namesPageObject(...));
     }
 
-    private function namesInertiaResponse(Name $name): bool
+    private function rendersByHand(Node $node): bool
     {
-        return $name->toString() === Response::class;
-    }
+        if ($node instanceof New_) {
+            return $node->class instanceof Name && $this->namesPageObject($node->class);
+        }
 
-    private function rendersPage(Node $node): bool
-    {
         if ($node instanceof StaticCall) {
-            return $node->class instanceof Name && $node->class->toString() === Inertia::class && $this->isRender($node->name);
+            return $node->class instanceof Name && $this->isPageCall($node->class, $node->name);
         }
 
         return $node instanceof MethodCall && $this->isRender($node->name) && $this->isFactory($node->var);
+    }
+
+    /**
+     * Inertia's facade rendering, or a page object made with from().
+     */
+    private function isPageCall(Name $class, Node $method): bool
+    {
+        $isInertiaRender = $class->toString() === Inertia::class && $this->isRender($method);
+        $isPageMade = $this->namesPageObject($class) && $method instanceof Identifier && $method->toString() === 'from';
+
+        return $isInertiaRender || $isPageMade;
+    }
+
+    private function namesPageObject(Name $name): bool
+    {
+        return is_subclass_of($name->toString(), PageObject::class);
     }
 
     private function isRender(Node $name): bool

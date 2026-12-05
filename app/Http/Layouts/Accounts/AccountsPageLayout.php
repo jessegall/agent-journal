@@ -44,6 +44,8 @@ abstract class AccountsPageLayout extends ListPageLayout
         public readonly string|null $back,
         #[Hidden, FromContainer(AccountList::class)]
         public readonly AccountList $accounts,
+        #[Hidden, FromContainer(LivePageProps::class)]
+        public readonly LivePageProps $live,
     ) {}
 
     public function component(): string
@@ -54,11 +56,11 @@ abstract class AccountsPageLayout extends ListPageLayout
     /**
      * @return array<string, mixed>
      */
-    protected function extraProps(LivePageProps $live): array
+    public function with(): array
     {
         $receipts = PageData::SignInReceipts;
 
-        return [$receipts->value => $live->version($receipts)];
+        return [...parent::with(), $receipts->value => $this->live->version($receipts)];
     }
 
     protected function title(): string
