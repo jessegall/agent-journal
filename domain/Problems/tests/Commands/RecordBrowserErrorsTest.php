@@ -7,7 +7,7 @@ namespace Domain\Problems\Tests\Commands;
 use App\Installation\Dtos\InstallationProblemSnapshot;
 use Carbon\CarbonImmutable;
 use Domain\Problems\Commands\ReconcileProblem\ReconcileProblemCommand;
-use Domain\Problems\Commands\RecordBrowserError\RecordBrowserErrorCommand;
+use Domain\Problems\Commands\RecordBrowserErrors\RecordBrowserErrorsCommand;
 use Domain\Problems\Dtos\BrowserError;
 use Domain\Problems\Enums\ProblemSeverity;
 use Domain\Problems\Enums\ProblemStatus;
@@ -18,11 +18,11 @@ use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\RefreshHookDatabase;
 
 /**
- * An error from the owner's browser opens one problem per message and source, the same error again changes nothing,
+ * Errors from the owner's browser open one problem per message and source, the same error again changes nothing,
  * and the problem scan leaves it open.
  */
-#[TestsCommand(RecordBrowserErrorCommand::class)]
-final class RecordBrowserErrorTest extends TestCase
+#[TestsCommand(RecordBrowserErrorsCommand::class)]
+final class RecordBrowserErrorsTest extends TestCase
 {
     use RefreshHookDatabase;
 
@@ -41,9 +41,9 @@ final class RecordBrowserErrorTest extends TestCase
     {
         $error = new BrowserError(self::MESSAGE, self::SOURCE);
 
-        $this->journal->asOwner($error->command());
+        $this->journal->asOwner(new RecordBrowserErrorsCommand([$error]));
         $opened = $this->activeFor($error);
-        $this->journal->asOwner($error->command());
+        $this->journal->asOwner(new RecordBrowserErrorsCommand([$error]));
 
         $this->assertSame(
             [ProblemSeverity::Error, ProblemStatus::Open, 1, 1],
@@ -51,11 +51,13 @@ final class RecordBrowserErrorTest extends TestCase
         );
     }
 
-    public function test_another_message_or_source_is_another_problem(): void
+    public function test_one_report_opens_a_problem_for_each_message_and_source(): void
     {
-        $this->journal->asOwner(new BrowserError(self::MESSAGE, self::SOURCE)->command());
-        $this->journal->asOwner(new BrowserError('TypeError: y is undefined', self::SOURCE)->command());
-        $this->journal->asOwner(new BrowserError(self::MESSAGE, 'resources/js/app.ts:40')->command());
+        $this->journal->asOwner(new RecordBrowserErrorsCommand([
+            new BrowserError(self::MESSAGE, self::SOURCE),
+            new BrowserError('TypeError: y is undefined', self::SOURCE),
+            new BrowserError(self::MESSAGE, 'resources/js/app.ts:40'),
+        ]));
 
         $this->assertSame(3, $this->activeCount());
     }
@@ -63,7 +65,7 @@ final class RecordBrowserErrorTest extends TestCase
     public function test_the_problem_scan_leaves_a_browser_error_open(): void
     {
         $error = new BrowserError(self::MESSAGE, self::SOURCE);
-        $this->journal->asOwner($error->command());
+        $this->journal->asOwner(new RecordBrowserErrorsCommand([$error]));
         $now = CarbonImmutable::parse('2026-12-05T22:00:00Z');
         $scan = ProblemScanContext::at($now, $this->emptySnapshot($now));
         $subject = $this->activeFor($error)->observation->subject;

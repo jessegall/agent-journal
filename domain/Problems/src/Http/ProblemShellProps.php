@@ -21,6 +21,8 @@ use Domain\Problems\Support\ProblemHelp;
 use Illuminate\Http\Request;
 use Inertia\LiveProp;
 use Inertia\OptionalProp;
+use Inertia\ScrollMetadata;
+use Inertia\ScrollProp;
 
 /**
  * The owner's problems on every page: the pill's summary, read again on every page change, and the console, its
@@ -47,11 +49,31 @@ final readonly class ProblemShellProps implements ShellProps
 
         return [
             'problemSummary' => new LiveProp(fn () => $this->summary($owner), $listeners->events, $listeners->channel),
-            'problemConsole' => new OptionalProp(fn () => $this->console($owner)),
+            'problemConsole' => new OptionalProp(fn () => $this->scrolled($this->console($owner), 'problemCursor')),
             'problemHelp' => new OptionalProp(fn () => $this->helpPage($owner)),
-            'problemHistory' => new OptionalProp(fn () => $this->history($owner)),
+            'problemHistory' => new OptionalProp(fn () => $this->scrolled($this->history($owner), 'historyCursor')),
             'problemTransitions' => new OptionalProp($this->transitions(...)),
         ];
+    }
+
+    /**
+     * A console list as Inertia's infinite scroll: each further page is added below the items shown, and its cursor
+     * travels under the page name.
+     *
+     * @return ScrollProp<ProblemConsoleData>
+     */
+    private function scrolled(ProblemConsoleData $page, string $pageName): ScrollProp
+    {
+        $metadata = $this->scrollMetadata($page, $pageName);
+
+        return new ScrollProp($page, 'items', $metadata);
+    }
+
+    private function scrollMetadata(ProblemConsoleData $page, string $pageName): ScrollMetadata
+    {
+        $current = $this->request->string($pageName)->toString();
+
+        return new ScrollMetadata($pageName, $page->previous, $page->next, $current === '' ? 1 : $current);
     }
 
     private function summary(ActorReference $owner): ProblemSummaryData

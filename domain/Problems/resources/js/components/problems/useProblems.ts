@@ -36,6 +36,13 @@ const PULSE_MS = 4000;
 const PING_MS = 900;
 
 /**
+ * Whether a read is a list Inertia's infinite scroll keeps in the page's props.
+ */
+function isScrolled(name: keyof Replies): name is "problemConsole" | "problemHistory" {
+    return name === "problemConsole" || name === "problemHistory";
+}
+
+/**
  * The answer of a write whose flash nothing reads.
  */
 function ignoreFlash(): void {}
@@ -77,12 +84,26 @@ export function useProblems() {
     let pulseTimer: ReturnType<typeof setTimeout> | undefined;
     let pingTimer: ReturnType<typeof setTimeout> | undefined;
 
-    function visible<Name extends keyof Replies>(name: Name): Replies[Name] | undefined {
-        return summary.value && isRevealed(name) ? replies.value[name] : undefined;
+    /**
+     * Whether a read may show: the owner's summary is there and the read is still revealed in this tab.
+     */
+    function isShown(name: keyof Replies): boolean {
+        return summary.value !== undefined && isRevealed(name);
     }
 
-    const console = computed(() => visible("problemConsole"));
-    const history = computed(() => visible("problemHistory"));
+    function visible<Name extends keyof Replies>(name: Name): Replies[Name] | undefined {
+        return isShown(name) ? replies.value[name] : undefined;
+    }
+
+    /**
+     * A list Inertia's infinite scroll keeps in the page's props, shown only to the owner it was read for.
+     */
+    function scrolled(name: "problemConsole" | "problemHistory"): ProblemConsoleData | undefined {
+        return isShown(name) ? page.props[name] : undefined;
+    }
+
+    const console = computed(() => scrolled("problemConsole"));
+    const history = computed(() => scrolled("problemHistory"));
     const candidates = computed(() => visible("problemHelp"));
 
     function startPulse(label: string): void {
@@ -140,10 +161,8 @@ export function useProblems() {
 
         return {
             problemSeverity: view.value.severity ?? "",
-            problemCursor: view.value.cursor ?? "",
             historySection: historyView.value?.section ?? "",
             historyOlder: historyView.value?.older ?? false,
-            historyCursor: historyView.value?.cursor ?? "",
             historyZone: zone,
             helpQuery: pickerView.value.query ?? "",
             helpCursor: pickerView.value.cursor ?? "",
@@ -180,6 +199,7 @@ export function useProblems() {
 
         router.reload({
             only,
+            reset: only.filter(isScrolled),
             async: true,
             preserveUrl: true,
             preserveErrors: true,
@@ -229,8 +249,21 @@ export function useProblems() {
      * Forgets the answer a view showed and reads it again, for the choice just made.
      */
     function readAgain(reply: "problemConsole" | "problemHistory" | "problemHelp"): void {
-        replies.value = { ...replies.value, [reply]: undefined };
+        forget(reply);
         refresh();
+    }
+
+    /**
+     * Drops what a view showed, from the page's props for a scrolled list.
+     */
+    function forget(reply: keyof Replies): void {
+        if (isScrolled(reply)) {
+            router.replaceProp(reply, undefined);
+
+            return;
+        }
+
+        replies.value = { ...replies.value, [reply]: undefined };
     }
 
     function read(next: ProblemView): void {
@@ -319,6 +352,8 @@ export function useProblems() {
             cancel?.();
             latestRead += 1;
             replies.value = {};
+            forget("problemConsole");
+            forget("problemHistory");
             pulse.value = "";
             notice.value = "";
             ping.value = false;
@@ -343,8 +378,16 @@ export function useProblems() {
         clearTimeout(pingTimer);
     });
 
+    /**
+     * The filters a further page of a scrolled list is read under, so it continues the list on screen.
+     */
+    function scrollParams(): { data: Record<string, string | number | boolean>; preserveErrors: boolean } {
+        return { data: query(transitionSequence ?? 0), preserveErrors: true };
+    }
+
     return {
         summary,
+        scrollParams,
         console,
         history,
         candidates,

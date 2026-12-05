@@ -1,7 +1,6 @@
 <script setup lang="ts">
-import IconButton from "@components/button/IconButton.vue";
 import ProblemSkeleton from "./ProblemSkeleton.vue";
-import { Link } from "@inertiajs/vue3";
+import { InfiniteScroll, Link } from "@inertiajs/vue3";
 import { computed, nextTick, useTemplateRef } from "vue";
 import Button from "@components/button/Button.vue";
 import Dialog from "@components/dialog/Dialog.vue";
@@ -54,13 +53,6 @@ function select(severity?: ProblemSeverity): void {
 
 function toggle(section: ProblemHistory["section"]): void {
     problems.readHistory(problems.historyView.value?.section === section ? undefined : { section });
-}
-
-/**
- * Reads the console's page that starts at the cursor, under its severity filter.
- */
-function readPage(cursor: string): void {
-    problems.read({ severity: open.value?.severity ?? undefined, cursor });
 }
 
 function isTyping(target: HTMLElement): boolean {
@@ -172,27 +164,30 @@ function request(choice: ProblemHelpChoice, note: string): void {
                                 attention.
                             </p>
                         </template>
-                        <template v-for="problem in open.items" :key="problem.id">
-                            <div :data-problem-id="problem.id">
-                                <ProblemItem
-                                    :problem="problem"
-                                    :section="open.section"
-                                    :busy="busy"
-                                    @act="problems.act($event, problem)"
-                                    @help="pick(problem)"
-                                />
-                            </div>
-                        </template>
-                        <template v-if="open.previous || open.next">
-                            <div class="flex gap-2">
-                                <template v-if="open.previous">
-                                    <IconButton icon="back" size="sm" label="The page before" @click="readPage(open.previous)" />
+                        <InfiniteScroll
+                            data="problemConsole"
+                            manual
+                            only-next
+                            preserve-url
+                            :params="problems.scrollParams()"
+                        >
+                            <template v-for="problem in open.items" :key="problem.id">
+                                <div :data-problem-id="problem.id">
+                                    <ProblemItem
+                                        :problem="problem"
+                                        :section="open.section"
+                                        :busy="busy"
+                                        @act="problems.act($event, problem)"
+                                        @help="pick(problem)"
+                                    />
+                                </div>
+                            </template>
+                            <template #next="{ fetch, hasMore, loading }">
+                                <template v-if="hasMore">
+                                    <Button size="sm" :disabled="loading" @click="fetch">More</Button>
                                 </template>
-                                <template v-if="open.next">
-                                    <Button size="sm" @click="readPage(open.next)">More</Button>
-                                </template>
-                            </div>
-                        </template>
+                            </template>
+                        </InfiniteScroll>
                         <template v-for="group in groups" :key="group.value">
                             <section>
                                 <template v-if="group.count">
@@ -214,6 +209,7 @@ function request(choice: ProblemHelpChoice, note: string): void {
                                                 :history="history"
                                                 :view="openHistory"
                                                 :busy="busy"
+                                                :scroll-params="problems.scrollParams()"
                                                 @act="problems.act"
                                                 @read="problems.readHistory"
                                             />

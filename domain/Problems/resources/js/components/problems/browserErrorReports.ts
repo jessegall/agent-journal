@@ -15,19 +15,20 @@ function keyOf(problem: BrowserProblem): string {
 }
 
 /**
- * Sends one error beside whatever visit is running, and takes back only the problems' summary.
+ * Sends every error this tab has not sent yet in one request beside whatever visit is running, and takes back only
+ * the problems' summary.
  */
-function report(problem: BrowserProblem): void {
-    const key = keyOf(problem);
+function report(problems: readonly BrowserProblem[]): void {
+    const unsent = problems.filter((problem) => !reported.has(keyOf(problem)));
 
-    if (reported.has(key)) {
+    if (!unsent.length) {
         return;
     }
 
-    reported.add(key);
+    unsent.forEach((problem) => reported.add(keyOf(problem)));
     router.post(
         browserErrors.url(),
-        { message: problem.message, source: problem.source },
+        { errors: unsent.map(({ message, source }) => ({ message, source })) },
         { async: true, preserveState: true, preserveScroll: true, only: ["problemSummary"], showProgress: false },
     );
 }
@@ -37,5 +38,5 @@ function report(problem: BrowserProblem): void {
  * becomes a problem; answers how to stop.
  */
 export function reportBrowserErrors(): WatchStopHandle {
-    return watch(browserProblems, (problems) => problems.forEach(report), { immediate: true });
+    return watch(browserProblems, report, { immediate: true });
 }

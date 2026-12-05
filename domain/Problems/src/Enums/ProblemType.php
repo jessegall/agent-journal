@@ -14,8 +14,8 @@ enum ProblemType: string
     case BrowserError = 'browser-error';
 
     /**
-     * Whether the problem scan checks this subject again: a browser error is reported once and stays until the owner
-     * closes it.
+     * Whether the problem scan checks this subject again: a browser error is reported once and stays open; the owner
+     * may ignore it.
      */
     public function isScanned(): bool
     {

@@ -25,12 +25,16 @@ const state = {
     closePicker: vi.fn(),
     readPicker: vi.fn(),
     act: vi.fn(),
+    scrollParams: () => ({ data: {}, preserveErrors: true }),
     setAuto: vi.fn(),
     ask: vi.fn(),
 };
 
 vi.mock("./useProblems", () => ({ useProblems: () => state }));
-vi.mock("@inertiajs/vue3", () => ({ Link: { template: "<a><slot /></a>" } }));
+vi.mock("@inertiajs/vue3", () => ({
+    Link: { template: "<a><slot /></a>" },
+    InfiniteScroll: { template: '<div><slot /><slot name="next" :fetch="() => {}" :has-more="false" :loading="false" /></div>' },
+}));
 
 const { default: ProblemConsole } = await import("./ProblemConsole.vue");
 

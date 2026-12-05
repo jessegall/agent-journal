@@ -1,11 +1,11 @@
 import ChangeProblemController from './ChangeProblemController'
 import RequestProblemHelpController from './RequestProblemHelpController'
-import RecordBrowserErrorController from './RecordBrowserErrorController'
+import RecordBrowserErrorsController from './RecordBrowserErrorsController'
 
 const Controllers = {
     ChangeProblemController: Object.assign(ChangeProblemController, ChangeProblemController),
     RequestProblemHelpController: Object.assign(RequestProblemHelpController, RequestProblemHelpController),
-    RecordBrowserErrorController: Object.assign(RecordBrowserErrorController, RecordBrowserErrorController),
+    RecordBrowserErrorsController: Object.assign(RecordBrowserErrorsController, RecordBrowserErrorsController),
 }
 
 export default Controllers

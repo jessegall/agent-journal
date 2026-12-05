@@ -18,6 +18,7 @@ const props = reactive<Record<string, unknown>>({});
 vi.mock("@inertiajs/vue3", () => ({
     router: {
         reload: (options: Reload) => reloads.push(options),
+        replaceProp: (name: string, value: unknown) => (props[name] = value),
         visit: vi.fn(),
     },
     usePage: () => ({ props }),
@@ -60,7 +61,9 @@ function summary(sequence: number, extra: Record<string, unknown> = {}) {
     };
 }
 
+// Inertia puts an answered reload's props on the page, then calls back.
 function answer(reload: Reload, reply: Record<string, unknown>): void {
+    Object.assign(props, reply);
     reload.onSuccess({ props: reply });
 }
 
@@ -71,6 +74,8 @@ describe("the problems console reads", () => {
         revealed.value = true;
         useShellOverlays().isProblemsOpen.value = false;
         Object.assign(props, {
+            problemConsole: undefined,
+            problemHistory: undefined,
             viewer: { type: "owner", id: "owner" },
             problemSummary: summary(3),
         });
@@ -94,16 +99,16 @@ describe("the problems console reads", () => {
         expect(reloads.at(-1)?.only).toEqual(["problemConsole"]);
     });
 
-    it("cancels the read in flight when the filter changes and ignores its late answer", async () => {
+    it("cancels the read in flight when the filter changes and forgets the list it showed", async () => {
         const problems = useProblems();
         problems.show();
         await nextTick();
         const first = reloads.at(-1) as Reload;
         let cancelled = false;
         first.onCancelToken?.({ cancel: () => (cancelled = true) });
+        answer(first, { problemConsole: { items: [{ id: "shown" }] } });
 
         problems.read({ severity: "warning" });
-        answer(first, { problemConsole: { items: [{ id: "stale" }] } });
 
         expect(cancelled).toBe(true);
         expect(problems.console.value).toBeUndefined();

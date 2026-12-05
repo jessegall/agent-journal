@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Problems\Tests\Routes;
 
-use Domain\Problems\Commands\RecordBrowserError\RecordBrowserErrorCommand;
+use Domain\Problems\Commands\RecordBrowserErrors\RecordBrowserErrorsCommand;
 use Domain\Problems\ProblemsDomain;
 use Tests\Support\DomainBoot;
 use Tests\Support\Entries\Attributes\TestsRoute;
@@ -14,10 +14,10 @@ use Tests\Support\Entries\RouteCall;
 use Tests\Support\Seeding\TestJournal;
 
 /**
- * The owner's browser reports an error and it reaches RecordBrowserError; anyone else is refused before the route.
+ * The owner's browser reports its errors and they reach RecordBrowserErrors; anyone else is refused before the route.
  */
 #[TestsRoute('POST', 'problems.browser-errors')]
-final class RecordBrowserErrorControllerBrowserErrorsPostTest extends GuardedRouteEntryTestCase
+final class RecordBrowserErrorsControllerBrowserErrorsPostTest extends GuardedRouteEntryTestCase
 {
     /**
      * The domain this test uses beside core.
@@ -32,8 +32,8 @@ final class RecordBrowserErrorControllerBrowserErrorsPostTest extends GuardedRou
         $journal->owner()->user('Member');
 
         return RouteCall::as(Caller::User)
-            ->payload(['message' => 'TypeError: x is undefined', 'source' => 'resources/js/app.ts:12'])
-            ->expects(RecordBrowserErrorCommand::class)
+            ->payload(['errors' => [['message' => 'TypeError: x is undefined', 'source' => 'resources/js/app.ts:12']]])
+            ->expects(RecordBrowserErrorsCommand::class)
             ->hiddenFrom('Member');
     }
 }

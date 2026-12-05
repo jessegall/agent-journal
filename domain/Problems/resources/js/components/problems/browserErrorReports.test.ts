@@ -12,7 +12,7 @@ const { recordBrowserProblem } = await import("@shared/browserProblems");
 const { reportBrowserErrors } = await import("./browserErrorReports");
 
 describe("reporting browser errors", () => {
-    it("sends each error once, the ones raised before too, beside the running visit", async () => {
+    it("sends each error once in one request per change, the ones raised before too, beside the running visit", async () => {
         recordBrowserProblem({ message: "TypeError: x is undefined", source: "app.ts:12" });
         const stop = reportBrowserErrors();
 
@@ -22,8 +22,8 @@ describe("reporting browser errors", () => {
         stop();
 
         expect(posts.map((post) => post.data)).toEqual([
-            { message: "TypeError: x is undefined", source: "app.ts:12" },
-            { message: "TypeError: y is undefined", source: "app.ts:40" },
+            { errors: [{ message: "TypeError: x is undefined", source: "app.ts:12" }] },
+            { errors: [{ message: "TypeError: y is undefined", source: "app.ts:40" }] },
         ]);
         expect(posts[0]).toMatchObject({
             url: "/problems/browser-errors",

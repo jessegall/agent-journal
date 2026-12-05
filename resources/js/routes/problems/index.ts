@@ -112,8 +112,8 @@ helpForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
 help.form = helpForm
 
 /**
-* @see \Domain\Problems\Http\Controllers\RecordBrowserErrorController::__invoke
-* @see domain/Problems/src/Http/Controllers/RecordBrowserErrorController.php:20
+* @see \Domain\Problems\Http\Controllers\RecordBrowserErrorsController::__invoke
+* @see domain/Problems/src/Http/Controllers/RecordBrowserErrorsController.php:20
 * @route '/problems/browser-errors'
 */
 export const browserErrors = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -127,8 +127,8 @@ browserErrors.definition = {
 } satisfies RouteDefinition<["post"]>
 
 /**
-* @see \Domain\Problems\Http\Controllers\RecordBrowserErrorController::__invoke
-* @see domain/Problems/src/Http/Controllers/RecordBrowserErrorController.php:20
+* @see \Domain\Problems\Http\Controllers\RecordBrowserErrorsController::__invoke
+* @see domain/Problems/src/Http/Controllers/RecordBrowserErrorsController.php:20
 * @route '/problems/browser-errors'
 */
 browserErrors.url = (options?: RouteQueryOptions) => {
@@ -136,8 +136,8 @@ browserErrors.url = (options?: RouteQueryOptions) => {
 }
 
 /**
-* @see \Domain\Problems\Http\Controllers\RecordBrowserErrorController::__invoke
-* @see domain/Problems/src/Http/Controllers/RecordBrowserErrorController.php:20
+* @see \Domain\Problems\Http\Controllers\RecordBrowserErrorsController::__invoke
+* @see domain/Problems/src/Http/Controllers/RecordBrowserErrorsController.php:20
 * @route '/problems/browser-errors'
 */
 browserErrors.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -146,8 +146,8 @@ browserErrors.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => (
 })
 
 /**
-* @see \Domain\Problems\Http\Controllers\RecordBrowserErrorController::__invoke
-* @see domain/Problems/src/Http/Controllers/RecordBrowserErrorController.php:20
+* @see \Domain\Problems\Http\Controllers\RecordBrowserErrorsController::__invoke
+* @see domain/Problems/src/Http/Controllers/RecordBrowserErrorsController.php:20
 * @route '/problems/browser-errors'
 */
 const browserErrorsForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -156,8 +156,8 @@ const browserErrorsForm = (options?: RouteQueryOptions): RouteFormDefinition<'po
 })
 
 /**
-* @see \Domain\Problems\Http\Controllers\RecordBrowserErrorController::__invoke
-* @see domain/Problems/src/Http/Controllers/RecordBrowserErrorController.php:20
+* @see \Domain\Problems\Http\Controllers\RecordBrowserErrorsController::__invoke
+* @see domain/Problems/src/Http/Controllers/RecordBrowserErrorsController.php:20
 * @route '/problems/browser-errors'
 */
 browserErrorsForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({

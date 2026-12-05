@@ -6,7 +6,6 @@ namespace Domain\Problems\Dtos;
 
 use App\Bus\Support\Validation\ValidationOnRead;
 use Carbon\CarbonImmutable;
-use Domain\Problems\Commands\RecordBrowserError\RecordBrowserErrorCommand;
 use Domain\Problems\Data\ProblemObservation;
 use Domain\Problems\Data\ProblemSubject;
 use Domain\Problems\Enums\ProblemReason;
@@ -46,11 +45,6 @@ final class BrowserError extends Dto
         #[Required, Max(self::SOURCE_CHARACTER_LIMIT)]
         public readonly string $source,
     ) {}
-
-    public function command(): RecordBrowserErrorCommand
-    {
-        return new RecordBrowserErrorCommand($this);
-    }
 
     /**
      * The problem this error is: one subject per message and source, so the same error seen again is the same problem.
