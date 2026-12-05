@@ -1,0 +1,17 @@
+#!/bin/sh
+# Refuses a commit whose CLAUDE.md holds anything but the import of AGENTS.md, so the guidelines load once.
+
+main() {
+    refuse_filled_claude_file
+}
+
+refuse_filled_claude_file() {
+    local staged
+    staged=$(git show :CLAUDE.md 2>/dev/null)
+    if [ "$staged" != "@AGENTS.md" ]; then
+        echo "CLAUDE.md must hold only the line @AGENTS.md: the guidelines live in AGENTS.md." >&2
+        exit 1
+    fi
+}
+
+main "$@"
