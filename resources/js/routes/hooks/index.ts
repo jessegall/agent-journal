@@ -6,12 +6,12 @@ import stacks from './stacks'
 * @see Http/Controllers/Hooks/HookController.php:21
 * @route '/hooks/{driver}'
 */
-export const answer = (args: { driver: string | number } | [driver: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
-    url: answer.url(args, options),
+export const reply = (args: { driver: string | number } | [driver: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+    url: reply.url(args, options),
     method: 'post',
 })
 
-answer.definition = {
+reply.definition = {
     methods: ["post"],
     url: '/hooks/{driver}',
 } satisfies RouteDefinition<["post"]>
@@ -21,7 +21,7 @@ answer.definition = {
 * @see Http/Controllers/Hooks/HookController.php:21
 * @route '/hooks/{driver}'
 */
-answer.url = (args: { driver: string | number } | [driver: string | number ] | string | number, options?: RouteQueryOptions) => {
+reply.url = (args: { driver: string | number } | [driver: string | number ] | string | number, options?: RouteQueryOptions) => {
     if (typeof args === 'string' || typeof args === 'number') {
         args = { driver: args }
     }
@@ -38,7 +38,7 @@ answer.url = (args: { driver: string | number } | [driver: string | number ] | s
         driver: args.driver,
     }
 
-    return answer.definition.url
+    return reply.definition.url
             .replace('{driver}', parsedArgs.driver.toString())
             .replace(/\/+$/, '') + queryParams(options)
 }
@@ -48,8 +48,8 @@ answer.url = (args: { driver: string | number } | [driver: string | number ] | s
 * @see Http/Controllers/Hooks/HookController.php:21
 * @route '/hooks/{driver}'
 */
-answer.post = (args: { driver: string | number } | [driver: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
-    url: answer.url(args, options),
+reply.post = (args: { driver: string | number } | [driver: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+    url: reply.url(args, options),
     method: 'post',
 })
 
@@ -58,8 +58,8 @@ answer.post = (args: { driver: string | number } | [driver: string | number ] | 
 * @see Http/Controllers/Hooks/HookController.php:21
 * @route '/hooks/{driver}'
 */
-const answerForm = (args: { driver: string | number } | [driver: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
-    action: answer.url(args, options),
+const replyForm = (args: { driver: string | number } | [driver: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+    action: reply.url(args, options),
     method: 'post',
 })
 
@@ -68,16 +68,16 @@ const answerForm = (args: { driver: string | number } | [driver: string | number
 * @see Http/Controllers/Hooks/HookController.php:21
 * @route '/hooks/{driver}'
 */
-answerForm.post = (args: { driver: string | number } | [driver: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
-    action: answer.url(args, options),
+replyForm.post = (args: { driver: string | number } | [driver: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+    action: reply.url(args, options),
     method: 'post',
 })
 
-answer.form = answerForm
+reply.form = replyForm
 
 const hooks = {
     journal: Object.assign(journal, journal),
-    answer: Object.assign(answer, answer),
+    reply: Object.assign(reply, reply),
     stacks: Object.assign(stacks, stacks),
 }
 

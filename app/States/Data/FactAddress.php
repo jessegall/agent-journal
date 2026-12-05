@@ -10,7 +10,7 @@ use App\Support\Data\RecordIdentity;
 use Spatie\LaravelData\Data;
 
 /**
- * Who a change is for and the conversation it belongs to, captured when it happened.
+ * Who a change is for and its inbox, captured when it happened.
  */
 final class FactAddress extends Data
 {

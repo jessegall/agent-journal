@@ -21,7 +21,7 @@ final readonly class ActorChoices
         return $actor->isJournal() ? 'Hello, journal.' : 'Hello.';
     }
 
-    public function mayRead(ActorReference $actor, string $delegate): bool
+    public function canRead(ActorReference $actor, string $delegate): bool
     {
         if ($actor->isAgentOf($delegate)) {
             return true;

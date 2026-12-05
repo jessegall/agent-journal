@@ -100,18 +100,10 @@ class NotificationFollowing {
     }
 
     /**
-     * The page on screen already came with the notifications; only a page without them reads them.
+     * The page on screen supplies the viewer's notifications.
      */
     private takeShownPage(): void {
-        const notifications = usePage().props.notifications as NotificationPage | undefined;
-
-        if (notifications === undefined) {
-            void this.snapshot.refresh();
-
-            return;
-        }
-
-        this.snapshot.receive(notifications);
+        receiveFrom(usePage());
     }
 
     private stopTimers(): void {

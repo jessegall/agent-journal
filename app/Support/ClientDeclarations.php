@@ -141,7 +141,7 @@ final readonly class ClientDeclarations
      */
     public function menuItems(string $menuKey): array
     {
-        return $this->menuItems[$menuKey] ?? [];
+        return Option::fromArraysValue($this->menuItems, $menuKey)->getOrElse([]);
     }
 
     /**

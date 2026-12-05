@@ -256,7 +256,7 @@ final class Inbox extends JournalModel implements Assignee, LabelledInbox, Reada
     }
 
     /**
-     * The inboxes bound to no operational name: the conversations between their members.
+     * The inboxes bound to no operational name: direct communication between their members.
      *
      * @param  Builder<self>  $query
      */

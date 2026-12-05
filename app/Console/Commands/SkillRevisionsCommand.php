@@ -43,7 +43,7 @@ final class SkillRevisionsCommand extends Command
                 $revision->revision,
                 $revision->name,
                 "{$revision->author_type}:{$revision->author_id}",
-                $revision->source_key ?? '',
+                (string) $revision->source_key,
                 $revision->created_at->toIso8601String(),
             ],
             $findHistory,

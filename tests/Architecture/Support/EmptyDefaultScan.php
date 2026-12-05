@@ -1,0 +1,124 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Architecture\Support;
+
+use Illuminate\Http\Request;
+use PhpParser\Node;
+use PhpParser\Node\Expr;
+use PhpParser\Node\FunctionLike;
+use PhpParser\Node\Identifier;
+use PhpParser\Node\Name;
+use PhpParser\Node\Scalar;
+use PhpParser\Node\Stmt\Class_;
+use PhpParser\NodeFinder;
+use Tests\Support\ScanCache\FileScan;
+use Tests\Support\ScanCache\ParsedFile;
+
+/** @implements FileScan<string> */
+final readonly class EmptyDefaultScan implements FileScan
+{
+    private const array INPUT_FUNCTIONS = ['file_get_contents', 'fgets', 'getenv', 'json_decode', 'parse_ini_file'];
+
+    private const array REQUEST_READS = ['input', 'query', 'route', 'post', 'cookie', 'header'];
+
+    public function key(): string
+    {
+        return 'empty-defaults-1';
+    }
+
+    public function resultsIn(ParsedFile $file): array
+    {
+        $choices = new NodeFinder()->findInstanceOf($file->statements, Expr\BinaryOp\Coalesce::class);
+        $findings = [];
+
+        foreach ($choices as $choice) {
+            if (self::isEmptyDefault($choice->right) && ! self::readsExternalInput($choice->left)) {
+                $findings[] = "{$file->path}:{$choice->getStartLine()} supplies an empty default for an internal value";
+            }
+        }
+
+        return $findings;
+    }
+
+    private static function isEmptyDefault(Expr $expression): bool
+    {
+        return match (true) {
+            $expression instanceof Scalar\String_ => $expression->value === '',
+            $expression instanceof Scalar\Int_ => $expression->value === 0,
+            $expression instanceof Scalar\Float_ => $expression->value === 0.0,
+            $expression instanceof Expr\Array_ => $expression->items === [],
+            $expression instanceof Expr\ConstFetch => in_array($expression->name->toLowerString(), ['true', 'false'], true),
+            $expression instanceof Expr\New_ => $expression->args === [],
+            $expression instanceof Expr\StaticCall => self::isEmptyFactory($expression),
+            default => false,
+        };
+    }
+
+    private static function isEmptyFactory(Expr\StaticCall $call): bool
+    {
+        return $call->class instanceof Name && $call->name instanceof Identifier
+            && $call->args === [] && (in_array($call->name->toLowerString(), ['empty', 'none'], true)
+                || (in_array($call->class->getLast(), ['None', 'Optional'], true) && $call->name->toString() === 'create'));
+    }
+
+    private static function readsExternalInput(Expr $expression, int $depth = 0): bool
+    {
+        if ($depth > 4) {
+            return false;
+        }
+
+        return match (true) {
+            $expression instanceof Expr\ArrayDimFetch => self::readsExternalInput($expression->var, $depth + 1),
+            $expression instanceof Expr\Cast => self::readsExternalInput($expression->expr, $depth + 1),
+            $expression instanceof Expr\FuncCall => $expression->name instanceof Name
+                && in_array($expression->name->toLowerString(), self::INPUT_FUNCTIONS, true),
+            $expression instanceof Expr\MethodCall => self::readsRequest($expression),
+            $expression instanceof Expr\Variable => self::readsAssignedInput($expression, $depth),
+            default => false,
+        };
+    }
+
+    private static function readsRequest(Expr\MethodCall $call): bool
+    {
+        if (! $call->name instanceof Identifier || ! in_array($call->name->toString(), self::REQUEST_READS, true)) {
+            return false;
+        }
+
+        $types = new DeclaredTypes(static fn () => null)->typesOf($call->var);
+
+        if ($call->var instanceof Expr\Variable && $call->var->name === 'this') {
+            $class = DeclaredTypes::enclosing($call, Class_::class);
+            $types = $class instanceof Class_ && $class->extends !== null ? [$class->extends->toString()] : [];
+        }
+
+        return array_any($types, fn (string $type) => is_a($type, Request::class, true));
+    }
+
+    private static function readsAssignedInput(Expr\Variable $variable, int $depth): bool
+    {
+        $scope = DeclaredTypes::enclosing($variable, FunctionLike::class);
+
+        if (! $scope instanceof FunctionLike || ! is_string($variable->name)) {
+            return false;
+        }
+
+        $assignments = new NodeFinder()->findInstanceOf($scope->getStmts() ?? [], Expr\Assign::class);
+        $matches = array_filter(
+            $assignments,
+            fn (Expr\Assign $assignment) => self::assignsBefore($assignment, $variable, $scope),
+        );
+        $matches = array_values($matches);
+
+        return count($matches) === 1 && self::readsExternalInput($matches[0]->expr, $depth + 1);
+    }
+
+    private static function assignsBefore(Expr\Assign $assignment, Expr\Variable $variable, FunctionLike $scope): bool
+    {
+        return $assignment->var instanceof Expr\Variable
+            && $assignment->var->name === $variable->name
+            && $assignment->getEndFilePos() < $variable->getStartFilePos()
+            && DeclaredTypes::enclosing($assignment, FunctionLike::class) === $scope;
+    }
+}

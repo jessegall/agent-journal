@@ -12,7 +12,7 @@ use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Server\Attributes\Description;
 use Laravel\Mcp\Server\Attributes\Name;
 
-#[Name('script_read')]
+#[Name('script_drafts_read')]
 #[Dispatches(ReadScriptDraftCommand::class)]
 #[Description('Read the working script and its version for the bound profile.')]
 final class ReadScriptDraftTool extends ScriptTool

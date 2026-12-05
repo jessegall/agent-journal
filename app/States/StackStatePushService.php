@@ -9,6 +9,7 @@ use App\Bus\Contracts\StatePushes;
 use App\States\Data\StackTarget;
 use App\States\Mutations\StatePush;
 use Illuminate\Container\Attributes\Scoped;
+use PhpOption\Option;
 
 /**
  * The stack owner of an attempt's answer pushes: one working stack per target, locked and restored at its first push,
@@ -41,7 +42,7 @@ final class StackStatePushService implements StatePushes
 
     public function persistNext(string $attempt): bool
     {
-        $key = array_key_first($this->working[$attempt] ?? []);
+        $key = array_key_first(Option::fromArraysValue($this->working, $attempt)->getOrElse([]));
 
         if ($key === null) {
             unset($this->working[$attempt]);

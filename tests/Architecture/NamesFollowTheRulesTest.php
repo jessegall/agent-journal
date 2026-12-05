@@ -109,7 +109,7 @@ final class NamesFollowTheRulesTest extends TestCase
      * @param  list<DeclaredName>  $names
      * @return list<string>
      */
-    private static function faultsOf(array $names): array
+    public static function faultsOf(array $names): array
     {
         $vocabulary = NameVocabulary::of(self::projectNames());
 

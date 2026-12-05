@@ -20,4 +20,8 @@ interface AuthoritySource
      * of the journal runs only its own entry's commands.
      */
     public function canRunApplicationCommands(): bool;
+
+    public function canUseEveryProject(): bool;
+
+    public function canUseAgentProject(): bool;
 }

@@ -188,10 +188,23 @@ final class StateAssert extends Assert
      */
     public function notifies(AgentText|string $text): static
     {
-        $text = Container::getInstance()->make(AgentTextRenderer::class)->render(AgentText::fromString($text));
-        PHPUnit::assertContains($text, $this->hookReply()->context);
+        PHPUnit::assertContains($this->renderNotice($text), $this->hookReply()->context);
 
         return $this;
+    }
+
+    public function omitsNotice(AgentText|string $text): static
+    {
+        PHPUnit::assertNotContains($this->renderNotice($text), $this->hookReply()->context);
+
+        return $this;
+    }
+
+    private function renderNotice(AgentText|string $text): string
+    {
+        $renderer = Container::getInstance()->make(AgentTextRenderer::class);
+
+        return $renderer->render(AgentText::fromString($text));
     }
 
     private function hookReply(): HookReply

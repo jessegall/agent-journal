@@ -30,7 +30,7 @@ const {
     ping,
     error,
     busy,
-    conversationUrl,
+    handoffUrl,
 } = problems;
 const items = useTemplateRef<HTMLElement>("rows");
 const heading = useTemplateRef<HTMLElement>("heading");
@@ -141,8 +141,8 @@ function request(choice: ProblemHelpChoice, note: string): void {
                         {{ error }}
                     </p>
                 </template>
-                <template v-if="conversationUrl">
-                    <Link :href="conversationUrl" class="text-small">Open the chat</Link>
+                <template v-if="handoffUrl">
+                    <Link :href="handoffUrl" class="text-small">Open the chat</Link>
                 </template>
                 <template v-if="!open">
                     <ProblemSkeleton label="Reading problems" />

@@ -1,37 +1,29 @@
 # Memory
 
-Memories keep what matters beyond your context window.
-
-## What a memory is
-
-A memory is something you must still know after a compaction: a short text kept at a weight. Only the agent that keeps a memory reads it.
-
-## Weights
-
-Every compaction of your session lowers each of your memories by one; at nought a memory is gone. A repeated report of the same compaction lowers nothing twice. Weigh a memory by how long you need it: work you still owe high, what you need only for the work in hand low.
+Save instructions or unfinished work you will need later.
 
 ## Keeping memories
 
-- `memories_create` keeps a memory; write what to do and when, not what happened, and name where it came from, such as the message or task number. A promise you cannot keep yet is kept at once and weighed high until it is done.
-- `memories_list` lists your memories with their weights.
-- `memories_edit` changes a memory's text or weight; a change made meanwhile is refused rather than overwritten.
-- `memories_remove` removes one that is done or no longer true.
+- Use `memories_save` to save what to do, when to do it, and which task or message it came from. Save an
+  unfinished promise immediately and give it weight 9.
+- Use `memories_edit` when an instruction changes. Use `memories_remove` when you finish the work or the
+  instruction no longer applies.
 
-## Weighing at the context marks
+## Reviewing memories
 
-When your context passes 50, 80 and 90 percent you are told to weigh your memories, with fewer tools left at each mark before your writes and your stop are refused. Read them with `memories_list`, then give every one its new weight in one `memories_weigh` call. A memory weighed 0 is removed at the next compaction.
+When asked to review your memories, use `memories_list`. Choose a weight for each one and submit them together
+with `memories_weigh`.
 
-## The ladder
+## Choosing a weight
 
-Go down these steps for each memory and stop at the first yes.
+Check these questions in order and stop at the first yes.
 
-1. Is it done, or no longer true? Weigh it 0.
-2. Is it something you owe and cannot do yet, for the user or another agent? Weigh it 9, every time, until it is done.
-3. Will you need it later today? Weigh it 7.
-4. Do you need it for the work in hand? Weigh it 5.
-5. Is it only nice to know? Weigh it 1 and let it fade.
+1. Finished or out of date? Give it weight 0.
+2. Do you still owe someone work that you cannot do yet? Give it 9 until you finish.
+3. Will you need it later today? Give it 7.
+4. Do you need it for your current task? Give it 5.
+5. Would it just be helpful to remember? Give it 1.
 
+When referring to a saved memory, include its number, for example memory 12.
 
-## Numbers
-
-Each memory takes the journal's next memory number, so you can name it as memory 12.
+Review saved memories with `memories_list`.

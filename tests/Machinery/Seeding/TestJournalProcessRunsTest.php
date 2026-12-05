@@ -17,13 +17,13 @@ final class TestJournalProcessRunsTest extends TestCase
 {
     use RefreshHookDatabase;
 
-    public function test_an_outlasted_run_spawned_and_is_shown_in_its_conversation(): void
+    public function test_an_outlasted_run_spawned_and_issued_a_heartbeat(): void
     {
         $journal = $this->journal->owner()->agent('Runner')->actAs('Runner')->processRun('Watch', 'sleep 60')->outlastedRun('Watch');
 
         $run = $journal->processRunCalled('Watch');
         $this->assertNotNull($run->started_at);
-        $this->assertNotNull($run->shown_at);
+        $this->assertNotNull($run->heartbeat_at);
     }
 
     public function test_a_heartbeat_of_a_run_keeps_it_alive(): void

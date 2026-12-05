@@ -9,6 +9,7 @@ use App\Support\Files\Contracts\Files;
 use App\Support\Files\Dtos\FilePath;
 use App\Support\Files\Enums\RootFolder;
 use App\Support\Files\Exceptions\FileJsonInvalid;
+use PhpOption\Option;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
 /**
@@ -68,7 +69,7 @@ final readonly class SharingAssets
 
             $listed = [
                 $entry['file'] ?? null,
-                ...($entry['css'] ?? []),
+                ...(Option::fromArraysValue($entry, 'css')->getOrElse([])),
             ];
 
             array_push($files, ...array_filter($listed, 'is_string'));

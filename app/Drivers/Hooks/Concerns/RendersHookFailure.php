@@ -20,7 +20,7 @@ trait RendersHookFailure
      * @var list<string>
      */
     private const array HOOK_ROUTES = [
-        'hooks.answer',
+        'hooks.reply',
         'hooks.journal.*',
     ];
 

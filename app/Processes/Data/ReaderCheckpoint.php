@@ -7,6 +7,7 @@ namespace App\Processes\Data;
 use App\Processes\Dtos\ReadProgress;
 use App\Processes\Enums\OutputStream;
 use App\Records\Enums\RecordRole;
+use PhpOption\Option;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Attributes\MapName;
 use Spatie\LaravelData\Data;
@@ -50,12 +51,12 @@ final class ReaderCheckpoint extends Data
 
     public function offsetOf(OutputStream $stream): int
     {
-        return $this->offsets[$stream->value] ?? 0;
+        return Option::fromArraysValue($this->offsets, $stream->value)->getOrElse(0);
     }
 
     public function pendingOf(OutputStream $stream): string
     {
-        return $this->pending[$stream->value] ?? '';
+        return Option::fromArraysValue($this->pending, $stream->value)->getOrElse('');
     }
 
     /**

@@ -1,0 +1,28 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Architecture;
+
+use Tests\Architecture\Support\EmptyDefaultScan;
+use Tests\Support\ScanCache\DomainFiles;
+use Tests\Support\ScanCache\ScanCache;
+
+final class EmptyDefaultsTest extends TestCase
+{
+    public function test_internal_values_do_not_acquire_empty_defaults(): void
+    {
+        $folders = [app_path(), ...DomainFiles::domainCode()];
+        $findings = ScanCache::findings(new EmptyDefaultScan(), DomainFiles::in($folders));
+
+        $this->assertNoResults($findings, implode("\n", $findings));
+    }
+
+    public function test_the_scan_distinguishes_internal_values_from_request_and_json_input(): void
+    {
+        $fixture = dirname(__DIR__).'/Fixtures/Architecture/EmptyDefaults/ReadStep.php';
+        $findings = ScanCache::findings(new EmptyDefaultScan(), [$fixture]);
+
+        $this->assertSame(["{$fixture}:14", "{$fixture}:19", "{$fixture}:24", "{$fixture}:29"], self::locationsOf($findings));
+    }
+}

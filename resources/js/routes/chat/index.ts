@@ -816,12 +816,12 @@ agentDispatch.form = agentDispatchForm
 * @see domain/Chat/src/Http/Controllers/AnswerQuestionController.php:20
 * @route '/chat/questions/answer'
 */
-export const answer = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
-    url: answer.url(options),
+export const replyToQuestion = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+    url: replyToQuestion.url(options),
     method: 'post',
 })
 
-answer.definition = {
+replyToQuestion.definition = {
     methods: ["post"],
     url: '/chat/questions/answer',
 } satisfies RouteDefinition<["post"]>
@@ -831,8 +831,8 @@ answer.definition = {
 * @see domain/Chat/src/Http/Controllers/AnswerQuestionController.php:20
 * @route '/chat/questions/answer'
 */
-answer.url = (options?: RouteQueryOptions) => {
-    return answer.definition.url + queryParams(options)
+replyToQuestion.url = (options?: RouteQueryOptions) => {
+    return replyToQuestion.definition.url + queryParams(options)
 }
 
 /**
@@ -840,8 +840,8 @@ answer.url = (options?: RouteQueryOptions) => {
 * @see domain/Chat/src/Http/Controllers/AnswerQuestionController.php:20
 * @route '/chat/questions/answer'
 */
-answer.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
-    url: answer.url(options),
+replyToQuestion.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+    url: replyToQuestion.url(options),
     method: 'post',
 })
 
@@ -850,8 +850,8 @@ answer.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
 * @see domain/Chat/src/Http/Controllers/AnswerQuestionController.php:20
 * @route '/chat/questions/answer'
 */
-const answerForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
-    action: answer.url(options),
+const replyToQuestionForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+    action: replyToQuestion.url(options),
     method: 'post',
 })
 
@@ -860,12 +860,12 @@ const answerForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> =>
 * @see domain/Chat/src/Http/Controllers/AnswerQuestionController.php:20
 * @route '/chat/questions/answer'
 */
-answerForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
-    action: answer.url(options),
+replyToQuestionForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+    action: replyToQuestion.url(options),
     method: 'post',
 })
 
-answer.form = answerForm
+replyToQuestion.form = replyToQuestionForm
 
 /**
 * @see \Domain\Chat\Http\Controllers\UndockController::__invoke
@@ -1383,7 +1383,7 @@ const chat = {
     read: Object.assign(read, read),
     react: Object.assign(react, react),
     agentDispatch: Object.assign(agentDispatch, agentDispatch),
-    answer: Object.assign(answer, answer),
+    replyToQuestion: Object.assign(replyToQuestion, replyToQuestion),
     undock: Object.assign(undock, undock),
     createGroup: Object.assign(createGroup, createGroup),
     startPair: Object.assign(startPair, startPair),

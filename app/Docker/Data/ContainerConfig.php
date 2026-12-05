@@ -44,7 +44,7 @@ final class ContainerConfig extends Data
             $start->command,
             $start->environmentEntries(),
             $labels,
-            $start->workingFolder ?? '',
+            (string) $start->workingFolder,
             $hostConfig,
         );
     }

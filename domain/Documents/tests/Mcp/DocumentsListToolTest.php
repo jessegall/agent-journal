@@ -35,9 +35,9 @@ final class DocumentsListToolTest extends McpToolEntryTestCase
             $this->journal->runAs('Writer', $create);
         }
 
-        $first = $this->journal->mcpTool($start, 'docs_list')->json('result.structuredContent');
+        $first = $this->journal->mcpTool($start, 'documents_list')->json('result.structuredContent');
         $continuation = $first['next_actions'][0]['arguments']['continuation'];
-        $second = $this->journal->mcpTool($start, 'docs_list', ['continuation' => $continuation])
+        $second = $this->journal->mcpTool($start, 'documents_list', ['continuation' => $continuation])
             ->json('result.structuredContent');
 
         $this->assertSame(

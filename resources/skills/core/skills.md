@@ -1,21 +1,22 @@
 # Skills
 
-## What a skill is
-
-A skill is a set of instructions the journal hands to an agent. Core, each domain and each installed module supply their own skills as PHP classes; each skill has a stable key, a name, a description, a condition that decides who receives it, and sections in a fixed order.
-
-## Keys
-
-A skill key is lowercase letters and digits in words joined by single hyphens, at most 64 characters. Keys starting with `journal-` belong to the journal's own skills, keys starting with `user-` to skills users write, and a module's keys start with its own name. Two skills never share a key.
+Read the relevant skill before using the tools it covers.
 
 ## Reading skills
 
-Your skills arrive through your driver's own skills, as files the journal writes for your session: read them there.
+Load the skill using your driver’s skill reader.
 
-## When the catalogue cannot be built
+## Missing skills
 
-When two skills declare one key, or a skill names Markdown that is missing or outside its owner's folder, the catalogue is not built and its reason is shown instead of a partial list. The same holds for a skill file whose headings are broken: no `#` title, a second `#` title, a title that differs from the skill's name, a `##` heading that gives no key, or two headings that give the same key. The owner named in the reason fixes its declaration or its file.
+If a required skill cannot be loaded, tell the person responsible which skill you need and what failed.
 
-## What a skill does not do
+If an action is refused, follow the refusal before trying again.
 
-A skill only instructs. It grants no permission and runs nothing; the journal's access rules decide what an agent may do.
+## Choosing a skill
+
+Check in order and stop at the first yes.
+
+1. Does an instruction name a skill for this work? Load it before you begin.
+2. Does an available skill’s description cover your next action? Load it before using the tool.
+3. Is a required skill missing? Report which skill you need and what you were trying to do.
+4. Otherwise, continue with the instructions you already have.

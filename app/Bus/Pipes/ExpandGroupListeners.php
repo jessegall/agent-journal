@@ -8,6 +8,7 @@ use App\Bus\Contracts\Pipe;
 use App\Bus\ListenerDeclarations;
 use App\Bus\ListenerOwnership;
 use App\Support\Reflection\Reflector;
+use PhpOption\Option;
 
 /**
  * Wires a listener typed on a group of events, a base class or an interface, to every event of that group, so a new
@@ -28,7 +29,7 @@ final readonly class ExpandGroupListeners implements Pipe
             unset($events[$type]);
 
             foreach ($declarations->ownership->eventsOf($type) as $event) {
-                $unique = array_unique([...$events[$event] ?? [], ...$listeners]);
+                $unique = array_unique([...Option::fromArraysValue($events, $event)->getOrElse([]), ...$listeners]);
                 $events[$event] = array_values($unique);
             }
         }

@@ -15,7 +15,7 @@ use Laravel\Mcp\Server\Tools\Annotations\IsIdempotent;
 
 #[IsIdempotent]
 #[IsDestructive(false)]
-#[Name('docs_drafts_recover')]
+#[Name('drafts_recover')]
 #[Dispatches(RecoverDraftCommand::class)]
 #[Description('Open an authorized saved draft as a new private edit.')]
 final class RecoverDraftTool extends DraftWriteTool

@@ -26,7 +26,7 @@ final class MemorySkill implements Skill
 
     public function description(): string
     {
-        return 'Read before keeping memories.';
+        return 'Read before saving or reviewing memories.';
     }
 
     public function condition(): SkillCondition

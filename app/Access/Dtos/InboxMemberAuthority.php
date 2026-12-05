@@ -23,4 +23,14 @@ final class InboxMemberAuthority extends Dto implements AuthoritySource
     {
         return false;
     }
+
+    public function canUseEveryProject(): bool
+    {
+        return false;
+    }
+
+    public function canUseAgentProject(): bool
+    {
+        return false;
+    }
 }

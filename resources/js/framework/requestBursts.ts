@@ -48,7 +48,15 @@ export class RequestBursts {
 export function watchRequestBursts(): void {
     const bursts = new RequestBursts(throwInConsole);
 
-    router.on("before", (event) => !bursts.isBurst(describe(event.detail.visit), performance.now()));
+    router.on("before", (event) => {
+        const visit = event.detail.visit;
+
+        if ("deferredProps" in visit && visit.deferredProps === true) {
+            return true;
+        }
+
+        return !bursts.isBurst(describe(visit), performance.now());
+    });
 }
 
 /**

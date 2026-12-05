@@ -36,7 +36,7 @@ final readonly class StateEventDispatch
         Option|null $scriptAudience = null,
     ) {
         $this->id = (string) Str::ulid();
-        $this->scriptAudience = $scriptAudience ?? None::create();
+        $this->scriptAudience = Option::fromValue($scriptAudience)->getOrCall(None::create(...));
     }
 
     public function scheduledAfterCommit(): self

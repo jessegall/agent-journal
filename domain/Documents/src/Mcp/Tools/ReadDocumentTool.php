@@ -14,7 +14,7 @@ use Laravel\Mcp\Server\Attributes\Name;
 use Laravel\Mcp\Server\Tools\Annotations\IsReadOnly;
 
 #[IsReadOnly]
-#[Name('docs_read')]
+#[Name('documents_read')]
 #[Description('Read a document summary, body range, revisions or comments.')]
 final class ReadDocumentTool extends PublicationReadTool
 {

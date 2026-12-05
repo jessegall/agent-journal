@@ -1,11 +1,16 @@
 # Sequences
 
-Sequences are steps you follow one at a time.
+Follow the steps of your assigned sequence in order.
 
-## What a sequence is
+## Current step
 
-A sequence is a list of steps an agent follows one at a time. A run of a sequence knows its steps, the step it is on, and whether it is running, finished or cancelled.
+Finish the current step before moving on. If you cannot find your assigned sequence, check its number with the
+person who assigned it.
 
-## Following a run
+## Next step
 
-Starting a run sets the agent and session that follow it, and from then on only that agent reads it; the run stays with it through its tasks until its last step is done. While it runs, your stack holds the step you are on: finish that step before the next one. A run that is missing or not yours answers as not found.
+Check in order and stop at the first yes.
+
+1. Has the sequence finished or been cancelled? Stop following it.
+2. Is the current step unfinished? Do that step.
+3. Have you finished it? Follow the next step when it is given to you.

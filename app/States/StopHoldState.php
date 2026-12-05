@@ -19,7 +19,7 @@ use App\States\StartPayloads\StopHoldStart;
 
 /**
  * The hold a Stop, or a stop that kept failing, puts on an agent's session: while it is live no turn opens and no
- * retry runs. A user's message in the agent's conversation, a Resume, or the owner's release of this exact hold ends it.
+ * retry runs. A user's message in the agent's inbox, a Resume, or the owner's release of this exact hold ends it.
  */
 #[StateType(self::TYPE, schemaVersion: 1)]
 final class StopHoldState extends AgentState implements FinishingState, SubjectState, UniqueState, WorkHold
@@ -54,7 +54,7 @@ final class StopHoldState extends AgentState implements FinishingState, SubjectS
     // ----------[ Events ]----------
 
     /**
-     * A user wrote in a conversation the agent is in: the hold ends, so the turn the message asks for opens.
+     * A user wrote in an inbox the agent is in: the hold ends, so the turn the message asks for opens.
      */
     public function onMessageSent(MessageSent $event): void
     {

@@ -16,23 +16,22 @@ use App\Processes\Enums\LifecycleStatus;
 use App\Processes\Enums\RunLogicalResult;
 use App\Processes\Enums\RunMode;
 use App\Processes\Enums\RunOrigin;
-use App\Processes\Enums\RunPresentation;
 use App\Processes\Enums\RunRequestIntent;
 use App\Processes\Enums\ShellDialect;
 use App\Processes\Events\OutputReadAcknowledged;
+use App\Processes\Events\ProcessRunAdmitted;
 use App\Processes\Events\ProcessRunConsumed;
 use App\Processes\Events\ProcessRunEnded;
 use App\Processes\Events\ProcessRunExecRecorded;
 use App\Processes\Events\ProcessRunGroupRecorded;
+use App\Processes\Events\ProcessRunHeartbeatRecorded;
 use App\Processes\Events\ProcessRunLost;
 use App\Processes\Events\ProcessRunMarkedStale;
 use App\Processes\Events\ProcessRunOutcomeUserRevoked;
-use App\Processes\Events\ProcessRunOutlasted;
 use App\Processes\Events\ProcessRunSpawned;
 use App\Processes\Events\ProcessRunStopped;
 use App\Processes\Events\ProcessRunUpdateCounted;
 use App\Processes\Events\ProcessRunWatched;
-use App\Processes\Events\RunPresentationChanged;
 use App\Processes\Events\UnknownShellCommandAdmitted;
 use App\Processes\Exceptions\RetryRefused;
 use App\Processes\Exceptions\RunNotWatched;
@@ -41,9 +40,6 @@ use App\Projects\Contracts\ProjectOwned;
 use App\Records\Contracts\AuthoredModel;
 use App\Records\Contracts\ReadableModel;
 use App\Shell\Enums\WaitPolicy;
-use App\States\Data\ChangeOrigin;
-use App\States\Data\FactAddress;
-use App\Support\Data\RecordIdentity;
 use App\Support\Eloquent\Accessor;
 use App\Support\Eloquent\BelongsToOneActor;
 use App\Support\Eloquent\JournalModel;
@@ -55,7 +51,6 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Relations\HasMany;
-use Illuminate\Support\Str;
 
 /**
  * @property string $id
@@ -95,10 +90,6 @@ use Illuminate\Support\Str;
  * @property CarbonImmutable|null $reader_deadline_at
  * @property CarbonImmutable|null $consumed_at
  * @property CarbonImmutable|null $heartbeat_at
- * @property CarbonImmutable|null $shown_at
- * @property string|null $conversation_inbox_id
- * @property RunPresentation|null $presentation
- * @property int $presentation_revision
  * @property CarbonImmutable|null $started_at
  * @property CarbonImmutable|null $stop_requested_at
  * @property CarbonImmutable|null $ended_at
@@ -122,11 +113,6 @@ final class ProcessRun extends JournalModel implements AuthoredModel, ProjectOwn
     use BoundedReads;
     use Linkable;
     use ProjectMembership;
-
-    /**
-     * How long a quick command runs at most; a run past it shows in its agent's conversation.
-     */
-    public const int QUICK_COMMAND_SECOND_LIMIT = 10;
 
     /**
      * The most segments, attempts included, a run reads with itself.
@@ -169,9 +155,6 @@ final class ProcessRun extends JournalModel implements AuthoredModel, ProjectOwn
             'foreground_seconds' => 'integer',
             'consumed_at' => 'immutable_datetime',
             'heartbeat_at' => 'immutable_datetime',
-            'shown_at' => 'immutable_datetime',
-            'presentation' => RunPresentation::class,
-            'presentation_revision' => 'integer',
             'request_intent' => RunRequestIntent::class,
         ];
     }
@@ -185,7 +168,11 @@ final class ProcessRun extends JournalModel implements AuthoredModel, ProjectOwn
     {
         $run = new self();
         $run->setAdmission($admission, $actor);
-        $run->save();
+        $run->saveAndAssert();
+
+        if ($admission->inboxAddress !== null) {
+            $run->raise(new ProcessRunAdmitted($run->id, $admission->inboxAddress));
+        }
 
         if ($admission->unclassifiedPrograms !== []) {
             $run->raise(new UnknownShellCommandAdmitted($run->id, $actor, $admission->unclassifiedPrograms));
@@ -257,38 +244,13 @@ final class ProcessRun extends JournalModel implements AuthoredModel, ProjectOwn
         $this->started_at = CarbonImmutable::now();
         $this->saveAndAssert();
         $this->raise(new ProcessRunSpawned($this->id));
-        $this->present(RunPresentation::Running);
     }
 
-    /**
-     * Notes that the run still lives; an agent's run that has gone on past a quick command's wait is shown in its conversation,
-     * once.
-     */
     public function recordHeartbeat(): void
     {
         $this->heartbeat_at = CarbonImmutable::now();
-        $outlasted = $this->outlastsAQuickCommand();
-
-        if ($outlasted) {
-            $this->shown_at = $this->heartbeat_at;
-        }
-
         $this->saveAndAssert();
-
-        if ($outlasted) {
-            $this->raise(new ProcessRunOutlasted($this->id, $this->owningActor()));
-            $this->present(RunPresentation::Running);
-        }
-    }
-
-    /**
-     * Whether an agent's run, not yet shown in its conversation, has run longer than a quick command waits.
-     */
-    private function outlastsAQuickCommand(): bool
-    {
-        return $this->shown_at === null
-            && ActorReference::fromStored($this->actor_type, $this->actor_id)->isAgent()
-            && $this->started_at?->addSeconds(self::QUICK_COMMAND_SECOND_LIMIT)->isPast() === true;
+        $this->raise(new ProcessRunHeartbeatRecorded($this->id));
     }
 
     /**
@@ -304,7 +266,7 @@ final class ProcessRun extends JournalModel implements AuthoredModel, ProjectOwn
 
     /**
      * The agent's session started the run with start_process: it runs as one docker exec in that session's work
-     * container, and it is shown in the agent's conversation at once.
+     * container.
      */
     public function watchIn(string $sessionId, CarbonImmutable $at, string $name): void
     {
@@ -312,10 +274,8 @@ final class ProcessRun extends JournalModel implements AuthoredModel, ProjectOwn
         $this->name = $name;
         $this->initiating_session_id = $sessionId;
         $this->watched_accepted_at = $at;
-        $this->shown_at = $at;
         $this->saveAndAssert();
         $this->raise(new ProcessRunWatched($this->id));
-        $this->present(RunPresentation::Starting);
     }
 
     /**
@@ -360,57 +320,6 @@ final class ProcessRun extends JournalModel implements AuthoredModel, ProjectOwn
         $this->lifecycle = LifecycleStatus::Lost;
         $this->save();
         $this->raise(new ProcessRunLost($this->id));
-        $this->present(RunPresentation::Lost);
-    }
-
-    /**
-     * The run's result was recorded or corrected: a shown run shows how it ended.
-     */
-    public function presentResult(RunLogicalResult $result): void
-    {
-        $this->present(RunPresentation::ofResult($result));
-    }
-
-    /**
-     * A shown run that came from a conversation changes how it stands there: the revision counts up and the change is
-     * raised. A run that ended never shows as running again, and the same presentation changes nothing.
-     */
-    private function present(RunPresentation $presentation): void
-    {
-        if ($this->conversation_inbox_id === null || $this->shown_at === null || ! $this->changesTo($presentation)) {
-            return;
-        }
-
-        $this->presentation = $presentation;
-        $this->presentation_revision++;
-        $this->saveAndAssert();
-        $origin = $this->presentationOrigin($this->conversation_inbox_id);
-        $shownAt = $this->shown_at->toIso8601ZuluString('microsecond');
-        $revision = $this->presentation_revision;
-        $this->raise(new RunPresentationChanged($this->id, $revision, $presentation, $shownAt, $origin));
-    }
-
-    /**
-     * Whether the presentation is a change: never the same one again, and never running again once the run ended.
-     */
-    private function changesTo(RunPresentation $presentation): bool
-    {
-        $isReopening = $this->presentation?->hasEnded() === true && ! $presentation->hasEnded();
-
-        return $this->presentation !== $presentation && ! $isReopening;
-    }
-
-    /**
-     * Where a presentation change comes from: this run, its owner, and the conversation it started from, as a new
-     * occurrence each time.
-     */
-    private function presentationOrigin(string $inboxId): ChangeOrigin
-    {
-        $owner = $this->owningActor();
-        $address = FactAddress::agentIn($owner->actorId(), $inboxId);
-        $now = CarbonImmutable::now();
-
-        return ChangeOrigin::of((string) Str::ulid(), RecordIdentity::of($this), $now, $owner, $address);
     }
 
     /**
@@ -760,7 +669,6 @@ final class ProcessRun extends JournalModel implements AuthoredModel, ProjectOwn
         $this->responsible_id = $admission->intent->isRequested() ? $actor->id : null;
         $this->outcome_user_id = $admission->outcomeUserId;
         $this->attempt_id = $this->newUniqueId();
-        $this->conversation_inbox_id = $admission->conversation?->inbox->id;
         $this->belongTo($actor);
     }
 

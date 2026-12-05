@@ -1,11 +1,19 @@
 # Access
 
-Access decides who may use the journal and what an agent may do.
+Check what you are allowed to read or change before acting.
 
-## Who may use the journal
+## User access
 
-Users sign in to the journal, and the journal's access settings name which of them may use it. A user the settings do not admit is refused.
+If someone asks for a change to user access, check who is authorized to make it.
 
 ## Agents
 
-An agent acts as itself: its start decides who it is, never an option it passes. What an agent may read and change is decided by the journal for that agent, and a refusal says what was refused.
+Use your own agent account. If access is refused, follow the instructions in the refusal.
+
+## Permission decisions
+
+Check in order and stop at the first yes.
+
+1. Did the journal refuse the action? Follow the correction it gives.
+2. Do you need permission only the owner can grant? Tell the owner what you need and why.
+3. Is the action allowed and part of your assignment? Continue using your own account.

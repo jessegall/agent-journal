@@ -12,7 +12,7 @@ use Domain\Problems\Http\Requests\RequestProblemHelpRequest;
 use Illuminate\Http\RedirectResponse;
 
 /**
- * The owner hands a problem to an agent; the page gets back the conversation it went to.
+ * The owner hands a problem to an agent; the page gets back the handoff destination.
  */
 final readonly class RequestProblemHelpController
 {
@@ -22,8 +22,8 @@ final readonly class RequestProblemHelpController
         CommandBus $commands,
         PageActionResponses $responses,
     ): RedirectResponse {
-        $conversationUrl = $commands->run($request->toData()->command());
+        $handoffUrl = $commands->run($request->toData()->command());
 
-        return $responses->backWith('problemConversationUrl', $conversationUrl);
+        return $responses->backWith('problemHandoffUrl', $handoffUrl);
     }
 }

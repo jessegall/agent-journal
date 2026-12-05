@@ -25,7 +25,7 @@ final class ClaudeAdapterPreToolUseTest extends TestCase
 
     protected const array TABLES = ['agent_stacks', 'hook_calls'];
 
-    private const string ROUTE = 'hooks.answer';
+    private const string ROUTE = 'hooks.reply';
 
     public function test_the_parents_call_of_its_subagent_tool_is_refused(): void
     {

@@ -7,8 +7,8 @@ namespace Domain\Chat\Http\Support;
 use App\Actors\ActorReference;
 use App\Actors\Contracts\CurrentActor;
 use App\Agents\Models\Agent;
-use App\Http\Contracts\AgentConversationOpening;
 use App\Http\Navigation\Enums\Icon;
+use App\Http\Pages\ChildPages\Contracts\PageActionSource;
 use App\Http\Pages\ListPage\Data\PageActionData;
 use Domain\Chat\Http\Pages\Agents\Sheets\AgentActivitySheetPage;
 use Domain\Chat\Http\Pages\Agents\Sheets\AgentTerminalSheetPage;
@@ -18,7 +18,7 @@ use Domain\Chat\Support\ChatCatalogue;
  * The viewer's chat with an agent opens on that chat's own page; its other ways open the agent's terminal or recent
  * activity in a sheet beside the agent's own page. With no such chat yet there is none to open.
  */
-final readonly class ChatOfAgent implements AgentConversationOpening
+final readonly class ChatOfAgent implements PageActionSource
 {
     public const string OPEN = 'Open chat';
 
@@ -30,24 +30,24 @@ final readonly class ChatOfAgent implements AgentConversationOpening
 
     public function __construct(private ChatCatalogue $chats, private CurrentActor $actors) {}
 
-    public function openingOf(string $agentId): PageActionData|null
+    public function actionsFor(string $targetId): array
     {
-        $agent = ActorReference::ofClass(Agent::class, $agentId);
+        $agent = ActorReference::ofClass(Agent::class, $targetId);
         $chat = $this->chats->existingOf([$this->actors->actor(), $agent]);
 
         if ($chat === null) {
-            return null;
+            return [];
         }
 
         $address = route('chat.show', ['chat' => $chat->id], false);
-        $terminal = route(AgentTerminalSheetPage::ROUTE, ['agent' => $agentId], false);
-        $activity = route(AgentActivitySheetPage::ROUTE, ['agent' => $agentId], false);
+        $terminal = route(AgentTerminalSheetPage::ROUTE, ['agent' => $targetId], false);
+        $activity = route(AgentActivitySheetPage::ROUTE, ['agent' => $targetId], false);
 
         $options = [
             PageActionData::visit(self::TERMINAL, $terminal, Icon::Terminal),
             PageActionData::visit(self::ACTIVITY, $activity, Icon::Activity),
         ];
 
-        return PageActionData::visit(self::OPEN, $address, Icon::Speech)->withOptions($options, self::OPTIONS);
+        return [PageActionData::visit(self::OPEN, $address, Icon::Speech)->withOptions($options, self::OPTIONS)];
     }
 }

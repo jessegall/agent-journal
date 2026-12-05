@@ -13,7 +13,6 @@ use App\Agents\Enums\AccessType;
 use App\Bus\Classification\CommandClassifier;
 use App\Bus\Contracts\CommandClassifier as CommandClassifierContract;
 use App\Bus\Contracts\ResultReceipts as ResultReceiptsContract;
-use App\Bus\FactCodecs;
 use App\Console\Commands\ProcessReconcileCommand;
 use App\Notifications\Contracts\NotificationTargetRegistry as NotificationTargetRegistryContract;
 use App\Processes\Contracts\ProcessRunRepository as ProcessRunResolverContract;
@@ -31,7 +30,6 @@ use App\Processes\ResultReceipts;
 use App\Processes\ShellCommandParser;
 use App\Processes\StoredOutput;
 use App\Processes\Support\Reads\Contracts\OutputRecorder as OutputRecorderContract;
-use App\Processes\Support\RunPresentationCodec;
 use App\Processes\Watched\WatchedRunReport;
 use App\Providers\Concerns\LoadsCoreRoutes;
 use App\Shell\ActiveRules;
@@ -76,9 +74,7 @@ final class ProcessesServiceProvider extends ServiceProvider
         NotificationTargetRegistryContract $notificationTargets,
         ForegroundDeadline $deadline,
         SystemEntryPolicies $systemEntries,
-        FactCodecs $codecs,
     ): void {
-        $codecs->register(RunPresentationCodec::class);
         // An out-of-range foreground setting stops the journal at start, before any admission snapshots it.
         $deadline->seconds();
         $notificationTargets->register(RunNotificationTargetQuery::KEY, RunNotificationTargetQuery::class);

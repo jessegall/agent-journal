@@ -15,7 +15,7 @@ use Laravel\Mcp\Server\Tools\Annotations\IsIdempotent;
 
 #[IsIdempotent]
 #[IsDestructive]
-#[Name('assignments_reassign')]
+#[Name('records_reassign')]
 #[Dispatches(ReassignRecordCommand::class)]
 #[Description('Move a record to another recipient using the assignment reference you read.')]
 final class ReassignRecordTool extends AssignmentWriteTool

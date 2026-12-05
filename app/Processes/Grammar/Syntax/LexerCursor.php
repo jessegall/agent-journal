@@ -13,6 +13,7 @@ use App\Shell\Enums\AnalysisLimit;
 use App\Shell\Enums\RedirectType;
 use App\Shell\Enums\TokenType;
 use App\Shell\Enums\WordSegmentType;
+use PhpOption\Option;
 
 /**
  * The source position, emitted tokens and pending here-documents of one scan.
@@ -137,7 +138,7 @@ final class LexerCursor
 
     public function at(int $index): string
     {
-        return $this->source[$index] ?? '';
+        return Option::fromArraysValue($this->source, $index)->getOrElse('');
     }
 
     /**
@@ -220,13 +221,13 @@ final class LexerCursor
      */
     private function operators(string $first, bool $isExtended): array
     {
-        $operators = self::OPERATORS[$first] ?? [];
+        $operators = Option::fromArraysValue(self::OPERATORS, $first)->getOrElse([]);
 
         if (! $isExtended) {
             return $operators;
         }
 
-        return (self::EXTENDED_OPERATORS[$first] ?? []) + $operators;
+        return (Option::fromArraysValue(self::EXTENDED_OPERATORS, $first)->getOrElse([])) + $operators;
     }
 
     private function readRedirect(int $start, int $digits): bool

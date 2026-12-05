@@ -129,6 +129,14 @@ final readonly class MockInstallation
         return $this->run('update.sh');
     }
 
+    public function supervisor(): MockHostSupervisor
+    {
+        $home = (string) realpath((string) getenv('HOME'));
+        $scratch = $home.'/.journal-supervisor-'.basename($this->folder);
+
+        return new MockHostSupervisor($this->docker, $scratch);
+    }
+
     public function updateDuringContainerStart(): Process
     {
         $lock = fopen("{$this->root()}/project-exports/start.lock", 'c');

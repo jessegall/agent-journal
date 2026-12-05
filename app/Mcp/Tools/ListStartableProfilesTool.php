@@ -23,7 +23,7 @@ use Laravel\Mcp\Server\Tools\Annotations\IsReadOnly;
 #[Description('List what you may dispatch a child agent with: every profile with its key, name and what it does, and your own driver, account_id, model and effort, which a child may take as they are; pass them to dispatch_subagent.')]
 final class ListStartableProfilesTool extends JournalReadTool
 {
-    public const string NAME = 'agents_profiles';
+    public const string NAME = 'startable_profiles_list';
 
     public function __construct(private readonly CurrentSession $session) {}
 

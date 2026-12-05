@@ -16,7 +16,7 @@ interface TerminalDriver extends AgentDriver
     public function hostCommand(): string;
 
     /**
-     * The model preselected for a new conversation in the terminal.
+     * The model preselected for a new native session in the terminal.
      */
     public function defaultModel(): string;
 }

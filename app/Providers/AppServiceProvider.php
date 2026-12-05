@@ -21,12 +21,16 @@ use App\Projects\Exceptions\ModelMissing;
 use App\Records\Exceptions\RecordUnavailable;
 use App\Records\MorphAliases;
 use App\Setups\SetupProviderRegistry;
+use App\Support\WorkerHeartbeat;
 use Carbon\CarbonImmutable;
+use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Foundation\Exceptions\Handler;
+use Illuminate\Queue\Events\Looping;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\Password;
 use Spatie\LaravelData\Resolvers\DataValidationRulesResolver;
@@ -64,7 +68,16 @@ class AppServiceProvider extends ServiceProvider
         $this->refuseDestructiveCommandsOutsideTestDatabases();
         $this->enforceMorphAliases();
         $this->registerAgentTabs();
+        $this->registerWorkerHeartbeats();
         $this->app->make(HomeSourceRegistry::class)->add(AgentsHomeSource::class);
+    }
+
+    private function registerWorkerHeartbeats(): void
+    {
+        Event::listen(Looping::class, WorkerHeartbeat::record(...));
+        $this->callAfterResolving(Schedule::class, function (Schedule $schedule): void {
+            $schedule->call(WorkerHeartbeat::record(...))->name('worker-heartbeat')->everyMinute();
+        });
     }
 
     /**

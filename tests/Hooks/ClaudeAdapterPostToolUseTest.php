@@ -28,7 +28,7 @@ final class ClaudeAdapterPostToolUseTest extends TestCase
 
     protected const array TABLES = ['agent_stacks', 'hook_calls'];
 
-    private const string ROUTE = 'hooks.answer';
+    private const string ROUTE = 'hooks.reply';
 
     public function test_a_finished_shell_command_with_its_response_object_is_replied_to(): void
     {

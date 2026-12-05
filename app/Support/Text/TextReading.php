@@ -32,7 +32,7 @@ final class TextReading
             return $read;
         }
 
-        $end = $selection->lastLine ?? '';
+        $end = (string) $selection->lastLine;
 
         return [
             ...$read,

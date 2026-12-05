@@ -7,7 +7,7 @@ namespace Domain\Problems\Support;
 use App\Actors\ActorReference;
 use App\Agents\Models\Agent;
 use App\Agents\Models\AgentSession;
-use App\Inboxes\Contracts\HelpConversation;
+use Domain\Problems\Contracts\ProblemHandoff;
 use App\Sessions\Contracts\AgentCatalogue;
 use Domain\Problems\Data\ProblemHelpData;
 use Domain\Problems\Data\ProblemRecipientData;
@@ -32,12 +32,12 @@ final readonly class ProblemHelp
     public function __construct(
         private AgentCatalogue $agents,
         private ProblemAccess $access,
-        private HelpConversation $conversation,
+        private ProblemHandoff $handoff,
     ) {}
 
     /**
      * One page of the agents the owner may hand a problem to, matched by name then id, each with its state and the
-     * session it runs; the new agent's start choices only when asked. Without the conversation domain, or for anyone but the owner, the
+     * session it runs; the new agent's start choices only when asked. Without a handoff destination, or for anyone but the owner, the
      * picker is refused before any read.
      *
      * @throws ProblemRefused
@@ -48,7 +48,7 @@ final readonly class ProblemHelp
             throw ProblemRefused::unavailable();
         }
 
-        $this->conversation->assertAvailable();
+        $this->handoff->assertAvailable();
 
         $agents = $this->agents->visibleQuery()->byCreatedAt()->limit(self::AGENTS_READ_LIMIT)->get()->all();
         $visible = array_filter($agents, fn (Agent $agent) => $this->isOffered($agent, $picker->query));

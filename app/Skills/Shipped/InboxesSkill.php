@@ -26,7 +26,7 @@ final class InboxesSkill implements MandatorySkill
 
     public function description(): string
     {
-        return 'Read before dispatching a subagent, working as one, or acting on news of one.';
+        return 'Read before starting a subagent, doing a subagent assignment or responding to its result.';
     }
 
     public function condition(): SkillCondition

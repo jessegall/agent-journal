@@ -1,0 +1,16 @@
+# Owner-installed runtime policy. Enrollment pins the actual names and identities separately.
+services:
+  ordinary: [app, web, queue, reverb, dispatcher, scheduler, ticker, share]
+  infrastructure: [postgres, redis, agent-docker]
+external_volumes:
+  - postgres-data
+  - redis-data
+  - sharing-data
+  - process-output-data
+  - accounts-data
+  - session-skills-data
+  - uploads-data
+  - agent-docker-data
+  - agent-docker-socket
+  - credentials-socket
+external_networks: [agent-egress]

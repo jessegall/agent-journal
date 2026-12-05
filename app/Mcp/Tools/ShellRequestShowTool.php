@@ -20,7 +20,7 @@ use Laravel\Mcp\Server\Attributes\Name;
 )]
 final class ShellRequestShowTool extends JournalReadTool
 {
-    public const string NAME = 'command_requests_show';
+    public const string NAME = 'shell_requests_show';
 
     public function __construct(private readonly ShellRequestViews $requests) {}
 

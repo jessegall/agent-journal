@@ -26,7 +26,7 @@ final class ProfilesSkill implements Skill
 
     public function description(): string
     {
-        return 'Read before working with agent profiles.';
+        return 'Read before choosing or changing an agent profile.';
     }
 
     public function condition(): SkillCondition

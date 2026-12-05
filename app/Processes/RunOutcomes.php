@@ -13,7 +13,7 @@ use App\Processes\Models\RunResultConflict;
 /**
  * Records a run attempt's logical result once, under the attempt's own lock: the first authoritative result wins over
  * loss evidence that arrives with it or after it; a signed result corrects a provisional Unknown in place; and a
- * second authoritative result that disagrees is refused and kept as a conflict. A shown run then shows the result kept.
+ * second authoritative result that disagrees is refused and kept as a conflict.
  */
 final readonly class RunOutcomes
 {
@@ -22,11 +22,9 @@ final readonly class RunOutcomes
         $locked = ProcessRun::findLockedForAnyActor($run->id);
         $attemptId = $locked->attempt_id;
 
-        $kept = RunOutcome::findLockedForAttempt($attemptId)
+        RunOutcome::findLockedForAttempt($attemptId)
             ->map(fn (RunOutcome $outcome) => $this->settle($outcome, $result, $source))
             ->getOrCall(fn () => RunOutcome::create($locked, $attemptId, $result, $source));
-
-        $locked->presentResult($kept->result);
     }
 
     private function settle(RunOutcome $kept, RunLogicalResult $result, RunResultSource $source): RunOutcome

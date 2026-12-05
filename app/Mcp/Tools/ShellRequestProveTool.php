@@ -25,7 +25,7 @@ use Laravel\Mcp\Server\Tools\Annotations\IsDestructive;
 )]
 final class ShellRequestProveTool extends JournalWriteTool
 {
-    public const string NAME = 'command_requests_prove';
+    public const string NAME = 'shell_requests_prove';
 
     private const int RUN_LIMIT = 20;
 

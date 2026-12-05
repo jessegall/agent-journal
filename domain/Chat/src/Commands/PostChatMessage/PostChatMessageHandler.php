@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Commands\PostChatMessage;
 
+use App\Actors\ActorReference;
 use App\Bus\Attributes\AtomicChildren;
 use App\Messages\Commands\AttachUploads\AttachUploadsCommand;
 use App\Messages\Commands\SendMessage\SendMessageCommand;
@@ -59,9 +60,14 @@ final readonly class PostChatMessageHandler extends ChatCommandHandler
     private function editorBindingOf(PostChatMessageCommand $command): ScriptEditorBinding|null
     {
         $binding = ScriptEditorBinding::findLockedForInbox($command->inboxId);
-        $actor = $command->dispatchedBy();
+        if ($binding === null) {
+            return null;
+        }
 
-        if ($binding !== null && ($binding->removed_at !== null || ! $actor->isUser() || $actor->id !== $binding->owner_id)) {
+        $actor = $command->dispatchedBy();
+        $owner = ActorReference::forUser($binding->owner_id);
+
+        if ($binding->removed_at !== null || ! $actor->isSameAs($owner)) {
             throw ProfileDraftRefused::scriptEditorNotBound();
         }
 

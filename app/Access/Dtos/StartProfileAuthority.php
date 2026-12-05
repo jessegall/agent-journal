@@ -37,6 +37,16 @@ final class StartProfileAuthority extends Dto implements AuthoritySource
         return true;
     }
 
+    public function canUseEveryProject(): bool
+    {
+        return false;
+    }
+
+    public function canUseAgentProject(): bool
+    {
+        return true;
+    }
+
     public function profileKey(): string
     {
         return (string) $this->profile->key;

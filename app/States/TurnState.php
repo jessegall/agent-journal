@@ -41,6 +41,7 @@ use App\States\StartPayloads\RestartStart;
 use App\States\StartPayloads\SessionStart;
 use Generator;
 use Illuminate\Support\Str;
+use PhpOption\Option;
 
 /**
  * The session's turns, for its whole life: it keeps waiting work by its origin until a turn's prompt reached the driver,
@@ -376,7 +377,7 @@ final class TurnState extends AgentState implements BaseState, SubjectState, Uni
     private function putBack(ClaimedTurn $claimed): void
     {
         foreach ($claimed->texts as $originKey => $text) {
-            $tries = $this->retries[$originKey] ?? 0;
+            $tries = Option::fromArraysValue($this->retries, $originKey)->getOrElse(0);
 
             if ($tries >= self::RETRY_LIMIT) {
                 $this->held[$originKey] = true;

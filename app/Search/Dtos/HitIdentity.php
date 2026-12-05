@@ -51,7 +51,7 @@ final class HitIdentity extends Dto
      */
     public function key(): string
     {
-        return implode("\0", [$this->sourceKey, $this->recordType, $this->recordId, $this->locationId ?? '']);
+        return implode("\0", [$this->sourceKey, $this->recordType, $this->recordId, (string) $this->locationId]);
     }
 
     private function compareLocation(self $other): int

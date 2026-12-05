@@ -64,7 +64,7 @@ final class SkillReadEntry extends JournalModel implements ReadableModel
     // ----------[ Constructors ]----------
 
     /**
-     * Records that the session's agent read the whole skill, with the evidence that proved it and the conversation it
+     * Records that the session's agent read the whole skill, with the evidence that proved it and the inbox it
      * was working in, when it was working in one.
      */
     public static function create(

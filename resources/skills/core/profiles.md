@@ -1,28 +1,26 @@
 # Profiles
 
-## What a profile is
+Choose a profile that fits the agent’s work. Use its key when referring to it.
 
-A profile is a named way to start an agent: its type, model, instructions and skill lists. Each profile has a stable key, such as `journal-reviewer`: lowercase letters and digits in words joined by single hyphens, at most 64 characters. The key never changes; the label may.
+## Choosing a profile
 
-## Types
+Choose a read-only helper for a review and a writing helper for changes in a separate worktree. Check the
+profile type before starting the agent.
 
-A profile's type is the most authority its agent has in the workspace:
+## Profile changes
 
-- `main_agent`: the main agent of an environment.
-- `read_only_helper`: a helper that only reads.
-- `writing_helper`: a helper that writes in its own worktree.
+If an agent needs updated instructions, use the updated profile for its next start. Choose an active profile.
 
-A profile's name never decides its permissions; its type does.
+## Choosing skills
 
-## Revisions
+Include the skills the job needs. Before starting the agent, check that its required skills are selected.
 
-Every activation appends a new revision; earlier revisions stay readable and never change. A start keeps the revision it started with, so a change reaches only starts made after it. A retired profile keeps its key and revisions, but no new start can choose it.
+If a profile is unavailable, check its key and choose an active profile.
 
-## Skill lists
+## Profile choice
 
-- The skill allowlist narrows the skills that apply to the agent. When it is absent, every applicable skill is offered; when it is empty, none is.
-- Required skills must be among the skills selected for the start.
+Check in order and stop at the first yes.
 
-A profile never makes a skill apply that its own condition excludes.
-
-An unknown key is refused as missing; a retired one as retired.
+1. Does the job require a helper to change files? Choose an available writing-helper profile.
+2. Is the job a review or investigation? Choose an available read-only helper profile.
+3. Is there no suitable profile? Tell the person requesting the work what is missing.

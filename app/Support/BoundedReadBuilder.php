@@ -249,7 +249,7 @@ class BoundedReadBuilder extends Builder
         }
 
         $key = $this->model->getQualifiedKeyName();
-        $orders = $query->orders ?? [];
+        $orders = Option::fromValue($query->orders)->getOrElse([]);
 
         if ($orders === [] && $this->model instanceof ReadableModel) {
             foreach ($this->model->defaultReadOrder()->columns as $order) {

@@ -2,10 +2,17 @@
 
 declare(strict_types=1);
 
+use App\Actors\ActorReference;
+use App\Processes\Models\ProcessRun;
+use App\States\Data\ChangeOrigin;
+use App\Support\Data\RecordIdentity;
+use Carbon\CarbonImmutable;
+use Domain\Chat\Enums\RunPresentation;
 use Domain\Chat\Events\ActivityMarkShown;
 use Domain\Chat\Events\ChatMessageChanged;
 use Domain\Chat\Events\DockChanged;
 use Domain\Chat\Events\DockedSourceChanged;
+use Domain\Chat\Events\RunPresentationChanged;
 use Tests\Architecture\Support\EventRole;
 
 /**
@@ -14,6 +21,25 @@ use Tests\Architecture\Support\EventRole;
  * EventProducerTest fails on any producer not listed here.
  */
 return [
+    RunPresentationChanged::class => [
+        'role' => EventRole::RecordFact,
+        'owner' => 'ProcessCard::present',
+        'migrated' => true,
+        'builders' => [],
+        'sample' => fn () => new RunPresentationChanged(
+            'run',
+            1,
+            RunPresentation::Running,
+            '2026-12-04T14:00:00.000000Z',
+            ChangeOrigin::of(
+                '01jzzzzzzzzzzzzzzzzzzzzzzz',
+                new RecordIdentity(ProcessRun::linkType(), '01jzzzzzzzzzzzzzzzzzzzzzzz'),
+                CarbonImmutable::now(),
+                ActorReference::forAgent('agent'),
+                null,
+            ),
+        ),
+    ],
     ChatMessageChanged::class => [
         'role' => EventRole::RecordFact,
         'owner' => ['ChatMessage::create', 'ChatMessage::reload'],

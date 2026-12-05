@@ -42,7 +42,7 @@ use App\Shell\Enums\RequestPauseReason;
 use App\Shell\Exceptions\ShellRuleConflict;
 use App\Shell\Models\RuleRevision;
 use App\Shell\Models\ShellCommandClassification;
-use App\States\ConversationOfWork;
+use App\States\WorkInbox;
 use App\States\Data\FactAddress;
 use App\States\StackAccess;
 use App\States\StackTransaction;
@@ -78,7 +78,7 @@ final readonly class ShellAdmission implements ShellAdmissionContract
         private ForegroundDeadline $deadline,
         private StackAccess $stack,
         private SessionPolicyReader $sessionPolicies,
-        private ConversationOfWork $conversations,
+        private WorkInbox $workInbox,
     ) {}
 
     public function admit(
@@ -318,7 +318,7 @@ final readonly class ShellAdmission implements ShellAdmissionContract
         $projectId = $this->currentProject->selection()->isForUnassignedAgent() ? null : $this->selected->find()->id;
         $sourceDigest = hash('sha256', $tree->source);
         $unclassified = $this->unclassifiedPrograms($classification);
-        $conversation = $this->conversationOf($actor);
+        $inboxAddress = $this->inboxAddress();
 
         return ProcessRun::create($actor, new RunAdmission(
             $requestKey,
@@ -333,20 +333,20 @@ final readonly class ShellAdmission implements ShellAdmissionContract
             $classification->waitDecision(),
             $this->deadline->seconds(),
             unclassifiedPrograms: $unclassified,
-            conversation: $conversation,
+            inboxAddress: $inboxAddress,
         ));
     }
 
     /**
-     * The conversation an agent works in as it asks for the run, where the run is shown; none for anyone else.
+     * The inbox an agent works in when it asks for the run.
      */
-    private function conversationOf(ActorReference $actor): FactAddress|null
+    private function inboxAddress(): FactAddress|null
     {
-        if (! $actor->isAgent()) {
+        if ($this->actors->startProfileAuthority()->isEmpty()) {
             return null;
         }
 
-        return $this->conversations->addressOf($this->stack->target());
+        return $this->workInbox->addressOf($this->stack->target());
     }
 
     /**
@@ -374,7 +374,9 @@ final readonly class ShellAdmission implements ShellAdmissionContract
 
     private function programOf(SegmentClassification $segment): string
     {
-        return $segment->program->family ?? '';
+        assert($segment->program !== null);
+
+        return $segment->program->family;
     }
 
     private function admitted(

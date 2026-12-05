@@ -19,7 +19,7 @@ use Laravel\Mcp\Server\Tools\Annotations\IsIdempotent;
 use PhpOption\None;
 
 #[IsIdempotent]
-#[Name('docs_create')]
+#[Name('documents_create')]
 #[IsDestructive(false)]
 #[Dispatches(CreateDocumentCommand::class)]
 #[Description('Publish a document from text or one sealed upload.')]

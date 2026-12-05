@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Projects;
 
+use App\Access\Contracts\AuthoritySource;
 use App\Access\Contracts\JournalAdmission;
 use App\Access\Dtos\InboxMemberAuthority;
 use App\Access\Dtos\OwnerAuthority;
@@ -57,7 +58,7 @@ final class CurrentProjectTest extends TestCase
     public function test_an_agent_reads_its_project_and_its_choice_is_never_read(): void
     {
         $store = $this->store();
-        $this->actors->set(ActorReference::forAgent(self::AGENT_OF_A), new TrustedEntryAuthority('agent'));
+        $this->actors->set(ActorReference::forAgent(self::AGENT_OF_A), $this->agentProjectAuthority());
 
         $store->select(ProjectSelection::of(self::PROJECT_B));
 
@@ -68,7 +69,7 @@ final class CurrentProjectTest extends TestCase
     {
         $store = $this->store();
         $actor = ActorReference::forAgent(self::AGENT_WITHOUT_PROJECT);
-        $this->actors->set($actor, new TrustedEntryAuthority('agent'));
+        $this->actors->set($actor, $this->agentProjectAuthority());
 
         $this->assertEquals(ProjectSelection::forUnassignedAgent($actor->id), $store->selection());
 
@@ -82,7 +83,7 @@ final class CurrentProjectTest extends TestCase
     public function test_an_agents_project_is_read_once_per_request(): void
     {
         $store = $this->store();
-        $this->actors->set(ActorReference::forAgent(self::AGENT_OF_A), new TrustedEntryAuthority('agent'));
+        $this->actors->set(ActorReference::forAgent(self::AGENT_OF_A), $this->agentProjectAuthority());
 
         $store->selection();
         $store->selection();
@@ -166,7 +167,7 @@ final class CurrentProjectTest extends TestCase
     {
         $this->admitsUser = true;
         $store = $this->store();
-        $this->actors->set(ActorReference::forUser(self::USER), new TrustedEntryAuthority('console'));
+        $this->actors->set(ActorReference::forUser(self::USER), $this->createStub(AuthoritySource::class));
 
         $this->assertEquals(ProjectSelection::all(), $store->selection());
     }
@@ -185,7 +186,7 @@ final class CurrentProjectTest extends TestCase
     public function test_a_user_the_admission_refuses_reads_none(): void
     {
         $store = $this->store();
-        $this->actors->set(ActorReference::forUser(self::USER), new TrustedEntryAuthority('web'));
+        $this->actors->set(ActorReference::forUser(self::USER), $this->createStub(AuthoritySource::class));
 
         $this->assertEquals(ProjectSelection::none(), $store->selection());
     }
@@ -193,6 +194,14 @@ final class CurrentProjectTest extends TestCase
     public function test_no_actor_reads_none(): void
     {
         $this->assertEquals(ProjectSelection::none(), $this->store()->selection());
+    }
+
+    private function agentProjectAuthority(): AuthoritySource
+    {
+        $authority = $this->createStub(AuthoritySource::class);
+        $authority->method('canUseAgentProject')->willReturn(true);
+
+        return $authority;
     }
 
     private function store(): CurrentProject

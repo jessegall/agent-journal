@@ -372,6 +372,7 @@ readonly agent: string | null,
 export type RunInput = {
 readonly runId: string,
 };
+export type RunPresentation = 'starting' | 'running' | 'finished' | 'stopped' | 'failed' | 'lost';
 export type ScriptEditorChatData = {
 readonly startAddress: string,
 readonly replaceAddress: string | null,

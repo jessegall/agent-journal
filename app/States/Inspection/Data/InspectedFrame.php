@@ -9,6 +9,7 @@ use App\States\Engine\Enums\NoSubject;
 use App\States\Frames\Frame;
 use App\States\References\SubjectReference;
 use App\States\StateLoading\StateValues;
+use PhpOption\Option;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Data;
 
@@ -62,7 +63,7 @@ final class InspectedFrame extends Data
      */
     public function textList(string $name): array
     {
-        $list = $this->values[$name] ?? [];
+        $list = Option::fromArraysValue($this->values, $name)->getOrElse([]);
 
         if (is_array($list)) {
             $texts = array_filter($list, is_string(...));

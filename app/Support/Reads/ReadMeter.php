@@ -64,7 +64,9 @@ final class ReadMeter implements ReadMeterContract
      */
     public function end(): ReadCounts
     {
-        return (array_pop($this->open) ?? new ReadTally())->counts();
+        $tally = array_pop($this->open);
+
+        return $tally === null ? new ReadCounts() : $tally->counts();
     }
 
     public function current(): ReadCounts

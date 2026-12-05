@@ -1729,7 +1729,7 @@
             "POST"
         ],
         "uri": "hooks/{driver}",
-        "name": "hooks.answer",
+        "name": "hooks.reply",
         "action": "App\\Http\\Controllers\\Hooks\\HookController",
         "middleware": [
             "App\\Http\\Middleware\\Agents\\AuthenticateAgent",
@@ -4167,7 +4167,7 @@
             "POST"
         ],
         "uri": "chat/questions/answer",
-        "name": "chat.answer",
+        "name": "chat.reply-to-question",
         "action": "Domain\\Chat\\Http\\Controllers\\AnswerQuestionController",
         "middleware": [
             "web",

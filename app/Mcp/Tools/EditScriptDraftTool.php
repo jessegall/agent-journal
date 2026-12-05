@@ -13,7 +13,7 @@ use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Server\Attributes\Description;
 use Laravel\Mcp\Server\Attributes\Name;
 
-#[Name('script_edit')]
+#[Name('script_drafts_edit')]
 #[Dispatches(EditScriptDraftCommand::class)]
 #[Description('Replace the specified UTF-8 byte range in the working script.')]
 final class EditScriptDraftTool extends ScriptTool

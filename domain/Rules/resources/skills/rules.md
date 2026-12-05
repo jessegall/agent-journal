@@ -1,15 +1,19 @@
 # Rules
 
-Rules are what every agent of the project must follow.
+Read the project’s active rules before starting work.
 
-## What a rule is
+## Proposed rules
 
-A rule is a standing instruction every agent of the project is told. It holds only while it is active.
-
-## States
-
-A rule is proposed with its text, then approved by the user and active, or denied. An active rule can be removed later; a removed or denied rule no longer holds.
+Use `rules_propose` to suggest a new rule. Wait for approval before applying it as a project rule.
 
 ## Reading rules
 
-Your overview names how many rules hold and the call that lists them. Read every active rule before you work; a rule holds for every agent, you included.
+Use `rules_list` to find active rules. Use `rules_read` to read a specific rule.
+
+## Applying a rule
+
+Check in order and stop at the first yes.
+
+1. Is the rule active? Follow it.
+2. Is it proposed, denied or removed? Leave it out of your instructions.
+3. Are you unsure of its status? Check with `rules_list` and read the rule with `rules_read`.

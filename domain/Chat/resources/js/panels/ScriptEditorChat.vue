@@ -39,8 +39,8 @@ const words = {
     testResults: "See test results",
 };
 const emit = defineEmits<{ showTests: [] }>();
-const page = usePage<{ editorConversation?: ScriptEditorChatData }>();
-const editor = computed(() => page.props.editorConversation);
+const page = usePage<{ scriptEditorChat?: ScriptEditorChatData }>();
+const editor = computed(() => page.props.scriptEditorChat);
 const isSubmitting = ref(false);
 const readFailed = ref(false);
 const notice = ref("");
@@ -50,7 +50,7 @@ const capabilities = computed(() => [words.reads, words.writes, words.checks, wo
 function load(): void {
     readFailed.value = false;
     router.reload({
-        only: ["editorConversation"],
+        only: ["scriptEditorChat"],
         preserveErrors: true,
         onHttpException: failedRead,
         onNetworkError: failedRead,
@@ -76,12 +76,12 @@ function change(address: string): void {
             onUncertain: () => (notice.value = props.texts.noAnswer),
             onFinish: () => (isSubmitting.value = false),
         },
-        ["editorConversation"],
+        ["scriptEditorChat"],
     );
 }
 
 function loadDock(token: string): void {
-    router.reload({ only: ["editorConversation"], data: { dock: token }, preserveErrors: true });
+    router.reload({ only: ["scriptEditorChat"], data: { dock: token }, preserveErrors: true });
 }
 </script>
 
@@ -129,7 +129,7 @@ function loadDock(token: string): void {
                 <ChatPane
                     :chat="editor.chat"
                     :load-more="loadDock"
-                    protected-prop="editorConversation"
+                    protected-prop="scriptEditorChat"
                     :editor-working-version="workingVersion"
                     :editor-position="editor.position ?? undefined"
                 />

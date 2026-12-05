@@ -1,27 +1,42 @@
-# Agent skills: how an agent reads them and how one is written
+# Writing agent skills
+## Purpose
 
-## How an agent reads a skill
+Write for the agent about to do the work. Start with one short sentence that tells it when to act and what to do. Use the skill description to say when to read it, for example “Read before answering messages.”
 
-- A session is handed its skills once, at its first run: the skills its profile and context select from the newest ready generation are written into the session's folder, which each run mounts read-only where its driver reads skills (`App\Skills\SessionSkillService`). A child agent gets its skills the same way as any agent.
-- The agent loads a skill with its driver's own way of loading skills, before it uses the tools the skill covers. A skill's description says when to read it: "Read before reading or answering messages."
-- An agent reaches the journal only through its MCP tools, so a skill names tools exactly as their `#[Name]` says (`messages_read_unread`, `dispatch_subagent`), never a shell command.
+## Labels and wording
 
-## Where a skill lives
+Give the skill a short name such as “Messages”. Label each section with its subject or action, such as “Reading messages”, “Reply or reaction” or “Choosing a weight”. Put the question in the decision steps, rather than in the heading.
 
-- A skill is a Markdown file in its owner's `resources/skills` (core's in `resources/skills/core`, a domain's in `domain/<Domain>/resources/skills`) and one class implementing `App\Skills\Contracts\Skill`: its key (`journal-<subject>`), its name, its description, its condition and `SkillSections::fromFile(...)`. Core lists its classes in `app/Skills/Shipped`; a domain returns them from its `skills()`.
-- The condition says who is handed it, from `App\Skills\Conditions\Conditions`: `everyone()`, `granted(...)`, `profiles(...)`, `profileBases(...)`, `drivers(...)`. A skill every agent needs, such as journal, messages, inboxes, tasks and plans, is `everyone()`, as every agent, a subagent included, gets its work through its inbox.
+Use everyday words, active verbs and short sentences. Address the agent as “you”. Say “When asked to review your memories, choose a weight for each one.” Leave out counters, warnings and what happens to stored memories. Avoid em dashes. Aim for 80 lines or fewer. Split distinct jobs into separate skills.
 
-## How a skill is written
+## Instructions
 
-Write it in the shape of version 5's memory skill:
+Use short lists. Tell the agent when to act, which action to take and, where needed, which tool to use. Copy each journal tool’s exact MCP name. Refer to a journal record by type and number, for example task 12 or doc 3.
 
-1. A title and one short paragraph that says what the thing is, in plain words.
-2. A few short sections of rules, each a list: the tool to use for each action, with its arguments where they matter.
-3. One ladder for the decision the agent gets wrong most: numbered questions, "go down these steps and stop at the first yes", each step saying exactly what to do.
-4. Last, how to read what exists: the tools that list and read it.
+Keep the judgment the tool cannot supply. For example, tell the agent to name a process “frontend test suite”. Leave the argument list, required fields, allowed values and return fields to the schema. Include script syntax or an example only when the agent needs it to do the work.
 
-- Every line tells the agent what to do and when. Never explain how the journal works inside, never tell its history, and never describe a tool's arguments that the tool's own schema already describes.
-- Plain words, short sentences, no em dashes, at most about 80 lines. Anything longer is two skills.
-- Name every row with its type and number (task 12, doc 3), and every tool by its exact name.
-- A message that needs nothing more gets a reaction, never a reply, and a journal notice is acted on, never answered: every skill whose subject sends messages says so where it applies.
-- When a tool is renamed or removed, every skill that names it changes in the same commit.
+Leave out how the journal stores, routes, counts, retries, enforces or displays things. Leave out release history and warnings the journal already gives at the time. When a rule changes the next action, give that action directly.
+
+In skills about messages, tell the agent to react when no written reply is needed. Tell it to act on a genuine journal notice without replying to it.
+
+## Decision steps
+
+Pick the decision an agent is most likely to get wrong. Give it one numbered list under a short, specific label. Introduce it with “Check these questions in order and stop at the first yes.” Put exceptions first. Give one action for each answer and a final action for the remaining case.
+
+## Editing a skill
+
+Check each proposed line in order and stop at the first yes.
+
+1. Does it explain what the journal does internally or repeat what the agent will be told? Remove it. Keep a separate instruction only if the agent has a choice to make.
+2. Does it repeat the tool schema? Remove the field description. Keep any advice about choosing a useful value.
+3. Is the wording harder than what you would say to a colleague? Rewrite it in ordinary English.
+4. Would removing it leave the agent unsure what to do or when? Keep it.
+5. Otherwise, remove it.
+
+End the skill with how to find and read existing work when that is part of the job. Verify tool names and update every affected skill in the same commit when a tool changes.
+
+## Shipping the skill
+
+Keep these author instructions out of the shipped skill. Put core Markdown in `resources/skills/core` and domain Markdown in `domain/<Domain>/resources/skills`. Give the file one title matching the skill name and distinct section headings.
+
+Declare the skill with `App\Skills\Contracts\Skill` and load its Markdown with `SkillSections::fromFile(...)`. Put core declarations in `app/Skills/Shipped`. Register domain declarations in the domain’s `skills()`. Choose the condition that matches the agents who need it. Use `everyone()` for a skill every agent needs.

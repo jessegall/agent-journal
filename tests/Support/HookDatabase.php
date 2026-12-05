@@ -80,7 +80,7 @@ final class HookDatabase
             self::BASE_CHECK_CONNECTION,
             [...$database->connection()->getConfig(), 'database' => 'postgres'],
         );
-        $exists = PostgresDatabase::namedOn(self::BASE_CHECK_CONNECTION, $selected);
+        $exists = PostgresDatabase::existsOn(self::BASE_CHECK_CONNECTION, $selected);
 
         if (! $exists && self::isWorktreeBase($selected)) {
             $server->statement("CREATE DATABASE \"{$selected}\"");
@@ -159,7 +159,7 @@ final class HookDatabase
             [...$database->connection()->getConfig(), 'database' => 'postgres'],
         );
 
-        if (! PostgresDatabase::namedOn(self::BASE_CHECK_CONNECTION, $name)) {
+        if (! PostgresDatabase::existsOn(self::BASE_CHECK_CONNECTION, $name)) {
             $server->statement("CREATE DATABASE \"{$name}\"");
         }
 

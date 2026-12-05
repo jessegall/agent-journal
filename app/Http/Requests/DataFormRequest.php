@@ -6,6 +6,7 @@ namespace App\Http\Requests;
 
 use Illuminate\Container\Container;
 use Illuminate\Foundation\Http\FormRequest;
+use PhpOption\Option;
 use Spatie\LaravelData\Contracts\BaseData;
 use Spatie\LaravelData\Data;
 use Spatie\LaravelData\Dto;
@@ -32,7 +33,7 @@ abstract class DataFormRequest extends FormRequest
         $rules = array_map($this->requiredFirst(...), $this->dataClass()::getValidationRules($this->all()));
 
         foreach ($this->defaultedFields() as $field) {
-            $optional = array_filter($rules[$field] ?? [], $this->isNotRequired(...));
+            $optional = array_filter(Option::fromArraysValue($rules, $field)->getOrElse([]), $this->isNotRequired(...));
             $rules[$field] = array_values($optional);
         }
 

@@ -82,14 +82,14 @@ const clock = new Intl.DateTimeFormat(undefined, {
                         >
                     </template>
                 </div>
-                <template v-if="problem.conversationUrl && problem.recipient">
+                <template v-if="problem.handoffUrl && problem.recipient">
                     <p class="m-0 text-meta text-text" role="status">
                         {{
                             problem.isRecipientRead
                                 ? `${problem.recipient} is looking at it`
                                 : `Sent to ${problem.recipient}`
                         }}
-                        · <Link :href="problem.conversationUrl">open its chat</Link>
+                        · <Link :href="problem.handoffUrl">open its chat</Link>
                     </p>
                 </template>
                 <div class="flex flex-wrap gap-1.5">
@@ -100,7 +100,7 @@ const clock = new Intl.DateTimeFormat(undefined, {
                         <Button
                             size="sm"
                             variant="bordered"
-                            :disabled="busy || !!problem.conversationUrl"
+                            :disabled="busy || !!problem.handoffUrl"
                             aria-haspopup="dialog"
                             data-ask-help
                             @click="emit('help')"

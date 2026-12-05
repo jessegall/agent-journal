@@ -24,6 +24,7 @@ use Illuminate\Config\Repository;
 use Illuminate\Console\Command;
 use Illuminate\Container\Container;
 use Illuminate\Foundation\Application;
+use PhpOption\Option;
 
 /**
  * The project's code as the application read it first. Its folder listings, source and class declarations are shared
@@ -250,7 +251,7 @@ final class ProjectCode
      */
     public function readCount(FilePath $path): int
     {
-        return $this->reads[$path->relative] ?? 0;
+        return Option::fromArraysValue($this->reads, $path->relative)->getOrElse(0);
     }
 
     private function assertProject(FilePath $path): void

@@ -32,7 +32,7 @@ final readonly class PublicationLists
 
     public function documents(ToolArguments $arguments): ToolResult
     {
-        $position = $this->position('docs_list', $arguments);
+        $position = $this->position('documents_list', $arguments);
         $page = $this->documents->list($this->filters($position, AttentionFilter::All));
 
         return $this->page($page->records, $page->hasNextPage, $position);

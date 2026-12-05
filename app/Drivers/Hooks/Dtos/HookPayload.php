@@ -138,7 +138,7 @@ final class HookPayload extends Dto
     }
 
     /**
-     * The conversation a session start entered: its id, why it started and the transcript file the driver named for
+     * The native session a session start entered: its id, why it started and the transcript file the driver named for
      * it, when it named one.
      */
     public function startDetails(): SessionStartDetails

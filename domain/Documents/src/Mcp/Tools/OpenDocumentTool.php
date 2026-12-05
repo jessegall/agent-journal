@@ -14,7 +14,7 @@ use Laravel\Mcp\Server\Tools\Annotations\IsDestructive;
 use Laravel\Mcp\Server\Tools\Annotations\IsIdempotent;
 
 #[IsIdempotent]
-#[Name('docs_open')]
+#[Name('documents_open')]
 #[IsDestructive(false)]
 #[Dispatches(OpenDocumentCommand::class)]
 #[Description('Open an exclusive edit on the expected document revision.')]

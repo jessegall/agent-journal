@@ -24,7 +24,7 @@ final readonly class CallerReceipts
             return [];
         }
 
-        $replied = $receipt->result->value ?? '';
+        $replied = $receipt->result?->value;
 
         $resultText = is_array($replied) ? '' : (string) $replied;
         $resultFields = is_array($replied) ? $replied : [];

@@ -15,6 +15,7 @@ use App\Processes\Dtos\SegmentKey;
 use App\Processes\Enums\OutputStream;
 use App\Processes\Enums\RunEventType;
 use App\Processes\Enums\SegmentEndType;
+use PhpOption\Option;
 
 /**
  * Reports to the journal what a watched run's supervisor sees, through the same commands a host reports a host run
@@ -78,7 +79,7 @@ final class WatchedRunReport
                 $this->segment->attempt,
                 $this->segment->operation,
                 $stream,
-                $this->offsets[$stream->value] ?? 0,
+                Option::fromArraysValue($this->offsets, $stream->value)->getOrElse(0),
                 $chunk,
             ),
         );

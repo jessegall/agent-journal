@@ -31,7 +31,7 @@ final class OpenShellRequestTest extends TestCase
             ->idleAgent('Cy', 'agent', 'Shop');
     }
 
-    private const string PROPOSE_STEP = 'command_types_propose for request %s';
+    private const string PROPOSE_STEP = 'shell_types_propose for request %s';
 
     public function test_opening_twice_returns_the_same_request_with_its_propose_step(): void
     {

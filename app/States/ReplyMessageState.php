@@ -17,8 +17,8 @@ use App\Messages\Models\Message;
 use App\States\Attributes\StateType;
 use App\States\Behaviors\PreventsToolUse;
 use App\States\Behaviors\RefusesStop;
-use App\States\Concerns\AddressesInboxConversation;
-use App\States\Contracts\ConversationFrame;
+use App\States\Concerns\AddressesWorkInbox;
+use App\States\Contracts\InboxWorkFrame;
 use App\States\Contracts\Work\DurableState;
 use App\States\Contracts\Work\FinishingState;
 use App\States\Contracts\Work\InstructingState;
@@ -40,9 +40,9 @@ use Generator;
  * until the agent answers. Its agent's reply or reaction targeting the message finishes it.
  */
 #[StateType('core.messages.answer', schemaVersion: 1)]
-final class ReplyMessageState extends AgentState implements ConversationFrame, DurableState, FinishingState, InstructingState, RecordsWorkAcceptance, SubjectState, UniqueSubjectState, WaitingState
+final class ReplyMessageState extends AgentState implements InboxWorkFrame, DurableState, FinishingState, InstructingState, RecordsWorkAcceptance, SubjectState, UniqueSubjectState, WaitingState
 {
-    use AddressesInboxConversation;
+    use AddressesWorkInbox;
 
     private bool $isReplied = false;
 

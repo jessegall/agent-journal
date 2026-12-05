@@ -72,7 +72,7 @@ final readonly class PageActionResponses
     }
 
     /**
-     * On to the page the action made, such as a new agent's conversation, with one value flashed for it.
+     * On to the page the action made with one value flashed for it.
      */
     public function onToWith(string $address, string $key, mixed $value): RedirectResponse
     {

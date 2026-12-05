@@ -67,7 +67,7 @@ final readonly class Setup
      */
     public function stageCount(): int
     {
-        $stages = array_map(static fn (SetupStep $step): int => $step->stage ?? 0, $this->steps);
+        $stages = array_map(static fn (SetupStep $step): int => (int) $step->stage, $this->steps);
 
         return max($stages);
     }

@@ -15,7 +15,7 @@ use Illuminate\Support\Str;
  */
 final readonly class RouteEntries
 {
-    private const string HOOK_REPLY = 'POST hooks.answer';
+    private const string HOOK_REPLY = 'POST hooks.reply';
 
     public function __construct(private Router $router) {}
 

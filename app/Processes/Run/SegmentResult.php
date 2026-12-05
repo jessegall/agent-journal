@@ -81,7 +81,7 @@ final readonly class SegmentResult
             SegmentResultType::EvidenceOnly => 'evidence only',
             SegmentResultType::Unavailable => 'result unavailable: '.implode(', ', $this->problems),
             SegmentResultType::NoReader => "no reader reads this command's output: propose one for request {$this->requestId} "
-                .'with command_requests_propose_reader and prove it on this run with command_requests_prove',
+                .'with shell_requests_propose_reader and prove it on this run with shell_requests_prove',
             SegmentResultType::Unread => '',
             SegmentResultType::Reading => 'its reader is still reading the output: its result reaches you when it is read',
         };

@@ -26,7 +26,7 @@ final class ShellReadersSkill implements Skill
 
     public function description(): string
     {
-        return 'Read before writing the reader of a program you classified.';
+        return 'Read before writing a reader for a program’s output.';
     }
 
     public function condition(): SkillCondition

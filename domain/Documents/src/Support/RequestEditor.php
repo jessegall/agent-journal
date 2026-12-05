@@ -28,6 +28,6 @@ final readonly class RequestEditor
         $editor = $this->editor();
 
         return $draft->isEditedBy($editor)
-            && (! $editor->isAgent() || $this->provenance->isFromCurrentSession($draft));
+            && ($this->actors->startProfileAuthority()->isEmpty() || $this->provenance->isFromCurrentSession($draft));
     }
 }

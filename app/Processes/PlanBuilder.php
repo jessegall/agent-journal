@@ -20,6 +20,7 @@ use App\Shell\Enums\ParseOutcome;
 use App\Shell\Enums\StepType;
 use App\Shell\Enums\WordSegmentType;
 use App\Support\Syntax\TreeParser;
+use PhpOption\Option;
 
 /**
  * Builds the steps of one execution plan from a syntax tree, numbering each shell context as it goes: a pipeline
@@ -138,7 +139,7 @@ final class PlanBuilder
             return $this->shell($node, $context, $argv, $redirects, $children, self::SHELLS[basename($program)]);
         }
 
-        $builtin = BuiltinCommand::tryFrom($program ?? '');
+        $builtin = $program === null ? null : BuiltinCommand::tryFrom($program);
 
         $type = $builtin !== null && ! self::printsToAFile($builtin, $redirects)
             ? StepType::Builtin
@@ -150,7 +151,7 @@ final class PlanBuilder
             'type' => $type,
             'node' => $nodeId,
             'context' => $context,
-            'operation' => $this->operations[$nodeId] ?? $program ?? '',
+            'operation' => Option::fromArraysValue($this->operations, $nodeId)->getOrElse((string) $program),
             'argv' => $argv,
             'redirects' => $redirects,
             'assignments' => $assignments,
@@ -192,16 +193,17 @@ final class PlanBuilder
 
         $child = new self($inner, $this->syntax, array_slice($arguments, 1), $this->numbers, $this->operations, $first)
             ->root();
+        $program = self::programOf($argv) ?? throw ExecutionPlanRefused::dynamicWord($node->id);
 
         return PlanStep::from([
             'type' => StepType::Shell,
             'node' => $this->firstNode + $node->id,
             'context' => $context,
-            'operation' => self::programOf($argv) ?? '',
+            'operation' => $program,
             'argv' => $argv,
             'redirects' => $redirects,
             'children' => [...$substitutions, $child],
-            'zero' => $arguments[0] ?? '',
+            'zero' => Option::fromArraysValue($arguments, 0)->getOrElse(''),
             'positional' => array_slice($arguments, 1),
         ]);
     }

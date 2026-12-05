@@ -6,7 +6,7 @@ namespace Domain\Problems\Http;
 
 use App\Actors\ActorReference;
 use App\Actors\Contracts\ActorLabels;
-use App\Inboxes\Contracts\HelpConversation;
+use Domain\Problems\Contracts\ProblemHandoff;
 use App\Messages\Models\MessageReadEntry;
 use App\Support\ActorNames;
 use App\Support\BoundedReadBuilder;
@@ -38,7 +38,7 @@ final readonly class ProblemConsoleRead
 {
     public function __construct(
         private ProblemAccess $access,
-        private HelpConversation $conversation,
+        private ProblemHandoff $handoff,
         private ActorLabels $labels,
     ) {}
 
@@ -177,7 +177,7 @@ final readonly class ProblemConsoleRead
 
         $read = $this->read($messages);
 
-        $isHelpAvailable = $this->conversation->isAvailable();
+        $isHelpAvailable = $this->handoff->isAvailable();
 
         $items = $problems->map(fn (Problem $problem) => $this->itemOf($problem, $names, $read, $isHelpAvailable));
 
@@ -222,13 +222,13 @@ final readonly class ProblemConsoleRead
         return $names->nameOf($recipient);
     }
 
-    private function conversationUrl(string|null $inbox): string|null
+    private function handoffUrl(string|null $inbox): string|null
     {
         if ($inbox === null) {
             return null;
         }
 
-        return $this->conversation->authorizedUrl($inbox);
+        return $this->handoff->authorizedUrl($inbox);
     }
 
     /**
@@ -273,7 +273,7 @@ final readonly class ProblemConsoleRead
             'closedAt' => $problemResource->closedAt?->utc()->toIso8601ZuluString(),
             'closedReason' => $problemResource->closedReason,
             'recipient' => $this->recipient($recipient, $names),
-            'conversationUrl' => $this->conversationUrl($inbox),
+            'handoffUrl' => $this->handoffUrl($inbox),
             'hasHelp' => $isHelpAvailable && $problemResource->activeKey !== null,
             'isRecipientRead' => $recipient !== null && in_array(
                 "{$problem->handoff_message}|{$recipient->actorType()}|{$recipient->actorId()}",

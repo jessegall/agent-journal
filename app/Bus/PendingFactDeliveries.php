@@ -7,6 +7,7 @@ namespace App\Bus;
 use App\Bus\Contracts\Events\DurableListener;
 use App\Bus\Dtos\TransactionOptions;
 use App\Bus\Enums\CommandEntry;
+use App\Bus\Exceptions\FactFieldsMissing;
 use App\Records\Enums\FactDeliveryStatus;
 use App\Records\Models\PendingFactDelivery;
 use Throwable;
@@ -101,7 +102,8 @@ final readonly class PendingFactDeliveries
      */
     private function take(DurableListener $listener, PendingFactDelivery $delivery): void
     {
-        $values = $delivery->fields->values ?? [];
+        $fields = $delivery->fields ?? throw FactFieldsMissing::forDelivery($delivery->id);
+        $values = $fields->values;
         $event = $this->codecs->forKey($delivery->fact_type)->decode($values, $delivery->fact_version);
 
         foreach ($listener->handle($event) as $command) {

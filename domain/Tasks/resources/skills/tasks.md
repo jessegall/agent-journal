@@ -1,27 +1,23 @@
 # Tasks
 
-A task is one unit of work: open, started, then finished or cancelled. It may be blocked while it waits on something,
-and it keeps a log of what happened to it.
+Use a task to track a specific piece of work.
 
-## The tasks you hold
+## Your assignments
 
-- `tasks_assigned` lists the tasks you hold; `tasks_list` searches every task you may read.
-- `tasks_start` makes a task the work in hand; `tasks_focus` chooses which started task you work on now.
-- `tasks_log` writes where a task stands after each step that matters.
-- `tasks_finish` ends it with what was done and what was not; `tasks_cancel` ends it with why.
-- `tasks_create` files new work you found; `tasks_edit` changes a task's title or brief.
+- Find your work with `tasks_assigned`; use `tasks_list` to look for another task. Start with `tasks_start`.
+  If you have several started tasks, choose one with `tasks_focus`. Use `tasks_log` for significant progress
+  and `tasks_edit` for an agreed change to the brief.
 
 ## Waiting
 
-A wait is a block the journal can see, never words in a log line. `tasks_block` records what the task waits on; a
-blocked task is handed to no one until it opens.
+Use `tasks_block` when you cannot continue. Say what prevents progress.
 
-## What do I do with this task? The ladder
+## Next action
 
-Go down these steps for the task in hand. Stop at the first yes.
+Check these questions in order and stop at the first yes.
 
 1. **Is the work done and checked?** Finish it with `tasks_finish`, saying what was done.
-2. **Does it wait on something you cannot do now?** Block it with `tasks_block`, naming what it waits on.
-3. **Did you find more work it does not cover?** File it with `tasks_create`; do not grow this task.
-4. **Is it no longer right, because the ask changed?** Cancel it with `tasks_cancel`, saying why.
-5. **Otherwise** work it, and log each step that matters with `tasks_log`.
+2. Has the work been cancelled? Record why with `tasks_cancel`.
+3. Is something outside your control preventing progress? Record it with `tasks_block`.
+4. Did you find separate work? Create a task with `tasks_create` if the user requested it or an agreed plan calls for it.
+5. Otherwise continue working and record significant progress with `tasks_log`.

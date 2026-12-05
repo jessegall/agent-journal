@@ -13,6 +13,6 @@ final readonly class RecordGithubCloneProgressHandler extends IntegrationCommand
     {
         $import = GithubImport::findLockedOfAnyone($command->importId);
 
-        return $import?->recordProgress($command->progress) ?? false;
+        return $import !== null && $import->recordProgress($command->progress);
     }
 }

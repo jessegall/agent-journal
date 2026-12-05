@@ -7,6 +7,7 @@ namespace App\Processes\Data;
 use App\Processes\Enums\ClaimedOutcome;
 use App\Processes\Enums\OutputStream;
 use App\Records\Enums\RecordRole;
+use PhpOption\Option;
 use Spatie\LaravelData\Attributes\MapName;
 use Spatie\LaravelData\Data;
 use Spatie\LaravelData\Mappers\SnakeCaseMapper;
@@ -33,9 +34,9 @@ final class OutputRecord extends Data
      */
     public function count(string $field): int|null
     {
-        $capturedOutput = $this->captures[$field] ?? '';
+        $capturedOutput = $this->captures[$field] ?? null;
 
-        if (ctype_digit($capturedOutput)) {
+        if ($capturedOutput !== null && ctype_digit($capturedOutput)) {
             return (int) $capturedOutput;
         }
 

@@ -40,7 +40,7 @@ final readonly class JobPermissionReader implements JobPermissionReaderContract
         $authority = $this->actors->authority();
 
         if (! $authority instanceof StartProfileAuthority) {
-            return ! $this->actors->actor()->isAgent();
+            return $authority->canRunApplicationCommands();
         }
 
         $write = $tool->writeDeclaration();

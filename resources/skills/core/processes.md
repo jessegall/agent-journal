@@ -1,34 +1,30 @@
 # Processes
 
-A process is a command the journal runs for you and shows to the user while it runs: a card with its name, its progress and its result. Your own shell runs short commands quietly; `start_process` runs the ones the user wants to watch.
+Use `start_process` for work the user should be able to watch. Use your shell for short reads.
 
 ## Starting a process
 
-- Start it with `start_process`: the command, a `name`, a `group`, and optionally a `folder` and a `reader`.
-- The `name` says what the process is, in the words the user reads on its card: "frontend test suite", "download the podcast", "build the docs". Never the command itself.
-- The `group` says what kind of work it is: `tool`, `script`, `test`, `check` or `build`. It also classifies a program the journal does not know yet.
-- Leave the `reader` out and the journal picks the reader that matches the command. Give one inline only when none matches and you can write it on the spot: progress line, step line, outcome lines, summary line and the failure field. The journal-shell-readers skill says how.
-- Start one command per process, written as you would type it, `bash -lc '...'` included. A list of commands (`;`, `&&`, `||` or a new line) is refused: start each on its own.
-- `start_process` does not run pipes: a pipe and what follows it are dropped and you are told. Read the whole output with `outputs_read`.
+- Give the process a short name that describes the work, such as “frontend test suite”. Choose the group that
+  describes the command.
+- If no reader matches and you can write one now, follow the Shell readers skill. Start each command
+  separately. Leave off output filters and read the output with `outputs_read`.
 
-## While it runs
+## Running processes
 
-- The call returns at once with the output number. Do not wait, sleep or poll: go on with other work or end your turn. The journal tells you when the result is in.
-- Read the output with `outputs_read` at any time, by its number. Never run the command again to see its output.
-- A test, check or build counts only by its result, never by text you paste.
+Continue other work or end your turn. When the run finishes, use `outputs_read` to check the recorded result.
+Use that result when reporting a test, check or build.
 
 ## Shell or process
 
-Go down these steps and stop at the first yes.
+Check these questions in order and stop at the first yes.
 
-1. Is it a test, check or build? Use `start_process`, with group `test`, `check` or `build`.
+1. Is it a test, check or build? Use `start_process` and choose the matching group.
 2. Could it run longer than a few seconds, such as a download, an install, a migration or a server? Use `start_process`.
-3. Would the user want to watch it or see its result on its own card, because it changes something they care about or they asked for it? Use `start_process`.
+3. Did the user ask to watch the work, or will they need its result separately? Use `start_process`.
 4. Does it print progress or steps worth showing? Use `start_process`; give an inline reader when no reader matches it.
 5. Is it a quick read you only need for yourself, such as `ls`, `cat`, `rg` or `git status`? Run it in your shell.
-6. Still unsure? Use `start_process`: a card the user did not need costs little, a process the user could not see costs their trust.
+6. Still unsure? Use `start_process`.
 
-## Reading what exists
+## Reading output
 
-- `outputs_read` reads a process's output by its number.
-- The journal-shell-readers skill, loaded when you need it, says how to write a reader.
+Use `outputs_read` to inspect an existing run. Read the Shell readers skill before writing a reader.

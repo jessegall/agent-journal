@@ -124,7 +124,7 @@ describe("the problems console reads", () => {
         cleanups.forEach((cleanup) => cleanup());
 
         expect(problems.opened.value).toBe(false);
-        expect(problems.conversationUrl.value).toBe("");
+        expect(problems.handoffUrl.value).toBe("");
     });
 
     it("reads the changes after the first visit, announces them once and pulses the fix", async () => {

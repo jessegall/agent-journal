@@ -7,7 +7,7 @@ namespace Tests\Architecture;
 use App\Access\Models\User;
 use Illuminate\Database\DatabaseManager;
 use PDO;
-use Tests\Fixtures\Database\RefusedWriteSentinel;
+use Tests\Fixtures\Database\RefusedWriteMarker;
 use Tests\Support\Exceptions\DatabaseUsedWithoutHookDatabase;
 use Tests\TestCase;
 
@@ -35,7 +35,7 @@ final class DatabaseUsedWithoutHookDatabaseTest extends TestCase
         $pdo->exec('CREATE TEMPORARY TABLE refused_write_sentinel (value integer)');
         $pdo->exec('INSERT INTO refused_write_sentinel VALUES (1)');
 
-        $refusal = $this->refusalOf(fn () => RefusedWriteSentinel::query()->update(['value' => 2]));
+        $refusal = $this->refusalOf(fn () => RefusedWriteMarker::query()->update(['value' => 2]));
 
         $this->assertSame(DatabaseUsedWithoutHookDatabase::by(self::class)->getMessage(), $refusal->getMessage());
         $this->assertSame(1, $this->markerValue($pdo));

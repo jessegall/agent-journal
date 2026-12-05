@@ -6,13 +6,13 @@ namespace Domain\Chat\Tests\Machinery\Problems;
 
 use App\Access\Contracts\JournalAdmission;
 use App\Actors\ActorReference;
-use App\Inboxes\Contracts\HelpConversation;
+use Domain\Problems\Contracts\ProblemHandoff;
 use Domain\Chat\ChatDomain;
 use Domain\Chat\Tests\TestCase;
 use Domain\Problems\Dtos\ProblemPicker;
 use Domain\Problems\Exceptions\ProblemRefused;
 use Domain\Problems\Support\ProblemHelp;
-use Domain\Problems\Support\UnavailableConversation;
+use Domain\Problems\Support\UnavailableProblemHandoff;
 use Illuminate\Http\Request;
 use Tests\Support\DomainBoot;
 use Tests\Support\Entries\Attributes\TestsMachinery;
@@ -68,7 +68,7 @@ final class ProblemHelpTest extends TestCase
 
     public function test_without_chat_the_picker_reads_nothing(): void
     {
-        $this->app->instance(HelpConversation::class, new UnavailableConversation());
+        $this->app->instance(ProblemHandoff::class, new UnavailableProblemHandoff());
 
         $this->expectException(ProblemRefused::class);
 

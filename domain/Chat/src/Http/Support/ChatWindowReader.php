@@ -46,6 +46,7 @@ use Domain\Questions\Support\ShownQuestion;
 use Illuminate\Database\Eloquent\Collection as ModelCollection;
 use Illuminate\Database\Eloquent\Relations\MorphTo;
 use Illuminate\Support\Collection;
+use PhpOption\Option;
 use Spatie\LaravelData\Optional;
 
 /**
@@ -160,7 +161,7 @@ final readonly class ChatWindowReader
         $summaries = $chats->map(fn (Inbox $inbox) => ChatSummaryData::from([
             'inboxId' => $inbox->id,
             'label' => $inbox->asResource()->label,
-            'unread' => $unread[$inbox->id] ?? 0,
+            'unread' => Option::fromArraysValue($unread, $inbox->id)->getOrElse(0),
         ]));
 
         return array_values($summaries->all());

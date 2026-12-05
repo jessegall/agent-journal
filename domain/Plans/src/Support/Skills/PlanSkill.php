@@ -26,7 +26,7 @@ final class PlanSkill implements MandatorySkill
 
     public function description(): string
     {
-        return 'Read before working with plans.';
+        return 'Read before assigning or starting plan work.';
     }
 
     public function condition(): SkillCondition

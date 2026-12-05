@@ -15,8 +15,8 @@ enum StartRemedyType: string
     case ReviewConfiguration = 'review-configuration';
     case RetryStart = 'retry-start';
     case ConnectHost = 'connect-host';
-    case StartNewConversation = 'start-new-conversation';
-    case ChooseConversation = 'choose-conversation';
+    case StartNewSession = 'start-new-session';
+    case ChooseSession = 'choose-session';
     case OperatorInstruction = 'operator-instruction';
 
     /**
@@ -29,7 +29,7 @@ enum StartRemedyType: string
             self::ChooseModel => 'model',
             self::ChooseDriver => 'driver',
             self::ChooseAccount => 'accountId',
-            self::ChooseConversation, self::StartNewConversation => 'conversationId',
+            self::ChooseSession, self::StartNewSession => 'sessionId',
             self::ReviewConfiguration, self::RetryStart, self::ConnectHost,
             self::OperatorInstruction => 'command',
         };

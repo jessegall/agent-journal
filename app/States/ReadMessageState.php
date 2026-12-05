@@ -17,8 +17,8 @@ use App\Messages\Models\Message;
 use App\States\Attributes\StateType;
 use App\States\Behaviors\PreventsToolUse;
 use App\States\Behaviors\RefusesStop;
-use App\States\Concerns\AddressesInboxConversation;
-use App\States\Contracts\ConversationFrame;
+use App\States\Concerns\AddressesWorkInbox;
+use App\States\Contracts\InboxWorkFrame;
 use App\States\Contracts\Work\DurableState;
 use App\States\Contracts\Work\FinishingState;
 use App\States\Contracts\Work\InstructingState;
@@ -39,9 +39,9 @@ use Generator;
  * the answering state for that message; it finishes when nothing is unread.
  */
 #[StateType('core.messages.read', schemaVersion: 1)]
-final class ReadMessageState extends AgentState implements ConversationFrame, DurableState, FinishingState, InstructingState, SubjectState, UniqueSubjectState, WaitingState
+final class ReadMessageState extends AgentState implements InboxWorkFrame, DurableState, FinishingState, InstructingState, SubjectState, UniqueSubjectState, WaitingState
 {
-    use AddressesInboxConversation;
+    use AddressesWorkInbox;
 
     private const int UNREAD_PAGE_LIMIT = 20;
 

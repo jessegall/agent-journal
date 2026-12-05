@@ -80,7 +80,8 @@ final class TokenCursor
      */
     public function position(): int
     {
-        $token = $this->tokens[$this->index] ?? $this->tokens[array_key_last($this->tokens) ?? 0] ?? null;
+        $last = array_key_last($this->tokens);
+        $token = $this->tokens[$this->index] ?? ($last === null ? null : $this->tokens[$last]);
 
         return $this->offset + (match (true) {
             $token === null => 0,

@@ -1,0 +1,15 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Bus\Exceptions;
+
+use RuntimeException;
+
+final class FactFieldsMissing extends RuntimeException
+{
+    public static function forDelivery(string $id): self
+    {
+        return new self("Fact delivery {$id} is missing its fields.");
+    }
+}

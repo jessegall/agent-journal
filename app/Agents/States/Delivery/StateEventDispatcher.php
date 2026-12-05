@@ -16,6 +16,7 @@ use Closure;
 use Illuminate\Contracts\Container\Container;
 use Illuminate\Contracts\Events\ShouldDispatchAfterCommit;
 use Illuminate\Events\Dispatcher;
+use PhpOption\Option;
 use stdClass;
 
 /**
@@ -154,7 +155,7 @@ final class StateEventDispatcher extends Dispatcher
      */
     private function registeredListeners(string $eventName): array
     {
-        $registered = $this->listeners[$eventName] ?? [];
+        $registered = Option::fromArraysValue($this->listeners, $eventName)->getOrElse([]);
 
         if (is_array($registered)) {
             return array_values($registered);
@@ -257,7 +258,7 @@ final class StateEventDispatcher extends Dispatcher
 
     private function stateDeliveryPosition(string $event): int|null
     {
-        $listeners = $this->listeners[$event] ?? [];
+        $listeners = Option::fromArraysValue($this->listeners, $event)->getOrElse([]);
 
         if (! is_array($listeners)) {
             return null;

@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Problems\Providers;
 
 use App\Http\Pages\AppContext\ShellPropsRegistry;
-use App\Inboxes\Contracts\HelpConversation;
+use Domain\Problems\Contracts\ProblemHandoff;
 use App\Records\Contracts\RecordProviderRegistration;
 use Carbon\CarbonImmutable;
 use Domain\Problems\Http\Middleware\CheckProblemOwner;
@@ -14,20 +14,20 @@ use Domain\Problems\Models\Problem;
 use Domain\Problems\Support\ProblemChangePrune;
 use Domain\Problems\Support\ProblemLinkRecords;
 use Domain\Problems\Support\ProblemScan;
-use Domain\Problems\Support\UnavailableConversation;
+use Domain\Problems\Support\UnavailableProblemHandoff;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Routing\Router;
 use Illuminate\Support\ServiceProvider;
 
 /**
- * Wires the problems: a refusing conversation until the chat domain binds its own, the owner's problems on every page,
+ * Wires the problems: a handoff supplied by an installed destination, the owner's problems on every page,
  * the problems as linkable records, the owner-only routes, the scan every 15 seconds and the hourly prune of changes.
  */
 final class ProblemsServiceProvider extends ServiceProvider
 {
     public function register(): void
     {
-        $this->app->bindIf(HelpConversation::class, UnavailableConversation::class);
+        $this->app->bindIf(ProblemHandoff::class, UnavailableProblemHandoff::class);
     }
 
     public function boot(RecordProviderRegistration $records, ShellPropsRegistry $shellProps, Router $router): void

@@ -26,7 +26,7 @@ final class RulesSkill implements Skill
 
     public function description(): string
     {
-        return 'Read before working with project rules.';
+        return 'Read before checking or proposing project rules.';
     }
 
     public function condition(): SkillCondition

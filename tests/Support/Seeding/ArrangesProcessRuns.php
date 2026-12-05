@@ -115,7 +115,7 @@ trait ArrangesProcessRuns
     {
         $run = $this->processRunCalled($name);
         $run->recordSpawn();
-        $later = CarbonImmutable::now()->addSeconds(ProcessRun::QUICK_COMMAND_SECOND_LIMIT + 1);
+        $later = CarbonImmutable::now()->addSeconds(11);
         $this->travelTo($later);
 
         return $this->heartbeatOfRun($name);

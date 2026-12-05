@@ -54,7 +54,7 @@ final readonly class SearchSourceCatalogue implements SearchSourceCatalogueContr
 
         $access = $this->access($source);
 
-        if ($reader->isAgent()) {
+        if ($reader->surface->needsReadGrant()) {
             return $this->reads->allows($access->agentRead());
         }
 

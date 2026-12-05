@@ -40,7 +40,7 @@ final class McpDiscoveryBaselineTest extends TestCase
         $this->assertSame(self::baseline('mcp-tools'), $tools);
         $this->assertSame(self::baseline('mcp-resources'), $resources);
         $this->assertContains('tasks_create', $tools);
-        $this->assertContains('docs_create', $tools);
+        $this->assertContains('documents_create', $tools);
         $this->assertContains('journal://v1/reports/{id}', $resources);
     }
 

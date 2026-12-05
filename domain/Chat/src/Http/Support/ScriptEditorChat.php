@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Domain\Chat\Http\Support;
 
 use App\Actors\Contracts\CurrentActor;
-use App\Http\Pages\Profiles\Script\Contracts\ScriptEditorConversationContribution;
 use App\Inboxes\Models\Inbox;
 use App\Inboxes\Models\InboxMember;
 use App\Profiles\Data\ProfileKey;
@@ -18,7 +17,7 @@ use Domain\Chat\Support\ChatAgents;
 use Illuminate\Contracts\Routing\UrlGenerator;
 use Spatie\LaravelData\Optional;
 
-final readonly class ScriptEditorChat implements ScriptEditorConversationContribution
+final readonly class ScriptEditorChat
 {
     public function __construct(
         private CurrentActor $actors,
@@ -27,17 +26,7 @@ final readonly class ScriptEditorChat implements ScriptEditorConversationContrib
         private ChatWindowReader $pages,
     ) {}
 
-    public function panel(): string
-    {
-        return 'chat.script-editor-chat';
-    }
-
-    public function panelLabel(): string
-    {
-        return 'Chat';
-    }
-
-    public function conversation(ProfileKey $profile): ScriptEditorChatData
+    public function forProfile(ProfileKey $profile): ScriptEditorChatData
     {
         $owner = $this->actors->actor();
         $binding = ScriptEditorBinding::findCurrentFor($profile, $owner->id);

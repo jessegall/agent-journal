@@ -1,0 +1,24 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Chat\Http\Pages\Scripts\Resolvers;
+
+use App\Http\Pages\Resolver;
+use App\Http\Requests\Scripts\ProfileScriptRequest;
+use Domain\Chat\Data\ScriptEditorChatData;
+use Domain\Chat\Http\Support\ScriptEditorChat;
+
+/** @extends Resolver<ScriptEditorChatData> */
+final class ScriptEditorChatResolver extends Resolver
+{
+    public function __construct(
+        private readonly ScriptEditorChat $editor,
+        private readonly ProfileScriptRequest $request,
+    ) {}
+
+    public function resolve(): ScriptEditorChatData
+    {
+        return $this->editor->forProfile($this->request->profileKey());
+    }
+}

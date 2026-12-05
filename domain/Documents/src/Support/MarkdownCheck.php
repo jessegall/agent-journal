@@ -7,6 +7,7 @@ namespace Domain\Documents\Support;
 use App\Skills\Exceptions\MarkdownInvalid;
 use App\Support\MarkdownText;
 use Domain\Documents\Exceptions\DraftMarkdownInvalid;
+use PhpOption\Option;
 
 /**
  * Checks a draft's Markdown before it is published: a fence left open, a table row with the wrong number of cells or a
@@ -65,7 +66,7 @@ final class MarkdownCheck
                 $problems[] = $index + 1;
             }
 
-            $next = $lines[$index + 1] ?? '';
+            $next = Option::fromArraysValue($lines, $index + 1)->getOrElse('');
 
             if (self::hasTableCells($line, $next, $columns)) {
                 $cells = count(self::cells($line));

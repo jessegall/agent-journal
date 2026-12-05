@@ -26,7 +26,7 @@ final class ChatSkill implements MandatorySkill
 
     public function description(): string
     {
-        return 'Read before reading or answering messages.';
+        return 'Read when you have messages to read or answer.';
     }
 
     public function condition(): SkillCondition
