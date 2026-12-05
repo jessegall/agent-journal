@@ -6,9 +6,7 @@ namespace App\Http;
 
 use App\Http\Enums\PageData;
 use App\Http\Events\PageDataChanged;
-use App\Http\Loaders\Settings\ServicesLoader;
 use App\Http\Requests\Services\Data\ServiceListItemData;
-use App\Http\Requests\Services\Data\ServicesInput;
 use App\Http\Requests\Services\Enums\ServiceGroup;
 use Illuminate\Contracts\Cache\Repository;
 use Illuminate\Contracts\Events\Dispatcher;
@@ -20,7 +18,7 @@ final readonly class InstallationChanges
 {
     public function __construct(
         private InstallationUpdates $updates,
-        private ServicesLoader $services,
+        private ServiceReports $services,
         private Repository $cache,
         private Dispatcher $events,
     ) {}
@@ -33,7 +31,7 @@ final readonly class InstallationChanges
         $serviceStates = [];
 
         foreach (ServiceGroup::cases() as $group) {
-            $report = ($this->services)(ServicesInput::from(['group' => $group]));
+            $report = $this->services->of($group);
             $states = array_map($this->serviceState(...), $report->items);
             sort($states);
 

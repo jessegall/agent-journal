@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Http\Controllers\CredentialService;
 
+use Domain\Integrations\Data\HeldCredentialData;
 use Domain\Integrations\Enums\CredentialServiceOperation;
 use Domain\Integrations\Enums\CredentialServiceRefusal;
 use Domain\Integrations\Exceptions\CredentialUnreadable;
@@ -32,7 +33,7 @@ final readonly class CredentialServiceController
 
     private function responseTo(CredentialServiceRequest $request, GithubCredentialOperations $operations): Response
     {
-        $held = $request->held();
+        $held = $this->heldOf($request);
 
         return match ($request->operation()) {
             CredentialServiceOperation::Seal => new JsonResponse($operations->seal($request->token(), $request->owner())),
@@ -55,8 +56,13 @@ final readonly class CredentialServiceController
 
     private function erased(GithubCredentialOperations $operations, CredentialServiceRequest $request): JsonResponse
     {
-        $operations->erase($request->held());
+        $operations->erase($this->heldOf($request));
 
         return new JsonResponse(null, 204);
+    }
+
+    private function heldOf(CredentialServiceRequest $request): HeldCredentialData
+    {
+        return new HeldCredentialData($request->heldReference(), $request->heldOwner());
     }
 }

@@ -4,12 +4,14 @@ declare(strict_types=1);
 
 namespace App\Http\Requests\Settings;
 
+use App\Http\Requests\Concerns\ReadsOptionalInput;
 use App\Http\Requests\Services\Enums\ServiceGroup;
 use App\Http\Requests\Web\Concerns\ReadsRouteValue;
 use Illuminate\Foundation\Http\FormRequest;
 
 final class SettingsRequest extends FormRequest
 {
+    use ReadsOptionalInput;
     use ReadsRouteValue;
 
     /**
@@ -17,7 +19,18 @@ final class SettingsRequest extends FormRequest
      */
     public function rules(): array
     {
-        return [];
+        return ['entry' => [
+            'nullable',
+            'ulid',
+        ]];
+    }
+
+    /**
+     * The request of the log the address opens beside the list, when it names one.
+     */
+    public function openedRequestId(): string|null
+    {
+        return $this->optionalString('entry');
     }
 
     /**

@@ -2,14 +2,12 @@
 
 declare(strict_types=1);
 
-namespace App\Http\Loaders\Settings;
+namespace App\Http;
 
 use App\Docker\Contracts\DockerService;
 use App\Docker\Dtos\ContainerSummary;
 use App\Drivers\AgentContainerService;
-use App\Http\InstallationFaults;
 use App\Http\Requests\Services\Data\ServiceListItemData;
-use App\Http\Requests\Services\Data\ServicesInput;
 use App\Http\Requests\Services\Data\ServicesPageData;
 use App\Http\Requests\Services\Enums\ServiceGroup;
 use App\Installation\Dtos\InstallationService;
@@ -19,18 +17,18 @@ use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\RequestException;
 
 /**
- * One tab of the Services page: the engine's services from the updater's last observation of the installation, or
- * the containers the agent daemon holds, asked of the daemon itself.
+ * A group of the installation's services as the Services page shows it: the engine's services from the updater's last
+ * observation, or the containers the agent daemon holds, asked of the daemon itself.
  */
-final readonly class ServicesLoader
+final readonly class ServiceReports
 {
     private const string TURN_PURPOSE = 'Agent turn';
 
     public function __construct(private InstallationFaults $faults, private DockerService $docker) {}
 
-    public function __invoke(ServicesInput $input): ServicesPageData
+    public function of(ServiceGroup $group): ServicesPageData
     {
-        return match ($input->group) {
+        return match ($group) {
             ServiceGroup::Engine => $this->engine(),
             ServiceGroup::Agents => $this->agents(),
         };

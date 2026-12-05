@@ -1200,12 +1200,6 @@
         "module": "generated/types/settings/index.ts"
     },
     {
-        "class": "App\\Http\\Requests\\Log\\Data\\RequestLogEntryInput",
-        "owner": "settings",
-        "symbol": "RequestLogEntryInput",
-        "module": "generated/types/settings/index.ts"
-    },
-    {
         "class": "App\\Http\\Requests\\Log\\Data\\RequestLogListItemData",
         "owner": "settings",
         "symbol": "RequestLogListItemData",
@@ -1239,12 +1233,6 @@
         "class": "App\\Http\\Requests\\Services\\Data\\ServiceLogInput",
         "owner": "settings",
         "symbol": "ServiceLogInput",
-        "module": "generated/types/settings/index.ts"
-    },
-    {
-        "class": "App\\Http\\Requests\\Services\\Data\\ServicesInput",
-        "owner": "settings",
-        "symbol": "ServicesInput",
         "module": "generated/types/settings/index.ts"
     },
     {

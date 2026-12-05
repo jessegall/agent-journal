@@ -4,7 +4,7 @@ import type { SignInReceiptInput, SignInReceiptData } from './types/accounts';
 import type { ChatItemsInput, ChatItemsPageData, ChatInput, ChatCandidatesData, AgentPageCursorData, AgentPageData, FoldedChatsInput, AgentInput, SubagentsData, AgentProjectsData, RunInput, TerminalOutputData, EarlierOutputData, LaterOutputData } from './types/chat';
 import type { RepositoryPageInput, RepositoryPageData } from './types/connections';
 import type { DocumentPanelInput, DocumentPanelData, ReportPanelInput, ReportPanelData } from './types/documents';
-import type { RequestLogPageInput, RequestLogPageData, RequestLogEntryInput, RequestLogEntryData, ServicesInput, ServicesPageData, ServiceLogInput, ServiceLogData } from './types/settings';
+import type { RequestLogPageInput, RequestLogPageData, ServiceLogInput, ServiceLogData } from './types/settings';
 import type { SearchInput, PaletteSearchData, SearchSourcesInput, PaletteSourcesData, NotificationPageInput, NotificationPage, NotificationChangesInput, NotificationChangePage, RecordMenuTargetData, RecordMenuReplyData } from './types/shell';
 import type { AgentTasksInput, TaskListView } from './types/tasks';
 import type { DraftQuestionsInput, DraftQuestionsData, DraftRepliesInput, DraftedRecordData, AgentToolCallsInput, AgentToolCallsData, AgentToolCallInput, AgentToolCallDetailData } from './types/web';
@@ -42,16 +42,6 @@ export const accountsSignInReceipt: Loader<SignInReceiptInput, SignInReceiptData
 export const settingsRequestLog: Loader<RequestLogPageInput, RequestLogPageData> = {
     key: 'settings.request-log',
     replyKey: 'load_settings_request_log',
-};
-
-export const settingsRequestLogEntry: Loader<RequestLogEntryInput, RequestLogEntryData> = {
-    key: 'settings.request-log-entry',
-    replyKey: 'load_settings_request_log_entry',
-};
-
-export const settingsServices: Loader<ServicesInput, ServicesPageData> = {
-    key: 'settings.services',
-    replyKey: 'load_settings_services',
 };
 
 export const settingsServiceLog: Loader<ServiceLogInput, ServiceLogData> = {

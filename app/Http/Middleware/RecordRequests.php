@@ -9,6 +9,7 @@ use App\Http\Enums\PageData;
 use App\Http\Events\PageDataChanged;
 use App\Http\Models\RequestLogEntry;
 use App\Http\Requests\Log\Dtos\RecordedRequest;
+use App\Http\Requests\Log\RequestLogReading;
 use App\Http\Requests\Log\RequestLogRetention;
 use App\Http\Requests\Log\RequestMask;
 use App\Http\Responses\LoaderProps;
@@ -19,7 +20,6 @@ use Illuminate\Container\Attributes\Config;
 use Illuminate\Contracts\Debug\ExceptionHandler;
 use Illuminate\Contracts\Events\Dispatcher;
 use Illuminate\Http\Request;
-use Inertia\Support\Header;
 use Symfony\Component\HttpFoundation\Response;
 use Throwable;
 
@@ -100,9 +100,8 @@ final readonly class RecordRequests
     private function readsRequestLog(Request $request): bool
     {
         $loader = (string) $request->header(LoaderProps::HEADER);
-        $props = explode(',', (string) $request->header(Header::PARTIAL_ONLY));
 
-        return str_starts_with($loader, 'settings.request-log')
-            || in_array(PageData::RequestLog->value, $props, true);
+        return RequestLogReading::isMarked($request)
+            || str_starts_with($loader, 'settings.request-log');
     }
 }

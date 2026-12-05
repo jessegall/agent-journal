@@ -8,7 +8,7 @@ use Illuminate\Support\Facades\File;
 use Symfony\Component\Yaml\Yaml;
 
 /**
- * Only the credential service holds GitHub credentials (doc 245): no other service of compose.yaml or
+ * Only the credential service holds GitHub credentials: no other service of compose.yaml or
  * compose.override.yaml reads its settings file, is given the credentials key, or mounts the sealed credentials'
  * volume. The app containers may mount the service's socket, and nothing more of it.
  */

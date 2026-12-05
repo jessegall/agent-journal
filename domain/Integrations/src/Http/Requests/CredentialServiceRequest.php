@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Domain\Integrations\Http\Requests;
 
 use App\Actors\ActorReference;
-use Domain\Integrations\Data\HeldCredentialData;
 use Domain\Integrations\Enums\CredentialServiceOperation;
 use Domain\Integrations\Enums\GitBodyEncoding;
 use Illuminate\Foundation\Http\FormRequest;
@@ -65,9 +64,20 @@ final class CredentialServiceRequest extends FormRequest
         return CredentialServiceOperation::from((string) $this->route('operation'));
     }
 
-    public function held(): HeldCredentialData
+    /**
+     * The reference of the held credential the operation reads.
+     */
+    public function heldReference(): string
     {
-        return new HeldCredentialData($this->string('reference')->toString(), $this->string('owner')->toString());
+        return $this->string('reference')->toString();
+    }
+
+    /**
+     * The owner the held credential was sealed for, as text.
+     */
+    public function heldOwner(): string
+    {
+        return $this->string('owner')->toString();
     }
 
     public function token(): string

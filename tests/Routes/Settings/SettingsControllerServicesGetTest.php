@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Routes\Settings;
 
 use App\Http\Pages\Settings\SettingsPage;
+use Illuminate\Support\Facades\Http;
 use Inertia\Testing\AssertableInertia;
 use Tests\Support\Entries\Attributes\TestsRoute;
 use Tests\Support\Entries\Caller;
@@ -21,11 +22,13 @@ final class SettingsControllerServicesGetTest extends GuardedRouteEntryTestCase
     public function test_the_address_opens_its_section(): void
     {
         $journal = $this->journal->owner()->installProfiles();
+        Http::fake(['*' => Http::failedConnection()]);
 
         $this->actingAs($journal->ownerUser())->get(route('settings.services'))->assertInertia(
             fn (AssertableInertia $page) => $page->component(SettingsPage::COMPONENT)
                 ->where('section', 'services')
                 ->where('layout.selectedKey', 'services')
+                ->has('serviceReports', 2)
                 ->etc(),
         );
     }
@@ -33,6 +36,7 @@ final class SettingsControllerServicesGetTest extends GuardedRouteEntryTestCase
     protected function arrange(TestJournal $journal): RouteCall
     {
         $journal->owner()->installProfiles();
+        Http::fake(['*' => Http::failedConnection()]);
 
         return RouteCall::as(Caller::User);
     }

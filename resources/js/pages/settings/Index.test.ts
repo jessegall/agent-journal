@@ -4,8 +4,10 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import Settings from "./Index.vue";
 import { listPageLayout } from "@shared/listPageTesting";
 import type { SettingsGroupView } from "@shared/CoreTypes";
+import type { ServicesPageData } from "@generated/types/settings";
 
 const posts: { url: string; body: Record<string, unknown> }[] = [];
+const reloads: { only?: string[] }[] = [];
 
 vi.mock("@inertiajs/vue3", () => ({
     setLayoutProps: () => undefined,
@@ -15,16 +17,16 @@ vi.mock("@inertiajs/vue3", () => ({
         get: () => undefined,
         replace: () => undefined,
         visit: () => undefined,
+        reload: (options: { only?: string[] }) => reloads.push(options),
         post: (url: string, body: Record<string, unknown>) => posts.push({ url, body }),
         on: () => () => undefined,
     },
 }));
-const { load, services, serviceLog } = vi.hoisted(() => ({
+const { load, serviceLog } = vi.hoisted(() => ({
     load: vi.fn(),
-    services: { key: "services" },
     serviceLog: { key: "service-log" },
 }));
-vi.mock("@shared/loaders", () => ({ load, settingsServices: services, settingsServiceLog: serviceLog }));
+vi.mock("@shared/loaders", () => ({ load, settingsServiceLog: serviceLog }));
 
 const queue = {
     name: "queue",
@@ -61,7 +63,14 @@ const general: SettingsGroupView = {
 };
 const tasks = { ...general, key: "domain_tasks", label: "Tasks", isSwitched: true, isOn: true, items: [] };
 
-function mountSettings(input: { props: { section: string; groups: SettingsGroupView[]; isSetupRequired: boolean } }) {
+type MountedProps = {
+    section: string;
+    groups: SettingsGroupView[];
+    isSetupRequired: boolean;
+    serviceReports?: ServicesPageData[] | null;
+};
+
+function mountSettings(input: { props: MountedProps }) {
     const { groups, isSetupRequired, section } = input.props;
     const items = groups.map(group => ({
         key: group.key,
@@ -85,6 +94,9 @@ function mountSettings(input: { props: { section: string; groups: SettingsGroupV
 
     return mount(Settings, {
         props: {
+            serviceReports: null,
+            requestLog: null,
+            openedRequest: null,
             ...input.props,
             serviceGroup: "engine",
             service: "",
@@ -107,19 +119,9 @@ function mountSettings(input: { props: { section: string; groups: SettingsGroupV
 describe("the Settings page", () => {
     beforeEach(() => {
         posts.length = 0;
+        reloads.length = 0;
         load.mockReset();
-        load.mockImplementation(async (loader, input) => {
-            if (loader === serviceLog) return { status: "ok", value: { text: "queue failed", lineLimit: 1000 } };
-            return {
-                status: "ok",
-                value: {
-                    group: input.group,
-                    isAvailable: true,
-                    observedAt: input.group === "engine" ? "2026-12-03T12:00:00Z" : null,
-                    items: input.group === "engine" ? [queue] : [],
-                },
-            };
-        });
+        load.mockResolvedValue({ status: "ok", value: { text: "queue failed", lineLimit: 1000 } });
     });
 
     it("lists the groups, Off only on a switched-off one, and reads the first", () => {
@@ -195,9 +197,16 @@ describe("the Settings page", () => {
     });
 
     it("marks a stopped service and opens only the log the owner chooses", async () => {
-        const view = mountSettings({ props: { section: "services", groups: [general], isSetupRequired: false } });
+        const serviceReports: ServicesPageData[] = [
+            { group: "engine", isAvailable: true, observedAt: "2026-12-03T12:00:00Z", items: [queue] },
+            { group: "agents", isAvailable: true, observedAt: null, items: [] },
+        ];
+        const view = mountSettings({
+            props: { section: "services", groups: [general], isSetupRequired: false, serviceReports },
+        });
         await flushPromises();
 
+        expect(reloads).toEqual([]);
         expect(view.get('[data-setting-group="services"]').text()).toContain("1 down");
         expect(view.get('[data-service-name="queue"]').text()).toContain("Exited (255)");
         expect(view.get('[data-service-name="queue"]').text()).toContain("Job worker");

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Pages\Attributes;
 
 use App\Http\Contracts\LivePageProps;
+use App\Http\Enums\PageData;
 use App\Http\Pages\Props\DeepMergeValue;
 use App\Http\Pages\Resolver as PropertyResolver;
 use Attribute;
@@ -49,7 +50,7 @@ final readonly class Resolver implements InjectsPropertyValue
 
     /**
      * @param  class-string<PropertyResolver<mixed>>  $resolver
-     * @param  list<class-string>  $live  the events a property typed LiveProp is read again on
+     * @param  list<class-string|PageData>  $live  the events, or the page data, a live property is read again on
      */
     public function __construct(public string $resolver, public array $live = []) {}
 

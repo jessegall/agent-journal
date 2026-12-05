@@ -12,14 +12,12 @@ use App\Http\Navigation\Enums\Icon;
 use App\Http\Pages\Settings\SettingsPage;
 use App\Http\Requests\Log\Data\RequestHeaderData;
 use App\Http\Requests\Log\Data\RequestLogEntryData;
-use App\Http\Requests\Log\Data\RequestLogEntryInput;
 use App\Http\Requests\Log\Data\RequestLogListItemData;
 use App\Http\Requests\Log\Data\RequestLogPageData;
 use App\Http\Requests\Log\Data\RequestLogPageInput;
 use App\Http\Requests\Services\Data\ServiceListItemData;
 use App\Http\Requests\Services\Data\ServiceLogData;
 use App\Http\Requests\Services\Data\ServiceLogInput;
-use App\Http\Requests\Services\Data\ServicesInput;
 use App\Http\Requests\Services\Data\ServicesPageData;
 use App\Http\Requests\Services\Enums\ServiceGroup;
 use App\Http\Settings\SettingsOwnerCheck;
@@ -99,7 +97,6 @@ final class SettingsPages implements LoaderProvider, NavigationProvider, TypePro
             SettingsOutcome::class,
             RequestHeaderData::class,
             RequestLogEntryData::class,
-            RequestLogEntryInput::class,
             RequestLogPageData::class,
             RequestLogPageInput::class,
             RequestLogListItemData::class,
@@ -107,7 +104,6 @@ final class SettingsPages implements LoaderProvider, NavigationProvider, TypePro
             ServiceLogData::class,
             ServiceLogInput::class,
             ServiceListItemData::class,
-            ServicesInput::class,
             ServicesPageData::class,
         ];
     }

@@ -1,12 +1,12 @@
 <script setup lang="ts">
 import SearchField from "@components/form/SearchField.vue";
-import { usePage } from "@inertiajs/vue3";
+import { router } from "@inertiajs/vue3";
 import TableSkeleton from "./TableSkeleton.vue";
 import Button from "@components/button/Button.vue";
 import EmptyState from "@components/feedback/EmptyState.vue";
 import SegmentedControl from "@components/tabs/SegmentedControl.vue";
 import Select from "@components/form/Select.vue";
-import { load, LoaderCancelled, settingsRequestLog, settingsRequestLogEntry } from "@shared/loaders";
+import { load, LoaderCancelled, settingsRequestLog } from "@shared/loaders";
 import type { RequestLogEntryData, RequestLogPageData, RequestLogPageInput, RequestLogListItemData } from "@generated/types/settings";
 import { computed, reactive, ref, useTemplateRef, watch } from "vue";
 import RequestLogDetail from "./RequestLogDetail.vue";
@@ -32,7 +32,23 @@ const ACTORS = [
     { value: "agent", label: "Agents" },
 ];
 
-const filters = reactive({ statusClass: "all", method: null as string | null, search: "", actorType: null as string | null, isSlowOnly: false });
+const props = defineProps<{
+    requestLog: RequestLogPageData | null;
+    openedRequest: RequestLogEntryData | null;
+}>();
+
+/** The filters the address carries, so a reload or Back shows the same log. */
+function filtersOf(query: URLSearchParams) {
+    return {
+        statusClass: query.get("statusClass") || "all",
+        method: query.get("method") || null,
+        search: query.get("search") ?? "",
+        actorType: query.get("actorType") || null,
+        isSlowOnly: query.get("isSlowOnly") === "1",
+    };
+}
+
+const filters = reactive(filtersOf(new URLSearchParams(window.location.search)));
 const page = ref<RequestLogPageData | null>(null);
 const waiting = ref<RequestLogPageData | null>(null);
 const older = ref<RequestLogListItemData[]>([]);
@@ -75,12 +91,19 @@ function read(beforeId: string | null, reached: (reply: RequestLogPageData) => v
     );
 }
 
+/** The filters travel in the address, so the log Inertia keeps current is the filtered one. */
+function filterQuery(): Record<string, string | number | null> {
+    const { beforeId: _, isSlowOnly, ...shown } = input(null);
+
+    return { ...shown, isSlowOnly: isSlowOnly ? 1 : 0 };
+}
+
 function readAnew(): void {
     page.value = null;
     waiting.value = null;
     older.value = [];
     isUnreadable.value = false;
-    read(null, (reply) => (page.value = reply));
+    router.reload({ only: ["requestLog"], data: filterQuery() });
 }
 
 // A newer first page waits behind the button while a row is open or the list is scrolled down.
@@ -96,10 +119,10 @@ function takeNewer(reply: RequestLogPageData): void {
     page.value = reply;
 }
 
-function readAgain(): void {
-    if (isPaused.value || page.value === null || isUnreadable.value) return;
-
-    read(null, takeNewer);
+function takeLatest(): void {
+    if (isPaused.value || props.requestLog === null) return;
+    if (page.value === null) page.value = props.requestLog;
+    else takeNewer(props.requestLog);
 }
 
 function showNew(): void {
@@ -116,19 +139,17 @@ function readOlder(): void {
 }
 
 function open(item: RequestLogListItemData): void {
-    load(settingsRequestLogEntry, { id: item.id }).then((reply) => {
-        if (reply.status === "ok") opened.value = reply.value;
-    });
+    router.reload({ only: ["openedRequest"], data: { entry: item.id } });
 }
 
 function clearFilters(): void {
     Object.assign(filters, { statusClass: "all", method: null, search: "", actorType: null, isSlowOnly: false });
 }
 
-watch(filters, readAnew, { deep: true, immediate: true });
-const currentPage = usePage();
-watch(() => currentPage.props.requestLogVersion, readAgain);
-watch(isPaused, readAgain);
+watch(filters, readAnew, { deep: true });
+watch(() => props.requestLog, takeLatest, { immediate: true });
+watch(isPaused, takeLatest);
+watch(() => props.openedRequest, (entry) => (opened.value = entry), { immediate: true });
 </script>
 
 <template>

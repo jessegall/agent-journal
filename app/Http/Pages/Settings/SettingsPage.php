@@ -4,29 +4,33 @@ declare(strict_types=1);
 
 namespace App\Http\Pages\Settings;
 
-use App\Http\Contracts\LivePageProps;
 use App\Http\Enums\PageData;
 use App\Http\Layouts\ListPage\ListPageLayout;
-use App\Http\Loaders\Settings\RequestLogEntryLoader;
 use App\Http\Loaders\Settings\RequestLogPageLoader;
 use App\Http\Loaders\Settings\ServiceLogLoader;
-use App\Http\Loaders\Settings\ServicesLoader;
 use App\Http\Navigation\Declarations\Loader;
 use App\Http\Pages\Attributes\Resolver;
 use App\Http\Pages\ListPage\Data\FormData;
 use App\Http\Pages\ListPage\Data\ListPageItemData;
 use App\Http\Pages\ListPage\Data\PageNoticeData;
 use App\Http\Pages\ListPage\ItemQuery;
+use App\Http\Pages\Settings\Resolvers\OpenedRequestResolver;
+use App\Http\Pages\Settings\Resolvers\RequestLogResolver;
+use App\Http\Pages\Settings\Resolvers\ServiceReportsResolver;
 use App\Http\Pages\Settings\Resolvers\SettingsGroupsResolver;
 use App\Http\Pages\Settings\Resolvers\SettingsSectionResolver;
 use App\Http\Pages\Settings\Resolvers\SettingsServiceGroupResolver;
 use App\Http\Pages\Settings\Resolvers\SettingsServiceResolver;
 use App\Http\Pages\Settings\Resolvers\SetupRequiredResolver;
+use App\Http\Requests\Log\Data\RequestLogEntryData;
+use App\Http\Requests\Log\Data\RequestLogPageData;
+use App\Http\Requests\Services\Data\ServicesPageData;
 use App\Http\Requests\Services\Enums\ServiceGroup;
 use App\Http\Settings\SettingsOwnerCheck;
 use App\Http\View\Settings\ServiceListLabels;
 use App\Http\View\Settings\SettingsGroupView;
 use Illuminate\Support\Collection;
+use Inertia\LiveProp;
 use Spatie\LaravelData\Attributes\Computed;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Attributes\FromContainer;
@@ -91,6 +95,8 @@ final class SettingsPage extends ListPageLayout
 
     /**
      * @param  ClosureLazy|list<SettingsGroupView>  $groups
+     * @param  LiveProp|list<ServicesPageData>|null  $serviceReports  every group of services while their section is
+     *                                                                open
      */
     public function __construct(
         #[Resolver(SettingsSectionResolver::class)]
@@ -103,10 +109,14 @@ final class SettingsPage extends ListPageLayout
         public readonly bool $isSetupRequired,
         #[DataCollectionOf(SettingsGroupView::class), Resolver(SettingsGroupsResolver::class)]
         public readonly ClosureLazy|array $groups,
+        #[DataCollectionOf(ServicesPageData::class), Resolver(ServiceReportsResolver::class, live: [PageData::Services])]
+        public readonly LiveProp|array|null $serviceReports,
+        #[Resolver(RequestLogResolver::class, live: [PageData::RequestLog])]
+        public readonly LiveProp|RequestLogPageData|null $requestLog,
+        #[Resolver(OpenedRequestResolver::class)]
+        public readonly ClosureLazy|RequestLogEntryData|null $openedRequest,
         #[Hidden, FromContainer(SettingsListItems::class)]
         public readonly SettingsListItems $listItems,
-        #[Hidden, FromContainer(LivePageProps::class)]
-        public readonly LivePageProps $live,
     ) {}
 
     /**
@@ -116,10 +126,6 @@ final class SettingsPage extends ListPageLayout
     {
         return [
             Loader::make('request-log', RequestLogPageLoader::class)
-                ->visibleWhen(SettingsOwnerCheck::class)->onPage(...self::ROUTES),
-            Loader::make('request-log-entry', RequestLogEntryLoader::class)
-                ->visibleWhen(SettingsOwnerCheck::class)->onPage(...self::ROUTES),
-            Loader::make('services', ServicesLoader::class)
                 ->visibleWhen(SettingsOwnerCheck::class)->onPage(...self::ROUTES),
             Loader::make('service-log', ServiceLogLoader::class)
                 ->visibleWhen(SettingsOwnerCheck::class)->onPage(...self::ROUTES),
@@ -157,29 +163,6 @@ final class SettingsPage extends ListPageLayout
     protected function selectedKey(): string|null
     {
         return $this->listItems->selectedKey();
-    }
-
-    /**
-     * The services and the request log keep their data current while their section is open.
-     *
-     * @return array<string, mixed>
-     */
-    public function with(): array
-    {
-        $data = match ($this->section) {
-            'services' => PageData::Services,
-            'request-log' => PageData::RequestLog,
-            default => null,
-        };
-
-        if ($data === null) {
-            return parent::with();
-        }
-
-        return [
-            ...parent::with(),
-            $data->value => $this->live->version($data),
-        ];
     }
 
     private function serviceListLabels(): ServiceListLabels

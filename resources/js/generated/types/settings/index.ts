@@ -58,9 +58,6 @@ readonly queriesRun: number,
 readonly modelsLoaded: number,
 readonly maskedMark: string,
 };
-export type RequestLogEntryInput = {
-readonly id: string,
-};
 export type RequestLogListItemData = {
 readonly id: string,
 readonly createdAt: string,
@@ -106,9 +103,6 @@ readonly lineLimit: number,
 export type ServiceLogInput = {
 readonly group: ServiceGroup,
 readonly name: string,
-};
-export type ServicesInput = {
-readonly group: ServiceGroup,
 };
 export type ServicesPageData = {
 readonly group: ServiceGroup,

@@ -2,7 +2,7 @@ import { GatewayOperationType, GatewayOutcome, ShareAuditType, ShareStatus, Gate
 import { RequestPauseReason, RequestStatus, ClassificationStatus, EvidenceSource, ProposalStatus, ResultOutcome, OutputStream, PositionPurpose, InterpretationStatus, RunLogicalResult, RunResultSource, LifecycleStatus, SegmentEndType, CaptureStatus, RunMode, ShellDialect, RunRequestIntent, RunOutcomeSummaryData, RequestWindowData, RequestSort, RequestList, ClassificationRuleListItemData, BundleListSectionData, RunListItemData, RunWindowData } from '../processes';
 import { RepositoryImportData } from '../connections';
 import { SignInMethod, SignInStatus, AccountSummaryData, AccountListData, CommandFolder } from '../accounts';
-import { StringChoiceOptionData, ServiceGroup } from '../settings';
+import { StringChoiceOptionData, ServiceGroup, ServicesPageData, RequestLogPageData, RequestLogEntryData } from '../settings';
 import { RecordMenuTargetData } from '../shell';
 import { SetupOptionData } from '../setups';
 import { ProfileScriptData, FlowGraphData, ProfileRunStatus, StepStatus } from '../scripts';
@@ -756,7 +756,7 @@ export type PageComponentData = {
 readonly owner: string | null,
 readonly path: string,
 };
-export type PageData = 'update' | 'servicesVersion' | 'requestLogVersion' | 'toolCallsVersion' | 'signInReceiptsVersion' | 'tests';
+export type PageData = 'update' | 'services' | 'requestLog' | 'toolCallsVersion' | 'signInReceiptsVersion' | 'tests';
 export type PageLinkData = {
 readonly label: string,
 readonly href: string,
@@ -1642,6 +1642,9 @@ readonly serviceGroup: ServiceGroup,
 readonly service: string,
 readonly isSetupRequired: boolean,
 readonly groups: SettingsGroupView[],
+readonly serviceReports: ServicesPageData[] | null,
+readonly requestLog: RequestLogPageData | null,
+readonly openedRequest: RequestLogEntryData | null,
 layout: ListPageLayoutData,
 title?: string | null,
 };

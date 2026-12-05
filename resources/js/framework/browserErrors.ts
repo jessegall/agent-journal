@@ -79,23 +79,23 @@ export function watchBrowserErrors(browser: typeof window, entryAddress: string,
         recordThrown(event.reason);
     }
 
-    function consoleError(...parts: unknown[]): void {
-        write.apply(browser.console, parts);
+    function consoleError(...values: unknown[]): void {
+        write.apply(browser.console, values);
 
         const stack = stackOf(new Error());
         const frames = scriptFrames(stack);
-        const message = parts.map(messageOf).filter(Boolean).join(" ");
+        const message = values.map(messageOf).filter(Boolean).join(" ");
         record(message, stack, frames[1]);
     }
 
     function attachVueErrors(app: App): void {
         const previous = app.config.errorHandler;
 
-        app.config.errorHandler = (error, instance, info) => {
+        app.config.errorHandler = (error, instance, lifecycleHook) => {
             recordThrown(error);
 
             if (previous !== undefined) {
-                previous(error, instance, info);
+                previous(error, instance, lifecycleHook);
 
                 return;
             }

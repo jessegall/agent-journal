@@ -2,22 +2,21 @@
 
 declare(strict_types=1);
 
-namespace Tests\Reads\Settings;
+namespace Tests\Machinery\Web;
 
-use App\Http\Loaders\Settings\ServicesLoader;
-use App\Http\Requests\Services\Data\ServicesInput;
 use App\Http\Requests\Services\Enums\ServiceGroup;
+use App\Http\ServiceReports;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Http;
-use Tests\Support\Entries\Attributes\TestsRead;
+use Tests\Support\Entries\Attributes\TestsMachinery;
 use Tests\TestCase;
 
 /**
  * The Services page reads the engine's services from the updater's last observation and the agent daemon's
  * containers from the daemon; either is unavailable when nothing can say.
  */
-#[TestsRead(ServicesLoader::class)]
-final class ServicesLoaderTest extends TestCase
+#[TestsMachinery(ServiceReports::class)]
+final class ServiceReportsTest extends TestCase
 {
     public function test_the_engine_lists_each_observed_service_and_marks_the_one_that_stopped(): void
     {
@@ -27,7 +26,7 @@ final class ServicesLoaderTest extends TestCase
                 'exhausted' => false, 'since' => '2026-12-03T11:00:00Z'],
         ]);
 
-        $page = $this->loader()(new ServicesInput(ServiceGroup::Engine));
+        $page = $this->reports()->of(ServiceGroup::Engine);
 
         $this->assertTrue($page->isAvailable);
         $this->assertSame(
@@ -40,7 +39,7 @@ final class ServicesLoaderTest extends TestCase
     {
         File::delete(base_path((string) config('journal.installation.faults')));
 
-        $this->assertFalse($this->loader()(new ServicesInput(ServiceGroup::Engine))->isAvailable);
+        $this->assertFalse($this->reports()->of(ServiceGroup::Engine)->isAvailable);
     }
 
     public function test_the_agents_list_each_container_the_daemon_holds(): void
@@ -48,7 +47,7 @@ final class ServicesLoaderTest extends TestCase
         $listed = (string) file_get_contents(base_path('tests/Fixtures/Docker/containers-list.json'));
         Http::fake(['*' => Http::response($listed)]);
 
-        $page = $this->loader()(new ServicesInput(ServiceGroup::Agents));
+        $page = $this->reports()->of(ServiceGroup::Agents);
 
         $this->assertTrue($page->isAvailable);
         $this->assertSame([true, false], array_map(fn ($record) => $record->isRunning, $page->items));
@@ -58,7 +57,7 @@ final class ServicesLoaderTest extends TestCase
     {
         Http::fake(['*' => Http::failedConnection()]);
 
-        $this->assertFalse($this->loader()(new ServicesInput(ServiceGroup::Agents))->isAvailable);
+        $this->assertFalse($this->reports()->of(ServiceGroup::Agents)->isAvailable);
     }
 
     /**
@@ -72,8 +71,8 @@ final class ServicesLoaderTest extends TestCase
         File::put($path, json_encode($snapshot, JSON_THROW_ON_ERROR));
     }
 
-    private function loader(): ServicesLoader
+    private function reports(): ServiceReports
     {
-        return $this->app->make(ServicesLoader::class);
+        return $this->app->make(ServiceReports::class);
     }
 }

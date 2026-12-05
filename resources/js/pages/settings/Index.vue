@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { router, usePage } from "@inertiajs/vue3";
-import { computed, onUnmounted, reactive, ref, watch } from "vue";
+import { router } from "@inertiajs/vue3";
+import { computed } from "vue";
 import Button from "@components/button/Button.vue";
 import Input from "@components/form/Input.vue";
 import ListPageLayout from "@layouts/ListPageLayout.vue";
@@ -12,8 +12,7 @@ import StateBadge from "@components/feedback/StateBadge.vue";
 import Toggle from "@components/form/Toggle.vue";
 import type { ListPageItemData, SettingItemView, SettingsGroupView, SettingsPage } from "@shared/CoreTypes";
 import { useAppContext } from "@shared/appContext";
-import { load, settingsServices } from "@shared/loaders";
-import type { ServiceGroup, ServiceListItemData, ServicesPageData } from "@generated/types/settings";
+import type { ServiceGroup, ServicesPageData } from "@generated/types/settings";
 import { SERVICES_SECTION, serviceState, updateProgress } from "../../settings/services";
 import ServicesReader from "./partials/ServicesReader.vue";
 import RequestLogReader from "./partials/RequestLogReader.vue";
@@ -35,6 +34,9 @@ const props = defineProps<{
     switchForm: SettingsPage["switchForm"];
     resetForm: SettingsPage["resetForm"];
     serviceLabels: SettingsPage["serviceLabels"];
+    serviceReports: SettingsPage["serviceReports"];
+    requestLog: SettingsPage["requestLog"];
+    openedRequest: SettingsPage["openedRequest"];
 }>();
 
 
@@ -49,24 +51,31 @@ function open(item: ListPageItemData): void {
     }
 }
 const isDiagnostic = computed(() => isRequestLog.value || isServices.value);
-const page = usePage();
 const { update } = useAppContext();
 const isUpdating = computed(() => update.value !== undefined && updateProgress[update.value.step].step !== undefined);
 const requestedService = computed(() => props.service || undefined);
-const reports = reactive<Partial<Record<ServiceGroup, ServicesPageData>>>({});
-const engineItems = ref<ServiceListItemData[]>([]);
-const lastObserved = ref<string | null>(null);
+/** Each group's report, by its group. */
+function reportsByGroup(serviceReports: ServicesPageData[]): Partial<Record<ServiceGroup, ServicesPageData>> {
+    const byGroup: Partial<Record<ServiceGroup, ServicesPageData>> = {};
+    for (const report of serviceReports) byGroup[report.group] = report;
+
+    return byGroup;
+}
+
+const reports = computed(() => (props.serviceReports === null ? {} : reportsByGroup(props.serviceReports)));
+const engineItems = computed(() => reports.value.engine?.isAvailable ? reports.value.engine.items : []);
+const lastObserved = computed(() => reports.value.engine?.isAvailable ? reports.value.engine.observedAt : null);
 const diagnosticItem = computed(() => props.layout.items.find(item => item.key === SERVICES_SECTION));
 const serviceSummary = computed(() => {
     const counts: string[] = [];
-    if (reports.engine?.isAvailable) counts.push(`${engineItems.value.length} ${props.serviceLabels.engine}`);
-    if (reports.agents?.isAvailable) counts.push(`${reports.agents.items.length} ${props.serviceLabels.agents}`);
+    if (reports.value.engine?.isAvailable) counts.push(`${engineItems.value.length} ${props.serviceLabels.engine}`);
+    if (reports.value.agents?.isAvailable) counts.push(`${reports.value.agents.items.length} ${props.serviceLabels.agents}`);
 
     return counts.length ? counts.join(", ") : diagnosticItem.value?.line;
 });
 const serviceStatus = computed(() => {
     if (isUpdating.value) return { label: props.serviceLabels.updating, tone: "busy" } as const;
-    if (!reports.engine?.isAvailable) return { label: props.serviceLabels.missing, tone: "waiting" } as const;
+    if (!reports.value.engine?.isAvailable) return { label: props.serviceLabels.missing, tone: "waiting" } as const;
     const down = engineItems.value.filter((item) => serviceState(item, true, false).tone === "danger").length;
     const downLabel = `${down} ${props.serviceLabels.down}`;
 
@@ -74,32 +83,10 @@ const serviceStatus = computed(() => {
         ? { label: downLabel, tone: "danger" } as const
         : { label: props.serviceLabels.running, tone: "good" } as const;
 });
-let reading = false;
-let active = true;
-
-async function readServices(): Promise<void> {
-    if (reading || !active) return;
-
-    reading = true;
-    for (const group of ["engine", "agents"] as const) {
-        const reply = await load(settingsServices, { group }).catch(() => undefined);
-        if (!active) return;
-        const report = reply?.status === "ok" ? reply.value : { group, isAvailable: false, observedAt: null, items: [] };
-        reports[group] = report;
-        if (group === "engine" && report.isAvailable) {
-            engineItems.value = report.items;
-            lastObserved.value = report.observedAt;
-        }
-    }
-    reading = false;
+/** The services come with their section and Inertia keeps them current; Refresh reads them again at once. */
+function readServices(): void {
+    router.reload({ only: ["serviceReports"] });
 }
-
-watch([isServices, () => page.props.servicesVersion], ([shown]) => {
-    if (shown) void readServices();
-}, { immediate: true });
-onUnmounted(() => {
-    active = false;
-});
 const chosen = computed(() =>
     isDiagnostic.value ? null : (props.groups.find((group) => group.key === props.section) ?? props.groups[0] ?? null),
 );
@@ -140,7 +127,7 @@ function switchGroup(group: SettingsGroupView, isOn: boolean): void {
                 <ServicesReader :reports="reports" :engine-items="engineItems" :is-updating="isUpdating"
                     :requested-group="serviceGroup" :requested-service="requestedService" :last-observed="lastObserved" @refresh="readServices" />
             </template>
-            <template v-else-if="isRequestLog"><RequestLogReader /></template>
+            <template v-else-if="isRequestLog"><RequestLogReader :request-log="requestLog" :opened-request="openedRequest" /></template>
             <template v-else-if="chosen">
                 <section class="space-y-3 p-4" :data-setting-reader="chosen.key">
                     <ReaderHeader :title="chosen.label" :description="chosen.description">

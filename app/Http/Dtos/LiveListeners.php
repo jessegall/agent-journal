@@ -33,9 +33,10 @@ final class LiveListeners extends Dto
     }
 
     /**
-     * Exactly these events, on the viewer's own journal.user channel.
+     * Exactly these events, on the viewer's own journal.user channel: an event class, or a page's data whose change
+     * is broadcast under its own name.
      *
-     * @param  list<class-string>  $events
+     * @param  list<class-string|PageData>  $events
      */
     public static function of(string $userId, array $events): self
     {
@@ -50,10 +51,14 @@ final class LiveListeners extends Dto
     }
 
     /**
-     * @param  class-string  $event
+     * @param  class-string|PageData  $event
      */
-    private static function eventName(string $event): string
+    private static function eventName(string|PageData $event): string
     {
+        if ($event instanceof PageData) {
+            return $event->eventName();
+        }
+
         $name = $event.'::NAME';
 
         if (defined($name)) {
