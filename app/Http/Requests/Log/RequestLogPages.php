@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\Http\Loaders\Settings;
+namespace App\Http\Requests\Log;
 
 use App\Http\Models\RequestLogEntry;
 use App\Http\Requests\Log\Data\RequestLogPageData;
@@ -13,7 +13,7 @@ use Illuminate\Container\Attributes\Config;
 /**
  * A page of the request log for the Settings page, newest first, under the filters the page shows.
  */
-final readonly class RequestLogPageLoader
+final readonly class RequestLogPages
 {
     /**
      * The most requests one page holds.

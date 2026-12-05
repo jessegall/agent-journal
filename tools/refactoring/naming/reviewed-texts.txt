@@ -68,7 +68,6 @@ Checking your notifications again…
 Choices
 Choose a connection method to try again.
 Choose a folder
-Choose a folder on this machine.
 Choose a project
 Choose a repository
 Choose a source:
@@ -77,7 +76,6 @@ Choose another repository
 Choose another way
 Choose how to connect.
 Choose one
-Choose the folder agents should work in
 Classifying a command does not allow it to run.
 Claude Code
 Clear filters
@@ -131,8 +129,8 @@ Could not reach the journal for this sign-in. It keeps waiting.
 Couldn't load notifications
 Couldn't refresh notifications
 Couldn’t add the repository
-Couldn’t read {{ search.failedRoots.join(", ") }}. Check Docker’s file sharing.
 Created
+Dark
 Default
 Default account for new agents
 Default effort
@@ -176,7 +174,6 @@ Failed
 First
 Fixed public address
 Folder
-Follow the system color scheme
 For older lines, run
 Full
 Gateway
@@ -212,6 +209,7 @@ KiB
 Last
 Last worked
 Leave blank to keep the stored one
+Light
 Link a folder from your machine instead.
 Linked
 Linked records
@@ -219,12 +217,10 @@ Listener port
 Load more
 Load older
 Loading
-Loading more…
-Loading notifications…
+Loading more repositories
+Loading notifications
 Local project
 Log lines
-Looking for {{ search.name }} on this machine…
-Looking for {{ searchName }} on this machine…
 Main project
 Make a new command
 Make a token
@@ -244,7 +240,6 @@ More pages
 NOT
 Name
 Name this account
-Narrow to a folder
 Network
 New compared with the rule in use: {{ revision.addedClasses.join(", ") || "none" }}
 New notifications
@@ -258,7 +253,6 @@ No agent containers
 No agent works in this project.
 No connected host runs agents in this place.
 No endpoint is serving this share.
-No folder named {{ search.name }} was found.
 No gateway is configured yet.
 No linked record can be shared with it.
 No linked record is shared with it.
@@ -297,7 +291,6 @@ Only the most recent lines are available here.
 Only when you ask for it.
 Open
 Open ${item.label}
-Open folder chooser
 Open full run
 Open it on Skills
 Open keyboard help
@@ -348,22 +341,24 @@ Question {{ step + 1 }} of {{ questions.length }}
 Reached the repository
 Reaching the repository…
 Read
-Read before acting on who may use the journal.
-Read before dispatching a subagent, working as one, or acting on news of one.
-Read before editing or rehearsing a profile script.
+Read at the start of a session and before using journal records for the first time.
+Read before choosing or changing an agent profile.
+Read before editing or testing a profile script.
+Read before handling a request about access to the journal.
 Read before running a command the user may want to watch, such as a test, build or download.
 Read before running shell commands or reading their output.
-Read before working with agent profiles.
-Read before working with skills.
-Read before writing the reader of a program you classified.
+Read before starting a subagent, doing a subagent assignment or responding to its result.
+Read before writing a reader for a program’s output.
 Read the updater’s log
+Read when you need to choose or load a skill.
 Reader proof
 Reader {{ reader.readerRevisionId }} for revision {{ reader.declarationRevision }}: {{ reader.proofs.length === 0 ? "not checked yet" : reader.proofs.join("; ") }}
 Readers
 Readers and proofs
 Reading services
-Reading the log…
+Reading the log
 Reading the questions
+Reading the request log
 Reading your repositories
 Reading, sorting and small chores.
 Ready
@@ -426,7 +421,6 @@ Search
 Search again
 Search all records
 Search commands, pages and records
-Search folder
 Search results
 Search your repositories
 Search {{ source.label }}
@@ -483,14 +477,15 @@ Stopping
 Stops after {{ sample.byteCap }} bytes or {{ sample.secondsCap }} seconds
 Subagents
 Switch
+System
 Terminal
 Tests and checks
-That conversation belongs to another agent.
-That conversation is not one this agent can continue.
-That conversation ran in a different workspace. Start a new conversation.
-That conversation ran on another driver; start a new conversation instead.
-That conversation was for other work; start a new conversation instead.
 That item is no longer available.
+That session belongs to another agent.
+That session is not one this agent can continue.
+That session ran in a different workspace. Start a new session.
+That session ran on another driver; start a new session instead.
+That session was for other work; start a new session instead.
 The address is not available.
 The agent daemon is not reporting
 The desk
@@ -498,7 +493,6 @@ The draft is ready. Drafted by {{ draft.agent }}.
 The folder did not pass the write check, so {{ agent.name }} reads it without changing it.
 The gateway provider can see the public address and everything a share shows.
 The journal did not answer. Requests are still recorded.
-The journal looks for the folder in the installation’s search folders.
 The log could not be read
 The project has no rule of its own yet.
 The rule in use
@@ -506,6 +500,7 @@ The search could not be completed.
 The states and logs are from {{ timeOfDayToTheSecond(lastObserved) }}.
 The updater is not reporting
 The updater reports the engine. Agent containers are read from the agent daemon.
+The updater status is invalid.
 This cannot be shown here.
 This command stopped working
 This driver cannot run in a container.
@@ -529,8 +524,6 @@ Update share {{ liveShare.number }}
 Updating
 Usage
 Usage unavailable
-Use the dark color scheme
-Use the light color scheme
 Used for {{ revision.purpose }}; its output is {{ revision.outputRequirement }}
 Used when starting an agent with this account. Leave blank to use the provider's default effort.
 Used when starting an agent with this account. Leave blank to use the provider's default model.
@@ -545,7 +538,6 @@ Waiting for you to run the command
 Welcome to your journal
 What
 What it says
-What the journal is and how to read and write its records.
 When
 Where is your project?
 Where the request stands

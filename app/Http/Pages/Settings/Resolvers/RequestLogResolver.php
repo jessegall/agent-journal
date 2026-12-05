@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Http\Pages\Settings\Resolvers;
 
-use App\Http\Loaders\Settings\RequestLogPageLoader;
 use App\Http\Pages\Resolver;
 use App\Http\Requests\Log\Data\RequestLogPageData;
+use App\Http\Requests\Log\RequestLogPages;
 use App\Http\Requests\Log\RequestLogReading;
 use App\Http\Requests\Log\RequestLogRequest;
 use App\Http\Requests\Settings\SettingsRequest;
@@ -24,7 +24,7 @@ final class RequestLogResolver extends Resolver
         private readonly SettingsRequest $settings,
         private readonly RequestLogRequest $filters,
         private readonly RequestLogReading $reading,
-        private readonly RequestLogPageLoader $pages,
+        private readonly RequestLogPages $pages,
     ) {}
 
     public function resolve(): RequestLogPageData|null

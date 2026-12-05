@@ -6,7 +6,6 @@ import Button from "@components/button/Button.vue";
 import EmptyState from "@components/feedback/EmptyState.vue";
 import SegmentedControl from "@components/tabs/SegmentedControl.vue";
 import Select from "@components/form/Select.vue";
-import { load, LoaderCancelled, settingsRequestLog } from "@shared/loaders";
 import type { RequestLogEntryData, RequestLogPageData, RequestLogPageInput, RequestLogListItemData } from "@generated/types/settings";
 import { computed, reactive, ref, useTemplateRef, watch } from "vue";
 import RequestLogDetail from "./RequestLogDetail.vue";
@@ -34,6 +33,7 @@ const ACTORS = [
 
 const props = defineProps<{
     requestLog: RequestLogPageData | null;
+    olderRequests?: RequestLogPageData | null;
     openedRequest: RequestLogEntryData | null;
 }>();
 
@@ -52,12 +52,15 @@ const filters = reactive(filtersOf(new URLSearchParams(window.location.search)))
 const page = ref<RequestLogPageData | null>(null);
 const waiting = ref<RequestLogPageData | null>(null);
 const older = ref<RequestLogListItemData[]>([]);
+const olderNext = ref<string | null>(null);
 const isUnreadable = ref(false);
 const isPaused = ref(false);
 const opened = ref<RequestLogEntryData | null>(null);
 const body = useTemplateRef<HTMLElement>("body");
 
 const items = computed(() => [...(page.value?.items ?? []), ...older.value]);
+// The request the next older page starts before: the newest page's until an older page came, then that page's.
+const nextBeforeId = computed(() => (older.value.length === 0 ? (page.value?.nextBeforeId ?? null) : olderNext.value));
 const isFiltered = computed(
     () => filters.statusClass !== "all" || filters.method !== null || filters.search !== "" || filters.actorType !== null || filters.isSlowOnly,
 );
@@ -77,18 +80,6 @@ function input(beforeId: string | null): RequestLogPageInput {
         isSlowOnly: filters.isSlowOnly,
         beforeId,
     };
-}
-
-function read(beforeId: string | null, reached: (reply: RequestLogPageData) => void): void {
-    load(settingsRequestLog, input(beforeId)).then(
-        (reply) => {
-            if (reply.status === "ok") reached(reply.value);
-            else isUnreadable.value = true;
-        },
-        (error: Error) => {
-            if (!(error instanceof LoaderCancelled)) isUnreadable.value = true;
-        },
-    );
 }
 
 /** The filters travel in the address, so the log Inertia keeps current is the filtered one. */
@@ -132,10 +123,25 @@ function showNew(): void {
     body.value?.scrollTo({ top: 0 });
 }
 
+// The older page comes as its own prop under the same filters; preserveUrl keeps beforeId out of the address.
 function readOlder(): void {
-    const beforeId = older.value.at(-1)?.id ?? page.value?.nextBeforeId ?? null;
+    const beforeId = nextBeforeId.value;
 
-    if (beforeId !== null) read(beforeId, (reply) => (older.value = [...older.value, ...reply.items]));
+    if (beforeId === null) return;
+    router.reload({
+        only: ["olderRequests"],
+        data: { ...filterQuery(), beforeId },
+        preserveUrl: true,
+        preserveErrors: true,
+        onSuccess: (visited) => takeOlder(visited.props.olderRequests as RequestLogPageData | null),
+        onError: () => (isUnreadable.value = true),
+    });
+}
+
+function takeOlder(reply: RequestLogPageData | null): void {
+    if (reply === null) return;
+    older.value = [...older.value, ...reply.items];
+    olderNext.value = reply.nextBeforeId;
 }
 
 function open(item: RequestLogListItemData): void {
@@ -261,7 +267,7 @@ watch(() => props.openedRequest, (entry) => (opened.value = entry), { immediate:
                         </tbody>
                     </table>
                 </template>
-                <template v-if="page?.nextBeforeId">
+                <template v-if="nextBeforeId !== null">
                     <div class="flex justify-center p-3"><Button variant="bordered" size="sm" @click="readOlder">Older requests</Button></div>
                 </template>
             </div>

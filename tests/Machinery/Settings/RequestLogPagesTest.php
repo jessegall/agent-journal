@@ -2,22 +2,22 @@
 
 declare(strict_types=1);
 
-namespace Tests\Reads\Settings;
+namespace Tests\Machinery\Settings;
 
-use App\Http\Loaders\Settings\RequestLogPageLoader;
+use App\Http\Requests\Log\RequestLogPages;
 use App\Http\Requests\Log\Data\RequestLogListItemData;
 use App\Http\Requests\Log\Data\RequestLogPageData;
 use App\Http\Requests\Log\Data\RequestLogPageInput;
 use Tests\Support\CommitsHookRecords;
-use Tests\Support\Entries\Attributes\TestsRead;
+use Tests\Support\Entries\Attributes\TestsMachinery;
 use Tests\TestCase;
 
 /**
  * The request log reads newest first and keeps only what its filters ask for, counting the whole log beside the
  * matching requests.
  */
-#[TestsRead(RequestLogPageLoader::class)]
-final class RequestLogPageLoaderTest extends TestCase
+#[TestsMachinery(RequestLogPages::class)]
+final class RequestLogPagesTest extends TestCase
 {
     use CommitsHookRecords;
 
@@ -55,6 +55,6 @@ final class RequestLogPageLoaderTest extends TestCase
      */
     private function read(array $filters): RequestLogPageData
     {
-        return $this->app->make(RequestLogPageLoader::class)(RequestLogPageInput::validateAndCreate($filters));
+        return $this->app->make(RequestLogPages::class)(RequestLogPageInput::validateAndCreate($filters));
     }
 }

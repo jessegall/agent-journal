@@ -4,12 +4,18 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { RequestLogEntryData, RequestLogListItemData, RequestLogPageData } from "@generated/types/settings";
 import RequestLogReader from "./RequestLogReader.vue";
 
-const reloads: { only?: string[]; data?: Record<string, unknown> }[] = [];
+type Reload = {
+    only?: string[];
+    data?: Record<string, unknown>;
+    preserveUrl?: boolean;
+    onSuccess?: (visited: { props: Record<string, unknown> }) => void;
+};
+
+const reloads: Reload[] = [];
 
 vi.mock("@inertiajs/vue3", () => ({
-    router: { reload: (options: { only?: string[]; data?: Record<string, unknown> }) => reloads.push(options) },
+    router: { reload: (options: Reload) => reloads.push(options) },
 }));
-vi.mock("@shared/loaders", () => ({ load: vi.fn(), LoaderCancelled: class extends Error {}, settingsRequestLog: {} }));
 
 function request(id: string, path: string): RequestLogListItemData {
     return {
@@ -20,6 +26,10 @@ function request(id: string, path: string): RequestLogListItemData {
 
 function logOf(items: RequestLogListItemData[]): RequestLogPageData {
     return { items, total: items.length, matching: items.length, limit: 1000, slowMs: 500, nextBeforeId: null };
+}
+
+function pageBefore(items: RequestLogListItemData[], nextBeforeId: string | null): RequestLogPageData {
+    return { ...logOf(items), nextBeforeId };
 }
 
 function opened(item: RequestLogListItemData): RequestLogEntryData {
@@ -41,7 +51,7 @@ describe("the request log", () => {
 
         await view.get("tbody tr").trigger("click");
 
-        expect(reloads).toEqual([{ only: ["openedRequest"], data: { entry: first.id } }]);
+        expect(reloads.map(({ only, data }) => ({ only, data }))).toEqual([{ only: ["openedRequest"], data: { entry: first.id } }]);
         view.unmount();
     });
 
@@ -55,6 +65,28 @@ describe("the request log", () => {
 
         expect(view.get("[data-new-requests]").text()).toContain("1 new request");
         expect(view.findAll("tbody tr").map((row) => row.text())).not.toContainEqual(expect.stringContaining("/plans"));
+        view.unmount();
+    });
+
+    it("reads older requests as their own prop under the address it shows, and adds them below", async () => {
+        const newest = request("01k000000000000000000000b3", "/plans");
+        const earlier = request("01k000000000000000000000b1", "/tasks");
+        const view = mount(RequestLogReader, {
+            props: { requestLog: pageBefore([newest], newest.id), openedRequest: null },
+        });
+
+        const olderButton = view.findAll("button").find((button) => button.text() === "Older requests");
+        await olderButton?.trigger("click");
+        const [asked] = reloads;
+        asked.onSuccess?.({ props: { olderRequests: pageBefore([earlier], null) } });
+        await flushPromises();
+
+        expect([asked.only, asked.data?.beforeId, asked.preserveUrl]).toEqual([["olderRequests"], newest.id, true]);
+        expect(view.findAll("tbody tr").map((row) => row.text())).toEqual([
+            expect.stringContaining("/plans"),
+            expect.stringContaining("/tasks"),
+        ]);
+        expect(view.findAll("button").map((button) => button.text())).not.toContain("Older requests");
         view.unmount();
     });
 });

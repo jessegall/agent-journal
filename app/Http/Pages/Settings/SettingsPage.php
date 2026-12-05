@@ -6,7 +6,6 @@ namespace App\Http\Pages\Settings;
 
 use App\Http\Enums\PageData;
 use App\Http\Layouts\ListPage\ListPageLayout;
-use App\Http\Loaders\Settings\RequestLogPageLoader;
 use App\Http\Loaders\Settings\ServiceLogLoader;
 use App\Http\Navigation\Declarations\Loader;
 use App\Http\Pages\Attributes\Resolver;
@@ -15,6 +14,7 @@ use App\Http\Pages\ListPage\Data\ListPageItemData;
 use App\Http\Pages\ListPage\Data\PageNoticeData;
 use App\Http\Pages\ListPage\ItemQuery;
 use App\Http\Pages\Settings\Resolvers\OpenedRequestResolver;
+use App\Http\Pages\Settings\Resolvers\OlderRequestsResolver;
 use App\Http\Pages\Settings\Resolvers\RequestLogResolver;
 use App\Http\Pages\Settings\Resolvers\ServiceReportsResolver;
 use App\Http\Pages\Settings\Resolvers\SettingsGroupsResolver;
@@ -31,6 +31,7 @@ use App\Http\View\Settings\ServiceListLabels;
 use App\Http\View\Settings\SettingsGroupView;
 use Illuminate\Support\Collection;
 use Inertia\LiveProp;
+use Inertia\OptionalProp;
 use Spatie\LaravelData\Attributes\Computed;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Attributes\FromContainer;
@@ -113,6 +114,8 @@ final class SettingsPage extends ListPageLayout
         public readonly LiveProp|array|null $serviceReports,
         #[Resolver(RequestLogResolver::class, live: [PageData::RequestLog])]
         public readonly LiveProp|RequestLogPageData|null $requestLog,
+        #[Resolver(OlderRequestsResolver::class)]
+        public readonly OptionalProp|RequestLogPageData|null $olderRequests,
         #[Resolver(OpenedRequestResolver::class)]
         public readonly ClosureLazy|RequestLogEntryData|null $openedRequest,
         #[Hidden, FromContainer(SettingsListItems::class)]
@@ -125,8 +128,6 @@ final class SettingsPage extends ListPageLayout
     public static function loaders(): array
     {
         return [
-            Loader::make('request-log', RequestLogPageLoader::class)
-                ->visibleWhen(SettingsOwnerCheck::class)->onPage(...self::ROUTES),
             Loader::make('service-log', ServiceLogLoader::class)
                 ->visibleWhen(SettingsOwnerCheck::class)->onPage(...self::ROUTES),
         ];
