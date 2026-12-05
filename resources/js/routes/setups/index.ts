@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition, applyUrlDefaults } from './../../wayfinder'
 /**
 * @see \App\Http\Controllers\Setups\ShowSetupController::__invoke
-* @see Http/Controllers/Setups/ShowSetupController.php:15
+* @see Http/Controllers/Setups/ShowSetupController.php:16
 * @route '/setups/{run}'
 */
 export const show = (args: { run: string | number } | [run: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -16,7 +16,7 @@ show.definition = {
 
 /**
 * @see \App\Http\Controllers\Setups\ShowSetupController::__invoke
-* @see Http/Controllers/Setups/ShowSetupController.php:15
+* @see Http/Controllers/Setups/ShowSetupController.php:16
 * @route '/setups/{run}'
 */
 show.url = (args: { run: string | number } | [run: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -43,7 +43,7 @@ show.url = (args: { run: string | number } | [run: string | number ] | string | 
 
 /**
 * @see \App\Http\Controllers\Setups\ShowSetupController::__invoke
-* @see Http/Controllers/Setups/ShowSetupController.php:15
+* @see Http/Controllers/Setups/ShowSetupController.php:16
 * @route '/setups/{run}'
 */
 show.get = (args: { run: string | number } | [run: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -53,7 +53,7 @@ show.get = (args: { run: string | number } | [run: string | number ] | string | 
 
 /**
 * @see \App\Http\Controllers\Setups\ShowSetupController::__invoke
-* @see Http/Controllers/Setups/ShowSetupController.php:15
+* @see Http/Controllers/Setups/ShowSetupController.php:16
 * @route '/setups/{run}'
 */
 show.head = (args: { run: string | number } | [run: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -63,7 +63,7 @@ show.head = (args: { run: string | number } | [run: string | number ] | string |
 
 /**
 * @see \App\Http\Controllers\Setups\ShowSetupController::__invoke
-* @see Http/Controllers/Setups/ShowSetupController.php:15
+* @see Http/Controllers/Setups/ShowSetupController.php:16
 * @route '/setups/{run}'
 */
 const showForm = (args: { run: string | number } | [run: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -73,7 +73,7 @@ const showForm = (args: { run: string | number } | [run: string | number ] | str
 
 /**
 * @see \App\Http\Controllers\Setups\ShowSetupController::__invoke
-* @see Http/Controllers/Setups/ShowSetupController.php:15
+* @see Http/Controllers/Setups/ShowSetupController.php:16
 * @route '/setups/{run}'
 */
 showForm.get = (args: { run: string | number } | [run: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -83,7 +83,7 @@ showForm.get = (args: { run: string | number } | [run: string | number ] | strin
 
 /**
 * @see \App\Http\Controllers\Setups\ShowSetupController::__invoke
-* @see Http/Controllers/Setups/ShowSetupController.php:15
+* @see Http/Controllers/Setups/ShowSetupController.php:16
 * @route '/setups/{run}'
 */
 showForm.head = (args: { run: string | number } | [run: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
