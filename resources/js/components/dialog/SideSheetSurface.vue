@@ -27,7 +27,7 @@ function stopInteraction(layer: Element): void {
 
 <template>
     <Transition name="side-sheet" appear @before-leave="stopInteraction" @after-leave="emit('closed')">
-        <div v-if="isOpen" class="absolute inset-0 isolate overflow-hidden">
+        <div v-if="isOpen" class="absolute inset-0 isolate overflow-clip">
             <Scrim @close="emit('close')" />
             <section
                 v-bind="$attrs"
