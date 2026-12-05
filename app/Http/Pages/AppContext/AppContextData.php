@@ -68,8 +68,6 @@ final class AppContextData extends Data
      */
     public Lazy|InstallationUpdateNoticeData|Optional $update;
 
-    public Lazy|Optional|string $toolCallsVersion;
-
     /**
      * @var Lazy|list<DriverLookData>
      */
@@ -371,10 +369,6 @@ final class AppContextData extends Data
 
         $this->update = $this->user
             ->map(fn (CurrentUser $signedIn) => $this->liveInstallationUpdate($signedIn))
-            ->getOrElse(Optional::create());
-
-        $this->toolCallsVersion = $this->ownerUser()
-            ->map(fn () => ContextLazy::resolved($this->live->version(PageData::ToolCalls)))
             ->getOrElse(Optional::create());
 
         $this->drivers = ContextLazy::once(

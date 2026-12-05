@@ -41,7 +41,7 @@ interface LivePageProps
     /**
      * A prop Inertia reads again on exactly these events of the viewer's channel; a guest gets the value read at once.
      *
-     * @param  list<class-string|PageData>  $events
+     * @param  list<class-string|PageData|string>  $events
      */
     public function on(Closure $read, array $events): mixed;
 
@@ -51,7 +51,7 @@ interface LivePageProps
      * @template T of SupportsLiveUpdates
      *
      * @param  T  $value
-     * @param  list<class-string|PageData>  $events
+     * @param  list<class-string|PageData|string>  $events
      * @return T
      */
     public function markOn(SupportsLiveUpdates $value, array $events): SupportsLiveUpdates;

@@ -6,13 +6,14 @@ namespace App\Http\Layouts\Accounts;
 
 use App\Accounts\AccountList;
 use App\Accounts\Data\AccountSummaryData;
+use App\Accounts\Data\SignInReceiptData;
 use App\Accounts\Models\Account;
-use App\Http\Contracts\LivePageProps;
 use App\Http\Enums\PageData;
 use App\Http\Layouts\ListPage\ListPageLayout;
 use App\Http\Navigation\Enums\Icon;
 use App\Http\Pages\Accounts\AccountShowPage;
 use App\Http\Pages\Accounts\Resolvers\AccountsBackResolver;
+use App\Http\Pages\Accounts\Resolvers\SignInReceiptResolver;
 use App\Http\Pages\Attributes\Resolver;
 use App\Http\Pages\ListPage\Data\PageActionData;
 use App\Http\Pages\ListPage\Data\PageActionSetData;
@@ -20,6 +21,7 @@ use App\Http\Pages\ListPage\Data\PageNoticeData;
 use App\Http\View\Accounts\AccountListItemData;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
+use Inertia\LiveProp;
 use Spatie\LaravelData\Attributes\FromContainer;
 use Spatie\LaravelData\Attributes\Hidden;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
@@ -36,6 +38,9 @@ abstract class AccountsPageLayout extends ListPageLayout
 {
     public const string COMPONENT = 'accounts/Index';
 
+    #[Resolver(SignInReceiptResolver::class, live: [PageData::SignInReceipts])]
+    public LiveProp|SignInReceiptData|null $signInReceipt;
+
     /**
      * The accounts page, with the request and the account list it reads.
      */
@@ -44,26 +49,11 @@ abstract class AccountsPageLayout extends ListPageLayout
         public readonly string|null $back,
         #[Hidden, FromContainer(AccountList::class)]
         public readonly AccountList $accounts,
-        #[Hidden, FromContainer(LivePageProps::class)]
-        public readonly LivePageProps $live,
     ) {}
 
     public function component(): string
     {
         return self::COMPONENT;
-    }
-
-    /**
-     * @return array<string, mixed>
-     */
-    public function with(): array
-    {
-        $receipts = PageData::SignInReceipts;
-
-        return [
-            ...parent::with(),
-            $receipts->value => $this->live->version($receipts),
-        ];
     }
 
     protected function title(): string

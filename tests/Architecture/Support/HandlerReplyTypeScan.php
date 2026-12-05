@@ -205,12 +205,13 @@ final readonly class HandlerReplyTypeScan implements DependentFileScan
      */
     private static function declaredResultOf(string $command): array|null
     {
-        if (! Reflector::classExists($command)) {
+        if (! Reflector::isExistingClass($command)) {
             return null;
         }
 
         foreach (Reflector::of($command)->lineage() as $class) {
             $comment = $class->documentationComment()->getOrElse('');
+
             if (preg_match('/@(?:extends|implements)\s+\\\\?(?:\w+\\\\)*Command<(.+?)>\s*$/m', $comment, $tag) === 1) {
                 return array_map(fn (string $type) => self::resolvedName(trim($type), $class), explode('|', $tag[1]));
             }

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Tests\Routes;
 
+use App\Http\Enums\PageData;
 use App\Http\Layouts\Agents\AgentsPageLayout;
 use App\Http\Pages\ChildPages\ChildPageVisit;
 use Domain\Chat\ChatDomain;
@@ -39,7 +40,7 @@ final class AgentSheetsControllerActivityGetTest extends GuardedRouteEntryTestCa
                 ->etc());
     }
 
-    public function test_a_visit_from_the_agent_page_reads_the_sheet_page_properties_but_not_the_tool_call(): void
+    public function test_a_visit_from_the_agent_page_reads_the_sheet_but_not_the_tool_call_or_the_loaded_tab(): void
     {
         $this->journal->owner()->installProfiles()->idleAgent('Agent 2', 'agent');
         $agent = $this->journal->agentCalled('Agent 2');
@@ -52,13 +53,25 @@ final class AgentSheetsControllerActivityGetTest extends GuardedRouteEntryTestCa
             ->assertInertia(fn (AssertableInertia $page) => $page->reload(
                 fn (AssertableInertia $sheet) => $sheet->where('sheet.key', 'activity')
                     ->has('activity')
-                    ->has('facts')
+                    ->missing('facts')
                     ->missing('toolCall')
                     ->missing('target')
                     ->missing('layout')
                     ->etc(),
                 only: $placeholder,
             ));
+    }
+
+    public function test_the_activity_is_read_again_only_when_its_agent_records_a_call(): void
+    {
+        $this->journal->owner()->installProfiles()->idleAgent('Agent 2', 'agent');
+        $agent = $this->journal->agentCalled('Agent 2');
+        $listenedTo = PageData::ToolCalls->eventNameFor($agent->id);
+
+        $this->actingAs($this->journal->ownerUser())
+            ->get(route('agents.activity', ['agent' => $agent->id]))
+            ->assertViewHas('page', fn (array $page) => $page['liveProps']['activity']['listeners'][0]['events']
+                === [$listenedTo]);
     }
 
     protected static function bootedDomains(): array

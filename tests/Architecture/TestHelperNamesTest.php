@@ -83,6 +83,10 @@ final class TestHelperNamesTest extends TestCase
         return $findings;
     }
 
+    /**
+     * @param  array<string, list<array{class: string, parent: string|null}>>  $declarations
+     * @return array<string, string|null>
+     */
     private function parentsOf(array $declarations): array
     {
         $parents = [];
@@ -96,6 +100,9 @@ final class TestHelperNamesTest extends TestCase
         return $parents;
     }
 
+    /**
+     * @param  array<string, string|null>  $parents
+     */
     private function extendsTestCase(string $class, array $parents): bool
     {
         $name = $class;
@@ -119,6 +126,7 @@ final class TestHelperNamesTest extends TestCase
     private function reservedNames(): array
     {
         $names = [];
+
         foreach (self::FRAMEWORK_TEST_CASES as $case) {
             $reflection = Reflector::of($case);
 

@@ -56,12 +56,9 @@ final class PageLayoutNamesTest extends TestCase
         return $faults;
     }
 
-    /**
-     * @param  class-string  $class
-     */
     private function isAbstractPage(string $class): bool
     {
-        if (! Reflector::classExists($class)) {
+        if (! Reflector::isExistingClass($class)) {
             return false;
         }
 

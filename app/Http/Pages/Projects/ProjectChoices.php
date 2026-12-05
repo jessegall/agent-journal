@@ -29,6 +29,9 @@ final readonly class ProjectChoices
         return false;
     }
 
+    /**
+     * @return list<ProjectData>
+     */
     public function listed(): array
     {
         return array_values(ProjectData::collect(Project::findListed()));

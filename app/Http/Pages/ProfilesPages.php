@@ -28,11 +28,9 @@ use App\Accounts\Enums\SignInStatus;
 use App\Accounts\Enums\SignInType;
 use App\Accounts\Enums\UsageWindowSlot;
 use App\Http\Accounts\AccountOwnerCheck;
-use App\Http\Loaders\Profiles\SignInReceiptLoader;
 use App\Http\Navigation\Contracts\LoaderProvider;
 use App\Http\Navigation\Contracts\NavigationProvider;
 use App\Http\Navigation\Declarations\DomainClient;
-use App\Http\Navigation\Declarations\Loader;
 use App\Http\Navigation\Declarations\NavigationItem;
 use App\Http\Navigation\Enums\Icon;
 use App\Profiles\Data\ScriptDiagnostic;
@@ -51,7 +49,6 @@ final class ProfilesPages implements LoaderProvider, NavigationProvider, TypePro
     public function loaders(): array
     {
         return [
-            Loader::make('sign-in-receipt', SignInReceiptLoader::class)->visibleWhen(AccountOwnerCheck::class),
         ];
     }
 

@@ -90,7 +90,7 @@ final readonly class RecordRequests
             $this->retention->prune();
 
             if (! $this->readsRequestLog($request)) {
-                $this->events->dispatch(new PageDataChanged(PageData::RequestLog));
+                $this->events->dispatch(new PageDataChanged(PageData::RequestLog, null));
             }
         } catch (Throwable $failure) {
             $this->exceptions->report($failure);

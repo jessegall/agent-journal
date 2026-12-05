@@ -45,7 +45,7 @@ final class CommandCarriedValues
      */
     private static function collect(string $class, array $seen, array &$carried): void
     {
-        if (! Reflector::classExists($class)) {
+        if (! Reflector::isExistingClass($class)) {
             return;
         }
 
@@ -75,16 +75,16 @@ final class CommandCarriedValues
         $itemNames = array_filter([...$items[1], ...$items[2]]);
 
         foreach ($itemNames as $item) {
-            $names[] = Reflector::classExists($item) ? $item : "{$namespace}\\{$item}";
+            $names[] = Reflector::isExistingClass($item) ? $item : "{$namespace}\\{$item}";
         }
 
-        $classes = array_filter($names, Reflector::classExists(...));
+        $classes = array_filter($names, Reflector::isExistingClass(...));
 
         return array_values($classes);
     }
 
     private static function isValidatedOnRead(string $class): bool
     {
-        return Reflector::classExists($class) && Reflector::of($class)->hasAttribute(ValidationOnRead::class);
+        return Reflector::isExistingClass($class) && Reflector::of($class)->hasAttribute(ValidationOnRead::class);
     }
 }

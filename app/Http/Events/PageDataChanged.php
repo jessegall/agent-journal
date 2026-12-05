@@ -9,11 +9,21 @@ use App\Http\Enums\PageData;
 use App\Http\Navigation\Contracts\ClientUpdate;
 
 /**
- * One page read became stale.
+ * One page read became stale: for every page that reads it, or, with a subject, only for the page following that
+ * subject.
  */
 final readonly class PageDataChanged implements ClientUpdate, WebEvent
 {
     use DefersUntilCommit;
 
-    public function __construct(public PageData $data) {}
+    public function __construct(public PageData $data, public string|null $subject) {}
+
+    public function eventName(): string
+    {
+        if ($this->subject === null) {
+            return $this->data->eventName();
+        }
+
+        return $this->data->eventNameFor($this->subject);
+    }
 }

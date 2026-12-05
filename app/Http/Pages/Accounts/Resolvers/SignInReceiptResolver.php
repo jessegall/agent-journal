@@ -1,0 +1,43 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Http\Pages\Accounts\Resolvers;
+
+use App\Accounts\Data\SignInReceiptData;
+use App\Accounts\Data\SignInReceiptInput;
+use App\Http\Accounts\SignInReceiptQuery;
+use App\Http\Contracts\LiveSubject;
+use App\Http\Pages\Resolver;
+use App\Http\Requests\Accounts\SignInReceiptRequest;
+
+/**
+ * What became of the sign-in start the address follows, read for the owner's own start only; none while it follows
+ * none. It is read again only when that start's receipt changes.
+ *
+ * @extends Resolver<SignInReceiptData|null>
+ */
+final class SignInReceiptResolver extends Resolver implements LiveSubject
+{
+    public function __construct(
+        private readonly SignInReceiptRequest $request,
+        private readonly SignInReceiptQuery $receipts,
+    ) {}
+
+    public function resolve(): SignInReceiptData|null
+    {
+        if ($this->request->receiptKey() === null) {
+            return null;
+        }
+
+        $fields = $this->request->receiptFields();
+        $input = SignInReceiptInput::validateAndCreate($fields);
+
+        return $this->receipts->of($input);
+    }
+
+    public function liveSubject(): string|null
+    {
+        return $this->request->receiptKey();
+    }
+}

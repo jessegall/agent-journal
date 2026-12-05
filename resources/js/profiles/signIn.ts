@@ -1,7 +1,6 @@
 import type { SignInAttemptData, SignInMethod, SignInReceiptData } from "@generated/types/accounts";
 import { challenge } from "@generated/routes/accounts";
 import type { DriverLook } from "@shared/appContext";
-import { accountsSignInReceipt, load } from "@shared/loaders";
 import { xsrfToken } from "@shared/xsrfToken";
 
 export type SignInChallenge = { address: string | null; code: string | null };
@@ -159,16 +158,6 @@ export async function readChallenge(attemptId: string): Promise<ChallengeRead> {
  * What a start's receipt is read for: a new account of a driver, or an account signed in again.
  */
 export type ReceiptTarget = { driver: string } | { account: string };
-
-/**
- * What became of a sign-in start under its request key; nothing when the read itself failed, so the caller asks
- * again.
- */
-export async function readReceipt(key: string, target: ReceiptTarget): Promise<SignInReceiptData | null> {
-    const reply = await load(accountsSignInReceipt, { key, ...target }).catch(() => null);
-
-    return reply?.status === "ok" ? reply.value : null;
-}
 
 /**
  * The words a finished sign-in ends with: a new account is added, a renewal says what it renewed by its method.

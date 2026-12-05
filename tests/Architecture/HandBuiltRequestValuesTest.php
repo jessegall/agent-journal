@@ -49,7 +49,7 @@ final class HandBuiltRequestValuesTest extends TestCase
         foreach (ScanCache::findingsInFolders(new HandBuiltRequestValueScan(), $folders) as $path => $results) {
             foreach ($results as $result) {
                 $isShaping = $result['class'] === '';
-                $isValue = Reflector::classExists($result['class']) && Reflector::extendsType($result['class'], BaseData::class);
+                $isValue = Reflector::isExistingClass($result['class']) && Reflector::extendsType($result['class'], BaseData::class);
 
                 if ($isShaping || $isValue) {
                     $faults[] = str_replace(base_path().'/', '', $path).":{$result['line']}\t{$result['class']} {$result['fault']}";

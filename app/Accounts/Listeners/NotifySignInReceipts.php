@@ -9,11 +9,12 @@ use App\Accounts\Commands\StartSignIn\StartSignInCommand;
 use App\Bus\Contracts\Events\Listener;
 use App\Http\Enums\PageData;
 use App\Http\Events\PageDataChanged;
+use App\Shell\Models\ShellReceipt;
 use App\States\Engine\Contracts\Work\CommandReceiptEvent;
 use Illuminate\Contracts\Events\Dispatcher;
 
 /**
- * Notifies sign-in readers when a start succeeds or is refused.
+ * Notifies the page following a sign-in start, by its request key, when the start succeeds or is refused.
  */
 final readonly class NotifySignInReceipts implements Listener
 {
@@ -21,8 +22,12 @@ final readonly class NotifySignInReceipts implements Listener
 
     public function handle(CommandReceiptEvent $receipt): void
     {
-        if (in_array($receipt->command, [StartSignInCommand::class, SignInAgainCommand::class], true)) {
-            $this->events->dispatch(new PageDataChanged(PageData::SignInReceipts));
+        if (! in_array($receipt->command, [StartSignInCommand::class, SignInAgainCommand::class], true)) {
+            return;
+        }
+
+        foreach (ShellReceipt::readableKeysOf([$receipt->receiptId]) as $requestKey) {
+            $this->events->dispatch(new PageDataChanged(PageData::SignInReceipts, $requestKey));
         }
     }
 }

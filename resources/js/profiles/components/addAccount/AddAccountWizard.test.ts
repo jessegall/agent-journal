@@ -12,7 +12,10 @@ type SentForm = {
 };
 
 const forms: SentForm[] = [];
-const pageProps = reactive({ drivers: undefined as typeof declaredStyles | undefined, signInReceiptsVersion: 0 });
+const pageProps = reactive({
+    drivers: undefined as typeof declaredStyles | undefined,
+    signInReceipt: undefined as Record<string, unknown> | null | undefined,
+});
 
 vi.mock("@inertiajs/vue3", () => ({
     usePage: () => ({ props: pageProps }),
@@ -70,15 +73,6 @@ vi.mock("@generated/routes/accounts", () => ({
     challenge: ({ attempt }: { attempt: string }) => ({
         url: `/accounts/sign-ins/${attempt}/challenge`,
     }),
-    signInReceipt: ({ query }: { query: Record<string, string> }) => ({
-        url: `/accounts/sign-ins/receipt?key=${query.key}&driver=${query.driver}`,
-    }),
-}));
-// The sign-in receipt is a loader read; a test queues the receipts the server answers, in order.
-const receipts: unknown[] = vi.hoisted(() => []);
-vi.mock("@shared/loaders", async (importOriginal) => ({
-    ...(await importOriginal<typeof import("@shared/loaders")>()),
-    load: () => Promise.resolve({ status: "ok", value: receipts.shift() ?? { status: "pending" } }),
 }));
 vi.mock("@shared/xsrfToken", () => ({ xsrfToken: () => "token" }));
 
@@ -331,7 +325,6 @@ describe("AddAccountWizard", () => {
     });
 
     it("reconnects a start whose reply was lost to the attempt its key started", async () => {
-        receipts.push({ status: "pending" }, { status: "started", attemptId: "attempt-1" });
         vi.useFakeTimers();
         const view = openWizard();
         await flushPromises();
@@ -347,9 +340,14 @@ describe("AddAccountWizard", () => {
         await flushPromises();
 
         expect(view.text()).toContain("Reconnecting to the sign-in…");
+        expect(vi.mocked(router.reload).mock.calls[0][0]).toMatchObject({ only: ["signInReceipt"] });
+
+        pageProps.signInReceipt = { status: "pending" };
+        await flushPromises();
+        expect(view.text()).toContain("Reconnecting to the sign-in…");
 
         await view.setProps({ attempts: [attempt("waiting")] });
-        pageProps.signInReceiptsVersion++;
+        pageProps.signInReceipt = { status: "started", attemptId: "attempt-1" };
         await flushPromises();
 
         expect(view.text()).toContain("Where to get it.");

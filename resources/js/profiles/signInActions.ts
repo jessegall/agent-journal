@@ -3,7 +3,7 @@ import { cancelSignIn, signInAgain, startSignIn, submitCode } from "@generated/r
 import { router, useForm, usePage } from "@inertiajs/vue3";
 import type { Ref } from "vue";
 import { onBeforeUnmount, ref, watch } from "vue";
-import { isLiveStatus, readChallenge, readReceipt } from "./signIn";
+import { isLiveStatus, readChallenge } from "./signIn";
 import type { ReceiptTarget } from "./signIn";
 import type { SignInChallenge } from "./signIn";
 
@@ -51,14 +51,21 @@ export function signInActions(followed: Ref<SignInAttemptData | undefined>, acco
         isAbsent: boolean;
     } | null = null;
 
-    async function reconnect(key: string, target: ReceiptTarget): Promise<void> {
-        const receipt = await readReceipt(key, target);
+    /**
+     * Follows the start's receipt in the address: the page reads it, and Inertia reads it again when that start's
+     * receipt changes.
+     */
+    function reconnect(key: string, target: ReceiptTarget): void {
+        const receiptAddress = {
+            receiptKey: key,
+            receiptDriver: "driver" in target ? target.driver : null,
+            receiptAccount: "account" in target ? target.account : null,
+        };
+        router.reload({ only: ["signInReceipt"], data: receiptAddress });
+    }
 
-        if (lastStart?.key !== key) {
-            return;
-        }
-
-        if (receipt === null || receipt.status === "pending") {
+    function takeReceipt(receipt: SignInReceiptData | null): void {
+        if (lastStart === null || receipt === null || receipt.status === "pending") {
             return;
         }
 
@@ -148,10 +155,8 @@ export function signInActions(followed: Ref<SignInAttemptData | undefined>, acco
         { immediate: true },
     );
 
-    watch(() => page.props.signInReceiptsVersion, () => {
-        if (isReconnecting.value && lastStart !== null) {
-            void reconnect(lastStart.key, lastStart.target);
-        }
+    watch(() => page.props.signInReceipt as SignInReceiptData | null | undefined, (receipt) => {
+        if (isReconnecting.value && receipt !== undefined) takeReceipt(receipt);
     });
 
     onBeforeUnmount(() => {
@@ -187,7 +192,7 @@ export function signInActions(followed: Ref<SignInAttemptData | undefined>, acco
             onFinish: () => {
                 if (!isReplied && lastStart?.key === key) {
                     isReconnecting.value = true;
-                    void reconnect(key, target);
+                    reconnect(key, target);
                 }
             },
         };

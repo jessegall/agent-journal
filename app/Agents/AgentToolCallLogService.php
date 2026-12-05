@@ -27,6 +27,6 @@ final readonly class AgentToolCallLogService
             $older->drop();
         }
 
-        $this->events->dispatch(new PageDataChanged(PageData::ToolCalls));
+        $this->events->dispatch(new PageDataChanged(PageData::ToolCalls, $agent->id));
     }
 }

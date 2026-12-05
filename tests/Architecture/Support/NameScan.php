@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Support;
 
+use PhpParser\Node;
 use PhpParser\Node\Expr;
 use PhpParser\Node\FunctionLike;
 use PhpParser\Node\Identifier;
@@ -145,12 +146,17 @@ final class NameScan
         return NameType::Other;
     }
 
+    private static function returnTypeOf(FunctionLike $function): Node|null
+    {
+        return $function->getReturnType();
+    }
+
     private static function isType(mixed $parent, Name $name): bool
     {
         return match (true) {
             $parent instanceof NullableType, $parent instanceof UnionType, $parent instanceof IntersectionType => true,
             $parent instanceof Param => $parent->type === $name,
-            $parent instanceof FunctionLike => $parent->getReturnType() === $name,
+            $parent instanceof FunctionLike => self::returnTypeOf($parent) === $name,
             $parent instanceof Stmt\Property, $parent instanceof Stmt\ClassConst => $parent->type === $name,
             default => false,
         };

@@ -36,7 +36,7 @@ final class LiveListeners extends Dto
      * Exactly these events, on the viewer's own journal.user channel: an event class, or a page's data whose change
      * is broadcast under its own name.
      *
-     * @param  list<class-string|PageData>  $events
+     * @param  list<class-string|PageData|string>  $events
      */
     public static function of(string $userId, array $events): self
     {
@@ -51,7 +51,7 @@ final class LiveListeners extends Dto
     }
 
     /**
-     * @param  class-string|PageData  $event
+     * @param  class-string|PageData|string  $event  an event class, page data, or an event's broadcast name
      */
     private static function eventName(string|PageData $event): string
     {

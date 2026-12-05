@@ -48,7 +48,7 @@ final readonly class TestNames
 
         foreach ($classesByFile as $file => $classes) {
             foreach ($classes as $class) {
-                if (! Reflector::classExists($class) || ! $this->isMisnamed(Reflector::of($class), $file)) {
+                if (! Reflector::isExistingClass($class) || ! $this->isMisnamed(Reflector::of($class), $file)) {
                     continue;
                 }
 

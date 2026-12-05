@@ -66,7 +66,7 @@ final class ModelFields
             return true;
         }
 
-        if (! Reflector::classExists($resource)) {
+        if (! Reflector::isExistingClass($resource)) {
             return false;
         }
 

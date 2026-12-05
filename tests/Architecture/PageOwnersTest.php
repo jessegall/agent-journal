@@ -83,7 +83,7 @@ final class PageOwnersTest extends TestCase
 
         foreach (ScanCache::findingsInFolders(new ClassesDeclared(), $folders) as $classes) {
             foreach ($classes as $class) {
-                if (! str_ends_with($class, 'Controller') || ! Reflector::classExists($class)) {
+                if (! str_ends_with($class, 'Controller') || ! Reflector::isExistingClass($class)) {
                     continue;
                 }
 

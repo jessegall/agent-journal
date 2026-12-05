@@ -6,12 +6,13 @@ namespace Domain\Chat\Http\Pages\Chat;
 
 use App\Agents\Data\AgentToolCallDetailData;
 use App\Agents\Data\AgentToolCallsData;
+use App\Http\Enums\PageData;
 use App\Http\Pages\Attributes\Resolver;
 use Domain\Chat\Http\Layouts\Chat\ChatChildPageLayout;
 use Domain\Chat\Http\Pages\Chat\Resolvers\AgentToolCallsResolver;
 use Domain\Chat\Http\Pages\Chat\Resolvers\ToolCallResolver;
+use Inertia\LiveProp;
 use Inertia\OptionalProp;
-use Spatie\LaravelData\Support\Lazy\ClosureLazy;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
@@ -22,8 +23,8 @@ final class ChatActivityPage extends ChatChildPageLayout
 {
     public const string ROUTE = 'chat.agent-activity';
 
-    #[Resolver(AgentToolCallsResolver::class)]
-    public ClosureLazy|AgentToolCallsData $activity;
+    #[Resolver(AgentToolCallsResolver::class, live: [PageData::ToolCalls])]
+    public LiveProp|AgentToolCallsData $activity;
 
     /**
      * The tool call a line opens, read only by the reload that opens it.

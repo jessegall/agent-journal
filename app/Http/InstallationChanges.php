@@ -72,7 +72,7 @@ final readonly class InstallationChanges
             return;
         }
 
-        $this->events->dispatch(new PageDataChanged($data));
+        $this->events->dispatch(new PageDataChanged($data, null));
         $this->cache->forever($key, $digest);
     }
 }

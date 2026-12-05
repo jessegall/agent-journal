@@ -5,9 +5,12 @@ declare(strict_types=1);
 namespace App\Http\Pages\Setups;
 
 use App\Accounts\Data\AccountListData;
+use App\Accounts\Data\SignInReceiptData;
+use App\Http\Enums\PageData;
 use App\Http\Layouts\Setups\SetupStepPageLayout;
 use App\Http\LiveEvents;
 use App\Http\Pages\Accounts\Resolvers\AccountAddFormResolver;
+use App\Http\Pages\Accounts\Resolvers\SignInReceiptResolver;
 use App\Http\Pages\Attributes\Resolver;
 use App\Http\Pages\ListPage\Data\ListPageItemData;
 use App\Http\Pages\Setups\Data\SetupActionData;
@@ -45,6 +48,9 @@ final class AccountsPage extends SetupStepPageLayout
 
     #[Resolver(AccountAddFormResolver::class, live: LiveEvents::PAGE_CHANGES)]
     public LiveProp|AccountListData $addForm;
+
+    #[Resolver(SignInReceiptResolver::class, live: [PageData::SignInReceipts])]
+    public LiveProp|SignInReceiptData|null $signInReceipt;
 
     public function __construct(
         #[Hidden, FromContainer(AppContext::class)]

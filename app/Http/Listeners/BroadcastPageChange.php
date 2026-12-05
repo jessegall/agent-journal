@@ -46,13 +46,14 @@ final readonly class BroadcastPageChange implements Listener
         }
 
         if ($fact instanceof PageDataChanged) {
-            $this->events->dispatch(new LiveValueInvalidated($fact->data, $userIds));
+            $this->events->dispatch(new LiveValueInvalidated($fact->eventName(), $userIds));
 
             return;
         }
 
         if ($fact instanceof ScriptTestProgressed) {
-            $this->events->dispatch(new LiveValueInvalidated(PageData::ScriptTests, $userIds));
+            $eventName = PageData::ScriptTests->eventName();
+            $this->events->dispatch(new LiveValueInvalidated($eventName, $userIds));
 
             return;
         }

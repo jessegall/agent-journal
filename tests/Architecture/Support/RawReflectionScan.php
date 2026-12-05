@@ -87,7 +87,7 @@ final readonly class RawReflectionScan implements FileScan
     ];
 
     private const array TYPE_FUNCTIONS = [
-        'class_exists' => 'Reflector::classExists($name)',
+        'class_exists' => 'Reflector::isExistingClass($name)',
         'class_implements' => 'Reflector::of($target)->interfaces()',
         'class_uses' => 'Reflector::of($target)->traits() or ->uses(X::class)',
         'enum_exists' => 'Reflector::exists($name) and Reflector::of($name)->isEnum()',

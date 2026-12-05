@@ -5,10 +5,11 @@ declare(strict_types=1);
 namespace Domain\Chat\Http\Pages\NewChat;
 
 use App\Accounts\Data\AccountListData;
-use App\Http\Contracts\LivePageProps;
+use App\Accounts\Data\SignInReceiptData;
 use App\Http\Enums\PageData;
 use App\Http\LiveEvents;
 use App\Http\Pages\Accounts\Resolvers\AccountAddFormResolver;
+use App\Http\Pages\Accounts\Resolvers\SignInReceiptResolver;
 use App\Http\Pages\Attributes\Resolver;
 use App\Http\Pages\PageObject;
 use App\Http\Pages\Projects\ProjectDialogProps;
@@ -56,8 +57,8 @@ final class NewChatPage extends PageObject
         public readonly ProjectDialogProps $dialog,
         #[Resolver(AccountAddFormResolver::class, live: LiveEvents::PAGE_CHANGES)]
         public readonly OptionalProp|AccountListData $addAccountForm,
-        #[Hidden, FromContainer(LivePageProps::class)]
-        public readonly LivePageProps $live,
+        #[Resolver(SignInReceiptResolver::class, live: [PageData::SignInReceipts])]
+        public readonly LiveProp|SignInReceiptData|null $signInReceipt,
     ) {}
 
     public function component(): string
@@ -66,21 +67,18 @@ final class NewChatPage extends PageObject
     }
 
     /**
-     * The add-project dialog's props and the version of the sign-ins.
+     * The add-project dialog's props.
      *
      * @return array<string, mixed>
      */
     public function with(): array
     {
-        $receipts = PageData::SignInReceipts;
-
         $props = parent::with();
         $dialog = $this->dialog->onRequest();
 
         return [
             ...$props,
             ...$dialog,
-            $receipts->value => $this->live->version($receipts),
         ];
     }
 

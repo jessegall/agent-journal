@@ -1,7 +1,7 @@
 import { AgentToolCallsData, AgentToolCallDetailData } from '../web';
 import { AgentSheetData, AgentRunFacts, AgentPageTargetData, PageComponentData, ListPageLayoutData, ProfileResource, ProjectChoiceData, SessionActivityStatus, DispatchSetting, StatusActionType, AgentPresence, AgentAction, RestartSetting, AgentProjectResource, UploadResource, RunningCommandData } from '../core';
 import { AgentRecordListData, AgentItemPageData } from '../agents';
-import { AccountListData } from '../accounts';
+import { AccountListData, SignInReceiptData } from '../accounts';
 import { DockCardEnvelope } from '../shared';
 import { OutputStream } from '../processes';
 import { RecordMenuTargetData } from '../shell';
@@ -129,7 +129,7 @@ export type ChatActivityPage = {
 activity: AgentToolCallsData,
 toolCall?: AgentToolCallDetailData,
 target: ChatPageTargetData,
-panel: ChatPanelData,
+panel: ChatPanelData | null,
 readonly chat: ChatWindowData,
 readonly subagents: SubagentsData,
 title?: string | null,
@@ -192,6 +192,7 @@ readonly updatedAt: string | null,
 };
 export type ChatMessageType = 'message' | 'reaction' | 'question' | 'event';
 export type ChatPage = {
+panel: ChatPanelData | null,
 readonly chat: ChatWindowData,
 readonly subagents: SubagentsData,
 title?: string | null,
@@ -214,7 +215,7 @@ readonly unread: number,
 export type ChatTerminalPage = {
 terminal: AgentTerminalData,
 target: ChatPageTargetData,
-panel: ChatPanelData,
+panel: ChatPanelData | null,
 readonly chat: ChatWindowData,
 readonly subagents: SubagentsData,
 title?: string | null,
@@ -332,6 +333,7 @@ readonly projectChoices: ProjectChoiceData[],
 readonly startProjectId: string | null,
 readonly chat: ChatWindowData,
 readonly addAccountForm?: AccountListData,
+readonly signInReceipt: SignInReceiptData | null,
 title?: string | null,
 };
 export type OutputBlockData = {

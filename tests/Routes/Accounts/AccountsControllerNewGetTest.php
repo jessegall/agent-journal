@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Routes\Accounts;
 
+use App\Accounts\Enums\SignInReceiptStatus;
+use App\Http\Enums\PageData;
 use App\Http\Events\PageChanged;
 use Illuminate\Support\Collection;
 use Inertia\Testing\AssertableInertia;
@@ -36,6 +38,25 @@ final class AccountsControllerNewGetTest extends GuardedRouteEntryTestCase
                 $page['liveProps']['addForm']['listeners'][0]['events'],
                 true,
             ) && in_array(PageChanged::NAME, $page['liveProps']['layout']['listeners'][0]['events'], true));
+    }
+
+    public function test_a_followed_start_is_read_and_listened_to_by_its_key_alone(): void
+    {
+        $address = route('accounts.new', ['receiptKey' => 'start-1', 'receiptDriver' => 'claude']);
+        $listenedTo = PageData::SignInReceipts->eventNameFor('start-1');
+
+        $this->actingAs($this->journal->owner()->ownerUser())->get($address)
+            ->assertInertia(fn (AssertableInertia $page) => $page
+                ->where('signInReceipt.status', SignInReceiptStatus::Unknown->value)
+                ->etc())
+            ->assertViewHas('page', fn (array $page) => $page['liveProps']['signInReceipt']['listeners'][0]['events']
+                === [$listenedTo]);
+    }
+
+    public function test_no_start_followed_reads_no_receipt(): void
+    {
+        $this->actingAs($this->journal->owner()->ownerUser())->get(route('accounts.new'))
+            ->assertInertia(fn (AssertableInertia $page) => $page->where('signInReceipt', null)->etc());
     }
 
     protected function arrange(TestJournal $journal): RouteCall

@@ -21,6 +21,7 @@ use PhpParser\Node\Stmt\Class_;
 use PhpParser\Node\Stmt\ClassLike;
 use PhpParser\Node\Stmt\ClassMethod;
 use PhpParser\Node\Stmt\Interface_;
+use PhpParser\Node\Stmt\Property;
 use PhpParser\Node\Stmt\Trait_;
 use PhpParser\NodeFinder;
 use Tests\Support\ScanCache\FileScan;
@@ -177,7 +178,7 @@ final readonly class DataExitScan implements FileScan
      */
     private static function documentationTypesOf(Class_ $class): array
     {
-        $comments = array_map(fn ($property) => (string) $property->getDocComment()?->getText(), $class->getProperties());
+        $comments = array_map(fn (Property $property) => (string) $property->getDocComment()?->getText(), $class->getProperties());
         $comments[] = (string) $class->getMethod('__construct')?->getDocComment()?->getText();
         $namespace = $class->namespacedName === null ? '' : substr($class->namespacedName->toString(), 0, (int) strrpos($class->namespacedName->toString(), '\\'));
         $imports = self::importsAbove($class);

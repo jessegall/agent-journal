@@ -6,6 +6,7 @@ namespace Tests\Support\Entries;
 
 use App\Support\Reflection\Reflector;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response as HttpResponse;
 use Illuminate\Routing\Route;
 use Illuminate\Routing\Router;
 use Illuminate\Testing\TestResponse;
@@ -73,7 +74,8 @@ abstract class RouteEntryTestCase extends TestCase
     protected function arrangedCall(): RouteCall
     {
         $call = $this->arrange($this->journal);
-        $replies = Caller::of($this->route()->gatherMiddleware());
+        $middleware = array_values($this->route()->gatherMiddleware());
+        $replies = Caller::of($middleware);
 
         $this->assertSame(
             $replies,
@@ -92,7 +94,7 @@ abstract class RouteEntryTestCase extends TestCase
      * Sends the call's method, address and payload as the caller, with the request verb of the test journal that
      * signs as that caller.
      *
-     * @return TestResponse<Response>
+     * @return TestResponse<Response>|TestResponse<HttpResponse>
      */
     protected function send(RouteCall $call, Caller $caller): TestResponse
     {
@@ -126,7 +128,7 @@ abstract class RouteEntryTestCase extends TestCase
      *
      * @param  array<string, mixed>  $parameters
      * @param  array<string, mixed>  $query
-     * @return TestResponse<Response>
+     * @return TestResponse<HttpResponse>
      */
     private function sendPublic(RouteCall $call, array $parameters, array $query): TestResponse
     {
@@ -195,13 +197,13 @@ abstract class RouteEntryTestCase extends TestCase
     /**
      * A page visit renders one of the pages its controller names in a constant, PAGE or one ending in _PAGE.
      *
-     * @param  TestResponse<Response>  $response
+     * @param  TestResponse<Response>|TestResponse<HttpResponse>  $response
      */
     private function assertRendersItsPage(TestResponse $response): void
     {
         $controller = $this->route()->getControllerClass();
 
-        if ($this->entry()->method !== 'GET' || $controller === null || ! Reflector::classExists($controller)) {
+        if ($this->entry()->method !== 'GET' || $controller === null || ! Reflector::isExistingClass($controller)) {
             return;
         }
 

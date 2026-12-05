@@ -140,11 +140,13 @@ final class Reflector implements ReflectorContract
      */
     public static function exists(string $name): bool
     {
-        return self::classExists($name) || interface_exists($name) || trait_exists($name);
+        return self::isExistingClass($name) || interface_exists($name) || trait_exists($name);
     }
 
-    /** @phpstan-assert-if-true class-string $name */
-    public static function classExists(string $name): bool
+    /**
+     * @phpstan-assert-if-true class-string $name
+     */
+    public static function isExistingClass(string $name): bool
     {
         return class_exists($name);
     }

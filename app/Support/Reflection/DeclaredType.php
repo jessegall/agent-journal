@@ -103,7 +103,11 @@ final readonly class DeclaredType
             return array_merge(...$names);
         }
 
-        return $this->isNamed() ? [$this->name] : [];
+        if ($this->isNamed()) {
+            return [$this->name];
+        }
+
+        return [];
     }
 
     /**

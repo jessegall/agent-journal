@@ -1,5 +1,5 @@
 import { ListPageItemData, SetupStepLayoutData, ProjectExportAttemptData, ProjectChoiceData, ListPageLayoutData, Icon, RepositoryAccountData } from '../core';
-import { AccountListData } from '../accounts';
+import { AccountListData, SignInReceiptData } from '../accounts';
 export type AccountsPage = {
 signInLine: string,
 anotherLabel: string,
@@ -7,6 +7,7 @@ continueChoice: string,
 skipLabel: string,
 accountItems: ListPageItemData[],
 addForm: AccountListData,
+signInReceipt: SignInReceiptData | null,
 cursor: SetupCursorData,
 layout: SetupStepLayoutData,
 title?: string | null,

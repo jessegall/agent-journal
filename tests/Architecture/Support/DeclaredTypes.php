@@ -237,6 +237,7 @@ final readonly class DeclaredTypes
         }
 
         $type = Reflector::of($class);
+
         if (! $type->hasMethod($method)) {
             return [];
         }

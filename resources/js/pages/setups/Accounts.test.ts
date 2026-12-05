@@ -35,6 +35,7 @@ const page = {
     skipLabel: "Skip for now",
     accountItems: [],
     addForm: { records: [], attempts: [], methods: [{ driver: "claude-code", methods: [] }] },
+    signInReceipt: null,
 };
 const stubs = { AddAccountWizard: true, DriverIcon: true };
 

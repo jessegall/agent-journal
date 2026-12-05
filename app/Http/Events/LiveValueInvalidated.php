@@ -5,13 +5,12 @@ declare(strict_types=1);
 namespace App\Http\Events;
 
 use App\Bus\Results\DefersUntilCommit;
-use App\Http\Enums\PageData;
 use App\Http\UserChannel;
 use Illuminate\Broadcasting\PrivateChannel;
 use Illuminate\Contracts\Broadcasting\ShouldBroadcast;
 
 /**
- * Asks the recipients to read one live prop.
+ * Asks the recipients to read one live prop, by the name of the event it is read again on.
  */
 final readonly class LiveValueInvalidated implements ShouldBroadcast, WebEvent
 {
@@ -20,7 +19,7 @@ final readonly class LiveValueInvalidated implements ShouldBroadcast, WebEvent
     /**
      * @param  list<string>  $userIds
      */
-    public function __construct(private PageData $data, private array $userIds) {}
+    public function __construct(private string $eventName, private array $userIds) {}
 
     /**
      * @return list<PrivateChannel>
@@ -32,6 +31,6 @@ final readonly class LiveValueInvalidated implements ShouldBroadcast, WebEvent
 
     public function broadcastAs(): string
     {
-        return $this->data->eventName();
+        return $this->eventName;
     }
 }

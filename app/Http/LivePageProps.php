@@ -42,7 +42,7 @@ final readonly class LivePageProps implements LivePagePropsContract
      * A prop Inertia reads again on exactly these events of the viewer's channel; a guest, who has no channel, gets
      * the value read at once.
      *
-     * @param  list<class-string|PageData>  $events
+     * @param  list<class-string|PageData|string>  $events
      */
     public function on(Closure $read, array $events): mixed
     {
@@ -77,7 +77,7 @@ final readonly class LivePageProps implements LivePagePropsContract
      * @template T of SupportsLiveUpdates
      *
      * @param  T  $value
-     * @param  list<class-string|PageData>  $events
+     * @param  list<class-string|PageData|string>  $events
      * @return T
      */
     public function markOn(SupportsLiveUpdates $value, array $events): SupportsLiveUpdates
@@ -88,7 +88,7 @@ final readonly class LivePageProps implements LivePagePropsContract
     }
 
     /**
-     * @param  list<class-string|PageData>  $events
+     * @param  list<class-string|PageData|string>  $events
      */
     private function liveFor(CurrentUser $user, Closure $read, array $events): LiveProp
     {

@@ -5,9 +5,11 @@ declare(strict_types=1);
 namespace App\Http\Pages\Attributes;
 
 use App\Http\Contracts\LivePageProps;
+use App\Http\Contracts\LiveSubject;
 use App\Http\Enums\PageData;
 use App\Http\Pages\Props\DeepMergeValue;
 use App\Http\Pages\Resolver as PropertyResolver;
+use App\Support\Reflection\Reflector;
 use Attribute;
 use Illuminate\Container\Container;
 use Inertia\AlwaysProp;
@@ -137,16 +139,57 @@ final readonly class Resolver implements InjectsPropertyValue
     {
         $live = Container::getInstance()->make(LivePageProps::class);
 
+        $events = $this->liveEvents();
+
+        if ($valueType === LiveProp::class && $events === []) {
+            return $this->read();
+        }
+
         if ($valueType === LiveProp::class) {
-            return $live->on($this->read(...), $this->live);
+            return $live->on($this->read(...), $events);
         }
 
         $inertiaValue = new $valueType($this->read(...));
 
-        if ($this->live === [] || ! $inertiaValue instanceof SupportsLiveUpdates) {
+        if ($events === [] || ! $inertiaValue instanceof SupportsLiveUpdates) {
             return $inertiaValue;
         }
 
-        return $live->markOn($inertiaValue, $this->live);
+        return $live->markOn($inertiaValue, $events);
+    }
+
+    /**
+     * The events the prop is read again on: for a resolver that follows one subject, its page data of that subject;
+     * none while it follows no subject, so the prop is read once.
+     *
+     * @return list<class-string|PageData|string>
+     */
+    private function liveEvents(): array
+    {
+        if (! Reflector::extendsType($this->resolver, LiveSubject::class)) {
+            return $this->live;
+        }
+
+        $resolver = Container::getInstance()->make($this->resolver);
+        $subject = $resolver->liveSubject();
+
+        if ($subject === null) {
+            return [];
+        }
+
+        return array_map(fn (string|PageData $event) => $this->eventOfSubject($event, $subject), $this->live);
+    }
+
+    /**
+     * @param  class-string|PageData  $event
+     * @return class-string|string
+     */
+    private function eventOfSubject(string|PageData $event, string $subject): string
+    {
+        if ($event instanceof PageData) {
+            return $event->eventNameFor($subject);
+        }
+
+        return $event;
     }
 }

@@ -1,7 +1,7 @@
 import { GatewayOperationType, GatewayOutcome, ShareAuditType, ShareStatus, GatewayEndpointStatus, ShareMemberData, ShareListItemData, GatewayRevisionData, GatewayConfigureSectionData, ShareFiltersData, SharePreviewData, ShareControlsSectionData, ShareRuntimeData, ShareAuditData } from '../sharing';
 import { RequestPauseReason, RequestStatus, ClassificationStatus, EvidenceSource, ProposalStatus, ResultOutcome, OutputStream, PositionPurpose, InterpretationStatus, RunLogicalResult, RunResultSource, LifecycleStatus, SegmentEndType, CaptureStatus, RunMode, ShellDialect, RunRequestIntent, RunOutcomeSummaryData, RequestWindowData, RequestSort, RequestList, ClassificationRuleListItemData, BundleListSectionData, RunListItemData, RunWindowData } from '../processes';
 import { RepositoryImportData } from '../connections';
-import { SignInMethod, SignInStatus, AccountSummaryData, AccountListData, CommandFolder } from '../accounts';
+import { SignInMethod, SignInStatus, SignInReceiptData, AccountSummaryData, AccountListData, CommandFolder } from '../accounts';
 import { StringChoiceOptionData, ServiceGroup, ServicesPageData, RequestLogPageData, RequestLogEntryData } from '../settings';
 import { RecordMenuTargetData } from '../shell';
 import { SetupOptionData } from '../setups';
@@ -31,6 +31,7 @@ readonly hasStartDefault: boolean,
 export type AccountRenewalPage = {
 renewed: string,
 addForm: AccountListData,
+signInReceipt: SignInReceiptData | null,
 readonly back: string | null,
 layout: ListPageLayoutData,
 title?: string | null,
@@ -49,22 +50,26 @@ readonly updatedAt: string,
 };
 export type AccountShowPage = {
 target: AccountPageTargetData,
+signInReceipt: SignInReceiptData | null,
 readonly back: string | null,
 layout: ListPageLayoutData,
 title?: string | null,
 };
 export type AccountsIndexPage = {
+signInReceipt: SignInReceiptData | null,
 readonly back: string | null,
 layout: ListPageLayoutData,
 title?: string | null,
 };
 export type AccountsNewPage = {
 addForm: AccountListData,
+signInReceipt: SignInReceiptData | null,
 readonly back: string | null,
 layout: ListPageLayoutData,
 title?: string | null,
 };
 export type AccountsPageLayout = {
+signInReceipt: SignInReceiptData | null,
 readonly back: string | null,
 layout: ListPageLayoutData,
 title?: string | null,
@@ -756,7 +761,7 @@ export type PageComponentData = {
 readonly owner: string | null,
 readonly path: string,
 };
-export type PageData = 'update' | 'services' | 'requestLog' | 'toolCallsVersion' | 'signInReceiptsVersion' | 'tests';
+export type PageData = 'update' | 'services' | 'requestLog' | 'toolCalls' | 'signInReceipt' | 'tests';
 export type PageLinkData = {
 readonly label: string,
 readonly href: string,

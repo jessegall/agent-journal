@@ -94,7 +94,7 @@ final class DeclaredPagesTest extends TestCase
 
             $isPage = array_key_exists(DeclaredPages::PAGE_MARK, $route->defaults);
 
-            if ($isPage && $controller !== null && Reflector::classExists($controller)) {
+            if ($isPage && $controller !== null && Reflector::isExistingClass($controller)) {
                 $file = Reflector::of($controller)->fileName()->get();
                 $renders[] = substr($file, strlen(base_path()) + 1).' render';
             }

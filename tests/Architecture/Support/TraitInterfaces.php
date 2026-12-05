@@ -19,7 +19,7 @@ final class TraitInterfaces
         $interfacesByTrait = [];
 
         foreach ($classes as $class) {
-            if (! Reflector::classExists($class)) {
+            if (! Reflector::isExistingClass($class)) {
                 continue;
             }
 

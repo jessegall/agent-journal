@@ -50,7 +50,7 @@ final class RuleLocation
      */
     private static function folderOf(string $class): string|null
     {
-        if (! Reflector::classExists($class)) {
+        if (! Reflector::isExistingClass($class)) {
             return null;
         }
 
