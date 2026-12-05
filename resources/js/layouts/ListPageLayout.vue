@@ -142,9 +142,12 @@ function search(words: string | null): void {
                 </template>
             </PageHeader>
             <template v-if="layout.views.length > 0"><PageViews :views="layout.views" /></template>
-            <template v-if="layout.filters.length > 0"><PageFilters :filters="layout.filters" /></template>
         </template>
         <template #list>
+            <!-- The filters belong to the list: they stay above its rows and never push the reader beside it down. -->
+            <template v-if="layout.filters.length > 0">
+                <PageFilters :filters="layout.filters" class="sticky top-0 z-10 bg-bg" />
+            </template>
             <template v-if="layout.items.length === 0 && isSearched && listSearch">
                 <EmptyState :title="listSearch.noMatch" data-list-page-no-match>
                     <Button size="small" @click="search(null)">{{ listSearch.clearLabel }}</Button>
