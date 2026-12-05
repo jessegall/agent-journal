@@ -11,135 +11,135 @@ import type { DraftQuestionsInput, DraftQuestionsData, DraftRepliesInput, Drafte
 
 export const webDraftQuestions: Loader<DraftQuestionsInput, DraftQuestionsData> = {
     key: 'web.draft-questions',
-    prop: 'load_web_draft_questions',
+    replyKey: 'load_web_draft_questions',
 };
 
 export const webDraftRecord: Loader<DraftRepliesInput, DraftedRecordData> = {
     key: 'web.draft-record',
-    prop: 'load_web_draft_record',
+    replyKey: 'load_web_draft_record',
 };
 
 export const webAgentToolCalls: Loader<AgentToolCallsInput, AgentToolCallsData> = {
     key: 'web.agent-tool-calls',
-    prop: 'load_web_agent_tool_calls',
+    replyKey: 'load_web_agent_tool_calls',
 };
 
 export const webAgentToolCall: Loader<AgentToolCallInput, AgentToolCallDetailData> = {
     key: 'web.agent-tool-call',
-    prop: 'load_web_agent_tool_call',
+    replyKey: 'load_web_agent_tool_call',
 };
 
 export const connectionsGithubRepositories: Loader<RepositoryPageInput, RepositoryPageData> = {
     key: 'connections.github-repositories',
-    prop: 'load_connections_github_repositories',
+    replyKey: 'load_connections_github_repositories',
 };
 
 export const accountsSignInReceipt: Loader<SignInReceiptInput, SignInReceiptData> = {
     key: 'accounts.sign-in-receipt',
-    prop: 'load_accounts_sign_in_receipt',
+    replyKey: 'load_accounts_sign_in_receipt',
 };
 
 export const settingsRequestLog: Loader<RequestLogPageInput, RequestLogPageData> = {
     key: 'settings.request-log',
-    prop: 'load_settings_request_log',
+    replyKey: 'load_settings_request_log',
 };
 
 export const settingsRequestLogEntry: Loader<RequestLogEntryInput, RequestLogEntryData> = {
     key: 'settings.request-log-entry',
-    prop: 'load_settings_request_log_entry',
+    replyKey: 'load_settings_request_log_entry',
 };
 
 export const settingsServices: Loader<ServicesInput, ServicesPageData> = {
     key: 'settings.services',
-    prop: 'load_settings_services',
+    replyKey: 'load_settings_services',
 };
 
 export const settingsServiceLog: Loader<ServiceLogInput, ServiceLogData> = {
     key: 'settings.service-log',
-    prop: 'load_settings_service_log',
+    replyKey: 'load_settings_service_log',
 };
 
 export const shellSearch: Loader<SearchInput, PaletteSearchData> = {
     key: 'shell.search',
-    prop: 'load_shell_search',
+    replyKey: 'load_shell_search',
 };
 
 export const shellSearchSources: Loader<SearchSourcesInput, PaletteSourcesData> = {
     key: 'shell.search-sources',
-    prop: 'load_shell_search_sources',
+    replyKey: 'load_shell_search_sources',
 };
 
 export const shellNotifications: Loader<NotificationPageInput, NotificationPage> = {
     key: 'shell.notifications',
-    prop: 'load_shell_notifications',
+    replyKey: 'load_shell_notifications',
 };
 
 export const shellNotificationChanges: Loader<NotificationChangesInput, NotificationChangePage> = {
     key: 'shell.notification-changes',
-    prop: 'load_shell_notification_changes',
+    replyKey: 'load_shell_notification_changes',
 };
 
 export const shellContextMenu: Loader<RecordMenuTargetData, RecordMenuReplyData> = {
     key: 'shell.context-menu',
-    prop: 'load_shell_context_menu',
+    replyKey: 'load_shell_context_menu',
 };
 
 export const tasksAgentTasks: Loader<AgentTasksInput, TaskListView> = {
     key: 'tasks.agent-tasks',
-    prop: 'load_tasks_agent_tasks',
+    replyKey: 'load_tasks_agent_tasks',
 };
 
 export const documentsDocumentPanel: Loader<DocumentPanelInput, DocumentPanelData> = {
     key: 'documents.document-panel',
-    prop: 'load_documents_document_panel',
+    replyKey: 'load_documents_document_panel',
 };
 
 export const chatRows: Loader<ChatItemsInput, ChatItemsPageData> = {
     key: 'chat.rows',
-    prop: 'load_chat_rows',
+    replyKey: 'load_chat_rows',
 };
 
 export const chatCandidates: Loader<ChatInput, ChatCandidatesData> = {
     key: 'chat.candidates',
-    prop: 'load_chat_candidates',
+    replyKey: 'load_chat_candidates',
 };
 
 export const chatAgentPage: Loader<AgentPageCursorData, AgentPageData> = {
     key: 'chat.agent-page',
-    prop: 'load_chat_agent_page',
+    replyKey: 'load_chat_agent_page',
 };
 
 export const chatFoldedChats: Loader<FoldedChatsInput, AgentPageData> = {
     key: 'chat.folded-chats',
-    prop: 'load_chat_folded_chats',
+    replyKey: 'load_chat_folded_chats',
 };
 
 export const chatSubagents: Loader<AgentInput, SubagentsData> = {
     key: 'chat.subagents',
-    prop: 'load_chat_subagents',
+    replyKey: 'load_chat_subagents',
 };
 
 export const chatSubagentChat: Loader<AgentInput, ChatItemsPageData> = {
     key: 'chat.subagent-chat',
-    prop: 'load_chat_subagent_chat',
+    replyKey: 'load_chat_subagent_chat',
 };
 
 export const chatAgentProjects: Loader<AgentInput, AgentProjectsData> = {
     key: 'chat.agent-projects',
-    prop: 'load_chat_agent_projects',
+    replyKey: 'load_chat_agent_projects',
 };
 
 export const chatTerminalOutput: Loader<RunInput, TerminalOutputData> = {
     key: 'chat.terminal-output',
-    prop: 'load_chat_terminal_output',
+    replyKey: 'load_chat_terminal_output',
 };
 
 export const chatEarlierOutput: Loader<EarlierOutputData, TerminalOutputData> = {
     key: 'chat.earlier-output',
-    prop: 'load_chat_earlier_output',
+    replyKey: 'load_chat_earlier_output',
 };
 
 export const chatLaterOutput: Loader<LaterOutputData, TerminalOutputData> = {
     key: 'chat.later-output',
-    prop: 'load_chat_later_output',
+    replyKey: 'load_chat_later_output',
 };

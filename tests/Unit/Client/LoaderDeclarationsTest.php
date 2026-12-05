@@ -25,7 +25,7 @@ final class LoaderDeclarationsTest extends TestCase
 {
     private const string NAMESPACE = 'Tests\\Fixtures\\ClientDeclarations\\Library';
 
-    public function test_a_loader_is_registered_with_its_key_prop_reader_and_data(): void
+    public function test_a_loader_is_registered_with_its_key_reply_reader_and_data(): void
     {
         $declarations = ClientDeclarations::check([
             $this->owner('Library', Loader::make('bookcase-rows', BookcaseItemsLoader::class)),
@@ -35,7 +35,7 @@ final class LoaderDeclarationsTest extends TestCase
 
         $this->assertSame(
             ['library.bookcase-rows', 'load_library_bookcase_rows', BookcaseItemsInput::class, BookcaseItemsData::class, null],
-            [$loader->key, $loader->prop, $loader->inputClass, $loader->outputClass, $loader->visibility],
+            [$loader->key, $loader->replyKey, $loader->inputClass, $loader->outputClass, $loader->visibility],
         );
         $this->assertTrue($declarations->loader('library.unknown')->isEmpty());
     }
@@ -54,7 +54,7 @@ final class LoaderDeclarationsTest extends TestCase
     public function test_two_loaders_whose_props_come_out_the_same_are_refused_naming_both(): void
     {
         $this->expectExceptionObject(
-            ClientKeyRepeated::propName('load_library_rows_bookcase', 'library.rows-bookcase', 'library-rows.bookcase'),
+            ClientKeyRepeated::replyKey('load_library_rows_bookcase', 'library.rows-bookcase', 'library-rows.bookcase'),
         );
 
         ClientDeclarations::check([

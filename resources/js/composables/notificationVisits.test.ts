@@ -29,8 +29,8 @@ vi.mock("@shared/loaders", () => {
 
     return {
         LoaderFailed,
-        shellNotifications: { key: "shell.notifications", prop: "load_shell_notifications" },
-        shellNotificationChanges: { key: "shell.notification-changes", prop: "load_shell_notification_changes" },
+        shellNotifications: { key: "shell.notifications", replyKey: "load_shell_notifications" },
+        shellNotificationChanges: { key: "shell.notification-changes", replyKey: "load_shell_notification_changes" },
         load: (loader: { key: string }, input: unknown) => {
             loads.push({ loader, input });
 

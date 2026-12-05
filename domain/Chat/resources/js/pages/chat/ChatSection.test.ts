@@ -3,7 +3,7 @@ import { enableAutoUnmount, flushPromises, mount } from "@vue/test-utils";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { defineComponent, h } from "vue";
 import type { PropType } from "vue";
-import { provideHostProp } from "@shared/hostProp";
+import { provideHostKey } from "@shared/hostKey";
 import { CHAT_DOCK_HEADER } from "../../chatReload";
 import type { ChatData, ConversationData } from "@generated/types/chat";
 
@@ -45,7 +45,7 @@ function mountOnChatPage(data: ChatData) {
         defineComponent({
             props: { data: { type: Object as PropType<ChatData>, required: true } },
             setup(props) {
-                provideHostProp("chat");
+                provideHostKey("chat");
 
                 return () => h(ChatSection, { ...props.data });
             },

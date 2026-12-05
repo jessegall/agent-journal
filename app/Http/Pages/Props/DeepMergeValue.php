@@ -8,9 +8,9 @@ use Inertia\MergeProp;
 
 /**
  * A prop the client merges deeply into what it holds, so a page property can say so by its type, as
- * DeepMergeProp|list<TaskListItemData>; Inertia itself only marks a MergeProp deep after it is made.
+ * DeepMergeValue|list<TaskListItemData>; Inertia itself only marks a MergeProp deep after it is made.
  */
-final class DeepMergeProp extends MergeProp
+final class DeepMergeValue extends MergeProp
 {
     public function __construct(mixed $value)
     {

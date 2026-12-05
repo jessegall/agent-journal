@@ -1,5 +1,5 @@
 const SILENCE_MS = 30_000;
-const PROP_AGE_MS = 60_000;
+const KEY_AGE_MS = 60_000;
 
 /** Tracks when held live props last had an authoritative snapshot. */
 export class LivePageRefresher {
@@ -16,7 +16,7 @@ export class LivePageRefresher {
         const now = Date.now();
         this.readAt.clear();
         this.awaiting.clear();
-        props.forEach((prop) => this.readAt.set(prop, now));
+        props.forEach((key) => this.readAt.set(key, now));
         this.lastEvent = now;
         this.lastRead = now;
         this.arm();
@@ -26,28 +26,28 @@ export class LivePageRefresher {
         const held = new Set(props);
         const now = Date.now();
 
-        for (const prop of this.readAt.keys()) {
-            if (held.has(prop)) {
+        for (const key of this.readAt.keys()) {
+            if (held.has(key)) {
                 continue;
             }
 
-            this.readAt.delete(prop);
-            this.awaiting.delete(prop);
+            this.readAt.delete(key);
+            this.awaiting.delete(key);
         }
 
-        for (const prop of held) {
-            if (this.readAt.has(prop)) {
+        for (const key of held) {
+            if (this.readAt.has(key)) {
                 continue;
             }
 
-            this.readAt.set(prop, now);
+            this.readAt.set(key, now);
         }
 
         this.arm();
     }
 
     notice(props: string[]): void {
-        if (props.some((prop) => this.readAt.has(prop))) {
+        if (props.some((key) => this.readAt.has(key))) {
             this.lastEvent = Date.now();
             this.arm();
         }
@@ -56,13 +56,13 @@ export class LivePageRefresher {
     applied(props: string[]): void {
         const now = Date.now();
 
-        for (const prop of props) {
-            if (!this.readAt.has(prop)) {
+        for (const key of props) {
+            if (!this.readAt.has(key)) {
                 continue;
             }
 
-            this.readAt.set(prop, now);
-            this.awaiting.delete(prop);
+            this.readAt.set(key, now);
+            this.awaiting.delete(key);
             this.lastRead = now;
         }
 
@@ -96,7 +96,7 @@ export class LivePageRefresher {
             return;
         }
 
-        const ready = [...this.readAt].filter(([prop]) => !this.awaiting.has(prop));
+        const ready = [...this.readAt].filter(([key]) => !this.awaiting.has(key));
 
         if (ready.length === 0) {
             return;
@@ -104,7 +104,7 @@ export class LivePageRefresher {
 
         const quietAt = Math.max(this.lastEvent, this.lastRead) + SILENCE_MS;
         const oldest = Math.min(...ready.map(([, at]) => at));
-        const deadline = Math.min(quietAt, oldest + PROP_AGE_MS);
+        const deadline = Math.min(quietAt, oldest + KEY_AGE_MS);
         this.timer = setTimeout(() => this.readDue(), Math.max(0, deadline - Date.now()));
     }
 
@@ -112,8 +112,8 @@ export class LivePageRefresher {
         const now = Date.now();
         const isQuiet = now - Math.max(this.lastEvent, this.lastRead) >= SILENCE_MS;
         const due = [...this.readAt]
-            .filter(([prop, at]) => !this.awaiting.has(prop) && (isQuiet || now - at >= PROP_AGE_MS))
-            .map(([prop]) => prop);
+            .filter(([key, at]) => !this.awaiting.has(key) && (isQuiet || now - at >= KEY_AGE_MS))
+            .map(([key]) => key);
 
         this.send(due);
         this.arm();
@@ -124,7 +124,7 @@ export class LivePageRefresher {
             return;
         }
 
-        props.forEach((prop) => this.awaiting.add(prop));
+        props.forEach((key) => this.awaiting.add(key));
         this.request(props);
     }
 }

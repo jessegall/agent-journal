@@ -133,7 +133,7 @@ export class PageReadScheduler {
      * Reads the props again now, after a failure or when the user asks for it.
      */
     retry(props: string[]): void {
-        props.forEach((prop) => this.wanted.add(prop));
+        props.forEach((key) => this.wanted.add(key));
         this.dirtyGeneration = Math.max(this.dirtyGeneration, this.appliedGeneration.value + 1);
         this.resume();
     }
@@ -173,7 +173,7 @@ export class PageReadScheduler {
     }
 
     private remember(props: string[]): number {
-        props.forEach((prop) => this.wanted.add(prop));
+        props.forEach((key) => this.wanted.add(key));
 
         return ++this.dirtyGeneration;
     }
@@ -264,7 +264,7 @@ export class PageReadScheduler {
             return;
         }
 
-        only.forEach((prop) => this.wanted.add(prop));
+        only.forEach((key) => this.wanted.add(key));
 
         if (end === "cancelled") {
             traceLive("read cancelled");
@@ -322,7 +322,7 @@ const OWNED_READ = "X-Journal-Own-Read";
 function requestedLiveProps(): string[] {
     const page = usePage();
 
-    return Object.keys(page.liveProps ?? {}).filter((prop) => page.props[prop] !== undefined);
+    return Object.keys(page.liveProps ?? {}).filter((key) => page.props[key] !== undefined);
 }
 
 /**
@@ -334,7 +334,7 @@ function requestedDeferredProps(): string[] {
 
     return Object.values(page.deferredProps ?? {})
         .flat()
-        .filter((prop) => page.props[prop] !== undefined);
+        .filter((key) => page.props[key] !== undefined);
 }
 
 /**
@@ -342,7 +342,7 @@ function requestedDeferredProps(): string[] {
  */
 function readPage(wanted: string[], ended: (end: PageReadEnd, applied?: string[]) => void): void {
     const requested = new Set([...requestedLiveProps(), ...requestedDeferredProps()]);
-    const only = wanted.filter((prop) => requested.has(prop));
+    const only = wanted.filter((key) => requested.has(key));
 
     // Nothing on the page is live: the read is over at once, after the caller has taken the generation it marked.
     if (only.length === 0) {
@@ -429,15 +429,15 @@ function isLiveVisit(visit: PendingVisit): boolean {
         visit.only.length > 0 &&
         !(LOADER_HEADER in visit.headers) &&
         !loadsDeferredProps &&
-        visit.only.every((prop) => live.has(prop)) &&
-        visit.only.some((prop) => page.props[prop] !== undefined)
+        visit.only.every((key) => live.has(key)) &&
+        visit.only.some((key) => page.props[key] !== undefined)
     );
 }
 
 /**
  * Whether the prop was part of a page read that failed and has not been read since, whatever it last held.
  */
-export function isPropStale(name: string): boolean {
+export function isKeyStale(name: string): boolean {
     return staleProps.has(name);
 }
 

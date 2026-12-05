@@ -40,16 +40,16 @@ final readonly class LoaderTypes
     }
 
     /**
-     * Each loader's descriptor: its export name, such as planRows for plans.rows, its key, prop and types.
+     * Each loader's descriptor: its export name, such as planRows for plans.rows, its key, reply key and types.
      *
-     * @return list<array{name: string, key: string, prop: string, input: string, answer: string}>
+     * @return list<array{name: string, key: string, replyKey: string, input: string, answer: string}>
      */
     public function descriptors(): array
     {
         return array_map(fn (RegisteredLoader $loader) => [
             'name' => Str::camel(str_replace('.', '-', $loader->key)),
             'key' => $loader->key,
-            'prop' => $loader->prop,
+            'replyKey' => $loader->replyKey,
             'input' => class_basename($loader->inputClass),
             'answer' => class_basename($loader->outputClass),
         ], $this->declarations->loaders());

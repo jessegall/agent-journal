@@ -106,7 +106,7 @@ final readonly class ClientDeclarations
             $loaders,
         );
 
-        $declarations->refuseRepeatedPropNames();
+        $declarations->refuseRepeatedReplyKeys();
 
         return $declarations;
     }
@@ -284,16 +284,16 @@ final readonly class ClientDeclarations
     /**
      * Refuses two loaders whose flat browser prop names come out the same once dots and dashes become underscores.
      */
-    private function refuseRepeatedPropNames(): void
+    private function refuseRepeatedReplyKeys(): void
     {
         $seen = [];
 
         foreach ($this->loaders as $loader) {
-            if (array_key_exists($loader->prop, $seen)) {
-                throw ClientKeyRepeated::propName($loader->prop, $seen[$loader->prop], $loader->key);
+            if (array_key_exists($loader->replyKey, $seen)) {
+                throw ClientKeyRepeated::replyKey($loader->replyKey, $seen[$loader->replyKey], $loader->key);
             }
 
-            $seen[$loader->prop] = $loader->key;
+            $seen[$loader->replyKey] = $loader->key;
         }
     }
 }

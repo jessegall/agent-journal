@@ -6,7 +6,7 @@ import Button from "@components/button/Button.vue";
 import Reader from "@components/reader/Reader.vue";
 import Tabs from "@components/tabs/Tabs.vue";
 import { pageComponent } from "@layouts/pageComponents";
-import { provideHostProp } from "@shared/hostProp";
+import { provideHostKey } from "@shared/hostKey";
 import { provideRecordQuery } from "@shared/useRecordQuery";
 import { openDocument } from "@generated/routes/documents";
 import type { PageComponentData } from "@shared/CoreTypes";
@@ -32,7 +32,7 @@ const tabView = computed(() => pageComponent(props.tabComponent));
 
 // A form or a comment drawn on a tab reloads the document and the tab it changed.
 provideRecordQuery(["target", "text", "history", "links", "details"]);
-provideHostProp("text");
+provideHostKey("text");
 
 function edit(): void {
     router.post(openDocument.url(record.value.number), {}, { preserveScroll: true });

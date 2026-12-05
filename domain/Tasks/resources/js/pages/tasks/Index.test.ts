@@ -25,14 +25,14 @@ const row = {
 
 const provided = vi.hoisted(() => [] as string[]);
 
-vi.mock("@shared/hostProp", async (original) => {
-    const actual = await original<typeof import("@shared/hostProp")>();
+vi.mock("@shared/hostKey", async (original) => {
+    const actual = await original<typeof import("@shared/hostKey")>();
 
     return {
         ...actual,
-        provideHostProp: (propName: string) => {
+        provideHostKey: (propName: string) => {
             provided.push(propName);
-            actual.provideHostProp(propName);
+            actual.provideHostKey(propName);
         },
     };
 });

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Pages\Attributes;
 
-use App\Http\Pages\Props\DeepMergeProp;
+use App\Http\Pages\Props\DeepMergeValue;
 use App\Http\Pages\Resolver as PropertyResolver;
 use Attribute;
 use Illuminate\Container\Container;
@@ -34,11 +34,11 @@ final readonly class Resolver implements InjectsPropertyValue
      * The Inertia props a property can be typed with; each takes the callable that works out its value first. The
      * TypeScript types leave them out, as they leave out Spatie's lazies, so a page's type shows only the value.
      */
-    public const array PROP_TYPES = [
+    public const array VALUE_TYPES = [
         OptionalProp::class,
         DeferProp::class,
         OnceProp::class,
-        DeepMergeProp::class,
+        DeepMergeValue::class,
         MergeProp::class,
         AlwaysProp::class,
     ];
@@ -64,13 +64,13 @@ final readonly class Resolver implements InjectsPropertyValue
             return $this->lazyOf($lazyType);
         }
 
-        $propType = $this->declaredPropType($dataProperty);
+        $valueType = $this->declaredValueType($dataProperty);
 
-        if ($propType === null) {
+        if ($valueType === null) {
             return $this->read();
         }
 
-        return new $propType($this->read(...));
+        return new $valueType($this->read(...));
     }
 
     /**
@@ -93,11 +93,11 @@ final readonly class Resolver implements InjectsPropertyValue
      *
      * @return class-string<OptionalProp|DeferProp|OnceProp|MergeProp|AlwaysProp>|null
      */
-    private function declaredPropType(DataProperty $dataProperty): string|null
+    private function declaredValueType(DataProperty $dataProperty): string|null
     {
         $declared = array_keys($dataProperty->type->getAcceptedTypes());
 
-        return array_find(self::PROP_TYPES, fn (string $type): bool => in_array($type, $declared, true));
+        return array_find(self::VALUE_TYPES, fn (string $type): bool => in_array($type, $declared, true));
     }
 
     private function read(): mixed

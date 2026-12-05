@@ -10,7 +10,7 @@ import { approveReview, requestChanges, requestReview, cancelReview } from "@gen
 import type { PlanReviewData, PlanStatus } from "@generated/types/plans";
 import PlanEndDialog from "./PlanEndDialog.vue";
 import PlanWorkDialog from "./PlanWorkDialog.vue";
-import { useHostProp } from "@shared/hostProp";
+import { useHostKey } from "@shared/hostKey";
 
 /**
  * A plan's review in its reader: Request or Withdraw review, which review is open, Approve or Request changes with a
@@ -32,7 +32,7 @@ const isAssigning = ref(false);
 const ending = ref<"cancel" | "finish" | null>(null);
 const notice = ref("");
 
-const pane = useHostProp();
+const pane = useHostKey();
 const reasonField = useTemplateRef<InstanceType<typeof Textarea>>("reasonField");
 const reason = ref("");
 const refusal = ref("");

@@ -11,7 +11,7 @@ export const LOADER_HEADER = "X-Journal-Loader";
  * A loader the server declares: its key, which the call names in its header, and the prop its answer comes back
  * under; the input and answer types ride along for the type checker only.
  */
-export type Loader<I, O> = { readonly key: string; readonly prop: string; readonly input?: I; readonly answer?: O };
+export type Loader<I, O> = { readonly key: string; readonly replyKey: string; readonly input?: I; readonly answer?: O };
 
 /**
  * How one loader call was answered: its value, the message of each invalid field, or unavailable, the same whatever the
@@ -72,7 +72,7 @@ export function loadAfter<I, O>(
         let isSettled = false;
         const settle = (props: Page["props"]) => {
             const reply = replyFor<O>(loader, token, props);
-            router.replaceProp(loader.prop, undefined);
+            router.replaceProp(loader.replyKey, undefined);
             router.replaceProp(FAILURE, undefined);
             isSettled = true;
 
@@ -88,7 +88,7 @@ export function loadAfter<I, O>(
         };
 
         send({
-            only: [loader.prop, FAILURE],
+            only: [loader.replyKey, FAILURE],
             async: true,
             preserveState: true,
             preserveScroll: true,
@@ -124,7 +124,7 @@ export function loadAfter<I, O>(
  * did not; another call's answer, by its token, is none of this call's.
  */
 function replyFor<O>(loader: Loader<unknown, O>, token: string, props: Page["props"]): LoaderReply<O> | undefined {
-    const replied = props[loader.prop] as Reply | undefined;
+    const replied = props[loader.replyKey] as Reply | undefined;
     const failed = props[FAILURE] as Reply | undefined;
 
     if (replied?.token === token) {

@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Machinery\Web;
 
 use App\Http\Pages\Attributes\Resolver;
-use App\Http\Pages\Props\DeepMergeProp;
+use App\Http\Pages\Props\DeepMergeValue;
 use Inertia\AlwaysProp;
 use Inertia\DeferProp;
 use Inertia\MergeProp;
@@ -34,7 +34,7 @@ final class ResolverPropsTest extends TestCase
         $this->assertSame(1, $this->resolverCount());
     }
 
-    public function test_each_property_gets_the_prop_type_its_type_names(): void
+    public function test_each_property_gets_the_value_type_its_type_names(): void
     {
         $page = NotePage::from([]);
 
@@ -42,16 +42,16 @@ final class ResolverPropsTest extends TestCase
         $this->assertInstanceOf(InertiaLazy::class, $page->inertiaTitle);
         $this->assertInstanceOf(InertiaDeferred::class, $page->deferredTitle);
         $this->assertInstanceOf(OptionalProp::class, $page->optionalTitle);
-        $this->assertInstanceOf(DeferProp::class, $page->deferPropTitle);
+        $this->assertInstanceOf(DeferProp::class, $page->deferValueTitle);
         $this->assertInstanceOf(OnceProp::class, $page->onceTitle);
-        $this->assertInstanceOf(DeepMergeProp::class, $page->deepMergeTitle);
+        $this->assertInstanceOf(DeepMergeValue::class, $page->deepMergeTitle);
         $this->assertTrue($page->deepMergeTitle->shouldDeepMerge());
         $this->assertInstanceOf(MergeProp::class, $page->mergeTitle);
         $this->assertFalse($page->mergeTitle->shouldDeepMerge());
         $this->assertInstanceOf(AlwaysProp::class, $page->alwaysTitle);
     }
 
-    public function test_a_lazy_prop_makes_its_resolver_only_when_it_is_sent(): void
+    public function test_a_lazy_value_makes_its_resolver_only_when_it_is_sent(): void
     {
         $page = NotePage::from([]);
         $props = [
@@ -59,16 +59,16 @@ final class ResolverPropsTest extends TestCase
             $page->inertiaTitle->resolve(),
             $page->deferredTitle->resolve(),
             $page->optionalTitle,
-            $page->deferPropTitle,
+            $page->deferValueTitle,
             $page->onceTitle,
             $page->mergeTitle,
             $page->deepMergeTitle,
             $page->alwaysTitle,
         ];
 
-        foreach ($props as $sent => $prop) {
+        foreach ($props as $sent => $value) {
             $this->assertSame($sent + 1, $this->resolverCount());
-            $this->assertSame('Groceries', $this->valueOf($prop));
+            $this->assertSame('Groceries', $this->valueOf($value));
         }
 
         $this->assertSame(10, $this->resolverCount());
@@ -79,8 +79,8 @@ final class ResolverPropsTest extends TestCase
         return $this->app->make(ResolverCalls::class)->count;
     }
 
-    private function valueOf(callable $prop): mixed
+    private function valueOf(callable $value): mixed
     {
-        return $prop();
+        return $value();
     }
 }

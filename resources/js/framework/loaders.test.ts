@@ -16,7 +16,7 @@ vi.mock("@inertiajs/vue3", () => ({
 
 const { load, loadAfter, LoaderCancelled, LoaderFailed } = await import("./loaders");
 
-const rows = { key: "chat.rows", prop: "load_chat_rows" } as const;
+const rows = { key: "chat.rows", replyKey: "load_chat_rows" } as const;
 
 function answer(options: VisitOptions, props: Record<string, unknown>): void {
     options.onSuccess?.({ props } as never);

@@ -12,7 +12,7 @@ import OptionCards from "@components/form/OptionCards.vue";
 import { useRecordQuery } from "@shared/useRecordQuery";
 import { assignWork, reassignWork } from "@generated/routes/plans";
 import type { PlanWorkPreviewData } from "@generated/types/plans";
-import { useHostProp } from "@shared/hostProp";
+import { useHostKey } from "@shared/hostKey";
 import HintText from "@components/Text/HintText.vue";
 import ChoiceFieldset from "@components/form/ChoiceFieldset.vue";
 
@@ -28,7 +28,7 @@ const props = defineProps<{
 }>();
 const emit = defineEmits<{ close: [] }>();
 
-const pane = useHostProp();
+const pane = useHostKey();
 const reload = useRecordQuery();
 const chosen = ref<string | null>(null);
 const recipientOptions = computed(() =>

@@ -23,8 +23,8 @@ vi.mock("@shared/loaders", () => ({
         return { status: "ok", value: answer?.value };
     },
     LoaderCancelled: class extends Error {},
-    chatEarlierOutput: { key: "chat.earlier-output", prop: "load_chat_earlier_output" },
-    chatLaterOutput: { key: "chat.later-output", prop: "load_chat_later_output" },
+    chatEarlierOutput: { key: "chat.earlier-output", replyKey: "load_chat_earlier_output" },
+    chatLaterOutput: { key: "chat.later-output", replyKey: "load_chat_later_output" },
 }));
 
 const { useTerminalOutput } = await import("./useTerminalOutput");

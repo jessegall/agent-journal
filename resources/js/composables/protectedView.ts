@@ -28,7 +28,7 @@ type VisitScope = {
  */
 const revealed = ref(new Map<string, VisitScope>());
 
-const EVERY_PROP = "*";
+const EVERY_KEY = "*";
 
 const started = new Map<string, VisitScope>();
 const discarded = new Set<string>();
@@ -43,7 +43,7 @@ export function protectVisitResponses(): void {
         const refuseStale = () => {
             if (
                 scope !== undefined &&
-                !scope.props.includes(EVERY_PROP) &&
+                !scope.props.includes(EVERY_KEY) &&
                 (!hasSameScope(scope) || (!isLoaderCall && !isLatest(scope)))
             ) {
                 discarded.add(visit.id);
@@ -99,7 +99,7 @@ function hasSameScope(scope: VisitScope): boolean {
 }
 
 function isLatest(scope: VisitScope): boolean {
-    return scope.visitId === undefined || scope.props.every((prop) => latestVisit.get(prop) === scope.visitId);
+    return scope.visitId === undefined || scope.props.every((key) => latestVisit.get(key) === scope.visitId);
 }
 
 router.on("before", () => {
@@ -108,8 +108,8 @@ router.on("before", () => {
 });
 router.on("start", (event: CustomEvent<{ visit: PendingVisit }>) => {
     const visit = event.detail.visit;
-    const props = visit.only.length === 0 ? [EVERY_PROP] : visit.only;
-    props.forEach((prop) => latestVisit.set(prop, visit.id));
+    const props = visit.only.length === 0 ? [EVERY_KEY] : visit.only;
+    props.forEach((key) => latestVisit.set(key, visit.id));
     started.set(visit.id, { ...currentScope(props), visitId: visit.id });
 });
 router.on("finish", (event: CustomEvent<{ visit: ActiveVisit }>) => {
@@ -141,8 +141,8 @@ router.on("finish", (event: CustomEvent<{ visit: ActiveVisit }>) => {
     }
 
     // A whole page's answer replaces what earlier reads of single props revealed, which belonged to the page before.
-    const next = replied.props.includes(EVERY_PROP) ? new Map<string, VisitScope>() : new Map(revealed.value);
-    replied.props.forEach((prop) => next.set(prop, replied));
+    const next = replied.props.includes(EVERY_KEY) ? new Map<string, VisitScope>() : new Map(revealed.value);
+    replied.props.forEach((key) => next.set(key, replied));
     revealed.value = next;
 });
 
@@ -160,9 +160,9 @@ export function trackProtectedRead(token: { cancel: () => void }): () => void {
  * Whether a successful visit that asked for the prop, for this user and page in the current generation, answered;
  * a visit that asked only for something else, such as the counts, reveals nothing of it.
  */
-export function isRevealed(propName: string): boolean {
+export function isRevealed(keyName: string): boolean {
     revealFirstPage();
-    const scope = revealed.value.get(propName) ?? revealed.value.get(EVERY_PROP);
+    const scope = revealed.value.get(keyName) ?? revealed.value.get(EVERY_KEY);
 
     return scope !== undefined && hasSameScope(scope);
 }
@@ -181,7 +181,7 @@ function revealFirstPage(): void {
     hasLoadedFirstPage.value = true;
 
     if (protectedViewGeneration.value === 0 && revealed.value.size === 0) {
-        revealed.value = new Map([[EVERY_PROP, currentScope([EVERY_PROP])]]);
+        revealed.value = new Map([[EVERY_KEY, currentScope([EVERY_KEY])]]);
     }
 }
 

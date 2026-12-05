@@ -45,11 +45,11 @@ vi.mock("@shared/loaders", () => ({
         return { status: "ok", value: { children } };
     },
     LoaderCancelled: class extends Error {},
-    chatSubagents: { key: "chat.subagents", prop: "load_chat_subagents" },
-    chatSubagentChat: { key: "chat.subagent-chat", prop: "load_chat_subagent_chat" },
-    webAgentToolCalls: { key: "web.agent-tool-calls", prop: "load_web_agent_tool_calls" },
-    tasksAgentTasks: { key: "tasks.agent-tasks", prop: "load_tasks_agent_tasks" },
-    webAgentToolCall: { key: "web.agent-tool-call", prop: "load_web_agent_tool_call" },
+    chatSubagents: { key: "chat.subagents", replyKey: "load_chat_subagents" },
+    chatSubagentChat: { key: "chat.subagent-chat", replyKey: "load_chat_subagent_chat" },
+    webAgentToolCalls: { key: "web.agent-tool-calls", replyKey: "load_web_agent_tool_calls" },
+    tasksAgentTasks: { key: "tasks.agent-tasks", replyKey: "load_tasks_agent_tasks" },
+    webAgentToolCall: { key: "web.agent-tool-call", replyKey: "load_web_agent_tool_call" },
 }));
 
 const { default: AgentsAtWork } = await import("./AgentsAtWork.vue");

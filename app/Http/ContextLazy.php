@@ -55,9 +55,9 @@ final class ContextLazy extends ConditionalLazy
         return new self(fn () => true, fn () => $read);
     }
 
-    public static function resolved(LiveProp|Closure $prop): self
+    public static function resolved(LiveProp|Closure $value): self
     {
-        return new self(fn () => true, fn () => $prop);
+        return new self(fn () => true, fn () => $value);
     }
 
     /**

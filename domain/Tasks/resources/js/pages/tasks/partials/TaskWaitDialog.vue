@@ -12,7 +12,7 @@ import OptionCards from "@components/form/OptionCards.vue";
 import { useRecordQuery } from "@shared/useRecordQuery";
 import { addWait, removeWait, skipWait } from "@generated/routes/tasks";
 import type { TaskWaitChoiceData } from "@generated/types/tasks";
-import { useHostProp } from "@shared/hostProp";
+import { useHostKey } from "@shared/hostKey";
 import HintText from "@components/Text/HintText.vue";
 import ChoiceFieldset from "@components/form/ChoiceFieldset.vue";
 
@@ -30,7 +30,7 @@ const props = defineProps<{
 const emit = defineEmits<{ close: [] }>();
 
 const reload = useRecordQuery();
-const pane = useHostProp();
+const pane = useHostKey();
 const reasonField = useTemplateRef<InstanceType<typeof Textarea>>("reasonField");
 const key = ref(crypto.randomUUID());
 const search = ref("");

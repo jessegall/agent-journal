@@ -5,7 +5,7 @@ import Stack from "@components/layout/Stack.vue";
 import ShareButton from "@components/sharing/ShareButton.vue";
 import Tabs from "@components/tabs/Tabs.vue";
 import { pageComponent } from "@layouts/pageComponents";
-import { provideHostProp } from "@shared/hostProp";
+import { provideHostKey } from "@shared/hostKey";
 import { provideRecordQuery } from "@shared/useRecordQuery";
 import type { PageComponentData } from "@shared/CoreTypes";
 import type { PlanPageTargetData } from "@generated/types/plans";
@@ -21,7 +21,7 @@ const tabView = computed(() => pageComponent(props.tabComponent));
 
 // A form drawn on a tab, such as starting or finishing the plan, reloads the plan and the tab it changed.
 provideRecordQuery(["target", "outline", "graph"]);
-provideHostProp("outline");
+provideHostKey("outline");
 
 </script>
 

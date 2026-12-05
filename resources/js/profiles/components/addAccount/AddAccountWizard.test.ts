@@ -164,11 +164,11 @@ function accountRecord(id: string, label: string): AccountSummaryData {
     };
 }
 
-function openWizard(accountFormProp?: string) {
+function openWizard(accountFormKey?: string) {
     return mount(AddAccountWizard, {
         attachTo: document.body,
         global: { stubs: { teleport: true } },
-        props: { request: { kind: "new" }, methods, attempts: [], records: [], accountFormProp },
+        props: { request: { kind: "new" }, methods, attempts: [], records: [], accountFormKey },
     });
 }
 

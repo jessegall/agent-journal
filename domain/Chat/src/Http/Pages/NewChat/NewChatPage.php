@@ -15,7 +15,7 @@ use App\Http\Pages\Resolvers\DefaultProfileKeyResolver;
 use App\Http\Pages\Resolvers\ProfilesResolver;
 use App\Profiles\Resources\ProfileResource;
 use App\Projects\Data\ProjectChoiceData;
-use Domain\Chat\Http\Support\ChatWindowProp;
+use Domain\Chat\Http\Support\LiveChatWindow;
 use Illuminate\Support\Collection;
 use Inertia\ResponseFactory;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
@@ -45,8 +45,8 @@ final class NewChatPage extends PageObject
         public readonly array $projectChoices,
         #[Ulid, Resolver(StartProjectIdResolver::class)]
         public readonly string|null $startProjectId,
-        #[Hidden, FromContainer(ChatWindowProp::class)]
-        public readonly ChatWindowProp $window,
+        #[Hidden, FromContainer(LiveChatWindow::class)]
+        public readonly LiveChatWindow $window,
         #[Hidden, FromContainer(ProjectDialogProps::class)]
         public readonly ProjectDialogProps $dialog,
         #[Hidden, FromContainer(AccountList::class)]

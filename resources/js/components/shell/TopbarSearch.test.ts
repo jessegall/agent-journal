@@ -13,10 +13,10 @@ vi.mock("@/composables/protectedView", () => ({
 vi.mock("@shared/loaders", () => ({
     LoaderCancelled: class extends Error {},
     LoaderFailed: class extends Error {},
-    shellSearch: { key: "shell.search", prop: "load_shell_search" },
+    shellSearch: { key: "shell.search", replyKey: "load_shell_search" },
     shellSearchSources: {
         key: "shell.search-sources",
-        prop: "load_shell_search_sources",
+        replyKey: "load_shell_search_sources",
     },
     load: (loader: { key: string }, input: Record<string, unknown>) => {
         if (loader.key === "shell.search") {

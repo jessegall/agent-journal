@@ -9,7 +9,7 @@ import StateBadge from "@components/feedback/StateBadge.vue";
 import Tabs from "@components/tabs/Tabs.vue";
 import { pageComponent } from "@layouts/pageComponents";
 import { task as taskRoute } from "@generated/routes/tasks";
-import { provideHostProp } from "@shared/hostProp";
+import { provideHostKey } from "@shared/hostKey";
 import { provideRecordQuery } from "@shared/useRecordQuery";
 import type { PageComponentData } from "@shared/CoreTypes";
 import type { TaskPageTargetData, TaskWaitItemData } from "@generated/types/tasks";
@@ -28,7 +28,7 @@ const tabView = computed(() => pageComponent(props.tabComponent));
 
 // A form drawn on a tab reloads the task and the part of the tab it changed.
 provideRecordQuery(["target", "waitActions", "logs", "proofs", "comments"]);
-provideHostProp("target");
+provideHostKey("target");
 
 // The task's waits on both sides, each with its term.
 const waitSides = computed(() => [

@@ -9,7 +9,7 @@ use App\Actors\ActorReference;
 use App\Bus\Contracts\Events\Listener;
 use App\Http\Enums\PageData;
 use App\Http\Events\AgentActivityChanged;
-use App\Http\Events\LivePropInvalidated;
+use App\Http\Events\LiveValueInvalidated;
 use App\Http\Events\PageChanged;
 use App\Http\Events\PageDataChanged;
 use App\Http\Events\RunOutputChanged;
@@ -46,13 +46,13 @@ final readonly class BroadcastPageChange implements Listener
         }
 
         if ($fact instanceof PageDataChanged) {
-            $this->events->dispatch(new LivePropInvalidated($fact->data, $userIds));
+            $this->events->dispatch(new LiveValueInvalidated($fact->data, $userIds));
 
             return;
         }
 
         if ($fact instanceof ScriptTestProgressed) {
-            $this->events->dispatch(new LivePropInvalidated(PageData::ScriptTests, $userIds));
+            $this->events->dispatch(new LiveValueInvalidated(PageData::ScriptTests, $userIds));
 
             return;
         }

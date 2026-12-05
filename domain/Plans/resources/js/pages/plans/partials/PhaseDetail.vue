@@ -7,7 +7,7 @@ import FactList from "@components/list/FactList.vue";
 import Reader from "@components/reader/Reader.vue";
 import TextLink from "@components/Text/TextLink.vue";
 import { dateTime } from "@shared/format";
-import { provideHostProp } from "@shared/hostProp";
+import { provideHostKey } from "@shared/hostKey";
 import { provideRecordQuery } from "@shared/useRecordQuery";
 import { plan as planRoute } from "@generated/routes/plans";
 import type { PlanPhasePageTargetData } from "@generated/types/plans";
@@ -25,7 +25,7 @@ const planUrl = computed(() => planRoute.url(props.target.planNumber));
 
 // A page of the phase's tasks, or a form drawn in it, reloads the phase.
 provideRecordQuery(["target"]);
-provideHostProp("target");
+provideHostKey("target");
 </script>
 
 <template>

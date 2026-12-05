@@ -103,7 +103,7 @@
     <sc-if value="{{isRepos}}" hint-placeholder-val="{{false}}">
       <p class="jr-field-label">Signed in as octo</p>
       <div class="jr-select-panel resources" role="listbox" aria-label="Repositories">
-        <div class="jr-search"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="7" cy="7" r="4.5"/><path d="M10.4 10.4L14 14"/></svg><input class="jr-search-input" aria-label="Search repositories" placeholder="Search repositories"></div>
+        <div class="sf-search-wrap"><div class="sf-search"><svg class="sf-search-icon" width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="7" cy="7" r="4.5"/><path d="M10.4 10.4L14 14"/></svg><input class="jr-input sf-search-input" aria-label="Search repositories" placeholder="Search repositories" autocomplete="off"></div></div>
         <div class="jr-select-options">
           <sc-for list="{{repos}}" as="repo" hint-placeholder-count="4">
             <button type="button" class="jr-menu-item" role="option" onClick="{{pickFolder}}">

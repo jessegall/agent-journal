@@ -80,7 +80,7 @@ function disposesEditor(visit: { method: string; url: URL; only: string[] }): bo
         return false;
     }
 
-    if (visit.only.length > 0 && !visit.only.some((prop) => recordProps.includes(prop))) {
+    if (visit.only.length > 0 && !visit.only.some((key) => recordProps.includes(key))) {
         return false;
     }
 

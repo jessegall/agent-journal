@@ -8,7 +8,7 @@ use App\Http\Contracts\LivePageProps;
 use App\Http\Pages\ChildPages\Contracts\ChildPageProvider;
 use App\Http\Pages\ChildPages\ProvidesChildPages;
 use App\Http\Pages\PageObject;
-use Domain\Chat\Http\Support\ChatWindowProp;
+use Domain\Chat\Http\Support\LiveChatWindow;
 use Spatie\LaravelData\Attributes\FromContainer;
 use Spatie\LaravelData\Attributes\Hidden;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
@@ -24,8 +24,8 @@ class ChatPage extends PageObject implements ChildPageProvider
     public const string COMPONENT = 'chat/Chat';
 
     public function __construct(
-        #[Hidden, FromContainer(ChatWindowProp::class)]
-        public readonly ChatWindowProp $window,
+        #[Hidden, FromContainer(LiveChatWindow::class)]
+        public readonly LiveChatWindow $window,
     ) {}
 
     public function component(): string

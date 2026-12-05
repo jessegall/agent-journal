@@ -85,7 +85,7 @@ final class LoaderPropsTest extends TestCase
         $this->loaders()->of($request);
     }
 
-    public function test_the_reader_replies_under_the_loaders_prop(): void
+    public function test_the_reader_replies_under_the_loaders_key(): void
     {
         $this->assertSame(
             ['load_library_bookcase_rows' => ['token' => 't1', 'status' => 'ok', 'value' => ['titles' => ['s-1']]]],

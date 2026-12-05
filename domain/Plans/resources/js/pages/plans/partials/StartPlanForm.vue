@@ -3,7 +3,7 @@ import { router, useForm } from "@inertiajs/vue3";
 import { ref } from "vue";
 import Button from "@components/button/Button.vue";
 import FormErrors from "@components/form/FormErrors.vue";
-import { useHostProp } from "@shared/hostProp";
+import { useHostKey } from "@shared/hostKey";
 import { formSendingHooks } from "@shared/usePageChanges";
 import { start as startRoute } from "@generated/routes/plans";
 import type { StartPlanData } from "@generated/types/plans";
@@ -15,7 +15,7 @@ import type { StartPlanData } from "@generated/types/plans";
  */
 const props = defineProps<{ start: StartPlanData }>();
 
-const refresh = [useHostProp()];
+const refresh = [useHostKey()];
 const form = useForm({});
 const isOutcomeUnknown = ref(false);
 

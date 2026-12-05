@@ -10,7 +10,7 @@ use Illuminate\Http\Request;
 /**
  * The Inertia middleware with one shared prop that neither the app context, a page nor a loader owns.
  */
-final class SharingAnUnownedProp extends HandleInertiaRequests
+final class SharingAnUnownedValue extends HandleInertiaRequests
 {
     public const string UNOWNED = 'currentUser';
 

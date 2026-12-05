@@ -7,7 +7,7 @@ import type { {!! implode(', ', $names) !!} } from './types/{!! $owner !!}';
 
 export const {!! $loader['name'] !!}: Loader<{!! $loader['input'] !!}, {!! $loader['answer'] !!}> = {
     key: '{!! $loader['key'] !!}',
-    prop: '{!! $loader['prop'] !!}',
+    replyKey: '{!! $loader['replyKey'] !!}',
 };
 @endforeach
 @if ($loaders === [])

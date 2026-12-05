@@ -9,7 +9,7 @@ import { conversation } from "@generated/routes/chat";
 import { pageComponent } from "@layouts/pageComponents";
 import PanelContent from "@components/reader/PanelContent.vue";
 import Splitter from "./partials/Splitter.vue";
-import { provideHostProp } from "@shared/hostProp";
+import { provideHostKey } from "@shared/hostKey";
 import { offerBeside, provideSidePanel } from "@shared/sidePanels";
 import { useChatSplit } from "../../composables/useChatSplit";
 import ChatSection from "./ChatSection.vue";
@@ -26,7 +26,7 @@ const panelView = computed(() => (props.panel === undefined ? null : pageCompone
 const isSplit = computed(() => panelView.value !== null || split.shown.value !== null);
 
 // The chat reads and reloads its own prop of this page, and shows once that prop was read for the viewer.
-provideHostProp("chat");
+provideHostKey("chat");
 
 const split = useChatSplit();
 const shownSplit = split.shown;

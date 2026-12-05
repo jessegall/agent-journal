@@ -35,10 +35,10 @@ interface LivePageProps
     /**
      * @template T of SupportsLiveUpdates
      *
-     * @param  T  $prop
+     * @param  T  $value
      * @return T
      */
-    public function mark(SupportsLiveUpdates $prop, Live|null $live = null): SupportsLiveUpdates;
+    public function mark(SupportsLiveUpdates $value, Live|null $live = null): SupportsLiveUpdates;
 
     /**
      * A page object's props, those named read again whenever the viewer's page changes.

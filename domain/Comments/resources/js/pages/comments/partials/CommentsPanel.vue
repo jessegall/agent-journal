@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import TitledSection from "@components/display/TitledSection.vue";
-import { useHostProp } from "@shared/hostProp";
+import { useHostKey } from "@shared/hostKey";
 import { router } from "@inertiajs/vue3";
 import { ref, watch } from "vue";
 import type { CommentList, RecordCommentView, TextCommentView } from "@generated/types/comments";
@@ -24,7 +24,7 @@ const props = defineProps<{
     reads?: RecordReadsData;
     thread?: CommentThread;
 }>();
-const hostProp = useHostProp();
+const hostKey = useHostKey();
 
 const items = ref<(RecordCommentView | TextCommentView)[]>([...props.comments.items]);
 const nextAfter = ref<string | null>(props.comments.nextAfter);
@@ -73,7 +73,7 @@ function readMore(): void {
     isReadingMore = true;
     failure.value = "";
     router.reload({
-        only: [hostProp],
+        only: [hostKey],
         data: { commentsAfter: nextAfter.value ?? "" },
         onError: () => {
             isReadingMore = false;

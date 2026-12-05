@@ -13,7 +13,7 @@ use Illuminate\Contracts\Broadcasting\ShouldBroadcast;
 /**
  * Asks the recipients to read one live prop.
  */
-final readonly class LivePropInvalidated implements ShouldBroadcast, WebEvent
+final readonly class LiveValueInvalidated implements ShouldBroadcast, WebEvent
 {
     use DefersUntilCommit;
 

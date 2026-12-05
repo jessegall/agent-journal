@@ -10,7 +10,7 @@ vi.mock("@inertiajs/vue3", () => ({
     router: { reload: (options: unknown) => reload(options) },
 }));
 
-vi.mock("@shared/hostProp", () => ({ useHostProp: () => "reader" }));
+vi.mock("@shared/hostKey", () => ({ useHostKey: () => "reader" }));
 
 describe("CommentLocation", () => {
     it("asks the page's host prop for the comment's place, so the record that holds the comments answers it", () => {

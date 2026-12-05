@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 use App\Http\Events\AgentActivityChanged;
 use App\Http\Events\InboxAccessEnded;
-use App\Http\Events\LivePropInvalidated;
+use App\Http\Events\LiveValueInvalidated;
 use App\Http\Events\NotificationsInvalidated;
 use App\Http\Events\PageChanged;
 use App\Http\Events\PageDataChanged;
@@ -29,7 +29,7 @@ return [
             'app/Http/Middleware/RecordRequests.php',
         ],
     ],
-    LivePropInvalidated::class => [
+    LiveValueInvalidated::class => [
         'role' => EventRole::Projection,
         'migrated' => false,
         'builders' => ['app/Http/Listeners/BroadcastPageChange.php'],

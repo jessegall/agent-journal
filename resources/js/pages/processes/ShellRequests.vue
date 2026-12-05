@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import TitledSection from "@components/display/TitledSection.vue";
-import { provideHostProp } from "@shared/hostProp";
+import { provideHostKey } from "@shared/hostKey";
 import type { ShellRequestsPage } from "@shared/CoreTypes";
 import BundleApprovals from "./partials/BundleApprovals.vue";
 import RequestTable from "./partials/RequestTable.vue";
@@ -18,7 +18,7 @@ defineProps<{
     bundles: NonNullable<ShellRequestsPage["bundles"]>;
 }>();
 // The bundles waiting for approval are what their approval form changes: they reload after one sends.
-provideHostProp("bundles");
+provideHostKey("bundles");
 
 </script>
 

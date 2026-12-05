@@ -222,7 +222,7 @@ describe("usePageChanges", () => {
     });
 
     it("retries a failed read after 1, 2 and 4 seconds, marks its props stale, then waits for Retry", async () => {
-        const { isPropStale, pageReadStatus, retryPageRead } = await changes();
+        const { isKeyStale: isPropStale, pageReadStatus, retryPageRead } = await changes();
         fireBefore(liveVisit());
         await Promise.resolve();
 
@@ -296,7 +296,7 @@ describe("usePageChanges", () => {
     });
 
     it("counts a read with no answer as failed after its deadline, and the next signal reads", async () => {
-        const { isPropStale, pageReadStatus, traceLive } = await changes();
+        const { isKeyStale: isPropStale, pageReadStatus, traceLive } = await changes();
         fireBefore(liveVisit());
         await Promise.resolve();
 

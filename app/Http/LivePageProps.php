@@ -73,12 +73,14 @@ final readonly class LivePageProps implements LivePagePropsContract
     /**
      * @template T of SupportsLiveUpdates
      *
-     * @param  T  $prop
+     * @param  T  $value
      * @return T
      */
-    public function mark(SupportsLiveUpdates $prop, Live|null $live = null): SupportsLiveUpdates
+    public function mark(SupportsLiveUpdates $value, Live|null $live = null): SupportsLiveUpdates
     {
-        return $this->listeners($live)->map(fn (LiveListeners $listeners) => $listeners->mark($prop))->getOrElse($prop);
+        $marked = $this->listeners($live)->map(fn (LiveListeners $listeners) => $listeners->mark($value));
+
+        return $marked->getOrElse($value);
     }
 
     public function readOn(PageData $data, Closure $read): LiveProp|Closure

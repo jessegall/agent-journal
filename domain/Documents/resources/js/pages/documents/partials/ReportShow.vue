@@ -5,7 +5,7 @@ import ReadReceipt from "@components/record/ReadReceipt.vue";
 import Reader from "@components/reader/Reader.vue";
 import Tabs from "@components/tabs/Tabs.vue";
 import { pageComponent } from "@layouts/pageComponents";
-import { provideHostProp } from "@shared/hostProp";
+import { provideHostKey } from "@shared/hostKey";
 import { provideRecordQuery } from "@shared/useRecordQuery";
 import type { PageComponentData } from "@shared/CoreTypes";
 import type { ReportPageTargetData } from "@generated/types/documents";
@@ -21,7 +21,7 @@ const tabView = computed(() => pageComponent(props.tabComponent));
 
 // A form or a comment drawn on a tab reloads the report and the tab it changed.
 provideRecordQuery(["target", "text", "links", "details"]);
-provideHostProp("text");
+provideHostKey("text");
 
 </script>
 

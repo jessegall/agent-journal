@@ -26,7 +26,7 @@ final class HiddenAwareDataTransformer extends DataClassTransformer
 {
     public function __construct(private readonly SourceNodeAttributes $attributes)
     {
-        parent::__construct(customLazyTypes: Resolver::PROP_TYPES);
+        parent::__construct(customLazyTypes: Resolver::VALUE_TYPES);
     }
 
     protected function shouldTransform(PhpClassNode $phpClassNode): bool

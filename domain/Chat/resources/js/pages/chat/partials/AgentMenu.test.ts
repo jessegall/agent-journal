@@ -27,7 +27,7 @@ vi.mock("@inertiajs/vue3", async () => ({
 const projectReads: Array<{ input: unknown; answer: (reply: unknown) => void }> = [];
 
 vi.mock("@shared/loaders", () => ({
-    chatAgentProjects: { key: "chat.agent-projects", prop: "load_chat_agent_projects" },
+    chatAgentProjects: { key: "chat.agent-projects", replyKey: "load_chat_agent_projects" },
     LoaderCancelled: class LoaderCancelled extends Error {},
     load: (_loader: unknown, input: unknown) =>
         new Promise((answer) => projectReads.push({ input, answer })),

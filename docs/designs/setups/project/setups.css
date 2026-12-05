@@ -3,3 +3,13 @@
 .jr-setup-stack { display:flex; flex-direction:column; gap:6px; }
 .st-anchor { position:relative; }
 .st-menu { position:absolute; top:24px; right:0; z-index:2; min-width:160px; }
+/* The journal's folder picker over the step, and the one search bar: a faint glass inside the field. */
+.jl.page { position:relative; }
+.sf-layer { position:absolute; inset:0; z-index:5; display:flex; align-items:center; justify-content:center; background:var(--scrim); }
+.sf-path { margin:0; display:flex; align-items:center; gap:8px; min-width:0; font-size:var(--text-small); color:var(--text-2); }
+.sf-path span { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.sf-folders { max-height:258px; overflow-y:auto; }
+.sf-search-wrap { padding:8px; border-bottom:1px solid var(--line); }
+.sf-search { position:relative; display:flex; align-items:center; }
+.sf-search-icon { position:absolute; left:10px; pointer-events:none; color:var(--text-4); opacity:.55; }
+.sf-search-input { padding-left:28px; }

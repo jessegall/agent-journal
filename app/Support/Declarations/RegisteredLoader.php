@@ -12,7 +12,7 @@ use Spatie\LaravelData\Dto;
 use Spatie\LaravelData\Resource;
 
 /**
- * A checked loader of an installed owner: its full key, such as plans.rows, the browser prop its answer comes back
+ * A checked loader of an installed owner: its full key, such as plans.rows, the browser key its answer comes back
  * under, its reader with the input and answer Data it declares, and the check that guards it, if any.
  */
 final readonly class RegisteredLoader
@@ -27,7 +27,7 @@ final readonly class RegisteredLoader
     private function __construct(
         public DomainClient $owner,
         public string $key,
-        public string $prop,
+        public string $replyKey,
         public string $reader,
         public string $inputClass,
         public string $outputClass,
@@ -40,12 +40,12 @@ final readonly class RegisteredLoader
         $key = $owner->fullKey('loader', $loader->name);
         $types = $owner->typesOfLoader($key, $loader->reader);
 
-        $prop = 'load_'.str_replace(['.', '-'], '_', $key);
+        $replyKey = 'load_'.str_replace(['.', '-'], '_', $key);
 
         return new self(
             owner: $owner,
             key: $key,
-            prop: $prop,
+            replyKey: $replyKey,
             reader: $loader->reader,
             inputClass: $types->input,
             outputClass: $types->output,

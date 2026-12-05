@@ -8,7 +8,7 @@ import ListBox from "@components/list/ListBox.vue";
 import ChipButton from "@components/button/ChipButton.vue";
 import Popover from "@components/menu/Popover.vue";
 import SearchField from "@components/form/SearchField.vue";
-import { useHostProp } from "@shared/hostProp";
+import { useHostKey } from "@shared/hostKey";
 import { computed, onBeforeUnmount, onMounted, ref, useTemplateRef, watch } from "vue";
 import type { AgentOptionData, AgentPageCursorData } from "@generated/types/chat";
 import { CHAT_LIST_FILTERS, chatListItems, type ChatListFilter } from "../../../chatList";
@@ -127,12 +127,12 @@ function move(step: 1 | -1): void {
 }
 
 // On Home the chat bar chooses the chat, reading its tabs and the chat window again; on its own page the page does.
-const hostProp = useHostProp();
+const hostKey = useHostKey();
 
 function choose(agent: AgentOptionData): void {
     isOpen.value = false;
 
-    if (hostProp === "page") {
+    if (hostKey === "page") {
         chooseChat(agent);
 
         return;

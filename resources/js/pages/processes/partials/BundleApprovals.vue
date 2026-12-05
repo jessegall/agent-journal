@@ -4,7 +4,7 @@ import Button from "@components/button/Button.vue";
 import type { BundleListSectionData, BundleListItemData } from "@generated/types/processes";
 import { usePage } from "@inertiajs/vue3";
 import { computed, nextTick, reactive, useTemplateRef } from "vue";
-import { useHostProp } from "@shared/hostProp";
+import { useHostKey } from "@shared/hostKey";
 import { keyedPost } from "@shared/keyedPost";
 import { approveRuleBundle } from "@generated/routes/processes";
 
@@ -15,7 +15,7 @@ import { approveRuleBundle } from "@generated/routes/processes";
 defineProps<BundleListSectionData>();
 
 const page = usePage<{ errors: Record<string, string> }>();
-const host = useHostProp();
+const host = useHostKey();
 const requests = new Map<string, string>();
 const pending = reactive(new Set<string>());
 const alert = useTemplateRef<HTMLElement>("alert");

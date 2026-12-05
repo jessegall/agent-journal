@@ -15,7 +15,7 @@ use Inertia\LiveProp;
  * The chat window a chat page shows, read again whenever the agents' activity changes, so a new message or a lost
  * connection reads it again.
  */
-final readonly class ChatWindowProp
+final readonly class LiveChatWindow
 {
     public function __construct(private ChatWindowResolver $window) {}
 

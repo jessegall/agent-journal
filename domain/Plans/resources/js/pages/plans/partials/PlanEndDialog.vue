@@ -11,7 +11,7 @@ import UnknownOutcomeActions from "./UnknownOutcomeActions.vue";
 import { useRecordQuery } from "@shared/useRecordQuery";
 import { cancelPlan as cancelRoute, finishPlan as finishRoute } from "@generated/routes/plans";
 import type { PlanStatus } from "@generated/types/plans";
-import { useHostProp } from "@shared/hostProp";
+import { useHostKey } from "@shared/hostKey";
 
 /**
  * Cancels a plan with a reason or finishes it with a note, in a dialog that names it, posting the revision and state
@@ -26,7 +26,7 @@ const props = defineProps<{
 }>();
 const emit = defineEmits<{ close: []; refused: [message: string] }>();
 
-const pane = useHostProp();
+const pane = useHostKey();
 const reload = useRecordQuery();
 const textField = useTemplateRef<InstanceType<typeof Textarea>>("textField");
 const text = ref("");

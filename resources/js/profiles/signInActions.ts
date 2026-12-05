@@ -13,9 +13,9 @@ import type { SignInChallenge } from "./signIn";
  * when it is ready, its challenge is read separately. A typed code or secret lives only here and is cleared once sent,
  * cancelled or left.
  */
-export function signInActions(followed: Ref<SignInAttemptData | undefined>, accountFormProp = "accounts") {
+export function signInActions(followed: Ref<SignInAttemptData | undefined>, accountFormKey = "accounts") {
     const keepWizard = {
-        only: [accountFormProp],
+        only: [accountFormKey],
         preserveScroll: true,
         preserveState: true,
     };

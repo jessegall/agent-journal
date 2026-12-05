@@ -10,7 +10,7 @@ use Illuminate\Contracts\Container\Container;
 /**
  * The shell props of this request, made from each registered source.
  */
-final readonly class ShellPropSources
+final readonly class ShellValueSources
 {
     public function __construct(
         private ShellPropsRegistry $registry,

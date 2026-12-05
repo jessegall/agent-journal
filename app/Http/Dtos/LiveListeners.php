@@ -66,11 +66,11 @@ final class LiveListeners extends Dto
      *
      * @template T of SupportsLiveUpdates
      *
-     * @param  T  $prop
+     * @param  T  $value
      * @return T
      */
-    public function mark(SupportsLiveUpdates $prop): SupportsLiveUpdates
+    public function mark(SupportsLiveUpdates $value): SupportsLiveUpdates
     {
-        return $prop->live($this->events, $this->channel);
+        return $value->live($this->events, $this->channel);
     }
 }

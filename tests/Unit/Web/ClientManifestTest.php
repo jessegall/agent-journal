@@ -43,7 +43,7 @@ final class ClientManifestTest extends TestCase
     private const string LOADER_IMPORT = "import type { BookcaseItemsInput, BookcaseItemsData } from './types/library';";
 
     private const string LOADER_DESCRIPTOR = 'export const libraryBookcaseItems: Loader<BookcaseItemsInput, BookcaseItemsData> = '
-        ."{\n    key: 'library.bookcase-items',\n    prop: 'load_library_bookcase_items',\n"
+        ."{\n    key: 'library.bookcase-items',\n    replyKey: 'load_library_bookcase_items',\n"
         .'};';
 
     protected function setUp(): void

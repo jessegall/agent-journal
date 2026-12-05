@@ -140,7 +140,12 @@ function createOwner(draftKey: string) {
         });
     }
 
-    function refuse(intent: ConversationIntent): void {
+    /**
+     * The server refused the send: it leaves the conversation, keeping the reason for the composer.
+     */
+    function refuse(intent: ConversationIntent, refusal: string | null): void {
+        intent.refusal = refusal;
+
         if (isPurged) {
             return;
         }
@@ -151,7 +156,7 @@ function createOwner(draftKey: string) {
             intents.splice(index, 1);
         }
 
-        const reason = intent.refusal ?? "The message was not sent.";
+        const reason = refusal ?? "The message was not sent.";
         refusals.set(intent.key, reason);
         lastRefusal.value = reason;
         announcement.value = `Not sent: ${reason}`;
@@ -190,7 +195,7 @@ function createOwner(draftKey: string) {
      * no optimistic update, so reads that other tabs' rows cause keep arriving while it is out. A refusal comes back
      * as errors; an answer that never came is settled by reading the conversation again.
      */
-    function submit(intent: ConversationIntent, conversationProp: string): void {
+    function submit(intent: ConversationIntent, conversationKey: string): void {
         if (isPurged) {
             return;
         }
@@ -201,14 +206,11 @@ function createOwner(draftKey: string) {
             intent.key,
             {
                 onAccepted: () => confirmBy(intent),
-                onRefused: (reason) => {
-                    intent.refusal = reason;
-                    refuse(intent);
-                },
+                onRefused: (reason) => refuse(intent, reason),
                 onUncertain: () => checkByRead(intent),
                 onFinish: () => finishTransport(intent),
             },
-            [conversationProp],
+            [conversationKey],
         );
     }
 
@@ -248,14 +250,10 @@ function createOwner(draftKey: string) {
      * Sends an intention left unknown again under its own request key, so the server answers the message it already
      * made rather than posting a second one.
      */
-    function retry(intent: ConversationIntent, conversationProp: string): void {
-        if (intent.isTransportOpen) {
-            return;
+    function retry(intent: ConversationIntent, conversationKey: string): void {
+        if (reopenTransport(intent)) {
+            submit(intent, conversationKey);
         }
-
-        intent.status = "sending";
-        intent.isTransportOpen = true;
-        submit(intent, conversationProp);
     }
 
     /**
@@ -370,4 +368,18 @@ export function useConversationIntents(draftKey: string): ConversationIntents {
     owners.set(draftKey, owner);
 
     return owner;
+}
+
+/**
+ * Opens the send's transport again for a retry, answering false when a request of it is still out.
+ */
+function reopenTransport(intent: ConversationIntent): boolean {
+    if (intent.isTransportOpen) {
+        return false;
+    }
+
+    intent.status = "sending";
+    intent.isTransportOpen = true;
+
+    return true;
 }

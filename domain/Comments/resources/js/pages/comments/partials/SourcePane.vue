@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import CodeBlock from "@components/Text/CodeBlock.vue";
 import Stack from "@components/layout/Stack.vue";
-import { useHostProp } from "@shared/hostProp";
+import { useHostKey } from "@shared/hostKey";
 import { router } from "@inertiajs/vue3";
 import { computed, onMounted, ref, watch } from "vue";
 import type { TextExcerpt } from "@shared/CoreTypes";
@@ -21,7 +21,7 @@ const props = defineProps<{
     lastLine: number;
     found?: TextExcerpt;
 }>();
-const hostProp = useHostProp();
+const hostKey = useHostKey();
 
 const emit = defineEmits<{ choose: [range: TextRangeChoice]; close: [] }>();
 
@@ -46,7 +46,7 @@ watch(
 
 onMounted(() => {
     router.reload({
-        only: [hostProp],
+        only: [hostKey],
         data: {
             textVersion: props.version,
             firstLine: props.firstLine,
