@@ -114,7 +114,7 @@ final readonly class LogCommand implements CommandMiddleware
         $this->log->warning($refusalMessage, [
             'command' => $call->name(),
             'actor' => $call->actorText(),
-            ...$authorize?->auditFields() ?? [],
+            ...($authorize === null ? [] : $authorize->auditFields()),
             'authority' => $this->actors->authority()->description(),
             'request_key' => $this->key->keyOfCurrentCommand(),
             'refusal' => $refusal->getMessage(),

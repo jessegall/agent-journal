@@ -100,6 +100,15 @@ final class ProfileRevision extends JournalModel implements ReadableModel
         return $profileRevision;
     }
 
+    public function driverDefaults(): ProfileDriverDefaults
+    {
+        if ($this->driver_defaults === null) {
+            return new ProfileDriverDefaults();
+        }
+
+        return $this->driver_defaults;
+    }
+
     // ----------[ Transformers ]----------
 
     /**

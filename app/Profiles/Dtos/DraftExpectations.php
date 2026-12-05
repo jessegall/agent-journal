@@ -6,6 +6,7 @@ namespace App\Profiles\Dtos;
 
 use App\Profiles\Data\ProfileKey;
 use App\Profiles\Exceptions\ProfileDraftRefused;
+use PhpOption\Option;
 use Spatie\LaravelData\Dto;
 
 final class DraftExpectations extends Dto
@@ -25,7 +26,7 @@ final class DraftExpectations extends Dto
         foreach ($options as $option) {
             $pieces = explode('=', $option, 2);
             $key = ProfileKey::fromString($pieces[0]);
-            $revision = $pieces[1] ?? '';
+            $revision = Option::fromArraysValue($pieces, 1)->getOrElse('');
 
             if (! ctype_digit($revision) || array_key_exists($key->key, $revisions)) {
                 throw ProfileDraftRefused::invalidExpectation($option);

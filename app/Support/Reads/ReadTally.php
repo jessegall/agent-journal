@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Support\Reads;
 
 use App\Support\Reads\Dtos\ReadCounts;
+use PhpOption\Option;
 
 /**
  * The running counts of one open measurement.
@@ -40,7 +41,7 @@ final class ReadTally
     public function addQuery(string $connection, bool $writes): void
     {
         $this->queriesRun++;
-        $this->queriesByConnection[$connection] = ($this->queriesByConnection[$connection] ?? 0) + 1;
+        $this->queriesByConnection[$connection] = (Option::fromArraysValue($this->queriesByConnection, $connection)->getOrElse(0)) + 1;
         $this->queriesByCategory[$writes ? 'write' : 'read']++;
     }
 
@@ -60,7 +61,7 @@ final class ReadTally
     public function addModel(string $model): void
     {
         $this->modelsLoaded++;
-        $this->modelsByClass[$model] = ($this->modelsByClass[$model] ?? 0) + 1;
+        $this->modelsByClass[$model] = (Option::fromArraysValue($this->modelsByClass, $model)->getOrElse(0)) + 1;
     }
 
     public function counts(): ReadCounts

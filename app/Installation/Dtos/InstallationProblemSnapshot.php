@@ -9,6 +9,7 @@ use App\Installation\Enums\InstallationServiceType;
 use App\Installation\Exceptions\InvalidInstallationSnapshot;
 use Carbon\CarbonImmutable;
 use JsonException;
+use PhpOption\Option;
 use Spatie\LaravelData\Dto;
 use Spatie\LaravelData\Exceptions\CannotCreateData;
 use TypeError;
@@ -199,7 +200,7 @@ final class InstallationProblemSnapshot extends Dto
         $code = InstallationFaultCode::tryFrom(is_string($record['code'] ?? null) ? $record['code'] : '');
         $attempts = $record['attempts'] ?? null;
         $isExhausted = $record['exhausted'] ?? null;
-        $detail = $record['detail'] ?? [];
+        $detail = Option::fromArraysValue($record, 'detail')->getOrElse([]);
         $exitStatus = is_array($detail) ? ($detail['exitStatus'] ?? null) : false;
 
         if ($code === null || ! is_int($attempts) || $attempts < 0 || ! is_bool($isExhausted)) {

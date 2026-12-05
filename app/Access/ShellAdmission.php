@@ -374,7 +374,9 @@ final readonly class ShellAdmission implements ShellAdmissionContract
 
     private function programOf(SegmentClassification $segment): string
     {
-        return $segment->program->family ?? '';
+        assert($segment->program !== null);
+
+        return $segment->program->family;
     }
 
     private function admitted(

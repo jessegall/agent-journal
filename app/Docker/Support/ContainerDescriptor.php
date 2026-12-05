@@ -8,6 +8,7 @@ use App\Docker\Dtos\ContainerInspection;
 use App\Docker\Dtos\ContainerStart;
 use App\Docker\Dtos\Mount;
 use App\Docker\Enums\MountType;
+use App\Docker\Exceptions\MountReportInvalid;
 
 /**
  * What a container is asked to be, in the same shape whether read from the start the journal asked for or from what
@@ -43,7 +44,7 @@ final readonly class ContainerDescriptor
     {
         $mounts = array_map(self::requestedMount(...), $start->mounts);
 
-        return self::described($start->image, $start->command, $start->workingFolder ?? '', $start->labels, $mounts);
+        return self::described($start->image, $start->command, (string) $start->workingFolder, $start->labels, $mounts);
     }
 
     public static function ofInspection(ContainerInspection $inspection): self
@@ -115,10 +116,10 @@ final readonly class ContainerDescriptor
      */
     private static function reportedMount(array $reported): string
     {
-        $type = (string) ($reported['Type'] ?? '');
+        $type = (string) ($reported['Type'] ?? throw MountReportInvalid::field('Type'));
         $source = MountType::from($type)->sourceIn($reported);
-        $access = ($reported['RW'] ?? true) === true ? 'rw' : 'ro';
-        $target = (string) ($reported['Destination'] ?? '');
+        $access = ($reported['RW'] ?? throw MountReportInvalid::field('RW')) === true ? 'rw' : 'ro';
+        $target = (string) ($reported['Destination'] ?? throw MountReportInvalid::field('Destination'));
 
         return "{$type}|{$source}|{$target}|{$access}";
     }

@@ -42,9 +42,9 @@ final class Mount extends Dto
     {
         $source = $this->type->sourceIn($reported);
 
-        return ($reported['Type'] ?? '') === $this->type->value
-            && ($reported['Destination'] ?? '') === $this->target
-            && ($reported['RW'] ?? true) === ! $this->isReadOnly
+        return ($reported['Type'] ?? null) === $this->type->value
+            && ($reported['Destination'] ?? null) === $this->target
+            && ($reported['RW'] ?? null) === ! $this->isReadOnly
             && ($this->type === MountType::Tmpfs || $source === $this->source);
     }
 }

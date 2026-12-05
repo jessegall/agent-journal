@@ -11,6 +11,7 @@ use App\Shell\Dtos\Images\PackageFile;
 use App\Shell\Dtos\ScriptBody;
 use App\Support\Files\Enums\RootFolderExemption;
 use JsonException;
+use PhpOption\Option;
 use Spatie\LaravelData\Exceptions\CannotCreateData;
 use TypeError;
 
@@ -46,10 +47,10 @@ final readonly class PackageScripts
 
         $operands = array_slice($words, 1, 2);
         $texts = array_map(fn (Word $word) => (string) $word->literal(), $operands);
-        $first = $texts[0] ?? '';
+        $first = Option::fromArraysValue($texts, 0)->getOrElse('');
 
         $name = match (true) {
-            in_array($first, ['run', 'run-script'], true) => $texts[1] ?? '',
+            in_array($first, ['run', 'run-script'], true) => Option::fromArraysValue($texts, 1)->getOrElse(''),
             $first === 'test' && $tool !== 'composer' => 'test',
             $tool === 'composer' => $first,
             default => '',

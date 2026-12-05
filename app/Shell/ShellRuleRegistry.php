@@ -13,6 +13,7 @@ use App\Shell\Dtos\RuleBundle;
 use App\Shell\Dtos\UnresolvedFact;
 use App\Shell\Enums\UnresolvedType;
 use App\Shell\Exceptions\ShellRuleConflict;
+use PhpOption\Option;
 
 /**
  * Every declared command rule, keyed by program family and checked once when built: one id has one owner unless a
@@ -148,7 +149,7 @@ final readonly class ShellRuleRegistry
      */
     public function match(ProgramIdentity $program, array $words, int $node): ShellRule|UnresolvedFact
     {
-        $rules = $this->active[$program->family] ?? [];
+        $rules = Option::fromArraysValue($this->active, $program->family)->getOrElse([]);
 
         if ($rules === []) {
             $problem = AgentText::of('core.shell.no_rule_for_program', ['program' => $program->family]);
@@ -212,7 +213,7 @@ final readonly class ShellRuleRegistry
      */
     public function coversAsCheck(ShellRule $rule): bool
     {
-        $known = $this->active[$rule->program->family] ?? [];
+        $known = Option::fromArraysValue($this->active, $rule->program->family)->getOrElse([]);
 
         return array_any(
             $known,

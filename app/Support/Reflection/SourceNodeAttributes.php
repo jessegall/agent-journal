@@ -34,7 +34,7 @@ final class SourceNodeAttributes
      */
     public function carries(PhpClassNode|PhpPropertyNode $node, string $attribute): bool
     {
-        $replies = $this->replies[$node] ?? [];
+        $replies = isset($this->replies[$node]) ? $this->replies[$node] : [];
 
         if (! array_key_exists($attribute, $replies)) {
             $replies[$attribute] = $node->getAttributes($attribute) !== [];

@@ -9,6 +9,7 @@ use App\Mcp\Enums\DiscoveryProfile;
 use App\Mcp\Servers\JournalServer;
 use App\States\Engine\Enums\RefusalCode;
 use Laravel\Mcp\Enums\ProtocolVersion;
+use PhpOption\Option;
 
 final readonly class ContractSnapshot
 {
@@ -60,8 +61,8 @@ final readonly class ContractSnapshot
 
         foreach ($profiles as $profile) {
             $tools = $this->changedFields(
-                $oldProfiles[$profile] ?? [],
-                $newProfiles[$profile] ?? [],
+                Option::fromArraysValue($oldProfiles, $profile)->getOrElse([]),
+                Option::fromArraysValue($newProfiles, $profile)->getOrElse([]),
             );
 
             foreach ($tools as $tool) {

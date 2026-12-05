@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Docker\Enums;
 
+use App\Docker\Exceptions\MountReportInvalid;
+
 /**
  * What a mount brings into a container: a folder of the daemon's machine, a named volume, or an empty in-memory folder
  * that covers what lies beneath it.
@@ -23,8 +25,8 @@ enum MountType: string
     public function sourceIn(array $reported): string
     {
         return match ($this) {
-            self::Volume => (string) ($reported['Name'] ?? ''),
-            self::Bind => (string) ($reported['Source'] ?? ''),
+            self::Volume => (string) ($reported['Name'] ?? throw MountReportInvalid::field('Name')),
+            self::Bind => (string) ($reported['Source'] ?? throw MountReportInvalid::field('Source')),
             self::Tmpfs => '',
         };
     }

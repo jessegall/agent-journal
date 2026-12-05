@@ -19,6 +19,7 @@ use App\Support\Files\Contracts\Files;
 use App\Support\Files\Dtos\FilePath;
 use App\Support\Files\Enums\Permissions;
 use App\Support\Files\Enums\RootFolder;
+use PhpOption\Option;
 
 /**
  * Keeps every byte a segment writes on the private process-output disk: each piece is
@@ -34,7 +35,7 @@ final readonly class OutputRecorder implements OutputRecorderContract
     public function append(CapturedChunk $chunk): OutputPosition
     {
         $stream = $chunk->stream->value;
-        $offset = $chunk->segment->stream_offsets[$stream] ?? 0;
+        $offset = Option::fromArraysValue($chunk->segment->stream_offsets, $stream)->getOrElse(0);
 
         $relative = "{$chunk->segment->process_run_id}/{$chunk->segment->id}/{$stream}/".str_pad(
             (string) $offset,

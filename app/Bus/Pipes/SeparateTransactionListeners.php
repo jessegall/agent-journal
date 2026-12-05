@@ -16,6 +16,7 @@ use Illuminate\Contracts\Events\ShouldDispatchAfterCommit;
 use Illuminate\Contracts\Events\ShouldHandleEventsAfterCommit;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Support\Str;
+use PhpOption\Option;
 
 /**
  * Takes the listeners marked InCommandTransaction out of the dispatcher's map into the transaction map, each event's in
@@ -62,7 +63,7 @@ final readonly class SeparateTransactionListeners implements Pipe
                     $event,
                     $listener,
                     $transactionClass,
-                    $inTransaction[$event] ?? [],
+                    Option::fromArraysValue($inTransaction, $event)->getOrElse([]),
                 );
 
                 $inTransaction[$event][] = $listener;

@@ -43,7 +43,7 @@ final readonly class PublicationChunks
             $position->selector,
             [...$position->filters, 'line_end' => $lastLine],
             $firstLine ?? 1,
-            $offset ?? 0,
+            $offset === null ? 0 : $offset,
             $position->revision,
         );
     }

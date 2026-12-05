@@ -32,6 +32,6 @@ final class ExecConfig extends Data
 
     public static function fromStart(ExecStart $start): self
     {
-        return new self($start->command, $start->user, $start->workingFolder ?? '');
+        return new self($start->command, $start->user, (string) $start->workingFolder);
     }
 }

@@ -20,6 +20,7 @@ use App\Support\Files\Contracts\Files;
 use App\Support\Files\Dtos\FilePath;
 use App\Support\Files\Enums\RootFolder;
 use Illuminate\Database\Eloquent\Builder;
+use PhpOption\Option;
 use Spatie\LaravelData\Optional;
 
 /**
@@ -170,10 +171,10 @@ final readonly class AccountList
             'isStartDefault' => $accountResource->isStartDefault,
             'startModel' => $accountResource->startModel,
             'startEffort' => $accountResource->startEffort,
-            'runningCount' => $running[$accountResource->id] ?? 0,
+            'runningCount' => Option::fromArraysValue($running, $accountResource->id)->getOrElse(0),
             'checkedAt' => null,
             'expiresAt' => null,
-            'recentStarts' => $recent[$accountResource->id] ?? [],
+            'recentStarts' => Option::fromArraysValue($recent, $accountResource->id)->getOrElse([]),
             'usage' => Optional::create(),
         ]);
     }

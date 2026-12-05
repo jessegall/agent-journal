@@ -17,6 +17,7 @@ use App\Support\Declarations\RegisteredNavigation;
 use Illuminate\Contracts\Container\Container;
 use Illuminate\Contracts\Routing\UrlGenerator;
 use Illuminate\Http\Request;
+use PhpOption\Option;
 use Psr\Log\LoggerInterface;
 use Spatie\LaravelData\Optional;
 use Throwable;
@@ -221,7 +222,7 @@ final readonly class NavigationRecords implements NavigationRecordsContract
         ];
 
         foreach ($routeArguments as $name => $optionalField) {
-            if ((string) ($actual[$name] ?? '') !== $optionalField) {
+            if ((string) (Option::fromArraysValue($actual, $name)->getOrElse('')) !== $optionalField) {
                 return -1;
             }
         }

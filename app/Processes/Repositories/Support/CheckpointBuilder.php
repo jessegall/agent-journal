@@ -9,6 +9,7 @@ use App\Processes\Data\OutputRecord;
 use App\Processes\Data\ReaderCheckpoint;
 use App\Processes\Enums\OutputStream;
 use App\Processes\Enums\ProblemCode;
+use PhpOption\Option;
 
 /**
  * Gathers one read's records, problems, offsets and unfinished lines, then builds the next checkpoint once, so a long
@@ -46,12 +47,12 @@ final class CheckpointBuilder
 
     public function offsetOf(OutputStream $stream): int
     {
-        return $this->offsets[$stream->value] ?? 0;
+        return Option::fromArraysValue($this->offsets, $stream->value)->getOrElse(0);
     }
 
     public function pendingOf(OutputStream $stream): string
     {
-        return $this->pending[$stream->value] ?? '';
+        return Option::fromArraysValue($this->pending, $stream->value)->getOrElse('');
     }
 
     public function holdUntilMore(OutputStream $stream, string $bytes, int $nextOffset): void

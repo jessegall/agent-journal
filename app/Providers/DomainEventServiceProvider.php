@@ -27,6 +27,7 @@ use App\Support\Reflection\Contracts\ReflectorFactory;
 use App\Support\Registration\ListenerRegistration;
 use Illuminate\Contracts\Events\Dispatcher;
 use Illuminate\Foundation\Support\Providers\EventServiceProvider;
+use PhpOption\Option;
 
 /**
  * The one place listeners are registered: it discovers the Listeners folders of Core and every domain, and lets
@@ -135,7 +136,7 @@ final class DomainEventServiceProvider extends EventServiceProvider
         if ($this->app->eventsAreCached()) {
             $events = $this->cachedEvents();
 
-            if (($events[self::STATE_EVENTS] ?? []) !== $states->cacheEntries()) {
+            if ((Option::fromArraysValue($events, self::STATE_EVENTS)->getOrElse([])) !== $states->cacheEntries()) {
                 throw InvalidListener::stateCacheChanged();
             }
         }
@@ -144,7 +145,7 @@ final class DomainEventServiceProvider extends EventServiceProvider
         $dispatcher = $this->app->make(Dispatcher::class);
 
         foreach ($states->eventClasses() as $event) {
-            $wired = $dispatcher->getRawListeners()[$event] ?? [];
+            $wired = Option::fromArraysValue($dispatcher->getRawListeners(), $event)->getOrElse([]);
             $isDelivered = is_array($wired) && in_array(StateEventDelivery::LISTENER, $wired, true);
 
             if (! $isDelivered) {
@@ -199,7 +200,9 @@ final class DomainEventServiceProvider extends EventServiceProvider
             throw InvalidListener::cacheMissing(self::class);
         }
 
-        if (($cache[self::class][self::LANES] ?? []) !== [self::LANES_VERSION]) {
+        if ((Option::fromArraysValue($cache, self::class)->flatMap(
+            fn (array $provider) => Option::fromArraysValue($provider, self::LANES),
+        )->getOrElse([])) !== [self::LANES_VERSION]) {
             throw InvalidListener::cacheBeforeLanes();
         }
 
@@ -251,7 +254,7 @@ final class DomainEventServiceProvider extends EventServiceProvider
     {
         return [
             ...CoreListenerFolders::all(),
-            ...self::$eventDiscoveryPaths ?? [],
+            ...Option::fromValue(self::$eventDiscoveryPaths)->getOrElse([]),
         ];
     }
 }

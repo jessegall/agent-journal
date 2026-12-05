@@ -11,6 +11,7 @@ use App\Support\Files\Contracts\Files;
 use App\Support\Files\Dtos\FilePath;
 use App\Support\Files\Enums\RootFolder;
 use Illuminate\Support\Collection;
+use PhpOption\Option;
 
 /**
  * Checks a segment's stored output against its manifest: each stream's pieces run on from offset 0 with no gap, every
@@ -41,7 +42,7 @@ final readonly class ManifestCheck
                 $stream = $chunk->stream->value;
                 $stored = FilePath::in(RootFolder::ProcessOutput, $chunk->storage_path);
 
-                if ($chunk->offset !== ($next[$stream] ?? 0) || ! $this->files->exists($stored)) {
+                if ($chunk->offset !== (Option::fromArraysValue($next, $stream)->getOrElse(0)) || ! $this->files->exists($stored)) {
                     $state = $state === CaptureStatus::Corrupt ? $state : CaptureStatus::Incomplete;
                 } elseif ($this->files->digest($stored) !== $chunk->checksum) {
                     $state = CaptureStatus::Corrupt;
@@ -52,7 +53,7 @@ final readonly class ManifestCheck
         });
 
         foreach ($segment->stream_offsets as $stream => $counted) {
-            if (($next[$stream] ?? 0) !== $counted) {
+            if ((Option::fromArraysValue($next, $stream)->getOrElse(0)) !== $counted) {
                 $state = $state === CaptureStatus::Corrupt ? $state : CaptureStatus::Incomplete;
             }
         }

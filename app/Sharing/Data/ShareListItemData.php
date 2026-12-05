@@ -7,6 +7,7 @@ namespace App\Sharing\Data;
 use App\Sharing\Enums\ShareStatus;
 use App\Sharing\Models\Share;
 use Carbon\CarbonImmutable;
+use PhpOption\Option;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Data;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
@@ -43,7 +44,7 @@ final class ShareListItemData extends Data
             $shareResource->status,
             $shareResource->rootType,
             $shareResource->rootId,
-            $gatewayKeys[$shareResource->shareGatewayConfigurationId ?? ''] ?? null,
+            Option::fromArraysValue($gatewayKeys, $shareResource->shareGatewayConfigurationId)->getOrNull(),
             $shareResource->expiresAt,
             $shareResource->status === ShareStatus::Proposed,
         );

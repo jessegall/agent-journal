@@ -19,6 +19,7 @@ use App\Processes\Models\SegmentRun;
 use App\Processes\RunOutcomes;
 use App\Processes\Support\Reads\Contracts\OutputRecorder;
 use Carbon\CarbonImmutable;
+use PhpOption\Option;
 
 /**
  * Applies a run's events on the server: each one is kept as a numbered process event and moves its segment's record
@@ -172,7 +173,9 @@ final class RunEvents implements RunEventsContract
      */
     public function outputOffset(SegmentKey $segment, OutputStream $stream): int
     {
-        return $this->segment($segment)->stream_offsets[$stream->value] ?? 0;
+        $offsets = $this->segment($segment)->stream_offsets;
+
+        return Option::fromArraysValue($offsets, $stream->value)->getOrElse(0);
     }
 
     private function segment(SegmentKey $segment): SegmentRun

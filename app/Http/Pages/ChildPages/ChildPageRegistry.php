@@ -57,7 +57,7 @@ final class ChildPageRegistry
      */
     public function panelsOf(string $parent): array
     {
-        return array_map(fn (string $panel) => $panel::descriptor(), $this->panels[$parent] ?? []);
+        return array_map(fn (string $panel) => $panel::descriptor(), Option::fromArraysValue($this->panels, $parent)->getOrElse([]));
     }
 
     /**
@@ -68,7 +68,7 @@ final class ChildPageRegistry
     {
         $properties = [];
 
-        foreach ($this->panels[$parent] ?? [] as $panel) {
+        foreach (Option::fromArraysValue($this->panels, $parent)->getOrElse([]) as $panel) {
             $source = $this->container->make($panel);
             $properties = array_merge($properties, $source->properties());
         }
@@ -90,7 +90,7 @@ final class ChildPageRegistry
     {
         $actions = [];
 
-        foreach ($this->actionSources[$parent] ?? [] as $source) {
+        foreach (Option::fromArraysValue($this->actionSources, $parent)->getOrElse([]) as $source) {
             $contribution = $this->container->make($source);
             $actions = array_merge($actions, $contribution->actionsFor($targetId));
         }
@@ -142,7 +142,7 @@ final class ChildPageRegistry
     public function parentRoutedAs(string $route, string $child): Option
     {
         return Option::fromArraysValue($this->parentsByRoute, $route)->filter(
-            fn (string $parent) => in_array($child, $this->children[$parent] ?? [], true),
+            fn (string $parent) => in_array($child, Option::fromArraysValue($this->children, $parent)->getOrElse([]), true),
         );
     }
 
@@ -154,7 +154,7 @@ final class ChildPageRegistry
      */
     public function childrenOf(string $parent): array
     {
-        $children = $this->children[$parent] ?? [];
+        $children = Option::fromArraysValue($this->children, $parent)->getOrElse([]);
         usort($children, self::byPosition(...));
 
         return $children;

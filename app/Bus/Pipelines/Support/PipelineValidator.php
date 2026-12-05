@@ -12,6 +12,7 @@ use App\Support\ProjectCode;
 use App\Support\Reflection\Contracts\ReflectorFactory;
 use Illuminate\Container\Attributes\Config;
 use Illuminate\Contracts\Foundation\Application;
+use PhpOption\Option;
 
 /**
  * Checks every pipeline of core and the domains without running it: each step must take what the one before carries
@@ -72,7 +73,7 @@ final readonly class PipelineValidator
     {
         $definition = $this->app->make($pipeline);
 
-        $middleware = $this->middleware[$pipeline] ?? [];
+        $middleware = Option::fromArraysValue($this->middleware, $pipeline)->getOrElse([]);
 
         return new PipelineChain($definition, $middleware, $this->app, $this->reflectors)->faults();
     }

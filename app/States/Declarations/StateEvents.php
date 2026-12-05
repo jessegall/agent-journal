@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\States\Declarations;
 
 use App\States\Contracts\Events\Event;
+use PhpOption\Option;
 
 /**
  * The checked subscriptions of all installed states.
@@ -45,7 +46,7 @@ final readonly class StateEvents
 
     public function contains(Event $event, string $stateType, StateMethod $method): bool
     {
-        $listeners = $this->byEvent[$event::class] ?? [];
+        $listeners = Option::fromArraysValue($this->byEvent, $event::class)->getOrElse([]);
 
         return array_any(
             $listeners,
@@ -58,7 +59,7 @@ final readonly class StateEvents
      */
     public function nativeTypesFor(Event $event): array
     {
-        $listeners = $this->byEvent[$event::class] ?? [];
+        $listeners = Option::fromArraysValue($this->byEvent, $event::class)->getOrElse([]);
         $types = [];
 
         foreach ($listeners as $listener) {
@@ -72,14 +73,14 @@ final readonly class StateEvents
 
     public function hasNativeListener(Event $event): bool
     {
-        $listeners = $this->byEvent[$event::class] ?? [];
+        $listeners = Option::fromArraysValue($this->byEvent, $event::class)->getOrElse([]);
 
         return array_any($listeners, fn (StateEventDeclaration $listener) => $listener->method->name !== 'handleFact');
     }
 
     public function hasScriptListener(Event $event): bool
     {
-        $listeners = $this->byEvent[$event::class] ?? [];
+        $listeners = Option::fromArraysValue($this->byEvent, $event::class)->getOrElse([]);
 
         return array_any($listeners, fn (StateEventDeclaration $listener) => $listener->method->name === 'handleFact');
     }

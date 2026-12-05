@@ -81,7 +81,7 @@ final readonly class NotificationFeed
 
         $occurrence = $receipt->occurrence;
         $resolver = $this->targets->resolverFor($occurrence->target_key);
-        $link = Option::fromArraysValue($links[$occurrence->target_key] ?? [], $occurrence->target_id);
+        $link = Option::fromArraysValue(Option::fromArraysValue($links, $occurrence->target_key)->getOrElse([]), $occurrence->target_id);
 
         if ($receipt->isHidden() || ($link->isEmpty() && ! $resolver->disclosesMissing())) {
             return None::create();

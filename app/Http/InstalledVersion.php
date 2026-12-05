@@ -58,8 +58,8 @@ final readonly class InstalledVersion implements InstalledVersionContract
     private function checkoutLabel(): string
     {
         $commit = $this->gitOutput('rev-parse', 'HEAD') ?? 'unknown';
-        $branch = $this->gitOutput('rev-parse', '--abbrev-ref', 'HEAD') ?? '';
-        $tag = $this->gitOutput('describe', '--tags', '--exact-match', 'HEAD') ?? '';
+        $branch = $this->gitOutput('rev-parse', '--abbrev-ref', 'HEAD');
+        $tag = $this->gitOutput('describe', '--tags', '--exact-match', 'HEAD');
 
         return $this->labelOf($commit, $branch, $tag);
     }
@@ -67,9 +67,9 @@ final readonly class InstalledVersion implements InstalledVersionContract
     /**
      * The tag of a commit on main that has one, else the commit's first characters.
      */
-    private function labelOf(string $commit, string $branch, string $tag): string
+    private function labelOf(string $commit, string|null $branch, string|null $tag): string
     {
-        if ($branch === 'main' && $tag !== '') {
+        if ($branch === 'main' && $tag !== null && $tag !== '') {
             return $tag;
         }
 

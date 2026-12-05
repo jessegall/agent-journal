@@ -8,6 +8,7 @@ use App\Access\Contracts\Policy;
 use App\Access\Contracts\SystemEntryPolicies as SystemEntryPoliciesContract;
 use App\Accounts\Policies\AccountPolicy;
 use App\Agents\Enums\AccessType;
+use PhpOption\Option;
 
 /**
  * The policies the system may act on through each trusted entry: every entry starts with none, and the area whose
@@ -63,13 +64,13 @@ final class SystemEntryPolicies implements SystemEntryPoliciesContract
 
     public function allowAccesses(string $entry, string $policy, array $accesses): void
     {
-        $policies = $this->policies[$entry] ?? [];
+        $policies = Option::fromArraysValue($this->policies, $entry)->getOrElse([]);
 
         if (array_key_exists($policy, $policies) && $policies[$policy] === null) {
             return;
         }
 
-        $current = $policies[$policy] ?? [];
+        $current = Option::fromArraysValue($policies, $policy)->getOrElse([]);
 
         $this->policies[$entry][$policy] = [
             ...$current,

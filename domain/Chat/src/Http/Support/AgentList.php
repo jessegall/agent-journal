@@ -28,6 +28,7 @@ use Domain\Questions\Contracts\QuestionSummaryReader;
 use Domain\Questions\Support\ShownQuestion;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
+use PhpOption\Option;
 use Spatie\LaravelData\Optional;
 
 /**
@@ -167,7 +168,7 @@ final readonly class AgentList
         ): AgentOptionData {
             $record = $byAgent[$agent->agentId];
 
-            $unreadCount = $record->inboxId === null ? 0 : $unread[$record->inboxId] ?? 0;
+            $unreadCount = $record->inboxId === null ? 0 : Option::fromArraysValue($unread, $record->inboxId)->getOrElse(0);
             $lastActiveAt = $this->lastActiveAt($record);
             $waitsOnYou = $record->inboxId !== null && in_array($record->inboxId, $waiting, true);
 
@@ -179,7 +180,7 @@ final readonly class AgentList
             );
 
             $settings = $restarts[$agent->agentId]->settings ?? null;
-            $pending = array_values($settings?->all() ?? []);
+            $pending = $settings === null ? [] : array_values($settings->all());
 
             return AgentOptionData::fromAgentOption(
                 $agent,

@@ -10,6 +10,7 @@ use App\Support\Files\Dtos\KeptFile;
 use Carbon\CarbonImmutable;
 use Closure;
 use Illuminate\Container\Attributes\Config;
+use PhpOption\Option;
 
 /**
  * The bytes of settled files kept for repeated reads in one process, keyed by real path and dropped least recently
@@ -132,7 +133,7 @@ final class FileContents
 
     public function openCount(string $realPath): int
     {
-        return $this->opens[$realPath] ?? 0;
+        return Option::fromArraysValue($this->opens, $realPath)->getOrElse(0);
     }
 
     /**

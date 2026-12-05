@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Bus;
 
 use App\States\Engine\Enums\ListenerLane;
+use PhpOption\Option;
 
 /**
  * Every event listener, by event and by lane, each a Class@method name or an invokable that gates it by its domain's
@@ -31,7 +32,7 @@ final readonly class ListenerRegistry
      */
     public function listenersOf(string $event, ListenerLane $lane): array
     {
-        return $this->byEvent($lane)[$event] ?? [];
+        return Option::fromArraysValue($this->byEvent($lane), $event)->getOrElse([]);
     }
 
     /**

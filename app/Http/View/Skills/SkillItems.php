@@ -11,6 +11,7 @@ use App\Skills\Enums\SkillOrigin;
 use App\Skills\Models\DisabledSkill;
 use App\Skills\Models\ProfileSkill;
 use App\Skills\Shipped\JournalSkill;
+use PhpOption\Option;
 
 /**
  * Every skill of the catalogue as a row of the Skills page and of a profile's skills: whether it is on, where it comes
@@ -32,7 +33,7 @@ final readonly class SkillItems
         $profiles = count(Profile::findListed(self::PROFILES));
 
         return array_map(
-            fn (SkillEntry $entry) => $this->itemOf($entry, $disabled, $profiles - ($refused[$entry->key->key] ?? 0)),
+            fn (SkillEntry $entry) => $this->itemOf($entry, $disabled, $profiles - (Option::fromArraysValue($refused, $entry->key->key)->getOrElse(0))),
             $this->catalogue->all(),
         );
     }
