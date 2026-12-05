@@ -9,7 +9,7 @@ import { show as chatPage } from "@generated/routes/chat";
 import { pageComponent } from "@layouts/pageComponents";
 import PanelContent from "@components/reader/PanelContent.vue";
 import Splitter from "./partials/Splitter.vue";
-import BesidePanel from "@components/layout/BesidePanel.vue";
+import BesidePanel from "./partials/BesidePanel.vue";
 import { provideHostKey } from "@shared/hostKey";
 import { offerBeside, provideSidePanel } from "@shared/sidePanels";
 import { useChatSplit } from "../../composables/useChatSplit";

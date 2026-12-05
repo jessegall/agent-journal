@@ -52,7 +52,7 @@ final class AgentsControllerSessionsGetTest extends GuardedRouteEntryTestCase
             fn (AssertableInertia $page) => $page->reload(
                 fn (AssertableInertia $child) => $child->has('sessionItems')
                     ->where('tab', 'sessions')
-                    ->where('target.id', $writer->id)
+                    ->missing('target')
                     ->missing('layout')
                     ->etc(),
                 only: $placeholder,

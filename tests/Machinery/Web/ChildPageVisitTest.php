@@ -14,8 +14,8 @@ use Tests\TestCase;
 
 /**
  * A visit the browser sends partial with the child page placeholder reads only the properties the child page and its
- * child layouts declare, beside any it names itself, when the address shown is of the same record; a visit from
- * another record or the list alone is sent whole.
+ * child layouts declare, less the lazy ones the shown page has loaded, such as the agent's target, beside any it names
+ * itself, when the address shown is of the same record; a visit from another record or the list alone is sent whole.
  */
 #[TestsMachinery(ChildPageVisit::class)]
 final class ChildPageVisitTest extends TestCase
@@ -26,13 +26,13 @@ final class ChildPageVisitTest extends TestCase
 
     private const string OTHER_AGENT = '/agents/01JAGENTS00000000000000002/subagents';
 
-    public function test_from_another_page_of_the_same_record_the_placeholder_becomes_the_child_page_properties(): void
+    public function test_from_another_page_of_the_same_record_the_placeholder_becomes_the_child_page_properties_less_those_loaded(): void
     {
         $request = $this->visitFrom(self::SAME_AGENT, ChildPageVisit::PROPERTIES_PLACEHOLDER);
 
         $this->childPageVisit()->restrictTo($request, AgentSessionsPage::class);
 
-        $this->assertEqualsCanonicalizing(['sessionItems', 'sheet', 'target', 'tab', 'tabComponent'], $this->requested($request));
+        $this->assertEqualsCanonicalizing(['sessionItems', 'sheet', 'tab', 'tabComponent'], $this->requested($request));
     }
 
     public function test_the_props_a_visit_names_are_kept_beside_the_child_page_properties(): void
@@ -41,7 +41,7 @@ final class ChildPageVisitTest extends TestCase
 
         $this->childPageVisit()->restrictTo($request, AgentSessionsPage::class);
 
-        $expected = ['layout', 'sessionItems', 'sheet', 'target', 'tab', 'tabComponent'];
+        $expected = ['layout', 'sessionItems', 'sheet', 'tab', 'tabComponent'];
         $this->assertEqualsCanonicalizing($expected, $this->requested($request));
     }
 

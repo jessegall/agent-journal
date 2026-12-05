@@ -4,22 +4,17 @@ declare(strict_types=1);
 
 namespace App\Http\Pages\ChildPages;
 
+use App\Http\Navigation\Contracts\AddressRoutes;
 use App\Http\Pages\ChildPages\Contracts\ChildPage;
-use App\Support\Reflection\Contracts\ReflectorFactory;
-use App\Support\Reflection\DeclaredType;
-use App\Support\Reflection\ReflectedProperty;
-use App\Support\Reflection\Reflector;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Route;
-use Illuminate\Routing\Router;
-use Inertia\DeferProp;
-use Inertia\OptionalProp;
-use Symfony\Component\HttpKernel\Exception\HttpException;
+use PhpOption\None;
+use PhpOption\Option;
 
 /**
  * A partial visit whose placeholder names the address shown, such as __child_page:/agents/7/sessions: to a child page of
- * the record shown, such as another tab of the same agent, only the child page's properties are read and the browser
- * keeps the rest; any other visit is sent whole.
+ * the record shown, such as another tab of the same agent, only the child page's properties are read, less the lazy
+ * ones the shown page has loaded already; any other visit is sent whole.
  */
 final readonly class ChildPageVisit
 {
@@ -29,16 +24,15 @@ final readonly class ChildPageVisit
      */
     public const string PROPERTIES_PLACEHOLDER = '__child_page';
 
-    /**
-     * The Inertia props a page reads only when a reload names them.
-     */
-    private const array READ_ON_REQUEST = [OptionalProp::class, DeferProp::class];
+    public function __construct(
+        private AddressRoutes $addresses,
+        private ChildPageRegistry $childPages,
+        private ChildPageProperties $properties,
+    ) {}
 
-    public function __construct(private Router $router, private ReflectorFactory $reflectors) {}
-
     /**
-     * Fills the placeholder with the properties the child page declares itself when the address shown is of the same
-     * record, beside the names the visit gave itself; any other visit gets only those names, or the whole page.
+     * Fills the placeholder with the child page's properties when the address shown is a page of the same record,
+     * leaving out the lazy ones it has loaded; any other visit gets only the names it gave itself, or the whole page.
      *
      * @param  class-string<ChildPage>  $page
      */
@@ -50,30 +44,51 @@ final readonly class ChildPageVisit
             return;
         }
 
-        $childProperties = $this->childPropertiesFor($request, $page, $requested->shownAddress());
+        $shownPage = $this->shownPageOf($request, $requested->shownAddress());
+        $childProperties = $this->childPropertiesFor($page, $shownPage);
         $requested->fillPlaceholderWith($childProperties);
     }
 
     /**
-     * The child page's properties when the address shown is of the same record, and none otherwise.
+     * The child page at the address shown, when it is a page of the same record as the destination.
      *
-     * @param  class-string<ChildPage>  $page
-     * @return list<string>
+     * @return Option<class-string<ChildPage>>
      */
-    private function childPropertiesFor(Request $request, string $page, string $shownAddress): array
+    private function shownPageOf(Request $request, string $address): Option
     {
-        if (! $this->showsSameRecord($request, $shownAddress)) {
-            return [];
+        $shownRoute = $this->addresses->routeAt($address);
+
+        if ($shownRoute->isEmpty() || ! $this->showsSameRecord($request, $shownRoute->get())) {
+            return None::create();
         }
 
-        return $this->childPropertiesOf($page);
+        return $this->childPages->pageRoutedAs((string) $shownRoute->get()->getName());
     }
 
     /**
-     * Whether every route value of the destination is the same in the address shown, such as agent 7 on both its
+     * The child page's properties less the lazy ones the shown page has loaded; none when no page of the record is
+     * shown.
+     *
+     * @param  class-string<ChildPage>  $page
+     * @param  Option<class-string<ChildPage>>  $shownPage
+     * @return list<string>
+     */
+    private function childPropertiesFor(string $page, Option $shownPage): array
+    {
+        if ($shownPage->isEmpty()) {
+            return [];
+        }
+
+        $loaded = $this->properties->loadedBy($shownPage->get());
+
+        return array_values(array_diff($this->properties->sentBy($page), $loaded));
+    }
+
+    /**
+     * Whether every route value of the destination is the same in the shown route, such as agent 7 on both its
      * Sessions tab and its terminal; a visit from the list alone or to another record is not.
      */
-    private function showsSameRecord(Request $request, string $shownAddress): bool
+    private function showsSameRecord(Request $request, Route $shownRoute): bool
     {
         $destination = $request->route();
 
@@ -81,72 +96,8 @@ final readonly class ChildPageVisit
             return false;
         }
 
-        try {
-            $shown = $this->router->getRoutes()->match(Request::create($shownAddress));
-        } catch (HttpException) {
-            return false;
-        }
-
         $values = $destination->originalParameters();
 
-        return array_intersect_assoc($values, $shown->originalParameters()) === $values;
-    }
-
-    /**
-     * The public properties a child page and the child page layouts it extends declare, leaving out those of the page
-     * it opens over, such as the list it shares.
-     *
-     * @param  class-string<ChildPage>  $page
-     * @return list<string>
-     */
-    private function childPropertiesOf(string $page): array
-    {
-        $childClasses = array_filter($this->reflectors->make($page)->lineage(), $this->isChildPage(...));
-        $declared = array_merge(...array_map($this->declaredPropertiesOf(...), $childClasses));
-        $shown = array_filter($declared, $this->isShownProperty(...));
-
-        return array_values(array_map($this->nameOf(...), $shown));
-    }
-
-    /**
-     * @param  Reflector<object>  $class
-     */
-    private function isChildPage(Reflector $class): bool
-    {
-        return $class->implements(ChildPage::class);
-    }
-
-    /**
-     * @param  Reflector<object>  $class
-     * @return list<ReflectedProperty>
-     */
-    private function declaredPropertiesOf(Reflector $class): array
-    {
-        return $class->declaredProperties();
-    }
-
-    /**
-     * A public property the page sends with itself; one read only when a reload requests it by name, such as the tool
-     * call a line opens, stays out.
-     */
-    private function isShownProperty(ReflectedProperty $property): bool
-    {
-        $classNames = $property->type()->map($this->classNamesOf(...))->getOrElse([]);
-        $isReadOnRequest = array_intersect($classNames, self::READ_ON_REQUEST) !== [];
-
-        return $property->isPublic() && ! $property->isStatic() && ! $isReadOnRequest;
-    }
-
-    /**
-     * @return list<string>
-     */
-    private function classNamesOf(DeclaredType $type): array
-    {
-        return $type->classNames();
-    }
-
-    private function nameOf(ReflectedProperty $property): string
-    {
-        return $property->name();
+        return array_intersect_assoc($values, $shownRoute->originalParameters()) === $values;
     }
 }

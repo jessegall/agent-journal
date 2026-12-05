@@ -12,7 +12,11 @@ use App\Http\Pages\ChildPages\Contracts\ChildPage;
 use App\Http\Pages\ChildPages\Contracts\TabPageProvider;
 use App\Http\Pages\ChildPages\ProvidesChildPages;
 use App\Http\Pages\ListPage\Data\PageComponentData;
+use App\Http\Requests\Agents\AgentsRequest;
 use Spatie\LaravelData\Attributes\Computed;
+use Spatie\LaravelData\Attributes\FromContainer;
+use Spatie\LaravelData\Attributes\Hidden;
+use Spatie\LaravelData\Support\Lazy\ClosureLazy;
 
 /**
  * One agent beside the Agents list: its header and its tabs, each tab a page of its own that extends this one and fills
@@ -22,8 +26,14 @@ abstract class AgentShowPageLayout extends AgentsPageLayout implements ChildPage
 {
     use ProvidesChildPages;
 
+    /**
+     * The agent the page is about: its header, actions and tabs, loaded once and kept while its pages change.
+     */
     #[Resolver(AgentPageTargetResolver::class)]
-    public AgentPageTargetData $target;
+    public ClosureLazy|AgentPageTargetData $target;
+
+    #[Hidden, FromContainer(AgentsRequest::class)]
+    public AgentsRequest $request;
 
     /**
      * The key of the tab this page is.
@@ -61,6 +71,6 @@ abstract class AgentShowPageLayout extends AgentsPageLayout implements ChildPage
 
     protected function selectedKey(): string
     {
-        return $this->target->id;
+        return $this->request->targetId();
     }
 }

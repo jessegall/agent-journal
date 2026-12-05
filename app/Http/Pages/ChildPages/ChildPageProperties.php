@@ -1,0 +1,120 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Http\Pages\ChildPages;
+
+use App\Http\Pages\ChildPages\Contracts\ChildPage;
+use App\Support\Reflection\Contracts\ReflectorFactory;
+use App\Support\Reflection\DeclaredType;
+use App\Support\Reflection\ReflectedProperty;
+use App\Support\Reflection\Reflector;
+use Inertia\DeferProp;
+use Inertia\OptionalProp;
+use Spatie\LaravelData\Attributes\Hidden;
+use Spatie\LaravelData\Support\Lazy\ClosureLazy;
+use Spatie\LaravelData\Support\Lazy\InertiaDeferred;
+use Spatie\LaravelData\Support\Lazy\InertiaLazy;
+
+/**
+ * The properties of a child page, read from its class: those a child visit may send, and the lazy ones a page keeps
+ * in the browser once it has loaded them.
+ */
+final readonly class ChildPageProperties
+{
+    /**
+     * The props a page reads only when a reload names them, which never join a child visit.
+     */
+    private const array READ_ON_REQUEST = [
+        OptionalProp::class,
+        DeferProp::class,
+        InertiaLazy::class,
+        InertiaDeferred::class,
+    ];
+
+    public function __construct(private ReflectorFactory $reflectors) {}
+
+    /**
+     * The public properties a child page and the child page layouts it extends declare, leaving out those of the page
+     * it opens over, such as the list it shares, and those read only on request or hidden.
+     *
+     * @param  class-string<ChildPage>  $page
+     * @return list<string>
+     */
+    public function sentBy(string $page): array
+    {
+        $childClasses = array_filter($this->reflectors->make($page)->lineage(), $this->isChildPage(...));
+        $declared = array_merge(...array_map($this->declaredPropertiesOf(...), $childClasses));
+        $sent = array_filter($declared, $this->isSent(...));
+
+        return array_values(array_map($this->nameOf(...), $sent));
+    }
+
+    /**
+     * The lazy properties a page has loaded once it is shown, such as the agent page's target.
+     *
+     * @param  class-string<ChildPage>  $page
+     * @return list<string>
+     */
+    public function loadedBy(string $page): array
+    {
+        $loaded = array_filter($this->reflectors->make($page)->properties(), $this->isLoadedLazily(...));
+
+        return array_values(array_map($this->nameOf(...), $loaded));
+    }
+
+    /**
+     * @param  Reflector<object>  $class
+     */
+    private function isChildPage(Reflector $class): bool
+    {
+        return $class->implements(ChildPage::class);
+    }
+
+    /**
+     * @param  Reflector<object>  $class
+     * @return list<ReflectedProperty>
+     */
+    private function declaredPropertiesOf(Reflector $class): array
+    {
+        return $class->declaredProperties();
+    }
+
+    private function isSent(ReflectedProperty $property): bool
+    {
+        $readOnRequest = array_intersect($this->typeNames($property), self::READ_ON_REQUEST);
+
+        return $this->isPageValue($property) && $readOnRequest === [];
+    }
+
+    private function isLoadedLazily(ReflectedProperty $property): bool
+    {
+        return $this->isPageValue($property) && in_array(ClosureLazy::class, $this->typeNames($property), true);
+    }
+
+    private function isPageValue(ReflectedProperty $property): bool
+    {
+        return $property->isPublic() && ! $property->isStatic() && ! $property->isMarkedWith(Hidden::class);
+    }
+
+    /**
+     * @return list<string>
+     */
+    private function typeNames(ReflectedProperty $property): array
+    {
+        return $property->type()->map($this->classNamesOf(...))->getOrElse([]);
+    }
+
+    /**
+     * @return list<string>
+     */
+    private function classNamesOf(DeclaredType $type): array
+    {
+        return $type->classNames();
+    }
+
+    private function nameOf(ReflectedProperty $property): string
+    {
+        return $property->name();
+    }
+}

@@ -6,7 +6,7 @@ import HeaderActions from "@components/reader/HeaderActions.vue";
 import Reader from "@components/reader/Reader.vue";
 import Tabs from "@components/tabs/Tabs.vue";
 import { pageComponent } from "@layouts/pageComponents";
-import BesidePanel from "@components/layout/BesidePanel.vue";
+import AgentSheet from "./AgentSheet.vue";
 import { router } from "@inertiajs/vue3";
 import { agent as agentPage } from "@/routes/agents";
 import DeleteAgentController from "@/actions/App/Http/Controllers/Agents/DeleteAgentController";
@@ -17,7 +17,7 @@ import { sendPageAction } from "@shared/pageActions";
 /**
  * One agent beside the Agents list: its header and its tabs. Each tab is a page of its own at its own address, and the
  * page names the component that fills the space below the tabs, drawn with the page's props. A page with a sheet, such
- * as the agent's terminal, draws it beside the agent, and closing it goes back to the agent's own address.
+ * as the agent's terminal, draws it over the page, and closing it goes back to the agent's own address.
  */
 defineOptions({ inheritAttrs: false });
 const props = defineProps<{
@@ -51,33 +51,31 @@ function deleteAgent(): void {
 </script>
 
 <template>
-    <div class="flex h-full min-h-0">
-        <Reader compact :title="target.name" data-agent-reader>
-            <template #actions>
-                <HeaderActions :actions="target.actions" />
-                <template v-if="target.liveSessionId !== null">
-                    <Button size="small" variant="bordered" :disabled="stopping" data-stop-agent @click="stopAgent">Stop</Button>
-                </template>
-                <span data-delete-agent>
-                    <ConfirmAction
-                        label="Delete agent"
-                        :question="`Delete ${target.name}? It stops and leaves the list; its history stays.`"
-                        confirm-label="Delete"
-                        :pending="deleting"
-                        @confirm="deleteAgent"
-                    />
-                </span>
+    <Reader compact :title="target.name" data-agent-reader>
+        <template #actions>
+            <HeaderActions :actions="target.actions" />
+            <template v-if="target.liveSessionId !== null">
+                <Button size="small" variant="bordered" :disabled="stopping" data-stop-agent @click="stopAgent">Stop</Button>
             </template>
-            <Tabs :model-value="tab" :tabs="target.tabs" label="Agent">
-                <template #[tab]>
-                    <component :is="tabView" v-bind="{ ...$attrs, target }" />
-                </template>
-            </Tabs>
-        </Reader>
-        <template v-if="sheet && sheetView">
-            <BesidePanel :label="`${sheet.label} beside ${target.name}`" data-agent-sheet @close="closeSheet">
-                <component :is="sheetView" v-bind="{ ...$attrs, agentId: target.id }" @close="closeSheet" />
-            </BesidePanel>
+            <span data-delete-agent>
+                <ConfirmAction
+                    label="Delete agent"
+                    :question="`Delete ${target.name}? It stops and leaves the list; its history stays.`"
+                    confirm-label="Delete"
+                    :pending="deleting"
+                    @confirm="deleteAgent"
+                />
+            </span>
         </template>
-    </div>
+        <Tabs :model-value="tab" :tabs="target.tabs" label="Agent">
+            <template #[tab]>
+                <component :is="tabView" v-bind="{ ...$attrs, target }" />
+            </template>
+        </Tabs>
+    </Reader>
+    <template v-if="sheet && sheetView">
+        <AgentSheet :label="`${sheet.label} of ${target.name}`" @close="closeSheet">
+            <component :is="sheetView" v-bind="{ ...$attrs, agentId: target.id }" @close="closeSheet" />
+        </AgentSheet>
+    </template>
 </template>

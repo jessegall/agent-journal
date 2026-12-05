@@ -22,6 +22,8 @@ use App\Http\InstallationChanges;
 use App\Http\InstallationFaults;
 use App\Http\InstalledVersion;
 use App\Http\LivePageProps;
+use App\Http\Navigation\AddressRoutes;
+use App\Http\Navigation\Contracts\AddressRoutes as AddressRoutesContract;
 use App\Http\Navigation\Contracts\ClientOwnerAvailability as ClientOwnerAvailabilityContract;
 use App\Http\Navigation\Contracts\DeclaredPages as DeclaredPagesContract;
 use App\Http\Navigation\Contracts\DraftBuilders as DraftProducersContract;
@@ -103,6 +105,7 @@ final class WebServiceProvider extends ServiceProvider
         );
 
         $this->app->bind(DeclaredPagesContract::class, DeclaredPages::class);
+        $this->app->bind(AddressRoutesContract::class, AddressRoutes::class);
 
         // Inertia's page check reads the declared components, and the guest layout through its usual finder.
         $this->app->bind('inertia.view-finder', $this->pageComponents(...));

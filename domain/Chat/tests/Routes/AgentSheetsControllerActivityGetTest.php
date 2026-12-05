@@ -54,6 +54,7 @@ final class AgentSheetsControllerActivityGetTest extends GuardedRouteEntryTestCa
                     ->has('activity')
                     ->has('facts')
                     ->missing('toolCall')
+                    ->missing('target')
                     ->missing('layout')
                     ->etc(),
                 only: $placeholder,

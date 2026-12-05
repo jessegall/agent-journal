@@ -53,6 +53,7 @@ final class AgentSheetsControllerTerminalGetTest extends GuardedRouteEntryTestCa
                 fn (AssertableInertia $sheet) => $sheet->where('sheet.key', 'terminal')
                     ->has('terminal')
                     ->has('facts')
+                    ->missing('target')
                     ->missing('layout')
                     ->etc(),
                 only: $placeholder,

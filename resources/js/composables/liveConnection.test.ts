@@ -22,11 +22,17 @@ vi.mock("@/echo", () => ({
 }));
 vi.mock("@inertiajs/vue3", () => ({ usePage: () => page, router: { on: vi.fn(), reload: vi.fn() } }));
 vi.mock("./protectedView", () => ({ clearProtectedViews: vi.fn(), purge: vi.fn() }));
-vi.mock("./useNotifications", () => ({ followNotificationsSignal: vi.fn(), reconcileNotifications: vi.fn(), stopFollowingNotifications: vi.fn() }));
+vi.mock("./useNotifications", () => ({
+    followNotificationsConnection: vi.fn(),
+    followNotificationsSignal: vi.fn(),
+    reconcileNotifications: vi.fn(),
+    stopFollowingNotifications: vi.fn(),
+}));
 
 const { liveStage, retryLiveConnection, useLiveConnection } = await import("./useLiveConnection");
 const { router } = await import("@inertiajs/vue3");
 const { clearProtectedViews, purge } = await import("./protectedView");
+const { followNotificationsConnection, reconcileNotifications } = await import("./useNotifications");
 
 function mountShell() {
     return mount(
@@ -52,6 +58,8 @@ describe("useLiveConnection", () => {
         opened[0].handlers.onSubscribed();
 
         expect(router.reload).not.toHaveBeenCalled();
+        expect(followNotificationsConnection).toHaveBeenCalledOnce();
+        expect(reconcileNotifications).not.toHaveBeenCalled();
         expect(liveStage.value).toBe("subscribed");
         shell.unmount();
     });
@@ -66,6 +74,7 @@ describe("useLiveConnection", () => {
         opened[0].handlers.onSubscribed();
 
         expect(router.reload).toHaveBeenCalledExactlyOnceWith({ only: ["examples"] });
+        expect(reconcileNotifications).toHaveBeenCalledOnce();
         shell.unmount();
     });
 

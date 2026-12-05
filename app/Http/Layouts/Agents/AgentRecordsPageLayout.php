@@ -8,11 +8,8 @@ use App\Agents\Contracts\AgentRecordList;
 use App\Agents\Data\AgentItemPageData;
 use App\Agents\Data\AgentRecordListData;
 use App\Http\Pages\ListPage\Data\PageComponentData;
-use App\Http\Requests\Agents\AgentsRequest;
 use Illuminate\Container\Container;
 use Spatie\LaravelData\Attributes\Computed;
-use Spatie\LaravelData\Attributes\FromContainer;
-use Spatie\LaravelData\Attributes\Hidden;
 
 /**
  * A tab of an agent's page that a domain adds for one of its record lists, such as its tasks or its inboxes: the rows
@@ -20,15 +17,12 @@ use Spatie\LaravelData\Attributes\Hidden;
  */
 abstract class AgentRecordsPageLayout extends AgentShowPageLayout
 {
-    #[Hidden, FromContainer(AgentsRequest::class)]
-    public AgentsRequest $request;
-
     /**
      * The tab's list, with how many records the agent has in it.
      */
     #[Computed]
     public AgentRecordListData $list {
-        get => $this->list ??= AgentRecordListData::ofAgent(static::recordList(), $this->target->id);
+        get => $this->list ??= AgentRecordListData::ofAgent(static::recordList(), $this->request->targetId());
     }
 
     /**
@@ -79,6 +73,6 @@ abstract class AgentRecordsPageLayout extends AgentShowPageLayout
     {
         $search = $this->request->searchWords();
 
-        return static::recordList()->pageOf($this->target->id, $search, $this->request->recordPage());
+        return static::recordList()->pageOf($this->request->targetId(), $search, $this->request->recordPage());
     }
 }

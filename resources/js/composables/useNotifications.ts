@@ -112,10 +112,16 @@ export function followNotificationsSignal(): void {
 }
 
 /**
+ * The tab's connection is signed in, so the snapshot follows live changes again; the first read is the bell's own.
+ */
+export function followNotificationsConnection(): void {
+    store.followConnection();
+}
+
+/**
  * After a reconnect the tab takes a fresh snapshot silently: what it missed is counted, never presented.
  */
 export function reconcileNotifications(): void {
-    store.followConnection();
     void store.refresh();
 }
 

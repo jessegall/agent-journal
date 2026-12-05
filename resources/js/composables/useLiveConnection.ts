@@ -7,7 +7,12 @@ import type { LiveHandlers, UserConnection } from "@/echo";
 import { connectUser } from "@/echo";
 import { liveTrace } from "./liveTrace";
 import { clearProtectedViews, purge } from "./protectedView";
-import { followNotificationsSignal, reconcileNotifications, stopFollowingNotifications } from "./useNotifications";
+import {
+    followNotificationsConnection,
+    followNotificationsSignal,
+    reconcileNotifications,
+    stopFollowingNotifications,
+} from "./useNotifications";
 
 /**
  * Where the tab's live connection stands: connecting until the transport and the private channel are both signed in
@@ -117,11 +122,13 @@ export function useLiveConnection(): void {
             onChatAccessEnded: whileCurrent(notifyChatAccessEnded),
             onRunningCommand: whileCurrent(notifyRunningCommand),
             onSubscribed: whileCurrent(() => {
-                if (state.subscribed()) {
-                    readDeferredPropsAgain(page.deferredProps);
-                }
+                const isReconnect = state.subscribed();
+                followNotificationsConnection();
 
-                reconcileNotifications();
+                if (isReconnect) {
+                    readDeferredPropsAgain(page.deferredProps);
+                    reconcileNotifications();
+                }
             }),
             onLost: whileCurrent(() => {
                 stopFollowingNotifications();
