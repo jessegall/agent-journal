@@ -13,7 +13,7 @@ use Symfony\Component\HttpFoundation\Response;
 
 /**
  * Fills the child page placeholder of a partial visit with the properties of the child page its route opens, so
- * Inertia reads only those; a route that opens no child page passes as it came.
+ * Inertia reads only those; a route that opens no child page drops the placeholder, so its page is sent whole.
  */
 final readonly class ReadChildPageProps
 {
@@ -27,9 +27,13 @@ final readonly class ReadChildPageProps
         $route = $this->routeNameOf($request);
         $page = $this->childPages->pageRoutedAs($route);
 
-        if ($page->isDefined()) {
-            $this->childPageVisit->restrictTo($request, $page->get());
+        if ($page->isEmpty()) {
+            $this->childPageVisit->dropPlaceholder($request);
+
+            return $next($request);
         }
+
+        $this->childPageVisit->restrictTo($request, $page->get());
 
         return $next($request);
     }

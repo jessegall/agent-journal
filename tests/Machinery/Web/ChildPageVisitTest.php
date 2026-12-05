@@ -66,6 +66,18 @@ final class ChildPageVisitTest extends TestCase
         $this->assertSame(['layout'], $this->requested($request));
     }
 
+    public function test_a_visit_to_a_page_that_is_no_child_page_drops_the_placeholder(): void
+    {
+        $alone = $this->visitFrom(self::SAME_AGENT, ChildPageVisit::PROPERTIES_PLACEHOLDER);
+        $withNamedProps = $this->visitFrom(self::SAME_AGENT, 'layout,'.ChildPageVisit::PROPERTIES_PLACEHOLDER);
+
+        $this->childPageVisit()->dropPlaceholder($alone);
+        $this->childPageVisit()->dropPlaceholder($withNamedProps);
+
+        $this->assertFalse($alone->headers->has(Header::PARTIAL_ONLY));
+        $this->assertSame(['layout'], $this->requested($withNamedProps));
+    }
+
     private function childPageVisit(): ChildPageVisit
     {
         return $this->app->make(ChildPageVisit::class);

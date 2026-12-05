@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Tests\Routes;
 
+use App\Http\Pages\ChildPages\ChildPageVisit;
 use Domain\Chat\ChatDomain;
 use Domain\Chat\Http\Pages\Chat\ChatPage;
 use Domain\Chat\Tests\Fixtures\ChatFixtures;
@@ -37,6 +38,21 @@ final class ChatControllerShowGetTest extends GuardedRouteEntryTestCase
                 ->where('chat.conversation.agentId', $this->journal->agentCalled('Agent 2')->id)
                 ->missing('panel')
                 ->etc());
+    }
+
+    public function test_a_visit_from_another_chat_with_the_child_page_placeholder_gets_the_whole_page(): void
+    {
+        $this->journal->owner()->installProfiles()->idleAgent('Agent 2', 'agent');
+        $inbox = $this->journal->fixtures(ChatFixtures::class)->pairChatBetween('Owner', 'Agent 2')
+            ->pairChatOf('Owner', 'Agent 2');
+        $placeholder = ChildPageVisit::PROPERTIES_PLACEHOLDER.':/chats/01JCHATS00000000000000002';
+
+        $this->actingAs($this->journal->ownerUser())
+            ->get(route('chat.show', ['chat' => $inbox->id]))
+            ->assertInertia(fn (AssertableInertia $page) => $page->reload(
+                fn (AssertableInertia $whole) => $whole->where('chat.selectedInboxId', $inbox->id)->etc(),
+                only: $placeholder,
+            ));
     }
 
     public function test_the_chat_offers_the_account_wizard_while_no_account_is_signed_in(): void

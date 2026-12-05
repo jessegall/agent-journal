@@ -50,6 +50,21 @@ final readonly class ChildPageVisit
     }
 
     /**
+     * Takes the placeholder out of a visit to a page that is no child page: it keeps only the props it named, or gets
+     * the whole page.
+     */
+    public function dropPlaceholder(Request $request): void
+    {
+        $requested = RequestedProps::of($request);
+
+        if (! $requested->holdsPlaceholder()) {
+            return;
+        }
+
+        $requested->fillPlaceholderWith([]);
+    }
+
+    /**
      * The child page at the address shown, when it is a page of the same record as the destination.
      *
      * @return Option<class-string<ChildPage>>
